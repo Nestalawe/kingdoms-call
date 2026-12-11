@@ -1890,6 +1890,14 @@ export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
   readonly isItAttacking: boolean;
   /** Its companies. */
   readonly theForce: readonly { readonly type: string }[];
+  /** The battle's province: its folk's race and its beasts (the first its kind), and whether no realm holds it or the
+   *  side's own realm does (B-09f's Dominion of the Pits). */
+  readonly theProvince: {
+    readonly race?: string | null | undefined;
+    readonly armyTypes?: readonly string[] | null | undefined;
+    readonly isItHeldByNoRealm: boolean;
+    readonly isItHeldByTheSidesRealm: boolean;
+  };
 }
 
 /** The quarry a hero chases or Encounters, as the alignment of the realm the hero serves weighs him (the chase: B-09e's

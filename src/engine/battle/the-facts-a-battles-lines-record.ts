@@ -243,6 +243,7 @@ export type AForceWideModifierInTheLadder =
   | 'the-vow-of-the-banner'
   | 'a-just-war'
   | 'savage-fury'
+  | 'dominion-of-the-pits'
   | 'smite-the-unholy'
   | 'a-crusade'
   | 'defenders-position'
@@ -797,6 +798,8 @@ export type TheFactOfOneOfABattlesSentences =
     }
   /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
+  /** Dominion of the Pits (B-09f): an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
+  | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
   | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
@@ -1190,6 +1193,10 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the attacker's monsters are driven to savage fury"; cName: ASideOfABattle; theFactor: number }
   /** Savage Fury (B-09f, R-313): an Evil realm's garrison with a Monster in it and no hero, defending. */
   | { kind: "a realm's garrison's monsters are driven to savage fury"; provName: string; theFactor: number }
+  /** Dominion of the Pits (B-09f): an Evil realm's host attacking a Monster province no realm holds, or its garrison
+   *  defending its own. */
+  | { kind: "the attacker's host fights in its dominion of the pits"; cName: ASideOfABattle; theFactor: number }
+  | { kind: "a realm's garrison fights in its dominion of the pits"; provName: string; theFactor: number }
   | { kind: "the attacker's troops fight with fanatical zeal"; cName: ASideOfABattle }
   | { kind: "the attacker's realm discoveries strengthen his army"; discoveriesArmyBonus: number }
   | { kind: "the attacker's free lances find no room to ride"; cName: ASideOfABattle; terrain: string }
@@ -1571,6 +1578,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defenders fight on home ground': "the fight's",
   "a side's skeletal legions fight with fanaticism under their undead king": "the fight's",
   "a side's monsters are driven to savage fury": "the fight's",
+  "a side's host fights in its dominion of the pits": "the fight's",
   "a side's skeletal legions know no fear": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
@@ -1700,6 +1708,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker storms ashore in a raid on the coast against the defenders': "the fight's",
   "the attacker's monsters are driven to savage fury": "the fight's",
   "a realm's garrison's monsters are driven to savage fury": "the fight's",
+  "the attacker's host fights in its dominion of the pits": "the fight's",
+  "a realm's garrison fights in its dominion of the pits": "the fight's",
   "the attacker's troops fight with fanatical zeal": "the fight's",
   "the attacker's realm discoveries strengthen his army": "the fight's",
   "the attacker's free lances find no room to ride": "the fight's",
@@ -1809,6 +1819,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defenders fight on home ground': 'k',
   "a side's skeletal legions fight with fanaticism under their undead king": 'k',
   "a side's monsters are driven to savage fury": 'k',
+  "a side's host fights in its dominion of the pits": 'k',
   "a side's skeletal legions know no fear": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
   "the defender's forces fight with fanatical zeal": 'k',
@@ -1939,6 +1950,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker storms ashore in a raid on the coast against the defenders': 'd',
   "the attacker's monsters are driven to savage fury": 'k',
   "a realm's garrison's monsters are driven to savage fury": 'k',
+  "the attacker's host fights in its dominion of the pits": 'k',
+  "a realm's garrison fights in its dominion of the pits": 'k',
   "the attacker's troops fight with fanatical zeal": 'k',
   "the attacker's realm discoveries strengthen his army": 'k',
   "the attacker's free lances find no room to ride": 'd',

@@ -79,7 +79,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | `strength`: **a realm's alignment strengthens a unit in the wild** | Druidic's Home of the Wild | `armStr`, after the unit's abilities, the realm's or the commander's creed; one rounded step (×1.5) |
 | `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
 | `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
-| `strength`: **a realm's alignment strengthens a side's whole force** | Evil's Savage Fury (B-09f) | both battles, each side, a garrison too (R-313): each factor, among its whole-force factors; the ladder names each |
+| `strength`: **a realm's alignment strengthens a side's whole force** | Evil's Savage Fury and Dominion of the Pits (B-09f) | both battles, each side, a garrison too (R-313): each factor, among its whole-force factors; the ladder names each |
 | `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
 
 **Prices and the scholars** (P1-19av1, `alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts`):
@@ -247,14 +247,14 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (27) and not valued yet (17: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (27) and not valued yet (18: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
-- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (savage
-  fury's and skeletal fervour's rows, the strongest counting) and, where both battles give it (a realm defending a
+- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (skeletal
+  fervour's row), times Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
-  `botRecruitableTypes`) takes the fervour the unit adds to its commander's host (`theFervourOfASide` with the unit
-  over without): savage fury once a host. The generalship score (`botGeneralship`) gives a king the worth when his
+  `botRecruitableTypes`) takes the fury the unit adds to its commander's host (Savage Fury's runner with the unit
+  over without, attacking): once a host. The generalship score (`botGeneralship`) gives a king the worth when his
   host's `theFervourOfASide` is greater led by him than by another. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); the scholars
   ask `whatARealmsAlignmentAddsToResearch` whether the realm's alignment adds to a Research (the Neutral scholars).

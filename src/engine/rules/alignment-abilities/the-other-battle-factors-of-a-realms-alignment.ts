@@ -15,6 +15,7 @@ import {
   CREATURE_ARMIES,
   MONSTER_ARMIES,
 } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
@@ -37,12 +38,24 @@ export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment smites its foe"]>>;
 
 /** "strength: a realm's alignment strengthens a side's whole force": Savage Fury (B-09f, R-313), a force of an Evil
- *  realm with any Monster company in it, a garrison with no hero too, at its row's factor attacking or defending. */
+ *  realm with any Monster company in it, a garrison with no hero too, at its row's factor attacking or defending; and
+ *  Dominion of the Pits (B-09f), at its row's factor in Monster country, each multiplied with the other. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
   'savage-fury': (facts) => {
     if (!facts.theForce.some((a) => MONSTER_ARMIES.has(a.type))) return null;
     const { theStrengthAttacking, theStrengthDefending } = ALIGNMENT_ABILITIES['savage-fury'].theNumbers;
     return facts.isItAttacking ? theStrengthAttacking.value : theStrengthDefending.value;
+  },
+  // Dominion of the Pits (B-09f): a province of the wild's folk whose first beast is a Monster, attacked while no realm
+  // holds it, or defended by the realm that holds it
+  'dominion-of-the-pits': (facts) => {
+    const p = facts.theProvince;
+    const isItMonsterCountry =
+      isTheRaceTheWildsOrOneOfItsSubRaces(p.race) && MONSTER_ARMIES.has(p.armyTypes?.[0] ?? '');
+    const isItTheirDominion = facts.isItAttacking ? p.isItHeldByNoRealm : p.isItHeldByTheSidesRealm;
+    return isItMonsterCountry && isItTheirDominion
+      ? ALIGNMENT_ABILITIES['dominion-of-the-pits'].theNumbers.theStrengthInMonsterCountry.value
+      : null;
   },
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a side's whole force"]>

@@ -205,6 +205,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['savage-fury'],
     },
   },
+  'dominion-of-the-pits': {
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['dominion-of-the-pits'],
+    },
+  },
   'skeletal-fervour': {
     strength: {
       "a realm's alignment stirs a side's fervour": A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR['skeletal-fervour'],
@@ -457,7 +463,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     // the skeletal legions' (under the king, under a hero)
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour'],
-    "a realm's alignment strengthens a side's whole force": ['savage-fury'],
+    "a realm's alignment strengthens a side's whole force": ['savage-fury', 'dominion-of-the-pits'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [

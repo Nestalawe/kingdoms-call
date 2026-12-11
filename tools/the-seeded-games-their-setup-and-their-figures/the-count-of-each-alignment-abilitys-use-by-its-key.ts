@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 70 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 71 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -350,6 +350,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "the attacker's monsters are driven to savage fury", realm: 'its first target' },
       { kind: "a side's monsters are driven to savage fury", realm: 'each realm it names' },
       { kind: "a realm's garrison's monsters are driven to savage fury", realm: 'each realm it names but its actor' },
+    ],
+  },
+  // B-09f: in Monster country, the attacker's line names him first; a side's, both realms; a garrison's, the defenders
+  'dominion-of-the-pits': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights in its dominion of the pits", realm: 'its first target' },
+      { kind: "a side's host fights in its dominion of the pits", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights in its dominion of the pits", realm: 'each realm it names but its actor' },
     ],
   },
   'skeletal-fervour': {

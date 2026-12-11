@@ -369,17 +369,31 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   const fanMult = fervour.theFactor; // strongest counts (2026-09-23b)
   // EVIL — Savage Fury (B-09f, R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment
   // holds it, with a Monster in its force: its row's factor attacking or defending, among the whole-force factors
-  // (R-258; the alignment abilities' registry's runner).
+  // (R-258; the alignment abilities' registry's runner). And Dominion of the Pits (B-09f), in Monster country no realm
+  // holds when attacking, its own when defending.
   const _atkWholeForceNPC = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,
     theForce: armies,
+    theProvince: {
+      race: prov.race,
+      armyTypes: prov.armyTypes,
+      isItHeldByNoRealm: prov.owner == null,
+      isItHeldByTheSidesRealm: prov.owner != null && prov.owner === c.player,
+    },
   });
   for (const s of _atkWholeForceNPC)
-    narrate(narrative, {
-      kind: "the attacker's monsters are driven to savage fury",
-      cName: atkSide,
-      theFactor: s.theFactor,
-    });
+    if (s.theAbility === 'dominion-of-the-pits')
+      narrate(narrative, {
+        kind: "the attacker's host fights in its dominion of the pits",
+        cName: atkSide,
+        theFactor: s.theFactor,
+      });
+    else
+      narrate(narrative, {
+        kind: "the attacker's monsters are driven to savage fury",
+        cName: atkSide,
+        theFactor: s.theFactor,
+      });
   if (fanatic && !skeletalFanatic && !skelHeroFanatic)
     narrate(narrative, { kind: "the attacker's troops fight with fanatical zeal", cName: atkSide });
   if (skeletalFanatic)
@@ -422,14 +436,27 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     ? theStrengthsARealmsAlignmentGivesASidesWholeForce(theRealmOfTheGarrison.alignment, {
         isItAttacking: false,
         theForce: defenders,
+        theProvince: {
+          race: prov.race,
+          armyTypes: prov.armyTypes,
+          isItHeldByNoRealm: prov.owner == null,
+          isItHeldByTheSidesRealm: prov.owner != null,
+        },
       })
     : [];
   for (const s of _defWholeForceNPC)
-    narrate(narrative, {
-      kind: "a realm's garrison's monsters are driven to savage fury",
-      provName: prov.name,
-      theFactor: s.theFactor,
-    });
+    if (s.theAbility === 'dominion-of-the-pits')
+      narrate(narrative, {
+        kind: "a realm's garrison fights in its dominion of the pits",
+        provName: prov.name,
+        theFactor: s.theFactor,
+      });
+    else
+      narrate(narrative, {
+        kind: "a realm's garrison's monsters are driven to savage fury",
+        provName: prov.name,
+        theFactor: s.theFactor,
+      });
   const discArmyBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
   if (discArmyBonus > 1)
     narrate(narrative, {

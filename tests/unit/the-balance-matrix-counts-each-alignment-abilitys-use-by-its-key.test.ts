@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 70 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 71 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 67 of the 70 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(70);
+  test('one battle factor is not countable yet and two are stand-ins: 68 of the 71 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(71);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -137,6 +137,11 @@ describe('the map', () => {
         "the attacker's monsters are driven to savage fury: its first target",
         "a side's monsters are driven to savage fury: each realm it names",
         "a realm's garrison's monsters are driven to savage fury: each realm it names but its actor",
+      ],
+      'dominion-of-the-pits': [
+        "the attacker's host fights in its dominion of the pits: its first target",
+        "a side's host fights in its dominion of the pits: each realm it names",
+        "a realm's garrison fights in its dominion of the pits: each realm it names but its actor",
       ],
       'skeletal-fervour': [
         "a side's skeletal legions fight with fanaticism under their undead king: each realm it names",

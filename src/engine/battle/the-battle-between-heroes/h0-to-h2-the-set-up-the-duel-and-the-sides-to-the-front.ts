@@ -581,14 +581,23 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   const atkSkelHero = atkFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !atk.isKing;
   const defSkelHero = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !def.isKing;
   // EVIL — Savage Fury (B-09f, R-313): each side's host whose realm's alignment holds it, with a Monster in its force,
-  // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner)
+  // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner); and
+  // Dominion of the Pits (B-09f), in Monster country no realm holds when attacking, its own when defending
+  const theProvinceAsASideHoldsIt = (theRealm: number | null | undefined) => ({
+    race: prov.race,
+    armyTypes: prov.armyTypes,
+    isItHeldByNoRealm: prov.owner == null,
+    isItHeldByTheSidesRealm: prov.owner != null && prov.owner === theRealm,
+  });
   const atkWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,
     theForce: atkArmies,
+    theProvince: theProvinceAsASideHoldsIt(atk.player),
   });
   const defWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theDefendersRealm?.alignment, {
     isItAttacking: false,
     theForce: defArmies,
+    theProvince: theProvinceAsASideHoldsIt(def.player),
   });
   const atkFanMult = atkFervour.theFactor;
   const defFanMult = defFervour.theFactor;
@@ -604,18 +613,19 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       sideName: defSide,
       undeadKingFanaticismPct: Math.round((UNDEAD_SKEL_KING_FAN - 1) * 100),
     });
-  for (const s of atkWholeForce)
-    narrate(narrative, {
-      kind: "a side's monsters are driven to savage fury",
-      sideName: atkSide,
-      theFactor: s.theFactor,
-    });
-  for (const s of defWholeForce)
-    narrate(narrative, {
-      kind: "a side's monsters are driven to savage fury",
-      sideName: defSide,
-      theFactor: s.theFactor,
-    });
+  for (const [theStrengths, sideName] of [
+    [atkWholeForce, atkSide],
+    [defWholeForce, defSide],
+  ] as const)
+    for (const s of theStrengths)
+      narrate(narrative, {
+        kind:
+          s.theAbility === 'dominion-of-the-pits'
+            ? "a side's host fights in its dominion of the pits"
+            : "a side's monsters are driven to savage fury",
+        sideName,
+        theFactor: s.theFactor,
+      });
   if (atkSkelHero)
     narrate(narrative, {
       kind: "a side's skeletal legions know no fear",

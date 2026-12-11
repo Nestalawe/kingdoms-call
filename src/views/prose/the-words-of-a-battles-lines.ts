@@ -771,6 +771,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   'the-vow-of-the-banner': 'Vow of the Banner',
   'a-just-war': 'a just war',
   'savage-fury': 'Savage Fury',
+  'dominion-of-the-pits': 'Dominion of the Pits',
   'smite-the-unholy': 'Smite the Unholy',
   'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
@@ -1097,6 +1098,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `The defenders fight on home ground, gaining ×1.5 total defensive bonus.`;
     case "a side's skeletal legions fight with fanaticism under their undead king":
       return `${theLabelOfASide(fact.sideName)}'s skeletal legions fight with undying fanaticism under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king! (+${String(fact.undeadKingFanaticismPct)}% strength)`;
+    case "a side's host fights in its dominion of the pits":
+      return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "a side's skeletal legions know no fear":
@@ -1364,6 +1367,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  ⚓ ${theLabelOfASide(fact.cName)} storms ashore in a Raid the Coast — +25% strength.`;
     case "the attacker's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.cName)}'s monsters are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
+    case "the attacker's host fights in its dominion of the pits":
+      return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.cName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
+    case "a realm's garrison fights in its dominion of the pits":
+      return `⛧ Dominion of the Pits — the garrison of ${fact.provName} fights in its Monster country (×${String(fact.theFactor)}).`;
     case "a realm's garrison's monsters are driven to savage fury":
       return `The monsters of the garrison of ${fact.provName} are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's troops fight with fanatical zeal":

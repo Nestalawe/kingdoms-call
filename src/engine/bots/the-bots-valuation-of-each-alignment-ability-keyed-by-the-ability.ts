@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 70 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 71 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -76,6 +76,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "province, else attacking; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, " +
       'once a host, at its factor attacking',
   },
+  // the province is no part of the bots' estimates: they hand savage fury's runner none, so its factor never counts
+  'dominion-of-the-pits': NOT_VALUED_YET,
   'skeletal-fervour': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,

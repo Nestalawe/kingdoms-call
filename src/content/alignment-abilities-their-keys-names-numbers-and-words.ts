@@ -360,6 +360,24 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Evil realm's Dominion of the Pits (B-09f): its force fights at a factor attacking a Monster province no realm
+  // holds, or defending a Monster province the realm holds (a garrison too), multiplied with Savage Fury's (R-258)
+  'dominion-of-the-pits': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      theStrengthInMonsterCountry: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection:
+          'Dominion of the Pits: attacking a Monster province no realm holds, or defending a Monster province you hold, your forces fight at {N}',
+        inTheIntrosTable: '{N} attacking an unclaimed Monster province or defending its own',
+        inTheReportsSummary:
+          'Dominion of the Pits: your forces fight at {N} attacking a Monster province no realm holds, or defending a Monster province of yours',
+        inTheJoinForm: 'fights at {N} in Monster country',
+      },
+    },
+  },
   // an Undead realm's skeletal fervour (its undying fanaticism): a host with any skeletal unit in it fights at a
   // factor under the king in person, and a smaller one under any other commander, no roll (P1-19au1)
   'skeletal-fervour': {

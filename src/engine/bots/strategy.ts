@@ -1355,7 +1355,11 @@ export function botRecruitableTypes(
     const theHostHeLeads = (asItsGuardReadsIt(cmdr.armies) ?? []).flatMap((a) => (asItsGuardReadsIt(a) ? [a] : []));
     const theFervourOf = (theForce: readonly { readonly type: string }[]) =>
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury']
-        .theRunner(align, { isItAttacking: true, theForce })
+        .theRunner(align, {
+          isItAttacking: true,
+          theForce,
+          theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+        })
         .reduce((m, s) => m * s.theFactor, 1);
     return (theCompanysStrength * theFervourOf([...theHostHeLeads, { type: t }])) / theFervourOf(theHostHeLeads);
   };

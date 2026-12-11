@@ -951,7 +951,11 @@ test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the str
           // attacking and ×1.25 defending, whoever leads it and whether zeal seized it or not
           for (const isItAttacking of [true, false])
             expect(
-              theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, { isItAttacking, theForce }),
+              theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, {
+                isItAttacking,
+                theForce,
+                theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+              }),
               said,
             ).toEqual(
               align === 'Evil' && monster ? [{ theAbility: 'savage-fury', theFactor: isItAttacking ? 1.5 : 1.25 }] : [],

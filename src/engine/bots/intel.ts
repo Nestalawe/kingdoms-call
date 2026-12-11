@@ -1639,7 +1639,12 @@ export function botFervourMult(
   if (theRealm != null)
     for (const s of THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
       theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
-      { isItAttacking: !defendingItsOwnProvince, theForce: armies.flatMap((a) => (a ? [a] : [])) },
+      {
+        isItAttacking: !defendingItsOwnProvince,
+        theForce: armies.flatMap((a) => (a ? [a] : [])),
+        // no province: the bots don't weigh Dominion of the Pits yet
+        theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+      },
     ))
       m *= s.theFactor;
   if (defendingItsOwnProvince && theRealm != null)
