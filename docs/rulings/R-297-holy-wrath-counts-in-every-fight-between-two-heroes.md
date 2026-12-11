@@ -3,7 +3,7 @@
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed
 - **Source:** Question 246 (B-09e's plan, 11 December 2026): in which fights between heroes does Holy wrath count: every one, or only outside a battle's duel? Answer: option 1.
-- **Enforced by:** [`holy-wrath-a-divine-realms-hero-fights-a-hero-of-the-realm-it-crusades-against-at-melee-plus-two-and-harder-blows`](../../tests/unit/holy-wrath-a-divine-realms-hero-fights-a-hero-of-the-realm-it-crusades-against-at-melee-plus-two-and-harder-blows.test.ts)
+- **Enforced by:** [`holy-wrath-a-divine-realms-hero-fights-a-hero-of-the-realm-it-crusades-against-at-melee-plus-two-and-harder-blows`](../../tests/unit/holy-wrath-a-divine-realms-hero-fights-a-hero-of-the-realm-it-crusades-against-at-melee-plus-two-and-harder-blows.test.ts), [`war-orders-called-directly`](../../tests/unit/war-orders-called-directly.test.ts)
 
 While a Divine realm crusades against a realm it is at war with, a hero serving it
 ([R-295](R-295-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) fights a hero of
