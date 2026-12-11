@@ -156,6 +156,23 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Holy defence (B-09d, R-284): a host or a garrison (R-164) of a Divine realm defending a province its consecration
+  // list holds fights at a factor, against any attacker, multiplied with the battle's other factors (R-258). "strength:
+  // a realm's alignment strengthens its defence of its consecrated ground"
+  'holy-defence': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theStrengthDefending: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'defending a consecrated province of yours, fight at {N}',
+        inTheIntrosTable: 'fight {N} defending holy ground',
+        inTheReportsSummary: 'defending a consecrated province of yours, fight at {N}',
+        inTheJoinForm: 'fight {N} defending holy ground',
+      },
+    },
+  },
   // Smite the Unholy (B-09d, R-290): a host or a garrison (R-164) of a Divine realm fights at a factor against the
   // forces of an Evil realm, and at a greater one against an Undead realm's, attacking or defending; "Evil forces" are
   // the forces of a realm of that creed (a neutral guard has none). Among the side's whole-force factors, multiplied

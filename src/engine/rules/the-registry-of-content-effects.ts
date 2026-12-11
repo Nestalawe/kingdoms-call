@@ -2247,6 +2247,10 @@ export interface TheStagesOfEachHookPoint {
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
+    /** The factor an ability of a realm's alignment multiplies the defenders' position by, for a province its
+     *  consecration list holds; the runner multiplies them (both battles, after Shield of the Realm's: the alignment
+     *  abilities' registry, B-09d's Holy defence, R-284). */
+    readonly "a realm's alignment strengthens its defence of its consecrated ground": () => number;
     /** The factor a host fights at defending a province of a realm allied with its own, when one of the two realms'
      *  alignments holds it (the battle between heroes, after Shield of the Realm's; the alignment abilities' registry,
      *  B-09c2 item 11). */

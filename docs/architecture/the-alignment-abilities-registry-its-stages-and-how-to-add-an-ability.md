@@ -78,6 +78,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Shield of the Realm | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` the row's ×1.5 (R-258: they multiply) |
 | `strength`: **a realm's alignment strengthens a unit in the wild** | Druidic's Home of the Wild | `armStr`, after the unit's abilities, the realm's or the commander's creed; one rounded step (×1.5) |
 | `strength`: **a realm's alignment strengthens a unit by its reign of fear** | Evil's Reign of Fear | `armStr`, after Terror, for an attacker on ground its Terror grips: its own rounded step; both battles' lines ask it of each unit |
+| `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
 | `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290): the best factor, never a product, among its whole-force factors |
 | `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
 

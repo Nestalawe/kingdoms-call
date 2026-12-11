@@ -52,6 +52,17 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND = {
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its own ground"]>
 >;
 
+/** "strength: a realm's alignment strengthens its defence of its consecrated ground": Holy defence's factor (B-09d,
+ *  R-284). */
+export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND = {
+  'holy-defence': () => ALIGNMENT_ABILITIES['holy-defence'].theNumbers.theStrengthDefending.value,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStrengthsStages["a realm's alignment strengthens its defence of its consecrated ground"]
+  >
+>;
+
 /** "strength: a realm's alignment strengthens its defence of its ally's ground": the factor a host of a Good realm or
  *  of its ally fights at defending the other's province (B-09c2 item 11), multiplied with Shield of the Realm's stage's
  *  neighbours (R-258). */

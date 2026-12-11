@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 62 of the 66 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(66);
+  test('one battle factor is not countable yet and three are stand-ins: 63 of the 67 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(67);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -110,6 +110,10 @@ describe('the map', () => {
       'a-good-realm-allies-with-no-evil-or-undead-realm': [
         "a realm's Treat for an alliance the creeds forbid is refused: each realm it names",
         'an alliance the creeds forbid ends in peace: each realm it names',
+      ],
+      'holy-defence': [
+        "the defender's host defends holy ground: each realm it names but its actor",
+        'the defenders of a province defend holy ground: each realm it names but its actor',
       ],
       'smite-the-unholy': [
         "the attacker's host smites the unholy: its actor",

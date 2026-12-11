@@ -51,6 +51,7 @@ import {
   theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
@@ -81,7 +82,10 @@ import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { consumeTerror } from '../evil-terror.ts';
-import { reignOfFearHere } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import {
+  isConsecrated,
+  reignOfFearHere,
+} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
@@ -486,6 +490,15 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     if (_shieldOfTheRealm !== null) {
       defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: "the defender's host defends ground held justly", defName: defSide });
+    }
+    // DIVINE — Holy defence (B-09d, R-284): a host defending a consecrated province of its own realm, against any
+    // attacker, multiplied with the position's other factors (R-258)
+    const _holyDefence = isConsecrated(theDefendersRealm, prov.id)
+      ? theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy(theDefendersRealm?.alignment)
+      : null;
+    if (_holyDefence !== null) {
+      defBonus *= _holyDefence;
+      narrate(narrative, { kind: "the defender's host defends holy ground", defName: defSide });
     }
   }
   // GOOD — a host of a Good realm or of its ally defending the other's province, against a realm at war with both, at

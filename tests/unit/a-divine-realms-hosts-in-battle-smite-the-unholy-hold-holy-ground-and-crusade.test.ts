@@ -1,7 +1,9 @@
 // A Divine realm's hosts in battle (B-09d): Smite the Unholy (item 6, R-290). Smite: a host or a garrison (R-164) of a
 // Divine realm fights at ×1.5 against the forces of an Evil realm and ×1.75 against an Undead realm's, attacking or
 // defending; "Evil forces" are the forces of a realm of that creed (R-290), so a neutral guard, of no realm, is smitten
-// by none. It is one of the side's force-wide factors, multiplied with the battle's others (R-258).
+// by none. It is one of the side's force-wide factors, multiplied with the battle's others (R-258). Holy defence (item
+// 7, R-284): the same host or garrison defending a consecrated province of its own realm fights at ×1.5 against any
+// attacker, in the defenders' position, multiplied with Smite.
 // Staged on a world of three bot realms made by the engine from a fixed seed: realm 0's hero attacks a field realm 1
 // holds (or no realm holds), either its king's host (combatVsChar) or its garrison alone (combatVsNPC); each side's
 // factor is read from its strength ladder's force-wide modifiers, and the lines from the battle's facts. Every die is a
@@ -157,5 +159,47 @@ describe('Smite the Unholy (item 6, R-290)', () => {
   });
   test('a neutral guard, of no realm, is smitten by none', () => {
     expect(smite('against a guard', ['Divine', 'Undead'])).toEqual(NONE);
+  });
+});
+
+describe('Holy defence (item 7, R-284)', () => {
+  // the defenders' position, with and without the field consecrated: Holy defence is its ratio, the rest the same
+  const hold = (battle: Parameters<typeof aBattle>[0]['battle'], creeds: [string, string], holy: boolean) =>
+    aBattle({ battle, creeds, holy, reason: 'defenders-position', word: 'holy ground' });
+  const theEdge = (battle: Parameters<typeof aBattle>[0]['battle'], creeds: [string, string]) => {
+    const on = hold(battle, creeds, true);
+    const off = hold(battle, creeds, false);
+    return { edge: Math.round(((on.defender ?? 1) / (off.defender ?? 1)) * 1000) / 1000, lines: on.lines };
+  };
+  test('a Divine host defending its consecrated province fights ×1.5, against any attacker', () => {
+    expect(theEdge('between two hosts', ['Neutral', 'Divine'])).toEqual({
+      edge: 1.5,
+      lines: ["the defender's host defends holy ground"],
+    });
+  });
+  test('a Divine realm’s garrison (R-164) holding its consecrated province ×1.5', () => {
+    expect(theEdge('against the garrison', ['Good', 'Divine'])).toEqual({
+      edge: 1.5,
+      lines: ['the defenders of a province defend holy ground'],
+    });
+  });
+  test('none for a realm not Divine, though its list held the province', () => {
+    expect(theEdge('between two hosts', ['Neutral', 'Good'])).toEqual({ edge: 1, lines: [] });
+    expect(theEdge('against the garrison', ['Neutral', 'Good'])).toEqual({ edge: 1, lines: [] });
+  });
+  test('it multiplies with Smite the Unholy (R-258): an Undead host meets ×1.75 and ×1.5 together', () => {
+    expect(theEdge('between two hosts', ['Undead', 'Divine']).edge).toBe(1.5);
+    expect(hold('between two hosts', ['Undead', 'Divine'], true).lines).toEqual([
+      "the defender's host defends holy ground",
+    ]);
+    expect(
+      aBattle({
+        battle: 'between two hosts',
+        creeds: ['Undead', 'Divine'],
+        holy: true,
+        reason: 'smite-the-unholy',
+        word: 'smites',
+      }).defender,
+    ).toBe(1.75);
   });
 });

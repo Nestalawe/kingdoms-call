@@ -33,6 +33,7 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR,
   A_REALMS_ALIGNMENT_SMITES_ITS_FOE,
+  A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND,
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
@@ -113,6 +114,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     orderOutcome: {
       "a realm's alignment musters a recruit at a grade":
         A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE['blessed-levies'],
+    },
+  },
+  'holy-defence': {
+    strength: {
+      "a realm's alignment strengthens its defence of its consecrated ground":
+        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND['holy-defence'],
     },
   },
   'smite-the-unholy': {
@@ -413,6 +420,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     // as the old Math.max named them: the skeletal legions' (under the king, under a hero), then the Monsters'
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
+    "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [
       'a-good-realm-and-its-ally-fight-harder-defending-each-others-land',
     ],
@@ -586,6 +594,19 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
   theAlignment: string | null | undefined,
 ): number | null {
   const theStage = "a realm's alignment strengthens its defence of its own ground";
+  const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
+    ENTRIES[slug].strength?.[theStage]?.(),
+  );
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "strength: a realm's alignment strengthens its defence of its consecrated ground" (both battles, for a
+ *  province the defending realm owns and its consecration list holds, after Shield of the Realm's; B-09d, R-284): the
+ *  factor the defenders' position is multiplied by, or null when the realm's alignment holds none (no line then). */
+export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy(
+  theAlignment: string | null | undefined,
+): number | null {
+  const theStage = "a realm's alignment strengthens its defence of its consecrated ground";
   const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
     ENTRIES[slug].strength?.[theStage]?.(),
   );

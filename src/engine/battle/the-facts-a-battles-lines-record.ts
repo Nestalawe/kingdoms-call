@@ -767,6 +767,8 @@ export type TheFactOfOneOfABattlesSentences =
       siegecraft: number;
     }
   | { kind: "the defender's host defends ground held justly"; defName: ASideOfABattle }
+  /** B-09d: Holy defence, a Divine realm's host defending its consecrated province (R-284). */
+  | { kind: "the defender's host defends holy ground"; defName: ASideOfABattle }
   /** B-09c2 item 11: a host of a Good realm or of its ally defends the other's province. */
   | { kind: "the defender's host defends its ally's ground"; defName: ASideOfABattle; provName: string }
   | { kind: "the attacker's host fights a just war"; atkName: ASideOfABattle }
@@ -1056,6 +1058,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the attacker is cut down before the lines join, and the eldest captain takes command'; cName: string }
   | { kind: "the attacker's Tactical command does not apply at sea"; cName: ASideOfABattle }
   | { kind: 'the defenders of a province defend ground held justly'; provName: string }
+  /** B-09d: Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
+  | { kind: 'the defenders of a province defend holy ground'; provName: string }
   | { kind: 'the defenders fight on home soil' }
   | {
       kind: 'the attacker casts a spell before the battle against the defenders';
@@ -1537,6 +1541,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker fights to win back his realm's capital": "the fight's",
   "the attacker's siegecraft wears down the defenders' fortifications": "the fight's",
   "the defender's host defends ground held justly": "the fight's",
+  "the defender's host defends holy ground": "the fight's",
   "the defender's host defends its ally's ground": "the fight's",
   "the attacker's host fights a just war": "the fight's",
   "the defender's host fights a just war": "the fight's",
@@ -1632,6 +1637,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker is cut down before the lines join, and the eldest captain takes command': "the fight's",
   "the attacker's Tactical command does not apply at sea": "the fight's",
   'the defenders of a province defend ground held justly': "the fight's",
+  'the defenders of a province defend holy ground': "the fight's",
   'the defenders fight on home soil': "the fight's",
   'the attacker casts a spell before the battle against the defenders': "the fight's",
   "a fireball engulfs the defenders' strongest units": "the fight's",
@@ -1769,6 +1775,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker fights to win back his realm's capital": 'k',
   "the attacker's siegecraft wears down the defenders' fortifications": 'd',
   "the defender's host defends ground held justly": 'k',
+  "the defender's host defends holy ground": 'k',
   "the defender's host defends its ally's ground": 'k',
   "the attacker's host fights a just war": 'k',
   "the defender's host fights a just war": 'k',
@@ -1865,6 +1872,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker is cut down before the lines join, and the eldest captain takes command': 'k',
   "the attacker's Tactical command does not apply at sea": 'd',
   'the defenders of a province defend ground held justly': 'k',
+  'the defenders of a province defend holy ground': 'k',
   'the defenders fight on home soil': 'k',
   'the attacker casts a spell before the battle against the defenders': 'k',
   "a fireball engulfs the defenders' strongest units": 'd',

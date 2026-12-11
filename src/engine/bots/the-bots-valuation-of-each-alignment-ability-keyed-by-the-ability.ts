@@ -55,6 +55,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'neutral-trade': THE_TURN_APPLIES_IT,
   'consecrated-ground-tax': THE_TURN_APPLIES_IT,
   'blessed-levies': THE_TURN_APPLIES_IT,
+  'holy-defence': NOT_VALUED_YET,
   'smite-the-unholy': NOT_VALUED_YET,
   'zeal-of-a-divine-realm': NOT_VALUED_YET,
   'zeal-of-a-good-realm': NOT_VALUED_YET,

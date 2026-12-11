@@ -83,6 +83,12 @@ function theStrengthDefendingTheAllysLand(): string {
   );
 }
 
+/** The strength a Divine realm's defenders of its consecrated ground fight at (B-09d's Holy defence, R-284): its row's
+ *  factor, as the lines write it after "×". */
+function theStrengthOfHolyDefence(): string {
+  return String(ALIGNMENT_ABILITIES['holy-defence'].theNumbers.theStrengthDefending.value);
+}
+
 /** The strength a Good realm's host fights at in a just war (B-09c2 item 13, R-279): its row's factor, as the lines
  *  write it after "×". */
 function theStrengthInAJustWar(): string {
@@ -1058,6 +1064,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siegecraft wears down the defenders' fortifications (province bonus −${fact.siegecraft.toFixed(2)}).`;
     case "the defender's host defends ground held justly":
       return `🛡 Shield of the Realm — ${theLabelOfASide(fact.defName)}'s host defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
+    case "the defender's host defends holy ground":
+      return `✨ Holy defence — ${theLabelOfASide(fact.defName)}'s host defends its realm's consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
     case "the defender's host defends its ally's ground":
       return `🛡 ${theLabelOfASide(fact.defName)}'s host stands in the defence of ${fact.provName}, its ally's ground (×${theStrengthDefendingTheAllysLand()} defence).`;
     case "the attacker's host fights a just war":
@@ -1257,6 +1265,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `📊 ${theLabelOfASide(fact.cName)}'s Tactical command does not apply in sea terrain.`;
     case 'the defenders of a province defend ground held justly':
       return `🛡 Shield of the Realm — the defenders of ${fact.provName} hold their realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
+    case 'the defenders of a province defend holy ground':
+      return `✨ Holy defence — the defenders of ${fact.provName} hold their realm's consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
     case 'the defenders fight on home soil':
       return `The defenders fight on home soil, gaining an additional ×1.2 bonus.`;
     case 'the attacker casts a spell before the battle against the defenders':

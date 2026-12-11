@@ -529,6 +529,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'neutral-trade': { theShareOfTheProvincesIncome: 20 },
     'consecrated-ground-tax': { theShareMoreTax: 30 },
     'blessed-levies': { theGrade: 'Veteran' },
+    'holy-defence': { theStrengthDefending: 1.5 },
     'smite-the-unholy': { theStrengthAgainstEvil: 1.5, theStrengthAgainstUndead: 1.75 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
