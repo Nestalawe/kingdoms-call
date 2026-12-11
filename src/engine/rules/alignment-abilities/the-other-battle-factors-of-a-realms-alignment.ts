@@ -1,5 +1,6 @@
 // The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2; consecrated
-// ground's weakening of an Undead or Evil attacker went in B-09d): Shield of the
+// ground's weakening of an Undead or Evil attacker went in B-09d; Smite the Unholy came, "strength: a realm's alignment
+// smites its foe"): Shield of the
 // Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
 // Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
 // ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
@@ -17,6 +18,17 @@ import {
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
+
+/** "strength: a realm's alignment smites its foe": Smite the Unholy (B-09d, R-290), its row's factor against a foe of an
+ *  Evil realm, its greater one against an Undead realm's; none against a foe of any other creed or of no realm. */
+export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
+  'smite-the-unholy': (facts) => {
+    const row = ALIGNMENT_ABILITIES['smite-the-unholy'];
+    const [theEvil, theUndead] = row.theCreedsItActsAgainst;
+    if (facts.theFoesAlignment === theUndead) return row.theNumbers.theStrengthAgainstUndead.value;
+    return facts.theFoesAlignment === theEvil ? row.theNumbers.theStrengthAgainstEvil.value : null;
+  },
+} satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment smites its foe"]>>;
 
 /** "strength: a sworn commander's vow strengthens his host attacking outside his realm's land": the Vow of the
  *  Banner's factor, for the commander who holds it (B-09b). */

@@ -156,6 +156,34 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Smite the Unholy (B-09d, R-290): a host or a garrison (R-164) of a Divine realm fights at a factor against the
+  // forces of an Evil realm, and at a greater one against an Undead realm's, attacking or defending; "Evil forces" are
+  // the forces of a realm of that creed (a neutral guard has none). Among the side's whole-force factors, multiplied
+  // with the others (R-258). "strength: a realm's
+  // alignment smites its foe"
+  'smite-the-unholy': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theCreedsItActsAgainst: ['Evil', 'Undead'],
+    theNumbers: {
+      theStrengthAgainstEvil: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fight at {N} against the forces of an Evil realm',
+        inTheIntrosTable: '{N} against Evil',
+        inTheReportsSummary: 'fight at {N} against the forces of an Evil realm',
+        inTheJoinForm: '{N} against Evil',
+      },
+      theStrengthAgainstUndead: {
+        value: 1.75,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'and at {N} against an Undead realm',
+        inTheIntrosTable: '{N} against Undead',
+        inTheReportsSummary: 'and at {N} against an Undead realm',
+        inTheJoinForm: '{N} against Undead',
+      },
+    },
+  },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
   // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A

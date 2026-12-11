@@ -312,6 +312,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'blessed-levies': byAFact('a hero recruits companies', (fact, line) =>
     fact.blessedLevies > 0 ? theRealmOfALinesActor(line) : [],
   ),
+  // a Divine side's line in a battle against an Evil or Undead realm's forces (the garrison's: the defenders')
+  'smite-the-unholy': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host smites the unholy", realm: 'its actor' },
+      { kind: "the defender's host smites the unholy", realm: 'each realm it names but its actor' },
+      { kind: "a realm's garrison smites the unholy", realm: 'each realm it names but its actor' },
+    ],
+  },
   'zeal-of-a-divine-realm': THE_ZEAL_LINES,
   'zeal-of-a-good-realm': THE_ZEAL_LINES,
   'zeal-of-a-druidic-realm': THE_ZEAL_LINES,

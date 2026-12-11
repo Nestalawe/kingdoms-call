@@ -18,6 +18,7 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
+  theFactorARealmsAlignmentSmitesItsFoeBy,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
@@ -152,6 +153,33 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   if (_atkJustWar !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
   const _defJustWar = theJustWarOf(def.player, atk.player);
   if (_defJustWar !== null) narrate(narrative, { kind: "the defender's host fights a just war", defName: defSide });
+  // DIVINE — Smite the Unholy (B-09d, R-290): each side's host whose realm's alignment holds it fights the harder against
+  // the forces of a realm of the creeds it smites (the alignment abilities' registry's runner: the best one),
+  // among its whole-force factors (R-258). A side of no realm has no creed.
+  const theCreedOf = (theRealm: number | null | undefined) =>
+    theRealm == null ? null : (G.players[theRealm]?.alignment ?? null);
+  const theSmitingOf = (theRealm: number | null | undefined, theFoe: number | null | undefined) =>
+    theRealm == null
+      ? null
+      : theFactorARealmsAlignmentSmitesItsFoeBy(G.players[theRealm]?.alignment, {
+          theFoesAlignment: theCreedOf(theFoe),
+        });
+  const _atkSmite = theSmitingOf(atk.player, def.player);
+  if (_atkSmite !== null)
+    narrate(narrative, {
+      kind: "the attacker's host smites the unholy",
+      atkName: atkSide,
+      theFoesCreed: theCreedOf(def.player) ?? '',
+      theFactor: _atkSmite.theFactor,
+    });
+  const _defSmite = theSmitingOf(def.player, atk.player);
+  if (_defSmite !== null)
+    narrate(narrative, {
+      kind: "the defender's host smites the unholy",
+      defName: defSide,
+      theFoesCreed: theCreedOf(atk.player) ?? '',
+      theFactor: _defSmite.theFactor,
+    });
   // Post-multiplier base strengths — every battle-level multiplier folded in, BEFORE the dice.
   // BUG FIX: the defender's Tactical bonus was applied TWICE — once per-unit inside pvpArmStr
   // (already folded into defRaw, exactly like the attacker's) and AGAIN as an explicit
@@ -166,6 +194,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'duel-morale', m: atkMorale },
     { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
     { reason: 'a-just-war', m: _atkJustWar ?? 1 },
+    { reason: 'smite-the-unholy', m: _atkSmite?.theFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
     { reason: 'orders', m: atkOrd },
     { reason: 'home-ground', m: atkHomeBonusP },
@@ -178,6 +207,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrd },
     { reason: 'a-just-war', m: _defJustWar ?? 1 },
+    { reason: 'smite-the-unholy', m: _defSmite?.theFactor ?? 1 },
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};

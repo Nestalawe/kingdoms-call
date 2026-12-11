@@ -19,6 +19,7 @@ import { kcRng } from '../../rng.ts';
 import {
   theChanceOfZealARealmsAlignmentGivesASide,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
+  theFactorARealmsAlignmentSmitesItsFoeBy,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
@@ -435,6 +436,32 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       ? theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy(G.players[c.player]?.alignment)
       : null;
   if (_atkJustWarNPC !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
+  // DIVINE — Smite the Unholy (B-09d, R-290): the attacker's host against the owner's garrison, and a realm's garrison
+  // (R-164) against the attacker's host, each whose realm's alignment holds it, against a realm of a creed it smites
+  // (the alignment abilities' registry's runner: the best one). A neutral guard has no realm, so no creed.
+  const _theOwnersCreed = prov.owner == null ? null : (G.players[prov.owner]?.alignment ?? null);
+  const _theAttackersCreed = c.player == null ? null : (G.players[c.player]?.alignment ?? null);
+  const _atkSmiteNPC =
+    c.player == null || !theRealmOfTheGarrison
+      ? null
+      : theFactorARealmsAlignmentSmitesItsFoeBy(_theAttackersCreed, { theFoesAlignment: _theOwnersCreed });
+  if (_atkSmiteNPC !== null)
+    narrate(narrative, {
+      kind: "the attacker's host smites the unholy",
+      atkName: atkSide,
+      theFoesCreed: _theOwnersCreed ?? '',
+      theFactor: _atkSmiteNPC.theFactor,
+    });
+  const _defSmiteNPC = theRealmOfTheGarrison
+    ? theFactorARealmsAlignmentSmitesItsFoeBy(theRealmOfTheGarrison.alignment, { theFoesAlignment: _theAttackersCreed })
+    : null;
+  if (_defSmiteNPC !== null)
+    narrate(narrative, {
+      kind: "a realm's garrison smites the unholy",
+      provName: prov.name,
+      theFoesCreed: _theAttackersCreed ?? '',
+      theFactor: _defSmiteNPC.theFactor,
+    });
   // Post-multiplier base strengths — every battle-level multiplier (fanaticism, discoveries,
   // morale, home/defensive bonus, illusory, consecrate) folded in, BEFORE the dice.
   // 2026-09-24 (Toby): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
@@ -447,6 +474,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'discoveries', m: finalAtkMod },
     { reason: 'the-vow-of-the-banner', m: _vowFactorNPC ?? 1 },
     { reason: 'a-just-war', m: _atkJustWarNPC ?? 1 },
+    { reason: 'smite-the-unholy', m: _atkSmiteNPC?.theFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
   ];
   const _nDefFM: AForceWideModifierOfASide[] = [
@@ -456,6 +484,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'discoveries', m: defDiscBonus },
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrdN },
+    { reason: 'smite-the-unholy', m: _defSmiteNPC?.theFactor ?? 1 },
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};

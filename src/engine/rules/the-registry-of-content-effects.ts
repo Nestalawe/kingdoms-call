@@ -1887,6 +1887,12 @@ export interface AResearchARealmsAlignmentMayHelp {
   readonly theSageLevel: number;
 }
 
+/** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy). */
+export interface AFoeAsARealmsAlignmentWeighsIt {
+  /** The alignment of the foe's realm, or null for a foe of no realm (a neutral guard: R-290). */
+  readonly theFoesAlignment: string | null;
+}
+
 /** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */
 export interface ARecruitAsARealmsAlignmentWeighsIt {
   /** The company's type, as the order names it. */
@@ -2249,6 +2255,10 @@ export interface TheStagesOfEachHookPoint {
      *  while that war lasts, when its realm's alignment holds it (both battles, among each side's whole-force factors;
      *  the alignment abilities' registry, B-09c2 item 13, R-279). */
     readonly "a realm's alignment strengthens its host in a just war": () => number;
+    /** The factor an ability of a side's realm's alignment strengthens its whole force by against the foe it meets, or
+     *  null when it gives none; the runner takes the best, never a product (both battles, each side among its
+     *  whole-force factors: the alignment abilities' registry, B-09d's Smite the Unholy). */
+    readonly "a realm's alignment smites its foe": (facts: AFoeAsARealmsAlignmentWeighsIt) => number | null;
     /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
      *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
      *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */

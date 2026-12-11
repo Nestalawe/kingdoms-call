@@ -243,6 +243,7 @@ export type AForceWideModifierInTheLadder =
   | 'discoveries'
   | 'the-vow-of-the-banner'
   | 'a-just-war'
+  | 'smite-the-unholy'
   | 'defenders-position'
   | 'home'
   | 'duel-morale'
@@ -770,6 +771,11 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the defender's host defends its ally's ground"; defName: ASideOfABattle; provName: string }
   | { kind: "the attacker's host fights a just war"; atkName: ASideOfABattle }
   | { kind: "the defender's host fights a just war"; defName: ASideOfABattle }
+  /** B-09d: Smite the Unholy, a Divine realm's host or garrison against the forces of an Evil or Undead realm (R-290):
+   *  the foe's creed and the factor. */
+  | { kind: "the attacker's host smites the unholy"; atkName: ASideOfABattle; theFoesCreed: string; theFactor: number }
+  | { kind: "the defender's host smites the unholy"; defName: ASideOfABattle; theFoesCreed: string; theFactor: number }
+  | { kind: "a realm's garrison smites the unholy"; provName: string; theFoesCreed: string; theFactor: number }
   /** Fellowship of the Table (B-09c1, R-267): the companions beside a side's commander add these levels to the Tactical
    *  he fights with (his Tactical in the battle less his Tactical anywhere else). */
   | { kind: "the attacker's companions stand beside him"; atkName: ASideOfABattle; levels: number }
@@ -1534,6 +1540,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's host defends its ally's ground": "the fight's",
   "the attacker's host fights a just war": "the fight's",
   "the defender's host fights a just war": "the fight's",
+  "the attacker's host smites the unholy": "the fight's",
+  "the defender's host smites the unholy": "the fight's",
+  "a realm's garrison smites the unholy": "the fight's",
   "the attacker's companions stand beside him": "the fight's",
   "the defender's companions stand beside him": "the fight's",
   "the defender's realm holds its own ground the harder": "the fight's",
@@ -1763,6 +1772,9 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's host defends its ally's ground": 'k',
   "the attacker's host fights a just war": 'k',
   "the defender's host fights a just war": 'k',
+  "the attacker's host smites the unholy": 'k',
+  "the defender's host smites the unholy": 'k',
+  "a realm's garrison smites the unholy": 'k',
   "the attacker's companions stand beside him": 'k',
   "the defender's companions stand beside him": 'k',
   "the defender's realm holds its own ground the harder": 'd',
