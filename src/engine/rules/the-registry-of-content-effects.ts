@@ -1921,6 +1921,8 @@ export interface AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim {
 export interface TheHolyWrathAHeroBearsAgainstHisFoe {
   readonly theMeleeLevelsMore: number;
   readonly theShareOfHarmMore: number;
+  /** The factor each of his melee blows is multiplied by: 1 and that share (R-298). */
+  readonly theFactorOfHisBlows: number;
 }
 
 /** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */

@@ -225,9 +225,9 @@ export function pcMeleeDamage(attacker: AFighterAsHisBlowIsRead, defender: unkno
   // the items' registry's since plan P1-19ak: "personalCombat: a blow's damage: his bonus"
   const _riderBonus = theDamageAStrikersRiderAddsToHisBlow(attacker);
   if (_riderBonus) dmg += _riderBonus; // guardian passive (Brute Strength, Savage Jaws…)
-  // Holy wrath (B-09e, R-298): the whole blow a share more, rounded up, before every ward and the half cap (pcTakeHit)
-  const theShare = attacker.theShareOfHarmHisHolyWrathAdds ?? 0;
-  if (theShare > 0) dmg = Math.ceil((dmg * (100 + theShare)) / 100);
+  // Holy wrath (B-09e, R-298): the whole blow by its factor, rounded up, before every ward and the half cap (pcTakeHit)
+  const theFactor = attacker.theFactorHisHolyWrathMultipliesHisBlowsBy;
+  if (theFactor !== undefined) dmg = Math.ceil(dmg * theFactor);
   return dmg;
 }
 // Which damage channel a hit belongs to, so a monster's vulnerabilities/resistances

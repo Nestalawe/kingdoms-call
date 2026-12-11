@@ -159,7 +159,7 @@ test("the runner: only the Divine realm's row fills its hero with wrath, and onl
         `${String(a)}, ${String(isTheFoesRealmOneHisRealmCrusadesAgainst)}`,
       ).toEqual(
         a === 'Divine' && isTheFoesRealmOneHisRealmCrusadesAgainst
-          ? { theMeleeLevelsMore: 2, theShareOfHarmMore: 25 }
+          ? { theMeleeLevelsMore: 2, theShareOfHarmMore: 25, theFactorOfHisBlows: 1.25 }
           : null,
       );
 });

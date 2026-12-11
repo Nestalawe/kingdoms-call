@@ -419,7 +419,7 @@ export function eachHeroTakesUpHisHolyWrath(
     const theMeleeBefore = me.melee;
     me.melee = pcSkillCap(me.melee + theWrath.theMeleeLevelsMore);
     me.meleeRaw = Math.max(me.meleeRaw ?? 0, me.melee);
-    me.theShareOfHarmHisHolyWrathAdds = theWrath.theShareOfHarmMore;
+    me.theFactorHisHolyWrathMultipliesHisBlowsBy = theWrath.theFactorOfHisBlows;
     lines.push({
       kind: 'holy wrath fills a hero for the fight',
       heroName: me.name,

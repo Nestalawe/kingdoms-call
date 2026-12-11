@@ -33,6 +33,7 @@ export const A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE =
       ? {
           theMeleeLevelsMore: HOLY_WRATH.theMeleeLevelsHigher.value,
           theShareOfHarmMore: HOLY_WRATH.theShareOfHarmMore.value,
+          theFactorOfHisBlows: (100 + HOLY_WRATH.theShareOfHarmMore.value) / 100,
         }
       : null,
 } satisfies Partial<
