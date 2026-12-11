@@ -1,5 +1,6 @@
 // A Divine realm on crusade holds its holy ground (B-09d): Proclaim Crusade, a crusade's ×1.5, Holy defence and End
-// Crusade, and its heroes hunt the foe's and fight them (B-09e: the Hounds of God, Holy wrath), which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
+// Crusade, and its heroes hunt the foe's and fight them, and the dead of its holy ground are laid to rest (B-09e: the Hounds of God, Holy wrath, the Last
+// Rites), which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
 // realm, where Smite the Unholy's factor is the better and counts alone, R-285; they end a crusade only when they can't
 // pay it), staged so they can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists each as shown by this scenario, by its name.
@@ -45,6 +46,7 @@ export const THE_FIGURES = {
   'end-crusade': `${ABILITY_USED}end-crusade`,
   'hounds-of-god': `${ABILITY_USED}hounds-of-god`,
   'holy-wrath': `${ABILITY_USED}holy-wrath`,
+  'the-last-rites': `${ABILITY_USED}the-last-rites`,
 } as const;
 
 // The kinds of each one's lines, from the count's own rule (a scenario has only the stored GM log, whose lines keep
@@ -56,6 +58,7 @@ const THE_KINDS: Readonly<Record<keyof typeof THE_FIGURES, ReadonlySet<unknown>>
   'end-crusade': new Set(HOW['end-crusade'].takesEffectIn.map((l) => l.kind)),
   'hounds-of-god': new Set(HOW['hounds-of-god'].lines.map((l) => l.kind)),
   'holy-wrath': new Set([HOW['holy-wrath'].kind]),
+  'the-last-rites': new Set(HOW['the-last-rites'].lines.map((l) => l.kind)),
 };
 
 const FIGHTS = 8;
@@ -104,6 +107,7 @@ const scenario: Scenario = {
     { figure: THE_FIGURES['end-crusade'], in: 'every run', what: 'the Divine king ends the crusade' },
     { figure: THE_FIGURES['hounds-of-god'], in: 'every run', what: 'its heroes run the foe’s heroes down' },
     { figure: THE_FIGURES['holy-wrath'], in: 'every run', what: 'its heroes fight the foe’s in holy wrath' },
+    { figure: THE_FIGURES['the-last-rites'], in: 'every run', what: 'the dead of its holy ground leave no grave' },
   ],
   async play(sc) {
     const turn = await sc.turn<TheWorld, Staged>({

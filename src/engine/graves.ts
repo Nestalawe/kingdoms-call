@@ -8,6 +8,8 @@ import { armyUnitName } from './dice-and-army-names.ts';
 import { noteServedRealm } from './heroes/charms-and-neutrals.ts';
 import { whatARealmsDiscoveriesAddToAFallenUnitsFlightHome } from './rules/the-registry-of-discovery-effects.ts';
 import { theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany } from './rules/the-registry-of-the-race-gifts.ts';
+import { doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest } from './rules/the-registry-of-alignment-abilities.ts';
+import { provinceConsecrated } from './world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import type { Army, Character, Grave, Realm } from '../schemas/saved-game-state.ts';
 import type { ElvenEscape } from './turn/context.ts';
 
@@ -313,6 +315,32 @@ export function recordHeroGrave(
   });
 }
 
+/** The Last Rites of a battle (B-09e, R-299): whether they are said over its dead, decided as it begins (the field
+ *  was the consecrated ground of a realm whose alignment lays its dead to rest), and the companies laid to rest so far,
+ *  which recordBattleGraves counts, so the battle's line can name them. */
+export interface TheLastRitesOfABattle {
+  readonly areSaid: boolean;
+  theCompaniesLaidToRest: number;
+}
+
+/** The Last Rites of a battle on `prov`, decided as it begins (each battle's set-up, B-09e, R-299): said if the field
+ *  is its owner's consecrated ground and the owner's alignment lays such dead to rest (the alignment abilities'
+ *  registry); none laid to rest yet. A capture later in the turn can't change it. */
+export function theLastRitesOfABattleAsItBegins(
+  G: NonNullable<Parameters<typeof provinceConsecrated>[0]> & {
+    readonly players: readonly ({ readonly alignment?: string | null | undefined } | null | undefined)[];
+  },
+  prov: { readonly id: number; readonly owner?: number | null | undefined },
+): TheLastRitesOfABattle {
+  const theOwner = prov.owner == null ? null : G.players[prov.owner];
+  return {
+    areSaid: doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest(theOwner?.alignment, {
+      isTheFieldItsHolyGround: provinceConsecrated(G, prov),
+    }),
+    theCompaniesLaidToRest: 0,
+  };
+}
+
 export function recordBattleGraves(
   turnContext: {
     readonly G: { readonly players: readonly (ARealmAsAFallenUnitsFlightHomeReadsIt | null | undefined)[] };
@@ -321,12 +349,13 @@ export function recordBattleGraves(
   prov: AProvinceAsItsGravesAreLeft,
   killedArmies: readonly AUnitAsItsGraveIsRecorded[] | null | undefined,
   ownerPlayer?: number | null,
+  theLastRites?: TheLastRitesOfABattle | null,
 ) {
   const { G, _elvenEscapeQueue } = turnContext;
   if (!killedArmies?.length) return;
-  prov.battleGraves ??= [];
-  // the graves, the same list each push below fills
-  const graves = prov.battleGraves;
+  // the graves, the same list each push below fills; none where the Last Rites are said (R-299: the graves already
+  // there stay)
+  const graves = theLastRites?.areSaid ? null : (prov.battleGraves ??= []);
   // the owner's realm's race, whose gifts may send a fallen company home (Homeward Flight's row of the race gifts,
   // B-06af: its chance by the ground, 30 in desert or mountain, 60 in forest or jungle, 45 elsewhere)
   const theOwnersRace = ownerPlayer != null ? G.players[ownerPlayer]?.race : undefined;
@@ -367,6 +396,10 @@ export function recordBattleGraves(
         });
         return; // fled toward home — no grave left here
       }
+    }
+    if (graves === null) {
+      if (theLastRites) theLastRites.theCompaniesLaidToRest++;
+      return; // laid to rest on holy ground: no grave (the Last Rites)
     }
     graves.push({
       type: a.type,

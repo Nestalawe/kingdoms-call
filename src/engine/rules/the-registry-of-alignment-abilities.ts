@@ -49,6 +49,7 @@ import {
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
 import {
   A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD,
+  A_REALMS_ALIGNMENT_LAYS_THE_DEAD_OF_ITS_HOLY_GROUND_TO_REST,
   A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
 import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
@@ -78,6 +79,7 @@ import type {
   AResearchARealmsAlignmentMayHelp,
   AFoeAsARealmsAlignmentWeighsIt,
   AQuarryAsARealmsAlignmentWeighsHim,
+  ABattlesFieldAsARealmsAlignmentWeighsItsDead,
   AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,
   TheHolyWrathAHeroBearsAgainstHisFoe,
   ARecruitAsARealmsAlignmentWeighsIt,
@@ -142,6 +144,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     aHerosStanding: {
       "a realm's alignment lets its hero always catch his quarry":
         A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY['hounds-of-god'],
+    },
+  },
+  'the-last-rites': {
+    fate: {
+      "a realm's alignment lays the dead of its holy ground to rest":
+        A_REALMS_ALIGNMENT_LAYS_THE_DEAD_OF_ITS_HOLY_GROUND_TO_REST['the-last-rites'],
     },
   },
   'holy-wrath': {
@@ -471,6 +479,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment conquers by a doctrine": ['plunder-or-enslave'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
     "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
+    "a realm's alignment lays the dead of its holy ground to rest": ['the-last-rites'],
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
@@ -980,6 +989,20 @@ export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).some((slug) => ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? false);
+}
+
+/** The runner of "fate: a realm's alignment lays the dead of its holy ground to rest" (each battle's set-up, read by
+ *  recordBattleGraves: B-09e's Last Rites): whether an ability of the alignment of the realm that held the field as the
+ *  battle began lays every company killed there to rest, leaving no grave (R-299). A realm of none reads as its
+ *  constant. */
+export function doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest(
+  theAlignment: string | null | undefined,
+  facts: ABattlesFieldAsARealmsAlignmentWeighsItsDead,
+): boolean {
+  const theStage = "a realm's alignment lays the dead of its holy ground to rest";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentARealmReadsAs(theAlignment), FATE[theStage]).some(
+    (slug) => ENTRIES[slug].fate?.[theStage]?.(facts) ?? false,
+  );
 }
 
 /** The runner of "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe" (as a personal

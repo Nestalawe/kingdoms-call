@@ -224,6 +224,10 @@ export const ALIGNMENT_ABILITIES = {
   // (Invisibility, a quarry who left no track, his ranks and the king's rule still do). "aHerosStanding: a realm's
   // alignment lets its hero always catch his quarry"
   'hounds-of-god': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
+  // the Last Rites (B-09e, R-299): every company killed in a battle in a province that was a Divine realm's consecrated
+  // ground as the battle began leaves no grave, on either side; graves already there stay. "fate: a realm's alignment
+  // lays the dead of its holy ground to rest"
+  'the-last-rites': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   // Holy wrath (B-09e, R-295, R-297, R-298): in every fight between a hero serving a Divine realm and a hero of a realm it
   // crusades against (the duel before a battle too), his Melee counts levels higher, within its ceiling (R-261), and each
   // of his melee blows does a share more harm, rounded up, before the cap at half the target's most HP (R-248); arrows

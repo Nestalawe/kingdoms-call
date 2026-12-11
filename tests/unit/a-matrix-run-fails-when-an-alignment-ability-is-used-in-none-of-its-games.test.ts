@@ -182,11 +182,12 @@ describe("the check's list", () => {
     // left in none of set B's games; and a Good realm's zeal, which R-262 left to a zeal discovery alone; and R-275's
     // refusal of an alliance with an Evil or Undead realm, which the bots never seek (B-09c2 item 8); and a Divine
     // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
-    // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath (B-09e)
+    // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath, and its Last Rites (B-09e)
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'hounds-of-god', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+      { key: 'the-last-rites', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'holy-wrath', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'zeal-of-a-divine-realm', scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts' },
       { key: 'zeal-of-a-good-realm', scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts' },

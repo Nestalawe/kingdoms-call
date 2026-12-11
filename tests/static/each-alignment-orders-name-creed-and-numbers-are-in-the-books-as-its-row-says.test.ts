@@ -537,6 +537,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'smite-the-unholy': { theStrengthAgainstEvil: 1.5, theStrengthAgainstUndead: 1.75 },
     'a-divine-realms-hosts-on-crusade': { theStrengthOnCrusade: 1.5 },
     'hounds-of-god': {},
+    'the-last-rites': {},
     'holy-wrath': { theMeleeLevelsHigher: 2, theShareOfHarmMore: 25 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },

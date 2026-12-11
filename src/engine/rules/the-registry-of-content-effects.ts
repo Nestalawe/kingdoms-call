@@ -1902,6 +1902,13 @@ export interface AQuarryAsARealmsAlignmentWeighsHim {
   readonly isTheQuarrysRealmOneHisRealmCrusadesAgainst: boolean;
 }
 
+/** A battle's field as the alignment of the realm that held it when the battle began weighs its dead (B-09e's Last
+ *  Rites). */
+export interface ABattlesFieldAsARealmsAlignmentWeighsItsDead {
+  /** Whether the field was that realm's consecrated ground as the battle began (R-299). */
+  readonly isTheFieldItsHolyGround: boolean;
+}
+
 /** The hero a hero fights in a personal combat, as the alignment of the realm the hero serves weighs him (B-09e's Holy
  *  wrath). */
 export interface AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim {
@@ -2375,6 +2382,12 @@ export interface TheStagesOfEachHookPoint {
     /** The gold an ability of a victor's realm's alignment claims for each enemy unit destroyed, before the discoveries
      *  add theirs (bloodHarvest, both battles: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment claims gold for each foe destroyed": () => number;
+    /** Whether an ability of the alignment of the realm that held a battle's field as it began lays every company
+     *  killed there to rest, so none leaves a grave (R-299); the runner asks whether any does (each battle's set-up:
+     *  recordBattleGraves reads its answer, the alignment abilities' registry, B-09e's Last Rites). */
+    readonly "a realm's alignment lays the dead of its holy ground to rest": (
+      facts: ABattlesFieldAsARealmsAlignmentWeighsItsDead,
+    ) => boolean;
     /** The Victor's Choice an ability of a victorious commander's realm's alignment gives him, or nothing (nothing to
      *  act on): both battles, once both sides' fates are rolled and before the graves (the alignment abilities'
      *  registry, B-09b). */

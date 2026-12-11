@@ -1066,6 +1066,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the defenders of a province defend ground held justly'; provName: string }
   /** B-09d: Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
   | { kind: 'the defenders of a province defend holy ground'; provName: string }
+  /** B-09e: the Last Rites, the companies killed in a battle on a Divine realm's holy ground laid to rest (R-299). */
+  | { kind: 'the Last Rites lay the dead of a battle to rest'; provName: string; theCompanies: number }
   | { kind: 'the defenders fight on home soil' }
   | {
       kind: 'the attacker casts a spell before the battle against the defenders';
@@ -1647,6 +1649,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's Tactical command does not apply at sea": "the fight's",
   'the defenders of a province defend ground held justly': "the fight's",
   'the defenders of a province defend holy ground': "the fight's",
+  'the Last Rites lay the dead of a battle to rest': "the fight's",
   'the defenders fight on home soil': "the fight's",
   'the attacker casts a spell before the battle against the defenders': "the fight's",
   "a fireball engulfs the defenders' strongest units": "the fight's",
@@ -1885,6 +1888,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's Tactical command does not apply at sea": 'd',
   'the defenders of a province defend ground held justly': 'k',
   'the defenders of a province defend holy ground': 'k',
+  'the Last Rites lay the dead of a battle to rest': 'k',
   'the defenders fight on home soil': 'k',
   'the attacker casts a spell before the battle against the defenders': 'k',
   "a fireball engulfs the defenders' strongest units": 'd',

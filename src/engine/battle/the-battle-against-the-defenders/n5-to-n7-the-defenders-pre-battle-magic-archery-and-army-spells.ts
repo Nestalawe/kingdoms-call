@@ -540,7 +540,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     theBattlesState._npcSunkLost += lost.filter(
       (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
     ).length; // 2026-09-23d: spliced out below, so counted here for defLost
-    recordBattleGraves(turnContext, prov, lost);
+    recordBattleGraves(turnContext, prov, lost, null, theSetUp.theLastRites);
     // (a gap in the list has thrown in the test above, so each is a unit here)
     for (let i = defenders.length - 1; i >= 0; i--) if (defenders[i]?._sunk) defenders.splice(i, 1);
     if (defHero)
@@ -556,7 +556,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     theBattlesState._npcAtkSunkLost += lost.filter(
       (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
     ).length; // spliced out below, so counted here for atkLost
-    recordBattleGraves(turnContext, prov, lost, c.player); // the attacker's Elven hull may escape home
+    recordBattleGraves(turnContext, prov, lost, c.player, theSetUp.theLastRites); // the attacker's Elven hull may escape home
     // (`armies` is his host's own list, c.armies: spliced in place, it leaves his host)
     for (let i = armies.length - 1; i >= 0; i--) if (armies[i]?._sunk) armies.splice(i, 1);
   }

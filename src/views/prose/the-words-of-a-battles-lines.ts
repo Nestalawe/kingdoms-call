@@ -1274,6 +1274,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🛡 Shield of the Realm — the defenders of ${fact.provName} hold their realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case 'the defenders of a province defend holy ground':
       return `✨ Holy defence — the defenders of ${fact.provName} hold their realm's consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
+    case 'the Last Rites lay the dead of a battle to rest':
+      return `✨ The Last Rites — ${fact.theCompanies === 1 ? 'the company' : `the ${String(fact.theCompanies)} companies`} that fell on the holy ground of ${fact.provName} ${fact.theCompanies === 1 ? 'is' : 'are'} laid to rest, and leave${fact.theCompanies === 1 ? 's' : ''} no grave.`;
     case 'the defenders fight on home soil':
       return `The defenders fight on home soil, gaining an additional ×1.2 bonus.`;
     case 'the attacker casts a spell before the battle against the defenders':
