@@ -65,6 +65,8 @@ type AHeroAsHisGraveRecordsHim = { readonly isKing?: boolean | undefined } & Pic
   | 'location'
   | '_servedRealms'
   | '_releasedBy'
+  | '_charmTempControl'
+  | '_charmOriginalPlayer'
 >;
 /** A unit as a battle's graves record it: the battle's unit, and the marks that keep it from a grave (summoned or bound,
  *  R-254; fled home already) or that its flight home carries. */
@@ -283,10 +285,14 @@ export function recordHeroGrave(
   G.heroGraveyard ??= [];
   // Don't double-record
   if (G.heroGraveyard.find((h) => h.id === hero.id)) return;
+  // his own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's (B-09d item 10), so the
+  // charmer neither buries nor raises him and is not among the realms he served
+  const hisOwnRealm =
+    hero._charmTempControl && hero._charmOriginalPlayer != null ? hero._charmOriginalPlayer : hero.player;
   G.heroGraveyard.push({
     id: hero.id,
     name: hero.name.replace(' (wandering)', ''),
-    player: hero.player,
+    player: hisOwnRealm,
     race: hero.race,
     alignment: hero.alignment,
     temper: hero.temper,
@@ -300,7 +306,7 @@ export function recordHeroGrave(
     // every realm this hero ever served (see noteServedRealm) — Resurrect refuses a body that
     // served another realm.
     served: (() => {
-      if (hero.player != null) noteServedRealm(hero, hero.player);
+      if (hisOwnRealm != null) noteServedRealm(hero, hisOwnRealm);
       return Array.isArray(hero._servedRealms) ? hero._servedRealms.slice() : [];
     })(),
     _releasedBy: hero._releasedBy ?? null,
