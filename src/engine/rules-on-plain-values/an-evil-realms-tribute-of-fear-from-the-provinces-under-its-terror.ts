@@ -11,19 +11,22 @@ const theRow = () => ALIGNMENT_ABILITIES['tribute-of-fear'];
 export const doesARealmOfThisAlignmentTakeTheTributeOfFear = (theAlignment: unknown): boolean =>
   theAlignment === theRow().alignment;
 
-/** A province as the tribute reads it: its stacks of Terror, the realm whose Terror it is, and its holder (none: no
- *  realm holds it). */
+/** A province as the tribute reads it: its id, its stacks of Terror, the realm whose Terror it is, and its holder
+ *  (none: no realm holds it). */
 export interface AProvinceAsTheTributeOfFearReadsIt {
+  readonly id: number;
   readonly _terrorStacks?: number | null | undefined;
   readonly _terrorisedBy?: number | null | undefined;
   readonly owner?: number | null | undefined;
 }
 
-/** What a holder owes the realm: its gold, for its provinces. */
+/** What a holder owes the realm: its gold, for its provinces (their ids, in the world's order: R-316 tells the holder
+ *  which they are). */
 export interface WhatAHolderOwesTheTributeOfFear {
   readonly theHolder: number;
   readonly theGold: number;
   readonly theProvinces: number;
+  readonly theProvinceIds: readonly number[];
 }
 
 /** The tribute the realm `theRealm` takes: the gold it gains, the provinces that pay it, and what each holder owes, in
@@ -43,8 +46,13 @@ export function theTributeOfFearARealmTakes(
     theGold: theGoldEach * thoseThatPay.length,
     theProvincesThatPay: thoseThatPay.length,
     whatEachHolderOwes: theHolders.map((theHolder) => {
-      const theirs = thoseThatPay.filter((pv) => pv.owner === theHolder).length;
-      return { theHolder, theGold: theGoldEach * theirs, theProvinces: theirs };
+      const theirs = thoseThatPay.filter((pv) => pv.owner === theHolder).map((pv) => pv.id);
+      return {
+        theHolder,
+        theGold: theGoldEach * theirs.length,
+        theProvinces: theirs.length,
+        theProvinceIds: theirs,
+      };
     }),
   };
 }

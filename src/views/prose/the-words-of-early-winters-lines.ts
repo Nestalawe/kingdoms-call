@@ -61,7 +61,8 @@ export function theWordsOfAnEarlyWintersLine(fact: TheFactOfAnEarlyWintersLine):
     case 'a realm takes its tribute of fear':
       return `💀 Tribute of Fear: ${String(fact.provinces)} province${fact.provinces === 1 ? '' : 's'} under ${fact.realmName}'s Terror ${fact.provinces === 1 ? 'pays' : 'pay'} ${String(fact.gold)}g.`;
     case 'a realm pays a tribute of fear':
-      return `💀 ${fact.realmName} pays ${fact.evilRealmName} ${String(fact.gold)}g in Tribute of Fear for ${String(fact.provinces)} province${fact.provinces === 1 ? '' : 's'} under its Terror.`;
+      // R-316: the paying realm is told which of its provinces lie under the Terror
+      return `💀 ${fact.realmName} pays ${fact.evilRealmName} ${String(fact.gold)}g in Tribute of Fear for its ${fact.provinces === 1 ? 'province' : `${String(fact.provinces)} provinces`} under its Terror: ${fact.provinceNames.join(', ')}.`;
     case 'the wages are reckoned':
       return '═ Army wages & hero wages ═';
     case 'a realm has no wages to pay':

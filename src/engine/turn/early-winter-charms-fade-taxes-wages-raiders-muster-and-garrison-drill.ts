@@ -380,6 +380,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
           realmName: q.name,
           evilRealmName: p.name,
           provinces: owed.theProvinces,
+          // R-316: the holder is told which of its provinces lie under the Terror
+          provinceNames: owed.theProvinceIds.map((id) => G.world.provinces[id]?.name ?? ''),
           gold: thePaid,
         },
         audience: { actor: q.id, realms: [q.id] },

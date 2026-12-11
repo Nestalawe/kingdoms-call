@@ -1203,6 +1203,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       : theTributeOfFearARealmTakes(
           playerIndex,
           view.provinces.map((pv) => ({
+            id: pv.id,
             _terrorStacks: pv.terror?._terrorStacks,
             _terrorisedBy: pv.terror?._terrorisedBy,
             owner: pv.seen.owned ? playerIndex : null,

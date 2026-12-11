@@ -93,6 +93,8 @@ export type TheFactOfAnEarlyWintersLine =
       /** The Evil realm's name, as the world holds it. */
       evilRealmName: string;
       provinces: number;
+      /** R-316: the names of the paying realm's provinces under the Terror, as the world holds them. */
+      provinceNames: string[];
       gold: number;
     }
   | {

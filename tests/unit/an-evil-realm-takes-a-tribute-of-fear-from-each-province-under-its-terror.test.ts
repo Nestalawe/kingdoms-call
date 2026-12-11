@@ -2,7 +2,8 @@
 // each province its Terror grips that another realm holds costs its holder 1g (never below 0) and pays it to the Evil
 // realm, which gains the 1g even when the holder's treasury is empty; a province no realm holds gives the Evil realm 1g
 // from nowhere. The realm's own provinces never pay, nor a province under another realm's Terror; a realm of another
-// creed takes none. The Evil realm's report forecasts its tribute in its tax income, as a line of its own.
+// creed takes none. The paying realm's line names its provinces under the Terror (R-316). The Evil realm's report
+// forecasts its tribute in its tax income, as a line of its own.
 // The rule on plain values (theTributeOfFearARealmTakes, theTributeAHolderPays) called directly; then Early Winter
 // called on a turn's context made in the test, on a world of four bot realms made by the engine from a fixed seed, and
 // the report built from the realm's view (buildTurnReport, playerView).
@@ -23,6 +24,7 @@ import {
 } from '../../src/engine/rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
+import { theWordsOfAnEarlyWintersLine } from '../../src/views/prose/the-words-of-early-winters-lines.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
@@ -39,18 +41,18 @@ afterAll(() => {
 describe('the tribute on plain values', () => {
   test("Grimholt (realm 0) takes 1g from each province its Terror grips but its own: two of Fernwick's and one unclaimed", () => {
     const theTribute = theTributeOfFearARealmTakes(0, [
-      { _terrorStacks: 2, _terrorisedBy: 0, owner: 1 },
-      { _terrorStacks: 1, _terrorisedBy: 0, owner: 1 },
-      { _terrorStacks: 3, _terrorisedBy: 0, owner: null },
+      { id: 0, _terrorStacks: 2, _terrorisedBy: 0, owner: 1 },
+      { id: 1, _terrorStacks: 1, _terrorisedBy: 0, owner: 1 },
+      { id: 2, _terrorStacks: 3, _terrorisedBy: 0, owner: null },
       // another Evil realm's Terror, Grimholt's own province (an older save's), no stacks left: none pays
-      { _terrorStacks: 1, _terrorisedBy: 3, owner: 2 },
-      { _terrorStacks: 1, _terrorisedBy: 0, owner: 0 },
-      { _terrorStacks: 0, _terrorisedBy: 0, owner: 2 },
+      { id: 3, _terrorStacks: 1, _terrorisedBy: 3, owner: 2 },
+      { id: 4, _terrorStacks: 1, _terrorisedBy: 0, owner: 0 },
+      { id: 5, _terrorStacks: 0, _terrorisedBy: 0, owner: 2 },
     ]);
     expect(theTribute).toEqual({
       theGold: 3,
       theProvincesThatPay: 3,
-      whatEachHolderOwes: [{ theHolder: 1, theGold: 2, theProvinces: 2 }],
+      whatEachHolderOwes: [{ theHolder: 1, theGold: 2, theProvinces: 2, theProvinceIds: [0, 1] }],
     });
   });
   test('a holder pays what it owes, never below 0 (the Evil realm gains it all the same)', () => {
@@ -109,6 +111,24 @@ describe('the tribute at Early Winter', () => {
   });
   test('a realm of another creed takes none', () => {
     expect(theTributeEachRealmGains('Pagan')).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('the paying realm is told which of its provinces lie under the Terror (R-316)', () => {
+  test("Fernwick's line names its province under Grimholt's Terror, and the gold", () => {
+    const G = aWorld({ creed: 'Evil' });
+    const tc = aTurnOn(G);
+    kcRng.seed(1);
+    earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tc);
+    const theProvince = G.world.provinces.find((pv) => pv.owner === 1 && (pv._terrorStacks ?? 0) > 0);
+    const theLines = tc.turnLog.flatMap((line) =>
+      line.fact?.kind === 'a realm pays a tribute of fear' && line.targets.includes(1)
+        ? [theWordsOfAnEarlyWintersLine(line.fact)]
+        : [],
+    );
+    expect(theLines).toEqual([
+      `💀 ${G.players[1]?.name ?? ''} pays ${G.players[0]?.name ?? ''} 1g in Tribute of Fear for its province under its Terror: ${theProvince?.name ?? 'none'}.`,
+    ]);
   });
 });
 
