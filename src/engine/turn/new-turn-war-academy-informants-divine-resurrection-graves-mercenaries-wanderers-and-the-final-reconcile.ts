@@ -54,7 +54,7 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 //   2. Physick Gardens and Royal Physicians (`regen` discoveries) mend the realm's wounded;
 //   3. the Informant Network (sd22) names one captain of another realm the realm can't see; the Arcane Observatory
 //      (sd39) charts in full one province the realm hasn't mapped;
-//   4. a Divine realm's hero fallen a full turn ago rises on the nearest consecrated ground the realm holds, spending
+//   4. a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground the realm holds, spending
 //      it; with none, the grace is lost for good;
 //   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers);
 //   6. each mercenary band may retire, or moves on to a province around it;
@@ -232,11 +232,10 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   });
 
-  // 7d. Divine realm resurrection — a fallen hero spends one full turn in death, then returns. This
+  // 7d. Divine realm resurrection — a fallen hero returns at the start of the next turn (B-09e). This
   // step runs AFTER the turn counter advanced (§7 above), so when a hero dies during turn N's
-  // resolution their grave carries killedOnTurn=N and G.turn is now N+1. Requiring G.turn >=
-  // killedOnTurn+2 means the hero is skipped on the N->N+1 pass (out of action for turn N+1) and
-  // only rises on the N+1->N+2 pass — i.e. they return at the START of the second turn after death.
+  // resolution their grave carries killedOnTurn=N and G.turn is now N+1: with the row's one turn until
+  // the return, G.turn >= killedOnTurn+1 and he rises on this very pass, ready for turn N+1's orders.
   if (!asItsGuardReadsIt(G.heroGraveyard)) G.heroGraveyard = [];
   G.heroGraveyard
     .filter(
@@ -246,10 +245,10 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         (!g._monarch || G.characters.some((h) => h.id === g.id && h._divineReturn)),
     )
     .forEach((grave) => {
-      // its turns in death and its share of health, from the row (a pure read: the filter took it, so it gives one)
+      // its turns until the return and its share of health, from the row (a pure read: the filter took it, so it gives one)
       const theReturn = theReturnARealmsAlignmentGivesItsFallen(G.players[grave.player]?.alignment);
       if (theReturn === null) return;
-      if (G.turn < (grave.killedOnTurn || 0) + theReturn.theFullTurnsInDeath + 1) return; // still serving their turn in death
+      if (G.turn < (grave.killedOnTurn || 0) + theReturn.theTurnsUntilTheReturn) return; // not yet due
       const hero = G.characters.find((h) => h.id === grave.id);
       if (!hero) return;
       const _wasKing = !!grave._monarch; // Divine kings return the same way

@@ -573,7 +573,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'creatures-follow-without-a-druid': {},
     'monsters-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
-    'divine-grace': { theFullTurnsInDeath: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
+    'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
     'plunder-or-enslave': {
       theShareOfTheTaxPlundered: 50,

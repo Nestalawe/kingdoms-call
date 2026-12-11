@@ -2,7 +2,7 @@
 // turn counter has moved on and the new turn's first part is done (P1-08k5a's stage), the War Academy may drill each
 // company a realm's heroes keep at home up a grade; Physick Gardens and Royal Physicians mend the wounded; the
 // Informant Network names an enemy captain the realm can't see and the Arcane Observatory charts a province it hasn't
-// mapped; a Divine realm's hero fallen a full turn ago rises on the nearest consecrated ground it holds, or never
+// mapped; a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground it holds, or never
 // returns; graves rot; the mercenary bands retire or move on; the turn's flags are cleared, the save's repairs told,
 // stale graves of the living purged, each realm remembers the graves it can see; wandering heroes recover and may
 // drift; the turn's orders are cleared; every province's list of heroes is rebuilt, and a neutral guard left with no

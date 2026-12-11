@@ -624,23 +624,24 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // Divine grace (P1-19ax1): a Divine realm's slain heroes, its king included, spend a full turn in death and rise at
-  // half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d); a
-  // waiting king is not succeeded while one stays. Gated by the realm's alignment at the death, the succession and the
-  // return
+  // Divine grace (P1-19ax1, B-09e): a Divine realm's slain heroes, its king included, rise at the start of the next
+  // turn at half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d;
+  // R-009, R-292 to R-294); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
+  // death, the succession and the return
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      theFullTurnsInDeath: {
+      // the turns after the one he fell in, at whose start he rises
+      theTurnsUntilTheReturn: {
         value: 1,
-        writtenAs: 'as a word',
-        inItsCreedsSection: 'spends {N} full turn in death',
+        writtenAs: 'as the turn it lasts until',
+        inItsCreedsSection: 'returns to life at the start of {N}',
       },
       theShareOfHealthTheFallenRiseWith: {
         value: 0.5,
         writtenAs: 'as a fraction',
-        inItsCreedsSection: 'returns to life at the start of the turn after that, at {N} health',
+        inItsCreedsSection: 'at {N} health, without armies or items',
       },
     },
   },

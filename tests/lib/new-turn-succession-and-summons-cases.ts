@@ -299,6 +299,10 @@ export const kinds = (o: Outcome) =>
 /** Every line this stage wrote, in order: whom it is told to, and what it says. */
 export const said = (o: Outcome) =>
   o.all.filter((l) => l.phase === 99 && STAGE_LINE.test(l.text)).map((l) => [l.targets ?? null, l.text] as const);
+/** A fallen Divine king's way back: kept (still marked, as the stage leaves him) or taken (risen, as a whole turn's
+ *  Divine return leaves him at its end since B-09e), or lost. */
+const theWayBack = (o: Outcome, k: Character) =>
+  char(o, k).alive || marks(char(o, k), ['_divineReturn']).length > 0 ? 'kept or taken' : 'lost';
 
 // ── The stage's lines ────────────────────────────────────────────────────────────────────────────────────────────
 export const wayBackLost = (k: Character) =>
@@ -376,7 +380,7 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'a Divine king awaiting his return while his realm holds consecrated ground: nothing is said, no heir is crowned, he stays the realm’s king, and the realm is no longer waiting for an heir',
+    name: 'a Divine king awaiting his return while his realm holds consecrated ground: nothing is said, no heir is crowned, he stays the realm’s king (in a whole turn he rises at its end: B-09e), and the realm is no longer waiting for an heir',
     stage(b) {
       const k = kingFalls(b, 0, { awaitsReturn: true });
       consecrated(b, 0, seatOf(b, 0));
@@ -387,13 +391,13 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
       return {
         got: {
           lost: count(o, wayBackLost(hero(s))),
-          mark: marks(char(o, hero(s)), ['_divineReturn']),
+          mark: theWayBack(o, hero(s)),
           stillKing: char(o, hero(s)).isKing,
           heirs: heirs(o).length,
           said: said(o),
           pending: realmOf(o, 0)['heirPending'],
         },
-        want: { lost: 0, mark: ['_divineReturn'], stillKing: true, heirs: 0, said: [], pending: false },
+        want: { lost: 0, mark: 'kept or taken', stillKing: true, heirs: 0, said: [], pending: false },
       };
     },
   },
@@ -418,7 +422,7 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'an old save’s one consecrated province still counts as holy ground: the king keeps his way back',
+    name: 'an old save’s one consecrated province still counts as holy ground: the king keeps his way back, and takes it at the turn’s end (B-09e)',
     wholeTurnOnly: true, // the save's upgrade folds the old field, before the stages (P1-15f3)
     stage(b) {
       const k = kingFalls(b, 0, { awaitsReturn: true });
@@ -429,10 +433,10 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
       return {
         got: {
           lost: count(o, wayBackLost(hero(s))),
-          mark: marks(char(o, hero(s)), ['_divineReturn']),
+          risen: char(o, hero(s)).alive,
           heirs: heirs(o).length,
         },
-        want: { lost: 0, mark: ['_divineReturn'], heirs: 0 },
+        want: { lost: 0, risen: true, heirs: 0 },
       };
     },
   },

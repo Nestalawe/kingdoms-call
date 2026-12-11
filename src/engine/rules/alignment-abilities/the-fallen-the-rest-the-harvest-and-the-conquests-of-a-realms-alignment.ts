@@ -10,13 +10,13 @@ import {
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
-/** "turnStart: a realm's alignment raises its fallen on holy ground": Divine grace, its row's turns in death and share
+/** "turnStart: a realm's alignment raises its fallen on holy ground": Divine grace, its row's turns until the return and share
  *  of health. */
 export const A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND = {
   'divine-grace': () => {
     const theNumbers = ALIGNMENT_ABILITIES['divine-grace'].theNumbers;
     return {
-      theFullTurnsInDeath: theNumbers.theFullTurnsInDeath.value,
+      theTurnsUntilTheReturn: theNumbers.theTurnsUntilTheReturn.value,
       theShareOfHealth: theNumbers.theShareOfHealthTheFallenRiseWith.value,
     };
   },

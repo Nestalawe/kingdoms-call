@@ -1038,10 +1038,10 @@ test("the runners of the prices and the scholars, and the Druid waiver, give eac
 test("the runners of Divine grace, the Blood Harvest and the conquest doctrine give each creed what the engine's checks gave before", () => {
   for (const a of [...KC_ALIGNMENTS, null, undefined] as const) {
     const said = String(a);
-    // Divine grace: `alignment === 'Divine'` at the death, 7a-bis, 7b and 7d; then `killedOnTurn + 2` and
-    // `Math.floor(maxHp * 0.5) || 8`
+    // Divine grace: `alignment === 'Divine'` at the death, 7a-bis, 7b and 7d; then `killedOnTurn + 1` (B-09e: the
+    // next turn's start, R-009) and `Math.floor(maxHp * 0.5) || 8`
     const theReturn = theReturnARealmsAlignmentGivesItsFallen(a);
-    expect(theReturn, said).toEqual(a === 'Divine' ? { theFullTurnsInDeath: 1, theShareOfHealth: 0.5 } : null);
+    expect(theReturn, said).toEqual(a === 'Divine' ? { theTurnsUntilTheReturn: 1, theShareOfHealth: 0.5 } : null);
     // Fellowship of the Table at rest (B-09c1, R-271): a Good realm's hero with a companion beside him, double
     for (const theCompanionsBesideHim of [0, 1, 3])
       expect(
@@ -1062,9 +1062,9 @@ test("the runners of Divine grace, the Blood Harvest and the conquest doctrine g
         : null,
     );
   }
-  // a Divine realm's return, as the old literals gave it
+  // a Divine realm's return: the next turn's start (B-09e), and half health as the old literals gave it
   const theDivineReturn = theReturnARealmsAlignmentGivesItsFallen('Divine') ?? {
-    theFullTurnsInDeath: 0,
+    theTurnsUntilTheReturn: 0,
     theShareOfHealth: 0,
   };
   for (const [killedOnTurn, maxHp] of [
@@ -1073,7 +1073,7 @@ test("the runners of Divine grace, the Blood Harvest and the conquest doctrine g
     [7, 31],
     [12, 0],
   ] as const) {
-    expect(killedOnTurn + theDivineReturn.theFullTurnsInDeath + 1).toBe(killedOnTurn + 2);
+    expect(killedOnTurn + theDivineReturn.theTurnsUntilTheReturn).toBe(killedOnTurn + 1);
     expect(Math.floor(maxHp * theDivineReturn.theShareOfHealth) || 8).toBe(Math.floor(maxHp * 0.5) || 8);
   }
 });

@@ -1944,10 +1944,10 @@ export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
 }
 
 /** How a realm's alignment raises its fallen on holy ground (Divine grace: the death, the succession and the turn's
- *  start read it, P1-19ax1): the full turns the fallen spend in death, and the share of their maximum health they rise
- *  with. */
+ *  start read it, P1-19ax1): the turns after the one they fell in at whose start the fallen rise (B-09e: the next), and
+ *  the share of their maximum health they rise with. */
 export interface TheReturnARealmsAlignmentGivesItsFallen {
-  readonly theFullTurnsInDeath: number;
+  readonly theTurnsUntilTheReturn: number;
   readonly theShareOfHealth: number;
 }
 
