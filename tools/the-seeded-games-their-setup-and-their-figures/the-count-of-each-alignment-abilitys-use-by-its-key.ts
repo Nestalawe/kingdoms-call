@@ -328,6 +328,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison smites the unholy", realm: 'each realm it names but its actor' },
     ],
   },
+  // a Divine side's line in a battle against the forces of a realm its crown crusades against, when the crusade's factor
+  // is the one that counts (R-285; the garrison's: the defenders')
+  'a-divine-realms-hosts-on-crusade': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights a crusade", realm: 'its actor' },
+      { kind: "the defender's host fights a crusade", realm: 'each realm it names but its actor' },
+      { kind: "a realm's garrison fights a crusade", realm: 'each realm it names but its actor' },
+    ],
+  },
   'zeal-of-a-divine-realm': THE_ZEAL_LINES,
   'zeal-of-a-good-realm': THE_ZEAL_LINES,
   'zeal-of-a-druidic-realm': THE_ZEAL_LINES,
@@ -585,6 +595,31 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the king cannot lend his arm to a fallen hero',
       "a Lend the King's Arm order names no skill",
       'the king holds no level in the skill to lend',
+    ],
+  },
+  'proclaim-crusade': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['proclaim-crusade'].key,
+    takesEffectIn: [{ kind: 'a Divine king proclaims a crusade' }],
+    isRefusedIn: [
+      'only a Divine crown proclaims a crusade',
+      'only the king proclaims a crusade',
+      "the king has already given a king's order of this kind this turn",
+      'a crusade must name another realm',
+      'a crusade is proclaimed only against a realm at war',
+      'the realm already crusades against the foe',
+      'the treasury cannot pay for a crusade',
+    ],
+  },
+  'end-crusade': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['end-crusade'].key,
+    takesEffectIn: [{ kind: 'a Divine king ends a crusade' }],
+    isRefusedIn: [
+      'only a Divine crown ends a crusade',
+      'only the king ends a crusade',
+      "the king has already given a king's order of this kind this turn",
+      'the realm holds no crusade against the realm named',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (six since B-09c1: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (eight since B-09d: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, six since B-09c1). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, eight since B-09d). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -198,6 +198,24 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: '{N} against Undead',
         inTheReportsSummary: 'and at {N} against an Undead realm',
         inTheJoinForm: '{N} against Undead',
+      },
+    },
+  },
+  // a Divine realm on crusade (B-09d, R-285): its host or garrison (R-164) fights at a factor against the forces of a
+  // realm it crusades against (Proclaim Crusade), while they are at war, attacking or defending. In Smite the Unholy's
+  // stage: against a foe both reach only the better counts, never their product. "strength: a realm's alignment smites
+  // its foe"
+  'a-divine-realms-hosts-on-crusade': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theStrengthOnCrusade: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fight at {N} against the forces of the realm crusaded against',
+        inTheIntrosTable: 'your armies fight it at {N}',
+        inTheReportsSummary: 'fight at {N} against the forces of the realm crusaded against',
+        inTheJoinForm: 'your armies fight it at {N}',
       },
     },
   },
@@ -895,6 +913,38 @@ export const ALIGNMENT_ABILITIES = {
     theOtherNamesTheTurnReads: ['lend arm'],
     theNumbers: {},
   },
+  // a Divine realm's Proclaim Crusade (B-09d): the king names a realm his realm is at war with (R-286). Its price, a share
+  // of the gold the realm collected at its last Early Winter, rounded up, is paid when it is proclaimed and at each
+  // Early Winter after, for each crusade (R-287); while it lasts the realm's hosts and garrisons fight that realm's
+  // forces at the factor of the row a-divine-realms-hosts-on-crusade. The king's order for its phase, once a turn (R-256)
+  'proclaim-crusade': {
+    howItIsUsed: "a king's order",
+    alignment: 'Divine',
+    key: 'proclaim_crusade',
+    name: 'Proclaim Crusade',
+    theOtherNamesTheTurnReads: ['proclaim crusade', 'crusade'],
+    theNumbers: {
+      theShareOfTheLastCollection: {
+        value: 10,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'costs {N} of the gold your realm collected',
+        inTheRulebooksOrdersTable: '{N} of the gold collected',
+        inTheIntrosTable: 'for {N} of your income',
+        inTheReportsSummary: 'costs {N} of the gold your realm collected',
+        inTheJoinForm: 'for {N} of your income each turn',
+      },
+    },
+  },
+  // a Divine realm's End Crusade (B-09d): the king names a realm his realm crusades against; the crusade ends at once,
+  // and no price is paid for it again. The king's order for its phase, once a turn (R-256)
+  'end-crusade': {
+    howItIsUsed: "a king's order",
+    alignment: 'Divine',
+    key: 'end_crusade',
+    name: 'End Crusade',
+    theOtherNamesTheTurnReads: ['end crusade'],
+    theNumbers: {},
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1103,6 +1153,8 @@ export const THE_ALIGNMENT_ORDERS = {
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
+  'proclaim-crusade': ALIGNMENT_ABILITIES['proclaim-crusade'],
+  'end-crusade': ALIGNMENT_ABILITIES['end-crusade'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

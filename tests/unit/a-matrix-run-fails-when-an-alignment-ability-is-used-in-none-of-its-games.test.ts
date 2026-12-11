@@ -181,8 +181,11 @@ describe("the check's list", () => {
     // B-17au: the deathless march (set B's base: 2 of 36 games), and an Undead hero in a duel, which B-17j2's play
     // left in none of set B's games; and a Good realm's zeal, which R-262 left to a zeal discovery alone; and R-275's
     // refusal of an alliance with an Evil or Undead realm, which the bots never seek (B-09c2 item 8); and a Divine
-    // realm's zeal, which R-262 left to a zeal discovery alone (B-09d)
+    // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
+    // Holy defence, which the bots seldom show (B-09d item 8)
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
+      { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+      { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'zeal-of-a-divine-realm', scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts' },
       { key: 'zeal-of-a-good-realm', scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts' },
       { key: 'the-deathless-march', scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground' },
@@ -190,6 +193,8 @@ describe("the check's list", () => {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',
       },
+      { key: 'proclaim-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+      { key: 'end-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       {
         key: 'a-good-realm-allies-with-no-evil-or-undead-realm',
         scenario: 'a-good-realm-refuses-an-evil-realms-alliance',

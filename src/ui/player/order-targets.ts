@@ -196,6 +196,7 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
   readonly kingdom?:
     | (NonNullable<TheReportAsTheMapDrawsIt['kingdom']> & {
         readonly homeProvinceId?: number | null | undefined;
+        readonly crusades?: readonly { readonly against: number; readonly since: number }[] | null | undefined;
         readonly theTurnsAWildHuntServesBeyondThisOne?: number | null | undefined;
         readonly itsGrandCathedralStands?: unknown;
       })
@@ -1410,6 +1411,33 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`<select id="po-target-${c.id}-${ph}">${heroOpts}</select>
         <select id="po-extra-${c.id}-${ph}" style="margin-top:4px">${skillOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Free, but it is your king's order this phase, and he gives it once a turn. From this phase to the turn's end the hero counts your king's trained level in the skill in place of his own, even if his own is higher, and your king counts none. Neither learns or loses a level, so it opens no mastery.</div>`;
+    }
+    // ── DIVINE: PROCLAIM CRUSADE and END CRUSADE (B-09d; R-285 to R-287) ── the king names a realm: one his realm is at
+    // war with and doesn't crusade against yet, for its price (the report's, as the turn takes it); or one it crusades
+    // against, to end it
+    case 'Proclaim Crusade':
+    case 'End Crusade': {
+      const proclaiming = action === 'Proclaim Crusade';
+      const theOrder = ALIGNMENT_ABILITIES[proclaiming ? 'proclaim-crusade' : 'end-crusade'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm proclaims or ends a crusade" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING proclaims or ends a crusade" disabled>`;
+      const theCrusades = report.kingdom?.crusades ?? [];
+      const known = report.diplomacy?.known ?? [];
+      const theRealms = proclaiming
+        ? known.filter((k) => k.relation === 'enemy' && !theCrusades.some((x) => x.against === k.index))
+        : known.filter((k) => theCrusades.some((x) => x.against === k.index));
+      if (!theRealms.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${proclaiming ? 'No realm at war with yours to crusade against' : 'Your realm crusades against no realm'}" disabled>`;
+      const thePrice = report.orderPrices?.crusade ?? 0;
+      const theFactor = ALIGNMENT_ABILITIES['a-divine-realms-hosts-on-crusade'].theNumbers.theStrengthOnCrusade.value;
+      const opts = theRealms.map(
+        (k) =>
+          kcHtml`<option value="${k.index}" ${isTheSavedChoice(target, k.index) ? 'selected' : ''}>${k.name ?? 'A realm'}</option>`,
+      );
+      return kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${proclaiming ? `${String(thePrice)}g now, and its price again at each Early Winter while it lasts (each crusade paid apart). Your armies fight the realm's forces at ×${String(theFactor)} while it lasts and you are at war (against an Evil or Undead realm, only the better of this and Smite the Unholy counts). It ends by itself at the next Early Winter once the war has ended in peace or alliance or the realm has fallen, and at an Early Winter your treasury can't pay it.` : 'The crusade ends at once, and is paid for no more.'} It is your king's order this phase, and he gives it once a turn.</div>`;
     }
     case 'Perform Rite': {
       // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their

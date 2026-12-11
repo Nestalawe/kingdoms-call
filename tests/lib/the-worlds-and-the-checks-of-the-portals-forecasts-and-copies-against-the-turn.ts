@@ -3829,9 +3829,13 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'a hero whose realm keeps no vows cannot swear one',
   'a hero who has sworn a vow swears no other',
   "only a Good crown lends the king's arm",
+  'only a Divine crown proclaims a crusade',
+  'only a Divine crown ends a crusade',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
+  'only the king proclaims a crusade',
+  'only the king ends a crusade',
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
   'a king cannot release himself from his own service',
@@ -3993,7 +3997,16 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         kind: "a creed's order",
         who: `${who} of a ${creed} realm`,
         hero,
-        orders: ['Consecrate', 'Broker', 'Harvest the Field', 'Perform Rite', 'Swear a Vow', "Lend the King's Arm"],
+        orders: [
+          'Consecrate',
+          'Broker',
+          'Harvest the Field',
+          'Perform Rite',
+          'Swear a Vow',
+          "Lend the King's Arm",
+          'Proclaim Crusade',
+          'End Crusade',
+        ],
         creed,
       });
   // a hero of a Good realm who has sworn a vow is offered no other (B-09b)

@@ -20,7 +20,8 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
 
 /** "strength: a realm's alignment smites its foe": Smite the Unholy (B-09d, R-290), its row's factor against a foe of an
- *  Evil realm, its greater one against an Undead realm's; none against a foe of any other creed or of no realm. */
+ *  Evil realm, its greater one against an Undead realm's; none against a foe of any other creed or of no realm. And a
+ *  crusade's factor against a realm crusaded against: the runner takes the better of the two (R-285). */
 export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
   'smite-the-unholy': (facts) => {
     const row = ALIGNMENT_ABILITIES['smite-the-unholy'];
@@ -28,6 +29,11 @@ export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
     if (facts.theFoesAlignment === theUndead) return row.theNumbers.theStrengthAgainstUndead.value;
     return facts.theFoesAlignment === theEvil ? row.theNumbers.theStrengthAgainstEvil.value : null;
   },
+  // a crusade (B-09d, R-285): its row's factor against the forces of a realm the side's realm crusades against
+  'a-divine-realms-hosts-on-crusade': (facts) =>
+    facts.isItAFoeTheRealmCrusadesAgainst
+      ? ALIGNMENT_ABILITIES['a-divine-realms-hosts-on-crusade'].theNumbers.theStrengthOnCrusade.value
+      : null,
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment smites its foe"]>>;
 
 /** "strength: a sworn commander's vow strengthens his host attacking outside his realm's land": the Vow of the

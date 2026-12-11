@@ -125,6 +125,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'smite-the-unholy': {
     strength: { "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['smite-the-unholy'] },
   },
+  // a crusade's factor (B-09d, R-285): in Smite's stage, so the runner counts the better of the two
+  'a-divine-realms-hosts-on-crusade': {
+    strength: {
+      "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['a-divine-realms-hosts-on-crusade'],
+    },
+  },
   'zeal-of-a-divine-realm': {
     strength: {
       "a realm's alignment gives a side its chance of zeal":
@@ -330,6 +336,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'lend-the-kings-arm': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['lend-the-kings-arm'] },
   },
+  // Proclaim Crusade and End Crusade (B-09d): who may give each, as each order's; the crusade itself is their resolvers'
+  // and Early Winter's, its factor the row a-divine-realms-hosts-on-crusade's
+  'proclaim-crusade': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['proclaim-crusade'] },
+  },
+  'end-crusade': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['end-crusade'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -428,7 +442,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it',
     ],
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
-    "a realm's alignment smites its foe": ['smite-the-unholy'],
+    "a realm's alignment smites its foe": ['smite-the-unholy', 'a-divine-realms-hosts-on-crusade'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
     "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
   },
@@ -453,6 +467,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'perform-rite',
       'swear-a-vow',
       'lend-the-kings-arm',
+      'proclaim-crusade',
+      'end-crusade',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
@@ -666,6 +682,12 @@ export function theFactorARealmsAlignmentSmitesItsFoeBy(
       theBest = { theFactor, theAbility: slug };
   }
   return theBest;
+}
+
+/** The reason a battle's ladder gives a side's smiting by (B-09d): a crusade's, when its factor is the one that counted
+ *  (R-285), else Smite the Unholy's (none: Smite's, at 1). */
+export function theLadderReasonOfASmiting(theSmiting: ASidesSmiting | null): 'smite-the-unholy' | 'a-crusade' {
+  return theSmiting?.theAbility === 'a-divine-realms-hosts-on-crusade' ? 'a-crusade' : 'smite-the-unholy';
 }
 
 /** The runner of "strength: a sworn commander's vow strengthens his host attacking outside his realm's land" (both

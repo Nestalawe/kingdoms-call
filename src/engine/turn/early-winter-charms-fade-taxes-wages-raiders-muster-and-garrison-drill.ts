@@ -4,6 +4,7 @@ import {
   thePriceOfACompanyOfAType,
   theWageOfACompany,
 } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import { theCrusadesARealmPaysForAtEarlyWinter } from './early-winter-a-divine-realms-crusades-paid-or-ended.ts';
 import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
 import { CARRIER_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import {
@@ -285,8 +286,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       (sm, ch) => sm + theGoldAHerosMasteriesAddBeyondTheTax({ heHoldsTheThiefNetwork: perkTier(ch, 'thief') > 0 }),
       0,
     );
-    p.gold =
-      (p.gold || 0) +
+    // every gold collected: the taxes and the other income, before wages (a crusade's price is a share of it, R-287)
+    const theCollected =
       income +
       taxBonus +
       perProvBonus +
@@ -295,21 +296,14 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       taxRecordsBonus +
       titlePerkGold +
       thiefStipend;
+    p.gold = (p.gold || 0) + theCollected;
     if (income > 0 || perProvBonus > 0 || titlePerkGold > 0 || thiefStipend > 0)
       emit(turnContext, {
         type: 'system',
         fact: {
           kind: 'a realm collects its taxes',
           realmName: p.name,
-          collected:
-            income +
-            taxBonus +
-            perProvBonus +
-            interestBonus +
-            neutralTradeBonus +
-            taxRecordsBonus +
-            titlePerkGold +
-            thiefStipend,
+          collected: theCollected,
           taxationRecords: taxRecordsBonus,
           merchantsLedger: perProvBonus,
           neutralTrade: neutralTradeBonus,
@@ -322,6 +316,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
+    // B-09d (R-286, R-287): the collection kept, and each of a Divine realm's crusades paid for or ended
+    theCrusadesARealmPaysForAtEarlyWinter(turnContext, p, theCollected);
     // R-278 (B-09c2 item 12): gifts of friendship, from each ally of an alliance with a Good realm, from the alliance's
     // first allied turn on (its record, kept by diplomacy), neither realm eliminated
     const theFirstAlliedTurns: Readonly<Partial<Record<string, number>>> = G.theTurnEachAllianceBegan ?? {};

@@ -19,9 +19,13 @@ import {
 import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentSmitesItsFoeBy,
+  theLadderReasonOfASmiting,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
-import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
+import {
+  didTheFoeDeclareAWarOnTheRealmOrItsAlly,
+  doesTheRealmCrusadeAgainst,
+} from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
@@ -158,14 +162,23 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   // among its whole-force factors (R-258). A side of no realm has no creed.
   const theCreedOf = (theRealm: number | null | undefined) =>
     theRealm == null ? null : (G.players[theRealm]?.alignment ?? null);
+  // A crusade (B-09d, R-285) is in Smite's stage: against the forces of a realm its realm crusades against, while they
+  // are at war, the better of the two counts, and the line and the ladder name the one that does.
   const theSmitingOf = (theRealm: number | null | undefined, theFoe: number | null | undefined) =>
     theRealm == null
       ? null
       : theFactorARealmsAlignmentSmitesItsFoeBy(G.players[theRealm]?.alignment, {
           theFoesAlignment: theCreedOf(theFoe),
+          isItAFoeTheRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, theRealm, theFoe),
         });
   const _atkSmite = theSmitingOf(atk.player, def.player);
-  if (_atkSmite !== null)
+  if (_atkSmite?.theAbility === 'a-divine-realms-hosts-on-crusade')
+    narrate(narrative, {
+      kind: "the attacker's host fights a crusade",
+      atkName: atkSide,
+      theFactor: _atkSmite.theFactor,
+    });
+  else if (_atkSmite !== null)
     narrate(narrative, {
       kind: "the attacker's host smites the unholy",
       atkName: atkSide,
@@ -173,7 +186,13 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
       theFactor: _atkSmite.theFactor,
     });
   const _defSmite = theSmitingOf(def.player, atk.player);
-  if (_defSmite !== null)
+  if (_defSmite?.theAbility === 'a-divine-realms-hosts-on-crusade')
+    narrate(narrative, {
+      kind: "the defender's host fights a crusade",
+      defName: defSide,
+      theFactor: _defSmite.theFactor,
+    });
+  else if (_defSmite !== null)
     narrate(narrative, {
       kind: "the defender's host smites the unholy",
       defName: defSide,
@@ -194,7 +213,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'duel-morale', m: atkMorale },
     { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
     { reason: 'a-just-war', m: _atkJustWar ?? 1 },
-    { reason: 'smite-the-unholy', m: _atkSmite?.theFactor ?? 1 },
+    { reason: theLadderReasonOfASmiting(_atkSmite), m: _atkSmite?.theFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
     { reason: 'orders', m: atkOrd },
     { reason: 'home-ground', m: atkHomeBonusP },
@@ -207,7 +226,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrd },
     { reason: 'a-just-war', m: _defJustWar ?? 1 },
-    { reason: 'smite-the-unholy', m: _defSmite?.theFactor ?? 1 },
+    { reason: theLadderReasonOfASmiting(_defSmite), m: _defSmite?.theFactor ?? 1 },
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};

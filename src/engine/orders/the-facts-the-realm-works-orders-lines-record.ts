@@ -1,6 +1,6 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, and the refusal of the
+// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, and the refusal of the
 // removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
@@ -122,6 +122,27 @@ export type TheFactOfTheRealmWorksOrdersLine =
       /** The king's trained level in it, which the hero counts to the turn's end. */
       level: number;
     }
+  | { kind: 'only a Divine crown proclaims a crusade'; heroName: string }
+  | { kind: 'only the king proclaims a crusade'; heroName: string }
+  | { kind: 'a crusade must name another realm'; heroName: string }
+  | {
+      kind: 'a crusade is proclaimed only against a realm at war';
+      heroName: string;
+      /** The realm the order names, as the world names it. */
+      foeName: string;
+    }
+  | { kind: 'the realm already crusades against the foe'; heroName: string; foeName: string }
+  | {
+      kind: 'the treasury cannot pay for a crusade';
+      heroName: string;
+      /** The crusade's price, in gold. */
+      cost: number;
+    }
+  | { kind: 'a Divine king proclaims a crusade'; heroName: string; foeName: string; cost: number }
+  | { kind: 'only a Divine crown ends a crusade'; heroName: string }
+  | { kind: 'only the king ends a crusade'; heroName: string }
+  | { kind: 'the realm holds no crusade against the realm named'; heroName: string }
+  | { kind: 'a Divine king ends a crusade'; heroName: string; foeName: string }
   | { kind: 'a hero lacks the Druid mastery to Awaken a Grove'; heroName: string }
   | { kind: 'Awaken Grove works only in an owned forest, jungle or wild province'; heroName: string }
   | { kind: 'a druid awakens the grove'; heroName: string; provinceName: string }
@@ -222,6 +243,17 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   "a Lend the King's Arm order names no skill": "its event's",
   'the king holds no level in the skill to lend': "its event's",
   'the king lends a hero his arm': "its event's",
+  'only a Divine crown proclaims a crusade': "its event's",
+  'only the king proclaims a crusade': "its event's",
+  'a crusade must name another realm': "its event's",
+  'a crusade is proclaimed only against a realm at war': "its event's",
+  'the realm already crusades against the foe': "its event's",
+  'the treasury cannot pay for a crusade': "its event's",
+  'a Divine king proclaims a crusade': "its event's",
+  'only a Divine crown ends a crusade': "its event's",
+  'only the king ends a crusade': "its event's",
+  'the realm holds no crusade against the realm named': "its event's",
+  'a Divine king ends a crusade': "its event's",
   'a hero lacks the Druid mastery to Awaken a Grove': "its event's",
   'Awaken Grove works only in an owned forest, jungle or wild province': "its event's",
   'a druid awakens the grove': "its event's",

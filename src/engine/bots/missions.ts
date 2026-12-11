@@ -12,6 +12,7 @@ import {
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
+  ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
   THE_NAME_OF_EACH_VOW,
   THE_VOWS,
@@ -29,6 +30,7 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { theCorpseCartersPriceForARealm } from '../realms/the-corpse-carters-price-for-a-realm.ts';
+import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -627,6 +629,55 @@ export function theKingsArmABotsKingLends(
     desc: `${theOrder.name} — ${SKILL_LABELS[THE_SKILL_A_BOTS_KING_LENDS]} ${String(theKingsLevel)} to ${theHero.name}`,
   };
 }
+/** Proclaim Crusade and End Crusade as a bot's king gives them (B-09d; R-285 to R-287): a king ends the realm's first
+ *  crusade when the gold he may spend can't pay all its crusades' price again; else he proclaims one, when he can pay
+ *  it, against a foe at war with his realm he doesn't crusade against yet: an Evil or Undead realm first (the first such
+ *  in the realms' order), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+export function theCrusadeOrderABotsKingGives(
+  input: TheInputAComputerRealmPlansFrom,
+  king: Pick<Character, 'isKing'>,
+  theGoldHeMaySpend: number,
+): { action: string; target: string; extra: string; desc: string } | null {
+  const pl = input.realm();
+  if (!king.isKing || !pl) return null;
+  const pi = input.seat;
+  const theCrusades = pl.crusades ?? [];
+  const thePrice = thePriceOfACrusadeForARealm(pl._goldCollectedAtTheLastEarlyWinter);
+  const theRealms = input.view().realms;
+  const theNameOf = (r: number) => theRealms[r]?.name ?? '';
+  const theFirst = theCrusades[0];
+  if (theFirst !== undefined && theGoldHeMaySpend < thePrice * theCrusades.length) {
+    const theEnd = THE_ALIGNMENT_ORDERS['end-crusade'];
+    return {
+      action: theEnd.key,
+      target: String(theFirst.against),
+      extra: '',
+      desc: `${theEnd.name} — ${theNameOf(theFirst.against)}`,
+    };
+  }
+  if (theGoldHeMaySpend < thePrice) return null;
+  const theFoes = theRealms.flatMap((r, i) =>
+    i !== pi &&
+    !r.eliminated &&
+    botRelationRaw(input, pi, i) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+    !theCrusades.some((x) => x.against === i)
+      ? [i]
+      : [],
+  );
+  const theUnholy: readonly string[] = ALIGNMENT_ABILITIES['smite-the-unholy'].theCreedsItActsAgainst;
+  const theLandOf = (r: number) => input.view().provinces.filter((p) => p.owner === r).length;
+  const theFoe =
+    theFoes.find((r) => theUnholy.includes(theRealms[r]?.alignment ?? '')) ??
+    theFoes.reduce<number | null>((best, r) => (best === null || theLandOf(r) > theLandOf(best) ? r : best), null);
+  if (theFoe === null) return null;
+  const theProclaim = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
+  return {
+    action: theProclaim.key,
+    target: String(theFoe),
+    extra: '',
+    desc: `${theProclaim.name} — ${theNameOf(theFoe)}`,
+  };
+}
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -641,6 +692,14 @@ export function botSignaturePre(
   L.sig = sig;
   // each creed's order, by its row: a realm of the row's creed gives it (P1-19bb7; each `if` was a `case` of its creed)
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl.alignment)) {
+    // PROCLAIM or END a CRUSADE (B-09d): the king, once a turn
+    const theCrusadeOrder = sig.crusade ? null : theCrusadeOrderABotsKingGives(input, c, L.budget);
+    if (theCrusadeOrder !== null) {
+      sig.crusade = true;
+      if (theCrusadeOrder.action === THE_ALIGNMENT_ORDERS['proclaim-crusade'].key)
+        botSpend(L, thePriceOfACrusadeForARealm(pl._goldCollectedAtTheLastEarlyWinter), 0);
+      return theCrusadeOrder;
+    }
     // CONSECRATE the ground the hero stands on (B-09d: any hero whose White counts enough), at its price from the
     // ledger, unless another hero of the realm is set to consecrate it this turn
     const thePrice = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;

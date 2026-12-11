@@ -262,16 +262,18 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
+    ['proclaim_crusade', "THE_ALIGNMENT_ORDERS['proclaim-crusade'].name"],
+    ['end_crusade', "THE_ALIGNMENT_ORDERS['end-crusade'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
   const theOrdersOfEachCreed = new Map<string, number>();
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
-  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 1, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
+  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 3, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
 });
 
 test("the rows' numbers are the ones the books state today", () => {
@@ -291,6 +293,8 @@ test("the rows' numbers are the ones the books state today", () => {
     },
     'Swear a Vow': {},
     "Lend the King's Arm": {},
+    'Proclaim Crusade': { theShareOfTheLastCollection: 10 },
+    'End Crusade': {},
   });
 });
 
@@ -531,6 +535,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'blessed-levies': { theGrade: 'Veteran' },
     'holy-defence': { theStrengthDefending: 1.5 },
     'smite-the-unholy': { theStrengthAgainstEvil: 1.5, theStrengthAgainstUndead: 1.75 },
+    'a-divine-realms-hosts-on-crusade': { theStrengthOnCrusade: 1.5 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },

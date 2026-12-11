@@ -216,6 +216,17 @@ export function areEnemies(
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
 }
+/** B-09d (Proclaim Crusade, R-286): whether realm `theRealm` crusades against realm `theFoe`: its record holds a crusade
+ *  against it, and the two are at war now. */
+export function doesTheRealmCrusadeAgainst(
+  turnContext: Pick<TurnContext, 'G'>,
+  theRealm: number | null | undefined,
+  theFoe: number | null | undefined,
+): boolean {
+  if (theRealm == null || theFoe == null || theRealm === theFoe) return false;
+  const theCrusades = turnContext.G.players[theRealm]?.crusades ?? [];
+  return theCrusades.some((x) => x.against === theFoe) && areEnemies(turnContext, theRealm, theFoe);
+}
 export function areAllied(
   turnContext: Pick<TurnContext, 'G'>,
   a: number | null | undefined,

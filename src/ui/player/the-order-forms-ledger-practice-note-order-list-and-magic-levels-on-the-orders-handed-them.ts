@@ -158,6 +158,7 @@ export interface TheReportAsTheOrderFormReadsIt extends TheReportAsTheFormsForec
         readonly unitCost?: Readonly<Partial<Record<string, number>>> | null | undefined;
         readonly brokerSpy?: number | null | undefined;
         readonly harvest?: number | null | undefined;
+        readonly crusade?: number | null | undefined;
       }
     | null
     | undefined;
@@ -210,6 +211,8 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
+  theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
+  theNameTheFormWritesOfTheAlignmentOrder('end-crusade'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -265,7 +268,7 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow, Lend the King's Arm)
+// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -278,6 +281,8 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
+  theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
+  theNameTheFormWritesOfTheAlignmentOrder('end-crusade'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.
@@ -618,6 +623,9 @@ export function theTreasuryLedgerOnTheseOrders(
           }
         } else if (act === 'Consecrate') {
           cats.other.g += theNumbersOfTheRow(ALIGN_ACTIONS['Consecrate']).thePrice.value; // its row's price (B-09d)
+          cats.other.n++;
+        } else if (act === 'Proclaim Crusade') {
+          cats.other.g += P.crusade ?? 0; // its price as the turn takes it (B-09d, R-287)
           cats.other.n++;
         } else if (act === 'Harvest the Field') {
           cats.armies.g += P.harvest ?? theNumbersOfTheRow(ALIGN_ACTIONS['Harvest the Field']).thePrice.value; // its row's, on a report that names no price

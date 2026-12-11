@@ -201,7 +201,7 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, the vows its
    *  heroes swore (B-09b), whether its king lent his arm (B-09c1), and the provinces its heroes are set to consecrate
    *  (B-09d: botSignaturePre's, and the walks of bots/movement.ts). */
-  sig?: { broker?: number; vows?: AVow[]; lent?: boolean; consecrated?: number[] };
+  sig?: { broker?: number; vows?: AVow[]; lent?: boolean; consecrated?: number[]; crusade?: boolean };
   [field: string]: unknown;
 }
 /** The bots' scratch state for a turn: the roles, the treasury ledger, the engine's terrain figure the turn hands in,

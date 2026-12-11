@@ -1887,10 +1887,12 @@ export interface AResearchARealmsAlignmentMayHelp {
   readonly theSageLevel: number;
 }
 
-/** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy). */
+/** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy and a crusade). */
 export interface AFoeAsARealmsAlignmentWeighsIt {
   /** The alignment of the foe's realm, or null for a foe of no realm (a neutral guard: R-290). */
   readonly theFoesAlignment: string | null;
+  /** Whether the side's realm crusades against the foe's realm, the two at war (B-09d: Proclaim Crusade). */
+  readonly isItAFoeTheRealmCrusadesAgainst: boolean;
 }
 
 /** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */

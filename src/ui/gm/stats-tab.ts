@@ -77,7 +77,7 @@ export const STATS_ACTION_LABEL = {
   equip_items: 'Equip',
   give_item: 'Give item',
   encounter: 'Encounter',
-  // the six creed orders by their rows' names (R-189); the three removed orders have no row, so keep their words
+  // the eight creed orders by their rows' names (R-189); the three removed orders have no row, so keep their words
   consecrate: THE_ALIGNMENT_ORDERS.consecrate.name,
   call_to_arms: 'Call to Arms',
   broker: THE_ALIGNMENT_ORDERS.broker.name,
@@ -87,6 +87,8 @@ export const STATS_ACTION_LABEL = {
   rite: THE_ALIGNMENT_ORDERS['perform-rite'].name,
   swear_vow: THE_ALIGNMENT_ORDERS['swear-a-vow'].name,
   lend_arm: THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name,
+  proclaim_crusade: THE_ALIGNMENT_ORDERS['proclaim-crusade'].name,
+  end_crusade: THE_ALIGNMENT_ORDERS['end-crusade'].name,
 };
 export const STATS_COL = { crimson: '#7a1c1c', forest: '#2d4a1e', gold: '#c8922a', blue: '#2f5f8f', stone: '#6b5a42' };
 

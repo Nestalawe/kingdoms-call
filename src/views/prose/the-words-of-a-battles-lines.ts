@@ -772,6 +772,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   'the-vow-of-the-banner': 'Vow of the Banner',
   'a-just-war': 'a just war',
   'smite-the-unholy': 'Smite the Unholy',
+  'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
   home: 'home',
   'duel-morale': 'duel morale',
@@ -1076,6 +1077,12 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `✨ Smite the Unholy — ${theLabelOfASide(fact.defName)}'s host fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
     case "a realm's garrison smites the unholy":
       return `✨ Smite the Unholy — the garrison of ${fact.provName} fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
+    case "the attacker's host fights a crusade":
+      return `✨ Crusade — ${theLabelOfASide(fact.atkName)}'s host fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
+    case "the defender's host fights a crusade":
+      return `✨ Crusade — ${theLabelOfASide(fact.defName)}'s host fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
+    case "a realm's garrison fights a crusade":
+      return `✨ Crusade — the garrison of ${fact.provName} fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
     case "the defender's host fights a just war":
       return `⚖ A just war — ${theLabelOfASide(fact.defName)}'s host fights a realm that declared war on its realm or its ally (×${theStrengthInAJustWar()}).`;
     case "the attacker's companions stand beside him":

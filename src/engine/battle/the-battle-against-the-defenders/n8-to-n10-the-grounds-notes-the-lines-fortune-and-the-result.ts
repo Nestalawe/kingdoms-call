@@ -20,10 +20,14 @@ import {
   theChanceOfZealARealmsAlignmentGivesASide,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentSmitesItsFoeBy,
+  theLadderReasonOfASmiting,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
-import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
+import {
+  didTheFoeDeclareAWarOnTheRealmOrItsAlly,
+  doesTheRealmCrusadeAgainst,
+} from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
@@ -441,11 +445,21 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // (the alignment abilities' registry's runner: the best one). A neutral guard has no realm, so no creed.
   const _theOwnersCreed = prov.owner == null ? null : (G.players[prov.owner]?.alignment ?? null);
   const _theAttackersCreed = c.player == null ? null : (G.players[c.player]?.alignment ?? null);
+  // (a crusade, B-09d, R-285: in Smite's stage, the better of the two, against the realm crusaded against while at war)
   const _atkSmiteNPC =
     c.player == null || !theRealmOfTheGarrison
       ? null
-      : theFactorARealmsAlignmentSmitesItsFoeBy(_theAttackersCreed, { theFoesAlignment: _theOwnersCreed });
-  if (_atkSmiteNPC !== null)
+      : theFactorARealmsAlignmentSmitesItsFoeBy(_theAttackersCreed, {
+          theFoesAlignment: _theOwnersCreed,
+          isItAFoeTheRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, c.player, prov.owner),
+        });
+  if (_atkSmiteNPC?.theAbility === 'a-divine-realms-hosts-on-crusade')
+    narrate(narrative, {
+      kind: "the attacker's host fights a crusade",
+      atkName: atkSide,
+      theFactor: _atkSmiteNPC.theFactor,
+    });
+  else if (_atkSmiteNPC !== null)
     narrate(narrative, {
       kind: "the attacker's host smites the unholy",
       atkName: atkSide,
@@ -453,9 +467,18 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       theFactor: _atkSmiteNPC.theFactor,
     });
   const _defSmiteNPC = theRealmOfTheGarrison
-    ? theFactorARealmsAlignmentSmitesItsFoeBy(theRealmOfTheGarrison.alignment, { theFoesAlignment: _theAttackersCreed })
+    ? theFactorARealmsAlignmentSmitesItsFoeBy(theRealmOfTheGarrison.alignment, {
+        theFoesAlignment: _theAttackersCreed,
+        isItAFoeTheRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, prov.owner, c.player),
+      })
     : null;
-  if (_defSmiteNPC !== null)
+  if (_defSmiteNPC?.theAbility === 'a-divine-realms-hosts-on-crusade')
+    narrate(narrative, {
+      kind: "a realm's garrison fights a crusade",
+      provName: prov.name,
+      theFactor: _defSmiteNPC.theFactor,
+    });
+  else if (_defSmiteNPC !== null)
     narrate(narrative, {
       kind: "a realm's garrison smites the unholy",
       provName: prov.name,
@@ -474,7 +497,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'discoveries', m: finalAtkMod },
     { reason: 'the-vow-of-the-banner', m: _vowFactorNPC ?? 1 },
     { reason: 'a-just-war', m: _atkJustWarNPC ?? 1 },
-    { reason: 'smite-the-unholy', m: _atkSmiteNPC?.theFactor ?? 1 },
+    { reason: theLadderReasonOfASmiting(_atkSmiteNPC), m: _atkSmiteNPC?.theFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
   ];
   const _nDefFM: AForceWideModifierOfASide[] = [
@@ -484,7 +507,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'discoveries', m: defDiscBonus },
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrdN },
-    { reason: 'smite-the-unholy', m: _defSmiteNPC?.theFactor ?? 1 },
+    { reason: theLadderReasonOfASmiting(_defSmiteNPC), m: _defSmiteNPC?.theFactor ?? 1 },
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};

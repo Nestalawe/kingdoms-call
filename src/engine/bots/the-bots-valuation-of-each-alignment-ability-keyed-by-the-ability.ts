@@ -57,6 +57,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'blessed-levies': THE_TURN_APPLIES_IT,
   'holy-defence': NOT_VALUED_YET,
   'smite-the-unholy': NOT_VALUED_YET,
+  'a-divine-realms-hosts-on-crusade': NOT_VALUED_YET,
   'zeal-of-a-divine-realm': NOT_VALUED_YET,
   'zeal-of-a-good-realm': NOT_VALUED_YET,
   'zeal-of-a-druidic-realm': NOT_VALUED_YET,
@@ -211,6 +212,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'lend-the-kings-arm': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a sworn king who leads no companies lends his Tactical to the hero of his realm who leads companies and holds the fewest levels in it, when he holds two or more above him (theKingsArmABotsKingLends)`,
+  },
+  'proclaim-crusade': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can pay it, proclaims a crusade against a foe at war his realm doesn't crusade against yet, an Evil or Undead realm first, else the one his map shows holding the most provinces (theCrusadeOrderABotsKingGives)`,
+  },
+  'end-crusade': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king ends his realm's first crusade when the gold he may spend can't pay all its crusades' price again (theCrusadeOrderABotsKingGives)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
