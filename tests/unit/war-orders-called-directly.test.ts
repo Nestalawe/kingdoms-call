@@ -20,7 +20,8 @@
 // id; the watch in each state (pinned, answered this phase or another, pre-set and ridden out or not, carried or not, a
 // lone hero's); the blockade's die at one half, every sea beside him, a sea creature, no die rolled for a refusal; the
 // Challenge's two rolls, HP of 20 by default, a kill credited; which companies fall at a low die; a flag marks this
-// turn and nothing else; a refusal changes nothing. The balance matrix never gives Blockade, Challenge, Rampage, Rain
+// turn and nothing else; a refusal changes nothing; a crusading Divine realm's challenger fights in holy wrath (R-297).
+// The balance matrix never gives Blockade, Challenge, Rampage, Rain
 // of Arrows, Sniper's Mark, Feigned Retreat or Raid the Coast. Properties: the Challenge's winner and wounds; a
 // strike's companies (min(companies, 6) at Melee 9, 1 + level ÷ 2 at Archery, the rest in order, a commander bloodied
 // to 1 at the least); the Sniper's Mark's wounds and kill. Planted faults: in the PR (P1-08j8)
@@ -620,6 +621,29 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     // 35 + 1/4 against 26 + 100/4: 10 wounds of a 20 HP challenger, at the cap and not over it: no such words
     const c = duel(1, 100);
     expect(textOf(c.b, c.h)).not.toContain('held back');
+  });
+
+  test("holy wrath (R-297): a crusading Divine realm's challenger counts his Melee 2 higher, and the line says so", () => {
+    // realm 0 Divine, crusading against realm 1 (Evil) at war; the Challenge has no blows, so only the Melee counts
+    const crusading = (crusade: boolean) => {
+      const b = fresh();
+      const [divine, foes] = [must(b.G.players[0], 'realm 0'), must(b.G.players[1], 'realm 1')];
+      divine['alignment'] = 'Divine';
+      foes['alignment'] = 'Evil';
+      divine['crusades'] = crusade ? [{ against: 1, since: 1 }] : [];
+      b.G.relations = { ...b.G.relations, '0-1': 'enemy' };
+      const f = rival(b);
+      const h = at(b, { melee: 7 });
+      rolls([1, 100], () => {
+        play(b, h, o('challenge', f.id));
+      });
+      return { b, h };
+    };
+    // 35 + 1/4 against 26 + 100/4 = 51: 15.75 points, 10 wounds; in wrath 41 + 1/4: 9.75 points, 9 wounds
+    const [plain, wrathful] = [crusading(false), crusading(true)];
+    expect([plain.h.hp, wrathful.h.hp]).toEqual([10, 11]);
+    expect(textOf(plain.b, plain.h)).not.toContain('Holy wrath');
+    expect(textOf(wrathful.b, wrathful.h)).toContain('Holy wrath');
   });
 
   test('a challenger slain in the duel gives his foe the kill', () => {
