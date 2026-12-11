@@ -1175,6 +1175,7 @@ const SPOILS = {
   skullTithe: { id: 'ap09' }, // a blood harvest +1g for each enemy unit destroyed
   reignOfTerror: { id: 'ae03' }, // each terror stack +0.15
   sackAndBurn: { id: 'ae09' }, // no effect for now (B-09f, R-306)
+  raidingParties: { id: 'ap16' }, // no effect for now: its plunder went with the doctrine's (B-09f, R-306)
   roadNetwork: { id: 'sd13' }, // +1 move point, every unit (of Speed 1–2)
   tollRoads: { id: 'rh09' }, // +1, Human units
   greatMigrations: { id: 'au03' }, // +1, Creature armies
@@ -1209,11 +1210,14 @@ describe("war's spoils and the march, in their runners (P1-19af: no game meets R
     expect(whatARealmsDiscoveriesAddToTheTerrorAVictoryLeaves(holding(SPOILS.skullTithe))).toBe(0);
   });
 
-  test('Sack and Burn has no effect for now: its row holds none, and its words say so (R-306, B-09f)', () => {
-    const ae09 = SAGE_DISCOVERIES_P.find((d) => d.id === SPOILS.sackAndBurn.id);
-    expect(ae09?.name).toBe('Sack and Burn');
-    expect(ae09 !== undefined && ('effect' in ae09 || 'effect2' in ae09), 'an effect on its row').toBe(false);
-    expect(ae09?.desc).toBe('No effect for now.');
+  test.for([
+    ['Sack and Burn', SPOILS.sackAndBurn.id],
+    ['Raiding Parties', SPOILS.raidingParties.id],
+  ] as const)('%s has no effect for now: its row holds none, and its words say so (R-306, B-09f)', ([name, id]) => {
+    const it = SAGE_DISCOVERIES_P.find((d) => d.id === id);
+    expect(it?.name).toBe(name);
+    expect(it !== undefined && ('effect' in it || 'effect2' in it), 'an effect on its row').toBe(false);
+    expect(it?.desc).toBe('No effect for now.');
   });
 
   test('the march: each discovery adds its point to the units it reaches, by race, class or the skeletal dead', () => {

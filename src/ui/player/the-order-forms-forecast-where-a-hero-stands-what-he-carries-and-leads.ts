@@ -33,7 +33,7 @@ import {
   theCompanyANameOfAHandOverOrADisbandTakes,
   whereAHandOversRisenDeadGo,
   whereARecruitedCompanyMusters,
-  doesAnAlignmentDeclareWarWithoutWarning,
+  doesADeclarationOfWarStandFromTheFirstPhase,
   theCompaniesABloodOfferingGivesAndRaises,
   itemSlot,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -525,8 +525,8 @@ function aHandOverTheTurnRefusesOnOpenWater(
 //      whose pool is spent is refused;
 //   1. a neutral realm's border: a province of a realm his own is neither allied with nor at war with, and he leads
 //      companies (a lone hero passes). The relation is the report's; a war his realm declares on the form this turn
-//      stands from the first phase only for an Evil or Undead realm (war without warning: the turn's step before the
-//      first phase), every other declaration from next turn;
+//      stands from the first phase only for an Evil or Undead realm on a realm no ally of it (war without warning:
+//      the turn's step before the first phase; R-305), every other declaration from next turn;
 //   2. the sea, with too little lift to put to sea (hulls and flyers: the note's sea lift);
 //   3. ships over land: a column leading any fleet or sea-beast steps from land only to the sea.
 // Forecast limits (plan P1-11's Decision 3), left to the turn: an owner the report can't show (a province he hasn't
@@ -548,8 +548,9 @@ function theRelationAMarchMeetsAtTheBorderOf(
   const known = (report.diplomacy?.known ?? []).find((k) => k?.index === owner);
   const now = (known?.relation ?? '') || 'neutral';
   const declared: unknown = known && orders.declarations ? Reflect.get(Object(orders.declarations), owner) : null;
-  const withoutWarning = doesAnAlignmentDeclareWarWithoutWarning(report.kingdom?.alignment); // their rows (P1-19ax2)
-  return declared === 'enemy' && withoutWarning ? 'enemy' : now;
+  // the turn's start's rule (P1-19ax2, R-305): a war without warning, on a realm no ally of his
+  const atOnce = doesADeclarationOfWarStandFromTheFirstPhase(report.kingdom?.alignment, now);
+  return declared === 'enemy' && atOnce ? 'enemy' : now;
 }
 // R-250: the realms whose hosts the report shows in a province, as the relation his realm stands in with each: another
 // realm's hero seen there at the end of the last turn leading any company (R-110: his realm's name and rough size are

@@ -502,9 +502,7 @@ const THE_KINDS_IN_CONTENT: ReadonlySet<string> = new Set(
 
 /** The kinds of SAGE_DISCOVERIES_P the discoveries' registry hasn't taken yet: each row of the family took its own off
  *  (plan P1-19's discoveries family, rows ab to ah), to none. */
-// B-09f: the plunder's kind lost its row with the Evil plunder; the Pagan Raiding Parties still names it, and no
-// conquest plunders (KD-717)
-const THE_KINDS_NOT_YET_TAKEN: readonly string[] = ['plunder'];
+const THE_KINDS_NOT_YET_TAKEN: readonly string[] = [];
 
 /** What a kind's row breaks: its kind a kind of an effect of SAGE_DISCOVERIES_P. */
 function whatADiscoveryKindsRowBreaks(slug: string, row: { readonly name: string }): string[] {
@@ -540,7 +538,8 @@ test("the discoveries' registry holds each effect once, in the order of its stag
 });
 
 test("every kind of the discoveries' effects has its row in the registry's content, or is listed as not yet taken", () => {
-  expect(THE_KINDS_IN_CONTENT.size).toBe(56); // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288)
+  // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288), plunder with Raiding Parties (R-306)
+  expect(THE_KINDS_IN_CONTENT.size).toBe(55);
   expect(whereTheKindsAndTheRowsPart(DISCOVERY_ROWS, THE_KINDS_NOT_YET_TAKEN)).toEqual([]);
 });
 

@@ -9,4 +9,8 @@ The Evil plunder on conquest is gone, so the Evil discovery Sack and Burn, which
 It can still be researched, and its words say plainly that it has no effect for now rather than promise a plunder.
 Example: Grimholt researches Sack and Burn; its conquests take no gold, with or without it.
 
+Note (B-09f's review, 12 December 2026): the ruling covers the Pagan discovery Raiding Parties too. Its further
+plunder on a forest, jungle or mountain conquest added to the same plunder, so it too has no effect for now, and its
+words say so.
+
 In the maintainer's words: "Nothing yet - I will be reviewing and editing all discoveries in future updates"

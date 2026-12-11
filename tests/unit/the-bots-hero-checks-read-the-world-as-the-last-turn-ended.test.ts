@@ -187,6 +187,8 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     me['alignment'] = 'Evil';
     b.hero({ player: 0, at: b.X });
     const rival = b.hero({ player: 2, at: b.X });
+    // at peace with his realm (R-305: a war declared on an ally isn't in force until the alliance breaks)
+    b.G.relations = { '0-1': THE_STATES_TWO_REALMS_STAND_IN.atWar, '0-2': THE_STATES_TWO_REALMS_STAND_IN.neutral };
     const G = b.state();
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
@@ -194,8 +196,8 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
       theViewAComputerRealmPlansFrom(G, 0)?.heroesItSees.map((h) => h.id),
       'its view draws him beside its hero',
     ).toEqual([rival.id]);
-    expect(theViewAComputerRealmPlansFrom(G, 0)?.realms[2]?.relation, 'its ally, as the last turn ended').toBe(
-      THE_STATES_TWO_REALMS_STAND_IN.allied,
+    expect(theViewAComputerRealmPlansFrom(G, 0)?.realms[2]?.relation, 'at peace, as the last turn ended').toBe(
+      THE_STATES_TWO_REALMS_STAND_IN.neutral,
     );
     // as the turn begins: it declares war on his realm, in force at once; then he cloaks himself in the saved game
     theBotsKeepTheRelationsAsTheTurnBegan({

@@ -62,10 +62,6 @@ export function keepOnlyTheConsecratedGroundARealmHolds(pl: ARealmAsConsecration
 // ── TERROR ──
 /** A province as Terror reads and writes it. */
 type AProvinceAsTerrorMarksIt = Pick<Province, '_terrorStacks' | '_terrorTurn' | '_terrorisedBy' | '_terrorPct'>;
-/** Whether Terror grips a province for a realm: its stacks are there, laid by that realm. */
-export function reignOfFearHere(prov: Province | null | undefined, playerIdx: number | null | undefined) {
-  return !!(prov && playerIdx != null && (prov._terrorStacks || 0) > 0 && prov._terrorisedBy === playerIdx);
-}
 /** Whether Terror lingers on a province (it lasts until the province changes hands: R-309). */
 export function terrorLingersOnAProvince<TheProvince extends AProvinceAsTerrorMarksIt>(
   prov: TheProvince,

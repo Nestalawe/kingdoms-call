@@ -31,6 +31,7 @@ import {
   theTurnThePairsAllianceBeganKeptInStep,
 } from '../realms/relations-and-captures.ts';
 import {
+  doesADeclarationOfWarStandFromTheFirstPhase,
   doesAnAlignmentDeclareWarWithoutWarning,
   doesAnAlignmentDeclareWarWithoutWarningAsTheDead,
   mayRealmsOfTheseAlignmentsBeAllied,
@@ -232,7 +233,8 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
           continue;
         }
         // R-305: a declaration on an ally only breaks the alliance, at the turn's end, as any realm's (neutral)
-        if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
+        if (!doesADeclarationOfWarStandFromTheFirstPhase(pa.alignment, theStateThePairsEntryHolds(G.relations, a, b)))
+          continue;
         G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
         theTurnThePairsAllianceBeganKeptInStep(G, key); // R-278: an alliance broken by war loses its record
         theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], true); // R-279: its declarer

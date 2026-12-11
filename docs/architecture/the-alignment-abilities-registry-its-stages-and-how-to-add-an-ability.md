@@ -174,7 +174,7 @@ writes state). Each mark keeps its save field and its own wipe; its numbers stay
 | Mark | Read | Laid | Lifted, faded |
 |---|---|---|---|
 | consecrated ground (the realm's list) | `isConsecrated`, `provinceConsecrated` | Consecrate | wiped at capture; spent by a Divine return; faded as the season closes once not held |
-| Terror (on the province) | `reignOfFearHere` | any win (`spreadTerror`), a hero slain (`layTerrorWhereAnEvilRealmsHeroSlaysAHero`) | lasts; lifted when the province changes hands (`setProvinceOwner`) or where its realm holds it |
+| Terror (on the province) | `terrorLingersOnAProvince` | any win (`spreadTerror`), a hero slain (`layTerrorWhereAnEvilRealmsHeroSlaysAHero`) | lasts; lifted when the province changes hands (`setProvinceOwner`) or where its realm holds it |
 | Enslave (`_enslavedUntil`) | `theEnslavedProvinceStillPaysLess` | none since B-09f (an older save's) | fades once its last turn is past |
 
 A new mark is an optional field of the save, with its read, lay and wipe here.

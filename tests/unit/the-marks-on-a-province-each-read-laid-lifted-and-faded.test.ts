@@ -17,7 +17,6 @@ import {
   consecratedIds,
   isConsecrated,
   provinceConsecrated,
-  reignOfFearHere,
 } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 
 type Obj = Record<string, unknown>;
@@ -98,14 +97,6 @@ describe('Terror', () => {
     expect(marked.length).toBeGreaterThan(1);
     expect(marked).toContain(field);
     for (const p of marked) expect(p).toMatchObject({ _terrorTurn: 6, _terrorisedBy: 0, _terrorPct: 0.1 });
-  });
-  test('read: Terror grips a province for the realm that laid it only, while a stack is there', () => {
-    const prov = { _terrorStacks: 2, _terrorisedBy: 0 };
-    expect(reignOfFearHere(prov as never, 0)).toBe(true);
-    expect(reignOfFearHere(prov as never, 1)).toBe(false);
-    expect(reignOfFearHere(prov as never, null)).toBe(false);
-    expect(reignOfFearHere({ _terrorStacks: 0, _terrorisedBy: 0 } as never, 0)).toBe(false);
-    expect(reignOfFearHere(null, 0)).toBe(false);
   });
   /** The Terror's toll in a battle its realm (realm 0) attacks in. */
   const consumeTerror = (prov: never, defenders: Obj[], narrative: never[]) =>

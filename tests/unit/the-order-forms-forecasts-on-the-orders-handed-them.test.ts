@@ -17,7 +17,7 @@
 // trimmed, a same-phase hand-over by name, an earlier Skeletal Armies' graves and a Blood Offering's company by name
 // (each red on a fault planted in the line it reads); since P1-19ba1 the beasts an earlier Rite of the Wild Hunt binds,
 // at its row's grade; since P1-23ax a hand-over and a Pick Up out on open water (R-171); and theOrdersTheFormHolds (the page's side) reading each field, a Recruit's boxes and the form's declarations, a field the
-// form doesn't show absent.
+// form doesn't show absent; since B-09f an Evil realm's war declared on its ally, not in force this turn (R-305).
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   theColumnAHeroMarchesWithInAPhase,
@@ -127,6 +127,32 @@ describe('where a hero will stand, on the orders handed in', () => {
     const march = { 1: [{ action: 'Move', target: 'prov:2' }] };
     expect(where(aReport({ neutralAt2: true, alignment: 'Undead' }), ordersOf(march), 1, 1)).toBe(1);
     expect(where(aReport({ neutralAt2: true, alignment: 'Undead' }), ordersOf(march, { 1: 'enemy' }), 1, 1)).toBe(2);
+  });
+  test("an Evil realm's war declared on the form on its ally isn't in force this turn: a neutral host on the ally's ground stands aside as before (R-305)", () => {
+    // the ally (realm 1) holds province 2, where a host of realm 2 (neutral) stands; on an ally's ground a neutral host
+    // stands aside (R-250). The declaration on the ally only breaks the alliance at the turn's end, so the column passes.
+    const anAllysReport = () => {
+      const report = aReport({ neutralAt2: true, alignment: 'Evil' });
+      const p2 = report.worldMeta.provinces[2];
+      return {
+        ...report,
+        diplomacy: {
+          known: [
+            { index: 1, name: 'Fernwick', relation: 'allied' },
+            { index: 2, name: 'Brackmoor', relation: 'neutral' },
+          ],
+        },
+        worldMeta: {
+          ...report.worldMeta,
+          provinces: report.worldMeta.provinces.map((p) =>
+            p === p2 ? { ...p, characters: [{ ownerName: 'Brackmoor', armyBand: 'a small host' }] } : p,
+          ),
+        },
+      };
+    };
+    const march = { 1: [{ action: 'Move', target: 'prov:2' }] };
+    expect(where(anAllysReport(), ordersOf(march), 1, 1)).toBe(2);
+    expect(where(anAllysReport(), ordersOf(march, { 1: 'enemy' }), 1, 1)).toBe(2);
   });
   test('on one report, an answer follows the war the form declares, not the one kept before', () => {
     const report = aReport({ neutralAt2: true, alignment: 'Evil' });

@@ -331,7 +331,7 @@
   },
   "src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts": {
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
+      "count": 1
     }
   },
   "src/views/every-realms-report-and-the-lines-each-realm-reads.ts": {

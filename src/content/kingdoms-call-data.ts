@@ -14218,8 +14218,8 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Raiding Parties',
     category: 'Pagan Creed',
     alignment: 'Pagan',
-    desc: "Plunder on conquest of forest, jungle or mountains provinces seizes a further 30% of the captured province's tax value in gold.",
-    effect: { kind: 'plunder', pct: 0.3, terrains: ['forest', 'jungle', 'mountain'] },
+    // no effect for now: the plunder it added to went in B-09f (R-306)
+    desc: 'No effect for now.',
   },
   {
     id: 'ap17',
@@ -15584,12 +15584,10 @@ export const KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MO
 export const KC_THE_FACTOR_EACH_QUALITY_TIER_GIVES_A_UNITS_CHANCE_TO_GAIN_EXPERIENCE_IN_A_BATTLE = [
   1.5, 1.0, 0.6, 0.3, 0,
 ] as const satisfies readonly [green: number, average: number, veteran: number, crack: number, elite: number];
-// A battle's casualties beyond its margin band: a battle won by more than this margin is decisive or worse (an Evil
-// victor's Terror spreads); each unit with nowhere to retreat is cut down at this chance; a province's defenders who
-// hold it die at this share of the winner's death chance; and a beaten side's commander learns Druid at this share of
-// the chance.
+// A battle's casualties beyond its margin band: each unit with nowhere to retreat is cut down at this chance; a
+// province's defenders who hold it die at this share of the winner's death chance; and a beaten side's commander learns
+// Druid at this share of the chance.
 export const KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS = {
-  theMarginABattleIsDecisiveAbove: 0.3,
   theChanceEachUnitWithNowhereToRetreatIsCutDown: 0.15,
   theShareOfTheWinnersDeathChanceAProvincesDefendersTakeWhenTheyHold: 0.5,
   theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt: 0.5,
