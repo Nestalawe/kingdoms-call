@@ -43,7 +43,8 @@ export type AScenarioThatShowsARareAbility =
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
-  | 'a-divine-realm-on-crusade-holds-its-holy-ground';
+  | 'a-divine-realm-on-crusade-holds-its-holy-ground'
+  | 'an-evil-king-strikes-a-neighbour-by-night';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -166,6 +167,8 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'hounds-of-god': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'holy-wrath': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'the-last-rites': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  // the computer realms never give it (R-312)
+  'night-attack': { why: 'shown by its scenario', scenario: 'an-evil-king-strikes-a-neighbour-by-night' },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:

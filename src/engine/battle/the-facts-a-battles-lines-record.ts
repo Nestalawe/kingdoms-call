@@ -1156,6 +1156,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'spiritwrack finds no missile troops among the attackers' }
   | { kind: "the defender's spell before the battle fizzles" }
   | { kind: "the attacker's lightning advance catches the defenders unready"; cName: AValueInALinesWords }
+  /** A Night Attack (R-314): the defenders loose no volley before the battle. */
+  | { kind: "the night hides the attacker from the defenders' archers"; cName: ASideOfABattle }
   | { kind: "the defenders' archers find no target among the attacker's forest wardens"; cName: ASideOfABattle }
   | {
       kind: "the defenders' archery volley begins";
@@ -1695,6 +1697,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'spiritwrack finds no missile troops among the attackers': "the fight's",
   "the defender's spell before the battle fizzles": "the fight's",
   "the attacker's lightning advance catches the defenders unready": "the fight's",
+  "the night hides the attacker from the defenders' archers": "the fight's",
   "the defenders' archers find no target among the attacker's forest wardens": "the fight's",
   "the defenders' archery volley begins": "the fight's",
   "a defending unit's target is already softened as far as arrows allow": "the fight's",
@@ -1937,6 +1940,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'spiritwrack finds no missile troops among the attackers': 'd',
   "the defender's spell before the battle fizzles": 'd',
   "the attacker's lightning advance catches the defenders unready": 'k',
+  "the night hides the attacker from the defenders' archers": 'k',
   "the defenders' archers find no target among the attacker's forest wardens": 'k',
   "the defenders' archery volley begins": 'd',
   "a defending unit's target is already softened as far as arrows allow": 'd',

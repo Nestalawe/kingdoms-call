@@ -462,6 +462,9 @@ export const ProvinceSchema = z.object({
   _blessedMult: z.number().optional(),
   _combatPlayersThisTurn: z.array(z.number()).optional(),
   _takenByUnitGain: z.object({ turn: z.number(), ph: z.number(), from: z.number() }).optional(),
+  // (B-09f, R-314) the Night Attack an Evil king's order made on the province: the turn, the phase and his realm; the
+  // battle his realm's host opens there in that phase is fought by night (src/engine/battle/a-battle-fought-by-night.ts)
+  _nightAttack: z.object({ turn: z.number(), ph: z.number(), by: z.number() }).optional(),
   _plaguedTurn: z.number().optional(),
   _plagueLevel: z.number().optional(),
   _plagueCaster: z.number().optional(),

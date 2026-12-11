@@ -33,6 +33,7 @@ import {
 import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts';
 import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 import { resolveSpreadDreadOrder } from './alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts';
+import { resolveNightAttackOrder } from './alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts';
 import { resolveHarvestTheFieldOrder } from './alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';
 import { resolvePerformRiteOrder } from './alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
 import { resolveSwearAVowOrder } from './alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
@@ -189,6 +190,9 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   },
   spread_dread: ({ turnContext, c, prov, player }) => {
     resolveSpreadDreadOrder(turnContext, c, prov, player);
+  },
+  night_attack: ({ turnContext, c, ph, target, prov, player }) => {
+    resolveNightAttackOrder(turnContext, c, ph, target, prov, player);
   },
   research: ({ turnContext, c, ph, target, player }) => {
     resolveResearchOrder(turnContext, c, ph, target, player);

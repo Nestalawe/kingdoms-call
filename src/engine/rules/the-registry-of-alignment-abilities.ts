@@ -374,6 +374,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'spread-dread': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['spread-dread'] },
   },
+  // Night Attack (B-09f): who may give it, as each order's; the march is the Move's, the night the battle's (R-314)
+  'night-attack': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['night-attack'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -501,6 +505,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'proclaim-crusade',
       'end-crusade',
       'spread-dread',
+      'night-attack',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

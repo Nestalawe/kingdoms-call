@@ -182,7 +182,8 @@ describe("the check's list", () => {
     // refusal of an alliance with an Evil or Undead realm, which the bots never seek (B-09c2 item 8); and a Divine
     // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
     // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath, and its Last Rites (B-09e); and an Evil realm's
-    // zeal, which R-262 left to a zeal discovery alone (B-09f)
+    // zeal, which R-262 left to a zeal discovery alone (B-09f); and an Evil king's Night Attack, which the bots never give
+    // (R-312, B-09f)
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -199,6 +200,7 @@ describe("the check's list", () => {
       },
       { key: 'proclaim-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'end-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+      { key: 'night-attack', scenario: 'an-evil-king-strikes-a-neighbour-by-night' },
       {
         key: 'a-good-realm-allies-with-no-evil-or-undead-realm',
         scenario: 'a-good-realm-refuses-an-evil-realms-alliance',

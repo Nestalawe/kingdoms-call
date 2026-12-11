@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 71 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 72 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -218,6 +218,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero who is not the king and leads no companies, in a province his realm doesn't hold where its view shows no Terror, spreads dread there (R-312)`,
   },
+  // never given by the bots (R-312): the choice of a night's strike is harder, for later
+  'night-attack': NOT_VALUED_YET,
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
     ...THE_TURN_APPLIES_IT,

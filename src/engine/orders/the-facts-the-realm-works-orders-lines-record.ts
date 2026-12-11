@@ -1,6 +1,6 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, and the refusal of the
+// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, and the refusal of the
 // removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
@@ -106,6 +106,16 @@ export type TheFactOfTheRealmWorksOrdersLine =
     }
   | { kind: "only a Good crown lends the king's arm"; heroName: string }
   | { kind: 'only the king lends his arm'; heroName: string }
+  | { kind: 'only an Evil crown strikes by night'; heroName: string }
+  | { kind: 'only the king leads a Night Attack'; heroName: string }
+  | { kind: 'a Night Attack falls only on a neighbouring province'; heroName: string }
+  | {
+      kind: 'the king strikes by night';
+      /** The king's realm, by its seat (the count reads it). */
+      realm: number;
+      heroName: string;
+      provinceName: string;
+    }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
   | { kind: 'the king cannot lend his arm to himself'; heroName: string }
   | {
@@ -251,6 +261,10 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a hero spreads dread': "its event's",
   "only a Good crown lends the king's arm": "its event's",
   'only the king lends his arm': "its event's",
+  'only an Evil crown strikes by night': "its event's",
+  'only the king leads a Night Attack': "its event's",
+  'a Night Attack falls only on a neighbouring province': "its event's",
+  'the king strikes by night': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",
   'the king cannot lend his arm to himself': "its event's",
   'the king lends his arm only to a hero of his realm': "its event's",

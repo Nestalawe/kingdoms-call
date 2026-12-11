@@ -60,6 +60,7 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
     theDefenderAsTheGuardsReadHim,
     narrative,
     _atkLA,
+    _atkNight,
     atkArmies,
     defArmies,
     theAttackersRealm,
@@ -161,7 +162,14 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
   applyFlakScreen(atkArmies, defArmies, { heroName: atk.name, leaderless: false }, narrative);
   applyFlakScreen(_atkLA ? [] : defArmies, atkArmies, { heroName: def.name, leaderless: false }, narrative); // Lightning Advance stops it, as against guards (R-162)
   applyPreBattleArchery(atk, atkArmies, defArmies, atkArmies.length, narrative, true, atkCmdrSlain);
-  if (!_atkLA) applyPreBattleArchery(def, defArmies, atkArmies, defArmies.length, narrative, false, defCmdrSlain);
+  // an Evil king's Night Attack (R-314): in the dark the defender looses no volley before the battle
+  if (_atkNight && !_atkLA && abilityMissileUnits(defArmies, pvpTerrain).length > 0 && atkArmies.length > 0)
+    narrate(narrative, {
+      kind: "the night hides the attacker from the defenders' archers",
+      cName: { heroName: atk.name, leaderless: false },
+    });
+  if (!_atkLA && !_atkNight)
+    applyPreBattleArchery(def, defArmies, atkArmies, defArmies.length, narrative, false, defCmdrSlain);
 
   // ── PRIMAL — Breach and Swamp ── Whale Cohorts rise beneath a hull and roll it over. 25% per
   // cohort to sink one enemy fleet unit outright, before either side's strength is counted. The rule

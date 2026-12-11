@@ -40,6 +40,7 @@
 // fronts' widths are written and read in one stage file (n8-to-n10-…, B-06bc), so they stay its own lets; the rest are
 // values once their stage is done; n5-to-n7 and n11-to-n13 declare none a later stage reads. The objects the stages
 // share (the narrative, the two hosts, the province, the commanders) are handed on as they are, never copied.
+import { theTacticalTheDefendingCommanderCountsByNight } from '../a-battle-fought-by-night.ts';
 import { KC_A_SPELLS_CAST_CHANCE_THE_RISE_EACH_SCHOOL_LEVEL_GIVES_AND_THE_MOST } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import {
@@ -343,8 +344,14 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
     defHero
       ? defHero._tacticalNegated
         ? 0
-        : effStat(turnContext, defHero, 'tactical', 'in a battle') +
-          theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, defHero, title))
+        : // an Evil king's Night Attack: the defenders' commander counts his Tactical at half (R-314)
+          theTacticalTheDefendingCommanderCountsByNight(
+            turnContext,
+            prov,
+            c.player,
+            effStat(turnContext, defHero, 'tactical', 'in a battle') +
+              theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, defHero, title)),
+          )
       : 0,
   );
   const defTactBonus = theBonusACommandersTacticalGivesHisHost(defTactLvl, true); // cap ×2.0

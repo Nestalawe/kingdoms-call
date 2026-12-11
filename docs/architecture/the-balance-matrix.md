@@ -85,7 +85,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 71 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 72 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
@@ -157,8 +157,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
   played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
-  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Eight
-  are required today; the rest are played by hand.
+  showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
+  with none are played by hand.
   - `a-chase-held-by-an-unresolved-battle` (required, 20 runs): an enemy king with 12 Elite Heavy Infantry besieges a
     province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
     hunter, with 4 Veteran Heavy Infantry, rides after him in Spring. The siege can't end in Spring (the fortune of
@@ -167,10 +167,10 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     Required: held in Early Summer in every run, held on the catch in some run;
   - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (required, 20 runs; B-17e): a Neutral king stands where a
     band of Veteran Gilded Lances roams, his treasury holding exactly its discounted price, and hires
-    it in Spring; no die. At the full price he couldn't, so the hire is the discount used. Required: in
-    every run. It stands in for the discount in the ability check (below) until KD-528;
+    it in Spring; no die. At the full price he couldn't, so the hire is the discount used. It
+    stands in for the discount in the ability check (below) until KD-528;
   - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
-    on an enemy hero who accepts; the duel's line precedes any die. Required: in every run;
+    on an enemy hero who accepts; the duel's line precedes any die;
   - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 20
     Green skeletal Shieldwall Levies, on plain, no ground of his realm's beside him, no discovery on either side,
     is attacked by 20 Elite Men-at-Arms. Each beaten skeletal company rolls to die, at most 60%, so all 20 fall at
@@ -179,10 +179,11 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
     `an-orcish-evil-realm-…` alike, 64 at 15%;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
-    ends in peace, and their two Treats are refused; no die. Required: in every run;
+    ends in peace, and their two Treats are refused; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds
     holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
     abilities its header names;
+  - `an-evil-king-strikes-a-neighbour-by-night` (required, 20 runs; B-09f): Night Attack, which bots never give; no die;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;

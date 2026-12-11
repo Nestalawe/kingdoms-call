@@ -43,6 +43,7 @@ import { combatVsChar } from '../battle/battles-between-heroes.ts';
 import { isHostileInvasion, phaseInitCompare } from '../turn/phase-intents-and-dependency-ordering.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theProvincesARealmsHostOnDefendRidesOutAcross } from '../rules/the-registry-of-alignment-abilities.ts';
+import { isTheProvinceStruckByNightInThisPhase } from '../battle/a-battle-fought-by-night.ts';
 import type { AHeroAsAHostGainedHasHim } from '../battle/hosts-gained-in-a-province.ts';
 import type { APhaseIntent, ThePhasesIntents } from '../turn/phase-intents-and-dependency-ordering.ts';
 import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
@@ -218,6 +219,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
   // orders is no longer a threat to ride out against.
   const invasions = [...intents.values()]
     .filter((it) => isHostileInvasion(turnContext, it))
+    .filter((inv) => inv.byNight !== true) // an Evil king's Night Attack: no host on Defend rides out to meet it (R-314)
     .filter((inv) => {
       const invader = asItsGuardReadsIt(inv.c);
       return invader?.alive && (asItsGuardReadsIt(invader.armies) ?? []).length > 0 && invader.location === inv.fromId;
@@ -608,6 +610,8 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     let best: { P: Province; foes: Character[]; str: number } | null = null;
     for (const P of zone) {
       if (P._battleUnresolved) continue; // already contested — that battle series is tracked and resumes next phase
+      // an Evil king's Night Attack: no host on Defend rides out to the province struck this phase (R-314)
+      if (P.id !== c.location && isTheProvinceStruckByNightInThisPhase(turnContext, P, ph)) continue;
       // a general on Defend only rides out to fight in ADJACENT provinces HE CONTROLS — never
       // into a neutral province or one another player holds. (A force that materialises in the
       // very province he stands on is still met where he stands.) Item 4: …or one that was HIS

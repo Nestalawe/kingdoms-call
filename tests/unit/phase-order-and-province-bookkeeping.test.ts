@@ -326,6 +326,9 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   // (Spread Dread's names, B-09f)
   ['spread_dread', 'spread_dread'],
   ['spread dread', 'spread_dread'],
+  // (Night Attack's names, B-09f)
+  ['night_attack', 'night_attack'],
+  ['night attack', 'night_attack'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

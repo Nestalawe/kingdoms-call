@@ -37,6 +37,10 @@
 // commander's Archery, Naval or Tactical and Illusory Terrain) stood in H2's text; they are a file of their own beside
 // the stages (the-command-stages-builders-…, B-06bh), made in H4 once Illusory Terrain's two flags, which `_pvpCmd`
 // reads, are set. H4 calls `_pvpRow` and hands it on; H9 calls it. They draw no die.
+import {
+  isTheBattleFoughtByNight,
+  theTacticalTheDefendingCommanderCountsByNight,
+} from '../a-battle-fought-by-night.ts';
 import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
@@ -159,6 +163,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   });
   const narrative: NarrativeLine[] = [];
   const _atkLA = theAttackerAsTheGuardsReadHim?._lightningAdvanceTurn === G.turn; // MARCH L9 Lightning Advance
+  // an Evil king's Night Attack (R-314): the defender looses no volley, and counts his Tactical at half
+  const _atkNight = isTheBattleFoughtByNight(turnContext, prov, atk.player);
   if (_atkLA) {
     (asItsGuardReadsIt(def.armies) ?? []).forEach((a: ArmyInABattle | null | undefined) => {
       if (a) a._laNoTerrain = true;
@@ -224,8 +230,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, atk, title));
   let defTact = def._tacticalNegated
     ? 0
-    : effStat(turnContext, def, 'tactical', 'in a battle') +
-      theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, def, title));
+    : // an Evil king's Night Attack: the defending commander counts his Tactical at half (R-314)
+      theTacticalTheDefendingCommanderCountsByNight(
+        turnContext,
+        prov,
+        atk.player,
+        effStat(turnContext, def, 'tactical', 'in a battle') +
+          theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, def, title)),
+      );
   // Tactical bonus only applies in land provinces
   const isPvPSea = prov.terrain === 'sea';
   let atkTactBonus = theBonusACommandersTacticalGivesHisHost(atkTact, !isPvPSea); // cap ×2.0
@@ -676,6 +688,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     _fieldIds,
     narrative,
     _atkLA,
+    _atkNight,
     atkArmies,
     defArmies,
     theAttackersRealm,

@@ -69,6 +69,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     theAttackerAsTheGuardsReadHim,
     narrative,
     _cLA,
+    _cNight,
     armies,
     defenders,
     atkCmdrSlain,
@@ -385,7 +386,10 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
       kind: "the defenders' archers find no target among the attacker's forest wardens",
       cName: atkSide,
     });
-  const missileDef = _cLA || _defArchBlocked ? [] : abilityMissileUnits(defenders, prov.terrain);
+  // an Evil king's Night Attack (R-314): in the dark the defenders loose no volley before the battle
+  if (_cNight && !_cLA && !_defArchBlocked && abilityMissileUnits(defenders, prov.terrain).length > 0)
+    narrate(narrative, { kind: "the night hides the attacker from the defenders' archers", cName: atkSide });
+  const missileDef = _cLA || _cNight || _defArchBlocked ? [] : abilityMissileUnits(defenders, prov.terrain);
   if (missileDef.length > 0 && armies.length > 0) {
     const defArchSkill = defHero ? effStat(turnContext, defHero, 'archery') : 0; // a leaderless garrison shoots at Archery 0
     const _prepared = missileDef.some((d) => abilityVolleys(d, false) > 1); // HUMAN — Prepared Ground: defending Longbows loose twice

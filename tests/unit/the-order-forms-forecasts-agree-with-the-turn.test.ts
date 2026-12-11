@@ -223,7 +223,7 @@ describe('what a hero holds: what the order form says he will carry and lead, an
 });
 
 describe('the orders: what the order form offers a hero (P1-11d3)', () => {
-  test('every name the order list holds is the order the turn reads it as: all 50, none of them read as a Defend but Defend', () => {
+  test('every name the order list holds is the order the turn reads it as: all 51, none of them read as a Defend but Defend', () => {
     // The form sends an order by its name in the list (ACTIONS); the turn reads it through its table of names
     // (normaliseAction), and a name the table doesn't hold is read as a Defend (P1-19's item 6).
     expect(theOrderEachNameOfTheListGives(forecasts)).toEqual([
@@ -255,6 +255,7 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
       ['Proclaim Crusade', 'proclaim_crusade'],
       ['End Crusade', 'end_crusade'],
       ['Spread Dread', 'spread_dread'],
+      ['Night Attack', 'night_attack'],
       ['Sabotage', 'sabotage'],
       ['Forced March', 'forced_march'],
       ['Grand Heist', 'grand_heist'],
@@ -294,8 +295,8 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
     // then 17 more: Swear a Vow by the same, and by a sworn hero of a Good realm
     // then 16 more: Lend the King's Arm by the king and a hero of each creed, and by the two cards (B-09c1)
     // then 32 more: Proclaim Crusade and End Crusade, each by the same (B-09d)
-    // then 16 more: Spread Dread by the same (B-09f)
-    expect(list.length).toBe(277);
+    // then 16 more: Spread Dread by the same (B-09f), and 16 more: Night Attack by the same (B-09f)
+    expect(list.length).toBe(293);
     // the gloves' Thief is offered Steal, as the turn lets him steal (R-130)
     expect(
       list.filter((x) => x.order === 'Steal' && x.who.includes('wearing')).map((x) => [x.who, x.copy, x.engine]),

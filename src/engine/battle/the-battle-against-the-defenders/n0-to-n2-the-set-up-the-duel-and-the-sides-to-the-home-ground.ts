@@ -12,6 +12,7 @@
 // The battle's state, the lets its stages share (who writes each and who reads it), is written with its type in the
 // file of the first stage that writes it, n3-to-n4-the-attackers-pre-battle-magic-army-spells-archery-flak-and-breach.ts
 // (B-06ba).
+import { isTheBattleFoughtByNight } from '../a-battle-fought-by-night.ts';
 import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
@@ -119,6 +120,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     });
   }
   const _cLA = theAttackerAsTheGuardsReadHim?._lightningAdvanceTurn === G.turn; // MARCH L9 Lightning Advance: defenders fight with no terrain / magic / archery this battle
+  // an Evil king's Night Attack (R-314): the defenders loose no volley (their commander's Tactical counts half: N3)
+  const _cNight = isTheBattleFoughtByNight(turnContext, prov, c.player);
   const armies: AUnitInTheBattleAgainstTheDefenders[] = asItsGuardReadsIt(c.armies) ?? [];
   const defenders: AUnitInTheBattleAgainstTheDefenders[] = asItsGuardReadsIt(prov.neutralDefenders) ?? [];
   // the attacker's realm (none for a hero who serves no realm, as JavaScript reads G.players[null])
@@ -445,6 +448,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     theAttackerAsTheGuardsReadHim,
     narrative,
     _cLA,
+    _cNight,
     armies,
     defenders,
     theAttackersRealm,

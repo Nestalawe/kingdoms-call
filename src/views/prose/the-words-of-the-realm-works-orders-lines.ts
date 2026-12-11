@@ -130,6 +130,14 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `⚜ ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — ${fact.heroName} swears the ${THE_NAME_OF_EACH_VOW[fact.vow]} in ${fact.provinceName}, and will keep it until they die.`;
     case "only a Good crown lends the king's arm":
       return `${fact.heroName}: only the king of a ${LEND.alignment} realm may give ${LEND.name}.`;
+    case 'only an Evil crown strikes by night':
+      return `${fact.heroName}: only the king of an ${THE_ALIGNMENT_ORDERS['night-attack'].alignment} realm strikes by night.`;
+    case 'only the king leads a Night Attack':
+      return `${fact.heroName}: only the king leads a ${THE_ALIGNMENT_ORDERS['night-attack'].name}.`;
+    case 'a Night Attack falls only on a neighbouring province':
+      return `${fact.heroName}: a ${THE_ALIGNMENT_ORDERS['night-attack'].name} falls only on a province next to the one he stands in.`;
+    case 'the king strikes by night':
+      return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — ${fact.heroName} leads his host into ${fact.provinceName} under cover of darkness: no volley greets it and no host on watch rides out to meet it.`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

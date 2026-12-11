@@ -214,6 +214,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('end-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('spread-dread'),
+  theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -240,7 +241,7 @@ export const ACTIONS = [
 // Alignment-signature actions: shown only to the realm that owns them (and Perform Rite joins the
 // same gating — no more dangling Pagan action in every dropdown). King-only actions are hidden from
 // heroes' dropdowns entirely: the engine rejects them from a hero. Druidic has no signature order since
-// 2026-10-12 (item 22); Evil's is Spread Dread (B-09f). Each by the name the form writes, its row: its creed and whether the
+// 2026-10-12 (item 22); Evil's are Spread Dread and Night Attack (B-09f). Each by the name the form writes, its row: its creed and whether the
 // king alone gives it, which actionsFor asks the engine's two checks of (plan P1-11d7).
 export const ALIGN_ACTIONS = theAlignmentOrdersByTheNameTheFormWrites();
 // 2026-09-27 (Toby item 4): ONE Wonder per realm, ever. The engine pushes the discovery with id 'gd'
@@ -270,7 +271,7 @@ export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined)
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
 // (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
-// Spread Dread)
+// Spread Dread, Night Attack)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -286,6 +287,7 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('end-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('spread-dread'),
+  theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.

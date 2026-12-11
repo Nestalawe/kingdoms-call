@@ -51,6 +51,7 @@ import {
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import type { WhereACompanyThatLeavesNoGraveReturns } from '../../engine/rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { UnitType } from '../../content/kingdoms-call-data.ts';
+import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   UNIT_ABILITIES_THE_REGISTRY_HOLDS,
   type AUnitAbilityAsTheBooksWriteIt,
@@ -1343,6 +1344,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  The spell fizzles — no defensive magical effect.`;
     case "the attacker's lightning advance catches the defenders unready":
       return `⚡ ${String(fact.cName)}'s Lightning Advance catches the defenders completely unready — they fight with no terrain advantage, no pre-battle magic and no answering volley.`;
+    case "the night hides the attacker from the defenders' archers":
+      return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — in the dark the defenders' archers cannot see ${theLabelOfASide(fact.cName)}'s host come: no volley before the battle.`;
     case "the defenders' archers find no target among the attacker's forest wardens":
       return `🌲 The defenders' archers can find no target — ${theLabelOfASide(fact.cName)}'s Forest Wardens hold the thickets and the answering volley never comes.`;
     case "the defenders' archery volley begins":
