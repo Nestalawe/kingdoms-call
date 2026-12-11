@@ -490,6 +490,8 @@ describe('War without warning, the titles, the lines and the messages: what the 
   test('a declaration on a realm the game doesn’t have, and a gap in the realms’ list, change nothing', () => {
     const { b, tc } = fresh((bb) => {
       creed(bb, 0, 'Evil');
+      // realm 2 at peace with realm 0, not its ally (an ally's war waits for the turn's end: R-305)
+      relate(bb, { '0-1': 'enemy' });
       return { sends: { 0: { diplomacy: { 7: 'enemy', 2: 'enemy' } } } };
     });
     G(b).players[1] = null as unknown as Board['G']['players'][number];
@@ -1128,7 +1130,7 @@ describe('Properties of the four stages', () => {
     );
   });
 
-  test('an Evil or Undead realm’s war on a realm it has met stands at once, told once; every other declaration waits', () => {
+  test('an Evil or Undead realm’s war on a realm it has met and isn’t allied with stands at once, told once; every other declaration waits (R-305)', () => {
     const CREEDS = ['Divine', 'Good', 'Neutral', 'Pagan', 'Evil', 'Undead'];
     const decl = fc.constantFrom('enemy', 'treat', undefined);
     fc.assert(
@@ -1178,7 +1180,7 @@ describe('Properties of the four stages', () => {
           let wars = 0;
           for (const [x, y] of pairs) {
             const key = `${String(x)}-${String(y)}`;
-            const now = strikes(x, y) || strikes(y, x);
+            const now = (strikes(x, y) || strikes(y, x)) && before[key] !== 'allied';
             expect(b.G.relations[key] ?? 'neutral').toBe(now ? 'enemy' : (before[key] ?? 'neutral'));
             if (now && before[key] !== 'enemy') wars++;
           }

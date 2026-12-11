@@ -1436,11 +1436,6 @@ export interface AUnitAsTheWildWeighsIt {
   readonly theTerrain: string | null | undefined;
 }
 
-/** A unit of a host attacking ground its realm's Terror grips, as the Reign of Fear weighs it (armStr, after Terror). */
-export interface AUnitAsTheReignOfFearWeighsIt {
-  readonly theUnitType: string;
-}
-
 /** A beaten host's companies, as its realm's alignment weighs whether it holds the field (both battles' routs). */
 export interface ABeatenHostsCompanies {
   readonly theCompanies: readonly { readonly _isSkeletal?: boolean | undefined }[];
@@ -1690,13 +1685,6 @@ export interface AUnitARealmRaises {
  *  effect in turn: realmRecruitCost, plan P1-19ae). */
 export interface AUnitARealmRecruitsAndItsPriceSoFar extends AUnitARealmRaises {
   readonly thePriceSoFar: number;
-}
-
-/** A province an Evil conqueror plunders, as a realm's discoveries that add to the plunder read it (applyEvilConquest:
- *  plan P1-19af). */
-export interface AProvinceARealmsDiscoveriesMayPlunder {
-  /** The province's terrain. */
-  readonly theGround: string;
 }
 
 /** A land unit of Speed 1–2 a realm's discoveries may speed on the march, as they read it (computeMovePoolMax,
@@ -1979,15 +1967,6 @@ export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
 export interface TheReturnARealmsAlignmentGivesItsFallen {
   readonly theTurnsUntilTheReturn: number;
   readonly theShareOfHealth: number;
-}
-
-/** The conquest doctrine a realm's alignment holds (applyEvilConquest, and both battles' Terror, P1-19ax1): the share
- *  of a province's tax its Terror plunders, the grade of the garrison unit Enslave presses, and the turns the enslaved
- *  province pays less tax beyond this one. */
-export interface TheConquestDoctrineOfARealmsAlignment {
-  readonly theShareOfTheTaxPlundered: number;
-  readonly theGradeOfTheEnslavedGarrison: 'Green';
-  readonly theTurnsTheEnslavedProvincePaysLess: number;
 }
 
 /** What a sworn hero's vow does for the province he stands in at the turn's end (B-09b: the Vow of Mercy): the share of
@@ -2304,11 +2283,6 @@ export interface TheStagesOfEachHookPoint {
     /** The factor a unit fights at in the wild, or nothing (armStr, after the unit's abilities: one rounded step; the
      *  runner asks the abilities the realm's or the commander's alignment holds). */
     readonly "a realm's alignment strengthens a unit in the wild": (facts: AUnitAsTheWildWeighsIt) => number | null;
-    /** The factor a unit fights at attacking ground its realm's Terror grips, or nothing (armStr, after Terror: one
-     *  rounded step; both battles' lines ask it too). */
-    readonly "a realm's alignment strengthens a unit by its reign of fear": (
-      facts: AUnitAsTheReignOfFearWeighsIt,
-    ) => number | null;
     /** Whether a discovery the commander's realm holds lets a winged beast he leads follow him without his Druid
      *  (dragonTamed: the runner asks each effect of the kind the realm holds). */
     readonly "a realm's discoveries let a beast follow without its Druid": (
@@ -2401,9 +2375,9 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment carries a hero struck down off the field": (
       facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
     ) => AHeroCarriedOffTheField | null;
-    /** The conquest doctrine an ability of a conqueror's realm's alignment holds (applyEvilConquest, every conquest
-     *  site; both battles' Terror after a decisive victory: the alignment abilities' registry, P1-19ax1). */
-    readonly "a realm's alignment conquers by a doctrine": () => TheConquestDoctrineOfARealmsAlignment;
+    /** Whether an ability of a victor's realm's alignment lays its Terror around the battle's province (both battles,
+     *  after a decisive victory: the alignment abilities' registry, B-09f's Terror). */
+    readonly "a realm's alignment lays terror after its victory": () => boolean;
     /** A pursuit of the beaten by the winning force, or nothing (the rout of both battles, before the beaten units'
      *  death rolls). */
     readonly 'the winner runs the beaten down': (facts: AWinningForceOnItsGround) => APursuitOfTheBeaten | null;
@@ -2449,12 +2423,6 @@ export interface TheStagesOfEachHookPoint {
     /** The share of strength a discovery an Evil victor's realm holds adds to what each terror stack its victory leaves
      *  costs the next defenders; the runner adds them (spreadTerror, its stacks and its line). */
     readonly "a realm's discoveries add to the terror a victory leaves": (theEffect: TheEffectOfADiscovery) => number;
-    /** The share of a conquered province's tax a discovery an Evil conqueror's realm holds adds to the plunder, or
-     *  nothing (its row names other ground); the runner adds them (applyEvilConquest). */
-    readonly "a realm's discoveries add to a conquest's plunder": (
-      theEffect: TheEffectOfADiscovery,
-      facts: AProvinceARealmsDiscoveriesMayPlunder,
-    ) => number | null;
   };
   /** A unit's or a force's movement (plan P1-19's discoveries family: its row P1-19af typed it). */
   readonly movementCost: {

@@ -131,7 +131,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   his realm and his province are made sure by `theRealmIsHanded` and `theProvinceIsHanded` (assertion functions, which
   throw for none), before their first read. Not through a check in the dispatch's call when a test pins the call's
   form (`[^)]*` in the order family's own tests).
-- **A guard `c.player == null` before a typed callee that needs his realm's index** (`applyEvilConquest`) is a type
+- **A guard `c.player == null` before a typed callee that needs his realm's index** (as the Evil conquest's was, before B-09f) is a type
   predicate, `!aHeroOfARealm(c)` (`!= null`), which narrows inside closures too; where his realm is already found by
   that index (`pl`), the call adds `&& aHeroOfARealm(x)`, always true there.
 - **Where the body guards a hero who serves no realm** (`c.player != null`), no `servesARealm` check: each read of his

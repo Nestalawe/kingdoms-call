@@ -40,7 +40,6 @@ const APlanSetSchema = z
     school: z.string(),
     notes: z.string(),
     duelStance: z.string(),
-    evilMode: z.string().exactOptional(),
   })
   .strict();
 /** An orders file: what the realm chose in the form, and each ordered hero's name as the writer read it; and, for a
@@ -171,8 +170,6 @@ export function theChoicesTheFormDidntTake(
     if (plan.duelStance !== (p.duelStance || 'refuse'))
       no(`the duel stance "${p.duelStance}" is not one the form offers`);
     if (plan.notes !== p.notes) no('the battle cry was not taken');
-    if (p.evilMode && plan.evilMode !== p.evilMode)
-      no(`the conquest doctrine "${p.evilMode}" is not one the form offers (only an Evil realm's form has one)`);
   }
   for (const [id, points] of Object.entries(given.heirPoints)) {
     if (!points.length) continue;

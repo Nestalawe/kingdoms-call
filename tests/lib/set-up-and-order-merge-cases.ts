@@ -1551,7 +1551,9 @@ export const HELD_ORDER_CASES: SetUpCase[] = [
 // ── Encounter plans ──────────────────────────────────────────────────────────────────────────────────────────────
 const FLEE = { tactics: ['FL'], duelStance: 'refuse' };
 const STAND = { tactics: ['ME', 'FI'], duelStance: 'accept' };
-const FULL = { tactics: ['FL', 'CS:white'], notes: 'For the crown!', duelStance: 'refuse', evilMode: 'enslave' };
+const FULL = { tactics: ['FL', 'CS:white'], notes: 'For the crown!', duelStance: 'refuse' };
+/** FULL as an older form sent it, with an Evil hero's conquest doctrine, which the merge reads and ignores (B-09f). */
+const FULL_WITH_A_DOCTRINE = { ...FULL, evilMode: 'enslave' };
 export const PLAN_CASES: SetUpCase[] = [
   {
     name: 'a realm’s encounter plan for its hero is set, and kept for later turns',
@@ -1623,10 +1625,10 @@ export const PLAN_CASES: SetUpCase[] = [
     merged: (m) => ({ got: { held: held(m.G, '_pendingSynthPlans') }, want: { held: [] } }),
   },
   {
-    name: 'an encounter plan keeps only the fields a plan has: its tactics, notes, duel stance and conquest doctrine',
+    name: 'an encounter plan keeps only the fields a plan has: its tactics, notes and duel stance (an older form’s conquest doctrine is ignored: B-09f)',
     stage: (b) => {
       const h = realmHero(b, 1);
-      const sent = { ...FULL, _botStance: true, _auto: true, hp: 99 };
+      const sent = { ...FULL_WITH_A_DOCTRINE, _botStance: true, _auto: true, hp: 99 };
       return { hero: h, sends: { 1: { encounterPlans: { [h.id]: sent } } } };
     },
     check: (o, s) => ({ got: { plan: charIn(o.world, hero(s))['encounterPlan'] }, want: { plan: FULL } }),
@@ -2344,27 +2346,27 @@ export const OFFERED_CASES: SetUpCase[] = [
     true,
   ),
   aPlanSent(
-    'a conquest doctrine the game doesn’t offer is left out (the hero conquers by Terror, as with none), and the GM is told',
+    'an older form’s conquest doctrine, of any word, is read and ignored (B-09f: the doctrine went): not kept, and the GM is not told',
     { tactics: ['FL'], duelStance: 'refuse', evilMode: 'plunder' },
     { tactics: ['FL'], duelStance: 'refuse' },
-    true,
+    false,
   ),
   aPlanSent(
-    'a duel stance and a doctrine of another kind (a number, an object) are left out, and the GM is told',
+    'a duel stance of another kind (a number) is left out, and the GM is told; a doctrine of any kind is ignored',
     { tactics: ['FL'], duelStance: 3, evilMode: { mode: 'terror' } },
     { tactics: ['FL'] },
     true,
   ),
   aPlanSent(
-    'the stance Challenge and the doctrine Enslave are kept',
+    'the stance Challenge is kept, and the old doctrine Enslave ignored',
     { tactics: ['ME'], duelStance: 'challenge', evilMode: 'enslave' },
-    { tactics: ['ME'], duelStance: 'challenge', evilMode: 'enslave' },
+    { tactics: ['ME'], duelStance: 'challenge' },
     false,
   ),
   aPlanSent(
-    'the stance Accept and the doctrine Terror are kept',
+    'the stance Accept is kept, and the old doctrine Terror ignored',
     { tactics: ['ME'], duelStance: 'accept', evilMode: 'terror' },
-    { tactics: ['ME'], duelStance: 'accept', evilMode: 'terror' },
+    { tactics: ['ME'], duelStance: 'accept' },
     false,
   ),
   {

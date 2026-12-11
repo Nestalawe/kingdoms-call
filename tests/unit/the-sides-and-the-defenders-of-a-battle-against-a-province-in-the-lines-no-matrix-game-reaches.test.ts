@@ -455,7 +455,8 @@ describe("a battle against a province's defenders, in the lines no game reaches 
 // pinned, at both battles (`def`: combatVsChar, realm 1's king defending; `defenders`: combatVsNPC, realm 1's garrison
 // or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker (gone since B-09d: no line, no
 // factor), Shield of the Realm (Righteous Defence before B-09b), Home of
-// the Wild (the realm's or only the commander's creed), the Reign of Fear and the Deathless March. Each is read in the
+// the Wild (the realm's or only the commander's creed), the Reign of Fear (gone since B-09f: no line, no step) and the
+// Deathless March. Each is read in the
 // battle's lines (its own line, and its factor in the strength ladder), none hangs on a die, and each is shown not to
 // act for a creed that doesn't hold it. They pass on the row's base as on the row.
 /** The realms' creeds and what else the staging sets on them (each realm's discoveries none). */
@@ -594,10 +595,10 @@ describe.each(['def', 'defenders'] as const)(
     );
 
     test.each([
-      ['Evil', true],
+      ['Evil', false],
       ['Neutral', false],
     ] as const)(
-      "a %s attacker's Monsters on ground his realm's Terror grips: the Reign of Fear %s, a ×1.5 step of each",
+      "a %s attacker's Monsters on ground his realm's Terror grips: the Reign of Fear %s (B-09f: it went), no ×1.5 step",
       (creed, fear) => {
         const shown = aBattle(
           { atk: companies(2, 'Average', 'Cave Trolls'), [site]: companies(2, 'Average') },

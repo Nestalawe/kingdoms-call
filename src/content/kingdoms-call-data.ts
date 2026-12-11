@@ -14329,8 +14329,8 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Sack and Burn',
     category: 'Evil Creed',
     alignment: 'Evil',
-    desc: "Plunder on conquest seizes a further 20% of the captured province's tax value in gold.",
-    effect: { kind: 'plunder', pct: 0.2 },
+    // no effect for now: the plunder it added to went in B-09f (R-306)
+    desc: 'No effect for now.',
   },
   {
     id: 'ae10',

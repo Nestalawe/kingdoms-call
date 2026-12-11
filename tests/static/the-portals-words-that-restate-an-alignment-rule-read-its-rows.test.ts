@@ -3,7 +3,7 @@
 // in prose no longer holds the creed's name or the number as written text: it reads the alignment's row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) or a phrase built from it. The places:
 // Bless Province's hint, consecrated ground in the Consecrate order's hint, the map's tooltip and a consecration's
-// line, the Diplomacy card's war without warning and broken alliance, the join form's kings' first skills and its one
+// line, the Diplomacy card's war without warning (its broken alliance's war went in B-09f), the join form's kings' first skills and its one
 // Divine and one Undead realm a game, the battle lines' Undead king and savage fury, and the realm works' Divine crowns
 // and Undead corpse-carters. A number the words write as a word ("twice"), an article ("an Evil") and a skill's name
 // ("White Magic") stay in the words: each is held here to its row, so a row changed alone turns this red. The player
@@ -79,8 +79,6 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
       'theCreedsItActsAgainst',
       "ALIGNMENT_ABILITIES['war-without-warning-of-an-evil-realm'].alignment",
       "ALIGNMENT_ABILITIES['war-without-warning-of-an-undead-realm'].alignment",
-      "ALIGNMENT_ABILITIES['a-broken-alliance-means-war-for-an-evil-realm'].alignment",
-      "ALIGNMENT_ABILITIES['a-broken-alliance-means-war-for-an-undead-realm'].alignment",
       "ALIGNMENT_ABILITIES['a-divine-king-starts-with-white-magic']",
       "ALIGNMENT_ABILITIES['an-undead-king-starts-with-necromancy']",
       'theAlignmentsOnlyOneRealmAGameMayHold()',
@@ -124,13 +122,8 @@ test("consecrated ground's defenders no longer roll zeal at twice the chance (B-
   expect(read(THE_REALM_WORKS_WORDS).includes('defenders twice as')).toBe(false);
 });
 
-test('the words around the names the rows give: "an" before each creed that wars without warning or breaks an alliance into war, and the skills a king starts with', () => {
-  for (const slug of [
-    'war-without-warning-of-an-evil-realm',
-    'war-without-warning-of-an-undead-realm',
-    'a-broken-alliance-means-war-for-an-evil-realm',
-    'a-broken-alliance-means-war-for-an-undead-realm',
-  ] as const)
+test('the words around the names the rows give: "an" before each creed that wars without warning, and the skills a king starts with', () => {
+  for (const slug of ['war-without-warning-of-an-evil-realm', 'war-without-warning-of-an-undead-realm'] as const)
     expect(ALIGNMENT_ABILITIES[slug].alignment, `${slug}'s creed after "an"`).toMatch(/^[AEIOU]/);
   expect(ALIGNMENT_ABILITIES['a-divine-king-starts-with-white-magic'].theSkillItGives, 'written "White"').toBe('white');
   expect(ALIGNMENT_ABILITIES['an-undead-king-starts-with-necromancy'].theSkillItGives, 'written "Necromancy"').toBe(

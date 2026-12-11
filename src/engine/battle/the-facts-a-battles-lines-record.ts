@@ -195,7 +195,6 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: 'the standing stones' }
   | { readonly kind: "the realm's unit discoveries"; readonly multiplier: number }
   | { readonly kind: 'terror'; readonly multiplier: number }
-  | { readonly kind: 'the reign of fear'; readonly multiplier: number }
   | { readonly kind: 'the pre-battle volleys and spells' }
   | { readonly kind: 'phantasmal armies'; readonly multiplier: number }
   | { readonly kind: "the commander's magic items" }
@@ -753,12 +752,6 @@ export type TheFactOfOneOfABattlesSentences =
       heldByName: string;
     }
   | { kind: 'the battle for a province begins'; provName: string }
-  | {
-      kind: 'the province still cowers under a reign of fear';
-      provName: string;
-      terrorHeroName: string;
-      reignOfFearMultiplier: number;
-    }
   | { kind: 'the attacker is cut down before the lines join, and a captain takes command'; atkName: string }
   | { kind: 'the defender is slain before his army, and a veteran takes command'; defName: string }
   | { kind: "the attacker fights to win back his realm's capital"; atkName: ASideOfABattle; provName: string }
@@ -1543,7 +1536,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's lightning advance catches the defender unready": "the fight's",
   'the attacker moves into the province and a battle is initiated': "the fight's",
   'the battle for a province begins': "the fight's",
-  'the province still cowers under a reign of fear': "the fight's",
   'the attacker is cut down before the lines join, and a captain takes command': "the fight's",
   'the defender is slain before his army, and a veteran takes command': "the fight's",
   "the attacker fights to win back his realm's capital": "the fight's",
@@ -1781,7 +1773,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's lightning advance catches the defender unready": 'k',
   'the attacker moves into the province and a battle is initiated': 'k',
   'the battle for a province begins': 'k',
-  'the province still cowers under a reign of fear': 'k',
   'the attacker is cut down before the lines join, and a captain takes command': 'k',
   'the defender is slain before his army, and a veteran takes command': 'k',
   "the attacker fights to win back his realm's capital": 'k',

@@ -2,7 +2,7 @@
 // the turn counts it (plan P1-11e38, R-135, question 45 (a)): armStr's own steps (src/engine/battle/
 // terrain-and-unit-strength.ts) on no ground, with no foe and nothing of a battle around it, in armStr's order, each
 // the rule it asks. Left out, as the card's label says, is what the ground, the foe and the battle add: the terrain and
-// the sea, the Elves' woods, the Dwarves' and the Standing Stones' defence, Terror and the Reign of Fear, the volleys,
+// the sea, the Elves' woods, the Dwarves' and the Standing Stones' defence, Terror, the volleys,
 // the force's own abilities, the Home of the Wild, and what a battle or a spell of the turn marks on a unit or its
 // commander (Oratory, Tactical 6, a War Drum, Phantasmal Armies).
 import {

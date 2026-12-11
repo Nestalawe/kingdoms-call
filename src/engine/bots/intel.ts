@@ -377,10 +377,6 @@ export function botTuning(
     if (consecratedIds(pl).length)
       T.kingAttackMargin *=
         theOverlays.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated; // Divine grace: the grace returns a fallen king
-  } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['plunder-or-enslave'].theRunner(pl.alignment) !== null) {
-    T.taxScoreWeight *=
-      theOverlays.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture;
-    T.rivalBias += theOverlays.theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture; // Plunder: the tax on capture
   } else if (
     THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['a-pagan-victors-blood-harvest'].theRunner(pl.alignment) !== null
   ) {

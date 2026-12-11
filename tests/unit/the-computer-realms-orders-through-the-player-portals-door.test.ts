@@ -66,14 +66,13 @@ const SEARCH = {
 };
 const MARCH = { action: 'Move', target: '7', extra: '', desc: 'March to the Barrow' };
 const THE_EMPTY_PHASE = { action: 'defend', target: '', extra: '', desc: 'Defend' };
-/** A thief's plan as the bots write it: their stance first, a battlecry, then the steal-and-flee tactics and an Evil
- *  hero's doctrine. */
+/** A thief's plan as the bots write it: their stance first, a battlecry, then the steal-and-flee tactics (an Evil
+ *  hero's doctrine went in B-09f). */
 const A_THIEFS_PLAN = {
   duelStance: 'refuse',
   _botStance: true,
   notes: 'Grab and run',
   tactics: ['ST', 'FL', 'FL', 'FL', 'FL', 'FL'],
-  evilMode: 'terror',
   _botTactics: true,
 };
 const THE_AUTO_PLAN = { tactics: ['CS:Elemental', 'CS:Psychic'], notes: '', _auto: true };
@@ -196,6 +195,6 @@ test("a player's orders and plans don't keep the bots' marks", () => {
   const theSearchAPlayerKeeps = without(SEARCH, ['_botMinHp', '_botIfRumour', '_botIfRumourLow', '_botIfRumourLowHp']);
   expect(ordersOf(b, k1)).toEqual([theSearchAPlayerKeeps, MARCH]);
   expect(JSON.stringify(k1['encounterPlan'])).toBe(
-    JSON.stringify({ tactics: A_THIEFS_PLAN.tactics, notes: 'Grab and run', duelStance: 'refuse', evilMode: 'terror' }),
+    JSON.stringify({ tactics: A_THIEFS_PLAN.tactics, notes: 'Grab and run', duelStance: 'refuse' }),
   );
 });

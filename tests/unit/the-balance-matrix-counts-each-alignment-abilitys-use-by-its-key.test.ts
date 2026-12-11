@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 73 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 69 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,12 +85,11 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 69 of the 73 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(73);
+  test('one battle factor is not countable yet and two are stand-ins: 66 of the 69 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(69);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
-      'monsters-follow-without-a-druid',
       'the-risen-dead-follow-only-the-undead',
     ]);
   });
@@ -154,16 +153,13 @@ describe('the map', () => {
         "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
         "a hero's companions tend him as he rests: its actor",
       ],
-      'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
       'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
         'the blood harvest claims offerings from the fallen enemy units: each realm it names',
       ],
-      'plunder-or-enslave': [
-        "an Evil conqueror's forces plunder a province: its actor",
-        'an Evil conqueror presses the beaten folk into the garrison in chains: its actor',
+      terror: [
         'terror radiates from a province after an evil victory: the realm whose Terror it lays',
         'terror lingers in a province and its defenders fight demoralised: the realm whose Terror it spends',
       ],
@@ -298,7 +294,7 @@ describe('each kind of rule', () => {
       4: 1,
     });
   });
-  test("the Terror doctrine: the realm whose Terror lies on the line's province, else the Evil realms the line names", () => {
+  test("Terror: the realm whose Terror lies on the line's province, else the Evil realms the line names", () => {
     // realms 1 and 2 both Evil: a battle between them names both
     const twoEvil = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 2 ? { alignment: 'Evil' } : p)) };
     const marked = (by: number | undefined) => ({
@@ -312,7 +308,7 @@ describe('each kind of rule', () => {
       provinceId: 1,
     });
     const lays = (after: TheWorldAsTheCountReadsIt) =>
-      theUsesOf('plunder-or-enslave', aTurn({ before: twoEvil, after, lines: [radiates] }));
+      theUsesOf('terror', aTurn({ before: twoEvil, after, lines: [radiates] }));
     expect(lays(marked(2)), 'the defender won: his Terror lies there after the turn').toEqual({ 2: 1 });
     expect(lays(marked(1)), 'the attacker won').toEqual({ 1: 1 });
     expect(lays(marked(undefined)), 'spent within the turn: both Evil realms the line names').toEqual({ 1: 1, 2: 1 });
@@ -324,18 +320,15 @@ describe('each kind of rule', () => {
       provinceId: 1,
     });
     const spends = (before: TheWorldAsTheCountReadsIt, line = lingers) =>
-      theUsesOf('plunder-or-enslave', aTurn({ before, after: twoEvil, lines: [line] }));
+      theUsesOf('terror', aTurn({ before, after: twoEvil, lines: [line] }));
     expect(spends(marked(2)), "an Evil realm's Terror, felt in a battle it is not in").toEqual({ 2: 1 });
     expect(spends(marked(undefined)), 'laid within the turn, in a battle of no Evil realm').toEqual({});
     const byAnEvilAttacker = aLine({ ...lingers, actor: 1, targets: [1, 0] });
     expect(spends(marked(undefined), byAnEvilAttacker), 'laid within the turn: the Evil realm it names').toEqual({
       1: 1,
     });
-    // the doctrine's other lines still count for the conqueror
-    const plunder = aLine({ kind: "an Evil conqueror's forces plunder a province", actor: 1, targets: [1] });
-    expect(spends(marked(2), plunder), 'the plunder').toEqual({ 1: 1 });
   });
-  test("the Terror doctrine: a Terror laid and spent within the turn is the realm of the turn's line that laid it", () => {
+  test("Terror: a Terror laid and spent within the turn is the realm of the turn's line that laid it", () => {
     const twoEvil = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 2 ? { alignment: 'Evil' } : p)) };
     const lingers = aLine({
       kind: 'terror lingers in a province and its defenders fight demoralised',
@@ -364,7 +357,7 @@ describe('each kind of rule', () => {
         provinceId,
       });
     const uses = (...lines: ALineAsTheCountReadsIt[]) =>
-      theUsesOf('plunder-or-enslave', aTurn({ before: twoEvil, after: twoEvil, lines }));
+      theUsesOf('terror', aTurn({ before: twoEvil, after: twoEvil, lines }));
     expect(uses(lingers, radiatesAt(0, ['Oakhollow', 'Thornmere'])), 'laid around it: both lines realm 2').toEqual({
       2: 2,
     });
@@ -519,19 +512,12 @@ describe('each kind of rule', () => {
       1: 1,
     });
   });
-  test('the state: an alliance broken into war (not a war declared from neutral), and the graves kept on Undead land', () => {
-    const before = { ...WORLD, relations: { '1-3': 'allied', '0-2': 'allied', '1-2': 'neutral' } };
+  test('the state: the graves kept on Undead land (a broken alliance went to war for no creed after B-09f)', () => {
+    const before = WORLD;
     const after = {
       ...WORLD,
-      relations: { '1-3': 'enemy', '0-2': 'neutral', '1-2': 'enemy' },
       world: { provinces: [{ owner: 2, battleGraves: [{}] }, { owner: 2, battleGraves: [] }, { owner: 1 }] },
     };
-    expect(theUsesOf('a-broken-alliance-means-war-for-an-evil-realm', aTurn({ before, after })), 'Evil').toEqual({
-      1: 1,
-    });
-    expect(theUsesOf('a-broken-alliance-means-war-for-an-undead-realm', aTurn({ before, after })), 'Undead').toEqual(
-      {},
-    );
     expect(theUsesOf('graves-keep-on-undead-land', aTurn({ before, after })), 'one province').toEqual({ 2: 1 });
   });
   test('the state (R-276): each ally whose sight a realm shares as the turn ends, of a realm both are at war with and have met', () => {
@@ -1054,6 +1040,6 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
     ]);
     const uses = noUsesYet();
     countATurn(turn, uses);
-    expect(uses.get('plunder-or-enslave'), 'the Terror of the realm whose mark lay there').toEqual({ 1: 1 });
+    expect(uses.get('terror'), 'the Terror of the realm whose mark lay there').toEqual({ 1: 1 });
   });
 });

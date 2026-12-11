@@ -102,8 +102,7 @@ Gold found is no stage either (B-06g). A lair's gold is content's band for its g
 `theGoldALairsHoardHoldsOnADie`, with the die its caller draws where it drew it: `encounterClearGold` (a scout's figure
 and a clear's, rolled once and kept) and `ensureLairHoard` (the hoard stocked as the world is made, or a lair first
 read). A Sage 6's 5g for each new discovery is content's value, read at the Research order's three finds. A raid's
-loot has no number of its own: a coastal raid takes the province's whole tax, and an Evil conquest's plunder is the
-alignment abilities' and the discoveries' registries' shares. The spies' gold and the duel purse stay with espionage
+loot has no number of its own: a coastal raid takes the province's whole tax (an Evil conquest's plunder went in B-09f). The spies' gold and the duel purse stay with espionage
 and the duels.
 
 ## The bots' worth of gold: a bot version's weights, by kind of result

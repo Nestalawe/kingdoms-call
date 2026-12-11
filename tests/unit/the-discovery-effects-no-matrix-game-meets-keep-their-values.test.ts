@@ -35,8 +35,8 @@
 //   1 by discRecruitQChance), Rites of Plenty; and each kind on a row with no number.
 // - P1-19af: war's spoils and the march, in their runners on a staged realm and in the functions that ask them: Skull
 //   Tithe in a Pagan victor's blood harvest (bloodHarvest), Reign of Terror in the stacks an Evil victory leaves and its
-//   line (spreadTerror), the plunder discoveries on the ground they name (applyEvilConquest; no game meets these three
-//   but Skull Tithe, once, and no test saw it), the march's discoveries for each unit they reach (a land unit of Speed
+//   line (spreadTerror) (no game meets these but Skull Tithe, once, and no test saw it; the plunder discoveries went
+//   with the Evil plunder in B-09f), the march's discoveries for each unit they reach (a land unit of Speed
 //   1–2: computeMovePoolMax and garrisonMoveRate), Signal Fires' unify points; and each kind on a row with no number.
 // - P1-19ag: the turn's end and the new turn, in their runners on a staged realm and in the functions that ask them: a
 //   province's tax by each filter (its coast and home asked only by an effect that needs them, once each filter before
@@ -59,7 +59,7 @@
 // bot researches these discoveries in the matrix.
 import '../lib/the-whole-engine.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
-import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
+import { KC_SEASONS, SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
 import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
 import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
@@ -79,7 +79,6 @@ import { extraSkillBonuses } from '../../src/engine/titles/reckoning.ts';
 import { awardHpRoll } from '../../src/engine/heroes/experience-skill-rises-and-earned-hp.ts';
 import { bloodHarvest } from '../../src/engine/battle/blood-harvest-and-iron-throne.ts';
 import { spreadTerror } from '../../src/engine/battle/evil-terror.ts';
-import { applyEvilConquest } from '../../src/engine/realms/relations-and-captures.ts';
 import { computeMovePoolMax } from '../../src/engine/units/movement-pools.ts';
 import { garrisonMoveRate } from '../../src/engine/units/movement.ts';
 import { botBattleForce, botDruidShortfall, botEffForce } from '../../src/engine/bots/intel.ts';
@@ -124,7 +123,6 @@ import {
   whatARealmsDiscoveriesAddToARecruitsChanceOfAHigherGrade,
   whatARealmsDiscoveriesAddToTheCorpseCartersCost,
   whatARealmsDiscoveriesAddToABloodHarvest,
-  whatARealmsDiscoveriesAddToAConquestsPlunder,
   whatARealmsDiscoveriesAddToAMarch,
   whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite,
   whatARealmsDiscoveriesAddToTheTerrorAVictoryLeaves,
@@ -1176,8 +1174,7 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
 const SPOILS = {
   skullTithe: { id: 'ap09' }, // a blood harvest +1g for each enemy unit destroyed
   reignOfTerror: { id: 'ae03' }, // each terror stack +0.15
-  raidingParties: { id: 'ap16' }, // plunder +0.3 in forest, jungle or mountains
-  sackAndBurn: { id: 'ae09' }, // plunder +0.2 anywhere
+  sackAndBurn: { id: 'ae09' }, // no effect for now (B-09f, R-306)
   roadNetwork: { id: 'sd13' }, // +1 move point, every unit (of Speed 1–2)
   tollRoads: { id: 'rh09' }, // +1, Human units
   greatMigrations: { id: 'au03' }, // +1, Creature armies
@@ -1204,7 +1201,7 @@ function aTurnWith(alignment: string, held: readonly { readonly id: string }[]) 
   return { G, tc, realm };
 }
 
-describe("war's spoils and the march, in their runners (P1-19af: no game meets a plunder discovery or Reign of Terror)", () => {
+describe("war's spoils and the march, in their runners (P1-19af: no game meets Reign of Terror)", () => {
   test('Skull Tithe adds its gold to a blood harvest, Reign of Terror its share to each terror stack', () => {
     expect(whatARealmsDiscoveriesAddToABloodHarvest(holding(SPOILS.skullTithe, SPOILS.sackAndBurn))).toBe(1);
     expect(whatARealmsDiscoveriesAddToABloodHarvest(holding(SPOILS.sackAndBurn))).toBe(0);
@@ -1212,10 +1209,11 @@ describe("war's spoils and the march, in their runners (P1-19af: no game meets a
     expect(whatARealmsDiscoveriesAddToTheTerrorAVictoryLeaves(holding(SPOILS.skullTithe))).toBe(0);
   });
 
-  test("the plunder: Sack and Burn's share on any ground, Raiding Parties' on the ground it names only", () => {
-    const realm = holding(SPOILS.raidingParties, SPOILS.sackAndBurn);
-    const plunder = (theGround: string) => whatARealmsDiscoveriesAddToAConquestsPlunder(realm, { theGround });
-    expect([plunder('forest'), plunder('jungle'), plunder('mountain'), plunder('plain')]).toEqual([0.5, 0.5, 0.5, 0.2]);
+  test('Sack and Burn has no effect for now: its row holds none, and its words say so (R-306, B-09f)', () => {
+    const ae09 = SAGE_DISCOVERIES_P.find((d) => d.id === SPOILS.sackAndBurn.id);
+    expect(ae09?.name).toBe('Sack and Burn');
+    expect(ae09 !== undefined && ('effect' in ae09 || 'effect2' in ae09), 'an effect on its row').toBe(false);
+    expect(ae09?.desc).toBe('No effect for now.');
   });
 
   test('the march: each discovery adds its point to the units it reaches, by race, class or the skeletal dead', () => {
@@ -1269,22 +1267,6 @@ describe("war's spoils and the march, in the functions that ask the runners (P1-
     expect(without.line).toContain('10%');
   });
 
-  test("the plunder: an Evil conqueror's gold from a province of 10g tax, by the ground and the discoveries held", () => {
-    const loot = (held: readonly { readonly id: string }[], terrain: string) => {
-      const { tc, realm } = aTurnWith('Evil', held);
-      const prov = { id: 2, name: 'Wendmeadow', terrain, tax: 10 };
-      applyEvilConquest(tc as never, { name: 'Thorn', player: 0 }, prov, realm);
-      return realm.gold - 10;
-    };
-    const both = [SPOILS.raidingParties, SPOILS.sackAndBurn];
-    expect([
-      loot(both, 'forest'),
-      loot(both, 'plain'),
-      loot([SPOILS.raidingParties], 'plain'),
-      loot([], 'forest'),
-    ]).toEqual([10, 7, 5, 5]);
-  });
-
   test("the march: a hero's land pace, and an unled unit's, gain each point that reaches a unit of Speed 1–2", () => {
     const paces = (held: readonly { readonly id: string }[], unit: ReturnType<typeof aUnit>) => {
       const { G, tc, realm } = aTurnWith('Undead', held);
@@ -1313,34 +1295,22 @@ describe("war's spoils and the march, in the functions that ask the runners (P1-
 });
 
 describe("war's spoils and the march, on rows the content doesn't write (P1-19af)", () => {
-  test('no number: each adds nothing; a plunder row with no terrains reaches any ground', () => {
+  test('no number: each adds nothing', () => {
     const got = withPlantedRows(
       {
         harvest: { kind: 'bloodHarvest' },
         terror: { kind: 'terror' },
-        plunder: { kind: 'plunder' },
         march: { kind: 'move' },
         unify: { kind: 'unify' },
       },
       (realm) => [
         whatARealmsDiscoveriesAddToABloodHarvest(realm),
         whatARealmsDiscoveriesAddToTheTerrorAVictoryLeaves(realm),
-        whatARealmsDiscoveriesAddToAConquestsPlunder(realm, { theGround: 'plain' }),
         whatARealmsDiscoveriesAddToAMarch(realm, { theUnit: aUnit('Shieldwall Levies', 'Human') }),
         whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite(realm),
       ],
     );
-    expect(got).toEqual([0, 0, 0, 0, 0]);
-    const plunder = (terrains: readonly string[] | undefined, theGround: string) =>
-      withPlantedRows({ loot: { kind: 'plunder', pct: 0.4, terrains } }, (realm) =>
-        whatARealmsDiscoveriesAddToAConquestsPlunder(realm, { theGround }),
-      );
-    expect([
-      plunder(undefined, 'sea'),
-      plunder([], 'plain'),
-      plunder(['plain'], 'plain'),
-      plunder(['hill'], 'plain'),
-    ]).toEqual([0.4, 0, 0.4, 0]);
+    expect(got).toEqual([0, 0, 0, 0]);
   });
 });
 

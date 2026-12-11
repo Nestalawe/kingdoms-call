@@ -69,7 +69,6 @@ import {
 } from './discoveries/a-realms-discoveries-in-its-recruits-and-its-works.ts';
 import {
   A_REALMS_DISCOVERIES_ADD_TO_A_BLOOD_HARVEST,
-  A_REALMS_DISCOVERIES_ADD_TO_A_CONQUESTS_PLUNDER,
   A_REALMS_DISCOVERIES_ADD_TO_A_MARCH,
   A_REALMS_DISCOVERIES_ADD_TO_THE_TERROR_A_VICTORY_LEAVES,
   A_REALMS_DISCOVERIES_HELP_CONVERGING_COLUMNS_UNITE,
@@ -97,7 +96,6 @@ import {
 import type {
   ABeastACommanderLeads,
   AUnitARealmRaises,
-  AProvinceARealmsDiscoveriesMayPlunder,
   AUnitARealmsDiscoveriesMaySpeed,
   AHeroARealmsDiscoveriesMayHeal,
   AHeroWhoseMaximumHpARealmsDiscoveriesMayRaise,
@@ -352,11 +350,6 @@ export const THE_REGISTRY_OF_DISCOVERY_EFFECTS = {
         A_REALMS_DISCOVERIES_ADD_TO_THE_TERROR_A_VICTORY_LEAVES['lingering-terror'],
     },
   },
-  plunder: {
-    fate: {
-      "a realm's discoveries add to a conquest's plunder": A_REALMS_DISCOVERIES_ADD_TO_A_CONQUESTS_PLUNDER.plunder,
-    },
-  },
   marching: {
     movementCost: { "a realm's discoveries add to a march": A_REALMS_DISCOVERIES_ADD_TO_A_MARCH.marching },
   },
@@ -448,7 +441,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES = {
     "a realm's discoveries drag a hero from the field": ['battlefield-surgery'],
     "a realm's discoveries add to a blood harvest": ['blood-harvest'],
     "a realm's discoveries add to the terror a victory leaves": ['lingering-terror'],
-    "a realm's discoveries add to a conquest's plunder": ['plunder'],
   },
   movementCost: {
     "a realm's discoveries add to a march": ['marching'],
@@ -1090,16 +1082,6 @@ export function whatARealmsDiscoveriesAddToTheTerrorAVictoryLeaves(
 ): number {
   const theStage = "a realm's discoveries add to the terror a victory leaves";
   return addTheNumbersOfTheStage(theRealm, FATE[theStage], (slug, e) => ENTRIES[slug].fate?.[theStage]?.(e));
-}
-
-/** The runner of "fate: a realm's discoveries add to a conquest's plunder" (applyEvilConquest): the shares of the
- *  province's tax the Evil conqueror's realm's effects add to the plunder, added. */
-export function whatARealmsDiscoveriesAddToAConquestsPlunder(
-  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
-  facts: AProvinceARealmsDiscoveriesMayPlunder,
-): number {
-  const theStage = "a realm's discoveries add to a conquest's plunder";
-  return addTheNumbersOfTheStage(theRealm, FATE[theStage], (slug, e) => ENTRIES[slug].fate?.[theStage]?.(e, facts));
 }
 
 /** The runner of "movementCost: a realm's discoveries add to a march" (computeMovePoolMax, garrisonMoveRate and the

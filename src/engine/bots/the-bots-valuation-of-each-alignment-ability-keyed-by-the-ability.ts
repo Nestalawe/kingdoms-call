@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 73 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 69 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -13,7 +13,6 @@
 import type { AlignmentAbilitySlug } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
-  theConquestDoctrineOfARealmsAlignment,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
@@ -126,15 +125,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
   'home-of-the-wild': NOT_VALUED_YET,
-  'reign-of-fear': NOT_VALUED_YET,
   'the-deathless-march': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'creatures-follow-without-a-druid': {
-    how: 'chosen by a pass of the plan',
-    thePass:
-      "botEffForce, botBattleForce and botDruidShortfall (intel.ts) and botRecruitableTypes (strategy.ts): the beasts a host leads, by the battles' Druid check (druIdPenaltyMult)",
-  },
-  'monsters-follow-without-a-druid': {
     how: 'chosen by a pass of the plan',
     thePass:
       "botEffForce, botBattleForce and botDruidShortfall (intel.ts) and botRecruitableTypes (strategy.ts): the beasts a host leads, by the battles' Druid check (druIdPenaltyMult)",
@@ -155,12 +148,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a stronger lean against its rival",
   },
-  'plunder-or-enslave': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theConquestDoctrineOfARealmsAlignment,
-    whereTheBotsWeighIt:
-      "botTuning (intel.ts): the realm's overlay, a province's tax weighed more and a stronger lean against its rival",
-  },
+  terror: NOT_VALUED_YET,
   'graves-keep-on-undead-land': THE_TURN_APPLIES_IT,
   'war-without-warning-of-an-evil-realm': {
     how: 'chosen by a pass of the plan',
@@ -170,8 +158,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: 'botWarAssess (war.ts): a lower bar to declare war, by doesAnAlignmentDeclareWarWithoutWarning',
   },
-  'a-broken-alliance-means-war-for-an-evil-realm': NOT_VALUED_YET,
-  'a-broken-alliance-means-war-for-an-undead-realm': NOT_VALUED_YET,
   'the-risen-dead-follow-only-the-undead': {
     how: 'chosen by a pass of the plan',
     thePass:

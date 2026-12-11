@@ -109,10 +109,6 @@ export function liftEveryStackOfTerrorFromAProvince(prov: AProvinceAsTerrorMarks
 }
 
 // ── ENSLAVE ──
-/** Lays Enslave on a province: it pays less until the turn given. */
-export function enslaveAProvinceUntil(prov: Pick<Province, '_enslavedUntil'>, theLastTurn: number) {
-  prov._enslavedUntil = theLastTurn;
-}
 /** Whether Enslave still holds a province on a turn (it fades once that turn is past its last). */
 export function theEnslavedProvinceStillPaysLess(
   pv: { readonly _enslavedUntil?: number | null | undefined },

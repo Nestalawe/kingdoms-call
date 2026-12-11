@@ -1,9 +1,8 @@
-// The creeds that war without warning, break an alliance into war and conquer by a doctrine (plan P1-19's alignment
-// abilities family, row P1-19ax2), and the creeds that may not ally (B-09c2 item 8, R-275): each reads its abilities' rows (src/content/alignment-abilities-their-keys-names-
-// numbers-and-words.ts), not the registry's runner, since the player portal shares this file (src/shared/: the
-// march's forecast, the diplomacy card, the order form's doctrine) and it may import only src/content. Their registry
-// entries have no stage (the registry's unit test lists them), but the doctrine's, whose numbers the turn reads
-// through the runner.
+// The creeds that war without warning (plan P1-19's alignment abilities family, row P1-19ax2; a broken alliance's war
+// and the conquest doctrine went in B-09f, R-305), and the creeds that may not ally (B-09c2 item 8, R-275): each reads
+// its abilities' rows (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), not the registry's
+// runner, since the player portal shares this file (src/shared/: the march's forecast, the diplomacy card) and it may
+// import only src/content. Their registry entries have no stage (the registry's unit test lists them).
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
@@ -27,14 +26,6 @@ export const doesAnAlignmentDeclareWarWithoutWarning = (theAlignment: unknown): 
 export const doesAnAlignmentDeclareWarWithoutWarningAsTheDead = (theAlignment: unknown): boolean =>
   anAbilityOfTheListIsOf(['war-without-warning-of-an-undead-realm'], theAlignment);
 
-/** Whether a realm of the alignment that breaks an alliance goes to war, not to neutral (the reckoning, and the
- *  diplomacy card's button). */
-export const doesAnAlignmentBreakAnAllianceIntoWar = (theAlignment: unknown): boolean =>
-  anAbilityOfTheListIsOf(
-    ['a-broken-alliance-means-war-for-an-evil-realm', 'a-broken-alliance-means-war-for-an-undead-realm'],
-    theAlignment,
-  );
-
 /** Whether realms of the two alignments may be allied (R-275: a Good realm allies with no Evil or Undead realm, whichever
  *  of the pair it is): a Treat that would ally them is refused, an alliance between them that stands ends in peace as
  *  the next turn begins, the bots offer none, and the diplomacy card offers none. A realm of none, or of a creed no row
@@ -45,8 +36,3 @@ export const mayRealmsOfTheseAlignmentsBeAllied = (theOne: unknown, theOther: un
   const barsTheAlliance = (it: unknown, theRival: unknown) => it === theRow.alignment && theCreeds.includes(theRival);
   return !barsTheAlliance(theOne, theOther) && !barsTheAlliance(theOther, theOne);
 };
-
-/** Whether a realm of the alignment conquers by a doctrine its heroes set on their orders (the order form's choice;
- *  the turn reads the doctrine's numbers through the registry's runner). */
-export const doesAnAlignmentConquerByADoctrine = (theAlignment: unknown): boolean =>
-  anAbilityOfTheListIsOf(['plunder-or-enslave'], theAlignment);

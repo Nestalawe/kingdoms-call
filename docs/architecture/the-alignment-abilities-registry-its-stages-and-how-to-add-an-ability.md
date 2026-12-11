@@ -77,7 +77,6 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 |---|---|---|
 | `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Shield of the Realm | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` the row's ×1.5 (R-258: they multiply) |
 | `strength`: **a realm's alignment strengthens a unit in the wild** | Druidic's Home of the Wild | `armStr`, after the unit's abilities, the realm's or the commander's creed; one rounded step (×1.5) |
-| `strength`: **a realm's alignment strengthens a unit by its reign of fear** | Evil's Reign of Fear | `armStr`, after Terror, for an attacker on ground its Terror grips: its own rounded step; both battles' lines ask it of each unit |
 | `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
 | `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
 | `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
@@ -97,8 +96,8 @@ lists them). So are `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the b
 `theRealmsAnAllysSightShows` (R-276: the view). The portal reads two more rows from `src/content` (B-06bs): the
 Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
 factors, for a realm of its row's alignment. The words that restate a
-creed's rule read its rows too (B-06bt): Bless Province's hint, consecrated ground's tax and cut, war without warning, a
-broken alliance, the kings' first skills and the one Divine and one Undead realm a game in the portal
+creed's rule read its rows too (B-06bt): Bless Province's hint, consecrated ground's tax and cut, war without warning,
+the kings' first skills and the one Divine and one Undead realm a game in the portal
 (`ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts`), the battle lines' and
 the realm works' lines; a number written as a word ("twice") stays, held to its row by a static test.
 
@@ -123,7 +122,7 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: the next turn's start and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
-| `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
+| `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror (B-09f) | both battles, after a decisive victory: whether it lays Terror (`spreadTerror`) |
 | `fate`: **a realm's alignment gives its victor his choice after a battle** | Good's Victor's Choice | `theVictorsChoiceAfterABattleHeWon`, after each battle won |
 | `fate`: **a realm's alignment carries a hero struck down off the field** | Fellowship of the Table (1 HP, one magic item lost) | `handleHeroDeath`, after Battlefield Surgery's roll fails, handed whether the caller names a fight between two heroes (`aFightBetweenTwoHeroes`, R-269) and his companions' count |
 | `fate`: **a realm's alignment lays the dead of its holy ground to rest** | Divine's Last Rites | each battle's set-up (`theLastRitesOfABattleAsItBegins`); `recordBattleGraves` leaves no grave; true or false |
@@ -145,9 +144,9 @@ row, no number), each runner handed the alignment of the realm the hero serves (
 
 **A hero's skill as his realm's alignment raises it, the vows' boons and bonds** (B-09b), **and a crusade's heroes** (B-09e): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
 
-War without warning, a broken alliance into war (two rows each: Evil, Undead) and the risen dead's hand-over are read in
+War without warning (two rows: Evil, Undead) and the risen dead's hand-over are read in
 `src/engine/rules-on-plain-values/` (the player portal shares them through `src/shared/`: the march's forecast, the
-diplomacy card, the forecasts' replay), with empty entries; so is whether a creed sets a doctrine (the order form).
+diplomacy card, the forecasts' replay), with empty entries.
 The line "declares war without warning" chooses its words ("the dead keep no truce") by the Undead's row
 (`doesAnAlignmentDeclareWarWithoutWarningAsTheDead`, P1-19bb5).
 
@@ -174,7 +173,7 @@ writes state). Each mark keeps its save field and its own wipe; its numbers stay
 |---|---|---|---|
 | consecrated ground (the realm's list) | `isConsecrated`, `provinceConsecrated` | Consecrate | wiped at capture; spent by a Divine return; faded as the season closes once not held |
 | Terror (on the province) | `reignOfFearHere` | a decisive win (`spreadTerror`) | spent at the next battle there (`consumeTerror`); lifted unspent where its realm holds it |
-| Enslave (`_enslavedUntil`) | `theEnslavedProvinceStillPaysLess` | an enslaving conquest | fades once its last turn is past |
+| Enslave (`_enslavedUntil`) | `theEnslavedProvinceStillPaysLess` | none since B-09f (an older save's) | fades once its last turn is past |
 
 A new mark is an optional field of the save, with its read, lay and wipe here.
 
@@ -231,7 +230,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   checks), and their hand-overs ask `theRisenDeadFollowAHandOverTo` (P1-19bb7), each with the bot's own conditions and numbers;
   where a bot's copy differs from the rule it keeps the bot's figure, with a `KD-` row. What a creed's ability is
   worth to a bot is [the bots' worth of an alignment ability](#the-bots-worth-of-an-alignment-ability). Their tuning's
-  overlays (`botTuning`) ask the runners of Divine grace, the conquest doctrine and the Blood Harvest, one overlay at
+  overlays (`botTuning`) ask the runners of Divine grace and the Blood Harvest, one overlay at
   most, with the bot's own numbers; their war's lower bar for the dark creeds (`botWarAssess`)
   asks `doesAnAlignmentDeclareWarWithoutWarning` (P1-19bb9).
 - **The order form** keeps a hand-written widget for each alignment order: a new order's row does not appear on it by
@@ -262,7 +261,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   wants, the scholars more such a realm wants, and the Sage level its scholar researches from (any other realm's from
   the next). A point of strength is a point: the factors are the rules' own, with no weight.
 - **The bot's own conditions stay**, each a `KD-` row: the court's "capped at 3g" (KD-464); the estimate leaves out
-  four battle rules (KD-465).
+  some battle rules (KD-465).
 
 ## The tests
 

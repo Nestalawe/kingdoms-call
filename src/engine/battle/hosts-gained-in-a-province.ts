@@ -18,7 +18,6 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 import { newMercId, noteBattleLoss } from '../turn/mercenary-ids-and-battle-records.ts';
 import {
-  applyEvilConquest,
   areAllied,
   areEnemies,
   doesAHostJoinTheDefenceOfTheProvince,
@@ -246,7 +245,6 @@ export function resolveUnitGainInProvince(
     delete prov._leaderlessDefenders;
     const theRealm = theHostsRealm(player);
     if (!theRealm.provinces.includes(prov.id)) theRealm.provinces.push(prov.id);
-    applyEvilConquest(turnContext, c, prov, theRealm); // Evil doctrine on this capture path (was skipped)
     prov.visitedBy = asItsGuardReadsIt(prov.visitedBy) ?? [];
     if (!prov.visitedBy.includes(c.player)) prov.visitedBy.push(c.player);
   };

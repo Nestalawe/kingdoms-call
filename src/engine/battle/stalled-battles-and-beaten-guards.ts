@@ -1,6 +1,6 @@
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
-import { applyEvilConquest, areAllied, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import { areAllied, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
@@ -269,8 +269,7 @@ export function resolveStalledBattles(
           if (pl && aHeroOfARealm(attacker)) {
             pl.merits = (pl.merits || 0) + (prov.tax || 0);
             if (!pl.provinces.includes(prov.id)) pl.provinces.push(prov.id);
-            applyEvilConquest(turnContext, attacker, prov, pl);
-          } // Evil doctrine now fires on this capture path too
+          }
           if (asItsGuardReadsIt(attacker.alive) !== false) attacker.merits = (attacker.merits || 0) + (prov.tax || 0); // 2026-09-21: no personal merit for a fallen commander
           emit(turnContext, {
             type: 'combat',
@@ -560,7 +559,6 @@ export function resolveStalledBattles(
         setProvinceOwner(turnContext, prov, winner.player, winner, ph);
         const wp = winner.player === null ? undefined : G.players[winner.player];
         if (wp && !wp.provinces.includes(prov.id)) wp.provinces.push(prov.id);
-        if (wp && aHeroOfARealm(winner)) applyEvilConquest(turnContext, winner, prov, wp); // Evil doctrine on stand-off capture (was skipped)
         emit(turnContext, {
           type: 'combat',
           fact: {

@@ -78,11 +78,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     'P1-19ax1, the Blood Harvest: its gold for each foe, from its row',
   ],
   [
-    'src/engine/realms/relations-and-captures.ts',
-    'applyEvilConquest',
-    "P1-19ax1, the conquest doctrine: its plunder, its garrison's grade and its turns, from its row",
-  ],
-  [
     'src/engine/turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts',
     'newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile',
     "P1-19ax1 and ax2, Divine grace's return and the graves on Undead land: their numbers, from their rows",
@@ -103,7 +98,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "P1-19ax2, the risen dead's hand-over: the creed they follow, from its row",
   ],
   [
-    'src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts',
+    'src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts',
     TOP,
     'P1-19ax2, war without warning, a broken alliance and the doctrine for the portal: their rows',
   ],

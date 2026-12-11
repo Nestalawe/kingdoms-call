@@ -132,23 +132,18 @@ export const TAMED_FLYER_TYPES_D = new Set(KC_UNIT_CLASS.tamedFlyer);
  *  NOT the commander's personal alignment — so EVERY character of a Druidic realm (king and heroes alike) leads
  *  Creatures freely, even though a Druidic king's heroes are seeded with a randomised personal alignment near his own
  *  (Good/Druidic/Neutral) and so are usually NOT personally Druidic. A personally-Druidic wandering hero (no realm, so
- *  no realm alignment) also qualifies by his own. Evil alignment (2026-10-13, Toby, Creatures and Monsters I): the
- *  mirror — no Druid penalty for Monster armies under an Evil realm (or a personally Evil wandering commander). They
- *  are driven, not led. (sd40 Dragon Taming's winged beasts are waived too: the caller knows the realm's discoveries,
- *  so it passes that on its own, to druidLevelALeaderNeeds.) */
+ *  no realm alignment) also qualifies by his own. A Monster needs its Druid under every realm (R-304: Evil's waiver went
+ *  in B-09f). (sd40 Dragon Taming's winged beasts are waived too: the caller knows the realm's discoveries, so it passes
+ *  that on its own, to druidLevelALeaderNeeds.) */
 export function druidNeedWaivedByAlignment(
   unitType: string,
   realmAlignment: string | null | undefined,
   leaderAlignment: string | null | undefined,
 ): boolean {
-  // the two abilities' rows (P1-19av1): read here, not through the registry's runner, since the player portal shares
-  // this file and it may import only src/content
+  // the ability's row (P1-19av1): read here, not through the registry's runner, since the player portal shares this
+  // file and it may import only src/content
   const creatures = ALIGNMENT_ABILITIES['creatures-follow-without-a-druid'].alignment;
-  const monsters = ALIGNMENT_ABILITIES['monsters-follow-without-a-druid'].alignment;
-  return (
-    (CREATURE_ARMIES.has(unitType) && (realmAlignment === creatures || leaderAlignment === creatures)) ||
-    (MONSTER_ARMIES.has(unitType) && (realmAlignment === monsters || leaderAlignment === monsters))
-  );
+  return CREATURE_ARMIES.has(unitType) && (realmAlignment === creatures || leaderAlignment === creatures);
 }
 /** The Druid a leader needs to lead a unit of this type at full strength, the waivers counted: none where his realm's
  *  alignment or his own waives it, or where the unit is a winged beast his realm has tamed (`tamed`: sd40 Dragon

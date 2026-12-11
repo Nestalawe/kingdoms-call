@@ -28,11 +28,6 @@ import { everyStringIn, TOP } from '../lib/the-strings-a-function-of-the-code-ho
  *  family's rows adds what it takes. */
 const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
-    'src/engine/realms/relations-and-captures.ts',
-    'applyEvilConquest',
-    "B-06ac, Evil's conquest: whether the folk are the wild's, and the enslaved garrison's race, from content",
-  ],
-  [
     'src/engine/turn/new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts',
     'newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns',
     "B-06ac, an heir's race in a province of no race, from the content's constant",

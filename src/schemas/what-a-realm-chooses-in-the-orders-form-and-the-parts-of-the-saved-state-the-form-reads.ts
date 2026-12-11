@@ -29,7 +29,6 @@ export interface HeroTheFormLists {
     tactics?: string[];
     notes?: string;
     duelStance?: string;
-    evilMode?: string;
     victorsChoice?: string;
   };
 }
@@ -45,13 +44,12 @@ export interface AnOrderPicked {
   target: string;
 }
 /** A hero's plan as the player sets it: the tactics in order (the form's codes), the pre-battle school (`''` for none),
- *  the battle cry, the duel stance, and an Evil realm's conquest doctrine. */
+ *  the battle cry and the duel stance (an Evil realm's conquest doctrine went in B-09f). */
 export interface APlanSet {
   tactics: string[];
   school: string;
   notes: string;
   duelStance: string;
-  evilMode?: string;
   /** A Good realm's hero's Victor's Choice (B-09b). */
   victorsChoice?: string;
 }

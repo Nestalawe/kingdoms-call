@@ -420,7 +420,9 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     const open = panel(rep(true, 'Evil'), true);
     expect(open).toContain('Propose Alliance');
     expect(open).toContain('Propose Peace');
-    expect(open).toContain('Break Alliance — War');
+    // R-305: an Evil crown breaks an alliance as any realm, to Neutral
+    expect(open).toContain('>Break Alliance</button>');
+    expect(open).not.toContain('Break Alliance — War');
     expect(open).toContain('Offered an alliance last turn');
     expect(open).toContain('is sealed only if');
     const none = panel(rep(false, 'Good'), true);

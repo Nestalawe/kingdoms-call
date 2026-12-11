@@ -109,13 +109,10 @@ describe("the Diplomacy card's badges and buttons on each standing", () => {
     expect(card['Ael'], 'at war').toEqual({ badge: BADGE.enemy, controls: button(3, 'treat', GREEN, 'Propose Peace') });
   });
 
-  test('no alliances, an Evil crown: Neutral may only declare war; breaking an alliance is war', () => {
+  test('no alliances, an Evil crown: Neutral may only declare war; breaking an alliance is no war, as any realm (R-305)', () => {
     const card = theCard('Evil', false, {}, true);
     expect(card['Osk'], 'Neutral').toEqual({ badge: BADGE.neutral, controls: button(1, 'enemy', RED, 'Declare War') });
-    expect(card['Vor'], 'Allied').toEqual({
-      badge: BADGE.allied,
-      controls: button(2, 'enemy', RED, 'Break Alliance — War'),
-    });
+    expect(card['Vor'], 'Allied').toEqual({ badge: BADGE.allied, controls: button(2, 'enemy', RED, 'Break Alliance') });
     expect(card['Ael'], 'at war').toEqual({ badge: BADGE.enemy, controls: button(3, 'treat', GREEN, 'Propose Peace') });
   });
 

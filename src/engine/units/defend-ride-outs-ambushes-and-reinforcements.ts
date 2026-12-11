@@ -14,7 +14,6 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 import { completeDefendWatches } from '../turn/mercenary-ids-and-battle-records.ts';
 import {
-  applyEvilConquest,
   areAllied,
   areEnemies,
   doesAHostOnDefendRideOutToTheLandOf,
@@ -74,8 +73,7 @@ function theProvinceHeStandsIn(G: TurnContext['G'], hero: Pick<Character, 'locat
   if (!prov) throw new TypeError("Cannot read properties of undefined (reading 'terrain')");
   return prov;
 }
-/** A hero on the watch who serves a realm (`c.player != null`), as the realm's conquest reads him (applyEvilConquest).
- *  Written here, not taken from the hosts gained, whose file reads this one. */
+/** A hero on the watch who serves a realm (`c.player != null`), as the ride-out reads him. Written here, not taken from the hosts gained, whose file reads this one. */
 function aHeroOfAWatchingRealm(h: HeroInABattle): h is HeroInABattle & { readonly player: number } {
   return h.player != null;
 }
@@ -798,7 +796,6 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
         setProvinceOwner(turnContext, prov, c.player, c, ph);
         const wp = G.players[c.player];
         if (wp && !wp.provinces.includes(prov.id)) wp.provinces.push(prov.id);
-        if (wp) applyEvilConquest(turnContext, c, prov, wp); // Evil doctrine on this capture path (was skipped)
         delete prov._takenByUnitGain;
         emit(turnContext, {
           type: 'combat',

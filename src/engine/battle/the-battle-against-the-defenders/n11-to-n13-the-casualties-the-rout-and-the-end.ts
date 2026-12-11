@@ -23,7 +23,7 @@ import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-for
 import { theBeatenForceMayRetreatByTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
   doesARealmsAlignmentHoldABeatenHostOnTheField,
-  theConquestDoctrineOfARealmsAlignment,
+  doesARealmsAlignmentLayTerrorAfterItsVictory,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
@@ -295,8 +295,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     if (
       isDecisive &&
       c.player !== null && // (a hero of no realm has no realm's alignment)
-      theConquestDoctrineOfARealmsAlignment(theAttackersRealm?.alignment) !== null && // its row (P1-19ax1)
-      ((c.encounterPlan?.evilMode ?? '') || 'terror') === 'terror'
+      doesARealmsAlignmentLayTerrorAfterItsVictory(theAttackersRealm?.alignment) // its row (B-09f's Terror)
     ) {
       spreadTerror(turnContext, prov, c.player, narrative);
     }

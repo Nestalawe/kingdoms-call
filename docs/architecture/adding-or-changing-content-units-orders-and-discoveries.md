@@ -189,9 +189,7 @@ The orders' cases marked "(item 24)" in `tests/lib/recruit-hire-and-realm-works-
 defenders, spends the mark with the marks' module's `spendTheTerrorOnAProvince`
 (`src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts`), which deletes the province's
 `_terrorStacks`, `_terrorisedBy` and the rest. Anything that must know whether a province is "under Terror" for that
-battle (Reign of Fear asks the module's `reignOfFearHere`) reads it **before** the call, in both battle paths, and hands
-the answer on through the strength context (`ctx.reignOfFear`). Read it after and it is always false. (Reign of Fear
-fires only for the attacker since 2026-10-12, so the defender's answer is always false.) Where Terror's own realm now
+battle reads it **before** the call: read after, it is always false. Where Terror's own realm now
 holds the province, `consumeTerror` lifts it unspent instead (`liftTheTerrorFromAProvinceItsRealmHolds`): no defender
 is shaken.
 

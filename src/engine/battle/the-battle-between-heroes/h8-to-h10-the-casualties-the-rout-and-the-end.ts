@@ -21,7 +21,7 @@ import { kcRng } from '../../rng.ts';
 import { aForceHoldsTheSeaLanes } from '../../rules/the-registry-of-content-effects.ts';
 import {
   doesARealmsAlignmentHoldABeatenHostOnTheField,
-  theConquestDoctrineOfARealmsAlignment,
+  doesARealmsAlignmentLayTerrorAfterItsVictory,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
@@ -167,8 +167,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   if (
     isDecisivePvP &&
     _pvpWinner.player !== null &&
-    theConquestDoctrineOfARealmsAlignment(G.players[_pvpWinner.player]?.alignment) !== null && // its row (P1-19ax1)
-    ((_pvpWinner.encounterPlan?.evilMode ?? '') || 'terror') === 'terror'
+    doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[_pvpWinner.player]?.alignment) // its row (B-09f's Terror)
   ) {
     spreadTerror(turnContext, prov, _pvpWinner.player, narrative);
   }

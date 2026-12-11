@@ -36,10 +36,7 @@ import type { TurnContext } from './context.ts';
 import type { TheFactOfADiplomacyOrVictoryLine } from './the-facts-diplomacy-and-victorys-lines-record.ts';
 import type { ARealmsStanding } from '../titles/reckoning.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import {
-  doesAnAlignmentBreakAnAllianceIntoWar,
-  mayRealmsOfTheseAlignmentsBeAllied,
-} from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+import { mayRealmsOfTheseAlignmentsBeAllied } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
 import {
   THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
@@ -142,18 +139,12 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         let next = cur,
           blockedAlliance = false;
         // 2026-09-24 (Toby item 6): breaking an ALLIANCE drops the pair back to Neutral, not to
-        // war — unless the crown that breaks it is Evil or Undead, who go straight to war.
+        // war, whatever the crown that breaks it (R-305: Evil's and Undead's war went in B-09f).
         let _brokenPact = false;
         if (da === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs || db === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) {
           if (cur === THE_STATES_TWO_REALMS_STAND_IN.allied) {
-            // R-044's dark crowns, from their rows (the alignment abilities' family, P1-19ax2)
-            const _dark = (pi: number) => doesAnAlignmentBreakAnAllianceIntoWar(G.players[pi]?.alignment);
-            next =
-              (da === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs && _dark(a)) ||
-              (db === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs && _dark(b))
-                ? THE_DIPLOMACY_LADDER.aWarMovesThePairTo
-                : THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
-            _brokenPact = next === THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
+            next = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;
+            _brokenPact = true;
           } else next = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
         } else if (da === THE_TREAT_DECLARATION && db === THE_TREAT_DECLARATION) {
           const aStepUp = THE_DIPLOMACY_LADDER.aMutualTreatMovesThePair;

@@ -369,25 +369,22 @@ test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil 
   );
 });
 
-test('Terror is laid only by a victory under the Terror doctrine: an Enslave victory lays none', () => {
+test("Terror is laid by an Evil realm's decisive victory, with no doctrine (B-09f: the doctrine went)", () => {
   for (const battle of [
     'the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts',
     'the-battle-against-the-defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts',
-  ])
-    expect(source(`src/engine/battle/${battle}`)).toMatch(/\|\| 'terror'\) === 'terror'/);
-  expect(FULL).toContain(
-    'after a decisive (or better) victory won under the Terror doctrine (an Enslave victory lays none),',
-  );
-  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
-    'When your forces win decisively under the Terror doctrine, a Terror effect lingers',
-  );
-  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win under the Terror doctrine leaves');
+  ]) {
+    expect(source(`src/engine/battle/${battle}`)).toContain('doesARealmsAlignmentLayTerrorAfterItsVictory(');
+    expect(source(`src/engine/battle/${battle}`)).not.toMatch(/\|\| 'terror'\) === 'terror'/);
+  }
+  expect(FULL).toContain('Terror: after a decisive (or better) victory, the province');
+  expect(FULL).not.toContain('Terror doctrine');
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain('When your forces win decisively, a Terror effect lingers');
+  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win leaves the enemy in **Terror**');
   // the report's guide to the Evil bonuses
   const theReport = source(THE_REPORT);
-  expect(theReport).not.toContain('On decisive wins: Terror effect');
-  expect(theReport).toContain(
-    'On decisive wins under the Terror doctrine: Terror over the province and its neighbours, and Reign of Fear',
-  );
+  expect(theReport).not.toContain('Terror doctrine');
+  expect(theReport).toContain('On decisive wins: Terror over the province and its neighbours.');
 });
 
 test('Terror reaches the province and each one next to it', () => {
@@ -518,14 +515,17 @@ test("Raiders' Muster: the province must still be an orc realm's at the turn's e
   );
 });
 
-test('a war declared on an ally drops the pair to Neutral first, but an Evil or Undead crown goes straight to war (R-044)', () => {
+test('a war declared on an ally drops the pair to Neutral first, for every creed (R-044, R-305)', () => {
   const diplomacy = source(
     'src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts',
   );
-  expect(diplomacy).toContain(': THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
+  // the break asks no creed (R-305: Evil's and Undead's war went in B-09f)
+  expect(diplomacy).toContain('next = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
+  expect(diplomacy).not.toContain('BreakAnAllianceIntoWar');
   expect(FULL).toContain(
-    'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war. An Evil or Undead crown that breaks an alliance goes straight to war.',
+    'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war.',
   );
+  expect(FULL).not.toContain('breaks an alliance goes straight to war');
 });
 
 test('a computer realm weighs each war, and its grudge gives way at five times its strength', () => {

@@ -9,11 +9,7 @@ import {
   KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD,
   KC_THE_WONDERS_FIGURES_IN_A_BATTLE,
 } from '../../content/kingdoms-call-data.ts';
-import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import {
-  theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
-  theFactorARealmsAlignmentStrengthensAUnitInTheWildBy,
-} from '../rules/the-registry-of-alignment-abilities.ts';
+import { theFactorARealmsAlignmentStrengthensAUnitInTheWildBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { battleGrid } from './lines.ts';
 import {
   AERIAL_TYPES,
@@ -84,7 +80,6 @@ export interface ArmStrContext extends UnitAbilityContext {
   readonly trace?: AModifierOfAUnitInTheLadder[] | null;
   readonly ownerRace?: string | null | undefined;
   readonly ownerPi?: number | null;
-  readonly reignOfFear?: boolean | null;
 }
 /** A command-stage multiplier as the battles hand ladderRow: why (as the ladder names it), its kind, the multiplier. */
 export interface CommandMultiplier {
@@ -514,17 +509,6 @@ export function armStr(
     str = Math.round(str * army._terrorMult);
     if (_tr) _tr.push({ reason: { kind: 'terror', multiplier: army._terrorMult } });
   }
-  // REIGN OF FEAR (2026-10-13): an Evil realm's Monsters on ground its own Terror still grips (ctx.reignOfFear,
-  // read at the call site before the Terror is consumed). 2026-10-12 (Toby): only when they ATTACK there.
-  // (its runner, the alignment abilities' registry's, P1-19au2: one rounded step)
-  const _reignOfFear =
-    ctx && ctx.reignOfFear && ctx.isAttacker
-      ? theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(playerAlignment, { theUnitType: army.type })
-      : null;
-  if (_reignOfFear !== null) {
-    str = Math.round(str * _reignOfFear);
-    if (_tr) _tr.push({ reason: { kind: 'the reign of fear', multiplier: _reignOfFear } });
-  }
   // PRE-BATTLE DAMAGE (arrows, battle magic, primal strikes, flak). 2026-09-24 (Toby): in a battle
   // the ladder calls armStr with opts.deferDamage and subtracts the damage in ladderRow AFTER every
   // unit and command modifier — modifiers are fixed when the lines form (after the duel, before
@@ -686,10 +670,3 @@ export function finishSide(
   if (opts.out) opts.out.grid = g;
   return g.total;
 }
-
-// REIGN OF FEAR (2026-10-13, Toby, Creatures and Monsters I): an Evil realm's Monsters fight ×1.5 in a
-// province still gripped by that realm's own Terror — the mirror of the Druids' Home of the Wild, on ground
-// Evil makes its own by winning. 2026-10-12 (Toby): only when they ATTACK there, never when defending it. Read at battle start, BEFORE consumeTerror
-// clears the stacks (reignOfFearHere), and applied in armStr through ctx.reignOfFear.
-// Its number is its row's (the alignment abilities' registry, P1-19au2); the battles' lines name it.
-export const REIGN_OF_FEAR_MULT = ALIGNMENT_ABILITIES['reign-of-fear'].theNumbers.theStrengthOfAMonster.value;

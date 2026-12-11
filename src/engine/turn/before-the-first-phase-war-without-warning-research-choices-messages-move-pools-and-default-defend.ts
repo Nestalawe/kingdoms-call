@@ -34,7 +34,7 @@ import {
   doesAnAlignmentDeclareWarWithoutWarning,
   doesAnAlignmentDeclareWarWithoutWarningAsTheDead,
   mayRealmsOfTheseAlignmentsBeAllied,
-} from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+} from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import type { TurnContext } from './context.ts';
 import {
   THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
@@ -231,6 +231,8 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
           theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], false);
           continue;
         }
+        // R-305: a declaration on an ally only breaks the alliance, at the turn's end, as any realm's (neutral)
+        if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.allied) continue;
         G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
         theTurnThePairsAllianceBeganKeptInStep(G, key); // R-278: an alliance broken by war loses its record
         theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], true); // R-279: its declarer

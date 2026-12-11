@@ -33,8 +33,6 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
     defTact,
     atkTactBonus,
     defTactBonus,
-    _fearAtk,
-    _fearDef,
     MISSILE_A,
     atkArch,
     atkArchBonus,
@@ -62,7 +60,6 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
       isAttacker: isAtk,
       amphibious: isAtk && !!atk._amphibiousAssault,
       coastal: _pvpCoastal,
-      reignOfFear: isAtk ? _fearAtk : _fearDef,
     };
   }
   function _pvpCmd(a: ArmyInABattle, isAtk: boolean) {

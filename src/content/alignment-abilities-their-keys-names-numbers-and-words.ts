@@ -319,17 +319,13 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Evil realm's zeal is 0 (B-09f): the books write it in the creed's heading ("zeal 0%"); its discoveries' share is
+  // then the whole chance (R-262)
   'zeal-of-an-evil-realm': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 25,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Evil {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} base chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Evil — zeal {N}' },
     },
   },
   // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll"
@@ -594,22 +590,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Evil realm's Reign of Fear: its Monster units attacking a province its own Terror still grips fight at a factor,
-  // each rounded (P1-19au2)
-  'reign-of-fear': {
-    howItIsUsed: 'always on',
-    alignment: 'Evil',
-    theNumbers: {
-      theStrengthOfAMonster: {
-        value: 1.5,
-        writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'Reign of Fear: your Monsters fight at {N} when they attack a province',
-        inTheIntrosTable: 'Monsters {N} attacking ground under your Terror',
-        inTheReportsSummary: 'your Monsters fight at {N} when they attack a province your own Terror still grips',
-        inTheJoinForm: 'your Monsters fight {N} attacking ground your Terror grips',
-      },
-    },
-  },
   // an Undead realm's Deathless March: a beaten host of skeletons alone, with no line of retreat, stands and holds the
   // field, and takes no flight losses (P1-19au2). The books state no number for it
   'the-deathless-march': {
@@ -637,13 +617,6 @@ export const ALIGNMENT_ABILITIES = {
   'creatures-follow-without-a-druid': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
-    theNumbers: {},
-  },
-  // an Evil realm's Monsters follow its heroes with no Druid need, as they follow an Evil wandering hero: the mirror of
-  // the Druidic one, read in the same place (P1-19av1). The books state no number for it
-  'monsters-follow-without-a-druid': {
-    howItIsUsed: 'always on',
-    alignment: 'Evil',
     theNumbers: {},
   },
   // a Neutral realm's scholars: each Sage level adds a further share to a Research's chance of a discovery, doubling
@@ -692,30 +665,10 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Evil hero's conquest doctrine, set on his orders: Terror plunders a share of the province's tax (and a decisive
-  // victory under it lays Terror), Enslave presses a free garrison unit and the province pays less tax this turn and
-  // the next 3
-  'plunder-or-enslave': {
-    howItIsUsed: 'always on',
-    alignment: 'Evil',
-    theNumbers: {
-      theShareOfTheTaxPlundered: {
-        value: 50,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: "Terror plunders {N} of the province's tax value",
-      },
-      theGradeOfTheEnslavedGarrison: {
-        value: 'Green',
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'presses the beaten folk into a free {N} garrison unit',
-      },
-      theTurnsTheEnslavedProvincePaysLess: {
-        value: 3,
-        writtenAs: 'as it is',
-        inItsCreedsSection: '1g less tax this turn and the next {N}',
-      },
-    },
-  },
+  // an Evil realm's Terror (B-09f): a decisive victory of its host lays a stack of it on the battle's province and each
+  // neighbour, and the next defenders there fight weaker (src/engine/battle/evil-terror.ts; its figures are on plain
+  // values, which the report reads too)
+  terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
   // an Undead realm's battlefield graves rot more slowly on its own land: the share of them that rots each turn (any
   // other land's: 10%, the turn's own; the discoveries may keep them longer: Embalmers) (P1-19ax2)
   'graves-keep-on-undead-land': {
@@ -734,10 +687,6 @@ export const ALIGNMENT_ABILITIES = {
   // march). The books state no number for it
   'war-without-warning-of-an-evil-realm': { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
   'war-without-warning-of-an-undead-realm': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // an Evil or an Undead realm that breaks an alliance goes to war with its ally, not to neutral (R-044; P1-19ax2).
-  // Read in src/engine/rules-on-plain-values/, which the player portal shares (the diplomacy card's button)
-  'a-broken-alliance-means-war-for-an-evil-realm': { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
-  'a-broken-alliance-means-war-for-an-undead-realm': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
   // the risen dead follow a hand-over to a comrade only if he is Undead himself or serves an Undead realm (P1-19ax2).
   // Read in src/engine/rules-on-plain-values/, which the player portal shares (the forecasts' replay)
   'the-risen-dead-follow-only-the-undead': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
@@ -774,7 +723,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsMore: {
         value: 1,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too), and ALL Monster',
+        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too). Your heroes lead Monster',
       },
     },
   },

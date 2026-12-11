@@ -98,7 +98,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     armies,
     defenders,
     theAttackersRealm,
-    _fearAtk,
     _npcAtkMorale,
     _npcDefMorale,
     cName,
@@ -218,7 +217,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           isAttacker: true,
           amphibious: !!c._amphibiousAssault,
           coastal: _provCoastal,
-          reignOfFear: _fearAtk,
         },
         cmd,
       );

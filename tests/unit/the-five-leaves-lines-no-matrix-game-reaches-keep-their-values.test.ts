@@ -6,7 +6,7 @@
 // ts-nocheck line):
 // - a value the code guards, missing: no list (of items, realms, heroes, provinces, armies, rises, types or relations),
 //   a gap in a list, no realm, no hero, no name, no skills, no tax, no race, no plan, no province;
-// - an empty value a `||` turned into its fallback, which `??` would keep: an empty lore, relation, doctrine, race or
+// - an empty value a `||` turned into its fallback, which `??` would keep: an empty lore, relation, race or
 //   type;
 // - a key no table holds: a monster's category with no label or use, a unit type of no price (or of a price of 0), a
 //   lair's power of no tier, an item of no name the lore table knows;
@@ -57,7 +57,6 @@ import {
   generateIntrusionNotifications,
 } from '../../src/engine/turn/intrusion-warnings.ts';
 import {
-  applyEvilConquest,
   breakConsecrationOnCapture,
   realmHasMet,
   relationBetween,
@@ -507,34 +506,6 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
           qualities: ['Green', 'Elite', 'Green', 'Average'],
           draws: 0,
         });
-    });
-  });
-
-  describe("an Evil hero's conquest", () => {
-    const conquer = (cc: Obj, prov: Obj) => {
-      const realm = { name: 'Varn', alignment: 'Evil', gold: 10 };
-      const tc = aTurn({ turn: 6, players: [realm], characters: [] });
-      const p: Obj = { id: 2, name: 'Wendmeadow', terrain: 'plain', ...prov };
-      withDice(0, () => {
-        applyEvilConquest(tc, { name: 'Thorn', player: 0, ...cc }, p as never, realm);
-      });
-      return { realm, tc, p };
-    };
-    test('no plan, or an empty doctrine: plunder; no tax: nothing taken', () => {
-      expect(conquer({}, { tax: 5 }).realm.gold).toBe(12);
-      expect(conquer({ encounterPlan: { evilMode: '' } }, { tax: 5 }).realm.gold).toBe(12);
-      const { realm, tc } = conquer({}, {});
-      expect(realm.gold).toBe(10);
-      expect(tc.turnLog).toHaveLength(0);
-    });
-    test('enslaving: no list of types, an empty one, an empty type, no garrison list, folk of no race', () => {
-      for (const prov of [{}, { armyTypes: [] }, { armyTypes: [''] }, { race: '' }, { race: null }]) {
-        const { p } = conquer({ encounterPlan: { evilMode: 'enslave' } }, prov);
-        const garrison = p['garrisonArmies'] as Obj[];
-        expect(garrison).toHaveLength(1);
-        expect(garrison[0]).toMatchObject({ type: 'Shieldwall Levies', quality: 'Green', race: 'Human' });
-        expect(p['_enslavedUntil']).toBe(9);
-      }
     });
   });
 

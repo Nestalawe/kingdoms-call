@@ -67,8 +67,8 @@ the turn reads it.
   (`_flakTargeted`, `_tacticalMult`, …) stays out, so the check finds one that leaks. What checks it:
   `tests/unit/the-fields-the-portal-and-the-gm-page-save-parse-strictly.test.ts`. The matrix's scripted realm sent no
   encounter plan and gave four kinds of order then, and its bots never give 13 of the engine's 48, so P1-15b2 added what a human realm's orders
-  and those orders save: an encounter plan as the portal sends it and the merge keeps it (a duel stance, an Evil hero's
-  conquest doctrine, `evilMode`; no bot's `_botStance`), every mastery order's once-a-turn stamp (the schema names
+  and those orders save: an encounter plan as the portal sends it and the merge keeps it (a duel stance; an older save's
+  Evil conquest doctrine, `evilMode`, read and ignored since B-09f; no bot's `_botStance`), every mastery order's once-a-turn stamp (the schema names
   every key of `MASTERY_ORDER_KEYS`), Release Hero's `_releasedBy`, a spied hero's entry, the Grand Design's fields, a
   win by elimination, a Wild Calling's beasts; and `botDiplomacy`, required since version 2 (its step gives a game
   begun before 26 September "normal"). What checks it: `tests/unit/the-fields-a-human-realm-and-the-rare-orders-save-parse-strictly.test.ts`. Since

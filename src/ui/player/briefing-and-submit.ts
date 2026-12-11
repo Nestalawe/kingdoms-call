@@ -55,7 +55,7 @@ export function updateAlignmentDesc() {
       '⚖ **Neutral:** The merchant crown, and the easiest to learn. **+20% tax from every province**, the cheapest heroes in the world (2–3g whatever their alignment, plus the premium any realm pays for a skilled hero), and Sage discoveries come twice as often. **Broker** lets the king hire a distant wandering hero, or buy a spy report on any province you hold, have visited or have explored, without leaving home.',
     Pagan:
       "\u{1F525} **Pagan:** The old gods, for a price. King starts with Explorer +1. At a discovered ritual site you may **Perform Rite**: the **Wild Hunt** binds two of that province's beasts to your host — the only way to field Creatures or Monsters with no Druid magic — or a **Blood Offering** sacrifices units to make an equal number far better. You also earn +1g for every enemy unit you destroy in a victory.",
-    Evil: "💀 **Evil:** The tyrant. Your king starts with Druid +1, and every character leads **Monster** armies (trolls, basilisks, manticores, dragons, krakens) with no Druid penalty, at most as many as his Druid level; a Monster in the host lifts the whole host to ×1.25 in every battle. A crushing win under the Terror doctrine leaves the enemy in Terror (−10% in their next fight), and your Monsters fight ×1.5 attacking ground your Terror grips (**Reign of Fear**). Each conquest is either **looted** for half the province's tax value in gold, or **enslaved** for a free garrison unit and 1g less tax this turn and the next 3 — your choice, character by character.",
+    Evil: "💀 **Evil:** The tyrant. Your king starts with Druid +1, and your heroes lead **Monster** armies (trolls, basilisks, manticores, dragons, krakens) by their Druid, as any realm's; a Monster in the host lifts the whole host to ×1.25 in every battle. A crushing win leaves the enemy in **Terror** (−10% in their next fight).",
     Undead:
       '💀 **Undead:** The deathless. King starts with Necromancy +1 and a free skeletal unit. Skeletal armies cost just 1g, need no Druid skill, **always** fight fanatically (+50% under the king, +30% under a hero), and never lose men fleeing a lost battle. **Harvest the Field** raises a grave as a soldier for 2g with no magic at all. Will not hire Divine heroes. One Undead realm per game.',
   };
@@ -205,7 +205,6 @@ export async function doSaveOrders(): Promise<void> {
         tactics: tacts,
         notes: theFieldOrNoWords(notesEl ? theValueOfAField(notesEl) : undefined),
         duelStance: thisOrElse(theValueOfThePagesField(`ep-duel-${String(c.id)}`), 'refuse'),
-        evilMode: thisOrElse(theValueOfThePagesField(`ep-evilmode-${String(c.id)}`), undefined),
         victorsChoice: thisOrElse(theValueOfThePagesField(`ep-victors-choice-${String(c.id)}`), undefined),
       };
     }
@@ -327,7 +326,6 @@ export async function doSubmitOrders(): Promise<void> {
         tactics: tacts,
         notes: theFieldOrNoWords(notesEl ? theValueOfAField(notesEl) : undefined),
         duelStance: thisOrElse(theValueOfThePagesField(`ep-duel-${String(c.id)}`), 'refuse'),
-        evilMode: thisOrElse(theValueOfThePagesField(`ep-evilmode-${String(c.id)}`), undefined),
         victorsChoice: thisOrElse(theValueOfThePagesField(`ep-victors-choice-${String(c.id)}`), undefined),
       };
     }
@@ -352,7 +350,6 @@ export async function doSubmitOrders(): Promise<void> {
         tactics: hTacts,
         notes: theFieldOrNoWords(theValueOfThePagesField(`ep-notes-${cid}`)),
         duelStance: thisOrElse(theValueOfThePagesField(`ep-duel-${cid}`), 'refuse'),
-        evilMode: thisOrElse(theValueOfThePagesField(`ep-evilmode-${cid}`), undefined),
         victorsChoice: thisOrElse(theValueOfThePagesField(`ep-victors-choice-${cid}`), undefined),
       };
     }

@@ -79,9 +79,6 @@ function aPlanAsAComputerRealmSendsIt(plan: Character['encounterPlan']): APlanAC
       case 'duelStance':
         if (plan.duelStance !== undefined) sent.duelStance = plan.duelStance;
         break;
-      case 'evilMode':
-        if (plan.evilMode !== undefined) sent.evilMode = plan.evilMode;
-        break;
       case 'victorsChoice':
         if (plan.victorsChoice !== undefined) sent.victorsChoice = plan.victorsChoice;
         break;

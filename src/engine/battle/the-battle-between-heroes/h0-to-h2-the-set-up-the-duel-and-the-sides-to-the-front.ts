@@ -49,7 +49,6 @@ import { kcRng } from '../../rng.ts';
 import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
   theChanceOfZealARealmsAlignmentGivesASide,
-  theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
@@ -73,7 +72,6 @@ import { charMinor } from '../../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-registry-of-the-minor-titles-perks.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import {
-  REIGN_OF_FEAR_MULT,
   armStr,
   kinNarrative,
   provIsCoastal,
@@ -83,10 +81,7 @@ import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { consumeTerror } from '../evil-terror.ts';
-import {
-  isConsecrated,
-  reignOfFearHere,
-} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
@@ -270,11 +265,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // and the dice. 2026-09-23b: now built with the SAME ctx the battle uses (it had none, so a
   // defending Dwarven host showed 32 here and fought from 48); it equals the ladder's "Units" stage
   // before any pre-battle volleys or spells land.
-  // Reign of Fear (2026-10-13): read before the Terror is consumed below — an attacker whose own Terror still
-  // grips this province has its Monsters at ×1.5 (an Evil realm only; armStr checks the alignment). Since
-  // 2026-10-12 (Toby) it fires only when attacking: a defender never has it.
-  const _fearAtk = reignOfFearHere(prov, atk.player),
-    _fearDef = false;
   // Each side's header (its Tactical among it): a Curse cast before the battle withers it in H3 (R-162), so the stages
   // hand it on.
   const theHeaders: { attacker: HowAForceComesOnInItsHeader | null; defender: HowAForceComesOnInItsHeader | null } = {
@@ -294,7 +284,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
                 isAttacker: true,
                 amphibious: !!atk._amphibiousAssault,
                 coastal: _dcC,
-                reignOfFear: _fearAtk,
               })
             : 0),
         0,
@@ -310,7 +299,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
                 enemyForce: atkArmies,
                 isAttacker: false,
                 coastal: _dcC,
-                reignOfFear: _fearDef,
               })
             : 0),
         0,
@@ -366,26 +354,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // Evil Terror: a province terrorised on a previous turn demoralises whoever defends it now
   // (stacking).
   consumeTerror(prov, defArmies, narrative);
-  for (const [_f, _hr, _hn, _ar] of [
-    [_fearAtk, theAttackersRealm, atk.name, atkArmies],
-    [_fearDef, theDefendersRealm, def.name, defArmies],
-  ] as const) {
-    // (the Reign of Fear's runner, the alignment abilities' registry's, P1-19au2: a unit it strengthens)
-    if (
-      _f &&
-      _ar.some(
-        (a: ArmyInABattle | null | undefined) =>
-          a &&
-          theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(_hr?.alignment, { theUnitType: a.type }) !== null,
-      )
-    )
-      narrate(narrative, {
-        kind: 'the province still cowers under a reign of fear',
-        provName: prov.name,
-        terrorHeroName: _hn,
-        reignOfFearMultiplier: REIGN_OF_FEAR_MULT,
-      });
-  }
 
   // ── DUEL BEFORE BATTLE (Adventurer Kings rules) ── A commander challenges to a duel if their
   // encounter plan contains an aggressive action (Melee/Fire Arrow/Cast offensive spell) AND no
@@ -691,8 +659,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     isPvPSea,
     atkTactBonus,
     defTactBonus,
-    _fearAtk,
-    _fearDef,
     atkMorale,
     defMorale,
     atkCmdrSlain,

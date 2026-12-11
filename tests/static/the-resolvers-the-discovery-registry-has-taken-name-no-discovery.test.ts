@@ -30,10 +30,6 @@ import {
   theCodeFiles,
 } from '../../tools/the-ratchet/ratchet.ts';
 
-/** The Evil doctrine a victor's plan names (`encounterPlan.evilMode`, 'terror' or 'slaves'): the same word as the kind
- *  of Reign of Terror's effect, but no discovery's (both battles read it as the victor's choice, twice). */
-const THE_EVIL_DOCTRINE_IN_A_BATTLE: readonly string[] = ['terror', 'terror'];
-
 /** The Spy skill (read, risen and shown) and the type of the order's lines, `'spy'`: the word of the kind of a spy's
  *  discoveries, but no discovery's (resolveSpyOrder, eleven times). */
 const THE_SPY_SKILL_AND_ITS_LINES: readonly string[] = Array<string>(11).fill('spy');
@@ -92,7 +88,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/battle/the-battle-against-the-defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts',
     'theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders',
     "P1-19aa and P1-19ab, the army's strength; a realm's discoveries weight the lines behind the front (B-06bd: combatVsNPC's casualties, rout and end, moved)",
-    THE_EVIL_DOCTRINE_IN_A_BATTLE,
   ],
   [
     'src/engine/battle/battles-between-heroes.ts',
@@ -123,7 +118,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/battle/the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts',
     'theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes',
     "P1-19aa and P1-19ab, the army's strength; a realm's discoveries weight the lines behind the front (B-06bj: combatVsChar's casualties, rout and end, moved)",
-    THE_EVIL_DOCTRINE_IN_A_BATTLE,
   ],
   [
     'src/engine/battle/best-commander.ts',
@@ -274,13 +268,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/battle/evil-terror.ts',
     'spreadTerror',
     "P1-19af, a realm's discoveries add to the terror a victory leaves",
-  ],
-  [
-    'src/engine/realms/relations-and-captures.ts',
-    'applyEvilConquest',
-    "P1-19af, a realm's discoveries add to a conquest's plunder",
-    // the Evil doctrine a conqueror's plan names when it names none, 'terror'
-    ['terror'],
   ],
   [
     'src/engine/orders/move-order-marches-voyages-and-battles-on-arrival.ts',

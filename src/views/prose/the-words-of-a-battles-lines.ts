@@ -673,8 +673,6 @@ export function theWordsOfAUnitsModifier(reason: AUnitsModifierInTheLadder): str
       return `realm unit discoveries ${ladderFm(reason.multiplier)}`;
     case 'terror':
       return `Terror ${ladderFm(reason.multiplier)}`;
-    case 'the reign of fear':
-      return `Reign of Fear ${ladderFm(reason.multiplier)}`;
     case 'the pre-battle volleys and spells':
       return 'pre-battle volleys & spells';
     case 'phantasmal armies':
@@ -1053,8 +1051,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `➡️ ${fact.atkName}${fact.attackersRealmName != null ? ` (${fact.attackersRealmName})` : ''} moves into ${fact.provName}, held by ${fact.heldByName} — a battle is initiated.`;
     case 'the battle for a province begins':
       return `⚔ **Battle for ${fact.provName}**`;
-    case 'the province still cowers under a reign of fear':
-      return `💀 Reign of Fear — ${fact.provName} still cowers under ${fact.terrorHeroName}'s Terror, and the monsters of the host fight at ×${String(fact.reignOfFearMultiplier)}.`;
     case 'the attacker is cut down before the lines join, and a captain takes command':
       return `⚑ With ${fact.atkName} cut down before the lines were joined, the senior captain of the host takes command — the attack goes in regardless, though without their fallen leader's guiding hand.`;
     case 'the defender is slain before his army, and a veteran takes command':

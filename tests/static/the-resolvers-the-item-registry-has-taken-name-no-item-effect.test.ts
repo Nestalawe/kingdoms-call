@@ -242,9 +242,6 @@ const THE_SETS_OF_STATS_ITEM_ROLE_READS: readonly (readonly [file: string, name:
 const WORDS_FOR_SOMETHING_ELSE: Readonly<Record<string, readonly string[]>> = {
   // the ladder's reason for an Evil realm's Terror ({ kind: 'terror', multiplier }), not the combat item's use
   armStr: ['terror'],
-  // an Evil realm's doctrine after a decisive win, `(encounterPlan.evilMode || 'terror') === 'terror'`, not the use
-  theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes: ['terror', 'terror'], // combatVsChar's, moved (B-06bj)
-  theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders: ['terror', 'terror'], // combatVsNPC's, moved (B-06bd)
   // the kind of source the portals colour a skill's bonus by ({ kind: 'aura' }), not the Crown of Command's key
   skillBonusBreakdown: ['aura'],
   // the armour slot the Mithril suit is worn in (`return 'armour'`), not an armour's stat

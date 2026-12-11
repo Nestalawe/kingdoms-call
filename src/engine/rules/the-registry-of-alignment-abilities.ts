@@ -27,7 +27,6 @@ import {
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
   A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD,
-  A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_BY_ITS_REIGN_OF_FEAR,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
@@ -43,7 +42,7 @@ import {
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
 import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
-  A_REALMS_ALIGNMENT_CONQUERS_BY_A_DOCTRINE,
+  A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY,
   A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
@@ -92,10 +91,8 @@ import type {
   TheSituationAHerosSkillIsReadIn,
   TheStagesOfEachHookPoint,
   TheTendingASwornHerosVowGivesHisProvince,
-  AUnitAsTheReignOfFearWeighsIt,
   AUnitAsTheWildWeighsIt,
   TheTaxOfAProvinceOnConsecratedGround,
-  TheConquestDoctrineOfARealmsAlignment,
   TheReturnARealmsAlignmentGivesItsFallen,
   AVictoryAsTheVictorsChoiceWeighsIt,
   AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
@@ -260,12 +257,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD['home-of-the-wild'],
     },
   },
-  'reign-of-fear': {
-    strength: {
-      "a realm's alignment strengthens a unit by its reign of fear":
-        A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_BY_ITS_REIGN_OF_FEAR['reign-of-fear'],
-    },
-  },
   'the-deathless-march': {
     fate: {
       "a realm's alignment holds a beaten host on the field":
@@ -279,9 +270,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     },
   },
   // read by druidNeedWaivedByAlignment in src/engine/rules-on-plain-values/, which the player portal shares (it may
-  // import only src/content), so these two have no effect here
+  // import only src/content), so it has no effect here
   'creatures-follow-without-a-druid': {},
-  'monsters-follow-without-a-druid': {},
   'neutral-scholars': {
     orderOutcome: { "a realm's alignment adds to research": A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH['neutral-scholars'] },
   },
@@ -297,9 +287,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED['a-pagan-victors-blood-harvest'],
     },
   },
-  'plunder-or-enslave': {
+  terror: {
     fate: {
-      "a realm's alignment conquers by a doctrine": A_REALMS_ALIGNMENT_CONQUERS_BY_A_DOCTRINE['plunder-or-enslave'],
+      "a realm's alignment lays terror after its victory": A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY.terror,
     },
   },
   'graves-keep-on-undead-land': {
@@ -308,12 +298,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND['graves-keep-on-undead-land'],
     },
   },
-  // read in src/engine/rules-on-plain-values/, which the player portal shares (P1-19ax2: war without warning, a broken
-  // alliance, the risen dead's hand-over), so these five have no effect here
+  // read in src/engine/rules-on-plain-values/, which the player portal shares (P1-19ax2: war without warning, the risen
+  // dead's hand-over), so these three have no effect here
   'war-without-warning-of-an-evil-realm': {},
   'war-without-warning-of-an-undead-realm': {},
-  'a-broken-alliance-means-war-for-an-evil-realm': {},
-  'a-broken-alliance-means-war-for-an-undead-realm': {},
   'the-risen-dead-follow-only-the-undead': {},
   'an-undead-hero-is-undead-in-personal-combat': {
     aHerosStanding: {
@@ -471,12 +459,11 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment smites its foe": ['smite-the-unholy', 'a-divine-realms-hosts-on-crusade'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
-    "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
   },
   fate: {
     "a realm's alignment holds a beaten host on the field": ['the-deathless-march'],
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
-    "a realm's alignment conquers by a doctrine": ['plunder-or-enslave'],
+    "a realm's alignment lays terror after its victory": ['terror'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
     "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
     "a realm's alignment lays the dead of its holy ground to rest": ['the-last-rites'],
@@ -794,19 +781,6 @@ export function theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 
-/** The runner of "strength: a realm's alignment strengthens a unit by its reign of fear" (armStr, after Terror, for an
- *  attacker on ground its realm's Terror grips; both battles' lines ask it of each unit): the factor, or null. */
-export function theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(
-  theAlignment: string | null | undefined,
-  facts: AUnitAsTheReignOfFearWeighsIt,
-): number | null {
-  const theStage = "a realm's alignment strengthens a unit by its reign of fear";
-  const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
-    ENTRIES[slug].strength?.[theStage]?.(facts),
-  );
-  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
-}
-
 /** The runner of "fate: a realm's alignment holds a beaten host on the field" (both battles' routs: each site hands
  *  its own list of companies): whether an ability the alignment holds holds it there. */
 export function doesARealmsAlignmentHoldABeatenHostOnTheField(
@@ -943,15 +917,13 @@ export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
 }
 
-/** The runner of "fate: a realm's alignment conquers by a doctrine" (applyEvilConquest, at every conquest site; both
- *  battles, whether a decisive victory under the Terror doctrine lays Terror): the doctrine of the first ability the
- *  conqueror's realm's alignment holds, or null when it holds none. */
-export function theConquestDoctrineOfARealmsAlignment(
-  theAlignment: string | null | undefined,
-): TheConquestDoctrineOfARealmsAlignment | null {
-  const theStage = "a realm's alignment conquers by a doctrine";
-  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
-  return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.()) ?? null;
+/** The runner of "fate: a realm's alignment lays terror after its victory" (both battles, after a decisive victory):
+ *  whether an ability the victor's realm's alignment holds lays its Terror there. */
+export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment lays terror after its victory";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
+    (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
+  );
 }
 
 /** The runner of "turnEnd: a realm's alignment keeps the graves on its land" (7e of the new turn, for a province a

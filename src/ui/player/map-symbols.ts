@@ -6,7 +6,6 @@ import {
   THE_TREAT_DECLARATION,
 } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
-  doesAnAlignmentBreakAnAllianceIntoWar,
   mayRealmsOfTheseAlignmentsBeAllied,
   skillFameLabelM,
   topSkillOf,
@@ -1014,15 +1013,8 @@ export function _renderDiplomacyInto(
       } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
         controls = btn(k.index, THE_TREAT_DECLARATION, 'Propose Peace', '#2d6a2d');
       } else {
-        // allied — 2026-09-24 (Toby item 6): breaking a pact drops the pair to Neutral, except
-        // for an Evil or Undead crown, which goes straight to war.
-        const _darkSelf = doesAnAlignmentBreakAnAllianceIntoWar(reportRead.kingdom?.alignment); // their rows (P1-19ax2)
-        controls = btn(
-          k.index,
-          THE_STATES_TWO_REALMS_STAND_IN.atWar,
-          _darkSelf ? 'Break Alliance — War' : 'Break Alliance',
-          '#8a1c1c',
-        );
+        // allied — 2026-09-24 (Toby item 6): breaking a pact drops the pair to Neutral, for every crown (R-305)
+        controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Break Alliance', '#8a1c1c');
       }
       return kcHtml`<div style="border:1px solid var(--parchment-dark);border-radius:2px;padding:8px 10px;margin-bottom:6px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">

@@ -185,8 +185,6 @@ const GIVE_THE_REST = `(choseJson) => {
     }
     const notes = byId('ep-notes-' + id); if (notes) notes.value = p.notes;
     const duel = byId('ep-duel-' + id); if (duel) duel.value = p.duelStance;
-    const doctrine = byId('ep-evilmode-' + id);
-    if (doctrine && p.evilMode) doctrine.value = p.evilMode;
   }
   window.__kcRun();
   for (const [key, lead] of Object.entries(chose.discoveryChoices))

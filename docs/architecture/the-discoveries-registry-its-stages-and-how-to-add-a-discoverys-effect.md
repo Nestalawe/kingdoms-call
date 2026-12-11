@@ -145,8 +145,8 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 
 - `fate`'s **a realm's discoveries add to a blood harvest** (Skull Tithe, `bloodHarvest`; `bloodHarvest`): the gold for
   each enemy unit destroyed. **… add to the terror a victory leaves** (Reign of Terror, `terror`; `spreadTerror`): the
-  share each stack costs, for the provinces gripped and for the line. **… add to a conquest's plunder** (`plunder`;
-  `applyEvilConquest`): handed the province's ground; its share on any ground, or on the terrains its row names.
+  share each stack costs, for the provinces gripped and for the line.
+  (The conquest's plunder went in B-09f; the `plunder` kind has no stage: KD-717.)
 - `movementCost`'s first stages: **a realm's discoveries add to a march** (`move`), handed the unit. Its `extra`, if
   its row's race, class (the skeletal dead too) or types reach it. The callers keep their own guards (a land unit of
   Speed 1–2, no flyer, no ship): `computeMovePoolMax`, `garrisonMoveRate` (the view's garrisons) and the report's
