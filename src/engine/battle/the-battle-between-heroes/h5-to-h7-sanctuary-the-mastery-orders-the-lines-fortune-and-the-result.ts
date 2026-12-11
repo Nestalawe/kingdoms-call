@@ -87,6 +87,8 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     defBonus,
     atkFanMult,
     defFanMult,
+    atkWholeForce,
+    defWholeForce,
     pvpTerrain,
     pvpIsLand,
   } = theSetUp;
@@ -217,6 +219,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'sanctuary-wards', m: atkSanct },
     { reason: 'orders', m: atkOrd },
     { reason: 'home-ground', m: atkHomeBonusP },
+    ...atkWholeForce.map((s) => ({ reason: s.theAbility, m: s.theFactor })),
   ];
   const _pDefFM: AForceWideModifierOfASide[] = [
     { reason: 'fanaticism', m: defFanMult },
@@ -227,6 +230,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'orders', m: defOrd },
     { reason: 'a-just-war', m: _defJustWar ?? 1 },
     { reason: theLadderReasonOfASmiting(_defSmite), m: _defSmite?.theFactor ?? 1 },
+    ...defWholeForce.map((s) => ({ reason: s.theAbility, m: s.theFactor })),
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};

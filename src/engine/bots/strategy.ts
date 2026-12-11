@@ -1348,17 +1348,15 @@ export function botRecruitableTypes(
       false,
       cmdr.player,
     );
-    // the fervour the unit adds to its commander's host, as the battles weigh it once a host (savage fury's row: an
-    // Evil host with any Monster in it, ×1.25; P1-19bb8): the host's fervour with the unit over its fervour without.
+    // the fury the unit adds to its commander's host, as the battles weigh it once a host (savage fury's row: an
+    // Evil host with any Monster in it, at its factor attacking, B-09f; P1-19bb8): the host's with the unit over its without.
     // The bots' default: the host is the companies he leads as he musters, and the factor lifts the unit's own
     // strength, not the whole host's. A host already in fury gains none from another Monster.
     const theHostHeLeads = (asItsGuardReadsIt(cmdr.armies) ?? []).flatMap((a) => (asItsGuardReadsIt(a) ? [a] : []));
     const theFervourOf = (theForce: readonly { readonly type: string }[]) =>
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(align, {
-        isItSeizedByZeal: false,
-        isItLedByTheKing: cmdr.isKing,
-        theForce,
-      }).theFactor;
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury']
+        .theRunner(align, { isItAttacking: true, theForce })
+        .reduce((m, s) => m * s.theFactor, 1);
     return (theCompanysStrength * theFervourOf([...theHostHeLeads, { type: t }])) / theFervourOf(theHostHeLeads);
   };
   // Sept 2026 (Toby): a general raises troops of his own blood and the king's (+20% kinship each) and never

@@ -242,6 +242,7 @@ export type AForceWideModifierInTheLadder =
   | 'discoveries'
   | 'the-vow-of-the-banner'
   | 'a-just-war'
+  | 'savage-fury'
   | 'smite-the-unholy'
   | 'a-crusade'
   | 'defenders-position'
@@ -794,7 +795,8 @@ export type TheFactOfOneOfABattlesSentences =
       sideName: ASideOfABattle;
       undeadKingFanaticismPct: number;
     }
-  | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle }
+  /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
+  | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
   | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
@@ -1185,7 +1187,9 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'land units fight at sea at a penalty against the defenders'; seaLandPenalty: number }
   | { kind: 'the attacker unfolds a grand stratagem against the defenders'; cName: ASideOfABattle }
   | { kind: 'the attacker storms ashore in a raid on the coast against the defenders'; cName: ASideOfABattle }
-  | { kind: "the attacker's monsters are driven to savage fury"; cName: ASideOfABattle }
+  | { kind: "the attacker's monsters are driven to savage fury"; cName: ASideOfABattle; theFactor: number }
+  /** Savage Fury (B-09f, R-313): an Evil realm's garrison with a Monster in it and no hero, defending. */
+  | { kind: "a realm's garrison's monsters are driven to savage fury"; provName: string; theFactor: number }
   | { kind: "the attacker's troops fight with fanatical zeal"; cName: ASideOfABattle }
   | { kind: "the attacker's realm discoveries strengthen his army"; discoveriesArmyBonus: number }
   | { kind: "the attacker's free lances find no room to ride"; cName: ASideOfABattle; terrain: string }
@@ -1695,6 +1699,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker unfolds a grand stratagem against the defenders': "the fight's",
   'the attacker storms ashore in a raid on the coast against the defenders': "the fight's",
   "the attacker's monsters are driven to savage fury": "the fight's",
+  "a realm's garrison's monsters are driven to savage fury": "the fight's",
   "the attacker's troops fight with fanatical zeal": "the fight's",
   "the attacker's realm discoveries strengthen his army": "the fight's",
   "the attacker's free lances find no room to ride": "the fight's",
@@ -1933,6 +1938,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker unfolds a grand stratagem against the defenders': 'd',
   'the attacker storms ashore in a raid on the coast against the defenders': 'd',
   "the attacker's monsters are driven to savage fury": 'k',
+  "a realm's garrison's monsters are driven to savage fury": 'k',
   "the attacker's troops fight with fanatical zeal": 'k',
   "the attacker's realm discoveries strengthen his army": 'k',
   "the attacker's free lances find no room to ride": 'd',

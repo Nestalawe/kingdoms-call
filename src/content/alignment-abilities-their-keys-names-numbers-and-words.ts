@@ -336,18 +336,27 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
     },
   },
-  // an Evil realm's savage fury: a host with any Monster in it fights at a factor, no roll (P1-19au1)
+  // an Evil realm's savage fury (B-09f, R-313): a force of the realm with any Monster in it, a garrison with no hero
+  // too, fights at one factor attacking and another defending, no roll, multiplied with the battle's others (R-258)
   'savage-fury': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
     theNumbers: {
-      theStrengthOfTheHost: {
+      theStrengthAttacking: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fights at {N} attacking',
+        inTheIntrosTable: 'a force with a Monster fights {N} attacking',
+        inTheReportsSummary: 'a force with any of them in it fights at {N} attacking',
+        inTheJoinForm: 'lifts the whole force to {N} attacking',
+      },
+      theStrengthDefending: {
         value: 1.25,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'fights at {N} in every battle',
-        inTheIntrosTable: 'a host with a Monster fights {N}',
-        inTheReportsSummary: 'a host with any of them in it fights at {N} in every battle',
-        inTheJoinForm: 'lifts the whole host to {N} in every battle',
+        inItsCreedsSection: 'and {N} defending',
+        inTheIntrosTable: '{N} defending',
+        inTheReportsSummary: 'and {N} defending',
+        inTheJoinForm: '{N} defending',
       },
     },
   },

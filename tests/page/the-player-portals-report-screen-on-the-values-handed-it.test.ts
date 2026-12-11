@@ -427,7 +427,7 @@ describe('the read-only view: the realm card', () => {
       `🌿 Druidic bonuses — [C] Creature armies get no Druid penalty, and every level of Druid your commander holds adds +20% to them. In forest/jungle they fight at ×1.5, and so do the Creatures a Druidic hero leads in any realm. Your king starts with Druid +1. ${CREATURES}`,
     ]);
     expect(theGuides('Evil')).toEqual([
-      `💀 Evil bonuses — [M] Monster armies lift the whole host to ×1.25 in every battle (not stacking with zeal); they need their Druid level, as in every realm, and every level of Druid your commander holds adds +20% to them. Your king starts with Druid +1. On every win: Terror over the province and its neighbours. ${CREATURES} [M] Monsters: Cave Trolls, Manticore Pride, Basilisk Brood, Sea Giants, Eldritch Kraken, Elder Dragons, Titan Warbeasts, Dread Hydras, Shark Shoals`,
+      `💀 Evil bonuses — [M] Monster armies lift the whole force to ×1.5 attacking and ×1.25 defending, a garrison too; they need their Druid level, as in every realm, and every level of Druid your commander holds adds +20% to them. Your king starts with Druid +1. On every win: Terror over the province and its neighbours. ${CREATURES} [M] Monsters: Cave Trolls, Manticore Pride, Basilisk Brood, Sea Giants, Eldritch Kraken, Elder Dragons, Titan Warbeasts, Dread Hydras, Shark Shoals`,
     ]);
     for (const alignment of ['Good', 'Divine', 'Neutral', 'Pagan', 'Undead', '', undefined])
       expect(theGuides(alignment), `a realm of ${String(alignment)}`).toEqual([]);

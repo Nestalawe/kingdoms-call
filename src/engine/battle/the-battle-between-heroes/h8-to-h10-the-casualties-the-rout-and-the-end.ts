@@ -16,7 +16,6 @@ import {
   KC_THE_CHANCE_A_BEATEN_HOST_STILL_THE_STRONGER_STAYS_ON_THE_FIELD,
   KC_THE_FACTOR_EACH_QUALITY_TIER_GIVES_A_UNITS_CHANCE_TO_GAIN_EXPERIENCE_IN_A_BATTLE,
 } from '../../../content/kingdoms-call-data.ts';
-import { ALIGNMENT_ABILITIES } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { kcRng } from '../../rng.ts';
 import { aForceHoldsTheSeaLanes } from '../../rules/the-registry-of-content-effects.ts';
 import {
@@ -124,8 +123,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     defSkelFanatic,
     atkSkelHero,
     defSkelHero,
-    atkEvilMonster,
-    defEvilMonster,
+    atkWholeForce,
+    defWholeForce,
     pvpTerrain,
   } = theSetUp;
   const { atkFlankPvp, defFlankPvp, atkDiscBonus, defDiscBonus, _pvpRow } = theArcheryFlakAndBreach;
@@ -289,18 +288,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // Naval / Tactical, battle lines) × every force-wide multiplier that would carry into a rematch.
   // Left out: this battle's arrows/spells (_tempStrReduction — cleared at battle end), the random
   // Tactical-L6 / War-Drum tier-ups and the random fanaticism roll (all re-rolled next round).
-  const _atkFanDet = Math.max(
-    1,
-    atkSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1,
-    atkEvilMonster ? ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value : 1,
-    atkSkelHero ? UNDEAD_SKEL_HERO_FAN : 1,
-  );
-  const _defFanDet = Math.max(
-    1,
-    defSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1,
-    defEvilMonster ? ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value : 1,
-    defSkelHero ? UNDEAD_SKEL_HERO_FAN : 1,
-  );
+  // (Savage Fury, a whole-force factor since B-09f, multiplies the fervour, each side at its factor in this battle.)
+  const _atkFanDet =
+    Math.max(1, atkSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1, atkSkelHero ? UNDEAD_SKEL_HERO_FAN : 1) *
+    atkWholeForce.reduce((m, s) => m * s.theFactor, 1);
+  const _defFanDet =
+    Math.max(1, defSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1, defSkelHero ? UNDEAD_SKEL_HERO_FAN : 1) *
+    defWholeForce.reduce((m, s) => m * s.theFactor, 1);
   const _survStr = (isAtk: boolean) => {
     const clean = (f: readonly (ArmyInABattle | null | undefined)[] | null | undefined) =>
       (f ?? [])

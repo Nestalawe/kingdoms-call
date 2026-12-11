@@ -64,9 +64,10 @@ import type { AnAbilityAsTheLadderNamesIt } from '../../engine/rules/the-registr
 // from battle/terrain-and-unit-strength.ts, fortuneNarrative and its two edge helpers from battle/fortune.ts), and the
 // table of a victory's verbs from battle/battles-against-province-defenders.ts.
 
-/** Savage fury's strength more, as a percentage (B-06bt): its row's ×1.25 written as 25, as the lines write it. */
-function theSavageFurysStrengthMoreAsAPercentage(): string {
-  return String(Math.round((ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value - 1) * 100));
+/** Savage fury's strength more, as a percentage (B-06bt; B-09f: the factor its line holds, its row's attacking or
+ *  defending): ×1.5 written as 50, as the lines write it. */
+function theSavageFurysStrengthMoreAsAPercentage(theFactor: number): string {
+  return String(Math.round((theFactor - 1) * 100));
 }
 
 /** Shield of the Realm's strength defending (B-09b): its row's factor, as the lines write it after "×". */
@@ -769,6 +770,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   discoveries: 'discoveries',
   'the-vow-of-the-banner': 'Vow of the Banner',
   'a-just-war': 'a just war',
+  'savage-fury': 'Savage Fury',
   'smite-the-unholy': 'Smite the Unholy',
   'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
@@ -1096,7 +1098,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a side's skeletal legions fight with fanaticism under their undead king":
       return `${theLabelOfASide(fact.sideName)}'s skeletal legions fight with undying fanaticism under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king! (+${String(fact.undeadKingFanaticismPct)}% strength)`;
     case "a side's monsters are driven to savage fury":
-      return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage()}% strength)`;
+      return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "a side's skeletal legions know no fear":
       return `${theLabelOfASide(fact.sideName)}'s skeletal legions know no fear (+${String(fact.undeadHeroFanaticismPct)}% strength — undying fanaticism).`;
     case "the attacker's forces fight with fanatical zeal":
@@ -1361,7 +1363,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the attacker storms ashore in a raid on the coast against the defenders':
       return `  ⚓ ${theLabelOfASide(fact.cName)} storms ashore in a Raid the Coast — +25% strength.`;
     case "the attacker's monsters are driven to savage fury":
-      return `${theLabelOfASide(fact.cName)}'s monsters are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage()}% strength)`;
+      return `${theLabelOfASide(fact.cName)}'s monsters are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
+    case "a realm's garrison's monsters are driven to savage fury":
+      return `The monsters of the garrison of ${fact.provName} are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's troops fight with fanatical zeal":
       return `Seized by religious fervour, ${theLabelOfASide(fact.cName)}'s troops fight with fanatical zeal! (+30% strength)`;
     case "the attacker's realm discoveries strengthen his army":

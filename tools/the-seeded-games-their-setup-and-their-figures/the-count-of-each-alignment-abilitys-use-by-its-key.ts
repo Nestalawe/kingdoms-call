@@ -342,12 +342,14 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'zeal-of-a-pagan-realm': THE_ZEAL_LINES,
   'zeal-of-an-evil-realm': THE_ZEAL_LINES,
   'zeal-of-an-undead-realm': THE_ZEAL_LINES,
-  // a side's lines name both realms of the battle: an Evil realm against an Evil realm, both counted
+  // a side's lines name both realms of the battle: an Evil realm against an Evil realm, both counted (a garrison's,
+  // R-313: the defenders')
   'savage-fury': {
     by: "a line's kind",
     lines: [
       { kind: "the attacker's monsters are driven to savage fury", realm: 'its first target' },
       { kind: "a side's monsters are driven to savage fury", realm: 'each realm it names' },
+      { kind: "a realm's garrison's monsters are driven to savage fury", realm: 'each realm it names but its actor' },
     ],
   },
   'skeletal-fervour': {

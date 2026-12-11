@@ -1,7 +1,7 @@
 // A side's zeal and fervour in a battle (plan P1-19's alignment abilities family, row P1-19au1): each creed's chance of
 // fanatical zeal ("strength: a realm's alignment gives a side its chance of zeal"; the doubling on consecrated ground went
-// in B-09d) and the fervours that need no roll, savage fury and skeletal
-// fervour ("strength: a realm's alignment stirs a side's fervour"). Each reads its numbers from its row
+// in B-09d) and the fervour that needs no roll, skeletal fervour ("strength: a realm's alignment stirs a side's
+// fervour"; savage fury left it for a whole-force factor in B-09f). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the side's realm's alignment holds. No effect draws a die: the
 // chance is returned, and both battles draw the roll where they drew it before.
@@ -9,7 +9,6 @@ import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { MONSTER_ARMIES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
@@ -42,16 +41,11 @@ export const A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL = {
 >;
 
 /** "strength: a realm's alignment stirs a side's fervour": an Undead host with any skeletal unit in it, at its row's
- *  factor under the king in person and the other under any other commander; an Evil host with any Monster in it, at
- *  its row's factor. Neither rolls. */
+ *  factor under the king in person and the other under any other commander. It does not roll. */
 export const A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR = {
   'skeletal-fervour': (facts) => {
     if (!facts.theForce.some((a) => a._isSkeletal)) return null;
     const { underTheKing, underAnyOtherCommander } = ALIGNMENT_ABILITIES['skeletal-fervour'].theNumbers;
     return facts.isItLedByTheKing ? underTheKing.value : underAnyOtherCommander.value;
   },
-  'savage-fury': (facts) =>
-    facts.theForce.some((a) => MONSTER_ARMIES.has(a.type))
-      ? ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value
-      : null,
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment stirs a side's fervour"]>>;

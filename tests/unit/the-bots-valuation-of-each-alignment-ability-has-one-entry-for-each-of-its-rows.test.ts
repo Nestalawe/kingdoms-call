@@ -16,6 +16,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   whatARealmsAlignmentAddsToResearch,
@@ -32,7 +33,7 @@ describe("the bots' valuation of each alignment ability", () => {
 
   test("each entry asked of a rule's runner names the registry's runner for its ability", () => {
     const theRunners: Record<string, unknown> = {
-      'savage-fury': theFervourOfASide,
+      'savage-fury': theStrengthsARealmsAlignmentGivesASidesWholeForce,
       'skeletal-fervour': theFervourOfASide,
       'shield-of-the-realm': theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
       'neutral-scholars': whatARealmsAlignmentAddsToResearch,

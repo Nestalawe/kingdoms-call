@@ -1,6 +1,6 @@
 // The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2; consecrated
 // ground's weakening of an Undead or Evil attacker went in B-09d; Smite the Unholy came, "strength: a realm's alignment
-// smites its foe"): Shield of the
+// smites its foe"; Savage Fury came in B-09f, "strength: a realm's alignment strengthens a side's whole force"): Shield of the
 // Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild (one
 // rounded step of a unit's strength in armStr; the Reign of Fear went in B-09f) and the Deathless March
 // ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
@@ -11,7 +11,10 @@ import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { CREATURE_ARMIES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import {
+  CREATURE_ARMIES,
+  MONSTER_ARMIES,
+} from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
@@ -32,6 +35,18 @@ export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
       ? ALIGNMENT_ABILITIES['a-divine-realms-hosts-on-crusade'].theNumbers.theStrengthOnCrusade.value
       : null,
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment smites its foe"]>>;
+
+/** "strength: a realm's alignment strengthens a side's whole force": Savage Fury (B-09f, R-313), a force of an Evil
+ *  realm with any Monster company in it, a garrison with no hero too, at its row's factor attacking or defending. */
+export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
+  'savage-fury': (facts) => {
+    if (!facts.theForce.some((a) => MONSTER_ARMIES.has(a.type))) return null;
+    const { theStrengthAttacking, theStrengthDefending } = ALIGNMENT_ABILITIES['savage-fury'].theNumbers;
+    return facts.isItAttacking ? theStrengthAttacking.value : theStrengthDefending.value;
+  },
+} satisfies Partial<
+  Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a side's whole force"]>
+>;
 
 /** "strength: a sworn commander's vow strengthens his host attacking outside his realm's land": the Vow of the
  *  Banner's factor, for the commander who holds it (B-09b). */

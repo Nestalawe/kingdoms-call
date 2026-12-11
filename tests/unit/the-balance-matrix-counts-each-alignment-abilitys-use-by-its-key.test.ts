@@ -136,6 +136,7 @@ describe('the map', () => {
       'savage-fury': [
         "the attacker's monsters are driven to savage fury: its first target",
         "a side's monsters are driven to savage fury: each realm it names",
+        "a realm's garrison's monsters are driven to savage fury: each realm it names but its actor",
       ],
       'skeletal-fervour': [
         "a side's skeletal legions fight with fanaticism under their undead king: each realm it names",

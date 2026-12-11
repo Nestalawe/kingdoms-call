@@ -17,6 +17,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   whatARealmsAlignmentAddsToResearch,
@@ -69,11 +70,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'zeal-of-an-undead-realm': NOT_VALUED_YET,
   'savage-fury': {
     how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theFervourOfASide,
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, once a host",
+      "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor defending its own " +
+      "province, else attacking; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, " +
+      'once a host, at its factor attacking',
   },
-  // the same runner as savage fury's: both places that ask it read savage fury's entry
   'skeletal-fervour': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,

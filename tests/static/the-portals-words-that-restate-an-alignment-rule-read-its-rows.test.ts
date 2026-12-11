@@ -91,7 +91,7 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
     [
       "under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king!",
       "under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord!",
-      "ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value",
+      'theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)',
     ],
   ],
   [

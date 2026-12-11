@@ -37,7 +37,7 @@
 // handed no alignment: the consecration list gates it). Since P1-19au1 its runners of the battles' zeal and fervour give
 // what both battles wrote before: each creed's chance of zeal as the old table (0.1 for an alignment none holds; Good's 0 since B-09b and Divine's since B-09d, R-262;
 // the doubling on consecrated ground went in B-09d), and the strongest of zeal's
-// ×1.3, the skeletal legions' ×1.5 under the king or ×1.3 under another, and savage fury's ×1.25 (old Math.max).
+// ×1.3, the skeletal legions' ×1.5 under the king or ×1.3 under another (old Math.max); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
 // Creature in forest or jungle (the realm's or the commander's creed), the
@@ -150,6 +150,7 @@ import {
   THE_REGISTRY_OF_ALIGNMENT_ABILITIES,
   theChanceOfZealARealmsAlignmentGivesASide,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
   doesARealmsAlignmentHoldABeatenHostOnTheField,
@@ -940,16 +941,21 @@ test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the str
           const monster = theForce.some((a) => a.type === 'Cave Trolls');
           const skelKing = align === 'Undead' && isItLedByTheKing && skeletal;
           const skelHero = align === 'Undead' && !isItLedByTheKing && skeletal;
-          const evilMonster = align === 'Evil' && monster;
           const fervour = theFervourOfASide(alignment, { isItSeizedByZeal, isItLedByTheKing, theForce });
           const said = `${String(alignment)}, ${what}, king ${String(isItLedByTheKing)}, zeal ${String(isItSeizedByZeal)}`;
           expect(fervour.theFactor, said).toBe(
-            Math.max(1, isItSeizedByZeal ? 1.3 : 1, skelKing ? 1.5 : 1, evilMonster ? 1.25 : 1, skelHero ? 1.3 : 1),
+            Math.max(1, isItSeizedByZeal ? 1.3 : 1, skelKing ? 1.5 : 1, skelHero ? 1.3 : 1),
           );
-          expect(fervour.theAbilitiesThatStirredIt, said).toEqual([
-            ...(skelKing || skelHero ? ['skeletal-fervour'] : []),
-            ...(evilMonster ? ['savage-fury'] : []),
-          ]);
+          expect(fervour.theAbilitiesThatStirredIt, said).toEqual(skelKing || skelHero ? ['skeletal-fervour'] : []);
+          // Savage Fury (B-09f, R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
+          // attacking and ×1.25 defending, whoever leads it and whether zeal seized it or not
+          for (const isItAttacking of [true, false])
+            expect(
+              theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, { isItAttacking, theForce }),
+              said,
+            ).toEqual(
+              align === 'Evil' && monster ? [{ theAbility: 'savage-fury', theFactor: isItAttacking ? 1.5 : 1.25 }] : [],
+            );
         }
 });
 

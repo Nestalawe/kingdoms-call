@@ -53,6 +53,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT, UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
@@ -562,7 +563,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   const defFanatic = kcRng() < _defFanPct;
   // Strongest fervour counts (max) — the old precedence chain let a ×1.3 zeal roll mask the
   // skeletal bonus once that bonus rose above it. Skeletal armies fight with fervour under any Undead
-  // commander, the more under the king in person; an Evil host with Monsters fights with savage fury.
+  // commander, the more under the king in person. (An Evil host with Monsters fights with Savage Fury, a whole-force
+  // factor since B-09f: below.)
   // (Wild Ferocity, the Druidic ×1.25 with any Creature, retired 2026-10-13.)
   const atkFervour = theFervourOfASide(theAttackersRealm?.alignment, {
     isItSeizedByZeal: atkFanatic,
@@ -578,8 +580,16 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   const defSkelFanatic = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && def.isKing;
   const atkSkelHero = atkFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !atk.isKing;
   const defSkelHero = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !def.isKing;
-  const atkEvilMonster = atkFervour.theAbilitiesThatStirredIt.includes('savage-fury');
-  const defEvilMonster = defFervour.theAbilitiesThatStirredIt.includes('savage-fury');
+  // EVIL — Savage Fury (B-09f, R-313): each side's host whose realm's alignment holds it, with a Monster in its force,
+  // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner)
+  const atkWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
+    isItAttacking: true,
+    theForce: atkArmies,
+  });
+  const defWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theDefendersRealm?.alignment, {
+    isItAttacking: false,
+    theForce: defArmies,
+  });
   const atkFanMult = atkFervour.theFactor;
   const defFanMult = defFervour.theFactor;
   if (atkSkelFanatic)
@@ -594,10 +604,18 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       sideName: defSide,
       undeadKingFanaticismPct: Math.round((UNDEAD_SKEL_KING_FAN - 1) * 100),
     });
-  if (atkEvilMonster && !atkFanatic)
-    narrate(narrative, { kind: "a side's monsters are driven to savage fury", sideName: atkSide });
-  if (defEvilMonster && !defFanatic)
-    narrate(narrative, { kind: "a side's monsters are driven to savage fury", sideName: defSide });
+  for (const s of atkWholeForce)
+    narrate(narrative, {
+      kind: "a side's monsters are driven to savage fury",
+      sideName: atkSide,
+      theFactor: s.theFactor,
+    });
+  for (const s of defWholeForce)
+    narrate(narrative, {
+      kind: "a side's monsters are driven to savage fury",
+      sideName: defSide,
+      theFactor: s.theFactor,
+    });
   if (atkSkelHero)
     narrate(narrative, {
       kind: "a side's skeletal legions know no fear",
@@ -673,8 +691,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defSkelFanatic,
     atkSkelHero,
     defSkelHero,
-    atkEvilMonster,
-    defEvilMonster,
+    atkWholeForce,
+    defWholeForce,
     atkFanMult,
     defFanMult,
     pvpFront,

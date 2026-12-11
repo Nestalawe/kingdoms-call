@@ -27,7 +27,9 @@ test('the full rulebook: a garrison with no hero fights as its realm does, and w
       "Home of the Wild, any holy wards your realm has laid on the province, your realm's discoveries",
     ),
     itRisesWhenItHolds: R.includes('its companies may rise a level when it holds'),
-    noCommandersFervour: R.includes('none of the fervour that needs a commander (savage fury, skeletal fervour)'),
+    noCommandersFervour: R.includes(
+      'none of the fervour that needs a commander (skeletal fervour). Savage fury needs none.',
+    ),
     theZealParagraph: R.includes('A garrison holding your province with no hero to lead it rolls too.'),
     theSiege: R.includes("an attacker's siegecraft cuts the whole of it"),
   }).toEqual({

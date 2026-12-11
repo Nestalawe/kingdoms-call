@@ -32,6 +32,7 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR,
   A_REALMS_ALIGNMENT_SMITES_ITS_FOE,
+  A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND,
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
@@ -77,6 +78,7 @@ import type {
   TheCheckAnAlignmentOrderRefusesAHeroOn,
   AResearchARealmsAlignmentMayHelp,
   AFoeAsARealmsAlignmentWeighsIt,
+  ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
   AQuarryAsARealmsAlignmentWeighsHim,
   ABattlesFieldAsARealmsAlignmentWeighsItsDead,
   AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,
@@ -198,7 +200,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     },
   },
   'savage-fury': {
-    strength: { "a realm's alignment stirs a side's fervour": A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR['savage-fury'] },
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['savage-fury'],
+    },
   },
   'skeletal-fervour': {
     strength: {
@@ -450,8 +455,9 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'zeal-of-an-evil-realm',
       'zeal-of-an-undead-realm',
     ],
-    // as the old Math.max named them: the skeletal legions' (under the king, under a hero), then the Monsters'
-    "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
+    // the skeletal legions' (under the king, under a hero)
+    "a realm's alignment stirs a side's fervour": ['skeletal-fervour'],
+    "a realm's alignment strengthens a side's whole force": ['savage-fury'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [
@@ -540,10 +546,10 @@ const A_HEROS_STANDING = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.aHer
 const MOVEMENT_COST = THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES.movementCost;
 
 /** The abilities of a stage's order the alignment holds, in the order. */
-const theAbilitiesOfTheStageAnAlignmentHolds = (
+const theAbilitiesOfTheStageAnAlignmentHolds = <TheSlug extends AlignmentAbilitySlug>(
   theAlignment: string | null | undefined,
-  theOrder: readonly AlignmentAbilitySlug[],
-): readonly AlignmentAbilitySlug[] => theOrder.filter((slug) => ROWS[slug].alignment === theAlignment);
+  theOrder: readonly TheSlug[],
+): readonly TheSlug[] => theOrder.filter((slug) => ROWS[slug].alignment === theAlignment);
 
 /** The runner of "turnEnd: a realm's alignment adds to its tax" (neutralTradeGold, which Early Winter's collection and
  *  the report's forecast ask): the gold the abilities the alignment holds add to the provinces' income, added. */
@@ -704,6 +710,25 @@ export function theFactorARealmsAlignmentSmitesItsFoeBy(
       theBest = { theFactor, theAbility: slug };
   }
   return theBest;
+}
+
+/** An ability that strengthens a side's whole force (its stage's order): the battles' ladders name each by its key. */
+export type AnAbilityThatStrengthensASidesWholeForce =
+  (typeof STRENGTH)["a realm's alignment strengthens a side's whole force"][number];
+
+/** The runner of "strength: a realm's alignment strengthens a side's whole force" (both battles, each side among its
+ *  whole-force factors, a garrison with no hero too; B-09f's Savage Fury, R-313): each ability of the side's realm's
+ *  alignment that gives a factor, with it, in the stage's order; each counts, multiplied with the others (R-258). None
+ *  for a side of no realm. */
+export function theStrengthsARealmsAlignmentGivesASidesWholeForce(
+  theAlignment: string | null | undefined,
+  facts: ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
+): readonly { readonly theAbility: AnAbilityThatStrengthensASidesWholeForce; readonly theFactor: number }[] {
+  const theStage = "a realm's alignment strengthens a side's whole force";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]).flatMap((theAbility) => {
+    const theFactor = ENTRIES[theAbility].strength?.[theStage]?.(facts) ?? null;
+    return theFactor === null ? [] : [{ theAbility, theFactor }];
+  });
 }
 
 /** The reason a battle's ladder gives a side's smiting by (B-09d): a crusade's, when its factor is the one that counted

@@ -1883,6 +1883,15 @@ export interface AFoeAsARealmsAlignmentWeighsIt {
   readonly isItAFoeTheRealmCrusadesAgainst: boolean;
 }
 
+/** A side of a battle, as an ability of its realm's alignment strengthens its whole force (both battles, each side, a
+ *  garrison with no hero too: B-09f's Savage Fury, R-313). */
+export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
+  /** Whether the side attacks (else it defends). */
+  readonly isItAttacking: boolean;
+  /** Its companies. */
+  readonly theForce: readonly { readonly type: string }[];
+}
+
 /** The quarry a hero chases or Encounters, as the alignment of the realm the hero serves weighs him (the chase: B-09e's
  *  Hounds of God). */
 export interface AQuarryAsARealmsAlignmentWeighsHim {
@@ -2274,6 +2283,12 @@ export interface TheStagesOfEachHookPoint {
      *  null when it gives none; the runner takes the best, never a product (both battles, each side among its
      *  whole-force factors: the alignment abilities' registry, B-09d's Smite the Unholy). */
     readonly "a realm's alignment smites its foe": (facts: AFoeAsARealmsAlignmentWeighsIt) => number | null;
+    /** The factor an ability of a side's realm's alignment strengthens its whole force by, or null when it gives none;
+     *  each counts, multiplied with the battle's other factors (both battles, each side among its whole-force factors,
+     *  a garrison with no hero too: the alignment abilities' registry, B-09f's Savage Fury, R-313). */
+    readonly "a realm's alignment strengthens a side's whole force": (
+      facts: ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
+    ) => number | null;
     /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
      *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
      *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */
