@@ -27,7 +27,7 @@ export const A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD = {
 >;
 
 /** "fate: a realm's alignment lays the dead of its holy ground to rest": the Last Rites, on the realm's consecrated
- *  ground (R-299). */
+ *  ground (R-303). */
 export const A_REALMS_ALIGNMENT_LAYS_THE_DEAD_OF_ITS_HOLY_GROUND_TO_REST = {
   'the-last-rites': (facts) => facts.isTheFieldItsHolyGround,
 } satisfies Partial<

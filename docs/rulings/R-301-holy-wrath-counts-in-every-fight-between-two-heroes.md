@@ -1,4 +1,4 @@
-# R-297: Holy wrath counts in every fight between two heroes
+# R-301: Holy wrath counts in every fight between two heroes
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed
@@ -6,7 +6,7 @@
 - **Enforced by:** [`holy-wrath-a-divine-realms-hero-fights-a-hero-of-the-realm-it-crusades-against-at-melee-plus-two-and-harder-blows`](../../tests/unit/holy-wrath-a-divine-realms-hero-fights-a-hero-of-the-realm-it-crusades-against-at-melee-plus-two-and-harder-blows.test.ts), [`war-orders-called-directly`](../../tests/unit/war-orders-called-directly.test.ts)
 
 While a Divine realm crusades against a realm it is at war with, a hero serving it
-([R-295](R-295-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) fights a hero of
+([R-299](R-299-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) fights a hero of
 that realm in holy wrath in every fight between the two: an Encounter or a chase, a Challenge, an ambush, an
 assassination that comes to blows, and the duel before a battle. His Melee counts 2 levels higher, never above 9 and
 never his trained level ([R-261](R-261-a-skill-that-counts-levels-higher-counts-as-an-items-bonus-does.md)), and the

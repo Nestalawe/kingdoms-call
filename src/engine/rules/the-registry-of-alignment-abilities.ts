@@ -978,7 +978,7 @@ export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: strin
 
 /** The runner of "aHerosStanding: a realm's alignment lets its hero always catch his quarry" (pursuitCatchChance, and
  *  the chase's and the Encounter order's Vanish checks, B-09e): whether an ability of the alignment of the realm the
- *  hero serves (R-295) lets him always catch this quarry (the Hounds of God, R-296). A realm of none reads as its
+ *  hero serves (R-299) lets him always catch this quarry (the Hounds of God, R-300). A realm of none reads as its
  *  constant. */
 export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
   theAlignment: string | null | undefined,
@@ -993,7 +993,7 @@ export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
 
 /** The runner of "fate: a realm's alignment lays the dead of its holy ground to rest" (each battle's set-up, read by
  *  recordBattleGraves: B-09e's Last Rites): whether an ability of the alignment of the realm that held the field as the
- *  battle began lays every company killed there to rest, leaving no grave (R-299). A realm of none reads as its
+ *  battle began lays every company killed there to rest, leaving no grave (R-303). A realm of none reads as its
  *  constant. */
 export function doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest(
   theAlignment: string | null | undefined,
@@ -1007,7 +1007,7 @@ export function doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest(
 
 /** The runner of "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe" (as a personal
  *  combat between two heroes opens: eachHeroTakesUpHisHolyWrath, B-09e): the wrath the first ability of the alignment of
- *  the realm the hero serves (R-295) that fills him with one against this foe gives (Holy wrath, R-297, R-298), or null
+ *  the realm the hero serves (R-299) that fills him with one against this foe gives (Holy wrath, R-301, R-302), or null
  *  for none. A realm of none reads as its constant. */
 export function doesARealmsAlignmentFillItsHeroWithHolyWrath(
   theAlignment: string | null | undefined,

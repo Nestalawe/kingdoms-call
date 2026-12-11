@@ -315,7 +315,7 @@ export function recordHeroGrave(
   });
 }
 
-/** The Last Rites of a battle (B-09e, R-299): whether they are said over its dead, decided as it begins (the field
+/** The Last Rites of a battle (B-09e, R-303): whether they are said over its dead, decided as it begins (the field
  *  was the consecrated ground of a realm whose alignment lays its dead to rest), and the companies laid to rest so far,
  *  which recordBattleGraves counts, so the battle's line can name them. */
 export interface TheLastRitesOfABattle {
@@ -323,7 +323,7 @@ export interface TheLastRitesOfABattle {
   theCompaniesLaidToRest: number;
 }
 
-/** The Last Rites of a battle on `prov`, decided as it begins (each battle's set-up, B-09e, R-299): said if the field
+/** The Last Rites of a battle on `prov`, decided as it begins (each battle's set-up, B-09e, R-303): said if the field
  *  is its owner's consecrated ground and the owner's alignment lays such dead to rest (the alignment abilities'
  *  registry); none laid to rest yet. A capture later in the turn can't change it. */
 export function theLastRitesOfABattleAsItBegins(
@@ -353,7 +353,7 @@ export function recordBattleGraves(
 ) {
   const { G, _elvenEscapeQueue } = turnContext;
   if (!killedArmies?.length) return;
-  // the graves, the same list each push below fills; none where the Last Rites are said (R-299: the graves already
+  // the graves, the same list each push below fills; none where the Last Rites are said (R-303: the graves already
   // there stay)
   const graves = theLastRites?.areSaid ? null : (prov.battleGraves ??= []);
   // the owner's realm's race, whose gifts may send a fallen company home (Homeward Flight's row of the race gifts,

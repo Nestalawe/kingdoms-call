@@ -1905,7 +1905,7 @@ export interface AQuarryAsARealmsAlignmentWeighsHim {
 /** A battle's field as the alignment of the realm that held it when the battle began weighs its dead (B-09e's Last
  *  Rites). */
 export interface ABattlesFieldAsARealmsAlignmentWeighsItsDead {
-  /** Whether the field was that realm's consecrated ground as the battle began (R-299). */
+  /** Whether the field was that realm's consecrated ground as the battle began (R-303). */
   readonly isTheFieldItsHolyGround: boolean;
 }
 
@@ -1917,11 +1917,11 @@ export interface AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim {
 }
 
 /** The wrath a hero bears against his foe in a personal combat (B-09e's Holy wrath): the levels his Melee counts higher,
- *  within its ceiling (R-261), and the share more harm, as a percentage, each of his melee blows does (R-298). */
+ *  within its ceiling (R-261), and the share more harm, as a percentage, each of his melee blows does (R-302). */
 export interface TheHolyWrathAHeroBearsAgainstHisFoe {
   readonly theMeleeLevelsMore: number;
   readonly theShareOfHarmMore: number;
-  /** The factor each of his melee blows is multiplied by: 1 and that share (R-298). */
+  /** The factor each of his melee blows is multiplied by: 1 and that share (R-302). */
   readonly theFactorOfHisBlows: number;
 }
 
@@ -2385,7 +2385,7 @@ export interface TheStagesOfEachHookPoint {
      *  add theirs (bloodHarvest, both battles: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment claims gold for each foe destroyed": () => number;
     /** Whether an ability of the alignment of the realm that held a battle's field as it began lays every company
-     *  killed there to rest, so none leaves a grave (R-299); the runner asks whether any does (each battle's set-up:
+     *  killed there to rest, so none leaves a grave (R-303); the runner asks whether any does (each battle's set-up:
      *  recordBattleGraves reads its answer, the alignment abilities' registry, B-09e's Last Rites). */
     readonly "a realm's alignment lays the dead of its holy ground to rest": (
       facts: ABattlesFieldAsARealmsAlignmentWeighsItsDead,
@@ -2919,15 +2919,15 @@ export interface TheStagesOfEachHookPoint {
      *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities' registry, B-09b
      *  item 12). */
     readonly "a realm's alignment shields its heroes from Charm": () => boolean;
-    /** Whether an ability of the alignment of the realm a hero serves (R-295) lets him always catch the quarry he
-     *  chases or Encounters: the catch can't fail, and the quarry's Vanish doesn't stop him (R-296); the runner asks
+    /** Whether an ability of the alignment of the realm a hero serves (R-299) lets him always catch the quarry he
+     *  chases or Encounters: the catch can't fail, and the quarry's Vanish doesn't stop him (R-300); the runner asks
      *  whether any does (pursuitCatchChance, the chase's and the Encounter order's Vanish checks: the alignment
      *  abilities' registry, B-09e's Hounds of God). */
     readonly "a realm's alignment lets its hero always catch his quarry": (
       facts: AQuarryAsARealmsAlignmentWeighsHim,
     ) => boolean;
-    /** The wrath an ability of the alignment of the realm a hero serves (R-295) fills him with against his foe in a
-     *  personal combat, or null for none (R-297: every fight between two heroes); the runner hands the first
+    /** The wrath an ability of the alignment of the realm a hero serves (R-299) fills him with against his foe in a
+     *  personal combat, or null for none (R-301: every fight between two heroes); the runner hands the first
      *  (eachHeroTakesUpHisHolyWrath, as the fight opens: the alignment abilities' registry, B-09e's Holy wrath). */
     readonly "a realm's alignment fills its hero with holy wrath against his foe": (
       facts: AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,

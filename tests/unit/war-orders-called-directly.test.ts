@@ -20,7 +20,7 @@
 // id; the watch in each state (pinned, answered this phase or another, pre-set and ridden out or not, carried or not, a
 // lone hero's); the blockade's die at one half, every sea beside him, a sea creature, no die rolled for a refusal; the
 // Challenge's two rolls, HP of 20 by default, a kill credited; which companies fall at a low die; a flag marks this
-// turn and nothing else; a refusal changes nothing; a crusading Divine realm's challenger fights in holy wrath (R-297).
+// turn and nothing else; a refusal changes nothing; a crusading Divine realm's challenger fights in holy wrath (R-301).
 // The balance matrix never gives Blockade, Challenge, Rampage, Rain
 // of Arrows, Sniper's Mark, Feigned Retreat or Raid the Coast. Properties: the Challenge's winner and wounds; a
 // strike's companies (min(companies, 6) at Melee 9, 1 + level ÷ 2 at Archery, the rest in order, a commander bloodied
@@ -623,7 +623,7 @@ describe('Challenge, called directly: the two rolls and the wounds', () => {
     expect(textOf(c.b, c.h)).not.toContain('held back');
   });
 
-  test("holy wrath (R-297): a crusading Divine realm's challenger counts his Melee 2 higher, and the line says so", () => {
+  test("holy wrath (R-301): a crusading Divine realm's challenger counts his Melee 2 higher, and the line says so", () => {
     // realm 0 Divine, crusading against realm 1 (Evil) at war; the Challenge has no blows, so only the Melee counts
     const crusading = (crusade: boolean) => {
       const b = fresh();

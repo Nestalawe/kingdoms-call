@@ -399,7 +399,7 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
     },
   },
   {
-    name: 'Hounds of God (B-09e, R-295, R-296): a hero serving a Divine realm, though Neutral himself, hunting a hero of the realm it crusades against never misses the catch: every roll misses, yet he corners him, told why',
+    name: 'Hounds of God (B-09e, R-299, R-300): a hero serving a Divine realm, though Neutral himself, hunting a hero of the realm it crusades against never misses the catch: every roll misses, yet he corners him, told why',
     dice: MISSES,
     stage(b) {
       onCrusade(b);
@@ -421,7 +421,7 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
     },
   },
   {
-    name: 'Hounds of God (R-296): a quarry of the realm crusaded against who vanished this turn is run down all the same, told so',
+    name: 'Hounds of God (R-300): a quarry of the realm crusaded against who vanished this turn is run down all the same, told so',
     stage(b) {
       onCrusade(b);
       const q = rival(b);
@@ -444,7 +444,7 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
     },
   },
   {
-    name: 'Hounds of God (R-296): the quarry Vanishes in the first phase, the hound sets out in the second and runs him down',
+    name: 'Hounds of God (R-300): the quarry Vanishes in the first phase, the hound sets out in the second and runs him down',
     wholeTurnOnly: true,
     stage(b) {
       onCrusade(b);
@@ -464,7 +464,7 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
     },
   },
   {
-    name: 'Hounds of God (R-296): a quarry of the realm crusaded against whose Invisibility holds still leaves no trail',
+    name: 'Hounds of God (R-300): a quarry of the realm crusaded against whose Invisibility holds still leaves no trail',
     stage(b) {
       onCrusade(b);
       return hunter(b, unseen(b));
@@ -474,7 +474,7 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
     },
   },
   {
-    name: 'Hounds of God (R-296): a common hero still may not run down a rival king of the realm crusaded against',
+    name: 'Hounds of God (R-300): a common hero still may not run down a rival king of the realm crusaded against',
     stage(b) {
       onCrusade(b);
       return hunter(b, rival(b, { king: true }));

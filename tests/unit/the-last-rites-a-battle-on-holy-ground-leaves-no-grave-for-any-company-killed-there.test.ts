@@ -1,4 +1,4 @@
-// The Last Rites (B-09e, R-299): every company killed in a battle in a province that was a Divine realm's consecrated
+// The Last Rites (B-09e, R-303): every company killed in a battle in a province that was a Divine realm's consecrated
 // ground when the battle began leaves no grave, on either side, even when the battle takes the province and so breaks
 // its holiness; graves already there stay, and the battle's line says the dead had their last rites. The same battle on
 // ground that isn't holy leaves its graves as before. (The province's capture, which breaks its holiness, comes after
@@ -119,7 +119,7 @@ const OVERWHELMING: Pick<Parameters<typeof aBattle>[0], 'atk' | 'def'> = {
   def: ['Militia', 2, 'Green'],
 };
 
-describe('the Last Rites (R-299)', () => {
+describe('the Last Rites (R-303)', () => {
   for (const battle of ['between two hosts', 'against the garrison'] as const) {
     test(`${battle}: on holy ground the dead leave no grave, the old grave stays, and the line says so`, () => {
       const r = aBattle({ battle, holy: true, ...EVEN });

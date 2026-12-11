@@ -78,7 +78,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   neutralGuardHero: HeroInABattle | null | undefined,
 ) {
   const { G } = turnContext;
-  // the Last Rites (B-09e, R-299): whether the field is holy ground whose dead leave no grave, decided as the battle begins
+  // the Last Rites (B-09e, R-303): whether the field is holy ground whose dead leave no grave, decided as the battle begins
   const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
   // the attacker and the province as the body's guards read them (each read unguarded below too)
   const theAttackerAsTheGuardsReadHim = asItsGuardReadsIt(c),

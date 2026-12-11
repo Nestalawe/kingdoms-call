@@ -11,4 +11,4 @@ battle's line says so. Graves already left in running games stay. Example: "The 
 its plane."
 
 **Note (B-09e):** a second way a company leaves no grave: it is killed in a battle on a Divine realm's holy ground
-([R-299](R-299-every-company-killed-in-a-battle-on-holy-ground-leaves-no-grave-either-side.md)).
+([R-303](R-303-every-company-killed-in-a-battle-on-holy-ground-leaves-no-grave-either-side.md)).

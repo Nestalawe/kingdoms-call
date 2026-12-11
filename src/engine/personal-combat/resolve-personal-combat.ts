@@ -187,7 +187,7 @@ export function resolvePersonalCombat(
   B._roundWardLeft = 0;
   A._openGuardUsed = 0;
   B._openGuardUsed = 0;
-  // Holy wrath (B-09e, R-297): every fight between two heroes, the duel before a battle too; its line opens the fight
+  // Holy wrath (B-09e, R-301): every fight between two heroes, the duel before a battle too; its line opens the fight
   narrateAll(narrative, eachHeroTakesUpHisHolyWrath(turnContext, A, B));
   const state: TheFightAsItIsKept = {
     fledBy: null,

@@ -11,6 +11,6 @@ Example: Varn takes Thornmere, between Esterhold's capital and holy Ashvale; Tho
 Ashvale stays holy.
 
 **Note:** B-09e kept Divine Grace's spending of the ground its hero rises on
-([R-292](R-292-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md)).
+([R-296](R-296-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md)).
 
 In the maintainers' words: "Go, as recommended"

@@ -1,9 +1,9 @@
-// Holy wrath (B-09e, R-295, R-297, R-298): while a Divine realm crusades against a realm it is at war with (R-286), a
+// Holy wrath (B-09e, R-299, R-301, R-302): while a Divine realm crusades against a realm it is at war with (R-286), a
 // hero serving the Divine realm, whatever his own creed, fights a hero of that realm with his Melee 2 levels higher
 // (never above 9, and never his trained level: R-261, as an item's bonus, so a hero trained past 5, who fights at his
 // trained level, gains only what rises above it) and each of his melee blows does 25% more harm, rounded up, before
 // the cap at half the target's most health (R-248); his arrows are unchanged. It counts in every fight
-// between two heroes (R-297): an Encounter's and the duel before a battle alike, and the fight's opening line names
+// between two heroes (R-301): an Encounter's and the duel before a battle alike, and the fight's opening line names
 // it. With no crusade, a crusade's record but no war, or a realm of another creed holding such a record, nothing
 // changes.
 //
@@ -66,7 +66,7 @@ const takenUp = (a: AFighterInAPersonalCombat, b: AFighterInAPersonalCombat) => 
   return { a: [a.melee, a.meleeRaw, a.archery], b: [b.melee, b.meleeRaw, b.archery], lines };
 };
 
-test("a hero serving the crusading Divine realm fights the foe's hero at Melee +2, whatever his own creed (R-295)", () => {
+test("a hero serving the crusading Divine realm fights the foe's hero at Melee +2, whatever his own creed (R-299)", () => {
   stage();
   for (const hisCreed of ['Neutral', 'Evil', 'Divine']) {
     const r = takenUp(fighter(0, 4, hisCreed), fighter(1, 4));
@@ -124,7 +124,7 @@ test('no crusade, a crusade with no war (R-286), or a realm of another creed: no
   expect(takenUp(fighter(0, 4), fighter(0, 4)).lines, 'two heroes of the crusading realm').toEqual([]);
 });
 
-test('a wrathful melee blow does 25% more harm, rounded up (R-298): a blow of 5 does 7, of 2 does 3', () => {
+test('a wrathful melee blow does 25% more harm, rounded up (R-302): a blow of 5 does 7, of 2 does 3', () => {
   stage();
   const blows = (melee: number, die: number) => {
     const plain = fighter(0, melee);
@@ -156,7 +156,7 @@ const wrathLines = (lines: readonly NarrativeLine[]) =>
     .filter((l) => l.kind === 'holy wrath fills a hero for the fight')
     .map((l) => ('heroName' in l ? l.heroName : ''));
 
-test("every fight between two heroes (R-297): an Encounter's and the duel before a battle both open with the wrath", () => {
+test("every fight between two heroes (R-301): an Encounter's and the duel before a battle both open with the wrath", () => {
   stage();
   const [crusader, foe] = [heroOf(0), heroOf(1)];
   const theEncounter = withTheDice(

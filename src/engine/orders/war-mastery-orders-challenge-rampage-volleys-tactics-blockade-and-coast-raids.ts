@@ -180,7 +180,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
   }
   const A = pcCharCombatant(turnContext, c, "in personal combat outside a battle's duel"),
     B = pcCharCombatant(turnContext, foe, "in personal combat outside a battle's duel");
-  // a hero of a crusading Divine realm fights a hero of the realm it crusades against in holy wrath (B-09e, R-297): his
+  // a hero of a crusading Divine realm fights a hero of the realm it crusades against in holy wrath (B-09e, R-301): his
   // Melee counts higher, and the line says so; the Challenge strikes no blows, so the wrath's harder blows count for
   // nothing here
   for (const theWrathsLine of eachHeroTakesUpHisHolyWrath(turnContext, A, B))

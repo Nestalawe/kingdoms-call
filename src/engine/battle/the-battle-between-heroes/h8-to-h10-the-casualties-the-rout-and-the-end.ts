@@ -785,7 +785,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     if (_heldField) theOutcomeLineAt(narrative, _headIdx).whatBecomesOfTheProvince = 'the attacker is not driven out';
   }
 
-  // the Last Rites (B-09e, R-299): the companies laid to rest on holy ground, the whole battle's, once
+  // the Last Rites (B-09e, R-303): the companies laid to rest on holy ground, the whole battle's, once
   if (theSetUp.theLastRites.theCompaniesLaidToRest > 0)
     narrate(narrative, {
       kind: 'the Last Rites lay the dead of a battle to rest',

@@ -1,4 +1,4 @@
-# R-292: Divine Grace's return still spends the holy ground the hero rises on
+# R-296: Divine Grace's return still spends the holy ground the hero rises on
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed

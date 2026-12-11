@@ -109,7 +109,7 @@ export function resolveEncounterCharacterOrder(
     return;
   }
   // THIEF L9 Vanish: no Encounter can be forced on someone who has melted into the shadows; but the Hounds of God
-  // (B-09e, R-296) find him all the same.
+  // (B-09e, R-300) find him all the same.
   if (
     quarry._vanishTurn === G.turn &&
     quarry.player !== c.player &&

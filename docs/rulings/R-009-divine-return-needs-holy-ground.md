@@ -9,4 +9,4 @@ A fallen Divine character is restored only at the nearest consecrated province t
 
 **Note:** Since B-09d any hero of a Divine realm may consecrate, beside the capital or holy ground ([R-283](R-283-holy-ground-grows-from-the-founding-capital-only-while-the-realm-holds-it.md)); the return still spends the province's consecration. Since B-09e the fallen rise at the start of the next turn
 (no longer a full turn later), still spending the holy ground they rise on
-([R-292](R-292-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md)).
+([R-296](R-296-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md)).

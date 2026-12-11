@@ -1,4 +1,4 @@
-# R-296: The Hounds of God overrule only the catch roll and the quarry's Vanish
+# R-300: The Hounds of God overrule only the catch roll and the quarry's Vanish
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed

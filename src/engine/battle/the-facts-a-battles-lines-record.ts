@@ -1066,7 +1066,7 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the defenders of a province defend ground held justly'; provName: string }
   /** B-09d: Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
   | { kind: 'the defenders of a province defend holy ground'; provName: string }
-  /** B-09e: the Last Rites, the companies killed in a battle on a Divine realm's holy ground laid to rest (R-299). */
+  /** B-09e: the Last Rites, the companies killed in a battle on a Divine realm's holy ground laid to rest (R-303). */
   | { kind: 'the Last Rites lay the dead of a battle to rest'; provName: string; theCompanies: number }
   | { kind: 'the defenders fight on home soil' }
   | {

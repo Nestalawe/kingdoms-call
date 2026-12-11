@@ -1,4 +1,4 @@
-# R-299: Every company killed in a battle on holy ground leaves no grave, either side
+# R-303: Every company killed in a battle on holy ground leaves no grave, either side
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed

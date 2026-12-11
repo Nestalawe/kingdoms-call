@@ -1,4 +1,4 @@
-// The Hounds of God (B-09e, R-295, R-296): while a Divine realm crusades against a realm it is at war with (R-286), a
+// The Hounds of God (B-09e, R-299, R-300): while a Divine realm crusades against a realm it is at war with (R-286), a
 // hero serving the Divine realm, whatever his own creed, always catches a hero of that realm he chases or Encounters:
 // the catch roll can't fail (its chance is 100), whatever either one's Spy. With no crusade, or a crusade's record but
 // no war, or a realm of another creed holding such a record, the chance is the usual 70% +5% per level of the hunter's
@@ -57,7 +57,7 @@ test("a hero serving a Divine realm on crusade against the quarry's realm never 
   expect([chance(0, 0), chance(0, 9), chance(5, 0)]).toEqual([100, 100, 100]);
 });
 
-test('whatever his own creed (R-295): a Neutral or an Evil hero serving the Divine realm catches him too', () => {
+test('whatever his own creed (R-299): a Neutral or an Evil hero serving the Divine realm catches him too', () => {
   stage();
   expect([chance(0, 3, 'Neutral'), chance(0, 3, 'Evil'), chance(0, 3, 'Divine')]).toEqual([100, 100, 100]);
 });

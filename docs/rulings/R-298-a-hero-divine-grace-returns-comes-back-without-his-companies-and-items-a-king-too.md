@@ -1,4 +1,4 @@
-# R-294: A hero Divine Grace returns comes back without his companies and items, a king too
+# R-298: A hero Divine Grace returns comes back without his companies and items, a king too
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed

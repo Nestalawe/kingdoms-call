@@ -1,4 +1,4 @@
-# R-293: A hero Divine Grace returns rises at half his most health
+# R-297: A hero Divine Grace returns rises at half his most health
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed

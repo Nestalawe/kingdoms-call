@@ -16,7 +16,7 @@
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a host of a Good realm standing in its ally's province joins
 //   its defence, allies neither Good not (R-277); a leaderless neutral garrison fights on. A Divine realm's garrison
-//   overwhelmed as its holy province falls leaves no grave, and a line says so (R-299, the battle stood in).
+//   overwhelmed as its holy province falls leaves no grave, and a line says so (R-303, the battle stood in).
 // - warFrontThreats and flagEnemyStandoffs (properties): exactly the hosts that stand on enemy ground or beside an enemy
 //   host, and exactly the provinces where two warring realms' armed, unveiled forces stand.
 // - resolveWarFronts, staged: a host on undefended enemy ground since the turn began takes it at the end of Spring;
@@ -1145,7 +1145,7 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       `➡️ ${c.name} (${must(b.G.players[0], 'a realm').name}) turns a newly-gathered host on ${b.X.name}, held by ${r1} — a battle is initiated.`,
     );
   });
-  test("the Last Rites (R-299): a Divine realm's garrison overwhelmed as its holy province falls leaves no grave", () => {
+  test("the Last Rites (R-303): a Divine realm's garrison overwhelmed as its holy province falls leaves no grave", () => {
     // realm 1 (Divine) holds X, consecrated or not; its garrison of two is overwhelmed as a host gained there wins
     const theFallOf = (holy: boolean) => {
       const b = fresh();

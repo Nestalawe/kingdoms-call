@@ -531,7 +531,7 @@ export function resolveUnitGainInProvince(
   } else {
     const _savedDefs = prov.neutralDefenders;
     prov.neutralDefenders = [...garrison];
-    // the Last Rites of the battle, decided as it begins, before the capture breaks the ground's holiness (B-09e, R-299):
+    // the Last Rites of the battle, decided as it begins, before the capture breaks the ground's holiness (B-09e, R-303):
     // the garrison overwhelmed as the province falls is laid to rest too
     const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
     battle = combatVsNPC(turnContext, c, prov, null);

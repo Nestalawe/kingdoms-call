@@ -729,7 +729,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     c.armies = c.armies.filter((a: AUnitInTheBattleAgainstTheDefenders) => !a._died && !a._disbanded);
   }
 
-  // the Last Rites (B-09e, R-299): the companies laid to rest on holy ground, the whole battle's, once
+  // the Last Rites (B-09e, R-303): the companies laid to rest on holy ground, the whole battle's, once
   if (theSetUp.theLastRites.theCompaniesLaidToRest > 0)
     narrate(narrative, {
       kind: 'the Last Rites lay the dead of a battle to rest',

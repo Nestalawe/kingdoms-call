@@ -1,4 +1,4 @@
-# R-295: A Divine hero, for the crusade's abilities, is every hero serving the Divine realm
+# R-299: A Divine hero, for the crusade's abilities, is every hero serving the Divine realm
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed

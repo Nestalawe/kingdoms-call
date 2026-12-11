@@ -98,14 +98,14 @@ export const ENC_BREAK_RANKS_BASE = 60,
 // Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt), and so is one the Hounds of God hunt.
 export function pursuitCatchChance(turnContext: Pick<TurnContext, 'G'>, c: Character, quarry: Character): number {
   if (quarry.player != null && quarry.player === c.player) return 100;
-  if (theHoundsOfGodRunHimDown(turnContext, c, quarry)) return 100; // B-09e (R-296): the roll is still drawn
+  if (theHoundsOfGodRunHimDown(turnContext, c, quarry)) return 100; // B-09e (R-300): the roll is still drawn
   const spy = effStat(turnContext, c, 'spy'),
     qSpy = effStat(turnContext, quarry, 'spy');
   const pct = 70 + 5 * spy - 5 * qSpy; // 2026-09-24: no ×2 for a quarry leading an army · 2026-10-13 (item 11): base 70%
   return Math.max(5, Math.min(100, dispFloor(pct)));
 }
 
-/** The Hounds of God (B-09e, R-295, R-296): whether `c`, by the alignment of the realm he serves, always catches
+/** The Hounds of God (B-09e, R-299, R-300): whether `c`, by the alignment of the realm he serves, always catches
  *  `quarry`, a hero of a realm his realm crusades against (the catch can't fail, and the quarry's Vanish doesn't stop
  *  him; the alignment abilities' registry). */
 export function theHoundsOfGodRunHimDown(
@@ -169,7 +169,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
     return;
   }
   // THIEF L9 Vanish: a Vanished character cannot be run down NOR brought to an Encounter — the
-  // chase simply ends, wherever in it we are; but not before the Hounds of God (B-09e, R-296).
+  // chase simply ends, wherever in it we are; but not before the Hounds of God (B-09e, R-300).
   if (
     quarry._vanishTurn === G.turn &&
     quarry.player !== c.player &&

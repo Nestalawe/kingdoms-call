@@ -395,7 +395,7 @@ function theVowThatForbidsHisSpellsIn(
   return theVow !== null && doesASwornHerosBondForbidHimSpellsInTheFight(theVow, theSituation) ? theVow : undefined;
 }
 
-/** Holy wrath (B-09e, R-295, R-297, R-298), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
+/** Holy wrath (B-09e, R-299, R-301, R-302), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
  *  realm's alignment fills him with wrath against the other (a hero serving a Divine realm, against a hero of a realm it
  *  crusades against) counts his Melee the levels higher, within 9 (his trained level unchanged, R-261: as an item's bonus, so
  *  a hero trained past 5, who fights at his trained level, gains only above it), and his melee blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The

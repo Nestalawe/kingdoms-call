@@ -407,7 +407,7 @@ export type TheFactOfAPersonalCombatsLine =
       theMeleeLevelsMore: number;
       theArcheryLevelsMore: number;
     }
-  // B-09e: a hero serving a Divine realm fights a hero of a realm it crusades against in holy wrath (R-297, R-298): the
+  // B-09e: a hero serving a Divine realm fights a hero of a realm it crusades against in holy wrath (R-301, R-302): the
   // levels his Melee counts more in this fight (0 at its ceiling) and the share more harm, as a percentage, of his blows
   | {
       kind: 'holy wrath fills a hero for the fight';
