@@ -7,9 +7,11 @@
 
 A declaration of war on an ally breaks the alliance at the turn's end and leaves the pair Neutral, for every creed:
 an Evil or Undead realm no longer goes straight to war. A second declaration, on a later turn, brings war. The
-Diplomacy card's button reads "Break Alliance" for every realm. The builder's reading: an Evil or Undead realm's war
+Diplomacy card's button reads "Break Alliance" for every realm. The builder's reading, confirmed: an Evil or Undead realm's war
 without warning doesn't reach an ally either; its declaration on an ally only breaks the alliance, at the turn's end,
 as any realm's. Example: Grimholt declares war on its ally Esterhold; at the turn's end the two stand Neutral, and
 Grimholt's war comes only with its next declaration.
 
 In the maintainer's words: "Breaking an alliance for any realm pits the two realms back to being neutral toward each other"
+
+The builder's reading was confirmed on 12 December 2026, in the maintainer's words: "I confirm your take on R-310 is correct and so are the other readings from your agent".

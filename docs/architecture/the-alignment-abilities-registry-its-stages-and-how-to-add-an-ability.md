@@ -90,11 +90,12 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | **a realm's alignment adds to research** | Neutral's scholars | the Research order and the report's odds, after the Sage level's own points; the level × 5 |
 | **a realm's alignment musters a recruit at a grade** | Divine's Blessed levies (B-09d) | the Recruit Armies order, for each company, before the Druidic Wonder and the discoveries' roll: Veteran for a humanoid company on the realm's consecrated ground, with no die; or null |
 
-**The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
+**The Druid waiver** (Druidic Creatures: one row, no number) is read by `druidNeedWaivedByAlignment`
 in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it
-reads the rows' alignments, the realm's or the leader's own; their entries have no stage (the registry's unit test
+reads the row's alignment, the realm's or the leader's own; their entries have no stage (the registry's unit test
 lists them). So are `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
-`theRealmsAnAllysSightShows` (R-276: the view) and `theTributeOfFearARealmTakes` (R-315: Early Winter, the report). The portal reads two more rows from `src/content` (B-06bs): the
+`theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) and `theMostBeastsALeaderLeads` (R-304: the beast
+command, the order form, the hero card). The portal reads two more rows from `src/content` (B-06bs): the
 Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
 factors, for a realm of its row's alignment. The words that restate a
 creed's rule read its rows too (B-06bt): Bless Province's hint, consecrated ground's tax and cut, war without warning,

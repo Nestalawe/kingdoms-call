@@ -7,9 +7,11 @@
 
 When a hero of an Evil realm slays a hero of another realm, in any fight between two heroes, the province of the fight
 gains one stack of the Evil realm's Terror (its neighbours gain none). No stack falls where an Evil realm holds the
-province. The builder's readings: "the Evil realms" is any realm whose creed lays Terror, not only the slayer's; and the
+province. The builder's readings, confirmed: "the Evil realms" is any realm whose creed lays Terror, not only the slayer's; and the
 line that tells of it goes to the slayer's realm alone, as the Terror itself is seen only by Evil realms (R-102).
 Example: Captain Mord of Grimholt slays Sir Holt in a Challenge at Fernwick; Fernwick gains a stack of Grimholt's
 Terror.
 
 In the maintainer's words: "One stack of terror is added to the province a hero is in when they are slain by an Evil Realm's hero, as long as the province is not owned by the Evil realms"
+
+The builder's readings were confirmed on 12 December 2026, in the maintainer's words: "I confirm your take on R-310 is correct and so are the other readings from your agent".

@@ -7,8 +7,10 @@
 
 A province holds one realm's Terror. Where another Evil realm's Terror already lies, a new stack adds to the count but
 the Terror stays the first realm's, with its share a stack. Each Terror line names its realm. The builder's reading,
-for a maintainer to confirm: "the first" is the realm whose stack lies there now, whichever turn it came, not only the
+confirmed: "the first" is the realm whose stack lies there now, whichever turn it came, not only the
 first of the turn. Example: two stacks of Grimholt's Terror lie on Brackmoor; another Evil realm wins there, and
 Brackmoor holds three stacks, still Grimholt's.
 
 In the maintainer's words: "Whichever Evil realm caused the first stack of terror to appear during the turn"
+
+The builder's reading was confirmed on 12 December 2026, in the maintainer's words: "I confirm your take on R-310 is correct and so are the other readings from your agent".
