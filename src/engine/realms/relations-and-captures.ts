@@ -18,6 +18,7 @@ import {
   consecratedIds,
   layConsecratedGround,
   liftConsecratedGround,
+  liftEveryStackOfTerrorFromAProvince,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
@@ -46,14 +47,19 @@ interface AProvinceTaken {
   readonly id: number;
   readonly name: string;
   owner: number | null;
+  /** Its Terror (B-09f: wiped when it changes hands). */
+  _terrorStacks?: number | undefined;
+  _terrorTurn?: number | undefined;
+  _terrorisedBy?: number | undefined;
+  _terrorPct?: number | undefined;
   readonly terrain?: string | undefined;
   readonly tax?: number | null | undefined;
 }
 
 // ── RELATIONS AND CAPTURES (plan P1-08a: lifted out of resolveTurn) ────
 // Who is at war or allied with whom (G.relations, keyed "minIdx-maxIdx": see "DIPLOMACY" in resolveTurn), and what
-// happens when a province changes hands: its consecration breaks and its old owner is told (an Evil conqueror's
-// plunder and Enslave went in B-09f). Each takes the turn's context first (src/engine/turn/context.ts).
+// happens when a province changes hands: its consecration breaks and its old owner is told, and its Terror goes (an
+// Evil conqueror's plunder and Enslave went in B-09f). Each takes the turn's context first (src/engine/turn/context.ts).
 // ── PROVINCE CAPTURE ────
 // Every path that hands a province to a new realm goes through here. When the ground was another
 // player's, that player gets a line in their REALM EVENTS for the phase — who took it (hero and
@@ -175,6 +181,9 @@ export function setProvinceOwner(
       });
     } catch (_te) {}
   }
+  // TERROR GOES (B-09f, R-307): a province that changes hands loses every stack of Terror on it, whoever laid it (an
+  // Evil realm's capture lays none there: its battle's Terror falls on the provinces around)
+  if (prev !== newOwner) liftEveryStackOfTerrorFromAProvince(prov);
   // HOLY GROUND FALLS. A consecrated province that changes hands loses its consecration at once
   // (not at the end-of-turn sweep, which remains as the safety net), and every real unit of the
   // conquering column has a consecCaptureXpPct() chance (Undead 100 · Evil 50 · else 0) to gain an experience level.

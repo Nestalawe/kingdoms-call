@@ -318,9 +318,9 @@ describe('skills-and-projections.ts: the skill row, the Druid and the army card'
     expect(capitalise(null)).toBe('');
   });
 
-  test("the Druid a commander needs, on the page's own report: an Evil realm waives a monster's; sd40 a tamed flyer's", () => {
+  test("the Druid a commander needs, on the page's own report: an Evil realm's monster needs it as any (R-304); sd40 waives a tamed flyer's", () => {
     currentReport = { kingdom: { alignment: 'Evil' } };
-    expect(druidNeedP({ type: 'Manticore Pride' }, { id: 1, skills: {} }).req).toBe(0);
+    expect(druidNeedP({ type: 'Manticore Pride' }, { id: 1, skills: {} }).req).toBe(4);
     currentReport = { kingdom: { alignment: '' }, discoveries: [null, { id: 'sd40' }] };
     expect(druidNeedP({ type: 'Thunderbirds' }, { id: 1, skills: {} }).req).toBe(0);
     currentReport = { kingdom: { alignment: '' }, discoveries: [{ id: 'sd39' }] };

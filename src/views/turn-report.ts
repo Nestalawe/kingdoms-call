@@ -327,7 +327,7 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 }
 
 // ── EVIL TERROR: the reading (2026-10-12, Toby items 21 and 23) ── The constants (−10% a stack, at most three stacks)
-// are on plain values (src/engine/rules-on-plain-values/, plan P1-13i), so the engine (spreadTerror, consumeTerror) and the
+// are on plain values (src/engine/rules-on-plain-values/, plan P1-13i), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
 // report (an Evil realm sees each province's Terror on the map and in its report) read the same figures.
 // terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
@@ -2339,7 +2339,7 @@ function theTerrorAnEvilRealmSees(
         const t = _tr(p.id);
         if (t)
           intel.push(
-            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its next defenders fight at −${String(t.pct)}%.`,
+            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, until it changes hands.`,
           );
       });
   }

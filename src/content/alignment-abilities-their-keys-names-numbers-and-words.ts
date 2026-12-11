@@ -665,9 +665,9 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Evil realm's Terror (B-09f): a decisive victory of its host lays a stack of it on the battle's province and each
-  // neighbour, and the next defenders there fight weaker (src/engine/battle/evil-terror.ts; its figures are on plain
-  // values, which the report reads too)
+  // an Evil realm's Terror (B-09f): every victory of its host lays a stack of it on the battle's province and each
+  // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies until the province changes
+  // hands (src/engine/battle/evil-terror.ts; its figures are on plain values, which the report reads too)
   terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
   // an Undead realm's battlefield graves rot more slowly on its own land: the share of them that rots each turn (any
   // other land's: 10%, the turn's own; the discoveries may keep them longer: Embalmers) (P1-19ax2)

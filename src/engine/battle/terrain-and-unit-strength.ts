@@ -502,8 +502,8 @@ export function armStr(
       }
     }
   }
-  // EVIL TERROR (2026-09-24): a true strength MODIFIER (×(1−x)), set by consumeTerror at battle
-  // start. It used to be faked as pre-battle damage; now that damage lands after every modifier it
+  // EVIL TERROR (2026-09-24): a true strength MODIFIER (×(1−x)), set by weakenTheDefendersByTheTerrorThere at
+  // battle start. It used to be faked as pre-battle damage; now that damage lands after every modifier it
   // would have shrunk below the advertised −10%/stack, so it is applied here as the multiplier it is.
   if (army._terrorMult != null && army._terrorMult < 1) {
     str = Math.round(str * army._terrorMult);

@@ -917,7 +917,7 @@ export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.(facts)) ?? null;
 }
 
-/** The runner of "fate: a realm's alignment lays terror after its victory" (both battles, after a decisive victory):
+/** The runner of "fate: a realm's alignment lays terror after its victory" (both battles, after any victory):
  *  whether an ability the victor's realm's alignment holds lays its Terror there. */
 export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment lays terror after its victory";

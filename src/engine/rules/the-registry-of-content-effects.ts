@@ -2376,7 +2376,7 @@ export interface TheStagesOfEachHookPoint {
       facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
     ) => AHeroCarriedOffTheField | null;
     /** Whether an ability of a victor's realm's alignment lays its Terror around the battle's province (both battles,
-     *  after a decisive victory: the alignment abilities' registry, B-09f's Terror). */
+     *  after any victory: the alignment abilities' registry, B-09f's Terror). */
     readonly "a realm's alignment lays terror after its victory": () => boolean;
     /** A pursuit of the beaten by the winning force, or nothing (the rout of both battles, before the beaten units'
      *  death rolls). */

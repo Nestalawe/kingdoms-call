@@ -160,8 +160,9 @@ describe('the map', () => {
         'the blood harvest claims offerings from the fallen enemy units: each realm it names',
       ],
       terror: [
-        'terror radiates from a province after an evil victory: the realm whose Terror it lays',
-        'terror lingers in a province and its defenders fight demoralised: the realm whose Terror it spends',
+        'terror radiates from a province after an evil victory: the realm whose Terror it is',
+        "an Evil realm's Terror falls where its hero slays a hero: the realm whose Terror it is",
+        'terror lingers in a province and its defenders fight demoralised: the realm whose Terror it is',
       ],
       'a-good-realm-and-its-ally-defend-each-others-land': [
         "a defender rides out to his ally's province under attack: its actor",
@@ -294,77 +295,59 @@ describe('each kind of rule', () => {
       4: 1,
     });
   });
-  test("Terror: the realm whose Terror lies on the line's province, else the Evil realms the line names", () => {
-    // realms 1 and 2 both Evil: a battle between them names both
+  test('Terror: the realm whose Terror it is, as each of its lines names it (B-09f)', () => {
+    // realms 1 and 2 both Evil: a battle between them names both, and the mark on the province names neither
     const twoEvil = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 2 ? { alignment: 'Evil' } : p)) };
-    const marked = (by: number | undefined) => ({
-      ...twoEvil,
-      world: { provinces: [{ owner: 0 }, { owner: 0, ...(by === undefined ? {} : { _terrorisedBy: by }) }] },
-    });
+    const marked = { ...twoEvil, world: { provinces: [{ owner: 0 }, { owner: 0 }] } };
     const radiates = aLine({
       kind: 'terror radiates from a province after an evil victory',
+      fact: {
+        kind: 'terror radiates from a province after an evil victory',
+        realm: 2,
+        realmName: 'Brackmoor',
+        provName: 'Ashfen',
+        onTheFieldItself: true,
+        surroundingLands: ['Thornmere'],
+        terrorPctPerStack: 10,
+      },
       actor: 1,
       targets: [1, 2],
       provinceId: 1,
     });
-    const lays = (after: TheWorldAsTheCountReadsIt) =>
-      theUsesOf('terror', aTurn({ before: twoEvil, after, lines: [radiates] }));
-    expect(lays(marked(2)), 'the defender won: his Terror lies there after the turn').toEqual({ 2: 1 });
-    expect(lays(marked(1)), 'the attacker won').toEqual({ 1: 1 });
-    expect(lays(marked(undefined)), 'spent within the turn: both Evil realms the line names').toEqual({ 1: 1, 2: 1 });
-    expect(lays(marked(5)), 'a mark of a realm the line does not name: the realms it names').toEqual({ 1: 1, 2: 1 });
-    const lingers = aLine({
-      kind: 'terror lingers in a province and its defenders fight demoralised',
-      actor: 4,
-      targets: [4, 0],
-      provinceId: 1,
-    });
-    const spends = (before: TheWorldAsTheCountReadsIt, line = lingers) =>
-      theUsesOf('terror', aTurn({ before, after: twoEvil, lines: [line] }));
-    expect(spends(marked(2)), "an Evil realm's Terror, felt in a battle it is not in").toEqual({ 2: 1 });
-    expect(spends(marked(undefined)), 'laid within the turn, in a battle of no Evil realm').toEqual({});
-    const byAnEvilAttacker = aLine({ ...lingers, actor: 1, targets: [1, 0] });
-    expect(spends(marked(undefined), byAnEvilAttacker), 'laid within the turn: the Evil realm it names').toEqual({
-      1: 1,
-    });
-  });
-  test("Terror: a Terror laid and spent within the turn is the realm of the turn's line that laid it", () => {
-    const twoEvil = { ...WORLD, players: WORLD.players.map((p, seat) => (seat === 2 ? { alignment: 'Evil' } : p)) };
     const lingers = aLine({
       kind: 'terror lingers in a province and its defenders fight demoralised',
       fact: {
         kind: 'terror lingers in a province and its defenders fight demoralised',
+        realm: 1,
+        realmName: 'Grimholt',
         provName: 'Thornmere',
         terrorPct: 10,
         terrorStacks: 1,
       },
-      // a Good hero takes an unowned province: the line names no Evil realm
+      // a battle of Grimholt's ally against a Good realm: the line names no Evil realm
       actor: 4,
-      targets: [4],
+      targets: [4, 0],
       provinceId: 1,
     });
-    const radiatesAt = (provinceId: number, surroundingLands: string[]) =>
-      aLine({
-        kind: 'terror radiates from a province after an evil victory',
-        fact: {
-          kind: 'terror radiates from a province after an evil victory',
-          provName: 'Ashfen',
-          surroundingLands,
-          terrorPctPerStack: 10,
-        },
-        actor: 2,
-        targets: [2],
-        provinceId,
-      });
+    const falls = aLine({
+      kind: "an Evil realm's Terror falls where its hero slays a hero",
+      fact: {
+        kind: "an Evil realm's Terror falls where its hero slays a hero",
+        realm: 1,
+        realmName: 'Grimholt',
+        slayerName: 'Captain Mord',
+        heroName: 'Sir Holt',
+        provinceName: 'Fernwick',
+      },
+      actor: 1,
+      targets: [1],
+      provinceId: 1,
+    });
     const uses = (...lines: ALineAsTheCountReadsIt[]) =>
-      theUsesOf('terror', aTurn({ before: twoEvil, after: twoEvil, lines }));
-    expect(uses(lingers, radiatesAt(0, ['Oakhollow', 'Thornmere'])), 'laid around it: both lines realm 2').toEqual({
-      2: 2,
-    });
-    expect(uses(lingers, radiatesAt(1, [])), 'laid on its own province').toEqual({ 2: 2 });
-    expect(uses(lingers, radiatesAt(0, ['Oakhollow'])), 'laid elsewhere: the spending line is no one').toEqual({
-      2: 1,
-    });
+      theUsesOf('terror', aTurn({ before: marked, after: marked, lines }));
+    expect(uses(radiates), "the defender won: Brackmoor's Terror, the fact's").toEqual({ 2: 1 });
+    expect(uses(lingers), "Grimholt's Terror, felt in a battle it is not in").toEqual({ 1: 1 });
+    expect(uses(falls), "Grimholt's hero's slaying").toEqual({ 1: 1 });
   });
   test('divine grace at the return only', () => {
     const death = aLine({ kind: 'a fallen Divine monarch will rise again on holy ground', actor: 0, targets: [0] });
@@ -1026,12 +1009,14 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
   test("a line's province, when it has one", () => {
     const fact = {
       kind: 'terror lingers in a province and its defenders fight demoralised',
+      realm: 1,
+      realmName: 'Grimholt',
       provName: 'Thornmere',
       terrorPct: 10,
       terrorStacks: 1,
     } as const;
     const turn = theTurnAsTheCountReadsIt({
-      before: JSON.stringify({ ...WORLD, world: { provinces: [{ owner: 0 }, { owner: 4, _terrorisedBy: 1 }] } }),
+      before: JSON.stringify({ ...WORLD, world: { provinces: [{ owner: 0 }, { owner: 4 }] } }),
       after: JSON.stringify(WORLD),
       events: [{ line: { actor: 4, targets: [4, 0], charIds: null, provinceId: 1 }, fact }],
     });
@@ -1040,6 +1025,6 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
     ]);
     const uses = noUsesYet();
     countATurn(turn, uses);
-    expect(uses.get('terror'), 'the Terror of the realm whose mark lay there').toEqual({ 1: 1 });
+    expect(uses.get('terror'), 'the Terror of the realm its fact names').toEqual({ 1: 1 });
   });
 });

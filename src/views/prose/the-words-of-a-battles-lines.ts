@@ -1413,9 +1413,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the iron throne of skulls raises the enemy's fallen as skeletons":
       return `\u{1F480} Iron Throne of Skulls — ${String(fact.raisedCount)} of the enemy's fallen claw their way up to serve as your skeletons.`;
     case 'terror radiates from a province after an evil victory':
-      return `💀 Terror radiates from ${fact.provName}${fact.surroundingLands.length ? ` into the surrounding lands (${fact.surroundingLands.join(', ')})` : ''} — any army that next defends there fights demoralised (−${String(fact.terrorPctPerStack)}% per terror, stacking).`;
+      return `💀 ${fact.realmName}'s Terror ${fact.onTheFieldItself ? `radiates from ${fact.provName}` : `spreads from the field of ${fact.provName}`}${fact.surroundingLands.length ? ` into the surrounding lands (${fact.surroundingLands.join(', ')})` : ''} — the armies defending there fight demoralised against ${fact.realmName} and its allies (−${String(fact.terrorPctPerStack)}% per terror, stacking), until each province changes hands.`;
     case 'terror lingers in a province and its defenders fight demoralised':
-      return `💀 Terror lingers in ${fact.provName} — defenders fight at −${String(fact.terrorPct)}% strength (${String(fact.terrorStacks)} terror stack${fact.terrorStacks !== 1 ? 's' : ''} from earlier Evil victories nearby).`;
+      return `💀 ${fact.realmName}'s Terror lingers in ${fact.provName} — defenders fight at −${String(fact.terrorPct)}% strength (${String(fact.terrorStacks)} terror stack${fact.terrorStacks !== 1 ? 's' : ''} from earlier Evil victories nearby).`;
     case "a hero not at war with the province's realm gains a host inside it":
       return `👁 ${fact.cName}${theRealmsTag(fact.realmTag)} now leads ${String(fact.unitCount)} unit${fact.unitCount !== 1 ? 's' : ''} inside your province of ${fact.provName}, but makes no move against it — ${fact.theRealmsAreAllied ? 'your realms are allied' : 'your realms are not at war'}. ${fact.provName2} remains yours.`;
     case "a hero's new host is still forming up in a province":

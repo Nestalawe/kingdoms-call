@@ -104,8 +104,8 @@ describe('the backlog tracks each item one way', () => {
       '| P1-16q | A page freed, \\| a pipe in a cell | – | Phase 1 | Large | – | ⬜ | | |',
       '| P1-23a | A row | – | Phase 1 | Small | – | 👀 | | |',
       '| P1-23aa | Not a row of P1-23a | – | Phase 1 | Small | – | ⏸ | | |',
-      '| KD-001 | A defect | – | – | – | – | ⬜ | | |',
-      '| KD-001 | The same defect again | – | – | – | – | ⬜ | | |',
+      '| KD-002 | A defect | – | – | – | – | ⬜ | | |',
+      '| KD-002 | The same defect again | – | – | – | – | ⬜ | | |',
       '| B-02 | Dropped, and still open | – | – | – | – | ⬜ | | |',
       '| B-48d | Finished, and still open | – | – | – | – | ⬜ | | |',
       '',
@@ -119,8 +119,8 @@ describe('the backlog tracks each item one way', () => {
       'P1-16q',
       'P1-23a',
       'P1-23aa',
-      'KD-001',
-      'KD-001',
+      'KD-002',
+      'KD-002',
       'B-02',
       'B-48d',
     ]);
@@ -133,7 +133,7 @@ describe('the backlog tracks each item one way', () => {
     expect([...finished]).toEqual(['P1-13a', 'B-48d', 'B-02']);
     expect(theBreaches(rows, finished)).toEqual([
       'sample.md:5 P1-23a: status "👀"',
-      'sample.md:8 KD-001: an open row twice',
+      'sample.md:8 KD-002: an open row twice',
       'sample.md:9 B-02: open and finished',
       'sample.md:10 B-48d: open and finished',
       'sample.md:3 P1-16: a parent beside its own rows',

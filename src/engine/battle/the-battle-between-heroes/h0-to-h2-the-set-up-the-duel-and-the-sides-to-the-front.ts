@@ -80,7 +80,7 @@ import {
 import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
-import { consumeTerror } from '../evil-terror.ts';
+import { weakenTheDefendersByTheTerrorThere } from '../evil-terror.ts';
 import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
@@ -351,9 +351,9 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       ),
     );
   }
-  // Evil Terror: a province terrorised on a previous turn demoralises whoever defends it now
-  // (stacking).
-  consumeTerror(prov, defArmies, narrative);
+  // Evil Terror: the Terror lying on this province demoralises whoever defends it, against its realm or that realm's
+  // ally (stacking; never spent: B-09f).
+  weakenTheDefendersByTheTerrorThere(turnContext, prov, defArmies, atk.player, narrative);
 
   // ── DUEL BEFORE BATTLE (Adventurer Kings rules) ── A commander challenges to a duel if their
   // encounter plan contains an aggressive action (Melee/Fire Arrow/Cast offensive spell) AND no

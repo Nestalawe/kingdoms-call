@@ -414,7 +414,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
   describe("the races and a rival hero's own alignment, each weighed on copies of one staged world", () => {
     let theGarrisonedProvince: ReturnType<typeof aRivalHostInSight> | undefined;
     let theSpiedHost: ReturnType<typeof aRivalHostInSight> | undefined;
-    let theTrollsHost: ReturnType<typeof aRivalHostInSight> | undefined;
+    let theGiantsHost: ReturnType<typeof aRivalHostInSight> | undefined;
     beforeAll(() => {
       // realm 1 holds the middle, a province realm 0 has visited, with a garrison of three Human companies
       theGarrisonedProvince = aRivalHostInSight('Green', {
@@ -431,16 +431,17 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       });
       // the rival's host in a province realm 0's spies saw: his companies (Human) made out
       theSpiedHost = aRivalHostInSight('Average', { provinceSpied: true });
-      // the rival, personally Evil, his realm Neutral, leading Cave Trolls in a province realm 0's spies saw
-      theTrollsHost = aRivalHostInSight('Average', {
+      // the rival, personally Druidic, his realm Neutral, leading Stone Giants in a province realm 0's spies saw (B-09f:
+      // an Evil leader's waiver for Monsters went, R-304; a Druidic leader's for Creatures stays)
+      theGiantsHost = aRivalHostInSight('Average', {
         provinceSpied: true,
         more: (b) => {
           const rival = b.must(
             b.G.characters.find((c) => c.player === 1),
             'the rival',
           );
-          rival['alignment'] = 'Evil';
-          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Cave Trolls' }));
+          rival['alignment'] = 'Druidic';
+          rival.armies = rival.armies.map((a) => ({ ...a, type: 'Stone Giants' }));
         },
       });
     });
@@ -520,11 +521,11 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       ).not.toBe(hisForce('Human', true, true));
     });
 
-    test("a rival hero's own alignment counts only as its record of the heroes it has met names it: an Evil leader's trolls", () => {
-      /** His host of Cave Trolls (a Druid 4 beast, which an Evil leader leads with no Druid) in a province its spies
-       *  saw, he Evil, his realm Neutral, weighed by realm 0. */
+    test("a rival hero's own alignment counts only as its record of the heroes it has met names it: a Druidic leader's giants", () => {
+      /** His host of Stone Giants (a Creature, which a Druidic leader leads with no Druid) in a province its spies
+       *  saw, he Druidic, his realm Neutral, weighed by realm 0. */
       const hisForce = (itsRecordNamesHim: boolean) => {
-        const { G, him, X } = aCopyOf(theTrollsHost, (world, hisId, theMiddle) => {
+        const { G, him, X } = aCopyOf(theGiantsHost, (world, hisId, theMiddle) => {
           const rival = world.characters.find((c) => c.id === hisId);
           if (!rival) throw new Error('no rival');
           const me = world.players[0];
@@ -535,7 +536,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
                 name: rival.name,
                 isKing: false,
                 race: 'Human',
-                alignment: 'Evil',
+                alignment: 'Druidic',
                 player: 1,
                 isWandering: false,
                 lastSeenTurn: 11,
@@ -554,7 +555,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       };
       expect(
         hisForce(false),
-        'never met: his trolls weighed short of a Druid, as no report names him Evil',
+        'never met: his giants weighed short of a Druid, as no report names him Druidic',
       ).toBeLessThan(hisForce(true));
     });
   });

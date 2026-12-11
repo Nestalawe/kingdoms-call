@@ -1242,12 +1242,20 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the iron throne of skulls raises the enemy's fallen as skeletons"; raisedCount: AValueInALinesWords }
   | {
       kind: 'terror radiates from a province after an evil victory';
+      /** The realm whose Terror it is, by its seat and its name (B-09f: the count reads the seat). */
+      realm: number;
+      realmName: string;
       provName: string;
+      /** Whether the battle's province takes a stack itself (none on the victor's own ground). */
+      onTheFieldItself: boolean;
       surroundingLands: string[];
       terrorPctPerStack: number;
     }
   | {
       kind: 'terror lingers in a province and its defenders fight demoralised';
+      /** The realm whose Terror it is, by its seat and its name (B-09f). */
+      realm: number;
+      realmName: string;
       provName: string;
       terrorPct: number;
       terrorStacks: number;

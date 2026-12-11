@@ -1,8 +1,8 @@
 // The three marks a realm's alignment leaves on a province (consecrated ground, Terror, Enslave), each read, laid,
-// lifted and faded as the turn does it, and each with its own wipe: consecration wiped at capture, Terror spent at the
-// next battle there, Enslave faded with the turns (no conquest lays it since B-09f: an older save's fades). Since
+// lifted and faded as the turn does it, and each with its own wipe: consecration wiped at capture, Terror felt but not
+// spent by a battle there (B-09f: a change of hands wipes it), Enslave faded with the turns (no conquest lays it since B-09f: an older save's fades). Since
 // plan P1-19ay2 the marks' module (src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts)
-// holds every read and write; these cases call the callers the turn calls (spreadTerror, consumeTerror,
+// holds every read and write; these cases call the callers the turn calls (spreadTerror, weakenTheDefendersByTheTerrorThere,
 // breakConsecrationOnCapture) and the reads, so each passes on the base before the move and on the row.
 // Level 1 (unit): each case stages a province and a realm and calls one function; a static test can't run one, and no
 // matrix game reaches a realm lifting its own Terror. Pinned elsewhere, and not repeated: Consecrate's lay
@@ -11,7 +11,7 @@
 // (`lib/early-winter-cases.ts`), Terror's three stacks (`terror-three-stacks`).
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
-import { consumeTerror, spreadTerror } from '../../src/engine/battle/evil-terror.ts';
+import { spreadTerror, weakenTheDefendersByTheTerrorThere } from '../../src/engine/battle/evil-terror.ts';
 import { breakConsecrationOnCapture } from '../../src/engine/realms/relations-and-captures.ts';
 import {
   consecratedIds,
@@ -107,7 +107,10 @@ describe('Terror', () => {
     expect(reignOfFearHere({ _terrorStacks: 0, _terrorisedBy: 0 } as never, 0)).toBe(false);
     expect(reignOfFearHere(null, 0)).toBe(false);
   });
-  test('spent at the next battle there: the defenders fight at 1 less its share, and every field of it goes', () => {
+  /** The Terror's toll in a battle its realm (realm 0) attacks in. */
+  const consumeTerror = (prov: never, defenders: Obj[], narrative: never[]) =>
+    weakenTheDefendersByTheTerrorThere(aWorldOfTerror().tc, prov, defenders as never, 0, narrative);
+  test('felt at the next battle there: the defenders fight at 1 less its share, and the Terror stays (B-09f)', () => {
     const prov: Obj = {
       name: 'Wendmeadow',
       owner: 1,
@@ -117,11 +120,11 @@ describe('Terror', () => {
       _terrorPct: 0.1,
     };
     const defenders: Obj[] = [{ type: 'Shieldwall Levies', quality: 'Average' }];
-    expect(consumeTerror(prov as never, defenders as never, [])).toBe(true);
+    expect(consumeTerror(prov as never, defenders, [])).toBe(true);
     expect(defenders[0]?.['_terrorMult']).toBe(0.8);
-    expect(Object.keys(prov).sort()).toEqual(['name', 'owner']);
+    expect(prov['_terrorStacks']).toBe(2);
   });
-  test('lifted unspent where its own realm now holds the province: no defender shaken, its share a stack left', () => {
+  test('lifted where its own realm now holds the province: no defender shaken, every field of it gone', () => {
     const prov: Obj = {
       name: 'Wendmeadow',
       owner: 0,
@@ -131,9 +134,9 @@ describe('Terror', () => {
       _terrorPct: 0.1,
     };
     const defenders: Obj[] = [{ type: 'Shieldwall Levies', quality: 'Average' }];
-    expect(consumeTerror(prov as never, defenders as never, [])).toBe(false);
+    expect(consumeTerror(prov as never, defenders, [])).toBe(false);
     expect(defenders[0]).not.toHaveProperty('_terrorMult');
-    expect(prov).toEqual({ name: 'Wendmeadow', owner: 0, _terrorPct: 0.1 });
+    expect(prov).toEqual({ name: 'Wendmeadow', owner: 0 });
   });
   test('no Terror, or a stack with no turn: nothing spent', () => {
     const prov: Obj = { name: 'Wendmeadow', owner: 1, _terrorStacks: 2 };

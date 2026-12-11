@@ -43,7 +43,7 @@ import { armStr, kinNarrative, provIsCoastal } from '../terrain-and-unit-strengt
 import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
-import { consumeTerror } from '../evil-terror.ts';
+import { weakenTheDefendersByTheTerrorThere } from '../evil-terror.ts';
 import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
@@ -153,9 +153,9 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       provName: prov.name,
       heldByName: _npcHeldBy,
     }); // same opener as PvP
-  // Evil Terror: if this province was terrorised on a previous turn, demoralise its defenders
-  // (stacking).
-  consumeTerror(prov, defenders, narrative);
+  // Evil Terror: the Terror lying on this province demoralises its defenders, against its realm or that realm's ally
+  // (stacking; never spent: B-09f).
+  weakenTheDefendersByTheTerrorThere(turnContext, prov, defenders, c.player, narrative);
   narrate(narrative, { kind: 'the battle for a province begins', provName: prov.name });
   {
     const _ic = magicItemsLine(c);

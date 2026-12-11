@@ -260,7 +260,7 @@ describe('map-symbols.ts: the popup’s lines', () => {
   });
   test('the Terror: on the light page, of your own; none at 0', () => {
     expect(html(terrorNoteP({ terror: { pct: 20, stacks: 1, byYou: true } }, true))).toBe(
-      '<br><span style="color:#701010">\u{1F480} Terror 20% — 1 stack of your own: its next defenders fight at −20% (yours are spared where you hold the ground)</span>',
+      '<br><span style="color:#701010">\u{1F480} Terror 20% — 1 stack of your own: its defenders fight at −20% against you and your allies, until the province changes hands</span>',
     );
     expect(html(terrorNoteP({ terror: { pct: 5, stacks: 2 } }))).toContain('color:#e08a8a');
     expect(terrorNoteP({ terror: { pct: 0, stacks: 1 } })).toBe('');

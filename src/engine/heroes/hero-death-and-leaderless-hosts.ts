@@ -44,6 +44,7 @@ import {
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Character, Grave, Item } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { layTerrorWhereAnEvilRealmsHeroSlaysAHero } from '../battle/evil-terror.ts';
 
 /** A fallen hero as his host is dispersed: his name, whose he was, where he fell and the ground he came from, who slew
  *  him (handleHeroDeath stamps it; the dispersal clears it), and his host (a gap read as none). */
@@ -655,6 +656,29 @@ export function handleHeroDeath(
     }
   }
   const prov = G.world.provinces[deadChar.location];
+  // B-09f (R-308): a hero slain by an Evil realm's hero leaves one stack of that realm's Terror where he fell, unless
+  // an Evil realm holds the province; told to the slayer's realm alone (only an Evil realm sees Terror: R-102)
+  if (
+    killerChar?.player != null &&
+    killerChar.player !== deadChar.player &&
+    layTerrorWhereAnEvilRealmsHeroSlaysAHero(turnContext, prov, killerChar.player) &&
+    prov
+  )
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "an Evil realm's Terror falls where its hero slays a hero",
+        realm: killerChar.player,
+        realmName: G.players[killerChar.player]?.name ?? '',
+        slayerName: killerChar.name.replace(' (wandering)', ''),
+        heroName: deadChar.name,
+        provinceName: prov.name,
+      },
+      audience: { actor: killerChar.player, realms: [killerChar.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
   // Who slew them (2026-10-12, Toby: the battle reports say who beat whom): a record of the killer's name, or the one
   // a caller gives (opts.slainBy: a lair's guardian and its province), TheOneWhoSlewAHero (P1-12d11). Read by
   // disperseDeadCharArmies, which clears it.

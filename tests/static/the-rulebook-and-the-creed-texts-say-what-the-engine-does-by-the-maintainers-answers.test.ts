@@ -369,7 +369,7 @@ test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil 
   );
 });
 
-test("Terror is laid by an Evil realm's decisive victory, with no doctrine (B-09f: the doctrine went)", () => {
+test("Terror is laid by any victory of an Evil realm's, with no doctrine (B-09f: the doctrine went, R-308)", () => {
   for (const battle of [
     'the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts',
     'the-battle-against-the-defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts',
@@ -377,23 +377,30 @@ test("Terror is laid by an Evil realm's decisive victory, with no doctrine (B-09
     expect(source(`src/engine/battle/${battle}`)).toContain('doesARealmsAlignmentLayTerrorAfterItsVictory(');
     expect(source(`src/engine/battle/${battle}`)).not.toMatch(/\|\| 'terror'\) === 'terror'/);
   }
-  expect(FULL).toContain('Terror: after a decisive (or better) victory, the province');
+  expect(FULL).toContain(
+    'every battle your forces win, whether they attack or defend and by any margin, lays a stack of Terror',
+  );
+  expect(FULL).not.toContain('Terror needs a Decisive result');
   expect(FULL).not.toContain('Terror doctrine');
-  expect(theCreedText(THE_REPORT, 'Evil')).toContain('When your forces win decisively, a Terror effect lingers');
-  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win leaves the enemy in **Terror**');
+  expect(theCreedText(THE_REPORT, 'Evil')).toContain(
+    'Each battle your forces win, whether they attack or defend, lays a stack of Terror',
+  );
+  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('Every win leaves the enemy in **Terror**');
   // the report's guide to the Evil bonuses
   const theReport = source(THE_REPORT);
   expect(theReport).not.toContain('Terror doctrine');
-  expect(theReport).toContain('On decisive wins: Terror over the province and its neighbours.');
+  expect(theReport).toContain('On every win: Terror over the province and its neighbours.');
 });
 
 test('Terror reaches the province and each one next to it', () => {
   expect(source('src/engine/battle/evil-terror.ts')).toContain(
-    'const targets = [battleProv, ...getNeighborsP(battleProv, G.world.cols, G.world.rows, G.world.provinces)];',
+    'const around = getNeighborsP(battleProv, G.world.cols, G.world.rows, G.world.provinces);',
   );
-  expect(FULL).toContain('the province and every adjacent province are terrorised');
+  expect(source('src/engine/battle/evil-terror.ts')).toContain('[battleProv, ...around].forEach(');
+  expect(source('src/engine/battle/evil-terror.ts')).toContain('if (tp.owner === byPlayer) return;');
+  expect(FULL).toContain("on the province and on every adjacent province you don't hold");
   expect(theCreedText(THE_REPORT, 'Evil')).toContain(
-    'a Terror effect lingers over the province and each one next to it — any army defending one of them in the next battle fights at −10% strength',
+    "over the province and each one next to it that you don't hold — any army defending one of them fights at −10% strength a stack against you and your allies",
   );
 });
 

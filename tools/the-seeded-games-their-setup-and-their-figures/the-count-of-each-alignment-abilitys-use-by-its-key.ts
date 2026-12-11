@@ -2,9 +2,8 @@
 // use of each of the 69 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
-// - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's two
-//   lines, whose fact names no realm: the realm whose Terror mark the saved world holds on the line's
-//   province, see WhereALineNamesTheRealm);
+// - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
+//   the realm whose Terror it is, which their fact names since B-09f; see WhereALineNamesTheRealm);
 // - by an order that takes effect: each line its order writes when it does, for the realm of its actor (a line the
 //   turn writes when it refuses the order is of another kind, and is no use: A14, a maintainer, 29 November);
 // - by a fact: what a line's fact records (a gold sum, the realm that declared, the heroes who fought);
@@ -56,8 +55,6 @@ export interface TheWorldAsTheCountReadsIt {
     readonly provinces?: readonly {
       readonly owner?: number | null;
       readonly battleGraves?: readonly unknown[];
-      /** The realm whose Terror lies on the province (an Evil victory's, until the next battle there spends it). */
-      readonly _terrorisedBy?: number;
     }[];
   };
 }
@@ -79,11 +76,8 @@ export interface ATurnAsTheCountReadsIt {
 
 /** Where a line names the realm whose use it is: its actor, its first or its second target (a battle's lines name the
  *  attacker's realm first and the defender's second), each realm it names, or each but its actor (a battle's actor is
- *  its attacker: the defender's realm, whether or not the attacker has one). Terror's two lines name no
- *  realm in their fact: the realm is the one whose Terror lies on the line's province (the saved world's mark), after
- *  the turn for the line that lays it (if the line names that realm, else each realm it names), as the turn begins for
- *  the line that spends it; a Terror laid within the turn and spent in it is the realm of the turn's line that laid it
- *  there (on its own province or one around it), else each realm the line names. The realm of the hero it names: the
+ *  its attacker: the defender's realm, whether or not the attacker has one). Terror's lines name the realm whose
+ *  Terror it is in their fact (B-09f). The realm of the hero it names: the
  *  realm of each hero of the world as the turn begins by the name in its fact (a line a battle tells has the battle's
  *  actor, whoever's hero it names). */
 type WhereALineNamesTheRealm =
@@ -92,8 +86,7 @@ type WhereALineNamesTheRealm =
   | 'its second target'
   | 'each realm it names'
   | 'each realm it names but its actor'
-  | 'the realm whose Terror it lays'
-  | 'the realm whose Terror it spends'
+  | 'the realm whose Terror it is'
   | 'the realm of the hero it names';
 /** The orders whose lines the count reads: the six alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
@@ -452,14 +445,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     // a Pagan: both counted, whichever harvests)
     lines: [{ kind: 'the blood harvest claims offerings from the fallen enemy units', realm: 'each realm it names' }],
   },
-  // Terror (B-09f): a decisive victory lays it, and the next battle there spends it
+  // Terror (B-09f): any victory lays it, so does a hero's slaying of a hero, and each battle where it weakens the
+  // defenders uses it
   terror: {
     by: "a line's kind",
     lines: [
-      { kind: 'terror radiates from a province after an evil victory', realm: 'the realm whose Terror it lays' },
+      { kind: 'terror radiates from a province after an evil victory', realm: 'the realm whose Terror it is' },
+      { kind: "an Evil realm's Terror falls where its hero slays a hero", realm: 'the realm whose Terror it is' },
       {
         kind: 'terror lingers in a province and its defenders fight demoralised',
-        realm: 'the realm whose Terror it spends',
+        realm: 'the realm whose Terror it is',
       },
     ],
   },
@@ -727,34 +722,6 @@ function add(into: TheUsesOfEachAlignmentAbility, key: AlignmentAbilitySlug, rea
 /** The realms of the world, by seat. */
 const theRealms = (world: TheWorldAsTheCountReadsIt) => world.players.map((_, seat) => seat);
 
-/** The realm whose Terror lies on a line's province in a world (none: no province, or no Terror there). */
-const theRealmWhoseTerrorLiesOnTheLinesProvince = (
-  world: TheWorldAsTheCountReadsIt,
-  line: ALineAsTheCountReadsIt,
-): number | undefined =>
-  typeof line.provinceId === 'number' ? world.world?.provinces?.[line.provinceId]?._terrorisedBy : undefined;
-
-/** The realms whose Terror the turn's lines lay on a spending line's province: each line laying it there (its own
- *  province, by id) or around it (its fact's lands around, by the spending fact's province), read as that line's. */
-function theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(
-  line: ALineAsTheCountReadsIt,
-  turn: ATurnAsTheCountReadsIt,
-): readonly number[] {
-  const spent =
-    line.fact?.kind === 'terror lingers in a province and its defenders fight demoralised' ? line.fact : null;
-  const laidHere = (laying: ALineAsTheCountReadsIt): boolean =>
-    laying.fact?.kind === 'terror radiates from a province after an evil victory' &&
-    ((typeof line.provinceId === 'number' && laying.provinceId === line.provinceId) ||
-      (spent !== null && laying.fact.surroundingLands.includes(spent.provName)));
-  return [
-    ...new Set(
-      turn.lines
-        .filter(laidHere)
-        .flatMap((laying) => theRealmsALineNames(laying, 'the realm whose Terror it lays', turn)),
-    ),
-  ];
-}
-
 /** The realms a line names in the given place. */
 function theRealmsALineNames(
   line: ALineAsTheCountReadsIt,
@@ -774,16 +741,10 @@ function theRealmsALineNames(
       return eachRealm;
     case 'each realm it names but its actor':
       return eachRealm.filter((realm) => realm !== line.actor);
-    case 'the realm whose Terror it lays': {
-      const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.after, line);
-      return theLayer !== undefined && eachRealm.includes(theLayer) ? [theLayer] : eachRealm;
-    }
-    case 'the realm whose Terror it spends': {
-      const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.before, line);
-      if (theLayer !== undefined) return [theLayer];
-      const laidWithinTheTurn = theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(line, turn);
-      return laidWithinTheTurn.length > 0 ? laidWithinTheTurn : eachRealm;
-    }
+    case 'the realm whose Terror it is':
+      return line.fact !== undefined && 'realm' in line.fact && typeof line.fact.realm === 'number'
+        ? [line.fact.realm]
+        : [];
     case 'the realm of the hero it names': {
       const theHero = theHeroALinesFactNames(line);
       return (turn.before.characters ?? []).flatMap((c) =>

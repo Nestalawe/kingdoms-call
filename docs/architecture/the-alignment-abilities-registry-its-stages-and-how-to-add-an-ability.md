@@ -122,7 +122,7 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: the next turn's start and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
-| `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror (B-09f) | both battles, after a decisive victory: whether it lays Terror (`spreadTerror`) |
+| `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror (B-09f) | both battles, after any victory: whether it lays Terror (`spreadTerror`) |
 | `fate`: **a realm's alignment gives its victor his choice after a battle** | Good's Victor's Choice | `theVictorsChoiceAfterABattleHeWon`, after each battle won |
 | `fate`: **a realm's alignment carries a hero struck down off the field** | Fellowship of the Table (1 HP, one magic item lost) | `handleHeroDeath`, after Battlefield Surgery's roll fails, handed whether the caller names a fight between two heroes (`aFightBetweenTwoHeroes`, R-269) and his companions' count |
 | `fate`: **a realm's alignment lays the dead of its holy ground to rest** | Divine's Last Rites | each battle's set-up (`theLastRitesOfABattleAsItBegins`); `recordBattleGraves` leaves no grave; true or false |
@@ -172,7 +172,7 @@ writes state). Each mark keeps its save field and its own wipe; its numbers stay
 | Mark | Read | Laid | Lifted, faded |
 |---|---|---|---|
 | consecrated ground (the realm's list) | `isConsecrated`, `provinceConsecrated` | Consecrate | wiped at capture; spent by a Divine return; faded as the season closes once not held |
-| Terror (on the province) | `reignOfFearHere` | a decisive win (`spreadTerror`) | spent at the next battle there (`consumeTerror`); lifted unspent where its realm holds it |
+| Terror (on the province) | `reignOfFearHere` | any win (`spreadTerror`), a hero slain (`layTerrorWhereAnEvilRealmsHeroSlaysAHero`) | lasts; lifted when the province changes hands (`setProvinceOwner`) or where its realm holds it |
 | Enslave (`_enslavedUntil`) | `theEnslavedProvinceStillPaysLess` | none since B-09f (an older save's) | fades once its last turn is past |
 
 A new mark is an optional field of the save, with its read, lay and wipe here.

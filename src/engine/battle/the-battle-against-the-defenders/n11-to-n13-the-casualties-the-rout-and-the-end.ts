@@ -124,9 +124,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   const margRatio = Math.abs(margin) / totalStr;
   const _band = battleMarginBand(margRatio);
   if (!_band) throw new TypeError("Cannot read properties of undefined (reading 'max')"); // (the bands' table is never empty)
-  const isDecisive =
-    _band.max >
-    KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theMarginABattleIsDecisiveAbove; // decisive, crushing or annihilating
   // Severity label for narrative
   const severity = _band.slug;
 
@@ -290,10 +287,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     // drop here (they die or stand, and their guard's survivors erode after the battle), so only Tend the Wounded acts.
     theVictorsChoiceAfterABattleHeWon(turnContext, c, 'the attacker', armies, [], narrative);
     c.armies = c.armies.filter((a: AUnitInTheBattleAgainstTheDefenders) => !a._died && !a._disbanded);
-    // Evil: Terror effect on decisive win — battle province AND all adjacent provinces
-    // demoralised (stacking)
+    // Evil: Terror after any win (B-09f) — the battle province AND all adjacent provinces (stacking)
     if (
-      isDecisive &&
       c.player !== null && // (a hero of no realm has no realm's alignment)
       doesARealmsAlignmentLayTerrorAfterItsVictory(theAttackersRealm?.alignment) // its row (B-09f's Terror)
     ) {
@@ -464,6 +459,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       atSea: prov.terrain === 'sea', // no walls at sea (2026-09-23b)
       provName: prov.name,
     });
+    // Evil: an Evil realm's garrison that holds its province lays its Terror around it too (B-09f: attacking or
+    // defending; never on its own ground)
+    if (
+      theRealmOfTheGarrison &&
+      prov.owner != null &&
+      doesARealmsAlignmentLayTerrorAfterItsVictory(theRealmOfTheGarrison.alignment)
+    )
+      spreadTerror(turnContext, prov, prov.owner, narrative);
     narrate(narrative, {
       kind: "the defender's casualties begin",
       defName: _defSide2(defHero?.name.replace(' (wandering)', '') ?? ''),

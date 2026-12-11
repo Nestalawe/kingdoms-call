@@ -151,9 +151,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   const margRatioPvP = margin / totalStrPvP;
   const _bandPvP = battleMarginBand(margRatioPvP);
   if (!_bandPvP) throw new TypeError("Cannot read properties of undefined (reading 'max')"); // (the bands' table is never empty)
-  const isDecisivePvP =
-    _bandPvP.max >
-    KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theMarginABattleIsDecisiveAbove;
   const severity = _bandPvP.slug;
   narrate(narrative, {
     kind: "the battle's outcome and its margin",
@@ -161,11 +158,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     severity,
     margRatio: margRatioPvP,
   });
-  // Evil: a decisive victory by an Evil commander terrorises the battle province and all adjacent
-  // provinces (stacking).
+  // Evil: any victory by an Evil realm's commander, attacking or defending, terrorises the battle province and all
+  // adjacent provinces (stacking; B-09f).
   const _pvpWinner = won ? atk : def;
   if (
-    isDecisivePvP &&
     _pvpWinner.player !== null &&
     doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[_pvpWinner.player]?.alignment) // its row (B-09f's Terror)
   ) {

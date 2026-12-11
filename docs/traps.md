@@ -259,14 +259,17 @@ Creature and Monster units as his Druid level. Checks: the orders' cases marked 
 orders; a new path, nothing.
 [Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-beast-joining-a-column-checks-its-leaders-druid).
 
-## Terror is spent at battle start
+## Terror goes only when its province changes hands
 
-Anything that must know whether a province is "under Terror" for a battle reads it **before** `consumeTerror`
-(`src/engine/battle/evil-terror.ts`), which runs at the start of every battle and spends the mark with the marks'
-module's `spendTheTerrorOnAProvince`: `_terrorStacks`, `_terrorisedBy` and the rest are deleted. Checks:
+Terror is never spent by a battle (R-309): `weakenTheDefendersByTheTerrorThere` (`src/engine/battle/evil-terror.ts`)
+leaves the mark in place. Only `setProvinceOwner` (a change of hands, R-307), Vow of Mercy and a lift where Terror's own
+realm holds the province take it, each through the marks' module's `liftEveryStackOfTerrorFromAProvince`, which
+deletes `_terrorStacks`, `_terrorisedBy` and the rest. A new path that changes a province's owner goes through
+`setProvinceOwner`, or the Terror stays behind. Checks:
 `terror-three-stacks`, `the-marks-on-a-province-each-read-laid-lifted-and-faded` and
-`an-evil-realms-report-reads-the-terror-gripping-each-province`.
-[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#terror-is-spent-at-battle-start).
+`an-evil-realms-report-reads-the-terror-gripping-each-province` and
+`terror-lasts-weakens-only-its-realms-attacks-and-goes-when-its-province-changes-hands`.
+[Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#terror-goes-only-when-its-province-changes-hands).
 
 ## A realm's alignment's rule is a row of its abilities
 

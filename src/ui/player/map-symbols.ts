@@ -654,7 +654,7 @@ export function terrorNoteP(pd: AProvinceThePopupReads | null | undefined, light
   const t = pd?.terror;
   if (!t || !(Number(t.pct) > 0)) return '';
   const col = light ? '#701010' : '#e08a8a';
-  return kcHtml`<br><span style="color:${col}">\u{1F480} Terror ${String(t.pct)}% \u2014 ${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ' of your own' : ''}: its next defenders fight at \u2212${String(t.pct)}%${t.byYou ? ' (yours are spared where you hold the ground)' : ''}</span>`;
+  return kcHtml`<br><span style="color:${col}">\u{1F480} Terror ${String(t.pct)}% \u2014 ${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ' of your own' : ''}: its defenders fight at \u2212${String(t.pct)}% against ${t.byYou ? 'you' : 'its realm'} and ${t.byYou ? 'your' : 'its'} allies, until the province changes hands</span>`;
 }
 export function _grandDesignNote(pd: AProvinceThePopupReads | null | undefined) {
   const gd = pd?.grandDesign;

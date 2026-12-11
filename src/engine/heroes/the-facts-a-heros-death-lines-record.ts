@@ -154,7 +154,17 @@ export type TheFactOfAHerosDeathsLine =
     }
   | { kind: "a fallen hero's possessions are lost with no heir"; heroName: string }
   | { kind: 'a fallen Divine monarch will rise again on holy ground'; heroName: string }
-  | { kind: 'a fallen Divine monarch has no holy ground to return to'; heroName: string };
+  | { kind: 'a fallen Divine monarch has no holy ground to return to'; heroName: string }
+  /** B-09f (R-308): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the realm's seat
+   *  and name (the count reads the seat). */
+  | {
+      kind: "an Evil realm's Terror falls where its hero slays a hero";
+      realm: number;
+      realmName: string;
+      slayerName: string;
+      heroName: string;
+      provinceName: string;
+    };
 
 /** Each kind's audience: its event's (a kind filed on its own; in a fight's narrative, the fight's). */
 export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
@@ -182,6 +192,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's possessions are lost with no heir": "its event's",
   'a fallen Divine monarch will rise again on holy ground': "its event's",
   'a fallen Divine monarch has no holy ground to return to': "its event's",
+  "an Evil realm's Terror falls where its hero slays a hero": "its event's",
 };
 
 /** Each kind's tier when it is told in a battle's lines (a commander slain in the duel before it; plan P1-12d34): the
@@ -211,6 +222,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's possessions are lost with no heir": 'k',
   'a fallen Divine monarch will rise again on holy ground': 'k',
   'a fallen Divine monarch has no holy ground to return to': 'k',
+  "an Evil realm's Terror falls where its hero slays a hero": 'k',
 };
 
 // ── A HERO'S DEATH, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
