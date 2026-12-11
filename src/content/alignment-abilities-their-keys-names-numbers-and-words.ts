@@ -397,6 +397,22 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Evil realm's Beast-masters (B-09f, R-103, R-304): a hero of the realm with Druid 1 or more leads more Creature
+  // and Monster companies than his Druid level; with Druid 0 he leads none, as in every realm
+  'the-beast-masters-of-an-evil-realm': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      theMoreBeastsAHeroLeads: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'Beast-masters: from Druid 1, each hero of yours leads {N} more',
+        inTheIntrosTable: 'Beast-masters: {N} more from Druid 1',
+        inTheReportsSummary: 'Beast-masters: from Druid 1, each hero of yours leads {N} more',
+        inTheJoinForm: 'lead {N} more beasts than their Druid',
+      },
+    },
+  },
   // an Undead realm's skeletal fervour (its undying fanaticism): a host with any skeletal unit in it fights at a
   // factor under the king in person, and a smaller one under any other commander, no roll (P1-19au1)
   'skeletal-fervour': {

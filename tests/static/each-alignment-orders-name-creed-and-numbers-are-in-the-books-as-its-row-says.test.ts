@@ -556,6 +556,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'savage-fury': { theStrengthAttacking: 1.5, theStrengthDefending: 1.25 },
     'dominion-of-the-pits': { theStrengthInMonsterCountry: 1.5 },
     'tribute-of-fear': { theGoldEachProvincePays: 1 },
+    'the-beast-masters-of-an-evil-realm': { theMoreBeastsAHeroLeads: 2 },
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,

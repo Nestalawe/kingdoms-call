@@ -50,16 +50,26 @@ export const BEAST_CMD_TYPES = new Set([...KC_UNIT_CLASS.creature, ...KC_UNIT_CL
 export function countsAgainstBeastCommand(a: AUnitAsItsRealmSeesIt | null | undefined): boolean {
   return !!a && BEAST_CMD_TYPES.has(a.type) && !a.skeletal && !a.temporary && !a.wildHunt && !a.phantom;
 }
-/** The room a leader's beast command leaves (plan P1-11e15): his Druid as it counts, less the beasts he leads that
- *  count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands
+/** The most beasts a leader leads (R-103): his Druid as it counts; a hero of an Evil realm, from Druid 1, the row's
+ *  more (Beast-masters, B-09f, R-304); with Druid 0, none in any realm. The row is read here, not through the
+ *  registry's runner, since the player portal shares this file and it may import only src/content. */
+export function theMostBeastsALeaderLeads(hisDruid: number, hisRealmsAlignment: string | null | undefined): number {
+  const theRow = ALIGNMENT_ABILITIES['the-beast-masters-of-an-evil-realm'];
+  if (!(hisDruid >= 1)) return 0;
+  return hisRealmsAlignment === theRow.alignment
+    ? hisDruid + theRow.theNumbers.theMoreBeastsAHeroLeads.value
+    : hisDruid;
+}
+/** The room a leader's beast command leaves (plan P1-11e15): the most beasts he leads (theMostBeastsALeaderLeads), less
+ *  the beasts he leads that count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands
  *  unitAsItsRealmSeesIt); a gap among his companies counts for none. A hero who serves no realm has no beast command:
  *  the engine's beastCommandRoom answers Infinity for him before it asks this. */
 export function theRoomALeadersBeastCommandLeaves<TheCompany>(
-  hisDruid: number,
+  theMostHeLeads: number,
   theCompaniesHeLeads: readonly TheCompany[],
   seenAs: (company: TheCompany) => AUnitAsItsRealmSeesIt | null | undefined,
 ): number {
-  return Math.max(0, hisDruid - theCompaniesHeLeads.filter((a) => countsAgainstBeastCommand(seenAs(a))).length);
+  return Math.max(0, theMostHeLeads - theCompaniesHeLeads.filter((a) => countsAgainstBeastCommand(seenAs(a))).length);
 }
 
 // ── Where a recruited company musters (plan P1-11e15; moved as they were from the Recruit Armies order) ──

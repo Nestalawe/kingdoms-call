@@ -370,15 +370,21 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
   {
     // kept from tests/beast-command.test.js (plan P1-14f), beside the case above: a Druid-1 king of an Evil crown,
-    // leading one troll already, raises another in a troll province of his own
-    name: 'Recruit Armies: a Druid-1 king already leading a troll raises another, which musters into the garrison, and the realm reads why (item 24)',
+    // leading three trolls already (his Druid and Beast-masters' 2 more: B-09f, R-304), raises another in a troll
+    // province of his own
+    name: 'Recruit Armies: a Druid-1 Evil king already leading three trolls raises another, which musters into the garrison, and the realm reads why (item 24, Beast-masters)',
     stage(b) {
       holds(b, b.X, ['Cave Trolls']);
       b.X['race'] = 'Primal:Cave Troll';
       creed(b, 'Evil');
       realm(b)['gold'] = 200;
       const h = king(b, { skills: skilled({ druid: 1 }) });
-      h.armies = [{ type: 'Cave Trolls', quality: 'Average', race: 'Primal', unitName: "the King's Trolls" }];
+      h.armies = [1, 2, 3].map((n) => ({
+        type: 'Cave Trolls',
+        quality: 'Average',
+        race: 'Primal',
+        unitName: `the King's Trolls ${String(n)}`,
+      }));
       return { hero: h, here: b.X, orders: plan(order('recruit', 'Cave Trolls|1')) };
     },
     check(o, { hero: h, here }) {
@@ -386,9 +392,13 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
         got: {
           led: led(o, h),
           garrison: garrison(o, here),
-          told: says(o, 'can lead only 1 Creature or Monster unit'),
+          told: says(o, 'can lead only 3 Creature or Monster units (Druid 1, Beast-masters +2)'),
         },
-        want: { led: ['Average Cave Trolls'], garrison: ['Cave Trolls'], told: true },
+        want: {
+          led: ['Average Cave Trolls', 'Average Cave Trolls', 'Average Cave Trolls'],
+          garrison: ['Cave Trolls'],
+          told: true,
+        },
       };
     },
   },

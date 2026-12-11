@@ -26,6 +26,7 @@ import {
   theMovePoolAStepSpends,
   theOrderTheHeroesActInAPhase,
   theRisenDeadFollowAHandOverTo,
+  theMostBeastsALeaderLeads,
   theRoomALeadersBeastCommandLeaves,
   theStepAColumnTakesTowardAFarProvince,
   whatAMarchsOrderNames,
@@ -361,10 +362,15 @@ function theCompanyAsTheFormCarriesIt(a: ACompanyAsTheFormCarriesIt, withRace = 
 // The room the beast command of the hero `card` leaves, leading `column`: his Druid as the report counts it (a hero
 // hired, charmed or raised this turn shows none: a forecast limit).
 function theRoomHisBeastCommandLeaves(
+  report: TheReportAsTheFormsForecastsReadIt,
   card: AHeroAsTheFormsForecastsReadHim,
   column: readonly ACompanyAsTheFormCarriesIt[] | null | undefined,
 ): number {
-  return theRoomALeadersBeastCommandLeaves(effSkillP(card, 'druid') | 0, column ?? [], asTheReportShowsIt);
+  return theRoomALeadersBeastCommandLeaves(
+    theMostBeastsALeaderLeads(effSkillP(card, 'druid') | 0, report.kingdom?.alignment),
+    column ?? [],
+    asTheReportShowsIt,
+  );
 }
 // Where the companies the Recruit Armies order of the hero `o` in the phase `ph` raises muster, as the turn musters them
 // (whereARecruitedCompanyMusters, aMercenaryBandIsNotHiredIntoAFullColumn): the bands first, then the province's, each
@@ -405,7 +411,7 @@ function whereTheCompaniesARecruitRaisesMuster(
       theOrderNamesTheGarrison,
       inAProvinceOfHisRealm,
       theCompany: u,
-      theRoomTheColumnsBeastCommandLeaves: theRoomHisBeastCommandLeaves(dest, column),
+      theRoomTheColumnsBeastCommandLeaves: theRoomHisBeastCommandLeaves(report, dest, column),
     };
     if (u._merc && aMercenaryBandIsNotHiredIntoAFullColumn(facts)) return;
     if (
@@ -455,7 +461,7 @@ function whatAComradeTakesOfAHandOver(
   const following = whereAHandOversRisenDeadGo(handed, theyFollow, asTheReportShowsIt).handed;
   return theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
     following,
-    theRoomHisBeastCommandLeaves(recipient, column),
+    theRoomHisBeastCommandLeaves(report, recipient, column),
     asTheReportShowsIt,
   );
 }
@@ -1450,7 +1456,7 @@ function theCompaniesAHeroMovesAsHeActs(
     );
     const { taken, left } = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       takenUp,
-      theRoomHisBeastCommandLeaves(char, led),
+      theRoomHisBeastCommandLeaves(report, char, led),
       asTheReportShowsIt,
     );
     // out on open water he takes aboard only what his ships can carry, the rest back to the garrison (R-171)

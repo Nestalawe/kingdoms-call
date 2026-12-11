@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 74 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -22,7 +22,10 @@ import {
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { getDruidLevel } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import {
+  BEAST_CMD_TYPES,
+  getDruidLevel,
+} from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { CREATURE_ARMIES } from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
@@ -360,6 +363,19 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a side's host fights in its dominion of the pits", realm: 'each realm it names' },
       { kind: "a realm's garrison fights in its dominion of the pits", realm: 'each realm it names but its actor' },
     ],
+  },
+  // R-304: each hero of the realm who leads more beasts at the turn's end than his trained Druid level, which only
+  // Beast-masters allows (only the realms of its alignment count)
+  'the-beast-masters-of-an-evil-realm': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).filter((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)).length >
+            (hero.skills?.['druid'] ?? 0),
+      ).length,
   },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {

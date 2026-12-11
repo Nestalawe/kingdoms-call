@@ -65,6 +65,7 @@ export {
   strengthLeftByADruidShortfall,
   theDruidMasteryLiftsAUnitOfThisType,
   aMercenaryBandIsNotHiredIntoAFullColumn,
+  theMostBeastsALeaderLeads,
   theRoomALeadersBeastCommandLeaves,
   whereARecruitedCompanyMusters,
 } from '../engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';

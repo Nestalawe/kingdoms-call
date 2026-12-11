@@ -29,6 +29,7 @@ import {
   druidLevelALeaderNeeds,
   druidShortfall,
   strengthLeftByADruidShortfall,
+  theMostBeastsALeaderLeads,
   theRoomALeadersBeastCommandLeaves,
   unitAsItsRealmSeesIt,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
@@ -274,7 +275,10 @@ export function beastCommandRoom(
 ) {
   if (c?.player == null) return Infinity;
   return theRoomALeadersBeastCommandLeaves(
-    Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0,
+    theMostBeastsALeaderLeads(
+      Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0,
+      theAlignmentOfHisRealm,
+    ),
     c.armies ?? [],
     (a) => a && unitAsItsRealmSeesIt(a),
   );
@@ -283,17 +287,21 @@ export function beastCommandRoom(
 // line is told. The Recruit and Hire orders' and the army orders' facts hold it, and the views write its words
 // (theWordsOfABeastCommand, src/views/prose/the-words-of-the-army-orders-lines.ts, since P1-12d7: the army orders were
 // its words' last engine callers).
-/** A commander's beast command, as a line tells it: his name, and the Druid level that is the most beasts he leads. */
+/** A commander's beast command, as a line tells it: his name, his Druid level, and the most beasts he leads (his Druid
+ *  level, or more for Beast-masters: theMostBeastsALeaderLeads). */
 export interface ABeastCommandAsALineTellsIt {
   readonly commanderName: string;
   readonly druid: number;
+  /** (none in a line written before B-09f: his Druid level) */
+  readonly theMost?: number | undefined;
 }
 export function theBeastCommandAsALineTellsIt(
   c: AHeroAsHisSkillIsRead & { readonly name: string },
   chars: TheHeroesAsASkillIsReadBesideThem,
   theAlignmentOfHisRealm: string | null | undefined,
 ): ABeastCommandAsALineTellsIt {
-  return { commanderName: c.name, druid: Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0 };
+  const druid = Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0;
+  return { commanderName: c.name, druid, theMost: theMostBeastsALeaderLeads(druid, theAlignmentOfHisRealm) };
 }
 /** A commander's Druid as a battle counts it, in its Druid check and his Druid mastery alike: his Druid as every rule
  *  counts it (effStat's level: his training, his items, a Curse spell's halving and a Crown of Command's aura beside
