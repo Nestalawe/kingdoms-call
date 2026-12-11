@@ -741,7 +741,7 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'an Evil realm that breaks an alliance is at war from the first season, and nothing more is said after the phases',
+    name: 'an Evil realm that breaks an alliance is neutral with its old ally, as any realm (R-305): no war, no march without warning',
     wholeTurnOnly: true,
     stage(b) {
       realm(b, 0)['alignment'] = 'Evil';
@@ -754,7 +754,7 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
           said: said(o),
           early: o.all.filter((l) => l.text.includes('marches without warning')).length,
         },
-        want: { relation: 'enemy', said: [], early: 1 },
+        want: { relation: 'neutral', said: toEach(0, 2, broken(nm(o, 0), false, nm(o, 0), nm(o, 2))), early: 0 },
       };
     },
   },
