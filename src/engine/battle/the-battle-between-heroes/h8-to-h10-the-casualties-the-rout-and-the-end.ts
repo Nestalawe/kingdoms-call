@@ -440,12 +440,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       prov,
       atkArmies.filter((a) => a._died),
       theAttackerAsTheGuardsReadHim?.player,
+      theSetUp.theLastRites,
     );
     recordBattleGraves(
       turnContext,
       prov,
       defArmies.filter((a) => a._died),
       theDefenderAsTheGuardsReadHim?.player,
+      theSetUp.theLastRites,
     );
     bloodHarvest(turnContext, atk, defArmies.filter((a) => a._died).length, narrative);
     ironThroneRaise(
@@ -640,12 +642,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       prov,
       atkArmies.filter((a) => a._died),
       theAttackerAsTheGuardsReadHim?.player,
+      theSetUp.theLastRites,
     );
     recordBattleGraves(
       turnContext,
       prov,
       defArmies.filter((a) => a._died),
       theDefenderAsTheGuardsReadHim?.player,
+      theSetUp.theLastRites,
     );
     bloodHarvest(turnContext, def, atkArmies.filter((a) => a._died).length, narrative);
     ironThroneRaise(
@@ -781,6 +785,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     if (_heldField) theOutcomeLineAt(narrative, _headIdx).whatBecomesOfTheProvince = 'the attacker is not driven out';
   }
 
+  // the Last Rites (B-09e, R-303): the companies laid to rest on holy ground, the whole battle's, once
+  if (theSetUp.theLastRites.theCompaniesLaidToRest > 0)
+    narrate(narrative, {
+      kind: 'the Last Rites lay the dead of a battle to rest',
+      provName: prov.name,
+      theCompanies: theSetUp.theLastRites.theCompaniesLaidToRest,
+    });
   // Battle-magic strength reductions last only for this battle — units recover afterward.
   wipeABattlesMarksFromItsUnits([...(asItsGuardReadsIt(atk.armies) ?? []), ...(asItsGuardReadsIt(def.armies) ?? [])]);
   clearPhantomCopies(atk, !won, realCharOf(turnContext, atk));

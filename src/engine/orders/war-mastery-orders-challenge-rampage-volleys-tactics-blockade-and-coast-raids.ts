@@ -11,6 +11,7 @@ import { skillLevel, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { SKILLGAIN_STD, awardKillXP, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
+  eachHeroTakesUpHisHolyWrath,
   pcCharCombatant,
   theLineOfASwornHerosVowThatLiftsHisSkillsInAFight,
 } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
@@ -179,6 +180,18 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
   }
   const A = pcCharCombatant(turnContext, c, "in personal combat outside a battle's duel"),
     B = pcCharCombatant(turnContext, foe, "in personal combat outside a battle's duel");
+  // a hero of a crusading Divine realm fights a hero of the realm it crusades against in holy wrath (B-09e, R-301): his
+  // Melee counts higher, and the line says so; the Challenge strikes no blows, so the wrath's harder blows count for
+  // nothing here
+  for (const theWrathsLine of eachHeroTakesUpHisHolyWrath(turnContext, A, B))
+    emit(turnContext, {
+      type: 'combat',
+      fact: theWrathsLine,
+      audience: { actor: c.player, realms: [c.player, foe.player].filter((x) => x != null), seen: 'battle' },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
   const aScore = (A.melee + A.archery) * 3 + (c.hp || 20) + d100() / 4;
   const bScore = (B.melee + B.archery) * 3 + (foe.hp || 20) + d100() / 4;
   const win = aScore >= bScore;

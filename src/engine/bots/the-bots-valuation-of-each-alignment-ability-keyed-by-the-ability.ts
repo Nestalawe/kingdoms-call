@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 62 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 73 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -58,6 +58,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'holy-defence': NOT_VALUED_YET,
   'smite-the-unholy': NOT_VALUED_YET,
   'a-divine-realms-hosts-on-crusade': NOT_VALUED_YET,
+  'hounds-of-god': NOT_VALUED_YET,
+  'the-last-rites': NOT_VALUED_YET,
+  'holy-wrath': NOT_VALUED_YET,
   'zeal-of-a-divine-realm': NOT_VALUED_YET,
   'zeal-of-a-good-realm': NOT_VALUED_YET,
   'zeal-of-a-druidic-realm': NOT_VALUED_YET,

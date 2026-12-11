@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 62 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
@@ -338,6 +338,24 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights a crusade", realm: 'each realm it names but its actor' },
     ],
   },
+  // each catch the Hounds of God make sure of: a chaser of a Divine realm runs down a hero of a realm it crusades against
+  'hounds-of-god': {
+    by: "a line's kind",
+    lines: [{ kind: 'the Hounds of God run a quarry down', realm: 'its actor' }],
+  },
+  // each battle on holy ground whose dead the Last Rites lay to rest: the realm that held the field, which the battle's
+  // lines name beside the attacker (B-09e)
+  'the-last-rites': {
+    by: "a line's kind",
+    lines: [{ kind: 'the Last Rites lay the dead of a battle to rest', realm: 'each realm it names but its actor' }],
+  },
+  // each hero a fight's opening fills with holy wrath: the realm of the hero the line names, found by his name among the
+  // heroes before the turn
+  'holy-wrath': byAFact('holy wrath fills a hero for the fight', (fact, _line, turn) =>
+    (turn.before.characters ?? []).flatMap((c) =>
+      c.name === fact.heroName && typeof c.player === 'number' ? [c.player] : [],
+    ),
+  ),
   'zeal-of-a-divine-realm': THE_ZEAL_LINES,
   'zeal-of-a-good-realm': THE_ZEAL_LINES,
   'zeal-of-a-druidic-realm': THE_ZEAL_LINES,

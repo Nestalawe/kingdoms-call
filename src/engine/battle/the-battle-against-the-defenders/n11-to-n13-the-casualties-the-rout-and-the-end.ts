@@ -305,6 +305,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       prov,
       armies.filter((a) => a._died),
       c.player,
+      theSetUp.theLastRites,
     ); // attacker's Elven units may escape home
 
     // They now roll unit-by-unit at the same rate a beaten player would, plus the extra no-escape
@@ -427,7 +428,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       }
     }
     const _defFallen = defenders.filter((a) => a._died);
-    if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen);
+    if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen, null, theSetUp.theLastRites);
     bloodHarvest(turnContext, c, _defFallen.length, narrative);
     ironThroneRaise(turnContext, c, _defFallen, narrative); // GRAND DESIGN — Evil
     const _defLeft = defenders.filter((a) => !a._died && !a._disbanded);
@@ -540,7 +541,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     theBattlesState._npcDefWinLost = defLost.filter(
       (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
     ).length;
-    if (defLost.length > 0) recordBattleGraves(turnContext, prov, defLost);
+    if (defLost.length > 0) recordBattleGraves(turnContext, prov, defLost, null, theSetUp.theLastRites);
     // Update guard armies if applicable
     if (defHero) defHero.armies = defSurv;
     // 2026-09-09. A guard can WIN this engagement and still lose every unit to the casualty rolls
@@ -723,10 +724,18 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       prov,
       armies.filter((a) => a._died),
       c.player,
+      theSetUp.theLastRites,
     ); // attacker's Elven units may escape home
     c.armies = c.armies.filter((a: AUnitInTheBattleAgainstTheDefenders) => !a._died && !a._disbanded);
   }
 
+  // the Last Rites (B-09e, R-303): the companies laid to rest on holy ground, the whole battle's, once
+  if (theSetUp.theLastRites.theCompaniesLaidToRest > 0)
+    narrate(narrative, {
+      kind: 'the Last Rites lay the dead of a battle to rest',
+      provName: prov.name,
+      theCompanies: theSetUp.theLastRites.theCompaniesLaidToRest,
+    });
   // Battle-magic strength reductions last only for this battle — units recover afterward.
   wipeABattlesMarksFromItsUnits([
     ...(asItsGuardReadsIt(c.armies) ?? []),

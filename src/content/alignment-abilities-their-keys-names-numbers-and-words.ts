@@ -219,6 +219,41 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // the Hounds of God (B-09e, R-299, R-300): a hero serving a Divine realm who chases or Encounters a hero of a realm it
+  // crusades against always catches him: the catch roll can't fail, and the quarry's Vanish doesn't stop him
+  // (Invisibility, a quarry who left no track, his ranks and the king's rule still do). "aHerosStanding: a realm's
+  // alignment lets its hero always catch his quarry"
+  'hounds-of-god': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
+  // the Last Rites (B-09e, R-303): every company killed in a battle in a province that was a Divine realm's consecrated
+  // ground as the battle began leaves no grave, on either side; graves already there stay. "fate: a realm's alignment
+  // lays the dead of its holy ground to rest"
+  'the-last-rites': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
+  // Holy wrath (B-09e, R-299, R-301, R-302): in every fight between a hero serving a Divine realm and a hero of a realm it
+  // crusades against (the duel before a battle too), his Melee counts levels higher, within its ceiling (R-261), and each
+  // of his melee blows does a share more harm, rounded up, before the cap at half the target's most HP (R-248); arrows
+  // are unchanged. "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe"
+  'holy-wrath': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theMeleeLevelsHigher: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'his Melee counts {N} levels higher',
+        inTheIntrosTable: 'fight its heroes at Melee +{N}',
+        inTheReportsSummary: 'his Melee counts {N} levels higher',
+        inTheJoinForm: 'fight its heroes at Melee +{N}',
+      },
+      theShareOfHarmMore: {
+        value: 25,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'each of his melee blows does {N} more harm',
+        inTheIntrosTable: 'blows {N} harder',
+        inTheReportsSummary: 'each of his melee blows does {N} more harm',
+        inTheJoinForm: 'blows {N} harder',
+      },
+    },
+  },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
   // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
@@ -624,23 +659,24 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // Divine grace (P1-19ax1): a Divine realm's slain heroes, its king included, spend a full turn in death and rise at
-  // half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d); a
-  // waiting king is not succeeded while one stays. Gated by the realm's alignment at the death, the succession and the
-  // return
+  // Divine grace (P1-19ax1, B-09e): a Divine realm's slain heroes, its king included, rise at the start of the next
+  // turn at half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d;
+  // R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
+  // death, the succession and the return
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      theFullTurnsInDeath: {
+      // the turns after the one he fell in, at whose start he rises
+      theTurnsUntilTheReturn: {
         value: 1,
-        writtenAs: 'as a word',
-        inItsCreedsSection: 'spends {N} full turn in death',
+        writtenAs: 'as the turn it lasts until',
+        inItsCreedsSection: 'returns to life at the start of {N}',
       },
       theShareOfHealthTheFallenRiseWith: {
         value: 0.5,
         writtenAs: 'as a fraction',
-        inItsCreedsSection: 'returns to life at the start of the turn after that, at {N} health',
+        inItsCreedsSection: 'at {N} health, without armies or items',
       },
     },
   },

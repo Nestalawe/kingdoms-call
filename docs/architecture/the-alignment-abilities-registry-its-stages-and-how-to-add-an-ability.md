@@ -120,12 +120,13 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: one full turn in death and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
+| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: the next turn's start and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
 | `fate`: **a realm's alignment gives its victor his choice after a battle** | Good's Victor's Choice | `theVictorsChoiceAfterABattleHeWon`, after each battle won |
 | `fate`: **a realm's alignment carries a hero struck down off the field** | Fellowship of the Table (1 HP, one magic item lost) | `handleHeroDeath`, after Battlefield Surgery's roll fails, handed whether the caller names a fight between two heroes (`aFightBetweenTwoHeroes`, R-269) and his companions' count |
+| `fate`: **a realm's alignment lays the dead of its holy ground to rest** | Divine's Last Rites | each battle's set-up (`theLastRitesOfABattleAsItBegins`); `recordBattleGraves` leaves no grave; true or false |
 
 **The graves and the undead** (P1-19ax2, `alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts`):
 
@@ -142,7 +143,7 @@ row, no number), each runner handed the alignment of the realm the hero serves (
 | `aHerosStanding`: **a realm's alignment shields its heroes from Charm** | Good's loyal hearts | `workCharm`, after the king's check: the Charm fails, with a line to the caster; the bots' `botCastPlan` picks no such lone enemy (by the creed it knows, through the valuation table); true or false |
 | `turnEnd`: **a realm's alignment keeps its unpaid heroes from deserting** | Good's loyal hearts | Early Winter, for each unpaid hero while the shortfall lasts, before his die: he stays, with a line, and draws no die; true or false |
 
-**A hero's skill as his realm's alignment raises it, and the vows' boons and bonds** (B-09b): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
+**A hero's skill as his realm's alignment raises it, the vows' boons and bonds** (B-09b), **and a crusade's heroes** (B-09e): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
 
 War without warning, a broken alliance into war (two rows each: Evil, Undead) and the risen dead's hand-over are read in
 `src/engine/rules-on-plain-values/` (the player portal shares them through `src/shared/`: the march's forecast, the
@@ -245,8 +246,8 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
-  valuation as the bots make it today, of four kinds: asked of the registry's runner (8: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (12), nothing to choose (18) and not valued yet (16: the bots'
+  valuation as the bots make it today, of four kinds: asked of the registry's runner (10: the places that ask it read the
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (27) and not valued yet (19: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (savage
   fury's and skeletal fervour's rows, the strongest counting) and, where both battles give it (a realm defending a

@@ -1,5 +1,6 @@
 // A Divine realm on crusade holds its holy ground (B-09d): Proclaim Crusade, a crusade's ×1.5, Holy defence and End
-// Crusade, which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
+// Crusade, and its heroes hunt the foe's and fight them, and the dead of its holy ground are laid to rest (B-09e: the Hounds of God, Holy wrath, the Last
+// Rites), which the matrix's games may show in few games or none (the bots crusade first against an Evil or Undead
 // realm, where Smite the Unholy's factor is the better and counts alone, R-285; they end a crusade only when they can't
 // pay it), staged so they can't miss, and required by every `npm run balance` (run.ts): the ability check
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists each as shown by this scenario, by its name.
@@ -7,13 +8,16 @@
 // The scene: two Human realms at war, realm 0 Neutral, realm 1 Divine, no discoveries. Realm 1's king proclaims a
 // crusade against realm 0 in Spring and ends it in Autumn. Realm 1 has 8 more heroes, each with 4 Veteran Heavy
 // Infantry, no items, Melee 1, Tactical 1 and the duel stance "refuse", each on a province of its realm it has
-// consecrated; beside each stands a hero of realm 0 with the same, who marches on him in Summer. No province of a pair
-// is beside another pair's, so each fight is its own.
+// consecrated; beside each stands a hero of realm 0 with the same, who marches on him in Summer. 4 more heroes of realm
+// 1, unarmed, each stand with an unarmed hero of realm 0 in a province of realm 1's, and Encounter him in Summer. No
+// province of a pair is beside another pair's, so each fight is its own.
 //
 // Why it can't miss: no die decides any of the four. The king's two orders are taken whenever the turn reads them (he
 // is Divine and the king, at war with the realm named, his treasury above the price). Every fight in Summer is a
 // defence of a consecrated province of a Divine realm against the realm it crusades against: the defender's host
-// fights at Holy defence's ×1.5 and at the crusade's ×1.5 (a Neutral realm is smitten by none), each with its line.
+// fights at Holy defence's ×1.5 and at the crusade's ×1.5 (a Neutral realm is smitten by none), each with its line;
+// every hunt in Summer is a Divine hero's of a hero of the realm crusaded against, a catch that can't fail, and a fight
+// that opens in holy wrath.
 // The staging throws if realm 1 isn't Divine, if either order is refused, or if any fight isn't fought in Summer, so a
 // change to the rules shows as "could not stage", never as luck.
 import { order, plan, type Turn } from '../../lib/scenario.ts';
@@ -40,6 +44,9 @@ export const THE_FIGURES = {
   'a-divine-realms-hosts-on-crusade': `${ABILITY_USED}a-divine-realms-hosts-on-crusade`,
   'holy-defence': `${ABILITY_USED}holy-defence`,
   'end-crusade': `${ABILITY_USED}end-crusade`,
+  'hounds-of-god': `${ABILITY_USED}hounds-of-god`,
+  'holy-wrath': `${ABILITY_USED}holy-wrath`,
+  'the-last-rites': `${ABILITY_USED}the-last-rites`,
 } as const;
 
 // The kinds of each one's lines, from the count's own rule (a scenario has only the stored GM log, whose lines keep
@@ -49,9 +56,13 @@ const THE_KINDS: Readonly<Record<keyof typeof THE_FIGURES, ReadonlySet<unknown>>
   'a-divine-realms-hosts-on-crusade': new Set(HOW['a-divine-realms-hosts-on-crusade'].lines.map((l) => l.kind)),
   'holy-defence': new Set(HOW['holy-defence'].lines.map((l) => l.kind)),
   'end-crusade': new Set(HOW['end-crusade'].takesEffectIn.map((l) => l.kind)),
+  'hounds-of-god': new Set(HOW['hounds-of-god'].lines.map((l) => l.kind)),
+  'holy-wrath': new Set([HOW['holy-wrath'].kind]),
+  'the-last-rites': new Set(HOW['the-last-rites'].lines.map((l) => l.kind)),
 };
 
 const FIGHTS = 8;
+const HUNTS = 4;
 const SUMMER = 1;
 
 /** The world as the staging reads it: each realm's alignment, treasury and holy ground too. */
@@ -67,6 +78,7 @@ interface TheWorld extends World {
 interface Staged {
   king: Hero;
   fights: { attacker: Hero; field: Province }[];
+  hunts: { hunter: Hero; quarry: Hero }[];
 }
 
 /** The staging's own checks: a battle in each fight's province in Summer, and neither of the king's orders refused. */
@@ -93,6 +105,9 @@ const scenario: Scenario = {
     { figure: THE_FIGURES['a-divine-realms-hosts-on-crusade'], in: 'every run', what: 'its hosts fight on crusade' },
     { figure: THE_FIGURES['holy-defence'], in: 'every run', what: 'its hosts defend holy ground' },
     { figure: THE_FIGURES['end-crusade'], in: 'every run', what: 'the Divine king ends the crusade' },
+    { figure: THE_FIGURES['hounds-of-god'], in: 'every run', what: 'its heroes run the foe’s heroes down' },
+    { figure: THE_FIGURES['holy-wrath'], in: 'every run', what: 'its heroes fight the foe’s in holy wrath' },
+    { figure: THE_FIGURES['the-last-rites'], in: 'every run', what: 'the dead of its holy ground leave no grave' },
   ],
   async play(sc) {
     const turn = await sc.turn<TheWorld, Staged>({
@@ -120,14 +135,14 @@ const scenario: Scenario = {
         const taken = new Set<number>();
         const pairs: [start: Province, field: Province][] = [];
         for (const p of S.world.provinces) {
-          if (pairs.length === FIGHTS) break;
+          if (pairs.length === FIGHTS + HUNTS) break;
           if (p.terrain === 'sea' || taken.has(p.id)) continue;
           const q = around(p).find((n) => n.terrain !== 'sea' && !taken.has(n.id));
           if (!q) continue;
           pairs.push([p, q]);
           for (const r of [p, q, ...around(p), ...around(q)]) taken.add(r.id);
         }
-        if (pairs.length < FIGHTS)
+        if (pairs.length < FIGHTS + HUNTS)
           throw new Error(`could not stage: only ${String(pairs.length)} pairs of land provinces apart from the rest`);
         // Everyone else unarmed: no other host can join a fight or start one.
         for (const c of S.characters) if (c.player != null) c.armies = [];
@@ -146,8 +161,8 @@ const scenario: Scenario = {
           });
           return [...own, ...copies].slice(0, n);
         };
-        const [theirs, ours] = [heroesOf(0, FIGHTS), heroesOf(1, FIGHTS)];
-        const fights = pairs.map(([start, field], i) => {
+        const [theirs, ours] = [heroesOf(0, FIGHTS + HUNTS), heroesOf(1, FIGHTS + HUNTS)];
+        const fights = pairs.slice(0, FIGHTS).map(([start, field], i) => {
           const attacker = theirs[i];
           const defender = ours[i];
           if (!attacker || !defender) throw new Error('could not stage: too few heroes');
@@ -164,7 +179,20 @@ const scenario: Scenario = {
           return { attacker, field };
         });
         defenders.consecratedProvIds = fights.map((f) => f.field.id);
-        return { king, fights };
+        const hunts = pairs.slice(FIGHTS).map(([, field], i) => {
+          const quarry = theirs[FIGHTS + i];
+          const hunter = ours[FIGHTS + i];
+          if (!quarry || !hunter) throw new Error('could not stage: too few heroes');
+          own(S, field, 1);
+          for (const h of [quarry, hunter]) {
+            place(S, h, field);
+            h.items = [];
+            h.skills = { melee: 1 };
+            h.armies = [];
+          }
+          return { hunter, quarry };
+        });
+        return { king, fights, hunts };
       },
       orders: (_S, x) => ({
         [x.king.id]: plan(
@@ -174,6 +202,9 @@ const scenario: Scenario = {
         ),
         ...Object.fromEntries(
           x.fights.map((f) => [f.attacker.id, plan(order('rest'), order('move', f.field.id))] as const),
+        ),
+        ...Object.fromEntries(
+          x.hunts.map((h) => [h.hunter.id, plan(order('rest'), order('encounter', h.quarry.id))] as const),
         ),
       }),
     });

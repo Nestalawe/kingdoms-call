@@ -4,7 +4,7 @@ import { theLineByWhichABeatenUnitHoldsItsTier } from '../rules/the-registry-of-
 import type { AUnitOfAForce } from '../rules/the-registry-of-content-effects.ts';
 import { demoteOrDisband, theMarkOfADroppedDisbandedUnitWiped } from '../army-tables.ts';
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
-import { recordBattleGraves } from '../graves.ts';
+import { recordBattleGraves, theLastRitesOfABattleAsItBegins } from '../graves.ts';
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
 import { theUnitsAsTheLineNamesThem } from './the-facts-a-battles-lines-record.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
@@ -531,6 +531,9 @@ export function resolveUnitGainInProvince(
   } else {
     const _savedDefs = prov.neutralDefenders;
     prov.neutralDefenders = [...garrison];
+    // the Last Rites of the battle, decided as it begins, before the capture breaks the ground's holiness (B-09e, R-303):
+    // the garrison overwhelmed as the province falls is laid to rest too
+    const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
     battle = combatVsNPC(turnContext, c, prov, null);
     creditBattle(turnContext, c, null, battle, prov); // breaking an enemy realm's garrison pays merit
     prov.neutralDefenders = _savedDefs;
@@ -561,8 +564,22 @@ export function resolveUnitGainInProvince(
           province: prov.id,
         });
         _overrun.forEach((a) => {
-          recordBattleGraves(turnContext, prov, [a]);
+          recordBattleGraves(turnContext, prov, [a], null, theLastRites);
         });
+        // the battle's own line has counted the companies that fell in the fighting; these are told after the overrun
+        if (theLastRites.theCompaniesLaidToRest > 0)
+          emit(turnContext, {
+            type: 'combat',
+            fact: {
+              kind: 'the Last Rites lay the dead of a battle to rest',
+              provName: prov.name,
+              theCompanies: theLastRites.theCompaniesLaidToRest,
+            },
+            audience: { actor: c.player, realms: [c.player, prov.owner].filter((x) => x != null), seen: 'battle' },
+            hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+            province: prov.id,
+          });
       }
       prov.garrisonArmies = [];
     }

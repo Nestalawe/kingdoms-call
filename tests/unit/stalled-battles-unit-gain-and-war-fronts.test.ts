@@ -15,7 +15,8 @@
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a host of a Good realm standing in its ally's province joins
-//   its defence, allies neither Good not (R-277); a leaderless neutral garrison fights on.
+//   its defence, allies neither Good not (R-277); a leaderless neutral garrison fights on. A Divine realm's garrison
+//   overwhelmed as its holy province falls leaves no grave, and a line says so (R-303, the battle stood in).
 // - warFrontThreats and flagEnemyStandoffs (properties): exactly the hosts that stand on enemy ground or beside an enemy
 //   host, and exactly the provinces where two warring realms' armed, unveiled forces stand.
 // - resolveWarFronts, staged: a host on undefended enemy ground since the turn began takes it at the end of Spring;
@@ -1143,6 +1144,31 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
     expect(told.map(wordsOf)).toContain(
       `➡️ ${c.name} (${must(b.G.players[0], 'a realm').name}) turns a newly-gathered host on ${b.X.name}, held by ${r1} — a battle is initiated.`,
     );
+  });
+  test("the Last Rites (R-303): a Divine realm's garrison overwhelmed as its holy province falls leaves no grave", () => {
+    // realm 1 (Divine) holds X, consecrated or not; its garrison of two is overwhelmed as a host gained there wins
+    const theFallOf = (holy: boolean) => {
+      const b = fresh();
+      b.G.players.forEach((pl, i) => {
+        (pl as { alignment?: string }).alignment = i === 1 ? 'Divine' : 'Neutral';
+      });
+      b.own(b.X, 1);
+      must(b.G.players[1], 'realm 1')['consecratedProvIds'] = holy ? [b.X.id] : [];
+      const theGraves: unknown[] = [];
+      b.X['battleGraves'] = theGraves;
+      b.X.garrisonArmies = units('Shieldwall Levies', 'Green', ['the Gate Watch', 'the Wall Watch']);
+      const c = hero(b, { player: 0, at: b.X, troops: 2 });
+      aBattle(true);
+      resolveUnitGainInProvince(b.tc, c, b.X, PH);
+      return {
+        graves: theGraves.length,
+        rites: b.lines().filter((l) => l.text.includes('Last Rites')).length,
+      };
+    };
+    expect({ holy: theFallOf(true), notHoly: theFallOf(false) }).toEqual({
+      holy: { graves: 0, rites: 1 },
+      notHoly: { graves: 2, rites: 0 },
+    });
   });
   test('a leaderless garrison gone though the raiser was thrown back is leaderless no longer', () => {
     const b = fresh();

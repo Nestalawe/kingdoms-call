@@ -152,8 +152,9 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     scenario: 'a-good-realm-refuses-an-evil-realms-alliance',
   },
   // B-09d: the bots crusade first against an Evil or Undead realm, where Smite the Unholy's better factor counts alone
-  // (R-285), and end a crusade only when they can't pay it; Holy defence needs a fight on holy ground. One scenario
-  // shows the four
+  // (R-285), and end a crusade only when they can't pay it; Holy defence needs a fight on holy ground, the Hounds of God
+  // and Holy wrath (B-09e) a crusader's hunt and fight, the Last Rites a company killed on holy ground. One scenario
+  // shows the seven
   'proclaim-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'end-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'a-divine-realms-hosts-on-crusade': {
@@ -161,6 +162,9 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground',
   },
   'holy-defence': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  'hounds-of-god': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  'holy-wrath': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  'the-last-rites': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:

@@ -37,6 +37,7 @@
 // commander's Archery, Naval or Tactical and Illusory Terrain) stood in H2's text; they are a file of their own beside
 // the stages (the-command-stages-builders-…, B-06bh), made in H4 once Illusory Terrain's two flags, which `_pvpCmd`
 // reads, are set. H4 calls `_pvpRow` and hands it on; H9 calls it. They draw no die.
+import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE,
@@ -120,6 +121,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   prov: ProvinceInABattle,
 ) {
   const { G } = turnContext;
+  // the Last Rites (B-09e, R-303): whether the field is holy ground whose dead leave no grave, decided as the battle begins
+  const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
   // the two heroes and the province as the body's guards read them (each read unguarded below too)
   const theAttackerAsTheGuardsReadHim = asItsGuardReadsIt(atk),
     theDefenderAsTheGuardsReadHim = asItsGuardReadsIt(def),
@@ -709,6 +712,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     atkFanMult,
     defFanMult,
     pvpFront,
+    theLastRites,
     MISSILE_A,
     atkArch,
     atkArchBonus,

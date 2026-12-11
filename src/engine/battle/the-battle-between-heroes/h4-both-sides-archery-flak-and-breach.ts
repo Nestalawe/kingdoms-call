@@ -202,12 +202,14 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
       prov,
       atkArmies.filter((a) => a._died),
       theAttackerAsTheGuardsReadHim?.player,
+      theSetUp.theLastRites,
     );
     recordBattleGraves(
       turnContext,
       prov,
       defArmies.filter((a) => a._died),
       theDefenderAsTheGuardsReadHim?.player,
+      theSetUp.theLastRites,
     ); // Elven escape per side
     _tallyLost(); // splices in place below — count the sunk before they are gone
     // (a gap in either list has thrown in the filters above, so each is a unit here)

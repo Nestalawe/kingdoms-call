@@ -9,3 +9,6 @@ A summoned elemental, an Awakened Grove's Ents and a Wild Hunt's beasts leave no
 where they came from, and nothing can raise them (no Skeletal Armies, no Harvest the Field, no Iron Throne). The
 battle's line says so. Graves already left in running games stay. Example: "The Fire Elemental is banished back to
 its plane."
+
+**Note (B-09e):** a second way a company leaves no grave: it is killed in a battle on a Divine realm's holy ground
+([R-303](R-303-every-company-killed-in-a-battle-on-holy-ground-leaves-no-grave-either-side.md)).

@@ -4,8 +4,8 @@
 // realms each holding only its seat with a living king there (P1-08k5a's `stageCase`), each case with what must be true
 // after it in game terms. The War Academy may drill each company a realm's heroes keep in its home province up a grade;
 // Physick Gardens and Royal Physicians mend the wounded; the Informant Network names one enemy captain the realm can't
-// see and the Arcane Observatory charts one province it hasn't mapped; a Divine realm's hero fallen a full turn ago
-// rises on the nearest consecrated ground it holds (spending it), or, with none, never returns; graves on the
+// see and the Arcane Observatory charts one province it hasn't mapped; a Divine realm's hero fallen in the turn just
+// resolved rises on the nearest consecrated ground it holds (spending it), or, with none, never returns; graves on the
 // battlefields rot (less on an Undead realm's ground, never under the Embalmers); the mercenary bands retire or move
 // on; the turn's flags are cleared, the save's repairs are told, stale graves of the living are purged, each realm
 // remembers the graves it can see; wandering heroes recover and may drift; the turn's orders are cleared; every
@@ -621,6 +621,7 @@ export const INFORMANT_CASES: NewTurnCase[] = [
     stage(b) {
       knows(b, 0, 'sd22');
       wanderer(b, NO_TITLE_SKILLS, { at: ring1(b, 3) });
+      creed(b, 1, 'Pagan'); // a body that stays one: no Divine return at the turn's end (B-09e)
       fallenHero(b, 1, ring1(b, 4), { killedOnTurn: b.G.turn });
       return nothing();
     },
@@ -901,7 +902,7 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'a hero fallen this turn is not yet due: he stays in his grave, and the ground keeps its consecration',
+    name: 'a hero fallen in the turn just resolved rises at the next turn’s start (B-09e, R-009), not a turn later: half his HP, on the holy ground, the ground spent',
     stage(b) {
       turnIs(b, 3);
       const d = fallenHero(b, 0, b.X, { killedOnTurn: 3 });
@@ -910,8 +911,8 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
     check(o, s) {
       return {
-        got: { alive: char(o, hero(s)).alive, grave: !!graveFor(o, hero(s)), holy: holyLeft(o), said: said(o) },
-        want: { alive: false, grave: true, holy: [there(s).id], said: [] },
+        got: { risen: risenAs(o, hero(s)), grave: !!graveFor(o, hero(s)), holy: holyLeft(o) },
+        want: { risen: { alive: true, hp: 10, armies: 0, items: 0, at: there(s).id }, grave: false, holy: [] },
       };
     },
   },
@@ -1548,6 +1549,7 @@ export const CLEAN_UP_CASES: NewTurnCase[] = [
   {
     name: 'two stale graves: each told, in the graveyard’s order',
     stage(b) {
+      creed(b, 0, 'Pagan'); // no Divine return to raise the living hero's stale grave of this turn (B-09e)
       const h1 = standing(b, 0, b.X);
       const h2 = wanderer(b, NO_TITLE_SKILLS, { at: ring1(b, 3) });
       ghostGrave(b, h2);

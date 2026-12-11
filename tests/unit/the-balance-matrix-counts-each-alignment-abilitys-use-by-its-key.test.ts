@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 70 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 73 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 66 of the 70 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(70);
+  test('one battle factor is not countable yet and three are stand-ins: 69 of the 73 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(73);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -125,6 +125,8 @@ describe('the map', () => {
         "the defender's host fights a crusade: each realm it names but its actor",
         "a realm's garrison fights a crusade: each realm it names but its actor",
       ],
+      'hounds-of-god': ['the Hounds of God run a quarry down: its actor'],
+      'the-last-rites': ['the Last Rites lay the dead of a battle to rest: each realm it names but its actor'],
       'zeal-of-a-divine-realm': zeal,
       'zeal-of-a-good-realm': zeal,
       'zeal-of-a-druidic-realm': zeal,
@@ -635,6 +637,33 @@ describe('each kind of rule', () => {
     expect(theUsesOf('the-vow-of-the-quest', aTurn({ before, lines })), "Wren's one lair").toEqual({ 4: 1 });
     // the same line for the Champion (B-09b item 9): Bram's one fight with another hero
     expect(theUsesOf('the-vow-of-the-champion', aTurn({ before, lines })), "Bram's one fight").toEqual({ 4: 1 });
+  });
+  test("by a fact: each hero a fight's opening fills with holy wrath (B-09e): his realm, found by his name; a realm of another creed's, none", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 3, alive: true, alignment: 'Divine', skills: {}, armies: [] },
+      ],
+    };
+    const aWrath = (heroName: string) =>
+      aLine({
+        kind: 'holy wrath fills a hero for the fight',
+        fact: {
+          kind: 'holy wrath fills a hero for the fight',
+          heroName,
+          foeName: 'Morvane',
+          theMeleeLevelsMore: 2,
+          theShareOfHarmMore: 25,
+        },
+      });
+    const lines = [aWrath('Aldric'), aWrath('Aldric'), aWrath('Wren')];
+    expect(
+      theUsesOf('holy-wrath', aTurn({ before, lines })),
+      "Aldric's two fights; Wren serves a Neutral realm",
+    ).toEqual({
+      0: 2,
+    });
   });
   test('by a fact: a Good commander sworn to the Banner whose host it strengthens attacking (another vow, no use)', () => {
     const before: TheWorldAsTheCountReadsIt = {

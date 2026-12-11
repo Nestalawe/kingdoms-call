@@ -804,7 +804,7 @@ export function handleHeroDeath(
     // (a pure read: whether his realm's alignment raises its fallen, Divine grace: the alignment abilities' registry)
     const theRealmRaisesItsFallen = theReturnARealmsAlignmentGivesItsFallen(pKing?.alignment) !== null;
     //a DIVINE king is not succeeded — the divine return them, exactly as their heroes
-    // (one full turn in death, then back at half HP on consecrated/wealthiest ground, without armies or items).
+    // (back at the start of the next turn, at half HP on the nearest consecrated ground, without armies or items).
     // The return needs CONSECRATED ground: with none, the king is succeeded like any other.
     if (
       pKing &&

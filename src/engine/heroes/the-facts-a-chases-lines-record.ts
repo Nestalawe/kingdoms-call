@@ -25,6 +25,8 @@ export type TheFactOfAChasesLine =
       provinceName: string | null;
     }
   | { kind: "a chaser's quarry vanishes into the shadows"; heroName: string; quarryName: string }
+  // B-09e: the Hounds of God catch a quarry of a realm the chaser's crusades against (R-300), though he Vanished
+  | { kind: 'the Hounds of God run a quarry down'; heroName: string; quarryName: string; hadHeVanished: boolean }
   | {
       kind: 'a chaser with a battle on his hands holds the chase over';
       heroName: string;
@@ -143,6 +145,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_CHASES_LINE: Readonly<
   "a chaser's quarry is beyond catching": "its event's",
   'a chaser loses the trail of a quarry who leaves no track': "its event's",
   "a chaser's quarry vanishes into the shadows": "its event's",
+  'the Hounds of God run a quarry down': "its event's",
   'a chaser with a battle on his hands holds the chase over': "its event's",
   "a chaser's horses can go no further this year": "its event's",
   'a chaser finds no road closer to his quarry': "its event's",

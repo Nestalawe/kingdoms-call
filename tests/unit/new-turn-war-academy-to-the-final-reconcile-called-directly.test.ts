@@ -597,7 +597,7 @@ describe('The new turn’s second part: what only a direct call can stage', () =
     expect([graveyard(b2).map((g) => g['id']), texts(b2)]).toEqual([[d.id], []]);
   });
 
-  test('a grave that records no turn of death counts as turn 0: due once the turn is 2', () => {
+  test('a grave that records no turn of death counts as turn 0: due once the turn moves on', () => {
     const b = fresh();
     b.G.turn = 1;
     const d = fallenHero(b, 0, b.X);
@@ -799,6 +799,7 @@ describe('The new turn’s second part: what only a direct call can stage', () =
 
   test('a hero with no place on the map gives his realm no sight; a stale grave of a hero purged leaves the others', () => {
     const b = fresh();
+    creed(b, 1, 'Pagan'); // a body that stays one: no Divine return at the turn's end (B-09e)
     const d = fallenHero(b, 1, ring1(b, 3), { killedOnTurn: b.G.turn });
     const h = standing(b, 0, ring1(b, 3));
     h.location = null as never;
@@ -1079,7 +1080,8 @@ describe('The new turn’s second part: properties', () => {
         fc.array(
           fc.record({
             realm: fc.integer({ min: 0, max: 2 }),
-            ago: fc.integer({ min: 0, max: 2 }),
+            // turns since the turn he fell in (-1: a grave of the new turn, not yet due; B-09e: due from 0)
+            ago: fc.integer({ min: -1, max: 2 }),
             at: fc.integer({ min: 0, max: 5 }),
           }),
           { minLength: 1, maxLength: 5 },
@@ -1100,7 +1102,7 @@ describe('The new turn’s second part: properties', () => {
           after(b);
           creeds.forEach((cr, pi) => {
             const risen = ds.filter((d, i) => d.alive && spec[i]?.realm === pi);
-            const due = spec.filter((x) => x.realm === pi && x.ago >= 1).length;
+            const due = spec.filter((x) => x.realm === pi && x.ago >= 0).length;
             const left = realm(b, pi)['consecratedProvIds'] as number[];
             expect(risen.length).toBe(cr === 'Divine' ? Math.min(due, must(before[pi], 'b').length) : 0);
             expect(left.length).toBe(must(before[pi], 'b').length - risen.length);
@@ -1111,7 +1113,7 @@ describe('The new turn’s second part: properties', () => {
             });
           });
           expect(ds.map((d) => [d.alive, !!graveOf(b, d)])).toEqual(ds.map((d) => [d.alive, !d.alive]));
-          expect(ds.filter((d, i) => d.alive && must(spec[i], 's').ago < 1)).toEqual([]);
+          expect(ds.filter((d, i) => d.alive && must(spec[i], 's').ago < 0)).toEqual([]);
         },
       ),
       { seed: SEED, numRuns: 150 },

@@ -536,6 +536,9 @@ test("the abilities' numbers are the ones the books state today", () => {
     'holy-defence': { theStrengthDefending: 1.5 },
     'smite-the-unholy': { theStrengthAgainstEvil: 1.5, theStrengthAgainstUndead: 1.75 },
     'a-divine-realms-hosts-on-crusade': { theStrengthOnCrusade: 1.5 },
+    'hounds-of-god': {},
+    'the-last-rites': {},
+    'holy-wrath': { theMeleeLevelsHigher: 2, theShareOfHarmMore: 25 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
@@ -573,7 +576,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'creatures-follow-without-a-druid': {},
     'monsters-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
-    'divine-grace': { theFullTurnsInDeath: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
+    'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
     'plunder-or-enslave': {
       theShareOfTheTaxPlundered: 50,

@@ -85,7 +85,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 60 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 73 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror doctrine's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
@@ -179,9 +179,9 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` alike, 64 at 15%;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die. Required: in every run;
-  - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): 8 Neutral hosts attack a Divine
-    realm's holy ground while it crusades against them; no die. Required, every run: Holy defence, the
-    crusade, its 2 orders;
+  - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds
+    holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
+    abilities its header names;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;

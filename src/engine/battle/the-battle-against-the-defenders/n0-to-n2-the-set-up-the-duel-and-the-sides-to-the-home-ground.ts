@@ -12,6 +12,7 @@
 // The battle's state, the lets its stages share (who writes each and who reads it), is written with its type in the
 // file of the first stage that writes it, n3-to-n4-the-attackers-pre-battle-magic-army-spells-archery-flak-and-breach.ts
 // (B-06ba).
+import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   KC_THE_CHANCE_EACH_UNIT_FIGHTS_A_QUALITY_TIER_HIGHER_IN_A_BATTLE,
@@ -77,6 +78,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   neutralGuardHero: HeroInABattle | null | undefined,
 ) {
   const { G } = turnContext;
+  // the Last Rites (B-09e, R-303): whether the field is holy ground whose dead leave no grave, decided as the battle begins
+  const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
   // the attacker and the province as the body's guards read them (each read unguarded below too)
   const theAttackerAsTheGuardsReadHim = asItsGuardReadsIt(c),
     theProvinceAsTheGuardsReadIt = asItsGuardReadsIt(prov);
@@ -488,5 +491,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     navalSkillAtk,
     _provCoastal,
     playerAlign,
+    theLastRites,
   };
 }

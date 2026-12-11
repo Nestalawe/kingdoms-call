@@ -12,3 +12,6 @@ foe shows only in the chance to hit, not in damage. A guardian's blow is a base 
 for 6–9.
 
 **Note:** Nothing changes: the game and the full rulebook already do this. It supersedes [R-054](R-054-melee-damage.md) and [R-077](R-077-guardian-melee.md).
+
+**Note (B-09e):** a hero in holy wrath's melee blow does 25% more, rounded up
+([R-302](R-302-holy-wraths-more-harm-is-each-melee-blows-rounded-up-before-the-half-cap.md)).
