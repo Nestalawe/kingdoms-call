@@ -397,9 +397,8 @@ function theVowThatForbidsHisSpellsIn(
 
 /** Holy wrath (B-09e, R-295, R-297, R-298), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
  *  realm's alignment fills him with wrath against the other (a hero serving a Divine realm, against a hero of a realm it
- *  crusades against) counts his Melee the levels higher, within 9 (his trained level unchanged, R-261), the Melee the
- *  fight's hit chance and blows read too (a hero trained past 5 fights at his trained level), and his melee
- *  blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The
+ *  crusades against) counts his Melee the levels higher, within 9 (his trained level unchanged, R-261: as an item's bonus, so
+ *  a hero trained past 5, who fights at his trained level, gains only above it), and his melee blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The
  *  lines that name it, in the order the fighters are handed. */
 export function eachHeroTakesUpHisHolyWrath(
   turnContext: Pick<TurnContext, 'G'>,
@@ -417,11 +416,11 @@ export function eachHeroTakesUpHisHolyWrath(
       { isTheFoesRealmOneHisRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, me.player, foe.player) },
     );
     if (theWrath === null) continue;
-    // both the Melee the sheet counts and the one the fight's hit chance and blows read (a hero trained past 5 reads
-    // his trained level there) rise, each within 9; the line says how far the fight's rose
+    // the Melee the sheet counts rises (R-261: as an item's bonus does); the fight reads the higher of it and his trained
+    // level, so a hero trained past 5 may gain less; the line says how far the Melee the fight reads rose
     const theMeleeTheFightReadsBefore = me.meleeRaw ?? me.melee;
     me.melee = pcSkillCap(me.melee + theWrath.theMeleeLevelsMore);
-    me.meleeRaw = Math.max(pcSkillCap(theMeleeTheFightReadsBefore + theWrath.theMeleeLevelsMore), me.melee);
+    me.meleeRaw = Math.max(theMeleeTheFightReadsBefore, me.melee);
     me.theFactorHisHolyWrathMultipliesHisBlowsBy = theWrath.theFactorOfHisBlows;
     lines.push({
       kind: 'holy wrath fills a hero for the fight',
