@@ -3,8 +3,8 @@
 // alone against realm 0's hero:
 // - a Druidic garrison's Creatures in forest fight at Home of the Wild's ×1.5 in the battle's rows, as its header
 //   counts them;
-// - a Divine garrison on its realm's consecrated ground rolls its creed's zeal at double the chance (50% doubled: it
-//   always does), and fights with it;
+// - a Divine garrison on its realm's consecrated ground rolls no zeal (B-09d: its creed's chance is 0, and holy
+//   ground no longer doubles it), so it never fights with it;
 // - an Undead garrison of skeletal companies fights with no skeletal fervour: that needs a commander (the maintainers'
 //   answer of 8 December 2026), and an Undead creed rolls no zeal;
 // - its realm's Sanctuary saps the attacker (×0.75);
@@ -91,7 +91,7 @@ test("a Druidic garrison's Creatures fight in forest at Home of the Wild's ×1.5
   expect(text).toContain('Home of the Wild ×1.5');
 });
 
-test("a Divine garrison on its realm's consecrated ground rolls zeal at double the chance, and fights with it", () => {
+test("a Divine garrison on its realm's consecrated ground rolls no zeal: its creed's is 0, and holy ground no longer doubles a chance (B-09d)", () => {
   const { text, narrative, field } = aBattleAgainstAGarrison(
     'plain',
     'Divine',
@@ -102,10 +102,8 @@ test("a Divine garrison on its realm's consecrated ground rolls zeal at double t
       if (realm) realm['consecratedProvIds'] = [f.id];
     },
   );
-  expect(text).toContain(
-    `On the consecrated ground of ${field.name}, the garrison fights before the altars of their gods with fanatical zeal!`,
-  );
-  expect(theForceWideModifiersOfEachSide(narrative).garrison.get('fanaticism')).toBe(1.3);
+  expect(text).not.toContain(`On the consecrated ground of ${field.name}`);
+  expect(theForceWideModifiersOfEachSide(narrative).garrison.get('fanaticism') ?? 1).toBe(1);
 });
 
 test('an Undead garrison of skeletal companies fights with no skeletal fervour: that needs a commander', () => {

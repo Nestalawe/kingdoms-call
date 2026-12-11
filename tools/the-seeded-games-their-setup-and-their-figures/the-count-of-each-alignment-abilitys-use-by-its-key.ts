@@ -188,14 +188,14 @@ function byAFact<K extends LineFact['kind']>(
 const theRealmOfALinesActor = (line: ALineAsTheCountReadsIt): readonly number[] =>
   line.actor === null ? [] : [line.actor];
 
-/** The seven zeal lines: the attacker's (a battle's, a lair's), the defender's. */
+/** The zeal lines: the attacker's (a battle's, a lair's), the defender's (the consecrated ground's own line went in
+ *  B-09d). */
 const THE_ZEAL_LINES: CountedByALinesKind = {
   by: "a line's kind",
   lines: [
     { kind: "the attacker's forces fight with fanatical zeal", realm: 'its first target' },
     { kind: "the attacker's troops fight with fanatical zeal", realm: 'its first target' },
     { kind: "the defender's forces fight with fanatical zeal", realm: 'its second target' },
-    { kind: 'the defenders fight with fanatical zeal on consecrated ground', realm: 'its second target' },
   ],
 };
 
@@ -263,6 +263,27 @@ const theCommandersWhoseTacticalTheirRealmRaises = (
   });
 };
 
+/** The White a Bless's ward counts to (workBlessProvince: 50% + 5% a level, counted to level 5). */
+const THE_LEVEL_A_BLESSS_WARD_COUNTS_TO = 5;
+/** A Bless whose ward counts its caster's White (B-09d): the caster, found by his name among the heroes before the
+ *  turn, when his trained White is one Divine's alignment skill raises and the ward counts the level more (from its
+ *  row's least level to below the ward's count of 5). */
+const theCastersWhoseWhiteTheirRealmRaises = (
+  fact: Extract<LineFact, { kind: 'a province is blessed and warded' }>,
+  _line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theRow = ALIGNMENT_ABILITIES['divine-alignment-skill'];
+  return (turn.before.characters ?? []).flatMap((c) => {
+    const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+    return c.name === fact.heroName &&
+      typeof c.player === 'number' &&
+      trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+      trained < THE_LEVEL_A_BLESSS_WARD_COUNTS_TO
+      ? [c.player]
+      : [];
+  });
+};
 /** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
@@ -287,6 +308,36 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'consecrated-ground-tax': byAFact('a realm collects its taxes', (fact, line) =>
     fact.consecratedGround > 0 ? theRealmOfALinesActor(line) : [],
   ),
+  // each recruit order that musters a company as a Veteran on the realm's consecrated ground
+  'blessed-levies': byAFact('a hero recruits companies', (fact, line) =>
+    fact.blessedLevies > 0 ? theRealmOfALinesActor(line) : [],
+  ),
+  'holy-defence': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the defender's host defends holy ground", realm: 'each realm it names but its actor' },
+      { kind: 'the defenders of a province defend holy ground', realm: 'each realm it names but its actor' },
+    ],
+  },
+  // a Divine side's line in a battle against an Evil or Undead realm's forces (the garrison's: the defenders')
+  'smite-the-unholy': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host smites the unholy", realm: 'its actor' },
+      { kind: "the defender's host smites the unholy", realm: 'each realm it names but its actor' },
+      { kind: "a realm's garrison smites the unholy", realm: 'each realm it names but its actor' },
+    ],
+  },
+  // a Divine side's line in a battle against the forces of a realm its crown crusades against, when the crusade's factor
+  // is the one that counts (R-285; the garrison's: the defenders')
+  'a-divine-realms-hosts-on-crusade': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights a crusade", realm: 'its actor' },
+      { kind: "the defender's host fights a crusade", realm: 'each realm it names but its actor' },
+      { kind: "a realm's garrison fights a crusade", realm: 'each realm it names but its actor' },
+    ],
+  },
   'zeal-of-a-divine-realm': THE_ZEAL_LINES,
   'zeal-of-a-good-realm': THE_ZEAL_LINES,
   'zeal-of-a-druidic-realm': THE_ZEAL_LINES,
@@ -294,10 +345,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'zeal-of-a-pagan-realm': THE_ZEAL_LINES,
   'zeal-of-an-evil-realm': THE_ZEAL_LINES,
   'zeal-of-an-undead-realm': THE_ZEAL_LINES,
-  'consecrated-ground-doubles-a-defenders-zeal': {
-    by: "a line's kind",
-    lines: [{ kind: 'the defenders fight with fanatical zeal on consecrated ground', realm: 'its second target' }],
-  },
   // a side's lines name both realms of the battle: an Evil realm against an Evil realm, both counted
   'savage-fury': {
     by: "a line's kind",
@@ -312,10 +359,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a side's skeletal legions fight with fanaticism under their undead king", realm: 'each realm it names' },
       { kind: "a side's skeletal legions know no fear", realm: 'each realm it names' },
     ],
-  },
-  'consecrated-ground-weakens-an-unholy-attacker': {
-    by: "a line's kind",
-    lines: [{ kind: "the consecrated ground of the province weakens the attacker's host", realm: 'its second target' }],
   },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
@@ -332,6 +375,9 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
   // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
   'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
+  // each Divine caster whose Bless's ward counts his White a level higher (B-09d): his trained level from the row's
+  // least to below the ward's count (a spell's power reads it too, but writes no level in its line)
+  'divine-alignment-skill': byAFact('a province is blessed and warded', theCastersWhoseWhiteTheirRealmRaises),
   // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
   // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose
@@ -379,10 +425,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },
-  'the-divine-blessing': {
-    by: "a line's kind",
-    lines: [{ kind: 'a province is blessed and warded', realm: 'its actor' }],
-  },
   'creatures-follow-without-a-druid': {
     by: 'a stand-in from the state',
     holds: theBeastsLedWithoutTheDruid(CREATURE_ARMIES),
@@ -410,9 +452,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: 'a Divine hero returns to life on the nearest consecrated ground', realm: 'its actor' },
     ],
   },
-  'the-divine-rest': byAFact('a hero rests and recovers', (fact, line) =>
-    fact.isDivine ? theRealmOfALinesActor(line) : [],
-  ),
   'a-pagan-victors-blood-harvest': {
     by: "a line's kind",
     // the attacker's harvest and the defender's: the line, in the battle's narrative, names both realms (a Pagan against
@@ -474,17 +513,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   consecrate: {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS.consecrate.key,
-    takesEffectIn: [{ kind: 'a king consecrates a province' }],
+    takesEffectIn: [{ kind: 'a hero consecrates a province' }],
     isRefusedIn: [
-      'only the king can consecrate ground',
       'the gods answer a consecration only from a Divine crown',
-      "the king has already given a king's order of this kind this turn",
       'only a province of the realm can be consecrated',
-      'the home marches were anointed at the coronation',
+      'the capital is where holy ground begins',
       'the province is already consecrated',
-      'two consecrated provinces may not lie side by side',
+      'holy ground grows only beside the capital or holy ground',
       'consecration flows from the White arts',
-      'the White faith can sustain no more consecrated provinces',
+      'the treasury cannot pay for a consecration',
     ],
   },
   broker: {
@@ -558,6 +595,31 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the king cannot lend his arm to a fallen hero',
       "a Lend the King's Arm order names no skill",
       'the king holds no level in the skill to lend',
+    ],
+  },
+  'proclaim-crusade': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['proclaim-crusade'].key,
+    takesEffectIn: [{ kind: 'a Divine king proclaims a crusade' }],
+    isRefusedIn: [
+      'only a Divine crown proclaims a crusade',
+      'only the king proclaims a crusade',
+      "the king has already given a king's order of this kind this turn",
+      'a crusade must name another realm',
+      'a crusade is proclaimed only against a realm at war',
+      'the realm already crusades against the foe',
+      'the treasury cannot pay for a crusade',
+    ],
+  },
+  'end-crusade': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['end-crusade'].key,
+    takesEffectIn: [{ kind: 'a Divine king ends a crusade' }],
+    isRefusedIn: [
+      'only a Divine crown ends a crusade',
+      'only the king ends a crusade',
+      "the king has already given a king's order of this kind this turn",
+      'the realm holds no crusade against the realm named',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

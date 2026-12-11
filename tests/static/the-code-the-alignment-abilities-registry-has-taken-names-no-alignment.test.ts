@@ -40,7 +40,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/orders/spells/white-magic-spells-the-cast-spell-order-works.ts',
     'workBlessProvince',
-    "P1-19av1, Bless Province's rates: the Divine blessing's yield, from its row",
+    "P1-19av1, Bless Province's rates: one yield for every creed since B-09d (the Divine blessing's row went)",
   ],
   [
     'src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts',
@@ -331,7 +331,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/spellcraft.ts',
     'botCastPlan',
-    "P1-19bb7, the bots' Bless: a hero leaves it to his king where the Divine blessing raises it, from its row",
+    "P1-19bb7, the bots' Bless: the same for every creed since B-09d (the Divine blessing's row went)",
   ],
   [
     'src/engine/bots/intel.ts',

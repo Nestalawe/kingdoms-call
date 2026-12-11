@@ -21,7 +21,7 @@
 // | `atkTact`, `defTact` | h0-to-h2 (H0; H1: a commander slain in the duel), h3 (a Curse halves it, R-162) | h0-to-h2 (H0), h5-to-h7 (H5, H7), h8-to-h10 (H9), the command stage's builders | a value, final after H3 |
 // | `atkTactBonus`, `defTactBonus` | h0-to-h2 (H0, H1: a commander slain in the duel), h3 (a Curse) | h5-to-h7 (H7), the command stage's builders | a value, final after H3 |
 // | `defBonus` | h0-to-h2 (H1: made, Siege; H2: Shield of the Realm, the realm's own ground, the commanders' items) | h5-to-h7 (H5), h8-to-h10 (H9) | a value, final after H2 |
-// | `_defFanPct` | h0-to-h2 (H2: made; Consecrate) | h0-to-h2 (H2) | the first stage's own |
+// | `_defFanPct` | h0-to-h2 (H2: made) | h0-to-h2 (H2) | the first stage's own |
 // | `pvpFront` (the front's width) | h0-to-h2 (H2: rolled), h5-to-h7 (H5: the scout's deploy) | h4 (H4), h5-to-h7 (H5, H7), h8-to-h10 (H9) | a value: H4 is handed the width rolled in H2 (nothing changes it before H5); h5-to-h7's own `let` from it, its deploy's width handed on (B-06bi), final there |
 // | `atkNav`, `defNav` | h0-to-h2 (H2: made), h3 (a Curse halves it, R-162) | h0-to-h2 (H2), the command stage's builders | a value, final after H3 |
 // | `atkOrd`, `defOrd` (the mastery orders) | h5-to-h7 (H5) | h5-to-h7 (H5), h8-to-h10 (H9) | h5-to-h7's own, then a value, final there (B-06bi) |
@@ -47,19 +47,17 @@ import {
 import { kcRng } from '../../rng.ts';
 import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
-  theAlignmentASideFightsUnder,
   theChanceOfZealARealmsAlignmentGivesASide,
-  theChanceOfZealOfADefenderOnConsecratedGround,
   theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
   theFervourOfASide,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT, UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
 import { homeFounderOf } from '../../grand-design.ts';
 import { areAllied, areEnemies } from '../../realms/relations-and-captures.ts';
-import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems } from '../../items/equipment.ts';
 import { dispFloor } from '../../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { applyWraithTouch, injectPhantoms } from '../../world/map-helpers.ts';
@@ -84,7 +82,10 @@ import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { consumeTerror } from '../evil-terror.ts';
-import { reignOfFearHere } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import {
+  isConsecrated,
+  reignOfFearHere,
+} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
@@ -490,6 +491,15 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: "the defender's host defends ground held justly", defName: defSide });
     }
+    // DIVINE — Holy defence (B-09d, R-284): a host defending a consecrated province of its own realm, against any
+    // attacker, multiplied with the position's other factors (R-258)
+    const _holyDefence = isConsecrated(theDefendersRealm, prov.id)
+      ? theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy(theDefendersRealm?.alignment)
+      : null;
+    if (_holyDefence !== null) {
+      defBonus *= _holyDefence;
+      narrate(narrative, { kind: "the defender's host defends holy ground", defName: defSide });
+    }
   }
   // GOOD — a host of a Good realm or of its ally defending the other's province, against a realm at war with both, at
   // the row's factor (B-09c2 item 11), multiplied with the position's other factors (R-258); asked of both realms'
@@ -556,7 +566,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // (2026-09-23d: "📊 X leads the defense: Tactical N" retired — the deployment line and the ladder both name it.)
 
   // Fanaticism: each side's chance of zeal its realm's alignment gives (the alignment abilities' registry, P1-19au1)
-  const atkAlign = theAlignmentASideFightsUnder(theAttackersRealm?.alignment);
   // (The Wyverns' Dread, −15% to the other side's fanaticism, was retired with the unit abilities,
   // 2026-10-11: Terror From Above now bears on the enemy's strongest front unit, in battleFaceSide.)
   const _atkFanPct = Math.max(
@@ -568,7 +577,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
         theForce: atkArmies,
       }),
   ); // fanatic discoveries
-  let _defFanPct = Math.max(
+  const _defFanPct = Math.max(
     0,
     theChanceOfZealARealmsAlignmentGivesASide(theDefendersRealm?.alignment) +
       whatARealmsDiscoveriesAddToASidesFanaticism(theDefendersRealm, {
@@ -577,12 +586,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
         theForce: defArmies,
       }),
   );
-  // DIVINE — Consecrate: defenders on consecrated ground are TWICE as likely to be seized by
-  // fanatical zeal (they fight before the altars of their gods).
-  const _consecratedHere = def.player != null && isConsecrated(theDefendersRealm, prov.id) && prov.owner === def.player;
-  if (_consecratedHere) {
-    _defFanPct = theChanceOfZealOfADefenderOnConsecratedGround({ theChance: _defFanPct });
-  }
   // Both sides roll, the attacker first, always (even at 0, and when a fervour wins).
   const atkFanatic = kcRng() < _atkFanPct;
   const defFanatic = kcRng() < _defFanPct;
@@ -638,13 +641,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     });
   if (atkFanatic && !atkSkelFanatic && !atkSkelHero)
     narrate(narrative, { kind: "the attacker's forces fight with fanatical zeal", atkName: atkSide });
-  if (defFanatic && !defSkelFanatic && !defSkelHero && _consecratedHere)
-    narrate(narrative, {
-      kind: 'the defenders fight with fanatical zeal on consecrated ground',
-      provName: prov.name,
-      defName: defSide,
-    });
-  else if (defFanatic && !defSkelFanatic && !defSkelHero)
+  if (defFanatic && !defSkelFanatic && !defSkelHero)
     narrate(narrative, { kind: "the defender's forces fight with fanatical zeal", defName: defSide });
 
   // Terrain sets the front-line width — how many units fight in the front row (the rest form a
@@ -703,8 +700,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defSide,
     atkHomeBonusP,
     defBonus,
-    atkAlign,
-    _consecratedHere,
     atkSkelFanatic,
     defSkelFanatic,
     atkSkelHero,

@@ -15,3 +15,6 @@ doesn't touch the Undead creed, which never rolls zeal, whatever its discoveries
 ([R-213](R-213-an-undead-realm-never-rolls-zeal-and-war-chants-gives-it-none.md)).
 
 In the maintainer's words: "Yes build with your recommended answers"
+
+**Note:** Built for Divine in B-09d (item 1): the Divine creed's own chance is 0, so a Divine host with Sacred Oaths is
+seized by zeal 15 times in 100, at ×1.3, and one without it never is.

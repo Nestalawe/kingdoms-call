@@ -4,7 +4,7 @@
 // the creeds only one realm a game may hold (the join form's warnings) come from the alignments' rows
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), which the turn reads too. Each phrase is
 // here, not in the page's code, so that a test can read it as the page shows it: those files start the page as they
-// load. A number written in words ("twice") stays in the words, and
+// load. A number written in words stays in the words, and
 // tests/static/the-portals-words-that-restate-an-alignment-rule-read-its-rows.test.ts holds it to its row.
 import { kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -14,15 +14,13 @@ import {
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 const THE_TAX = ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value;
-const THE_UNHOLY_ATTACKERS = ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker'];
-const THE_SHARE_WEAKER = THE_UNHOLY_ATTACKERS.theNumbers.theShareWeaker.value;
 
-/** Consecrated ground's rules in the Consecrate order's hint: its tax, its defenders' zeal, and the creeds of the
- *  invaders it weakens and by how much. */
-export const CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT = `+${String(THE_TAX)}% tax, defenders twice as likely to fight fanatically, ${THE_UNHOLY_ATTACKERS.theCreedsItActsAgainst.join('/')} invaders −${String(THE_SHARE_WEAKER)}%`;
+/** Consecrated ground's rules in the Consecrate order's hint: its tax (its defenders' doubled zeal and the unholy
+ *  invaders' −15% went in B-09d). */
+export const CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT = `+${String(THE_TAX)}% tax`;
 
-/** Consecrated ground's rules in a consecrated province's tooltip on the map, in fewer words than the hint's. */
-export const CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP = `+${String(THE_TAX)}% tax, defenders twice as fanatical, ${THE_UNHOLY_ATTACKERS.theCreedsItActsAgainst.join('/')} attackers −${String(THE_SHARE_WEAKER)}%`;
+/** Consecrated ground's rules in a consecrated province's tooltip on the map, in as few words as the hint's. */
+export const CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP = `+${String(THE_TAX)}% tax`;
 
 const WAR_WITHOUT_WARNING = [
   ALIGNMENT_ABILITIES['war-without-warning-of-an-evil-realm'].alignment,

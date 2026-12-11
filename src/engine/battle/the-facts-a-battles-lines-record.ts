@@ -241,9 +241,10 @@ export type AForceWideModifierInTheLadder =
   | 'home-ground'
   | 'fanaticism'
   | 'discoveries'
-  | 'consecrated-ground'
   | 'the-vow-of-the-banner'
   | 'a-just-war'
+  | 'smite-the-unholy'
+  | 'a-crusade'
   | 'defenders-position'
   | 'home'
   | 'duel-morale'
@@ -767,10 +768,22 @@ export type TheFactOfOneOfABattlesSentences =
       siegecraft: number;
     }
   | { kind: "the defender's host defends ground held justly"; defName: ASideOfABattle }
+  /** B-09d: Holy defence, a Divine realm's host defending its consecrated province (R-284). */
+  | { kind: "the defender's host defends holy ground"; defName: ASideOfABattle }
   /** B-09c2 item 11: a host of a Good realm or of its ally defends the other's province. */
   | { kind: "the defender's host defends its ally's ground"; defName: ASideOfABattle; provName: string }
   | { kind: "the attacker's host fights a just war"; atkName: ASideOfABattle }
   | { kind: "the defender's host fights a just war"; defName: ASideOfABattle }
+  /** B-09d: Smite the Unholy, a Divine realm's host or garrison against the forces of an Evil or Undead realm (R-290):
+   *  the foe's creed and the factor. */
+  | { kind: "the attacker's host smites the unholy"; atkName: ASideOfABattle; theFoesCreed: string; theFactor: number }
+  | { kind: "the defender's host smites the unholy"; defName: ASideOfABattle; theFoesCreed: string; theFactor: number }
+  | { kind: "a realm's garrison smites the unholy"; provName: string; theFoesCreed: string; theFactor: number }
+  /** B-09d: a crusade, a Divine realm's host or garrison against the forces of the realm it crusades against, when its
+   *  factor is the better of it and Smite's (R-285). */
+  | { kind: "the attacker's host fights a crusade"; atkName: ASideOfABattle; theFactor: number }
+  | { kind: "the defender's host fights a crusade"; defName: ASideOfABattle; theFactor: number }
+  | { kind: "a realm's garrison fights a crusade"; provName: string; theFactor: number }
   /** Fellowship of the Table (B-09c1, R-267): the companions beside a side's commander add these levels to the Tactical
    *  he fights with (his Tactical in the battle less his Tactical anywhere else). */
   | { kind: "the attacker's companions stand beside him"; atkName: ASideOfABattle; levels: number }
@@ -791,11 +804,9 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle }
   | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
-  | { kind: 'the defenders fight with fanatical zeal on consecrated ground'; provName: string; defName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
-  /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164), on its realm's consecrated
-   *  ground or not. */
-  | { kind: "a realm's garrison fights with fanatical zeal"; provName: string; onConsecratedGround: boolean }
+  /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164). */
+  | { kind: "a realm's garrison fights with fanatical zeal"; provName: string }
   | {
       kind: 'the caster casts a spell before the battle';
       casterName: string;
@@ -915,12 +926,6 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the defender unfolds a grand stratagem'; defName: ASideOfABattle }
   | { kind: "the defender's feigned retreat springs shut"; defName: ASideOfABattle }
   | { kind: 'the attacker storms ashore in a raid on the coast'; atkName: ASideOfABattle }
-  | {
-      kind: "the consecrated ground of the province weakens the attacker's host";
-      provName: string;
-      atkName: ASideOfABattle;
-      attackersAlignment: string;
-    }
   | {
       /** B-09b: the attacker's commander holds a vow whose boon strengthens the host he leads outside his realm's own
        *  land (the Vow of the Banner), by the factor given. */
@@ -1059,6 +1064,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the attacker is cut down before the lines join, and the eldest captain takes command'; cName: string }
   | { kind: "the attacker's Tactical command does not apply at sea"; cName: ASideOfABattle }
   | { kind: 'the defenders of a province defend ground held justly'; provName: string }
+  /** B-09d: Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
+  | { kind: 'the defenders of a province defend holy ground'; provName: string }
   | { kind: 'the defenders fight on home soil' }
   | {
       kind: 'the attacker casts a spell before the battle against the defenders';
@@ -1540,9 +1547,16 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker fights to win back his realm's capital": "the fight's",
   "the attacker's siegecraft wears down the defenders' fortifications": "the fight's",
   "the defender's host defends ground held justly": "the fight's",
+  "the defender's host defends holy ground": "the fight's",
   "the defender's host defends its ally's ground": "the fight's",
   "the attacker's host fights a just war": "the fight's",
   "the defender's host fights a just war": "the fight's",
+  "the attacker's host smites the unholy": "the fight's",
+  "the defender's host smites the unholy": "the fight's",
+  "a realm's garrison smites the unholy": "the fight's",
+  "the attacker's host fights a crusade": "the fight's",
+  "the defender's host fights a crusade": "the fight's",
+  "a realm's garrison fights a crusade": "the fight's",
   "the attacker's companions stand beside him": "the fight's",
   "the defender's companions stand beside him": "the fight's",
   "the defender's realm holds its own ground the harder": "the fight's",
@@ -1553,7 +1567,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's monsters are driven to savage fury": "the fight's",
   "a side's skeletal legions know no fear": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
-  'the defenders fight with fanatical zeal on consecrated ground': "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
   "a realm's garrison fights with fanatical zeal": "the fight's",
   'the caster casts a spell before the battle': "the fight's",
@@ -1591,7 +1604,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defender unfolds a grand stratagem': "the fight's",
   "the defender's feigned retreat springs shut": "the fight's",
   'the attacker storms ashore in a raid on the coast': "the fight's",
-  "the consecrated ground of the province weakens the attacker's host": "the fight's",
   "a sworn commander's vow carries his host into land not his realm's": "the fight's",
   "the battle's statistics begin": "the fight's",
   'the fortune of the battle': "the fight's",
@@ -1634,6 +1646,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker is cut down before the lines join, and the eldest captain takes command': "the fight's",
   "the attacker's Tactical command does not apply at sea": "the fight's",
   'the defenders of a province defend ground held justly': "the fight's",
+  'the defenders of a province defend holy ground': "the fight's",
   'the defenders fight on home soil': "the fight's",
   'the attacker casts a spell before the battle against the defenders': "the fight's",
   "a fireball engulfs the defenders' strongest units": "the fight's",
@@ -1771,9 +1784,16 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker fights to win back his realm's capital": 'k',
   "the attacker's siegecraft wears down the defenders' fortifications": 'd',
   "the defender's host defends ground held justly": 'k',
+  "the defender's host defends holy ground": 'k',
   "the defender's host defends its ally's ground": 'k',
   "the attacker's host fights a just war": 'k',
   "the defender's host fights a just war": 'k',
+  "the attacker's host smites the unholy": 'k',
+  "the defender's host smites the unholy": 'k',
+  "a realm's garrison smites the unholy": 'k',
+  "the attacker's host fights a crusade": 'k',
+  "the defender's host fights a crusade": 'k',
+  "a realm's garrison fights a crusade": 'k',
   "the attacker's companions stand beside him": 'k',
   "the defender's companions stand beside him": 'k',
   "the defender's realm holds its own ground the harder": 'd',
@@ -1784,7 +1804,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's monsters are driven to savage fury": 'k',
   "a side's skeletal legions know no fear": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
-  'the defenders fight with fanatical zeal on consecrated ground': 'k',
   "the defender's forces fight with fanatical zeal": 'k',
   "a realm's garrison fights with fanatical zeal": 'k',
   'the caster casts a spell before the battle': 'k',
@@ -1822,7 +1841,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defender unfolds a grand stratagem': 'd',
   "the defender's feigned retreat springs shut": 'd',
   'the attacker storms ashore in a raid on the coast': 'd',
-  "the consecrated ground of the province weakens the attacker's host": 'k',
   "a sworn commander's vow carries his host into land not his realm's": 'k',
   "the battle's statistics begin": 'd',
   'the fortune of the battle': "the fortune's: 'k', but 'd' when a side brings no strength",
@@ -1866,6 +1884,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker is cut down before the lines join, and the eldest captain takes command': 'k',
   "the attacker's Tactical command does not apply at sea": 'd',
   'the defenders of a province defend ground held justly': 'k',
+  'the defenders of a province defend holy ground': 'k',
   'the defenders fight on home soil': 'k',
   'the attacker casts a spell before the battle against the defenders': 'k',
   "a fireball engulfs the defenders' strongest units": 'd',

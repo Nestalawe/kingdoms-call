@@ -74,6 +74,11 @@ describe.each(RESEARCH_AND_PRACTICE_ORDER_CASES)('the %s order, in a whole turn'
 test('a cast refused because a practice failed spends no slot, and a later practice opens it (moved down)', () => {
   const b = board(engine, world, 0);
   plainRealms(b);
+  // each realm Neutral: the king's White is read as trained (B-09d: a Divine realm counts its casters' White a level
+  // higher, R-280)
+  b.G.players.forEach((pl) => {
+    pl['alignment'] = 'Neutral';
+  });
   const h = hero(b, { player: 0, at: b.X, king: true, skills: { melee: 2, tactical: 2, march: 1, spy: 0, white: 0 } });
   h['hpEarned'] = Math.max(0, h.maxHp - 15);
   const practiceDice = [0.999, 0];

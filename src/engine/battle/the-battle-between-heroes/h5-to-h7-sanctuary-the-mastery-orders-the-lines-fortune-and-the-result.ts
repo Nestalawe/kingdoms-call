@@ -18,10 +18,14 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
+  theFactorARealmsAlignmentSmitesItsFoeBy,
+  theLadderReasonOfASmiting,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
-  theFactorConsecratedGroundWeakensAnAttackersHostBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
-import { didTheFoeDeclareAWarOnTheRealmOrItsAlly } from '../../realms/relations-and-captures.ts';
+import {
+  didTheFoeDeclareAWarOnTheRealmOrItsAlly,
+  doesTheRealmCrusadeAgainst,
+} from '../../realms/relations-and-captures.ts';
 import { theVowAHeroHolds } from '../../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   battleDeploy,
@@ -81,8 +85,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     defSide,
     atkHomeBonusP,
     defBonus,
-    atkAlign,
-    _consecratedHere,
     atkFanMult,
     defFanMult,
     pvpTerrain,
@@ -132,18 +134,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     atkOrd *= KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE.aRaidOnTheCoastStormingAshore;
     narrate(narrative, { kind: 'the attacker storms ashore in a raid on the coast', atkName: atkSide });
   } // 2026-09-23e: only a coast attacked from the sea
-  // DIVINE — Consecrate: Undead and Evil hosts sicken on hallowed ground (−15% attacking a
-  // consecrated province; the alignment abilities' registry's runner, P1-19au2).
-  const _consecPenalty = _consecratedHere
-    ? theFactorConsecratedGroundWeakensAnAttackersHostBy({ theAttackersAlignment: atkAlign })
-    : 1;
-  if (_consecPenalty < 1)
-    narrate(narrative, {
-      kind: "the consecrated ground of the province weakens the attacker's host",
-      provName: prov.name,
-      atkName: atkSide,
-      attackersAlignment: atkAlign,
-    });
   // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
   // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
   const theVowOfTheAttacker = !atk.alive ? null : theVowAHeroHolds(atk);
@@ -167,6 +157,48 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   if (_atkJustWar !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
   const _defJustWar = theJustWarOf(def.player, atk.player);
   if (_defJustWar !== null) narrate(narrative, { kind: "the defender's host fights a just war", defName: defSide });
+  // DIVINE — Smite the Unholy (B-09d, R-290): each side's host whose realm's alignment holds it fights the harder against
+  // the forces of a realm of the creeds it smites (the alignment abilities' registry's runner: the best one),
+  // among its whole-force factors (R-258). A side of no realm has no creed.
+  const theCreedOf = (theRealm: number | null | undefined) =>
+    theRealm == null ? null : (G.players[theRealm]?.alignment ?? null);
+  // A crusade (B-09d, R-285) is in Smite's stage: against the forces of a realm its realm crusades against, while they
+  // are at war, the better of the two counts, and the line and the ladder name the one that does.
+  const theSmitingOf = (theRealm: number | null | undefined, theFoe: number | null | undefined) =>
+    theRealm == null
+      ? null
+      : theFactorARealmsAlignmentSmitesItsFoeBy(G.players[theRealm]?.alignment, {
+          theFoesAlignment: theCreedOf(theFoe),
+          isItAFoeTheRealmCrusadesAgainst: doesTheRealmCrusadeAgainst(turnContext, theRealm, theFoe),
+        });
+  const _atkSmite = theSmitingOf(atk.player, def.player);
+  if (_atkSmite?.theAbility === 'a-divine-realms-hosts-on-crusade')
+    narrate(narrative, {
+      kind: "the attacker's host fights a crusade",
+      atkName: atkSide,
+      theFactor: _atkSmite.theFactor,
+    });
+  else if (_atkSmite !== null)
+    narrate(narrative, {
+      kind: "the attacker's host smites the unholy",
+      atkName: atkSide,
+      theFoesCreed: theCreedOf(def.player) ?? '',
+      theFactor: _atkSmite.theFactor,
+    });
+  const _defSmite = theSmitingOf(def.player, atk.player);
+  if (_defSmite?.theAbility === 'a-divine-realms-hosts-on-crusade')
+    narrate(narrative, {
+      kind: "the defender's host fights a crusade",
+      defName: defSide,
+      theFactor: _defSmite.theFactor,
+    });
+  else if (_defSmite !== null)
+    narrate(narrative, {
+      kind: "the defender's host smites the unholy",
+      defName: defSide,
+      theFoesCreed: theCreedOf(atk.player) ?? '',
+      theFactor: _defSmite.theFactor,
+    });
   // Post-multiplier base strengths — every battle-level multiplier folded in, BEFORE the dice.
   // BUG FIX: the defender's Tactical bonus was applied TWICE — once per-unit inside pvpArmStr
   // (already folded into defRaw, exactly like the attacker's) and AGAIN as an explicit
@@ -179,9 +211,9 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'fanaticism', m: atkFanMult },
     { reason: 'discoveries', m: atkDiscBonus },
     { reason: 'duel-morale', m: atkMorale },
-    { reason: 'consecrated-ground', m: _consecPenalty },
     { reason: 'the-vow-of-the-banner', m: _vowFactor ?? 1 },
     { reason: 'a-just-war', m: _atkJustWar ?? 1 },
+    { reason: theLadderReasonOfASmiting(_atkSmite), m: _atkSmite?.theFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
     { reason: 'orders', m: atkOrd },
     { reason: 'home-ground', m: atkHomeBonusP },
@@ -194,6 +226,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrd },
     { reason: 'a-just-war', m: _defJustWar ?? 1 },
+    { reason: theLadderReasonOfASmiting(_defSmite), m: _defSmite?.theFactor ?? 1 },
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};
@@ -340,7 +373,6 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     defSanct,
     atkOrd,
     defOrd,
-    _consecPenalty,
     pvpFront,
     _dep,
     _facedA,

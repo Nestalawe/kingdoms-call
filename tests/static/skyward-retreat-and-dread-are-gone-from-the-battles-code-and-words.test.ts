@@ -106,6 +106,6 @@ describe("Dread is gone: Wyverns overhead no longer cut the other side's fanatic
     expect(reads('atkArmies')).toBe(1);
     expect(reads('defArmies')).toBe(1);
     expect(fanaticism).toMatch(/const _atkFanPct=[^;]*theForce:atkArmies/);
-    expect(fanaticism).toMatch(/let _defFanPct=[^;]*theForce:defArmies/);
+    expect(fanaticism).toMatch(/const _defFanPct=[^;]*theForce:defArmies/);
   });
 });

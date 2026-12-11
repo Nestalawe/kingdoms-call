@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (six since B-09c1: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (eight since B-09d: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -59,8 +59,8 @@ interface WhatEveryAlignmentAbilityGives {
 /** An ability its realms hold without an order: it acts at its stages whenever they are reached. */
 interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: 'always on';
-  /** The creeds of the foes it acts against, where the books name them (P1-19au2: the hosts consecrated ground
-   *  weakens). */
+  /** The creeds of the foes it acts against, where the books name them (R-275: the realms a Good realm never allies
+   *  with). */
   readonly theCreedsItActsAgainst?: readonly (typeof KC_ALIGNMENTS)[number][];
   /** The skill it gives a hero, by its key, where it gives one (P1-19ay1: a king's starting skill, a wanderer's). */
   readonly theSkillItGives?: (typeof KC_SKILLS)[number];
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, six since B-09c1). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, eight since B-09d). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -120,39 +120,115 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Divine realm's consecrated ground prospers: a province its consecration list holds pays a share more tax, rounded
-  // (the books give it no name: "+50% tax"; the turn's line "from consecrated ground"). Gated by the consecration list,
-  // not by the alignment: only a Divine king consecrates, so no other realm holds one
+  // Tithes (B-09d, R-289): a Divine realm's consecrated ground prospers: a province its consecration list holds pays a
+  // share more tax, rounded (the books: "+30% tax", named Tithes; the turn's line "from consecrated ground"). Its key
+  // keeps its old slug, which the balance baseline's figures are keyed by. Gated by the consecration list, not by the
+  // alignment: only a Divine realm's heroes consecrate, so no other realm holds one
   'consecrated-ground-tax': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
       theShareMoreTax: {
-        value: 50,
+        value: 30,
         writtenAs: 'as a percentage',
         inItsCreedsSection: 'Consecrated ground gives +{N} tax',
-        inTheRulebooksOrdersTable: '+{N} tax, stauncher defenders',
+        inTheRulebooksOrdersTable: '+{N} tax, and the only ground',
         inTheIntrosTable: '+{N} tax and holy ground',
         inTheReportsSummary: 'Consecrated ground yields +{N} tax',
         inTheJoinForm: 'Consecrate provinces: +{N} tax',
       },
     },
   },
+  // Blessed levies (B-09d): a company of the realm's own peoples (the discoveries' "humanoid": the four races' soldiers
+  // and winged riders; no beasts, monsters or fleets) recruited in a province its consecration list holds musters at the
+  // row's grade, not Average, and draws no die for it. "orderOutcome: a realm's alignment musters a recruit at a grade"
+  'blessed-levies': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theGrade: {
+        value: 'Veteran',
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'recruited in a consecrated province of yours muster as {N}s',
+        inTheIntrosTable: 'raised on holy ground muster as {N}s',
+        inTheReportsSummary: 'recruited in a consecrated province muster as {N}s',
+        inTheJoinForm: 'recruited on consecrated ground muster as {N}s',
+      },
+    },
+  },
+  // Holy defence (B-09d, R-284): a host or a garrison (R-164) of a Divine realm defending a province its consecration
+  // list holds fights at a factor, against any attacker, multiplied with the battle's other factors (R-258). "strength:
+  // a realm's alignment strengthens its defence of its consecrated ground"
+  'holy-defence': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theStrengthDefending: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'defending a consecrated province of yours, fight at {N}',
+        inTheIntrosTable: 'fight {N} defending holy ground',
+        inTheReportsSummary: 'defending a consecrated province of yours, fight at {N}',
+        inTheJoinForm: 'fight {N} defending holy ground',
+      },
+    },
+  },
+  // Smite the Unholy (B-09d, R-290): a host or a garrison (R-164) of a Divine realm fights at a factor against the
+  // forces of an Evil realm, and at a greater one against an Undead realm's, attacking or defending; "Evil forces" are
+  // the forces of a realm of that creed (a neutral guard has none). Among the side's whole-force factors, multiplied
+  // with the others (R-258). "strength: a realm's
+  // alignment smites its foe"
+  'smite-the-unholy': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theCreedsItActsAgainst: ['Evil', 'Undead'],
+    theNumbers: {
+      theStrengthAgainstEvil: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fight at {N} against the forces of an Evil realm',
+        inTheIntrosTable: '{N} against Evil',
+        inTheReportsSummary: 'fight at {N} against the forces of an Evil realm',
+        inTheJoinForm: '{N} against Evil',
+      },
+      theStrengthAgainstUndead: {
+        value: 1.75,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'and at {N} against an Undead realm',
+        inTheIntrosTable: '{N} against Undead',
+        inTheReportsSummary: 'and at {N} against an Undead realm',
+        inTheJoinForm: '{N} against Undead',
+      },
+    },
+  },
+  // a Divine realm on crusade (B-09d, R-285): its host or garrison (R-164) fights at a factor against the forces of a
+  // realm it crusades against (Proclaim Crusade), while they are at war, attacking or defending. In Smite the Unholy's
+  // stage: against a foe both reach only the better counts, never their product. "strength: a realm's alignment smites
+  // its foe"
+  'a-divine-realms-hosts-on-crusade': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theNumbers: {
+      theStrengthOnCrusade: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fight at {N} against the forces of the realm crusaded against',
+        inTheIntrosTable: 'your armies fight it at {N}',
+        inTheReportsSummary: 'fight at {N} against the forces of the realm crusaded against',
+        inTheJoinForm: 'your armies fight it at {N}',
+      },
+    },
+  },
   // each creed's chance of fanatical zeal: before each battle a side rolls for it, and on a success fights at the
   // strength of zeal (P1-19au1). The books state that strength once among the creeds, in the Divine entry ("zeal = your
-  // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it
+  // force fights at ×1.30"), so the Divine row holds it, and every creed's zeal (and a realm of none) fights at it. A
+  // Divine realm's own zeal is 0 (B-09d): the books write it in the creed's heading ("zeal 0%"); its discoveries' share
+  // (Sacred Oaths) is then the whole chance (R-262)
   'zeal-of-a-divine-realm': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 50,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Divine {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanatical zeal',
-        inTheJoinForm: '({N} chance your host fights fanatically)',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Divine — zeal {N}' },
       theStrengthOfZeal: {
         value: 1.3,
         writtenAs: 'as a multiplier',
@@ -229,20 +305,6 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
     },
   },
-  // a Divine realm's consecrated ground: a hero defending it, on a province his realm owns, rolls zeal at double the
-  // chance, at most certain (P1-19au1). Gated by the consecration list, not by the alignment, as the tax is; no name in
-  // the books
-  'consecrated-ground-doubles-a-defenders-zeal': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theNumbers: {
-      theTimesTheChance: {
-        value: 2,
-        writtenAs: 'as a multiple',
-        inItsCreedsSection: 'defenders there roll zeal at {N} chance',
-      },
-    },
-  },
   // an Evil realm's savage fury: a host with any Monster in it fights at a factor, no roll (P1-19au1)
   'savage-fury': {
     howItIsUsed: 'always on',
@@ -277,22 +339,6 @@ export const ALIGNMENT_ABILITIES = {
         inItsCreedsSection: 'and {N} under any other commander',
         inTheIntrosTable: 'Skeletal hosts fight {N}',
         inTheReportsSummary: '{N} (+30%) under any other commander',
-      },
-    },
-  },
-  // a Divine realm's consecrated ground weakens an Undead or Evil host attacking it: the host fights a share weaker
-  // (P1-19au2). Gated by the consecration list, as the tax is; the attacker's creed by the row's list. No name in the
-  // books (the Evil section states it too, in words no field reads)
-  'consecrated-ground-weakens-an-unholy-attacker': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theCreedsItActsAgainst: ['Undead', 'Evil'],
-    theNumbers: {
-      theShareWeaker: {
-        value: 15,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Undead and Evil hosts attacking it fight at −{N}',
-        inTheReportsSummary: 'Undead and Evil hosts attacking it fight at −{N}',
       },
     },
   },
@@ -355,6 +401,32 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: 'it counts {N} level higher, up to the usual limit of 5',
         inTheJoinForm: 'trained Tactical counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // a Divine realm's alignment skill (B-09d, R-280): as Good's, for White Magic. Every hero serving a Divine realm with
+  // at least one trained level of White counts it a level higher, as an item's bonus counts, within a school's ceiling
+  // of 9; his trained level stays, so no mastery comes of it (R-261), and a spell's required level reads his trained
+  // level. A Divine king's first White 1 counts 2 (R-280). "aHerosStanding: a realm's alignment raises the level a
+  // hero's skill counts at"
+  'divine-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Divine',
+    theSkillItRaises: 'white',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
+        inTheJoinForm: 'trained White Magic counts {N} level higher',
       },
       theLeastTrainedLevel: {
         value: 1,
@@ -524,27 +596,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Divine realm's blessing: its casters' Bless Province yields a share of the province's tax value more than other
-  // realms' (the spell's own 60%), and its king's in person more still (P1-19av1). Each is the spell's whole yield
-  // before the discoveries add theirs, `1 + 80 / 100` and `1 + 100 / 100`, exactly 1.8 and 2 as before
-  'the-divine-blessing': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theNumbers: {
-      byTheRealmsCasters: {
-        value: 80,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: "Bless Province adds {N} of a province's tax value (others 60%)",
-        inTheReportsSummary: "Bless Province adds {N} of a province's tax value rather than 60%",
-      },
-      byTheKingInPerson: {
-        value: 100,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'when the King casts it the province yields +{N}',
-        inTheReportsSummary: 'the province yields a full {N} more',
-      },
-    },
-  },
   // a Druidic realm's Creatures follow its heroes with no Druid need, as they follow a Druidic wandering hero (his own
   // creed counts: Decision G). Read by druidNeedWaivedByAlignment, in src/engine/rules-on-plain-values/ (the player
   // portal shares it), so its entry in the registry is empty (P1-19av1). The books state no number for it
@@ -591,14 +642,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'returns to life at the start of the turn after that, at {N} health',
       },
-    },
-  },
-  // a Divine realm's Rest heals more: the Rest's heal times its factor, rounded up (Medical Arts' full heal goes first)
-  'the-divine-rest': {
-    howItIsUsed: 'always on',
-    alignment: 'Divine',
-    theNumbers: {
-      theFactorOfTheHeal: { value: 1.5, writtenAs: 'as a multiplier', inItsCreedsSection: 'Rest heals {N}' },
     },
   },
   // a Pagan victor's blood harvest: gold for each enemy unit destroyed (the discoveries add theirs to it: Skull Tithe)
@@ -749,14 +792,33 @@ export const ALIGNMENT_ABILITIES = {
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
   // the six alignment orders (P1-19aw1; Call to Arms went and Swear a Vow came in B-09b, Lend the King's Arm in B-09c1),
-  // each given as an order: a Divine king consecrates a province
+  // each given as an order: a hero of a Divine realm consecrates the province he stands in (B-09d: any hero, no longer
+  // the king alone), for its price, if his White Magic counts its least level (his realm's alignment skill counted,
+  // R-280). The province must be his realm's and border the realm's founding capital while the realm holds it, or a
+  // province the realm holds consecrated; never the capital itself (R-281 to R-283). No limit, and not once a turn
   consecrate: {
-    howItIsUsed: "a king's order",
+    howItIsUsed: "a hero's order",
     alignment: 'Divine',
     key: 'consecrate',
     name: 'Consecrate',
     theOtherNamesTheTurnReads: ['consecrate province'],
-    theNumbers: {},
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'any hero of yours, {N}g',
+        inTheIntrosTable: 'for {N} gold',
+        inTheReportsSummary: 'Consecrate for {N}g',
+        inTheJoinForm: 'for {N}g each',
+      },
+      theLeastWhiteMagic: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'White Magic {N} or more',
+        inTheReportsSummary: 'White Magic {N} or more',
+        inTheJoinForm: 'White Magic {N}+',
+      },
+    },
   },
   broker: {
     howItIsUsed: "a king's order",
@@ -849,6 +911,38 @@ export const ALIGNMENT_ABILITIES = {
     key: 'lend_arm',
     name: "Lend the King's Arm",
     theOtherNamesTheTurnReads: ['lend arm'],
+    theNumbers: {},
+  },
+  // a Divine realm's Proclaim Crusade (B-09d): the king names a realm his realm is at war with (R-286). Its price, a share
+  // of the gold the realm collected at its last Early Winter, rounded up, is paid when it is proclaimed and at each
+  // Early Winter after, for each crusade (R-287); while it lasts the realm's hosts and garrisons fight that realm's
+  // forces at the factor of the row a-divine-realms-hosts-on-crusade. The king's order for its phase, once a turn (R-256)
+  'proclaim-crusade': {
+    howItIsUsed: "a king's order",
+    alignment: 'Divine',
+    key: 'proclaim_crusade',
+    name: 'Proclaim Crusade',
+    theOtherNamesTheTurnReads: ['proclaim crusade', 'crusade'],
+    theNumbers: {
+      theShareOfTheLastCollection: {
+        value: 10,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'costs {N} of the gold your realm collected',
+        inTheRulebooksOrdersTable: '{N} of the gold collected',
+        inTheIntrosTable: 'for {N} of your income',
+        inTheReportsSummary: 'costs {N} of the gold your realm collected',
+        inTheJoinForm: 'for {N} of your income each turn',
+      },
+    },
+  },
+  // a Divine realm's End Crusade (B-09d): the king names a realm his realm crusades against; the crusade ends at once,
+  // and no price is paid for it again. The king's order for its phase, once a turn (R-256)
+  'end-crusade': {
+    howItIsUsed: "a king's order",
+    alignment: 'Divine',
+    key: 'end_crusade',
+    name: 'End Crusade',
+    theOtherNamesTheTurnReads: ['end crusade'],
     theNumbers: {},
   },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
@@ -1059,6 +1153,8 @@ export const THE_ALIGNMENT_ORDERS = {
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
+  'proclaim-crusade': ALIGNMENT_ABILITIES['proclaim-crusade'],
+  'end-crusade': ALIGNMENT_ABILITIES['end-crusade'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

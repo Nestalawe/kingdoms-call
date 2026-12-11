@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 67 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 70 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and three are stand-ins: 63 of the 67 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(67);
+  test('one battle factor is not countable yet and three are stand-ins: 66 of the 70 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(70);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -105,12 +105,25 @@ describe('the map', () => {
       "the attacker's forces fight with fanatical zeal: its first target",
       "the attacker's troops fight with fanatical zeal: its first target",
       "the defender's forces fight with fanatical zeal: its second target",
-      'the defenders fight with fanatical zeal on consecrated ground: its second target',
     ];
     expect(places).toEqual({
       'a-good-realm-allies-with-no-evil-or-undead-realm': [
         "a realm's Treat for an alliance the creeds forbid is refused: each realm it names",
         'an alliance the creeds forbid ends in peace: each realm it names',
+      ],
+      'holy-defence': [
+        "the defender's host defends holy ground: each realm it names but its actor",
+        'the defenders of a province defend holy ground: each realm it names but its actor',
+      ],
+      'smite-the-unholy': [
+        "the attacker's host smites the unholy: its actor",
+        "the defender's host smites the unholy: each realm it names but its actor",
+        "a realm's garrison smites the unholy: each realm it names but its actor",
+      ],
+      'a-divine-realms-hosts-on-crusade': [
+        "the attacker's host fights a crusade: its actor",
+        "the defender's host fights a crusade: each realm it names but its actor",
+        "a realm's garrison fights a crusade: each realm it names but its actor",
       ],
       'zeal-of-a-divine-realm': zeal,
       'zeal-of-a-good-realm': zeal,
@@ -119,9 +132,6 @@ describe('the map', () => {
       'zeal-of-a-pagan-realm': zeal,
       'zeal-of-an-evil-realm': zeal,
       'zeal-of-an-undead-realm': zeal,
-      'consecrated-ground-doubles-a-defenders-zeal': [
-        'the defenders fight with fanatical zeal on consecrated ground: its second target',
-      ],
       'savage-fury': [
         "the attacker's monsters are driven to savage fury: its first target",
         "a side's monsters are driven to savage fury: each realm it names",
@@ -129,9 +139,6 @@ describe('the map', () => {
       'skeletal-fervour': [
         "a side's skeletal legions fight with fanaticism under their undead king: each realm it names",
         "a side's skeletal legions know no fear: each realm it names",
-      ],
-      'consecrated-ground-weakens-an-unholy-attacker': [
-        "the consecrated ground of the province weakens the attacker's host: its second target",
       ],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
@@ -148,7 +155,6 @@ describe('the map', () => {
       'reign-of-fear': ['the province still cowers under a reign of fear: each realm it names'],
       'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
       'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
-      'the-divine-blessing': ['a province is blessed and warded: its actor'],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
         'the blood harvest claims offerings from the fallen enemy units: each realm it names',
@@ -365,7 +371,7 @@ describe('each kind of rule', () => {
       2: 1,
     });
   });
-  test("divine grace at the return only, and the Divine rest by its fact's mark", () => {
+  test('divine grace at the return only', () => {
     const death = aLine({ kind: 'a fallen Divine monarch will rise again on holy ground', actor: 0, targets: [0] });
     const back = aLine({
       kind: 'a Divine hero returns to life on the nearest consecrated ground',
@@ -373,22 +379,12 @@ describe('each kind of rule', () => {
       targets: [0],
     });
     expect(theUsesOf('divine-grace', aTurn({ lines: [death, back] })), 'a king, once').toEqual({ 0: 1 });
-    const rest = (isDivine: boolean) =>
-      aLine({
-        kind: 'a hero rests and recovers',
-        fact: { kind: 'a hero rests and recovers', heroName: 'Aldric', healed: 6, hp: 12, maxHp: 15, isDivine },
-        actor: 0,
-        targets: [0],
-      });
-    expect(theUsesOf('the-divine-rest', aTurn({ lines: [rest(true), rest(false)] })), 'the doubled rest').toEqual({
-      0: 1,
-    });
   });
   test('an order that takes effect: each line it writes when it does, for the realm of its actor, of the alignment', () => {
     const consecrates = (actor: number, provinceName: string) =>
       aLine({
-        kind: 'a king consecrates a province',
-        fact: { kind: 'a king consecrates a province', heroName: 'Aldric', provinceName, consecrated: 2, limit: 3 },
+        kind: 'a hero consecrates a province',
+        fact: { kind: 'a hero consecrates a province', heroName: 'Aldric', provinceName, consecrated: 2, cost: 5 },
         actor,
         targets: [actor],
       });
@@ -486,6 +482,28 @@ describe('each kind of rule', () => {
         targets: [3],
       });
     expect(theUsesOf('neutral-trade', aTurn({ lines: [tax(2), tax(0)] })), 'a turn with trade').toEqual({ 3: 1 });
+    // B-09d's Blessed levies: each recruit order that musters a company as a Veteran on consecrated ground
+    const recruit = (blessedLevies: number) =>
+      aLine({
+        kind: 'a hero recruits companies',
+        fact: {
+          kind: 'a hero recruits companies',
+          heroName: 'Osric',
+          recruited: [{ count: 1, type: 'Shieldwall Levies' }],
+          provinceName: 'Thornmere',
+          destination: null,
+          autoGarrisoned: 0,
+          blessedLevies,
+          cost: 2,
+          treasury: 18,
+          blocked: [],
+        },
+        actor: 0,
+        targets: [0],
+      });
+    expect(theUsesOf('blessed-levies', aTurn({ lines: [recruit(1), recruit(0)] })), 'one blessed muster').toEqual({
+      0: 1,
+    });
   });
   test("a fact by the hero's own alignment: an Undead hero of an Evil realm in a duel", () => {
     const duel = aLine({
@@ -564,6 +582,33 @@ describe('each kind of rule', () => {
       });
     const lines = [aForce('Wren', 3), aForce('Bram', 0), aForce('Tamsin', 5), aForce('Osric', 4), aForce('Wren', null)];
     expect(theUsesOf('good-alignment-skill', aTurn({ before, lines })), "Wren's one battle").toEqual({ 4: 1 });
+  });
+  test("by a fact (B-09d): a Divine realm's caster whose White a Bless's ward counts a level higher", () => {
+    const before: TheWorldAsTheCountReadsIt = {
+      ...WORLD,
+      characters: [
+        ...(WORLD.characters ?? []),
+        { id: 15, name: 'Wren', player: 0, alive: true, alignment: 'Good', skills: { white: 2 }, armies: [] },
+        { id: 16, name: 'Bram', player: 0, alive: true, alignment: 'Divine', skills: { white: 0 }, armies: [] },
+        { id: 17, name: 'Tamsin', player: 0, alive: true, alignment: 'Divine', skills: { white: 5 }, armies: [] },
+        { id: 18, name: 'Osric', player: 3, alive: true, alignment: 'Divine', skills: { white: 2 }, armies: [] },
+      ],
+    };
+    const aBless = (heroName: string, actor: number) =>
+      aLine({
+        kind: 'a province is blessed and warded',
+        fact: {
+          kind: 'a province is blessed and warded',
+          heroName,
+          provinceName: 'Ashford',
+          blessedMultiplier: 1.6,
+          wardChance: 65,
+        },
+        actor,
+        targets: [actor],
+      });
+    const lines = [aBless('Wren', 0), aBless('Bram', 0), aBless('Tamsin', 0), aBless('Osric', 3)];
+    expect(theUsesOf('divine-alignment-skill', aTurn({ before, lines })), "Wren's one Bless").toEqual({ 0: 1 });
   });
   test('by a fact: a Good hero sworn to the Quest whose vow lifts his skills at a lair, or to the Champion against a hero (another vow, or another realm, no use)', () => {
     const before: TheWorldAsTheCountReadsIt = {
@@ -678,6 +723,7 @@ describe('each kind of rule', () => {
           spellLevel: 3,
           trainedLevel,
           byAnItem: false,
+          raisedByHisRealmsAlignment: null,
           chance: 60,
           roll: 20,
         },
@@ -763,11 +809,11 @@ const A_REALM_OF_EACH_ORDER = {
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
 const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
   consecrate: {
-    kind: 'a king consecrates a province',
+    kind: 'a hero consecrates a province',
     heroName: 'Aldric',
     provinceName: 'Thornmere',
     consecrated: 2,
-    limit: 3,
+    cost: 5,
   },
   broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
   'harvest-the-field': {
@@ -806,39 +852,16 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
   },
 };
 const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
-  ['consecrate', { kind: 'only the king can consecrate ground', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the gods answer a consecration only from a Divine crown', heroName: 'Aldric' }],
-  [
-    'consecrate',
-    {
-      kind: "the king has already given a king's order of this kind this turn",
-      heroName: 'Aldric',
-      orderName: 'Consecrate',
-    },
-  ],
   ['consecrate', { kind: 'only a province of the realm can be consecrated', heroName: 'Aldric' }],
-  ['consecrate', { kind: 'the home marches were anointed at the coronation', heroName: 'Aldric' }],
+  ['consecrate', { kind: 'the capital is where holy ground begins', heroName: 'Aldric', provinceName: 'Thornmere' }],
   ['consecrate', { kind: 'the province is already consecrated', provinceName: 'Thornmere' }],
   [
     'consecrate',
-    {
-      kind: 'two consecrated provinces may not lie side by side',
-      heroName: 'Aldric',
-      provinceName: 'Thornmere',
-      neighbourName: 'Ashfen',
-    },
+    { kind: 'holy ground grows only beside the capital or holy ground', heroName: 'Aldric', provinceName: 'Thornmere' },
   ],
-  ['consecrate', { kind: 'consecration flows from the White arts', heroName: 'Aldric' }],
-  [
-    'consecrate',
-    {
-      kind: 'the White faith can sustain no more consecrated provinces',
-      heroName: 'Aldric',
-      limit: 1,
-      consecratedNames: ['Ashfen'],
-      provinceName: 'Thornmere',
-    },
-  ],
+  ['consecrate', { kind: 'consecration flows from the White arts', heroName: 'Aldric', theLeast: 2 }],
+  ['consecrate', { kind: 'the treasury cannot pay for a consecration', heroName: 'Aldric', cost: 5 }],
   ['broker', { kind: 'only a Neutral crown keeps brokers', heroName: 'Corran' }],
   ['broker', { kind: "only the king commands the realm's brokers", heroName: 'Corran' }],
   [

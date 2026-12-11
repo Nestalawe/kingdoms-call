@@ -27,30 +27,26 @@ import { theWordsOfABattlesLine } from '../../src/views/prose/the-words-of-a-bat
 
 const ALDRIC = { heroName: 'Aldric', leaderless: false };
 
-test("Bless Province's hint: the Divine blessing's creed and its yields, by the realm's casters and the king", () => {
+test("Bless Province's hint: one yield for every creed since the Divine blessing went (B-09d)", () => {
   expect(SPELL_HINTS['Bless Province']).toBe(
-    'Target: a province you’re in or adjacent to. +60% tax base at collection this turn (+80% for Divine realms; +100% when the Divine KING casts it). The ground is also warded — 50% + 5% per White level (counted to 5, so 50–75%) to turn aside each enemy Flood, Earthquake, Plague or Part Sea cast here this turn. One Bless per province — does not stack.',
+    'Target: a province you’re in or adjacent to. +60% tax base at collection this turn. The ground is also warded — 50% + 5% per White level (counted to 5, so 50–75%) to turn aside each enemy Flood, Earthquake, Plague or Part Sea cast here this turn. One Bless per province — does not stack.',
   );
 });
 
-test("consecrated ground's tax, the attackers' creeds and their cut: in the Consecrate hint, the map's tooltip and a consecration's line", () => {
-  expect(CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT, 'the Consecrate hint').toBe(
-    '+50% tax, defenders twice as likely to fight fanatically, Undead/Evil invaders −15%',
-  );
-  expect(CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP, "the map's tooltip").toBe(
-    '+50% tax, defenders twice as fanatical, Undead/Evil attackers −15%',
-  );
+test("consecrated ground's tax (its zeal and its cut on an attacker went in B-09d): in the Consecrate hint, the map's tooltip and a consecration's line", () => {
+  expect(CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT, 'the Consecrate hint').toBe('+30% tax');
+  expect(CONSECRATED_GROUND_IN_THE_MAPS_TOOLTIP, "the map's tooltip").toBe('+30% tax');
   expect(
     theWordsOfTheRealmWorksOrdersLine({
-      kind: 'a king consecrates a province',
+      kind: 'a hero consecrates a province',
       heroName: 'Aldric',
       provinceName: 'Highmoor',
       consecrated: 1,
-      limit: 2,
+      cost: 5,
     }),
     "a consecration's line",
   ).toBe(
-    '✨ Aldric consecrates Highmoor! Holy ground: +50% tax, defenders twice as likely to fight with fanatical zeal, Undead and Evil invaders fight at −15%, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (1/2 consecrated — set by your White skill; a consecrated province that is captured frees a slot.)',
+    '✨ Aldric consecrates Highmoor for 5g! Holy ground: +30% tax (Tithes), and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (1 consecrated; holy ground may now grow beside it too.)',
   );
 });
 

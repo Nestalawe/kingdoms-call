@@ -20,7 +20,7 @@ import {
   theShareOfAProvinceAMarchIntoItMaps,
   theShareOfAProvinceAnExploreOrderMaps,
   theSpellCostsItsCasterNoCastingSlot,
-  whyAKingMayNotConsecrateAProvince,
+  whyAHeroMayNotConsecrateAProvince,
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
   theAlignmentARealmReadsAs,
@@ -196,7 +196,7 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
   readonly kingdom?:
     | (NonNullable<TheReportAsTheMapDrawsIt['kingdom']> & {
         readonly homeProvinceId?: number | null | undefined;
-        readonly theConsecrationsItsKingMayHold?: number | null | undefined;
+        readonly crusades?: readonly { readonly against: number; readonly since: number }[] | null | undefined;
         readonly theTurnsAWildHuntServesBeyondThisOne?: number | null | undefined;
         readonly itsGrandCathedralStands?: unknown;
       })
@@ -1269,61 +1269,54 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     case 'Consecrate': {
       if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theAlignmentOrdersRow('Consecrate'), report.kingdom?.alignment))
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Divine realms may consecrate" disabled>`;
-      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theAlignmentOrdersRow('Consecrate'), c.isKing))
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="King only" disabled>`;
       const loc = predictedLocation(c.id, ph);
       const wmP = report.worldMeta?.provinces ?? [];
       const curP = loc ? wmP.find((p) => p.id === loc.id) : null;
       const ownedHere = curP?.tier === 'owned';
-      // the turn's six checks (whyAKingMayNotConsecrateAProvince, plan P1-11e25, R-131), on the report's facts: the
-      // realm's home (its founding capital, held or lost) and the consecrations its king may hold (his trained White
-      // and Holy Sites' one more), as the turn counts them; a report older than those fields knows the home only while
-      // the realm holds it (its crown marker) and reads his trained White
+      // the turn's checks (whyAHeroMayNotConsecrateAProvince, B-09d; R-131), on the report's facts: the realm's capital
+      // (its founding capital, while the map shows it the realm's own: R-283), its own consecrated provinces, his White
+      // Magic as the report counts it (his items and his realm's alignment skill: effSkillP), and the treasury as the
+      // turn begins (the form can't know what the phases before spend: a forecast limit, R-134). A report older than
+      // the home's field knows the capital only by its crown marker while the realm holds it.
       const homeId =
         report.kingdom?.homeProvinceId ?? wmP.find((p) => p.tier === 'owned' && p.isHomeCapitalOfOwner)?.id ?? null;
-      // Only YOUR OWN consecrated provinces bear on the placement rules (adjacency ban + the limit). Enemy holy ground
-      // is visible on the map too, so it must be excluded here or it would wrongly block your placements / inflate
-      // your consecrated count.
+      const theCapital = homeId != null && wmP.find((p) => p.id === homeId)?.tier === 'owned' ? homeId : null;
+      // Only YOUR OWN consecrated provinces grow holy ground. Enemy holy ground is visible on the map too, so it must be
+      // excluded here or it would wrongly allow your placements.
       const consecIds = wmP.filter((p) => p.consecrated && p.tier === 'owned').map((p) => p.id);
       const nbrs = theNumbersAmong(curP?.neighbors ?? []);
       const theAnswer = loc
-        ? whyAKingMayNotConsecrateAProvince({
+        ? whyAHeroMayNotConsecrateAProvince({
             theProvinceId: theIdOrNoProvince(loc.id),
             itIsHisRealms: ownedHere,
-            theHomeMarches: () => ({
-              theHomeId: homeId,
-              theProvincesBesideIt: theNumbersAmong(
-                (homeId != null ? wmP.find((p) => p.id === homeId)?.neighbors : undefined) ?? [],
-              ),
-            }),
+            theCapital: () => theCapital,
             theConsecrated: () => consecIds,
             theProvincesBesideIt: () => nbrs,
-            theConsecrationsHeMayHold: () => report.kingdom?.theConsecrationsItsKingMayHold ?? rawSkillLvl(c, 'white'),
+            hisWhiteAsItCounts: () => effSkillP(c, 'white'),
+            theTreasury: () => report.kingdom?.gold ?? Infinity,
           })
         : null;
-      const limit = theAnswer && 'theLimit' in theAnswer ? theAnswer.theLimit : 0;
+      const thePrice = theRowsNumber(theAlignmentOrdersRow('Consecrate'), 'thePrice'); // its row's
+      const theLeast = theRowsNumber(theAlignmentOrdersRow('Consecrate'), 'theLeastWhiteMagic');
       let warn = '';
       if (!loc || !theAnswer) warn = 'Province unknown this phase.';
       else if (theAnswer.refused === 'it is not a province of his realm')
         warn = `${String(loc.name)} is not yours this phase — you may only consecrate land you hold.`;
-      else if (theAnswer.refused === 'it lies in the home marches')
-        warn =
-          loc.id === homeId
-            ? `${String(loc.name)} is your home province — already anointed at the coronation. Carry the light outward.`
-            : `${String(loc.name)} borders your home province — the crown's hearth already shelters it. Consecrate ground beyond the home marches.`;
+      else if (theAnswer.refused === 'it is the capital')
+        warn = `${String(loc.name)} is your capital, where holy ground begins — consecrate a province beside it.`;
       else if (theAnswer.refused === 'it is consecrated already') warn = `${String(loc.name)} is already consecrated.`;
-      else if (theAnswer.refused === 'a consecrated province lies beside it')
-        warn = `${String(loc.name)} borders one of your consecrated provinces — two may not lie side by side. Choose ground set apart.`;
-      else if (theAnswer.refused === 'he knows no White')
-        warn = `Consecration flows from the White arts — learn White magic before you can sanctify ground.`;
-      else if (theAnswer.refused === 'he holds as many as he may')
-        warn = `You already hold ${String(consecIds.length)}/${String(limit)} consecrated province${limit !== 1 ? 's' : ''} (the most your king may hold). One must be lost or captured first, or raise White to hold more.`;
-      const okMsg = `Consecrates ${loc ? String(loc.name) : 'current province'} — holy ground (${String(consecIds.length)}/${String(limit)} held).`;
+      else if (theAnswer.refused === 'it borders neither the capital nor holy ground')
+        warn = `${String(loc.name)} borders neither your capital nor your consecrated ground — holy ground grows one province at a time.`;
+      else if (theAnswer.refused === 'his White Magic is too low')
+        warn = `Consecration flows from the White arts — a hero must count White Magic ${String(theAnswer.theLeast)} or more.`;
+      else if (theAnswer.refused === 'the treasury cannot pay')
+        warn = `The treasury holds ${String(report.kingdom?.gold ?? 0)}g; a consecration costs ${String(theAnswer.thePrice)}g.`;
+      const okMsg = `Consecrates ${loc ? String(loc.name) : 'current province'} for ${String(thePrice)}g — holy ground (${String(consecIds.length)} held).`;
       const inputBox = warn
         ? kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="⚠ ${warn}" readonly style="border-color:var(--crimson);color:var(--crimson)">`
         : kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${okMsg}" readonly>`;
       return kcHtml`${inputBox}
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sanctifies the province ${c.name} stands in: ${CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT}. Your fallen characters can ONLY be restored on consecrated ground — they rise in the nearest consecrated province, which then loses its consecration. Rules: it must be a province you own; <strong>not</strong> your home province or any province next to it; and <strong>no two consecrated provinces may be adjacent</strong>. You may hold up to your king's trained <strong>White skill level</strong> at once (one more with Holy Sites, from White 3); a consecrated province that is captured loses its consecration at once and frees a slot (an Undead conqueror's units each gain an experience level for the sacrilege; an Evil conqueror's have a 50% chance; other realms gain nothing).</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sanctifies the province ${c.name} stands in, for ${String(thePrice)}g: ${CONSECRATED_GROUND_IN_THE_CONSECRATE_HINT}. Your fallen characters can ONLY be restored on consecrated ground — they rise in the nearest consecrated province, which then loses its consecration. Rules: any hero of yours whose White Magic counts <strong>${String(theLeast)} or more</strong> may consecrate; it must be a province you own that borders your <strong>capital</strong> (while you hold it) or a province you have <strong>already consecrated</strong>, never the capital itself. There is no limit. A consecrated province that changes hands loses its consecration at once (an Undead conqueror's units each gain an experience level for the sacrilege; an Evil conqueror's have a 50% chance; other realms gain nothing).</div>`;
     }
     // ── NEUTRAL: BROKER ──
     case 'Broker': {
@@ -1418,6 +1411,33 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`<select id="po-target-${c.id}-${ph}">${heroOpts}</select>
         <select id="po-extra-${c.id}-${ph}" style="margin-top:4px">${skillOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Free, but it is your king's order this phase, and he gives it once a turn. From this phase to the turn's end the hero counts your king's trained level in the skill in place of his own, even if his own is higher, and your king counts none. Neither learns or loses a level, so it opens no mastery.</div>`;
+    }
+    // ── DIVINE: PROCLAIM CRUSADE and END CRUSADE (B-09d; R-285 to R-287) ── the king names a realm: one his realm is at
+    // war with and doesn't crusade against yet, for its price (the report's, as the turn takes it); or one it crusades
+    // against, to end it
+    case 'Proclaim Crusade':
+    case 'End Crusade': {
+      const proclaiming = action === 'Proclaim Crusade';
+      const theOrder = ALIGNMENT_ABILITIES[proclaiming ? 'proclaim-crusade' : 'end-crusade'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm proclaims or ends a crusade" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING proclaims or ends a crusade" disabled>`;
+      const theCrusades = report.kingdom?.crusades ?? [];
+      const known = report.diplomacy?.known ?? [];
+      const theRealms = proclaiming
+        ? known.filter((k) => k.relation === 'enemy' && !theCrusades.some((x) => x.against === k.index))
+        : known.filter((k) => theCrusades.some((x) => x.against === k.index));
+      if (!theRealms.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${proclaiming ? 'No realm at war with yours to crusade against' : 'Your realm crusades against no realm'}" disabled>`;
+      const thePrice = report.orderPrices?.crusade ?? 0;
+      const theFactor = ALIGNMENT_ABILITIES['a-divine-realms-hosts-on-crusade'].theNumbers.theStrengthOnCrusade.value;
+      const opts = theRealms.map(
+        (k) =>
+          kcHtml`<option value="${k.index}" ${isTheSavedChoice(target, k.index) ? 'selected' : ''}>${k.name ?? 'A realm'}</option>`,
+      );
+      return kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${proclaiming ? `${String(thePrice)}g now, and its price again at each Early Winter while it lasts (each crusade paid apart). Your armies fight the realm's forces at ×${String(theFactor)} while it lasts and you are at war (against an Evil or Undead realm, only the better of this and Smite the Unholy counts). A province your hero takes from that realm is holy ground at once, free. It ends by itself at the next Early Winter once the war has ended in peace or alliance or the realm has fallen, and at an Early Winter your treasury can't pay it.` : 'The crusade ends at once, and is paid for no more.'} It is your king's order this phase, and he gives it once a turn.</div>`;
     }
     case 'Perform Rite': {
       // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their

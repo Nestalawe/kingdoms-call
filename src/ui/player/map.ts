@@ -783,8 +783,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     }
 
     // DIVINE — Consecrate: a ✨ at the TOP-RIGHT marks the realm's holy ground so the player can
-    // confirm at a glance that the blessing is active (+50% tax, doubly-fanatical defenders, −15%
-    // to Undead/Evil attackers, and resurrection anchor all key off this province).
+    // confirm at a glance that the blessing is active (Tithes' +30% tax and the resurrection anchor key off this
+    // province).
     if (pd.consecrated) {
       const ctxt = document.createElementNS(svgNS, 'text');
       ctxt.setAttribute('x', String(x + HS * 0.42));

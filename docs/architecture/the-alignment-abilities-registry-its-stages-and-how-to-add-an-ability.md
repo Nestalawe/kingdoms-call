@@ -21,9 +21,9 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   and its paragraph on gold, the intro's table, the report's summary, the join form). An effect reads its numbers from
   its row, and keeps the sum as the code wrote it: the trade's 20 divides the income by `100 / 20`, exactly 5, as
   `income / 5` did (`income * 0.2` would drift by a gold).
-- **A row's key** is unique against the discoveries' names and their effects' slugs (ad04 is "Tithes", so no key may be
-  `'tithes'`). The six alignment orders (`consecrate`, `broker`, `harvest-the-field`, `perform-rite`, `swear-a-vow`,
-  `lend-the-kings-arm`)
+- **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
+  discovery's name). The eight alignment orders (`consecrate`, `broker`, `harvest-the-field`, `perform-rite`, `swear-a-vow`,
+  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`)
   are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
   one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
@@ -49,11 +49,12 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
 - `turnEnd`'s **a realm's alignment adds to its tax** (the Neutral trade; `neutralTradeGold`, which Early Winter's
   collection and the report's forecast ask, both with the provinces' income after their own tax, the discoveries'
   and the Wonder's). It is handed the income, and returns the gold. The runner adds them.
-- `turnEnd`'s **a realm's consecrated ground raises a province's tax** (P1-19at2; Divine's +50%, a row with no name:
-  the books never name it, and its key must not read as discovery ad04's "Tithes"). Early Winter's collection and the
+- `turnEnd`'s **a realm's consecrated ground raises a province's tax** (P1-19at2; Divine's Tithes, +30%: R-289. Its
+  key stays `consecrated-ground-tax`, the slug the balance baseline's figures are keyed by; discovery ad04, once
+  "Tithes", is "Parish Dues"). Early Winter's collection and the
   report's forecast ask it for a province the realm's consecration list holds (`isConsecrated`, as before), after Bless,
   an earthquake and Sabotage, and before Enslave and the discoveries. It is handed the tax so far and returns the new
-  tax, `Math.round(t * (1 + 50 / 100))`, exactly today's `Math.round(t * 1.5)`; the caller notes the uplift.
+  tax, `Math.round(t * (1 + 30 / 100))`; the caller notes the uplift.
 - **Shield of the Realm**'s `turnEnd` **a realm's alignment cuts the wage of a company on its own ground**: Early
   Winter asks it for each company in a province the realm owns, after the Druid's half, handing on the half golds (the
   forecast, `botUpkeep` and the portal ask the same). Its `movementCost` **a realm's alignment lengthens a Defend's
@@ -64,8 +65,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
-| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Divine 50% to Good and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it |
-| **consecrated ground stirs a defender's zeal** | the doubling (Divine; no name in the books) | the chance so far, after the discoveries' share; `Math.min(1, chance × 2)`. Only `combatVsChar`, for a defender on his realm's consecrated province: handed no alignment |
+| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Evil 25% to Divine, Good and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it |
 | **a realm's alignment stirs a side's fervour** | skeletal fervour (Undead: ×1.5 under the king, ×1.3 under another), savage fury (Evil: ×1.25 with a Monster) | whether zeal seized the side, its king, its force; the strongest of 1, zeal's ×1.3 (the Divine row's) and each fervour that stirs, and the abilities that stirred (the lines name them) |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
@@ -75,10 +75,11 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `strength`: **consecrated ground weakens an attacker's host** | Divine's −15% (the creeds it strikes: its row's list) | both battles, for a province its owner consecrated, handed the attacker's alignment as a fact; the factor among the force's factors, `(100 − 15) / 100` |
 | `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Shield of the Realm | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` the row's ×1.5 (R-258: they multiply) |
 | `strength`: **a realm's alignment strengthens a unit in the wild** | Druidic's Home of the Wild | `armStr`, after the unit's abilities, the realm's or the commander's creed; one rounded step (×1.5) |
 | `strength`: **a realm's alignment strengthens a unit by its reign of fear** | Evil's Reign of Fear | `armStr`, after Terror, for an attacker on ground its Terror grips: its own rounded step; both battles' lines ask it of each unit |
+| `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
+| `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
 | `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
 
 **Prices and the scholars** (P1-19av1, `alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts`):
@@ -86,8 +87,8 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | Stage (`orderOutcome`) | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | **a realm's alignment cuts a mercenary band's price** | Neutral's 2g off | the Recruit Armies hire and the report's price, before the discoveries' and under the 1g floor; the gold, added |
-| **a realm's alignment raises a Bless's yield** | Divine's blessing | `workBlessProvince`; the whole yield, `1 + 100 / 100` by the king, `1 + 80 / 100` by another (exactly 2 and 1.8), or null for the spell's own 1.6; the discoveries are added after it. The line's "by a Divine realm" is "not null" |
 | **a realm's alignment adds to research** | Neutral's scholars | the Research order and the report's odds, after the Sage level's own points; the level × 5 |
+| **a realm's alignment musters a recruit at a grade** | Divine's Blessed levies (B-09d) | the Recruit Armies order, for each company, before the Druidic Wonder and the discoveries' roll: Veteran for a humanoid company on the realm's consecrated ground, with no die; or null |
 
 **The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
 in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it
@@ -106,7 +107,7 @@ of the registry: each alignment order's checks of the hero's king and creed are 
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
-| **who may give an alignment order** | the six orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Consecrate the king, then the creed; Broker and Lend the King's Arm the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
+| **who may give an alignment order** | the eight orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm and the crusade's two the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
 | **a sworn hero's bond forbids an order** | Swear a Vow | `processOrder`, before a sworn hero's order: the vow whose bond (`THE_BONDS_OF_THE_VOWS`) forbids it, or null; then the order comes to nothing, with a line |
 
 The runner is handed the order's row (`THE_ALIGNMENT_ORDERS.consecrate`), so the resolvers name no order's key. A hero
@@ -120,7 +121,6 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: one full turn in death and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
-| `orderOutcome`: **a realm's alignment raises a rest's heal** | the Divine Rest | `resolveRestOrder`, when Medical Arts doesn't heal in full; `Math.ceil(heal × 1.5)`, and whether the Rest's line calls it divine (`isDivine`: that raise's own, not any raise) |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment conquers by a doctrine** | Evil's plunder or enslave | `applyEvilConquest` (11 sites): `50 / 100` of the tax, a Green unit, this turn and the next 3; both battles' Terror after a decisive victory ask whether it gives one |
@@ -227,8 +227,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   one by its key when it reads it.
 - **The bots** read the rows' numbers and a realm of none's constant. Their creed orders ask each order's row for the
   realm's creed (`aRealmOfThisCreedMayGiveTheAlignmentOrder`: the signature order, Consecrate's and Perform Rite's
-  checks), their hand-overs ask `theRisenDeadFollowAHandOverTo`, and a hero leaves the Bless to his king where
-  `theYieldOfABlessARealmsAlignmentGives` raises the king's (P1-19bb7), each with the bot's own conditions and numbers;
+  checks), and their hand-overs ask `theRisenDeadFollowAHandOverTo` (P1-19bb7), each with the bot's own conditions and numbers;
   where a bot's copy differs from the rule it keeps the bot's figure, with a `KD-` row. What a creed's ability is
   worth to a bot is [the bots' worth of an alignment ability](#the-bots-worth-of-an-alignment-ability). Their tuning's
   overlays (`botTuning`) ask the runners of Divine grace, the conquest doctrine and the Blood Harvest, one overlay at
@@ -267,7 +266,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 ## The tests
 
 - `tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts`: each effect once in its
-  stage's order; each row's alignment one, its key no discovery's name or slug, and the six orders' keys rows given
+  stage's order; each row's alignment one, its key no discovery's name or slug, and the eight orders' keys rows given
   as an order, each with its `orderValidity` stages; the runners' sums
   (the trade's against `neutralTradeGold` and the consecrated tax's, over 301 values; zeal's chance by creed, the
   doubling, the fervours, the other battle factors', the prices', the scholars' and the Druid waiver's; who may give

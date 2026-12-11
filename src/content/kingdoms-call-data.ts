@@ -12232,7 +12232,8 @@ export const SAGE_DISCOVERIES_P = [
   // descriptions state the effect rows' numbers: tests/static/each-discoverys-numbers-are-in-its-text.test.ts checks
   // each (plan P1-19aa; the generator that first wrote them, t/gen.js, isn't in the repository). Each effect's `kind`
   // is the one the discoveries' registry finds it by (src/engine/rules/the-registry-of-discovery-effects.ts).
-  // Ids sd30 / sd34 / ag05 are retired and must never be reused (ag05 Muster Rolls with Call to Arms: R-263).
+  // Ids sd30 / sd34 / ag05 / ad03 are retired and must never be reused (ag05 Muster Rolls with Call to Arms: R-263;
+  // ad03 Holy Sites with the old Consecrate's limit: R-288).
   // ── Military ──
   {
     id: 'sd01',
@@ -13460,17 +13461,10 @@ export const SAGE_DISCOVERIES_P = [
     desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 30% less likely to be destroyed in battle.',
     effect: { kind: 'deathRed', pct: 0.3, cls: 'humanoid' },
   },
-  {
-    id: 'ad03',
-    name: 'Holy Sites',
-    category: 'Divine Creed',
-    alignment: 'Divine',
-    desc: 'A consecrating character with White Magic 3 or more may hold 1 more consecrated province than their White Magic skill allows.',
-    effect: { kind: 'consecrate', cap: 1, minWhite: 3 },
-  },
+
   {
     id: 'ad04',
-    name: 'Tithes',
+    name: 'Parish Dues', // once Tithes: renamed in B-09d, so that Tithes names consecrated ground's tax (R-289)
     category: 'Divine Creed',
     alignment: 'Divine',
     desc: "Every province you own with tax 4 or more yields +1 gold per turn (never more than 5% of your realm's base tax income a turn, rounded down, but always at least +1g).",
@@ -13489,7 +13483,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Healing Hands',
     category: 'Divine Creed',
     alignment: 'Divine',
-    desc: 'Every Rest order restores +5 HP. (On top of the Divine rest.)',
+    desc: 'Every Rest order restores +5 HP.',
     effect: { kind: 'rest', hp: 5 },
   },
   {
@@ -14625,7 +14619,7 @@ export const SPELL_DEFS_P = {
     target: 'province',
     encounter: false,
     phase: true,
-    desc: 'Action: a province you are in or adjacent to gains +60% tax base this turn (+80% for Divine realms; +100% when the Divine KING casts it in person). The blessed ground is also WARDED: a 50% + 5% per White level chance (counted to level 5, so 50–75%) to turn aside each enemy Flood, Earthquake, Plague or Part Sea cast there this turn. Only one Bless can affect a province at a time (does not stack).',
+    desc: 'Action: a province you are in or adjacent to gains +60% tax base this turn. The blessed ground is also WARDED: a 50% + 5% per White level chance (counted to level 5, so 50–75%) to turn aside each enemy Flood, Earthquake, Plague or Part Sea cast there this turn. Only one Bless can affect a province at a time (does not stack).',
     fn: 'white_bless_province',
   },
   'Holy Symbol': {

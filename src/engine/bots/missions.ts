@@ -12,6 +12,7 @@ import {
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
+  ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
   THE_NAME_OF_EACH_VOW,
   THE_VOWS,
@@ -27,9 +28,9 @@ import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
-import { whyAKingMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
-import { theConsecrationsAKingMayHold } from '../heroes/fame-and-consecration.ts';
+import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { theCorpseCartersPriceForARealm } from '../realms/the-corpse-carters-price-for-a-realm.ts';
+import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -461,19 +462,18 @@ export function botInfiltrateOrders(
 // Until now no bot ever used its alignment's signature order. Each helper returns a pre-order (or null)
 // for the character standing in `P`, spending through the turn ledger where gold is involved. One
 // signature pre-order per character per turn; the engine's own once-per-turn rules still apply.
-/** May the bot's king consecrate X, the province he would stand in? The Consecrate order's own checks
- *  (whyAKingMayNotConsecrateAProvince) on the facts the turn hands them: his realm's province, out of its home marches,
- *  not consecrated already and beside no consecrated province, and fewer held than his White and his realm's
- *  discoveries allow (theConsecrationsAKingMayHold: Holy Sites' +1). Every fact is his own realm's. */
+/** May the bot's hero consecrate X, the province he would stand in? The Consecrate order's own checks
+ *  (whyAHeroMayNotConsecrateAProvince, B-09d) on the facts the turn hands them: his realm's province, not its capital,
+ *  not consecrated already, beside the capital while the realm holds it or beside its holy ground, his White Magic as
+ *  it counts (his realm's alignment skill counted) and the price in the treasury. Every fact is his own realm's. */
 export function botConsecrateOK(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   X: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
 ) {
   const pl = input.realm();
-  // a realm of Consecrate's creed (its row, P1-19bb7), and its king
-  if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment) || !c.isKing)
-    return false;
+  // a realm of Consecrate's creed (its row, P1-19bb7); any hero of it (B-09d)
+  if (!X || !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl?.alignment)) return false;
   // the provinces beside one, by the map's shape (public)
   const theProvincesBeside = (p: AProvinceTheBotsNameByItsIdAndPlace) =>
     getNeighborsP(
@@ -483,30 +483,38 @@ export function botConsecrateOK(
       botTheProvincesOnTheMap(input),
     ).map((x) => x.id);
   return (
-    whyAKingMayNotConsecrateAProvince({
+    whyAHeroMayNotConsecrateAProvince({
       theProvinceId: X.id,
       itIsHisRealms: whetherTheProvinceIsItsOwnAsItsViewShows(input, X), // his realm's ground from its view (B-17br)
-      theHomeMarches: () => {
-        // its home province as its view gives it, as the turn reads it (B-17cj)
+      theCapital: () => {
+        // its founding capital as its view gives it, as the turn reads it (B-17cj), while its view shows it its own
         const theHomeId = input.view().homeProvinceId;
         const theHome = theHomeId != null ? botTheProvinceOnTheMap(input, theHomeId) : null;
-        return { theHomeId, theProvincesBesideIt: theHome ? theProvincesBeside(theHome) : [] };
+        return theHome && whetherTheProvinceIsItsOwnAsItsViewShows(input, theHome) ? theHome.id : null;
       },
       theConsecrated: () => consecratedIds(pl),
       theProvincesBesideIt: () => theProvincesBeside(X),
-      theConsecrationsHeMayHold: () => theConsecrationsAKingMayHold(c, pl),
+      // his White as the turn counts it: his items, his realm's heroes' auras and its alignment skill (R-280)
+      hisWhiteAsItCounts: () => Number(effSkillOf(c, 'white', [...input.heroes()], pl?.alignment)) || 0,
+      theTreasury: () => Number(pl?.gold) || 0,
     }).refused === null
   );
 }
-// The richest consecratable owned province within `maxD` hops of the king through his realm's land, or the sea province
-// he stands in (a land column can't march into the sea, so a sea province is a target only where he is). {X,d} or null.
-export function botConsecrateTarget(input: TheInputAComputerRealmPlansFrom, c: Character, maxD: number) {
+// The richest consecratable owned province within `maxD` hops of the hero through his realm's land, or the sea province
+// he stands in (a land column can't march into the sea, so a sea province is a target only where he is), and none
+// another hero of the realm is set to consecrate this turn (`theClaimed`). {X,d} or null.
+export function botConsecrateTarget(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  maxD: number,
+  theClaimed: readonly number[] = [],
+) {
   const pi = input.seat;
   const P = botTheProvinceOnTheMap(input, c.location);
   if (!P) return null;
   let best: { readonly X: AProvinceAPlanNames; readonly d: number; readonly sc: number } | null = null;
   for (const X of botTheProvincesOnTheMap(input)) {
-    if (!botConsecrateOK(input, c, X)) continue;
+    if (theClaimed.includes(X.id) || !botConsecrateOK(input, c, X)) continue;
     if (theLandOf(input, X) === 'sea' && X.id !== P.id) continue;
     const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, false);
     if (d == null || d > maxD) continue;
@@ -621,6 +629,55 @@ export function theKingsArmABotsKingLends(
     desc: `${theOrder.name} — ${SKILL_LABELS[THE_SKILL_A_BOTS_KING_LENDS]} ${String(theKingsLevel)} to ${theHero.name}`,
   };
 }
+/** Proclaim Crusade and End Crusade as a bot's king gives them (B-09d; R-285 to R-287): a king ends the realm's first
+ *  crusade when the gold he may spend can't pay all its crusades' price again; else he proclaims one, when he can pay
+ *  it, against a foe at war with his realm he doesn't crusade against yet: an Evil or Undead realm first (the first such
+ *  in the realms' order), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+export function theCrusadeOrderABotsKingGives(
+  input: TheInputAComputerRealmPlansFrom,
+  king: Pick<Character, 'isKing'>,
+  theGoldHeMaySpend: number,
+): { action: string; target: string; extra: string; desc: string } | null {
+  const pl = input.realm();
+  if (!king.isKing || !pl) return null;
+  const pi = input.seat;
+  const theCrusades = pl.crusades ?? [];
+  const thePrice = thePriceOfACrusadeForARealm(pl._goldCollectedAtTheLastEarlyWinter);
+  const theRealms = input.view().realms;
+  const theNameOf = (r: number) => theRealms[r]?.name ?? '';
+  const theFirst = theCrusades[0];
+  if (theFirst !== undefined && theGoldHeMaySpend < thePrice * theCrusades.length) {
+    const theEnd = THE_ALIGNMENT_ORDERS['end-crusade'];
+    return {
+      action: theEnd.key,
+      target: String(theFirst.against),
+      extra: '',
+      desc: `${theEnd.name} — ${theNameOf(theFirst.against)}`,
+    };
+  }
+  if (theGoldHeMaySpend < thePrice) return null;
+  const theFoes = theRealms.flatMap((r, i) =>
+    i !== pi &&
+    !r.eliminated &&
+    botRelationRaw(input, pi, i) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+    !theCrusades.some((x) => x.against === i)
+      ? [i]
+      : [],
+  );
+  const theUnholy: readonly string[] = ALIGNMENT_ABILITIES['smite-the-unholy'].theCreedsItActsAgainst;
+  const theLandOf = (r: number) => input.view().provinces.filter((p) => p.owner === r).length;
+  const theFoe =
+    theFoes.find((r) => theUnholy.includes(theRealms[r]?.alignment ?? '')) ??
+    theFoes.reduce<number | null>((best, r) => (best === null || theLandOf(r) > theLandOf(best) ? r : best), null);
+  if (theFoe === null) return null;
+  const theProclaim = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
+  return {
+    action: theProclaim.key,
+    target: String(theFoe),
+    extra: '',
+    desc: `${theProclaim.name} — ${theNameOf(theFoe)}`,
+  };
+}
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -635,14 +692,28 @@ export function botSignaturePre(
   L.sig = sig;
   // each creed's order, by its row: a realm of the row's creed gives it (P1-19bb7; each `if` was a `case` of its creed)
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl.alignment)) {
-    // CONSECRATE the ground the king stands on
-    if (botConsecrateOK(input, c, P))
+    // PROCLAIM or END a CRUSADE (B-09d): the king, once a turn
+    const theCrusadeOrder = sig.crusade ? null : theCrusadeOrderABotsKingGives(input, c, L.budget);
+    if (theCrusadeOrder !== null) {
+      sig.crusade = true;
+      if (theCrusadeOrder.action === THE_ALIGNMENT_ORDERS['proclaim-crusade'].key)
+        botSpend(L, thePriceOfACrusadeForARealm(pl._goldCollectedAtTheLastEarlyWinter), 0);
+      return theCrusadeOrder;
+    }
+    // CONSECRATE the ground the hero stands on (B-09d: any hero whose White counts enough), at its price from the
+    // ledger, unless another hero of the realm is set to consecrate it this turn
+    const thePrice = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
+    const theClaimed = (sig.consecrated ??= []);
+    if (L.budget >= thePrice && !theClaimed.includes(P.id) && botConsecrateOK(input, c, P)) {
+      botSpend(L, thePrice, 0);
+      theClaimed.push(P.id);
       return {
         action: THE_ALIGNMENT_ORDERS.consecrate.key,
         target: '',
         extra: '',
         desc: 'Consecrate ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
       };
+    }
     return null;
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['swear-a-vow'], pl.alignment)) {

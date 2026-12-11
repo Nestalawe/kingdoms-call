@@ -14,6 +14,7 @@ import {
   type AlignmentAbilitySlug,
   type AnAlignmentAbility,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import type { Quality } from '../../content/kingdoms-call-data.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX,
@@ -23,7 +24,6 @@ import {
 import {
   A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL,
   A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR,
-  CONSECRATED_GROUND_STIRS_A_DEFENDERS_ZEAL,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
   A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD,
@@ -32,18 +32,18 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR,
+  A_REALMS_ALIGNMENT_SMITES_ITS_FOE,
+  A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND,
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
-  CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH,
   A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE,
-  A_REALMS_ALIGNMENT_RAISES_A_BLESSS_YIELD,
+  A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
 import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
   A_REALMS_ALIGNMENT_CONQUERS_BY_A_DOCTRINE,
-  A_REALMS_ALIGNMENT_RAISES_A_RESTS_HEAL,
   A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
@@ -71,13 +71,12 @@ import type {
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
   AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
-  ABlessAsARealmsAlignmentWeighsIt,
   AResearchARealmsAlignmentMayHelp,
+  AFoeAsARealmsAlignmentWeighsIt,
+  ARecruitAsARealmsAlignmentWeighsIt,
   AHerosSkillAsARealmsAlignmentWeighsIt,
-  AChanceOfZealOnConsecratedGround,
   ACompanysWageOnItsRealmsOwnGround,
   ACompanysWageThisTurnAndTheHalfGoldsCarried,
-  AnAttackerOnConsecratedGround,
   ASideAsItsFervourIsWeighed,
   HookPointName,
   TheIncomeARealmsAlignmentAddsTo,
@@ -92,7 +91,6 @@ import type {
   AVictoryAsTheVictorsChoiceWeighsIt,
   AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
   AHeroCarriedOffTheField,
-  ARaiseOfARestsHeal,
   ARestAsARealmsAlignmentWeighsIt,
   TheVictorsChoiceAfterABattle,
 } from './the-registry-of-content-effects.ts';
@@ -110,6 +108,27 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     turnEnd: {
       "a realm's consecrated ground raises a province's tax":
         A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX['consecrated-ground-tax'],
+    },
+  },
+  'blessed-levies': {
+    orderOutcome: {
+      "a realm's alignment musters a recruit at a grade":
+        A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE['blessed-levies'],
+    },
+  },
+  'holy-defence': {
+    strength: {
+      "a realm's alignment strengthens its defence of its consecrated ground":
+        A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND['holy-defence'],
+    },
+  },
+  'smite-the-unholy': {
+    strength: { "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['smite-the-unholy'] },
+  },
+  // a crusade's factor (B-09d, R-285): in Smite's stage, so the runner counts the better of the two
+  'a-divine-realms-hosts-on-crusade': {
+    strength: {
+      "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['a-divine-realms-hosts-on-crusade'],
     },
   },
   'zeal-of-a-divine-realm': {
@@ -154,24 +173,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL['zeal-of-an-undead-realm'],
     },
   },
-  'consecrated-ground-doubles-a-defenders-zeal': {
-    strength: {
-      "consecrated ground stirs a defender's zeal":
-        CONSECRATED_GROUND_STIRS_A_DEFENDERS_ZEAL['consecrated-ground-doubles-a-defenders-zeal'],
-    },
-  },
   'savage-fury': {
     strength: { "a realm's alignment stirs a side's fervour": A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR['savage-fury'] },
   },
   'skeletal-fervour': {
     strength: {
       "a realm's alignment stirs a side's fervour": A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR['skeletal-fervour'],
-    },
-  },
-  'consecrated-ground-weakens-an-unholy-attacker': {
-    strength: {
-      "consecrated ground weakens an attacker's host":
-        CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST['consecrated-ground-weakens-an-unholy-attacker'],
     },
   },
   'shield-of-the-realm': {
@@ -198,6 +205,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['good-alignment-skill'],
+    },
+  },
+  'divine-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['divine-alignment-skill'],
     },
   },
   'fellowship-of-the-table': {
@@ -238,11 +251,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE['the-neutral-mercenary-discount'],
     },
   },
-  'the-divine-blessing': {
-    orderOutcome: {
-      "a realm's alignment raises a Bless's yield": A_REALMS_ALIGNMENT_RAISES_A_BLESSS_YIELD['the-divine-blessing'],
-    },
-  },
   // read by druidNeedWaivedByAlignment in src/engine/rules-on-plain-values/, which the player portal shares (it may
   // import only src/content), so these two have no effect here
   'creatures-follow-without-a-druid': {},
@@ -254,11 +262,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     turnStart: {
       "a realm's alignment raises its fallen on holy ground":
         A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND['divine-grace'],
-    },
-  },
-  'the-divine-rest': {
-    orderOutcome: {
-      "a realm's alignment raises a rest's heal": A_REALMS_ALIGNMENT_RAISES_A_RESTS_HEAL['the-divine-rest'],
     },
   },
   'a-pagan-victors-blood-harvest': {
@@ -332,6 +335,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // counts-while-it-is-lent.ts)
   'lend-the-kings-arm': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['lend-the-kings-arm'] },
+  },
+  // Proclaim Crusade and End Crusade (B-09d): who may give each, as each order's; the crusade itself is their resolvers'
+  // and Early Winter's, its factor the row a-divine-realms-hosts-on-crusade's
+  'proclaim-crusade': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['proclaim-crusade'] },
+  },
+  'end-crusade': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['end-crusade'] },
   },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
@@ -420,11 +431,10 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'zeal-of-an-evil-realm',
       'zeal-of-an-undead-realm',
     ],
-    "consecrated ground stirs a defender's zeal": ['consecrated-ground-doubles-a-defenders-zeal'],
     // as the old Math.max named them: the skeletal legions' (under the king, under a hero), then the Monsters'
     "a realm's alignment stirs a side's fervour": ['skeletal-fervour', 'savage-fury'],
-    "consecrated ground weakens an attacker's host": ['consecrated-ground-weakens-an-unholy-attacker'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
+    "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [
       'a-good-realm-and-its-ally-fight-harder-defending-each-others-land',
     ],
@@ -432,6 +442,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'a-good-realm-fights-a-just-war-against-the-realm-that-declared-it',
     ],
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
+    "a realm's alignment smites its foe": ['smite-the-unholy', 'a-divine-realms-hosts-on-crusade'],
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
     "a realm's alignment strengthens a unit by its reign of fear": ['reign-of-fear'],
   },
@@ -456,14 +467,15 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'perform-rite',
       'swear-a-vow',
       'lend-the-kings-arm',
+      'proclaim-crusade',
+      'end-crusade',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {
     "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
-    "a realm's alignment raises a Bless's yield": ['the-divine-blessing'],
     "a realm's alignment adds to research": ['neutral-scholars'],
-    "a realm's alignment raises a rest's heal": ['the-divine-rest'],
+    "a realm's alignment musters a recruit at a grade": ['blessed-levies'],
     "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
   },
@@ -479,6 +491,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a hero's own alignment makes him undead": ['an-undead-hero-is-undead-in-personal-combat'],
     "a realm's alignment raises the level a hero's skill counts at": [
       'good-alignment-skill',
+      'divine-alignment-skill',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',
@@ -549,18 +562,6 @@ export function theChanceOfZealARealmsAlignmentGivesASide(theAlignment: string |
   return (slug === undefined ? undefined : ENTRIES[slug].strength?.[theStage]?.()) ?? 0.1;
 }
 
-/** The runner of "strength: consecrated ground stirs a defender's zeal" (combatVsChar, for a defender on a province his
- *  realm owns and its consecration list holds, after the discoveries' share): the chance after each effect of the
- *  stage, in its order, each handed the chance the one before gave. It is handed no alignment: the consecration list
- *  gates it, as before. */
-export function theChanceOfZealOfADefenderOnConsecratedGround(facts: AChanceOfZealOnConsecratedGround): number {
-  const theStage = "consecrated ground stirs a defender's zeal";
-  return STRENGTH[theStage].reduce(
-    (theChance, slug) => ENTRIES[slug].strength?.[theStage]?.({ theChance }) ?? theChance,
-    facts.theChance,
-  );
-}
-
 /** A side's fervour: the factor it lifts the whole force by, and the abilities of its alignment that stirred it (the
  *  battles' lines name them). */
 export interface ASidesFervour {
@@ -591,18 +592,6 @@ export function theFervourOfASide(
   };
 }
 
-/** The runner of "strength: consecrated ground weakens an attacker's host" (both battles, for a province its owner
- *  consecrated: the force's factor among the whole-force factors, in its place): 1 times each factor of the stage's
- *  effects, in its order (1 when none weakens it). It is handed no alignment to gate it: the consecration list gates
- *  it, as before, and the attacker's own alignment is a fact. */
-export function theFactorConsecratedGroundWeakensAnAttackersHostBy(facts: AnAttackerOnConsecratedGround): number {
-  const theStage = "consecrated ground weakens an attacker's host";
-  return STRENGTH[theStage].reduce((theFactor, slug) => {
-    const f = ENTRIES[slug].strength?.[theStage]?.(facts) ?? null;
-    return f === null ? theFactor : theFactor * f;
-  }, 1);
-}
-
 /** The factors of the abilities of a stage's order the alignment holds, each one's in the order; none for an
  *  alignment that holds none. */
 const theFactorsOf = (
@@ -621,6 +610,19 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
   theAlignment: string | null | undefined,
 ): number | null {
   const theStage = "a realm's alignment strengthens its defence of its own ground";
+  const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
+    ENTRIES[slug].strength?.[theStage]?.(),
+  );
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** The runner of "strength: a realm's alignment strengthens its defence of its consecrated ground" (both battles, for a
+ *  province the defending realm owns and its consecration list holds, after Shield of the Realm's; B-09d, R-284): the
+ *  factor the defenders' position is multiplied by, or null when the realm's alignment holds none (no line then). */
+export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy(
+  theAlignment: string | null | undefined,
+): number | null {
+  const theStage = "a realm's alignment strengthens its defence of its consecrated ground";
   const fs = theFactorsOf(theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage]), (slug) =>
     ENTRIES[slug].strength?.[theStage]?.(),
   );
@@ -657,6 +659,35 @@ export function theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy(
     ENTRIES[slug].strength?.[theStage]?.(),
   );
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
+
+/** A side's smiting of its foe: the factor, and the ability whose factor it is (the battles' lines and ladder name it). */
+export interface ASidesSmiting {
+  readonly theFactor: number;
+  readonly theAbility: AlignmentAbilitySlug;
+}
+
+/** The runner of "strength: a realm's alignment smites its foe" (both battles, each side among its whole-force factors,
+ *  B-09d): the best factor of the entries the side's realm's alignment holds against the foe, never a product,
+ *  or null when none gives one (no line then). */
+export function theFactorARealmsAlignmentSmitesItsFoeBy(
+  theAlignment: string | null | undefined,
+  facts: AFoeAsARealmsAlignmentWeighsIt,
+): ASidesSmiting | null {
+  const theStage = "a realm's alignment smites its foe";
+  let theBest: ASidesSmiting | null = null;
+  for (const slug of theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, STRENGTH[theStage])) {
+    const theFactor = ENTRIES[slug].strength?.[theStage]?.(facts) ?? null;
+    if (theFactor !== null && (theBest === null || theFactor > theBest.theFactor))
+      theBest = { theFactor, theAbility: slug };
+  }
+  return theBest;
+}
+
+/** The reason a battle's ladder gives a side's smiting by (B-09d): a crusade's, when its factor is the one that counted
+ *  (R-285), else Smite the Unholy's (none: Smite's, at 1). */
+export function theLadderReasonOfASmiting(theSmiting: ASidesSmiting | null): 'smite-the-unholy' | 'a-crusade' {
+  return theSmiting?.theAbility === 'a-divine-realms-hosts-on-crusade' ? 'a-crusade' : 'smite-the-unholy';
 }
 
 /** The runner of "strength: a sworn commander's vow strengthens his host attacking outside his realm's land" (both
@@ -769,16 +800,19 @@ export function theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(theAlignment
   );
 }
 
-/** The runner of "orderOutcome: a realm's alignment raises a Bless's yield" (workBlessProvince, before the discoveries
- *  add theirs): the whole yield of the first ability the caster's realm's alignment holds, or null when it holds none
- *  (the spell's own yield then; the line names a Divine realm's blessing by it). */
-export function theYieldOfABlessARealmsAlignmentGives(
+/** The runner of "orderOutcome: a realm's alignment musters a recruit at a grade" (resolveRecruitArmiesOrder, for each
+ *  company, before the Druidic Wonder and the discoveries' roll: B-09d's Blessed levies): the grade of the first
+ *  ability the recruiting realm's alignment holds that sets one, or null (the company's grade is rolled as before). */
+export function theGradeARealmsAlignmentMustersARecruitAt(
   theAlignment: string | null | undefined,
-  facts: ABlessAsARealmsAlignmentWeighsIt,
-): number | null {
-  const theStage = "a realm's alignment raises a Bless's yield";
-  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]);
-  return (slug === undefined ? undefined : ENTRIES[slug].orderOutcome?.[theStage]?.(facts)) ?? null;
+  facts: ARecruitAsARealmsAlignmentWeighsIt,
+): Quality | null {
+  const theStage = "a realm's alignment musters a recruit at a grade";
+  for (const slug of theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage])) {
+    const theGrade = ENTRIES[slug].orderOutcome?.[theStage]?.(facts) ?? null;
+    if (theGrade !== null) return theGrade;
+  }
+  return null;
 }
 
 /** The runner of "orderOutcome: a realm's alignment adds to research" (resolveResearchOrder, and the report's odds,
@@ -829,25 +863,6 @@ export function theReturnARealmsAlignmentGivesItsFallen(
   const theStage = "a realm's alignment raises its fallen on holy ground";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_START[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].turnStart?.[theStage]?.()) ?? null;
-}
-
-/** The runner of "orderOutcome: a realm's alignment raises a rest's heal" (resolveRestOrder, when Medical Arts doesn't
- *  heal him in full, before the Colossus and the discoveries add theirs): the factor of the first ability the resting
- *  hero's realm's alignment holds, or null when it holds none (the Rest's own heal then; the line names a Divine
- *  realm's Rest by it). */
-export function theFactorARealmsAlignmentRaisesARestsHealBy(theAlignment: string | null | undefined): number | null {
-  return theRaiseARealmsAlignmentGivesARestsHeal(theAlignment)?.theFactor ?? null;
-}
-/** Whether the raise of a Rest's heal the resting hero's realm's alignment gives makes the Rest's line call it divine
- *  (the Divine Rest's: the line's `isDivine`), as the runner above finds it; no raise, none. */
-export function doesARealmsAlignmentsRaiseMakeARestDivine(theAlignment: string | null | undefined): boolean {
-  return theRaiseARealmsAlignmentGivesARestsHeal(theAlignment)?.theRestLineCallsItDivine === true;
-}
-/** The raise of the first ability of the stage the alignment holds, or null. */
-function theRaiseARealmsAlignmentGivesARestsHeal(theAlignment: string | null | undefined): ARaiseOfARestsHeal | null {
-  const theStage = "a realm's alignment raises a rest's heal";
-  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]);
-  return (slug === undefined ? undefined : ENTRIES[slug].orderOutcome?.[theStage]?.()) ?? null;
 }
 
 /** The runner of "orderOutcome: a realm's alignment multiplies a rest's whole heal" (resolveRestOrder, after every

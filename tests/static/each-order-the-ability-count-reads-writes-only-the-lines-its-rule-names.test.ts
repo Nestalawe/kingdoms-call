@@ -28,9 +28,9 @@ const THE_KINGS_ORDERS_ONCE_A_TURN = {
 const EACH_ORDER = [
   {
     key: 'consecrate',
-    file: 'src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts',
+    file: 'src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts',
     fn: 'resolveConsecrateOrder',
-    helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
+    helpers: [],
     beside: [],
   },
   {

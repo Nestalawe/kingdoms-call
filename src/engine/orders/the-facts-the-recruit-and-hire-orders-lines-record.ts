@@ -96,6 +96,9 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       destination: WhereTheCompaniesMuster | null;
       /** The garrison units that mustered straight into the garrison rather than a column. */
       autoGarrisoned: number;
+      /** The companies its realm's alignment mustered at a grade, with no die (B-09d's Blessed levies: on the realm's
+       *  consecrated ground). */
+      blessedLevies: number;
       cost: number;
       /** The realm's gold after it is paid. */
       treasury: number;

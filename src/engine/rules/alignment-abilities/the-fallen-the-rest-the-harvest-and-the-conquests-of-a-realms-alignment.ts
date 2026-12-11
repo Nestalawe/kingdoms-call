@@ -1,7 +1,6 @@
 // The fallen, the Rest, the harvest and the conquests of a realm's alignment (plan P1-19's alignment abilities family,
 // row P1-19ax1): the abilities that raise a realm's fallen on holy ground ("turnStart: a realm's alignment raises its
-// fallen on holy ground": Divine grace), raise a Rest's heal ("orderOutcome: a realm's alignment raises a rest's
-// heal"), claim gold for each foe destroyed ("fate: a realm's alignment claims gold for each foe destroyed": the Blood
+// fallen on holy ground": Divine grace; the Divine Rest went in B-09d), claim gold for each foe destroyed ("fate: a realm's alignment claims gold for each foe destroyed": the Blood
 // Harvest) and conquer by a doctrine ("fate: a realm's alignment conquers by a doctrine": plunder or enslave). Each
 // reads its numbers from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die.
@@ -26,17 +25,6 @@ export const A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND = {
     AlignmentAbilitySlug,
     TheStagesOfEachHookPoint['turnStart']["a realm's alignment raises its fallen on holy ground"]
   >
->;
-
-/** "orderOutcome: a realm's alignment raises a rest's heal": the Divine Rest, its row's factor, and the Rest's line
- *  calls it divine. */
-export const A_REALMS_ALIGNMENT_RAISES_A_RESTS_HEAL = {
-  'the-divine-rest': () => ({
-    theFactor: ALIGNMENT_ABILITIES['the-divine-rest'].theNumbers.theFactorOfTheHeal.value,
-    theRestLineCallsItDivine: true,
-  }),
-} satisfies Partial<
-  Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['orderOutcome']["a realm's alignment raises a rest's heal"]>
 >;
 
 /** "orderOutcome: a realm's alignment multiplies a rest's whole heal": Fellowship of the Table (B-09c1, R-271), its row's

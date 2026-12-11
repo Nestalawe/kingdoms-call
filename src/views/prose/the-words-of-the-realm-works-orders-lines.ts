@@ -20,13 +20,15 @@ import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts
 const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_LABELS, skill) ?? skill;
 /** Lend the King's Arm's name, as the books write it. */
 const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
+/** Proclaim Crusade's and End Crusade's names, as the books write them. */
+const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
+const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
 
-/** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, and the creeds of the attackers
- *  it weakens and by how much, from their rows. "Twice" (the defenders' zeal, its row's 2) stays in the words. */
+/** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, from its row (the doubled zeal
+ *  and the unholy invaders' \u221215% went in B-09d). */
 function consecratedGroundsRulesInTheConsecrationsLine(): string {
   const theTax = ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value;
-  const theUnholy = ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker'];
-  return `+${String(theTax)}% tax, defenders twice as likely to fight with fanatical zeal, ${theUnholy.theCreedsItActsAgainst.join(' and ')} invaders fight at \u2212${String(theUnholy.theNumbers.theShareWeaker.value)}%`;
+  return `+${String(theTax)}% tax (Tithes)`;
 }
 
 /** A realm's tag after its hero's name, as realmTag wrote it: " (Westmarch)", or nothing for no realm (the Cast Spell
@@ -48,24 +50,22 @@ function whereAWildCallingToreBeastsFrom(from: WhereAWildCallingToreBeastsFrom):
 /** The words of one fact of the realm works orders' lines. */
 export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOrdersLine): string {
   switch (fact.kind) {
-    case 'only the king can consecrate ground':
-      return `${fact.heroName} may pray, but only the anointed King can consecrate ground — the rite belongs to the crown alone.`;
     case 'the gods answer a consecration only from a Divine crown':
       return `${fact.heroName} kneels and prays, but the gods answer only ${THE_ALIGNMENT_ORDERS.consecrate.alignment} crowns — Consecration is not for this realm.`;
     case 'only a province of the realm can be consecrated':
       return `${fact.heroName}: only a province of your own realm can be consecrated — take and hold this land first.`;
-    case 'the home marches were anointed at the coronation':
-      return `${fact.heroName}: the crown's own hearth was anointed at the coronation — its grace already shelters the throne and the lands in its shadow. The gods charge their servants to carry the light OUTWARD: consecrate a province beyond the home marches.`;
+    case 'the capital is where holy ground begins':
+      return `${fact.heroName}: ${fact.provinceName} is your capital, where holy ground begins — consecrate a province beside it.`;
     case 'the province is already consecrated':
       return `${fact.provinceName} is already consecrated — the ground is holy and needs no second blessing.`;
-    case 'two consecrated provinces may not lie side by side':
-      return `${fact.heroName}: ${fact.provinceName} borders ${fact.neighbourName ?? 'already-hallowed ground'} — two consecrated provinces may not lie side by side. Carry the light to ground set apart from your other holy lands.`;
+    case 'holy ground grows only beside the capital or holy ground':
+      return `${fact.heroName}: ${fact.provinceName} borders neither your capital nor your consecrated ground — holy ground grows one province at a time, beside your capital while you hold it, or beside ground already consecrated.`;
     case 'consecration flows from the White arts':
-      return `${fact.heroName}: consecration flows from the White arts — learn White magic before you can sanctify ground.`;
-    case 'the White faith can sustain no more consecrated provinces':
-      return `${fact.heroName}: your White faith can sustain only ${String(fact.limit)} consecrated province${fact.limit !== 1 ? 's' : ''} at once (${fact.consecratedNames.join(', ') || '—'}). One must be lost or captured before you can hallow ${fact.provinceName}. (Raise your White skill to consecrate more.)`;
-    case 'a king consecrates a province':
-      return `✨ ${fact.heroName} consecrates ${fact.provinceName}! Holy ground: ${consecratedGroundsRulesInTheConsecrationsLine()}, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (${String(fact.consecrated)}/${String(fact.limit)} consecrated — set by your White skill; a consecrated province that is captured frees a slot.)`;
+      return `${fact.heroName}: consecration flows from the White arts — a hero must count White Magic ${String(fact.theLeast)} or more to sanctify ground.`;
+    case 'the treasury cannot pay for a consecration':
+      return `${fact.heroName}: the treasury cannot pay the ${String(fact.cost)}g a consecration costs.`;
+    case 'a hero consecrates a province':
+      return `✨ ${fact.heroName} consecrates ${fact.provinceName} for ${String(fact.cost)}g! Holy ground: ${consecratedGroundsRulesInTheConsecrationsLine()}, and your fallen can be restored only here — they rise in the nearest consecrated province, which then gives up its consecration. If it is captured the consecration breaks at once and the conquerors are emboldened. (${String(fact.consecrated)} consecrated; holy ground may now grow beside it too.)`;
     case "the king has already given a king's order of this kind this turn":
       return `${fact.heroName}: the king has already given a ${fact.orderName} order this turn — a king gives each kind of his orders only once a turn.`;
     case 'only a Neutral crown keeps brokers':
@@ -138,6 +138,28 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName} holds no level in ${theNameOfASkill(fact.skill)} to lend.`;
     case 'the king lends a hero his arm':
       return `👑 ${LEND.name} — ${fact.heroName} lends ${fact.otherName} his ${theNameOfASkill(fact.skill)} ${String(fact.level)}: until the turn's end ${fact.otherName} counts ${theNameOfASkill(fact.skill)} ${String(fact.level)} in place of his own, and the king counts none.`;
+    case 'only a Divine crown proclaims a crusade':
+      return `${fact.heroName}: only the king of a ${PROCLAIM.alignment} realm may give ${PROCLAIM.name}.`;
+    case 'only the king proclaims a crusade':
+      return `${fact.heroName}: only the king may give ${PROCLAIM.name}.`;
+    case 'a crusade must name another realm':
+      return `${fact.heroName}: ${PROCLAIM.name} must name another realm.`;
+    case 'a crusade is proclaimed only against a realm at war':
+      return `${fact.heroName} cannot proclaim a crusade against ${fact.foeName}: a crusade is proclaimed only against a realm you are at war with.`;
+    case 'the realm already crusades against the foe':
+      return `${fact.heroName}: your realm already crusades against ${fact.foeName}.`;
+    case 'the treasury cannot pay for a crusade':
+      return `${fact.heroName} cannot proclaim a crusade: the treasury cannot pay its ${String(fact.cost)}g.`;
+    case 'a Divine king proclaims a crusade':
+      return `✨ ${PROCLAIM.name} — ${fact.heroName} proclaims a crusade against ${fact.foeName}, for ${String(fact.cost)}g: your armies fight its forces at ×${String(ALIGNMENT_ABILITIES['a-divine-realms-hosts-on-crusade'].theNumbers.theStrengthOnCrusade.value)}, and the crusade is paid for again at each Early Winter.`;
+    case 'only a Divine crown ends a crusade':
+      return `${fact.heroName}: only the king of a ${END_CRUSADE.alignment} realm may give ${END_CRUSADE.name}.`;
+    case 'only the king ends a crusade':
+      return `${fact.heroName}: only the king may give ${END_CRUSADE.name}.`;
+    case 'the realm holds no crusade against the realm named':
+      return `${fact.heroName}: ${END_CRUSADE.name} must name a realm your realm crusades against.`;
+    case 'a Divine king ends a crusade':
+      return `✨ ${END_CRUSADE.name} — ${fact.heroName} ends the crusade against ${fact.foeName}.`;
     case 'a hero lacks the Druid mastery to Awaken a Grove':
       return `${fact.heroName} lacks the Druid mastery (7) to Awaken a Grove.`;
     case 'Awaken Grove works only in an owned forest, jungle or wild province':

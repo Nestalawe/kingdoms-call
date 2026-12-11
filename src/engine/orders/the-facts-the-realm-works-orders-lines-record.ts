@@ -1,13 +1,12 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, and the refusal of the
+// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, and the refusal of the
 // removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
 // raised, the vow sworn, the grove awoken, the wild called, the Wonder raised. Each kind holds plain values: a name as
 // the world or the content holds it, a count, a
-// cost, a flag for a word chosen by it, the consecrated provinces' names copied as the line is told, and where a Wild
-// Calling tore its beasts from as records of their values; the prose writes every word (src/views/prose/the-words-of-
+// cost, a flag for a word chosen by it, and where a Wild Calling tore its beasts from as records of their values; the prose writes every word (src/views/prose/the-words-of-
 // the-realm-works-orders-lines.ts). A realm named after its hero in a line the province's onlookers read is its name
 // as the world holds it (null: none), never its tag's words. Each is filed on its own, with the audience its event
 // names (Decision 6: its event's). A Broker's hero just let go by another realm is told in the Hire Hero order's own
@@ -21,34 +20,25 @@ export type WhereAWildCallingToreBeastsFrom =
 
 /** What a line of the realm works orders records. */
 export type TheFactOfTheRealmWorksOrdersLine =
-  | { kind: 'only the king can consecrate ground'; heroName: string }
   | { kind: 'the gods answer a consecration only from a Divine crown'; heroName: string }
   | { kind: 'only a province of the realm can be consecrated'; heroName: string }
-  | { kind: 'the home marches were anointed at the coronation'; heroName: string }
+  | { kind: 'the capital is where holy ground begins'; heroName: string; provinceName: string }
   | { kind: 'the province is already consecrated'; provinceName: string }
+  | { kind: 'holy ground grows only beside the capital or holy ground'; heroName: string; provinceName: string }
   | {
-      kind: 'two consecrated provinces may not lie side by side';
+      kind: 'consecration flows from the White arts';
       heroName: string;
-      provinceName: string;
-      /** The consecrated province it borders (null: its name unknown; the prose says "already-hallowed ground"). */
-      neighbourName: string | null;
+      /** The least White Magic a consecrating hero must count (its row's). */
+      theLeast: number;
     }
-  | { kind: 'consecration flows from the White arts'; heroName: string }
+  | { kind: 'the treasury cannot pay for a consecration'; heroName: string; cost: number }
   | {
-      kind: 'the White faith can sustain no more consecrated provinces';
-      heroName: string;
-      /** How many the White skill sustains, and the names of those consecrated now. */
-      limit: number;
-      consecratedNames: string[];
-      provinceName: string;
-    }
-  | {
-      kind: 'a king consecrates a province';
+      kind: 'a hero consecrates a province';
       heroName: string;
       provinceName: string;
-      /** How many are consecrated now, this one with them, and how many the White skill sustains. */
+      /** How many the realm holds consecrated now, this one with them, and the gold it cost. */
       consecrated: number;
-      limit: number;
+      cost: number;
     }
   | { kind: "the king has already given a king's order of this kind this turn"; heroName: string; orderName: string }
   | { kind: 'only a Neutral crown keeps brokers'; heroName: string }
@@ -132,6 +122,27 @@ export type TheFactOfTheRealmWorksOrdersLine =
       /** The king's trained level in it, which the hero counts to the turn's end. */
       level: number;
     }
+  | { kind: 'only a Divine crown proclaims a crusade'; heroName: string }
+  | { kind: 'only the king proclaims a crusade'; heroName: string }
+  | { kind: 'a crusade must name another realm'; heroName: string }
+  | {
+      kind: 'a crusade is proclaimed only against a realm at war';
+      heroName: string;
+      /** The realm the order names, as the world names it. */
+      foeName: string;
+    }
+  | { kind: 'the realm already crusades against the foe'; heroName: string; foeName: string }
+  | {
+      kind: 'the treasury cannot pay for a crusade';
+      heroName: string;
+      /** The crusade's price, in gold. */
+      cost: number;
+    }
+  | { kind: 'a Divine king proclaims a crusade'; heroName: string; foeName: string; cost: number }
+  | { kind: 'only a Divine crown ends a crusade'; heroName: string }
+  | { kind: 'only the king ends a crusade'; heroName: string }
+  | { kind: 'the realm holds no crusade against the realm named'; heroName: string }
+  | { kind: 'a Divine king ends a crusade'; heroName: string; foeName: string }
   | { kind: 'a hero lacks the Druid mastery to Awaken a Grove'; heroName: string }
   | { kind: 'Awaken Grove works only in an owned forest, jungle or wild province'; heroName: string }
   | { kind: 'a druid awakens the grove'; heroName: string; provinceName: string }
@@ -190,15 +201,14 @@ export type TheFactOfTheRealmWorksOrdersLine =
 export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   Record<TheFactOfTheRealmWorksOrdersLine['kind'], Extract<TheAudienceOfAKindOfLine, "its event's">>
 > = {
-  'only the king can consecrate ground': "its event's",
   'the gods answer a consecration only from a Divine crown': "its event's",
   'only a province of the realm can be consecrated': "its event's",
-  'the home marches were anointed at the coronation': "its event's",
+  'the capital is where holy ground begins': "its event's",
   'the province is already consecrated': "its event's",
-  'two consecrated provinces may not lie side by side': "its event's",
+  'holy ground grows only beside the capital or holy ground': "its event's",
   'consecration flows from the White arts': "its event's",
-  'the White faith can sustain no more consecrated provinces': "its event's",
-  'a king consecrates a province': "its event's",
+  'the treasury cannot pay for a consecration': "its event's",
+  'a hero consecrates a province': "its event's",
   "the king has already given a king's order of this kind this turn": "its event's",
   'only a Neutral crown keeps brokers': "its event's",
   "only the king commands the realm's brokers": "its event's",
@@ -233,6 +243,17 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   "a Lend the King's Arm order names no skill": "its event's",
   'the king holds no level in the skill to lend': "its event's",
   'the king lends a hero his arm': "its event's",
+  'only a Divine crown proclaims a crusade': "its event's",
+  'only the king proclaims a crusade': "its event's",
+  'a crusade must name another realm': "its event's",
+  'a crusade is proclaimed only against a realm at war': "its event's",
+  'the realm already crusades against the foe': "its event's",
+  'the treasury cannot pay for a crusade': "its event's",
+  'a Divine king proclaims a crusade': "its event's",
+  'only a Divine crown ends a crusade': "its event's",
+  'only the king ends a crusade': "its event's",
+  'the realm holds no crusade against the realm named': "its event's",
+  'a Divine king ends a crusade': "its event's",
   'a hero lacks the Druid mastery to Awaken a Grove': "its event's",
   'Awaken Grove works only in an owned forest, jungle or wild province': "its event's",
   'a druid awakens the grove': "its event's",

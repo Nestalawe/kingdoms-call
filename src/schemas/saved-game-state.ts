@@ -602,6 +602,11 @@ export const RealmSchema = z.object({
   _calledToArmsTurn: z.number().optional(),
   // the turn the realm's king last gave each kind of king's order, by the order's key (R-256: each kind once a turn)
   _theTurnEachKingsOrderWasLastGiven: z.record(z.string(), z.number()).optional(),
+  // a Divine realm's crusades (B-09d, Proclaim Crusade: R-285 to R-287): each the realm it is against and the turn it was
+  // proclaimed in; and the gold the realm collected at its last Early Winter, a crusade's price is a share of. Optional,
+  // so an older save meets them
+  crusades: z.array(z.object({ against: z.number(), since: z.number() })).optional(),
+  _goldCollectedAtTheLastEarlyWinter: z.number().optional(),
   _botStall: z.number().optional(),
   _botWar: z.record(z.string(), z.object({ since: z.number().optional(), peaceAt: z.number().optional() })).optional(),
   // the battles between two realms this realm fought, as its report told them, kept as the world keeps their news (R-242)

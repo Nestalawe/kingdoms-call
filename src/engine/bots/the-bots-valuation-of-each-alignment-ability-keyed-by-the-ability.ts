@@ -20,7 +20,6 @@ import {
   theFervourOfASide,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
-  theYieldOfABlessARealmsAlignmentGives,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
@@ -55,6 +54,10 @@ const THE_SIGNATURE_ORDER = "botSignaturePre (missions.ts): the realm's signatur
 export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'neutral-trade': THE_TURN_APPLIES_IT,
   'consecrated-ground-tax': THE_TURN_APPLIES_IT,
+  'blessed-levies': THE_TURN_APPLIES_IT,
+  'holy-defence': NOT_VALUED_YET,
+  'smite-the-unholy': NOT_VALUED_YET,
+  'a-divine-realms-hosts-on-crusade': NOT_VALUED_YET,
   'zeal-of-a-divine-realm': NOT_VALUED_YET,
   'zeal-of-a-good-realm': NOT_VALUED_YET,
   'zeal-of-a-druidic-realm': NOT_VALUED_YET,
@@ -62,7 +65,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'zeal-of-a-pagan-realm': NOT_VALUED_YET,
   'zeal-of-an-evil-realm': NOT_VALUED_YET,
   'zeal-of-an-undead-realm': NOT_VALUED_YET,
-  'consecrated-ground-doubles-a-defenders-zeal': NOT_VALUED_YET,
   'savage-fury': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
@@ -77,7 +79,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting; botGeneralship " +
       "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
   },
-  'consecrated-ground-weakens-an-unholy-attacker': NOT_VALUED_YET,
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
   // theProvincesARealmsHostOnDefendRidesOutAcross, by botZoneOf (specialists.ts), through the watch's own rule
@@ -95,6 +96,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
       "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf; not botBattleForce (intel.ts) or botGeneralship (strategy.ts), which read his trained Tactical (KD-477)",
+  },
+  // B-09d: the turn counts it in every hero's White (effStat: a spell's power, the Bless ward); the bots' casting limit
+  // reads it through effSkillOf
+  'divine-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
   // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
@@ -119,11 +126,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'reign-of-fear': NOT_VALUED_YET,
   'the-deathless-march': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
-  'the-divine-blessing': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theYieldOfABlessARealmsAlignmentGives,
-    whereTheBotsWeighIt: 'botCastPlan (spellcraft.ts): a hero leaves the Bless to his king where the king raises it',
-  },
   'creatures-follow-without-a-druid': {
     how: 'chosen by a pass of the plan',
     thePass:
@@ -145,7 +147,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theReturnARealmsAlignmentGivesItsFallen,
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a lower margin for the king to attack",
   },
-  'the-divine-rest': NOT_VALUED_YET,
   'a-pagan-victors-blood-harvest': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
@@ -199,7 +200,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   consecrate: {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK), and runBotMovement (movement.ts): a Divine king walks to the province botConsecrateTarget picks`,
+    thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK: any hero whose White counts enough, B-09d), and runBotMovement (movement.ts): such a hero walks to the province botConsecrateTarget picks`,
   },
   broker: { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   'harvest-the-field': { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
@@ -211,6 +212,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'lend-the-kings-arm': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a sworn king who leads no companies lends his Tactical to the hero of his realm who leads companies and holds the fewest levels in it, when he holds two or more above him (theKingsArmABotsKingLends)`,
+  },
+  'proclaim-crusade': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can pay it, proclaims a crusade against a foe at war his realm doesn't crusade against yet, an Evil or Undead realm first, else the one his map shows holding the most provinces (theCrusadeOrderABotsKingGives)`,
+  },
+  'end-crusade': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king ends his realm's first crusade when the gold he may spend can't pay all its crusades' price again (theCrusadeOrderABotsKingGives)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

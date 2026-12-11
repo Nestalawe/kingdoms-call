@@ -87,7 +87,7 @@ const theRecruitAndHireOrders =
 const theEspionageOrders =
   await import('../../src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts');
 const theConsecrateOrder =
-  await import('../../src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts');
+  await import('../../src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts');
 const theBrokerOrder =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const theRealmWorksOrders =
@@ -98,6 +98,8 @@ const theSwearAVowOrder =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const theLendTheKingsArmOrder =
   await import('../../src/engine/orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts');
+const theCrusadeOrders =
+  await import('../../src/engine/orders/alignment/proclaim-crusade-and-end-crusade-a-divine-kings-orders-against-a-realm-at-war.ts');
 const theResearchAndPracticeOrders =
   await import('../../src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts');
 const theItemOrders = await import('../../src/engine/orders/item-orders-equip-use-and-send-magic-items.ts');
@@ -182,6 +184,8 @@ const HANDED: Record<string, [string, Arg[]]> = {
   harvest_field: ['resolveHarvestTheFieldOrder', ['c', 'ph', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
   lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
+  proclaim_crusade: ['resolveProclaimCrusadeOrder', ['c', 'target', 'player']],
+  end_crusade: ['resolveEndCrusadeOrder', ['c', 'target', 'player']],
   research: ['resolveResearchOrder', ['c', 'ph', 'target', 'player']],
   practice: ['resolvePracticeSkillOrder', ['c', 'ph', 'target']],
   equip_items: ['resolveEquipItemsOrder', ['c', 'target']],
@@ -322,6 +326,10 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theSwearAVowOrder, 'resolveSwearAVowOrder'), record),
   resolveLendTheKingsArmOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theLendTheKingsArmOrder, 'resolveLendTheKingsArmOrder'), record),
+  resolveProclaimCrusadeOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theCrusadeOrders, 'resolveProclaimCrusadeOrder'), record),
+  resolveEndCrusadeOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theCrusadeOrders, 'resolveEndCrusadeOrder'), record),
   resolveUseItemOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theItemOrders, 'resolveUseItemOrder'), record),
   resolveVanishOrder: (record: (args: unknown[]) => void) =>

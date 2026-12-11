@@ -262,16 +262,18 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
+    ['proclaim_crusade', "THE_ALIGNMENT_ORDERS['proclaim-crusade'].name"],
+    ['end_crusade', "THE_ALIGNMENT_ORDERS['end-crusade'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
   const theOrdersOfEachCreed = new Map<string, number>();
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
-  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 1, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
+  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 3, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
 });
 
 test("the rows' numbers are the ones the books state today", () => {
@@ -280,7 +282,7 @@ test("the rows' numbers are the ones the books state today", () => {
       ROWS.map((row) => [row.name, Object.fromEntries(Object.entries(row.theNumbers).map(([k, n]) => [k, n.value]))]),
     ),
   ).toEqual({
-    Consecrate: {},
+    Consecrate: { thePrice: 5, theLeastWhiteMagic: 2 },
     Broker: { thePriceOfWordFromAProvince: 2 },
     'Harvest the Field': { thePrice: 2 },
     'Perform Rite': {
@@ -291,6 +293,8 @@ test("the rows' numbers are the ones the books state today", () => {
     },
     'Swear a Vow': {},
     "Lend the King's Arm": {},
+    'Proclaim Crusade': { theShareOfTheLastCollection: 10 },
+    'End Crusade': {},
   });
 });
 
@@ -527,18 +531,20 @@ test("the abilities' numbers are the ones the books state today", () => {
     ),
   ).toEqual({
     'neutral-trade': { theShareOfTheProvincesIncome: 20 },
-    'consecrated-ground-tax': { theShareMoreTax: 50 },
-    'zeal-of-a-divine-realm': { theChanceOfZeal: 50, theStrengthOfZeal: 1.3 },
+    'consecrated-ground-tax': { theShareMoreTax: 30 },
+    'blessed-levies': { theGrade: 'Veteran' },
+    'holy-defence': { theStrengthDefending: 1.5 },
+    'smite-the-unholy': { theStrengthAgainstEvil: 1.5, theStrengthAgainstUndead: 1.75 },
+    'a-divine-realms-hosts-on-crusade': { theStrengthOnCrusade: 1.5 },
+    'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
     'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
     'zeal-of-a-pagan-realm': { theChanceOfZeal: 15 },
     'zeal-of-an-evil-realm': { theChanceOfZeal: 25 },
     'zeal-of-an-undead-realm': { theChanceOfZeal: 0 },
-    'consecrated-ground-doubles-a-defenders-zeal': { theTimesTheChance: 2 },
     'savage-fury': { theStrengthOfTheHost: 1.25 },
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
-    'consecrated-ground-weakens-an-unholy-attacker': { theShareWeaker: 15 },
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,
       theLeastWage: 1,
@@ -546,6 +552,7 @@ test("the abilities' numbers are the ones the books state today", () => {
       theProvincesADefendRidesOut: 2,
     },
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'divine-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'fellowship-of-the-table': {
       theLeastTacticalOfACompanion: 1,
       theLevelsEachCompanionAdds: 1,
@@ -563,12 +570,10 @@ test("the abilities' numbers are the ones the books state today", () => {
     'reign-of-fear': { theStrengthOfAMonster: 1.5 },
     'the-deathless-march': {},
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
-    'the-divine-blessing': { byTheRealmsCasters: 80, byTheKingInPerson: 100 },
     'creatures-follow-without-a-druid': {},
     'monsters-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theFullTurnsInDeath: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
-    'the-divine-rest': { theFactorOfTheHeal: 1.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
     'plunder-or-enslave': {
       theShareOfTheTaxPlundered: 50,
@@ -666,7 +671,7 @@ test("planted, an ability's number in its row alone, or in each place that state
   ]);
 });
 
-// Planted (P1-19at2): the consecrated ground's 50% changed in its row alone, or in each of the six places alone (the
+// Planted (P1-19at2): the consecrated ground's 30% (Tithes, R-289) changed in its row alone, or in each of the six places alone (the
 // rulebook's creed section and orders table, the intro, the report's summary, the join form); each is found where planted.
 test("planted, the consecrated ground's share in its row alone, or in each place that states it alone, is found", () => {
   const tax = ALIGNMENT_ABILITIES['consecrated-ground-tax'];
@@ -675,7 +680,7 @@ test("planted, the consecrated ground's share in its row alone, or in each place
     whatAnAbilitysRowBreaks({ ...tax, theNumbers: { theShareMoreTax: { ...n, value: 40 } } }, BOOKS, TEXTS),
   ).toEqual([
     `its creed's section's theShareMoreTax: "Consecrated ground gives +40% tax"`,
-    `the rulebook's orders table's theShareMoreTax: "+40% tax, stauncher defenders"`,
+    `the rulebook's orders table's theShareMoreTax: "+40% tax, and the only ground"`,
     `the intro's table's theShareMoreTax: "+40% tax and holy ground"`,
     `the report's summary's theShareMoreTax: "Consecrated ground yields +40% tax"`,
     `the join form's description's theShareMoreTax: "Consecrate provinces: +40% tax"`,
@@ -686,33 +691,33 @@ test("planted, the consecrated ground's share in its row alone, or in each place
     return inTheIntro ? { ...BOOKS, intro: page.replace(from, to) } : { ...BOOKS, rulebook: page.replace(from, to) };
   };
   expect(
-    whatAnAbilitysRowBreaks(tax, aBookWith('ground gives <strong>+50% tax</strong>', 'ground gives +40% tax'), TEXTS),
-  ).toEqual([`its creed's section's theShareMoreTax: "Consecrated ground gives +50% tax"`]);
-  expect(whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax, stauncher', '+40% tax, stauncher'), TEXTS)).toEqual([
-    `the rulebook's orders table's theShareMoreTax: "+50% tax, stauncher defenders"`,
+    whatAnAbilitysRowBreaks(tax, aBookWith('ground gives <strong>+30% tax</strong>', 'ground gives +40% tax'), TEXTS),
+  ).toEqual([`its creed's section's theShareMoreTax: "Consecrated ground gives +30% tax"`]);
+  expect(whatAnAbilitysRowBreaks(tax, aBookWith('+30% tax, and the only', '+40% tax, and the only'), TEXTS)).toEqual([
+    `the rulebook's orders table's theShareMoreTax: "+30% tax, and the only ground"`,
   ]);
   expect(
-    whatAnAbilitysRowBreaks(tax, aBookWith('+50% tax and holy ground', '+40% tax and holy ground', true), TEXTS),
-  ).toEqual([`the intro's table's theShareMoreTax: "+50% tax and holy ground"`]);
+    whatAnAbilitysRowBreaks(tax, aBookWith('+30% tax and holy ground', '+40% tax and holy ground', true), TEXTS),
+  ).toEqual([`the intro's table's theShareMoreTax: "+30% tax and holy ground"`]);
   const summary = TEXTS.theReportsSummaries['Divine'] ?? '';
-  expect(summary.split('yields +50% tax')).toHaveLength(2);
+  expect(summary.split('yields +30% tax')).toHaveLength(2);
   const aSummary: ThePagesTexts = {
     ...TEXTS,
     theReportsSummaries: {
       ...TEXTS.theReportsSummaries,
-      Divine: summary.replace('yields +50% tax', 'yields +40% tax'),
+      Divine: summary.replace('yields +30% tax', 'yields +40% tax'),
     },
   };
   expect(whatAnAbilitysRowBreaks(tax, BOOKS, aSummary)).toEqual([
-    `the report's summary's theShareMoreTax: "Consecrated ground yields +50% tax"`,
+    `the report's summary's theShareMoreTax: "Consecrated ground yields +30% tax"`,
   ]);
-  expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes('provinces: +50% tax'))).toHaveLength(1);
+  expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes('provinces: +30% tax'))).toHaveLength(1);
   const aJoinForm: ThePagesTexts = {
     ...TEXTS,
-    theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace('provinces: +50% tax', 'provinces: +40% tax')),
+    theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace('provinces: +30% tax', 'provinces: +40% tax')),
   };
   expect(whatAnAbilitysRowBreaks(tax, BOOKS, aJoinForm)).toEqual([
-    `the join form's description's theShareMoreTax: "Consecrate provinces: +50% tax"`,
+    `the join form's description's theShareMoreTax: "Consecrate provinces: +30% tax"`,
   ]);
 });
 

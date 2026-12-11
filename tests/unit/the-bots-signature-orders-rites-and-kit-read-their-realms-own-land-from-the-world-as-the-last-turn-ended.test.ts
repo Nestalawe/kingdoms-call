@@ -51,7 +51,9 @@ describe("a computer realm's signature orders, rites and kit read its own land f
   test('a king may consecrate a province its view shows as its own', () => {
     const b = aBoardWithNoLandOfItsOwn(THE_ALIGNMENT_ORDERS.consecrate.alignment);
     const ours = b.must(b.ring1[0], 'a province beside the middle');
-    b.own(ours, 0); // the realm's only land as the last turn ended
+    b.own(ours, 0); // the realm's land as the last turn ended: this, and its capital beside it (B-09d)
+    b.own(b.X, 0);
+    b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = b.X.id;
     const him = b.hero({ player: 0, at: ours, king: true, skills: { white: 3, melee: 2 } });
     const G = keptThen(b);
     const there = b.must(G.world.provinces[ours.id], 'the province beside');

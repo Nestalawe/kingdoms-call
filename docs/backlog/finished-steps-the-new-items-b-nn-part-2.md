@@ -104,3 +104,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-09a: #1050 Batch 2026-12-08: B-09a, rival hosts seen at your border, king's orders once a turn, Druidic homes, garrisons fight for their realm
 - B-09b: #1057 Batch 2026-12-08: B-09b, Good part 1: Shield of the Realm, the Victor's Choice, the vows and Loyal hearts
 - B-09c1: #1062 Batch 2026-12-08: B-09c1, Good part 2a: Fellowship of the Table, Watch-fires and Lend the King's Arm
+- B-09c2: #1063 Batch 2026-12-08: B-09c2, Good part 2b: Sworn Friends

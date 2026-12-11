@@ -27,3 +27,7 @@ fights with its realm's rules, as a hero's host does"); question 78, whether a g
 fights with its realm's creed, its fanaticism included); question 80, whether 55 holds for the new alignment abilities too (option 1: "55 wins").
 
 In the maintainers' words: "(1)" (question 55); "(1), 55 wins" (question 80)
+
+**Note:** B-09d (item 1) changes the Zeal paragraph: consecrated ground no longer doubles a garrison's chance of zeal, and the
+Divine creed's own chance is 0, so a Divine garrison, like a Good one, rolls only what its realm's discoveries add
+([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)). The rest stands.

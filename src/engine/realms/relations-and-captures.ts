@@ -17,9 +17,12 @@ import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
 import {
+  consecratedIds,
   enslaveAProvinceUntil,
+  layConsecratedGround,
   liftConsecratedGround,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
 import { whatARealmsDiscoveriesAddToAConquestsPlunder } from '../rules/the-registry-of-discovery-effects.ts';
 import { theConquestDoctrineOfARealmsAlignment } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -135,6 +138,38 @@ export function breakConsecrationOnCapture(
     phase: _ph ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
 }
+/** B-09d item 9: a crusade's conquest is consecrated at once, free, chain or not. A province a Divine realm's hero
+ *  takes from the realm it crusades against (doesTheRealmCrusadeAgainst: its record, and the two at war) joins the
+ *  realm's holy ground as it changes hands, though it borders neither its capital nor its holy ground; the realm is
+ *  told. A province that changes hands with no hero taking it is no conquest. */
+function aCrusadeConsecratesItsConquest(
+  turnContext: TurnContext,
+  prov: AProvinceTaken,
+  prev: number,
+  newOwner: number,
+  byChar: TheConqueror | null | undefined,
+  ph: number | null | undefined,
+) {
+  const theRealm = turnContext.G.players[newOwner];
+  if (!byChar || theRealm?.alignment !== THE_ALIGNMENT_ORDERS['proclaim-crusade'].alignment) return;
+  if (!doesTheRealmCrusadeAgainst(turnContext, newOwner, prev)) return;
+  const theHolyGround = consecratedIds(theRealm);
+  if (theHolyGround.includes(prov.id)) return;
+  layConsecratedGround(theHolyGround, prov.id);
+  emit(turnContext, {
+    type: 'system',
+    fact: {
+      kind: "a crusade's conquest is consecrated as it is won",
+      provinceName: prov.name,
+      heroName: byChar.name,
+    },
+    audience: { actor: null, realms: [newOwner] },
+    province: prov.id,
+    hero: null,
+    phase: ph ?? 'none',
+    form: 'bare',
+  });
+}
 export function setProvinceOwner(
   turnContext: TurnContext,
   prov: AProvinceTaken | null | undefined,
@@ -176,6 +211,7 @@ export function setProvinceOwner(
     );
   if (prev == null || prev === newOwner || newOwner == null) return;
   const _ph = ph ?? turnContext._logCtx.phase ?? turnContext._currentPhase;
+  aCrusadeConsecratesItsConquest(turnContext, prov, prev, newOwner, byChar, _ph);
   const n = byChar ? (byChar.armies ?? []).filter((a) => a && !a._died && !a._disbanded && !a._phantom).length : 0;
   // type 'system', NOT 'combat': the report re-files combat lines under the viewer's commander
   // who fought in that province that phase (battleCommanders), which would pull this out of Realm
@@ -215,6 +251,17 @@ export function areEnemies(
   b: number | null | undefined,
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+}
+/** B-09d (Proclaim Crusade, R-286): whether realm `theRealm` crusades against realm `theFoe`: its record holds a crusade
+ *  against it, and the two are at war now. */
+export function doesTheRealmCrusadeAgainst(
+  turnContext: Pick<TurnContext, 'G'>,
+  theRealm: number | null | undefined,
+  theFoe: number | null | undefined,
+): boolean {
+  if (theRealm == null || theFoe == null || theRealm === theFoe) return false;
+  const theCrusades = turnContext.G.players[theRealm]?.crusades ?? [];
+  return theCrusades.some((x) => x.against === theFoe) && areEnemies(turnContext, theRealm, theFoe);
 }
 export function areAllied(
   turnContext: Pick<TurnContext, 'G'>,

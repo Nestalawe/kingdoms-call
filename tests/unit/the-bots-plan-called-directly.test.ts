@@ -82,9 +82,9 @@
 // Then a bot caster's casts in a school as the Cast Spell order counts them (R-123): a Psychic 1 caster plans
 // one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3; the march to raise
 // the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
-// Divine bot's king consecrates as the Consecrate order allows (Holy Sites' one more at White 3, a sea province of his
-// realm, his target only where he stands; not beside his home, the founding home even once lost, or a consecrated
-// province), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price. Then a Divine or Undead bot
+// Divine bot's hero consecrates as the Consecrate order allows (B-09d: any hero whose White counts 2, White 1 counting 2;
+// beside the capital while held or beside holy ground, never the capital; no limit; 5g; a sea province of his realm, his
+// target only where he stands; he walks to a province beside holy ground), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price. Then a Divine or Undead bot
 // with Diplomatic Protocols hires a wanderer from the far end of the ladder, as the Hire Hero order allows: beside him,
 // kept by the order check, walked to by an unarmed king and ridden to by an idle host; without it, none of these.
 // Then a province weighed on the bot's realm's own map (B-17j2, R-043): a scout's target, a war's prize, a host's far
@@ -6549,12 +6549,13 @@ describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
 
 // ── A Divine bot's Consecration and an Undead bot's Harvest, as their orders allow them ─────────────────────────────
 describe('A Divine bot consecrates as the Consecrate order allows him, and an Undead bot pays the Harvest price', () => {
-  /** One row of eleven provinces, all realm 0's: its home is 0 (beside it 1 and 10), and its Divine king stands in 8. */
+  /** One row of eleven provinces, all realm 0's: its capital is 0, and its hero (not the king) stands in 8, with 20g
+   *  in the treasury. */
   const aDivineRealm = (theRealm: Record<string, unknown>, theProvinces: (p: Raw) => Raw = (p) => p) => {
     const theProvinces_: Raw[] = Array.from({ length: 11 }, (_, i) =>
       theProvinces({ id: i, row: 0, col: i, owner: 0, terrain: 'plains', name: `Vale ${String(i)}`, tax: 2 }),
     );
-    const theKing: Raw = { id: 1, name: 'Aldric', player: 0, alive: true, isKing: true, location: 8, skills: {} };
+    const theKing: Raw = { id: 1, name: 'Aldric', player: 0, alive: true, isKing: false, location: 8, skills: {} };
     const G: Raw = {
       turn: 6,
       relations: {},
@@ -6567,60 +6568,63 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
   };
   const mayHeConsecrate = (theWorld: ReturnType<typeof aDivineRealm>, white: number) =>
     fn('botConsecrateOK')(theInputOf(theWorld.G, 0), { ...theWorld.theKing, skills: { white } }, theWorld.theProvince);
-  const holySites = [{ id: 'ad03' }];
+  const at = (theWorld: ReturnType<typeof aDivineRealm>, id: number) => {
+    const theProvinces = theWorld.G['world'] as { readonly provinces: readonly Raw[] };
+    return { ...theWorld, theProvince: theProvinces.provinces[id] };
+  };
 
-  test('White 3, three consecrated: as many as his White allows, so no fourth', () => {
-    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4, 6] }), 3)).toBe(false);
-  });
-
-  test('White 3, three consecrated and Holy Sites (+1 at White 3): a fourth', () => {
-    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4, 6], discoveries: holySites }), 3)).toBe(true);
-  });
-
-  test('White 2 and Holy Sites (needs White 3): two consecrated, so no third', () => {
-    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 4], discoveries: holySites }), 2)).toBe(false);
-  });
-
-  test('a sea province of his realm: the order refuses none, so he may consecrate it', () => {
-    const atSea = aDivineRealm({}, (p) => (p['id'] === 8 ? { ...p, terrain: 'sea' } : p));
-    expect(mayHeConsecrate(atSea, 1)).toBe(true);
-  });
-
-  test('beside a consecrated province, or beside his home: refused, as the order refuses it', () => {
-    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [7] }), 3)).toBe(false);
-    const besideHome = aDivineRealm({});
-    const theProvinces = besideHome.G['world'] as { readonly provinces: readonly Raw[] };
-    expect(mayHeConsecrate({ ...besideHome, theProvince: theProvinces.provinces[10] }, 3)).toBe(false);
-  });
-
-  test("his realm's founding home lost: the home marches are the founding home's, as the turn reads them", () => {
-    const theHomeLost = aDivineRealm({}, (p) =>
-      p['id'] === 0 ? { ...p, owner: 1 } : p['id'] === 5 ? { ...p, tax: 9 } : p,
-    );
-    const theProvinces = theHomeLost.G['world'] as { readonly provinces: readonly Raw[] };
-    const mayHeHere = (id: number) => mayHeConsecrate({ ...theHomeLost, theProvince: theProvinces.provinces[id] }, 3);
-    expect([mayHeHere(1), mayHeHere(4)], 'beside the founding home; beside his richest province').toEqual([
-      false,
+  test('a hero, not the king, beside holy ground: White 2, or White 1 counting 2 in a Divine realm (R-280); not White 0', () => {
+    const besideHoly = aDivineRealm({ consecratedProvIds: [7] });
+    expect([mayHeConsecrate(besideHoly, 2), mayHeConsecrate(besideHoly, 1), mayHeConsecrate(besideHoly, 0)]).toEqual([
       true,
+      true,
+      false,
     ]);
   });
 
-  /** Where the king walks to consecrate (within five steps): his realm's row, a sea province of it at 8 (tax 1). */
-  const theTarget = (theKingsProvince: number) => {
+  test('beside the capital, yes; the capital itself, or beside neither it nor holy ground, no (R-282, R-283)', () => {
+    const none = aDivineRealm({});
+    expect([mayHeConsecrate(at(none, 1), 2), mayHeConsecrate(at(none, 0), 2), mayHeConsecrate(none, 2)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  test('the capital lost: beside it, no; beside holy ground, yes (R-283)', () => {
+    const lost = (holy: number[]) =>
+      aDivineRealm({ consecratedProvIds: holy }, (p) => (p['id'] === 0 ? { ...p, owner: 1 } : p));
+    expect([mayHeConsecrate(at(lost([]), 1), 2), mayHeConsecrate(at(lost([2]), 1), 2)]).toEqual([false, true]);
+  });
+
+  test('no limit: six held, a seventh; but a treasury of 4g cannot pay the 5g', () => {
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [2, 3, 4, 5, 6, 7] }), 2)).toBe(true);
+    expect(mayHeConsecrate(aDivineRealm({ consecratedProvIds: [7], gold: 4 }), 2)).toBe(false);
+  });
+
+  test('a sea province of his realm beside holy ground: the order refuses none, so he may consecrate it', () => {
+    const atSea = aDivineRealm({ consecratedProvIds: [7] }, (p) => (p['id'] === 8 ? { ...p, terrain: 'sea' } : p));
+    expect(mayHeConsecrate(atSea, 2)).toBe(true);
+  });
+
+  /** Where the hero walks to consecrate (within five steps): his realm's row, holy ground at 6, and its capital (0)
+   *  lost to realm 1, so that only holy ground grows (the row wraps east to west: 10 lies beside 0). */
+  const theTarget = (theHerosProvince: number, theSea: number | null = null) => {
     const theWorld = aDivineRealm({ consecratedProvIds: [6] }, (p) =>
-      p['id'] === 8 ? { ...p, terrain: 'sea', tax: 1 } : p,
+      p['id'] === theSea ? { ...p, terrain: 'sea', tax: 1 } : p['id'] === 0 ? { ...p, owner: 1 } : p,
     );
-    const theKing = { ...theWorld.theKing, location: theKingsProvince, skills: { white: 3 } };
-    const theAnswer = fn('botConsecrateTarget')(theInputOf(theWorld.G, 0), theKing, 5) as { X: Raw; d: number } | null;
+    const theHero = { ...theWorld.theKing, location: theHerosProvince, skills: { white: 2 } };
+    const theAnswer = fn('botConsecrateTarget')(theInputOf(theWorld.G, 0), theHero, 5) as { X: Raw; d: number } | null;
     return theAnswer ? { theProvince: theAnswer.X['id'], theSteps: theAnswer.d } : null;
   };
 
-  test('a sea province of his realm one step away: not his target (a land column cannot march into the sea), so 4', () => {
-    expect(theTarget(7)).toEqual({ theProvince: 4, theSteps: 3 });
+  test('a hero two steps from holy ground walks to the province beside it', () => {
+    expect(theTarget(9)).toEqual({ theProvince: 7, theSteps: 2 });
   });
 
-  test('a sea province of his realm where he stands: his target, no step to take', () => {
-    expect(theTarget(8)).toEqual({ theProvince: 8, theSteps: 0 });
+  test('a sea province beside holy ground: his target only where he stands (a land column cannot march into it)', () => {
+    expect(theTarget(7, 7)).toEqual({ theProvince: 7, theSteps: 0 });
+    expect(theTarget(4, 7)).toEqual({ theProvince: 5, theSteps: 1 });
   });
 
   /** An Undead realm's necromancer in a province of his realm that holds a battle's graves, with the ledger given. */

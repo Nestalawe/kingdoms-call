@@ -1380,24 +1380,12 @@ export interface ASideAsItsFanaticismIsRolled {
   readonly theForce: readonly (AUnitAsTheDiscoveriesReadIt | null | undefined)[] | null | undefined;
 }
 
-/** A side's chance of zeal so far, a hero's defending his realm's consecrated ground (combatVsChar, after the realm's
- *  fanaticism discoveries). */
-export interface AChanceOfZealOnConsecratedGround {
-  readonly theChance: number;
-}
-
 /** A side of a battle, as its realm's alignment's fervour weighs it (both battles, after the zeal rolls). */
 export interface ASideAsItsFervourIsWeighed {
   /** Whether its zeal roll seized it. */
   readonly isItSeizedByZeal: boolean;
   readonly isItLedByTheKing: boolean;
   readonly theForce: readonly { readonly type: string; readonly _isSkeletal?: boolean | undefined }[];
-}
-
-/** An attacker of a province on its owner's consecrated ground, as the ground weighs his host (both battles). */
-export interface AnAttackerOnConsecratedGround {
-  /** The alignment his side fights under (Neutral for a realm of none). */
-  readonly theAttackersAlignment: string;
 }
 
 /** A company of a force, as a gift of its realm's race weighs it (armStr, after the ground). */
@@ -1476,11 +1464,6 @@ export interface AVictoryAsTheVictorsChoiceWeighsIt {
   readonly hisFallen: readonly ACompanyTheVictorsChoiceWeighs[];
   readonly theRoomInHisBeastCommand: number;
   readonly theGoldOfHisRealm: number;
-}
-/** A raise of a Rest's heal: its factor (rounded up), and whether the Rest's line calls the Rest divine for it. */
-export interface ARaiseOfARestsHeal {
-  readonly theFactor: number;
-  readonly theRestLineCallsItDivine: boolean;
 }
 /** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c1): how many companions stand beside
  *  him (R-268: theCompanionsOfAHero). */
@@ -1696,13 +1679,6 @@ export interface AProvinceARealmsDiscoveriesWatch {
   readonly isItCoastal: () => boolean;
 }
 
-/** A Consecrate order, as a realm's discoveries that add to the consecrated provinces a crown may hold read it
- *  (resolveConsecrateOrder: plan P1-19ae). */
-export interface AConsecrationARealmsDiscoveriesMayAllow {
-  /** The consecrating hero's White skill level. */
-  readonly theConsecratorsWhiteSkill: number;
-}
-
 /** A unit a realm recruits or a band it hires, as a realm's discoveries that change its price or its grade read it
  *  (resolveRecruitArmiesOrder, and the report's prices: plan P1-19ae). */
 export interface AUnitARealmRaises {
@@ -1905,15 +1881,26 @@ export interface TheIncomeARealmsAlignmentAddsTo {
   readonly theIncome: number | null | undefined;
 }
 
-/** A Bless as its caster's realm's alignment weighs it (workBlessProvince: plan P1-19av1). */
-export interface ABlessAsARealmsAlignmentWeighsIt {
-  readonly isTheCasterTheKing: boolean;
-}
-
 /** A Research as its scholar's realm's alignment weighs it (resolveResearchOrder, the report's odds: plan P1-19av1). */
 export interface AResearchARealmsAlignmentMayHelp {
   /** His Sage level, as the order (or the report) reads it. */
   readonly theSageLevel: number;
+}
+
+/** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy and a crusade). */
+export interface AFoeAsARealmsAlignmentWeighsIt {
+  /** The alignment of the foe's realm, or null for a foe of no realm (a neutral guard: R-290). */
+  readonly theFoesAlignment: string | null;
+  /** Whether the side's realm crusades against the foe's realm, the two at war (B-09d: Proclaim Crusade). */
+  readonly isItAFoeTheRealmCrusadesAgainst: boolean;
+}
+
+/** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */
+export interface ARecruitAsARealmsAlignmentWeighsIt {
+  /** The company's type, as the order names it. */
+  readonly theType: string;
+  /** Whether the province it is recruited in is consecrated ground of the recruiting realm. */
+  readonly isItRecruitedOnTheRealmsConsecratedGround: boolean;
 }
 
 /** Where a hero's skill is read, as a rule that raises it may ask (B-09b): anywhere (every reader of effStat and the
@@ -2256,18 +2243,16 @@ export interface TheStagesOfEachHookPoint {
     /** A side's chance of zeal its realm's alignment gives, before its discoveries' (both battles; the runner asks the
      *  one ability the alignment holds; the alignment abilities' registry, P1-19au1). The resolver draws the roll. */
     readonly "a realm's alignment gives a side its chance of zeal": () => number;
-    /** A defender's chance of zeal on his realm's consecrated ground, from the chance so far (combatVsChar, after the
-     *  discoveries'; the alignment abilities' registry). */
-    readonly "consecrated ground stirs a defender's zeal": (facts: AChanceOfZealOnConsecratedGround) => number;
     /** The factor a side's realm's alignment's fervour lifts the whole force by, or nothing (both battles, after the
      *  zeal rolls; the alignment abilities' registry: the runner takes the strongest, zeal's among them). */
     readonly "a realm's alignment stirs a side's fervour": (facts: ASideAsItsFervourIsWeighed) => number | null;
-    /** The factor consecrated ground weakens an attacker's host by, or nothing (both battles, for a province its owner
-     *  consecrated; the alignment abilities' registry, P1-19au2). */
-    readonly "consecrated ground weakens an attacker's host": (facts: AnAttackerOnConsecratedGround) => number | null;
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
+    /** The factor an ability of a realm's alignment multiplies the defenders' position by, for a province its
+     *  consecration list holds; the runner multiplies them (both battles, after Shield of the Realm's: the alignment
+     *  abilities' registry, B-09d's Holy defence, R-284). */
+    readonly "a realm's alignment strengthens its defence of its consecrated ground": () => number;
     /** The factor a host fights at defending a province of a realm allied with its own, when one of the two realms'
      *  alignments holds it (the battle between heroes, after Shield of the Realm's; the alignment abilities' registry,
      *  B-09c2 item 11). */
@@ -2276,6 +2261,10 @@ export interface TheStagesOfEachHookPoint {
      *  while that war lasts, when its realm's alignment holds it (both battles, among each side's whole-force factors;
      *  the alignment abilities' registry, B-09c2 item 13, R-279). */
     readonly "a realm's alignment strengthens its host in a just war": () => number;
+    /** The factor an ability of a side's realm's alignment strengthens its whole force by against the foe it meets, or
+     *  null when it gives none; the runner takes the best, never a product (both battles, each side among its
+     *  whole-force factors: the alignment abilities' registry, B-09d's Smite the Unholy). */
+    readonly "a realm's alignment smites its foe": (facts: AFoeAsARealmsAlignmentWeighsIt) => number | null;
     /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
      *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
      *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */
@@ -2836,12 +2825,7 @@ export interface TheStagesOfEachHookPoint {
     ) => number | null;
     /** Whether a discovery a resting hero's realm holds restores every hit point he lacks (resolveRestOrder). */
     readonly "a realm's discoveries heal a resting hero in full": (theEffect: TheEffectOfADiscovery) => boolean;
-    /** The consecrated provinces a discovery the crown holds adds to those it may hold at once, or nothing (the
-     *  consecrator's White skill is short of its row's); the runner adds them (resolveConsecrateOrder: plan P1-19ae). */
-    readonly "a realm's discoveries add to the consecrations a crown may hold": (
-      theEffect: TheEffectOfADiscovery,
-      facts: AConsecrationARealmsDiscoveriesMayAllow,
-    ) => number | null;
+
     /** The gold a discovery a realm holds adds to the corpse-carters' cost (a cut is less than 0); the runner adds them
      *  (resolveHarvestTheFieldOrder, and the report's price). */
     readonly "a realm's discoveries cut the corpse-carters' cost": (theEffect: TheEffectOfADiscovery) => number;
@@ -2870,17 +2854,15 @@ export interface TheStagesOfEachHookPoint {
      *  (resolveRecruitArmiesOrder, and the report's price, before the discoveries': the alignment abilities' registry,
      *  plan P1-19av1). */
     readonly "a realm's alignment cuts a mercenary band's price": () => number;
-    /** The whole yield of a Bless an ability of the caster's realm's alignment gives, in place of the spell's own; the
-     *  runner takes the first the alignment holds (workBlessProvince, before the discoveries add theirs: the alignment
-     *  abilities' registry, plan P1-19av1). */
-    readonly "a realm's alignment raises a Bless's yield": (facts: ABlessAsARealmsAlignmentWeighsIt) => number;
     /** The points an ability of a scholar's realm's alignment adds to his chance of a discovery; the runner adds them
      *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
     readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
-    /** The factor an ability of a resting hero's realm's alignment raises his Rest's heal by, rounded up (resolveRestOrder,
-     *  when Medical Arts doesn't heal him in full: the alignment abilities' registry, P1-19ax1), and whether the Rest's
-     *  line calls the Rest divine for it (the Divine Rest's). */
-    readonly "a realm's alignment raises a rest's heal": () => ARaiseOfARestsHeal;
+    /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
+     *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
+     *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */
+    readonly "a realm's alignment musters a recruit at a grade": (
+      facts: ARecruitAsARealmsAlignmentWeighsIt,
+    ) => Quality | null;
     /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
      *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
      *  registry, B-09c1's Fellowship of the Table, R-271; handed how many companions stand beside him). */

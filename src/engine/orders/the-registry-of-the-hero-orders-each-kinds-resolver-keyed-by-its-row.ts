@@ -30,12 +30,16 @@ import {
   resolveRemovedCallToArmsOrder,
   resolveWildCallingOrder,
 } from './realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts';
-import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts';
+import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts';
 import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 import { resolveHarvestTheFieldOrder } from './alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';
 import { resolvePerformRiteOrder } from './alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
 import { resolveSwearAVowOrder } from './alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
 import { resolveLendTheKingsArmOrder } from './alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts';
+import {
+  resolveEndCrusadeOrder,
+  resolveProclaimCrusadeOrder,
+} from './alignment/proclaim-crusade-and-end-crusade-a-divine-kings-orders-against-a-realm-at-war.ts';
 import {
   resolvePracticeSkillOrder,
   resolveResearchBreakthroughOrder,
@@ -172,6 +176,12 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   },
   lend_arm: ({ turnContext, c, target, extra, player }) => {
     resolveLendTheKingsArmOrder(turnContext, c, target, extra, player);
+  },
+  proclaim_crusade: ({ turnContext, c, target, player }) => {
+    resolveProclaimCrusadeOrder(turnContext, c, target, player);
+  },
+  end_crusade: ({ turnContext, c, target, player }) => {
+    resolveEndCrusadeOrder(turnContext, c, target, player);
   },
   harvest_field: ({ turnContext, c, ph, prov, player }) => {
     resolveHarvestTheFieldOrder(turnContext, c, ph, prov, player);

@@ -1,8 +1,8 @@
 // Fellowship of the Table at rest (B-09c1 item 5; R-268, R-271): a hero serving a Good realm who Rests with a companion
 // (another living hero of his realm or of its allies in his province) heals double: the whole heal, after every other
-// raise (the Divine Rest's factor, the titles', the discoveries', the items'), held to his most HP as every heal is. A
-// line says so. With no companion, or serving a realm of another creed, he heals as before; the Divine Rest's line is
-// the Divine Rest's alone (its `isDivine` names the Divine Rest, not any raise of the heal).
+// raise (the titles', the discoveries', the items'), held to his most HP as every heal is. A line says so. With no
+// companion, or serving a realm of another creed (a Divine one too, since the Divine Rest went in B-09d), he heals as
+// before.
 // Level 1 (unit): resolveRestOrder called directly on a world the engine makes from a fixed seed
 // (tests/lib/a-battle-called-directly.ts), no turn played. Not lower: the rule is the registry's runner handed his
 // companions by the order, which a static test can't run. Not higher: a turn adds nothing the Rest reads.
@@ -47,7 +47,6 @@ function aRest(opts: { creed?: string; companions?: readonly number[]; hp?: numb
   return {
     hp: hero['hp'],
     healed: facts.find((f) => f.kind === 'a hero rests and recovers')?.['healed'],
-    isDivine: facts.find((f) => f.kind === 'a hero rests and recovers')?.['isDivine'],
     fellowship: facts.filter((f) => f.kind === "a hero's companions tend him as he rests"),
     heroName: hero.name,
   };
@@ -56,7 +55,7 @@ function aRest(opts: { creed?: string; companions?: readonly number[]; hp?: numb
 describe('resolveRestOrder: a Good hero resting with a companion heals double', () => {
   test('30% of 20 is 6, doubled to 12: from 2 HP to 14, and a line says so', () => {
     const r = aRest({ companions: [0] });
-    expect([r.hp, r.healed, r.isDivine]).toEqual([14, 12, false]);
+    expect([r.hp, r.healed]).toEqual([14, 12]);
     expect(r.fellowship).toEqual([
       { kind: "a hero's companions tend him as he rests", heroName: r.heroName, factor: 2 },
     ]);
@@ -72,12 +71,9 @@ describe('resolveRestOrder: a Good hero resting with a companion heals double', 
     ['no companion', {}, 8],
     ['a hero of a realm at peace with his is none', { companions: [1] }, 8],
     ['a Neutral realm’s hero', { creed: 'Neutral', companions: [0] }, 8],
+    ['a Divine realm’s hero (B-09d: no Divine Rest)', { creed: 'Divine', companions: [0] }, 8],
   ] as const)('%s: heals as before (6, to 8), no line', ([, staged, hp]) => {
     const r = aRest(staged);
-    expect([r.hp, r.isDivine, r.fellowship]).toEqual([hp, false, []]);
-  });
-  test('the Divine Rest still names itself: 6 × 1.5 is 9, to 11, its line Divine', () => {
-    const r = aRest({ creed: 'Divine', companions: [0] });
-    expect([r.hp, r.isDivine, r.fellowship]).toEqual([11, true, []]);
+    expect([r.hp, r.fellowship]).toEqual([hp, []]);
   });
 });

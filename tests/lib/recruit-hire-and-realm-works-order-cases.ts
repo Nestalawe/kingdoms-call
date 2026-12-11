@@ -35,6 +35,8 @@ export interface Staged {
   other?: Character;
   /** Orders the realm wrote for the hero it means to hire (`other`), from the phase after the hire. */
   written?: Order[];
+  /** The orders of `other`, a hero of the realm already, played beside the hero's (a whole turn only). */
+  otherOrders?: Order[];
 }
 export interface Outcome {
   world: World;
@@ -905,19 +907,45 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
 ];
 
+/** Realm 0's capital, the province beside the middle at `i`, held by it: its founding capital (homeProvinceIdFor). */
+const aCapitalBeside = (b: Board, i = 0) => {
+  const home = ring1(b, i);
+  holds(b, home);
+  realm(b)['homeProvinceId'] = home.id;
+  return home;
+};
+/** Consecrate (B-09d): any hero of a Divine realm whose White Magic counts 2 or more (his realm's alignment skill
+ *  counted: White 1 trained counts 2, R-280), for 5g, in a province of his realm bordering its founding capital while it
+ *  holds it, or a province it holds consecrated; never the capital itself (R-282, R-283). No limit, no once a turn. */
 export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
-    name: 'Consecrate: a Divine king with White magic hallows a province of his own',
+    name: 'Consecrate: a hero of a Divine realm, not the king, hallows a province beside the capital for 5g',
     stage(b) {
       holds(b, b.X);
-      return { hero: king(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
+      aCapitalBeside(b);
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
     check(o, { here }) {
       return {
         got: {
           holy: realmOf(o, 0)['consecratedProvIds'],
-          told: says(o, `✨`) && says(o, `consecrates ${here.name}! Holy ground: +50% tax`),
+          told: says(o, `✨`) && says(o, `consecrates ${here.name} for 5g! Holy ground: +30% tax`),
         },
+        want: { holy: [here.id], told: true },
+      };
+    },
+  },
+  {
+    // R-280: a Divine hero's White 1 counts 2, so a king who starts with White 1 consecrates from the first turn
+    name: 'Consecrate: White 1 trained counts 2 in a Divine realm, enough (R-280)',
+    stage(b) {
+      holds(b, b.X);
+      aCapitalBeside(b);
+      return { hero: king(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
+    },
+    check(o, { here }) {
+      return {
+        got: { holy: realmOf(o, 0)['consecratedProvIds'], told: says(o, `consecrates ${here.name}`) },
         want: { holy: [here.id], told: true },
       };
     },
@@ -925,9 +953,10 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
     // kept from tests/hierophant-no-consecrate.test.js (plan P1-14f; R-116), stricter: the old script took any key of
     // the realm's named "consecrat…" for the province hallowed; here the province is the one hallowed
-    name: 'Consecrate: hallowing a province earns the king no Hierophant merit (R-116)',
+    name: 'Consecrate: hallowing a province earns the hero no Hierophant merit (R-116)',
     stage(b) {
       holds(b, b.X);
+      aCapitalBeside(b);
       return { hero: king(b, { skills: skilled({ white: 3 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
     check(o, { hero: h, here }) {
@@ -942,27 +971,12 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Consecrate: only the king may consecrate',
-    stage(b) {
-      holds(b, b.X);
-      return { hero: at(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
-    },
-    check(o) {
-      return {
-        got: {
-          holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
-          refused: says(o, 'only the anointed King can consecrate ground'),
-        },
-        want: { holy: [], refused: true },
-      };
-    },
-  },
-  {
     name: 'Consecrate: only a Divine crown',
     stage(b) {
       holds(b, b.X);
+      aCapitalBeside(b);
       creed(b, 'Good');
-      return { hero: king(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
+      return { hero: king(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
     check(o) {
       return {
@@ -975,28 +989,11 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Consecrate: a hero of another crown who is not the king hears first that only the king may',
-    stage(b) {
-      holds(b, b.X);
-      creed(b, 'Good');
-      return { hero: at(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
-    },
-    check(o) {
-      return {
-        got: {
-          holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
-          king: says(o, 'only the anointed King can consecrate ground'),
-          creed: says(o, 'the gods answer only Divine crowns'),
-        },
-        want: { holy: [], king: true, creed: false },
-      };
-    },
-  },
-  {
     name: 'Consecrate: only a province of the realm’s own',
     stage(b) {
       settled(b.X);
-      return { hero: king(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
+      aCapitalBeside(b);
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
     check(o) {
       return {
@@ -1009,19 +1006,18 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Consecrate: not the crown’s home, nor the lands beside it',
+    // R-282: the capital is where the chain starts, and is never consecrated itself
+    name: 'Consecrate: never the capital itself (R-282)',
     stage(b) {
       holds(b, b.X);
-      const home = ring1(b, 0);
-      holds(b, home);
-      realm(b)['homeProvinceId'] = home.id;
-      return { hero: king(b, { skills: skilled({ white: 1 }) }), here: b.X, orders: plan(order('consecrate')) };
+      realm(b)['homeProvinceId'] = b.X.id;
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
-    check(o) {
+    check(o, { here }) {
       return {
         got: {
           holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
-          refused: says(o, "the crown's own hearth was anointed at the coronation"),
+          refused: says(o, `${here.name} is your capital, where holy ground begins`),
         },
         want: { holy: [], refused: true },
       };
@@ -1031,8 +1027,9 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     name: 'Consecrate: ground already holy needs no second blessing',
     stage(b) {
       holds(b, b.X);
+      aCapitalBeside(b);
       realm(b)['consecratedProvIds'] = [b.X.id];
-      return { hero: king(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
     check(o, { here }) {
       return {
@@ -1042,22 +1039,71 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Consecrate: two holy provinces may not lie side by side',
+    name: 'Consecrate: holy ground grows only beside the capital or holy ground',
     stage(b) {
       holds(b, b.X);
-      const there = ring1(b, 1);
-      holds(b, there);
-      realm(b)['consecratedProvIds'] = [there.id];
-      return { hero: king(b, { skills: skilled({ white: 2 }) }), here: b.X, there, orders: plan(order('consecrate')) };
+      const home = ring2(b, 0);
+      holds(b, home);
+      realm(b)['homeProvinceId'] = home.id;
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
     },
-    check(o, { here, there }) {
-      const t = must(there, 'there');
+    check(o, { here }) {
       return {
         got: {
-          holy: realmOf(o, 0)['consecratedProvIds'],
-          refused: says(o, `${here.name} borders ${t.name} — two consecrated provinces may not lie side by side.`),
+          holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
+          refused: says(o, `${here.name} borders neither your capital nor your consecrated ground`),
         },
-        want: { holy: [t.id], refused: true },
+        want: { holy: [], refused: true },
+      };
+    },
+  },
+  {
+    // R-281: holy ground laid under the old rule, away from the capital, stays holy, and new ground grows beside it;
+    // and there is no limit, whatever the hero's White
+    name: 'Consecrate: beside holy ground far from the capital, with three held already (R-281, no limit)',
+    stage(b) {
+      holds(b, b.X);
+      const home = ring2(b, 0);
+      holds(b, home);
+      realm(b)['homeProvinceId'] = home.id;
+      const there = ring1(b, 1);
+      holds(b, there);
+      const more = [ring2(b, 5), ring2(b, 7)];
+      for (const p of more) holds(b, p);
+      realm(b)['consecratedProvIds'] = [there.id, ...more.map((p) => p.id)];
+      return {
+        hero: at(b, { skills: skilled({ white: 2 }) }),
+        here: b.X,
+        there,
+        orders: plan(order('consecrate')),
+      };
+    },
+    check(o, { here }) {
+      const holy = (realmOf(o, 0)['consecratedProvIds'] ?? []) as number[];
+      return {
+        got: { held: holy.length, hallowed: holy.includes(here.id), told: says(o, `consecrates ${here.name}`) },
+        want: { held: 4, hallowed: true, told: true },
+      };
+    },
+  },
+  {
+    // R-283: the chain grows from the founding capital only while the realm holds it
+    name: 'Consecrate: beside the founding capital, lost, refused (R-283)',
+    stage(b) {
+      holds(b, b.X);
+      const home = ring1(b, 0);
+      settled(home);
+      b.own(home, 1);
+      realm(b)['homeProvinceId'] = home.id;
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
+    },
+    check(o, { here }) {
+      return {
+        got: {
+          holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
+          refused: says(o, `${here.name} borders neither your capital nor your consecrated ground`),
+        },
+        want: { holy: [], refused: true },
       };
     },
   },
@@ -1065,79 +1111,67 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     name: 'Consecrate: no White magic, no holy ground',
     stage(b) {
       holds(b, b.X);
-      return { hero: king(b), here: b.X, orders: plan(order('consecrate')) };
+      aCapitalBeside(b);
+      return { hero: at(b), here: b.X, orders: plan(order('consecrate')) };
     },
     check(o) {
       return {
         got: {
           holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
-          refused: says(o, 'consecration flows from the White arts'),
+          refused: says(o, 'consecration flows from the White arts — a hero must count White Magic 2 or more'),
         },
         want: { holy: [], refused: true },
       };
     },
   },
   {
-    name: 'Consecrate: as many holy provinces at once as the king’s White skill',
+    name: 'Consecrate: a treasury of 4g cannot pay its 5g',
     stage(b) {
       holds(b, b.X);
-      const there = ring2(b, 0);
+      aCapitalBeside(b);
+      realm(b)['gold'] = 4;
+      return { hero: at(b, { skills: skilled({ white: 2 }) }), here: b.X, orders: plan(order('consecrate')) };
+    },
+    check(o) {
+      return {
+        got: {
+          holy: realmOf(o, 0)['consecratedProvIds'] ?? [],
+          refused: says(o, 'the treasury cannot pay the 5g a consecration costs'),
+        },
+        want: { holy: [], refused: true },
+      };
+    },
+  },
+  {
+    // a hero's order, not a king's: R-256's once a turn doesn't reach it. The king hallows the middle in the first
+    // phase, and a hero of his realm a province beside it in the second: a chain of two from the capital in one turn
+    name: 'Consecrate: two heroes lay a chain of two from the capital in one turn, 5g each',
+    wholeTurnOnly: true,
+    stage(b) {
+      holds(b, b.X);
+      aCapitalBeside(b, 0);
+      const there = ring1(b, 3);
       holds(b, there);
-      realm(b)['consecratedProvIds'] = [there.id];
-      return { hero: king(b, { skills: skilled({ white: 1 }) }), here: b.X, there, orders: plan(order('consecrate')) };
+      const other = hero(b, { player: 0, at: there, skills: skilled({ white: 2 }) });
+      other['hpEarned'] = Math.max(0, other.maxHp - 15);
+      return {
+        hero: king(b, { skills: skilled({ white: 2 }) }),
+        here: b.X,
+        there,
+        other,
+        orders: plan(order('consecrate')),
+        otherOrders: plan(order('rest'), order('consecrate')),
+      };
     },
-    check(o, { there }) {
+    check(o, { here, there, other }) {
       const t = must(there, 'there');
+      const holy = (realmOf(o, 0)['consecratedProvIds'] ?? []) as number[];
       return {
         got: {
-          holy: realmOf(o, 0)['consecratedProvIds'],
-          refused: says(o, `your White faith can sustain only 1 consecrated province at once (${t.name}).`),
+          holy: [holy.includes(here.id), holy.includes(t.id)],
+          second: saysOf(o, must(other, 'the other hero'), `consecrates ${t.name} for 5g!`),
         },
-        want: { holy: [t.id], refused: true },
-      };
-    },
-  },
-  {
-    // R-256: each kind of king's order is given once a turn; a second Consecrate in the turn is refused as given already
-    name: "Consecrate: a king's order of each kind once a turn (R-256): a second Consecrate in the turn is refused",
-    stage(b) {
-      holds(b, b.X);
-      return {
-        hero: king(b, { skills: skilled({ white: 2 }) }),
-        here: b.X,
-        orders: plan(order('consecrate'), order('consecrate')),
-      };
-    },
-    check(o, { here }) {
-      return {
-        got: {
-          holy: realmOf(o, 0)['consecratedProvIds'],
-          refused: says(o, 'the king has already given a Consecrate order this turn'),
-        },
-        want: { holy: [here.id], refused: true },
-      };
-    },
-  },
-  {
-    // R-256, the maintainers' answer of 8 December 2026: an order given counts, though it is refused (the ground was
-    // holy already), so the second Consecrate of the turn is refused as given already, not for its ground
-    name: "Consecrate: a king's order refused for its target still counts as given this turn (R-256)",
-    stage(b) {
-      holds(b, b.X);
-      realm(b)['consecratedProvIds'] = [b.X.id];
-      return {
-        hero: king(b, { skills: skilled({ white: 2 }) }),
-        here: b.X,
-        orders: plan(order('consecrate'), order('consecrate')),
-      };
-    },
-    check(o, { here }) {
-      return {
-        got: {
-          refusedForItsGround: o.lines.filter((l) => l.text.includes(`${here.name} is already consecrated`)).length,
-          refusedAsGiven: says(o, 'the king has already given a Consecrate order this turn'),
-        },
-        want: { refusedForItsGround: 1, refusedAsGiven: true },
+        want: { holy: [true, true], second: true },
       };
     },
   },
@@ -1275,6 +1309,34 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
           refused: says(o, 'the king has already given a Broker order this turn'),
         },
         want: { bought: 1, refused: true },
+      };
+    },
+  },
+  {
+    // R-256, the maintainers' answer of 8 December 2026: an order given counts, though it is refused (the province
+    // was never seen), so the second Broker of the turn is refused as given already, not for its province
+    name: "Broker: a king's order refused for its target still counts as given this turn (R-256)",
+    stage(b) {
+      creed(b, 'Neutral');
+      const unseen = ring1(b, 3);
+      const yonder = ring1(b, 0);
+      yonder['exploredBy'] = { 0: 10 };
+      return {
+        hero: king(b),
+        here: b.X,
+        there: unseen,
+        orders: plan(order('broker', `spy:${String(unseen.id)}`), order('broker', `spy:${String(yonder.id)}`)),
+      };
+    },
+    check(o) {
+      return {
+        got: {
+          refusedForItsProvince: o.lines.filter((l) => l.text.includes('can only reach provinces the realm has seen'))
+            .length,
+          bought: o.lines.filter((l) => l.text.includes('brokers buy word from')).length,
+          refusedAsGiven: says(o, 'the king has already given a Broker order this turn'),
+        },
+        want: { refusedForItsProvince: 1, bought: 0, refusedAsGiven: true },
       };
     },
   },

@@ -13,4 +13,7 @@ declared, fights at ×1.25 for the defence and ×1.25 for the just war, ×1.5625
 **Note:** Built by B-09b: Shield of the Realm's ×1.5 multiplies with the defender's ×1.25 and a realm's own-ground
 discoveries (a Good garrison with a 10% discovery fights ×1.25 × 1.5 × 1.1, written ×2.063), in both battles.
 
+**Note:** B-09d: Smite the Unholy and a crusade's ×1.5 are one group where only the better counts (R-285); Holy defence
+multiplies with that group (R-284).
+
 In the maintainer's words: "Yes, as recommended"

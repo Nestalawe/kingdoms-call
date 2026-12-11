@@ -453,7 +453,8 @@ describe("a battle against a province's defenders, in the lines no game reaches 
 
 // Since P1-19au2, the battle factors of a realm's alignment the alignment abilities' registry took, which only the matrix
 // pinned, at both battles (`def`: combatVsChar, realm 1's king defending; `defenders`: combatVsNPC, realm 1's garrison
-// or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker, Shield of the Realm (Righteous Defence before B-09b), Home of
+// or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker (gone since B-09d: no line, no
+// factor), Shield of the Realm (Righteous Defence before B-09b), Home of
 // the Wild (the realm's or only the commander's creed), the Reign of Fear and the Deathless March. Each is read in the
 // battle's lines (its own line, and its factor in the strength ladder), none hangs on a die, and each is shown not to
 // act for a creed that doesn't hold it. They pass on the row's base as on the row.
@@ -468,13 +469,9 @@ const aLineHolds = (words: readonly string[], part: string): boolean => words.so
 describe.each(['def', 'defenders'] as const)(
   "a realm's alignment's battle factors, in a battle with %s (plan P1-19au2)",
   (site) => {
-    test.each([
-      ['Undead', true],
-      ['Evil', true],
-      ['Neutral', false],
-    ] as const)(
-      "a %s attacker of a province its owner consecrated: weakened %s, at ×0.85 among the whole force's factors",
-      (creed, weakened) => {
+    test.each(['Undead', 'Evil', 'Neutral'] as const)(
+      "a %s attacker of a province its owner consecrated is no longer weakened: no ×0.85 among the whole force's factors (B-09d, item 1)",
+      (creed) => {
         const shown = aBattle(
           { atk: companies(2, 'Average'), [site]: companies(2, 'Average') },
           false,
@@ -483,8 +480,8 @@ describe.each(['def', 'defenders'] as const)(
             f.owner = 1;
           },
         );
-        expect(aLineHolds(shown.words, `The ground of ${shown.province} is consecrated`)).toBe(weakened);
-        expect(aLineHolds(shown.words, 'consecrated ground ×0.85')).toBe(weakened);
+        expect(aLineHolds(shown.words, `The ground of ${shown.province} is consecrated`)).toBe(false);
+        expect(aLineHolds(shown.words, 'consecrated ground ×0.85')).toBe(false);
       },
     );
 

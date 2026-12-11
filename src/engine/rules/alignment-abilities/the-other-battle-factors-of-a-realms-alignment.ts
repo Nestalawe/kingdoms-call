@@ -1,5 +1,6 @@
-// The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2): consecrated
-// ground weakening an Undead or Evil attacker ("strength: consecrated ground weakens an attacker's host"), Shield of the
+// The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2; consecrated
+// ground's weakening of an Undead or Evil attacker went in B-09d; Smite the Unholy came, "strength: a realm's alignment
+// smites its foe"): Shield of the
 // Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild and the Reign of
 // Fear (two stages, each one rounded step of a unit's strength at its own point of armStr) and the Deathless March
 // ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
@@ -18,6 +19,23 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
 
+/** "strength: a realm's alignment smites its foe": Smite the Unholy (B-09d, R-290), its row's factor against a foe of an
+ *  Evil realm, its greater one against an Undead realm's; none against a foe of any other creed or of no realm. And a
+ *  crusade's factor against a realm crusaded against: the runner takes the better of the two (R-285). */
+export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
+  'smite-the-unholy': (facts) => {
+    const row = ALIGNMENT_ABILITIES['smite-the-unholy'];
+    const [theEvil, theUndead] = row.theCreedsItActsAgainst;
+    if (facts.theFoesAlignment === theUndead) return row.theNumbers.theStrengthAgainstUndead.value;
+    return facts.theFoesAlignment === theEvil ? row.theNumbers.theStrengthAgainstEvil.value : null;
+  },
+  // a crusade (B-09d, R-285): its row's factor against the forces of a realm the side's realm crusades against
+  'a-divine-realms-hosts-on-crusade': (facts) =>
+    facts.isItAFoeTheRealmCrusadesAgainst
+      ? ALIGNMENT_ABILITIES['a-divine-realms-hosts-on-crusade'].theNumbers.theStrengthOnCrusade.value
+      : null,
+} satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment smites its foe"]>>;
+
 /** "strength: a sworn commander's vow strengthens his host attacking outside his realm's land": the Vow of the
  *  Banner's factor, for the commander who holds it (B-09b). */
 export const A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND = {
@@ -32,23 +50,23 @@ export const A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_R
   >
 >;
 
-/** "strength: consecrated ground weakens an attacker's host": an attacker of a creed the row names fights at 1 less
- *  its share, as (100 − 15) / 100, exactly the 0.85 it was. */
-export const CONSECRATED_GROUND_WEAKENS_AN_ATTACKERS_HOST = {
-  'consecrated-ground-weakens-an-unholy-attacker': (facts) => {
-    const row = ALIGNMENT_ABILITIES['consecrated-ground-weakens-an-unholy-attacker'];
-    // (the row's list, read as names: its `as const` literals can't be asked for any string)
-    const theCreeds: readonly string[] = row.theCreedsItActsAgainst;
-    return theCreeds.includes(facts.theAttackersAlignment) ? (100 - row.theNumbers.theShareWeaker.value) / 100 : null;
-  },
-} satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["consecrated ground weakens an attacker's host"]>>;
-
 /** "strength: a realm's alignment strengthens its defence of its own ground": Shield of the Realm's factor (B-09b; ×1.5,
  *  Righteous Defence's ×1.1 before it). */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND = {
   'shield-of-the-realm': () => ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theStrengthDefending.value,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its defence of its own ground"]>
+>;
+
+/** "strength: a realm's alignment strengthens its defence of its consecrated ground": Holy defence's factor (B-09d,
+ *  R-284). */
+export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_CONSECRATED_GROUND = {
+  'holy-defence': () => ALIGNMENT_ABILITIES['holy-defence'].theNumbers.theStrengthDefending.value,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStrengthsStages["a realm's alignment strengthens its defence of its consecrated ground"]
+  >
 >;
 
 /** "strength: a realm's alignment strengthens its defence of its ally's ground": the factor a host of a Good realm or

@@ -23,6 +23,7 @@ import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/t
 import {
   theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { SKILL_LABELS } from '../../army-tables.ts';
 import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
@@ -43,7 +44,10 @@ import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { consumeTerror } from '../evil-terror.ts';
-import { reignOfFearHere } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import {
+  isConsecrated,
+  reignOfFearHere,
+} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
 import {
@@ -390,6 +394,16 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     if (_shieldOfTheRealm !== null) {
       defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: 'the defenders of a province defend ground held justly', provName: prov.name });
+    }
+    // DIVINE — Holy defence (B-09d, R-284): the defenders of a consecrated province of the owner's realm, a lone
+    // garrison too (R-164), against any attacker, multiplied with the position's other factors (R-258)
+    const theOwnersRealm = G.players[prov.owner];
+    const _holyDefence = isConsecrated(theOwnersRealm, prov.id)
+      ? theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy(theOwnersRealm?.alignment)
+      : null;
+    if (_holyDefence !== null) {
+      defBonus *= _holyDefence;
+      narrate(narrative, { kind: 'the defenders of a province defend holy ground', provName: prov.name });
     }
   }
   // The attacker's items at the defenders' fortifications: the items' registry's "strength: the defenders'

@@ -6,6 +6,8 @@
 // null, not the End of Turn's 99 that log() would give). Passes on p1-12a1 and on P1-12a2 (nothing stored changes).
 // Level 1 (unit): setProvinceOwner is called on a context made in the test; nothing else of the turn runs. Whole games
 // rarely take a consecrated province, and never after the phases with no phase given.
+// R-291 (B-09d): only the province taken loses its holiness; the realm's holy ground beyond it stays holy, even cut off
+// from the capital (this was already so: the case pins it).
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { setProvinceOwner } from '../../src/engine/realms/relations-and-captures.ts';
@@ -26,10 +28,15 @@ describe('the lines a capture writes', () => {
     const G = {
       turn: 3,
       players: [
-        { name: 'Esterhold', consecratedProvIds: [0] },
+        { name: 'Esterhold', consecratedProvIds: [0, 1] },
         { name: 'Varn', consecratedProvIds: [] },
       ],
-      world: { provinces: [{ id: 0, name: 'Wendmeadow', owner: 0 }] },
+      world: {
+        provinces: [
+          { id: 0, name: 'Wendmeadow', owner: 0 },
+          { id: 1, name: 'Ashvale', owner: 0 },
+        ],
+      },
       characters: [],
     };
     const tc = createTurnContext(G, [], 3) as unknown as TurnContext;
@@ -39,11 +46,11 @@ describe('the lines a capture writes', () => {
     tc._tel = { pre: {}, orders: {}, factsInTheTurnsOrder: [] };
     setProvinceOwner(tc, G.world.provinces[0], 1, null, undefined);
     // the lines as the GM's log stores them, in words (since P1-12d17 they are facts, written by the views)
-    return theTurnsLinesInWords(tc.turnLog).gmLog;
+    return { lines: theTurnsLinesInWords(tc.turnLog).gmLog, G };
   };
 
   test("are the bare form, to the realm that lost it, with no hero and no phase (not the End of Turn's 99)", () => {
-    const lines = capture();
+    const { lines } = capture();
     expect(lines.map((l) => l.text)).toEqual([
       expect.stringContaining('The consecration of Wendmeadow is broken'),
       expect.stringContaining('Wendmeadow has been captured from you by an unknown commander (Varn)'),
@@ -60,5 +67,10 @@ describe('the lines a capture writes', () => {
         public: false,
       });
     }
+  });
+
+  test('only the province taken loses its holiness: the holy ground beyond it stays (R-291)', () => {
+    const { G } = capture();
+    expect(G.players.map((p) => p.consecratedProvIds)).toEqual([[1], []]);
   });
 });

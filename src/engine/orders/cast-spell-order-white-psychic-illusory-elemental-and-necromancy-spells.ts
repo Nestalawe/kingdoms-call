@@ -28,6 +28,7 @@ import {
   isHiddenChar,
   isVanished,
   isVeiled,
+  theLevelsHisRealmsAlignmentAddsAsALineTellsIt,
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { SKILLGAIN_COMMON, SKILLGAIN_STD, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
@@ -360,6 +361,7 @@ export function resolveCastSpellOrder(
       spellLevel,
       trainedLevel: skillLevel(c, school),
       byAnItem: !!_itemCast,
+      raisedByHisRealmsAlignment: theLevelsHisRealmsAlignmentAddsAsALineTellsIt(turnContext, c, school),
       chance: castChance,
       roll: castRoll,
     },

@@ -118,7 +118,7 @@ export {
 export {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
-  whyAKingMayNotConsecrateAProvince,
+  whyAHeroMayNotConsecrateAProvince,
 } from '../engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 export {
   aProvinceIsSafePassageForARealmsColumn,

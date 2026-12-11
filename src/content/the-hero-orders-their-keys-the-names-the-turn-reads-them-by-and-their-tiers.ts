@@ -4,7 +4,7 @@
 // within a phase. One more row, Pursue, is a name a saved order holds that reads as another kind (Encounter). The
 // engine's kinds of order (OrderKind) are these rows' keys, Pursue's aside, and the turn's names for the orders
 // (PHASE_ACTION_MAP) and its reading of a blank or unknown order (normaliseAction) are built from them
-// (src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts). The six creed orders' rows
+// (src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts). The eight creed orders' rows
 // are built from their own (THE_ALIGNMENT_ORDERS: their key, name in lower case and other names); the mastery orders'
 // rows (THE_MASTERY_ORDERS, src/content/mastery-orders-their-keys-names-skills-and-levels.ts) join these by key: each
 // mastery's row here reads its key there, and the engine checks each of theirs is a kind of order (MASTERY_ORDER_KEYS,
@@ -119,6 +119,8 @@ export const THE_HERO_ORDERS = {
   rite: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['perform-rite']),
   swear_vow: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['swear-a-vow']),
   lend_arm: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['lend-the-kings-arm']),
+  proclaim_crusade: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['proclaim-crusade']),
+  end_crusade: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['end-crusade']),
   // Awaken the Wild and Call from the Pit: removed orders (2026-10-12) whose names the turn still reads
   awaken_wild: { key: 'awaken_wild', theNamesTheTurnReads: ['awaken the wild', 'awaken_wild'], tier: 0 },
   call_pit: { key: 'call_pit', theNamesTheTurnReads: ['call from the pit', 'call_pit'], tier: 0 },

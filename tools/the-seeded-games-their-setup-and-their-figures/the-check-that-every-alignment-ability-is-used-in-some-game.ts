@@ -40,7 +40,9 @@ export type AScenarioThatShowsARareAbility =
   | 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground'
   | 'an-undead-king-fights-a-duel-before-a-battle'
   | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts'
-  | 'a-good-realm-refuses-an-evil-realms-alliance';
+  | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
+  | 'a-good-realm-refuses-an-evil-realms-alliance'
+  | 'a-divine-realm-on-crusade-holds-its-holy-ground';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -137,12 +139,28 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'shown by its scenario',
     scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts',
   },
+  // R-262 (B-09d): a Divine realm's own zeal is 0%, so only a zeal discovery (Sacred Oaths) stirs it, and the bots
+  // seldom take one
+  'zeal-of-a-divine-realm': {
+    why: 'shown by its scenario',
+    scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts',
+  },
   // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
   // shows the refusal
   'a-good-realm-allies-with-no-evil-or-undead-realm': {
     why: 'shown by its scenario',
     scenario: 'a-good-realm-refuses-an-evil-realms-alliance',
   },
+  // B-09d: the bots crusade first against an Evil or Undead realm, where Smite the Unholy's better factor counts alone
+  // (R-285), and end a crusade only when they can't pay it; Holy defence needs a fight on holy ground. One scenario
+  // shows the four
+  'proclaim-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  'end-crusade': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  'a-divine-realms-hosts-on-crusade': {
+    why: 'shown by its scenario',
+    scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground',
+  },
+  'holy-defence': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:

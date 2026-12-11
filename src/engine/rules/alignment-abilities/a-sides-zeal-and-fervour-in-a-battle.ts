@@ -1,6 +1,6 @@
 // A side's zeal and fervour in a battle (plan P1-19's alignment abilities family, row P1-19au1): each creed's chance of
-// fanatical zeal ("strength: a realm's alignment gives a side its chance of zeal"), the doubling on consecrated ground
-// ("strength: consecrated ground stirs a defender's zeal") and the fervours that need no roll, savage fury and skeletal
+// fanatical zeal ("strength: a realm's alignment gives a side its chance of zeal"; the doubling on consecrated ground went
+// in B-09d) and the fervours that need no roll, savage fury and skeletal
 // fervour ("strength: a realm's alignment stirs a side's fervour"). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the side's realm's alignment holds. No effect draws a die: the
@@ -14,8 +14,8 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
 
-/** A creed's chance of zeal, its row's percentage as a share: 50 / 100 is exactly 0.5, as each of the seven is the
- *  number it was written as before (0.4, 0.25, 0.2, 0.15, 0.1, 0). */
+/** A creed's chance of zeal, its row's percentage as a share: 25 / 100 is exactly 0.25, as each of the seven is the
+ *  number it was written as before (0.2, 0.15, 0.1, 0; Good's and Divine's 0 since B-09b and B-09d). */
 const theChanceOfZealOf = (slug: TheSlugsOfTheZeals): number =>
   ALIGNMENT_ABILITIES[slug].theNumbers.theChanceOfZeal.value / 100;
 
@@ -40,17 +40,6 @@ export const A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL = {
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment gives a side its chance of zeal"]>
 >;
-
-/** "strength: consecrated ground stirs a defender's zeal": the chance so far (after the discoveries') times the row's
- *  multiple, at most 1, as `Math.min(1, chance * 2)` was. */
-export const CONSECRATED_GROUND_STIRS_A_DEFENDERS_ZEAL = {
-  'consecrated-ground-doubles-a-defenders-zeal': (facts) =>
-    Math.min(
-      1,
-      facts.theChance *
-        ALIGNMENT_ABILITIES['consecrated-ground-doubles-a-defenders-zeal'].theNumbers.theTimesTheChance.value,
-    ),
-} satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["consecrated ground stirs a defender's zeal"]>>;
 
 /** "strength: a realm's alignment stirs a side's fervour": an Undead host with any skeletal unit in it, at its row's
  *  factor under the king in person and the other under any other commander; an Evil host with any Monster in it, at

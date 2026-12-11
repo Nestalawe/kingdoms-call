@@ -600,7 +600,7 @@ const TheWeightsOfAHostsMarchSchema = z.object({
   whatEachStepOfMarchingTakesOffAStrikesTarget: z.number(),
 });
 
-/** What draws a conjurer to a province to raise a host in and a king to a province to consecrate (botProvUndefended, botInfiltrateTarget, botConsecrateTarget, bots/missions.ts). */
+/** What draws a conjurer to a province to raise a host in and a hero to a province to consecrate (botProvUndefended, botInfiltrateTarget, botConsecrateTarget, bots/missions.ts). */
 const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
   /** Unowned ground whose tax is below this counts as holding nothing that could fight for it. */
   theTaxBelowWhichUnownedGroundCountsAsEmpty: z.number(),
@@ -618,9 +618,9 @@ const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
   theWorthOfEachGraveToAnInfiltrationTarget: z.number(),
   /** Each step of walking takes this off a province's worth as a place to conjure a host. */
   whatEachStepAwayTakesOffAnInfiltrationTarget: z.number(),
-  /** Each point of a province's tax adds this to its worth as ground for a king to consecrate. */
+  /** Each point of a province's tax adds this to its worth as ground for a hero to consecrate. */
   theWorthOfEachPointOfTaxToAConsecrationTarget: z.number(),
-  /** Each step of walking takes this off a province's worth as ground for a king to consecrate. */
+  /** Each step of walking takes this off a province's worth as ground for a hero to consecrate. */
   whatEachStepAwayTakesOffAConsecrationTarget: z.number(),
 });
 

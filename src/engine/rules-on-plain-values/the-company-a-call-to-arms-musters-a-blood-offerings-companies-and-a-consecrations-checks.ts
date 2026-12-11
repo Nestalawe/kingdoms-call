@@ -4,11 +4,10 @@
 // share them (P1-11a). Two creed orders' rules, moved as they were from their resolvers (Consecrate in
 // src/engine/orders/realm-works-orders-…ts, the Blood Offering in src/engine/orders/explore-and-search-orders-…ts), so
 // the order form's notes can later ask the turn's own: the companies a Blood Offering may take, and the ones it gives
-// and raises; and why a king may not consecrate a province. (The file's name keeps the company a Call to Arms mustered:
-// that order went in B-09b, and its rule with it.)
-// The consecrations a king may hold read the discoveries' registry, so they stay engine side
-// (theConsecrationsAKingMayHold, in heroes/fame-and-consecration.ts), as the Wild Hunt's term does
-// (theTurnsAWildHuntServesBeyondThisOne, in items/tiers-and-hoards.ts): the report names both (plan P1-11e24).
+// and raises; and why a hero may not consecrate a province (B-09d: any hero of a Divine realm; the limit a king's White
+// set, and the Holy Sites discovery that raised it, went then). (The file's name keeps the company a Call to Arms
+// mustered: that order went in B-09b, and its rule with it.)
+import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsItsRealmSeesIt } from './beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 
 /** Whether a Blood Offering may take a company, to give or to raise: one borrowed for a while (summoned, charmed), a
@@ -68,56 +67,51 @@ export function theCompaniesABloodOfferingGivesAndRaises<TheCompany>(
   return { given: _sacI.slice(0, _bn), raised: _benI.slice(0, _bn) };
 }
 
-/** Why a king may not consecrate the province he stands in, each check in the turn's order. */
-export type WhyAKingMayNotConsecrateAProvince<TheList extends readonly number[]> =
+/** Why a hero may not consecrate the province he stands in, each check in the turn's order (B-09d). */
+export type WhyAHeroMayNotConsecrateAProvince<TheList extends readonly number[]> =
   | { readonly refused: 'it is not a province of his realm' }
-  | { readonly refused: 'it lies in the home marches' }
+  | { readonly refused: 'it is the capital' }
   | { readonly refused: 'it is consecrated already' }
-  | { readonly refused: 'a consecrated province lies beside it'; readonly theNeighbourId: number }
-  | { readonly refused: 'he knows no White' }
-  | { readonly refused: 'he holds as many as he may'; readonly theConsecrated: TheList; readonly theLimit: number }
-  | { readonly refused: null; readonly theConsecrated: TheList; readonly theLimit: number };
+  | { readonly refused: 'it borders neither the capital nor holy ground' }
+  | { readonly refused: 'his White Magic is too low'; readonly theLeast: number }
+  | { readonly refused: 'the treasury cannot pay'; readonly thePrice: number }
+  | { readonly refused: null; readonly theConsecrated: TheList; readonly thePrice: number };
 /** The facts a Consecration's checks read, each asked only once the checks before it have passed (as the turn asks
- *  them: the realm's home may be fixed by asking, and an older save's single consecration folded into its list). */
+ *  them: an older save's single consecration is folded into its list by asking). */
 export interface TheFactsAConsecrationsChecksRead<TheList extends readonly number[]> {
   /** The province he stands in: its id, and whether it is his realm's. */
   readonly theProvinceId: number;
   readonly itIsHisRealms: boolean;
-  /** The realm's home province (none for a realm without one) and the provinces beside it. */
-  readonly theHomeMarches: () => {
-    readonly theHomeId: number | null;
-    readonly theProvincesBesideIt: readonly number[];
-  };
+  /** The capital holy ground grows from: the realm's founding capital while the realm holds it, else none (R-283). */
+  readonly theCapital: () => number | null;
   /** The provinces the realm holds consecrated (the list the turn adds to). */
   readonly theConsecrated: () => TheList;
   /** The provinces beside the one he stands in. */
   readonly theProvincesBesideIt: () => readonly number[];
-  /** The consecrations he may hold at once (theConsecrationsAKingMayHold). */
-  readonly theConsecrationsHeMayHold: () => number;
+  /** His White Magic as it counts (his items and his realm's alignment skill counted, R-280). */
+  readonly hisWhiteAsItCounts: () => number;
+  /** The gold in his realm's treasury. */
+  readonly theTreasury: () => number;
 }
-/** Why a king may not consecrate the province he stands in, or (refused: null) that he may: it must be his realm's;
- *  not his home or beside it (the home marches were anointed at the coronation); not consecrated already; beside no
- *  consecrated province (holy ground is spread across the realm); and he must know White, and hold fewer than he may.
- *  The answer carries what the turn's lines name: the consecrated neighbour, the list and the limit. */
-export function whyAKingMayNotConsecrateAProvince<TheList extends readonly number[]>(
+/** Why a hero may not consecrate the province he stands in, or (refused: null) that he may (B-09d): it must be his
+ *  realm's; not the capital itself (R-282); not consecrated already; beside the capital while the realm holds it, or
+ *  beside a province the realm holds consecrated (holy ground grows one province at a time: R-281, R-283); his White
+ *  Magic must count the least level the order's row gives; and the treasury must hold its price. No limit. The answer
+ *  carries what the turn's lines name: the least White, the price, and the list to add to. */
+export function whyAHeroMayNotConsecrateAProvince<TheList extends readonly number[]>(
   facts: TheFactsAConsecrationsChecksRead<TheList>,
-): WhyAKingMayNotConsecrateAProvince<TheList> {
+): WhyAHeroMayNotConsecrateAProvince<TheList> {
+  const { thePrice, theLeastWhiteMagic } = THE_ALIGNMENT_ORDERS.consecrate.theNumbers;
   if (!facts.itIsHisRealms) return { refused: 'it is not a province of his realm' };
-  const { theHomeId: _homeId, theProvincesBesideIt } = facts.theHomeMarches();
-  const _homeAdj = new Set(theProvincesBesideIt);
-  if (facts.theProvinceId === _homeId || _homeAdj.has(facts.theProvinceId))
-    return { refused: 'it lies in the home marches' };
+  const theCapital = facts.theCapital();
+  if (facts.theProvinceId === theCapital) return { refused: 'it is the capital' };
   const _cList = facts.theConsecrated();
   if (_cList.includes(facts.theProvinceId)) return { refused: 'it is consecrated already' };
-  // holy ground must be spread across the realm — two consecrated provinces may not lie side
-  // by side. Reject if any neighbour of this province is already consecrated.
-  const _provAdjC = new Set<number>(facts.theProvincesBesideIt());
-  const _adjConsecId = _cList.find((id) => _provAdjC.has(id));
-  if (_adjConsecId != null) return { refused: 'a consecrated province lies beside it', theNeighbourId: _adjConsecId };
-  // the crown may hold up to its WHITE skill level in consecrated provinces at once.
-  const _cLimit = facts.theConsecrationsHeMayHold();
-  if (_cLimit <= 0) return { refused: 'he knows no White' };
-  if (_cList.length >= _cLimit)
-    return { refused: 'he holds as many as he may', theConsecrated: _cList, theLimit: _cLimit };
-  return { refused: null, theConsecrated: _cList, theLimit: _cLimit };
+  const besideIt = facts.theProvincesBesideIt();
+  if (!besideIt.some((id) => id === theCapital || _cList.includes(id)))
+    return { refused: 'it borders neither the capital nor holy ground' };
+  if (facts.hisWhiteAsItCounts() < theLeastWhiteMagic.value)
+    return { refused: 'his White Magic is too low', theLeast: theLeastWhiteMagic.value };
+  if (facts.theTreasury() < thePrice.value) return { refused: 'the treasury cannot pay', thePrice: thePrice.value };
+  return { refused: null, theConsecrated: _cList, thePrice: thePrice.value };
 }

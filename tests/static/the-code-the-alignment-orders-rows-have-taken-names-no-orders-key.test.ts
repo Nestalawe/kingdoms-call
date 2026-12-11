@@ -35,7 +35,7 @@ const TOP = '(top)';
 
 /** The four resolvers' files (src/engine/orders/alignment/, since P1-19aw2: the realm's works' file held them but the
  *  Rite, which the explore and search orders' held; Call to Arms' went with its order in B-09b). */
-const CONSECRATE = 'src/engine/orders/alignment/consecrate-a-divine-kings-order-to-sanctify-a-province-of-his-realm.ts';
+const CONSECRATE = 'src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts';
 const BROKER = 'src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 const HARVEST_THE_FIELD =
   'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts';
@@ -125,7 +125,7 @@ test.for(TAKEN)("%s: %s names no alignment order's key (%s)", ([file, fn, , left
   expect(everyOrdersKeyIn(file, text, fn), `every string in ${fn} naming an alignment order's key`).toEqual(left);
 });
 
-test("the vocabulary holds the six orders' keys, and no other word (a removed order's, call_to_arms, is none)", () => {
+test("the vocabulary holds the eight orders' keys, and no other word (a removed order's, call_to_arms, is none)", () => {
   expect([...ALIGNMENT_ORDER_VOCABULARY]).toEqual([
     'consecrate',
     'broker',
@@ -133,6 +133,8 @@ test("the vocabulary holds the six orders' keys, and no other word (a removed or
     'rite',
     'swear_vow',
     'lend_arm',
+    'proclaim_crusade',
+    'end_crusade',
   ]);
 });
 

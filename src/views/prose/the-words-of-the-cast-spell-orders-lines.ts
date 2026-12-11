@@ -26,6 +26,29 @@ function theSkillsName(skill: string): string {
   return theWordsInATableFor(SKILL_LABELS, skill) ?? skill;
 }
 
+/** What lifts a cast above his trained level, as its roll's line names it: " — 1 trained, +1 from Divine alignment",
+ *  the levels his realm's alignment adds named as the report's breakdown names them (B-09d, R-280), the rest the item's
+ *  or his items'; none when he casts at his trained level. */
+function whatLiftsACastAboveHisTrainedLevel(fact: {
+  readonly spellLevel: number;
+  readonly trainedLevel: number;
+  readonly byAnItem: boolean;
+  readonly raisedByHisRealmsAlignment: { readonly label: string; readonly delta: number } | null;
+}): string {
+  const lift = fact.spellLevel - fact.trainedLevel;
+  if (lift <= 0) return '';
+  const theAlignments = Math.min(lift, fact.raisedByHisRealmsAlignment?.delta ?? 0);
+  const parts = [
+    ...(lift - theAlignments > 0
+      ? [`+${String(lift - theAlignments)} from ${fact.byAnItem ? 'the item' : 'items'}`]
+      : []),
+    ...(theAlignments > 0 && fact.raisedByHisRealmsAlignment
+      ? [`+${String(theAlignments)} from ${fact.raisedByHisRealmsAlignment.label}`]
+      : []),
+  ];
+  return ` — ${String(fact.trainedLevel)} trained, ${parts.join(', ')}`;
+}
+
 /** Why a charmed mind may turn on its enchanter, as the backlash's roll names it. */
 function whyAnEnchantedHeroMayTurn(why: WhyAnEnchantedHeroMayTurnOnHisEnchanter): string {
   switch (why.kind) {
@@ -109,7 +132,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a hero invokes an item to work a spell':
       return `🔮 ${fact.heroName} invokes the ${fact.itemName} to work ${fact.spellName}.`;
     case "a spell's cast is rolled":
-      return `📊 ${fact.heroName} casts ${fact.spellName} (${theSkillsName(fact.school)} ${String(fact.spellLevel)}${fact.trainedLevel < fact.spellLevel ? ` — ${String(fact.trainedLevel)} trained, +${String(fact.spellLevel - fact.trainedLevel)} from ${fact.byAnItem ? 'the item' : 'items'}` : ''}): ${String(fact.chance)}% chance [roll ${String(fact.roll)}${fact.roll <= fact.chance ? ' ✓' : ' ✗'}]`;
+      return `📊 ${fact.heroName} casts ${fact.spellName} (${theSkillsName(fact.school)} ${String(fact.spellLevel)}${whatLiftsACastAboveHisTrainedLevel(fact)}): ${String(fact.chance)}% chance [roll ${String(fact.roll)}${fact.roll <= fact.chance ? ' ✓' : ' ✗'}]`;
     case 'a spell fizzles without effect':
       return `${fact.heroName}'s ${fact.spellName} fizzles — the spell dissipates without effect.`;
     case "a spell's mark has vanished":
@@ -162,13 +185,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a province is already blessed this turn':
       return `${fact.heroName}: ${fact.provinceName} is already blessed this turn — a second Bless has no further effect (they do not stack).`;
     case 'a province is blessed and warded': {
-      const blessPct =
-        `+${String(dispFloor((fact.blessedMultiplier - 1) * 100))}% tax` +
-        (fact.byADivineKing
-          ? " (a Divine king's blessing — the gods answer their anointed in full)"
-          : fact.byADivineRealm
-            ? ' (Divine blessing)'
-            : '');
+      const blessPct = `+${String(dispFloor((fact.blessedMultiplier - 1) * 100))}% tax`;
       return `✨ ${fact.heroName} blesses ${fact.provinceName} — its lands flourish, yielding ${blessPct} at collection this turn. The sacred ground is warded — a ${String(fact.wardChance)}% chance to turn aside any enemy Flood, Earthquake, Plague or Part Sea cast here this turn.`;
     }
     // ── Psychic ──

@@ -1,6 +1,7 @@
 // ── THE FACTS EARLY WINTER'S LINES RECORD (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
 // The lines of Early Winter's accounts (turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts):
-// a Charm fading, the tax collection's heading, each realm's treasury and the taxes it collects (with each bonus), the
+// a Charm fading, the tax collection's heading, each realm's treasury and the taxes it collects (with each bonus), its crusades paid or
+// ended (B-09d), the
 // wages' heading, the wages owed (with each discount), paid or not, a company or a ship disbanded unpaid, ships kept for
 // the troops aboard, a hero deserting, Raiders' Muster, and a garrison's companies drilled a grade. Each kind holds plain
 // values: a realm's, a hero's, a province's or a company's name as the world holds it (a company's null where it has
@@ -63,6 +64,11 @@ export type TheFactOfAnEarlyWintersLine =
       titlePerks: ATitlesPerkOfGold[];
       thiefNetwork: number;
     }
+  /** B-09d (R-287): a Divine realm pays a crusade's price; one it can't pay ends; one whose war is over, or whose foe has
+   *  no realm left, ends (R-286). The foe's name as the world holds it. */
+  | { kind: 'a realm pays for its crusade'; realmName: string; foeName: string; cost: number }
+  | { kind: 'a crusade ends unpaid'; realmName: string; foeName: string; cost: number }
+  | { kind: 'a crusade ends with its war'; realmName: string; foeName: string }
   | {
       /** R-278: a realm of an alliance with a Good realm receives its gifts of friendship from one ally. */
       kind: "a realm receives its ally's gifts of friendship";
@@ -149,6 +155,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_EARLY_WINTERS_LINE: Readonly<
   'the tax collection begins': "its event's",
   "a realm's treasury before the taxes": "its event's",
   'a realm collects its taxes': "its event's",
+  'a realm pays for its crusade': "its event's",
+  'a crusade ends unpaid': "its event's",
+  'a crusade ends with its war': "its event's",
   "a realm receives its ally's gifts of friendship": "its event's",
   'the wages are reckoned': "its event's",
   'a realm has no wages to pay': "its event's",

@@ -8,6 +8,7 @@ import {
   THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH,
   TITLE_DEFS,
 } from '../content/kingdoms-call-data.ts';
+import { thePriceOfACrusadeForARealm } from '../engine/realms/the-price-of-a-crusade-for-a-realm.ts';
 import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
@@ -41,7 +42,6 @@ import {
 import { neutralTradeGold } from '../engine/grand-design.ts';
 import { twoATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
-import { theConsecrationsAKingMayHold } from '../engine/heroes/fame-and-consecration.ts';
 import {
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
@@ -1359,13 +1359,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // R-124: while its Grand Cathedral stands (as the turn counts it), the order form counts Bless Province as free
       ...(view.books.wonderBlesses.Divine ? { itsGrandCathedralStands: true } : {}),
       // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:
-      // its home province (its founding capital, held or lost), the consecrations its living king may hold at once
-      // (null with none), the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic
-      // Wonder halves its beasts' wages, and each upkeep discovery's cut and room
+      // its home province (its founding capital, held or lost: Consecrate's holy ground grows beside it while held),
+      // the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic Wonder halves its
+      // beasts' wages, and each upkeep discovery's cut and room (the consecrations its king might hold went in B-09d,
+      // with their limit)
       homeProvinceId: view.homeProvinceId,
-      theConsecrationsItsKingMayHold: ((king) => (king ? theConsecrationsAKingMayHold(king, player) : null))(
-        playerCharsForWages.find((c) => c.isKing),
-      ),
+      // its crusades (B-09d): each the realm it is against and the turn it was proclaimed in
+      crusades: (player.crusades ?? []).map((x) => ({ against: x.against, since: x.since })),
       theTurnsAWildHuntServesBeyondThisOne: theTurnsAWildHuntServesBeyondThisOne(player),
       itsDruidicWonderHalvesItsBeastsWages: view.books.wonderBlesses.Druidic,
       // the half golds Shield of the Realm carries past its companies on its own ground (B-09b), for the ledger's new
@@ -1687,6 +1687,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         unitCost: { ...ARMY_COST_MASTER },
         harvest: theCorpseCartersPriceForARealm(player), // (the order's rule: its row's price, less the registry's cut)
         brokerSpy: THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value,
+        // a crusade's price, as Proclaim Crusade takes it and each Early Winter after (B-09d, R-287)
+        crusade: thePriceOfACrusadeForARealm(player._goldCollectedAtTheLastEarlyWinter),
       };
     })(),
     lastTurnLog: [{ type: 'system', text: `Turn ${String(view.turn)} begins. ${player.name} stands ready.` }],

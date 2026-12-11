@@ -682,7 +682,7 @@ describe("what realm 0 is quoted, by its discoveries (P1-19ae: the view and the 
         province(view, 16).wanderersItCouldHire[0]?.hireWage,
       ];
     };
-    expect([quotes([]), quotes(['ad03']), quotes(['sd31'])]).toEqual([
+    expect([quotes([]), quotes(['ad05']), quotes(['sd31'])]).toEqual([
       [null, null],
       [null, null],
       [5, 6],
