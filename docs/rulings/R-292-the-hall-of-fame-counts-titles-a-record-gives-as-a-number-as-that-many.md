@@ -1,0 +1,13 @@
+# R-292: The Hall of Fame counts titles a record gives as a number as that many
+
+- **Decided:** 2026-12-11, a maintainer
+- **Status:** Decided, not built
+- **Source:** Question (KD-713, 11 December 2026): a record stores a champion's titles as a number instead of a list; what does the Titles column show? Answer: count the number.
+- **Enforced by:** no test yet
+
+A game's record normally lists a realm's titles, and the Hall of Fame counts them. Where a record gives the titles as
+a number instead, the Hall of Fame counts that number as the titles held: a record of 5 adds 5 to the champion's
+titles. It never shows "NaN". Example: Dun's record from an old game reads `titles: 5`; the champions table credits
+Dun with 5 titles from that game.
+
+**Note:** Decided, not yet built (KD-713).
