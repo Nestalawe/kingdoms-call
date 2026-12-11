@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 72 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -360,6 +360,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a side's host fights in its dominion of the pits", realm: 'each realm it names' },
       { kind: "a realm's garrison fights in its dominion of the pits", realm: 'each realm it names but its actor' },
     ],
+  },
+  // R-315: each Early Winter's tribute the realm takes, the realm that takes it
+  'tribute-of-fear': {
+    by: "a line's kind",
+    lines: [{ kind: 'a realm takes its tribute of fear', realm: 'its actor' }],
   },
   'skeletal-fervour': {
     by: "a line's kind",

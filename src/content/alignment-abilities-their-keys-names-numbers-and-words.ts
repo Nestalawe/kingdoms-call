@@ -378,6 +378,25 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Evil realm's Tribute of Fear (B-09f, R-315): each Early Winter, each province its Terror grips that it doesn't
+  // hold pays it gold: the holder pays (never below 0), and the realm gains it even from an empty treasury; a province
+  // no realm holds gives it from nowhere
+  'tribute-of-fear': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      theGoldEachProvincePays: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection:
+          'Tribute of Fear: each Early Winter, each province your Terror grips that you do not hold pays you {N}g',
+        inTheIntrosTable: 'each province under your Terror pays you {N}g a turn',
+        inTheReportsSummary:
+          'Tribute of Fear: each Early Winter, each province your Terror grips that you do not hold pays you {N}g',
+        inTheJoinForm: 'each terrorised province pays you {N}g a turn',
+      },
+    },
+  },
   // an Undead realm's skeletal fervour (its undying fanaticism): a host with any skeletal unit in it fights at a
   // factor under the king in person, and a smaller one under any other commander, no roll (P1-19au1)
   'skeletal-fervour': {

@@ -16,6 +16,10 @@ import {
   doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
   theGiftOfFriendshipInTheTurn,
 } from '../engine/rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
+import {
+  doesARealmOfThisAlignmentTakeTheTributeOfFear,
+  theTributeOfFearARealmTakes,
+} from '../engine/rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
 import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
@@ -1190,8 +1194,23 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(player.alignment, r.alignment)) return theGifts;
         return theGifts + theGiftOfFriendshipInTheTurn(view.turn, r.theFirstTurnOfItsAlliance);
       }, 0);
+  // B-09f (R-315), the collector's mirror: next turn's Tribute of Fear, from each province the realm's Terror grips that
+  // it doesn't hold, as its view shows the Terror (an Evil realm sees it on every province); the realm gains it whatever
+  // the holder's treasury holds
+  const tributeOfFearG =
+    player._eliminated || !doesARealmOfThisAlignmentTakeTheTributeOfFear(player.alignment)
+      ? 0
+      : theTributeOfFearARealmTakes(
+          playerIndex,
+          view.provinces.map((pv) => ({
+            _terrorStacks: pv.terror?._terrorStacks,
+            _terrorisedBy: pv.terror?._terrorisedBy,
+            owner: pv.seen.owned ? playerIndex : null,
+          })),
+        ).theGold;
   const taxIncome =
     giftsOfFriendshipG +
+    tributeOfFearG +
     provTaxIncome +
     taxBonus +
     perProvBonus +
@@ -1328,6 +1347,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       sageDiscG,
       thiefStipend,
       giftsOfFriendshipG,
+      tributeOfFearG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,

@@ -555,6 +555,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'zeal-of-an-undead-realm': { theChanceOfZeal: 0 },
     'savage-fury': { theStrengthAttacking: 1.5, theStrengthDefending: 1.25 },
     'dominion-of-the-pits': { theStrengthInMonsterCountry: 1.5 },
+    'tribute-of-fear': { theGoldEachProvincePays: 1 },
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,

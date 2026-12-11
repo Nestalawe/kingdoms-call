@@ -785,6 +785,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'a-good-realm-and-its-ally-defend-each-others-land',
   // B-09c2 item 12 (R-278): the gifts of friendship Early Winter pays and the report forecasts
   'a-good-realm-and-its-ally-exchange-gifts-of-friendship',
+  // B-09f item 7 (R-315): the Tribute of Fear Early Winter takes and the report forecasts
+  'tribute-of-fear',
   // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)
   'a-divine-king-starts-with-white-magic',
   'a-druidic-king-starts-with-druid',

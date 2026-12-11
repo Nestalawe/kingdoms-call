@@ -78,6 +78,24 @@ export type TheFactOfAnEarlyWintersLine =
       gold: number;
     }
   | {
+      /** B-09f (R-315): an Evil realm takes its Tribute of Fear from the provinces its Terror grips that it doesn't
+       *  hold. */
+      kind: 'a realm takes its tribute of fear';
+      realmName: string;
+      provinces: number;
+      gold: number;
+    }
+  | {
+      /** B-09f (R-315): a realm pays an Evil realm's Tribute of Fear for its provinces under that realm's Terror (what
+       *  its treasury holds, at most). */
+      kind: 'a realm pays a tribute of fear';
+      realmName: string;
+      /** The Evil realm's name, as the world holds it. */
+      evilRealmName: string;
+      provinces: number;
+      gold: number;
+    }
+  | {
       kind: 'the wages are reckoned';
     }
   | {
@@ -159,6 +177,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_EARLY_WINTERS_LINE: Readonly<
   'a crusade ends unpaid': "its event's",
   'a crusade ends with its war': "its event's",
   "a realm receives its ally's gifts of friendship": "its event's",
+  'a realm takes its tribute of fear': "its event's",
+  'a realm pays a tribute of fear': "its event's",
   'the wages are reckoned': "its event's",
   'a realm has no wages to pay': "its event's",
   'a realm owes its wages': "its event's",

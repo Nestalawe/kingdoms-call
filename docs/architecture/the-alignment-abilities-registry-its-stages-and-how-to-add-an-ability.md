@@ -93,8 +93,8 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 **The Druid waiver** (Druidic Creatures, Evil Monsters: two rows, no number) is read by `druidNeedWaivedByAlignment`
 in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it
 reads the rows' alignments, the realm's or the leader's own; their entries have no stage (the registry's unit test
-lists them). So are `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card) and
-`theRealmsAnAllysSightShows` (R-276: the view). The portal reads two more rows from `src/content` (B-06bs): the
+lists them). So are `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
+`theRealmsAnAllysSightShows` (R-276: the view) and `theTributeOfFearARealmTakes` (R-315: Early Winter, the report). The portal reads two more rows from `src/content` (B-06bs): the
 Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
 factors, for a realm of its row's alignment. The words that restate a
 creed's rule read its rows too (B-06bt): Bless Province's hint, consecrated ground's tax and cut, war without warning,
@@ -247,7 +247,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (27) and not valued yet (19: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (27) and not valued yet (20: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (skeletal
   fervour's row), times Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a

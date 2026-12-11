@@ -81,6 +81,11 @@ import {
   doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
   theGiftOfFriendshipInTheTurn,
 } from '../rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
+import {
+  doesARealmOfThisAlignmentTakeTheTributeOfFear,
+  theTributeAHolderPays,
+  theTributeOfFearARealmTakes,
+} from '../rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
 import type { TurnContext } from './context.ts';
 import type { AGarrisonCompanyDrilledAGrade, ATitlesPerkOfGold } from './the-facts-early-winters-lines-record.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
@@ -338,6 +343,46 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
           gold: theGift,
         },
         audience: { actor: p.id, realms: [p.id] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      });
+    });
+  });
+  // B-09f (R-315): the Tribute of Fear, once every realm has collected its taxes: each province an Evil realm's Terror
+  // grips that it doesn't hold pays it; its holder pays from its treasury, never below 0, and the Evil realm gains it
+  // all the same; a province no realm holds pays from nowhere
+  G.players.forEach((p) => {
+    if (p._eliminated || !doesARealmOfThisAlignmentTakeTheTributeOfFear(p.alignment)) return;
+    const theTribute = theTributeOfFearARealmTakes(p.id, provincesOrNone());
+    if (theTribute.theProvincesThatPay === 0) return;
+    p.gold = (p.gold || 0) + theTribute.theGold;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'a realm takes its tribute of fear',
+        realmName: p.name,
+        provinces: theTribute.theProvincesThatPay,
+        gold: theTribute.theGold,
+      },
+      audience: { actor: p.id, realms: [p.id] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    theTribute.whatEachHolderOwes.forEach((owed) => {
+      const q = G.players[owed.theHolder];
+      if (!q) return;
+      const thePaid = theTributeAHolderPays(owed.theGold, q.gold || 0);
+      q.gold = (q.gold || 0) - thePaid;
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: 'a realm pays a tribute of fear',
+          realmName: q.name,
+          evilRealmName: p.name,
+          provinces: owed.theProvinces,
+          gold: thePaid,
+        },
+        audience: { actor: q.id, realms: [q.id] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });

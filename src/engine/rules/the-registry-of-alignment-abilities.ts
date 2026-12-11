@@ -211,6 +211,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['dominion-of-the-pits'],
     },
   },
+  // R-315: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask (no
+  // stage)
+  'tribute-of-fear': {},
   'skeletal-fervour': {
     strength: {
       "a realm's alignment stirs a side's fervour": A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR['skeletal-fervour'],
