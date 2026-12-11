@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 74 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 75 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -364,6 +364,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights in its dominion of the pits", realm: 'each realm it names but its actor' },
     ],
   },
+  // B-09f: each capture of consecrated ground where a company of the realm's column rises, the realm that takes it
+  // (only the realms of its alignment count: an Undead column's rise is not this ability's)
+  'casting-down-the-altars': byAFact("a conquering column casts down a province's altars", (fact, line) =>
+    fact.unitsThatRose.length > 0 && line.actor !== null ? [line.actor] : [],
+  ),
   // R-304: each hero of the realm who leads more beasts at the turn's end than his trained Druid level, which only
   // Beast-masters allows (only the realms of its alignment count)
   'the-beast-masters-of-an-evil-realm': {

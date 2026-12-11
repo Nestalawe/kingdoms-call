@@ -399,6 +399,13 @@ export const ALIGNMENT_ABILITIES = {
   },
   // an Evil realm's Beast-masters (B-09f, R-103, R-304): a hero of the realm with Druid 1 or more leads more Creature
   // and Monster companies than his Druid level; with Druid 0 he leads none, as in every realm
+  // an Evil realm's Casting down the altars (B-09f, R-045's note): when its column takes a consecrated province, one
+  // of its companies, drawn by lot from those that can rise, rises one quality tier
+  'casting-down-the-altars': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {},
+  },
   'the-beast-masters-of-an-evil-realm': {
     howItIsUsed: 'always on',
     alignment: 'Evil',

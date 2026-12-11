@@ -15,6 +15,10 @@ import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
 import {
+  doesARealmOfThisAlignmentCastDownTheAltars,
+  theCompanyTheLotDraws,
+} from '../rules-on-plain-values/casting-down-the-altars-one-company-of-an-evil-column-drawn-by-lot-rises-a-tier.ts';
+import {
   consecratedIds,
   layConsecratedGround,
   liftConsecratedGround,
@@ -96,17 +100,28 @@ export function breakConsecrationOnCapture(
     (a): a is AUnitOfTheColumn => !!a && !a._died && !a._disbanded && !a._phantom,
   );
   if (!units.length) return;
-  const _pct = consecCaptureXpPct(G.players[newOwner]); // Undead 100 · Evil 50 · others 0
+  const _pct = consecCaptureXpPct(G.players[newOwner]); // Undead 100 · others 0
   const rose: AUnitThatRoseAsTheLineNamesIt[] = [];
-  units.forEach((a) => {
+  // skeletons never change quality by any means; Elite (or unknown) cannot rise
+  const canRise = (a: AUnitOfTheColumn) => {
     const qi = QUALITY_TIERS.indexOf(a.quality);
-    if (a._isSkeletal) return; // skeletons never change quality by any means
-    if (qi < 0 || qi >= QUALITY_TIERS.length - 1) return; // Elite (or unknown) cannot rise
-    if (_pct > 0 && kcRng() * 100 < _pct) {
-      a.quality = QUALITY_TIERS[qi + 1] ?? a.quality; // qi + 1 is a tier: Elite returned above
-      rose.push({ unitName: String(a.unitName || armyUnitName(a.type)), quality: a.quality });
-    }
-  });
+    return !a._isSkeletal && qi >= 0 && qi < QUALITY_TIERS.length - 1;
+  };
+  const riseATier = (a: AUnitOfTheColumn) => {
+    a.quality = QUALITY_TIERS[QUALITY_TIERS.indexOf(a.quality) + 1] ?? a.quality; // a tier: Elite can't rise
+    rose.push({ unitName: String(a.unitName || armyUnitName(a.type)), quality: a.quality });
+  };
+  // B-09f: an Evil column casts down the altars, one company that can rise drawn by lot, on one die
+  const castsDownTheAltars = doesARealmOfThisAlignmentCastDownTheAltars(G.players[newOwner]?.alignment);
+  if (castsDownTheAltars) {
+    const theCompaniesThatCanRise = units.filter(canRise);
+    const theDrawn =
+      theCompaniesThatCanRise.length > 0 ? theCompanyTheLotDraws(theCompaniesThatCanRise, kcRng()) : undefined;
+    if (theDrawn) riseATier(theDrawn);
+  } else
+    units.forEach((a) => {
+      if (canRise(a) && _pct > 0 && kcRng() * 100 < _pct) riseATier(a);
+    });
   emit(turnContext, {
     type: 'combat',
     fact: {
@@ -114,7 +129,7 @@ export function breakConsecrationOnCapture(
       heroName: byChar.name,
       provinceName: prov.name,
       unitsThatRose: rose,
-      theTroopsMayRise: _pct > 0,
+      theTroopsMayRise: _pct > 0 || castsDownTheAltars,
     },
     audience: { actor: newOwner, realms: [newOwner] },
     province: prov.id,
@@ -186,7 +201,8 @@ export function setProvinceOwner(
   if (prev !== newOwner) liftEveryStackOfTerrorFromAProvince(prov);
   // HOLY GROUND FALLS. A consecrated province that changes hands loses its consecration at once
   // (not at the end-of-turn sweep, which remains as the safety net), and every real unit of the
-  // conquering column has a consecCaptureXpPct() chance (Undead 100 · Evil 50 · else 0) to gain an experience level.
+  // conquering column has a consecCaptureXpPct() chance (Undead 100 · else 0) to gain an experience level; an Evil
+  // column's one company drawn by lot rises instead (Casting down the altars, B-09f).
   if (prev != null && prev !== newOwner)
     breakConsecrationOnCapture(
       turnContext,

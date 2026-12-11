@@ -14,8 +14,8 @@
 //   hero's order or the stage, a column's units left out or of no name, and the rises of the Iron Throne;
 // - since the mutation session of 2026-10-31, the altars cast down by a Good or a Neutral column, whose troops can't
 //   rise: the line says they take no pride in it.
-// - since P1-19ax1, the capture's rise itself: each unit of an Undead column rises, of an Evil one on a die under a
-//   half, of any other creed none, with no die drawn (only the matrix pinned it before).
+// - since P1-19ax1, the capture's rise itself: each unit of an Undead column rises, of any other creed but Evil none,
+//   with no die drawn (only the matrix pinned it before; an Evil column's one company by lot: its own test, B-09f).
 // Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules (plan P1-14a); a
 // static check can't run them, and no game reaches these lines. The staged values carry only the fields each reads, so
 // their type is given by assertion (`as never`), as the views' unit cases give a staged world's. The dice are fixed
@@ -463,9 +463,10 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       }
     });
 
-    // the pin of the capture's rise (P1-19ax1): an Undead column's units rise on any die, an Evil one's on a die under
-    // a half, and any other creed's draw none; the table stays in fame-and-consecration.ts (its books' words differ)
-    test('the altars cast down: each unit of an Undead column rises, of an Evil one on a die under a half, of others none', () => {
+    // the pin of the capture's rise (P1-19ax1): an Undead column's units rise on any die, and any other creed's but
+    // Evil's draw none; the table stays in fame-and-consecration.ts (its books' words differ). An Evil column's one
+    // company drawn by lot (B-09f): unit/an-evil-column-casting-down-the-altars-raises-one-company-drawn-by-lot.
+    test('the altars cast down: each unit of an Undead column rises, of others none', () => {
       const theRise = (alignment: string, die: number) => {
         const g = G();
         const tc = aTurn({
@@ -499,8 +500,6 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       };
       // a die a unit: the Elite and the skeletal draw none
       expect(theRise('Undead', 0.99)).toEqual({ qualities: ['Average', 'Elite', 'Green', 'Veteran'], draws: 2 });
-      expect(theRise('Evil', 0.49)).toEqual({ qualities: ['Average', 'Elite', 'Green', 'Veteran'], draws: 2 });
-      expect(theRise('Evil', 0.5)).toEqual({ qualities: ['Green', 'Elite', 'Green', 'Average'], draws: 2 });
       for (const alignment of ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan'])
         expect(theRise(alignment, 0), alignment).toEqual({
           qualities: ['Green', 'Elite', 'Green', 'Average'],

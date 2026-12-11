@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 74 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 75 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -80,6 +80,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'dominion-of-the-pits': NOT_VALUED_YET,
   // the bots' treasury forecasts don't count the tribute yet
   'tribute-of-fear': NOT_VALUED_YET,
+  // the capture of consecrated ground draws the lot by itself
+  'casting-down-the-altars': THE_TURN_APPLIES_IT,
   // the orders the bots give ask the beast command's room, Beast-masters counted
   'the-beast-masters-of-an-evil-realm': THE_TURN_APPLIES_IT,
   'skeletal-fervour': {

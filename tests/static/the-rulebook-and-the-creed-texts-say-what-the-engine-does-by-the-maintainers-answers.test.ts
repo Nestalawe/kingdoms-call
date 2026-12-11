@@ -355,17 +355,18 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   );
 });
 
-test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's on 50% each, any other creed's none", () => {
-  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+), Evil: (\d+) \};/.exec(
+// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each
+test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's one drawn by lot, any other creed's none", () => {
+  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+) \};/.exec(
     source('src/engine/heroes/fame-and-consecration.ts'),
   );
-  expect([table?.[1], table?.[2]]).toEqual(['100', '50']);
-  const evil = table?.[2] ?? '';
-  const theWords = `every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed (skeletal and Elite units never rise)`;
+  expect(table?.[1]).toBe('100');
+  const theWords =
+    'every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, one drawn by lot under an Evil one (Casting down the altars), and none under any other creed (skeletal and Elite units never rise)';
   expect(FULL).toContain(theWords);
   expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
-    `each unit of the army that takes it may rise an experience level: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed.`,
+    'each unit of the army that takes it may rise an experience level: every one does under an Undead crown, one drawn by lot under an Evil one, and none under any other creed.',
   );
 });
 

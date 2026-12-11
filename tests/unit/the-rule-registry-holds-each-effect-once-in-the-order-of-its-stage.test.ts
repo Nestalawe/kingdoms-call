@@ -787,6 +787,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'a-good-realm-and-its-ally-exchange-gifts-of-friendship',
   // B-09f item 7 (R-315): the Tribute of Fear Early Winter takes and the report forecasts
   'tribute-of-fear',
+  // B-09f item 9: Casting down the altars, read by the capture of consecrated ground
+  'casting-down-the-altars',
   // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share
   'the-beast-masters-of-an-evil-realm',
   // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)

@@ -214,6 +214,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-315: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask (no
   // stage)
   'tribute-of-fear': {},
+  // B-09f: read from its row in src/engine/rules-on-plain-values/, which the capture of consecrated ground asks (no
+  // stage)
+  'casting-down-the-altars': {},
   // R-304: read from its row in src/engine/rules-on-plain-values/, which the engine's beast command and the player
   // portal ask (no stage)
   'the-beast-masters-of-an-evil-realm': {},
