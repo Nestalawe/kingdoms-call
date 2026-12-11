@@ -65,3 +65,42 @@ database's README and the review table say each one is tried there first.
 a column for a new game setting: under (1) it first runs over staging's made-up games; under (2) its tests suffice.
 
 *Touches:* none
+
+## 249. Does Holy wrath's Melee +2 reach a hero trained past Melee 5?
+
+Found on 11 December 2026 (B-09e). *Unlocks:* Holy wrath at its full strength for the best fighters. A skill raised
+some levels adds as an item's bonus does (R-261), and in a fight a hero trained past 5 fights at his trained level.
+
+1. **As an item's bonus (as built).** Trained 7 still fights at 7; the line says +0. Only the 25% harm helps him.
+2. **Always 2 higher, within 9.** Trained 7 fights at 9; R-261 gains an exception.
+
+*Assessment:* (2): the wrath is meant to be felt by a crusade's champions. *Example:* Sir Bren (Melee 7) meets a
+Hollow Crown hero: under (1) he hits as a 7, under (2) as a 9.
+
+*Touches:* R-261, R-297
+
+## 250. Can a quarry the Hounds of God catch after his Vanish die in that fight?
+
+Found on 11 December 2026 (B-09e). *Unlocks:* the Hounds' catch ending in a death. The hounds catch a hero who
+Vanished (R-296), but his Vanish still saves him from being slain that turn.
+
+1. **He can't die that turn (as built).** He is caught and fought, and lives.
+2. **He can.** A caught quarry dies as any other.
+
+*Assessment:* (2): "can't Vanish first" means the Vanish fails him. *Example:* Brother Cael corners a spy who
+Vanished; under (1) the spy is beaten but lives, under (2) he may fall.
+
+*Touches:* R-296
+
+## 251. Do the Last Rites stop the Iron Throne and a dead commander's skeletons too?
+
+Found on 11 December 2026 (B-09e). *Unlocks:* holy ground closed to every raising. The Iron Throne still raises a
+battle's fallen on holy ground, and a slain commander's skeletal companies still crumble to graves there.
+
+1. **No (as built).** The Last Rites stop only graves a battle leaves.
+2. **Yes.** No raising and no grave on holy ground from a battle.
+
+*Assessment:* (2): R-299 means nothing rises from holy ground. *Example:* an Evil realm that built the Iron
+Throne wins at Ashvale; under (1) the fallen still rise to join its host.
+
+*Touches:* R-299, R-215, R-254
