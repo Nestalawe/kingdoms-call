@@ -14,6 +14,8 @@ export function theWordsOfARelationsAndCapturesLine(fact: TheFactOfARelationsAnd
       const rose = fact.unitsThatRose.map((u) => `${u.unitName} (now ${u.quality})`);
       return `✨ ${fact.heroName}'s column casts down the altars of ${fact.provinceName} — the ground is holy no longer. ${rose.length ? `Flushed with the deed, ${rose.join(', ')} gain${rose.length === 1 ? 's' : ''} an experience level.` : fact.theTroopsMayRise ? 'None of the troops is the better for it.' : 'The troops take no pride in the sacrilege.'}`;
     }
+    case "a crusade's conquest is consecrated as it is won":
+      return `✨ Crusade — ${fact.provinceName} is consecrated as it is won: ${fact.heroName}'s crusade claims it as holy ground at once, at no cost.`;
     case 'a realm is told a province has been captured from it': {
       const n = fact.unitsLed;
       const led = n === null ? '' : n > 0 ? `, leading ${String(n)} unit${n !== 1 ? 's' : ''}` : ', leading no units';

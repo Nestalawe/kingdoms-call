@@ -33,6 +33,11 @@ export type TheFactOfARelationsAndCapturesLine =
       readonly theTroopsMayRise: boolean;
     }
   | {
+      readonly kind: "a crusade's conquest is consecrated as it is won";
+      readonly provinceName: string;
+      readonly heroName: string;
+    }
+  | {
       readonly kind: 'a realm is told a province has been captured from it';
       readonly provinceName: string;
       /** The conqueror (null: none is named, and the prose writes "an unknown commander"). */
@@ -67,6 +72,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_RELATIONS_AND_CAPTURES_LINE: Readonl
 > = {
   'a consecration is broken as its province is captured': "its event's",
   "a conquering column casts down a province's altars": "its event's",
+  "a crusade's conquest is consecrated as it is won": "its event's",
   'a realm is told a province has been captured from it': "its event's",
   'an Evil conqueror presses the beaten folk into the garrison in chains': "its event's",
   'an Evil conqueror finds no humanoid folk to enslave': "its event's",
