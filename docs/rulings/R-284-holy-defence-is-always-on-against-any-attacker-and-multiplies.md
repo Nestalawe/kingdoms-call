@@ -3,7 +3,7 @@
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed
 - **Source:** Question 233 (B-09d's plan, 11 December 2026): does Holy defence act against every attacker or only against the unholy, does a garrison with no hero have it, and does it multiply with the battle's other factors? Answer: option 1.
-- **Enforced by:** [`a-divine-realms-hosts-in-battle-smite-the-unholy-hold-holy-ground-and-crusade`](../../tests/unit/a-divine-realms-hosts-in-battle-smite-the-unholy-hold-holy-ground-and-crusade.test.ts), [`each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says`](../../tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts)
+- **Enforced by:** [`a-divine-realms-hosts-in-battle-smite-the-unholy-hold-holy-ground-and-crusade`](../../tests/unit/a-divine-realms-hosts-in-battle-smite-the-unholy-hold-holy-ground-and-crusade.test.ts)
 
 A Divine realm's host, or its garrison holding the province with no hero to lead it (R-164), that defends a consecrated
 province of its own realm fights at ×1.5, whoever attacks. It is part of the defenders' position and multiplies with

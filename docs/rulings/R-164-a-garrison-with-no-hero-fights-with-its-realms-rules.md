@@ -11,12 +11,12 @@ promotion for a winning garrison, the siege cuts against its home ground's ×1.2
 they are built. The battle runs as against a hero's host, not as against neutral guards. Example: Sir Aldric attacks
 Lady Wren's town, held by her garrison alone; it fights with every rule of her realm.
 
-**Zeal:** its fanaticism included, such a garrison rolls its creed's zeal, as the books say. Consecrated ground no
-longer doubles the chance (B-09d). Example: Brother Osric's garrison of Pagan spearmen, alone in a province of his
-Pagan realm, rolls zeal at his creed's chance.
+**Zeal:** its fanaticism included, such a garrison rolls its creed's zeal, at double the chance on consecrated
+ground, as the books say. Example: Brother Osric's garrison of Holy Spearmen, alone in a consecrated province of a
+Divine realm, rolls zeal at double its creed's chance.
 
-**A Good or Divine garrison** rolls no zeal of its creed (Good's since B-09b, Divine's since B-09d): the creed's own
-chance is 0, so it rolls only what its realm's discoveries add ([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)).
+**A Good garrison** rolls no zeal of its creed since B-09b: Good's own chance is 0, so it rolls only what its realm's
+discoveries add ([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)).
 
 **Fervour needs a commander:** skeletal fervour and savage fury aren't part of a garrison's creed: they need a
 commander, so a garrison with no hero fights without them (the maintainers' answer of 2026-12-08, building B-09a).
@@ -27,3 +27,7 @@ fights with its realm's rules, as a hero's host does"); question 78, whether a g
 fights with its realm's creed, its fanaticism included); question 80, whether 55 holds for the new alignment abilities too (option 1: "55 wins").
 
 In the maintainers' words: "(1)" (question 55); "(1), 55 wins" (question 80)
+
+**Note:** B-09d (item 1) changes the Zeal paragraph: consecrated ground no longer doubles a garrison's chance of zeal, and the
+Divine creed's own chance is 0, so a Divine garrison, like a Good one, rolls only what its realm's discoveries add
+([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)). The rest stands.

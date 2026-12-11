@@ -10,10 +10,11 @@ of its own would give. Zeal itself stays a battle rule. A discovery that adds to
 chance. Example: Lady Wren's Good realm holds Righteous Fervour (+30% defending). Her garrison defending Ashford rolls
 zeal 30 times in 100; her host attacking Thornmere never does.
 
-The same holds for Divine's Sacred Oaths, and for Pagan's Blood Runes once Pagan's zeal goes (B-09j). It
+The same holds for Divine's Sacred Oaths and Pagan's Blood Runes once those creeds' zeal goes (B-09d, B-09j). It
 doesn't touch the Undead creed, which never rolls zeal, whatever its discoveries add
 ([R-213](R-213-an-undead-realm-never-rolls-zeal-and-war-chants-gives-it-none.md)).
-**Note:** Since B-09d (item 1) the Divine creed's own chance is 0 too: a Divine host with Sacred Oaths is seized by
-zeal 15 times in 100, at ×1.3, and one without it never is.
 
 In the maintainer's words: "Yes build with your recommended answers"
+
+**Note:** Built for Divine in B-09d (item 1): the Divine creed's own chance is 0, so a Divine host with Sacred Oaths is
+seized by zeal 15 times in 100, at ×1.3, and one without it never is.
