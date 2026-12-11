@@ -137,3 +137,4 @@ need a ruling first (their questions come next), or are BOT-V1's, or only player
 - [The player portal and the GM page](known-defects-the-player-portal-and-the-gm-page.md)
 - [The bots](known-defects-the-bots.md)
 - [The tests and the tools](known-defects-the-tests-and-the-tools.md)
+- [The tests and the tools, part 2](known-defects-the-tests-and-the-tools-part-2.md)
