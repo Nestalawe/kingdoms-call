@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 74 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -266,6 +266,24 @@ const theCastersWhoseWhiteTheirRealmRaises = (
       : [];
   });
 };
+/** A skeletal company Skeletal Armies raises from the graves (B-09g, R-330): the caster, found by his name among the
+ *  heroes before the turn, when his trained Necromancy is one Undead's alignment skill raises (from its row's least
+ *  level): the cast's chance read the level more, and so did the count it raises. */
+const theCastersWhoseNecromancyTheirRealmRaises = (
+  fact: Extract<LineFact, { kind: 'a skeletal company rises from the graves' }>,
+  _line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theRow = ALIGNMENT_ABILITIES['undead-alignment-skill'];
+  return (turn.before.characters ?? []).flatMap((c) => {
+    const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+    return c.name === fact.heroName &&
+      typeof c.player === 'number' &&
+      trained >= theRow.theNumbers.theLeastTrainedLevel.value
+      ? [c.player]
+      : [];
+  });
+};
 /** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
@@ -410,6 +428,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each Divine caster whose Bless's ward counts his White a level higher (B-09d): his trained level from the row's
   // least to below the ward's count (a spell's power reads it too, but writes no level in its line)
   'divine-alignment-skill': byAFact('a province is blessed and warded', theCastersWhoseWhiteTheirRealmRaises),
+  // each skeletal company an Undead caster raises with Skeletal Armies (B-09g, R-330): his trained Necromancy from the
+  // row's least level (the cast's chance and its count read the level more)
+  'undead-alignment-skill': byAFact(
+    'a skeletal company rises from the graves',
+    theCastersWhoseNecromancyTheirRealmRaises,
+  ),
   // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
   // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose

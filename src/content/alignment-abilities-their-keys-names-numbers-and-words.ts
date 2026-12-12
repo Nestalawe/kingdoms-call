@@ -535,6 +535,32 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Undead realm's alignment skill (B-09g, R-330): as Divine's, for Necromancy. Every hero serving an Undead realm with
+  // at least one trained level of Necromancy counts it a level higher, as an item's bonus counts, in every reading of
+  // the skill (the graves Skeletal Armies raises, its chance to cast); his trained level stays, so no mastery comes of
+  // it (R-261). An Undead king's first Necromancy 1 counts 2. "aHerosStanding: a realm's alignment raises the level a
+  // hero's skill counts at"
+  'undead-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theSkillItRaises: 'necromancy',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
+        inTheJoinForm: 'trained Necromancy counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Good realm's Fellowship of the Table (B-09c1): a hero of a Good realm (R-260) is stronger with his companions
   // beside him, the other living heroes of his realm and of its allies in his province (R-268, theCompanionsOfAHero).
   // In a battle, each companion who has trained Tactical to the row's least level adds its levels to the commander's

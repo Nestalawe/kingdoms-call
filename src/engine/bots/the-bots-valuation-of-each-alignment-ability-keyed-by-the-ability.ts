@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 73 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 74 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -112,6 +112,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // B-09d: the turn counts it in every hero's White (effStat: a spell's power, the Bless ward); the bots' casting limit
   // reads it through effSkillOf
   'divine-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
+  },
+  // B-09g, R-330: the turn counts it in every hero's Necromancy (effStat: Skeletal Armies' count, its cast chance); the
+  // bots' casting limit reads it through effSkillOf
+  'undead-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },

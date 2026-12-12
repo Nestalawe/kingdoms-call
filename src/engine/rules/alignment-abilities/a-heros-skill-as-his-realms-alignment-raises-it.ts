@@ -13,6 +13,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 
 const GOOD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['good-alignment-skill'];
 const DIVINE_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['divine-alignment-skill'];
+const UNDEAD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['undead-alignment-skill'];
 const FELLOWSHIP_OF_THE_TABLE = ALIGNMENT_ABILITIES['fellowship-of-the-table'];
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
 const THE_VOW_OF_THE_CHAMPION = ALIGNMENT_ABILITIES['the-vow-of-the-champion'];
@@ -26,7 +27,7 @@ const aVowsBoonRaises = (
 
 /** "aHerosStanding: a realm's alignment raises the level a hero's skill counts at": Good's alignment skill, its row's
  *  levels to its skill (Tactical) once he has its least trained level, in any situation; Divine's (B-09d, R-280) the
- *  same to White Magic; nothing otherwise. */
+ *  same to White Magic; Undead's (B-09g, R-330) to Necromancy; nothing otherwise. */
 export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   'good-alignment-skill': (facts) =>
     facts.theSkill === GOOD_ALIGNMENT_SKILL.theSkillItRaises &&
@@ -37,6 +38,11 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
     facts.theSkill === DIVINE_ALIGNMENT_SKILL.theSkillItRaises &&
     facts.theTrainedLevel >= DIVINE_ALIGNMENT_SKILL.theNumbers.theLeastTrainedLevel.value
       ? DIVINE_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
+      : 0,
+  'undead-alignment-skill': (facts) =>
+    facts.theSkill === UNDEAD_ALIGNMENT_SKILL.theSkillItRaises &&
+    facts.theTrainedLevel >= UNDEAD_ALIGNMENT_SKILL.theNumbers.theLeastTrainedLevel.value
+      ? UNDEAD_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
       : 0,
   // Fellowship of the Table (B-09c1): in a battle, its row's levels to his Tactical for each companion who has trained it
   // to the row's least level (R-267, R-268); against a lair's guardians, its row's share of the Melee his best companion
