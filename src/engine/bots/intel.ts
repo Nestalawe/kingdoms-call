@@ -209,6 +209,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     crusade?: boolean;
     /** The provinces a hero of the realm spreads dread in this turn (B-09f). */
     dreaded?: number[];
+    /** Whether its king bound the bones this turn (B-09g). */
+    bound?: boolean;
   };
   [field: string]: unknown;
 }

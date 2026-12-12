@@ -370,6 +370,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'night-attack': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['night-attack'] },
   },
+  // Bind the Bones (B-09g): who may give it, as each order's; the companies that rise are its resolver's (R-327)
+  'bind-the-bones': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['bind-the-bones'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -496,6 +500,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'end-crusade',
       'spread-dread',
       'night-attack',
+      'bind-the-bones',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

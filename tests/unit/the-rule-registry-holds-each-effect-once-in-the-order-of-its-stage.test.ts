@@ -733,6 +733,7 @@ const THE_ORDERS_KEYS = [
   'end-crusade',
   'spread-dread',
   'night-attack',
+  'bind-the-bones',
 ];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>

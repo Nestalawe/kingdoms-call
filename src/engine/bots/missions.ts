@@ -1,3 +1,4 @@
+import { theCompaniesBindTheBonesRaises } from '../rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
@@ -772,6 +773,32 @@ export function botSignaturePre(
       extra: '',
       desc:
         THE_ALIGNMENT_ORDERS['spread-dread'].name + ' in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
+    };
+  }
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['bind-the-bones'], pl.alignment)) {
+    // BIND THE BONES (B-09g, R-329): the king, once a turn, when he can pay for every skeletal company with him (his
+    // host and his realm's other heroes' hosts there) that may rise, and still meet the wages
+    if (!c.isKing || sig.bound) return null;
+    const theHosts = [
+      c,
+      ...input.heroes().filter((h) => h.alive && h.player === pi && h.id !== c.id && h.location === P.id),
+    ];
+    const theCompanies = theHosts.flatMap((h) =>
+      (asItsGuardReadsIt(h.armies) ?? []).map((a) => ({
+        type: a.type,
+        quality: a.quality,
+        isItSkeletal: !!a._isSkeletal,
+      })),
+    );
+    const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, L.budget - L.upkeep);
+    if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
+    sig.bound = true;
+    botSpend(L, theAnswer.thePrice, 0);
+    return {
+      action: THE_ALIGNMENT_ORDERS['bind-the-bones'].key,
+      target: '',
+      extra: '',
+      desc: `${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} — ${String(theAnswer.theRising.length)} skeletal companies`,
     };
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {

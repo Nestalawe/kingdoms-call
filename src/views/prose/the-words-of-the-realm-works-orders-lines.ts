@@ -130,6 +130,16 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: a ${THE_ALIGNMENT_ORDERS['night-attack'].name} falls only on a province next to the one he stands in.`;
     case 'the king strikes by night':
       return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — ${fact.heroName} leads his host into ${fact.provinceName} under cover of darkness: no volley greets it and no host on watch rides out to meet it.`;
+    case 'only an Undead crown binds the bones':
+      return `${fact.heroName}: only the king of an ${THE_ALIGNMENT_ORDERS['bind-the-bones'].alignment} realm binds the bones.`;
+    case 'only the king binds the bones':
+      return `${fact.heroName}: only the king may give ${THE_ALIGNMENT_ORDERS['bind-the-bones'].name}.`;
+    case 'no skeletal company with the king can rise':
+      return `${fact.heroName}: no skeletal company with him can rise a tier, so ${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} is not given (nothing is paid).`;
+    case 'the treasury cannot pay to bind the bones':
+      return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g for even one company, so ${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} is not given.`;
+    case 'the king binds the bones':
+      return `💀 ${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} — ${fact.heroName} binds the dead in ${fact.provinceName} for ${String(fact.cost)}g: ${fact.theRisen.map((x) => `${x.unitName} rise to ${x.quality}`).join(', ')}.`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

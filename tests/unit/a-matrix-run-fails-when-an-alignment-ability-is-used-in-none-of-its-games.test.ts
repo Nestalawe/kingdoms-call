@@ -151,7 +151,7 @@ describe('the ability check', () => {
     );
     const fails = theAbilitiesTheGamesFailOn([{ stats: noUndead }]);
     expect(fails).toContain(
-      'harvest the field (of the Undead realms) was used in none of the 0 games (of all 1, bot and scripted) its realms played',
+      'bind the bones (of the Undead realms) was used in none of the 0 games (of all 1, bot and scripted) its realms played',
     );
   });
 });

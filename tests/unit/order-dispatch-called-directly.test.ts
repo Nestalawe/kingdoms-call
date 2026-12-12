@@ -96,6 +96,8 @@ const theSpreadDreadOrder =
   await import('../../src/engine/orders/alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts');
 const theNightAttackOrder =
   await import('../../src/engine/orders/alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts');
+const theBindTheBonesOrder =
+  await import('../../src/engine/orders/alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts');
 const theSwearAVowOrder =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const theLendTheKingsArmOrder =
@@ -186,6 +188,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   harvest_field: ['resolveRemovedHarvestTheFieldOrder', ['c']],
   spread_dread: ['resolveSpreadDreadOrder', ['c', 'prov', 'player']],
   night_attack: ['resolveNightAttackOrder', ['c', 'ph', 'target', 'prov', 'player']],
+  bind_bones: ['resolveBindTheBonesOrder', ['c', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
   lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
   proclaim_crusade: ['resolveProclaimCrusadeOrder', ['c', 'target', 'player']],
@@ -280,6 +283,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theSpreadDreadOrder, 'resolveSpreadDreadOrder'), record),
   resolveNightAttackOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theNightAttackOrder, 'resolveNightAttackOrder'), record),
+  resolveBindTheBonesOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theBindTheBonesOrder, 'resolveBindTheBonesOrder'), record),
   resolveHireHeroOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRecruitAndHireOrders, 'resolveHireHeroOrder'), record),
   resolveHuntingRumoursOrder: (record: (args: unknown[]) => void) =>

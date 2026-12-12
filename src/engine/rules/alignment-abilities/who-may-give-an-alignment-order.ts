@@ -60,4 +60,5 @@ export const WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = {
   'end-crusade': theFirstOf(THE_ALIGNMENT_ORDERS['end-crusade'], [ITS_CREED, THE_KING]),
   'spread-dread': theFirstOf(THE_ALIGNMENT_ORDERS['spread-dread'], [ITS_CREED]),
   'night-attack': theFirstOf(THE_ALIGNMENT_ORDERS['night-attack'], [ITS_CREED, THE_KING]),
+  'bind-the-bones': theFirstOf(THE_ALIGNMENT_ORDERS['bind-the-bones'], [ITS_CREED, THE_KING]),
 } satisfies Record<keyof typeof THE_ALIGNMENT_ORDERS, TheChecks['who may give an alignment order']>;

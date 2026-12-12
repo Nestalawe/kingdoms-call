@@ -39,9 +39,11 @@
 // a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it;
 // the wage a company pays on its realm's own ground under the Shield of the Realm, since B-09b: the treasury ledger
 // and the army card count it; whether a sworn hero's vow forbids him to lead companies, since B-09b: the order list
-// and the recruit's Muster to; whether it forbids a skill of his to rise, since B-09b: the Practice Skill field).
+// and the recruit's Muster to; whether it forbids a skill of his to rise, since B-09b: the Practice Skill field; the
+// skeletal companies Bind the Bones raises, since B-09g: its field's forecast).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
+export { theCompaniesBindTheBonesRaises } from '../engine/rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
 export { dispFloor } from '../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 export {

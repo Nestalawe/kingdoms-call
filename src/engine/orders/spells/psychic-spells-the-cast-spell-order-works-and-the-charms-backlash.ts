@@ -842,8 +842,8 @@ export function workTelekineticStorm({
   const _lines: ACompanyTheStormStrikes[] = [];
   // the loss is PERMANENT — every struck unit drops one experience level for
   // good (Elite→Crack→Veteran→Average→Green), and a Green unit disbands outright, exactly as a battle
-  // demotion does (demoteOrDisband). Skeletal units never change quality by any means, so
-  // the storm rattles their bones and leaves them as they were. (Was: a strength penalty
+  // demotion does (demoteOrDisband). Skeletal units never lose a tier (only Bind the Bones changes it, upward): the
+  // storm shatters them to dust outright. (Was: a strength penalty
   // for the rest of the turn.)
   picks.forEach((a) => {
     if (a._isSkeletal) {

@@ -35,6 +35,7 @@ import { resolveConsecrateOrder } from './alignment/consecrate-a-divine-heros-or
 import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts';
 import { resolveSpreadDreadOrder } from './alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts';
 import { resolveNightAttackOrder } from './alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts';
+import { resolveBindTheBonesOrder } from './alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts';
 import { resolvePerformRiteOrder } from './alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
 import { resolveSwearAVowOrder } from './alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
 import { resolveLendTheKingsArmOrder } from './alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts';
@@ -193,6 +194,9 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   },
   night_attack: ({ turnContext, c, ph, target, prov, player }) => {
     resolveNightAttackOrder(turnContext, c, ph, target, prov, player);
+  },
+  bind_bones: ({ turnContext, c, prov, player }) => {
+    resolveBindTheBonesOrder(turnContext, c, prov, player);
   },
   research: ({ turnContext, c, ph, target, player }) => {
     resolveResearchOrder(turnContext, c, ph, target, player);

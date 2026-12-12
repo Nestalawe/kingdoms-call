@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (nine: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -993,6 +993,38 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Undead realm's Bind the Bones (B-09g, R-327, R-328): the king's order, once a turn (R-256): each skeletal company
+  // in his province (his host, his realm's garrison there, his realm's other heroes' hosts there) rises one quality tier,
+  // up to the highest tier, for the price a company; the strongest first while the gold lasts; none that may rise, or no
+  // gold for one, refused and not spent. The one way a skeletal company rises
+  // (rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts)
+  'bind-the-bones': {
+    howItIsUsed: "a king's order",
+    alignment: 'Undead',
+    key: 'bind_bones',
+    name: 'Bind the Bones',
+    theOtherNamesTheTurnReads: ['bind bones'],
+    theNumbers: {
+      thePriceOfACompany: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N}g a company',
+        inTheRulebooksOrdersTable: 'for {N}g a company',
+        inTheIntrosTable: 'for {N}g a company',
+        inTheReportsSummary: 'for {N}g a company',
+        inTheJoinForm: 'for {N}g a company',
+      },
+      theHighestTier: {
+        value: 'Crack',
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'one quality tier, up to {N}',
+        inTheRulebooksOrdersTable: 'one quality tier, up to {N}',
+        inTheIntrosTable: 'a tier, up to {N}',
+        inTheReportsSummary: 'one quality tier, up to {N}',
+        inTheJoinForm: 'a tier, up to {N}',
+      },
+    },
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1204,6 +1236,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'end-crusade': ALIGNMENT_ABILITIES['end-crusade'],
   'spread-dread': ALIGNMENT_ABILITIES['spread-dread'],
   'night-attack': ALIGNMENT_ABILITIES['night-attack'],
+  'bind-the-bones': ALIGNMENT_ABILITIES['bind-the-bones'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

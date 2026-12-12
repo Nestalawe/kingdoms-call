@@ -23,6 +23,7 @@ import {
   whyAHeroMayNotConsecrateAProvince,
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
+  theCompaniesBindTheBonesRaises,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
@@ -999,6 +1000,37 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING leads a ${theOrder.name}" disabled>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}">${dirOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
+    }
+
+    // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first
+    // while the gold lasts; the forecast reads the companies the report shows where he stands, as the turn begins (the
+    // form can't know what the phases before change: a forecast limit, R-134)
+    case 'Bind the Bones': {
+      const theOrder = ALIGNMENT_ABILITIES['bind-the-bones'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of an ${theOrder.alignment} realm binds the bones" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING binds the bones" disabled>`;
+      const loc = predictedLocation(c.id, ph);
+      const pdB = loc ? provOrderData[String(loc.id)] : null;
+      const theOthers = (report.characters ?? []).filter(
+        (x) => x.id !== c.id && x.player === c.player && loc != null && predictedLocation(x.id, ph)?.id === loc.id,
+      );
+      const theCompanies = [
+        ...(c.armies ?? []),
+        ...(pdB?.owner != null && pdB.owner === c.player ? (pdB.garrisonArmies ?? []) : []),
+        ...theOthers.flatMap((x) => x.armies ?? []),
+      ].map((a) => ({ type: a.type, quality: a.quality ?? 'Average', isItSkeletal: !!a.skeletal }));
+      const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, report.kingdom?.gold ?? 0);
+      const thePrice = theOrder.theNumbers.thePriceOfACompany.value;
+      const theForecast =
+        theAnswer.thoseThatMayRise === 0
+          ? `⚠ No skeletal company with him in ${loc?.name ?? 'his province'} can rise: the order would be refused.`
+          : theAnswer.theRising.length === 0
+            ? `⚠ The treasury cannot pay ${String(thePrice)}g for even one company.`
+            : `${String(theAnswer.theRising.length)} of ${String(theAnswer.thoseThatMayRise)} skeletal companies rise a tier, for ${String(theAnswer.thePrice)}g.`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Each skeletal company with your king (his host, your garrison there, your other heroes' hosts there) rises one quality tier, up to ${theOrder.theNumbers.theHighestTier.value}, for ${String(thePrice)}g a company; the strongest first while the gold lasts. Refused, and not spent, when none can rise. Once a turn.</div>`;
     }
 
     // ── EXPLORE ── show how much of the province this order will map Item 10: the projection now

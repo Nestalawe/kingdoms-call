@@ -22,8 +22,8 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   its row, and keeps the sum as the code wrote it: the trade's 20 divides the income by `100 / 20`, exactly 5, as
   `income / 5` did (`income * 0.2` would drift by a gold).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
-  discovery's name). The nine alignment orders (`consecrate`, `broker`, `perform-rite`, `swear-a-vow`,
-  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`)
+  discovery's name). The ten alignment orders (`consecrate`, `broker`, `perform-rite`, `swear-a-vow`,
+  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`)
   are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
   one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
@@ -107,7 +107,7 @@ of the registry: each alignment order's checks of the hero's king and creed are 
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
-| **who may give an alignment order** | the nine orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm, the crusade's two and Night Attack the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
+| **who may give an alignment order** | the ten orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm, the crusade's two, Night Attack and Bind the Bones the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
 | **a sworn hero's bond forbids an order** | Swear a Vow | `processOrder`, before a sworn hero's order: the vow whose bond (`THE_BONDS_OF_THE_VOWS`) forbids it, or null; then the order comes to nothing, with a line |
 
 The runner is handed the order's row (`THE_ALIGNMENT_ORDERS.consecrate`), so the resolvers name no order's key. A hero
@@ -246,7 +246,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (16), nothing to choose (28) and not valued yet (19: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (28) and not valued yet (19: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor

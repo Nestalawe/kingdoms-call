@@ -102,7 +102,7 @@ export function breakConsecrationOnCapture(
   if (!units.length) return;
   const _pct = consecCaptureXpPct(G.players[newOwner]); // Undead 100 · others 0
   const rose: AUnitThatRoseAsTheLineNamesIt[] = [];
-  // skeletons never change quality by any means; Elite (or unknown) cannot rise
+  // skeletons rise only by their king's Bind the Bones (R-328); Elite (or unknown) cannot rise
   const canRise = (a: AUnitOfTheColumn) => {
     const qi = QUALITY_TIERS.indexOf(a.quality);
     return !a._isSkeletal && qi >= 0 && qi < QUALITY_TIERS.length - 1;

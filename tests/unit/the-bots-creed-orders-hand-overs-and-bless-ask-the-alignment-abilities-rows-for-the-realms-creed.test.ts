@@ -133,6 +133,34 @@ describe("botSignaturePre: an Evil realm's hero with nothing better to do spread
   });
 });
 
+describe('botSignaturePre: an Undead king binds the bones when he can pay for every skeletal company with him and still meet the wages (B-09g, R-329)', () => {
+  /** The king of the creed given in Ashford, leading the skeletal companies of the grades given, with a ledger of the
+   *  budget and wages given: his order, and the budget left. */
+  const theOrderOf = (creed: string, grades: string[], { budget = 50, upkeep = 0, king = true } = {}) => {
+    const { G, king: theKing, ashford } = aKingdom(creed);
+    Object.assign(theKing, {
+      isKing: king,
+      armies: grades.map((quality) => ({ type: 'Shieldwall Levies', quality, race: 'Undead', _isSkeletal: true })),
+    });
+    const L = { ...aLedger(), budget, upkeep };
+    const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), theKing, G.world.provinces[ashford.id], L);
+    return `${order?.action ?? 'none'} ${String(L.budget)}`;
+  };
+  test('three Average skeletons and the gold: Bind the Bones, 6g from the ledger; no other creed gives it', () => {
+    expect(theOrderOf('Undead', ['Average', 'Average', 'Average'])).toBe('bind_bones 44');
+    expect(CREEDS.filter((creed) => theOrderOf(creed, ['Average']).startsWith('bind_bones'))).toEqual(['Undead']);
+  });
+  test('none: every skeleton at Crack or Elite, no skeleton, gold for only some, the wages unmet, or a hero not the king', () => {
+    expect([
+      theOrderOf('Undead', ['Crack', 'Elite']),
+      theOrderOf('Undead', []),
+      theOrderOf('Undead', ['Average', 'Average', 'Average'], { budget: 5 }),
+      theOrderOf('Undead', ['Average'], { budget: 10, upkeep: 9 }),
+      theOrderOf('Undead', ['Average'], { king: false }),
+    ]).toEqual(['none 50', 'none 50', 'none 5', 'none 10', 'none 50']);
+  });
+});
+
 describe("botConsecrateOK: only a realm of Consecrate's creed", () => {
   test('a Divine king may consecrate Ashford; a king of any other creed may not', () => {
     const theAnswers = CREEDS.map((creed) => {
