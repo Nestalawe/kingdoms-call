@@ -27,6 +27,7 @@ import {
 import { HUMANOID_RACES_GEN } from '../tables.ts';
 import { doTheRitualStonesStandWithARealmOf } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { _usedHeroEpithets, _usedHeroFirsts, _usedHeroNames } from '../../names.ts';
+import { _usedArmyUnitNames } from '../../dice-and-army-names.ts';
 import { FEATURE_POOLS_P } from '../../items/tiers-and-hoards.ts';
 import { noWildBeastOnTheMapYet } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
 import { normSeaPct } from './the-sea-share-the-gm-picks-from-the-least-to-the-most.ts';
@@ -57,6 +58,7 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
   _usedHeroNames.clear();
   _usedHeroFirsts.clear();
   _usedHeroEpithets.clear();
+  _usedArmyUnitNames.clear();
   // SECRET Easter egg: reserve 'Garreth the Independent' BEFORE any hero is named, so no king or
   // starting/neutral hero can grab that given name or descriptor (item: unique names). A neutral
   // LAND province is chosen for him in the neutral-hero pass below.
