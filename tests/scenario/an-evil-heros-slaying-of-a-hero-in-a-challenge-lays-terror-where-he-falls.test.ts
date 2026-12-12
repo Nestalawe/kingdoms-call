@@ -1,5 +1,5 @@
 // An Evil realm's hero who slays a hero lays one stack of his realm's Terror on the province where the hero fell, as
-// long as no Evil realm holds it (B-09f item 2, R-308). Here in the duel before a battle: Captain Mord of Grimholt
+// long as the slayer's own realm doesn't hold it (B-09f item 2, R-308, R-321). Here in the duel before a battle: Captain Mord of Grimholt
 // (Evil) challenges Sir Holt of Esterhold (Neutral) as he marches into Fernwick, Esterhold's province, and Sir Holt
 // accepts and falls. Grimholt alone is told, with its realm's name (only an Evil realm sees Terror, R-102; the line
 // names its realm), and the Terror is on Fernwick after the turn, Grimholt's.

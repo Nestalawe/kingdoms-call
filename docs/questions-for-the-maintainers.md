@@ -104,16 +104,3 @@ battle's fallen on holy ground, and a slain commander's skeletal companies still
 Throne wins at Ashvale; under (1) the fallen still rise to join its host.
 
 *Touches:* R-303, R-215, R-254
-
-## 270. Does an Evil realm's hero who slays a hero in another Evil realm's province lay Terror there?
-
-Found on 12 December 2026 (B-09f's review). *Unlocks:* R-308 and R-317 in one reading. R-308's confirmed reading
-spares a province any Evil realm holds; R-317's answer spares one "controlled by the evil hero's realm".
-
-1. **No stack where any Evil realm holds it (as built).** Evil realms never terrorise each other's land this way.
-2. **Only the slayer's own realm's land is spared.** A stack falls in another Evil realm's province.
-
-*Assessment:* (2), the latest words name the slayer's realm alone. *Example:* Captain Mord of Grimholt slays Sir Holt
-in Brackmoor, held by another Evil realm; under (2) Brackmoor gains a stack of Grimholt's Terror.
-
-*Touches:* R-308, R-317

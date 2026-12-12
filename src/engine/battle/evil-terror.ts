@@ -73,9 +73,8 @@ export function spreadTerror(
   }
 }
 
-/** One stack of an Evil realm's Terror on the province where its hero slays a hero (B-09f, R-308), unless an Evil
- *  realm holds it (the sheet's "not owned by the Evil realms": a realm whose alignment lays Terror). Whether it was
- *  laid. */
+/** One stack of an Evil realm's Terror on the province where its hero slays a hero (B-09f, R-308), unless the slayer's
+ *  own realm holds it (R-317, R-321: another Evil realm's province takes the stack). Whether it was laid. */
 export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   turnContext: TurnContext,
   prov: Province | null | undefined,
@@ -84,8 +83,7 @@ export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   const { G } = turnContext;
   if (!prov || theSlayersRealm == null) return false;
   if (!doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[theSlayersRealm]?.alignment)) return false;
-  if (prov.owner != null && doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[prov.owner]?.alignment))
-    return false;
+  if (prov.owner === theSlayersRealm) return false;
   layATerrorStackOnAProvince(
     prov,
     G.turn,
