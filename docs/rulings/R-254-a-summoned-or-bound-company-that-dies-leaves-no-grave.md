@@ -12,3 +12,5 @@ its plane."
 
 **Note (B-09e):** a second way a company leaves no grave: it is killed in a battle on a Divine realm's holy ground
 ([R-303](R-303-every-company-killed-in-a-battle-on-holy-ground-leaves-no-grave-either-side.md)).
+
+**Note (B-09g):** Harvest the Field is no more ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md)); the rest still raise nothing from these companies.

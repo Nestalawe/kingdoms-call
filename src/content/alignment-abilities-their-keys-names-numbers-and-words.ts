@@ -4,11 +4,11 @@
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
 // it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`): each gives the key the turn dispatches it by, its name as the
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
-// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b) have no row: the turn
+// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b; Harvest the Field, B-09g) have no row: the turn
 // keeps their refusal. The
 // player page reads the orders' names, alignments and king's marks through src/engine/rules-on-plain-values/the-
 // alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts (P1-11d7), as the resolvers' checks do. The
@@ -81,6 +81,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theBondForbidsHimToLeadCompanies?: true;
   /** Its bond lets no skill of the hero rise but those it raises, where it does (B-09b: the Vow of the Lore). */
   readonly theBondLetsNoOtherSkillRise?: true;
+  /** Its realm's discoveries add nothing to its chance of zeal, where they add none (R-213: an Undead realm's). */
+  readonly itsDiscoveriesAddNoZeal?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -328,10 +330,12 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Evil — zeal {N}' },
     },
   },
-  // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll"
+  // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll". Its
+  // discoveries add none either (R-213: War Chants gives an Undead realm nothing)
   'zeal-of-an-undead-realm': {
     howItIsUsed: 'always on',
     alignment: 'Undead',
+    itsDiscoveriesAddNoZeal: true,
     theNumbers: {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
     },
@@ -420,25 +424,20 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead realm's skeletal fervour (its undying fanaticism): a host with any skeletal unit in it fights at a
-  // factor under the king in person, and a smaller one under any other commander, no roll (P1-19au1)
-  'skeletal-fervour': {
+  // an Undead realm's the dead fear nothing (B-09g, R-325): in a host its king or any of its heroes leads, each skeletal
+  // company fights at a factor, multiplied with the battle's other factors (R-258), no roll; the living companies
+  // beside them don't, and a garrison with no leader gets none
+  'the-dead-fear-nothing': {
     howItIsUsed: 'always on',
     alignment: 'Undead',
     theNumbers: {
-      underTheKing: {
+      theStrengthOfASkeletalCompany: {
         value: 1.5,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'fights at {N} when the King leads it in person',
-        inTheIntrosTable: '({N} under the king)',
-        inTheReportsSummary: '{N} (+50%) when the king leads them in person',
-      },
-      underAnyOtherCommander: {
-        value: 1.3,
-        writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'and {N} under any other commander',
-        inTheIntrosTable: 'Skeletal hosts fight {N}',
-        inTheReportsSummary: '{N} (+30%) under any other commander',
+        inItsCreedsSection: 'each skeletal company fights at {N}',
+        inTheIntrosTable: 'Skeletal companies fight {N} when led',
+        inTheReportsSummary: 'each skeletal company fights at {N}',
+        inTheJoinForm: 'skeletal companies fight at {N} when led',
       },
     },
   },
@@ -527,6 +526,32 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: 'once trained, counts {N} level higher',
         inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
         inTheJoinForm: 'trained White Magic counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // an Undead realm's alignment skill (B-09g, R-330): as Divine's, for Necromancy. Every hero serving an Undead realm with
+  // at least one trained level of Necromancy counts it a level higher, as an item's bonus counts, in every reading of
+  // the skill (the graves Skeletal Armies raises, its chance to cast); his trained level stays, so no mastery comes of
+  // it (R-261). An Undead king's first Necromancy 1 counts 2. "aHerosStanding: a realm's alignment raises the level a
+  // hero's skill counts at"
+  'undead-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theSkillItRaises: 'necromancy',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does",
+        inTheJoinForm: 'trained Necromancy counts {N} level higher',
       },
       theLeastTrainedLevel: {
         value: 1,
@@ -659,13 +684,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead realm's Deathless March: a beaten host of skeletons alone, with no line of retreat, stands and holds the
-  // field, and takes no flight losses (P1-19au2). The books state no number for it
-  'the-deathless-march': {
-    howItIsUsed: 'always on',
-    alignment: 'Undead',
-    theNumbers: {},
-  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {
@@ -738,19 +756,6 @@ export const ALIGNMENT_ABILITIES = {
   // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies until the province changes
   // hands (src/engine/battle/evil-terror.ts; its figures are on plain values, which the report reads too)
   terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
-  // an Undead realm's battlefield graves rot more slowly on its own land: the share of them that rots each turn (any
-  // other land's: 10%, the turn's own; the discoveries may keep them longer: Embalmers) (P1-19ax2)
-  'graves-keep-on-undead-land': {
-    howItIsUsed: 'always on',
-    alignment: 'Undead',
-    theNumbers: {
-      theShareOfTheGravesThatRotEachTurn: {
-        value: 5,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Battlefield graves in your provinces decay at {N} per turn instead of 10%',
-      },
-    },
-  },
   // an Evil or an Undead realm's declaration of war on a realm it has met stands from the turn's first phase, with no
   // warning (P1-19ax2). Read in src/engine/rules-on-plain-values/, which the player portal shares (the forecast of a
   // march). The books state no number for it
@@ -820,8 +825,21 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead king starts with a company of skeletal Shieldwall Levies besides his realm's own
-  'an-undead-king-starts-with-a-skeletal-company': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
+  // an Undead king starts with 2 companies of skeletal Shieldwall Levies besides his realm's own (R-257, B-09g)
+  'an-undead-king-starts-with-a-skeletal-company': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {
+      theCompanies: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '{N} companies of Skeletal Shieldwall Levies',
+        inTheIntrosTable: '{N} skeletal companies',
+        inTheReportsSummary: '{N} companies of Skeletal Shieldwall Levies',
+        inTheJoinForm: '{N} free skeletal companies',
+      },
+    },
+  },
   // a capital opens beside wild country: a Pagan's beside a primal forest or jungle with ritual stones, a Druidic's
   // beside Creatures, an Evil's beside Monsters (and a Druidic's or an Evil's has its kind within two provinces too)
   'a-pagan-capital-opens-beside-the-ritual-stones': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
@@ -886,24 +904,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as it is',
         inItsCreedsSection: 'holds, has visited or has explored, for {N}g',
         inTheReportsSummary: 'holds, has visited or has explored, for {N}g',
-      },
-    },
-  },
-  'harvest-the-field': {
-    howItIsUsed: "a hero's order",
-    alignment: 'Undead',
-    key: 'harvest_field',
-    name: 'Harvest the Field',
-    theOtherNamesTheTurnReads: [],
-    theNumbers: {
-      // the carters' price, less with the realm's discoveries (Corpse-Carters), never below nothing
-      thePrice: {
-        value: 2,
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'as a Skeletal unit for {N}g',
-        inTheIntrosTable: 'from a grave for {N} gold',
-        inTheReportsSummary: 'as a Skeletal unit for {N}g',
-        inTheJoinForm: 'raises a grave as a soldier for {N}g',
       },
     },
   },
@@ -1029,6 +1029,38 @@ export const ALIGNMENT_ABILITIES = {
         inTheIntrosTable: "the enemy commander's Tactical counts {N}",
         inTheReportsSummary: "the enemy commander's Tactical counts {N}, rounded down",
         inTheJoinForm: "the enemy commander's Tactical counts {N}",
+      },
+    },
+  },
+  // an Undead realm's Bind the Bones (B-09g, R-327, R-328): the king's order, once a turn (R-256): each skeletal company
+  // in his province (his host, his realm's garrison there, his realm's other heroes' hosts there) rises one quality tier,
+  // up to the highest tier, for the price a company; the strongest first while the gold lasts; none that may rise, or no
+  // gold for one, refused and not spent. The one way a skeletal company rises
+  // (rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts)
+  'bind-the-bones': {
+    howItIsUsed: "a king's order",
+    alignment: 'Undead',
+    key: 'bind_bones',
+    name: 'Bind the Bones',
+    theOtherNamesTheTurnReads: ['bind bones'],
+    theNumbers: {
+      thePriceOfACompany: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N}g a company',
+        inTheRulebooksOrdersTable: 'for {N}g a company',
+        inTheIntrosTable: 'for {N}g a company',
+        inTheReportsSummary: 'for {N}g a company',
+        inTheJoinForm: 'for {N}g a company',
+      },
+      theHighestTier: {
+        value: 'Crack',
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'one quality tier, up to {N}',
+        inTheRulebooksOrdersTable: 'one quality tier, up to {N}',
+        inTheIntrosTable: 'a tier, up to {N}',
+        inTheReportsSummary: 'one quality tier, up to {N}',
+        inTheJoinForm: 'a tier, up to {N}',
       },
     },
   },
@@ -1236,7 +1268,6 @@ type AlignmentOrderSlug = {
 export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
   broker: ALIGNMENT_ABILITIES.broker,
-  'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
@@ -1244,6 +1275,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'end-crusade': ALIGNMENT_ABILITIES['end-crusade'],
   'spread-dread': ALIGNMENT_ABILITIES['spread-dread'],
   'night-attack': ALIGNMENT_ABILITIES['night-attack'],
+  'bind-the-bones': ALIGNMENT_ABILITIES['bind-the-bones'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,
@@ -1274,8 +1306,8 @@ export const THE_NAME_OF_EACH_VOW = {
   lore: 'Vow of the Lore',
 } as const satisfies Readonly<Record<AVow, string>>;
 
-/** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Harvest the Field, Skeletal
- *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this
+/** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Skeletal
+ *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal companies are of this
  *  race, and the one test of an undead company that Control Undead and the Holy Symbol both ask reads it (R-197),
  *  among a hero's forces and in a battle. A unit's race, not an alignment: the word is the Undead creed's name, but
  *  no rule reads one for the other. */

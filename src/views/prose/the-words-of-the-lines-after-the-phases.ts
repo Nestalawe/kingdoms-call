@@ -3,7 +3,8 @@
 // the-phases-record.ts), in the same words the engine wrote before (turn/after-the-phases-stand-offs-the-dead-graves-
 // couriers-mass-healing-cowards-and-location-names.ts): the companies that crumbled joined with semicolons, a parcel's
 // items and the Elven companies joined with commas, a realm with no name "the realm", a province with none "safety", the
-// healer's own wounds "them" and "their", and the plurals from the counts. A neutral hero's lesson and a parcel's equip
+// healer's own wounds "them" and "their", and the plurals from the counts ("They crumble" for two or more companies in
+// all, R-234). A neutral hero's lesson and a parcel's equip
 // note are written as they were handed in. A kind with no words here is a compile error (the `never` below).
 import type {
   SkeletalCompaniesThatCrumbled,
@@ -31,7 +32,7 @@ function theCompaniesThatCrumbled(crumbled: SkeletalCompaniesThatCrumbled): stri
 export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases): string {
   switch (fact.kind) {
     case 'skeletal companies crumble with no necromancer to hold them':
-      return `\u{1F480} The dead will not stand alone. ${fact.crumbled.map(theCompaniesThatCrumbled).join('; ')}. ${fact.crumbled.length === 1 ? 'It crumbles' : 'They crumble'} to dust — a skeletal host holds together only while a character of at least Necromancy 1 leads it.`;
+      return `\u{1F480} The dead will not stand alone. ${fact.crumbled.map(theCompaniesThatCrumbled).join('; ')}. ${fact.crumbled.reduce((n, c) => n + c.unitCount, 0) === 1 ? 'It crumbles' : 'They crumble'} to dust — a skeletal host holds together only while a character of at least Necromancy 1 leads it.`;
     case 'a necromancer senses graves underfoot':
       return `💀 ${fact.heroName} feels the dead of ${fact.provinceName} stirring underfoot — battlefield graves lie in this province, though nothing tells how many or what they hold.`;
     case 'a neutral hero learns a skill':

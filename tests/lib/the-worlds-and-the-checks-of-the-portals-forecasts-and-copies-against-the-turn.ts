@@ -3824,7 +3824,6 @@ export function armyCardKinAgainstTheBattle(c: Copies, world: World): KinCompari
 export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'the gods answer a consecration only from a Divine crown',
   'only a Neutral crown keeps brokers',
-  'only Undead realms keep corpse-carters',
   'a hero who does not keep the old faith cannot perform rites',
   'a hero whose realm keeps no vows cannot swear one',
   'a hero who has sworn a vow swears no other',
@@ -3833,12 +3832,14 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only a Divine crown ends a crusade',
   'only an Evil realm spreads dread',
   'only an Evil crown strikes by night',
+  'only an Undead crown binds the bones',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
   'only the king proclaims a crusade',
   'only the king ends a crusade',
   'only the king leads a Night Attack',
+  'only the king binds the bones',
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
   'a king cannot release himself from his own service',
@@ -4003,7 +4004,6 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
         orders: [
           'Consecrate',
           'Broker',
-          'Harvest the Field',
           'Perform Rite',
           'Swear a Vow',
           "Lend the King's Arm",
@@ -4011,6 +4011,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           'End Crusade',
           'Spread Dread',
           'Night Attack',
+          'Bind the Bones',
         ],
         creed,
       });
@@ -4150,16 +4151,11 @@ const theRowsNumber = (order: keyof typeof THE_ALIGNMENT_ORDERS, n: string): unk
 };
 
 /** The creed orders' target fields the parity cases stage, each agreeing with the turn (Consecrate's capital since
- *  P1-11e25, R-131 and R-132: the report's; its chain, White and price since B-09d; since P1-11e26, Harvest the Field's grave, its grade and its price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt, each the
+ *  P1-11e25, R-131 and R-132: the report's; its chain, White and price since B-09d; since P1-11e26, the Wild Hunt's term with The Long Hunt, each the
  *  turn's or the report's, R-131 and R-132; since P1-11e27, R-133, a Blood Offering's rows and hint: a company the rite
  *  never takes shown and locked, and what the turn gives and raises with a side left empty or none to give). */
 export const THE_CREED_FIELDS_THE_TURN_AGREES_WITH = [
   'Broker: word bought from a province',
-  'Harvest the Field',
-  'Harvest the Field, with Corpse-Carters',
-  'Harvest the Field, among graves of two grades',
-  'Harvest the Field, by a realm whose Wonder stands',
-  'Harvest the Field, on a report that names no price',
   'the Rite of the Wild Hunt',
   'the Rite of the Wild Hunt, with The Long Hunt',
   'the Rite of the Wild Hunt, on a report older than its term',
@@ -4258,17 +4254,6 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     p['race'] = race;
     p['armyTypes'] = [...types];
   }
-  // the graves Harvest the Field raises from: one, and (in a province of their own) two of two grades, the less
-  // experienced first
-  const field = take();
-  field['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName: 'The Fallen Spears' }];
-  const harvester = at(field);
-  const twoGrades = take();
-  twoGrades['battleGraves'] = [
-    { type: 'Men-at-Arms', quality: 'Green', race: 'Human', unitName: 'The Raw Spears' },
-    { type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName: 'The Old Spears' },
-  ];
-  const twoGradesHarvester = at(twoGrades);
   // the standing stones a Pagan hero performs his rites at, in a province of beasts
   const stones = take();
   stones['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true }];
@@ -4310,7 +4295,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     (p) =>
       Number(p['id']) < Number(capital['id']) &&
       !homeMarches.has(p['id']) &&
-      ![garrisonFirst, levyFirst, field, stones, consecrated].includes(p),
+      ![garrisonFirst, levyFirst, stones, consecrated].includes(p),
   );
   if (five.length < 5 || !seat || !besideTheCapital || !holyBeside)
     throw new Error('the staged world has too few provinces for the Consecrate cases');
@@ -4374,79 +4359,7 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       { 'in its option': row, 'in its note': row },
     );
   }
-  // Harvest the Field: the price its note gives, the grave it says rises and the grades that grave rises by; what the
-  // turn charges, the grave it raises (the most experienced of those staged, or another) and the grades it rises by
   const tiers: readonly string[] = KC_QUALITY_TIERS;
-  const noPrice = (world: World): World => {
-    const prices = isObj(world.report['orderPrices']) ? world.report['orderPrices'] : {};
-    return {
-      ...world,
-      report: {
-        ...world.report,
-        orderPrices: Object.fromEntries(Object.entries(prices).filter(([k]) => k !== 'harvest')),
-      },
-    };
-  };
-  for (const [kind, hero, graves, edit, theReport] of [
-    ['Harvest the Field', harvester, field, () => undefined, 'as built'],
-    [
-      'Harvest the Field, with Corpse-Carters',
-      harvester,
-      field,
-      (G: Obj) => {
-        realmZeroOf(G)['discoveries'] = [discovery('az06')];
-      },
-      'as built',
-    ],
-    ['Harvest the Field, among graves of two grades', twoGradesHarvester, twoGrades, () => undefined, 'as built'],
-    [
-      'Harvest the Field, by a realm whose Wonder stands',
-      harvester,
-      field,
-      (G: Obj) => {
-        // a Wonder raised before Wonders were sited: always on (gdActiveFor)
-        realmZeroOf(G)['discoveries'] = [{ id: 'gd' }];
-        realmZeroOf(G)['gdProvinceId'] = null;
-      },
-      'as built',
-    ],
-    ['Harvest the Field, on a report that names no price', harvester, field, () => undefined, 'without the price'],
-  ] as const) {
-    const undead = worldOf('Undead', edit);
-    const theWonderStands = objects(realmZeroOf(undead.state)['discoveries']).some((d) => d['id'] === 'gd');
-    const note = theWordsOf(
-      field_(theReport === 'as built' ? undead : noPrice(undead), hero['id'], 'Harvest the Field'),
-    );
-    const [price] = /No magic required: (\d+)g raises/.exec(note)?.slice(1) ?? ['(not said)'];
-    const theGraveItSays = note.includes('raises the most experienced battlefield grave')
-      ? 'the most experienced'
-      : note.includes('ONE random battlefield grave')
-        ? 'one at random'
-        : '(not said)';
-    const raised = factOf(
-      theTurnPlaysTheOrder(undead.state, hero['id'], 'Harvest the Field').facts,
-      'the corpse-carters raise a skeletal company',
-    );
-    const staged = objects(graves['battleGraves']);
-    const grave = staged.find((x) => `${String(x['unitName'])} (Skeletal)` === raised['unitName']);
-    const best = Math.max(...staged.map((x) => tiers.indexOf(String(x['quality']))));
-    push(
-      kind,
-      {
-        price: Number(price),
-        'the grave it raises': theGraveItSays,
-        'the grades it rises by':
-          theWonderStands && note.includes('a grade higher while your realm holds its Wonder') ? 1 : 0,
-      },
-      {
-        price: raised['cost'],
-        'the grave it raises':
-          grave && tiers.indexOf(String(grave['quality'])) === best ? 'the most experienced' : 'another',
-        'the grades it rises by': tiers.indexOf(String(raised['quality'])) - tiers.indexOf(String(grave?.['quality'])),
-      },
-      kind === 'Harvest the Field' ? { price: theRowsNumber('harvest-the-field', 'thePrice') } : {},
-    );
-  }
   // the Rite of the Wild Hunt: the beasts its option binds, their grade and type, their price and the turns beyond
   // this one they serve ("until end of NEXT turn": one); what the turn binds
   // (a report older than P1-11e24's term names none: the row's number)
@@ -4771,9 +4684,6 @@ export const THE_LEDGERS_THE_TURN_AGREES_WITH = [
   'a company raised by the Champion of the People, the report naming him',
   'a garrison company raised by the Host-Leader, the report naming him',
   'a beast raised by a Druid 5 hero of a realm whose Druidic Wonder stands',
-  'Harvest the Field',
-  'Harvest the Field, on a report that names no price',
-  'Harvest the Field, by a realm with Corpse-Carters',
   'the Rite of the Wild Hunt',
   'word bought from a province by the Broker',
   'word bought from a province, on a report that names no price',
@@ -5107,44 +5017,6 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
       delete r['gdProvinceId'];
     },
   );
-  {
-    const p = take();
-    p['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName: 'The Fallen Spears' }];
-    stage('Harvest the Field', at(p), [{ action: 'Harvest the Field', target: '' }], (G) => {
-      realmZeroIn(G)['alignment'] = 'Undead';
-    });
-  }
-  {
-    // the carters' price on a report that names none: the row's (P1-11e26)
-    const p = take();
-    p['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName: 'The Last Spears' }];
-    stage(
-      'Harvest the Field, on a report that names no price',
-      at(p),
-      [{ action: 'Harvest the Field', target: '' }],
-      (G) => {
-        realmZeroIn(G)['alignment'] = 'Undead';
-      },
-      (report) => {
-        const prices = report['orderPrices'];
-        if (isObj(prices)) delete prices['harvest'];
-      },
-    );
-  }
-  {
-    // the carters' price with Corpse-Carters: the report's, nothing (P1-11e26)
-    const p = take();
-    p['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName: 'The Carted Spears' }];
-    stage(
-      'Harvest the Field, by a realm with Corpse-Carters',
-      at(p),
-      [{ action: 'Harvest the Field', target: '' }],
-      (G) => {
-        realmZeroIn(G)['alignment'] = 'Undead';
-        realmZeroIn(G)['discoveries'] = [aDiscovery('az06')];
-      },
-    );
-  }
   {
     const p = take('Stone Giants');
     p['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true }];

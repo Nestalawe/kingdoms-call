@@ -364,7 +364,7 @@ export function workPartSea({ turnContext, G, c, ph, targetProv }: TheNamesAnAct
 export function workHolySymbol({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
   // ACTION FORM (Toby 2026-09-19): the Holy Symbol raised over the caster's own province lays
   // its battlefield dead to rest — every grave there is cleansed, so no necromancer can raise
-  // them (Skeletal Armies, Harvest the Field, Raise Wraiths, Death's Dominion, Bind Wraith all
+  // them (Skeletal Armies, Raise Wraiths, Death's Dominion, Bind Wraith all
   // draw on prov.battleGraves). Always the province the caster stands in; no target.
   // The combat and battle-magic forms are unchanged.
   const _hsProv = G.world.provinces[c.location] ?? prov;

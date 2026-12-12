@@ -36,12 +36,12 @@
 // ×1.5, rounded to the nearest gold, as Early Winter and the report wrote it, whatever realm holds the ground (it is
 // handed no alignment: the consecration list gates it). Since P1-19au1 its runners of the battles' zeal and fervour give
 // what both battles wrote before: each creed's chance of zeal as the old table (0.1 for an alignment none holds; Good's 0 since B-09b and Divine's since B-09d, R-262;
-// the doubling on consecrated ground went in B-09d), and the strongest of zeal's
-// ×1.3, the skeletal legions' ×1.5 under the king or ×1.3 under another (old Math.max); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
+// the doubling on consecrated ground went in B-09d), and zeal's ×1.3; the dead fear nothing's ×1.5 on a skeletal company
+// (B-09g, R-325); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
-// Creature in forest or jungle (the realm's or the commander's creed), the
-// Deathless March (the Reign of Fear's 1.5 to a Monster went in B-09f) to a host of skeletons alone, each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
+// Creature in forest or jungle (the realm's or the commander's creed; the Reign of Fear went in B-09f, the Deathless
+// March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
 // its runners of the prices and the scholars, and the Druid waiver (read in rules-on-plain-values), give what the
 // engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
 // in B-09d), Neutral's Sage level × 5, and no Druid need for a Creature under a Druidic realm
@@ -50,7 +50,7 @@
 // Since P1-19ax1 its runners of Divine grace and the Blood Harvest (the Divine Rest went in B-09d; the conquest
 // doctrine in B-09f, for Evil's Terror after its victory) give each creed what the engine's checks gave: Divine one
 // turn in death and half health, Pagan 1g a foe, Evil its Terror; null or false for every other creed and for none.
-// Since P1-19ax2 the graves on Undead land (0.05, else 0.1), an Undead hero as undead in personal combat, and the
+// Since P1-19ax2 an Undead hero as undead in personal combat, and the
 // shared readers of war without warning and the risen dead's hand-over (a broken alliance's war and the doctrine
 // went in B-09f), as the
 // engine's and the page's checks gave them.
@@ -149,11 +149,12 @@ import {
   theCheckAnAlignmentOrderRefusesAHeroOn,
   THE_REGISTRY_OF_ALIGNMENT_ABILITIES,
   theChanceOfZealARealmsAlignmentGivesASide,
-  theFervourOfASide,
+  theChanceOfZealOfASide,
+  theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
+  theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
-  doesARealmsAlignmentHoldABeatenHostOnTheField,
   theFactorARealmsAlignmentStrengthensAUnitInTheWildBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
@@ -162,7 +163,6 @@ import {
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   doesARealmsAlignmentLayTerrorAfterItsVictory,
-  theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting,
@@ -538,8 +538,9 @@ test("the discoveries' registry holds each effect once, in the order of its stag
 });
 
 test("every kind of the discoveries' effects has its row in the registry's content, or is listed as not yet taken", () => {
-  // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288), plunder with Raiding Parties (R-306)
-  expect(THE_KINDS_IN_CONTENT.size).toBe(55);
+  // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288), plunder with Raiding Parties (R-306),
+  // harvestCost with Corpse-Carters (R-324)
+  expect(THE_KINDS_IN_CONTENT.size).toBe(54);
   expect(whereTheKindsAndTheRowsPart(DISCOVERY_ROWS, THE_KINDS_NOT_YET_TAKEN)).toEqual([]);
 });
 
@@ -719,12 +720,12 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
   ...SAGE_DISCOVERIES_P.map((d) => d.name.toLowerCase()),
   ...Object.keys(DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS).map((slug) => slug.replace(/-/g, ' ')),
 ]);
-/** The six alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c1), each a row given as an order (plan P1-19's alignment abilities family, row
+/** The alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c1; Harvest the
+ *  Field went in B-09g), each a row given as an order (plan P1-19's alignment abilities family, row
  *  P1-19aw1). */
 const THE_ORDERS_KEYS = [
   'consecrate',
   'broker',
-  'harvest-the-field',
   'perform-rite',
   'swear-a-vow',
   'lend-the-kings-arm',
@@ -732,6 +733,7 @@ const THE_ORDERS_KEYS = [
   'end-crusade',
   'spread-dread',
   'night-attack',
+  'bind-the-bones',
 ];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>
@@ -930,7 +932,27 @@ test("a Divine realm's creed gives its side no zeal: its row's chance is 0, and 
   expect(theChanceOfZealARealmsAlignmentGivesASide('Divine')).toBe(0);
 });
 
-test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the strongest of zeal and the fervours, as the old Math.max did', () => {
+test("a side's whole chance of zeal is its creed's and its discoveries' share, never below 0, and an Undead realm's discoveries add none (R-213)", () => {
+  // War Chants' 15% (or any share) to each creed's own chance; an Undead realm's stays 0
+  for (const alignment of KC_ALIGNMENTS)
+    expect(theChanceOfZealOfASide(alignment, 0.15), alignment).toBeCloseTo(
+      alignment === 'Undead' ? 0 : theChanceOfZealARealmsAlignmentGivesASide(alignment) + 0.15,
+    );
+  expect(theChanceOfZealOfASide(null, 0.15)).toBeCloseTo(0.25);
+  expect(theChanceOfZealOfASide('Evil', -0.5)).toBe(0);
+});
+
+test("zeal lifts a seized side ×1.3; the dead fear nothing lifts an Undead realm's skeletal company ×1.5 and nothing else (R-325)", () => {
+  expect([theFactorZealLiftsASideBy(true), theFactorZealLiftsASideBy(false)]).toEqual([1.3, 1]);
+  for (const alignment of [...KC_ALIGNMENTS, null, undefined])
+    for (const isItSkeletal of [true, false])
+      expect(
+        theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(alignment, { isItSkeletal }),
+        `${String(alignment)}, skeletal ${String(isItSkeletal)}`,
+      ).toBe(alignment === 'Undead' && isItSkeletal ? 1.5 : null);
+});
+
+test("savage fury is an Evil force's with a Monster in it, ×1.5 attacking and ×1.25 defending, whoever leads it", () => {
   const forces = {
     'no skeleton and no Monster': [{ type: 'Men-at-Arms' }],
     'a skeletal unit': [{ type: 'Men-at-Arms' }, { type: 'Men-at-Arms', _isSkeletal: true }],
@@ -939,34 +961,24 @@ test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the str
     'no unit': [],
   };
   for (const alignment of [...KC_ALIGNMENTS, null, undefined])
-    for (const [what, theForce] of Object.entries(forces))
-      for (const isItLedByTheKing of [true, false])
-        for (const isItSeizedByZeal of [true, false]) {
-          const align = (alignment ?? '') || 'Neutral';
-          const skeletal = theForce.some((a) => '_isSkeletal' in a && a._isSkeletal);
-          const monster = theForce.some((a) => a.type === 'Cave Trolls');
-          const skelKing = align === 'Undead' && isItLedByTheKing && skeletal;
-          const skelHero = align === 'Undead' && !isItLedByTheKing && skeletal;
-          const fervour = theFervourOfASide(alignment, { isItSeizedByZeal, isItLedByTheKing, theForce });
-          const said = `${String(alignment)}, ${what}, king ${String(isItLedByTheKing)}, zeal ${String(isItSeizedByZeal)}`;
-          expect(fervour.theFactor, said).toBe(
-            Math.max(1, isItSeizedByZeal ? 1.3 : 1, skelKing ? 1.5 : 1, skelHero ? 1.3 : 1),
-          );
-          expect(fervour.theAbilitiesThatStirredIt, said).toEqual(skelKing || skelHero ? ['skeletal-fervour'] : []);
-          // Savage Fury (B-09f, R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
-          // attacking and ×1.25 defending, whoever leads it and whether zeal seized it or not
-          for (const isItAttacking of [true, false])
-            expect(
-              theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, {
-                isItAttacking,
-                theForce,
-                theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
-              }),
-              said,
-            ).toEqual(
-              align === 'Evil' && monster ? [{ theAbility: 'savage-fury', theFactor: isItAttacking ? 1.5 : 1.25 }] : [],
-            );
-        }
+    for (const [what, theForce] of Object.entries(forces)) {
+      const align = (alignment ?? '') || 'Neutral';
+      const monster = theForce.some((a) => a.type === 'Cave Trolls');
+      const said = `${String(alignment)}, ${what}`;
+      // Savage Fury (B-09f, R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
+      // attacking and ×1.25 defending
+      for (const isItAttacking of [true, false])
+        expect(
+          theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, {
+            isItAttacking,
+            theForce,
+            theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+          }),
+          said,
+        ).toEqual(
+          align === 'Evil' && monster ? [{ theAbility: 'savage-fury', theFactor: isItAttacking ? 1.5 : 1.25 }] : [],
+        );
+    }
 });
 
 test("Shield of the Realm (B-09b): a Good realm's company on its own ground pays half its wage, its half golds carried to the next as the war-spoils' are, never below 1g; no other creed cuts it", () => {
@@ -999,11 +1011,6 @@ test("the runners of the other battle factors give each creed what the engine's 
     // Shield of the Realm (B-09b; Righteous Defence's ×1.1 before it): a Good realm's defenders of its own province
     // fight at ×1.5
     expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.5 : null);
-    // the Deathless March: `armies.length > 0 && armies.every((a) => a._isSkeletal) && alignment === 'Undead'`
-    for (const theCompanies of [[], [{ _isSkeletal: true }], [{ _isSkeletal: true }, {}], [{ _isSkeletal: false }]])
-      expect(doesARealmsAlignmentHoldABeatenHostOnTheField(a, { theCompanies }), said).toBe(
-        theCompanies.length > 0 && theCompanies.every((c) => c._isSkeletal === true) && a === 'Undead',
-      );
     // Home of the Wild: `(realm === 'Druidic' || commander === 'Druidic') && forest or jungle && a Creature`, then ×1.5
     for (const b of creeds)
       for (const theTerrain of ['forest', 'jungle', 'plain', null])
@@ -1086,8 +1093,6 @@ test("loyal hearts: a Good realm's heroes can't be charmed and stay unpaid; no o
 test("the graves, the undead, war without warning and the risen dead give each creed what the engine's and the page's checks gave before", () => {
   for (const a of [...KC_ALIGNMENTS, null, undefined, '', 'Mercantile'] as const) {
     const said = String(a);
-    // the graves: `owner != null && alignment === 'Undead' ? 0.05 : 0.1`
-    expect(theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt(a) ?? 0.1, said).toBe(a === 'Undead' ? 0.05 : 0.1);
     // personal combat: `isUndead: ch.alignment === 'Undead'`
     expect(isAHeroOfTheAlignmentUndeadInPersonalCombat(a), said).toBe(a === 'Undead');
     // the turn's and the forecast's `['Evil', 'Undead'].includes(alignment)`, the reckoning's and the card's too
@@ -1103,7 +1108,7 @@ test("the graves, the undead, war without warning and the risen dead give each c
   for (const v of [0, Number.NaN, {}, ['Evil']]) expect(doesAnAlignmentDeclareWarWithoutWarning(v)).toBe(false);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d), an Undead realm's his Necromancy (R-330, B-09g); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
   const theSituations = [
     'any',
     "against a lair's guardians",
@@ -1161,6 +1166,8 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
             ['illusory', 3],
             ['elemental', 5],
             ['necromancy', 9],
+            ['necromancy', 1],
+            ['necromancy', 0],
             ['druid', 3],
             ['spy', 2],
           ] as const)
@@ -1183,7 +1190,11 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                   ? theSkill === 'white' && theTrainedLevel >= 1
                     ? 1
                     : 0
-                  : 0,
+                  : a === 'Undead'
+                    ? theSkill === 'necromancy' && theTrainedLevel >= 1
+                      ? 1
+                      : 0
+                    : 0,
             );
 });
 
@@ -1236,12 +1247,11 @@ test("the vow whose bond forbids a skill to rise: the Lore's, for every skill bu
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {
-  // each resolver before P1-19aw2: Call to Arms and Broker the creed, then the king; Harvest the Field and Perform Rite
-  // the creed alone; Consecrate, the king and then the creed until B-09d made it any hero's order: the creed alone
+  // each resolver before P1-19aw2: Call to Arms and Broker the creed, then the king; Harvest the Field (gone in
+  // B-09g) and Perform Rite the creed alone; Consecrate, the king and then the creed until B-09d made it any hero's order: the creed alone
   const theOldChecks = {
     consecrate: ['Divine'],
     broker: ['Neutral', 'king'],
-    'harvest-the-field': ['Undead'],
     'perform-rite': ['Pagan'],
   } as const;
   for (const [slug, theChecks] of Object.entries(theOldChecks))

@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 75 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 74 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -16,7 +16,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
-  theFervourOfASide,
+  theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
@@ -84,12 +84,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'casting-down-the-altars': THE_TURN_APPLIES_IT,
   // the orders the bots give ask the beast command's room, Beast-masters counted
   'the-beast-masters-of-an-evil-realm': THE_TURN_APPLIES_IT,
-  'skeletal-fervour': {
+  'the-dead-fear-nothing': {
     how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theFervourOfASide,
+    theRunner: theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting; botGeneralship " +
-      "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
+      "botBattleForce (intel.ts): each skeletal company a commander leads, at its factor, in a host's strength in the " +
+      'estimates',
   },
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
@@ -115,6 +115,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
+  // B-09g, R-330: the turn counts it in every hero's Necromancy (effStat: Skeletal Armies' count, its cast chance); the
+  // bots' casting limit reads it through effSkillOf
+  'undead-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
+  },
   // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
   // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the
@@ -135,7 +141,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
   'home-of-the-wild': NOT_VALUED_YET,
-  'the-deathless-march': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'creatures-follow-without-a-druid': {
     how: 'chosen by a pass of the plan',
@@ -159,7 +164,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a stronger lean against its rival",
   },
   terror: NOT_VALUED_YET,
-  'graves-keep-on-undead-land': THE_TURN_APPLIES_IT,
   'war-without-warning-of-an-evil-realm': {
     how: 'chosen by a pass of the plan',
     thePass: 'botWarAssess (war.ts): a lower bar to declare war, by doesAnAlignmentDeclareWarWithoutWarning',
@@ -202,7 +206,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK: any hero whose White counts enough, B-09d), and runBotMovement (movement.ts): such a hero walks to the province botConsecrateTarget picks`,
   },
   broker: { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
-  'harvest-the-field': { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
   'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',
@@ -226,6 +229,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   // never given by the bots (R-312): the choice of a night's strike is harder, for later
   'night-attack': NOT_VALUED_YET,
+  'bind-the-bones': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king binds the bones once a turn when he can pay for every skeletal company with him that may rise and still meet the wages (R-329)`,
+  },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
     ...THE_TURN_APPLIES_IT,

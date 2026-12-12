@@ -18,10 +18,7 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import { aForceHoldsTheSeaLanes } from '../../rules/the-registry-of-content-effects.ts';
-import {
-  doesARealmsAlignmentHoldABeatenHostOnTheField,
-  doesARealmsAlignmentLayTerrorAfterItsVictory,
-} from '../../rules/the-registry-of-alignment-abilities.ts';
+import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
 import {
@@ -29,7 +26,6 @@ import {
   type ABeatenCompanyThatDroppedAStep,
 } from '../the-victors-choice-after-a-battle-he-won.ts';
 import { battleFacing, battleGrid } from '../lines.ts';
-import { UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
 import { pursuitsOfTheBeaten, shieldFortHolds, theFractionThePursuitsAdd } from '../../units/movement.ts';
 import { recordBattleGraves } from '../../graves.ts';
 import { whereACompanyThatLeavesNoGraveReturns } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
@@ -107,8 +103,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     narrative,
     atkArmies,
     defArmies,
-    theAttackersRealm,
-    theDefendersRealm,
     theBattlesState,
     _tallyLost,
     atkTact,
@@ -119,10 +113,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     defSide,
     atkHomeBonusP,
     defBonus,
-    atkSkelFanatic,
-    defSkelFanatic,
-    atkSkelHero,
-    defSkelHero,
     atkWholeForce,
     defWholeForce,
     pvpTerrain,
@@ -288,13 +278,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // Naval / Tactical, battle lines) × every force-wide multiplier that would carry into a rematch.
   // Left out: this battle's arrows/spells (_tempStrReduction — cleared at battle end), the random
   // Tactical-L6 / War-Drum tier-ups and the random fanaticism roll (all re-rolled next round).
-  // (Savage Fury, a whole-force factor since B-09f, multiplies the fervour, each side at its factor in this battle.)
-  const _atkFanDet =
-    Math.max(1, atkSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1, atkSkelHero ? UNDEAD_SKEL_HERO_FAN : 1) *
-    atkWholeForce.reduce((m, s) => m * s.theFactor, 1);
-  const _defFanDet =
-    Math.max(1, defSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1, defSkelHero ? UNDEAD_SKEL_HERO_FAN : 1) *
-    defWholeForce.reduce((m, s) => m * s.theFactor, 1);
+  // (Savage Fury, a whole-force factor since B-09f, each side at its factor in this battle; the dead fear nothing is in
+  // each skeletal company's row, B-09g.)
+  const _atkFanDet = atkWholeForce.reduce((m, s) => m * s.theFactor, 1);
+  const _defFanDet = defWholeForce.reduce((m, s) => m * s.theFactor, 1);
   const _survStr = (isAtk: boolean) => {
     const clean = (f: readonly (ArmyInABattle | null | undefined)[] | null | undefined) =>
       (f ?? [])
@@ -356,7 +343,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     );
     return kcRng() < stayChance;
   };
-  let _heldField = false; // the beaten side stays on the field (stay / trapped / Deathless / Shield Fort)
+  let _heldField = false; // the beaten side stays on the field (stay / trapped / Shield Fort)
   // 2026-09-23b: a casualty section with no line at all (the victor's lone unit came through
   // untouched) printed a bare header. Any unit that got no line of its own is reported as surviving
   // — same wording as combatVsNPC. (Each unit writes at most one line in these loops.)
@@ -465,9 +452,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     }
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
-    const _dmDef = doesARealmsAlignmentHoldABeatenHostOnTheField(theDefendersRealm?.alignment, {
-      theCompanies: def.armies,
-    });
     // 2026-09-27 (Toby item 3): the naval split. Evaluated once, ahead of the branch chain, so a
     // mixed column whose hulls can still sail is never filed as "nowhere to retreat". A host that
     // is still the stronger and means to fight on (_wantsToStay) keeps that choice, and a dead
@@ -488,17 +472,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         const _st = seaTrapLine(defSide, def, prov, def.armies);
         if (_st) narrate(narrative, _st);
       }
-      if (_dmDef) {
-        // UNDEAD — Deathless March: the dead do not panic. A trapped all-skeletal force takes no
-        // flight casualties; it simply stands among the living's fear, contesting the ground.
-        narrate(narrative, {
-          kind: "the loser's skeletal host stands its ground in a deathless march",
-          loserName: defSide,
-          provName: prov.name,
-        });
-        prov._battleUnresolved = true;
-        _heldField = true;
-      } else if (_sfDef && def.armies.length > 0) {
+      if (_sfDef && def.armies.length > 0) {
         narrate(narrative, {
           kind: "the loser's dwarven guard hold a shield fort with no road out",
           loserName: defSide,
@@ -667,9 +641,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     }
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
-    const _dmAtk = doesARealmsAlignmentHoldABeatenHostOnTheField(theAttackersRealm?.alignment, {
-      theCompanies: atk.armies,
-    });
     // 2026-09-27 (Toby item 3): the naval split — see the defender's block above for the reasoning.
     // (the winner's force and the winner, handed here once, are read by nothing)
     const _atkStays = atkFriendlyAdj.length > 0 && _wantsToStay(atk.armies, atk);
@@ -687,15 +658,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         const _st = seaTrapLine(atkSide, atk, prov, atk.armies);
         if (_st) narrate(narrative, _st);
       }
-      if (_dmAtk) {
-        narrate(narrative, {
-          kind: "the loser's skeletal host stands its ground in a deathless march",
-          loserName: atkSide,
-          provName: prov.name,
-        });
-        prov._battleUnresolved = true;
-        _heldField = true;
-      } else if (_sfAtk && atk.armies.length > 0) {
+      if (_sfAtk && atk.armies.length > 0) {
         narrate(narrative, {
           kind: "the loser's dwarven guard hold a shield fort with no road out",
           loserName: atkSide,

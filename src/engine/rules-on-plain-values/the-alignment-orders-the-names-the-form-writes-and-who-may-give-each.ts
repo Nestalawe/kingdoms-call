@@ -16,7 +16,7 @@ import {
   type AnAlignmentAbilityGivenAsAnOrder,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
-/** The slug of an alignment order: the name of its row (`consecrate`, `harvest-the-field`). */
+/** The slug of an alignment order: the name of its row (`consecrate`, `spread-dread`). */
 type TheSlugOfAnAlignmentOrder = keyof typeof THE_ALIGNMENT_ORDERS;
 
 /** Whether a realm of the creed `creed` (none: a realm whose creed isn't known) may give the order: its row's alignment

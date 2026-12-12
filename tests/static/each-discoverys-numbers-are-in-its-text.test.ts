@@ -87,9 +87,9 @@ const THE_NUMBERS = SAGE_DISCOVERIES_P.flatMap((d) =>
 );
 
 describe("each discovery's numbers are in its text", () => {
-  test("the numbers read: every effect of the 294 discoveries, 364 numbers (Holy Sites' went in B-09d: R-288; Sack and Burn's and Raiding Parties' in B-09f: R-306)", () => {
+  test("the numbers read: every effect of the 294 discoveries, 363 numbers (Holy Sites' went in B-09d: R-288; Sack and Burn's and Raiding Parties' in B-09f: R-306; Corpse-Carters' in B-09g: R-324)", () => {
     expect(SAGE_DISCOVERIES_P.length).toBe(294);
-    expect(THE_NUMBERS.length).toBe(364);
+    expect(THE_NUMBERS.length).toBe(363);
   });
 
   test.for(THE_NUMBERS.filter((n) => !(n.key in KNOWN_GAPS)))('%s is in its text', (n) => {

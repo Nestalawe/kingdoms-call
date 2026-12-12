@@ -406,7 +406,8 @@ export function preferDryGround<P extends AProvinceAsARetreatReadsIt>(
 // JUDGEMENT CALL: a leaderless contingent can only join a garrison of its OWN realm. Units left
 // on ground the realm does not hold — a landing thrown back off an enemy coast — have no
 // garrison to join and no commander left, so they scatter as mercenaries: the same fate the
-// engine already gives a fallen commander's host on hostile ground.
+// engine already gives a fallen commander's host on hostile ground. Its skeletal companies crumble there instead
+// (R-215).
 // The lines of the split are facts (units/the-facts-the-sea-lifts-battle-lines-record.ts, plan P1-12d5):
 // `whyTheyAreLeftBehind` is the reason (WhyUnitsAreLeftBehind), whose words the prose writes, and since P1-12d32 `cName`
 // is the beaten side as a record (ASideOfABattle), whose label the prose writes.
@@ -463,8 +464,20 @@ export function _navalLeaveBehind(
     });
     return true;
   }
+  // R-215, R-326 (B-09g): the risen dead never become mercenaries: a skeletal company left here crumbles where it
+  // stands, and leaves no grave
+  const theDead = real.filter((a) => a._isSkeletal),
+    theLiving = real.filter((a) => !a._isSkeletal);
+  if (theDead.length)
+    narrate(narrative, {
+      kind: 'skeletal units left behind on ground the realm does not hold crumble',
+      sideName: cName,
+      units: theUnitsAsTheLineNamesThem(theDead),
+      why: whyTheyAreLeftBehind,
+    });
+  if (!theLiving.length) return false;
   if (!asItsGuardReadsIt(G.mercenaries)) G.mercenaries = [];
-  real.forEach((a) =>
+  theLiving.forEach((a) =>
     G.mercenaries.push({
       type: a.type,
       quality: a.quality,
@@ -478,7 +491,7 @@ export function _navalLeaveBehind(
   narrate(narrative, {
     kind: 'units left behind on ground the realm does not hold scatter as mercenaries',
     sideName: cName,
-    units: theUnitsAsTheLineNamesThem(real),
+    units: theUnitsAsTheLineNamesThem(theLiving),
     why: whyTheyAreLeftBehind,
   });
   return false;

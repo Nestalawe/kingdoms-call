@@ -983,7 +983,7 @@ describe('The new turn’s second part: properties', () => {
     );
   });
 
-  test('graves rot exactly when their die is at or under their ground’s rate: 10%, 5% on an Undead realm’s, none under the Embalmers on its own', () => {
+  test('graves rot exactly when their die is at or under their ground’s rate: 10%, an Undead realm’s too (B-09g), none under the Embalmers on its own', () => {
     fc.assert(
       fc.property(
         fc.array(
@@ -1013,7 +1013,7 @@ describe('The new turn’s second part: properties', () => {
             b,
             order.map((n) => must(byName.get(String(n)), 'grave').die),
           );
-          const rate = { open: 0.1, undead: 0.05, embalmed: 0 };
+          const rate = { open: 0.1, undead: 0.1, embalmed: 0 };
           const left = Object.values(ps).flatMap((p) => (p['battleGraves'] as Raw[]).map((g) => g['unitName']));
           expect(left.sort()).toEqual(
             spec

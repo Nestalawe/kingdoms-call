@@ -125,7 +125,6 @@ import {
   TERROR_MAX_STACKS,
   TERROR_PCT_PER_STACK,
 } from '../engine/rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
-import { theCorpseCartersPriceForARealm } from '../engine/realms/the-corpse-carters-price-for-a-realm.ts';
 import {
   aLevelAboveNothing,
   asItsGuardReadsIt,
@@ -1696,8 +1695,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     engineStamp: null,
     // 2026-09-23 (Toby item 6): prices the orders-column spending tracker needs and the player portal
     // has no table for — each unit type's per-turn WAGE (its recruit price after this realm's
-    // `upkeep` discoveries; skeletal units are a flat 1g) and the Harvest the Field price, as the engine
-    // charges them. (The Awaken the Wild surcharge went with the order, 2026-10-12.)
+    // `upkeep` discoveries; skeletal units are a flat 1g), as the engine charges them. (The Awaken the Wild surcharge
+    // went with the order, 2026-10-12; Harvest the Field's price with it, in B-09g.)
     orderPrices: (() => {
       const unitWage: Partial<Record<string, number>> = {};
       Object.keys(ARMY_COST_MASTER).forEach((t) => {
@@ -1706,7 +1705,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       return {
         unitWage,
         unitCost: { ...ARMY_COST_MASTER },
-        harvest: theCorpseCartersPriceForARealm(player), // (the order's rule: its row's price, less the registry's cut)
         brokerSpy: THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value,
         // a crusade's price, as Proclaim Crusade takes it and each Early Winter after (B-09d, R-287)
         crusade: thePriceOfACrusadeForARealm(player._goldCollectedAtTheLastEarlyWinter),

@@ -16,7 +16,7 @@
 //   realm named once the game is over); the titles (hidden before turn 5, then worked out from the whole world; last
 //   turn's minor titles of its own heroes only, and the bonuses they give); its books; the portal's lookup tables;
 // - (P1-19ae) what it is quoted, by its discoveries: an Undead wanderer's wage for a Divine realm with Diplomatic
-//   Protocols (none without), and in its report a band's price and the corpse-carters' (no game's realm holds them).
+//   Protocols (none without), and in its report a band's price (no game's realm holds them) and no price of Harvest the Field.
 // - (P1-19af) how fast its units march, by its discoveries: its king's column in its report and its garrison's unit in
 //   the view, each a point faster for a march discovery that reaches it (the skeletal dead's: the garrison's only).
 // - (P1-23ad, R-124) whether its Grand Cathedral stands, as the turn counts it: in the view's books, and in its report's
@@ -55,7 +55,7 @@
 // turn's minor titles of its own heroes only, and the bonuses they give; its books (by the provinces' records); the
 // portal's lookup tables (every realm, every named hero but the cloaked). P1-19ae's cases: what it is quoted by its
 // discoveries (Diplomatic Protocols' wage for an Undead wanderer it sees or could hire; in its report, a band's price
-// by the discoveries for its class, and the corpse-carters' cost). P1-19af's: how fast its units march by its
+// by the discoveries for its class, and no Harvest the Field's price since B-09g). P1-19af's: how fast its units march by its
 // discoveries (its king's column in the report, its garrison's unit in the view). P1-23ad's: whether its Grand Cathedral
 // stands (sited and held, or raised before Wonders were sited), in its books and in its report's kingdom, and nothing
 // there once lapsed, before it is raised, for another alignment's Wonder, or in another realm's report. P1-11z2's: the
@@ -689,18 +689,18 @@ describe("what realm 0 is quoted, by its discoveries (P1-19ae: the view and the 
     ]);
   });
 
-  test("its report: a band's price after the discoveries for its class, and the corpse-carters' after Corpse-Carters", () => {
+  test("its report: a band's price after the discoveries for its class, and no price of Harvest the Field (B-09g)", () => {
     const prices = (ids: readonly string[]) => {
       const report = buildTurnReport(playerView(worldWithDiscoveries(ids, { band: 'Great Bears' }), 0, itsLines));
       return [
         (report.mercIntel as { id: string; cost: number }[]).find((m) => m.id === 'm1')?.cost,
-        (report.orderPrices as { harvest: number }).harvest,
+        'harvest' in report.orderPrices,
       ];
     };
     expect([prices([]), prices(['ag18']), prices(['ae20', 'az06'])]).toEqual([
-      [4, 2],
-      [4, 2],
-      [1, 0],
+      [4, false],
+      [4, false],
+      [1, false],
     ]);
   });
 

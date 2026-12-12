@@ -730,6 +730,8 @@ export function theWordsOfACommandMultiplier(reason: ACommandMultiplierInTheLadd
       return `Tactical ${String(reason.level)} ${ladderFm(reason.multiplier)}`;
     case 'illusory terrain':
       return `illusory terrain ${ladderFm(reason.multiplier)}`;
+    case 'the dead fear nothing':
+      return `the dead fear nothing ${ladderFm(reason.multiplier)}`;
   }
 }
 
@@ -1009,6 +1011,8 @@ function theWordsOfABeatenGuardsSurvivingUnitsFate(fact: ABeatenGuardsSurvivingU
   switch (fact.fate) {
     case 'breaks ranks and flees as mercenaries':
       return `— ${theLabelOfAUnit(fact.theUnit)} break ranks and flee${fact.victorsHost ? ` before ${fact.victorsHost}'s host` : ''} — they now roam as mercenaries near ${fact.provName}.`;
+    case 'breaks ranks and crumbles to dust':
+      return `— ${theLabelOfAUnit(fact.theUnit)} break ranks${fact.victorsHost ? ` before ${fact.victorsHost}'s host` : ''} — with no necromancer to hold them, they crumble to dust in ${fact.provName}.`;
     case 'loses heart and falls a tier':
       return `— ${theLabelOfAUnit(fact.theUnit)} lost heart in defeat, reduced to ${fact.itsQualityAfter} — ${fact.victorsHost ? `beaten by ${fact.victorsHost}'s host, ` : ''}they rally around ${theLabelOfTheDefenders(fact.theGuard)}.`;
     case 'holds its tier behind the shield fort':
@@ -1097,14 +1101,12 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siege mastery halves the defenders' fortifications.`;
     case 'the defenders fight on home ground':
       return `The defenders fight on home ground, gaining ×1.5 total defensive bonus.`;
-    case "a side's skeletal legions fight with fanaticism under their undead king":
-      return `${theLabelOfASide(fact.sideName)}'s skeletal legions fight with undying fanaticism under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king! (+${String(fact.undeadKingFanaticismPct)}% strength)`;
     case "a side's host fights in its dominion of the pits":
       return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
-    case "a side's skeletal legions know no fear":
-      return `${theLabelOfASide(fact.sideName)}'s skeletal legions know no fear (+${String(fact.undeadHeroFanaticismPct)}% strength — undying fanaticism).`;
+    case "a side's dead fear nothing":
+      return `${theLabelOfASide(fact.sideName)}'s dead fear nothing: ${String(fact.theSkeletalCompanies)} skeletal ${fact.theSkeletalCompanies === 1 ? 'company fights' : 'companies fight'} at ${ladderFm(fact.theFactor)}.`;
     case "the attacker's forces fight with fanatical zeal":
       return `${theLabelOfASide(fact.atkName)}'s forces fight with fanatical zeal! (+30% attacking strength)`;
     case "the defender's forces fight with fanatical zeal":
@@ -1228,8 +1230,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🐺 ${theLabelOfASideOrTheDefenders(fact.winnerName)}'s Warg Riders run down the broken companies before they can get clear (+${String(fact.runThemDownPct)}% losses to ${theLabelOfASideOrTheDefenders(fact.loserName)}).`;
     case "the winner's corsairs close the sea lanes to the loser":
       return `⛵ ${theLabelOfASide(fact.winnerName)}'s corsairs close the sea lanes — ${theLabelOfASide(fact.loserName)} cannot slip away by water.`;
-    case "the loser's skeletal host stands its ground in a deathless march":
-      return `💀 Deathless March — ${theLabelOfASide(fact.loserName)}'s skeletal host has no fear to exploit: none are cut down in flight, and the dead stand their ground in ${fact.provName}.`;
     case "the loser's dwarven guard hold a shield fort with no road out":
       return `🛡 ${theNameOfTheAbility('shield-fort')} — with no road out, ${theLabelOfASide(fact.loserName)}'s Dwarven Guard lock shields where they stand. None are cut down in flight, and ${fact.provName} remains contested.`;
     case 'the defender has nowhere to retreat':

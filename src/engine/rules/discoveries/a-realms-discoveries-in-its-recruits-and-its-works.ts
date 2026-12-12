@@ -1,6 +1,6 @@
 // A realm's discoveries in its recruits and its works (plan P1-19's discoveries family, row P1-19ae): the effects of the
 // kind that waives the ban on hiring across the gulf between Divine and Undead (a stage of "orderValidity"), and of
-// the kinds that change the corpse-carters' cost, a mercenary band's price and a unit's, raise a recruit's grade, and add to a Bless (the stages of
+// the kinds that change a mercenary band's price and a unit's, raise a recruit's grade, and add to a Bless (the stages of
 // "orderOutcome"). Each is handed one effect the realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and
 // the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and
 // add, fold or ask them, as the resolvers' and the readers' reads did. No effect draws a die: the resolver rolls where
@@ -19,11 +19,6 @@ type TheOrdersStages = TheStagesOfEachHookPoint['orderOutcome'];
 export const A_REALMS_DISCOVERIES_WAIVE_THE_HIRING_BAN = {
   'diplomatic-protocols': () => true,
 } satisfies Partial<Record<DiscoveryEffectSlug, TheChecksStages["a realm's discoveries waive the hiring ban"]>>;
-
-/** "orderOutcome: a realm's discoveries cut the corpse-carters' cost" (`harvestCost`): its `delta`. */
-export const A_REALMS_DISCOVERIES_CUT_THE_CORPSE_CARTERS_COST = {
-  'corpse-carters': (e) => e.delta ?? 0,
-} satisfies Partial<Record<DiscoveryEffectSlug, TheOrdersStages["a realm's discoveries cut the corpse-carters' cost"]>>;
 
 /** "orderOutcome: a realm's discoveries cut a company's price" (`merc`): its `delta`, for a band of any unit or of the
  *  class it names. */

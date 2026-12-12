@@ -514,7 +514,7 @@ export function guardianPerkChecksInEngine(codeFiles: readonly (readonly [file: 
 }
 
 // The engine's naming of an alignment order by its key (plan P1-19's alignment orders, Decision 4): a string naming a
-// row's key (THE_ALIGNMENT_ORDERS, in content: `'consecrate'`, `'harvest_field'`), anywhere but a literal type (a
+// row's key (THE_ALIGNMENT_ORDERS, in content: `'consecrate'`, `'spread_dread'`), anywhere but a literal type (a
 // check, a `case`, a lookup, an order written, a list, a map's value), counted by syntax tree in the files of
 // src/engine/ outside src/engine/rules/ (the scoping's align-checks.mts rule). The rows take them out (the turn, the
 // dispatch and the bots read a row's key), so the count only falls.

@@ -94,8 +94,8 @@
 // `theEnemyUnit`, and a disbanding unit's owner, `ownerName`, and until P1-12d29 the force header's `name`, now
 // records), and seven slugs or names (`strikeClass`, `channel`, `tier`, `schoolLabel`, `attackersAlignment`, a unit's
 // `quality`, the line an ability places a unit in, `itsLine`; since P1-12d6 the order's `action`, a slug; since P1-12d7
-// a company raised's `quality`, `unitType` and `unitName` as the world or the content holds them, Call to Arms' and
-// Harvest the Field's (since P1-12d17 an Evil conquest's enslaved folk's `unitType` too); since P1-12d8 the class
+// a company raised's `quality`, `unitType` and `unitName` as the world or the content holds them, Call to Arms'
+// (since P1-12d17 an Evil conquest's enslaved folk's `unitType` too); since P1-12d8 the class
 // of lair Discover Lost Ruin names, `lairClass`; since P1-12d9 a skeletal company's `quality`, `unitType` and
 // `unitName` as the world holds them, Skeletal Armies', and the Wraiths' `unitName`, Raise Wraiths'; since P1-12d11
 // the way a hero slain outside a battle fell, `how`, each of reportHeroFall's 12 callers'; since P1-12d12 the realm's
@@ -272,23 +272,17 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // a magic school's name as the content names it (SKILL_LABELS), else its slug: 'elemental' for a spell with none
   schoolLabel: ['the defender casts a spell before the battle'],
   // the quality a unit fights at, as the world names it ('Average' when it has none): armStr's trace; and the quality of a
-  // company raised, as the world holds it (the grave's: Harvest the Field, P1-12d7; the grave's, or a tier up: Skeletal Armies, P1-12d9)
-  quality: [
-    'it fights at another quality',
-    'the corpse-carters raise a skeletal company',
-    'a skeletal company rises from the graves',
-  ],
+  // company raised, as the world holds it (the grave's, or a tier up: Skeletal Armies, P1-12d9)
+  quality: ['it fights at another quality', 'a skeletal company rises from the graves'],
   // the type of a company raised, as the content names it (the grave's: Skeletal Armies, P1-12d9; the province's first army type, else Shieldwall Levies, as the garrison then
   // holds it: an Evil conquest's enslaved folk, P1-12d17)
   unitType: [
     'a skeletal company rises from the graves',
     'an Evil conqueror presses the beaten folk into the garrison in chains',
   ],
-  // the name of a company raised, as the world holds it (the grave's company, "(Skeletal)": Harvest the Field; and
-  // since P1-12d9 Skeletal Armies', and Raise Wraiths' "Wraiths (…)")
+  // the name of a company raised, as the world holds it (Skeletal Armies' since P1-12d9, and Raise Wraiths'
+  // "Wraiths (…)")
   unitName: [
-    'the corpse-carters raise a skeletal company',
-    'a raiser with no Necromancy is warned his dead will crumble',
     'a skeletal company rises from the graves',
     'the dead are bound into Wraiths',
     'onlookers see the dead bound into Wraiths',

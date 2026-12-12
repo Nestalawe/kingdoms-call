@@ -5,8 +5,8 @@
 //   counts them;
 // - a Divine garrison on its realm's consecrated ground rolls no zeal (B-09d: its creed's chance is 0, and holy
 //   ground no longer doubles it), so it never fights with it;
-// - an Undead garrison of skeletal companies fights with no skeletal fervour: that needs a commander (the maintainers'
-//   answer of 8 December 2026), and an Undead creed rolls no zeal;
+// - an Undead garrison of skeletal companies fights with no fanaticism and none of the dead fear nothing's ×1.5: that
+//   needs a leader (R-325), and an Undead creed rolls no zeal;
 // - its realm's Sanctuary saps the attacker (×0.75);
 // - a garrison that holds sees companies rise a tier, as a winning hero's host does (300 Green companies against one:
 //   the odds that none rises are under 1 in 10^9);
@@ -106,15 +106,16 @@ test("a Divine garrison on its realm's consecrated ground rolls no zeal: its cre
   expect(theForceWideModifiersOfEachSide(narrative).garrison.get('fanaticism') ?? 1).toBe(1);
 });
 
-test('an Undead garrison of skeletal companies fights with no skeletal fervour: that needs a commander', () => {
+test('an Undead garrison of skeletal companies fights with no fanaticism and no lift of the dead fear nothing: that needs a leader (R-325)', () => {
   const skeletal = companies('Shieldwall Levies', 3, 'Average').map((a) => ({ ...a, _isSkeletal: true }));
-  const { narrative } = aBattleAgainstAGarrison(
+  const { text, narrative } = aBattleAgainstAGarrison(
     'plain',
     'Undead',
     skeletal,
     companies('Shieldwall Levies', 3, 'Average'),
   );
   expect(theForceWideModifiersOfEachSide(narrative).garrison.get('fanaticism') ?? 1).toBe(1);
+  expect(text).not.toContain('dead fear nothing');
 });
 
 test("its realm's Sanctuary saps the attacker", () => {

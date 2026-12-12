@@ -1,7 +1,7 @@
 // The alignment orders: the names the order form writes, and who may give each (plan P1-11d7: src/engine/rules-on-
 // plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts), called directly on the content's
-// rows. A realm of the order's creed alone may give it (Consecrate Divine, the Broker Neutral, Harvest the Field
-// Undead, Perform Rite Pagan, Swear a Vow and Lend the King's Arm Good), and the king alone gives the Broker and Lend the
+// rows. A realm of the order's creed alone may give it (Consecrate Divine, the Broker Neutral,
+// Perform Rite Pagan, Swear a Vow and Lend the King's Arm Good), and the king alone gives the Broker and Lend the
 // King's Arm (Consecrate became any hero's order in B-09d). The turn's four resolvers and the order form's list (actionsFor) both ask these two checks, so
 // a creed or a king's mark planted wrong in a row moves both sides of the parity test (the-player-portals-copies-agree-
 // with-the-engine, "the order list offers a hero exactly the orders the turn lets him give …") alike: these cases
@@ -34,7 +34,6 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
   expect(mayGive).toEqual({
     consecrate: ['Divine'],
     broker: ['Neutral'],
-    'harvest-the-field': ['Undead'],
     'perform-rite': ['Pagan'],
     'swear-a-vow': ['Good'],
     'lend-the-kings-arm': ['Good'],
@@ -42,18 +41,18 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     'end-crusade': ['Divine'],
     'spread-dread': ['Evil'],
     'night-attack': ['Evil'],
+    'bind-the-bones': ['Undead'],
   });
   for (const slug of slugs)
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade and Night Attack (B-09f); any hero the other five, Consecrate among them (B-09d) and Spread Dread (B-09f)', () => {
+test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f) and Bind the Bones (B-09g); any hero the other four, Consecrate among them (B-09d) and Spread Dread (B-09f)', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
   expect(whoMayGive(true)).toEqual([
     'consecrate',
     'broker',
-    'harvest-the-field',
     'perform-rite',
     'swear-a-vow',
     'lend-the-kings-arm',
@@ -61,23 +60,17 @@ test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, 
     'end-crusade',
     'spread-dread',
     'night-attack',
+    'bind-the-bones',
   ]);
   // a hero who isn't the king, and one the order form holds no rank for (a card with no hero, or none read)
   for (const isKing of [false, null, undefined])
-    expect(whoMayGive(isKing)).toEqual([
-      'consecrate',
-      'harvest-the-field',
-      'perform-rite',
-      'swear-a-vow',
-      'spread-dread',
-    ]);
+    expect(whoMayGive(isKing)).toEqual(['consecrate', 'perform-rite', 'swear-a-vow', 'spread-dread']);
 });
 
 test('the names the order form writes: each by its slug, and the orders by their names, in the rows’ order', () => {
   expect(slugs.map((slug) => theNameTheFormWritesOfTheAlignmentOrder(slug))).toEqual([
     'Consecrate',
     'Broker',
-    'Harvest the Field',
     'Perform Rite',
     'Swear a Vow',
     "Lend the King's Arm",
@@ -85,6 +78,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     'End Crusade',
     'Spread Dread',
     'Night Attack',
+    'Bind the Bones',
   ]);
   const byName = theAlignmentOrdersByTheNameTheFormWrites();
   expect(
@@ -97,7 +91,6 @@ test('the names the order form writes: each by its slug, and the orders by their
   ).toEqual([
     ['Consecrate', 'consecrate', 'Divine', false],
     ['Broker', 'broker', 'Neutral', true],
-    ['Harvest the Field', 'harvest_field', 'Undead', false],
     ['Perform Rite', 'rite', 'Pagan', false],
     ['Swear a Vow', 'swear_vow', 'Good', false],
     ["Lend the King's Arm", 'lend_arm', 'Good', true],
@@ -105,6 +98,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     ['End Crusade', 'end_crusade', 'Divine', true],
     ['Spread Dread', 'spread_dread', 'Evil', false],
     ['Night Attack', 'night_attack', 'Evil', true],
+    ['Bind the Bones', 'bind_bones', 'Undead', true],
   ]);
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];
@@ -125,12 +119,13 @@ test("each kind of king's order is given once a turn (R-256): one given this tur
   expect(aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS['perform-rite'], { rite: 7 }, 7)).toBe(false);
 });
 
-test("the order form's once-a-turn list names the king's orders: Broker, Lend the King's Arm, the crusade's two and Night Attack", () => {
+test("the order form's once-a-turn list names the king's orders: Broker, Lend the King's Arm, the crusade's two, Night Attack and Bind the Bones", () => {
   expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual([
     'Broker',
     "Lend the King's Arm",
     'Proclaim Crusade',
     'End Crusade',
     'Night Attack',
+    'Bind the Bones',
   ]);
 });

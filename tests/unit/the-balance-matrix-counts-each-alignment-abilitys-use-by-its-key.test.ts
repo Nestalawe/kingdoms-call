@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 75 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 74 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 72 of the 75 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(75);
+  test('one battle factor is not countable yet and two are stand-ins: 71 of the 74 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(74);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -144,10 +144,7 @@ describe('the map', () => {
         "a realm's garrison fights in its dominion of the pits: each realm it names but its actor",
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
-      'skeletal-fervour': [
-        "a side's skeletal legions fight with fanaticism under their undead king: each realm it names",
-        "a side's skeletal legions know no fear: each realm it names",
-      ],
+      'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
@@ -160,7 +157,6 @@ describe('the map', () => {
         "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
         "a hero's companions tend him as he rests: its actor",
       ],
-      'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
       'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
@@ -502,14 +498,6 @@ describe('each kind of rule', () => {
       1: 1,
     });
   });
-  test('the state: the graves kept on Undead land (a broken alliance went to war for no creed after B-09f)', () => {
-    const before = WORLD;
-    const after = {
-      ...WORLD,
-      world: { provinces: [{ owner: 2, battleGraves: [{}] }, { owner: 2, battleGraves: [] }, { owner: 1 }] },
-    };
-    expect(theUsesOf('graves-keep-on-undead-land', aTurn({ before, after })), 'one province').toEqual({ 2: 1 });
-  });
   test('the state (R-276): each ally whose sight a realm shares as the turn ends, of a realm both are at war with and have met', () => {
     const met = (...r: number[]) => ({ _encountered: r });
     const after = {
@@ -805,7 +793,6 @@ describe('each kind of rule', () => {
 const A_REALM_OF_EACH_ORDER = {
   consecrate: 0,
   broker: 3,
-  'harvest-the-field': 2,
   'perform-rite': 5,
   'swear-a-vow': 4,
   'lend-the-kings-arm': 4,
@@ -821,14 +808,6 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     cost: 5,
   },
   broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
-  'harvest-the-field': {
-    kind: 'the corpse-carters raise a skeletal company',
-    heroName: 'Sallow',
-    provinceName: 'Ashfen',
-    unitName: 'Grey Spears (Skeletal)',
-    quality: 'Regular',
-    cost: 10,
-  },
   'perform-rite': {
     kind: 'a hero makes a Blood Offering',
     heroName: 'Hrolf',
@@ -884,9 +863,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ['broker', { kind: 'the brokers reach only provinces the realm has seen', heroName: 'Corran' }],
   ['broker', { kind: 'the treasury cannot pay for brokered word', heroName: 'Corran' }],
   ['broker', { kind: 'a Broker order names no target', heroName: 'Corran' }],
-  ['harvest-the-field', { kind: 'only Undead realms keep corpse-carters', heroName: 'Sallow' }],
-  ['harvest-the-field', { kind: 'no battlefield dead lie here to raise', heroName: 'Sallow', provinceName: 'Ashfen' }],
-  ['harvest-the-field', { kind: 'the treasury cannot pay the corpse-carters', heroName: 'Sallow', cost: 10 }],
   ['perform-rite', { kind: 'a hero who does not keep the old faith cannot perform rites', heroName: 'Hrolf' }],
   ['perform-rite', { kind: 'a hero finds no ritual site for a rite', heroName: 'Hrolf', provinceName: 'Ashfen' }],
   [

@@ -2181,7 +2181,6 @@ const playerPortal = aTourOf({
         Divine: 'Consecrate',
         Good: 'Swear a Vow',
         Neutral: 'Broker',
-        Undead: 'Harvest the Field',
       };
       return [
         [

@@ -1,3 +1,4 @@
+import { theCompaniesBindTheBonesRaises } from '../rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
@@ -29,7 +30,6 @@ import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
-import { theCorpseCartersPriceForARealm } from '../realms/the-corpse-carters-price-for-a-realm.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -60,7 +60,6 @@ import {
   botTheGuardsTheReportCounts,
   botIntel,
   botTheGravesTheLoreCounted,
-  botKnowsOfGravesHere,
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheRaceOfAProvinceAsItsMapShows,
   botTheSeaShowsBeastsOnItsMap,
@@ -776,19 +775,29 @@ export function botSignaturePre(
         THE_ALIGNMENT_ORDERS['spread-dread'].name + ' in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
     };
   }
-  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
-    // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
-    // B-17bz (R-043): graves where he stands only as the realm's grave lore knows them, as the report does
-    if ((Number(sk.necromancy) || 0) < 1 || !botKnowsOfGravesHere(input, P)) return null;
-    const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
-    if (L.budget < thePrice) return null;
-    L.budget -= thePrice;
-    L.upkeep += 1;
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['bind-the-bones'], pl.alignment)) {
+    // BIND THE BONES (B-09g, R-329): the king, once a turn, when he can pay for every skeletal company with him (his
+    // host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there, as
+    // the turn raises them: R-327) that may rise, and still meet the wages
+    if (!c.isKing || sig.bound) return null;
+    const theHosts = [
+      c,
+      ...input.heroes().filter((h) => h.alive && h.player === pi && h.id !== c.id && h.location === P.id),
+    ];
+    const theGarrison = input.view().sight.owned.has(P.id) ? botTheGarrisonAsItsViewListsIt(input, P) : [];
+    // (a company its view lists with no quality is one it can't weigh: left out)
+    const theCompanies = [...theHosts.flatMap((h) => asItsGuardReadsIt(h.armies) ?? []), ...theGarrison].flatMap((a) =>
+      a.quality ? [{ type: a.type, quality: a.quality, isItSkeletal: !!a._isSkeletal }] : [],
+    );
+    const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, L.budget - L.upkeep);
+    if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
+    sig.bound = true;
+    botSpend(L, theAnswer.thePrice, 0);
     return {
-      action: THE_ALIGNMENT_ORDERS['harvest-the-field'].key,
+      action: THE_ALIGNMENT_ORDERS['bind-the-bones'].key,
       target: '',
       extra: '',
-      desc: 'Harvest the Field in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
+      desc: `${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} — ${String(theAnswer.theRising.length)} skeletal companies`,
     };
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {

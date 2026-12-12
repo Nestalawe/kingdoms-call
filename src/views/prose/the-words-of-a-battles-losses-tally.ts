@@ -133,6 +133,7 @@ function aCompanysFateTheTallyCounts(fact: LineFact): ACompanysFateInTheTally | 
           counted: 'disbanded',
         };
       case 'breaks ranks and flees as mercenaries':
+      case 'breaks ranks and crumbles to dust':
       case 'holds its ground unbroken':
       case 'holds its tier behind the shield fort':
       case 'keeps its nerve under the knightly example':

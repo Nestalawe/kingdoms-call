@@ -1380,12 +1380,9 @@ export interface ASideAsItsFanaticismIsRolled {
   readonly theForce: readonly (AUnitAsTheDiscoveriesReadIt | null | undefined)[] | null | undefined;
 }
 
-/** A side of a battle, as its realm's alignment's fervour weighs it (both battles, after the zeal rolls). */
-export interface ASideAsItsFervourIsWeighed {
-  /** Whether its zeal roll seized it. */
-  readonly isItSeizedByZeal: boolean;
-  readonly isItLedByTheKing: boolean;
-  readonly theForce: readonly { readonly type: string; readonly _isSkeletal?: boolean | undefined }[];
+/** A company its commander leads in a battle, as its realm's alignment weighs it (both battles' command stage). */
+export interface ACompanyItsCommanderLeads {
+  readonly isItSkeletal: boolean;
 }
 
 /** A company of a force, as a gift of its realm's race weighs it (armStr, after the ground). */
@@ -1434,11 +1431,6 @@ export interface TheHitPointsARaceGiftGivesAHero {
 export interface AUnitAsTheWildWeighsIt {
   readonly theUnitType: string;
   readonly theTerrain: string | null | undefined;
-}
-
-/** A beaten host's companies, as its realm's alignment weighs whether it holds the field (both battles' routs). */
-export interface ABeatenHostsCompanies {
-  readonly theCompanies: readonly { readonly _isSkeletal?: boolean | undefined }[];
 }
 
 /** A company as the Victor's Choice weighs it (B-09b): its quality before the battle's fate (a beaten company's before
@@ -2269,9 +2261,12 @@ export interface TheStagesOfEachHookPoint {
     /** A side's chance of zeal its realm's alignment gives, before its discoveries' (both battles; the runner asks the
      *  one ability the alignment holds; the alignment abilities' registry, P1-19au1). The resolver draws the roll. */
     readonly "a realm's alignment gives a side its chance of zeal": () => number;
-    /** The factor a side's realm's alignment's fervour lifts the whole force by, or nothing (both battles, after the
-     *  zeal rolls; the alignment abilities' registry: the runner takes the strongest, zeal's among them). */
-    readonly "a realm's alignment stirs a side's fervour": (facts: ASideAsItsFervourIsWeighed) => number | null;
+    /** The factor a company its commander leads fights at, or nothing (both battles' command stage, for a host a
+     *  king or hero leads, never a garrison with no leader; the alignment abilities' registry, B-09g: the runner
+     *  multiplies each the side's realm's alignment holds). */
+    readonly "a realm's alignment strengthens a company its commander leads": (
+      facts: ACompanyItsCommanderLeads,
+    ) => number | null;
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
@@ -2359,9 +2354,6 @@ export interface TheStagesOfEachHookPoint {
     readonly 'a hull is sunk before the battle': (facts: AUnitAndTheEnemyHullsAfloat) => number | null;
     /** Whether a beaten force holds, never routing (shieldFortHolds, before the rout). */
     readonly 'the beaten force holds': (facts: ABeatenForceAndItsFrontLine) => boolean;
-    /** Whether a beaten host's realm's alignment holds it on the field, with no flight losses (both battles' routs,
-     *  first of each chain; the alignment abilities' registry, P1-19au2). */
-    readonly "a realm's alignment holds a beaten host on the field": (facts: ABeatenHostsCompanies) => boolean;
     /** Whether a gift of a winning realm's race flags the province it won a battle in (both battles, on the win; the
      *  turn's end reads the flag: the race gifts' registry, B-06ae). */
     readonly "a race's gift flags a province its realm wins a battle in": (
@@ -2492,8 +2484,8 @@ export interface TheStagesOfEachHookPoint {
      *  playerView's wages for the report). */
     readonly "a realm's discoveries waive the hiring ban": (theEffect: TheEffectOfADiscovery) => boolean;
     /** The first check of who may give an alignment order that refuses the hero, in the order's own order of checks
-     *  (Consecrate asks the king before the creed; Broker the creed first; Harvest the Field and
-     *  Perform Rite the creed alone), or null when he may give it (each order's resolver, before it reads his province
+     *  (Consecrate asks the king before the creed; Broker the creed first; Perform Rite
+     *  the creed alone), or null when he may give it (each order's resolver, before it reads his province
      *  or his target, and refuses with its own line: the alignment abilities' registry, P1-19aw2). */
     readonly 'who may give an alignment order': (
       facts: AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -2702,10 +2694,6 @@ export interface TheStagesOfEachHookPoint {
     /** The rate the graves of a province a realm holds rot at under a discovery it holds, or nothing (its row writes
      *  none: the ground's own); the runner keeps the lowest (the new turn's graves, which roll each). */
     readonly "a realm's discoveries keep the graves": (theEffect: TheEffectOfADiscovery) => number | null;
-    /** The share of the battlefield graves on a realm's land that rots each turn, an ability of its alignment gives; the
-     *  runner gives the first's, or nothing (7e of the new turn, before the discoveries keep them: the alignment
-     *  abilities' registry, P1-19ax2). */
-    readonly "a realm's alignment keeps the graves on its land": () => number;
     /** Whether an ability of the alignment of the realm an unpaid hero serves (R-260) keeps him from deserting when his
      *  wage goes unpaid; the runner asks whether any does (Early Winter, before his die: the alignment abilities'
      *  registry, B-09b item 12). */
@@ -2853,9 +2841,6 @@ export interface TheStagesOfEachHookPoint {
     /** Whether a discovery a resting hero's realm holds restores every hit point he lacks (resolveRestOrder). */
     readonly "a realm's discoveries heal a resting hero in full": (theEffect: TheEffectOfADiscovery) => boolean;
 
-    /** The gold a discovery a realm holds adds to the corpse-carters' cost (a cut is less than 0); the runner adds them
-     *  (resolveHarvestTheFieldOrder, and the report's price). */
-    readonly "a realm's discoveries cut the corpse-carters' cost": (theEffect: TheEffectOfADiscovery) => number;
     /** The gold a discovery a realm holds adds to a mercenary band's price, or nothing (it names another class of
      *  unit); the runner adds them (resolveRecruitArmiesOrder, and the report's price). */
     readonly "a realm's discoveries cut a company's price": (

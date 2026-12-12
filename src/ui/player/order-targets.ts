@@ -23,6 +23,7 @@ import {
   whyAHeroMayNotConsecrateAProvince,
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
+  theCompaniesBindTheBonesRaises,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
@@ -1001,6 +1002,37 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 
+    // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first
+    // while the gold lasts; the forecast reads the companies the report shows where he stands, as the turn begins (the
+    // form can't know what the phases before change: a forecast limit, R-134)
+    case 'Bind the Bones': {
+      const theOrder = ALIGNMENT_ABILITIES['bind-the-bones'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of an ${theOrder.alignment} realm binds the bones" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING binds the bones" disabled>`;
+      const loc = predictedLocation(c.id, ph);
+      const pdB = loc ? provOrderData[String(loc.id)] : null;
+      const theOthers = (report.characters ?? []).filter(
+        (x) => x.id !== c.id && x.player === c.player && loc != null && predictedLocation(x.id, ph)?.id === loc.id,
+      );
+      const theCompanies = [
+        ...(c.armies ?? []),
+        ...(pdB?.owner != null && pdB.owner === c.player ? (pdB.garrisonArmies ?? []) : []),
+        ...theOthers.flatMap((x) => x.armies ?? []),
+      ].map((a) => ({ type: a.type, quality: a.quality ?? 'Average', isItSkeletal: !!a.skeletal }));
+      const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, report.kingdom?.gold ?? 0);
+      const thePrice = theOrder.theNumbers.thePriceOfACompany.value;
+      const theForecast =
+        theAnswer.thoseThatMayRise === 0
+          ? `⚠ No skeletal company with him in ${loc?.name ?? 'his province'} can rise: the order would be refused.`
+          : theAnswer.theRising.length === 0
+            ? `⚠ The treasury cannot pay ${String(thePrice)}g for even one company.`
+            : `${String(theAnswer.theRising.length)} of ${String(theAnswer.thoseThatMayRise)} skeletal companies rise a tier, for ${String(theAnswer.thePrice)}g.`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Each skeletal company with your king (his host, your garrison there, your other heroes' hosts there) rises one quality tier, up to ${theOrder.theNumbers.theHighestTier.value}, for ${String(thePrice)}g a company; the strongest first while the gold lasts. Refused, and not spent, when none can rise. Once a turn.</div>`;
+    }
+
     // ── EXPLORE ── show how much of the province this order will map Item 10: the projection now
     // also counts every EARLIER Explore order in the same
     // province — this hero's own earlier phases and other heroes' orders — so the "→ after" figure is
@@ -1362,24 +1394,6 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _bPh = kcHtml`<option value="" ${_bHasPick ? '' : 'selected'}>— choose what the brokers are to buy —</option>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="syncHiredHeroCard(${kcArg(String(c.id))},${kcArg(ph)})">${_bPh}${hireOpts}${spyOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero the realm can see (they stay where they are and act next phase), or buy a guaranteed Spy report on any province the realm has seen — ${thePriceOfWord}g.</div>`;
-    }
-    // ── UNDEAD: HARVEST THE FIELD ──
-    case 'Harvest the Field': {
-      if (
-        !aRealmOfThisCreedMayGiveTheAlignmentOrder(
-          theAlignmentOrdersRow('Harvest the Field'),
-          report.kingdom?.alignment,
-        )
-      )
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Undead realms keep corpse-carters" disabled>`;
-      const loc = predictedLocation(c.id, ph);
-      // the carters' price as the turn takes it (the report's, with the realm's discoveries), else its row's; the grave
-      // the turn raises: the most experienced, a grade higher while the realm holds its Wonder (plan P1-11e26, R-131,
-      // R-132)
-      const theCartersPrice =
-        report.orderPrices?.harvest ?? theRowsNumber(theAlignmentOrdersRow('Harvest the Field'), 'thePrice');
-      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Harvests the graves of ${loc ? loc.name : 'current province'}" readonly>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">No magic required: ${theCartersPrice}g raises the most experienced battlefield grave in the province ${c.name} stands in as a Skeletal unit (keeps its type and quality, a grade higher while your realm holds its Wonder; 1g upkeep). Needs battlefield dead present — fields where armies have fallen.</div>`;
     }
     // ── GOOD: SWEAR A VOW (B-09b) ── one of the five vows, of those no other living hero of the realm holds; sworn in a
     // province the realm holds, kept until he dies

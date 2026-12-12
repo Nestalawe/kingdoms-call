@@ -30,6 +30,7 @@ import { companies, item, type Item } from './item-and-army-order-cases.ts';
 import type { Dice, ExperienceRoll } from './espionage-order-cases.ts';
 import {
   at,
+  cast,
   char,
   holding,
   one,
@@ -940,7 +941,7 @@ const MASTERIES = [
   'chart_unknown',
   'discover_ruin',
 ];
-const RITES = ['consecrate', 'broker', 'harvest_field', 'rite'];
+const RITES = ['consecrate', 'broker', 'rite'];
 export const CHARM_CASES: OrderDispatchCase[] = [
   {
     name: 'Disband Army: he will not break up companies not his own',
@@ -1296,6 +1297,56 @@ export const REMOVED_ORDER_CASES: OrderDispatchCase[] = [
           garrison: province(o, there(s)).garrisonArmies.length,
         },
         want: { told: true, garrison: 0 },
+      };
+    },
+  },
+  // B-09g: Harvest the Field is no more; the dead rise only by Skeletal Armies. An order a running game still holds is
+  // refused in plain words: no grave is raised, and none is taken.
+  {
+    name: "an Undead realm's Harvest the Field, where the dead lie: refused in plain words, and none rises",
+    stage(b) {
+      realm(b, 0)['alignment'] = 'Undead';
+      b.own(b.X, 0);
+      b.X['battleGraves'] = companies(2, 'Men-at-Arms', 'Veteran');
+      const h = at(b, { necromancy: 1 });
+      return { hero: h, there: b.X, orders: [one(h, order('harvest_field'))] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          told: says(o, `${s.hero.name}: Harvest the Field is no more: raise the dead with Skeletal Armies.`),
+          risen: char(o, s.hero).armies.filter((a) => a['_isSkeletal'] === true).length,
+          graves: ((province(o, there(s))['battleGraves'] as unknown[] | undefined) ?? []).length,
+        },
+        want: { told: true, risen: 0, graves: 2 },
+      };
+    },
+  },
+  {
+    name: 'a Harvest the Field refused, and a Skeletal Armies cast beside it in the same phase: the spell raises its two, and the third grave stays',
+    stage(b) {
+      realm(b, 0)['alignment'] = 'Undead';
+      b.own(b.X, 0);
+      b.X['battleGraves'] = companies(3, 'Men-at-Arms', 'Veteran');
+      const h = at(b, { necromancy: 1 });
+      const caster = at(b, { necromancy: 3 });
+      return {
+        hero: h,
+        other: caster,
+        there: b.X,
+        orders: [one(h, order('harvest_field')), one(caster, cast('Skeletal Armies'))],
+      };
+    },
+    check(o, s) {
+      const risen = (c: Character) => char(o, c).armies.filter((a) => a['_isSkeletal'] === true).length;
+      return {
+        got: {
+          told: says(o, `${s.hero.name}: Harvest the Field is no more: raise the dead with Skeletal Armies.`),
+          harvested: risen(s.hero),
+          cast: risen(other(s)),
+          graves: ((province(o, there(s))['battleGraves'] as unknown[] | undefined) ?? []).length,
+        },
+        want: { told: true, harvested: 0, cast: 2, graves: 1 },
       };
     },
   },

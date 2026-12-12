@@ -1,4 +1,4 @@
-// The GM's Statistics tab labels Harvest the Field and Perform Rite by their rows' names (R-189), and a label too long
+// The GM's Statistics tab labels Proclaim Crusade and Perform Rite by their rows' names (R-189), and a label too long
 // for its bar still gives its whole name as its hover text. The bars of "What players order" give each label a column
 // 110 px wide that cuts a longer name with an ellipsis (statsBars in src/ui/gm/stats-tab.ts), so a longer name may show
 // cut off: the hover text (the label's title) is where the GM reads it whole.
@@ -29,7 +29,7 @@ const aTurnRecordGiving = (playerIndex: number, alignment: string, ...orders: st
   outcomes: null,
 });
 
-// u0, a Game Master named Test GM, signed in; one game's turn: an Undead realm harvested the field (the Undead's order)
+// u0, a Game Master named Test GM, signed in; one game's turn: a Divine realm proclaimed a crusade (a Divine order)
 // and a Pagan realm performed the rite (the Pagan's order).
 const theGameMastersWorld = (): TheGameMastersWorldAsData => ({
   me: 'u0',
@@ -39,7 +39,7 @@ const theGameMastersWorld = (): TheGameMastersWorldAsData => ({
     game_players: [],
     turn_logs: [],
     turn_events: [
-      aTurnRecordGiving(0, 'Undead', 'harvest_field', 'move'),
+      aTurnRecordGiving(0, 'Divine', 'proclaim_crusade', 'move'),
       aTurnRecordGiving(1, 'Pagan', 'rite', 'move'),
     ],
     game_results: [],
@@ -58,7 +58,7 @@ const theGameMastersWorld = (): TheGameMastersWorldAsData => ({
 
 test.use({ viewport: { width: 1500, height: 950 } });
 
-test("the Statistics tab labels Harvest the Field and Perform Rite by their rows' names, whole in their hover text", async ({
+test("the Statistics tab labels Proclaim Crusade and Perform Rite by their rows' names, whole in their hover text", async ({
   page,
 }) => {
   const errs: string[] = [];
@@ -72,7 +72,7 @@ test("the Statistics tab labels Harvest the Field and Perform Rite by their rows
   await page.getByRole('button', { name: '📈 Stats' }).click();
   await expect(page.locator('#stats-body')).toContainText('What players order');
 
-  for (const name of ['Harvest the Field', 'Perform Rite']) {
+  for (const name of ['Proclaim Crusade', 'Perform Rite']) {
     // the Humans' bar (the first of the card's columns)
     const label = page.locator('#stats-body').locator(`div[title="${name}"]`).first();
     await expect(label, `${name}: no label holds it as its hover text`).toBeVisible();

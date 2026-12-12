@@ -1,10 +1,10 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, and the refusal of the
-// removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
+// The lines the orders of a realm's creed (Consecrate, Broker, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, Bind the Bones, and the refusal of the
+// removed Awaken the Wild, Call from the Pit, Call to Arms and Harvest the Field) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
-// raised, the vow sworn, the grove awoken, the wild called, the Wonder raised. Each kind holds plain values: a name as
+// raised, the vow sworn, the bones bound, the grove awoken, the wild called, the Wonder raised. Each kind holds plain values: a name as
 // the world or the content holds it, a count, a
 // cost, a flag for a word chosen by it, and where a Wild Calling tore its beasts from as records of their values; the prose writes every word (src/views/prose/the-words-of-
 // the-realm-works-orders-lines.ts). A realm named after its hero in a line the province's onlookers read is its name
@@ -68,18 +68,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       itWasCallFromThePit: boolean;
     }
   | { kind: 'Call to Arms is no more'; heroName: string }
-  | { kind: 'only Undead realms keep corpse-carters'; heroName: string }
-  | { kind: 'no battlefield dead lie here to raise'; heroName: string; provinceName: string }
-  | { kind: 'the treasury cannot pay the corpse-carters'; heroName: string; cost: number }
-  | {
-      kind: 'the corpse-carters raise a skeletal company';
-      heroName: string;
-      provinceName: string;
-      unitName: string;
-      quality: string;
-      cost: number;
-    }
-  | { kind: 'a raiser with no Necromancy is warned his dead will crumble'; heroName: string; unitName: string }
+  | { kind: 'Harvest the Field is no more'; heroName: string }
   | { kind: 'a hero whose realm keeps no vows cannot swear one'; heroName: string }
   | { kind: 'a Swear a Vow order names no vow'; heroName: string }
   | { kind: 'a hero who has sworn a vow swears no other'; heroName: string; vow: AVow }
@@ -115,6 +104,20 @@ export type TheFactOfTheRealmWorksOrdersLine =
       realm: number;
       heroName: string;
       provinceName: string;
+    }
+  | { kind: 'only an Undead crown binds the bones'; heroName: string }
+  | { kind: 'only the king binds the bones'; heroName: string }
+  | { kind: 'no skeletal company with the king can rise'; heroName: string }
+  | { kind: 'the treasury cannot pay to bind the bones'; heroName: string; cost: number }
+  | {
+      kind: 'the king binds the bones';
+      /** The king's realm, by its seat (the count reads it). */
+      realm: number;
+      heroName: string;
+      provinceName: string;
+      /** Each company that rose, by its name, and the tier it rose to. */
+      theRisen: { unitName: string; quality: string }[];
+      cost: number;
     }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
   | { kind: 'the king cannot lend his arm to himself'; heroName: string }
@@ -243,11 +246,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a Broker order names no target': "its event's",
   'the orders that called beasts are no more': "its event's",
   'Call to Arms is no more': "its event's",
-  'only Undead realms keep corpse-carters': "its event's",
-  'no battlefield dead lie here to raise': "its event's",
-  'the treasury cannot pay the corpse-carters': "its event's",
-  'the corpse-carters raise a skeletal company': "its event's",
-  'a raiser with no Necromancy is warned his dead will crumble': "its event's",
+  'Harvest the Field is no more': "its event's",
   'a hero whose realm keeps no vows cannot swear one': "its event's",
   'a Swear a Vow order names no vow': "its event's",
   'a hero who has sworn a vow swears no other': "its event's",
@@ -265,6 +264,11 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'only the king leads a Night Attack': "its event's",
   'a Night Attack falls only on a neighbouring province': "its event's",
   'the king strikes by night': "its event's",
+  'only an Undead crown binds the bones': "its event's",
+  'only the king binds the bones': "its event's",
+  'no skeletal company with the king can rise': "its event's",
+  'the treasury cannot pay to bind the bones': "its event's",
+  'the king binds the bones': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",
   'the king cannot lend his arm to himself': "its event's",
   'the king lends his arm only to a hero of his realm': "its event's",

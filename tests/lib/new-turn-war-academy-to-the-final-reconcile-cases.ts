@@ -6,7 +6,7 @@
 // Physick Gardens and Royal Physicians mend the wounded; the Informant Network names one enemy captain the realm can't
 // see and the Arcane Observatory charts one province it hasn't mapped; a Divine realm's hero fallen in the turn just
 // resolved rises on the nearest consecrated ground it holds (spending it), or, with none, never returns; graves on the
-// battlefields rot (less on an Undead realm's ground, never under the Embalmers); the mercenary bands retire or move
+// battlefields rot (on an Undead realm's ground too since B-09g, never under the Embalmers); the mercenary bands retire or move
 // on; the turn's flags are cleared, the save's repairs are told, stale graves of the living are purged, each realm
 // remembers the graves it can see; wandering heroes recover and may drift; the turn's orders are cleared; every
 // province's list of heroes is rebuilt, and a neutral guard left with no companies, or standing in a realm's land,
@@ -1201,7 +1201,7 @@ export const GRAVES_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'on an Undead realm’s ground graves rot only at a die of 5% or less: at 7% they stay there, while those on other ground rot',
+    name: 'on an Undead realm’s ground graves rot as on any other (B-09g): at a die of 7% they rot there too',
     dice: dieAt(0.07),
     stage(b) {
       creed(b, 0, 'Undead');
@@ -1213,7 +1213,7 @@ export const GRAVES_CASES: NewTurnCase[] = [
     check(o, s) {
       return {
         got: { graves: [gravesIn(o, place(s, 0)), gravesIn(o, place(s, 1)), gravesIn(o, place(s, 2))] },
-        want: { graves: [0, 2, 0] },
+        want: { graves: [0, 0, 0] },
       };
     },
   },

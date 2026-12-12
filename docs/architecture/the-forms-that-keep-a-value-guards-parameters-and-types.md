@@ -191,7 +191,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   only those, and reads the value through a check that holds it: `effStat` takes a hero, never none, and reads his
   total through `aHerosSkillAsItIsCounted`, which throws only where `skillBonusBreakdown` counts none (no hero).
 
-- **A row's number read by a dotted path a static test reads** (`ALIGN_ACTIONS['Harvest the Field'].theNumbers.thePrice.value`)
+- **A row's number read by a dotted path a static test reads** (`ALIGN_ACTIONS['Consecrate'].theNumbers.thePrice.value`)
   goes through a reader of the row that hands back its numbers as getters (`theNumbersOfTheRow(row).thePrice.value`): no
   row throws the `TypeError` the read threw, each number is read only where it was, and the text the test reads stays.
 - **A page's global its one typed reader hands to typed functions** (`currentReport`, which the forecasts' page side

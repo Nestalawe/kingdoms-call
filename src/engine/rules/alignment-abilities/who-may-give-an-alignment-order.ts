@@ -2,7 +2,7 @@
 // alignment abilities family, row P1-19aw2): a realm of the order's creed alone may give it, and a hero who isn't the
 // king may not give one the king alone gives. Each order asks its checks in its own order, as its resolver asked them
 // before (one shared order would change a refusal's line: a Broker asks the creed first, then the king; a Consecration
-// (any hero's since B-09d), a Harvest of the Field and a Rite the creed alone), and gives the first that refuses the
+// (any hero's since B-09d) and a Rite the creed alone), and gives the first that refuses the
 // hero, or null. The checks themselves are the ones the order form shares (src/engine/rules-on-plain-values/, plan
 // P1-11d7), which read the order's row; each order's resolver (src/engine/orders/alignment/) refuses with its own line.
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -53,7 +53,6 @@ const theFirstOf =
 export const WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = {
   consecrate: theFirstOf(THE_ALIGNMENT_ORDERS.consecrate, [ITS_CREED]),
   broker: theFirstOf(THE_ALIGNMENT_ORDERS.broker, [ITS_CREED, THE_KING]),
-  'harvest-the-field': theFirstOf(THE_ALIGNMENT_ORDERS['harvest-the-field'], [ITS_CREED]),
   'perform-rite': theFirstOf(THE_ALIGNMENT_ORDERS['perform-rite'], [ITS_CREED]),
   'swear-a-vow': theFirstOf(THE_ALIGNMENT_ORDERS['swear-a-vow'], [ITS_CREED]),
   'lend-the-kings-arm': theFirstOf(THE_ALIGNMENT_ORDERS['lend-the-kings-arm'], [ITS_CREED, THE_KING]),
@@ -61,4 +60,5 @@ export const WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = {
   'end-crusade': theFirstOf(THE_ALIGNMENT_ORDERS['end-crusade'], [ITS_CREED, THE_KING]),
   'spread-dread': theFirstOf(THE_ALIGNMENT_ORDERS['spread-dread'], [ITS_CREED]),
   'night-attack': theFirstOf(THE_ALIGNMENT_ORDERS['night-attack'], [ITS_CREED, THE_KING]),
+  'bind-the-bones': theFirstOf(THE_ALIGNMENT_ORDERS['bind-the-bones'], [ITS_CREED, THE_KING]),
 } satisfies Record<keyof typeof THE_ALIGNMENT_ORDERS, TheChecks['who may give an alignment order']>;

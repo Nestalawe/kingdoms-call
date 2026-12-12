@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 75 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 74 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -266,6 +266,24 @@ const theCastersWhoseWhiteTheirRealmRaises = (
       : [];
   });
 };
+/** A skeletal company Skeletal Armies raises from the graves (B-09g, R-330): the caster, found by his name among the
+ *  heroes before the turn, when his trained Necromancy is one Undead's alignment skill raises (from its row's least
+ *  level): the cast's chance read the level more, and so did the count it raises. */
+const theCastersWhoseNecromancyTheirRealmRaises = (
+  fact: Extract<LineFact, { kind: 'a skeletal company rises from the graves' }>,
+  _line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theRow = ALIGNMENT_ABILITIES['undead-alignment-skill'];
+  return (turn.before.characters ?? []).flatMap((c) => {
+    const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+    return c.name === fact.heroName &&
+      typeof c.player === 'number' &&
+      trained >= theRow.theNumbers.theLeastTrainedLevel.value
+      ? [c.player]
+      : [];
+  });
+};
 /** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
@@ -387,12 +405,10 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a realm takes its tribute of fear', realm: 'its actor' }],
   },
-  'skeletal-fervour': {
+  // B-09g, R-325: each battle side whose skeletal companies it lifts
+  'the-dead-fear-nothing': {
     by: "a line's kind",
-    lines: [
-      { kind: "a side's skeletal legions fight with fanaticism under their undead king", realm: 'each realm it names' },
-      { kind: "a side's skeletal legions know no fear", realm: 'each realm it names' },
-    ],
+    lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
   },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
@@ -412,6 +428,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each Divine caster whose Bless's ward counts his White a level higher (B-09d): his trained level from the row's
   // least to below the ward's count (a spell's power reads it too, but writes no level in its line)
   'divine-alignment-skill': byAFact('a province is blessed and warded', theCastersWhoseWhiteTheirRealmRaises),
+  // each skeletal company an Undead caster raises with Skeletal Armies (B-09g, R-330): his trained Necromancy from the
+  // row's least level (the cast's chance and its count read the level more)
+  'undead-alignment-skill': byAFact(
+    'a skeletal company rises from the graves',
+    theCastersWhoseNecromancyTheirRealmRaises,
+  ),
   // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
   // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose
@@ -445,10 +467,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'home-of-the-wild': {
     by: 'not countable yet',
     why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
-  },
-  'the-deathless-march': {
-    by: "a line's kind",
-    lines: [{ kind: "the loser's skeletal host stands its ground in a deathless march", realm: 'each realm it names' }],
   },
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
@@ -495,11 +513,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       },
     ],
   },
-  'graves-keep-on-undead-land': {
-    by: 'the state',
-    uses: (turn, realm) =>
-      (turn.after.world?.provinces ?? []).filter((p) => p.owner === realm && (p.battleGraves?.length ?? 0) > 0).length,
-  },
   'war-without-warning-of-an-evil-realm': byAFact('an Evil or Undead realm declares war without warning', (fact) => [
     fact.declarer.seat,
   ]),
@@ -524,7 +537,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'an-evil-king-starts-with-druid': { by: 'the set-up', what: "the king's Druid skill" },
   'a-pagan-king-starts-with-explorer': { by: 'the set-up', what: "the king's Explorer skill" },
   'an-undead-king-starts-with-necromancy': { by: 'the set-up', what: "the king's Necromancy" },
-  'an-undead-king-starts-with-a-skeletal-company': { by: 'the set-up', what: "the king's skeletal company" },
+  'an-undead-king-starts-with-a-skeletal-company': { by: 'the set-up', what: "the king's skeletal companies" },
   'a-pagan-capital-opens-beside-the-ritual-stones': { by: 'the set-up', what: 'the capital beside the ritual stones' },
   'a-druidic-capital-opens-beside-creatures': { by: 'the set-up', what: 'the capital beside creatures' },
   'a-druidic-home-is-forest-or-jungle': { by: 'the set-up', what: 'the home in forest or jungle' },
@@ -564,16 +577,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the brokers reach only provinces the realm has seen',
       'the treasury cannot pay for brokered word',
       'a Broker order names no target',
-    ],
-  },
-  'harvest-the-field': {
-    by: 'an order that takes effect',
-    order: THE_ALIGNMENT_ORDERS['harvest-the-field'].key,
-    takesEffectIn: [{ kind: 'the corpse-carters raise a skeletal company' }],
-    isRefusedIn: [
-      'only Undead realms keep corpse-carters',
-      'no battlefield dead lie here to raise',
-      'the treasury cannot pay the corpse-carters',
     ],
   },
   'perform-rite': {
@@ -663,6 +666,18 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'only the king leads a Night Attack',
       "the king has already given a king's order of this kind this turn",
       'a Night Attack falls only on a neighbouring province',
+    ],
+  },
+  'bind-the-bones': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['bind-the-bones'].key,
+    takesEffectIn: [{ kind: 'the king binds the bones' }],
+    isRefusedIn: [
+      'only an Undead crown binds the bones',
+      'only the king binds the bones',
+      'no skeletal company with the king can rise',
+      'the treasury cannot pay to bind the bones',
+      "the king has already given a king's order of this kind this turn",
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

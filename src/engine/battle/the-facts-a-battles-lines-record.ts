@@ -218,7 +218,8 @@ export type ACommandMultiplierInTheLadder =
   | { readonly kind: 'naval'; readonly level: number; readonly multiplier: number }
   | { readonly kind: 'tactical'; readonly multiplier: number }
   | { readonly kind: 'tactical at its level'; readonly level: number; readonly multiplier: number }
-  | { readonly kind: 'illusory terrain'; readonly multiplier: number };
+  | { readonly kind: 'illusory terrain'; readonly multiplier: number }
+  | { readonly kind: 'the dead fear nothing'; readonly multiplier: number };
 
 /** A command multiplier that applied to a unit (ladderRow): why, its kind of command, and the multiplier. */
 export interface ACommandMultiplierOfAUnit {
@@ -625,14 +626,15 @@ export type AUnitsFateInTheBattle = { kind: "a unit's fate in the battle"; itsSi
 );
 
 /** A beaten guard's surviving unit's fate, as a line filed on its own tells it (erodeGuardSurvivors): the unit's record
- *  at its quality before its fate, and what becomes of it: it breaks ranks and flees as mercenaries near the province,
+ *  at its quality before its fate, and what becomes of it: it breaks ranks and flees as mercenaries near the province
+ *  (a skeletal one crumbles to dust there instead, R-215),
  *  loses heart and falls a tier, holds its ground unbroken, holds its tier behind the shield fort or keeps its nerve
  *  under the knightly example (R-166) (each rallying around the guard), or has had enough and
  *  disbands (the guard, its name and type: the disbanding's own form of its label). The victor's name, " (wandering)"
  *  cut: the prose writes "<name>'s host"; null for none. Its audience: its event's. */
 export type ABeatenGuardsSurvivingUnitsFate = { kind: "a beaten guard's surviving unit's fate" } & (
   | {
-      fate: 'breaks ranks and flees as mercenaries';
+      fate: 'breaks ranks and flees as mercenaries' | 'breaks ranks and crumbles to dust';
       theUnit: AUnitAsALineNamesIt;
       victorsHost: string | null;
       provName: string;
@@ -791,16 +793,13 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the defender's banner of the realm rallies the home defence"; defName: ASideOfABattle }
   | { kind: "the attacker's siege mastery halves the defenders' fortifications"; atkName: ASideOfABattle }
   | { kind: 'the defenders fight on home ground' }
-  | {
-      kind: "a side's skeletal legions fight with fanaticism under their undead king";
-      sideName: ASideOfABattle;
-      undeadKingFanaticismPct: number;
-    }
   /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
   /** Dominion of the Pits (B-09f): an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
   | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
-  | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
+  /** The dead fear nothing (B-09g, R-325): an Undead realm's host its king or a hero leads, its skeletal companies each
+   *  at the factor. */
+  | { kind: "a side's dead fear nothing"; sideName: ASideOfABattle; theSkeletalCompanies: number; theFactor: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
   /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164). */
@@ -1006,11 +1005,6 @@ export type TheFactOfOneOfABattlesSentences =
       kind: "the winner's corsairs close the sea lanes to the loser";
       winnerName: ASideOfABattle;
       loserName: ASideOfABattle;
-    }
-  | {
-      kind: "the loser's skeletal host stands its ground in a deathless march";
-      loserName: ASideOfABattle;
-      provName: string;
     }
   | {
       kind: "the loser's dwarven guard hold a shield fort with no road out";
@@ -1578,10 +1572,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's banner of the realm rallies the home defence": "the fight's",
   "the attacker's siege mastery halves the defenders' fortifications": "the fight's",
   'the defenders fight on home ground': "the fight's",
-  "a side's skeletal legions fight with fanaticism under their undead king": "the fight's",
   "a side's monsters are driven to savage fury": "the fight's",
   "a side's host fights in its dominion of the pits": "the fight's",
-  "a side's skeletal legions know no fear": "the fight's",
+  "a side's dead fear nothing": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
   "a realm's garrison fights with fanatical zeal": "the fight's",
@@ -1639,7 +1632,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the loser's dwarven guard leave the warg riders no broken backs": "the fight's",
   "the winner's warg riders run down the broken companies": "the fight's",
   "the winner's corsairs close the sea lanes to the loser": "the fight's",
-  "the loser's skeletal host stands its ground in a deathless march": "the fight's",
   "the loser's dwarven guard hold a shield fort with no road out": "the fight's",
   'the defender has nowhere to retreat': "the fight's",
   "the loser's force is destroyed to the last": "the fight's",
@@ -1820,10 +1812,9 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's banner of the realm rallies the home defence": 'd',
   "the attacker's siege mastery halves the defenders' fortifications": 'd',
   'the defenders fight on home ground': 'k',
-  "a side's skeletal legions fight with fanaticism under their undead king": 'k',
   "a side's monsters are driven to savage fury": 'k',
   "a side's host fights in its dominion of the pits": 'k',
-  "a side's skeletal legions know no fear": 'k',
+  "a side's dead fear nothing": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
   "the defender's forces fight with fanatical zeal": 'k',
   "a realm's garrison fights with fanatical zeal": 'k',
@@ -1881,7 +1872,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the loser's dwarven guard leave the warg riders no broken backs": 'k',
   "the winner's warg riders run down the broken companies": 'k',
   "the winner's corsairs close the sea lanes to the loser": 'k',
-  "the loser's skeletal host stands its ground in a deathless march": 'k',
   "the loser's dwarven guard hold a shield fort with no road out": 'k',
   'the defender has nowhere to retreat': 'k',
   "the loser's force is destroyed to the last": 'd',

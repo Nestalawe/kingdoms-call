@@ -66,6 +66,10 @@ export function theWordsOfASeaLiftsBattleLine(fact: TheFactOfASeaLiftsBattleLine
       const { units } = fact;
       return `— ⚓ ${theLabelOfASide(fact.sideName)}'s ${theStrandedUnits(units)} ${units.length === 1 ? 'is' : 'are'} left behind ${theWordsOfWhyUnitsAreLeftBehind(fact.why)} on ground the realm does not hold — leaderless, ${units.length === 1 ? 'it scatters' : 'they scatter'} into the mercenary bands.`;
     }
+    case 'skeletal units left behind on ground the realm does not hold crumble': {
+      const { units } = fact;
+      return `— 💀 ${theLabelOfASide(fact.sideName)}'s ${theStrandedUnits(units)} ${units.length === 1 ? 'is' : 'are'} left behind ${theWordsOfWhyUnitsAreLeftBehind(fact.why)} on ground the realm does not hold — with no necromancer to hold ${units.length === 1 ? 'it, it crumbles' : 'them, they crumble'} to dust.`;
+    }
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`the sea lift's lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

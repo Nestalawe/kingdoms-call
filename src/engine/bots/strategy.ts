@@ -109,7 +109,6 @@ type TheDuelSkillsAndTheirLevels = [
 ];
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import type { CharacterId, ProvinceId, RealmIndex } from '../../schemas/ids-of-provinces-heroes-and-realms.ts';
-import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
   botTurnCache,
@@ -243,26 +242,17 @@ export function botEmpireDiameter(input: TheInputAComputerRealmPlansFrom) {
 // March
 // (reach), then personal combat; the units already under command add a little so the current holder of
 // the host is not displaced by a marginally better tactician every turn.
-export function botGeneralship(c: Character, theRealmsAlignment: string | null | undefined) {
+export function botGeneralship(c: Character) {
   const s = asItsGuardReadsIt(c.skills) ?? {};
   const a = asItsGuardReadsIt(c.armies) ?? [];
   const n = a.length;
-  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) and a king whose host fights harder
-  // under him than under anyone else are better generals than the raw skills say.
+  // Sept 2026 (review §3): a lord of the column's own blood (kinship, no grudge) is a better general than the raw skills
+  // say.
   const kin = n ? a.filter((x) => asItsGuardReadsIt(x) && x.race === c.race).length / n : 0;
   const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
   const grudge = n ? a.filter((x) => asItsGuardReadsIt(x) && RIV[x.race] === c.race).length / n : 0;
-  // The fervour the battles give his host (asked of their runner: skeletal fervour lifts an Undead realm's host with
-  // any skeletal company in it, more under the king than under any other commander). The bots' choice: the king gains
-  // the worth when his host's fervour is greater under him; a hero gains nothing, as the lesser factor lifts the host
-  // whichever other commander leads it.
-  const theHost = a.flatMap((x) => (asItsGuardReadsIt(x) ? [x] : []));
-  const theFervourOfHisHost = (isItLedByTheKing: boolean) =>
-    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['skeletal-fervour'].theRunner(theRealmsAlignment, {
-      isItSeizedByZeal: false,
-      isItLedByTheKing,
-      theForce: theHost,
-    }).theFactor;
+  // (The dead fear nothing lifts an Undead host's skeletal companies alike under the king or any hero since B-09g, so a
+  // king gains no worth as a general for leading them: the weight that gave it is read by nothing, KD-719.)
   return (
     (Number(s.tactical) || 0) * theGeneralship.whatEachLevelOfTacticalIsWorthInAGeneral +
     (Number(s.march) || 0) * theGeneralship.whatEachLevelOfMarchIsWorthInAGeneral +
@@ -275,10 +265,7 @@ export function botGeneralship(c: Character, theRealmsAlignment: string | null |
     Math.round(
       kin * theGeneralship.theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth -
         grudge * theGeneralship.theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth,
-    ) +
-    (c.isKing && theFervourOfHisHost(true) > theFervourOfHisHost(false)
-      ? theGeneralship.theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral
-      : 0)
+    )
   );
 } // a sticky bonus: handing a host to a marginally better general cost a turn of conquest every time a hero was hired
 // ROLES — field-army LEADERS (best generals; one per desired field army) vs FEEDERS (everyone
@@ -297,8 +284,7 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
   const sticky = all.filter((c) => c._botRole === 'defender' && !c.isKing);
   let chars = all.filter((c) => !sticky.includes(c));
   if (!chars.length) chars = all;
-  const theAlignment = theAlignmentARealmReadsAs(input.realm()?.alignment);
-  const ranked = [...chars].sort((a, b) => botGeneralship(b, theAlignment) - botGeneralship(a, theAlignment));
+  const ranked = [...chars].sort((a, b) => botGeneralship(b) - botGeneralship(a));
   const primary = ranked[0] ?? null;
   const reach = Math.max(
     1,
@@ -348,10 +334,10 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
             (a, b) =>
               (Number(asItsGuardReadsIt(b.skills)?.naval) || 0) *
                 theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked +
-              botGeneralship(b, theAlignment) -
+              botGeneralship(b) -
               (Number(asItsGuardReadsIt(a.skills)?.naval) || 0) *
                 theRoles.whatEachLevelOfNavalIsWorthWhenAnAdmiralIsPicked -
-              botGeneralship(a, theAlignment),
+              botGeneralship(a),
           )[0] ?? null;
     }
     all.forEach((c) => {
@@ -386,10 +372,10 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
             (a, b) =>
               (Number(asItsGuardReadsIt(b.skills)?.druid) || 0) *
                 theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked +
-              botGeneralship(b, theAlignment) -
+              botGeneralship(b) -
               (Number(asItsGuardReadsIt(a.skills)?.druid) || 0) *
                 theRoles.whatEachLevelOfDruidIsWorthWhenAFlyingGeneralIsPicked -
-              botGeneralship(a, theAlignment),
+              botGeneralship(a),
           )[0] ?? null;
     }
     all.forEach((c) => {

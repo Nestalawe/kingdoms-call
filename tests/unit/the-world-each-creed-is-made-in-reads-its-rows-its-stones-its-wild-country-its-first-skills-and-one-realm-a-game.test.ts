@@ -3,7 +3,7 @@
 // src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts:
 // the ritual stones placed only with a Pagan in the game, the wild country a capital opens beside (a Pagan's ritual
 // stones, a Druidic's Creatures, an Evil's Monsters), a king's (and an heir's) first skill a level more, the Undead
-// king's skeletal company, the wanderers' deck of alignments and a Druidic wanderer's Druid, and the alignments one
+// king's skeletal companies (2 since B-09g, R-257), the wanderers' deck of alignments and a Druidic wanderer's Druid, and the alignments one
 // realm a game may hold (the join form and the bots' setup). Each reader is pinned to the literals the engine wrote
 // before the row; then a seeded world of seven realms, one of each creed, and the same world with its Pagan made Good,
 // read what world creation made of them with no die (so on any seed); Garreth the Independent is of the content's creed
@@ -27,7 +27,7 @@ import {
   doesACapitalOfTheAlignmentOpenBesideCreatures,
   doesACapitalOfTheAlignmentOpenBesideMonsters,
   doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
-  doesAKingOfTheAlignmentStartWithASkeletalCompany,
+  theSkeletalCompaniesAKingOfTheAlignmentStartsWith,
   theAlignmentsOnlyOneRealmAGameMayHold,
   theSkillAKingOfTheAlignmentStartsWith,
   theSkillAWandererOfTheAlignmentIsSureOf,
@@ -64,7 +64,8 @@ test("each reader of the world gives what the engine's literals gave before the 
   expect(each(doesACapitalOfTheAlignmentOpenBesideTheRitualStones)).toEqual(asBefore((a) => a === 'Pagan'));
   expect(each(doesACapitalOfTheAlignmentOpenBesideCreatures)).toEqual(asBefore((a) => a === 'Druidic'));
   expect(each(doesACapitalOfTheAlignmentOpenBesideMonsters)).toEqual(asBefore((a) => a === 'Evil'));
-  expect(each(doesAKingOfTheAlignmentStartWithASkeletalCompany)).toEqual(asBefore((a) => a === 'Undead'));
+  // R-257 (B-09g): an Undead king starts with 2 skeletal companies (Average Shieldwall Levies), every other king none
+  expect(each(theSkeletalCompaniesAKingOfTheAlignmentStartsWith)).toEqual(asBefore((a) => (a === 'Undead' ? 2 : 0)));
   const oldKingsSkill: Readonly<Partial<Record<string, string>>> = {
     Divine: 'white',
     Druidic: 'druid',
@@ -108,7 +109,7 @@ const sevenRealms = (pagansCreed: string): TheSetUps =>
     skills: {},
   }));
 
-test('a seeded world of every creed: the kings start with their creed’s skill and the Undead king his skeletons, every Druidic wanderer knows the Druid’s craft, and the stones stand only with a Pagan in the game', () => {
+test('a seeded world of every creed: the kings start with their creed’s skill and the Undead king his 2 skeletal companies (R-257), every Druidic wanderer knows the Druid’s craft, and the stones stand only with a Pagan in the game', () => {
   kcRng.seed(11);
   const w = generateNewGame(sevenRealms('Pagan'), { cols: 18, rows: 12 }, 0, { seaPct: 30 });
   kcRng.seed(11);
@@ -134,13 +135,23 @@ test('a seeded world of every creed: the kings start with their creed’s skill 
   expect(
     KC_ALIGNMENTS.filter((a) => kingOf(w, a).king.armies.some((u) => (u as { _isSkeletal?: unknown })._isSkeletal)),
   ).toEqual(['Undead']);
-  // and it is of the risen dead's race (P1-19bb2: the content's THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS)
+  // and they are of the risen dead's race (P1-19bb2: the content's THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS)
   expect(
     kingOf(w, 'Undead')
       .king.armies.filter((u) => (u as { _isSkeletal?: unknown })._isSkeletal)
       .map((u) => u.race),
-    "the Undead king's skeletal company's race",
-  ).toEqual(['Undead']);
+    "the Undead king's skeletal companies' race",
+  ).toEqual(['Undead', 'Undead']);
+  // R-257 (B-09g): the Undead king leads 2 skeletal companies, each of Average Shieldwall Levies
+  expect(
+    kingOf(w, 'Undead')
+      .king.armies.filter((u) => (u as { _isSkeletal?: unknown })._isSkeletal)
+      .map((u) => [u.type, u.quality]),
+    "the Undead king's skeletal companies",
+  ).toEqual([
+    ['Shieldwall Levies', 'Average'],
+    ['Shieldwall Levies', 'Average'],
+  ]);
   // every Druidic wanderer (a neutral province's guard) is dealt the Druid's craft; there are some
   const druidicWanderers = w.characters.filter((c) => c.player === null && c.alignment === 'Druidic');
   expect(druidicWanderers.length).toBeGreaterThan(0);

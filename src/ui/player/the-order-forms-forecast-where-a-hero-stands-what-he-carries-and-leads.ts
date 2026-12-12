@@ -762,9 +762,9 @@ export const PO_SEA_TYPES = new Set(KC_UNIT_CLASS.sea);
 export const PO_CARRIER_TYPES = new Set(KC_UNIT_CLASS.carrier);
 export const PO_AERIAL_TYPES = new Set(KC_UNIT_CLASS.aerial);
 // The stand-in type for a unit an earlier order will produce whose TYPE cannot be known in advance
-// (a grave raised by Skeletal Armies or Harvest the Field). It belongs to no aerial, sea, creature
+// (a grave raised by Skeletal Armies). It belongs to no aerial, sea, creature
 // or monster set, so isAirCarriable treats it as humanoid foot, and poSeaAnalysis has it take half
-// a hull, as light foot do — the commonest case by far for a raised or harvested unit.
+// a hull, as light foot do — the commonest case by far for a raised unit.
 export const PO_PROJECTED_FOOT = '__projected foot__';
 const takesHalfAHullAboardOrIsYetToBeRaised = (a: ACompanyAsTheFormCarriesIt) =>
   a.type === PO_PROJECTED_FOOT || takesHalfAHullAboard(a); // a unit the player has ordered raised or summoned earlier this turn — counted as light foot
@@ -806,7 +806,6 @@ export function poSeaAnalysis(
 //   · Perform Rite/Wild Hunt — its row's beasts (two) of its row's grade (Veteran), of the province's own wild type
 //   · Elemental Summon       — one elemental (it walks; the engine does not count it as winged)
 //   · Skeletal Armies        — one to three raised graves (by the caster's Necromancy)
-//   · Harvest the Field      — one raised grave
 // A raised grave's TYPE cannot be known in advance, so it is counted as humanoid foot
 // (PO_PROJECTED_FOOT) — the commonest case, and the one the lift maths cares about.
 // A Blood Offering's sacrifices are taken back OUT of the host.
@@ -944,15 +943,6 @@ export function theColumnAHeroMarchesWithInAPhase(
           }
         });
       }
-      continue;
-    }
-    if (act === 'Harvest the Field') {
-      add({
-        type: PO_PROJECTED_FOOT,
-        quality: 'Average',
-        unitName: 'a grave you expect to raise this turn',
-        _projected: true,
-      });
       continue;
     }
     if (act === 'Cast Spell') {

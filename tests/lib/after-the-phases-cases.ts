@@ -164,8 +164,10 @@ export const line = (x: Partial<NonNullable<ReturnType<typeof told>>>) => ({
 
 // ── The dead need a master ──────────────────────────────────────────────────────────────────────────────────────
 export const DEAD_HOLD = 'a skeletal host holds together only while a character of at least Necromancy 1 leads it.';
+/** The line of the dead that crumble, its parts joined; "They crumble" for two or more companies in all (R-234), each part
+ *  starting with its count. */
 export const crumble = (parts: string[]) =>
-  `💀 The dead will not stand alone. ${parts.join('; ')}. ${parts.length === 1 ? 'It crumbles' : 'They crumble'} to dust — ${DEAD_HOLD}`;
+  `💀 The dead will not stand alone. ${parts.join('; ')}. ${parts.reduce((n, p) => n + Number.parseInt(p, 10), 0) === 1 ? 'It crumbles' : 'They crumble'} to dust — ${DEAD_HOLD}`;
 export const under = (n: number, c: Character, p: Province) =>
   `${String(n)} skeletal unit${n !== 1 ? 's' : ''} under ${c.name} in ${p.name} — ${c.name} has no Necromancy to hold them together`;
 export const leftIn = (n: number, p: Province) =>
@@ -260,7 +262,7 @@ export const THE_DEAD_CASES: AfterThePhasesCase[] = [
     },
   },
   {
-    name: 'two skeletal companies under one hero are one part of the line: "It crumbles"',
+    name: 'two skeletal companies under one hero are one part of the line, and "They crumble" (R-234)',
     stage(b) {
       const h = leads(at(b), bones(2));
       return { hero: h, there: b.X, orders: [] };

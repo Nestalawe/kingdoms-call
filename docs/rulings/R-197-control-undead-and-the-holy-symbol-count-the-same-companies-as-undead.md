@@ -20,5 +20,7 @@ a kind called "Undead Host".
 
 **Note:** Every undead company the seeded games meet is both skeletal and of the Undead race, and no kind of company in
 the game names the dead, so there the spells count exactly the risen companies. A company with the race but not the
-mark, or a kind's name but neither, is undead for both: a risen company that flees or is stranded keeps its race and
-loses its mark ([KD-609](../backlog/known-defects-the-battles.md)).
+mark, or a kind's name but neither, is undead for both (a risen company that fled or was stranded before B-09g, now
+a mercenary band, keeps its race and has lost its mark; since then such a company crumbles: R-215).
+
+**Note (B-09g):** Harvest the Field is no more ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md)); the companies it raised before keep their mark and race.

@@ -41,13 +41,6 @@ const EACH_ORDER = [
     beside: [],
   },
   {
-    key: 'harvest-the-field',
-    file: 'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts',
-    fn: 'resolveHarvestTheFieldOrder',
-    helpers: [],
-    beside: ['a raiser with no Necromancy is warned his dead will crumble'],
-  },
-  {
     key: 'perform-rite',
     file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
     fn: 'resolvePerformRiteOrder',

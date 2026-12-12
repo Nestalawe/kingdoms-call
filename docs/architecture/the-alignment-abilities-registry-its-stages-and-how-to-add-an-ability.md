@@ -22,8 +22,8 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   its row, and keeps the sum as the code wrote it: the trade's 20 divides the income by `100 / 20`, exactly 5, as
   `income / 5` did (`income * 0.2` would drift by a gold).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
-  discovery's name). The ten alignment orders (`consecrate`, `broker`, `harvest-the-field`, `perform-rite`, `swear-a-vow`,
-  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`)
+  discovery's name). The ten alignment orders (`consecrate`, `broker`, `perform-rite`, `swear-a-vow`,
+  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`)
   are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
   one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
@@ -65,8 +65,8 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
-| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it |
-| **a realm's alignment stirs a side's fervour** | skeletal fervour (Undead: ×1.5 under the king, ×1.3 under another) | whether zeal seized the side, its king, its force; the strongest of 1, zeal's ×1.3 (the Divine row's) and each fervour that stirs, and the abilities that stirred (the lines name them) |
+| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
+| **a realm's alignment strengthens a company its commander leads** | the dead fear nothing (Undead: ×1.5, R-325) | whether the company is skeletal; the factors multiplied, or null. Each battle's command stage asks it for each company a king or hero leads, never a garrison with no leader; zeal's ×1.3 is `theFactorZealLiftsASideBy` |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
 always (even at 0, and when a fervour wins); against a province's defenders the attacker's alone.
@@ -80,7 +80,6 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
 | `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
 | `strength`: **a realm's alignment strengthens a side's whole force** | Evil's Savage Fury and Dominion of the Pits (B-09f) | both battles, each side, a garrison too (R-313): each factor, among its whole-force factors; the ladder names each |
-| `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
 
 **Prices and the scholars** (P1-19av1, `alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts`):
 
@@ -108,7 +107,7 @@ of the registry: each alignment order's checks of the hero's king and creed are 
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
-| **who may give an alignment order** | the ten orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm, the crusade's two and Night Attack the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
+| **who may give an alignment order** | the ten orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm, the crusade's two, Night Attack and Bind the Bones the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
 | **a sworn hero's bond forbids an order** | Swear a Vow | `processOrder`, before a sworn hero's order: the vow whose bond (`THE_BONDS_OF_THE_VOWS`) forbids it, or null; then the order comes to nothing, with a line |
 
 The runner is handed the order's row (`THE_ALIGNMENT_ORDERS.consecrate`), so the resolvers name no order's key. A hero
@@ -133,7 +132,6 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `turnEnd`: **a realm's alignment keeps the graves on its land** | Undead's slow graves | 7e of the new turn, for a province a realm holds, before the discoveries keep them; `5 / 100` (exactly 0.05), or null for the turn's 0.1 |
 | `aHerosStanding`: **a hero's own alignment makes him undead** | an Undead hero | personal combat's combatant of a hero; his own alignment |
 
 **Loyal hearts** (B-09b, `alignment-abilities/loyal-hearts-a-good-realms-heroes-cant-be-charmed-and-never-desert-unpaid.ts`; one
@@ -164,7 +162,7 @@ form shares the last):
 | `THE_SITES_OF_THE_WORLD` (a table) | the ritual stones are placed only with a Pagan in the game: with none, no die is drawn for them |
 | the capitals' three | a Pagan capital opens beside a wild forest or jungle with the stones, a Druidic one beside Creatures, an Evil one beside Monsters (and these two have theirs within two provinces); the dice keep their order |
 | the kings' five | a king's skill a level more (`theSkillItGives`, its number), and an heir's at the succession |
-| the skeleton, the wanderer | the Undead king's skeletal company; a Druidic wanderer's Druid 1 |
+| the skeleton, the wanderer | the Undead king's 2 skeletal companies; a Druidic wanderer's Druid 1 |
 | one realm a game (two) | Divine and Undead: the join form and the bots' setup; the turn doesn't check it |
 
 **The marks on a province** (P1-19ay2): what an ability leaves on a province is read, laid, lifted and faded in one
@@ -202,7 +200,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   hero in the turn report), and the join form falls back to the constant when the alignment chosen is taken. No game holds a realm
   of none: unit and page cases hold the constant, the bots' reads and the portal's.
 - **The risen dead's race** is `THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS` ('Undead'), a constant beside the rows
-  (P1-19bb2): every raising (Harvest the Field, the Necromancy spells, the Iron Throne, an Undead king's skeletal
+  (P1-19bb2): every raising (the Necromancy spells, the Iron Throne, an Undead king's skeletal
   company) makes its units of it, and the one test of an undead company
   (`isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType`, R-197), which Control Undead and the Holy Symbol both ask,
   reads it. It is a unit's race, not an alignment. The label a player reads a guardian's kind by ('Undead' too) is a
@@ -248,15 +246,14 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (29) and not valued yet (20: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (29) and not valued yet (19: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
-- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (skeletal
-  fervour's row), times Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
+- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
   `botRecruitableTypes`) takes the fury the unit adds to its commander's host (Savage Fury's runner with the unit
-  over without, attacking): once a host. The generalship score (`botGeneralship`) gives a king the worth when his
-  host's `theFervourOfASide` is greater led by him than by another. The court's size (`botHeroCap`) asks the
+  over without, attacking): once a host. `botBattleForce` weighs each skeletal company a commander leads at the dead
+  fear nothing's factor. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); the scholars
   ask `whatARealmsAlignmentAddsToResearch` whether the realm's alignment adds to a Research (the Neutral scholars).
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court

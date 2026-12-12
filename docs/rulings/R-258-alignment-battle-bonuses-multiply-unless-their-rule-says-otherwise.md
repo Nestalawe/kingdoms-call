@@ -16,4 +16,6 @@ discoveries (a Good garrison with a 10% discovery fights ×1.25 × 1.5 × 1.1, w
 **Note:** B-09d: Smite the Unholy and a crusade's ×1.5 are one group where only the better counts (R-285); Holy defence
 multiplies with that group (R-284).
 
+**Note:** B-09g: the dead fear nothing's ×1.5 on a skeletal company multiplies with the rest ([R-325](R-325-the-dead-fear-nothing-lifts-only-the-skeletal-companies-of-a-led-host.md)).
+
 In the maintainer's words: "Yes, as recommended"

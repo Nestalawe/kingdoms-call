@@ -1,6 +1,6 @@
 // The bots' worth of the alignment abilities asks the rules' factors and the first version's weights (plan P1-19bb8,
-// the bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: skeletal fervour's
-// factor, with the bot's own condition of none with no commander; savage fury's, B-09f, ×1.5 attacking and ×1.25
+// the bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: no skeletal fervour since
+// B-09g, whose dead fear nothing lifts each skeletal company a commander leads, botBattleForce; savage fury's, B-09f, ×1.5 attacking and ×1.25
 // defending its own province, multiplied, a garrison too; and
 // Shield of the Realm's under the rule's condition, as both battles give it, to a realm defending its own province, its
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
@@ -84,7 +84,7 @@ describe("botFervourMult: the rules' factors, with the bot's own conditions", ()
     );
     expect(theFactors).toBe(
       'Divine: 1 1 1 1 1; Good: 1.5 1 1.5 1 1.5; Druidic: 1 1 1 1 1; Neutral: 1 1 1 1 1; Pagan: 1 1 1 1 1; ' +
-        'Evil: 1.25 1.5 1 1.5 1.25; Undead: 1.5 1.3 1 1 1; none: 1 1 1 1 1',
+        'Evil: 1.25 1.5 1 1.5 1.25; Undead: 1 1 1 1 1; none: 1 1 1 1 1',
     );
   });
 });
@@ -141,6 +141,31 @@ describe("Shield of the Realm in the bots' estimates: as both battles count it, 
   test("a Good realm's garrison of its own province, its host on another realm's province, its host on its own", () => {
     expect(theShareADefenceAdds('Good')).toBe('1.50 1.00 1.50');
     expect(theShareADefenceAdds('Divine')).toBe('1.00 1.00 1.00');
+  });
+});
+
+describe("the dead fear nothing in the bots' estimates (B-09g, R-325): a skeletal company its commander leads", () => {
+  /** Realm 0 of the creed given: its hero's host of one company, skeletal over living, as realm 0 weighs it. */
+  const theShareTheDeadAdd = (alignment: string) => {
+    const b = aBotBoard(SEED);
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment, race: 'Human' });
+    const host = b.hero({ player: 0, at: b.must(b.ring1[0], 'neighbour'), troops: 1 });
+    const G = b.state();
+    const weighed = (isItSkeletal: boolean) =>
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(G, 0),
+        { ...host, armies: host.armies.map((a) => ({ ...a, _isSkeletal: isItSkeletal })) },
+        null,
+        'plain',
+        { viewerPi: 0 },
+      );
+    return (weighed(true) / weighed(false)).toFixed(2);
+  };
+  test("an Undead realm's skeletal company counts the rule's ×1.5; an Evil realm's, nothing", () => {
+    expect({ undead: theShareTheDeadAdd('Undead'), evil: theShareTheDeadAdd('Evil') }).toEqual({
+      undead: '1.50',
+      evil: '1.00',
+    });
   });
 });
 

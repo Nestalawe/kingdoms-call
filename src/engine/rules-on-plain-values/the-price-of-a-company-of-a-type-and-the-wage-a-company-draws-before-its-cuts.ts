@@ -6,7 +6,7 @@
 // else its type's price). Early Winter's wages and their disbanding, the Recruit Armies order's price and a band's,
 // the report's forecast of the wages and its prices, the bots' ledger and recruits (their price through the order's),
 // and the order form's treasury ledger read them. The figures are content's (kingdoms-call-data.ts); the copies that
-// differ keep their own code (the army card's upkeep, the ledger's Harvest the Field). A mercenary band's price after
+// differ keep their own code (the army card's upkeep). A mercenary band's price after
 // its cuts, never below its least (B-06f): the Recruit Armies order and the report's price read it.
 import {
   KC_EACH_UNIT_TYPES_PRICE_AND_WAGE,

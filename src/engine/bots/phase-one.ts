@@ -901,11 +901,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         if (contact) {
           if (a === THE_HERO_ORDERS.recruit.key && !theTargetAsWords(x).includes('to:garrison'))
             return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
-          if (
-            a === THE_HERO_ORDERS.pickup_army.key ||
-            a === THE_ALIGNMENT_ORDERS['harvest-the-field'].key ||
-            a === THE_ALIGNMENT_ORDERS['perform-rite'].key
-          )
+          if (a === THE_HERO_ORDERS.pickup_army.key || a === THE_ALIGNMENT_ORDERS['perform-rite'].key)
             return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;
           if (a === THE_HERO_ORDERS.leave_army.key && leaderIds.has(Number(x.extra)))
             return theUrgencies.theUrgencyOfAnOrderThatEasesAFightInContact;

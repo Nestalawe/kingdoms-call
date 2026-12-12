@@ -258,7 +258,6 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   expect(ROWS.map((row) => [row.key, labels.get(row.key)])).toEqual([
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
-    ['harvest_field', "THE_ALIGNMENT_ORDERS['harvest-the-field'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
@@ -266,10 +265,11 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['end_crusade', "THE_ALIGNMENT_ORDERS['end-crusade'].name"],
     ['spread_dread', "THE_ALIGNMENT_ORDERS['spread-dread'].name"],
     ['night_attack', "THE_ALIGNMENT_ORDERS['night-attack'].name"],
+    ['bind_bones', "THE_ALIGNMENT_ORDERS['bind-the-bones'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -278,10 +278,10 @@ test('neither table names a signature order with no row, and each creed has one 
   expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
     Divine: 3,
     Neutral: 1,
-    Undead: 1,
     Pagan: 1,
     Good: 2,
     Evil: 2,
+    Undead: 1,
   });
 });
 
@@ -293,7 +293,6 @@ test("the rows' numbers are the ones the books state today", () => {
   ).toEqual({
     Consecrate: { thePrice: 5, theLeastWhiteMagic: 2 },
     Broker: { thePriceOfWordFromAProvince: 2 },
-    'Harvest the Field': { thePrice: 2 },
     'Perform Rite': {
       theWildHuntsBeasts: 2,
       theWildHuntsGrade: 'Veteran',
@@ -306,6 +305,7 @@ test("the rows' numbers are the ones the books state today", () => {
     'End Crusade': {},
     'Spread Dread': {},
     'Night Attack': { theShareOfTheEnemyCommandersTacticalByNight: 0.5 },
+    'Bind the Bones': { thePriceOfACompany: 2, theHighestTier: 'Crack' },
   });
 });
 
@@ -313,21 +313,21 @@ test("the rows' numbers are the ones the books state today", () => {
 // row alone; each is found.
 test('planted, a number, a king mark or a creed in a row alone, or a number in a book alone, are found', () => {
   const broker = THE_ALIGNMENT_ORDERS.broker;
-  const harvest = THE_ALIGNMENT_ORDERS['harvest-the-field'];
+  const consecrate = THE_ALIGNMENT_ORDERS.consecrate;
   const rite = THE_ALIGNMENT_ORDERS['perform-rite'];
   const aPrice = aRowWithTheNumber;
   expect(whatARowBreaks(aPrice(broker, 'thePriceOfWordFromAProvince', 3), BOOKS)).toEqual([
     `its creed's section's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 3g"`,
   ]);
-  expect(whatARowBreaks(aPrice(harvest, 'thePrice', 3), BOOKS)).toEqual([
-    `its creed's section's thePrice: "as a Skeletal unit for 3g"`,
-    `the intro's table's thePrice: "from a grave for 3 gold"`,
+  expect(whatARowBreaks(aPrice(consecrate, 'thePrice', 3), BOOKS)).toEqual([
+    `its creed's section's thePrice: "any hero of yours, 3g"`,
+    `the intro's table's thePrice: "for 3 gold"`,
   ]);
   expect(whatARowBreaks(aPrice(rite, 'theWildHuntsBeasts', 3), BOOKS)).toEqual([
     `its creed's section's theWildHuntsBeasts: "the Wild Hunt binds three of"`,
   ]);
   expect(() => whatARowBreaks(aPrice(rite, 'theWildHuntsTurnsMore', 2), BOOKS)).toThrow(/no words for 2/);
-  expect(whatARowBreaks({ ...harvest, howItIsUsed: "a king's order" }, BOOKS)).toEqual([
+  expect(whatARowBreaks({ ...consecrate, howItIsUsed: "a king's order" }, BOOKS)).toEqual([
     "the orders table's king mark",
     "its creed's section's king mark",
   ]);
@@ -350,8 +350,8 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
       ),
     ),
   ).toEqual([`its creed's section's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`]);
-  expect(whatARowBreaks(harvest, aBookWith('from a grave for 2 gold', 'from a grave for 3 gold', true))).toEqual([
-    `the intro's table's thePrice: "from a grave for 2 gold"`,
+  expect(whatARowBreaks(consecrate, aBookWith('for 5 gold', 'for 3 gold', true))).toEqual([
+    `the intro's table's thePrice: "for 5 gold"`,
   ]);
   expect(whatARowBreaks(rite, aBookWith('+2 quality tiers', '+1 quality tier'))).toEqual([
     `its creed's section's theBloodOfferingsGrades: "by +2 quality tiers"`,
@@ -362,7 +362,7 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
 // alone; each is found, in the place it was planted.
 test('planted, a "3g" in each of the page\'s texts, or a number or a name in a row alone, are found', () => {
   const broker = THE_ALIGNMENT_ORDERS.broker;
-  const harvest = THE_ALIGNMENT_ORDERS['harvest-the-field'];
+  const consecrate = THE_ALIGNMENT_ORDERS.consecrate;
   const rite = THE_ALIGNMENT_ORDERS['perform-rite'];
   const aSummaryWith = (creed: string, from: string, to: string): ThePagesTexts => {
     const summary = TEXTS.theReportsSummaries[creed] ?? '';
@@ -376,18 +376,18 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
   expect(
     whatARowBreaksInThePagesTexts(broker, aSummaryWith('Neutral', 'explored, for 2g', 'explored, for 3g')),
   ).toEqual([`the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`]);
-  expect(whatARowBreaksInThePagesTexts(harvest, aSummaryWith('Undead', 'unit for 2g', 'unit for 3g'))).toEqual([
-    `the report's summary's thePrice: "as a Skeletal unit for 2g"`,
-  ]);
-  expect(whatARowBreaksInThePagesTexts(harvest, aJoinFormWith('soldier for 2g', 'soldier for 3g'))).toEqual([
-    `the join form's description's thePrice: "raises a grave as a soldier for 2g"`,
+  expect(
+    whatARowBreaksInThePagesTexts(consecrate, aSummaryWith('Divine', 'Consecrate for 5g', 'Consecrate for 3g')),
+  ).toEqual([`the report's summary's thePrice: "Consecrate for 5g"`]);
+  expect(whatARowBreaksInThePagesTexts(consecrate, aJoinFormWith('for 5g each', 'for 3g each'))).toEqual([
+    `the join form's description's thePrice: "for 5g each"`,
   ]);
   expect(whatARowBreaksInThePagesTexts(rite, aSummaryWith('Pagan', '(+2 quality', '(+3 quality'))).toEqual([
     `the report's summary's theBloodOfferingsGrades: "(+2 quality tiers each"`,
   ]);
-  expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(harvest, 'thePrice', 3), TEXTS)).toEqual([
-    `the report's summary's thePrice: "as a Skeletal unit for 3g"`,
-    `the join form's description's thePrice: "raises a grave as a soldier for 3g"`,
+  expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(consecrate, 'thePrice', 3), TEXTS)).toEqual([
+    `the report's summary's thePrice: "Consecrate for 3g"`,
+    `the join form's description's thePrice: "for 3g each"`,
   ]);
   expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(broker, 'thePriceOfWordFromAProvince', 3), TEXTS)).toEqual([
     `the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 3g"`,
@@ -558,7 +558,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'tribute-of-fear': { theGoldEachProvincePays: 1 },
     'casting-down-the-altars': {},
     'the-beast-masters-of-an-evil-realm': { theMoreBeastsAHeroLeads: 2 },
-    'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
+    'the-dead-fear-nothing': { theStrengthOfASkeletalCompany: 1.5 },
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,
       theLeastWage: 1,
@@ -567,6 +567,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'divine-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'fellowship-of-the-table': {
       theLeastTacticalOfACompanion: 1,
       theLevelsEachCompanionAdds: 1,
@@ -581,14 +582,12 @@ test("the abilities' numbers are the ones the books state today", () => {
       theGoldOfAParole: 3,
     },
     'home-of-the-wild': { theStrengthOfACreature: 1.5 },
-    'the-deathless-march': {},
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
     'creatures-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
     terror: {},
-    'graves-keep-on-undead-land': { theShareOfTheGravesThatRotEachTurn: 5 },
     'war-without-warning-of-an-evil-realm': {},
     'war-without-warning-of-an-undead-realm': {},
     'the-risen-dead-follow-only-the-undead': {},
@@ -598,7 +597,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'an-evil-king-starts-with-druid': { theLevelsMore: 1 },
     'a-pagan-king-starts-with-explorer': { theLevelsMore: 1 },
     'an-undead-king-starts-with-necromancy': { theLevelsMore: 1 },
-    'an-undead-king-starts-with-a-skeletal-company': {},
+    'an-undead-king-starts-with-a-skeletal-company': { theCompanies: 2 },
     'a-pagan-capital-opens-beside-the-ritual-stones': {},
     'a-druidic-capital-opens-beside-creatures': {},
     'a-druidic-home-is-forest-or-jungle': {},

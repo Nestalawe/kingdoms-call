@@ -132,8 +132,8 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
   Asked by the Hire Hero order, the Broker, the Charm, `playerView` for the wages the report quotes, and the bots' hires: one rule.
 - `orderOutcome`'s **… add to the consecrations a crown may hold** (`consecrate`; Consecrate): handed the consecrator's
   White skill. It returns its `cap` if he has the White its row needs (a row's 0, or none, is read as 1, as before).
-- **… cut the corpse-carters' cost** (`harvestCost`) and **… cut a company's price** (`merc`, handed the band's type):
-  the gold each adds (a cut is less than 0). The runners add them, for the order and for the report's prices.
+- **… cut a company's price** (`merc`, handed the band's type):
+  the gold it adds (a cut is less than 0). The runner adds them, for the order and for the report's prices.
 - **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the report asks, and the order and the bots'
   recruits through `thePriceTheRecruitOrderChargesForACompany`): handed the unit's type and the price so far. Each
   effect that reaches the unit adds its gold, then multiplies by its factor and rounds up; the runner hands each the

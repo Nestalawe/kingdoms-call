@@ -31,7 +31,7 @@
 // there, his grave gone, the ground spent; not yet when fallen this turn; with no ground (or ground taken) the grace is
 // lost (told, the grave marked, never tried again); the nearer of two grounds, the richer of equals; not another creed
 // or a wanderer; a king promised his return rises crowned (no heir), another fallen king doesn't; two heroes, one
-// ground; each realm its own. Graves rot at a die of 10% or less, 5% on an Undead realm's ground, never under the
+// ground; each realm its own. Graves rot at a die of 10% or less, on an Undead realm's ground too (B-09g), never under the
 // Embalmers on its own. Mercenary bands retire under 25% (told to nobody, by kind when nameless) or move on to the
 // province around them the die picks (even and odd rows, the map's edge and its wrap, land or sea, none with only sea
 // around). The clean-up: the driven-from-home mark cleared; wanderers made whole (not guards, realms' heroes or the

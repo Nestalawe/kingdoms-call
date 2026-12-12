@@ -134,11 +134,11 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
 - **The abilities:** each main order (the four alignment orders) used in at least half the games its alignment plays,
-  each battle-time ability (Divine grace, savage fury, Terror, the deathless march) in at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
+  each battle-time ability (Divine grace, savage fury, Terror) in at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
   share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
   (its range reaches a half), one used in about 140 fails.
-- **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, and
-  the deathless march, KD-588, in both modes). A listed figure passes unless the new version is clearly worse on it
+- **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, in
+  both modes). A listed figure passes unless the new version is clearly worse on it
   than the one it replaces; one that clearly meets its bar (its whole 99% range at or above it) fails until it leaves
   the list; any other clear miss fails. An alignment's win share may be listed too, by mode, with its row; it leaves
   the list when its gap's whole range lies within the margin. Nothing else is listed today: the Good bots' shortfall

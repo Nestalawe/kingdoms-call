@@ -4,7 +4,6 @@ import {
   KC_RUMOUR_COST_BY_POWER,
   KC_SKILL_LABELS,
   KC_SKILLS,
-  KC_THE_WAGE_OF_A_SKELETAL_COMPANY,
   SAGE_DISCOVERIES_P,
 } from '../../content/kingdoms-call-data.ts';
 import {
@@ -22,6 +21,7 @@ import {
   theAlignmentARealmReadsAs,
   theAlignmentOrdersByTheNameTheFormWrites,
   theChanceAHeroPractisingAloneRaisesHisSkill,
+  theCompaniesBindTheBonesRaises,
   theHostLeadersCut,
   theLevelAHerosSkillCountsAt,
   theNameTheFormWritesOfTheAlignmentOrder,
@@ -157,7 +157,6 @@ export interface TheReportAsTheOrderFormReadsIt extends TheReportAsTheFormsForec
         readonly unitWage?: Readonly<Partial<Record<string, number | null>>> | null | undefined;
         readonly unitCost?: Readonly<Partial<Record<string, number>>> | null | undefined;
         readonly brokerSpy?: number | null | undefined;
-        readonly harvest?: number | null | undefined;
         readonly crusade?: number | null | undefined;
       }
     | null
@@ -208,13 +207,13 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
-  theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('end-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('spread-dread'),
   theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
+  theNameTheFormWritesOfTheAlignmentOrder('bind-the-bones'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -241,7 +240,7 @@ export const ACTIONS = [
 // Alignment-signature actions: shown only to the realm that owns them (and Perform Rite joins the
 // same gating — no more dangling Pagan action in every dropdown). King-only actions are hidden from
 // heroes' dropdowns entirely: the engine rejects them from a hero. Druidic has no signature order since
-// 2026-10-12 (item 22); Evil's are Spread Dread and Night Attack (B-09f). Each by the name the form writes, its row: its creed and whether the
+// 2026-10-12 (item 22); Evil's are Spread Dread and Night Attack (B-09f); Undead's is Bind the Bones (B-09g). Each by the name the form writes, its row: its creed and whether the
 // king alone gives it, which actionsFor asks the engine's two checks of (plan P1-11d7).
 export const ALIGN_ACTIONS = theAlignmentOrdersByTheNameTheFormWrites();
 // 2026-09-27 (Toby item 4): ONE Wonder per realm, ever. The engine pushes the discovery with id 'gd'
@@ -270,8 +269,8 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
-// Spread Dread, Night Attack)
+// (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
+// Spread Dread, Night Attack, Bind the Bones)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -281,13 +280,13 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
-  theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('end-crusade'),
   theNameTheFormWritesOfTheAlignmentOrder('spread-dread'),
   theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
+  theNameTheFormWritesOfTheAlignmentOrder('bind-the-bones'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.
@@ -632,10 +631,27 @@ export function theTreasuryLedgerOnTheseOrders(
         } else if (act === 'Proclaim Crusade') {
           cats.other.g += P.crusade ?? 0; // its price as the turn takes it (B-09d, R-287)
           cats.other.n++;
-        } else if (act === 'Harvest the Field') {
-          cats.armies.g += P.harvest ?? theNumbersOfTheRow(ALIGN_ACTIONS['Harvest the Field']).thePrice.value; // its row's, on a report that names no price
-          cats.armies.n++;
-          cats.armies.wage += KC_THE_WAGE_OF_A_SKELETAL_COMPANY; // a skeletal unit's wage is a flat 1g
+        } else if (act === 'Bind the Bones') {
+          // 2g for each skeletal company with the king that can rise, strongest first while the treasury lasts: his
+          // host, the garrison of a province his realm holds and his realm's other heroes' hosts there (the report's
+          // heroes are his realm's), where the order form says each will stand (B-09g, R-327; the companies as the turn begins: R-134's limit)
+          const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);
+          const pd = loc ? theOrderDataOfAProvince(rep, loc.id) : null;
+          const theOthers = theHeroesAsTheirGuardReadsThem.filter(
+            (x): x is AHeroAsTheOrderFormReadsHim =>
+              x != null &&
+              x.alive !== false &&
+              x.id !== c.id &&
+              loc != null &&
+              whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, ph)?.id === loc.id,
+          );
+          const theCompanies = [
+            ...(c.armies ?? []),
+            ...(loc != null && theOwnedProvinces.has(loc.id) ? (pd?.garrisonArmies ?? []) : []),
+            ...theOthers.flatMap((x) => x.armies ?? []),
+          ].map((a) => ({ type: a.type, quality: a.quality ?? 'Average', isItSkeletal: !!a.skeletal }));
+          cats.other.g += theCompaniesBindTheBonesRaises(theCompanies, rep.kingdom?.gold ?? 0).thePrice;
+          cats.other.n++;
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);
           const pd = loc ? theOrderDataOfAProvince(rep, loc.id) : null;

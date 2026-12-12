@@ -2,7 +2,7 @@
 // The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
 // (src/engine/rules-on-plain-values/): its files import only src/content and each other. When one of these companies
 // dies it returns where it came from: it leaves no grave (recordBattleGraves), so nothing raises it from one (Skeletal
-// Armies, Death's Dominion, Raise Wraiths, Harvest the Field), and the Iron Throne of Skulls raises it neither
+// Armies, Death's Dominion, Raise Wraiths), and the Iron Throne of Skulls raises it neither
 // (ironThroneRaise); the battle's line says where it went (the fate's `itReturnsWhenceItCame`). Each is told by the
 // marks it is made with, never by `_temporary` alone: that mark means "for the turn", whatever the company.
 

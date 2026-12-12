@@ -84,6 +84,13 @@ export type TheFactOfASeaLiftsBattleLine =
       sideName: ASideOfABattle;
       units: AUnitAsDescribeArmyNamesIt[];
       why: WhyUnitsAreLeftBehind;
+    }
+  /** R-215 (B-09g): the skeletal companies of those left behind crumble where they stand, no grave (R-326). */
+  | {
+      kind: 'skeletal units left behind on ground the realm does not hold crumble';
+      sideName: ASideOfABattle;
+      units: AUnitAsDescribeArmyNamesIt[];
+      why: WhyUnitsAreLeftBehind;
     };
 
 /** Each kind's audience: its event's (a kind filed on its own; in a fight's narrative, the fight's). */
@@ -100,6 +107,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_SEA_LIFTS_BATTLE_LINE: Readonly<
   'bound units left behind on the shore dissolve': "its event's",
   "units left behind on the realm's own ground hold it": "its event's",
   'units left behind on ground the realm does not hold scatter as mercenaries': "its event's",
+  'skeletal units left behind on ground the realm does not hold crumble': "its event's",
 };
 
 /** Each kind's tier in a battle's lines (plan P1-12d34): what each kind's words gave when the views read the tiers from
@@ -121,5 +129,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_SEA_LIFTS_BATTLE_LINE: Readonly<
   'bound units left behind on the shore dissolve': "'d' once the casualty lists have begun, 'k' before",
   "units left behind on the realm's own ground hold it": "'d' once the casualty lists have begun, 'k' before",
   'units left behind on ground the realm does not hold scatter as mercenaries':
+    "'d' once the casualty lists have begun, 'k' before",
+  'skeletal units left behind on ground the realm does not hold crumble':
     "'d' once the casualty lists have begun, 'k' before",
 };

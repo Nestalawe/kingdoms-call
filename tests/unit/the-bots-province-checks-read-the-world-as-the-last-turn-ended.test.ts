@@ -30,12 +30,7 @@ import {
   botMapAsKnown,
 } from '../../src/engine/bots/intel.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
-import {
-  botInfiltrateTarget,
-  botLairCandidates,
-  botProvUndefended,
-  botSignaturePre,
-} from '../../src/engine/bots/missions.ts';
+import { botInfiltrateTarget, botLairCandidates, botProvUndefended } from '../../src/engine/bots/missions.ts';
 import { botBeatableLairIn, botCastPlan } from '../../src/engine/bots/spellcraft.ts';
 import { botTheLairsItsMapShows } from '../../src/engine/bots/specialists.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
@@ -348,19 +343,11 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(withHisTactical, 'his Tactical 5: not read').toBe(weighed());
   });
 
-  test('graves in sight but not in its grave lore: no Skeletal Armies, no Harvest the Field; with the lore, both (B-17bz)', () => {
+  test('graves in sight but not in its grave lore: no Skeletal Armies; with the lore, the spell (B-17bz)', () => {
     const { b, G, me } = stage();
     me['alignment'] = 'Undead';
     const king = b.hero({ player: 0, at: b.X, king: true, skills: { necromancy: 1 } });
     b.X['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' }];
-    const theLedger = () => ({
-      budget: 50,
-      upkeep: 0,
-      upkeepCap: 40,
-      income: 0,
-      warFooting: false,
-      recruitedByProv: {},
-    });
     const asked = () => {
       const k = b.must(
         G.characters.find((c) => c.id === king.id),
@@ -371,15 +358,14 @@ describe("the bots' province checks read the world as the last turn ended", () =
         cast: botCastPlan(theInputAComputerRealmPlansFrom(G, 0), k, here, null).some(
           (o) => o.desc === 'Cast Skeletal Armies',
         ),
-        harvest: botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), k, here, theLedger())?.action ?? null,
       };
     };
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(asked(), 'no lore: the graves in sight are not read').toEqual({ cast: false, harvest: null });
+    expect(asked(), 'no lore: the graves in sight are not read').toEqual({ cast: false });
     me['_graveIntel'] = { [String(b.X.id)]: { turn: 9, detail: null, detailTurn: null, detailPartial: false } };
     G.turn = 11; // a new turn, so the world is kept afresh with the lore in it
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    expect(asked(), 'its lore of them').toEqual({ cast: true, harvest: 'harvest_field' });
+    expect(asked(), 'its lore of them').toEqual({ cast: true });
   });
 
   test("an infiltrator's choice: graves as its lore counted them, not as they lie in sight now (B-17bz)", () => {

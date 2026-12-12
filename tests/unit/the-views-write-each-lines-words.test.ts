@@ -377,9 +377,10 @@ describe("a battle's lines in words", () => {
   test("a battle's line takes its kind's tier, whatever words its names hold", () => {
     const tc = newContext();
     const legionsOf = (heroName: string): NarrativeLine => ({
-      kind: "a side's skeletal legions know no fear",
+      kind: "a side's dead fear nothing",
       sideName: { heroName, leaderless: false },
-      undeadHeroFanaticismPct: 20,
+      theSkeletalCompanies: 2,
+      theFactor: 1.5,
     });
     const volleyOf = (heroName: string): NarrativeLine => ({
       kind: "the hero's archery volley begins",

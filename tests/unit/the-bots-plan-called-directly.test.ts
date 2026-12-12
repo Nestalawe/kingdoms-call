@@ -27,7 +27,7 @@
 // Properties (fast-check): a forecast leaves any two heroes as they were, writes no line, gives experience back and
 // gives two shares of its fights, never more than all; for any bot realms every pass is handed exactly those, in the
 // plan's order. Planted faults: in the PR (P1-08l2). Then the Spring orders pass (`runBotPhaseOne`) called directly: a
-// bot host in contact ranks Harvest the Field and Perform Rite, by the order's key, ahead of slower orders (P1-21f).
+// bot host in contact ranks Perform Rite, by the order's key, ahead of slower orders (P1-21f).
 // Then the same pass on the hero orders' rows' keys (B-06as): the bots' march set (Lightning Advance in it, KD-468), a
 // filler, each order a host in contact ranks ahead, the errands that keep an unarmed hero beside an enemy host, a march
 // that keeps a hero from the evacuation and the triage, the march a Master of March forces (never with fewer than two
@@ -84,7 +84,7 @@
 // the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
 // Divine bot's hero consecrates as the Consecrate order allows (B-09d: any hero whose White counts 2, White 1 counting 2;
 // beside the capital while held or beside holy ground, never the capital; no limit; 5g; a sea province of his realm, his
-// target only where he stands; he walks to a province beside holy ground), and an Undead bot budgets Harvest the Field at the Corpse-Carters' price. Then a Divine or Undead bot
+// target only where he stands; he walks to a province beside holy ground), and an Undead bot gives no Harvest the Field (B-09g). Then a Divine or Undead bot
 // with Diplomatic Protocols hires a wanderer from the far end of the ladder, as the Hire Hero order allows: beside him,
 // kept by the order check, walked to by an unarmed king and ridden to by an idle host; without it, none of these.
 // Then a province weighed on the bot's realm's own map (B-17j2, R-043): a scout's target, a war's prize, a host's far
@@ -932,29 +932,29 @@ describe('The forecast: experience, and a forecast that fails', () => {
 
 // ── The Spring orders pass: what a host in contact does first ────────────────────────────────────────────────────
 // runBotPhaseOne's Spring stage ranks each hero's orders before his first march by urgency: a host in contact with an
-// enemy puts Harvest the Field and Perform Rite ahead of slower orders. It compares the order's key (what the realm
-// sends: 'harvest_field', 'rite'), never the row's name; no game of the matrix makes a test red when it does not.
+// enemy puts Perform Rite ahead of slower orders. It compares the order's key (what the realm
+// sends: 'rite'), never the row's name; no game of the matrix makes a test red when it does not.
 describe('The Spring orders pass: what a host in contact does first', () => {
   const runBotPhaseOne = fn('runBotPhaseOne');
   const hold = (): Raw => ({ action: 'defend', target: '', extra: '', desc: 'Hold' });
-  test.for([
-    ['Harvest the Field', 'harvest_field'],
-    ['Perform Rite', 'rite'],
-  ] as const)('a bot host on enemy ground puts its %s ahead of the orders written before it', ([, key]) => {
-    const { b } = fresh(() => ({ bots: [1] }));
-    b.own(b.X, 0); // realm 0's land, and realms 0 and 1 are at war: the host is in contact
-    const h = standAHero(b, { player: 1, at: b.X, troops: 1 });
-    const orders = b.G.turnOrders as unknown as Record<number, Raw[]>;
-    orders[h.id] = [hold(), hold(), { action: key, target: '', extra: '', desc: '' }, hold(), hold()];
-    runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
-    expect(must(orders[h.id], 'his orders').map((o) => o['action'])).toEqual([
-      key,
-      'defend',
-      'defend',
-      'defend',
-      'defend',
-    ]);
-  });
+  test.for([['Perform Rite', 'rite']] as const)(
+    'a bot host on enemy ground puts its %s ahead of the orders written before it',
+    ([, key]) => {
+      const { b } = fresh(() => ({ bots: [1] }));
+      b.own(b.X, 0); // realm 0's land, and realms 0 and 1 are at war: the host is in contact
+      const h = standAHero(b, { player: 1, at: b.X, troops: 1 });
+      const orders = b.G.turnOrders as unknown as Record<number, Raw[]>;
+      orders[h.id] = [hold(), hold(), { action: key, target: '', extra: '', desc: '' }, hold(), hold()];
+      runBotPhaseOne(theInputsOf(b.G, new Set([1])), 'order');
+      expect(must(orders[h.id], 'his orders').map((o) => o['action'])).toEqual([
+        key,
+        'defend',
+        'defend',
+        'defend',
+        'defend',
+      ]);
+    },
+  );
 });
 
 // ── The Spring orders pass reads the hero orders' rows (B-06as) ──────────────────────────────────────────────────
@@ -6660,12 +6660,8 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
     return { theOrder: theOrder?.['action'] ?? null, theBudgetLeft: theLedger['budget'] };
   };
 
-  test("Harvest the Field at its row's price (2g): 1g in the ledger is not enough", () => {
-    expect(aHarvest({}, 1)).toEqual({ theOrder: null, theBudgetLeft: 1 });
-  });
-
-  test('Corpse-Carters (2g less): the harvest costs nothing, so 1g is enough and stays in the ledger', () => {
-    expect(aHarvest({ discoveries: [{ id: 'az06' }] }, 1)).toEqual({ theOrder: 'harvest_field', theBudgetLeft: 1 });
+  test('among the graves, with gold and Corpse-Carters, he gives no Harvest the Field: the order is gone (B-09g)', () => {
+    expect(aHarvest({ discoveries: [{ id: 'az06' }] }, 50)).toEqual({ theOrder: null, theBudgetLeft: 50 });
   });
 });
 
@@ -6797,7 +6793,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
   });
 });
 
-describe("An Undead king leading any skeletal company ranks as the general his host's fervour makes him", () => {
+describe('An Undead king leading skeletal companies ranks as the general his skills make him (B-09g: the dead fear nothing lifts them alike under any hero)', () => {
   /** Three companies of the hero's own race (Human), the first skeletal where asked. */
   const aHost = (skeletal: number): Raw[] =>
     [0, 1, 2].map((i) => ({
@@ -6812,22 +6808,15 @@ describe("An Undead king leading any skeletal company ranks as the general his h
     skills: { tactical: 2, necromancy },
     armies,
   });
-  /** What one skeletal company (and two) adds to a general's worth over the same host with none, in a realm of the
-   *  alignment given. */
-  const whatTheSkeletonsAdd = (isKing: boolean, necromancy: number, skeletal: number, alignment: string): number =>
-    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(skeletal)), alignment)) -
-    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(0)), alignment));
+  /** What skeletal companies add to a general's worth over the same host with none. */
+  const whatTheSkeletonsAdd = (isKing: boolean, necromancy: number, skeletal: number): number =>
+    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(skeletal)))) -
+    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(0))));
 
-  test("an Undead king of Necromancy 0 with one skeletal company of three: skeletal fervour lifts his host ×1.5 under him and ×1.3 under another, so he gains the general's worth for it (10)", () => {
-    expect(whatTheSkeletonsAdd(true, 0, 1, 'Undead')).toBe(10);
+  test('a king of Necromancy 0 with one skeletal company of three, or a hero of Necromancy 3 with three, gains nothing for them: the ×1.5 lifts them under any hero', () => {
+    expect([whatTheSkeletonsAdd(true, 0, 1), whatTheSkeletonsAdd(false, 3, 3)]).toEqual([0, 0]);
   });
-  test('a king of Necromancy 1 with two skeletal companies of three in an Evil realm: skeletal fervour is an Undead realm’s, so he gains nothing', () => {
-    expect(whatTheSkeletonsAdd(true, 1, 2, 'Evil')).toBe(0);
-  });
-  test("an Undead realm's hero (not its king) with skeletal companies gains nothing: the ×1.3 lifts the host whichever other commander leads it", () => {
-    expect(whatTheSkeletonsAdd(false, 3, 3, 'Undead')).toBe(0);
-  });
-  test("the realm's ranking of its generals (botRoles) hands the score the realm's alignment: the Undead king of Necromancy 0 with one skeletal company (Tactical 2: 15, and 10 for the fervour) leads before a hero of Tactical 3 (19)", () => {
+  test("the realm's ranking of its generals (botRoles): a hero of Tactical 3 (19) leads before the Undead king of Necromancy 0 with one skeletal company (Tactical 2: 15)", () => {
     const G = {
       turn: 3,
       relations: {},
@@ -6847,7 +6836,7 @@ describe("An Undead king leading any skeletal company ranks as the general his h
         },
       ],
     };
-    expect((fn('botRoles')(theInputOf(G, 0)) as { primaryId: number | null }).primaryId).toBe(1);
+    expect((fn('botRoles')(theInputOf(G, 0)) as { primaryId: number | null }).primaryId).toBe(2);
   });
 });
 
