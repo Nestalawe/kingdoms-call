@@ -5,7 +5,7 @@
 // from-its-rows.ts): consecrated ground in the Consecrate order's hint and in the map's tooltip, the Diplomacy card's
 // words on when its changes apply, the join form's notes on a king's first White Magic and Necromancy, and the creeds
 // only one realm a game may hold; a realm works line's words (a consecration, a Consecrate refused to a crown of
-// another creed); a battle's lines (the Undead king's skeletal legions, savage fury, the
+// another creed); a battle's lines (the dead fear nothing, savage fury, the
 // attacker's savage fury under his Evil overlord). No matrix game reaches the portal's words, and the battles' and
 // consecrations' lines only some games (the GM logs hold those that are reached).
 // Each case hands the words function a made-up fact: no world, no dice and no seeded input reach the words, so each
@@ -72,15 +72,16 @@ test('a realm works line: Consecrate refused to a crown of another creed', () =>
   ).toBe('Aldric kneels and prays, but the gods answer only Divine crowns — Consecration is not for this realm.');
 });
 
-test("a battle's lines: the Undead king's skeletal legions, savage fury, and savage fury under the Evil overlord", () => {
+test("a battle's lines: the dead fear nothing, savage fury, and savage fury under the Evil overlord", () => {
   expect(
     theWordsOfABattlesLine({
-      kind: "a side's skeletal legions fight with fanaticism under their undead king",
+      kind: "a side's dead fear nothing",
       sideName: ALDRIC,
-      undeadKingFanaticismPct: 50,
+      theSkeletalCompanies: 2,
+      theFactor: 1.5,
     }),
-    'the Undead king',
-  ).toBe("Aldric's skeletal legions fight with undying fanaticism under their Undead king! (+50% strength)");
+    'the dead fear nothing',
+  ).toBe("Aldric's dead fear nothing: 2 skeletal companies fight at ×1.5.");
   expect(
     theWordsOfABattlesLine({ kind: "a side's monsters are driven to savage fury", sideName: ALDRIC, theFactor: 1.25 }),
     'savage fury, defending',

@@ -218,7 +218,8 @@ export type ACommandMultiplierInTheLadder =
   | { readonly kind: 'naval'; readonly level: number; readonly multiplier: number }
   | { readonly kind: 'tactical'; readonly multiplier: number }
   | { readonly kind: 'tactical at its level'; readonly level: number; readonly multiplier: number }
-  | { readonly kind: 'illusory terrain'; readonly multiplier: number };
+  | { readonly kind: 'illusory terrain'; readonly multiplier: number }
+  | { readonly kind: 'the dead fear nothing'; readonly multiplier: number };
 
 /** A command multiplier that applied to a unit (ladderRow): why, its kind of command, and the multiplier. */
 export interface ACommandMultiplierOfAUnit {
@@ -791,16 +792,13 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the defender's banner of the realm rallies the home defence"; defName: ASideOfABattle }
   | { kind: "the attacker's siege mastery halves the defenders' fortifications"; atkName: ASideOfABattle }
   | { kind: 'the defenders fight on home ground' }
-  | {
-      kind: "a side's skeletal legions fight with fanaticism under their undead king";
-      sideName: ASideOfABattle;
-      undeadKingFanaticismPct: number;
-    }
   /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
   /** Dominion of the Pits (B-09f): an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
   | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
-  | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
+  /** The dead fear nothing (B-09g, R-325): an Undead realm's host its king or a hero leads, its skeletal companies each
+   *  at the factor. */
+  | { kind: "a side's dead fear nothing"; sideName: ASideOfABattle; theSkeletalCompanies: number; theFactor: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
   /** A realm's garrison with no hero to lead it is seized by its creed's zeal (R-164). */
@@ -1573,10 +1571,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's banner of the realm rallies the home defence": "the fight's",
   "the attacker's siege mastery halves the defenders' fortifications": "the fight's",
   'the defenders fight on home ground': "the fight's",
-  "a side's skeletal legions fight with fanaticism under their undead king": "the fight's",
   "a side's monsters are driven to savage fury": "the fight's",
   "a side's host fights in its dominion of the pits": "the fight's",
-  "a side's skeletal legions know no fear": "the fight's",
+  "a side's dead fear nothing": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
   "a realm's garrison fights with fanatical zeal": "the fight's",
@@ -1814,10 +1811,9 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the defender's banner of the realm rallies the home defence": 'd',
   "the attacker's siege mastery halves the defenders' fortifications": 'd',
   'the defenders fight on home ground': 'k',
-  "a side's skeletal legions fight with fanaticism under their undead king": 'k',
   "a side's monsters are driven to savage fury": 'k',
   "a side's host fights in its dominion of the pits": 'k',
-  "a side's skeletal legions know no fear": 'k',
+  "a side's dead fear nothing": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
   "the defender's forces fight with fanatical zeal": 'k',
   "a realm's garrison fights with fanatical zeal": 'k',

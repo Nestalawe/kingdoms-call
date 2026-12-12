@@ -387,12 +387,10 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a realm takes its tribute of fear', realm: 'its actor' }],
   },
-  'skeletal-fervour': {
+  // B-09g, R-325: each battle side whose skeletal companies it lifts
+  'the-dead-fear-nothing': {
     by: "a line's kind",
-    lines: [
-      { kind: "a side's skeletal legions fight with fanaticism under their undead king", realm: 'each realm it names' },
-      { kind: "a side's skeletal legions know no fear", realm: 'each realm it names' },
-    ],
+    lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
   },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the

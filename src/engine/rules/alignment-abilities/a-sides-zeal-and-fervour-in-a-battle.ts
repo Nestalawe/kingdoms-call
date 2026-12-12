@@ -1,7 +1,7 @@
 // A side's zeal and fervour in a battle (plan P1-19's alignment abilities family, row P1-19au1): each creed's chance of
 // fanatical zeal ("strength: a realm's alignment gives a side its chance of zeal"; the doubling on consecrated ground went
-// in B-09d) and the fervour that needs no roll, skeletal fervour ("strength: a realm's alignment stirs a side's
-// fervour"; savage fury left it for a whole-force factor in B-09f). Each reads its numbers from its row
+// in B-09d) and the dead fear nothing ("strength: a realm's alignment strengthens a company its commander leads", B-09g:
+// skeletal fervour's place; savage fury is a whole-force factor since B-09f). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the side's realm's alignment holds. No effect draws a die: the
 // chance is returned, and both battles draw the roll where they drew it before.
@@ -40,12 +40,13 @@ export const A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL = {
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment gives a side its chance of zeal"]>
 >;
 
-/** "strength: a realm's alignment stirs a side's fervour": an Undead host with any skeletal unit in it, at its row's
- *  factor under the king in person and the other under any other commander. It does not roll. */
-export const A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR = {
-  'skeletal-fervour': (facts) => {
-    if (!facts.theForce.some((a) => a._isSkeletal)) return null;
-    const { underTheKing, underAnyOtherCommander } = ALIGNMENT_ABILITIES['skeletal-fervour'].theNumbers;
-    return facts.isItLedByTheKing ? underTheKing.value : underAnyOtherCommander.value;
-  },
-} satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment stirs a side's fervour"]>>;
+/** "strength: a realm's alignment strengthens a company its commander leads": the dead fear nothing (R-325), a skeletal
+ *  company of an Undead host its king or any hero leads, at its row's factor; a living company, none. No roll. */
+export const A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS = {
+  'the-dead-fear-nothing': (facts) =>
+    facts.isItSkeletal
+      ? ALIGNMENT_ABILITIES['the-dead-fear-nothing'].theNumbers.theStrengthOfASkeletalCompany.value
+      : null,
+} satisfies Partial<
+  Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a company its commander leads"]>
+>;

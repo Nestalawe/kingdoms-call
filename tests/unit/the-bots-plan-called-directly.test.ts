@@ -6793,7 +6793,7 @@ describe('A Divine or Undead bot with Diplomatic Protocols hires across the ban,
   });
 });
 
-describe("An Undead king leading any skeletal company ranks as the general his host's fervour makes him", () => {
+describe('An Undead king leading skeletal companies ranks as the general his skills make him (B-09g: the dead fear nothing lifts them alike under any hero)', () => {
   /** Three companies of the hero's own race (Human), the first skeletal where asked. */
   const aHost = (skeletal: number): Raw[] =>
     [0, 1, 2].map((i) => ({
@@ -6808,22 +6808,15 @@ describe("An Undead king leading any skeletal company ranks as the general his h
     skills: { tactical: 2, necromancy },
     armies,
   });
-  /** What one skeletal company (and two) adds to a general's worth over the same host with none, in a realm of the
-   *  alignment given. */
-  const whatTheSkeletonsAdd = (isKing: boolean, necromancy: number, skeletal: number, alignment: string): number =>
-    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(skeletal)), alignment)) -
-    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(0)), alignment));
+  /** What skeletal companies add to a general's worth over the same host with none. */
+  const whatTheSkeletonsAdd = (isKing: boolean, necromancy: number, skeletal: number): number =>
+    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(skeletal)))) -
+    Number(fn('botGeneralship')(aHero(isKing, necromancy, aHost(0))));
 
-  test("an Undead king of Necromancy 0 with one skeletal company of three: skeletal fervour lifts his host ×1.5 under him and ×1.3 under another, so he gains the general's worth for it (10)", () => {
-    expect(whatTheSkeletonsAdd(true, 0, 1, 'Undead')).toBe(10);
+  test('a king of Necromancy 0 with one skeletal company of three, or a hero of Necromancy 3 with three, gains nothing for them: the ×1.5 lifts them under any hero', () => {
+    expect([whatTheSkeletonsAdd(true, 0, 1), whatTheSkeletonsAdd(false, 3, 3)]).toEqual([0, 0]);
   });
-  test('a king of Necromancy 1 with two skeletal companies of three in an Evil realm: skeletal fervour is an Undead realm’s, so he gains nothing', () => {
-    expect(whatTheSkeletonsAdd(true, 1, 2, 'Evil')).toBe(0);
-  });
-  test("an Undead realm's hero (not its king) with skeletal companies gains nothing: the ×1.3 lifts the host whichever other commander leads it", () => {
-    expect(whatTheSkeletonsAdd(false, 3, 3, 'Undead')).toBe(0);
-  });
-  test("the realm's ranking of its generals (botRoles) hands the score the realm's alignment: the Undead king of Necromancy 0 with one skeletal company (Tactical 2: 15, and 10 for the fervour) leads before a hero of Tactical 3 (19)", () => {
+  test("the realm's ranking of its generals (botRoles): a hero of Tactical 3 (19) leads before the Undead king of Necromancy 0 with one skeletal company (Tactical 2: 15)", () => {
     const G = {
       turn: 3,
       relations: {},
@@ -6843,7 +6836,7 @@ describe("An Undead king leading any skeletal company ranks as the general his h
         },
       ],
     };
-    expect((fn('botRoles')(theInputOf(G, 0)) as { primaryId: number | null }).primaryId).toBe(1);
+    expect((fn('botRoles')(theInputOf(G, 0)) as { primaryId: number | null }).primaryId).toBe(2);
   });
 });
 

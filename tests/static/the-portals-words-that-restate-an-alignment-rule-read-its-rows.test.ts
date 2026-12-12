@@ -89,7 +89,6 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
     'src/views/prose/the-words-of-a-battles-lines.ts',
     ['under their Undead king', 'savage fury! (+25% strength)', 'under their Evil overlord! (+25% strength)'],
     [
-      "under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king!",
       "under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord!",
       'theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)',
     ],

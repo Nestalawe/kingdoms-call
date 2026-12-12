@@ -66,7 +66,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
 | **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
-| **a realm's alignment stirs a side's fervour** | skeletal fervour (Undead: ×1.5 under the king, ×1.3 under another) | whether zeal seized the side, its king, its force; the strongest of 1, zeal's ×1.3 (the Divine row's) and each fervour that stirs, and the abilities that stirred (the lines name them) |
+| **a realm's alignment strengthens a company its commander leads** | the dead fear nothing (Undead: ×1.5, R-325) | whether the company is skeletal; the factors multiplied, or null. Each battle's command stage asks it for each company a king or hero leads, never a garrison with no leader; zeal's ×1.3 is `theFactorZealLiftsASideBy` |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
 always (even at 0, and when a fervour wins); against a province's defenders the attacker's alone.
@@ -248,13 +248,12 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
   runner from the table), chosen by a pass of the plan (16), nothing to choose (28) and not valued yet (19: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
-- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (skeletal
-  fervour's row), times Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
+- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
   `botRecruitableTypes`) takes the fury the unit adds to its commander's host (Savage Fury's runner with the unit
-  over without, attacking): once a host. The generalship score (`botGeneralship`) gives a king the worth when his
-  host's `theFervourOfASide` is greater led by him than by another. The court's size (`botHeroCap`) asks the
+  over without, attacking): once a host. `botBattleForce` weighs each skeletal company a commander leads at the dead
+  fear nothing's factor. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); the scholars
   ask `whatARealmsAlignmentAddsToResearch` whether the realm's alignment adds to a Research (the Neutral scholars).
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court

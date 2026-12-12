@@ -26,7 +26,6 @@ import {
   type ABeatenCompanyThatDroppedAStep,
 } from '../the-victors-choice-after-a-battle-he-won.ts';
 import { battleFacing, battleGrid } from '../lines.ts';
-import { UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
 import { pursuitsOfTheBeaten, shieldFortHolds, theFractionThePursuitsAdd } from '../../units/movement.ts';
 import { recordBattleGraves } from '../../graves.ts';
 import { whereACompanyThatLeavesNoGraveReturns } from '../../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
@@ -114,10 +113,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     defSide,
     atkHomeBonusP,
     defBonus,
-    atkSkelFanatic,
-    defSkelFanatic,
-    atkSkelHero,
-    defSkelHero,
     atkWholeForce,
     defWholeForce,
     pvpTerrain,
@@ -283,13 +278,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // Naval / Tactical, battle lines) × every force-wide multiplier that would carry into a rematch.
   // Left out: this battle's arrows/spells (_tempStrReduction — cleared at battle end), the random
   // Tactical-L6 / War-Drum tier-ups and the random fanaticism roll (all re-rolled next round).
-  // (Savage Fury, a whole-force factor since B-09f, multiplies the fervour, each side at its factor in this battle.)
-  const _atkFanDet =
-    Math.max(1, atkSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1, atkSkelHero ? UNDEAD_SKEL_HERO_FAN : 1) *
-    atkWholeForce.reduce((m, s) => m * s.theFactor, 1);
-  const _defFanDet =
-    Math.max(1, defSkelFanatic ? UNDEAD_SKEL_KING_FAN : 1, defSkelHero ? UNDEAD_SKEL_HERO_FAN : 1) *
-    defWholeForce.reduce((m, s) => m * s.theFactor, 1);
+  // (Savage Fury, a whole-force factor since B-09f, each side at its factor in this battle; the dead fear nothing is in
+  // each skeletal company's row, B-09g.)
+  const _atkFanDet = atkWholeForce.reduce((m, s) => m * s.theFactor, 1);
+  const _defFanDet = defWholeForce.reduce((m, s) => m * s.theFactor, 1);
   const _survStr = (isAtk: boolean) => {
     const clean = (f: readonly (ArmyInABattle | null | undefined)[] | null | undefined) =>
       (f ?? [])

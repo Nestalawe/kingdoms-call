@@ -56,11 +56,12 @@ import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
-  theFervourOfASide,
+  theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
+  theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
-import { ARCHERY_MISSILE_PCT, UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
+import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
 import { homeFounderOf } from '../../grand-design.ts';
 import { areAllied, areEnemies } from '../../realms/relations-and-captures.ts';
 import { activeItems } from '../../items/equipment.ts';
@@ -572,25 +573,22 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // Both sides roll, the attacker first, always (even at 0, and when a fervour wins).
   const atkFanatic = kcRng() < _atkFanPct;
   const defFanatic = kcRng() < _defFanPct;
-  // Strongest fervour counts (max) — the old precedence chain let a ×1.3 zeal roll mask the
-  // skeletal bonus once that bonus rose above it. Skeletal armies fight with fervour under any Undead
-  // commander, the more under the king in person. (An Evil host with Monsters fights with Savage Fury, a whole-force
-  // factor since B-09f: below.)
+  // The dead fear nothing (B-09g, R-325): each side's skeletal companies, led by its king or hero, fight at the factor
+  // its realm's alignment gives, each in its row (the command stage's builders); the line names how many. (An Evil host
+  // with Monsters fights with Savage Fury, a whole-force factor since B-09f: below.)
   // (Wild Ferocity, the Druidic ×1.25 with any Creature, retired 2026-10-13.)
-  const atkFervour = theFervourOfASide(theAttackersRealm?.alignment, {
-    isItSeizedByZeal: atkFanatic,
-    isItLedByTheKing: atk.isKing,
-    theForce: atkArmies,
-  });
-  const defFervour = theFervourOfASide(theDefendersRealm?.alignment, {
-    isItSeizedByZeal: defFanatic,
-    isItLedByTheKing: def.isKing,
-    theForce: defArmies,
-  });
-  const atkSkelFanatic = atkFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && atk.isKing;
-  const defSkelFanatic = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && def.isKing;
-  const atkSkelHero = atkFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !atk.isKing;
-  const defSkelHero = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !def.isKing;
+  const theDeadWhoFearNothing = (
+    theAlignment: string | null | undefined,
+    theForce: readonly { readonly _isSkeletal?: boolean | undefined }[],
+  ) => {
+    const theFactor = theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(theAlignment, {
+      isItSkeletal: true,
+    });
+    const theSkeletalCompanies = theForce.filter((a) => a._isSkeletal).length;
+    return theFactor === null || theSkeletalCompanies === 0 ? null : { theFactor, theSkeletalCompanies };
+  };
+  const atkDead = theDeadWhoFearNothing(theAttackersRealm?.alignment, atkArmies);
+  const defDead = theDeadWhoFearNothing(theDefendersRealm?.alignment, defArmies);
   // EVIL — Savage Fury (B-09f, R-313): each side's host whose realm's alignment holds it, with a Monster in its force,
   // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner); and
   // Dominion of the Pits (B-09f), in Monster country no realm holds when attacking, its own when defending
@@ -610,20 +608,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     theForce: defArmies,
     theProvince: theProvinceAsASideHoldsIt(def.player),
   });
-  const atkFanMult = atkFervour.theFactor;
-  const defFanMult = defFervour.theFactor;
-  if (atkSkelFanatic)
-    narrate(narrative, {
-      kind: "a side's skeletal legions fight with fanaticism under their undead king",
-      sideName: atkSide,
-      undeadKingFanaticismPct: Math.round((UNDEAD_SKEL_KING_FAN - 1) * 100),
-    });
-  if (defSkelFanatic)
-    narrate(narrative, {
-      kind: "a side's skeletal legions fight with fanaticism under their undead king",
-      sideName: defSide,
-      undeadKingFanaticismPct: Math.round((UNDEAD_SKEL_KING_FAN - 1) * 100),
-    });
+  const atkFanMult = theFactorZealLiftsASideBy(atkFanatic);
+  const defFanMult = theFactorZealLiftsASideBy(defFanatic);
   for (const [theStrengths, sideName] of [
     [atkWholeForce, atkSide],
     [defWholeForce, defSide],
@@ -637,22 +623,19 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
         sideName,
         theFactor: s.theFactor,
       });
-  if (atkSkelHero)
-    narrate(narrative, {
-      kind: "a side's skeletal legions know no fear",
-      sideName: atkSide,
-      undeadHeroFanaticismPct: Math.round((UNDEAD_SKEL_HERO_FAN - 1) * 100),
-    });
-  if (defSkelHero)
-    narrate(narrative, {
-      kind: "a side's skeletal legions know no fear",
-      sideName: defSide,
-      undeadHeroFanaticismPct: Math.round((UNDEAD_SKEL_HERO_FAN - 1) * 100),
-    });
-  if (atkFanatic && !atkSkelFanatic && !atkSkelHero)
-    narrate(narrative, { kind: "the attacker's forces fight with fanatical zeal", atkName: atkSide });
-  if (defFanatic && !defSkelFanatic && !defSkelHero)
-    narrate(narrative, { kind: "the defender's forces fight with fanatical zeal", defName: defSide });
+  for (const [theDead, sideName] of [
+    [atkDead, atkSide],
+    [defDead, defSide],
+  ] as const)
+    if (theDead)
+      narrate(narrative, {
+        kind: "a side's dead fear nothing",
+        sideName,
+        theSkeletalCompanies: theDead.theSkeletalCompanies,
+        theFactor: theDead.theFactor,
+      });
+  if (atkFanatic) narrate(narrative, { kind: "the attacker's forces fight with fanatical zeal", atkName: atkSide });
+  if (defFanatic) narrate(narrative, { kind: "the defender's forces fight with fanatical zeal", defName: defSide });
 
   // Terrain sets the front-line width — how many units fight in the front row (the rest form a
   // reduced-effect reserve). This is the ONE source of truth for the front width, used by BOTH
@@ -709,10 +692,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defSide,
     atkHomeBonusP,
     defBonus,
-    atkSkelFanatic,
-    defSkelFanatic,
-    atkSkelHero,
-    defSkelHero,
     atkWholeForce,
     defWholeForce,
     atkFanMult,

@@ -858,7 +858,7 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: z.number(),
   /** The share of his units who are of a race that rivals a general's own counts this many times against his worth. */
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
-  /** A king whose host's fervour is greater under him than under any other commander (skeletal fervour: an Undead realm's host with any skeletal company) gains this much worth as a general. */
+  /** Read by nothing since B-09g (KD-719); it was the worth a king gained as a general for leading skeletons. */
   theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: z.number(),
 });
 

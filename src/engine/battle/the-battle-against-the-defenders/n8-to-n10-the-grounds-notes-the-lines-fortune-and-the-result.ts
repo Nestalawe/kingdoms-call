@@ -22,7 +22,8 @@ import {
   theFactorARealmsAlignmentSmitesItsFoeBy,
   theLadderReasonOfASmiting,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
-  theFervourOfASide,
+  theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
+  theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import {
@@ -41,7 +42,7 @@ import {
   battleWidthLine,
   rollBattleWidth,
 } from '../lines.ts';
-import { ARCHERY_MISSILE_PCT, UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN, ladderLines } from '../ladder.ts';
+import { ARCHERY_MISSILE_PCT, ladderLines } from '../ladder.ts';
 import { tacMulted } from '../../units/movement.ts';
 import {
   AERIAL_TYPES,
@@ -179,9 +180,26 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     });
   // 2026-09-23b: rows built by ladderRow so the Battle-stats ladder names every modifier and
   // reconciles with rawAtkStr exactly. Same multipliers as before, same order-independent product.
+  // The dead fear nothing (B-09g, R-325): each skeletal company the attacker's king or hero leads, at its factor (the
+  // alignment abilities' registry's runner); the living companies beside them, none.
+  let theSkeletalCompaniesLifted = 0;
+  let theFactorTheDeadFearNothingGives = 1;
   const armiesWithStr = armies
     .map((a) => {
       const cmd: CommandMultiplier[] = [];
+      const theDeadFearNothing = theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(
+        theAttackersRealm?.alignment,
+        { isItSkeletal: Boolean(a._isSkeletal) },
+      );
+      if (theDeadFearNothing !== null) {
+        cmd.push({
+          key: 'dead',
+          reason: { kind: 'the dead fear nothing', multiplier: theDeadFearNothing },
+          m: theDeadFearNothing,
+        });
+        theSkeletalCompaniesLifted++;
+        theFactorTheDeadFearNothingGives = theDeadFearNothing;
+      }
       if (MISSILE_ARMIES.has(a.type))
         cmd.push({
           key: 'arch',
@@ -358,18 +376,11 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
         theForce: armies,
       }),
     ); // fanatic discoveries
-  // Undead skeletal legions never waver under ANY of the realm's commanders — the king's presence
-  // merely sharpens it (×1.5 king-led, ×1.3 hero-led). (Evil's savage fury is a whole-force factor since B-09f, below.)
-  // (The Druidic mirror, Wild Ferocity — ×1.25 for a host with any Creature — was retired on 2026-10-13
-  // (Toby, Creatures and Monsters I): the Druidic crown keeps its waiver, Home of the Wild and mastery.)
-  const fervour = theFervourOfASide(theAttackersRealm?.alignment, {
-    isItSeizedByZeal: fanatic,
-    isItLedByTheKing: c.isKing,
-    theForce: armies,
-  });
-  const skeletalFanatic = fervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && c.isKing;
-  const skelHeroFanatic = fervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !c.isKing;
-  const fanMult = fervour.theFactor; // strongest counts (2026-09-23b)
+  // (An Undead host's skeletal companies fight at the dead fear nothing's factor, each in its row above, since B-09g;
+  // Evil's savage fury is a whole-force factor since B-09f, below. The Druidic mirror, Wild Ferocity — ×1.25 for a
+  // host with any Creature — was retired on 2026-10-13 (Toby, Creatures and Monsters I): the Druidic crown keeps its
+  // waiver, Home of the Wild and mastery.)
+  const fanMult = theFactorZealLiftsASideBy(fanatic);
   // EVIL — Savage Fury (B-09f, R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment
   // holds it, with a Monster in its force: its row's factor attacking or defending, among the whole-force factors
   // (R-258; the alignment abilities' registry's runner). And Dominion of the Pits (B-09f), in Monster country no realm
@@ -397,23 +408,17 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
         cName: atkSide,
         theFactor: s.theFactor,
       });
-  if (fanatic && !skeletalFanatic && !skelHeroFanatic)
-    narrate(narrative, { kind: "the attacker's troops fight with fanatical zeal", cName: atkSide });
-  if (skeletalFanatic)
+  if (fanatic) narrate(narrative, { kind: "the attacker's troops fight with fanatical zeal", cName: atkSide });
+  if (theSkeletalCompaniesLifted > 0)
     narrate(narrative, {
-      kind: "a side's skeletal legions fight with fanaticism under their undead king",
+      kind: "a side's dead fear nothing",
       sideName: atkSide,
-      undeadKingFanaticismPct: Math.round((UNDEAD_SKEL_KING_FAN - 1) * 100),
-    });
-  if (skelHeroFanatic)
-    narrate(narrative, {
-      kind: "a side's skeletal legions know no fear",
-      sideName: atkSide,
-      undeadHeroFanaticismPct: Math.round((UNDEAD_SKEL_HERO_FAN - 1) * 100),
+      theSkeletalCompanies: theSkeletalCompaniesLifted,
+      theFactor: theFactorTheDeadFearNothingGives,
     });
   // R-164 (B-09a): a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker (holy
-  // ground no longer doubles it since B-09d). Skeletal fervour needs a commander to stir it, so it fights with none (the
-  // maintainers' answer of 8 December 2026); Savage Fury needs none (R-313), below.
+  // ground no longer doubles it since B-09d). The dead fear nothing needs a leader, so a garrison's skeletal
+  // companies fight with none (R-325); Savage Fury needs none (R-313), below.
   const _garrisonsChanceOfZeal = theRealmOfTheGarrison
     ? theChanceOfZealOfASide(
         theRealmOfTheGarrison.alignment,
@@ -425,13 +430,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       )
     : 0;
   const garrisonFanatic = !!theRealmOfTheGarrison && kcRng() < _garrisonsChanceOfZeal;
-  const defFanMult = theRealmOfTheGarrison
-    ? theFervourOfASide(theRealmOfTheGarrison.alignment, {
-        isItSeizedByZeal: garrisonFanatic,
-        isItLedByTheKing: false,
-        theForce: [],
-      }).theFactor
-    : 1;
+  const defFanMult = theFactorZealLiftsASideBy(garrisonFanatic);
   if (garrisonFanatic)
     narrate(narrative, { kind: "a realm's garrison fights with fanatical zeal", provName: prov.name });
   const _defWholeForceNPC = theRealmOfTheGarrison

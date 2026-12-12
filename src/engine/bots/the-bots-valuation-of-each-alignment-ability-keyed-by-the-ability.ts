@@ -16,7 +16,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
-  theFervourOfASide,
+  theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
@@ -84,12 +84,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'casting-down-the-altars': THE_TURN_APPLIES_IT,
   // the orders the bots give ask the beast command's room, Beast-masters counted
   'the-beast-masters-of-an-evil-realm': THE_TURN_APPLIES_IT,
-  'skeletal-fervour': {
+  'the-dead-fear-nothing': {
     how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theFervourOfASide,
+    theRunner: theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates, the strongest fervour counting; botGeneralship " +
-      "(strategy.ts): a king ranks higher as a general when his host's fervour is greater under him",
+      "botBattleForce (intel.ts): each skeletal company a commander leads, at its factor, in a host's strength in the " +
+      'estimates',
   },
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of

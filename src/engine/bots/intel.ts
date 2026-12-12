@@ -1607,12 +1607,11 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   return str;
 }
 // Whole-force multipliers the rulebook promises without a roll: Evil's Savage Fury with any Monster (the Druidic
-// mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
-// a hero, Good ×1.5 defending its own land (Shield of the Realm, B-09b). Zeal itself is a roll and is left out, as before. Each factor is the
-// rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (skeletal
-// fervour's rows; none with no commander), Savage Fury's (B-09f: ×1.5 attacking, ×1.25 defending its own province,
-// multiplied; a garrison too), and Shield of the Realm's (its
-// row) where both battles give it: to the realm defending a province it owns, a garrison too.
+// mirror, Wild Ferocity, was retired 2026-10-13), Good ×1.5 defending its own land (Shield of the Realm, B-09b). Zeal
+// itself is a roll and is left out, as before; an Undead host's skeletal companies are weighed each in its row (the dead
+// fear nothing, B-09g). Each factor is the rule's, asked of the realm's alignment (P1-19bb8): Savage Fury's (B-09f: ×1.5
+// attacking, ×1.25 defending its own province, multiplied; a garrison too), and Shield of the Realm's (its row) where
+// both battles give it: to the realm defending a province it owns, a garrison too.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
   input: TheInputAComputerRealmPlansFrom,
@@ -1622,18 +1621,6 @@ export function botFervourMult(
   theRealm: number | null | undefined = c?.player,
 ) {
   let m = 1;
-  if (c?.player != null)
-    m = Math.max(
-      m,
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['skeletal-fervour'].theRunner(
-        theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
-        {
-          isItSeizedByZeal: false,
-          isItLedByTheKing: Boolean(c.isKing),
-          theForce: armies.flatMap((a) => (a ? [a] : [])),
-        },
-      ).theFactor,
-    );
   // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
   // own province, else attacking
   if (theRealm != null)
@@ -1739,7 +1726,15 @@ export function botBattleForce(
         opts.ownerPi,
         viewerPi,
       );
-      return { a, base: theCompanysStrength * (sea ? nav : tac), fly, sea };
+      // the dead fear nothing (B-09g, R-325): a skeletal company its commander leads, at the rule's factor
+      const theDead =
+        c?.player != null
+          ? (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-dead-fear-nothing'].theRunner(
+              theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
+              { isItSkeletal: Boolean(a._isSkeletal) },
+            ) ?? 1)
+          : 1;
+      return { a, base: theCompanysStrength * (sea ? nav : tac) * theDead, fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
   // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds

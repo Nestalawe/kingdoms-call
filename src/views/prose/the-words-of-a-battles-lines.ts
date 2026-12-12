@@ -730,6 +730,8 @@ export function theWordsOfACommandMultiplier(reason: ACommandMultiplierInTheLadd
       return `Tactical ${String(reason.level)} ${ladderFm(reason.multiplier)}`;
     case 'illusory terrain':
       return `illusory terrain ${ladderFm(reason.multiplier)}`;
+    case 'the dead fear nothing':
+      return `the dead fear nothing ${ladderFm(reason.multiplier)}`;
   }
 }
 
@@ -1097,14 +1099,12 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siege mastery halves the defenders' fortifications.`;
     case 'the defenders fight on home ground':
       return `The defenders fight on home ground, gaining ×1.5 total defensive bonus.`;
-    case "a side's skeletal legions fight with fanaticism under their undead king":
-      return `${theLabelOfASide(fact.sideName)}'s skeletal legions fight with undying fanaticism under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king! (+${String(fact.undeadKingFanaticismPct)}% strength)`;
     case "a side's host fights in its dominion of the pits":
       return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
-    case "a side's skeletal legions know no fear":
-      return `${theLabelOfASide(fact.sideName)}'s skeletal legions know no fear (+${String(fact.undeadHeroFanaticismPct)}% strength — undying fanaticism).`;
+    case "a side's dead fear nothing":
+      return `${theLabelOfASide(fact.sideName)}'s dead fear nothing: ${String(fact.theSkeletalCompanies)} skeletal ${fact.theSkeletalCompanies === 1 ? 'company fights' : 'companies fight'} at ${ladderFm(fact.theFactor)}.`;
     case "the attacker's forces fight with fanatical zeal":
       return `${theLabelOfASide(fact.atkName)}'s forces fight with fanatical zeal! (+30% attacking strength)`;
     case "the defender's forces fight with fanatical zeal":

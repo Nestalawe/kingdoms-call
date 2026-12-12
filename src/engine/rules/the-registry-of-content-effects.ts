@@ -1380,12 +1380,9 @@ export interface ASideAsItsFanaticismIsRolled {
   readonly theForce: readonly (AUnitAsTheDiscoveriesReadIt | null | undefined)[] | null | undefined;
 }
 
-/** A side of a battle, as its realm's alignment's fervour weighs it (both battles, after the zeal rolls). */
-export interface ASideAsItsFervourIsWeighed {
-  /** Whether its zeal roll seized it. */
-  readonly isItSeizedByZeal: boolean;
-  readonly isItLedByTheKing: boolean;
-  readonly theForce: readonly { readonly type: string; readonly _isSkeletal?: boolean | undefined }[];
+/** A company its commander leads in a battle, as its realm's alignment weighs it (both battles' command stage). */
+export interface ACompanyItsCommanderLeads {
+  readonly isItSkeletal: boolean;
 }
 
 /** A company of a force, as a gift of its realm's race weighs it (armStr, after the ground). */
@@ -2264,9 +2261,12 @@ export interface TheStagesOfEachHookPoint {
     /** A side's chance of zeal its realm's alignment gives, before its discoveries' (both battles; the runner asks the
      *  one ability the alignment holds; the alignment abilities' registry, P1-19au1). The resolver draws the roll. */
     readonly "a realm's alignment gives a side its chance of zeal": () => number;
-    /** The factor a side's realm's alignment's fervour lifts the whole force by, or nothing (both battles, after the
-     *  zeal rolls; the alignment abilities' registry: the runner takes the strongest, zeal's among them). */
-    readonly "a realm's alignment stirs a side's fervour": (facts: ASideAsItsFervourIsWeighed) => number | null;
+    /** The factor a company its commander leads fights at, or nothing (both battles' command stage, for a host a
+     *  king or hero leads, never a garrison with no leader; the alignment abilities' registry, B-09g: the runner
+     *  multiplies each the side's realm's alignment holds). */
+    readonly "a realm's alignment strengthens a company its commander leads": (
+      facts: ACompanyItsCommanderLeads,
+    ) => number | null;
     /** The factor a realm's alignment strengthens its defence of a province it owns by (both battles, after the
      *  siegecraft, before the own-ground discoveries; the alignment abilities' registry). */
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;

@@ -23,7 +23,7 @@ import {
 } from './alignment-abilities/a-realms-alignment-at-the-turns-end.ts';
 import {
   A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL,
-  A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR,
+  A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
@@ -84,7 +84,7 @@ import type {
   AHerosSkillAsARealmsAlignmentWeighsIt,
   ACompanysWageOnItsRealmsOwnGround,
   ACompanysWageThisTurnAndTheHalfGoldsCarried,
-  ASideAsItsFervourIsWeighed,
+  ACompanyItsCommanderLeads,
   HookPointName,
   TheIncomeARealmsAlignmentAddsTo,
   TheSituationAHerosSkillIsReadIn,
@@ -217,9 +217,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-304: read from its row in src/engine/rules-on-plain-values/, which the engine's beast command and the player
   // portal ask (no stage)
   'the-beast-masters-of-an-evil-realm': {},
-  'skeletal-fervour': {
+  'the-dead-fear-nothing': {
     strength: {
-      "a realm's alignment stirs a side's fervour": A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR['skeletal-fervour'],
+      "a realm's alignment strengthens a company its commander leads":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS['the-dead-fear-nothing'],
     },
   },
   'shield-of-the-realm': {
@@ -456,8 +457,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'zeal-of-an-evil-realm',
       'zeal-of-an-undead-realm',
     ],
-    // the skeletal legions' (under the king, under a hero)
-    "a realm's alignment stirs a side's fervour": ['skeletal-fervour'],
+    // the skeletal companies' of a led host (R-325)
+    "a realm's alignment strengthens a company its commander leads": ['the-dead-fear-nothing'],
     "a realm's alignment strengthens a side's whole force": ['savage-fury', 'dominion-of-the-pits'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
@@ -605,34 +606,10 @@ export function theChanceOfZealOfASide(
   );
 }
 
-/** A side's fervour: the factor it lifts the whole force by, and the abilities of its alignment that stirred it (the
- *  battles' lines name them). */
-export interface ASidesFervour {
-  readonly theFactor: number;
-  readonly theAbilitiesThatStirredIt: readonly AlignmentAbilitySlug[];
-}
-
-/** The runner of "strength: a realm's alignment stirs a side's fervour" (both battles, after the zeal rolls): the
- *  strongest counts, never stacked. As the old Math.max: 1, zeal's strength if the roll seized the side (the Divine
- *  row's, for every creed and a realm of none), then each fervour the side's alignment holds that stirs, in the stage's
- *  order. */
-export function theFervourOfASide(
-  theAlignment: string | null | undefined,
-  facts: ASideAsItsFervourIsWeighed,
-): ASidesFervour {
-  const theStage = "a realm's alignment stirs a side's fervour";
-  const stirred = theAbilitiesOfTheStageAnAlignmentHolds(
-    theAlignmentASideFightsUnder(theAlignment),
-    STRENGTH[theStage],
-  ).flatMap((slug) => {
-    const theFactor = ENTRIES[slug].strength?.[theStage]?.(facts) ?? null;
-    return theFactor === null ? [] : [{ slug, theFactor }];
-  });
-  const theStrengthOfZeal = ALIGNMENT_ABILITIES['zeal-of-a-divine-realm'].theNumbers.theStrengthOfZeal.value;
-  return {
-    theFactor: Math.max(1, facts.isItSeizedByZeal ? theStrengthOfZeal : 1, ...stirred.map((s) => s.theFactor)),
-    theAbilitiesThatStirredIt: stirred.map((s) => s.slug),
-  };
+/** The factor zeal lifts a side's whole force by (both battles, after the zeal rolls): zeal's strength if the roll
+ *  seized the side (the Divine row's, for every creed and a realm of none), else 1. */
+export function theFactorZealLiftsASideBy(isItSeizedByZeal: boolean): number {
+  return isItSeizedByZeal ? ALIGNMENT_ABILITIES['zeal-of-a-divine-realm'].theNumbers.theStrengthOfZeal.value : 1;
 }
 
 /** The factors of the abilities of a stage's order the alignment holds, each one's in the order; none for an
@@ -645,6 +622,21 @@ const theFactorsOf = (
     const f = theFactorOf(slug) ?? null;
     return f === null ? [] : [f];
   });
+
+/** The runner of "strength: a realm's alignment strengthens a company its commander leads" (both battles' command
+ *  stage, for each company of a host a king or hero leads; never a garrison with no leader, R-325): the factors of the
+ *  abilities the side's realm's alignment holds, multiplied, or null for none (no step then). */
+export function theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(
+  theAlignment: string | null | undefined,
+  facts: ACompanyItsCommanderLeads,
+): number | null {
+  const theStage = "a realm's alignment strengthens a company its commander leads";
+  const fs = theFactorsOf(
+    theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentASideFightsUnder(theAlignment), STRENGTH[theStage]),
+    (slug) => ENTRIES[slug].strength?.[theStage]?.(facts),
+  );
+  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
+}
 
 /** The runner of "strength: a realm's alignment strengthens its defence of its own ground" (both battles, for a
  *  province the defending realm owns, after the siegecraft): the factor the defenders' position is multiplied by, or

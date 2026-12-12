@@ -424,25 +424,20 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead realm's skeletal fervour (its undying fanaticism): a host with any skeletal unit in it fights at a
-  // factor under the king in person, and a smaller one under any other commander, no roll (P1-19au1)
-  'skeletal-fervour': {
+  // an Undead realm's the dead fear nothing (B-09g, R-325): in a host its king or any of its heroes leads, each skeletal
+  // company fights at a factor, multiplied with the battle's other factors (R-258), no roll; the living companies
+  // beside them don't, and a garrison with no leader gets none
+  'the-dead-fear-nothing': {
     howItIsUsed: 'always on',
     alignment: 'Undead',
     theNumbers: {
-      underTheKing: {
+      theStrengthOfASkeletalCompany: {
         value: 1.5,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'fights at {N} when the King leads it in person',
-        inTheIntrosTable: '({N} under the king)',
-        inTheReportsSummary: '{N} (+50%) when the king leads them in person',
-      },
-      underAnyOtherCommander: {
-        value: 1.3,
-        writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'and {N} under any other commander',
-        inTheIntrosTable: 'Skeletal hosts fight {N}',
-        inTheReportsSummary: '{N} (+30%) under any other commander',
+        inItsCreedsSection: 'each skeletal company fights at {N}',
+        inTheIntrosTable: 'Skeletal companies fight {N} when led',
+        inTheReportsSummary: 'each skeletal company fights at {N}',
+        inTheJoinForm: 'skeletal companies fight at {N} when led',
       },
     },
   },

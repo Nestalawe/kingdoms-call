@@ -326,7 +326,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/intel.ts',
     'botFervourMult',
-    "P1-19bb8, the bots' fervour: savage fury's, skeletal fervour's and Shield of the Realm's (Righteous Defence's before B-09b) factors, from their rows (and bb6's realm of none)",
+    "P1-19bb8, the bots' fervour: savage fury's and Shield of the Realm's (Righteous Defence's before B-09b) factors, from their rows (and bb6's realm of none)",
   ],
   [
     'src/engine/bots/strategy.ts',

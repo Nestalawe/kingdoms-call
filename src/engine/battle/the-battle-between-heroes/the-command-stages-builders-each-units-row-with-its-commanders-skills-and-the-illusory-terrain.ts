@@ -8,6 +8,7 @@
 import { tacMulted } from '../../units/movement.ts';
 import { SEA_TYPES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { illusoryTerrainMult, ladderRow } from '../terrain-and-unit-strength.ts';
+import { theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy } from '../../rules/the-registry-of-alignment-abilities.ts';
 import type { TurnContext } from '../../turn/context.ts';
 import type { ArmyInABattle, HeroInABattle } from '../../army-tables.ts';
 import type { CommandMultiplier } from '../terrain-and-unit-strength.ts';
@@ -52,7 +53,8 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
   // 2026-09-23b: pvpArmStr split into ctx + command-stage builders so the battle rows, the strength
   // ladder and the stay-or-retreat check all use ONE definition. Per unit: armStr (terrain, kin,
   // Bulwark…) × Archery (missile units) × Naval (fleets) or Tactical (land and air units — flyers
-  // since 2026-09-23c; land battles only) × Illusory Terrain.
+  // since 2026-09-23c; land battles only) × Illusory Terrain × the dead fear nothing (B-09g: a skeletal company of an
+  // Undead realm's host, R-325).
   function _pvpCtx(isAtk: boolean, force: readonly ArmyInABattle[], enemy: readonly ArmyInABattle[]) {
     return {
       force,
@@ -87,6 +89,16 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
         key: 'ill',
         reason: { kind: 'illusory terrain', multiplier: illusoryTerrainMult(a.type) },
         m: illusoryTerrainMult(a.type),
+      });
+    const theDeadFearNothing = theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(
+      isAtk ? atkAlign2 : defAlign2,
+      { isItSkeletal: Boolean(a._isSkeletal) },
+    );
+    if (theDeadFearNothing !== null)
+      cmd.push({
+        key: 'dead',
+        reason: { kind: 'the dead fear nothing', multiplier: theDeadFearNothing },
+        m: theDeadFearNothing,
       });
     return cmd;
   }

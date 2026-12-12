@@ -36,8 +36,8 @@
 // ×1.5, rounded to the nearest gold, as Early Winter and the report wrote it, whatever realm holds the ground (it is
 // handed no alignment: the consecration list gates it). Since P1-19au1 its runners of the battles' zeal and fervour give
 // what both battles wrote before: each creed's chance of zeal as the old table (0.1 for an alignment none holds; Good's 0 since B-09b and Divine's since B-09d, R-262;
-// the doubling on consecrated ground went in B-09d), and the strongest of zeal's
-// ×1.3, the skeletal legions' ×1.5 under the king or ×1.3 under another (old Math.max); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
+// the doubling on consecrated ground went in B-09d), and zeal's ×1.3; the dead fear nothing's ×1.5 on a skeletal company
+// (B-09g, R-325); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
 // Creature in forest or jungle (the realm's or the commander's creed; the Reign of Fear went in B-09f, the Deathless
@@ -150,7 +150,8 @@ import {
   THE_REGISTRY_OF_ALIGNMENT_ABILITIES,
   theChanceOfZealARealmsAlignmentGivesASide,
   theChanceOfZealOfASide,
-  theFervourOfASide,
+  theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
+  theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
@@ -940,7 +941,17 @@ test("a side's whole chance of zeal is its creed's and its discoveries' share, n
   expect(theChanceOfZealOfASide('Evil', -0.5)).toBe(0);
 });
 
-test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the strongest of zeal and the fervours, as the old Math.max did', () => {
+test("zeal lifts a seized side ×1.3; the dead fear nothing lifts an Undead realm's skeletal company ×1.5 and nothing else (R-325)", () => {
+  expect([theFactorZealLiftsASideBy(true), theFactorZealLiftsASideBy(false)]).toEqual([1.3, 1]);
+  for (const alignment of [...KC_ALIGNMENTS, null, undefined])
+    for (const isItSkeletal of [true, false])
+      expect(
+        theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(alignment, { isItSkeletal }),
+        `${String(alignment)}, skeletal ${String(isItSkeletal)}`,
+      ).toBe(alignment === 'Undead' && isItSkeletal ? 1.5 : null);
+});
+
+test("savage fury is an Evil force's with a Monster in it, ×1.5 attacking and ×1.25 defending, whoever leads it", () => {
   const forces = {
     'no skeleton and no Monster': [{ type: 'Men-at-Arms' }],
     'a skeletal unit': [{ type: 'Men-at-Arms' }, { type: 'Men-at-Arms', _isSkeletal: true }],
@@ -949,34 +960,24 @@ test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the str
     'no unit': [],
   };
   for (const alignment of [...KC_ALIGNMENTS, null, undefined])
-    for (const [what, theForce] of Object.entries(forces))
-      for (const isItLedByTheKing of [true, false])
-        for (const isItSeizedByZeal of [true, false]) {
-          const align = (alignment ?? '') || 'Neutral';
-          const skeletal = theForce.some((a) => '_isSkeletal' in a && a._isSkeletal);
-          const monster = theForce.some((a) => a.type === 'Cave Trolls');
-          const skelKing = align === 'Undead' && isItLedByTheKing && skeletal;
-          const skelHero = align === 'Undead' && !isItLedByTheKing && skeletal;
-          const fervour = theFervourOfASide(alignment, { isItSeizedByZeal, isItLedByTheKing, theForce });
-          const said = `${String(alignment)}, ${what}, king ${String(isItLedByTheKing)}, zeal ${String(isItSeizedByZeal)}`;
-          expect(fervour.theFactor, said).toBe(
-            Math.max(1, isItSeizedByZeal ? 1.3 : 1, skelKing ? 1.5 : 1, skelHero ? 1.3 : 1),
-          );
-          expect(fervour.theAbilitiesThatStirredIt, said).toEqual(skelKing || skelHero ? ['skeletal-fervour'] : []);
-          // Savage Fury (B-09f, R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
-          // attacking and ×1.25 defending, whoever leads it and whether zeal seized it or not
-          for (const isItAttacking of [true, false])
-            expect(
-              theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, {
-                isItAttacking,
-                theForce,
-                theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
-              }),
-              said,
-            ).toEqual(
-              align === 'Evil' && monster ? [{ theAbility: 'savage-fury', theFactor: isItAttacking ? 1.5 : 1.25 }] : [],
-            );
-        }
+    for (const [what, theForce] of Object.entries(forces)) {
+      const align = (alignment ?? '') || 'Neutral';
+      const monster = theForce.some((a) => a.type === 'Cave Trolls');
+      const said = `${String(alignment)}, ${what}`;
+      // Savage Fury (B-09f, R-313): a whole-force factor of its own, an Evil force with a Monster in it, ×1.5
+      // attacking and ×1.25 defending
+      for (const isItAttacking of [true, false])
+        expect(
+          theStrengthsARealmsAlignmentGivesASidesWholeForce(alignment, {
+            isItAttacking,
+            theForce,
+            theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+          }),
+          said,
+        ).toEqual(
+          align === 'Evil' && monster ? [{ theAbility: 'savage-fury', theFactor: isItAttacking ? 1.5 : 1.25 }] : [],
+        );
+    }
 });
 
 test("Shield of the Realm (B-09b): a Good realm's company on its own ground pays half its wage, its half golds carried to the next as the war-spoils' are, never below 1g; no other creed cuts it", () => {

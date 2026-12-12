@@ -144,10 +144,7 @@ describe('the map', () => {
         "a realm's garrison fights in its dominion of the pits: each realm it names but its actor",
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
-      'skeletal-fervour': [
-        "a side's skeletal legions fight with fanaticism under their undead king: each realm it names",
-        "a side's skeletal legions know no fear: each realm it names",
-      ],
+      'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
