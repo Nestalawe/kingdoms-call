@@ -2,8 +2,8 @@
 // each province its Terror grips that another realm holds costs its holder 1g (never below 0) and pays it to the Evil
 // realm, which gains the 1g even when the holder's treasury is empty; a province no realm holds gives the Evil realm 1g
 // from nowhere. The realm's own provinces never pay, nor a province under another realm's Terror; a realm of another
-// creed takes none. The paying realm's line names its provinces under the Terror (R-316). The Evil realm's report
-// forecasts its tribute in its tax income, as a line of its own.
+// creed takes none. The paying realm's line names its provinces under the Terror (R-316); an ally pays too (R-320).
+// The Evil realm's report forecasts its tribute in its tax income, as a line of its own.
 // The rule on plain values (theTributeOfFearARealmTakes, theTributeAHolderPays) called directly; then Early Winter
 // called on a turn's context made in the test, on a world of four bot realms made by the engine from a fixed seed, and
 // the report built from the realm's view (buildTurnReport, playerView).
@@ -17,6 +17,7 @@ import { generateBotSetups, isBotRow } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill } from '../../src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts';
+import { spreadTerror } from '../../src/engine/battle/evil-terror.ts';
 import { layATerrorStackOnAProvince } from '../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   theTributeAHolderPays,
@@ -111,6 +112,21 @@ describe('the tribute at Early Winter', () => {
   });
   test('a realm of another creed takes none', () => {
     expect(theTributeEachRealmGains('Pagan')).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe("an Evil realm's victory in its ally's province (R-320)", () => {
+  test('lays Terror there, and the ally pays the tribute for it', () => {
+    const G = aWorld({ creed: 'Evil', noTerror: true });
+    G.relations = { '0-1': 'allied' };
+    const theAllys = G.world.provinces[G.players[1]?.provinces[0] ?? -1];
+    if (!theAllys) throw new Error('realm 1 holds no province');
+    spreadTerror(aTurnOn(G), theAllys, 0, null);
+    expect([theAllys._terrorStacks, theAllys._terrorisedBy]).toEqual([1, 0]);
+    expect(
+      theTributeOfFearARealmTakes(0, G.world.provinces).whatEachHolderOwes.find((h) => h.theHolder === 1)
+        ?.theProvinceIds,
+    ).toContain(theAllys.id);
   });
 });
 
