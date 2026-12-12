@@ -2443,8 +2443,8 @@ export interface TheStagesOfEachHookPoint {
     /** The gold a discovery a Pagan victor's realm holds adds to its blood harvest for each enemy unit destroyed; the
      *  runner adds them (bloodHarvest: plan P1-19af). */
     readonly "a realm's discoveries add to a blood harvest": (theEffect: TheEffectOfADiscovery) => number;
-    /** The share of strength a discovery an Evil victor's realm holds adds to what each terror stack its victory leaves
-     *  costs the next defenders; the runner adds them (spreadTerror, its stacks and its line). */
+    /** The share of strength a discovery an Evil realm holds adds to what each stack of its Terror costs a province's
+     *  defenders against it and its allies (R-309); the runner adds them (each stack it lays, and its line). */
     readonly "a realm's discoveries add to the terror a victory leaves": (theEffect: TheEffectOfADiscovery) => number;
   };
   /** A unit's or a force's movement (plan P1-19's discoveries family: its row P1-19af typed it). */

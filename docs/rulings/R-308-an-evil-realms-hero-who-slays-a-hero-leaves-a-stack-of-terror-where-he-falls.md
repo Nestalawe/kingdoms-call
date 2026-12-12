@@ -12,6 +12,8 @@ line that tells of it goes to the slayer's realm alone, as the Terror itself is 
 Example: Captain Mord of Grimholt slays Sir Holt in a Challenge at Fernwick; Fernwick gains a stack of Grimholt's
 Terror.
 
+**Note:** widened by [R-317](R-317-any-way-an-evil-realms-hero-slays-a-hero-lays-the-stack.md): any way an Evil realm's hero slays a hero lays the stack (an assassin's blade, a Psychic spell, a caught thief's victim), not only a fight between two heroes.
+
 In the maintainer's words: "One stack of terror is added to the province a hero is in when they are slain by an Evil Realm's hero, as long as the province is not owned by the Evil realms"
 
 The builder's readings were confirmed on 12 December 2026, in the maintainer's words: "I confirm your take on R-310 is correct and so are the other readings from your agent".

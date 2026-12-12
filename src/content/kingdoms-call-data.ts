@@ -14278,7 +14278,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Reign of Terror',
     category: 'Evil Creed',
     alignment: 'Evil',
-    desc: 'Each terror stack your victories leave on a province costs its next defenders a further 15% strength. Also: Your Monster armies fight at +22% strength when attacking.',
+    desc: 'Each stack of your Terror on a province weakens its defenders a further 15% against your realm and your allies. Also: Your Monster armies fight at +22% strength when attacking.',
     effect: { kind: 'terror', pct: 0.15 },
     effect2: { kind: 'unitStr', pct: 0.22, side: 'atk', cls: 'monster' },
   },

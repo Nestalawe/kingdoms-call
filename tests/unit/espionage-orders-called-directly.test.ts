@@ -1115,6 +1115,22 @@ describe('Assassinate, called directly', () => {
     expect(roll?.targets).toEqual([0]);
     expect(roll?.text).toContain('79% (roll 79 ✓)');
   });
+  test("an Evil realm's assassin who slays his mark lays a stack of its Terror where the mark falls (R-308, R-317)", () => {
+    const b = fresh();
+    realm(b, 0)['alignment'] = 'Evil';
+    realm(b, 1)['alignment'] = 'Good';
+    const m = rival(b);
+    const h = at(b, { spy: 9 });
+    const there = must(
+      b.G.world.provinces.find((p) => p.id === m.location),
+      'the province where the mark stands',
+    );
+    there.owner = 1;
+    rolls([79], () => {
+      play(b, h, o('assassinate', m.id));
+    });
+    expect([m.alive, there['_terrorStacks'], there['_terrorisedBy']]).toEqual([false, 1, 0]);
+  });
   test('a roll of 80 misses Spy 9 (79%)', () => {
     const b = fresh();
     const m = rival(b);

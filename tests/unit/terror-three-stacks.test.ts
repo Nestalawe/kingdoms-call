@@ -73,7 +73,7 @@ test('Terror stacks at most three times', () => {
   expect(max, `TERROR_MAX_STACKS is 3 (got ${String(max)})`).toBe(3);
   delete P._terrorStacks;
   for (let i = 0; i < 5; i++) spreadTerror(tc, P, 0, null);
-  expect(P._terrorStacks, 'five decisive victories next door leave three stacks, no more').toBe(3);
+  expect(P._terrorStacks, 'five victories next door leave three stacks, no more').toBe(3);
   const owner = P.owner;
   P.owner = null;
   const defs = levies();
