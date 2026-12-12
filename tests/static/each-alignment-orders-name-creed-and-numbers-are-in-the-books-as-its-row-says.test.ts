@@ -596,7 +596,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'an-evil-king-starts-with-druid': { theLevelsMore: 1 },
     'a-pagan-king-starts-with-explorer': { theLevelsMore: 1 },
     'an-undead-king-starts-with-necromancy': { theLevelsMore: 1 },
-    'an-undead-king-starts-with-a-skeletal-company': {},
+    'an-undead-king-starts-with-a-skeletal-company': { theCompanies: 2 },
     'a-pagan-capital-opens-beside-the-ritual-stones': {},
     'a-druidic-capital-opens-beside-creatures': {},
     'a-druidic-home-is-forest-or-jungle': {},

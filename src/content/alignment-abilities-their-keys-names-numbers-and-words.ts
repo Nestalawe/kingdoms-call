@@ -799,8 +799,21 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead king starts with a company of skeletal Shieldwall Levies besides his realm's own
-  'an-undead-king-starts-with-a-skeletal-company': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
+  // an Undead king starts with 2 companies of skeletal Shieldwall Levies besides his realm's own (R-257, B-09g)
+  'an-undead-king-starts-with-a-skeletal-company': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {
+      theCompanies: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '{N} companies of Skeletal Shieldwall Levies',
+        inTheIntrosTable: '{N} skeletal companies',
+        inTheReportsSummary: '{N} companies of Skeletal Shieldwall Levies',
+        inTheJoinForm: '{N} free skeletal companies',
+      },
+    },
+  },
   // a capital opens beside wild country: a Pagan's beside a primal forest or jungle with ritual stones, a Druidic's
   // beside Creatures, an Evil's beside Monsters (and a Druidic's or an Evil's has its kind within two provinces too)
   'a-pagan-capital-opens-beside-the-ritual-stones': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
@@ -1268,7 +1281,7 @@ export const THE_NAME_OF_EACH_VOW = {
 } as const satisfies Readonly<Record<AVow, string>>;
 
 /** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Skeletal
- *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this
+ *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal companies are of this
  *  race, and the one test of an undead company that Control Undead and the Holy Symbol both ask reads it (R-197),
  *  among a hero's forces and in a battle. A unit's race, not an alignment: the word is the Undead creed's name, but
  *  no rule reads one for the other. */

@@ -513,7 +513,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'an-evil-king-starts-with-druid': { by: 'the set-up', what: "the king's Druid skill" },
   'a-pagan-king-starts-with-explorer': { by: 'the set-up', what: "the king's Explorer skill" },
   'an-undead-king-starts-with-necromancy': { by: 'the set-up', what: "the king's Necromancy" },
-  'an-undead-king-starts-with-a-skeletal-company': { by: 'the set-up', what: "the king's skeletal company" },
+  'an-undead-king-starts-with-a-skeletal-company': { by: 'the set-up', what: "the king's skeletal companies" },
   'a-pagan-capital-opens-beside-the-ritual-stones': { by: 'the set-up', what: 'the capital beside the ritual stones' },
   'a-druidic-capital-opens-beside-creatures': { by: 'the set-up', what: 'the capital beside creatures' },
   'a-druidic-home-is-forest-or-jungle': { by: 'the set-up', what: 'the home in forest or jungle' },

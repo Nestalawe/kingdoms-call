@@ -48,7 +48,7 @@ import {
   doesACapitalOfTheAlignmentOpenBesideCreatures,
   doesACapitalOfTheAlignmentOpenBesideMonsters,
   doesACapitalOfTheAlignmentOpenBesideTheRitualStones,
-  doesAKingOfTheAlignmentStartWithASkeletalCompany,
+  theSkeletalCompaniesAKingOfTheAlignmentStartsWith,
   theSkillAKingOfTheAlignmentStartsWith,
 } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { ABILITIES_P, shuffleP } from '../../battle/fortune.ts';
@@ -538,8 +538,8 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     ABILITIES_P.forEach((ab) => {
       king.aptitude[ab] = rP(A_KING_AND_HIS_HEROES.eachAptitude.theLeast, A_KING_AND_HIS_HEROES.eachAptitude.theMost);
     });
-    // Undead kings get one skeletal starter army in addition to normal starting armies (its row: P1-19ay1)
-    if (doesAKingOfTheAlignmentStartWithASkeletalCompany(sp.alignment)) {
+    // Undead kings get 2 skeletal companies in addition to normal starting armies (its row: P1-19ay1; R-257, B-09g)
+    for (let i = 0; i < theSkeletalCompaniesAKingOfTheAlignmentStartsWith(sp.alignment); i++) {
       king.armies.push({
         type: 'Shieldwall Levies',
         quality: 'Average',
