@@ -59,7 +59,7 @@ const TACTICAL_2 = theBonusACommandersTacticalGivesHisHost(2, true);
  *  (Tactical 4) with longbows, or by realm 1's king (Tactical 4) with longbows; the field bears the night's mark of
  *  `night` (none for none). Returns the multiplier each side's Tactical gives its host, as its ladder counts it, and
  *  whose volleys flew before the battle. */
-function aBattle(o: { against: 'a guard' | 'a king'; night: { ph: number; by: number } | null }) {
+function aBattle(o: { against: 'a guard' | 'a king'; night: { ph: number; by: number } | null; notTheKing?: boolean }) {
   const G = JSON.parse(THE_WORLD) as World;
   G.players.forEach((p, i) => {
     p.alignment = i === 0 ? 'Evil' : 'Neutral';
@@ -73,6 +73,8 @@ function aBattle(o: { against: 'a guard' | 'a king'; night: { ph: number; by: nu
   for (const c of [theKing, theirKing])
     Object.assign(c, { items: [], skills: { tactical: 4 }, alignment: 'Neutral', encounterPlan: MELEE_AND_NO_DUEL() });
   theKing.armies = companies('Shieldwall Levies', 3, 'Average');
+  // R-318: a host of the realm that isn't the king's fights by night too
+  if (o.notTheKing) theKing.isKing = false;
   attackFrom(G, theKing, from, field);
   if (o.night) field['_nightAttack'] = { turn: G.turn, ph: o.night.ph, by: o.night.by };
   const was = kcRng.use(kcRngStream(7));
@@ -120,6 +122,9 @@ describe('against a guard', () => {
   });
   test('by night: no volley, and the guard counts Tactical 2; the king counts his 4', () => {
     expect(aBattle({ against: 'a guard', night: { ph: THE_PHASE, by: 0 } })).toEqual(BY_NIGHT);
+  });
+  test("another host of the realm, not the king's, attacking there in that phase fights by night too (R-318)", () => {
+    expect(aBattle({ against: 'a guard', night: { ph: THE_PHASE, by: 0 }, notTheKing: true })).toEqual(BY_NIGHT);
   });
   test('a mark of another phase, or of another realm, is no night for this battle', () => {
     expect(aBattle({ against: 'a guard', night: { ph: THE_PHASE - 1, by: 0 } })).toEqual({

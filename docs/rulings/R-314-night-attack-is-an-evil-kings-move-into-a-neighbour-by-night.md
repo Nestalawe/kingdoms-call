@@ -17,6 +17,8 @@ by day); the half is of the level the battle counts (companions and titles in it
 when the defenders' pooled host chooses its commander; his Tactical masteries stay. A lone hero's ambush is no
 ride-out, and still may spring.
 
+**Note:** every host of the king's realm attacking that province in that phase fights by night, not only the king's ([R-318](R-318-every-host-of-the-evil-realm-attacking-the-province-that-phase-fights-by-night.md)).
+
 Example: King Varg strikes Fernwick's Brackmoor by night: its archers loose nothing, no host on Defend next door
 rides out, and Sir Holt, holding Brackmoor with Tactical 4, commands at Tactical 2; Varg keeps his own.
 
