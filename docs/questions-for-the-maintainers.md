@@ -92,10 +92,10 @@ Vanished; under (1) the spy is beaten but lives, under (2) he may fall.
 
 *Touches:* R-300
 
-## 251. Do the Last Rites stop the Iron Throne and a dead commander's skeletons too?
+## 251. Do the Last Rites stop the Iron Throne too?
 
 Found on 11 December 2026 (B-09e). *Unlocks:* holy ground closed to every raising. The Iron Throne still raises a
-battle's fallen on holy ground, and a slain commander's skeletal companies still crumble to graves there.
+battle's fallen on holy ground. (A slain commander's skeletal companies leave no grave anywhere: R-326.)
 
 1. **No (as built).** The Last Rites stop only graves a battle leaves.
 2. **Yes.** No raising and no grave on holy ground from a battle.
@@ -103,4 +103,4 @@ battle's fallen on holy ground, and a slain commander's skeletal companies still
 *Assessment:* (2): R-303 means nothing rises from holy ground. *Example:* an Evil realm that built the Iron
 Throne wins at Ashvale; under (1) the fallen still rise to join its host.
 
-*Touches:* R-303, R-215, R-254
+*Touches:* R-303, R-326, R-254

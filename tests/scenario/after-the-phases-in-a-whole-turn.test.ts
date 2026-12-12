@@ -16,8 +16,8 @@
 // body), played through a whole turn (`playTurn`, from plain realms: `stageCase`): each case of
 // `lib/after-the-phases-cases.ts`, in game terms, with its dice fixed for the whole turn. The dead need a master:
 // skeletal companies under a hero with no Necromancy (an item's Necromancy is enough), or set down in a garrison,
-// crumble while the living stay, one line a realm, its parts joined ("It crumbles" for one part, "They crumble" for
-// more), each realm told of its own; a wanderer's dead stand; a garrison nobody holds loses its dead untold. Graves
+// crumble while the living stay, one line a realm, its parts joined ("It crumbles" for one company, "They crumble" for
+// two or more, R-234), each realm told of its own; a wanderer's dead stand; a garrison nobody holds loses its dead untold. Graves
 // underfoot: a necromancer who never moved senses the graves where he stands (his realm learns only that they are
 // there), bare ground forgets an old record, one who marched in is not told again. A wandering hero hones his best
 // skill from turn 5. A consecrated province an enemy holds, or nobody, loses its blessing (told publicly, as a province

@@ -800,7 +800,7 @@ export function resolveUnitGainInProvince(
 
 // ── Erosion of a beaten neutral guard's SURVIVORS ────
 // Applied every time a guard loses a battle, not just the first. Each survivor either breaks away
-// as mercenaries, drops a quality tier, or — if already Green — disbands entirely (no graves:
+// as mercenaries (a skeletal one crumbles instead, R-215), drops a quality tier, or — if already Green — disbands entirely (no graves:
 // nobody died, the unit simply ceased to exist). The two chances are content's row
 // (KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES, B-06ay2).
 export const GUARD_FLIGHT_CHANCE = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachFleesAsMercenaries;
@@ -834,6 +834,24 @@ export function erodeGuardSurvivors(
       ? { kind: 'the defenders led by their guard', guardName: guard.name.replace(' (wandering)', '') }
       : { kind: 'defenders with no guard to name them' };
     if (kcRng() < GUARD_FLIGHT_CHANCE) {
+      // R-215, R-326 (B-09g): the risen dead never become mercenaries: a skeletal company that breaks ranks crumbles
+      // where it stands, and leaves no grave
+      if (a._isSkeletal) {
+        tellASurvivingUnitsFate({
+          kind: "a beaten guard's surviving unit's fate",
+          fate: 'breaks ranks and crumbles to dust',
+          theUnit: {
+            kind: 'a unit named with its quality',
+            owner: theGuard,
+            unitName: a.unitName,
+            type: a.type,
+            quality: a.quality,
+          },
+          victorsHost: _vh,
+          provName: prov.name,
+        });
+        return;
+      }
       G.mercenaries = asItsGuardReadsIt(G.mercenaries) ?? [];
       G.mercenaries.push({
         type: a.type,

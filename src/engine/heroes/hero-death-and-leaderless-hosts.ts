@@ -7,7 +7,7 @@ import {
 import { kcRng } from '../rng.ts';
 import { monarchRestProvId } from '../grand-design.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
-import { recordBattleGraves, recordHeroGrave } from '../graves.ts';
+import { recordHeroGrave } from '../graves.ts';
 import { ownedConsecratedProvs } from './fame-and-consecration.ts';
 import { settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { _KC_LOOT_GAINED, applyItemMaxHp, transferableItems } from '../personal-combat/helpers.ts';
@@ -135,11 +135,9 @@ export function disperseDeadCharArmies(
     });
   }
   const deadArmies = (deadChar.armies ?? []).filter((a) => !a._isSkeletal && !a._temporary);
-  const skelArmies = (deadChar.armies ?? []).filter((a) => a._isSkeletal && !a._temporary);
   // Who slew the commander (handleHeroDeath stamps it; 2026-10-12, Toby): the host's line says so.
   const _by = deadChar._slainBy ?? null;
-  // Skeletal armies crumble — record to graves
-  if (skelArmies.length > 0 && prov) recordBattleGraves(turnContext, prov, skelArmies);
+  // Skeletal armies crumble with no necromancer to hold them, and leave no grave (R-326): they are dropped here
   if (deadArmies.length > 0 && prov) {
     const scatterAsMercs = () => {
       if (!asItsGuardReadsIt(G.mercenaries)) G.mercenaries = [];

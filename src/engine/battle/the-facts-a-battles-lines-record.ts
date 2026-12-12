@@ -626,14 +626,15 @@ export type AUnitsFateInTheBattle = { kind: "a unit's fate in the battle"; itsSi
 );
 
 /** A beaten guard's surviving unit's fate, as a line filed on its own tells it (erodeGuardSurvivors): the unit's record
- *  at its quality before its fate, and what becomes of it: it breaks ranks and flees as mercenaries near the province,
+ *  at its quality before its fate, and what becomes of it: it breaks ranks and flees as mercenaries near the province
+ *  (a skeletal one crumbles to dust there instead, R-215),
  *  loses heart and falls a tier, holds its ground unbroken, holds its tier behind the shield fort or keeps its nerve
  *  under the knightly example (R-166) (each rallying around the guard), or has had enough and
  *  disbands (the guard, its name and type: the disbanding's own form of its label). The victor's name, " (wandering)"
  *  cut: the prose writes "<name>'s host"; null for none. Its audience: its event's. */
 export type ABeatenGuardsSurvivingUnitsFate = { kind: "a beaten guard's surviving unit's fate" } & (
   | {
-      fate: 'breaks ranks and flees as mercenaries';
+      fate: 'breaks ranks and flees as mercenaries' | 'breaks ranks and crumbles to dust';
       theUnit: AUnitAsALineNamesIt;
       victorsHost: string | null;
       provName: string;

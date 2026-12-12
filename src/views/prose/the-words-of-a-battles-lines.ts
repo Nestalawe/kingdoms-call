@@ -1011,6 +1011,8 @@ function theWordsOfABeatenGuardsSurvivingUnitsFate(fact: ABeatenGuardsSurvivingU
   switch (fact.fate) {
     case 'breaks ranks and flees as mercenaries':
       return `— ${theLabelOfAUnit(fact.theUnit)} break ranks and flee${fact.victorsHost ? ` before ${fact.victorsHost}'s host` : ''} — they now roam as mercenaries near ${fact.provName}.`;
+    case 'breaks ranks and crumbles to dust':
+      return `— ${theLabelOfAUnit(fact.theUnit)} break ranks${fact.victorsHost ? ` before ${fact.victorsHost}'s host` : ''} — with no necromancer to hold them, they crumble to dust in ${fact.provName}.`;
     case 'loses heart and falls a tier':
       return `— ${theLabelOfAUnit(fact.theUnit)} lost heart in defeat, reduced to ${fact.itsQualityAfter} — ${fact.victorsHost ? `beaten by ${fact.victorsHost}'s host, ` : ''}they rally around ${theLabelOfTheDefenders(fact.theGuard)}.`;
     case 'holds its tier behind the shield fort':
