@@ -26,7 +26,6 @@ import {
   A_REALMS_ALIGNMENT_STIRS_A_SIDES_FERVOUR,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
-  A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD,
   A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
@@ -50,7 +49,6 @@ import {
 import {
   A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD,
   A_REALMS_ALIGNMENT_LAYS_THE_DEAD_OF_ITS_HOLY_GROUND_TO_REST,
-  A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
 import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import {
@@ -72,7 +70,6 @@ import {
   A_REALMS_ALIGNMENT_SHIELDS_ITS_HEROES_FROM_CHARM,
 } from './alignment-abilities/loyal-hearts-a-good-realms-heroes-cant-be-charmed-and-never-desert-unpaid.ts';
 import type {
-  ABeatenHostsCompanies,
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
   AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
@@ -277,12 +274,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD['home-of-the-wild'],
     },
   },
-  'the-deathless-march': {
-    fate: {
-      "a realm's alignment holds a beaten host on the field":
-        A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD['the-deathless-march'],
-    },
-  },
   'the-neutral-mercenary-discount': {
     orderOutcome: {
       "a realm's alignment cuts a mercenary band's price":
@@ -310,12 +301,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   terror: {
     fate: {
       "a realm's alignment lays terror after its victory": A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY.terror,
-    },
-  },
-  'graves-keep-on-undead-land': {
-    turnEnd: {
-      "a realm's alignment keeps the graves on its land":
-        A_REALMS_ALIGNMENT_KEEPS_THE_GRAVES_ON_ITS_LAND['graves-keep-on-undead-land'],
     },
   },
   // read in src/engine/rules-on-plain-values/, which the player portal shares (P1-19ax2: war without warning, the risen
@@ -490,7 +475,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
   },
   fate: {
-    "a realm's alignment holds a beaten host on the field": ['the-deathless-march'],
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment lays terror after its victory": ['terror'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
@@ -528,7 +512,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   turnEnd: {
     "a realm's alignment adds to its tax": ['neutral-trade'],
     "a realm's consecrated ground raises a province's tax": ['consecrated-ground-tax'],
-    "a realm's alignment keeps the graves on its land": ['graves-keep-on-undead-land'],
     "a realm's alignment cuts the wage of a company on its own ground": ['shield-of-the-realm'],
     "a sworn hero's vow tends his province at the turn's end": ['the-vow-of-mercy'],
     "a realm's alignment keeps its unpaid heroes from deserting": ['loyal-hearts'],
@@ -608,6 +591,22 @@ export function theChanceOfZealARealmsAlignmentGivesASide(theAlignment: string |
   const theStage = "a realm's alignment gives a side its chance of zeal";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentASideFightsUnder(theAlignment), STRENGTH[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].strength?.[theStage]?.()) ?? 0.1;
+}
+
+/** A side's whole chance of zeal (both battles, before each side's roll): its creed's, and the share its realm's
+ *  discoveries add, unless the row of its creed's zeal says they add none (R-213: an Undead realm's). Never below 0. */
+export function theChanceOfZealOfASide(
+  theAlignment: string | null | undefined,
+  theShareItsDiscoveriesAdd: number,
+): number {
+  const theStage = "a realm's alignment gives a side its chance of zeal";
+  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentASideFightsUnder(theAlignment), STRENGTH[theStage]);
+  const row = slug === undefined ? undefined : ROWS[slug];
+  const theDiscoveriesAddNone = row?.howItIsUsed === 'always on' && row.itsDiscoveriesAddNoZeal === true;
+  return Math.max(
+    0,
+    theChanceOfZealARealmsAlignmentGivesASide(theAlignment) + (theDiscoveriesAddNone ? 0 : theShareItsDiscoveriesAdd),
+  );
 }
 
 /** A side's fervour: the factor it lifts the whole force by, and the abilities of its alignment that stirred it (the
@@ -831,18 +830,6 @@ export function theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(
   return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 
-/** The runner of "fate: a realm's alignment holds a beaten host on the field" (both battles' routs: each site hands
- *  its own list of companies): whether an ability the alignment holds holds it there. */
-export function doesARealmsAlignmentHoldABeatenHostOnTheField(
-  theAlignment: string | null | undefined,
-  facts: ABeatenHostsCompanies,
-): boolean {
-  const theStage = "a realm's alignment holds a beaten host on the field";
-  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
-    (slug) => ENTRIES[slug].fate?.[theStage]?.(facts) ?? false,
-  );
-}
-
 /** The runner of "orderOutcome: a realm's alignment cuts a mercenary band's price" (resolveRecruitArmiesOrder, and the
  *  report's price, each before the discoveries' and under its own floor of 1g): the gold of the abilities the
  *  alignment holds, added (0 for none). */
@@ -974,17 +961,6 @@ export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: strin
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
     (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
   );
-}
-
-/** The runner of "turnEnd: a realm's alignment keeps the graves on its land" (7e of the new turn, for a province a
- *  realm holds, before the discoveries keep them): the share of the graves that rots each turn, of the first ability
- *  the realm's alignment holds, or null when it holds none (the turn's own 0.1 then). */
-export function theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt(
-  theAlignment: string | null | undefined,
-): number | null {
-  const theStage = "a realm's alignment keeps the graves on its land";
-  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_END[theStage]);
-  return (slug === undefined ? undefined : ENTRIES[slug].turnEnd?.[theStage]?.()) ?? null;
 }
 
 /** The runner of "aHerosStanding: a realm's alignment shields its heroes from Charm" (workCharm, and the bots' choice of

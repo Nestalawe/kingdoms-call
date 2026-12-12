@@ -40,8 +40,8 @@
 // ×1.3, the skeletal legions' ×1.5 under the king or ×1.3 under another (old Math.max); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
-// Creature in forest or jungle (the realm's or the commander's creed), the
-// Deathless March (the Reign of Fear's 1.5 to a Monster went in B-09f) to a host of skeletons alone, each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
+// Creature in forest or jungle (the realm's or the commander's creed; the Reign of Fear went in B-09f, the Deathless
+// March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
 // its runners of the prices and the scholars, and the Druid waiver (read in rules-on-plain-values), give what the
 // engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
 // in B-09d), Neutral's Sage level × 5, and no Druid need for a Creature under a Druidic realm
@@ -50,7 +50,7 @@
 // Since P1-19ax1 its runners of Divine grace and the Blood Harvest (the Divine Rest went in B-09d; the conquest
 // doctrine in B-09f, for Evil's Terror after its victory) give each creed what the engine's checks gave: Divine one
 // turn in death and half health, Pagan 1g a foe, Evil its Terror; null or false for every other creed and for none.
-// Since P1-19ax2 the graves on Undead land (0.05, else 0.1), an Undead hero as undead in personal combat, and the
+// Since P1-19ax2 an Undead hero as undead in personal combat, and the
 // shared readers of war without warning and the risen dead's hand-over (a broken alliance's war and the doctrine
 // went in B-09f), as the
 // engine's and the page's checks gave them.
@@ -149,11 +149,11 @@ import {
   theCheckAnAlignmentOrderRefusesAHeroOn,
   THE_REGISTRY_OF_ALIGNMENT_ABILITIES,
   theChanceOfZealARealmsAlignmentGivesASide,
+  theChanceOfZealOfASide,
   theFervourOfASide,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
-  doesARealmsAlignmentHoldABeatenHostOnTheField,
   theFactorARealmsAlignmentStrengthensAUnitInTheWildBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
@@ -162,7 +162,6 @@ import {
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   doesARealmsAlignmentLayTerrorAfterItsVictory,
-  theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting,
@@ -930,6 +929,16 @@ test("a Divine realm's creed gives its side no zeal: its row's chance is 0, and 
   expect(theChanceOfZealARealmsAlignmentGivesASide('Divine')).toBe(0);
 });
 
+test("a side's whole chance of zeal is its creed's and its discoveries' share, never below 0, and an Undead realm's discoveries add none (R-213)", () => {
+  // War Chants' 15% (or any share) to each creed's own chance; an Undead realm's stays 0
+  for (const alignment of KC_ALIGNMENTS)
+    expect(theChanceOfZealOfASide(alignment, 0.15), alignment).toBeCloseTo(
+      alignment === 'Undead' ? 0 : theChanceOfZealARealmsAlignmentGivesASide(alignment) + 0.15,
+    );
+  expect(theChanceOfZealOfASide(null, 0.15)).toBeCloseTo(0.25);
+  expect(theChanceOfZealOfASide('Evil', -0.5)).toBe(0);
+});
+
 test('the runner of "a realm\'s alignment stirs a side\'s fervour" gives the strongest of zeal and the fervours, as the old Math.max did', () => {
   const forces = {
     'no skeleton and no Monster': [{ type: 'Men-at-Arms' }],
@@ -999,11 +1008,6 @@ test("the runners of the other battle factors give each creed what the engine's 
     // Shield of the Realm (B-09b; Righteous Defence's ×1.1 before it): a Good realm's defenders of its own province
     // fight at ×1.5
     expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.5 : null);
-    // the Deathless March: `armies.length > 0 && armies.every((a) => a._isSkeletal) && alignment === 'Undead'`
-    for (const theCompanies of [[], [{ _isSkeletal: true }], [{ _isSkeletal: true }, {}], [{ _isSkeletal: false }]])
-      expect(doesARealmsAlignmentHoldABeatenHostOnTheField(a, { theCompanies }), said).toBe(
-        theCompanies.length > 0 && theCompanies.every((c) => c._isSkeletal === true) && a === 'Undead',
-      );
     // Home of the Wild: `(realm === 'Druidic' || commander === 'Druidic') && forest or jungle && a Creature`, then ×1.5
     for (const b of creeds)
       for (const theTerrain of ['forest', 'jungle', 'plain', null])
@@ -1086,8 +1090,6 @@ test("loyal hearts: a Good realm's heroes can't be charmed and stay unpaid; no o
 test("the graves, the undead, war without warning and the risen dead give each creed what the engine's and the page's checks gave before", () => {
   for (const a of [...KC_ALIGNMENTS, null, undefined, '', 'Mercantile'] as const) {
     const said = String(a);
-    // the graves: `owner != null && alignment === 'Undead' ? 0.05 : 0.1`
-    expect(theRateARealmsAlignmentLetsTheGravesOnItsLandRotAt(a) ?? 0.1, said).toBe(a === 'Undead' ? 0.05 : 0.1);
     // personal combat: `isUndead: ch.alignment === 'Undead'`
     expect(isAHeroOfTheAlignmentUndeadInPersonalCombat(a), said).toBe(a === 'Undead');
     // the turn's and the forecast's `['Evil', 'Undead'].includes(alignment)`, the reckoning's and the card's too

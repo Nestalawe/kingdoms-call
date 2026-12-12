@@ -1228,8 +1228,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🐺 ${theLabelOfASideOrTheDefenders(fact.winnerName)}'s Warg Riders run down the broken companies before they can get clear (+${String(fact.runThemDownPct)}% losses to ${theLabelOfASideOrTheDefenders(fact.loserName)}).`;
     case "the winner's corsairs close the sea lanes to the loser":
       return `⛵ ${theLabelOfASide(fact.winnerName)}'s corsairs close the sea lanes — ${theLabelOfASide(fact.loserName)} cannot slip away by water.`;
-    case "the loser's skeletal host stands its ground in a deathless march":
-      return `💀 Deathless March — ${theLabelOfASide(fact.loserName)}'s skeletal host has no fear to exploit: none are cut down in flight, and the dead stand their ground in ${fact.provName}.`;
     case "the loser's dwarven guard hold a shield fort with no road out":
       return `🛡 ${theNameOfTheAbility('shield-fort')} — with no road out, ${theLabelOfASide(fact.loserName)}'s Dwarven Guard lock shields where they stand. None are cut down in flight, and ${fact.provName} remains contested.`;
     case 'the defender has nowhere to retreat':

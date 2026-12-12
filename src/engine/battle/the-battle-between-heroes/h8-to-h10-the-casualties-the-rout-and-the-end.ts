@@ -18,10 +18,7 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import { aForceHoldsTheSeaLanes } from '../../rules/the-registry-of-content-effects.ts';
-import {
-  doesARealmsAlignmentHoldABeatenHostOnTheField,
-  doesARealmsAlignmentLayTerrorAfterItsVictory,
-} from '../../rules/the-registry-of-alignment-abilities.ts';
+import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
 import {
@@ -107,8 +104,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     narrative,
     atkArmies,
     defArmies,
-    theAttackersRealm,
-    theDefendersRealm,
     theBattlesState,
     _tallyLost,
     atkTact,
@@ -356,7 +351,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     );
     return kcRng() < stayChance;
   };
-  let _heldField = false; // the beaten side stays on the field (stay / trapped / Deathless / Shield Fort)
+  let _heldField = false; // the beaten side stays on the field (stay / trapped / Shield Fort)
   // 2026-09-23b: a casualty section with no line at all (the victor's lone unit came through
   // untouched) printed a bare header. Any unit that got no line of its own is reported as surviving
   // — same wording as combatVsNPC. (Each unit writes at most one line in these loops.)
@@ -465,9 +460,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     }
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
-    const _dmDef = doesARealmsAlignmentHoldABeatenHostOnTheField(theDefendersRealm?.alignment, {
-      theCompanies: def.armies,
-    });
     // 2026-09-27 (Toby item 3): the naval split. Evaluated once, ahead of the branch chain, so a
     // mixed column whose hulls can still sail is never filed as "nowhere to retreat". A host that
     // is still the stronger and means to fight on (_wantsToStay) keeps that choice, and a dead
@@ -488,17 +480,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         const _st = seaTrapLine(defSide, def, prov, def.armies);
         if (_st) narrate(narrative, _st);
       }
-      if (_dmDef) {
-        // UNDEAD — Deathless March: the dead do not panic. A trapped all-skeletal force takes no
-        // flight casualties; it simply stands among the living's fear, contesting the ground.
-        narrate(narrative, {
-          kind: "the loser's skeletal host stands its ground in a deathless march",
-          loserName: defSide,
-          provName: prov.name,
-        });
-        prov._battleUnresolved = true;
-        _heldField = true;
-      } else if (_sfDef && def.armies.length > 0) {
+      if (_sfDef && def.armies.length > 0) {
         narrate(narrative, {
           kind: "the loser's dwarven guard hold a shield fort with no road out",
           loserName: defSide,
@@ -667,9 +649,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     }
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
-    const _dmAtk = doesARealmsAlignmentHoldABeatenHostOnTheField(theAttackersRealm?.alignment, {
-      theCompanies: atk.armies,
-    });
     // 2026-09-27 (Toby item 3): the naval split — see the defender's block above for the reasoning.
     // (the winner's force and the winner, handed here once, are read by nothing)
     const _atkStays = atkFriendlyAdj.length > 0 && _wantsToStay(atk.armies, atk);
@@ -687,15 +666,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         const _st = seaTrapLine(atkSide, atk, prov, atk.armies);
         if (_st) narrate(narrative, _st);
       }
-      if (_dmAtk) {
-        narrate(narrative, {
-          kind: "the loser's skeletal host stands its ground in a deathless march",
-          loserName: atkSide,
-          provName: prov.name,
-        });
-        prov._battleUnresolved = true;
-        _heldField = true;
-      } else if (_sfAtk && atk.armies.length > 0) {
+      if (_sfAtk && atk.armies.length > 0) {
         narrate(narrative, {
           kind: "the loser's dwarven guard hold a shield fort with no road out",
           loserName: atkSide,

@@ -21,10 +21,7 @@ import {
 import type { APursuitOfTheBeaten } from '../../rules/the-registry-of-content-effects.ts';
 import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-force-markers.ts';
 import { theBeatenForceMayRetreatByTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
-import {
-  doesARealmsAlignmentHoldABeatenHostOnTheField,
-  doesARealmsAlignmentLayTerrorAfterItsVictory,
-} from '../../rules/the-registry-of-alignment-abilities.ts';
+import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
 import { theVictorsChoiceAfterABattleHeWon } from '../the-victors-choice-after-a-battle-he-won.ts';
@@ -623,10 +620,6 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     // DWARF — Shield Fort: trapped, the Guard hold contested with NO extra flight casualties;
     // with a path open they withdraw in good order (no pin — the old Hold the Line is retired).
     const _sfNPC = _npcSF && armies.some((a) => !a._died);
-    const _liveNPC = armies.filter((a) => !a._died && !a._disbanded);
-    const _dmNPC = doesARealmsAlignmentHoldABeatenHostOnTheField(theAttackersRealm?.alignment, {
-      theCompanies: _liveNPC,
-    });
     // 2026-09-27 (Toby item 3): a beaten force with SHIPS on a coastal shore splits — the fleet
     // makes for friendly water with the hero and all it can lift, the rest falls back overland or
     // holds the ground. Tried before the trapped branch, because a mixed column that cannot carry
@@ -637,14 +630,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       /* handled above — no further retreat or rout */
     } else if (friendlyAdj.length === 0 || infStay) {
       if (_npcSeaTrap) narrate(narrative, _npcSeaTrap);
-      if (_dmNPC && !infStay) {
-        narrate(narrative, {
-          kind: "the loser's skeletal host stands its ground in a deathless march",
-          loserName: atkSide,
-          provName: prov.name,
-        });
-        prov._battleUnresolved = true;
-      } else if (_sfNPC && !infStay) {
+      if (_sfNPC && !infStay) {
         narrate(narrative, {
           kind: "the loser's dwarven guard hold a shield fort with no road out",
           loserName: atkSide,

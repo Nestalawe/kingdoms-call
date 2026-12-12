@@ -52,7 +52,7 @@ import {
 import { kcRng } from '../../rng.ts';
 import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
-  theChanceOfZealARealmsAlignmentGivesASide,
+  theChanceOfZealOfASide,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
@@ -552,23 +552,22 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // Fanaticism: each side's chance of zeal its realm's alignment gives (the alignment abilities' registry, P1-19au1)
   // (The Wyverns' Dread, −15% to the other side's fanaticism, was retired with the unit abilities,
   // 2026-10-11: Terror From Above now bears on the enemy's strongest front unit, in battleFaceSide.)
-  const _atkFanPct = Math.max(
-    0,
-    theChanceOfZealARealmsAlignmentGivesASide(theAttackersRealm?.alignment) +
-      whatARealmsDiscoveriesAddToASidesFanaticism(theAttackersRealm, {
-        theSide: 'atk',
-        theGround: prov.terrain,
-        theForce: atkArmies,
-      }),
+  // (its discoveries' share too, but for an Undead realm's: R-213)
+  const _atkFanPct = theChanceOfZealOfASide(
+    theAttackersRealm?.alignment,
+    whatARealmsDiscoveriesAddToASidesFanaticism(theAttackersRealm, {
+      theSide: 'atk',
+      theGround: prov.terrain,
+      theForce: atkArmies,
+    }),
   ); // fanatic discoveries
-  const _defFanPct = Math.max(
-    0,
-    theChanceOfZealARealmsAlignmentGivesASide(theDefendersRealm?.alignment) +
-      whatARealmsDiscoveriesAddToASidesFanaticism(theDefendersRealm, {
-        theSide: 'def',
-        theGround: prov.terrain,
-        theForce: defArmies,
-      }),
+  const _defFanPct = theChanceOfZealOfASide(
+    theDefendersRealm?.alignment,
+    whatARealmsDiscoveriesAddToASidesFanaticism(theDefendersRealm, {
+      theSide: 'def',
+      theGround: prov.terrain,
+      theForce: defArmies,
+    }),
   );
   // Both sides roll, the attacker first, always (even at 0, and when a fervour wins).
   const atkFanatic = kcRng() < _atkFanPct;

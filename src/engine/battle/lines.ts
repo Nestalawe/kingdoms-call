@@ -138,9 +138,7 @@ export type BattleGrid = BattleGridCells & { units: GridUnit[]; total: number; f
 // alike) it could never be destroyed at all, and in combatVsNPC it was immortal on the winning
 // side. That is why skeletal hosts "hardly ever die". The guard now sits on the QUALITY branches
 // only; skeletons roll for destruction at exactly the same rate as anyone else, and their line says
-// their bones crumble to dust (they leave no grave — see recordBattleGraves). Deathless March (an
-// all-skeletal Undead force is never cut down in FLIGHT) is untouched: that is a rout rule, not an
-// immunity.
+// their bones crumble to dust (they leave no grave — see recordBattleGraves).
 
 // ── BATTLE LINES — ONE source of truth for every battle site (NPC attack, NPC defence, PvP both
 // sides, the stay-or-retreat estimate, and the bots' battle model). 2026-10-11 (Toby): ROWS AND

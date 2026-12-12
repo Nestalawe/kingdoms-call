@@ -17,7 +17,7 @@ import {
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
 import {
-  theChanceOfZealARealmsAlignmentGivesASide,
+  theChanceOfZealOfASide,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentSmitesItsFoeBy,
   theLadderReasonOfASmiting,
@@ -346,15 +346,18 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   }
 
   // Fanaticism check: the attacker's chance of zeal its realm's alignment gives (the alignment abilities' registry,
-  // P1-19au1); a realm's garrison rolls below (R-164), a province's neutral defenders never
+  // P1-19au1), and its discoveries' share but for an Undead realm's (R-213); a realm's garrison rolls below (R-164), a
+  // province's neutral defenders never
   const fanatic =
     kcRng() <
-    theChanceOfZealARealmsAlignmentGivesASide(theAttackersRealm?.alignment) +
+    theChanceOfZealOfASide(
+      theAttackersRealm?.alignment,
       whatARealmsDiscoveriesAddToASidesFanaticism(theAttackersRealm, {
         theSide: 'atk',
         theGround: prov.terrain,
         theForce: armies,
-      }); // fanatic discoveries
+      }),
+    ); // fanatic discoveries
   // Undead skeletal legions never waver under ANY of the realm's commanders — the king's presence
   // merely sharpens it (×1.5 king-led, ×1.3 hero-led). (Evil's savage fury is a whole-force factor since B-09f, below.)
   // (The Druidic mirror, Wild Ferocity — ×1.25 for a host with any Creature — was retired on 2026-10-13
@@ -412,14 +415,13 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // ground no longer doubles it since B-09d). Skeletal fervour needs a commander to stir it, so it fights with none (the
   // maintainers' answer of 8 December 2026); Savage Fury needs none (R-313), below.
   const _garrisonsChanceOfZeal = theRealmOfTheGarrison
-    ? Math.max(
-        0,
-        theChanceOfZealARealmsAlignmentGivesASide(theRealmOfTheGarrison.alignment) +
-          whatARealmsDiscoveriesAddToASidesFanaticism(theRealmOfTheGarrison, {
-            theSide: 'def',
-            theGround: prov.terrain,
-            theForce: defenders,
-          }),
+    ? theChanceOfZealOfASide(
+        theRealmOfTheGarrison.alignment,
+        whatARealmsDiscoveriesAddToASidesFanaticism(theRealmOfTheGarrison, {
+          theSide: 'def',
+          theGround: prov.terrain,
+          theForce: defenders,
+        }),
       )
     : 0;
   const garrisonFanatic = !!theRealmOfTheGarrison && kcRng() < _garrisonsChanceOfZeal;

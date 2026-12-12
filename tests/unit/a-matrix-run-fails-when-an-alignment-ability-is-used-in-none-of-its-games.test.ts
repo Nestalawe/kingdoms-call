@@ -10,6 +10,7 @@ import {
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { scenarioFile, type Scenario } from '../../tools/balance/scenario.ts';
+import { anAbilityInWords } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
 import type { Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
 import {
   ABILITY_USED,
@@ -84,8 +85,7 @@ describe('the ability check', () => {
   test('"cannot act" passes unused; it fails if a game shows it used, or if its rule no longer holds it back', () => {
     const used = aGameUsing([...EVERY_ONE_BUT_THE_LIST, 'zeal-of-an-undead-realm']);
     expect(theAbilitiesTheGamesFailOn([used])).toEqual([
-      // its realm is Human: beyond KD-483's exception
-      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 1 games (of all 1, bot and scripted) its realms played, beyond its known exception (KD-483: an Orcish Undead realm\'s War Chants): it leaves the list',
+      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 1 games (of all 1, bot and scripted) its realms played: it leaves the list',
     ]);
     const itActsNow: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = {
       ...THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
@@ -94,13 +94,13 @@ describe('the ability check', () => {
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)], itActsNow)).toEqual([
       'zeal of an undead realm (of the Undead realms) is listed as "cannot act" (a made-up reason), but its rule no longer holds it back',
     ]);
-    // today's rule holds it back: an Undead realm's zeal is 0%
+    // today's rule holds it back: an Undead realm's zeal is 0%, and its discoveries add none (R-213)
     expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW['zeal-of-an-undead-realm'].stillHolds()).toBe(true);
   });
 
-  test("\"cannot act\"'s known exception (KD-483): an Orcish Undead realm's zeal passes, any other Undead realm's fails", () => {
-    // War Chants (an Orcish heritage) adds its share to the Undead creed's 0%: the one way an Undead realm's host can
-    // fight in zeal, so its use by an Orcish Undead realm is the exception, and by any other race is not
+  test('"cannot act" has no exception since R-213: an Orcish Undead realm\'s zeal fails as any other\'s', () => {
+    // War Chants (an Orcish heritage) no longer adds its share to an Undead realm's 0% (R-213), so its zeal used by an
+    // Orcish Undead realm fails the run as any other's would
     const zeal: AlignmentAbilitySlug = 'zeal-of-an-undead-realm';
     const aGameWhereAnUndeadRealmOf = (race: string, zealous: number): { stats: Stats } => {
       const realms = [...REALMS.filter((r) => r.alignment !== 'Undead'), { realm: 90, alignment: 'Undead', race }];
@@ -112,14 +112,11 @@ describe('the ability check', () => {
       uses[zeal] = { 90: zealous };
       return { stats: theBotsStatisticsOfTheAbilities(realms, uses) };
     };
-    expect(theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2)])).toEqual([]);
     expect(
-      theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2), aGameWhereAnUndeadRealmOf('Elven', 1)]),
+      theAbilitiesTheGamesFailOn([aGameWhereAnUndeadRealmOf('Orcish', 2), aGameWhereAnUndeadRealmOf('Elven', 0)]),
     ).toEqual([
-      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 2 games (of all 2, bot and scripted) its realms played, beyond its known exception (KD-483: an Orcish Undead realm\'s War Chants): it leaves the list',
+      'zeal of an undead realm (of the Undead realms) is listed as "cannot act", but was used in 1 of the 2 games (of all 2, bot and scripted) its realms played: it leaves the list',
     ]);
-    // the exception holds while War Chants is the one share of zeal an Undead realm can hold, and only an Orcish one
-    expect(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW[zeal].knownException.stillTheOnlyWay()).toBe(true);
   });
 
   test('an ability counted by no use, or unused, and not on the list, fails', () => {
@@ -177,7 +174,7 @@ describe("the check's list", () => {
   });
 
   test('"shown by its scenario": each ability the games showed in only one or two games (a maintainer\'s answer of 1 December)', () => {
-    // B-17au: the deathless march (set B's base: 2 of 36 games), and an Undead hero in a duel, which B-17j2's play
+    // B-17au: an Undead hero in a duel (the deathless march went in B-09g), which B-17j2's play
     // left in none of set B's games; and a Good realm's zeal, which R-262 left to a zeal discovery alone; and R-275's
     // refusal of an alliance with an Evil or Undead realm, which the bots never seek (B-09c2 item 8); and a Divine
     // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
@@ -193,7 +190,6 @@ describe("the check's list", () => {
       { key: 'zeal-of-a-divine-realm', scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts' },
       { key: 'zeal-of-a-good-realm', scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts' },
       { key: 'zeal-of-an-evil-realm', scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts' },
-      { key: 'the-deathless-march', scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',
@@ -242,16 +238,16 @@ describe("the check's list", () => {
 
   test('a "shown by its scenario" entry\'s scenario that is missing, or requires another figure, fails', () => {
     const shown = {
-      key: 'the-deathless-march',
-      scenario: 'a-beaten-skeletal-host-with-no-road-out-stands-its-ground',
+      key: 'night-attack',
+      scenario: 'an-evil-king-strikes-a-neighbour-by-night',
     } as const;
-    const own = `${ABILITY_USED}the-deathless-march`;
+    const own = `${ABILITY_USED}night-attack`;
     expect(whatAStandInsScenarioLacks(shown, { requires: [{ figure: own, in: 'every run' }] })).toBeNull();
     expect(whatAStandInsScenarioLacks(shown, undefined)).toBe(
-      'The scenario "a-beaten-skeletal-host-with-no-road-out-stands-its-ground" is to show the deathless march used, but it isn\'t there.',
+      `The scenario "an-evil-king-strikes-a-neighbour-by-night" is to show ${anAbilityInWords('night-attack')} used, but it isn't there.`,
     );
     expect(whatAStandInsScenarioLacks(shown, { requires: [{ figure: 'chases: caught', in: 'every run' }] })).toBe(
-      'The scenario "a-beaten-skeletal-host-with-no-road-out-stands-its-ground" is to show the deathless march used, but doesn\'t require "bots: ability used: the-deathless-march" in every run.',
+      `The scenario "an-evil-king-strikes-a-neighbour-by-night" is to show ${anAbilityInWords('night-attack')} used, but doesn't require "bots: ability used: night-attack" in every run.`,
     );
   });
 
@@ -265,7 +261,7 @@ describe("the check's list", () => {
       'the neutral mercenary discount: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
     );
     expect(lines).toContain(
-      'the deathless march: shown by the scenario "a-beaten-skeletal-host-with-no-road-out-stands-its-ground" in every run, whatever the games show',
+      `${anAbilityInWords('night-attack')}: shown by the scenario "an-evil-king-strikes-a-neighbour-by-night" in every run, whatever the games show`,
     );
     expect(lines.at(-1)).toMatch(/^zeal of an undead realm: cannot act, an Undead realm's zeal is 0%/);
   });

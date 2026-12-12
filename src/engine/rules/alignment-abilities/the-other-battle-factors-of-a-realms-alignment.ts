@@ -2,8 +2,7 @@
 // ground's weakening of an Undead or Evil attacker went in B-09d; Smite the Unholy came, "strength: a realm's alignment
 // smites its foe"; Savage Fury came in B-09f, "strength: a realm's alignment strengthens a side's whole force"): Shield of the
 // Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild (one
-// rounded step of a unit's strength in armStr; the Reign of Fear went in B-09f) and the Deathless March
-// ("fate: a realm's alignment holds a beaten host on the field"), and the Vow of the Banner's ×1.5 ("strength: a sworn
+// rounded step of a unit's strength in armStr; the Reign of Fear went in B-09f; the Deathless March in B-09g), and the Vow of the Banner's ×1.5 ("strength: a sworn
 // commander's vow strengthens his host attacking outside his realm's land", B-09b, handed his vow). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the alignment handed holds. None draws a die.
@@ -124,12 +123,4 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD = {
       : null,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a unit in the wild"]>
->;
-
-/** "fate: a realm's alignment holds a beaten host on the field": a host of skeletons alone (at least one company). */
-export const A_REALMS_ALIGNMENT_HOLDS_A_BEATEN_HOST_ON_THE_FIELD = {
-  'the-deathless-march': (facts) =>
-    facts.theCompanies.length > 0 && facts.theCompanies.every((company) => company._isSkeletal),
-} satisfies Partial<
-  Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['fate']["a realm's alignment holds a beaten host on the field"]>
 >;

@@ -81,6 +81,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theBondForbidsHimToLeadCompanies?: true;
   /** Its bond lets no skill of the hero rise but those it raises, where it does (B-09b: the Vow of the Lore). */
   readonly theBondLetsNoOtherSkillRise?: true;
+  /** Its realm's discoveries add nothing to its chance of zeal, where they add none (R-213: an Undead realm's). */
+  readonly itsDiscoveriesAddNoZeal?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
    *  order the die reads them. */
   readonly theTerrainsItsHomeIsDealtFrom?: readonly ('plain' | 'forest' | 'mountain' | 'desert' | 'jungle')[];
@@ -328,10 +330,12 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Evil — zeal {N}' },
     },
   },
-  // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll"
+  // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll". Its
+  // discoveries add none either (R-213: War Chants gives an Undead realm nothing)
   'zeal-of-an-undead-realm': {
     howItIsUsed: 'always on',
     alignment: 'Undead',
+    itsDiscoveriesAddNoZeal: true,
     theNumbers: {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
     },
@@ -659,13 +663,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Undead realm's Deathless March: a beaten host of skeletons alone, with no line of retreat, stands and holds the
-  // field, and takes no flight losses (P1-19au2). The books state no number for it
-  'the-deathless-march': {
-    howItIsUsed: 'always on',
-    alignment: 'Undead',
-    theNumbers: {},
-  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {
@@ -738,19 +735,6 @@ export const ALIGNMENT_ABILITIES = {
   // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies until the province changes
   // hands (src/engine/battle/evil-terror.ts; its figures are on plain values, which the report reads too)
   terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
-  // an Undead realm's battlefield graves rot more slowly on its own land: the share of them that rots each turn (any
-  // other land's: 10%, the turn's own; the discoveries may keep them longer: Embalmers) (P1-19ax2)
-  'graves-keep-on-undead-land': {
-    howItIsUsed: 'always on',
-    alignment: 'Undead',
-    theNumbers: {
-      theShareOfTheGravesThatRotEachTurn: {
-        value: 5,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Battlefield graves in your provinces decay at {N} per turn instead of 10%',
-      },
-    },
-  },
   // an Evil or an Undead realm's declaration of war on a realm it has met stands from the turn's first phase, with no
   // warning (P1-19ax2). Read in src/engine/rules-on-plain-values/, which the player portal shares (the forecast of a
   // march). The books state no number for it

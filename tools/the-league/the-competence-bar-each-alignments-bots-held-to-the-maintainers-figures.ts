@@ -73,7 +73,6 @@ export const THE_BATTLE_TIME_ABILITIES = [
   'divine-grace',
   'savage-fury',
   'terror',
-  'the-deathless-march',
 ] as const satisfies readonly AlignmentAbilitySlug[];
 /** The set-up abilities: counted as used when the world is made with them. */
 export const THE_SET_UP_ABILITIES: readonly AlignmentAbilitySlug[] = THE_ABILITY_KEYS.filter(
@@ -101,8 +100,6 @@ export type AFigureTodaysBotsMiss = (
 export const THE_FIGURES_TODAYS_BOTS_MISS: readonly AFigureTodaysBotsMiss[] = [
   { ability: 'perform-rite', mode: 'normal', row: 'KD-587' },
   { ability: 'perform-rite', mode: 'hostile', row: 'KD-587' },
-  { ability: 'the-deathless-march', mode: 'normal', row: 'KD-588' },
-  { ability: 'the-deathless-march', mode: 'hostile', row: 'KD-588' },
 ];
 
 /** A gap's judgement against the margin: it fails only when its whole range at the bar's level lies beyond. */

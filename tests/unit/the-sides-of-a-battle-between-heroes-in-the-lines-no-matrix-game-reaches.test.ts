@@ -362,6 +362,36 @@ describe.each([false, true])(
 );
 
 describe.each([false, true])(
+  "an attacker's War Chants, both commanders slain before it: %s (R-213, B-09g)",
+  (slain) => {
+    test.each([
+      ['Evil', true],
+      ['Undead', false],
+    ] as const)('the attacker %s, holding War Chants, every die at 0.1: seized %s', (creed, seized) => {
+      // War Chants (ro07) adds 15% to its realm's side when it attacks. Evil's creed gives no zeal of its own (0%), so
+      // its whole chance is 15% and a die of 0.1 seizes it; an Undead realm never rolls zeal, whatever its discoveries
+      // add (R-213). The defender, Good, has 0%.
+      const shown = aBattle(
+        { atk: companies(2, 'Average'), def: companies(2, 'Average') },
+        slain,
+        (G) => {
+          const realms = (G as unknown as { players: { alignment?: string; discoveries?: { id: string }[] }[] })
+            .players;
+          realms.forEach((realm, i) => {
+            realm.alignment = i === 0 ? creed : 'Good';
+            realm.discoveries = i === 0 ? [{ id: 'ro07' }] : [];
+          });
+        },
+        () => 0.1,
+      );
+      expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual(
+        seized ? [`${sideOf(shown.atk, slain)}'s forces fight with fanatical zeal! (+30% attacking strength)`] : [],
+      );
+    });
+  },
+);
+
+describe.each([false, true])(
   "each side's chance of zeal is its own realm's creed's, both commanders slain before it: %s (plan P1-19au1)",
   (slain) => {
     test.each([

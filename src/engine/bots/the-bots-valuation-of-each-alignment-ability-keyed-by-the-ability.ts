@@ -135,7 +135,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
   'home-of-the-wild': NOT_VALUED_YET,
-  'the-deathless-march': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'creatures-follow-without-a-druid': {
     how: 'chosen by a pass of the plan',
@@ -159,7 +158,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a stronger lean against its rival",
   },
   terror: NOT_VALUED_YET,
-  'graves-keep-on-undead-land': THE_TURN_APPLIES_IT,
   'war-without-warning-of-an-evil-realm': {
     how: 'chosen by a pass of the plan',
     thePass: 'botWarAssess (war.ts): a lower bar to declare war, by doesAnAlignmentDeclareWarWithoutWarning',

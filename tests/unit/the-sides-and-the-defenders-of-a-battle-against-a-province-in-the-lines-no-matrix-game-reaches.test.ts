@@ -456,7 +456,7 @@ describe("a battle against a province's defenders, in the lines no game reaches 
 // or the province's own defenders): consecrated ground's −15% to an Undead or Evil attacker (gone since B-09d: no line, no
 // factor), Shield of the Realm (Righteous Defence before B-09b), Home of
 // the Wild (the realm's or only the commander's creed), the Reign of Fear (gone since B-09f: no line, no step) and the
-// Deathless March. Each is read in the
+// Deathless March (gone since B-09g: a beaten host of skeletons alone has nowhere to retreat, as any other). Each is read in the
 // battle's lines (its own line, and its factor in the strength ladder), none hangs on a die, and each is shown not to
 // act for a creed that doesn't hold it. They pass on the row's base as on the row.
 /** The realms' creeds and what else the staging sets on them (each realm's discoveries none). */
@@ -616,10 +616,10 @@ describe.each(['def', 'defenders'] as const)(
     );
 
     test.each([
-      ['Undead', true],
+      ['Undead', false],
       ['Neutral', false],
     ] as const)(
-      "a %s attacker's host of skeletons alone, beaten with no road out: the Deathless March %s",
+      "a %s attacker's host of skeletons alone, beaten with no road out: the Deathless March %s (B-09g: it went), it has nowhere to retreat",
       (creed, deathless) => {
         vi.spyOn(retreats, 'retreatOptions').mockReturnValue([]);
         // the beaten keep every company: the march has someone to make it
@@ -636,16 +636,17 @@ describe.each(['def', 'defenders'] as const)(
           theRealms(G, { alignment: creed }, { alignment: 'Neutral' });
         });
         expect(aLineHolds(shown.words, '💀 Deathless March —')).toBe(deathless);
+        expect(aLineHolds(shown.words, 'nowhere to retreat')).toBe(true);
       },
     );
   },
 );
 
 test.each([
-  ['Undead', true],
+  ['Undead', false],
   ['Neutral', false],
 ] as const)(
-  "a battle between heroes: a %s defender's host of skeletons alone, beaten with no road out: the Deathless March %s (plan P1-19au2)",
+  "a battle between heroes: a %s defender's host of skeletons alone, beaten with no road out: the Deathless March %s (B-09g: it went), it has nowhere to retreat",
   (creed, deathless) => {
     vi.spyOn(retreats, 'retreatOptions').mockReturnValue([]);
     vi.spyOn(fates, 'rollUnitFates').mockImplementation((force) => ({
@@ -664,6 +665,7 @@ test.each([
       },
     );
     expect(aLineHolds(shown.words, '💀 Deathless March —')).toBe(deathless);
+    expect(aLineHolds(shown.words, 'nowhere to retreat')).toBe(true);
   },
 );
 

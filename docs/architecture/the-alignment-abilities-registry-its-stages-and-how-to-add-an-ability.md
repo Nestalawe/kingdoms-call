@@ -65,7 +65,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
-| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it |
+| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
 | **a realm's alignment stirs a side's fervour** | skeletal fervour (Undead: ×1.5 under the king, ×1.3 under another) | whether zeal seized the side, its king, its force; the strongest of 1, zeal's ×1.3 (the Divine row's) and each fervour that stirs, and the abilities that stirred (the lines name them) |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
@@ -80,7 +80,6 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
 | `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
 | `strength`: **a realm's alignment strengthens a side's whole force** | Evil's Savage Fury and Dominion of the Pits (B-09f) | both battles, each side, a garrison too (R-313): each factor, among its whole-force factors; the ladder names each |
-| `fate`: **a realm's alignment holds a beaten host on the field** | Undead's Deathless March | the three routs (each its own companies), first in each chain |
 
 **Prices and the scholars** (P1-19av1, `alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts`):
 
@@ -133,7 +132,6 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `turnEnd`: **a realm's alignment keeps the graves on its land** | Undead's slow graves | 7e of the new turn, for a province a realm holds, before the discoveries keep them; `5 / 100` (exactly 0.05), or null for the turn's 0.1 |
 | `aHerosStanding`: **a hero's own alignment makes him undead** | an Undead hero | personal combat's combatant of a hero; his own alignment |
 
 **Loyal hearts** (B-09b, `alignment-abilities/loyal-hearts-a-good-realms-heroes-cant-be-charmed-and-never-desert-unpaid.ts`; one
@@ -248,7 +246,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (29) and not valued yet (20: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (28) and not valued yet (19: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is `theFervourOfASide` (skeletal
   fervour's row), times Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a

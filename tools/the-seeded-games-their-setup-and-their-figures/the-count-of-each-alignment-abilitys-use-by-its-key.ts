@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 75 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -446,10 +446,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: 'not countable yet',
     why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
   },
-  'the-deathless-march': {
-    by: "a line's kind",
-    lines: [{ kind: "the loser's skeletal host stands its ground in a deathless march", realm: 'each realm it names' }],
-  },
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
@@ -494,11 +490,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
         realm: 'the realm whose Terror it is',
       },
     ],
-  },
-  'graves-keep-on-undead-land': {
-    by: 'the state',
-    uses: (turn, realm) =>
-      (turn.after.world?.provinces ?? []).filter((p) => p.owner === realm && (p.battleGraves?.length ?? 0) > 0).length,
   },
   'war-without-warning-of-an-evil-realm': byAFact('an Evil or Undead realm declares war without warning', (fact) => [
     fact.declarer.seat,

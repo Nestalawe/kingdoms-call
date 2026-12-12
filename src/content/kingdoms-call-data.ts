@@ -13336,7 +13336,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'War Chants',
     category: 'Orcish Heritage',
     race: 'Orcish',
-    desc: 'Your forces are 15% more likely to be seized by fanatical zeal in battle when attacking.',
+    desc: "Your forces are 15% more likely to be seized by fanatical zeal in battle when attacking. An Undead realm's never are: the dead know no zeal.",
     effect: { kind: 'fanatic', pct: 0.15, side: 'atk' },
   },
   {

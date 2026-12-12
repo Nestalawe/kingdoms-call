@@ -1008,11 +1008,6 @@ export type TheFactOfOneOfABattlesSentences =
       loserName: ASideOfABattle;
     }
   | {
-      kind: "the loser's skeletal host stands its ground in a deathless march";
-      loserName: ASideOfABattle;
-      provName: string;
-    }
-  | {
       kind: "the loser's dwarven guard hold a shield fort with no road out";
       loserName: ASideOfABattle;
       provName: string;
@@ -1639,7 +1634,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the loser's dwarven guard leave the warg riders no broken backs": "the fight's",
   "the winner's warg riders run down the broken companies": "the fight's",
   "the winner's corsairs close the sea lanes to the loser": "the fight's",
-  "the loser's skeletal host stands its ground in a deathless march": "the fight's",
   "the loser's dwarven guard hold a shield fort with no road out": "the fight's",
   'the defender has nowhere to retreat': "the fight's",
   "the loser's force is destroyed to the last": "the fight's",
@@ -1881,7 +1875,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the loser's dwarven guard leave the warg riders no broken backs": 'k',
   "the winner's warg riders run down the broken companies": 'k',
   "the winner's corsairs close the sea lanes to the loser": 'k',
-  "the loser's skeletal host stands its ground in a deathless march": 'k',
   "the loser's dwarven guard hold a shield fort with no road out": 'k',
   'the defender has nowhere to retreat': 'k',
   "the loser's force is destroyed to the last": 'd',

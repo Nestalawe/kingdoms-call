@@ -85,7 +85,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 75 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 73 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
@@ -171,10 +171,6 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     stands in for the discount in the ability check (below) until KD-528;
   - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
     on an enemy hero who accepts; the duel's line precedes any die;
-  - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 20
-    Green skeletal Shieldwall Levies, on plain, no ground of his realm's beside him, no discovery on either side,
-    is attacked by 20 Elite Men-at-Arms. Each beaten skeletal company rolls to die, at most 60%, so all 20 fall at
-    most 0.6^20 a run. Required: the deathless march, in every run;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
     `an-orcish-evil-realm-…` alike, 64 at 15%;
@@ -230,9 +226,8 @@ BOT-S3): after the games, a run fails if an alignment ability is used in none of
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
 for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
-the maintainer's line is its reason, and the check fails if the number changes; its one known exception, KD-483's
-War Chants, passes the zeal of Orcish Undead realms, while War Chants is the only share of zeal an Undead realm can
-hold, until KD-483 is fixed: a maintainer's answer of 1 December). One of these seen used in a game
+the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
+discoveries add none, R-213). One of these seen used in a game
 fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their six
 entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
 mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.

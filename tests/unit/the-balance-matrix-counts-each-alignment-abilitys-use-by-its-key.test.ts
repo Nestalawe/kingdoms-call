@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 72 of the 75 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(75);
+  test('one battle factor is not countable yet and two are stand-ins: 70 of the 73 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(73);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -160,7 +160,6 @@ describe('the map', () => {
         "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
         "a hero's companions tend him as he rests: its actor",
       ],
-      'the-deathless-march': ["the loser's skeletal host stands its ground in a deathless march: each realm it names"],
       'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
@@ -501,14 +500,6 @@ describe('each kind of rule', () => {
     expect(theUsesOf('an-undead-hero-is-undead-in-personal-combat', aTurn({ lines: [duel] })), 'realm 1').toEqual({
       1: 1,
     });
-  });
-  test('the state: the graves kept on Undead land (a broken alliance went to war for no creed after B-09f)', () => {
-    const before = WORLD;
-    const after = {
-      ...WORLD,
-      world: { provinces: [{ owner: 2, battleGraves: [{}] }, { owner: 2, battleGraves: [] }, { owner: 1 }] },
-    };
-    expect(theUsesOf('graves-keep-on-undead-land', aTurn({ before, after })), 'one province').toEqual({ 2: 1 });
   });
   test('the state (R-276): each ally whose sight a realm shares as the turn ends, of a realm both are at war with and have met', () => {
     const met = (...r: number[]) => ({ _encountered: r });

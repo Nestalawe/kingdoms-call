@@ -31,7 +31,7 @@ import {
 import { CARRYON_DEATH_STEP } from '../../src/engine/battle/the-death-chances-a-battle-carried-on-round-after-round-scales-by.ts';
 import { RECKONING_MIN_TURN, TITLES_PUBLIC_FROM_TURN } from '../../src/engine/titles/perks.ts';
 import { readPage, sitePath } from '../lib/boot.ts';
-import { compactOf, compactPage, initializersOf, pageScripts, pageStrings, pageText } from '../lib/source.ts';
+import { compactPage, initializersOf, pageScripts, pageStrings, pageText } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
@@ -239,26 +239,16 @@ describe('the rulebooks after the review: each sentence says what the game does'
     expect(RW).toContain('Every home province holds a Weak lair');
   });
 
-  // The turn's own rate, and 5% under an Undead realm: its row's 5 / 100 (since P1-19ax2 the Undead rate is a row of
-  // the alignment abilities' family, read through the registry's runner).
+  // The turn's own rate on every realm's land: an Undead realm's graves rot as fast as any since B-09g (its slower rate,
+  // a row of the alignment abilities' family, went).
   test(
-    'graves crumble 10% a turn (5% under an Undead realm), as the rulebook says',
+    "graves crumble 10% a turn on every realm's land, as the rulebook says",
     timeLimitForTheWork({ everyFileReads: 1 }),
     () => {
-      expect(compactPage(GM), "the turn's own rate").toMatch(
-        /LetsTheGravesOnItsLandRotAt\(G\.players\[p\.owner\]\?\.alignment\)\?\?0\.1:0\.1;/,
-      );
-      expect(
-        compactOf('content/alignment-abilities-their-keys-names-numbers-and-words.ts'),
-        "the Undead row's 5",
-      ).toMatch(
-        /'graves-keep-on-undead-land':\{howItIsUsed:'always on',alignment:'Undead',theNumbers:\{theShareOfTheGravesThatRotEachTurn:\{value:5,/,
-      );
-      expect(
-        compactOf('engine/rules/alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts'),
-        'the row read as a share',
-      ).toMatch(/\['graves-keep-on-undead-land'\]\.theNumbers\.theShareOfTheGravesThatRotEachTurn\.value\/100\}/);
+      expect(compactPage(GM), "the turn's own rate").toMatch(/decay=0\.1;/);
+      expect(compactPage(GM), "no rate of a realm's alignment").not.toMatch(/LetsTheGravesOnItsLandRotAt/);
       expect(RW).toContain('grave has a 10% chance a turn to crumble');
+      expect(RW).not.toContain('5% in a province an Undead realm holds');
     },
   );
 

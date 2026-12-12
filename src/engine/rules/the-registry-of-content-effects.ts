@@ -1436,11 +1436,6 @@ export interface AUnitAsTheWildWeighsIt {
   readonly theTerrain: string | null | undefined;
 }
 
-/** A beaten host's companies, as its realm's alignment weighs whether it holds the field (both battles' routs). */
-export interface ABeatenHostsCompanies {
-  readonly theCompanies: readonly { readonly _isSkeletal?: boolean | undefined }[];
-}
-
 /** A company as the Victor's Choice weighs it (B-09b): its quality before the battle's fate (a beaten company's before
  *  its drop, a fallen one's as it fell), its recruit price, and whether it would need room in the victor's beast
  *  command to join him. */
@@ -2359,9 +2354,6 @@ export interface TheStagesOfEachHookPoint {
     readonly 'a hull is sunk before the battle': (facts: AUnitAndTheEnemyHullsAfloat) => number | null;
     /** Whether a beaten force holds, never routing (shieldFortHolds, before the rout). */
     readonly 'the beaten force holds': (facts: ABeatenForceAndItsFrontLine) => boolean;
-    /** Whether a beaten host's realm's alignment holds it on the field, with no flight losses (both battles' routs,
-     *  first of each chain; the alignment abilities' registry, P1-19au2). */
-    readonly "a realm's alignment holds a beaten host on the field": (facts: ABeatenHostsCompanies) => boolean;
     /** Whether a gift of a winning realm's race flags the province it won a battle in (both battles, on the win; the
      *  turn's end reads the flag: the race gifts' registry, B-06ae). */
     readonly "a race's gift flags a province its realm wins a battle in": (
@@ -2702,10 +2694,6 @@ export interface TheStagesOfEachHookPoint {
     /** The rate the graves of a province a realm holds rot at under a discovery it holds, or nothing (its row writes
      *  none: the ground's own); the runner keeps the lowest (the new turn's graves, which roll each). */
     readonly "a realm's discoveries keep the graves": (theEffect: TheEffectOfADiscovery) => number | null;
-    /** The share of the battlefield graves on a realm's land that rots each turn, an ability of its alignment gives; the
-     *  runner gives the first's, or nothing (7e of the new turn, before the discoveries keep them: the alignment
-     *  abilities' registry, P1-19ax2). */
-    readonly "a realm's alignment keeps the graves on its land": () => number;
     /** Whether an ability of the alignment of the realm an unpaid hero serves (R-260) keeps him from deserting when his
      *  wage goes unpaid; the runner asks whether any does (Early Winter, before his die: the alignment abilities'
      *  registry, B-09b item 12). */
