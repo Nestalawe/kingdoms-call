@@ -136,8 +136,20 @@ describe("botSignaturePre: an Evil realm's hero with nothing better to do spread
 describe('botSignaturePre: an Undead king binds the bones when he can pay for every skeletal company with him and still meet the wages (B-09g, R-329)', () => {
   /** The king of the creed given in Ashford, leading the skeletal companies of the grades given, with a ledger of the
    *  budget and wages given: his order, and the budget left. */
-  const theOrderOf = (creed: string, grades: string[], { budget = 50, upkeep = 0, king = true } = {}) => {
+  const theOrderOf = (
+    creed: string,
+    grades: string[],
+    { budget = 50, upkeep = 0, king = true, garrison = [] as string[] } = {},
+  ) => {
     const { G, king: theKing, ashford } = aKingdom(creed);
+    Object.assign(ashford, {
+      garrisonArmies: garrison.map((quality) => ({
+        type: 'Shieldwall Levies',
+        quality,
+        race: 'Undead',
+        _isSkeletal: true,
+      })),
+    });
     Object.assign(theKing, {
       isKing: king,
       armies: grades.map((quality) => ({ type: 'Shieldwall Levies', quality, race: 'Undead', _isSkeletal: true })),
@@ -158,6 +170,12 @@ describe('botSignaturePre: an Undead king binds the bones when he can pay for ev
       theOrderOf('Undead', ['Average'], { budget: 10, upkeep: 9 }),
       theOrderOf('Undead', ['Average'], { king: false }),
     ]).toEqual(['none 50', 'none 50', 'none 5', 'none 10', 'none 50']);
+  });
+  test('the skeletons in the garrison of the province he holds count too, as the turn raises them (R-327)', () => {
+    expect([
+      theOrderOf('Undead', [], { garrison: ['Average', 'Average'] }),
+      theOrderOf('Undead', ['Average'], { garrison: ['Average', 'Average'], budget: 5 }),
+    ]).toEqual(['bind_bones 46', 'none 5']);
   });
 });
 

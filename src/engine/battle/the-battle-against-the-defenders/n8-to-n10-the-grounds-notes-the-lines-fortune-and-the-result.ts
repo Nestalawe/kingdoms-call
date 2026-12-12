@@ -378,7 +378,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     ); // fanatic discoveries
   // (An Undead host's skeletal companies fight at the dead fear nothing's factor, each in its row above, since B-09g;
   // Evil's savage fury is a whole-force factor since B-09f, below. The Druidic mirror, Wild Ferocity — ×1.25 for a
-  // host with any Creature — was retired on 2026-10-13 (Toby, Creatures and Monsters I): the Druidic crown keeps its
+  // host with any Creature — was retired on 2026-10-13 (a maintainer, Creatures and Monsters I): the Druidic crown keeps its
   // waiver, Home of the Wild and mastery.)
   const fanMult = theFactorZealLiftsASideBy(fanatic);
   // EVIL — Savage Fury (B-09f, R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment

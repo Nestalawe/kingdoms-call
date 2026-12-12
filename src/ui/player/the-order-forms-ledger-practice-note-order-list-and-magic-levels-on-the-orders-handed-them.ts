@@ -21,6 +21,7 @@ import {
   theAlignmentARealmReadsAs,
   theAlignmentOrdersByTheNameTheFormWrites,
   theChanceAHeroPractisingAloneRaisesHisSkill,
+  theCompaniesBindTheBonesRaises,
   theHostLeadersCut,
   theLevelAHerosSkillCountsAt,
   theNameTheFormWritesOfTheAlignmentOrder,
@@ -629,6 +630,27 @@ export function theTreasuryLedgerOnTheseOrders(
           cats.other.n++;
         } else if (act === 'Proclaim Crusade') {
           cats.other.g += P.crusade ?? 0; // its price as the turn takes it (B-09d, R-287)
+          cats.other.n++;
+        } else if (act === 'Bind the Bones') {
+          // 2g for each skeletal company with the king that can rise, strongest first while the treasury lasts: his
+          // host, the garrison of a province his realm holds and his realm's other heroes' hosts there (the report's
+          // heroes are his realm's), where the order form says each will stand (B-09g, R-327; the companies as the turn begins: R-134's limit)
+          const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);
+          const pd = loc ? theOrderDataOfAProvince(rep, loc.id) : null;
+          const theOthers = theHeroesAsTheirGuardReadsThem.filter(
+            (x): x is AHeroAsTheOrderFormReadsHim =>
+              x != null &&
+              x.alive !== false &&
+              x.id !== c.id &&
+              loc != null &&
+              whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, ph)?.id === loc.id,
+          );
+          const theCompanies = [
+            ...(c.armies ?? []),
+            ...(loc != null && theOwnedProvinces.has(loc.id) ? (pd?.garrisonArmies ?? []) : []),
+            ...theOthers.flatMap((x) => x.armies ?? []),
+          ].map((a) => ({ type: a.type, quality: a.quality ?? 'Average', isItSkeletal: !!a.skeletal }));
+          cats.other.g += theCompaniesBindTheBonesRaises(theCompanies, rep.kingdom?.gold ?? 0).thePrice;
           cats.other.n++;
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);

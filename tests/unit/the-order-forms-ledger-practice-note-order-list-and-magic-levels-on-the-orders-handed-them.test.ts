@@ -152,6 +152,18 @@ describe('the treasury ledger, on the orders handed in', () => {
       50, 33, 17, 12, 5, 3, 15, 6,
     ]);
   });
+  test("an Undead king's Bind the Bones: 2g for each skeletal company with him that can rise, his host's, the garrison's of a province his realm holds and his heroes' there (R-327)", () => {
+    const report = aReport({ king: true });
+    Object.assign(report.kingdom, { alignment: 'Undead' });
+    const bones = (quality: string) => ({ type: 'Shieldwall Levies', quality, skeletal: true });
+    Object.assign(report.provinceOrderData[1], { garrisonArmies: [bones('Veteran'), bones('Elite')] });
+    const [aldo, brin] = report.characters;
+    Object.assign(aldo ?? {}, { armies: [bones('Average'), bones('Crack')] });
+    Object.assign(brin ?? {}, { armies: [bones('Green'), { type: 'Spearmen', quality: 'Average' }] });
+    const L = theTreasuryLedgerOnTheseOrders(report, ordersOf({ 1: [{ action: 'Bind the Bones' }] }));
+    // the Average, the garrison's Veteran and Brin's Green rise; the Crack, the Elite and the living Spearmen don't
+    expect(L.cats.other).toEqual({ g: 6, n: 1, wage: 0 });
+  });
   test('a Thunderbird mustered to a comrade who is no Druid pays its full wage there, at its recruiter’s half price', () => {
     const toBrin = recruit('Spearmen|2,Thunderbirds,to:2');
     const L = theTreasuryLedgerOnTheseOrders(aReport(), ordersOf({ 1: [toBrin] }));

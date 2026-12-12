@@ -5,8 +5,9 @@
 - **Source:** Question 280 (B-09g's plan, 12 December 2026): do the computer realms use Bind the Bones? Answer: yes, as they should use every ability human players use.
 - **Enforced by:** [`the-bots-creed-orders-hand-overs-and-bless-ask-the-alignment-abilities-rows-for-the-realms-creed`](../../tests/unit/the-bots-creed-orders-hand-overs-and-bless-ask-the-alignment-abilities-rows-for-the-realms-creed.test.ts)
 
-A computer Undead king gives Bind the Bones, once a turn, when skeletal companies below Crack stand with him (his host
-and his realm's other heroes' hosts in his province) and his treasury can pay for every one of them and still meet the
+A computer Undead king gives Bind the Bones, once a turn, when skeletal companies below Crack stand with him (his host,
+the garrison of his province if his realm holds it, and his realm's other heroes' hosts there: the companies the
+turn raises, R-327) and his treasury can pay for every one of them and still meet the
 next wages.
 
 The builder's simple rule, for a maintainer to confirm: the king binds only when he can pay for all of them; with gold
