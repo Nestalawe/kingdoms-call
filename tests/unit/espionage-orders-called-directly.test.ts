@@ -1131,6 +1131,28 @@ describe('Assassinate, called directly', () => {
     });
     expect([m.alive, there['_terrorStacks'], there['_terrorisedBy']]).toEqual([false, 1, 0]);
   });
+  test.each([
+    [1, 'another Evil realm holds it: the stack falls (R-321)', [false, 1, 0]],
+    [0, "the slayer's own realm holds it: no stack (R-317)", [false, undefined, undefined]],
+  ])(
+    "an Evil realm's assassin slays a hero of another Evil realm where realm %i holds the province: %s",
+    (holder, _what, want) => {
+      const b = fresh();
+      realm(b, 0)['alignment'] = 'Evil';
+      realm(b, 1)['alignment'] = 'Evil';
+      const m = rival(b);
+      const h = at(b, { spy: 9 });
+      const there = must(
+        b.G.world.provinces.find((p) => p.id === m.location),
+        'the province where the mark stands',
+      );
+      there.owner = holder;
+      rolls([79], () => {
+        play(b, h, o('assassinate', m.id));
+      });
+      expect([m.alive, there['_terrorStacks'], there['_terrorisedBy']]).toEqual(want);
+    },
+  );
   test('a roll of 80 misses Spy 9 (79%)', () => {
     const b = fresh();
     const m = rival(b);

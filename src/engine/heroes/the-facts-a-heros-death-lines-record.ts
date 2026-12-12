@@ -155,7 +155,7 @@ export type TheFactOfAHerosDeathsLine =
   | { kind: "a fallen hero's possessions are lost with no heir"; heroName: string }
   | { kind: 'a fallen Divine monarch will rise again on holy ground'; heroName: string }
   | { kind: 'a fallen Divine monarch has no holy ground to return to'; heroName: string }
-  /** B-09f (R-308): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the realm's seat
+  /** B-09f (R-308, R-321): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the realm's seat
    *  and name (the count reads the seat). */
   | {
       kind: "an Evil realm's Terror falls where its hero slays a hero";
