@@ -3,12 +3,12 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (nine: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
-// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b) have no row: the turn
+// The removed orders (Awaken the Wild and Call from the Pit, 2026-10-12; Call to Arms, B-09b; Harvest the Field, B-09g) have no row: the turn
 // keeps their refusal. The
 // player page reads the orders' names, alignments and king's marks through src/engine/rules-on-plain-values/the-
 // alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts (P1-11d7), as the resolvers' checks do. The
@@ -873,24 +873,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  'harvest-the-field': {
-    howItIsUsed: "a hero's order",
-    alignment: 'Undead',
-    key: 'harvest_field',
-    name: 'Harvest the Field',
-    theOtherNamesTheTurnReads: [],
-    theNumbers: {
-      // the carters' price, less with the realm's discoveries (Corpse-Carters), never below nothing
-      thePrice: {
-        value: 2,
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'as a Skeletal unit for {N}g',
-        inTheIntrosTable: 'from a grave for {N} gold',
-        inTheReportsSummary: 'as a Skeletal unit for {N}g',
-        inTheJoinForm: 'raises a grave as a soldier for {N}g',
-      },
-    },
-  },
   'perform-rite': {
     howItIsUsed: "a hero's order",
     alignment: 'Pagan',
@@ -1220,7 +1202,6 @@ type AlignmentOrderSlug = {
 export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
   broker: ALIGNMENT_ABILITIES.broker,
-  'harvest-the-field': ALIGNMENT_ABILITIES['harvest-the-field'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
@@ -1258,7 +1239,7 @@ export const THE_NAME_OF_EACH_VOW = {
   lore: 'Vow of the Lore',
 } as const satisfies Readonly<Record<AVow, string>>;
 
-/** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Harvest the Field, Skeletal
+/** The race the risen dead are made as (P1-19bb2): each unit raised from the fallen (Skeletal
  *  Armies, Raise Wraiths, Death's Dominion, the Iron Throne's rises) and an Undead king's skeletal company is of this
  *  race, and the one test of an undead company that Control Undead and the Holy Symbol both ask reads it (R-197),
  *  among a hero's forces and in a battle. A unit's race, not an alignment: the word is the Undead creed's name, but

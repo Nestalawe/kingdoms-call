@@ -1,5 +1,6 @@
 // The recruit, hire and realm's works orders' cases (plan P1-08j3): Recruit Armies, Hire Hero, the orders of a realm's
-// creed (Consecrate, Broker, Harvest the Field, and the removed Awaken the Wild, Call from the Pit and Call to Arms) and
+// creed (Consecrate, Broker, and the removed Awaken the Wild, Call from the Pit and Call to Arms; Harvest the Field's
+// refusal is order-dispatch-cases.ts's) and
 // three masteries (Awaken Grove, Wild Calling, Grand Design), staged on the middle of a bot world
 // (either board: lib/the-board-a-case-is-staged-on-either-way.ts), each with what must be true after it in game terms.
 // scenario/recruit-hire-and-realm-works-orders-in-a-whole-turn.test.ts plays each through a whole turn (resolveTurn);
@@ -1513,110 +1514,6 @@ export const REMOVED_WILD_AND_PIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = 
   },
 ];
 
-/** A grave in `p` of a company of `type` and `quality`. */
-const graves = (p: Province, ...gs: [string, string, string][]) => {
-  p['battleGraves'] = gs.map(([type, quality, unitName]) => ({ type, quality, race: 'Human', unitName, turn: 1 }));
-};
-export const HARVEST_FIELD_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
-  {
-    name: 'Harvest the Field: an Undead realm’s carters raise the best of the dead, for 2g, no magic needed',
-    stage(b) {
-      creed(b, 'Undead');
-      holds(b, b.X);
-      graves(b.X, ['Men-at-Arms', 'Veteran', 'the Old Guard']);
-      return { hero: at(b, { skills: skilled({ necromancy: 1 }) }), here: b.X, orders: plan(order('harvest_field')) };
-    },
-    check(o, { hero: h, here }) {
-      const raised = char(o, h).armies.map((a) => [a.unitName, a.quality, a.race, a['_isSkeletal']]);
-      return {
-        got: {
-          raised,
-          graves: (province(o, here)['battleGraves'] as unknown[]).length,
-          told: says(
-            o,
-            `💀 Harvest the Field — ${h.name}'s carters work the graves of ${here.name}: the Old Guard (Skeletal) (Veteran) rises to serve, no magic required. (2g; upkeep 1g/turn.)`,
-          ),
-          warned: says(o, 'will crumble to dust'),
-        },
-        want: {
-          raised: [['the Old Guard (Skeletal)', 'Veteran', 'Undead', true]],
-          graves: 0,
-          told: true,
-          warned: false,
-        },
-      };
-    },
-  },
-  {
-    name: 'Harvest the Field: a raiser with no Necromancy is warned at once',
-    stage(b) {
-      creed(b, 'Undead');
-      holds(b, b.X);
-      graves(b.X, ['Men-at-Arms', 'Average', 'the Old Guard']);
-      return { hero: at(b), here: b.X, orders: plan(order('harvest_field')) };
-    },
-    check(o, { here }) {
-      return {
-        got: {
-          graves: (province(o, here)['battleGraves'] as unknown[]).length,
-          warned: says(
-            o,
-            'has no Necromancy of their own — the Old Guard (Skeletal) will crumble to dust at the end of this turn',
-          ),
-        },
-        want: { graves: 0, warned: true },
-      };
-    },
-  },
-  {
-    name: 'Harvest the Field: only an Undead realm keeps corpse-carters',
-    stage(b) {
-      holds(b, b.X);
-      graves(b.X, ['Men-at-Arms', 'Average', 'the Old Guard']);
-      return { hero: at(b, { skills: skilled({ necromancy: 1 }) }), here: b.X, orders: plan(order('harvest_field')) };
-    },
-    check(o, { hero: h }) {
-      return {
-        got: { led: led(o, h), refused: says(o, 'only Undead realms keep corpse-carters') },
-        want: { led: [], refused: true },
-      };
-    },
-  },
-  {
-    name: 'Harvest the Field: no battlefield dead, nothing to raise',
-    stage(b) {
-      creed(b, 'Undead');
-      holds(b, b.X);
-      return { hero: at(b, { skills: skilled({ necromancy: 1 }) }), here: b.X, orders: plan(order('harvest_field')) };
-    },
-    check(o, { hero: h, here }) {
-      return {
-        got: {
-          led: led(o, h),
-          told: says(o, `walks the field of ${here.name}, but there are no battlefield dead here to raise.`),
-        },
-        want: { led: [], told: true },
-      };
-    },
-  },
-  {
-    name: 'Harvest the Field: the carters want their 2g first',
-    stage(b) {
-      creed(b, 'Undead');
-      holds(b, b.X);
-      realm(b)['gold'] = 1;
-      graves(b.X, ['Men-at-Arms', 'Average', 'the Old Guard']);
-      return { hero: at(b, { skills: skilled({ necromancy: 1 }) }), here: b.X, orders: plan(order('harvest_field')) };
-    },
-    check(o, { hero: h }) {
-      return {
-        got: { led: led(o, h), refused: says(o, 'want their 2g — the treasury cannot pay.') },
-        want: { led: [], refused: true },
-      };
-    },
-  },
-];
-
 /** A comrade of realm 0 in the middle who swore `vow` (alive, unless `fallen`): his realm's alignment pinned by the
  *  case, never drawn (KD-691). */
 const sworn = (b: Board, vow: string, fallen = false) => {
@@ -2134,7 +2031,6 @@ export const RECRUIT_HIRE_AND_WORKS_ORDER_CASES: [string, RecruitHireAndWorksOrd
   ['consecrate', CONSECRATE_ORDER_CASES],
   ['broker', BROKER_ORDER_CASES],
   ['awaken_wild, call_pit and call_to_arms', REMOVED_WILD_AND_PIT_ORDER_CASES],
-  ['harvest_field', HARVEST_FIELD_ORDER_CASES],
   ['swear_vow', SWEAR_A_VOW_ORDER_CASES],
   ['awaken_grove', AWAKEN_GROVE_ORDER_CASES],
   ['wild_calling', WILD_CALLING_ORDER_CASES],

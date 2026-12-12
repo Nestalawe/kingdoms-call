@@ -217,10 +217,9 @@ the hero orders' registry keys their resolvers by their row's key. Who may give 
 `src/engine/rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts` (a realm of
 the row's creed; the king, where the row marks it his alone): each resolver asks them through the registry's
 runner (`src/engine/rules/alignment-abilities/who-may-give-an-alignment-order.ts`), in the order's own order, and so does the player portal's
-order list (`actionsFor`), whose `ACTIONS`, `ACTION_DISPLAY_ORDER` and `ALIGN_ACTIONS` read the names and rows from that file too, and so does its target widget (`buildTargetField`: the same two checks). The numbers the books state come from the row (the price of word, the carters'
-price, the Wild Hunt's beasts, grade and turns, the Blood Offering's tiers); the target widget's words, the Move note's bound beasts (their grade too), the Blood Offering's hint and the gold ledger's prices read them there, each the report's figure first where the turn's differs (the carters' price, the Wild Hunt's term, Consecrate's home and limit: questions 36 and 41); the companies a Blood Offering may take, gives and raises (its rows and hint) are the turn's own rules, through `src/shared/`. The turn and the report price the carters with one
-function (`theCorpseCartersPriceForARealm`), and the report's price of word is the row's. The bots write each key from
-its row and read the two prices they budget (word, the carters) from it: the engine names no key outside
+order list (`actionsFor`), whose `ACTIONS`, `ACTION_DISPLAY_ORDER` and `ALIGN_ACTIONS` read the names and rows from that file too, and so does its target widget (`buildTargetField`: the same two checks). The numbers the books state come from the row (the price of word,
+the Wild Hunt's beasts, grade and turns, the Blood Offering's tiers); the target widget's words, the Move note's bound beasts (their grade too), the Blood Offering's hint and the gold ledger's prices read them there, each the report's figure first where the turn's differs (the Wild Hunt's term, Consecrate's home and limit: questions 36 and 41); the companies a Blood Offering may take, gives and raises (its rows and hint) are the turn's own rules, through `src/shared/`. The report's price of word is the row's. The bots write each key from
+its row and read the price of word they budget from it: the engine names no key outside
 `src/engine/rules/`. A new row's order still needs its own resolver and its entry in the hero orders' registry.
 `tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts` reads each row
 against both rulebooks and the player page's two texts of its creed (the turn report's `ALIGNMENT_SUMMARIES`, the join
@@ -236,8 +235,8 @@ rulebook's orders table and alignment section, the intro's table and the player 
 texts. Nothing
 throws when one is missed: the order is simply refused, hidden or priced wrong. The content test above finds part of it: a name
 the form offers that the order-name map lacks (it reads as Defend), one left out of `ACTION_DISPLAY_ORDER`, a row the
-form doesn't offer, and an order the rulebook never names. Copy Harvest the Field's
-occurrences (grep `harvest_field` and `Harvest the Field`) and mirror each. Removing one touches the same places;
+form doesn't offer, and an order the rulebook never names. Copy Spread Dread's
+occurrences (grep `spread_dread` and `Spread Dread`) and mirror each. Removing one touches the same places;
 keep its resolver as a plain refusal, so an order a save still holds is answered rather than silently dropped.
 
 ## A kind of order is one row: its names and its tier

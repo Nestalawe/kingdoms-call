@@ -129,9 +129,9 @@
 // Grand Design until it is raised, and every order of a hero seized by a charm or hired this turn (each with the card
 // the page makes him); the creed
 // orders' fields (`buildTargetField`, its words and its marks) say what the rows and the turn say: the
-// Broker's price, the carters' price, the Wild Hunt's beasts, grade, price and term, the Blood
-// Offering's marks and grades, where a king may consecrate (his home and his limit the report's since P1-11e25), the
-// carters' grave, grade and price with Corpse-Carters, and the Wild Hunt's term with The Long Hunt
+// Broker's price, the Wild Hunt's beasts, grade, price and term, the Blood
+// Offering's marks and grades, where a king may consecrate (his home and his limit the report's since P1-11e25), and the
+// Wild Hunt's term with The Long Hunt
 // (the turn's and the report's since P1-11e26), and the Blood Offering's rows and hint (since P1-11e27, R-133: a
 // company the rite never takes is locked, and the hint names what the turn gives and raises, a side left empty too).
 // P1-11d4 (P1-11d, before the ledger's wages, the practice chance and the co-trainer are shared): on staged heroes
@@ -142,7 +142,7 @@
 // and since P1-11e29 (R-134) a Druid 6 hero's beast (half price and half wage), a beast under a Druidic Wonder (half
 // wage) and a company under the Host-Leader where the report names him (1g less), and since P1-11e30 (R-134) the upkeep
 // and hero-wage discoveries' savings shared under their caps (Supply Depots past its cap, Granaries, Inspiring
-// Leadership), Harvest the Field, the Wild Hunt; pinned where it can't (a forecast limit, R-134): a company under
+// Leadership), the Wild Hunt; pinned where it can't (a forecast limit, R-134): a company under
 // the Host-Leader on a report that doesn't name him (the titles not yet public); the Practice Skill note (`orderChanceNote`)
 // quotes the chance `processOrder` rolls at Melee 0 to 4, for a Human hero of another realm and with the practice
 // discoveries, and since P1-11e28 (R-134) for a Human of a Human realm (the turn's x1.5, which it names) and at Melee 5
@@ -1004,12 +1004,10 @@ describe('what a hero holds: what the order form says he will carry and lead, an
 });
 
 describe('the orders: what the order form offers a hero, and what the creed orders’ fields say (P1-11d3)', () => {
-  test('the creed orders’ fields say what their rows and the turn say: the Broker’s and the carters’ price, the grave the carters raise, the Wild Hunt’s beasts and term, the Blood Offering’s marks and grades, where a hero may consecrate', () => {
+  test('the creed orders’ fields say what their rows and the turn say: the Broker’s price, the Wild Hunt’s beasts and term, the Blood Offering’s marks and grades, where a hero may consecrate', () => {
     // On realm 0's report under each creed, the form's buildTargetField (its words and its marks) against the rows
     // (THE_ALIGNMENT_ORDERS, src/content/alignment-abilities-…) and processOrder on the state: word bought from a
-    // province (2g), Harvest the Field (2g; nothing with
-    // Corpse-Carters, the row's 2g on a report that names no price; the most experienced of two graves; a grade higher
-    // while the realm's Wonder stands: since P1-11e26, R-131 and R-132), the Rite of the Wild Hunt (two Veteran Stone
+    // province (2g), the Rite of the Wild Hunt (two Veteran Stone
     // Giants at the price of one, serving one turn beyond this; two with The Long Hunt, the report's; the row's one on
     // a report older than its term), a Blood Offering marked on two companies (the first given, the second raised two
     // grades), and since P1-11e27 (R-133) on a bound beast (its row locked), with nothing marked or a side left empty

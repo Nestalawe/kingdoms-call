@@ -9,7 +9,7 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line): the ledger's spend and
 // new wages by kind (companies at the price of the province the recruiter stands in, after an earlier march too, a
 // Druid 6 recruiter's beast at half price and wage, a hire at the report's wage and at the alignment's, word from a
-// province at the report's price and at its row's, the lairs' rumours by grade, Harvest the Field; a fallen hero's
+// province at the report's price and at its row's, the lairs' rumours by grade; a fallen hero's
 // orders and a phase past the fifth not counted); the Practice Skill note's chance (a Human of a Human realm, a skill
 // at 5, none chosen) and the Spy note; the order list of a hero, a king, a realm whose Wonder stands and a charmed
 // card, in the display order; each school's level after the earlier practices, an item's bonus counted; a hire's wage
@@ -66,7 +66,7 @@ function aReport({ king = false, wonder = false } = {}) {
     playerIndex: 0,
     kingdom: { alignment: 'Good', race: 'Human', gold: 50, taxIncome: 12, nextArmyWages: 5, nextHeroWages: 3 },
     discoveries: wonder ? [{ id: 'gd' }] : [],
-    orderPrices: { unitCost: { Spearmen: 3, Thunderbirds: 4 }, unitWage: { Spearmen: 2 }, brokerSpy: 4, harvest: 3 },
+    orderPrices: { unitCost: { Spearmen: 3, Thunderbirds: 4 }, unitWage: { Spearmen: 2 }, brokerSpy: 4 },
     worldMeta: { cols: 4, rows: 1, provinces },
     ownedProvinces: provinces.map((p) => ({ id: p.id })),
     provinceOrderData: {
@@ -116,7 +116,7 @@ function aReport({ king = false, wonder = false } = {}) {
 }
 
 describe('the treasury ledger, on the orders handed in', () => {
-  test('companies at the province’s price, a Druid 6 recruiter’s beast at half price and wage, two hires, word, rumours and a harvest', () => {
+  test('companies at the province’s price, a Druid 6 recruiter’s beast at half price and wage, two hires, word and rumours', () => {
     const L = theTreasuryLedgerOnTheseOrders(
       aReport(),
       ordersOf({
@@ -127,7 +127,7 @@ describe('the treasury ledger, on the orders handed in', () => {
         ],
         2: [
           { action: 'Hunting Rumours', target: '0,1' },
-          { action: 'Harvest the Field', target: '' },
+          {},
           { action: 'Broker', target: 'spy:3' },
           {},
           {},
@@ -139,8 +139,8 @@ describe('the treasury ledger, on the orders handed in', () => {
       }),
     );
     expect(L.cats).toEqual({
-      // 2 × 6g and a Thunderbird at half its 8g, then the harvest's 3g; wages 2 × 2g, the bird's 4g halved, 1g
-      armies: { g: 19, n: 4, wage: 7 },
+      // 2 × 6g and a Thunderbird at half its 8g; wages 2 × 2g, the bird's 4g halved
+      armies: { g: 16, n: 3, wage: 6 },
       mercs: { g: 0, n: 0, wage: 0 },
       // the report's 5g, and an Evil hero's wage to a Good realm by the alignments' table
       heroes: { g: 9, n: 2, wage: 9 },
@@ -149,7 +149,7 @@ describe('the treasury ledger, on the orders handed in', () => {
       other: { g: 0, n: 0, wage: 0 },
     });
     expect([L.gold, L.spend, L.left, L.tax, L.armyW, L.heroW, L.newWages, L.projected]).toEqual([
-      50, 36, 14, 12, 5, 3, 16, 2,
+      50, 33, 17, 12, 5, 3, 15, 6,
     ]);
   });
   test('a Thunderbird mustered to a comrade who is no Druid pays its full wage there, at its recruiter’s half price', () => {
@@ -165,14 +165,11 @@ describe('the treasury ledger, on the orders handed in', () => {
     // 2 × province 2's 9g (not province 1's 6g, where he stood as the turn began); wages 2 × 2g
     expect(L.cats.armies).toEqual({ g: 18, n: 2, wage: 4 });
   });
-  test('word from a province and a harvest at their rows’ prices on a report that names none; no orders, no spend', () => {
+  test('word from a province at its row’s price on a report that names none; no orders, no spend', () => {
     const report = aReport();
     report.orderPrices = { unitCost: {}, unitWage: {} } as typeof report.orderPrices;
-    const L = theTreasuryLedgerOnTheseOrders(
-      report,
-      ordersOf({ 2: [{ action: 'Broker', target: 'spy:3' }, { action: 'Harvest the Field' }] }),
-    );
-    expect([L.cats.intel.g, L.cats.armies.g, L.cats.armies.wage]).toEqual([2, 2, 1]);
+    const L = theTreasuryLedgerOnTheseOrders(report, ordersOf({ 2: [{ action: 'Broker', target: 'spy:3' }] }));
+    expect([L.cats.intel.g, L.cats.armies.g, L.cats.armies.wage]).toEqual([2, 0, 0]);
     expect(theTreasuryLedgerOnTheseOrders(aReport(), ordersOf({})).spend).toBe(0);
   });
   test('the fallbacks: a company priced nowhere at 2g, a band of no price at none, a lair of no grade at 1g, a realm of no treasury at 0g', () => {

@@ -96,8 +96,6 @@ const theSpreadDreadOrder =
   await import('../../src/engine/orders/alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts');
 const theNightAttackOrder =
   await import('../../src/engine/orders/alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts');
-const theHarvestTheFieldOrder =
-  await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
 const theSwearAVowOrder =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const theLendTheKingsArmOrder =
@@ -185,7 +183,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   broker: ['resolveBrokerOrder', ['c', 'ph', 'target', 'player']],
   awaken_wild: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   call_pit: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
-  harvest_field: ['resolveHarvestTheFieldOrder', ['c', 'ph', 'prov', 'player']],
+  harvest_field: ['resolveRemovedHarvestTheFieldOrder', ['c']],
   spread_dread: ['resolveSpreadDreadOrder', ['c', 'prov', 'player']],
   night_attack: ['resolveNightAttackOrder', ['c', 'ph', 'target', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
@@ -278,8 +276,6 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theEspionageOrders, 'resolveGrandHeistOrder'), record),
   resolveGrandStratagemOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theWarMasteryOrders, 'resolveGrandStratagemOrder'), record),
-  resolveHarvestTheFieldOrder: (record: (args: unknown[]) => void) =>
-    recordInstead(vi.spyOn(theHarvestTheFieldOrder, 'resolveHarvestTheFieldOrder'), record),
   resolveSpreadDreadOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theSpreadDreadOrder, 'resolveSpreadDreadOrder'), record),
   resolveNightAttackOrder: (record: (args: unknown[]) => void) =>
@@ -314,6 +310,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theRealmWorksOrders, 'resolveRemovedAwakenTheWildAndCallFromThePitOrders'), record),
   resolveRemovedCallToArmsOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRealmWorksOrders, 'resolveRemovedCallToArmsOrder'), record),
+  resolveRemovedHarvestTheFieldOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theRealmWorksOrders, 'resolveRemovedHarvestTheFieldOrder'), record),
   resolveResearchBreakthroughOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theResearchAndPracticeOrders, 'resolveResearchBreakthroughOrder'), record),
   resolveResearchOrder: (record: (args: unknown[]) => void) =>

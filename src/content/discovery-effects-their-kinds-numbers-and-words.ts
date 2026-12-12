@@ -183,8 +183,6 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   // Diplomatic Protocols (sd31): the ban on hiring across the gulf between Divine and Undead waived (P1-19ae)
   'diplomatic-protocols': { kind: 'alignmentHire' },
 
-  // what the corpse-carters of Harvest the Field cost more or less (P1-19ae)
-  'corpse-carters': { kind: 'harvestCost' },
   // what a mercenary band costs more or less to hire (P1-19ae)
   mercenaries: { kind: 'merc' },
   // what a unit costs to recruit, its gold added, then multiplied (P1-19ae)

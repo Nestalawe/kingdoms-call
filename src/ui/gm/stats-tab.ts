@@ -77,13 +77,13 @@ export const STATS_ACTION_LABEL = {
   equip_items: 'Equip',
   give_item: 'Give item',
   encounter: 'Encounter',
-  // the ten creed orders by their rows' names (R-189); the three removed orders have no row, so keep their words
+  // the nine creed orders by their rows' names (R-189); the four removed orders have no row, so keep their words
   consecrate: THE_ALIGNMENT_ORDERS.consecrate.name,
   call_to_arms: 'Call to Arms',
   broker: THE_ALIGNMENT_ORDERS.broker.name,
   awaken_wild: 'Awaken Wild',
   call_pit: 'Call from the Pit',
-  harvest_field: THE_ALIGNMENT_ORDERS['harvest-the-field'].name,
+  harvest_field: 'Harvest the Field',
   rite: THE_ALIGNMENT_ORDERS['perform-rite'].name,
   swear_vow: THE_ALIGNMENT_ORDERS['swear-a-vow'].name,
   lend_arm: THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name,

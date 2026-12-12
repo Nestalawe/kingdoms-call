@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 70 of the 73 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(73);
+  test('one battle factor is not countable yet and two are stand-ins: 69 of the 72 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(72);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -796,7 +796,6 @@ describe('each kind of rule', () => {
 const A_REALM_OF_EACH_ORDER = {
   consecrate: 0,
   broker: 3,
-  'harvest-the-field': 2,
   'perform-rite': 5,
   'swear-a-vow': 4,
   'lend-the-kings-arm': 4,
@@ -812,14 +811,6 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     cost: 5,
   },
   broker: { kind: 'the brokers buy word from a province', heroName: 'Corran', provinceName: 'Thornmere' },
-  'harvest-the-field': {
-    kind: 'the corpse-carters raise a skeletal company',
-    heroName: 'Sallow',
-    provinceName: 'Ashfen',
-    unitName: 'Grey Spears (Skeletal)',
-    quality: 'Regular',
-    cost: 10,
-  },
   'perform-rite': {
     kind: 'a hero makes a Blood Offering',
     heroName: 'Hrolf',
@@ -875,9 +866,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ['broker', { kind: 'the brokers reach only provinces the realm has seen', heroName: 'Corran' }],
   ['broker', { kind: 'the treasury cannot pay for brokered word', heroName: 'Corran' }],
   ['broker', { kind: 'a Broker order names no target', heroName: 'Corran' }],
-  ['harvest-the-field', { kind: 'only Undead realms keep corpse-carters', heroName: 'Sallow' }],
-  ['harvest-the-field', { kind: 'no battlefield dead lie here to raise', heroName: 'Sallow', provinceName: 'Ashfen' }],
-  ['harvest-the-field', { kind: 'the treasury cannot pay the corpse-carters', heroName: 'Sallow', cost: 10 }],
   ['perform-rite', { kind: 'a hero who does not keep the old faith cannot perform rites', heroName: 'Hrolf' }],
   ['perform-rite', { kind: 'a hero finds no ritual site for a rite', heroName: 'Hrolf', provinceName: 'Ashfen' }],
   [

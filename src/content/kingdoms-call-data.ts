@@ -14470,8 +14470,8 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Corpse-Carters',
     category: 'Undead Creed',
     alignment: 'Undead',
-    desc: 'Harvest the Field costs 2g less.',
-    effect: { kind: 'harvestCost', delta: -2 },
+    // No effect for now (R-324: Harvest the Field went in B-09g; every discovery is reviewed later)
+    desc: 'No effect for now.',
   },
   {
     id: 'az07',

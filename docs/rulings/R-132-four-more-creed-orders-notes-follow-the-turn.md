@@ -33,3 +33,5 @@ taken): the turn follows the notes.
 In the maintainer's words: "(1)"
 
 **Note:** Parts (a) and (b) changed in B-09d: the home marches and the limit went. The form's capital is still the turn's, from the report, but only while the realm holds it ([R-283](R-283-holy-ground-grows-from-the-founding-capital-only-while-the-realm-holds-it.md)); a hero's White counts as the turn counts it.
+
+**Note:** Part (c) has nothing left to act on: Harvest the Field is no more ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md), B-09g), and Corpse-Carters has no effect for now ([R-324](R-324-corpse-carters-has-no-effect-for-now.md)).

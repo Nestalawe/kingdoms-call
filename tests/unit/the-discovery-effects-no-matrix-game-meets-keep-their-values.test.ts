@@ -29,8 +29,8 @@
 //   named), Disguise Techniques' and Ancient Lore's chance and share, The Long Hunt's turn (its order's case is
 //   tests/lib/explore-and-search-order-cases.ts'), Medical Arts; and each kind on a row with no number.
 // - P1-19ae: the recruits' and the realm's works' discoveries in their runners on a staged realm: Diplomatic
-//   Protocols' waiver (Holy Sites, which raised the old Consecrate's limit, retired in B-09d: R-288), the corpse-carters'
-//   cost, a band's price by class (no game meets these three), a unit's price
+//   Protocols' waiver (Holy Sites, which raised the old Consecrate's limit, retired in B-09d: R-288), Corpse-Carters'
+//   want of any effect (R-324), a band's price by class (no game meets these), a unit's price
 //   (each effect in turn: its gold added, then its factor, rounded up), a recruit's grade by type and class (capped at
 //   1 by discRecruitQChance), Rites of Plenty; and each kind on a row with no number.
 // - P1-19af: war's spoils and the march, in their runners on a staged realm and in the functions that ask them: Skull
@@ -121,7 +121,6 @@ import {
   whatARealmsDiscoveriesAddToABless,
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
   whatARealmsDiscoveriesAddToARecruitsChanceOfAHigherGrade,
-  whatARealmsDiscoveriesAddToTheCorpseCartersCost,
   whatARealmsDiscoveriesAddToABloodHarvest,
   whatARealmsDiscoveriesAddToAMarch,
   whatARealmsDiscoveriesAddToConvergingColumnsChanceToUnite,
@@ -1069,7 +1068,7 @@ describe("the orders' and the sight's effects on rows the content doesn't write 
 const WORKS = {
   diplomaticProtocols: { id: 'sd31' }, // the ban on hiring across the gulf between Divine and Undead waived
   sacredOaths: { id: 'ad05' }, // zeal +15%: none of these stages
-  corpseCarters: { id: 'az06' }, // Harvest the Field −2g
+  corpseCarters: { id: 'az06' }, // no effect for now: Harvest the Field went in B-09g (R-324)
   freeSwords: { id: 'ag18' }, // a humanoid band −3g (and a humanoid recruit +0.05 to start Veteran)
   hiredBlades: { id: 'an08' }, // any band −3g
   blackMarket: { id: 'ae20' }, // a band of beasts (primal) −3g (and a primal recruit +0.15)
@@ -1083,7 +1082,7 @@ const WORKS = {
 /** A realm holding the discoveries given. */
 const holding = (...held: readonly { readonly id: string }[]) => ({ discoveries: [...held] });
 
-describe("the recruits' and the realm's works' discoveries, in their runners (P1-19ae: no game meets the carters' cost or a band's price)", () => {
+describe("the recruits' and the realm's works' discoveries, in their runners (P1-19ae: no game meets a band's price)", () => {
   test('Diplomatic Protocols waive the hiring ban; no other discovery does, nor no realm', () => {
     expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.sacredOaths, WORKS.diplomaticProtocols))).toBe(true);
     expect(doARealmsDiscoveriesWaiveTheHiringBan(holding(WORKS.corpseCarters, WORKS.sacredOaths))).toBe(false);
@@ -1091,9 +1090,14 @@ describe("the recruits' and the realm's works' discoveries, in their runners (P1
     expect(doARealmsDiscoveriesWaiveTheHiringBan(undefined)).toBe(false);
   });
 
-  test("the corpse-carters' cost and a band's price: the gold each adds, a band's only for the class it names", () => {
-    expect(whatARealmsDiscoveriesAddToTheCorpseCartersCost(holding(WORKS.corpseCarters))).toBe(-2);
-    expect(whatARealmsDiscoveriesAddToTheCorpseCartersCost(holding(WORKS.freeSwords))).toBe(0);
+  test('Corpse-Carters has no effect for now: its row holds none, and its words say so (R-324, B-09g)', () => {
+    const it = SAGE_DISCOVERIES_P.find((d) => d.id === WORKS.corpseCarters.id);
+    expect(it?.name).toBe('Corpse-Carters');
+    expect(it !== undefined && ('effect' in it || 'effect2' in it), 'an effect on its row').toBe(false);
+    expect(it?.desc).toBe('No effect for now.');
+  });
+
+  test("a band's price: the gold each adds, only for the class it names", () => {
     const band = (theUnitsType: string) =>
       whatARealmsDiscoveriesAddToAMercenaryBandsPrice(holding(WORKS.freeSwords, WORKS.hiredBlades, WORKS.blackMarket), {
         theUnitsType,
@@ -1151,7 +1155,6 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
     const got = withPlantedRows(
       {
         waive: { kind: 'alignmentHire' },
-        carters: { kind: 'harvestCost' },
         band: { kind: 'merc' },
         price: { kind: 'recruitCost' },
         grade: { kind: 'recruitQ' },
@@ -1159,14 +1162,13 @@ describe("the recruits' and the realm's works' effects on rows the content doesn
       },
       (realm) => [
         doARealmsDiscoveriesWaiveTheHiringBan(realm),
-        whatARealmsDiscoveriesAddToTheCorpseCartersCost(realm),
         whatARealmsDiscoveriesAddToAMercenaryBandsPrice(realm, { theUnitsType: 'Free Lances' }),
         theUnitsPriceARealmsDiscoveriesLeave(realm, { theUnitsType: 'Free Lances' }, 3),
         whatARealmsDiscoveriesAddToARecruitsChanceOfAHigherGrade(realm, { theUnitsType: 'Free Lances' }),
         whatARealmsDiscoveriesAddToABless(realm),
       ],
     );
-    expect(got).toEqual([true, 0, 0, 3, 0, 0]);
+    expect(got).toEqual([true, 0, 3, 0, 0]);
   });
 });
 

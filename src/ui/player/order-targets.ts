@@ -1363,24 +1363,6 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="syncHiredHeroCard(${kcArg(String(c.id))},${kcArg(ph)})">${_bPh}${hireOpts}${spyOpts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Money moves what armies cannot: hire any wandering hero the realm can see (they stay where they are and act next phase), or buy a guaranteed Spy report on any province the realm has seen — ${thePriceOfWord}g.</div>`;
     }
-    // ── UNDEAD: HARVEST THE FIELD ──
-    case 'Harvest the Field': {
-      if (
-        !aRealmOfThisCreedMayGiveTheAlignmentOrder(
-          theAlignmentOrdersRow('Harvest the Field'),
-          report.kingdom?.alignment,
-        )
-      )
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only Undead realms keep corpse-carters" disabled>`;
-      const loc = predictedLocation(c.id, ph);
-      // the carters' price as the turn takes it (the report's, with the realm's discoveries), else its row's; the grave
-      // the turn raises: the most experienced, a grade higher while the realm holds its Wonder (plan P1-11e26, R-131,
-      // R-132)
-      const theCartersPrice =
-        report.orderPrices?.harvest ?? theRowsNumber(theAlignmentOrdersRow('Harvest the Field'), 'thePrice');
-      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Harvests the graves of ${loc ? loc.name : 'current province'}" readonly>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">No magic required: ${theCartersPrice}g raises the most experienced battlefield grave in the province ${c.name} stands in as a Skeletal unit (keeps its type and quality, a grade higher while your realm holds its Wonder; 1g upkeep). Needs battlefield dead present — fields where armies have fallen.</div>`;
-    }
     // ── GOOD: SWEAR A VOW (B-09b) ── one of the five vows, of those no other living hero of the realm holds; sworn in a
     // province the realm holds, kept until he dies
     case 'Swear a Vow': {

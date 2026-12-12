@@ -209,11 +209,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   ],
   ['src/engine/battle/terrain-and-unit-strength.ts', 'armStr', 'P1-19bb3, the Standing Stones: the Wonder by its row'],
   [
-    'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts',
-    'resolveHarvestTheFieldOrder',
-    "P1-19bb2 and bb3, Harvest the Field: the risen's race, and the Deathless Legion by its row",
-  ],
-  [
     'src/engine/orders/cast-spell-order-white-psychic-illusory-elemental-and-necromancy-spells.ts',
     'resolveCastSpellOrder',
     "P1-19bb3, the Grand Cathedral's Bless: the Wonder by its row",
@@ -316,7 +311,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/missions.ts',
     'botSignaturePre',
-    "P1-19bb7, the bots' creed orders: Consecrate, Harvest the Field and Broker, each by its row",
+    "P1-19bb7, the bots' creed orders: Consecrate and Broker, each by its row",
   ],
   [
     'src/engine/bots/missions.ts',

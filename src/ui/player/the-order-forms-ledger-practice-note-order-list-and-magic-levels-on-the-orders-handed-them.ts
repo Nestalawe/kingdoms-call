@@ -4,7 +4,6 @@ import {
   KC_RUMOUR_COST_BY_POWER,
   KC_SKILL_LABELS,
   KC_SKILLS,
-  KC_THE_WAGE_OF_A_SKELETAL_COMPANY,
   SAGE_DISCOVERIES_P,
 } from '../../content/kingdoms-call-data.ts';
 import {
@@ -157,7 +156,6 @@ export interface TheReportAsTheOrderFormReadsIt extends TheReportAsTheFormsForec
         readonly unitWage?: Readonly<Partial<Record<string, number | null>>> | null | undefined;
         readonly unitCost?: Readonly<Partial<Record<string, number>>> | null | undefined;
         readonly brokerSpy?: number | null | undefined;
-        readonly harvest?: number | null | undefined;
         readonly crusade?: number | null | undefined;
       }
     | null
@@ -208,7 +206,6 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
-  theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
@@ -270,7 +267,7 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
+// (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
 // Spread Dread, Night Attack)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
@@ -281,7 +278,6 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
-  theNameTheFormWritesOfTheAlignmentOrder('harvest-the-field'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
@@ -632,10 +628,6 @@ export function theTreasuryLedgerOnTheseOrders(
         } else if (act === 'Proclaim Crusade') {
           cats.other.g += P.crusade ?? 0; // its price as the turn takes it (B-09d, R-287)
           cats.other.n++;
-        } else if (act === 'Harvest the Field') {
-          cats.armies.g += P.harvest ?? theNumbersOfTheRow(ALIGN_ACTIONS['Harvest the Field']).thePrice.value; // its row's, on a report that names no price
-          cats.armies.n++;
-          cats.armies.wage += KC_THE_WAGE_OF_A_SKELETAL_COMPANY; // a skeletal unit's wage is a flat 1g
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);
           const pd = loc ? theOrderDataOfAProvince(rep, loc.id) : null;

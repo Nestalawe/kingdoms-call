@@ -249,7 +249,6 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
       ['Perform Rite', 'rite'],
       ['Consecrate', 'consecrate'],
       ['Broker', 'broker'],
-      ['Harvest the Field', 'harvest_field'],
       ['Swear a Vow', 'swear_vow'],
       ["Lend the King's Arm", 'lend_arm'],
       ['Proclaim Crusade', 'proclaim_crusade'],
@@ -296,7 +295,8 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
     // then 16 more: Lend the King's Arm by the king and a hero of each creed, and by the two cards (B-09c1)
     // then 32 more: Proclaim Crusade and End Crusade, each by the same (B-09d)
     // then 16 more: Spread Dread by the same (B-09f), and 16 more: Night Attack by the same (B-09f)
-    expect(list.length).toBe(293);
+    // then 16 fewer: Harvest the Field by the same (B-09g)
+    expect(list.length).toBe(277);
     // the gloves' Thief is offered Steal, as the turn lets him steal (R-130)
     expect(
       list.filter((x) => x.order === 'Steal' && x.who.includes('wearing')).map((x) => [x.who, x.copy, x.engine]),
@@ -315,23 +315,17 @@ describe('the orders: what the order form offers a hero (P1-11d3)', () => {
 });
 
 describe('gold and practice: what the treasury ledger and the Practice Skill note say (P1-11d4)', () => {
-  test('the treasury ledger says what the turn spends and adds to the wages: companies of the province, at the capital and for the garrison, a mercenary band, a wandering hero, Supply Depots under its cap and past it (a company to the garrison too, room for one of two, an older report), Granaries under its cap and past it (room for one of two), Inspiring Leadership, a Druid 5 hero’s beast, a Druid 6 hero’s beast at half price and wage, a beast under a Druidic Wonder, the Host-Leader’s column where the report names him, Harvest the Field (with Corpse-Carters too), the Wild Hunt', () => {
+  test('the treasury ledger says what the turn spends and adds to the wages: companies of the province, at the capital and for the garrison, a mercenary band, a wandering hero, Supply Depots under its cap and past it (a company to the garrison too, room for one of two, an older report), Granaries under its cap and past it (room for one of two), Inspiring Leadership, a Druid 5 hero’s beast, a Druid 6 hero’s beast at half price and wage, a beast under a Druidic Wonder, the Host-Leader’s column where the report names him, the Wild Hunt', () => {
     // On realm 0's report as the engine builds it from each world, the form's computeOrderLedgerP (its spend, and its
     // new wages) against the turn: the gold its phase takes from the treasury, and what Early Winter's wages rise by.
     // The Broker's word from a province is two gold on a report that prices it, and on an older one that names no
-    // price (the row's number is the ledger's fallback: P1-11d8); so are the carters', and nothing with Corpse-Carters
-    // (P1-11e26).
+    // price (the row's number is the ledger's fallback: P1-11d8).
     const list = ledgers().filter((x) => (THE_LEDGERS_THE_TURN_AGREES_WITH as readonly string[]).includes(x.kind));
     expect(list.map((x) => x.kind)).toEqual([...THE_LEDGERS_THE_TURN_AGREES_WITH]);
     expect(differences(list)).toEqual([]);
-    // each order is carried out: the turn takes gold for it, but the carters' with Corpse-Carters (nothing: P1-11e26)
+    // each order is carried out: the turn takes gold for it
     const spent = (x: (typeof list)[number]) => Number((x.engine as Record<string, unknown>)['spend']);
-    expect(list.filter((x) => !(spent(x) > 0)).map((x) => x.kind)).toEqual([
-      'Harvest the Field, by a realm with Corpse-Carters',
-    ]);
-    // and each is carried out all the same: the carters raise a company, which adds its wage
-    const added = (x: (typeof list)[number]) => Number((x.engine as Record<string, unknown>)['new wages']);
-    expect(list.filter((x) => x.kind === 'Harvest the Field, by a realm with Corpse-Carters').map(added)).toEqual([1]);
+    expect(list.filter((x) => !(spent(x) > 0)).map((x) => x.kind)).toEqual([]);
   });
 
   test('what the treasury ledger can’t know is pinned: the Host-Leader on a report that doesn’t name him (a forecast limit, R-134)', () => {

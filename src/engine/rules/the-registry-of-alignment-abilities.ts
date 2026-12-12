@@ -337,9 +337,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   broker: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.broker },
   },
-  'harvest-the-field': {
-    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['harvest-the-field'] },
-  },
   'perform-rite': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['perform-rite'] },
   },
@@ -491,7 +488,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     'who may give an alignment order': [
       'consecrate',
       'broker',
-      'harvest-the-field',
       'perform-rite',
       'swear-a-vow',
       'lend-the-kings-arm',

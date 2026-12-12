@@ -29,7 +29,6 @@ import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
-import { theCorpseCartersPriceForARealm } from '../realms/the-corpse-carters-price-for-a-realm.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -60,7 +59,6 @@ import {
   botTheGuardsTheReportCounts,
   botIntel,
   botTheGravesTheLoreCounted,
-  botKnowsOfGravesHere,
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheRaceOfAProvinceAsItsMapShows,
   botTheSeaShowsBeastsOnItsMap,
@@ -774,21 +772,6 @@ export function botSignaturePre(
       extra: '',
       desc:
         THE_ALIGNMENT_ORDERS['spread-dread'].name + ' in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
-    };
-  }
-  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
-    // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
-    // B-17bz (R-043): graves where he stands only as the realm's grave lore knows them, as the report does
-    if ((Number(sk.necromancy) || 0) < 1 || !botKnowsOfGravesHere(input, P)) return null;
-    const thePrice = theCorpseCartersPriceForARealm(pl); // the order's price: its row's, less Corpse-Carters' cut
-    if (L.budget < thePrice) return null;
-    L.budget -= thePrice;
-    L.upkeep += 1;
-    return {
-      action: THE_ALIGNMENT_ORDERS['harvest-the-field'].key,
-      target: '',
-      extra: '',
-      desc: 'Harvest the Field in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
     };
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {

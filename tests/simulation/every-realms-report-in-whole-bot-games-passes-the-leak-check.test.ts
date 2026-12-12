@@ -4,7 +4,7 @@
 // whose audience doesn't admit it (the audience check, since P1-21b: the turn's events handed over as `perception`) or
 // reads a line for another realm alone. Every turn hands its events over (or the audience check would not run on it),
 // and every realm gets its report each turn (or there would be nothing to check). It also counts the lines an onlooker
-// may see (Harvest the Field, Consecrate, Skeletal Armies), and prints them: a count, never a check.
+// may see (Consecrate, Skeletal Armies), and prints them: a count, never a check.
 //
 // Level 3 (simulation): it plays whole seeded games, as the shell plays them (resolveTurn, then the reports), on the
 // engine's modules imported directly (tests/lib/a-staged-turn-on-the-engines-modules.ts's play), and the leaks it looks
@@ -32,7 +32,6 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 /** Lines an onlooker standing in the province may see: counted, never failed. A realm's own business is the leak
  *  check's PRIVATE_LINES (tests/lib/report-leaks.ts). */
 const WATCHED: [string, RegExp][] = [
-  ['Harvest the Field', /💀 Harvest the Field/],
   ['Consecrate', /consecrates /],
   ['Skeletal Armies', /calls forth .* rises from the graves/],
 ];

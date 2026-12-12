@@ -149,7 +149,7 @@ export function noteGraveIntel(
 // The dead do not queue by lot: the most experienced rise first. Ties within an experience tier go
 // to the heavier unit (base strength), and only then to chance. Returns the grave record, already
 // removed from prov.battleGraves, or null if there are none. 2026-09-15 — RAISING THE DEAD TELLS
-// YOU NOTHING ELSE. The count is gone from Skeletal Armies, Harvest the Field, Raise Wraiths and
+// YOU NOTHING ELSE. The count is gone from Skeletal Armies, Raise Wraiths and
 // Death's Dominion alike. The Control Undead SCAN still reports the roll of the dead in full:
 // naming them is the whole point of it.
 // Skeletal Armies: how many grave units one successful cast raises, by the caster's effective

@@ -5,7 +5,7 @@
 // from-its-rows.ts): consecrated ground in the Consecrate order's hint and in the map's tooltip, the Diplomacy card's
 // words on when its changes apply, the join form's notes on a king's first White Magic and Necromancy, and the creeds
 // only one realm a game may hold; a realm works line's words (a consecration, a Consecrate refused to a crown of
-// another creed, a Harvest the Field refused); a battle's lines (the Undead king's skeletal legions, savage fury, the
+// another creed); a battle's lines (the Undead king's skeletal legions, savage fury, the
 // attacker's savage fury under his Evil overlord). No matrix game reaches the portal's words, and the battles' and
 // consecrations' lines only some games (the GM logs hold those that are reached).
 // Each case hands the words function a made-up fact: no world, no dice and no seeded input reach the words, so each
@@ -62,7 +62,7 @@ test("the join form: a Divine king's first White Magic, an Undead king's first N
   expect(THE_CREEDS_ONLY_ONE_REALM_A_GAME_MAY_HOLD_IN_WORDS, 'one realm a game').toBe('Divine or Undead');
 });
 
-test("a realm works line: Consecrate refused to a crown of another creed, Harvest the Field refused to a realm that isn't Undead", () => {
+test('a realm works line: Consecrate refused to a crown of another creed', () => {
   expect(
     theWordsOfTheRealmWorksOrdersLine({
       kind: 'the gods answer a consecration only from a Divine crown',
@@ -70,10 +70,6 @@ test("a realm works line: Consecrate refused to a crown of another creed, Harves
     }),
     'Consecrate refused',
   ).toBe('Aldric kneels and prays, but the gods answer only Divine crowns — Consecration is not for this realm.');
-  expect(
-    theWordsOfTheRealmWorksOrdersLine({ kind: 'only Undead realms keep corpse-carters', heroName: 'Aldric' }),
-    'Harvest the Field refused',
-  ).toBe('Aldric has neither the craft nor the stomach for grave-harvesting — only Undead realms keep corpse-carters.');
 });
 
 test("a battle's lines: the Undead king's skeletal legions, savage fury, and savage fury under the Evil overlord", () => {

@@ -4,8 +4,8 @@
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) or a phrase built from it. The places:
 // Bless Province's hint, consecrated ground in the Consecrate order's hint, the map's tooltip and a consecration's
 // line, the Diplomacy card's war without warning (its broken alliance's war went in B-09f), the join form's kings' first skills and its one
-// Divine and one Undead realm a game, the battle lines' Undead king and savage fury, and the realm works' Divine crowns
-// and Undead corpse-carters. A number the words write as a word ("twice"), an article ("an Evil") and a skill's name
+// Divine and one Undead realm a game, the battle lines' Undead king and savage fury, and the realm works' Divine crowns.
+// A number the words write as a word ("twice"), an article ("an Evil") and a skill's name
 // ("White Magic") stay in the words: each is held here to its row, so a row changed alone turns this red. The player
 // page's HTML (src/kingdoms-call-player-portal.html: the build copies its words as they are) is held to the rows here:
 // its alignment options, and its note on the kings' first skills.
@@ -97,16 +97,10 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
   [
     "the realm works' words",
     THE_REALM_WORKS_WORDS,
-    [
-      'only Divine crowns',
-      '+50% tax',
-      'Undead and Evil invaders fight at −15%',
-      'only Undead realms keep corpse-carters.`',
-    ],
+    ['only Divine crowns', '+50% tax', 'Undead and Evil invaders fight at −15%'],
     [
       'only ${THE_ALIGNMENT_ORDERS.consecrate.alignment} crowns',
       "ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value",
-      "only ${THE_ALIGNMENT_ORDERS['harvest-the-field'].alignment} realms keep corpse-carters.`",
     ],
   ],
 ];

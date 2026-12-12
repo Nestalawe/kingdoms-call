@@ -115,7 +115,8 @@ export const THE_HERO_ORDERS = {
   // Call to Arms: a removed order (B-09b) whose names the turn still reads, refused in plain words
   call_to_arms: { key: 'call_to_arms', theNamesTheTurnReads: ['call_to_arms', 'call to arms'], tier: 0 },
   broker: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.broker),
-  harvest_field: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['harvest-the-field']),
+  // Harvest the Field: a removed order (B-09g) whose names the turn still reads, refused in plain words
+  harvest_field: { key: 'harvest_field', theNamesTheTurnReads: ['harvest_field', 'harvest the field'], tier: 0 },
   rite: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['perform-rite']),
   swear_vow: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['swear-a-vow']),
   lend_arm: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['lend-the-kings-arm']),

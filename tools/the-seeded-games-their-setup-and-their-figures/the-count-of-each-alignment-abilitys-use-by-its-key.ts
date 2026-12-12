@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 72 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -555,16 +555,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the brokers reach only provinces the realm has seen',
       'the treasury cannot pay for brokered word',
       'a Broker order names no target',
-    ],
-  },
-  'harvest-the-field': {
-    by: 'an order that takes effect',
-    order: THE_ALIGNMENT_ORDERS['harvest-the-field'].key,
-    takesEffectIn: [{ kind: 'the corpse-carters raise a skeletal company' }],
-    isRefusedIn: [
-      'only Undead realms keep corpse-carters',
-      'no battlefield dead lie here to raise',
-      'the treasury cannot pay the corpse-carters',
     ],
   },
   'perform-rite': {

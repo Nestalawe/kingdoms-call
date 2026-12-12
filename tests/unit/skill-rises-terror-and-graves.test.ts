@@ -10,6 +10,8 @@
 //   skeletons and spectral doubles leave neither; and (a case) a company of no race leaves a Human grave (B-06ac).
 // - takeBestGrave, senseGravesUnderfoot and graveIntelFor, where no matrix game goes: a gap among a province's graves,
 //   a necromancer handed no state, and a realm's lore of a province no map holds.
+// - skeletalRaiseCount (R-010): one Skeletal Armies cast raises 1 at effective Necromancy 1–2 (none counted reads as
+//   1), 2 at 3–4 and 3 at 5 or more (the cast-spell cases hold the graves' limit and a magic item's one).
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The properties
 // describe the game as it is: they pass on the code as it was before the move too.
 import '../lib/the-whole-engine.ts';
@@ -259,6 +261,12 @@ describe('recordBattleGraves', () => {
 
 // What no matrix game reaches in the graves' own functions (plan P1-10b19): a gap among a province's graves, a
 // necromancer handed no state, and a realm's lore of a province no map holds.
+test('skeletalRaiseCount: 1 at Necromancy 1–2, 2 at 3–4, 3 at 5 or more (R-010)', () => {
+  expect([0, 1, 2, 3, 4, 5, 6, 9].map((level) => theGraves.skeletalRaiseCount(level))).toEqual([
+    1, 1, 1, 2, 2, 3, 3, 3,
+  ]);
+});
+
 describe('the graves where no game goes (takeBestGrave, senseGravesUnderfoot, graveIntelFor)', () => {
   test('a gap among the graves counts as an Average grave with no strength, so a real Average company rises first', () => {
     const takeBestGrave = theGraves.takeBestGrave as unknown as (prov: { battleGraves: unknown[] }) => unknown;

@@ -258,7 +258,6 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   expect(ROWS.map((row) => [row.key, labels.get(row.key)])).toEqual([
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
-    ['harvest_field', "THE_ALIGNMENT_ORDERS['harvest-the-field'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
@@ -278,7 +277,6 @@ test('neither table names a signature order with no row, and each creed has one 
   expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
     Divine: 3,
     Neutral: 1,
-    Undead: 1,
     Pagan: 1,
     Good: 2,
     Evil: 2,
@@ -293,7 +291,6 @@ test("the rows' numbers are the ones the books state today", () => {
   ).toEqual({
     Consecrate: { thePrice: 5, theLeastWhiteMagic: 2 },
     Broker: { thePriceOfWordFromAProvince: 2 },
-    'Harvest the Field': { thePrice: 2 },
     'Perform Rite': {
       theWildHuntsBeasts: 2,
       theWildHuntsGrade: 'Veteran',
@@ -313,21 +310,21 @@ test("the rows' numbers are the ones the books state today", () => {
 // row alone; each is found.
 test('planted, a number, a king mark or a creed in a row alone, or a number in a book alone, are found', () => {
   const broker = THE_ALIGNMENT_ORDERS.broker;
-  const harvest = THE_ALIGNMENT_ORDERS['harvest-the-field'];
+  const consecrate = THE_ALIGNMENT_ORDERS.consecrate;
   const rite = THE_ALIGNMENT_ORDERS['perform-rite'];
   const aPrice = aRowWithTheNumber;
   expect(whatARowBreaks(aPrice(broker, 'thePriceOfWordFromAProvince', 3), BOOKS)).toEqual([
     `its creed's section's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 3g"`,
   ]);
-  expect(whatARowBreaks(aPrice(harvest, 'thePrice', 3), BOOKS)).toEqual([
-    `its creed's section's thePrice: "as a Skeletal unit for 3g"`,
-    `the intro's table's thePrice: "from a grave for 3 gold"`,
+  expect(whatARowBreaks(aPrice(consecrate, 'thePrice', 3), BOOKS)).toEqual([
+    `its creed's section's thePrice: "any hero of yours, 3g"`,
+    `the intro's table's thePrice: "for 3 gold"`,
   ]);
   expect(whatARowBreaks(aPrice(rite, 'theWildHuntsBeasts', 3), BOOKS)).toEqual([
     `its creed's section's theWildHuntsBeasts: "the Wild Hunt binds three of"`,
   ]);
   expect(() => whatARowBreaks(aPrice(rite, 'theWildHuntsTurnsMore', 2), BOOKS)).toThrow(/no words for 2/);
-  expect(whatARowBreaks({ ...harvest, howItIsUsed: "a king's order" }, BOOKS)).toEqual([
+  expect(whatARowBreaks({ ...consecrate, howItIsUsed: "a king's order" }, BOOKS)).toEqual([
     "the orders table's king mark",
     "its creed's section's king mark",
   ]);
@@ -350,8 +347,8 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
       ),
     ),
   ).toEqual([`its creed's section's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`]);
-  expect(whatARowBreaks(harvest, aBookWith('from a grave for 2 gold', 'from a grave for 3 gold', true))).toEqual([
-    `the intro's table's thePrice: "from a grave for 2 gold"`,
+  expect(whatARowBreaks(consecrate, aBookWith('for 5 gold', 'for 3 gold', true))).toEqual([
+    `the intro's table's thePrice: "for 5 gold"`,
   ]);
   expect(whatARowBreaks(rite, aBookWith('+2 quality tiers', '+1 quality tier'))).toEqual([
     `its creed's section's theBloodOfferingsGrades: "by +2 quality tiers"`,
@@ -362,7 +359,7 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
 // alone; each is found, in the place it was planted.
 test('planted, a "3g" in each of the page\'s texts, or a number or a name in a row alone, are found', () => {
   const broker = THE_ALIGNMENT_ORDERS.broker;
-  const harvest = THE_ALIGNMENT_ORDERS['harvest-the-field'];
+  const consecrate = THE_ALIGNMENT_ORDERS.consecrate;
   const rite = THE_ALIGNMENT_ORDERS['perform-rite'];
   const aSummaryWith = (creed: string, from: string, to: string): ThePagesTexts => {
     const summary = TEXTS.theReportsSummaries[creed] ?? '';
@@ -376,18 +373,18 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
   expect(
     whatARowBreaksInThePagesTexts(broker, aSummaryWith('Neutral', 'explored, for 2g', 'explored, for 3g')),
   ).toEqual([`the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 2g"`]);
-  expect(whatARowBreaksInThePagesTexts(harvest, aSummaryWith('Undead', 'unit for 2g', 'unit for 3g'))).toEqual([
-    `the report's summary's thePrice: "as a Skeletal unit for 2g"`,
-  ]);
-  expect(whatARowBreaksInThePagesTexts(harvest, aJoinFormWith('soldier for 2g', 'soldier for 3g'))).toEqual([
-    `the join form's description's thePrice: "raises a grave as a soldier for 2g"`,
+  expect(
+    whatARowBreaksInThePagesTexts(consecrate, aSummaryWith('Divine', 'Consecrate for 5g', 'Consecrate for 3g')),
+  ).toEqual([`the report's summary's thePrice: "Consecrate for 5g"`]);
+  expect(whatARowBreaksInThePagesTexts(consecrate, aJoinFormWith('for 5g each', 'for 3g each'))).toEqual([
+    `the join form's description's thePrice: "for 5g each"`,
   ]);
   expect(whatARowBreaksInThePagesTexts(rite, aSummaryWith('Pagan', '(+2 quality', '(+3 quality'))).toEqual([
     `the report's summary's theBloodOfferingsGrades: "(+2 quality tiers each"`,
   ]);
-  expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(harvest, 'thePrice', 3), TEXTS)).toEqual([
-    `the report's summary's thePrice: "as a Skeletal unit for 3g"`,
-    `the join form's description's thePrice: "raises a grave as a soldier for 3g"`,
+  expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(consecrate, 'thePrice', 3), TEXTS)).toEqual([
+    `the report's summary's thePrice: "Consecrate for 3g"`,
+    `the join form's description's thePrice: "for 3g each"`,
   ]);
   expect(whatARowBreaksInThePagesTexts(aRowWithTheNumber(broker, 'thePriceOfWordFromAProvince', 3), TEXTS)).toEqual([
     `the report's summary's thePriceOfWordFromAProvince: "holds, has visited or has explored, for 3g"`,

@@ -1,6 +1,6 @@
 // The risen dead's race and the label a player reads each guardian's kind by (plan P1-19bb2), on the content's values
 // and the label's reader called directly. The race (THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS, beside the alignment
-// abilities' rows) is 'Undead', as each raising wrote it before: Harvest the Field, Skeletal Armies, Raise Wraiths,
+// abilities' rows) is 'Undead', as each raising wrote it before: Skeletal Armies, Raise Wraiths,
 // Death's Dominion, the Iron Throne's rises, an Undead king's skeletal company, and Control Undead's search. The labels
 // (the content's MONSTER_CAT_LABELS, read by monsterCatLabel in src/engine/rules-on-plain-values/a-guardians-kind-and-
 // the-label-a-player-reads-it-by.ts) are each kind's word as before: a guardian of kind undead reads 'Undead', by its

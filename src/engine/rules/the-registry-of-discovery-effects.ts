@@ -63,7 +63,6 @@ import {
   A_REALMS_DISCOVERIES_ADD_TO_A_BLESS,
   A_REALMS_DISCOVERIES_CUT_A_COMPANYS_PRICE,
   A_REALMS_DISCOVERIES_CUT_A_UNITS_PRICE,
-  A_REALMS_DISCOVERIES_CUT_THE_CORPSE_CARTERS_COST,
   A_REALMS_DISCOVERIES_RAISE_A_RECRUITS_QUALITY,
   A_REALMS_DISCOVERIES_WAIVE_THE_HIRING_BAN,
 } from './discoveries/a-realms-discoveries-in-its-recruits-and-its-works.ts';
@@ -314,12 +313,6 @@ export const THE_REGISTRY_OF_DISCOVERY_EFFECTS = {
     },
   },
 
-  'corpse-carters': {
-    orderOutcome: {
-      "a realm's discoveries cut the corpse-carters' cost":
-        A_REALMS_DISCOVERIES_CUT_THE_CORPSE_CARTERS_COST['corpse-carters'],
-    },
-  },
   mercenaries: {
     orderOutcome: {
       "a realm's discoveries cut a company's price": A_REALMS_DISCOVERIES_CUT_A_COMPANYS_PRICE.mercenaries,
@@ -470,7 +463,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES = {
     "a realm's discoveries add to a rest's heal": ['resting'],
     "a realm's discoveries heal a resting hero in full": ['medical-arts'],
 
-    "a realm's discoveries cut the corpse-carters' cost": ['corpse-carters'],
     "a realm's discoveries cut a company's price": ['mercenaries'],
     "a realm's discoveries cut a unit's price": ['recruit-cost'],
     "a realm's discoveries raise a recruit's quality": ['recruit-quality'],
@@ -1003,17 +995,6 @@ export function doARealmsDiscoveriesWaiveTheHiringBan(
     theRealm,
     THE_ORDER_OF_EACH_STAGE_OF_THE_DISCOVERIES.orderValidity[theStage],
   ).some(([slug, e]) => ENTRIES[slug].orderValidity?.[theStage]?.(e) ?? false);
-}
-
-/** The runner of "orderOutcome: a realm's discoveries cut the corpse-carters' cost" (resolveHarvestTheFieldOrder, and
- *  the report's price): the gold the realm's effects add to it, added (a cut is less than 0). */
-export function whatARealmsDiscoveriesAddToTheCorpseCartersCost(
-  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
-): number {
-  const theStage = "a realm's discoveries cut the corpse-carters' cost";
-  return addTheNumbersOfTheStage(theRealm, ORDER_OUTCOME[theStage], (slug, e) =>
-    ENTRIES[slug].orderOutcome?.[theStage]?.(e),
-  );
 }
 
 /** The runner of "orderOutcome: a realm's discoveries cut a company's price" (resolveRecruitArmiesOrder's bands, and

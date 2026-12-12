@@ -12,7 +12,7 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The twelve functions (`resolveRecruitArmiesOrder`, `resolveHireHeroOrder`, `landHirePreOrders`,
 // `resolveConsecrateOrder`, `resolveBrokerOrder`, `resolveRemovedCallToArmsOrder`,
-// `resolveRemovedAwakenTheWildAndCallFromThePitOrders`, `resolveHarvestTheFieldOrder`, `resolveAwakenGroveOrder`,
+// `resolveRemovedAwakenTheWildAndCallFromThePitOrders`, `resolveRemovedHarvestTheFieldOrder`, `resolveAwakenGroveOrder`,
 // `resolveWildCallingOrder`, `resolveGrandDesignOrder`, P1-08j3; `resolveSwearAVowOrder`, B-09b), called directly on
 // the engine's modules on the same
 // cases one phase at a time, then on what the dice decide (fixed) and what the balance matrix never reaches: a
@@ -75,8 +75,6 @@ const { resolveBrokerOrder } =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const { resolveConsecrateOrder } =
   await import('../../src/engine/orders/alignment/consecrate-a-divine-heros-order-to-sanctify-a-province-of-his-realm.ts');
-const { resolveHarvestTheFieldOrder } =
-  await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
 const { resolveSwearAVowOrder } =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const { provOf: theProvinceOf } = await import('../../src/engine/world/map-helpers.ts');
@@ -91,11 +89,11 @@ const theFunctions: Record<string, unknown> = {
   resolveBrokerOrder,
   resolveConsecrateOrder,
   resolveGrandDesignOrder: theRealmsWorks.resolveGrandDesignOrder,
-  resolveHarvestTheFieldOrder,
   resolveHireHeroOrder: theRecruitAndHireOrders.resolveHireHeroOrder,
   resolveRecruitArmiesOrder: theRecruitAndHireOrders.resolveRecruitArmiesOrder,
   resolveRemovedAwakenTheWildAndCallFromThePitOrders: theRealmsWorks.resolveRemovedAwakenTheWildAndCallFromThePitOrders,
   resolveRemovedCallToArmsOrder: theRealmsWorks.resolveRemovedCallToArmsOrder,
+  resolveRemovedHarvestTheFieldOrder: theRealmsWorks.resolveRemovedHarvestTheFieldOrder,
   resolveSwearAVowOrder,
   resolveWildCallingOrder: theRealmsWorks.resolveWildCallingOrder,
 };
@@ -120,7 +118,7 @@ const play = (b: Board, c: Character, o: Order, ph = 0) => {
     broker: () => fn('resolveBrokerOrder')(b.tc, c, ph, target, player),
     awaken_wild: removed,
     call_pit: removed,
-    harvest_field: () => fn('resolveHarvestTheFieldOrder')(b.tc, c, ph, prov, player),
+    harvest_field: () => fn('resolveRemovedHarvestTheFieldOrder')(b.tc, c),
     swear_vow: () => fn('resolveSwearAVowOrder')(b.tc, c, target, prov),
     awaken_grove: () => fn('resolveAwakenGroveOrder')(b.tc, c, ph, prov),
     wild_calling: () => fn('resolveWildCallingOrder')(b.tc, c, ph, prov),
@@ -754,56 +752,6 @@ describe('Consecrate, called directly', () => {
   });
 });
 
-describe('Harvest the Field, called directly', () => {
-  const harvest = (stage: (b: Board) => void = () => undefined) => {
-    const b = fresh();
-    realm(b)['alignment'] = 'Undead';
-    holds(b, b.X);
-    b.X['battleGraves'] = [
-      { type: 'Shieldwall Levies', quality: 'Green', race: 'Human', unitName: 'the Green Levy' },
-      { type: 'Men-at-Arms', quality: 'Veteran', race: 'Human', unitName: 'the Old Guard' },
-      { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'the Town Watch' },
-    ];
-    stage(b);
-    const h = at(b, { skills: skilled({ necromancy: 1 }) });
-    play(b, h, o('harvest_field'));
-    return { b, h };
-  };
-  const left = (b: Board) => ((b.X['battleGraves'] ?? []) as Unit[]).map((g) => g.unitName);
-  test('the best of the dead first; the rest stay in their graves; 2g paid', () => {
-    const { b, h } = harvest();
-    expect({ raised: units(h.armies), left: left(b), gold: realm(b)['gold'] }).toEqual({
-      raised: ['Veteran Men-at-Arms'],
-      left: ['the Green Levy', 'the Town Watch'],
-      gold: 18,
-    });
-  });
-  test('Corpse-Carters do it for nothing; the Undead Wonder raises the dead a grade higher', () => {
-    const free = harvest((b) => {
-      realm(b)['discoveries'] = [{ id: 'az06' }];
-    });
-    expect(realm(free.b)['gold']).toBe(20);
-    expect(textOf(free.b, free.h)).toContain('(0g; upkeep 1g/turn.)');
-    const wonder = harvest((b) => {
-      Object.assign(realm(b), { discoveries: [{ id: 'gd' }], gdProvinceId: b.X.id });
-    });
-    expect(units(wonder.h.armies)).toEqual(['Crack Men-at-Arms']);
-  });
-  test('a grave with no name rises under its kind’s name, for a raiser who led no column, and takes ground nobody holds', () => {
-    const b = fresh();
-    realm(b)['alignment'] = 'Undead';
-    b.X['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human' }];
-    const h = at(b, { skills: skilled({ necromancy: 1 }) });
-    delete (h as Partial<Character>).armies;
-    play(b, h, o('harvest_field'));
-    // a company's name is drawn from its kind's list
-    expect({ raised: h.armies.map((u) => /^the .+ \(Skeletal\)$/.test(u.unitName)), owner: b.X.owner }).toEqual({
-      raised: [true],
-      owner: 0,
-    });
-  });
-});
-
 describe('Awaken Grove, called directly', () => {
   test('the onlookers are told the druid’s realm by its name', () => {
     const b = fresh();
@@ -1082,7 +1030,7 @@ test("every order of the family is a function of its own, its entry in the hero 
     ['consecrate', 'resolveConsecrateOrder'],
     ['call_to_arms', 'resolveRemovedCallToArmsOrder'],
     ['broker', 'resolveBrokerOrder'],
-    ['harvest_field', 'resolveHarvestTheFieldOrder'],
+    ['harvest_field', 'resolveRemovedHarvestTheFieldOrder'],
     ['awaken_grove', 'resolveAwakenGroveOrder'],
     ['wild_calling', 'resolveWildCallingOrder'],
     ['grand_design', 'resolveGrandDesignOrder'],

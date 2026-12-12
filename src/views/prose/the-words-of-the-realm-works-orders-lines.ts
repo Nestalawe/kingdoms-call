@@ -96,16 +96,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
     }
     case 'Call to Arms is no more':
       return `${fact.heroName}: Call to Arms is no more.`;
-    case 'only Undead realms keep corpse-carters':
-      return `${fact.heroName} has neither the craft nor the stomach for grave-harvesting — only ${THE_ALIGNMENT_ORDERS['harvest-the-field'].alignment} realms keep corpse-carters.`;
-    case 'no battlefield dead lie here to raise':
-      return `${fact.heroName} walks the field of ${fact.provinceName}, but there are no battlefield dead here to raise.`;
-    case 'the treasury cannot pay the corpse-carters':
-      return `${fact.heroName}: the corpse-carters and grave-wights want their ${String(fact.cost)}g — the treasury cannot pay.`;
-    case 'the corpse-carters raise a skeletal company':
-      return `💀 Harvest the Field — ${fact.heroName}'s carters work the graves of ${fact.provinceName}: ${fact.unitName} (${fact.quality}) rises to serve, no magic required. (${String(fact.cost)}g; upkeep 1g/turn.)`;
-    case 'a raiser with no Necromancy is warned his dead will crumble':
-      return `⚠ ${fact.heroName} has no Necromancy of their own — ${fact.unitName} will crumble to dust at the end of this turn unless it is handed to a character with at least Necromancy 1. The dead do not stand without a master, and a garrison is no master at all.`;
+    case 'Harvest the Field is no more':
+      return `${fact.heroName}: Harvest the Field is no more: raise the dead with Skeletal Armies.`;
     case 'only an Evil realm spreads dread':
       return `${fact.heroName}: only the heroes of an ${THE_ALIGNMENT_ORDERS['spread-dread'].alignment} realm spread dread.`;
     case 'dread is spread only beyond the realm':

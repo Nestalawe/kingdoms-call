@@ -537,8 +537,9 @@ test("the discoveries' registry holds each effect once, in the order of its stag
 });
 
 test("every kind of the discoveries' effects has its row in the registry's content, or is listed as not yet taken", () => {
-  // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288), plunder with Raiding Parties (R-306)
-  expect(THE_KINDS_IN_CONTENT.size).toBe(55);
+  // ctaQuality went with Muster Rolls (R-263), consecrate with Holy Sites (R-288), plunder with Raiding Parties (R-306),
+  // harvestCost with Corpse-Carters (R-324)
+  expect(THE_KINDS_IN_CONTENT.size).toBe(54);
   expect(whereTheKindsAndTheRowsPart(DISCOVERY_ROWS, THE_KINDS_NOT_YET_TAKEN)).toEqual([]);
 });
 
@@ -718,12 +719,12 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
   ...SAGE_DISCOVERIES_P.map((d) => d.name.toLowerCase()),
   ...Object.keys(DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS).map((slug) => slug.replace(/-/g, ' ')),
 ]);
-/** The six alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c1), each a row given as an order (plan P1-19's alignment abilities family, row
+/** The alignment orders' keys (Call to Arms went in B-09b, Swear a Vow came; Lend the King's Arm in B-09c1; Harvest the
+ *  Field went in B-09g), each a row given as an order (plan P1-19's alignment abilities family, row
  *  P1-19aw1). */
 const THE_ORDERS_KEYS = [
   'consecrate',
   'broker',
-  'harvest-the-field',
   'perform-rite',
   'swear-a-vow',
   'lend-the-kings-arm',
@@ -1238,12 +1239,11 @@ test("the vow whose bond forbids a skill to rise: the Lore's, for every skill bu
 });
 
 test('the runner of "who may give an alignment order" refuses as each resolver\'s own checks did, in its own order', () => {
-  // each resolver before P1-19aw2: Call to Arms and Broker the creed, then the king; Harvest the Field and Perform Rite
-  // the creed alone; Consecrate, the king and then the creed until B-09d made it any hero's order: the creed alone
+  // each resolver before P1-19aw2: Call to Arms and Broker the creed, then the king; Harvest the Field (gone in
+  // B-09g) and Perform Rite the creed alone; Consecrate, the king and then the creed until B-09d made it any hero's order: the creed alone
   const theOldChecks = {
     consecrate: ['Divine'],
     broker: ['Neutral', 'king'],
-    'harvest-the-field': ['Undead'],
     'perform-rite': ['Pagan'],
   } as const;
   for (const [slug, theChecks] of Object.entries(theOldChecks))

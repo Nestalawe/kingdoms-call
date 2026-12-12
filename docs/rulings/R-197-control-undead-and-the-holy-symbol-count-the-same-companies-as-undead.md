@@ -22,3 +22,5 @@ a kind called "Undead Host".
 the game names the dead, so there the spells count exactly the risen companies. A company with the race but not the
 mark, or a kind's name but neither, is undead for both: a risen company that flees or is stranded keeps its race and
 loses its mark ([KD-609](../backlog/known-defects-the-battles.md)).
+
+**Note (B-09g):** Harvest the Field is no more ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md)); the companies it raised before keep their mark and race.

@@ -1,7 +1,7 @@
 // ── THE FACTS THE REALM WORKS ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6
 // and 7) ──
-// The lines the orders of a realm's creed (Consecrate, Broker, Harvest the Field, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, and the refusal of the
-// removed Awaken the Wild, Call from the Pit and Call to Arms) and three masteries (Awaken Grove, Wild Calling, Grand
+// The lines the orders of a realm's creed (Consecrate, Broker, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade, Spread Dread, Night Attack, and the refusal of the
+// removed Awaken the Wild, Call from the Pit, Call to Arms and Harvest the Field) and three masteries (Awaken Grove, Wild Calling, Grand
 // Design) write (orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts, and each creed's
 // order in orders/alignment/): each refusal, the province consecrated, the hero brokered or the word bought, the dead
 // raised, the vow sworn, the grove awoken, the wild called, the Wonder raised. Each kind holds plain values: a name as
@@ -68,18 +68,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
       itWasCallFromThePit: boolean;
     }
   | { kind: 'Call to Arms is no more'; heroName: string }
-  | { kind: 'only Undead realms keep corpse-carters'; heroName: string }
-  | { kind: 'no battlefield dead lie here to raise'; heroName: string; provinceName: string }
-  | { kind: 'the treasury cannot pay the corpse-carters'; heroName: string; cost: number }
-  | {
-      kind: 'the corpse-carters raise a skeletal company';
-      heroName: string;
-      provinceName: string;
-      unitName: string;
-      quality: string;
-      cost: number;
-    }
-  | { kind: 'a raiser with no Necromancy is warned his dead will crumble'; heroName: string; unitName: string }
+  | { kind: 'Harvest the Field is no more'; heroName: string }
   | { kind: 'a hero whose realm keeps no vows cannot swear one'; heroName: string }
   | { kind: 'a Swear a Vow order names no vow'; heroName: string }
   | { kind: 'a hero who has sworn a vow swears no other'; heroName: string; vow: AVow }
@@ -243,11 +232,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a Broker order names no target': "its event's",
   'the orders that called beasts are no more': "its event's",
   'Call to Arms is no more': "its event's",
-  'only Undead realms keep corpse-carters': "its event's",
-  'no battlefield dead lie here to raise': "its event's",
-  'the treasury cannot pay the corpse-carters': "its event's",
-  'the corpse-carters raise a skeletal company': "its event's",
-  'a raiser with no Necromancy is warned his dead will crumble': "its event's",
+  'Harvest the Field is no more': "its event's",
   'a hero whose realm keeps no vows cannot swear one': "its event's",
   'a Swear a Vow order names no vow': "its event's",
   'a hero who has sworn a vow swears no other': "its event's",

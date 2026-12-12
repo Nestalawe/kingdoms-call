@@ -1,5 +1,5 @@
 // The recruit, hire and realm's works orders in a whole turn (plan P1-08j3, the third family of processOrder's orders
-// taken out of it): Recruit Armies, Hire Hero, Consecrate, Broker, Harvest the Field, Awaken Grove, Wild
+// taken out of it): Recruit Armies, Hire Hero, Consecrate, Broker, Awaken Grove, Wild
 // Calling, Grand Design, and the refusal of the removed Awaken the Wild, Call from the Pit and Call to Arms. Each case of
 // lib/recruit-hire-and-realm-works-order-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`),
 // and played through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held,
@@ -23,8 +23,7 @@
 // just released, or an empty treasury; a dwarf gets mithril; the orders written for him land after the hire.
 // Consecrate (B-09d: any hero of the creed, 5g, no Hierophant merit, a chain of two laid by two heroes in one turn) with
 // every refusal (creed, ground, the capital, beside neither the capital nor holy ground, the capital lost, White, gold),
-// and Broker with its own (crown, creed, once a turn, a refused one counting, seen provinces, gold); Harvest the Field raises the best grave, Skeletal, warns a raiser without
-// Necromancy; Awaken Grove (its Ents gone at the turn's end), Wild Calling and Grand Design with their masteries;
+// and Broker with its own (crown, creed, once a turn, a refused one counting, seen provinces, gold); Awaken Grove (its Ents gone at the turn's end), Wild Calling and Grand Design with their masteries;
 // Awaken the Wild, Call from the Pit and Call to Arms refused in plain words. Garrison grades and a band left unhired are checked in
 // the direct test: the turn's end may drill a garrison or move a band (a die). Level 2: the order is read, checked (a
 // mastery once a turn) and carried out inside `resolveTurn`

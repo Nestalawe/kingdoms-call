@@ -2484,8 +2484,8 @@ export interface TheStagesOfEachHookPoint {
      *  playerView's wages for the report). */
     readonly "a realm's discoveries waive the hiring ban": (theEffect: TheEffectOfADiscovery) => boolean;
     /** The first check of who may give an alignment order that refuses the hero, in the order's own order of checks
-     *  (Consecrate asks the king before the creed; Broker the creed first; Harvest the Field and
-     *  Perform Rite the creed alone), or null when he may give it (each order's resolver, before it reads his province
+     *  (Consecrate asks the king before the creed; Broker the creed first; Perform Rite
+     *  the creed alone), or null when he may give it (each order's resolver, before it reads his province
      *  or his target, and refuses with its own line: the alignment abilities' registry, P1-19aw2). */
     readonly 'who may give an alignment order': (
       facts: AHeroAsTheChecksOfAnAlignmentOrderReadHim,
@@ -2841,9 +2841,6 @@ export interface TheStagesOfEachHookPoint {
     /** Whether a discovery a resting hero's realm holds restores every hit point he lacks (resolveRestOrder). */
     readonly "a realm's discoveries heal a resting hero in full": (theEffect: TheEffectOfADiscovery) => boolean;
 
-    /** The gold a discovery a realm holds adds to the corpse-carters' cost (a cut is less than 0); the runner adds them
-     *  (resolveHarvestTheFieldOrder, and the report's price). */
-    readonly "a realm's discoveries cut the corpse-carters' cost": (theEffect: TheEffectOfADiscovery) => number;
     /** The gold a discovery a realm holds adds to a mercenary band's price, or nothing (it names another class of
      *  unit); the runner adds them (resolveRecruitArmiesOrder, and the report's price). */
     readonly "a realm's discoveries cut a company's price": (

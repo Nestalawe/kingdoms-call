@@ -242,11 +242,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     theExploreLines(1),
   ],
   [
-    'src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts',
-    'resolveHarvestTheFieldOrder',
-    "P1-19ae, a realm's discoveries cut the corpse-carters' cost",
-  ],
-  [
     'src/engine/orders/recruit-and-hire-orders-companies-mercenaries-and-heroes.ts',
     'resolveRecruitArmiesOrder',
     "P1-19ae, a realm's discoveries cut a company's price",
