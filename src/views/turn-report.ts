@@ -16,6 +16,10 @@ import {
   doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
   theGiftOfFriendshipInTheTurn,
 } from '../engine/rules-on-plain-values/a-good-realm-and-its-ally-exchange-gifts-of-friendship.ts';
+import {
+  doesARealmOfThisAlignmentTakeTheTributeOfFear,
+  theTributeOfFearARealmTakes,
+} from '../engine/rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
 import { theVowAHeroHolds } from '../engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   ARMY_COST_MASTER,
@@ -327,7 +331,7 @@ function whatTheViewHandsOnceTheTitlesArePublic<Holders>(holders: Holders | null
 }
 
 // ── EVIL TERROR: the reading (2026-10-12, Toby items 21 and 23) ── The constants (−10% a stack, at most three stacks)
-// are on plain values (src/engine/rules-on-plain-values/, plan P1-13i), so the engine (spreadTerror, consumeTerror) and the
+// are on plain values (src/engine/rules-on-plain-values/, plan P1-13i), so the engine (spreadTerror, weakenTheDefendersByTheTerrorThere) and the
 // report (an Evil realm sees each province's Terror on the map and in its report) read the same figures.
 // terrorReadingOf(p, viewer) → {pct, stacks, byYou} or null when no Terror grips the province.
 export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: number) {
@@ -1190,8 +1194,24 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         if (!doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship(player.alignment, r.alignment)) return theGifts;
         return theGifts + theGiftOfFriendshipInTheTurn(view.turn, r.theFirstTurnOfItsAlliance);
       }, 0);
+  // B-09f (R-315), the collector's mirror: next turn's Tribute of Fear, from each province the realm's Terror grips that
+  // it doesn't hold, as its view shows the Terror (an Evil realm sees it on every province); the realm gains it whatever
+  // the holder's treasury holds
+  const tributeOfFearG =
+    player._eliminated || !doesARealmOfThisAlignmentTakeTheTributeOfFear(player.alignment)
+      ? 0
+      : theTributeOfFearARealmTakes(
+          playerIndex,
+          view.provinces.map((pv) => ({
+            id: pv.id,
+            _terrorStacks: pv.terror?._terrorStacks,
+            _terrorisedBy: pv.terror?._terrorisedBy,
+            owner: pv.seen.owned ? playerIndex : null,
+          })),
+        ).theGold;
   const taxIncome =
     giftsOfFriendshipG +
+    tributeOfFearG +
     provTaxIncome +
     taxBonus +
     perProvBonus +
@@ -1328,6 +1348,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       sageDiscG,
       thiefStipend,
       giftsOfFriendshipG,
+      tributeOfFearG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,
@@ -2339,7 +2360,7 @@ function theTerrorAnEvilRealmSees(
         const t = _tr(p.id);
         if (t)
           intel.push(
-            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its next defenders fight at −${String(t.pct)}%.`,
+            `${String(p.name)}: 💀 Terror ${String(t.pct)}% (${String(t.stacks)} stack${t.stacks !== 1 ? 's' : ''}${t.byYou ? ', your own' : ''}) — its defenders fight at −${String(t.pct)}% against ${t.byYou ? 'you and your' : 'its realm and its'} allies, until it changes hands.`,
           );
       });
   }

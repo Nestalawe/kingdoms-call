@@ -14,7 +14,6 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 import { doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry } from '../rules/the-registry-of-alignment-abilities.ts';
 import {
-  applyEvilConquest,
   areEnemies,
   doesTheRealmCrusadeAgainst,
   relationBetween,
@@ -45,7 +44,6 @@ import { reportHeroFall } from './hero-death-and-leaderless-hosts.ts';
 import { combatVsChar } from '../battle/battles-between-heroes.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
 import { stepToward } from '../world/routes-and-distances.ts';
-import { aHeroOfARealm } from '../battle/hosts-gained-in-a-province.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
@@ -643,7 +641,6 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: prov.id,
         });
-        if (_wp && aHeroOfARealm(c)) applyEvilConquest(turnContext, c, prov, _wp);
       }
     }
     clearNavalHold(prov);

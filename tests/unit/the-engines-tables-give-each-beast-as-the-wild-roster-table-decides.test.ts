@@ -2,8 +2,8 @@
 // every live Creature and Monster's family, type, cost, base strength, move rate, Druid level and terrain multipliers,
 // read from the content's tables and the engine's; terrain written once (the always-on terrain multipliers of Stone
 // Giants, Forest Ents, Cave Trolls and the Titans' Colossal Bulk are gone from unitAbilityMult, the others stay); the
-// two crowns' waivers in the one function that applies the Druid shortfall (Evil leads Monsters free, as Druidic leads
-// Creatures); the player portal's mirror of it, and its speeds built from the one primal table. (The summoning tier
+// Druidic crown's waiver in the one function that applies the Druid shortfall (Druidic leads Creatures free; Evil's
+// Monsters went in B-09f, R-304: they need their Druid as anyone's); the player portal's mirror of it, and its speeds built from the one primal table. (The summoning tier
 // tables went with Awaken the Wild and Call from the Pit on 2026-10-12, item 22:
 // tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-a-turn-… checks they are gone.) The books' words of the
 // same roster are tests/static/the-rulebooks-and-the-player-portal-give-each-beast-as-the-wild-roster-table-decides.test.ts.
@@ -187,7 +187,7 @@ describe("the engine's rules", () => {
     expect(near(rocs, 1.3), `got ×${String(rocs)}`).toBe(true);
   });
 
-  // The two crowns, in the one function that applies the Druid shortfall.
+  // The two crowns, in the one function that applies the Druid shortfall (R-304, B-09f: an Evil realm's waiver went).
   const pen = (realmsAlignment: string | null, druid: number, unit: string, herosAlignment = 'Neutral') =>
     druIdPenaltyMult(
       { race: 'Orcish', alignment: herosAlignment, skills: { druid }, items: [] },
@@ -197,12 +197,13 @@ describe("the engine's rules", () => {
       [],
     );
 
-  test('an Evil realm leads Cave Trolls with no Druid', () => {
-    expect(pen('Evil', 0, 'Cave Trolls')).toBe(1);
+  test('an Evil realm leads Cave Trolls short of their Druid, as any realm: at Druid 0, ×0.2 (R-304)', () => {
+    expect(near(pen('Evil', 0, 'Cave Trolls'), 0.2)).toBe(true);
   });
 
-  test('…and Elder Dragons (Druid 5) too', () => {
-    expect(pen('Evil', 0, 'Elder Dragons')).toBe(1);
+  test('…and Elder Dragons (Druid 5) as a Neutral realm does', () => {
+    expect(pen('Evil', 0, 'Elder Dragons')).toBe(pen('Neutral', 0, 'Elder Dragons'));
+    expect(pen('Evil', 0, 'Elder Dragons')).toBeLessThan(1);
   });
 
   test('a Druidic realm still leads Creatures free', () => {
@@ -221,8 +222,8 @@ describe("the engine's rules", () => {
     expect(near(pen('Neutral', 1, 'Cave Trolls'), 0.4)).toBe(true);
   });
 
-  test('a personally Evil wandering hero (no realm) leads Monsters free, as a personally Druidic one leads Creatures', () => {
-    expect(pen(null, 0, 'Cave Trolls', 'Evil')).toBe(1);
+  test('a personally Evil wandering hero (no realm) leads Monsters short of their Druid too (R-304)', () => {
+    expect(near(pen(null, 0, 'Cave Trolls', 'Evil'), 0.2)).toBe(true);
   });
 });
 

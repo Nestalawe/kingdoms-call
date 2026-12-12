@@ -990,6 +990,17 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div id="po-move-note-${c.id}-${ph}" style="display:none;font-size:.72rem;color:#8a4a00;background:#fff3e0;border:1px solid #e0b070;border-radius:2px;padding:3px 6px;margin-top:3px"></div>`;
     }
 
+    // ── EVIL: NIGHT ATTACK (B-09f, R-314) ── the king's host marches by night into a neighbouring province, as a Move
+    case 'Night Attack': {
+      const theOrder = ALIGNMENT_ABILITIES['night-attack'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of an ${theOrder.alignment} realm strikes by night" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING leads a ${theOrder.name}" disabled>`;
+      return kcHtml`<select id="po-target-${c.id}-${ph}">${dirOpts}</select>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
+    }
+
     // ── EXPLORE ── show how much of the province this order will map Item 10: the projection now
     // also counts every EARLIER Explore order in the same
     // province — this hero's own earlier phases and other heroes' orders — so the "→ after" figure is

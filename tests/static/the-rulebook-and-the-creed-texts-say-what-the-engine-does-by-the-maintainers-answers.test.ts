@@ -355,48 +355,53 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   );
 });
 
-test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's on 50% each, any other creed's none", () => {
-  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+), Evil: (\d+) \};/.exec(
+// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each
+test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's one drawn by lot, any other creed's none", () => {
+  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+) \};/.exec(
     source('src/engine/heroes/fame-and-consecration.ts'),
   );
-  expect([table?.[1], table?.[2]]).toEqual(['100', '50']);
-  const evil = table?.[2] ?? '';
-  const theWords = `every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed (skeletal and Elite units never rise)`;
+  expect(table?.[1]).toBe('100');
+  const theWords =
+    'every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, one drawn by lot under an Evil one (Casting down the altars), and none under any other creed (skeletal and Elite units never rise)';
   expect(FULL).toContain(theWords);
   expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
-    `each unit of the army that takes it may rise an experience level: every one does under an Undead crown, each on a ${evil}% chance under an Evil one, and none under any other creed.`,
+    'each unit of the army that takes it may rise an experience level: every one does under an Undead crown, one drawn by lot under an Evil one, and none under any other creed.',
   );
 });
 
-test('Terror is laid only by a victory under the Terror doctrine: an Enslave victory lays none', () => {
+test("Terror is laid by any victory of an Evil realm's, with no doctrine (B-09f: the doctrine went, R-308)", () => {
   for (const battle of [
     'the-battle-between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts',
     'the-battle-against-the-defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts',
-  ])
-    expect(source(`src/engine/battle/${battle}`)).toMatch(/\|\| 'terror'\) === 'terror'/);
+  ]) {
+    expect(source(`src/engine/battle/${battle}`)).toContain('doesARealmsAlignmentLayTerrorAfterItsVictory(');
+    expect(source(`src/engine/battle/${battle}`)).not.toMatch(/\|\| 'terror'\) === 'terror'/);
+  }
   expect(FULL).toContain(
-    'after a decisive (or better) victory won under the Terror doctrine (an Enslave victory lays none),',
+    'every battle your forces win, whether they attack or defend and by any margin, lays a stack of Terror',
   );
+  expect(FULL).not.toContain('Terror needs a Decisive result');
+  expect(FULL).not.toContain('Terror doctrine');
   expect(theCreedText(THE_REPORT, 'Evil')).toContain(
-    'When your forces win decisively under the Terror doctrine, a Terror effect lingers',
+    'Each battle your forces win, whether they attack or defend, lays a stack of Terror',
   );
-  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('A crushing win under the Terror doctrine leaves');
+  expect(theCreedText(THE_JOIN_SCREEN, 'Evil')).toContain('Every win leaves the enemy in **Terror**');
   // the report's guide to the Evil bonuses
   const theReport = source(THE_REPORT);
-  expect(theReport).not.toContain('On decisive wins: Terror effect');
-  expect(theReport).toContain(
-    'On decisive wins under the Terror doctrine: Terror over the province and its neighbours, and Reign of Fear',
-  );
+  expect(theReport).not.toContain('Terror doctrine');
+  expect(theReport).toContain('On every win: Terror over the province and its neighbours.');
 });
 
 test('Terror reaches the province and each one next to it', () => {
   expect(source('src/engine/battle/evil-terror.ts')).toContain(
-    'const targets = [battleProv, ...getNeighborsP(battleProv, G.world.cols, G.world.rows, G.world.provinces)];',
+    'const around = getNeighborsP(battleProv, G.world.cols, G.world.rows, G.world.provinces);',
   );
-  expect(FULL).toContain('the province and every adjacent province are terrorised');
+  expect(source('src/engine/battle/evil-terror.ts')).toContain('[battleProv, ...around].forEach(');
+  expect(source('src/engine/battle/evil-terror.ts')).toContain('if (tp.owner === byPlayer) return;');
+  expect(FULL).toContain("on the province and on every adjacent province you don't hold");
   expect(theCreedText(THE_REPORT, 'Evil')).toContain(
-    'a Terror effect lingers over the province and each one next to it — any army defending one of them in the next battle fights at −10% strength',
+    "over the province and each one next to it that you don't hold — any army defending one of them fights at −10% strength a stack against you and your allies",
   );
 });
 
@@ -518,14 +523,17 @@ test("Raiders' Muster: the province must still be an orc realm's at the turn's e
   );
 });
 
-test('a war declared on an ally drops the pair to Neutral first, but an Evil or Undead crown goes straight to war (R-044)', () => {
+test('a war declared on an ally drops the pair to Neutral first, for every creed (R-044, R-305)', () => {
   const diplomacy = source(
     'src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts',
   );
-  expect(diplomacy).toContain(': THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
+  // the break asks no creed (R-305: Evil's and Undead's war went in B-09f)
+  expect(diplomacy).toContain('next = THE_DIPLOMACY_LADDER.anAllianceBrokenMovesThePairTo;');
+  expect(diplomacy).not.toContain('BreakAnAllianceIntoWar');
   expect(FULL).toContain(
-    'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war. An Evil or Undead crown that breaks an alliance goes straight to war.',
+    'A declaration of war on an ally first breaks the alliance: the two realms stand Neutral, and a second declaration, on a later turn, brings war.',
   );
+  expect(FULL).not.toContain('breaks an alliance goes straight to war');
 });
 
 test('a computer realm weighs each war, and its grudge gives way at five times its strength', () => {

@@ -339,29 +339,17 @@ describe('Diplomacy and victory: what they call', () => {
 
 // ── What a whole turn can't stage ────────────────────────────────────────────────────────────────────────────────
 describe('Diplomacy and victory: what a whole turn cannot stage', () => {
-  test('an Evil realm breaking an alliance goes straight to war, both told, and the hosts on its ground warned', () => {
+  // R-305 (B-09f): a broken alliance returns the pair to Neutral for every creed; the Evil and the Undead went to war
+  test.for(['Evil', 'Undead'])('a %s realm breaking an alliance returns the pair to Neutral, as any realm', (creed) => {
     const b = fresh();
-    realm(b, 0)['alignment'] = 'Evil';
-    const h = host(b, 2, seatOf(b, 0), 2);
+    realm(b, 0)['alignment'] = creed;
+    host(b, 2, seatOf(b, 0), 2);
     merge(b, { 0: { diplomacy: { 2: 'enemy' } } });
     settle(b, [diplomacy]);
-    const t = war(name(b, 0), name(b, 2));
-    expect(relationOf(b, 0, 2)).toBe('enemy');
-    expect(said(outcome(b))).toEqual([
-      [[0], t],
-      [[2], t],
-      [[2], frontOwn(h, 2, seatOf(b, 0), true, name(b, 0))],
-      [[0], frontFoe(h, name(b, 2), 2, seatOf(b, 0), true)],
-    ]);
-  });
-
-  test('an Undead realm breaking an alliance goes to war too, whichever of the pair it is', () => {
-    const b = fresh();
-    realm(b, 2)['alignment'] = 'Undead';
-    merge(b, { 2: { diplomacy: { 0: 'enemy' } } });
-    settle(b, [diplomacy]);
-    expect(relationOf(b, 0, 2)).toBe('enemy');
-    expect(said(outcome(b)).map(([, t]) => t)).toEqual([war(name(b, 0), name(b, 2)), war(name(b, 0), name(b, 2))]);
+    expect(relationOf(b, 0, 2)).toBe('neutral');
+    const told = said(outcome(b)).map(([, t]) => t);
+    expect(told).toContain(broken(name(b, 0), false, name(b, 0), name(b, 2)));
+    expect(told).not.toContain(war(name(b, 0), name(b, 2)));
   });
 
   test('an Evil realm whose ally breaks with it is only at peace again', () => {
@@ -763,12 +751,8 @@ describe('Diplomacy and victory: properties', () => {
             const dx = valid(x, a, cur);
             let next: Rel = cur;
             if (da === 'enemy' || dx === 'enemy') {
-              next =
-                cur === 'allied'
-                  ? (da === 'enemy' && dark(a)) || (dx === 'enemy' && dark(x))
-                    ? 'enemy'
-                    : 'neutral'
-                  : 'enemy';
+              // a broken alliance is Neutral, whoever breaks it (R-305)
+              next = cur === 'allied' ? 'neutral' : 'enemy';
             } else if (da === 'treat' && dx === 'treat') {
               const would: Rel = cur === 'enemy' ? 'neutral' : 'allied';
               next = would === 'allied' && n <= 3 ? cur : would;

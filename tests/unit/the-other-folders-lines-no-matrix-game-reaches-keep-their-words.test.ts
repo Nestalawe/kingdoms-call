@@ -2,9 +2,9 @@
 // and run-turn.ts: their words now written by the views, src/views/prose/), where no game of the balance matrix
 // reaches the line or one of its fallbacks: a spy who serves no realm, or a realm of no name, caught prying; a province
 // with no list of defenders; a Bless ward against a caster not named; the Plague on a unit of no name; a capture with
-// no conqueror and no realm named; and an Evil conqueror's enslavement of the folk, and of a province with no humanoid
-// folk. The matrix proves the rest (the GM's log byte-identical in all 120 games); each of these is proved here on the
-// words the engine wrote before, whole, as the GM's log stores them (theTurnsLinesInWords). Since plan P1-10b36 freed
+// no conqueror and no realm named (an Evil conqueror's enslavement went in B-09f). The matrix proves the rest (the
+// GM's log byte-identical in all 120 games); each of these is proved here on the words the engine wrote before,
+// whole, as the GM's log stores them (theTurnsLinesInWords). Since plan P1-10b36 freed
 // the spy's learning, the Plague and the lair items of their ts-nocheck line, it also holds, each on the value it had
 // before: a spy on a king's home in a world with no roll of heroes or a gap in it, the owner's warning of a spy of no
 // realm, of a realm of no name or of none at his index, and a spy of no realm who lifts a secret (a TypeError); a Bless
@@ -21,7 +21,7 @@ import { kcRng } from '../../src/engine/rng.ts';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { theTurnsLinesInWords } from '../../src/views/prose/the-words-of-each-line.ts';
 import { applySpySuccess } from '../../src/engine/espionage/what-a-spy-learns.ts';
-import { applyEvilConquest, setProvinceOwner } from '../../src/engine/realms/relations-and-captures.ts';
+import { setProvinceOwner } from '../../src/engine/realms/relations-and-captures.ts';
 import { applyPlague, blessWardNegates, spreadPlagues } from '../../src/engine/magic/plague-and-bless-ward.ts';
 import {
   ensureAllLairHoards,
@@ -147,28 +147,6 @@ describe("the other folders' lines no matrix game reaches keep their words", () 
     });
   });
 
-  describe("an Evil hero's conquest", () => {
-    const conquer = (prov: Obj) => {
-      const realm = { name: 'Varn', alignment: 'Evil', gold: 10 };
-      const tc = aTurn({ turn: 6, players: [realm], characters: [] });
-      const p: Obj = { id: 2, name: 'Wendmeadow', terrain: 'plain', tax: 4, ...prov };
-      withDice(0, () => {
-        applyEvilConquest(tc, { name: 'Thorn', player: 0, encounterPlan: { evilMode: 'enslave' } }, p as never, realm);
-      });
-      return wordsOf(tc);
-    };
-    test('the beaten folk pressed into the garrison in chains', () => {
-      expect(conquer({ race: 'Human', armyTypes: ['Free Lances'] })).toEqual([
-        '⛓ Enslavement: Thorn presses the beaten folk of Wendmeadow into service — a Green Free Lances joins the garrison in chains, but the province seethes (1g less tax this turn and the next 3).',
-      ]);
-    });
-    test('no humanoid folk to press: the forces plunder instead', () => {
-      expect(conquer({ race: 'Primal Beasts' })).toEqual([
-        '⛓ Thorn would enslave Wendmeadow, but there are no humanoid folk here to press — the forces plunder instead.',
-        "⚔ Evil looting: Thorn's forces plunder Wendmeadow — 2g seized immediately!",
-      ]);
-    });
-  });
   // Since plan P1-10b36 freed the three files of their ts-nocheck line: the lines of the spy's learning, the Plague,
   // the Bless ward and the lairs' stocking that no game reaches, each on the value it had before.
   describe("what a spy learns, on a king's home and in the owner's warning", () => {

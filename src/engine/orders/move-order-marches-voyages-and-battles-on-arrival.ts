@@ -43,7 +43,6 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 import { noteBattleLoss } from '../turn/mercenary-ids-and-battle-records.ts';
 import {
-  applyEvilConquest,
   areEnemies,
   doesAHostJoinTheDefenceOfTheProvince,
   relationBetween,
@@ -1176,7 +1175,6 @@ export function resolveMoveOrder(
         toProv.neutralDefenders = [];
         player.merits += toProv.tax;
         if (asItsGuardReadsIt(c.alive) !== false) c.merits = (c.merits || 0) + toProv.tax; // 2026-09-21: a commander slain in the pre-battle duel earns no personal merit
-        applyEvilConquest(turnContext, c, toProv, player); // Evil doctrine: loot or enslave
         toProv._hadBattleThisTurn = true;
         emit(turnContext, {
           type: 'combat',
@@ -1729,7 +1727,6 @@ export function resolveMoveOrder(
             phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
             province: toProv.id,
           });
-          applyEvilConquest(turnContext, c, toProv, player);
         }
       } else {
         // Attacker repelled. combatVsChar fights on COPIES and decides the attacker's fate on
@@ -1913,7 +1910,6 @@ export function resolveMoveOrder(
                 phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
                 province: toProv.id,
               });
-              applyEvilConquest(turnContext, c, toProv, player);
             } else {
               // Beaten but not broken — the province is still held and still contested.
               toProv._battleUnresolved = true;
@@ -1955,7 +1951,6 @@ export function resolveMoveOrder(
               phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
               province: toProv.id,
             });
-            applyEvilConquest(turnContext, c, toProv, player);
           }
         } else {
           // Repelled. combatVsNPC has already decided the attacker's fate on the real
@@ -2011,7 +2006,6 @@ export function resolveMoveOrder(
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: toProv.id,
         });
-        applyEvilConquest(turnContext, c, toProv, player);
       }
     }
   } else {
@@ -2115,7 +2109,6 @@ export function resolveMoveOrder(
             phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
             province: toProv.id,
           });
-          applyEvilConquest(turnContext, c, toProv, player);
         }
       } else {
         // Repelled by a garrison with no commander — back the way they came.

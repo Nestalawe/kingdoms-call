@@ -5,7 +5,7 @@
 // staging, two empty turns of a game with two human realms made P1-15d's check name every human hero's encounter plan
 // (`characters.N.encounterPlan._botStance: missing`): the first cases are that turn, through the merge.
 // - an encounter plan as the player portal sends it (src/ui/player/briefing-and-submit.ts, doSubmitOrders: tactics,
-//   notes, a duel stance, and an Evil realm's conquest doctrine) and the merge keeps it (encounterPlanAsAPlanHasIt,
+//   notes and a duel stance; an older form's Evil doctrine is ignored) and the merge keeps it (encounterPlanAsAPlanHasIt,
 //   src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts): one turn of the matrix's game
 //   scripted-05 played by resolveTurn, its scripted realm sending the portal's untouched form; and a hired hero's plan
 //   card, as applyPendingSynthPlan (src/engine/discoveries.ts) gives it to him;
@@ -21,8 +21,8 @@
 // What a human realm's orders and the orders no bot gives write into the save, parsed strictly against the saved
 // state's schema (`lib/strict-schema.ts`). The staging case first: one turn of `scripted-05` played by `resolveTurn`,
 // its scripted realm sending the player portal's untouched form (every hero Defend, the default encounter plan), its
-// realm Good and then Evil (the conquest doctrine, `evilMode`): every hero's plan as the merge keeps it, and the save
-// parses strictly; a hero hired with a plan card (`applyPendingSynthPlan`). Then every key of `MASTERY_ORDER_KEYS`
+// realm Good and then Evil (an older form's conquest doctrine, `evilMode`, ignored since B-09f): every hero's plan as
+// the merge keeps it, and the save parses strictly; a hero hired with a plan card (`applyPendingSynthPlan`). Then every key of `MASTERY_ORDER_KEYS`
 // named by the schema, so a new mastery order can't slip past, and each one's once-a-turn stamp; and the rare orders'
 // fields, each staged on the matrix's own turn (which parses strictly as it is) as its writer writes it: Release Hero's
 // `_releasedBy` on the hero and his grave (`recordHeroGrave` called), a Moderate or Legendary lair cleared,
@@ -131,11 +131,10 @@ describe('an encounter plan as the player portal sends it and the merge keeps it
     expect(strictIssues(GameStateSchema, savedGood)).toEqual([]);
   });
 
-  test("an Evil realm's untouched form: its conquest doctrine kept on every plan, and the save parses strictly", () => {
+  test("an Evil realm's older form: its conquest doctrine ignored on every plan (B-09f), and the save parses strictly", () => {
     const heroes = heroesOfTheRealm(savedEvil);
     expect(heroes.length).toBeGreaterThan(0);
-    for (const c of heroes)
-      expect(c['encounterPlan']).toEqual({ tactics: ['ME'], notes: '', duelStance: 'refuse', evilMode: 'terror' });
+    for (const c of heroes) expect(c['encounterPlan']).toEqual({ tactics: ['ME'], notes: '', duelStance: 'refuse' });
     expect(strictIssues(GameStateSchema, savedEvil)).toEqual([]);
   });
 

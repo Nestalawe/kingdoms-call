@@ -37,6 +37,10 @@
 // commander's Archery, Naval or Tactical and Illusory Terrain) stood in H2's text; they are a file of their own beside
 // the stages (the-command-stages-builders-…, B-06bh), made in H4 once Illusory Terrain's two flags, which `_pvpCmd`
 // reads, are set. H4 calls `_pvpRow` and hands it on; H9 calls it. They draw no die.
+import {
+  isTheBattleFoughtByNight,
+  theTacticalTheDefendingCommanderCountsByNight,
+} from '../a-battle-fought-by-night.ts';
 import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
@@ -49,11 +53,11 @@ import { kcRng } from '../../rng.ts';
 import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
   theChanceOfZealARealmsAlignmentGivesASide,
-  theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT, UNDEAD_SKEL_HERO_FAN, UNDEAD_SKEL_KING_FAN } from '../ladder.ts';
@@ -73,7 +77,6 @@ import { charMinor } from '../../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-registry-of-the-minor-titles-perks.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import {
-  REIGN_OF_FEAR_MULT,
   armStr,
   kinNarrative,
   provIsCoastal,
@@ -82,11 +85,8 @@ import {
 import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
-import { consumeTerror } from '../evil-terror.ts';
-import {
-  isConsecrated,
-  reignOfFearHere,
-} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { weakenTheDefendersByTheTerrorThere } from '../evil-terror.ts';
+import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
@@ -163,6 +163,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   });
   const narrative: NarrativeLine[] = [];
   const _atkLA = theAttackerAsTheGuardsReadHim?._lightningAdvanceTurn === G.turn; // MARCH L9 Lightning Advance
+  // an Evil king's Night Attack (R-314): the defender looses no volley, and counts his Tactical at half
+  const _atkNight = isTheBattleFoughtByNight(turnContext, prov, atk.player);
   if (_atkLA) {
     (asItsGuardReadsIt(def.armies) ?? []).forEach((a: ArmyInABattle | null | undefined) => {
       if (a) a._laNoTerrain = true;
@@ -228,8 +230,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, atk, title));
   let defTact = def._tacticalNegated
     ? 0
-    : effStat(turnContext, def, 'tactical', 'in a battle') +
-      theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, def, title));
+    : // an Evil king's Night Attack: the defending commander counts his Tactical at half (R-314)
+      theTacticalTheDefendingCommanderCountsByNight(
+        turnContext,
+        prov,
+        atk.player,
+        effStat(turnContext, def, 'tactical', 'in a battle') +
+          theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, def, title)),
+      );
   // Tactical bonus only applies in land provinces
   const isPvPSea = prov.terrain === 'sea';
   let atkTactBonus = theBonusACommandersTacticalGivesHisHost(atkTact, !isPvPSea); // cap ×2.0
@@ -270,11 +278,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // and the dice. 2026-09-23b: now built with the SAME ctx the battle uses (it had none, so a
   // defending Dwarven host showed 32 here and fought from 48); it equals the ladder's "Units" stage
   // before any pre-battle volleys or spells land.
-  // Reign of Fear (2026-10-13): read before the Terror is consumed below — an attacker whose own Terror still
-  // grips this province has its Monsters at ×1.5 (an Evil realm only; armStr checks the alignment). Since
-  // 2026-10-12 (Toby) it fires only when attacking: a defender never has it.
-  const _fearAtk = reignOfFearHere(prov, atk.player),
-    _fearDef = false;
   // Each side's header (its Tactical among it): a Curse cast before the battle withers it in H3 (R-162), so the stages
   // hand it on.
   const theHeaders: { attacker: HowAForceComesOnInItsHeader | null; defender: HowAForceComesOnInItsHeader | null } = {
@@ -294,7 +297,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
                 isAttacker: true,
                 amphibious: !!atk._amphibiousAssault,
                 coastal: _dcC,
-                reignOfFear: _fearAtk,
               })
             : 0),
         0,
@@ -310,7 +312,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
                 enemyForce: atkArmies,
                 isAttacker: false,
                 coastal: _dcC,
-                reignOfFear: _fearDef,
               })
             : 0),
         0,
@@ -363,29 +364,9 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       ),
     );
   }
-  // Evil Terror: a province terrorised on a previous turn demoralises whoever defends it now
-  // (stacking).
-  consumeTerror(prov, defArmies, narrative);
-  for (const [_f, _hr, _hn, _ar] of [
-    [_fearAtk, theAttackersRealm, atk.name, atkArmies],
-    [_fearDef, theDefendersRealm, def.name, defArmies],
-  ] as const) {
-    // (the Reign of Fear's runner, the alignment abilities' registry's, P1-19au2: a unit it strengthens)
-    if (
-      _f &&
-      _ar.some(
-        (a: ArmyInABattle | null | undefined) =>
-          a &&
-          theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(_hr?.alignment, { theUnitType: a.type }) !== null,
-      )
-    )
-      narrate(narrative, {
-        kind: 'the province still cowers under a reign of fear',
-        provName: prov.name,
-        terrorHeroName: _hn,
-        reignOfFearMultiplier: REIGN_OF_FEAR_MULT,
-      });
-  }
+  // Evil Terror: the Terror lying on this province demoralises whoever defends it, against its realm or that realm's
+  // ally (stacking; never spent: B-09f).
+  weakenTheDefendersByTheTerrorThere(turnContext, prov, defArmies, atk.player, narrative);
 
   // ── DUEL BEFORE BATTLE (Adventurer Kings rules) ── A commander challenges to a duel if their
   // encounter plan contains an aggressive action (Melee/Fire Arrow/Cast offensive spell) AND no
@@ -594,7 +575,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   const defFanatic = kcRng() < _defFanPct;
   // Strongest fervour counts (max) — the old precedence chain let a ×1.3 zeal roll mask the
   // skeletal bonus once that bonus rose above it. Skeletal armies fight with fervour under any Undead
-  // commander, the more under the king in person; an Evil host with Monsters fights with savage fury.
+  // commander, the more under the king in person. (An Evil host with Monsters fights with Savage Fury, a whole-force
+  // factor since B-09f: below.)
   // (Wild Ferocity, the Druidic ×1.25 with any Creature, retired 2026-10-13.)
   const atkFervour = theFervourOfASide(theAttackersRealm?.alignment, {
     isItSeizedByZeal: atkFanatic,
@@ -610,8 +592,25 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   const defSkelFanatic = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && def.isKing;
   const atkSkelHero = atkFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !atk.isKing;
   const defSkelHero = defFervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !def.isKing;
-  const atkEvilMonster = atkFervour.theAbilitiesThatStirredIt.includes('savage-fury');
-  const defEvilMonster = defFervour.theAbilitiesThatStirredIt.includes('savage-fury');
+  // EVIL — Savage Fury (B-09f, R-313): each side's host whose realm's alignment holds it, with a Monster in its force,
+  // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner); and
+  // Dominion of the Pits (B-09f), in Monster country no realm holds when attacking, its own when defending
+  const theProvinceAsASideHoldsIt = (theRealm: number | null | undefined) => ({
+    race: prov.race,
+    armyTypes: prov.armyTypes,
+    isItHeldByNoRealm: prov.owner == null,
+    isItHeldByTheSidesRealm: prov.owner != null && prov.owner === theRealm,
+  });
+  const atkWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
+    isItAttacking: true,
+    theForce: atkArmies,
+    theProvince: theProvinceAsASideHoldsIt(atk.player),
+  });
+  const defWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theDefendersRealm?.alignment, {
+    isItAttacking: false,
+    theForce: defArmies,
+    theProvince: theProvinceAsASideHoldsIt(def.player),
+  });
   const atkFanMult = atkFervour.theFactor;
   const defFanMult = defFervour.theFactor;
   if (atkSkelFanatic)
@@ -626,10 +625,19 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       sideName: defSide,
       undeadKingFanaticismPct: Math.round((UNDEAD_SKEL_KING_FAN - 1) * 100),
     });
-  if (atkEvilMonster && !atkFanatic)
-    narrate(narrative, { kind: "a side's monsters are driven to savage fury", sideName: atkSide });
-  if (defEvilMonster && !defFanatic)
-    narrate(narrative, { kind: "a side's monsters are driven to savage fury", sideName: defSide });
+  for (const [theStrengths, sideName] of [
+    [atkWholeForce, atkSide],
+    [defWholeForce, defSide],
+  ] as const)
+    for (const s of theStrengths)
+      narrate(narrative, {
+        kind:
+          s.theAbility === 'dominion-of-the-pits'
+            ? "a side's host fights in its dominion of the pits"
+            : "a side's monsters are driven to savage fury",
+        sideName,
+        theFactor: s.theFactor,
+      });
   if (atkSkelHero)
     narrate(narrative, {
       kind: "a side's skeletal legions know no fear",
@@ -680,6 +688,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     _fieldIds,
     narrative,
     _atkLA,
+    _atkNight,
     atkArmies,
     defArmies,
     theAttackersRealm,
@@ -691,8 +700,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     isPvPSea,
     atkTactBonus,
     defTactBonus,
-    _fearAtk,
-    _fearDef,
     atkMorale,
     defMorale,
     atkCmdrSlain,
@@ -707,8 +714,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     defSkelFanatic,
     atkSkelHero,
     defSkelHero,
-    atkEvilMonster,
-    defEvilMonster,
+    atkWholeForce,
+    defWholeForce,
     atkFanMult,
     defFanMult,
     pvpFront,

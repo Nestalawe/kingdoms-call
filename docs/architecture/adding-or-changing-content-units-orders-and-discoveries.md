@@ -183,17 +183,16 @@ or the cap is quietly broken. The player portal's hero card counts with the same
 The orders' cases marked "(item 24)" in `tests/lib/recruit-hire-and-realm-works-order-cases.ts` and
 `tests/lib/item-and-army-order-cases.ts` hold the three orders.
 
-## Terror is spent at battle start
+## Terror goes only when its province changes hands
 
-`consumeTerror` (`src/engine/battle/evil-terror.ts`) runs at the start of every battle and, once it has demoralised the
-defenders, spends the mark with the marks' module's `spendTheTerrorOnAProvince`
+`weakenTheDefendersByTheTerrorThere` (`src/engine/battle/evil-terror.ts`) runs at the start of every battle and
+weakens the defenders only when the attacker is Terror's own realm or its ally; it never spends the mark (R-309).
+`setProvinceOwner` (`src/engine/realms/relations-and-captures.ts`) lifts every stack when the province changes hands
+(R-307), through the marks' module's `liftEveryStackOfTerrorFromAProvince`
 (`src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts`), which deletes the province's
-`_terrorStacks`, `_terrorisedBy` and the rest. Anything that must know whether a province is "under Terror" for that
-battle (Reign of Fear asks the module's `reignOfFearHere`) reads it **before** the call, in both battle paths, and hands
-the answer on through the strength context (`ctx.reignOfFear`). Read it after and it is always false. (Reign of Fear
-fires only for the attacker since 2026-10-12, so the defender's answer is always false.) Where Terror's own realm now
-holds the province, `consumeTerror` lifts it unspent instead (`liftTheTerrorFromAProvinceItsRealmHolds`): no defender
-is shaken.
+`_terrorStacks`, `_terrorisedBy` and the rest. A path that changes an owner without `setProvinceOwner` leaves the
+Terror behind. Where Terror's own realm holds the province (an old save), the battle lifts it
+(`liftTheTerrorFromAProvinceItsRealmHolds`): no defender is shaken.
 
 ## A realm's alignment's rule is a row of its abilities
 

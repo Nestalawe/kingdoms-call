@@ -1,4 +1,3 @@
-import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   relKeyOf,
@@ -6,7 +5,6 @@ import {
 } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { theCompanionsOfAHero } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import type { AHeroAsACompanionIsSought } from '../rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
-import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { aNeutralRealmsHostStandsInTheWay } from '../rules-on-plain-values/where-a-column-may-step-the-ground-a-neutral-realms-border-and-ships-over-land.ts';
 import {
   doesAHostJoinTheDefenceOfItsAllyBetweenTheseAlignments,
@@ -17,25 +15,22 @@ import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
 import {
+  doesARealmOfThisAlignmentCastDownTheAltars,
+  theCompanyTheLotDraws,
+} from '../rules-on-plain-values/casting-down-the-altars-one-company-of-an-evil-column-drawn-by-lot-rises-a-tier.ts';
+import {
   consecratedIds,
-  enslaveAProvinceUntil,
   layConsecratedGround,
   liftConsecratedGround,
+  liftEveryStackOfTerrorFromAProvince,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
-import { whatARealmsDiscoveriesAddToAConquestsPlunder } from '../rules/the-registry-of-discovery-effects.ts';
-import { theConquestDoctrineOfARealmsAlignment } from '../rules/the-registry-of-alignment-abilities.ts';
-import {
-  emit,
-  recordForTheStatistics,
-  THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-  THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-} from '../turn/events-and-their-audiences.ts';
+import { emit, recordForTheStatistics, THE_PHASE_THE_LINE_IS_WRITTEN_IN } from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { AUnitThatRoseAsTheLineNamesIt } from './the-facts-relations-and-captures-lines-record.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
-import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
+import type { Province } from '../../schemas/saved-game-state.ts';
 
 // Its types (plan P1-10b9): each parameter typed as wide as the body's guards (plan P1-10b's Decision 3), so each guard
 // stays. Ids are plain numbers (the schema brands them). A unit's type is any string, as the schema holds it
@@ -56,26 +51,19 @@ interface AProvinceTaken {
   readonly id: number;
   readonly name: string;
   owner: number | null;
+  /** Its Terror (B-09f: wiped when it changes hands). */
+  _terrorStacks?: number | undefined;
+  _terrorTurn?: number | undefined;
+  _terrorisedBy?: number | undefined;
+  _terrorPct?: number | undefined;
   readonly terrain?: string | undefined;
   readonly tax?: number | null | undefined;
 }
-/** A province an Evil hero conquers: its folk and garrison guarded, its marks written. */
-type AProvinceConquered = Pick<Province, 'name' | 'terrain' | '_evilConqTurn' | '_enslavedUntil'> & {
-  readonly id: number;
-  readonly tax?: number | null | undefined;
-  readonly race?: string | null | undefined;
-  readonly armyTypes?: readonly string[] | null | undefined;
-  // a unit pressed into the garrison takes armyUnitName's name, which may be undefined (its pool never is empty)
-  garrisonArmies?:
-    (Pick<Army, 'type' | 'quality' | 'race'> & { readonly unitName: string | undefined })[] | null | undefined;
-};
-/** A hero who conquers: his realm and his conquest doctrine. */
-type AnEvilConqueror = Pick<Character, 'name' | 'encounterPlan'> & { readonly player: number };
 
 // ── RELATIONS AND CAPTURES (plan P1-08a: lifted out of resolveTurn) ────
 // Who is at war or allied with whom (G.relations, keyed "minIdx-maxIdx": see "DIPLOMACY" in resolveTurn), and what
-// happens when a province changes hands: its consecration breaks, its old owner is told, and an Evil conqueror loots
-// or enslaves. Each takes the turn's context first (src/engine/turn/context.ts).
+// happens when a province changes hands: its consecration breaks and its old owner is told, and its Terror goes (an
+// Evil conqueror's plunder and Enslave went in B-09f). Each takes the turn's context first (src/engine/turn/context.ts).
 // ── PROVINCE CAPTURE ────
 // Every path that hands a province to a new realm goes through here. When the ground was another
 // player's, that player gets a line in their REALM EVENTS for the phase — who took it (hero and
@@ -112,17 +100,28 @@ export function breakConsecrationOnCapture(
     (a): a is AUnitOfTheColumn => !!a && !a._died && !a._disbanded && !a._phantom,
   );
   if (!units.length) return;
-  const _pct = consecCaptureXpPct(G.players[newOwner]); // Undead 100 · Evil 50 · others 0
+  const _pct = consecCaptureXpPct(G.players[newOwner]); // Undead 100 · others 0
   const rose: AUnitThatRoseAsTheLineNamesIt[] = [];
-  units.forEach((a) => {
+  // skeletons never change quality by any means; Elite (or unknown) cannot rise
+  const canRise = (a: AUnitOfTheColumn) => {
     const qi = QUALITY_TIERS.indexOf(a.quality);
-    if (a._isSkeletal) return; // skeletons never change quality by any means
-    if (qi < 0 || qi >= QUALITY_TIERS.length - 1) return; // Elite (or unknown) cannot rise
-    if (_pct > 0 && kcRng() * 100 < _pct) {
-      a.quality = QUALITY_TIERS[qi + 1] ?? a.quality; // qi + 1 is a tier: Elite returned above
-      rose.push({ unitName: String(a.unitName || armyUnitName(a.type)), quality: a.quality });
-    }
-  });
+    return !a._isSkeletal && qi >= 0 && qi < QUALITY_TIERS.length - 1;
+  };
+  const riseATier = (a: AUnitOfTheColumn) => {
+    a.quality = QUALITY_TIERS[QUALITY_TIERS.indexOf(a.quality) + 1] ?? a.quality; // a tier: Elite can't rise
+    rose.push({ unitName: String(a.unitName || armyUnitName(a.type)), quality: a.quality });
+  };
+  // B-09f: an Evil column casts down the altars, one company that can rise drawn by lot, on one die
+  const castsDownTheAltars = doesARealmOfThisAlignmentCastDownTheAltars(G.players[newOwner]?.alignment);
+  if (castsDownTheAltars) {
+    const theCompaniesThatCanRise = units.filter(canRise);
+    const theDrawn =
+      theCompaniesThatCanRise.length > 0 ? theCompanyTheLotDraws(theCompaniesThatCanRise, kcRng()) : undefined;
+    if (theDrawn) riseATier(theDrawn);
+  } else
+    units.forEach((a) => {
+      if (canRise(a) && _pct > 0 && kcRng() * 100 < _pct) riseATier(a);
+    });
   emit(turnContext, {
     type: 'combat',
     fact: {
@@ -130,7 +129,7 @@ export function breakConsecrationOnCapture(
       heroName: byChar.name,
       provinceName: prov.name,
       unitsThatRose: rose,
-      theTroopsMayRise: _pct > 0,
+      theTroopsMayRise: _pct > 0 || castsDownTheAltars,
     },
     audience: { actor: newOwner, realms: [newOwner] },
     province: prov.id,
@@ -197,9 +196,13 @@ export function setProvinceOwner(
       });
     } catch (_te) {}
   }
+  // TERROR GOES (B-09f, R-307): a province that changes hands loses every stack of Terror on it, whoever laid it (an
+  // Evil realm's capture lays none there: its battle's Terror falls on the provinces around)
+  if (prev !== newOwner) liftEveryStackOfTerrorFromAProvince(prov);
   // HOLY GROUND FALLS. A consecrated province that changes hands loses its consecration at once
   // (not at the end-of-turn sweep, which remains as the safety net), and every real unit of the
-  // conquering column has a consecCaptureXpPct() chance (Undead 100 · Evil 50 · else 0) to gain an experience level.
+  // conquering column has a consecCaptureXpPct() chance (Undead 100 · else 0) to gain an experience level; an Evil
+  // column's one company drawn by lot rises instead (Casting down the altars, B-09f).
   if (prev != null && prev !== newOwner)
     breakConsecrationOnCapture(
       turnContext,
@@ -447,84 +450,4 @@ export function isFriendlyProvFor(
   pi: number | null | undefined,
 ) {
   return !!prov && pi != null && (prov.owner === pi || (prov.owner != null && areAllied(turnContext, pi, prov.owner)));
-}
-
-// ── EVIL conquest doctrine (loot OR enslave) ── applied whenever an Evil character CONQUERS a
-// province by force. Now every conquest site calls this. Runs once per province per turn.
-export function applyEvilConquest(
-  turnContext: TurnContext,
-  cc: AnEvilConqueror | null | undefined,
-  prov: AProvinceConquered | null | undefined,
-  pl: { gold: number } | null | undefined,
-) {
-  const { G } = turnContext;
-  if (!cc || !prov || !pl) return;
-  // the conquest doctrine (the alignment abilities' registry's since P1-19ax1: "fate: a realm's alignment conquers by a
-  // doctrine"), its numbers from its row
-  const theDoctrine = theConquestDoctrineOfARealmsAlignment(G.players[cc.player]?.alignment);
-  if (theDoctrine === null) return;
-  if (prov._evilConqTurn === G.turn) return;
-  prov._evilConqTurn = G.turn;
-  const mode = (cc.encounterPlan?.evilMode ?? '') || 'terror';
-  const humanoid = prov.terrain !== 'sea' && !isTheRaceTheWildsOrOneOfItsSubRaces(prov.race);
-  if (mode === 'enslave' && humanoid) {
-    const enType = (prov.armyTypes?.[0] ?? '') || 'Shieldwall Levies';
-    prov.garrisonArmies ??= [];
-    prov.garrisonArmies.push({
-      type: enType,
-      quality: theDoctrine.theGradeOfTheEnslavedGarrison,
-      race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS,
-      unitName: armyUnitName(enType),
-    });
-    enslaveAProvinceUntil(prov, G.turn + theDoctrine.theTurnsTheEnslavedProvincePaysLess); // the marks' module lays it
-    emit(turnContext, {
-      type: 'combat',
-      fact: {
-        kind: 'an Evil conqueror presses the beaten folk into the garrison in chains',
-        heroName: cc.name,
-        provinceName: prov.name,
-        unitType: enType,
-      },
-      audience: { actor: cc.player, realms: [cc.player], seen: 'battle' },
-      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      province: prov.id,
-    });
-  } else {
-    if (mode === 'enslave' && !humanoid)
-      emit(turnContext, {
-        type: 'combat',
-        fact: {
-          kind: 'an Evil conqueror finds no humanoid folk to enslave',
-          heroName: cc.name,
-          provinceName: prov.name,
-        },
-        audience: { actor: cc.player, realms: [cc.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: prov.id,
-      });
-    const loot = Math.floor(
-      (Number(prov.tax) || 0) *
-        (theDoctrine.theShareOfTheTaxPlundered +
-          whatARealmsDiscoveriesAddToAConquestsPlunder(G.players[cc.player], { theGround: prov.terrain })),
-    ); // + plunder discoveries (the discoveries' registry's since plan P1-19af: "fate: a realm's discoveries add to a
-    // conquest's plunder")
-    if (loot > 0) {
-      pl.gold = (pl.gold || 0) + loot;
-      emit(turnContext, {
-        type: 'combat',
-        fact: {
-          kind: "an Evil conqueror's forces plunder a province",
-          heroName: cc.name,
-          provinceName: prov.name,
-          loot,
-        },
-        audience: { actor: cc.player, realms: [cc.player] },
-        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-        province: prov.id,
-      });
-    }
-  }
 }

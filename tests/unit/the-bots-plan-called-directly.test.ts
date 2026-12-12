@@ -1649,11 +1649,11 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       [2, [2]],
     ]);
   });
-  test("the plan's Reckoning weighs each computer realm's bloc on its own world, not another's: two realms that know a broken alliance differently (B-17cg)", () => {
+  test("the plan's Reckoning weighs each computer realm's bloc on its own world: a war without warning declared on an ally this turn leaves both blocs whole (B-17cg, R-305)", () => {
     // Realms 1 (a bot, Good) and 2 (a bot, Evil) are allied as the turn begins, and so are realms 0 and 1. Realm 2
-    // breaks its alliance with realm 1 into war without warning this turn. Realm 2 knows its own war at once; realm 1
-    // learns of it only from its report. So realm 1's bloc still holds realm 2, and realm 2's holds no one: each bloc
-    // is the one its own world gives, and a world handed to the other seat would change both.
+    // declares war without warning on its ally realm 1 this turn: the turn doesn't put it in force (R-305: it only
+    // breaks the alliance, at the turn's end), so each realm's own world still holds that alliance: realm 1's bloc
+    // holds all three, realm 2's itself and realm 1 (no card shows it the alliance of realms 0 and 1, B-17k2).
     const war = THE_STATES_TWO_REALMS_STAND_IN.atWar;
     const allied = THE_STATES_TWO_REALMS_STAND_IN.allied;
     const { tc } = fresh(() => ({ bots: [1, 2] }));
@@ -1667,7 +1667,6 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     tc['diploDeclarations'] = declarations;
     fn('botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim')(tc);
     declarations[2] = { ...declarations[2], 1: war };
-    G.relations['1-2'] = war;
     const blocs: [number, number[]][] = [];
     standIn(PASSES, () => plan(tc), {
       ...QUIET,
@@ -1681,7 +1680,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     });
     expect(blocs, "each realm's bloc on its own world").toEqual([
       [1, [0, 1, 2]],
-      [2, [2]],
+      [2, [1, 2]],
     ]);
   });
   test("a realm's own ground and its memory with no units listed, a walked province with no guard or defenders listed, a spy's report with no turn", () => {

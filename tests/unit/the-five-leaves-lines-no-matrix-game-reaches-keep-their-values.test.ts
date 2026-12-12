@@ -6,7 +6,7 @@
 // ts-nocheck line):
 // - a value the code guards, missing: no list (of items, realms, heroes, provinces, armies, rises, types or relations),
 //   a gap in a list, no realm, no hero, no name, no skills, no tax, no race, no plan, no province;
-// - an empty value a `||` turned into its fallback, which `??` would keep: an empty lore, relation, doctrine, race or
+// - an empty value a `||` turned into its fallback, which `??` would keep: an empty lore, relation, race or
 //   type;
 // - a key no table holds: a monster's category with no label or use, a unit type of no price (or of a price of 0), a
 //   lair's power of no tier, an item of no name the lore table knows;
@@ -14,8 +14,8 @@
 //   hero's order or the stage, a column's units left out or of no name, and the rises of the Iron Throne;
 // - since the mutation session of 2026-10-31, the altars cast down by a Good or a Neutral column, whose troops can't
 //   rise: the line says they take no pride in it.
-// - since P1-19ax1, the capture's rise itself: each unit of an Undead column rises, of an Evil one on a die under a
-//   half, of any other creed none, with no die drawn (only the matrix pinned it before).
+// - since P1-19ax1, the capture's rise itself: each unit of an Undead column rises, of any other creed but Evil none,
+//   with no die drawn (only the matrix pinned it before; an Evil column's one company by lot: its own test, B-09f).
 // Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules (plan P1-14a); a
 // static check can't run them, and no game reaches these lines. The staged values carry only the fields each reads, so
 // their type is given by assertion (`as never`), as the views' unit cases give a staged world's. The dice are fixed
@@ -57,7 +57,6 @@ import {
   generateIntrusionNotifications,
 } from '../../src/engine/turn/intrusion-warnings.ts';
 import {
-  applyEvilConquest,
   breakConsecrationOnCapture,
   realmHasMet,
   relationBetween,
@@ -464,9 +463,10 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       }
     });
 
-    // the pin of the capture's rise (P1-19ax1): an Undead column's units rise on any die, an Evil one's on a die under
-    // a half, and any other creed's draw none; the table stays in fame-and-consecration.ts (its books' words differ)
-    test('the altars cast down: each unit of an Undead column rises, of an Evil one on a die under a half, of others none', () => {
+    // the pin of the capture's rise (P1-19ax1): an Undead column's units rise on any die, and any other creed's but
+    // Evil's draw none; the table stays in fame-and-consecration.ts (its books' words differ). An Evil column's one
+    // company drawn by lot (B-09f): unit/an-evil-column-casting-down-the-altars-raises-one-company-drawn-by-lot.
+    test('the altars cast down: each unit of an Undead column rises, of others none', () => {
       const theRise = (alignment: string, die: number) => {
         const g = G();
         const tc = aTurn({
@@ -500,41 +500,11 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       };
       // a die a unit: the Elite and the skeletal draw none
       expect(theRise('Undead', 0.99)).toEqual({ qualities: ['Average', 'Elite', 'Green', 'Veteran'], draws: 2 });
-      expect(theRise('Evil', 0.49)).toEqual({ qualities: ['Average', 'Elite', 'Green', 'Veteran'], draws: 2 });
-      expect(theRise('Evil', 0.5)).toEqual({ qualities: ['Green', 'Elite', 'Green', 'Average'], draws: 2 });
       for (const alignment of ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan'])
         expect(theRise(alignment, 0), alignment).toEqual({
           qualities: ['Green', 'Elite', 'Green', 'Average'],
           draws: 0,
         });
-    });
-  });
-
-  describe("an Evil hero's conquest", () => {
-    const conquer = (cc: Obj, prov: Obj) => {
-      const realm = { name: 'Varn', alignment: 'Evil', gold: 10 };
-      const tc = aTurn({ turn: 6, players: [realm], characters: [] });
-      const p: Obj = { id: 2, name: 'Wendmeadow', terrain: 'plain', ...prov };
-      withDice(0, () => {
-        applyEvilConquest(tc, { name: 'Thorn', player: 0, ...cc }, p as never, realm);
-      });
-      return { realm, tc, p };
-    };
-    test('no plan, or an empty doctrine: plunder; no tax: nothing taken', () => {
-      expect(conquer({}, { tax: 5 }).realm.gold).toBe(12);
-      expect(conquer({ encounterPlan: { evilMode: '' } }, { tax: 5 }).realm.gold).toBe(12);
-      const { realm, tc } = conquer({}, {});
-      expect(realm.gold).toBe(10);
-      expect(tc.turnLog).toHaveLength(0);
-    });
-    test('enslaving: no list of types, an empty one, an empty type, no garrison list, folk of no race', () => {
-      for (const prov of [{}, { armyTypes: [] }, { armyTypes: [''] }, { race: '' }, { race: null }]) {
-        const { p } = conquer({ encounterPlan: { evilMode: 'enslave' } }, prov);
-        const garrison = p['garrisonArmies'] as Obj[];
-        expect(garrison).toHaveLength(1);
-        expect(garrison[0]).toMatchObject({ type: 'Shieldwall Levies', quality: 'Green', race: 'Human' });
-        expect(p['_enslavedUntil']).toBe(9);
-      }
     });
   });
 

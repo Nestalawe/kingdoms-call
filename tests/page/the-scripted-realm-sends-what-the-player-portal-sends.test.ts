@@ -161,10 +161,7 @@ function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) 
   Object.assign(heir, { _isHeir: true, _pendingSkillAllocation: 4 });
   const master = mine.filter((c) => !c.isKing).at(-1);
   if (master) master.skills = { ...master.skills, tactical: 7 };
-  const evil = realm.alignment === 'Evil';
-  const thief = mine.find((c) =>
-    planFor({ ...c, skills: { ...c.skills, thief: 1 } }, S.turn, evil).tactics.includes('ST'),
-  );
+  const thief = mine.find((c) => planFor({ ...c, skills: { ...c.skills, thief: 1 } }, S.turn).tactics.includes('ST'));
   if (!thief) throw new Error(`${from.name}: no hero whose plan on turn ${String(S.turn)} takes the Steal tactic`);
   thief.skills = { ...thief.skills, thief: 1 };
   // the column as the player arranged it: not the world's order, which the games' own columns keep
@@ -491,10 +488,6 @@ describe('each kind of choice the copy makes is driven at least once', () => {
     ...['challenge', 'accept', 'refuse'].map((d): [string, boolean] => [
       `the duel stance ${d}`,
       plans.some((p) => p.duelStance === d),
-    ]),
-    ...['terror', 'enslave'].map((m): [string, boolean] => [
-      `the conquest doctrine ${m}`,
-      plans.some((p) => p.evilMode === m),
     ]),
   ];
   test.for(kinds)('%s', ([, happened]) => {

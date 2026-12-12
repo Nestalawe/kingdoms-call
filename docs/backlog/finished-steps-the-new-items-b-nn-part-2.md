@@ -106,3 +106,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-09c1: #1062 Batch 2026-12-08: B-09c1, Good part 2a: Fellowship of the Table, Watch-fires and Lend the King's Arm
 - B-09c2: #1063 Batch 2026-12-08: B-09c2, Good part 2b: Sworn Friends
 - B-09d: #1065 Batch 2026-12-11: B-09d, Divine part 1: holy ground, Smite the Unholy and the crusade
+- B-09e: #1067 Batch 2026-12-11: B-09e, Divine part 2: Hounds of God, Holy wrath, Divine Grace and the Last Rites

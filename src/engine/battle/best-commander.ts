@@ -1,4 +1,5 @@
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { theTacticalADefendingHostsCommanderCountsByNight } from './a-battle-fought-by-night.ts';
 import { KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE } from '../../content/kingdoms-call-data.ts';
 import { battleFrontWidth, battleLineTotal } from './lines.ts';
 import { tacMulted } from '../units/movement.ts';
@@ -59,13 +60,18 @@ export function commandScore(
   if (!cand || !pooled?.length) return 0;
   const align = theAlignmentARealmReadsAs(cand.player != null ? (G.players[cand.player]?.alignment ?? '') : '');
   const terrain = (prov?.terrain ?? '') || 'plain';
+  const hisTactical =
+    effStat(turnContext, cand, 'tactical', 'in a battle') +
+    theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, cand, title));
+  // defending against a Night Attack, a commander's Tactical counts half (R-314)
   const tact = theLevelACommanderFightsWithOnceACurseHasTakenEffect(
     cand,
     'tactical',
     cand._tacticalNegated
       ? 0
-      : effStat(turnContext, cand, 'tactical', 'in a battle') +
-          theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, cand, title)),
+      : isAttacker === true
+        ? hisTactical
+        : theTacticalADefendingHostsCommanderCountsByNight(turnContext, cand, prov, hisTactical),
   );
   const tacB = terrain === 'sea' ? 1 : tacMulted(theBonusACommandersTacticalGivesHisHost(tact, true), cand);
   const nav = theLevelACommanderFightsWithOnceACurseHasTakenEffect(cand, 'naval', effStat(turnContext, cand, 'naval'));

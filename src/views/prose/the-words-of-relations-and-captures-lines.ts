@@ -21,12 +21,6 @@ export function theWordsOfARelationsAndCapturesLine(fact: TheFactOfARelationsAnd
       const led = n === null ? '' : n > 0 ? `, leading ${String(n)} unit${n !== 1 ? 's' : ''}` : ', leading no units';
       return `🏴 ${fact.provinceName} has been captured from you by ${fact.conquerorName ?? 'an unknown commander'} (${fact.realmName ?? 'an enemy realm'})${led}.`;
     }
-    case 'an Evil conqueror presses the beaten folk into the garrison in chains':
-      return `⛓ Enslavement: ${fact.heroName} presses the beaten folk of ${fact.provinceName} into service — a Green ${fact.unitType} joins the garrison in chains, but the province seethes (1g less tax this turn and the next 3).`;
-    case 'an Evil conqueror finds no humanoid folk to enslave':
-      return `⛓ ${fact.heroName} would enslave ${fact.provinceName}, but there are no humanoid folk here to press — the forces plunder instead.`;
-    case "an Evil conqueror's forces plunder a province":
-      return `⚔ Evil looting: ${fact.heroName}'s forces plunder ${fact.provinceName} — ${String(fact.loot)}g seized immediately!`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`the lines of relations and captures have no words for ${JSON.stringify(aKindWithNoWords)}`);

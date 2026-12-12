@@ -67,7 +67,6 @@ import {
 import { thePagesDb } from './startup.ts';
 import {
   asItsGuardReadsIt,
-  doesAnAlignmentConquerByADoctrine,
   theDuelStanceAVowsBondHoldsAHeroTo,
   doesAnAlignmentMakeAVictorsChoice,
   theVictorsChoiceAHeroTakes,
@@ -592,21 +591,6 @@ export function buildOrdersForm(
               A refused challenge costs the refusing commander's force <strong>20% strength</strong>. So does losing the duel — whether by falling or by breaking off.
             </div>
           </div>
-          ${
-            doesAnAlignmentConquerByADoctrine(report.kingdom?.alignment)
-              ? kcHtml`
-          <!-- EVIL — conquest doctrine: Terror (loot + fear) or Enslave (chained garrisons) -->
-          <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #d8c48a">
-            <div style="font-family:'Cinzel',serif;font-size:.68rem;color:#7a1010;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px">
-              ⛓ Conquest doctrine <span style="font-weight:normal;font-family:serif;text-transform:none;letter-spacing:0;font-size:.72rem;color:#3a3224">— how ${c.name} treats the conquered</span>
-            </div>
-            <select id="ep-evilmode-${c.id}" style="font-size:.8rem;width:100%">
-              <option value="terror" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'terror' ? 'selected' : ''}>Terror — plunder 50% of the province's tax; decisive wins spread Terror (−10% to the next defenders)</option>
-              <option value="enslave" ${thisOrThat(theDraftsField(savedEP, 'evilMode'), 'terror') === 'enslave' ? 'selected' : ''}>Enslave — no plunder; a free Green native garrison unit is pressed into service, but the province pays 1g less tax this turn and the next 3 (humanoid provinces only)</option>
-            </select>
-          </div>`
-              : ''
-          }
           ${
             doesAnAlignmentMakeAVictorsChoice(report.kingdom?.alignment)
               ? kcHtml`

@@ -3831,11 +3831,14 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   "only a Good crown lends the king's arm",
   'only a Divine crown proclaims a crusade',
   'only a Divine crown ends a crusade',
+  'only an Evil realm spreads dread',
+  'only an Evil crown strikes by night',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
   'only the king proclaims a crusade',
   'only the king ends a crusade',
+  'only the king leads a Night Attack',
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
   'a king cannot release himself from his own service',
@@ -4006,6 +4009,8 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           "Lend the King's Arm",
           'Proclaim Crusade',
           'End Crusade',
+          'Spread Dread',
+          'Night Attack',
         ],
         creed,
       });

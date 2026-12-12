@@ -253,13 +253,10 @@ describe('the realms that declared each war, as the turn writes them', () => {
     theReckoning(H, { 0: { 1: WAR }, 1: { 0: WAR } });
     expect(H.theRealmsThatDeclaredEachWar).toEqual({ '0-1': { by: [0, 1], inTheTurn: 5 } });
   });
-  test('an Evil crown that breaks an alliance into war (R-044) declares it', () => {
+  test('an Evil crown that breaks an alliance declares no war: the pair is neutral, as for any realm (R-305)', () => {
     const G = aWorld({ turn: 5, creeds: ['Evil', 'Neutral', 'Neutral'], relations: { '0-1': 'allied' } });
     theReckoning(G, { 0: { 1: WAR } });
-    expect([G.relations['0-1'], G.theRealmsThatDeclaredEachWar]).toEqual([
-      'enemy',
-      { '0-1': { by: [0], inTheTurn: 5 } },
-    ]);
+    expect([G.relations['0-1'], G.theRealmsThatDeclaredEachWar]).toEqual([undefined, {}]);
   });
   test('a war that ends in peace keeps no record; a war that goes on keeps its own, whoever declares again', () => {
     const G = aWorld({

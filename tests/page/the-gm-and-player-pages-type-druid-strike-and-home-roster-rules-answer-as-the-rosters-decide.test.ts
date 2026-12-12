@@ -237,8 +237,8 @@ describe('the player page', () => {
         { race: 'Orcish', alignment: 'Neutral', skills: { druid } },
         { kingdom: { alignment }, discoveries: [] },
       );
-    test('an Evil realm needs no Druid for Cave Trolls', () => {
-      expect(need('Evil', 'Cave Trolls', 0)).toMatchObject({ req: 0, shortfall: 0 });
+    test('an Evil realm needs Druid 4 for Cave Trolls, as any realm (R-304)', () => {
+      expect(need('Evil', 'Cave Trolls', 0)).toMatchObject({ req: 4, shortfall: 4 });
     });
     test('…and a Druidic realm none for Forest Ents', () => {
       expect(need('Druidic', 'Forest Ents', 0)).toMatchObject({ req: 0 });

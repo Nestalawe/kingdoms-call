@@ -726,14 +726,15 @@ export const WAR_CASES: BeforeCase[] = [
     }),
   },
   {
-    name: 'an Evil realm’s war on its ally stands at once: the alliance is broken before the first phase',
+    // R-305 (B-09f): it breaks the alliance at the turn's end, to Neutral, as any realm's declaration on an ally
+    name: 'an Evil realm’s war on its ally waits: the alliance stands at the first phase, and no war is told',
     stage: (b) => {
       creed(b, 0, 'Evil');
       return { ...sending({ 0: { diplomacy: { 2: 'enemy' } } }), board: b };
     },
     check: (o, s) => ({
       got: { relation: relationAt(o, 0, 2), told: told(o, warNow(nameOf(board_(s), 0), nameOf(board_(s), 2))).length },
-      want: { relation: 'enemy', told: 1 },
+      want: { relation: 'allied', told: 0 },
     }),
   },
   {

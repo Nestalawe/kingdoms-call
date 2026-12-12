@@ -18,6 +18,9 @@ import {
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../rules/the-registry-of-alignment-abilities.ts';
+import { aKingsOrderOfThisKindWasGivenThisTurn } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import type { HeroInABattle } from '../army-tables.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext, TurnOrder } from './context.ts';
@@ -38,6 +41,8 @@ export interface APhaseIntent {
   dest: Province | null | undefined;
   cancelled: boolean;
   cancelReason: string | null;
+  /** A Night Attack the king may give (R-314): a Move, by night (no host on Defend rides out to meet it). */
+  readonly byNight?: true;
 }
 /** The phase's intents, by hero. */
 export type ThePhasesIntents = ReadonlyMap<number, APhaseIntent>;
@@ -85,6 +90,34 @@ export function intendedDestination(
   return stepTowardPreferSafe(turnContext, c, want.id);
 }
 
+/** The neighbouring province an Evil king's Night Attack falls on (R-314): the one its target names, by compass or by
+ *  province, if it borders the province he stands in; none for any other. */
+export function theNeighbourANightAttackFallsOn(
+  turnContext: TurnContext,
+  c: Character,
+  order: Pick<TurnOrder, 'target'> | null | undefined,
+): Province | null {
+  const dest = intendedDestination(turnContext, c, order) ?? null;
+  const named = whatAMarchsOrderNames((order?.target ?? '') || '');
+  return dest !== null && (named.by === 'compass' || named.provinceId === dest.id) ? dest : null;
+}
+
+/** Whether the king may give the Night Attack he is given this phase, as its resolver will ask (R-314, R-256): his
+ *  realm's creed and his crown, the order not yet given this turn, and a neighbour named. */
+function aNightAttackHeMayGive(turnContext: TurnContext, c: Character, order: TurnOrder | null): boolean {
+  const theOrder = THE_ALIGNMENT_ORDERS['night-attack'];
+  const theRealm = c.player === null ? undefined : turnContext.G.players[c.player];
+  return (
+    theRealm !== undefined &&
+    theCheckAnAlignmentOrderRefusesAHeroOn(theOrder, {
+      isHeTheKing: c.isKing,
+      theAlignmentOfHisRealm: theRealm.alignment,
+    }) === null &&
+    !aKingsOrderOfThisKindWasGivenThisTurn(theOrder, theRealm._theTurnEachKingsOrderWasLastGiven, turnContext.G.turn) &&
+    theNeighbourANightAttackFallsOn(turnContext, c, order) !== null
+  );
+}
+
 // Characters who may act this phase (hired heroes only become active the phase AFTER hiring).
 export function actingThisPhase(turnContext: Pick<TurnContext, 'G'>, ph: number): Character[] {
   const { G } = turnContext;
@@ -105,7 +138,10 @@ export function buildPhaseIntents(turnContext: TurnContext, ph: number): Map<num
   const turnOrders: TheTurnsOrdersAsThePipelineReadsThem = G.turnOrders;
   actingThisPhase(turnContext, ph).forEach((c) => {
     const order = (turnOrders[c.id] ?? [])[ph] ?? null;
-    const action = normaliseAction(order);
+    // a Night Attack the king may give is a Move by night (R-314): the phase reads it as a Move, marked by night
+    const byNight =
+      normaliseAction(order) === THE_HERO_ORDERS.night_attack.key && aNightAttackHeMayGive(turnContext, c, order);
+    const action = byNight ? THE_HERO_ORDERS.move.key : normaliseAction(order);
     const leadsArmy = (asItsGuardReadsIt(c.armies) ?? []).length > 0;
     const dest = action === THE_HERO_ORDERS.move.key ? intendedDestination(turnContext, c, order) : null;
     intents.set(c.id, {
@@ -121,6 +157,7 @@ export function buildPhaseIntents(turnContext: TurnContext, ph: number): Map<num
       dest,
       cancelled: false,
       cancelReason: null,
+      ...(byNight ? { byNight } : {}),
     });
   });
   return intents;

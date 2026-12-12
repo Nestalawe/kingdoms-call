@@ -669,21 +669,18 @@ describe('the chase battle: the hosts, their losses, the rout and the ground (P1
     ]);
   });
 
-  test("an Evil hunter's claim is plundered by his doctrine", () => {
+  test("an Evil hunter's claim takes no plunder: the conquest doctrine went in B-09f", () => {
     const { b, c } = together(1, 12, 1);
     aFallBack(b);
     const realm0 = must(b.G.players[0], 'realm 0');
     Object.assign(realm0, { alignment: 'Evil', discoveries: [] });
-    b.X['tax'] = 2; // half of it plundered
+    b.X['tax'] = 2; // half of it was plundered before B-09f
     const gold = Number(realm0['gold']);
     dice(0, () => {
       advancePursuit(b.tc, c, PH);
     });
-    expect([b.X['_evilConqTurn'], Number(realm0['gold']) - gold, kinds(b).at(-1)]).toEqual([
-      b.G.turn,
-      1,
-      "an Evil conqueror's forces plunder a province",
-    ]);
+    expect([b.X.owner, Number(realm0['gold']) - gold]).toEqual([0, 0]);
+    expect(kinds(b)).not.toContain("an Evil conqueror's forces plunder a province");
   });
 });
 

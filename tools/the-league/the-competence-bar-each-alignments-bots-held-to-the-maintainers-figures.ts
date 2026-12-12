@@ -72,7 +72,7 @@ export const THE_MAIN_ORDERS: readonly AlignmentAbilitySlug[] = THE_ABILITY_KEYS
 export const THE_BATTLE_TIME_ABILITIES = [
   'divine-grace',
   'savage-fury',
-  'reign-of-fear',
+  'terror',
   'the-deathless-march',
 ] as const satisfies readonly AlignmentAbilitySlug[];
 /** The set-up abilities: counted as used when the world is made with them. */

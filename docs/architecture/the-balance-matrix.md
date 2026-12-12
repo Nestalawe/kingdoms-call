@@ -14,7 +14,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   lists, a plan for every living hero, in the form's names, and only what the form offers. It does what bots don't:
   war on the nearest realm it has met, Encounter Character after the nearest enemy it sees (the armed king is the
   chaser, so the chase meets battles), a plan for every hero varied by hero and turn (tactics, a pre-battle school, a
-  battle cry, each duel stance, an Evil realm's doctrine), and, since P1-15e3, an order for every spare hero (one
+  battle cry, each duel stance), and, since P1-15e3, an order for every spare hero (one
   who isn't chasing or recruiting) of those the form offers him where he stands, by hero and turn: Spy on a wandering
   hero or a rival beside him, Hire Hero (a wanderer who will serve, with his card and its plan), a mastery at its
   level, Search Lair (a Weak lair his realm knows there, with the province it was planned in), Research (Sage 1),
@@ -39,8 +39,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   invariant: `checkTurn` also runs on the staged worlds of the turn fuzz and the fixtures test, which lack what Turn 0
   adds. A place found on `main` whose fix waits gets its backlog row and is let through by a narrow entry (one path and kind) in
   its `KNOWN_PLACES_THE_SAVE_CHECK_FINDS`, empty today; its fix removes the entry. Since the scripted realm sends what
-  the portal sends, the matrix also sees what a human realm's plans and orders save (a plan's duel stance
-  and doctrine, with no bot's marks), but only for the orders it gives: since P1-15e3 those above, so also Release
+  the portal sends, the matrix also sees what a human realm's plans and orders save (a plan's duel stance,
+  with no bot's marks), but only for the orders it gives: since P1-15e3 those above, so also Release
   Hero's `_releasedBy` and a spied hero's entry. Not the orders it never gives (Cast Spell, the item orders, the
   masteries that need a target, the Grand Design, the raise and charm cards) nor a mastery no scripted hero reaches
   the level of.
@@ -85,10 +85,10 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 73 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 75 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
-  Terror doctrine's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
+  Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
   order that takes effect (each line its order writes when it does, for its actor's realm: a line the turn writes when
   it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
   ability's own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead
@@ -157,8 +157,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
   played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
-  showed it; a miss, or a run that fails (it couldn't be staged, or the page reported an error), fails the run. Eight
-  are required today; the rest are played by hand.
+  showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
+  with none are played by hand.
   - `a-chase-held-by-an-unresolved-battle` (required, 20 runs): an enemy king with 12 Elite Heavy Infantry besieges a
     province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
     hunter, with 4 Veteran Heavy Infantry, rides after him in Spring. The siege can't end in Spring (the fortune of
@@ -167,21 +167,23 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     Required: held in Early Summer in every run, held on the catch in some run;
   - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (required, 20 runs; B-17e): a Neutral king stands where a
     band of Veteran Gilded Lances roams, his treasury holding exactly its discounted price, and hires
-    it in Spring; no die. At the full price he couldn't, so the hire is the discount used. Required: in
-    every run. It stands in for the discount in the ability check (below) until KD-528;
+    it in Spring; no die. At the full price he couldn't, so the hire is the discount used. It
+    stands in for the discount in the ability check (below) until KD-528;
   - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
-    on an enemy hero who accepts; the duel's line precedes any die. Required: in every run;
+    on an enemy hero who accepts; the duel's line precedes any die;
   - `a-beaten-skeletal-host-with-no-road-out-stands-its-ground` (required, 20 runs; B-17au): an Undead hero with 20
     Green skeletal Shieldwall Levies, on plain, no ground of his realm's beside him, no discovery on either side,
     is attacked by 20 Elite Men-at-Arms. Each beaten skeletal company rolls to die, at most 60%, so all 20 fall at
     most 0.6^20 a run. Required: the deathless march, in every run;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
-    a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` alike, 64 at 15%;
+    a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
+    `an-orcish-evil-realm-…` alike, 64 at 15%;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
-    ends in peace, and their two Treats are refused; no die. Required: in every run;
+    ends in peace, and their two Treats are refused; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds
     holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
     abilities its header names;
+  - `an-evil-king-strikes-a-neighbour-by-night` (required, 20 runs; B-09f): Night Attack, which bots never give; no die;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;

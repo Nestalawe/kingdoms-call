@@ -753,7 +753,29 @@ export function botSignaturePre(
       desc: `${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — the ${THE_NAME_OF_EACH_VOW[theVow]}`,
     };
   }
-  // Druidic and Evil: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
+  // Druidic: no signature order since 2026-10-12 (a maintainer: Awaken the Wild and Call from the Pit removed).
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
+    // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province
+    // his realm doesn't hold, where its view shows no Terror, spreads dread there; two heroes never the same province
+    const theDreaded = (sig.dreaded ??= []);
+    const theTerrorThere = input.view().provinces[P.id]?.terror?._terrorStacks ?? 0;
+    if (
+      c.isKing ||
+      (asItsGuardReadsIt(c.armies) ?? []).length > 0 ||
+      input.view().sight.owned.has(P.id) || // his realm's own ground, as its view shows it
+      theTerrorThere > 0 ||
+      theDreaded.includes(P.id)
+    )
+      return null;
+    theDreaded.push(P.id);
+    return {
+      action: THE_ALIGNMENT_ORDERS['spread-dread'].key,
+      target: '',
+      extra: '',
+      desc:
+        THE_ALIGNMENT_ORDERS['spread-dread'].name + ' in ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
+    };
+  }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['harvest-the-field'], pl.alignment)) {
     // HARVEST THE FIELD: raise a grave at the corpse-carters' price (a necromancer keeps it)
     // B-17bz (R-043): graves where he stands only as the realm's grave lore knows them, as the report does

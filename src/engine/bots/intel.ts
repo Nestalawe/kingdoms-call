@@ -201,7 +201,15 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, the vows its
    *  heroes swore (B-09b), whether its king lent his arm (B-09c1), and the provinces its heroes are set to consecrate
    *  (B-09d: botSignaturePre's, and the walks of bots/movement.ts). */
-  sig?: { broker?: number; vows?: AVow[]; lent?: boolean; consecrated?: number[]; crusade?: boolean };
+  sig?: {
+    broker?: number;
+    vows?: AVow[];
+    lent?: boolean;
+    consecrated?: number[];
+    crusade?: boolean;
+    /** The provinces a hero of the realm spreads dread in this turn (B-09f). */
+    dreaded?: number[];
+  };
   [field: string]: unknown;
 }
 /** The bots' scratch state for a turn: the roles, the treasury ledger, the engine's terrain figure the turn hands in,
@@ -377,10 +385,6 @@ export function botTuning(
     if (consecratedIds(pl).length)
       T.kingAttackMargin *=
         theOverlays.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated; // Divine grace: the grace returns a fallen king
-  } else if (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['plunder-or-enslave'].theRunner(pl.alignment) !== null) {
-    T.taxScoreWeight *=
-      theOverlays.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture;
-    T.rivalBias += theOverlays.theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture; // Plunder: the tax on capture
   } else if (
     THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['a-pagan-victors-blood-harvest'].theRunner(pl.alignment) !== null
   ) {
@@ -1602,11 +1606,12 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
     str = Math.round(str * theStep.theFactor);
   return str;
 }
-// Whole-force multipliers the rulebook promises without a roll: Evil ×1.25 with any Monster (the Druidic
+// Whole-force multipliers the rulebook promises without a roll: Evil's Savage Fury with any Monster (the Druidic
 // mirror, Wild Ferocity, was retired 2026-10-13), Undead skeletal fanaticism ×1.5 under the king / ×1.3 under
 // a hero, Good ×1.5 defending its own land (Shield of the Realm, B-09b). Zeal itself is a roll and is left out, as before. Each factor is the
-// rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (savage
-// fury's and skeletal fervour's rows, the strongest counting; none with no commander), and Shield of the Realm's (its
+// rule's, asked of the realm's alignment (P1-19bb8): the fervour that needs no roll, as the battles weigh it (skeletal
+// fervour's rows; none with no commander), Savage Fury's (B-09f: ×1.5 attacking, ×1.25 defending its own province,
+// multiplied; a garrison too), and Shield of the Realm's (its
 // row) where both battles give it: to the realm defending a province it owns, a garrison too.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
@@ -1620,7 +1625,7 @@ export function botFervourMult(
   if (c?.player != null)
     m = Math.max(
       m,
-      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
+      THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['skeletal-fervour'].theRunner(
         theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
         {
           isItSeizedByZeal: false,
@@ -1629,6 +1634,19 @@ export function botFervourMult(
         },
       ).theFactor,
     );
+  // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
+  // own province, else attacking
+  if (theRealm != null)
+    for (const s of THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
+      theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
+      {
+        isItAttacking: !defendingItsOwnProvince,
+        theForce: armies.flatMap((a) => (a ? [a] : [])),
+        // no province: the bots don't weigh Dominion of the Pits yet
+        theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+      },
+    ))
+      m *= s.theFactor;
   if (defendingItsOwnProvince && theRealm != null)
     m *=
       THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['shield-of-the-realm'].theRunner(

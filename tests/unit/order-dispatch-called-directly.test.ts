@@ -92,6 +92,10 @@ const theBrokerOrder =
   await import('../../src/engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-hero-or-buy-word-from-afar.ts');
 const theRealmWorksOrders =
   await import('../../src/engine/orders/realm-works-orders-consecration-muster-broker-the-wild-and-grand-design.ts');
+const theSpreadDreadOrder =
+  await import('../../src/engine/orders/alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts');
+const theNightAttackOrder =
+  await import('../../src/engine/orders/alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts');
 const theHarvestTheFieldOrder =
   await import('../../src/engine/orders/alignment/harvest-the-field-an-undead-realms-order-to-raise-a-grave-as-a-skeletal-company.ts');
 const theSwearAVowOrder =
@@ -182,6 +186,8 @@ const HANDED: Record<string, [string, Arg[]]> = {
   awaken_wild: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   call_pit: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   harvest_field: ['resolveHarvestTheFieldOrder', ['c', 'ph', 'prov', 'player']],
+  spread_dread: ['resolveSpreadDreadOrder', ['c', 'prov', 'player']],
+  night_attack: ['resolveNightAttackOrder', ['c', 'ph', 'target', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
   lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
   proclaim_crusade: ['resolveProclaimCrusadeOrder', ['c', 'target', 'player']],
@@ -274,6 +280,10 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theWarMasteryOrders, 'resolveGrandStratagemOrder'), record),
   resolveHarvestTheFieldOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theHarvestTheFieldOrder, 'resolveHarvestTheFieldOrder'), record),
+  resolveSpreadDreadOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theSpreadDreadOrder, 'resolveSpreadDreadOrder'), record),
+  resolveNightAttackOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theNightAttackOrder, 'resolveNightAttackOrder'), record),
   resolveHireHeroOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRecruitAndHireOrders, 'resolveHireHeroOrder'), record),
   resolveHuntingRumoursOrder: (record: (args: unknown[]) => void) =>
@@ -668,8 +678,8 @@ describe('the battle lock: a Move or an Encounter out of a province whose battle
   );
 
   // B-06an: the orders the lock pins are their rows' (pinnedByTheBattleLock)
-  test('every other order the game knows is not held: only a Move and an Encounter (a Pursue reads as one)', () => {
-    const notHeld = Object.keys(HANDED).filter((a) => a !== 'move' && a !== 'encounter');
+  test('every other order the game knows is not held: only a Move, a Night Attack (a Move by night, R-314) and an Encounter (a Pursue reads as one)', () => {
+    const notHeld = Object.keys(HANDED).filter((a) => a !== 'move' && a !== 'night_attack' && a !== 'encounter');
     const held = notHeld.filter((action) => {
       const b = fresh();
       const c = standing(b);
@@ -679,7 +689,7 @@ describe('the battle lock: a Move or an Encounter out of a province whose battle
       });
       return textOf(b, c).includes(locked(c, b.X));
     });
-    expect(held, 'the orders held by the battle lock, besides a Move and an Encounter').toEqual([]);
+    expect(held, 'the orders held by the battle lock, besides a Move, a Night Attack and an Encounter').toEqual([]);
   });
 
   test('the foes are read from the world, a save missing their companies or the heroes included', () => {
@@ -914,7 +924,7 @@ describe("the checks before an order read its hero order's row (B-06an)", () => 
       masteries: new Set(MASTERIES),
       refusedBesidesAMastery: ['disband_army', ...RITES],
       castOfAMasterySpell: ['cast_spell'],
-      battleLock: ['move', 'encounter'],
+      battleLock: ['move', 'night_attack', 'encounter'],
     });
   });
 });

@@ -1,6 +1,6 @@
 // 2026-10-13 (the maintainers, Creatures and Monsters III and IV), on the booted GM page:
-//   - the one function that applies the Druid shortfall (druIdPenaltyMult) waives it for an Evil realm leading Shark
-//     Shoals, charges a Neutral commander at Druid 0 three levels (×0.4), and lets him lead them in full at Druid 3;
+//   - the one function that applies the Druid shortfall (druIdPenaltyMult) charges an Evil realm leading Shark Shoals as
+//     any realm (its waiver went in B-09f, R-304), charges a Neutral commander at Druid 0 three levels (×0.4), and lets him lead them in full at Druid 3;
 //   - Whale Lore (the discovery au20, SAGE_DISCOVERIES_P) lifts the Whale Cohort and the Great Turtles;
 //   - each prosperous sea beast's race in PRIMAL_ARMY_DEFS_P is the race the sea pass gives its waters ('Primal:Sea
 //     Giant', 'Primal:Kraken', 'Primal:Great Turtle'): the half of the old prosperous-seas check that read the table on
@@ -48,8 +48,8 @@ afterAll(() => {
   W.close();
 });
 
-test('an Evil realm leads Shark Shoals with no Druid', () => {
-  expect(pen('Evil', 0)).toBe(1);
+test('an Evil realm leads Shark Shoals short of their Druid, as a Neutral one (R-304)', () => {
+  expect(pen('Evil', 0)).toBe(pen('Neutral', 0));
 });
 test(`a Neutral commander at Druid 0 is ${String(ROSTER['Shark Shoals']?.druid)} levels short of the Shark Shoals: ×0.4`, () => {
   const got = Number(pen('Neutral', 0));

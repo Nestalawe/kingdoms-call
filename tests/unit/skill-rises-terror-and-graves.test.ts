@@ -1,8 +1,9 @@
 // Helpers lifted out of resolveTurn in plan P1-08c, called directly on the engine's modules (since P1-14m; the bare vm
 // before):
 // - qualityAdj (the balance matrix never runs it: nothing calls it): a unit's quality in words.
-// - spreadTerror (property, fast-check): however many decisive Evil victories, the battle province and each neighbour
-//   hold at most TERROR_MAX_STACKS stacks of Terror, one a victory up to that.
+// - spreadTerror (property, fast-check): however many Evil victories, the battle province and each neighbour the
+//   victor doesn't hold hold at most TERROR_MAX_STACKS stacks of Terror, one a victory up to that; its own hold none
+//   (B-09f, R-307).
 // - resolvePendingSkillGain (property): the phase's draw raises at most one skill, one of the candidates, by exactly one
 //   level and never past 9, clears the hero's candidates, and closes that skill to experience for the rest of the turn.
 // - recordBattleGraves (property): a fallen unit leaves a grave or, in an Elven kingdom, slips away home, never both;
@@ -93,7 +94,7 @@ describe('spreadTerror', () => {
     )(p, G.world.cols, G.world.rows, G.world.provinces).filter((n): n is Province => n != null);
 
   test(
-    'the battle province and each neighbour hold one stack a victory, up to TERROR_MAX_STACKS',
+    "the battle province and each neighbour the victor doesn't hold hold one stack a victory, up to TERROR_MAX_STACKS",
     timeLimitForPropertyRuns(RUNS, 50),
     () => {
       fc.assert(
@@ -112,7 +113,7 @@ describe('spreadTerror', () => {
             if (!P) throw new Error('no province ' + String(at));
             for (let i = 0; i < victories; i++) spreadTerror(tc, P, byPlayer, null);
             for (const q of [P, ...neighbours(P)]) {
-              expect(q['_terrorStacks'] ?? 0).toBe(Math.min(max, victories));
+              expect(q['_terrorStacks'] ?? 0).toBe(q['owner'] === byPlayer ? 0 : Math.min(max, victories));
               expect(q['_terrorisedBy'] ?? byPlayer).toBe(byPlayer);
             }
           },

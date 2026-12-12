@@ -195,11 +195,9 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   'rites-of-plenty': { kind: 'bless' },
   // the gold a Pagan victor's blood harvest takes more for each enemy unit destroyed (P1-19af)
   'blood-harvest': { kind: 'bloodHarvest' },
-  // the share of strength each terror stack an Evil victory leaves costs the next defenders more (P1-19af)
+  // the share of strength each stack of an Evil realm's Terror costs a province's defenders more, against it and its
+  // allies (P1-19af, R-309)
   'lingering-terror': { kind: 'terror' },
-  // the share of a conquered province's tax an Evil conqueror plunders more, anywhere or on the ground its row names
-  // (P1-19af)
-  plunder: { kind: 'plunder' },
   // the move points a land unit of Speed 1–2 the effect reaches gains a turn (P1-19af)
   marching: { kind: 'move' },
   // what the chance that columns converging on one battle unite gains (P1-19af)

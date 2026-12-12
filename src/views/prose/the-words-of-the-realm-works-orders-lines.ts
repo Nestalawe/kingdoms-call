@@ -106,6 +106,14 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `💀 Harvest the Field — ${fact.heroName}'s carters work the graves of ${fact.provinceName}: ${fact.unitName} (${fact.quality}) rises to serve, no magic required. (${String(fact.cost)}g; upkeep 1g/turn.)`;
     case 'a raiser with no Necromancy is warned his dead will crumble':
       return `⚠ ${fact.heroName} has no Necromancy of their own — ${fact.unitName} will crumble to dust at the end of this turn unless it is handed to a character with at least Necromancy 1. The dead do not stand without a master, and a garrison is no master at all.`;
+    case 'only an Evil realm spreads dread':
+      return `${fact.heroName}: only the heroes of an ${THE_ALIGNMENT_ORDERS['spread-dread'].alignment} realm spread dread.`;
+    case 'dread is spread only beyond the realm':
+      return `${fact.heroName}: ${fact.provinceName} is your own realm's ground — dread is spread only in a province your realm doesn't hold.`;
+    case 'Terror already grips the province':
+      return `${fact.heroName}: Terror already grips ${fact.provinceName} — there is no more dread to spread there.`;
+    case 'a hero spreads dread':
+      return `💀 Spread Dread — ${fact.heroName} spreads dread through ${fact.provinceName}: a stack of ${fact.realmName}'s Terror falls on it, and its defenders fight demoralised against ${fact.realmName} and its allies, until the province changes hands.`;
     case 'a hero whose realm keeps no vows cannot swear one':
       return `${fact.heroName}: only the heroes of a ${THE_ALIGNMENT_ORDERS['swear-a-vow'].alignment} realm swear vows.`;
     case 'a Swear a Vow order names no vow':
@@ -122,6 +130,14 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `⚜ ${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — ${fact.heroName} swears the ${THE_NAME_OF_EACH_VOW[fact.vow]} in ${fact.provinceName}, and will keep it until they die.`;
     case "only a Good crown lends the king's arm":
       return `${fact.heroName}: only the king of a ${LEND.alignment} realm may give ${LEND.name}.`;
+    case 'only an Evil crown strikes by night':
+      return `${fact.heroName}: only the king of an ${THE_ALIGNMENT_ORDERS['night-attack'].alignment} realm strikes by night.`;
+    case 'only the king leads a Night Attack':
+      return `${fact.heroName}: only the king leads a ${THE_ALIGNMENT_ORDERS['night-attack'].name}.`;
+    case 'a Night Attack falls only on a neighbouring province':
+      return `${fact.heroName}: a ${THE_ALIGNMENT_ORDERS['night-attack'].name} falls only on a province next to the one he stands in.`;
+    case 'the king strikes by night':
+      return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — ${fact.heroName} leads his host into ${fact.provinceName} under cover of darkness: no volley greets it and no host on watch rides out to meet it.`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

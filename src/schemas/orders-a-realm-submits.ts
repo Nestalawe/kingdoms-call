@@ -26,8 +26,8 @@ export const PhaseOrderSchema = z.object({
 export type PhaseOrder = z.infer<typeof PhaseOrderSchema>;
 
 /** A hero's plan for a fight: his tactics in order (`ME`, …, `CS:<school>` for a spell of a school cast first, and
- *  `CA:<spell>` for a spell named), the player's notes, whether he accepts a duel, an Evil hero's conquest doctrine
- *  (`'terror'` or `'enslave'`), and a Good hero's Victor's Choice (`'mercy'`, `'parole'` or `'tend-the-wounded'`). */
+ *  `CA:<spell>` for a spell named), the player's notes, whether he accepts a duel, an older form's Evil conquest
+ *  doctrine (read and ignored: it went in B-09f), and a Good hero's Victor's Choice (`'mercy'`, `'parole'` or `'tend-the-wounded'`). */
 export const EncounterPlanSchema = z.object({
   tactics: z.array(z.string()),
   notes: z.string(),

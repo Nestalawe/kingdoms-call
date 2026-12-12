@@ -296,8 +296,9 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     // FOREST or JUNGLE province that holds a RITUAL SITE (somewhere to Perform Rites from turn
     // one). Druidic kings open beside a PRIMAL CREATURE province (Eagles, Ents, Giants, Rocs — a wild
     // host they can lead with no Druid requirement), and since 2026-10-13 (Toby, Creatures and
-    // Monsters I) Evil kings beside a PRIMAL MONSTER province (Trolls, Basilisks, Manticores… — the
-    // mirror). We convert a free neighbour, preferring one that is NOT the king's own-race homeland
+    // Monsters I) Evil kings beside a PRIMAL MONSTER province (Trolls, Basilisks, Manticores… — led by
+    // Druid since B-09f, R-304, as in any realm)
+    // We convert a free neighbour, preferring one that is NOT the king's own-race homeland
     // guaranteed above.
     {
       // the wild country a capital of the realm's alignment opens beside, from its rows (P1-19ay1)

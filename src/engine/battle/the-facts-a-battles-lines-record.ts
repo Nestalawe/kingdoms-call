@@ -195,7 +195,6 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: 'the standing stones' }
   | { readonly kind: "the realm's unit discoveries"; readonly multiplier: number }
   | { readonly kind: 'terror'; readonly multiplier: number }
-  | { readonly kind: 'the reign of fear'; readonly multiplier: number }
   | { readonly kind: 'the pre-battle volleys and spells' }
   | { readonly kind: 'phantasmal armies'; readonly multiplier: number }
   | { readonly kind: "the commander's magic items" }
@@ -243,6 +242,8 @@ export type AForceWideModifierInTheLadder =
   | 'discoveries'
   | 'the-vow-of-the-banner'
   | 'a-just-war'
+  | 'savage-fury'
+  | 'dominion-of-the-pits'
   | 'smite-the-unholy'
   | 'a-crusade'
   | 'defenders-position'
@@ -753,12 +754,6 @@ export type TheFactOfOneOfABattlesSentences =
       heldByName: string;
     }
   | { kind: 'the battle for a province begins'; provName: string }
-  | {
-      kind: 'the province still cowers under a reign of fear';
-      provName: string;
-      terrorHeroName: string;
-      reignOfFearMultiplier: number;
-    }
   | { kind: 'the attacker is cut down before the lines join, and a captain takes command'; atkName: string }
   | { kind: 'the defender is slain before his army, and a veteran takes command'; defName: string }
   | { kind: "the attacker fights to win back his realm's capital"; atkName: ASideOfABattle; provName: string }
@@ -801,7 +796,10 @@ export type TheFactOfOneOfABattlesSentences =
       sideName: ASideOfABattle;
       undeadKingFanaticismPct: number;
     }
-  | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle }
+  /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
+  | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
+  /** Dominion of the Pits (B-09f): an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
+  | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
   | { kind: "a side's skeletal legions know no fear"; sideName: ASideOfABattle; undeadHeroFanaticismPct: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
   | { kind: "the defender's forces fight with fanatical zeal"; defName: ASideOfABattle }
@@ -1158,6 +1156,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'spiritwrack finds no missile troops among the attackers' }
   | { kind: "the defender's spell before the battle fizzles" }
   | { kind: "the attacker's lightning advance catches the defenders unready"; cName: AValueInALinesWords }
+  /** A Night Attack (R-314): the defenders loose no volley before the battle. */
+  | { kind: "the night hides the attacker from the defenders' archers"; cName: ASideOfABattle }
   | { kind: "the defenders' archers find no target among the attacker's forest wardens"; cName: ASideOfABattle }
   | {
       kind: "the defenders' archery volley begins";
@@ -1192,7 +1192,13 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'land units fight at sea at a penalty against the defenders'; seaLandPenalty: number }
   | { kind: 'the attacker unfolds a grand stratagem against the defenders'; cName: ASideOfABattle }
   | { kind: 'the attacker storms ashore in a raid on the coast against the defenders'; cName: ASideOfABattle }
-  | { kind: "the attacker's monsters are driven to savage fury"; cName: ASideOfABattle }
+  | { kind: "the attacker's monsters are driven to savage fury"; cName: ASideOfABattle; theFactor: number }
+  /** Savage Fury (B-09f, R-313): an Evil realm's garrison with a Monster in it and no hero, defending. */
+  | { kind: "a realm's garrison's monsters are driven to savage fury"; provName: string; theFactor: number }
+  /** Dominion of the Pits (B-09f): an Evil realm's host attacking a Monster province no realm holds, or its garrison
+   *  defending its own. */
+  | { kind: "the attacker's host fights in its dominion of the pits"; cName: ASideOfABattle; theFactor: number }
+  | { kind: "a realm's garrison fights in its dominion of the pits"; provName: string; theFactor: number }
   | { kind: "the attacker's troops fight with fanatical zeal"; cName: ASideOfABattle }
   | { kind: "the attacker's realm discoveries strengthen his army"; discoveriesArmyBonus: number }
   | { kind: "the attacker's free lances find no room to ride"; cName: ASideOfABattle; terrain: string }
@@ -1249,12 +1255,20 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the iron throne of skulls raises the enemy's fallen as skeletons"; raisedCount: AValueInALinesWords }
   | {
       kind: 'terror radiates from a province after an evil victory';
+      /** The realm whose Terror it is, by its seat and its name (B-09f: the count reads the seat). */
+      realm: number;
+      realmName: string;
       provName: string;
+      /** Whether the battle's province takes a stack itself (none on the victor's own ground). */
+      onTheFieldItself: boolean;
       surroundingLands: string[];
       terrorPctPerStack: number;
     }
   | {
       kind: 'terror lingers in a province and its defenders fight demoralised';
+      /** The realm whose Terror it is, by its seat and its name (B-09f). */
+      realm: number;
+      realmName: string;
       provName: string;
       terrorPct: number;
       terrorStacks: number;
@@ -1543,7 +1557,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's lightning advance catches the defender unready": "the fight's",
   'the attacker moves into the province and a battle is initiated': "the fight's",
   'the battle for a province begins': "the fight's",
-  'the province still cowers under a reign of fear': "the fight's",
   'the attacker is cut down before the lines join, and a captain takes command': "the fight's",
   'the defender is slain before his army, and a veteran takes command': "the fight's",
   "the attacker fights to win back his realm's capital": "the fight's",
@@ -1567,6 +1580,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defenders fight on home ground': "the fight's",
   "a side's skeletal legions fight with fanaticism under their undead king": "the fight's",
   "a side's monsters are driven to savage fury": "the fight's",
+  "a side's host fights in its dominion of the pits": "the fight's",
   "a side's skeletal legions know no fear": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
@@ -1683,6 +1697,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'spiritwrack finds no missile troops among the attackers': "the fight's",
   "the defender's spell before the battle fizzles": "the fight's",
   "the attacker's lightning advance catches the defenders unready": "the fight's",
+  "the night hides the attacker from the defenders' archers": "the fight's",
   "the defenders' archers find no target among the attacker's forest wardens": "the fight's",
   "the defenders' archery volley begins": "the fight's",
   "a defending unit's target is already softened as far as arrows allow": "the fight's",
@@ -1695,6 +1710,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker unfolds a grand stratagem against the defenders': "the fight's",
   'the attacker storms ashore in a raid on the coast against the defenders': "the fight's",
   "the attacker's monsters are driven to savage fury": "the fight's",
+  "a realm's garrison's monsters are driven to savage fury": "the fight's",
+  "the attacker's host fights in its dominion of the pits": "the fight's",
+  "a realm's garrison fights in its dominion of the pits": "the fight's",
   "the attacker's troops fight with fanatical zeal": "the fight's",
   "the attacker's realm discoveries strengthen his army": "the fight's",
   "the attacker's free lances find no room to ride": "the fight's",
@@ -1781,7 +1799,6 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the attacker's lightning advance catches the defender unready": 'k',
   'the attacker moves into the province and a battle is initiated': 'k',
   'the battle for a province begins': 'k',
-  'the province still cowers under a reign of fear': 'k',
   'the attacker is cut down before the lines join, and a captain takes command': 'k',
   'the defender is slain before his army, and a veteran takes command': 'k',
   "the attacker fights to win back his realm's capital": 'k',
@@ -1805,6 +1822,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defenders fight on home ground': 'k',
   "a side's skeletal legions fight with fanaticism under their undead king": 'k',
   "a side's monsters are driven to savage fury": 'k',
+  "a side's host fights in its dominion of the pits": 'k',
   "a side's skeletal legions know no fear": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
   "the defender's forces fight with fanatical zeal": 'k',
@@ -1922,6 +1940,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'spiritwrack finds no missile troops among the attackers': 'd',
   "the defender's spell before the battle fizzles": 'd',
   "the attacker's lightning advance catches the defenders unready": 'k',
+  "the night hides the attacker from the defenders' archers": 'k',
   "the defenders' archers find no target among the attacker's forest wardens": 'k',
   "the defenders' archery volley begins": 'd',
   "a defending unit's target is already softened as far as arrows allow": 'd',
@@ -1934,6 +1953,9 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the attacker unfolds a grand stratagem against the defenders': 'd',
   'the attacker storms ashore in a raid on the coast against the defenders': 'd',
   "the attacker's monsters are driven to savage fury": 'k',
+  "a realm's garrison's monsters are driven to savage fury": 'k',
+  "the attacker's host fights in its dominion of the pits": 'k',
+  "a realm's garrison fights in its dominion of the pits": 'k',
   "the attacker's troops fight with fanatical zeal": 'k',
   "the attacker's realm discoveries strengthen his army": 'k',
   "the attacker's free lances find no room to ride": 'd',

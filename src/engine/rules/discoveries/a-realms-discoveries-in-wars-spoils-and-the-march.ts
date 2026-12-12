@@ -1,6 +1,6 @@
 // A realm's discoveries in war's spoils and the march (plan P1-19's discoveries family, row P1-19af): the effects of the
-// kinds that add to a Pagan victor's blood harvest, to the terror an Evil victory leaves and to an Evil conquest's
-// plunder (stages of "fate"), and of the kinds that add to a land unit's march and help converging columns unite (the
+// kinds that add to a Pagan victor's blood harvest and to the terror an Evil victory leaves (stages of "fate"; the
+// plunder went in B-09f, R-306), and of the kinds that add to a land unit's march and help converging columns unite (the
 // first stages of "movementCost"). Each is handed one effect the realm holds (its row's numbers and filters, in
 // SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's
 // effects of the kind and add them, as the resolvers' and the report's reads did. No effect draws a die: the resolver
@@ -23,12 +23,6 @@ export const A_REALMS_DISCOVERIES_ADD_TO_THE_TERROR_A_VICTORY_LEAVES = {
 } satisfies Partial<
   Record<DiscoveryEffectSlug, TheFatesStages["a realm's discoveries add to the terror a victory leaves"]>
 >;
-
-/** "fate: a realm's discoveries add to a conquest's plunder" (`plunder`): its `pct`, on any ground, or on the terrains
- *  its row names. */
-export const A_REALMS_DISCOVERIES_ADD_TO_A_CONQUESTS_PLUNDER = {
-  plunder: (e, facts) => (!e.terrains || e.terrains.includes(facts.theGround) ? (e.pct ?? 0) : null),
-} satisfies Partial<Record<DiscoveryEffectSlug, TheFatesStages["a realm's discoveries add to a conquest's plunder"]>>;
 
 /** "movementCost: a realm's discoveries add to a march" (`move`): its `extra`, for a unit of the types, class, race or
  *  quality it names. */

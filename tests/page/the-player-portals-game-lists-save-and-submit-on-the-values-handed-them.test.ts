@@ -773,8 +773,9 @@ describe('Save and Submit', () => {
     expect(orders['hired_5']?.map((o) => o['action'])).toEqual(['Rest', 'Defend', 'Defend', 'Defend', 'Defend']);
     expect(orders['resurrect_6']?.[0]).toEqual({ action: 'Defend', target: '', extra: '', desc: '' });
     expect(orders['charm_7']?.[0]?.['action']).toBe('Explore');
+    // an old page's doctrine select (ep-evilmode-…) is not read: the conquest doctrine went in B-09f
     expect(sent['encounterPlans']).toEqual({
-      hired_5: { tactics: ['ME', 'CS:ice'], notes: '', duelStance: 'refuse', evilMode: 'loot' },
+      hired_5: { tactics: ['ME', 'CS:ice'], notes: '', duelStance: 'refuse' },
       hired_8: { tactics: ['DF'], notes: '', duelStance: 'refuse' },
       resurrect_6: { tactics: ['AR'], notes: 'rise', duelStance: 'refuse' },
       charm_7: { tactics: ['ME'], notes: '', duelStance: 'accept' },

@@ -50,9 +50,9 @@ test("consecrated ground's tax (its zeal and its cut on an attacker went in B-09
   );
 });
 
-test("the Diplomacy card: an Evil or an Undead realm's war without warning, and their broken alliance's war", () => {
+test("the Diplomacy card: an Evil or an Undead realm's war without warning, and a broken alliance neutral for all (R-305)", () => {
   expect(String(whenTheDiplomacyCardsChangesApply())).toBe(
-    "Changes apply at the start of next turn — except that an <strong>Evil</strong> or <strong>Undead</strong> realm's declaration of war takes effect at the <strong>start of this very turn</strong>: its armies may attack the moment the orders run. <strong>Breaking an alliance</strong> returns the two realms to <strong>Neutral</strong> — only an Evil or Undead crown goes straight from alliance to war.",
+    "Changes apply at the start of next turn — except that an <strong>Evil</strong> or <strong>Undead</strong> realm's declaration of war takes effect at the <strong>start of this very turn</strong>: its armies may attack the moment the orders run. <strong>Breaking an alliance</strong> returns the two realms to <strong>Neutral</strong>, whichever realm breaks it.",
   );
 });
 
@@ -86,11 +86,25 @@ test("a battle's lines: the Undead king's skeletal legions, savage fury, and sav
     'the Undead king',
   ).toBe("Aldric's skeletal legions fight with undying fanaticism under their Undead king! (+50% strength)");
   expect(
-    theWordsOfABattlesLine({ kind: "a side's monsters are driven to savage fury", sideName: ALDRIC }),
-    'savage fury',
+    theWordsOfABattlesLine({ kind: "a side's monsters are driven to savage fury", sideName: ALDRIC, theFactor: 1.25 }),
+    'savage fury, defending',
   ).toBe("Aldric's monsters are driven to savage fury! (+25% strength)");
   expect(
-    theWordsOfABattlesLine({ kind: "the attacker's monsters are driven to savage fury", cName: ALDRIC }),
+    theWordsOfABattlesLine({
+      kind: "the attacker's monsters are driven to savage fury",
+      cName: ALDRIC,
+      theFactor: 1.5,
+    }),
     'savage fury under the Evil overlord',
-  ).toBe("Aldric's monsters are driven to savage fury under their Evil overlord! (+25% strength)");
+  ).toBe("Aldric's monsters are driven to savage fury under their Evil overlord! (+50% strength)");
+  expect(
+    theWordsOfABattlesLine({
+      kind: "a realm's garrison's monsters are driven to savage fury",
+      provName: 'Brackmoor',
+      theFactor: 1.25,
+    }),
+    "a garrison's savage fury (R-313)",
+  ).toBe(
+    'The monsters of the garrison of Brackmoor are driven to savage fury under their Evil overlord! (+25% strength)',
+  );
 });

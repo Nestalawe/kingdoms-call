@@ -1,7 +1,8 @@
 // 2026-10-12 (the maintainer's batch, item 21; ruling R-102): Evil's lingering Terror stacks at most three times (−30% at the
 // base −10% a stack). A fourth decisive victory nearby adds nothing, and an older save holding five stacks demoralises
 // by three.
-// Level 1 (unit): spreadTerror and consumeTerror (src/engine/battle/evil-terror.ts, plan P1-08c) are called directly in
+// Level 1 (unit): spreadTerror and weakenTheDefendersByTheTerrorThere (consumeTerror before B-09f;
+// src/engine/battle/evil-terror.ts, plan P1-08c) are called directly in
 // a world the engine makes on its modules (since P1-14m; the bare vm before). This was tests/terror-three-stacks.test.js,
 // which ran one turn on the GM portal for the "  // 4. Run all 5 phases" hook to hand them back; the checks are the
 // same.
@@ -51,11 +52,17 @@ const spreadTerror = theTerror.spreadTerror as unknown as (
   byPlayer: number,
   narrative: unknown[] | null,
 ) => void;
-const consumeTerror = theTerror.consumeTerror as unknown as (
-  prov: Province,
-  defenders: Defender[],
-  narrative: unknown[],
-) => boolean;
+/** The Terror's toll on the defenders, felt by an attacker of the realm whose Terror it is (realm 0 here). */
+const consumeTerror = (prov: Province, defenders: Defender[], narrative: unknown[]) =>
+  (
+    theTerror.weakenTheDefendersByTheTerrorThere as unknown as (
+      t: typeof tc,
+      prov: Province,
+      defenders: Defender[],
+      theAttackersRealm: number,
+      narrative: unknown[],
+    ) => boolean
+  )(tc, prov, defenders, 0, narrative);
 const G = tc.G as { turn: number; world: { provinces: Province[] } };
 const levies = (): Defender[] => [{ type: 'Shieldwall Levies', quality: 'Average' }];
 
@@ -66,7 +73,7 @@ test('Terror stacks at most three times', () => {
   expect(max, `TERROR_MAX_STACKS is 3 (got ${String(max)})`).toBe(3);
   delete P._terrorStacks;
   for (let i = 0; i < 5; i++) spreadTerror(tc, P, 0, null);
-  expect(P._terrorStacks, 'five decisive victories next door leave three stacks, no more').toBe(3);
+  expect(P._terrorStacks, 'five victories next door leave three stacks, no more').toBe(3);
   const owner = P.owner;
   P.owner = null;
   const defs = levies();

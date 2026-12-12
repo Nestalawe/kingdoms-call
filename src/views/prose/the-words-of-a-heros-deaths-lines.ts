@@ -141,6 +141,8 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
       return `✨ ${fact.heroName}, monarch of a Divine realm, has fallen — but the divine do not abandon their anointed while the realm keeps holy ground. No heir will be crowned: the crown lies empty only until the turn ends, and ${fact.heroName} will rise again at the start of the next turn, in the nearest consecrated province (which gives up its consecration to restore them), at half health, without armies or items. Should the realm lose all its consecrated ground first, the grace is lost and an heir is crowned. Until then the realm has no king: no diplomacy may be declared and no Reckoning called.`;
     case 'a fallen Divine monarch has no holy ground to return to':
       return `✨ ${fact.heroName}, monarch of a Divine realm, has fallen — and the realm holds no consecrated ground to which the divine could return them. An heir must take the crown.`;
+    case "an Evil realm's Terror falls where its hero slays a hero":
+      return `💀 ${fact.realmName}'s Terror falls on ${fact.provinceName}, where ${fact.slayerName} slew ${fact.heroName} — the armies defending there fight demoralised against ${fact.realmName} and its allies, until the province changes hands.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`a hero's death lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

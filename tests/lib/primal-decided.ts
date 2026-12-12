@@ -210,7 +210,6 @@ export const RACE_RENAMED: Readonly<Record<string, string>> = {
   'Primal:Leviathan': 'Primal:Kraken',
 };
 // Awaken the Wild and Call from the Pit, with their tier tables, were removed on 2026-10-12 (the maintainer's item 22).
-export const REIGN_OF_FEAR = 1.5; // an Evil realm's Monsters in a province under its Terror
 export const LIVE: readonly string[] = Object.entries(ROSTER)
   .filter(([, d]) => d.status === 'live')
   .map(([u]) => u);

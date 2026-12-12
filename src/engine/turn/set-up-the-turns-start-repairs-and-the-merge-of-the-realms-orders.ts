@@ -189,8 +189,6 @@ function theHeroesNamedAndTheRestCounted(G: Pick<GameState, 'characters'>, keys:
 const THE_ACTIONS_ONLY_AN_ENCOUNTER_TAKES: readonly string[] = ['TA', 'TALK', 'ST', 'STEAL', 'SC', 'SCOUT'];
 /** How many tactics a plan holds (the order form's six), beside one school for the pre-battle magic (`CS:<school>`). */
 const THE_TACTICS_A_PLAN_HOLDS = 6;
-/** The conquest doctrines an Evil hero may follow (the order form's two). */
-const THE_CONQUEST_DOCTRINES: readonly string[] = ['terror', 'enslave'];
 /** Whether a tactic is one the game offers: an action's code, `CA:<spell>` for a spell the game has, or `CS:<school>`
  *  for a school of magic. */
 function aTacticTheGameOffers(t: string): boolean {
@@ -251,9 +249,7 @@ function encounterPlanAsAPlanHasIt(
   const duelStance = sent['duelStance'];
   if (typeof duelStance === 'string' && DUEL_STANCES_P.includes(duelStance)) kept.duelStance = duelStance;
   else if (duelStance !== undefined && duelStance !== null) anySetAside = true;
-  const evilMode = sent['evilMode'];
-  if (typeof evilMode === 'string' && THE_CONQUEST_DOCTRINES.includes(evilMode)) kept.evilMode = evilMode;
-  else if (evilMode !== undefined && evilMode !== null) anySetAside = true;
+  // an older form's Evil conquest doctrine (`evilMode`) is read and ignored: the doctrine went in B-09f
   const victorsChoice = sent['victorsChoice'];
   if (isAVictorsChoice(victorsChoice)) kept.victorsChoice = victorsChoice;
   else if (victorsChoice !== undefined && victorsChoice !== null) anySetAside = true;

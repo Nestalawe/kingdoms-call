@@ -1,7 +1,7 @@
 // The fallen, the Rest, the harvest and the conquests of a realm's alignment (plan P1-19's alignment abilities family,
 // row P1-19ax1): the abilities that raise a realm's fallen on holy ground ("turnStart: a realm's alignment raises its
 // fallen on holy ground": Divine grace; the Divine Rest went in B-09d), claim gold for each foe destroyed ("fate: a realm's alignment claims gold for each foe destroyed": the Blood
-// Harvest) and conquer by a doctrine ("fate: a realm's alignment conquers by a doctrine": plunder or enslave). Each
+// Harvest) and lay terror after a victory ("fate: a realm's alignment lays terror after its victory": Terror, B-09f). Each
 // reads its numbers from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die.
 import {
@@ -52,17 +52,10 @@ export const A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED = {
   >
 >;
 
-/** "fate: a realm's alignment conquers by a doctrine": plunder or enslave, its row's share (`50 / 100`: exactly 0.5, as
- *  the old literal), grade and turns. */
-export const A_REALMS_ALIGNMENT_CONQUERS_BY_A_DOCTRINE = {
-  'plunder-or-enslave': () => {
-    const theNumbers = ALIGNMENT_ABILITIES['plunder-or-enslave'].theNumbers;
-    return {
-      theShareOfTheTaxPlundered: theNumbers.theShareOfTheTaxPlundered.value / 100,
-      theGradeOfTheEnslavedGarrison: theNumbers.theGradeOfTheEnslavedGarrison.value,
-      theTurnsTheEnslavedProvincePaysLess: theNumbers.theTurnsTheEnslavedProvincePaysLess.value,
-    };
-  },
+/** "fate: a realm's alignment lays terror after its victory": Terror (B-09f; the Terror doctrine's half of the old
+ *  doctrine, which went), always. */
+export const A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY = {
+  terror: () => true,
 } satisfies Partial<
-  Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['fate']["a realm's alignment conquers by a doctrine"]>
+  Record<AlignmentAbilitySlug, TheStagesOfEachHookPoint['fate']["a realm's alignment lays terror after its victory"]>
 >;

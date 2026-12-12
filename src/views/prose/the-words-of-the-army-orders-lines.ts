@@ -17,7 +17,8 @@ import { strandLabel } from './the-words-of-a-unit-a-list-of-items-a-hit-point-r
 /** The words of a commander's beast command: "Aldric can lead only 2 Creature or Monster units (Druid 2)". */
 export function theWordsOfABeastCommand(command: ABeastCommandAsALineTellsIt): string {
   const d = command.druid;
-  return `${command.commanderName} can lead only ${String(d)} Creature or Monster unit${d !== 1 ? 's' : ''} (Druid ${String(d)})`;
+  const most = command.theMost ?? d;
+  return `${command.commanderName} can lead only ${String(most)} Creature or Monster unit${most !== 1 ? 's' : ''} (Druid ${String(d)}${most > d ? `, Beast-masters +${String(most - d)}` : ''})`;
 }
 
 /** The units a line names, each by its name (or its type, if it has none), joined. */

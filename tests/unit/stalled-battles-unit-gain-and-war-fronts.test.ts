@@ -1233,7 +1233,7 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
     });
     expect([g.armies.length, b.X.npcArmies, b.X.neutralDefenders.length, flagged(b.X)]).toEqual([2, 2, 2, true]);
   });
-  test('a guard beaten with none left: the realm gains its tax in merit, its hero too unless he fell, and Evil conquers', () => {
+  test('a guard beaten with none left: the realm gains its tax in merit, its hero too unless he fell, and takes it', () => {
     for (const fell of [false, true]) {
       const { b, c } = aGuardPressedAgain();
       const realm = must(b.G.players[0], 'a realm');
@@ -1244,7 +1244,7 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
         b.X.neutralDefenders = [];
       });
       resolveStalledBattles(b.tc, PH);
-      expect([b.X.owner, realm['merits'], c['merits'], b.X['_evilConqTurn']]).toEqual([0, 3, fell ? 0 : 3, b.G.turn]);
+      expect([b.X.owner, realm['merits'], c['merits']]).toEqual([0, 3, fell ? 0 : 3]);
     }
   });
   test("thrown back, the lines a naval split writes are told to his realm in the battle's phase", () => {
@@ -1298,7 +1298,7 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
     expect(hold?.text).toContain(`— the ground is not ${r0}'s while it is there`);
     expect([hold?.phase, b.X.owner, c.location]).toEqual([PH + 1, 1, b.X.id]);
   });
-  test('two warring hosts: the winner of the stand-off, of an Evil realm, conquers as he secures it', () => {
+  test('two warring hosts: the winner of the stand-off, of an Evil realm, takes it as he secures it', () => {
     const b = fresh();
     b.own(b.X, 1);
     hero(b, { player: 0, at: b.X, troops: 2, land: 2 });
@@ -1309,7 +1309,7 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       (a[2] as Character).armies = [];
     });
     resolveStalledBattles(b.tc, PH);
-    expect([b.X.owner, b.X['_evilConqTurn']]).toEqual([0, b.G.turn]);
+    expect(b.X.owner).toBe(0);
   });
   // R-165: Varn (realm 1) and Lady Wren (realm 0) are at war; their hosts fight on Highmere, Queen Isolde's (realm 2:
   // Wren's ally, at peace with Varn). Whoever wins, and the loser's host is gone, Highmere stays Isolde's, as a lone

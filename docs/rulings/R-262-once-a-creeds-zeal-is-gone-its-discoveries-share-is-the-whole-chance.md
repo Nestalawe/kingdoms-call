@@ -18,3 +18,6 @@ In the maintainer's words: "Yes build with your recommended answers"
 
 **Note:** Built for Divine in B-09d (item 1): the Divine creed's own chance is 0, so a Divine host with Sacred Oaths is
 seized by zeal 15 times in 100, at ×1.3, and one without it never is.
+
+Built for Evil in B-09f (item 1): the Evil creed's own chance is 0, so an Orcish Evil host with War Chants is seized
+by zeal 15 times in 100 when it attacks, and an Evil host with no zeal discovery never is.

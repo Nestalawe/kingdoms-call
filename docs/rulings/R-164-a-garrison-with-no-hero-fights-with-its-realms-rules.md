@@ -31,3 +31,6 @@ In the maintainers' words: "(1)" (question 55); "(1), 55 wins" (question 80)
 **Note:** B-09d (item 1) changes the Zeal paragraph: consecrated ground no longer doubles a garrison's chance of zeal, and the
 Divine creed's own chance is 0, so a Divine garrison, like a Good one, rolls only what its realm's discoveries add
 ([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)). The rest stands.
+
+**Note:** B-09f (item 4) changes "Fervour needs a commander" for savage fury: a garrison of an Evil realm with a
+Monster in it fights with Savage Fury ([R-313](R-313-savage-fury-counts-for-any-force-of-an-evil-realm-with-a-monster-a-garrison-included.md)). Skeletal fervour still needs one.

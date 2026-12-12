@@ -41,8 +41,10 @@ export type AScenarioThatShowsARareAbility =
   | 'an-undead-king-fights-a-duel-before-a-battle'
   | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts'
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
+  | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
-  | 'a-divine-realm-on-crusade-holds-its-holy-ground';
+  | 'a-divine-realm-on-crusade-holds-its-holy-ground'
+  | 'an-evil-king-strikes-a-neighbour-by-night';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -114,12 +116,6 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     row: 'KD-530',
     until: "the count reads its use from the battle, where the Druid's penalty is waived",
   },
-  'monsters-follow-without-a-druid': {
-    why: 'a stand-in',
-    scenario: 'no scenario yet',
-    row: 'KD-531',
-    until: "the count reads its use from the battle, where the Druid's penalty is waived",
-  },
   'home-of-the-wild': {
     why: 'a stand-in',
     scenario: 'no scenario yet',
@@ -145,6 +141,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'shown by its scenario',
     scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts',
   },
+  // R-262 (B-09f): an Evil realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's, when
+  // attacking) stirs it, and the bots seldom take one
+  'zeal-of-an-evil-realm': {
+    why: 'shown by its scenario',
+    scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts',
+  },
   // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
   // shows the refusal
   'a-good-realm-allies-with-no-evil-or-undead-realm': {
@@ -165,6 +167,8 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'hounds-of-god': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'holy-wrath': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   'the-last-rites': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
+  // the computer realms never give it (R-312)
+  'night-attack': { why: 'shown by its scenario', scenario: 'an-evil-king-strikes-a-neighbour-by-night' },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:

@@ -2,8 +2,9 @@
 // turn ended (B-17bk, R-043): the claim on the board, a rival's fall (its Diplomacy card), the realm's own land, and
 // whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
 // save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). The
-// Reckoning's call of a realm whose own war without warning broke an alliance this turn reads its view too, its own
-// war laid over it, though the realm declares it after the turn's start kept the declarations (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that a king of that realm fell and has seen no living king of it since (B-17ca, R-244).
+// Reckoning's call of a realm that declares war without warning on its own ally this turn reads its view too: that war
+// isn't in force (R-305), so its ally still counts, though the realm declares it after the turn's start kept the
+// declarations (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that a king of that realm fell and has seen no living king of it since (B-17ca, R-244).
 // A war's weighing finds a rival's capital by the crown the realm's map shows (B-17cb).
 // Where no turn kept the world, whether a rival's creed is one the realm courts is read from the creeds themselves (B-17cg).
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
@@ -32,7 +33,7 @@ import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const WAR = THE_DIPLOMACY_LADDER.aWarIsDeclaredAs;
-const { allied: ALLIED, atWar: AT_WAR } = THE_STATES_TWO_REALMS_STAND_IN;
+const { allied: ALLIED } = THE_STATES_TWO_REALMS_STAND_IN;
 
 /** Three realms of one creed, each with a king, at peace with one another; realm 0 (a bot) has met the other two. */
 function stage() {
@@ -249,7 +250,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
     expect([...tc.reckoningCalls]).toEqual([0]);
   });
-  test('its call of the Reckoning after its own war without warning broke an alliance this turn: asked on its own world (B-17cd)', () => {
+  test('its call of the Reckoning after its own war without warning on its ally: the war not in force, its ally still counts (B-17cd, R-305)', () => {
     const { b, realm } = stage();
     realm(0)['alignment'] = 'Evil';
     realm(2)['alignment'] = 'Evil';
@@ -270,16 +271,14 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     expect(reckoningCallEligibility(G, 0).ok, 'with its ally').toBe(true);
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
-    // this turn: realm 0's war without warning on its ally, in force before the plan
+    // this turn: realm 0's war without warning on its ally, which the turn doesn't put in force (R-305)
     theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations: { 0: { 2: WAR } } });
-    G.relations = { '0-2': AT_WAR };
-    expect(reckoningCallEligibility(G, 0).ok, 'alone').toBe(false);
     const tc = createTurnContext(G, [], G.turn);
     tc._botPlayerIdx = new Set([0]);
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
-    expect([...tc.reckoningCalls]).toEqual([]);
+    expect([...tc.reckoningCalls]).toEqual([0]);
   });
-  test('its call of the Reckoning after its own war without warning, declared after the turn kept the declarations (B-17cd)', () => {
+  test('its call of the Reckoning after its own war without warning on its ally, declared after the turn kept the declarations: its ally still counts (B-17cd, R-305)', () => {
     const { b, realm } = stage();
     realm(0)['alignment'] = 'Evil';
     realm(2)['alignment'] = 'Evil';
@@ -299,15 +298,16 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
     upgradeGameState(G);
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     // in the turn's order: the turn's collector holds no declaration when the bots' diplomacy keeps it; then realm 0
-    // declares its war on its ally into it, and the war step puts it in force before the plan
+    // declares its war on its ally into it, which the war step doesn't put in force (R-305)
     const diploDeclarations: Partial<Record<number, Partial<Record<string, string>>>> = {};
     theBotsKeepTheRelationsAsTheTurnBegan({ G, diploDeclarations });
     diploDeclarations[0] = { 2: WAR };
-    G.relations = { '0-2': AT_WAR };
     const tc = createTurnContext(G, [], G.turn);
     tc._botPlayerIdx = new Set([0]);
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(tc);
-    expect([...tc.reckoningCalls], 'its own war, declared after the keep, laid over its view').toEqual([]);
+    expect([...tc.reckoningCalls], 'its own war on its ally, declared after the keep, not laid over its view').toEqual([
+      0,
+    ]);
   });
   // last in its file: it plays a board of its own after the others (KD-636)
   test('a creed it courts, where no turn kept the world: as the view its input makes on the spot shows it, met or not (B-17cg, F-5)', () => {

@@ -2,7 +2,7 @@
 // a pair of realms when diplomacy resolves at the turn's end. A war declared from either side puts the pair at war,
 // whatever the other sends; a war declared on an ally breaks the alliance, and the pair goes Neutral (R-044), unless
 // the crown that breaks it is one whose creed breaks an alliance into war (its row in the creeds, read by
-// src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts):
+// src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts):
 // then it goes the war's step. A Treat sent by both moves the pair one step up the ladder: from war to Neutral, from
 // Neutral to an alliance. A Treat sent by one is an overture: of peace to a realm at war, of an alliance to any other,
 // and the realm it is sent to has met its sender (R-078). In a small game no alliance can be forged: a Treat between

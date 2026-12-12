@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (eight since B-09d: `consecrate`, `broker`,
-// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
+// `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, eight since B-09d). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, ten). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -319,17 +319,13 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Evil realm's zeal is 0 (B-09f): the books write it in the creed's heading ("zeal 0%"); its discoveries' share is
+  // then the whole chance (R-262)
   'zeal-of-an-evil-realm': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 25,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Evil {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} base chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Evil — zeal {N}' },
     },
   },
   // the Undead's zeal is 0: the books write it in the creed's heading ("zeal 0%"), and its entry "No zeal roll"
@@ -340,18 +336,87 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Undead — zeal {N}' },
     },
   },
-  // an Evil realm's savage fury: a host with any Monster in it fights at a factor, no roll (P1-19au1)
+  // an Evil realm's savage fury (B-09f, R-313): a force of the realm with any Monster in it, a garrison with no hero
+  // too, fights at one factor attacking and another defending, no roll, multiplied with the battle's others (R-258)
   'savage-fury': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
     theNumbers: {
-      theStrengthOfTheHost: {
+      theStrengthAttacking: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fights at {N} attacking',
+        inTheIntrosTable: 'a force with a Monster fights {N} attacking',
+        inTheReportsSummary: 'a force with any of them in it fights at {N} attacking',
+        inTheJoinForm: 'lifts the whole force to {N} attacking',
+      },
+      theStrengthDefending: {
         value: 1.25,
         writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'fights at {N} in every battle',
-        inTheIntrosTable: 'a host with a Monster fights {N}',
-        inTheReportsSummary: 'a host with any of them in it fights at {N} in every battle',
-        inTheJoinForm: 'lifts the whole host to {N} in every battle',
+        inItsCreedsSection: 'and {N} defending',
+        inTheIntrosTable: '{N} defending',
+        inTheReportsSummary: 'and {N} defending',
+        inTheJoinForm: '{N} defending',
+      },
+    },
+  },
+  // an Evil realm's Dominion of the Pits (B-09f): its force fights at a factor attacking a Monster province no realm
+  // holds, or defending a Monster province the realm holds (a garrison too), multiplied with Savage Fury's (R-258)
+  'dominion-of-the-pits': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      theStrengthInMonsterCountry: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection:
+          'Dominion of the Pits: attacking a Monster province no realm holds, or defending a Monster province you hold, your forces fight at {N}',
+        inTheIntrosTable: '{N} attacking an unclaimed Monster province or defending its own',
+        inTheReportsSummary:
+          'Dominion of the Pits: your forces fight at {N} attacking a Monster province no realm holds, or defending a Monster province of yours',
+        inTheJoinForm: 'fights at {N} in Monster country',
+      },
+    },
+  },
+  // an Evil realm's Tribute of Fear (B-09f, R-315): each Early Winter, each province its Terror grips that it doesn't
+  // hold pays it gold: the holder pays (never below 0), and the realm gains it even from an empty treasury; a province
+  // no realm holds gives it from nowhere
+  'tribute-of-fear': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      theGoldEachProvincePays: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection:
+          'Tribute of Fear: each Early Winter, each province your Terror grips that you do not hold pays you {N}g',
+        inTheIntrosTable: 'each province under your Terror pays you {N}g a turn',
+        inTheReportsSummary:
+          'Tribute of Fear: each Early Winter, each province your Terror grips that you do not hold pays you {N}g',
+        inTheJoinForm: 'each terrorised province pays you {N}g a turn',
+      },
+    },
+  },
+  // an Evil realm's Casting down the altars (B-09f, R-045's note): when its column takes a consecrated province, one
+  // of its companies, drawn by lot from those that can rise, rises one quality tier
+  'casting-down-the-altars': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {},
+  },
+  // an Evil realm's Beast-masters (B-09f, R-103, R-304): a hero of the realm with Druid 1 or more leads more Creature
+  // and Monster companies than his Druid level; with Druid 0 he leads none, as in every realm
+  'the-beast-masters-of-an-evil-realm': {
+    howItIsUsed: 'always on',
+    alignment: 'Evil',
+    theNumbers: {
+      theMoreBeastsAHeroLeads: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'Beast-masters: from Druid 1, each hero of yours leads {N} more',
+        inTheIntrosTable: 'Beast-masters: {N} more from Druid 1',
+        inTheReportsSummary: 'Beast-masters: from Druid 1, each hero of yours leads {N} more',
+        inTheJoinForm: 'lead {N} more beasts than their Druid',
       },
     },
   },
@@ -594,22 +659,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Evil realm's Reign of Fear: its Monster units attacking a province its own Terror still grips fight at a factor,
-  // each rounded (P1-19au2)
-  'reign-of-fear': {
-    howItIsUsed: 'always on',
-    alignment: 'Evil',
-    theNumbers: {
-      theStrengthOfAMonster: {
-        value: 1.5,
-        writtenAs: 'as a multiplier',
-        inItsCreedsSection: 'Reign of Fear: your Monsters fight at {N} when they attack a province',
-        inTheIntrosTable: 'Monsters {N} attacking ground under your Terror',
-        inTheReportsSummary: 'your Monsters fight at {N} when they attack a province your own Terror still grips',
-        inTheJoinForm: 'your Monsters fight {N} attacking ground your Terror grips',
-      },
-    },
-  },
   // an Undead realm's Deathless March: a beaten host of skeletons alone, with no line of retreat, stands and holds the
   // field, and takes no flight losses (P1-19au2). The books state no number for it
   'the-deathless-march': {
@@ -637,13 +686,6 @@ export const ALIGNMENT_ABILITIES = {
   'creatures-follow-without-a-druid': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
-    theNumbers: {},
-  },
-  // an Evil realm's Monsters follow its heroes with no Druid need, as they follow an Evil wandering hero: the mirror of
-  // the Druidic one, read in the same place (P1-19av1). The books state no number for it
-  'monsters-follow-without-a-druid': {
-    howItIsUsed: 'always on',
-    alignment: 'Evil',
     theNumbers: {},
   },
   // a Neutral realm's scholars: each Sage level adds a further share to a Research's chance of a discovery, doubling
@@ -692,30 +734,10 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Evil hero's conquest doctrine, set on his orders: Terror plunders a share of the province's tax (and a decisive
-  // victory under it lays Terror), Enslave presses a free garrison unit and the province pays less tax this turn and
-  // the next 3
-  'plunder-or-enslave': {
-    howItIsUsed: 'always on',
-    alignment: 'Evil',
-    theNumbers: {
-      theShareOfTheTaxPlundered: {
-        value: 50,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: "Terror plunders {N} of the province's tax value",
-      },
-      theGradeOfTheEnslavedGarrison: {
-        value: 'Green',
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'presses the beaten folk into a free {N} garrison unit',
-      },
-      theTurnsTheEnslavedProvincePaysLess: {
-        value: 3,
-        writtenAs: 'as it is',
-        inItsCreedsSection: '1g less tax this turn and the next {N}',
-      },
-    },
-  },
+  // an Evil realm's Terror (B-09f): every victory of its host lays a stack of it on the battle's province and each
+  // neighbour it doesn't hold, and the defenders there fight weaker against it and its allies until the province changes
+  // hands (src/engine/battle/evil-terror.ts; its figures are on plain values, which the report reads too)
+  terror: { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
   // an Undead realm's battlefield graves rot more slowly on its own land: the share of them that rots each turn (any
   // other land's: 10%, the turn's own; the discoveries may keep them longer: Embalmers) (P1-19ax2)
   'graves-keep-on-undead-land': {
@@ -734,10 +756,6 @@ export const ALIGNMENT_ABILITIES = {
   // march). The books state no number for it
   'war-without-warning-of-an-evil-realm': { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
   'war-without-warning-of-an-undead-realm': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // an Evil or an Undead realm that breaks an alliance goes to war with its ally, not to neutral (R-044; P1-19ax2).
-  // Read in src/engine/rules-on-plain-values/, which the player portal shares (the diplomacy card's button)
-  'a-broken-alliance-means-war-for-an-evil-realm': { howItIsUsed: 'always on', alignment: 'Evil', theNumbers: {} },
-  'a-broken-alliance-means-war-for-an-undead-realm': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
   // the risen dead follow a hand-over to a comrade only if he is Undead himself or serves an Undead realm (P1-19ax2).
   // Read in src/engine/rules-on-plain-values/, which the player portal shares (the forecasts' replay)
   'the-risen-dead-follow-only-the-undead': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
@@ -774,7 +792,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsMore: {
         value: 1,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too), and ALL Monster',
+        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too). Your heroes lead Monster',
       },
     },
   },
@@ -980,6 +998,39 @@ export const ALIGNMENT_ABILITIES = {
     name: 'End Crusade',
     theOtherNamesTheTurnReads: ['end crusade'],
     theNumbers: {},
+  },
+  // an Evil realm's Spread Dread (B-09f): a hero of an Evil realm lays one stack of his realm's Terror on the province
+  // he stands in, unless Terror already grips it; never in a province his realm holds (R-311). Free, and not once a turn
+  'spread-dread': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Evil',
+    key: 'spread_dread',
+    name: 'Spread Dread',
+    theOtherNamesTheTurnReads: ['spread dread'],
+    theNumbers: {},
+  },
+  // an Evil realm's Night Attack (B-09f, R-314): the king's order, free and once a turn (R-256): a Move of his host into
+  // one neighbouring province, and the battle it opens there in that phase is fought by night: the defenders loose no
+  // volley before it, no host on Defend rides out to the province, and the enemy's commander there counts this share of
+  // his Tactical, rounded down, wherever the battle reads it; the king's own counts whole (the maintainer, 12 December
+  // 2026) (src/engine/battle/a-battle-fought-by-night.ts)
+  'night-attack': {
+    howItIsUsed: "a king's order",
+    alignment: 'Evil',
+    key: 'night_attack',
+    name: 'Night Attack',
+    theOtherNamesTheTurnReads: ['night attack'],
+    theNumbers: {
+      theShareOfTheEnemyCommandersTacticalByNight: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: "the enemy commander's Tactical counts {N}, rounded down",
+        inTheRulebooksOrdersTable: "the enemy commander's Tactical counts {N}, rounded down",
+        inTheIntrosTable: "the enemy commander's Tactical counts {N}",
+        inTheReportsSummary: "the enemy commander's Tactical counts {N}, rounded down",
+        inTheJoinForm: "the enemy commander's Tactical counts {N}",
+      },
+    },
   },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
@@ -1191,6 +1242,8 @@ export const THE_ALIGNMENT_ORDERS = {
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],
   'proclaim-crusade': ALIGNMENT_ABILITIES['proclaim-crusade'],
   'end-crusade': ALIGNMENT_ABILITIES['end-crusade'],
+  'spread-dread': ALIGNMENT_ABILITIES['spread-dread'],
+  'night-attack': ALIGNMENT_ABILITIES['night-attack'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

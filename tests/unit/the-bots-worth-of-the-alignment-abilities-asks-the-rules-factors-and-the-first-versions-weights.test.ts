@@ -1,6 +1,7 @@
 // The bots' worth of the alignment abilities asks the rules' factors and the first version's weights (plan P1-19bb8,
-// the bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: savage fury's and
-// skeletal fervour's factors, the strongest counting, with the bot's own condition of none with no commander; and
+// the bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: skeletal fervour's
+// factor, with the bot's own condition of none with no commander; savage fury's, B-09f, ×1.5 attacking and ×1.25
+// defending its own province, multiplied, a garrison too; and
 // Shield of the Realm's under the rule's condition, as both battles give it, to a realm defending its own province, its
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
 // bot world; and, B-09c2 item 11, the ×1.25 of a host defending its ally's province, botBattleForce; and, item 13, the ×1.25 of a Good realm's host against the realm that declared war on it, botBattleForce, never counting a declaration its view can't show, the other's in a war both declared in one turn, playerView), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
@@ -83,7 +84,7 @@ describe("botFervourMult: the rules' factors, with the bot's own conditions", ()
     );
     expect(theFactors).toBe(
       'Divine: 1 1 1 1 1; Good: 1.5 1 1.5 1 1.5; Druidic: 1 1 1 1 1; Neutral: 1 1 1 1 1; Pagan: 1 1 1 1 1; ' +
-        'Evil: 1.25 1.25 1 1.25 1; Undead: 1.5 1.3 1 1 1; none: 1 1 1 1 1',
+        'Evil: 1.25 1.5 1 1.5 1.25; Undead: 1.5 1.3 1 1 1; none: 1 1 1 1 1',
     );
   });
 });
@@ -309,10 +310,10 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
       ).join(', ');
     });
   const theOthers = 'Crimson Rocs, Stone Giants, Cave Trolls';
-  test('a commander leading no Monster: an Evil one puts the Trolls (their fury lifts them ×1.25) above the Giants', () => {
+  test('a commander leading no Monster: an Evil one puts the Trolls (their fury lifts them ×1.5 attacking, B-09f) above the Rocs and the Giants', () => {
     expect(theRanks([])).toBe(
       `Divine: ${theOthers}; Good: ${theOthers}; Druidic: ${theOthers}; Neutral: ${theOthers}; Pagan: ${theOthers}; ` +
-        `Evil: Crimson Rocs, Cave Trolls, Stone Giants; Undead: ${theOthers}; none: ${theOthers}`,
+        `Evil: Cave Trolls, Crimson Rocs, Stone Giants; Undead: ${theOthers}; none: ${theOthers}`,
     );
   });
   test('a commander already leading Cave Trolls: his host fights in savage fury already, so more Trolls add none, and an Evil one ranks as the others do', () => {

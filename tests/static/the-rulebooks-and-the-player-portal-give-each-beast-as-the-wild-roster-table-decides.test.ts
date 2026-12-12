@@ -1,7 +1,7 @@
 // The books say what the wild roster as decided says (tests/lib/primal-decided.ts, the maintainer's decisions of
 // 2026-10-13, Creatures and Monsters I to VI): the rulebook's roster rows for every live beast (family, type, cost,
 // strength, move, Druid, terrain cell), the move-rate table and the Druid ladder; Wild Ferocity on no page; the Evil
-// section's Druid +1, waiver, Monster neighbour, Reign of Fear (attacking only) and Terror's three stacks; the
+// section's Druid +1, Monster neighbour and Terror's three stacks (its waiver and Reign of Fear gone: B-09f); the
 // kinds-of-unit rows and the intro's table; the player portal's Evil and Druidic texts and its lists of beasts; Wyvern
 // Riders named as a Monster nowhere; the renamed beasts' old names on no page; the retired multipliers gone from the
 // rows and blurbs. (Call from the Pit and Awaken the Wild were removed on 2026-10-12: their own static test.)
@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';
-import { LIVE, RENAMED, REIGN_OF_FEAR, ROSTER, isLand } from '../lib/primal-decided.ts';
+import { LIVE, RENAMED, ROSTER, isLand } from '../lib/primal-decided.ts';
 import { entriesOf, fileDeclaring, pageStrings, pageText } from '../lib/source.ts';
 
 const PP = 'kingdoms-call-player-portal.html';
@@ -182,7 +182,7 @@ test('the move-rate table lists each beast at its move', () => {
   }
 });
 
-test('the Druid ladder names each live beast at its level, and an Evil realm leads Monsters with no Druid', () => {
+test('the Druid ladder names each live beast at its level, and no Evil realm leads Monsters with no Druid (R-304)', () => {
   const ladder = (lvl: number) =>
     norm(firstGroup(new RegExp(`<strong>Druid ${String(lvl)}</strong> — ([^<]*)`), rules));
   for (const u of LIVE) expect(ladder(unit(u).druid), `the Druid ladder names ${u}`).toContain(u);
@@ -190,8 +190,8 @@ test('the Druid ladder names each live beast at its level, and an Evil realm lea
   expect(
     /Evil realms? lead(s)? every Monster|Evil realm leads every Monster|Evil realms command Monsters/i.test(text) ||
       /Evil realm(s)?[^.]{0,80}Monsters?[^.]{0,80}no Druid/i.test(text),
-    'the Druid skill text says an Evil realm leads Monsters with no Druid, beside the Druidic line',
-  ).toBe(true);
+    'the rulebook still says an Evil realm leads Monsters with no Druid',
+  ).toBe(false);
 });
 
 describe('the two crowns', () => {
@@ -218,20 +218,18 @@ describe('the two crowns', () => {
     expect(text).not.toMatch(/host with (a|any) Creature( unit)? fights (at )?×1\.25|Creature hosts fight at ×1\.25/i);
   });
 
-  test("the Evil section: Druid +1, Monsters with no Druid, Reign of Fear when attacking, Terror's three stacks, a Monster province beside", () => {
+  test("the Evil section: Druid +1, Monsters led by their Druid, no Reign of Fear, Terror's three stacks, a Monster province beside", () => {
     expect(evil, 'the king starts with Druid +1').toMatch(/Druid \+1/);
-    expect(evil, 'Monsters follow with no Druid requirement').toMatch(/no Druid/);
+    // R-304 (B-09f): an Evil realm's Monsters need their Druid level, as anyone's
+    expect(evil, 'Monsters follow by their Druid').not.toMatch(/no Druid/);
+    expect(evil).toMatch(/a Monster needs its Druid level/);
     expect(evil).toMatch(/Monster/);
-    expect(evil).toMatch(/Reign of Fear/);
-    expect(evil, `Reign of Fear is ×${String(REIGN_OF_FEAR)} in a province under Terror`).toMatch(
-      new RegExp(`×${String(REIGN_OF_FEAR)}`),
-    );
+    // the Reign of Fear went in B-09f
+    expect(evil).not.toMatch(/Reign of Fear/);
     expect(evil).toMatch(/Terror/);
     // Terror stacks up to three times (2026-10-12, item 21)
     expect(evil).toMatch(/stacking, up to three times/);
     expect(evil).not.toMatch(/up to five times/);
-    // Reign of Fear fires only when attacking (2026-10-12)
-    expect(evil).toMatch(/Reign of Fear.{0,80}when they attack/);
     expect(evil).not.toMatch(/attacking or defending/);
     expect(evil, 'the king opens beside a Monster province').toMatch(/Monster province/);
     expect(evil).toMatch(/beside/);
@@ -245,8 +243,8 @@ describe('the two crowns', () => {
     expect(text).not.toMatch(/×1\.5 on ground (under )?your Terror/);
   });
 
-  test("the intro's Evil row says Monsters need no Druid", () => {
-    expect(norm(/<tr><td>😈 <strong>Evil<\/strong>[\s\S]*?<\/tr>/.exec(intro)?.[0] ?? '')).toMatch(/no Druid/);
+  test("the intro's Evil row no longer says Monsters need no Druid (R-304)", () => {
+    expect(norm(/<tr><td>😈 <strong>Evil<\/strong>[\s\S]*?<\/tr>/.exec(intro)?.[0] ?? '')).not.toMatch(/no Druid/);
   });
 
   // Wyvern Riders are orcish soldiers, not Monsters (2026-10-11): no Monster list may name them.
@@ -309,8 +307,8 @@ describe('the two crowns', () => {
     }
   });
 
-  test("the player portal's Evil texts name Reign of Fear and give the king Druid +1", () => {
-    expect(pp).toMatch(/Reign of Fear/);
+  test("the player portal's Evil texts name no Reign of Fear (B-09f) and give the king Druid +1", () => {
+    expect(pp).not.toMatch(/Reign of Fear/);
     const ppEvilSummary = entry('ui/player/report.ts', 'ALIGNMENT_SUMMARIES', 'Evil');
     const ppEvilDesc = inOneString(/^💀 \*\*Evil:\*\*[\s\S]*/)?.[0] ?? '';
     expect(ppEvilSummary, 'the realm summary').toMatch(/Druid 1 from the outset|Druid \+1/);

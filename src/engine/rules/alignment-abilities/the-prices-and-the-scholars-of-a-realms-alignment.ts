@@ -5,7 +5,8 @@
 // grade": Blessed levies, B-09d). Each is handed the facts of its stage and reads its numbers
 // from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die. (The Druids'
-// Creature need and Evil's Monsters are read in src/engine/rules-on-plain-values/, which the player portal shares.)
+// Creature need is read in src/engine/rules-on-plain-values/, which the player portal shares; Evil's Monsters' went in
+// B-09f.)
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,

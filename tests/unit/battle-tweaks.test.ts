@@ -1,6 +1,5 @@
-// Small battle rulings of 2026-10-12 (the maintainer's batch), one block each:
-//   • Reign of Fear fires only when attacking: an Evil realm's Monsters fight ×1.5 on ground its own Terror grips when
-//     they ATTACK there, and at ×1 when they defend it.
+// Small battle rulings of 2026-10-12 (the maintainer's batch), one block each (the first, Reign of Fear, went in
+// B-09f):
 //   • Purity breaks a Spear Hedge or a Boulder Wall: the Unicorn Herd facing Shieldwall Levies or Stone Giants keeps
 //     cavalry's matchup (×0.85 facing foot, ×1.25 more facing skeletons) instead of the ×0.75 cap other horse meets.
 //   • Item 19 (ruling R-100): every flyer (the winged riders and the flying beasts) fights at ×0.75 in forest and
@@ -37,7 +36,6 @@ interface StrengthContext {
   force: unknown[];
   enemyForce: unknown[];
   isAttacker?: boolean;
-  reignOfFear?: boolean;
   trace?: Trace;
 }
 const armStr = theStrength.armStr as unknown as (
@@ -51,27 +49,7 @@ const armStr = theStrength.armStr as unknown as (
 const terrainMod = theStrength.terrainMod as unknown as (armyType: string, terrain: string) => number;
 const unit = (type: string, extra: object = {}) =>
   Object.assign({ type, quality: 'Average', race: 'Primal', unitName: 'the Test ' + type }, extra);
-const str = (type: string, align: string, terrain: string, ctx: Partial<StrengthContext> = {}) =>
-  armStr(tc, unit(type), null, align, terrain, Object.assign({ force: [], enemyForce: [] }, ctx));
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
-
-describe('Reign of Fear: only when attacking', () => {
-  const RF = theStrength.REIGN_OF_FEAR_MULT;
-  test(`attacking on its own terrorised ground, an Evil host's Cave Trolls fight ×${String(RF)}`, () => {
-    const base = str('Cave Trolls', 'Evil', 'plain', { isAttacker: true });
-    const atk = str('Cave Trolls', 'Evil', 'plain', { isAttacker: true, reignOfFear: true });
-    expect(base).toBeGreaterThan(0);
-    expect(atk).toBe(Math.round(base * RF));
-  });
-  test('defending that ground, they fight with no Reign of Fear, and the ladder does not name it', () => {
-    const def = str('Cave Trolls', 'Evil', 'plain', { isAttacker: false, reignOfFear: true });
-    const defBase = str('Cave Trolls', 'Evil', 'plain', { isAttacker: false });
-    expect(near(def, defBase), `got ${String(def)}, without it ${String(defBase)}`).toBe(true);
-    const trace: Trace = [];
-    str('Cave Trolls', 'Evil', 'plain', { isAttacker: false, reignOfFear: true, trace });
-    expect(trace.map((t) => modifierWords(t.reason)).join('; ')).not.toMatch(/Reign of Fear/);
-  });
-});
 
 describe('Purity breaks a Spear Hedge or a Boulder Wall', () => {
   interface Row {

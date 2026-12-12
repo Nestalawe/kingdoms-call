@@ -22,7 +22,7 @@ import {
 } from '../rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
-import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-break-an-alliance-into-war-and-conquer-by-a-doctrine.ts';
+import { doesADeclarationOfWarStandFromTheFirstPhase } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import {
   theKeyOfTheGameTheBotsKeepTheirMemoryBy,
@@ -295,14 +295,14 @@ export function aRealmAsTheViewerKnowsItsDiscoveries<
 // only at the turn's end, from its report. So the bots' diplomacy call, which runs before that war is put in
 // force, keeps the relations as they stood when the turn began, with the turn's declarations (kept in memory, by the
 // game's key like the bots' intel, never saved); botRelationRaw (intel) reads a pair from them, but where the realm
-// asking (its first realm) is of a creed that wars without warning and declared war on the other this turn: it knows
-// its own war is in force.
-/** The relations as the turn began, its declarations, and the realms whose creed wars without warning. */
+// asking (its first realm) declared war on the other this turn and the turn put it in force at once (its creed wars
+// without warning, and the other is no ally of it: R-305): it knows its own war is in force.
+/** The relations as the turn began, its declarations, and each realm's creed (by its seat). */
 export interface TheRelationsKeptAsTheTurnBegan {
   readonly turn: number;
   readonly relations: Readonly<Partial<Record<string, string>>>;
   readonly declarationsOfTheTurn: Readonly<Partial<Record<number, Readonly<Partial<Record<string, string>>>>>>;
-  readonly theRealmsWhoWarWithoutWarning: ReadonlySet<number>;
+  readonly theCreedsOfTheRealms: readonly unknown[];
 }
 const theRelationsAsTheTurnBegan = new WeakMap<TheKeyOfAGameTheBotsKeepTheirMemoryBy, TheRelationsKeptAsTheTurnBegan>();
 /** The relations kept as the turn began, by the game's key (an input carries it), or none. */
@@ -311,12 +311,15 @@ export function theRelationsKeptAsTheTurnBegan(
 ): TheRelationsKeptAsTheTurnBegan | undefined {
   return theRelationsAsTheTurnBegan.get(theGamesKey);
 }
-/** Whether realm `a`'s own war on `b`, declared this turn, is in force as the plan runs (its creed wars without
- *  warning), as the turn's start kept it. */
+/** Whether realm `a`'s own war on `b`, declared this turn, is in force as the plan runs (the turn's start's rule:
+ *  its creed wars without warning and `b` is no ally of it), as the turn's start kept it. */
 export function itsOwnWarOfTheTurnIsInForce(kept: TheRelationsKeptAsTheTurnBegan, a: number, b: number) {
   return (
-    kept.theRealmsWhoWarWithoutWarning.has(a) &&
-    kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs
+    kept.declarationsOfTheTurn[a]?.[String(b)] === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs &&
+    doesADeclarationOfWarStandFromTheFirstPhase(
+      kept.theCreedsOfTheRealms[a],
+      theStateThePairsEntryHolds(kept.relations, a, b),
+    )
   );
 }
 /** Keeps the relations as they stand now as the turn's start for the bots' reads, once a turn: if the same turn's
@@ -336,11 +339,7 @@ export function theBotsKeepTheRelationsAsTheTurnBegan(turnContext: {
     turn: G.turn,
     relations: { ...(asItsGuardReadsIt(G.relations) ?? {}) },
     declarationsOfTheTurn: diploDeclarations,
-    theRealmsWhoWarWithoutWarning: new Set(
-      (asItsGuardReadsIt(G.players) ?? []).flatMap((p, i) =>
-        p && doesAnAlignmentDeclareWarWithoutWarning(p.alignment) ? [i] : [],
-      ),
-    ),
+    theCreedsOfTheRealms: (asItsGuardReadsIt(G.players) ?? []).map((p) => p?.alignment),
   };
   theRelationsAsTheTurnBegan.set(theGamesKey, kept);
   // each realm's own wars of the turn, in force at once, laid over the view it plans from (B-17cd): read from the

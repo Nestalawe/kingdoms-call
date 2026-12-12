@@ -202,8 +202,9 @@ export const CharacterSchema = z.object({
       tactics: z.array(z.string()).optional(),
       notes: z.string().optional(),
       _auto: z.boolean().optional(),
-      // a realm's plan, as the player portal sends it and the merge keeps it, holds tactics, notes, a duel stance and,
-      // for an Evil realm's hero, the conquest doctrine (P1-15b2); a bot's plan marks the stance it chose itself
+      // a realm's plan, as the player portal sends it and the merge keeps it, holds tactics, notes and a duel stance; an
+      // older save's Evil conquest doctrine (P1-15b2) is read and ignored (it went in B-09f); a bot's plan marks the
+      // stance it chose itself
       duelStance: z.string().optional(),
       evilMode: z.string().optional(),
       // a Good realm's hero's Victor's Choice (B-09b): 'mercy', 'parole' or 'tend-the-wounded'; none reads as Parole
@@ -461,6 +462,9 @@ export const ProvinceSchema = z.object({
   _blessedMult: z.number().optional(),
   _combatPlayersThisTurn: z.array(z.number()).optional(),
   _takenByUnitGain: z.object({ turn: z.number(), ph: z.number(), from: z.number() }).optional(),
+  // (B-09f, R-314) the Night Attack an Evil king's order made on the province: the turn, the phase and his realm; the
+  // battle his realm's host opens there in that phase is fought by night (src/engine/battle/a-battle-fought-by-night.ts)
+  _nightAttack: z.object({ turn: z.number(), ph: z.number(), by: z.number() }).optional(),
   _plaguedTurn: z.number().optional(),
   _plagueLevel: z.number().optional(),
   _plagueCaster: z.number().optional(),

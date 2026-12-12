@@ -12,6 +12,7 @@
 // The battle's state, the lets its stages share (who writes each and who reads it), is written with its type in the
 // file of the first stage that writes it, n3-to-n4-the-attackers-pre-battle-magic-army-spells-archery-flak-and-breach.ts
 // (B-06ba).
+import { isTheBattleFoughtByNight } from '../a-battle-fought-by-night.ts';
 import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import {
@@ -22,7 +23,6 @@ import {
 import { kcRng } from '../../rng.ts';
 import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
-  theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
@@ -40,15 +40,12 @@ import {
 import { charMinor } from '../../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-registry-of-the-minor-titles-perks.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
-import { REIGN_OF_FEAR_MULT, armStr, kinNarrative, provIsCoastal } from '../terrain-and-unit-strength.ts';
+import { armStr, kinNarrative, provIsCoastal } from '../terrain-and-unit-strength.ts';
 import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
-import { consumeTerror } from '../evil-terror.ts';
-import {
-  isConsecrated,
-  reignOfFearHere,
-} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { weakenTheDefendersByTheTerrorThere } from '../evil-terror.ts';
+import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
 import {
@@ -123,6 +120,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     });
   }
   const _cLA = theAttackerAsTheGuardsReadHim?._lightningAdvanceTurn === G.turn; // MARCH L9 Lightning Advance: defenders fight with no terrain / magic / archery this battle
+  // an Evil king's Night Attack (R-314): the defenders loose no volley (their commander's Tactical counts half: N3)
+  const _cNight = isTheBattleFoughtByNight(turnContext, prov, c.player);
   const armies: AUnitInTheBattleAgainstTheDefenders[] = asItsGuardReadsIt(c.armies) ?? [];
   const defenders: AUnitInTheBattleAgainstTheDefenders[] = asItsGuardReadsIt(prov.neutralDefenders) ?? [];
   // the attacker's realm (none for a hero who serves no realm, as JavaScript reads G.players[null])
@@ -157,28 +156,9 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       provName: prov.name,
       heldByName: _npcHeldBy,
     }); // same opener as PvP
-  // Evil Terror: if this province was terrorised on a previous turn, demoralise its defenders
-  // (stacking). Reign of Fear is read first: the attacker's Monsters fight ×1.5 on ground its Terror grips.
-  const _fearAtk = reignOfFearHere(prov, c.player);
-  consumeTerror(prov, defenders, narrative);
-  // (the Reign of Fear's runner, the alignment abilities' registry's, P1-19au2: a unit it strengthens)
-  if (
-    _fearAtk &&
-    armies.some(
-      (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) =>
-        a &&
-        theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(
-          c.player != null ? G.players[c.player]?.alignment : null,
-          { theUnitType: a.type },
-        ) !== null,
-    )
-  )
-    narrate(narrative, {
-      kind: 'the province still cowers under a reign of fear',
-      provName: prov.name,
-      terrorHeroName: c.name,
-      reignOfFearMultiplier: REIGN_OF_FEAR_MULT,
-    });
+  // Evil Terror: the Terror lying on this province demoralises its defenders, against its realm or that realm's ally
+  // (stacking; never spent: B-09f).
+  weakenTheDefendersByTheTerrorThere(turnContext, prov, defenders, c.player, narrative);
   narrate(narrative, { kind: 'the battle for a province begins', provName: prov.name });
   {
     const _ic = magicItemsLine(c);
@@ -210,7 +190,6 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
                 isAttacker: true,
                 amphibious: !!c._amphibiousAssault,
                 coastal: provIsCoastal(G, prov),
-                reignOfFear: _fearAtk,
               })
             : 0),
         0,
@@ -469,10 +448,10 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     theAttackerAsTheGuardsReadHim,
     narrative,
     _cLA,
+    _cNight,
     armies,
     defenders,
     theAttackersRealm,
-    _fearAtk,
     _npcAtkMorale,
     _npcDefMorale,
     atkCmdrSlain,

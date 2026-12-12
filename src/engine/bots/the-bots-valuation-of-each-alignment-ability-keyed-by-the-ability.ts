@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 73 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 75 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -13,11 +13,11 @@
 import type { AlignmentAbilitySlug } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
-  theConquestDoctrineOfARealmsAlignment,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   whatARealmsAlignmentAddsToResearch,
@@ -70,11 +70,20 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'zeal-of-an-undead-realm': NOT_VALUED_YET,
   'savage-fury': {
     how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theFervourOfASide,
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
     whereTheBotsWeighIt:
-      "botFervourMult (intel.ts): a host's strength in the estimates; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, once a host",
+      "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor defending its own " +
+      "province, else attacking; botRecruitableTypes (strategy.ts): the fury a recruit adds to his commander's host, " +
+      'once a host, at its factor attacking',
   },
-  // the same runner as savage fury's: both places that ask it read savage fury's entry
+  // the province is no part of the bots' estimates: they hand savage fury's runner none, so its factor never counts
+  'dominion-of-the-pits': NOT_VALUED_YET,
+  // the bots' treasury forecasts don't count the tribute yet
+  'tribute-of-fear': NOT_VALUED_YET,
+  // the capture of consecrated ground draws the lot by itself
+  'casting-down-the-altars': THE_TURN_APPLIES_IT,
+  // the orders the bots give ask the beast command's room, Beast-masters counted
+  'the-beast-masters-of-an-evil-realm': THE_TURN_APPLIES_IT,
   'skeletal-fervour': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theFervourOfASide,
@@ -126,15 +135,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
   'home-of-the-wild': NOT_VALUED_YET,
-  'reign-of-fear': NOT_VALUED_YET,
   'the-deathless-march': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'creatures-follow-without-a-druid': {
-    how: 'chosen by a pass of the plan',
-    thePass:
-      "botEffForce, botBattleForce and botDruidShortfall (intel.ts) and botRecruitableTypes (strategy.ts): the beasts a host leads, by the battles' Druid check (druIdPenaltyMult)",
-  },
-  'monsters-follow-without-a-druid': {
     how: 'chosen by a pass of the plan',
     thePass:
       "botEffForce, botBattleForce and botDruidShortfall (intel.ts) and botRecruitableTypes (strategy.ts): the beasts a host leads, by the battles' Druid check (druIdPenaltyMult)",
@@ -155,12 +158,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a stronger lean against its rival",
   },
-  'plunder-or-enslave': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theConquestDoctrineOfARealmsAlignment,
-    whereTheBotsWeighIt:
-      "botTuning (intel.ts): the realm's overlay, a province's tax weighed more and a stronger lean against its rival",
-  },
+  terror: NOT_VALUED_YET,
   'graves-keep-on-undead-land': THE_TURN_APPLIES_IT,
   'war-without-warning-of-an-evil-realm': {
     how: 'chosen by a pass of the plan',
@@ -170,8 +168,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: 'botWarAssess (war.ts): a lower bar to declare war, by doesAnAlignmentDeclareWarWithoutWarning',
   },
-  'a-broken-alliance-means-war-for-an-evil-realm': NOT_VALUED_YET,
-  'a-broken-alliance-means-war-for-an-undead-realm': NOT_VALUED_YET,
   'the-risen-dead-follow-only-the-undead': {
     how: 'chosen by a pass of the plan',
     thePass:
@@ -224,6 +220,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: the king ends his realm's first crusade when the gold he may spend can't pay all its crusades' price again (theCrusadeOrderABotsKingGives)`,
   },
+  'spread-dread': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a hero who is not the king and leads no companies, in a province his realm doesn't hold where its view shows no Terror, spreads dread there (R-312)`,
+  },
+  // never given by the bots (R-312): the choice of a night's strike is harder, for later
+  'night-attack': NOT_VALUED_YET,
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
     ...THE_TURN_APPLIES_IT,

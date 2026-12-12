@@ -2,9 +2,9 @@
 //   - world generation: in three worlds of three realms (Evil, Druidic and Neutral), an Evil king and a Druidic king
 //     start at Druid +1 and a Neutral king gets none from his crown; in three worlds of one realm for each crown, an
 //     Evil king opens beside a land Monster province and no other wild one, as a Druidic king beside a Creature one;
-//   - Reign of Fear: an Evil host's Monsters fight ×1.5 attacking a province under its Terror (the ladder says so), the
-//     Terror still demoralises the defenders, Evil's savage fury stays, and its Druid-1 king leads Cave Trolls with no
-//     shortfall warning;
+//   - B-09f: Reign of Fear is gone (an Evil host's Monsters attacking a province under its Terror get no ×1.5, and the
+//     ladder names none), the Terror still demoralises the defenders, Evil's savage fury stays, and its Druid-1 king
+//     leads Cave Trolls short of their Druid, as any realm's (R-304: the Evil waiver went);
 //   - Wild Ferocity is gone: a Druidic host with Forest Ents gets no ×1.25 line.
 // (Call from the Pit was removed on 2026-10-12, item 22: tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-
 // a-turn-raise-nothing-and-are-refused-in-plain-words.test.ts holds that.) The wild country within two provinces of
@@ -211,12 +211,12 @@ describe("each crown's capital, in three worlds of its own", () => {
   });
 });
 
-describe('a turn: Reign of Fear, the Druid waiver and Wild Ferocity gone', () => {
+describe('a turn: Reign of Fear, the Evil Druid waiver and Wild Ferocity gone', () => {
   test('the Evil king fights in the terrorised province', () => {
     expect(te).toMatch(/Battle for|battle is initiated/);
   });
-  test('the ladder names Reign of Fear ×1.5 on the trolls', () => {
-    expect(te).toMatch(/Reign of Fear ×1\.5/);
+  test('Reign of Fear is gone: the ladder names none on the trolls (B-09f)', () => {
+    expect(te).not.toMatch(/Reign of Fear/);
   });
   test('the defenders there still fight demoralised by the Terror', () => {
     expect(te).toMatch(/Terror lingers/);
@@ -224,8 +224,8 @@ describe('a turn: Reign of Fear, the Druid waiver and Wild Ferocity gone', () =>
   test("Evil's savage fury (×1.25 with a Monster in the host) stays, or the zeal roll fired, which outranks it and is the one line the report prints then", () => {
     expect(te).toMatch(/savage fury|fanatical zeal/);
   });
-  test('the Druid-1 Evil king leads his trolls with no shortfall warning', () => {
-    expect(te).not.toMatch(/Druid shortfall/);
+  test('the Druid-1 Evil king leads his trolls short of their Druid, as any realm (R-304)', () => {
+    expect(te).toMatch(/Druid shortfall/);
   });
   test('the Druidic king fights too', () => {
     expect(td).toMatch(/Battle for|battle is initiated/);

@@ -135,7 +135,6 @@ export const MASTERIES: readonly { name: string; skill: string; lvl: number }[] 
 /** The tactics a plan is made from: the form's own, but Cast Spell (its spell picker) and Steal (Thief 1, below). */
 const TACTICS = ['ME', 'FI', 'FL'];
 const STANCES = ['challenge', 'accept', 'refuse'];
-const DOCTRINES = ['terror', 'enslave'];
 /** The schools the pre-battle picker offers, of those a hero knows (openPreSchoolPicker). */
 const BATTLE_SCHOOLS = ['white', 'elemental', 'psychic', 'necromancy'];
 const BATTLE_CRIES = ['For the realm!', 'Hold the line!', 'None shall pass!'];
@@ -320,7 +319,7 @@ function kindToRecruit(S: State, me: number, hero: Character): string | null {
 }
 
 /** A living hero's plan for `turn`, varied by hero and turn. */
-export function planFor(hero: Character, turn: number, evil: boolean): APlanSet {
+export function planFor(hero: Character, turn: number): APlanSet {
   const k = hero.id + turn;
   const skills = hero.skills ?? {};
   const codes = [...TACTICS, ...((skills['thief'] ?? 0) >= 1 ? ['ST'] : [])];
@@ -332,7 +331,6 @@ export function planFor(hero: Character, turn: number, evil: boolean): APlanSet 
     notes: k % 3 === 1 ? (BATTLE_CRIES[(k >> 1) % BATTLE_CRIES.length] ?? '') : '',
     duelStance: STANCES[k % STANCES.length] ?? 'refuse',
   };
-  if (evil) plan.evilMode = DOCTRINES[k % DOCTRINES.length] ?? 'terror';
   return plan;
 }
 
@@ -401,16 +399,15 @@ export function scriptedChoices(S: State, me: number, turn: number): { chose: Wh
 
   // A plan for every living hero the form lists, and each hired hero's card; an heir's points; the first lead of
   // each research pair.
-  const evil = S.players[me]?.alignment === 'Evil';
   const heroes = theHeroesTheFormLists(S, me);
   const plans: Record<string, APlanSet> = {};
-  for (const hero of heroes.filter((c) => c.alive)) plans[String(hero.id)] = planFor(hero, turn, evil);
+  for (const hero of heroes.filter((c) => c.alive)) plans[String(hero.id)] = planFor(hero, turn);
   for (const [id, picked] of Object.entries(orders)) {
     const o = picked[0];
     if (o?.action !== 'Hire Hero') continue;
     const wanderer = S.characters.find((c) => String(c.id) === o.target);
     if (!wanderer) continue;
-    const { tactics, notes, duelStance } = planFor({ ...wanderer, skills: {} }, turn, false);
+    const { tactics, notes, duelStance } = planFor({ ...wanderer, skills: {} }, turn);
     plans[hireCardId(o.target, Number(id), 0)] = { tactics, school: '', notes, duelStance };
   }
   const heirPoints: Record<string, string[]> = {};

@@ -187,19 +187,13 @@ describe('the king recruits', () => {
 describe('a plan for every living hero, varied by hero and turn', () => {
   test('tactics from the form’s own, Steal only at Thief 1; a school only of his own; each duel stance in turn', () => {
     const hero = ch(1, 0, 1, { skills: { white: 2 } });
-    const plans = [6, 7, 8, 9, 10, 11].map((turn) => planFor(hero, turn, false));
+    const plans = [6, 7, 8, 9, 10, 11].map((turn) => planFor(hero, turn));
     expect(new Set(plans.flatMap((p) => p.tactics))).toEqual(new Set(['ME', 'FI', 'FL']));
     expect(new Set(plans.map((p) => p.duelStance))).toEqual(new Set(['challenge', 'accept', 'refuse']));
     expect(new Set(plans.map((p) => p.school))).toEqual(new Set(['', 'white']));
     expect(plans.some((p) => p.notes !== '')).toBe(true);
-    expect(plans.every((p) => p.evilMode === undefined)).toBe(true);
     const thief = ch(1, 0, 1, { skills: { thief: 1 } });
-    expect([6, 7, 8, 9].flatMap((turn) => planFor(thief, turn, false).tactics)).toContain('ST');
-  });
-
-  test('an Evil realm’s heroes get each conquest doctrine in turn', () => {
-    const hero = ch(1, 0, 1);
-    expect(new Set([6, 7].map((turn) => planFor(hero, turn, true).evilMode))).toEqual(new Set(['terror', 'enslave']));
+    expect([6, 7, 8, 9].flatMap((turn) => planFor(thief, turn).tactics)).toContain('ST');
   });
 
   test('every living hero the form lists gets one; a fallen hero none', () => {

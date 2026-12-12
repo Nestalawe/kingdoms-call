@@ -26,13 +26,14 @@ import {
   theMovePoolAStepSpends,
   theOrderTheHeroesActInAPhase,
   theRisenDeadFollowAHandOverTo,
+  theMostBeastsALeaderLeads,
   theRoomALeadersBeastCommandLeaves,
   theStepAColumnTakesTowardAFarProvince,
   whatAMarchsOrderNames,
   theCompanyANameOfAHandOverOrADisbandTakes,
   whereAHandOversRisenDeadGo,
   whereARecruitedCompanyMusters,
-  doesAnAlignmentDeclareWarWithoutWarning,
+  doesADeclarationOfWarStandFromTheFirstPhase,
   theCompaniesABloodOfferingGivesAndRaises,
   itemSlot,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -361,10 +362,15 @@ function theCompanyAsTheFormCarriesIt(a: ACompanyAsTheFormCarriesIt, withRace = 
 // The room the beast command of the hero `card` leaves, leading `column`: his Druid as the report counts it (a hero
 // hired, charmed or raised this turn shows none: a forecast limit).
 function theRoomHisBeastCommandLeaves(
+  report: TheReportAsTheFormsForecastsReadIt,
   card: AHeroAsTheFormsForecastsReadHim,
   column: readonly ACompanyAsTheFormCarriesIt[] | null | undefined,
 ): number {
-  return theRoomALeadersBeastCommandLeaves(effSkillP(card, 'druid') | 0, column ?? [], asTheReportShowsIt);
+  return theRoomALeadersBeastCommandLeaves(
+    theMostBeastsALeaderLeads(effSkillP(card, 'druid') | 0, report.kingdom?.alignment),
+    column ?? [],
+    asTheReportShowsIt,
+  );
 }
 // Where the companies the Recruit Armies order of the hero `o` in the phase `ph` raises muster, as the turn musters them
 // (whereARecruitedCompanyMusters, aMercenaryBandIsNotHiredIntoAFullColumn): the bands first, then the province's, each
@@ -405,7 +411,7 @@ function whereTheCompaniesARecruitRaisesMuster(
       theOrderNamesTheGarrison,
       inAProvinceOfHisRealm,
       theCompany: u,
-      theRoomTheColumnsBeastCommandLeaves: theRoomHisBeastCommandLeaves(dest, column),
+      theRoomTheColumnsBeastCommandLeaves: theRoomHisBeastCommandLeaves(report, dest, column),
     };
     if (u._merc && aMercenaryBandIsNotHiredIntoAFullColumn(facts)) return;
     if (
@@ -455,7 +461,7 @@ function whatAComradeTakesOfAHandOver(
   const following = whereAHandOversRisenDeadGo(handed, theyFollow, asTheReportShowsIt).handed;
   return theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
     following,
-    theRoomHisBeastCommandLeaves(recipient, column),
+    theRoomHisBeastCommandLeaves(report, recipient, column),
     asTheReportShowsIt,
   );
 }
@@ -519,8 +525,8 @@ function aHandOverTheTurnRefusesOnOpenWater(
 //      whose pool is spent is refused;
 //   1. a neutral realm's border: a province of a realm his own is neither allied with nor at war with, and he leads
 //      companies (a lone hero passes). The relation is the report's; a war his realm declares on the form this turn
-//      stands from the first phase only for an Evil or Undead realm (war without warning: the turn's step before the
-//      first phase), every other declaration from next turn;
+//      stands from the first phase only for an Evil or Undead realm on a realm no ally of it (war without warning:
+//      the turn's step before the first phase; R-305), every other declaration from next turn;
 //   2. the sea, with too little lift to put to sea (hulls and flyers: the note's sea lift);
 //   3. ships over land: a column leading any fleet or sea-beast steps from land only to the sea.
 // Forecast limits (plan P1-11's Decision 3), left to the turn: an owner the report can't show (a province he hasn't
@@ -542,8 +548,9 @@ function theRelationAMarchMeetsAtTheBorderOf(
   const known = (report.diplomacy?.known ?? []).find((k) => k?.index === owner);
   const now = (known?.relation ?? '') || 'neutral';
   const declared: unknown = known && orders.declarations ? Reflect.get(Object(orders.declarations), owner) : null;
-  const withoutWarning = doesAnAlignmentDeclareWarWithoutWarning(report.kingdom?.alignment); // their rows (P1-19ax2)
-  return declared === 'enemy' && withoutWarning ? 'enemy' : now;
+  // the turn's start's rule (P1-19ax2, R-305): a war without warning, on a realm no ally of his
+  const atOnce = doesADeclarationOfWarStandFromTheFirstPhase(report.kingdom?.alignment, now);
+  return declared === 'enemy' && atOnce ? 'enemy' : now;
 }
 // R-250: the realms whose hosts the report shows in a province, as the relation his realm stands in with each: another
 // realm's hero seen there at the end of the last turn leading any company (R-110: his realm's name and rough size are
@@ -1450,7 +1457,7 @@ function theCompaniesAHeroMovesAsHeActs(
     );
     const { taken, left } = theCompaniesALeaderTakesUpToHisBeastCommandsRoom(
       takenUp,
-      theRoomHisBeastCommandLeaves(char, led),
+      theRoomHisBeastCommandLeaves(report, char, led),
       asTheReportShowsIt,
     );
     // out on open water he takes aboard only what his ships can carry, the rest back to the garrison (R-171)

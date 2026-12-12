@@ -9,11 +9,7 @@ import {
   KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD,
   KC_THE_WONDERS_FIGURES_IN_A_BATTLE,
 } from '../../content/kingdoms-call-data.ts';
-import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import {
-  theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear,
-  theFactorARealmsAlignmentStrengthensAUnitInTheWildBy,
-} from '../rules/the-registry-of-alignment-abilities.ts';
+import { theFactorARealmsAlignmentStrengthensAUnitInTheWildBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { battleGrid } from './lines.ts';
 import {
   AERIAL_TYPES,
@@ -59,6 +55,7 @@ import type { TurnContext } from '../turn/context.ts';
 import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
 import type { UnitAbilityContext } from './strength.ts';
 import type { BattleGrid, BattleGridOptions } from './lines.ts';
+import { theHalfOf } from './a-battle-fought-by-night.ts';
 import type {
   ACommandMultiplierInTheLadder,
   AModifierOfAUnitInTheLadder,
@@ -84,7 +81,6 @@ export interface ArmStrContext extends UnitAbilityContext {
   readonly trace?: AModifierOfAUnitInTheLadder[] | null;
   readonly ownerRace?: string | null | undefined;
   readonly ownerPi?: number | null;
-  readonly reignOfFear?: boolean | null;
 }
 /** A command-stage multiplier as the battles hand ladderRow: why (as the ladder names it), its kind, the multiplier. */
 export interface CommandMultiplier {
@@ -140,11 +136,12 @@ export function illusoryTerrainMult(armyType: string) {
 // target and cappable. Battle-magic Curse: pick the commander's best combat-affecting skill to
 // halve. Candidates are Tactical (land battles), Druid (army penalties/creature buffs) and Naval
 // (sea battles).
-export function bestCurseSkill(turnContext: TurnContext, hero: Character) {
-  // 2026-09-09e: Druid was read RAW here while Tactical and Naval were item-boosted, so a commander
-  // whose Druid came from an item had the wrong skill chosen for the Curse. All three now use the
-  // same stack.
-  const tac = effStat(turnContext, hero, 'tactical', 'in a battle'),
+// R-319: a commander the night falls on (`theNightHalvesHisTactical`: an Evil king's Night Attack) has his Tactical
+// weighed at half, so a Curse withers it only if it is still his highest skill.
+export function bestCurseSkill(turnContext: TurnContext, hero: Character, theNightHalvesHisTactical = false) {
+  // Druid, Tactical and Naval are each read through the same stack (items included).
+  const hisTactical = effStat(turnContext, hero, 'tactical', 'in a battle');
+  const tac = theNightHalvesHisTactical ? theHalfOf(hisTactical) : hisTactical,
     dru = effStat(turnContext, hero, 'druid'),
     nav = effStat(turnContext, hero, 'naval');
   if (nav >= tac && nav >= dru && nav > 0) return 'naval';
@@ -507,23 +504,12 @@ export function armStr(
       }
     }
   }
-  // EVIL TERROR (2026-09-24): a true strength MODIFIER (×(1−x)), set by consumeTerror at battle
-  // start. It used to be faked as pre-battle damage; now that damage lands after every modifier it
+  // EVIL TERROR (2026-09-24): a true strength MODIFIER (×(1−x)), set by weakenTheDefendersByTheTerrorThere at
+  // battle start. It used to be faked as pre-battle damage; now that damage lands after every modifier it
   // would have shrunk below the advertised −10%/stack, so it is applied here as the multiplier it is.
   if (army._terrorMult != null && army._terrorMult < 1) {
     str = Math.round(str * army._terrorMult);
     if (_tr) _tr.push({ reason: { kind: 'terror', multiplier: army._terrorMult } });
-  }
-  // REIGN OF FEAR (2026-10-13): an Evil realm's Monsters on ground its own Terror still grips (ctx.reignOfFear,
-  // read at the call site before the Terror is consumed). 2026-10-12 (Toby): only when they ATTACK there.
-  // (its runner, the alignment abilities' registry's, P1-19au2: one rounded step)
-  const _reignOfFear =
-    ctx && ctx.reignOfFear && ctx.isAttacker
-      ? theFactorARealmsAlignmentStrengthensAUnitByItsReignOfFear(playerAlignment, { theUnitType: army.type })
-      : null;
-  if (_reignOfFear !== null) {
-    str = Math.round(str * _reignOfFear);
-    if (_tr) _tr.push({ reason: { kind: 'the reign of fear', multiplier: _reignOfFear } });
   }
   // PRE-BATTLE DAMAGE (arrows, battle magic, primal strikes, flak). 2026-09-24 (Toby): in a battle
   // the ladder calls armStr with opts.deferDamage and subtracts the damage in ladderRow AFTER every
@@ -686,10 +672,3 @@ export function finishSide(
   if (opts.out) opts.out.grid = g;
   return g.total;
 }
-
-// REIGN OF FEAR (2026-10-13, Toby, Creatures and Monsters I): an Evil realm's Monsters fight ×1.5 in a
-// province still gripped by that realm's own Terror — the mirror of the Druids' Home of the Wild, on ground
-// Evil makes its own by winning. 2026-10-12 (Toby): only when they ATTACK there, never when defending it. Read at battle start, BEFORE consumeTerror
-// clears the stacks (reignOfFearHere), and applied in armStr through ctx.reignOfFear.
-// Its number is its row's (the alignment abilities' registry, P1-19au2); the battles' lines name it.
-export const REIGN_OF_FEAR_MULT = ALIGNMENT_ABILITIES['reign-of-fear'].theNumbers.theStrengthOfAMonster.value;

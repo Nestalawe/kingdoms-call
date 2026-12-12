@@ -105,7 +105,7 @@ function ordersOf(
 }
 
 /** A living hero's plan as the form sends it: the one set, or the one the report shows (a hire card's: `ME`). */
-function planOf(shownPlan: HeroTheFormLists['encounterPlan'], set: APlanSet | undefined, evil: boolean): EncounterPlan {
+function planOf(shownPlan: HeroTheFormLists['encounterPlan'], set: APlanSet | undefined): EncounterPlan {
   const shown = shownPlan ?? { tactics: ['ME'], notes: '' };
   const shownTactics = shown.tactics ?? ['ME'];
   const isSchool = (t: string) => t.toUpperCase().startsWith('CS:');
@@ -119,7 +119,6 @@ function planOf(shownPlan: HeroTheFormLists['encounterPlan'], set: APlanSet | un
     notes: orElse(set ? set.notes : shown.notes, ''),
     duelStance: orElse(set ? set.duelStance : shown.duelStance, 'refuse'),
   };
-  if (evil) plan.evilMode = orElse(set ? set.evilMode : shown.evilMode, 'terror');
   return plan;
 }
 
@@ -147,14 +146,13 @@ export function theOrdersThePlayerPortalSends(
   chose: WhatTheRealmChose,
 ): OrdersARealmSubmits {
   const heroes = theHeroesTheFormLists(S, me);
-  const evil = S.players[me]?.alignment === 'Evil';
   const orders: Record<string, PhaseOrder[]> = {};
   const encounterPlans: Record<string, EncounterPlan> = {};
   const kingSkills: NonNullable<OrdersARealmSubmits['kingSkills']> = {};
   for (const hero of heroes) {
     const id = String(hero.id);
     orders[id] = ordersOf(hero, chose.orders[id], S.characters);
-    if (hero.alive) encounterPlans[id] = planOf(hero.encounterPlan, chose.plans[id], evil);
+    if (hero.alive) encounterPlans[id] = planOf(hero.encounterPlan, chose.plans[id]);
     if (hero._isHeir) kingSkills[id] = heirOf(hero, chose.heirPoints[id] ?? []);
   }
   // the card of each hero hired in a phase the form lets him act after: every phase Defend, with no line
@@ -163,7 +161,7 @@ export function theOrdersThePlayerPortalSends(
       if (o.action !== 'Hire Hero' || !o.target || ph >= PHASES - 1) return;
       const card = hireCardId(o.target, hero.id, ph);
       orders[card] = Array.from({ length: PHASES }, () => ({ action: 'Defend', target: '', extra: '', desc: '' }));
-      encounterPlans[card] = planOf(undefined, chose.plans[card], false);
+      encounterPlans[card] = planOf(undefined, chose.plans[card]);
     });
   }
   return {

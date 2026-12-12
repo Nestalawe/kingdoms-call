@@ -50,16 +50,26 @@ export const BEAST_CMD_TYPES = new Set([...KC_UNIT_CLASS.creature, ...KC_UNIT_CL
 export function countsAgainstBeastCommand(a: AUnitAsItsRealmSeesIt | null | undefined): boolean {
   return !!a && BEAST_CMD_TYPES.has(a.type) && !a.skeletal && !a.temporary && !a.wildHunt && !a.phantom;
 }
-/** The room a leader's beast command leaves (plan P1-11e15): his Druid as it counts, less the beasts he leads that
- *  count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands
+/** The most beasts a leader leads (R-103): his Druid as it counts; a hero of an Evil realm, from Druid 1, the row's
+ *  more (Beast-masters, B-09f, R-304); with Druid 0, none in any realm. The row is read here, not through the
+ *  registry's runner, since the player portal shares this file and it may import only src/content. */
+export function theMostBeastsALeaderLeads(hisDruid: number, hisRealmsAlignment: string | null | undefined): number {
+  const theRow = ALIGNMENT_ABILITIES['the-beast-masters-of-an-evil-realm'];
+  if (!(hisDruid >= 1)) return 0;
+  return hisRealmsAlignment === theRow.alignment
+    ? hisDruid + theRow.theNumbers.theMoreBeastsAHeroLeads.value
+    : hisDruid;
+}
+/** The room a leader's beast command leaves (plan P1-11e15): the most beasts he leads (theMostBeastsALeaderLeads), less
+ *  the beasts he leads that count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands
  *  unitAsItsRealmSeesIt); a gap among his companies counts for none. A hero who serves no realm has no beast command:
  *  the engine's beastCommandRoom answers Infinity for him before it asks this. */
 export function theRoomALeadersBeastCommandLeaves<TheCompany>(
-  hisDruid: number,
+  theMostHeLeads: number,
   theCompaniesHeLeads: readonly TheCompany[],
   seenAs: (company: TheCompany) => AUnitAsItsRealmSeesIt | null | undefined,
 ): number {
-  return Math.max(0, hisDruid - theCompaniesHeLeads.filter((a) => countsAgainstBeastCommand(seenAs(a))).length);
+  return Math.max(0, theMostHeLeads - theCompaniesHeLeads.filter((a) => countsAgainstBeastCommand(seenAs(a))).length);
 }
 
 // ── Where a recruited company musters (plan P1-11e15; moved as they were from the Recruit Armies order) ──
@@ -132,23 +142,18 @@ export const TAMED_FLYER_TYPES_D = new Set(KC_UNIT_CLASS.tamedFlyer);
  *  NOT the commander's personal alignment — so EVERY character of a Druidic realm (king and heroes alike) leads
  *  Creatures freely, even though a Druidic king's heroes are seeded with a randomised personal alignment near his own
  *  (Good/Druidic/Neutral) and so are usually NOT personally Druidic. A personally-Druidic wandering hero (no realm, so
- *  no realm alignment) also qualifies by his own. Evil alignment (2026-10-13, Toby, Creatures and Monsters I): the
- *  mirror — no Druid penalty for Monster armies under an Evil realm (or a personally Evil wandering commander). They
- *  are driven, not led. (sd40 Dragon Taming's winged beasts are waived too: the caller knows the realm's discoveries,
- *  so it passes that on its own, to druidLevelALeaderNeeds.) */
+ *  no realm alignment) also qualifies by his own. A Monster needs its Druid under every realm (R-304: Evil's waiver went
+ *  in B-09f). (sd40 Dragon Taming's winged beasts are waived too: the caller knows the realm's discoveries, so it passes
+ *  that on its own, to druidLevelALeaderNeeds.) */
 export function druidNeedWaivedByAlignment(
   unitType: string,
   realmAlignment: string | null | undefined,
   leaderAlignment: string | null | undefined,
 ): boolean {
-  // the two abilities' rows (P1-19av1): read here, not through the registry's runner, since the player portal shares
-  // this file and it may import only src/content
+  // the ability's row (P1-19av1): read here, not through the registry's runner, since the player portal shares this
+  // file and it may import only src/content
   const creatures = ALIGNMENT_ABILITIES['creatures-follow-without-a-druid'].alignment;
-  const monsters = ALIGNMENT_ABILITIES['monsters-follow-without-a-druid'].alignment;
-  return (
-    (CREATURE_ARMIES.has(unitType) && (realmAlignment === creatures || leaderAlignment === creatures)) ||
-    (MONSTER_ARMIES.has(unitType) && (realmAlignment === monsters || leaderAlignment === monsters))
-  );
+  return CREATURE_ARMIES.has(unitType) && (realmAlignment === creatures || leaderAlignment === creatures);
 }
 /** The Druid a leader needs to lead a unit of this type at full strength, the waivers counted: none where his realm's
  *  alignment or his own waives it, or where the unit is a winged beast his realm has tamed (`tamed`: sd40 Dragon

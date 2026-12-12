@@ -51,6 +51,7 @@ import {
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import type { WhereACompanyThatLeavesNoGraveReturns } from '../../engine/rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { UnitType } from '../../content/kingdoms-call-data.ts';
+import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   UNIT_ABILITIES_THE_REGISTRY_HOLDS,
   type AUnitAbilityAsTheBooksWriteIt,
@@ -64,9 +65,10 @@ import type { AnAbilityAsTheLadderNamesIt } from '../../engine/rules/the-registr
 // from battle/terrain-and-unit-strength.ts, fortuneNarrative and its two edge helpers from battle/fortune.ts), and the
 // table of a victory's verbs from battle/battles-against-province-defenders.ts.
 
-/** Savage fury's strength more, as a percentage (B-06bt): its row's ×1.25 written as 25, as the lines write it. */
-function theSavageFurysStrengthMoreAsAPercentage(): string {
-  return String(Math.round((ALIGNMENT_ABILITIES['savage-fury'].theNumbers.theStrengthOfTheHost.value - 1) * 100));
+/** Savage fury's strength more, as a percentage (B-06bt; B-09f: the factor its line holds, its row's attacking or
+ *  defending): ×1.5 written as 50, as the lines write it. */
+function theSavageFurysStrengthMoreAsAPercentage(theFactor: number): string {
+  return String(Math.round((theFactor - 1) * 100));
 }
 
 /** Shield of the Realm's strength defending (B-09b): its row's factor, as the lines write it after "×". */
@@ -673,8 +675,6 @@ export function theWordsOfAUnitsModifier(reason: AUnitsModifierInTheLadder): str
       return `realm unit discoveries ${ladderFm(reason.multiplier)}`;
     case 'terror':
       return `Terror ${ladderFm(reason.multiplier)}`;
-    case 'the reign of fear':
-      return `Reign of Fear ${ladderFm(reason.multiplier)}`;
     case 'the pre-battle volleys and spells':
       return 'pre-battle volleys & spells';
     case 'phantasmal armies':
@@ -771,6 +771,8 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   discoveries: 'discoveries',
   'the-vow-of-the-banner': 'Vow of the Banner',
   'a-just-war': 'a just war',
+  'savage-fury': 'Savage Fury',
+  'dominion-of-the-pits': 'Dominion of the Pits',
   'smite-the-unholy': 'Smite the Unholy',
   'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
@@ -1053,8 +1055,6 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `➡️ ${fact.atkName}${fact.attackersRealmName != null ? ` (${fact.attackersRealmName})` : ''} moves into ${fact.provName}, held by ${fact.heldByName} — a battle is initiated.`;
     case 'the battle for a province begins':
       return `⚔ **Battle for ${fact.provName}**`;
-    case 'the province still cowers under a reign of fear':
-      return `💀 Reign of Fear — ${fact.provName} still cowers under ${fact.terrorHeroName}'s Terror, and the monsters of the host fight at ×${String(fact.reignOfFearMultiplier)}.`;
     case 'the attacker is cut down before the lines join, and a captain takes command':
       return `⚑ With ${fact.atkName} cut down before the lines were joined, the senior captain of the host takes command — the attack goes in regardless, though without their fallen leader's guiding hand.`;
     case 'the defender is slain before his army, and a veteran takes command':
@@ -1099,8 +1099,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `The defenders fight on home ground, gaining ×1.5 total defensive bonus.`;
     case "a side's skeletal legions fight with fanaticism under their undead king":
       return `${theLabelOfASide(fact.sideName)}'s skeletal legions fight with undying fanaticism under their ${ALIGNMENT_ABILITIES['skeletal-fervour'].alignment} king! (+${String(fact.undeadKingFanaticismPct)}% strength)`;
+    case "a side's host fights in its dominion of the pits":
+      return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's monsters are driven to savage fury":
-      return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage()}% strength)`;
+      return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "a side's skeletal legions know no fear":
       return `${theLabelOfASide(fact.sideName)}'s skeletal legions know no fear (+${String(fact.undeadHeroFanaticismPct)}% strength — undying fanaticism).`;
     case "the attacker's forces fight with fanatical zeal":
@@ -1342,6 +1344,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `  The spell fizzles — no defensive magical effect.`;
     case "the attacker's lightning advance catches the defenders unready":
       return `⚡ ${String(fact.cName)}'s Lightning Advance catches the defenders completely unready — they fight with no terrain advantage, no pre-battle magic and no answering volley.`;
+    case "the night hides the attacker from the defenders' archers":
+      return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — in the dark the defenders' archers cannot see ${theLabelOfASide(fact.cName)}'s host come: no volley before the battle.`;
     case "the defenders' archers find no target among the attacker's forest wardens":
       return `🌲 The defenders' archers can find no target — ${theLabelOfASide(fact.cName)}'s Forest Wardens hold the thickets and the answering volley never comes.`;
     case "the defenders' archery volley begins":
@@ -1365,7 +1369,13 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the attacker storms ashore in a raid on the coast against the defenders':
       return `  ⚓ ${theLabelOfASide(fact.cName)} storms ashore in a Raid the Coast — +25% strength.`;
     case "the attacker's monsters are driven to savage fury":
-      return `${theLabelOfASide(fact.cName)}'s monsters are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage()}% strength)`;
+      return `${theLabelOfASide(fact.cName)}'s monsters are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
+    case "the attacker's host fights in its dominion of the pits":
+      return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.cName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
+    case "a realm's garrison fights in its dominion of the pits":
+      return `⛧ Dominion of the Pits — the garrison of ${fact.provName} fights in its Monster country (×${String(fact.theFactor)}).`;
+    case "a realm's garrison's monsters are driven to savage fury":
+      return `The monsters of the garrison of ${fact.provName} are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's troops fight with fanatical zeal":
       return `Seized by religious fervour, ${theLabelOfASide(fact.cName)}'s troops fight with fanatical zeal! (+30% strength)`;
     case "the attacker's realm discoveries strengthen his army":
@@ -1417,9 +1427,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the iron throne of skulls raises the enemy's fallen as skeletons":
       return `\u{1F480} Iron Throne of Skulls — ${String(fact.raisedCount)} of the enemy's fallen claw their way up to serve as your skeletons.`;
     case 'terror radiates from a province after an evil victory':
-      return `💀 Terror radiates from ${fact.provName}${fact.surroundingLands.length ? ` into the surrounding lands (${fact.surroundingLands.join(', ')})` : ''} — any army that next defends there fights demoralised (−${String(fact.terrorPctPerStack)}% per terror, stacking).`;
+      return `💀 ${fact.realmName}'s Terror ${fact.onTheFieldItself ? `radiates from ${fact.provName}` : `spreads from the field of ${fact.provName}`}${fact.surroundingLands.length ? ` into the surrounding lands (${fact.surroundingLands.join(', ')})` : ''} — the armies defending there fight demoralised against ${fact.realmName} and its allies (−${String(fact.terrorPctPerStack)}% per terror, stacking), until each province changes hands.`;
     case 'terror lingers in a province and its defenders fight demoralised':
-      return `💀 Terror lingers in ${fact.provName} — defenders fight at −${String(fact.terrorPct)}% strength (${String(fact.terrorStacks)} terror stack${fact.terrorStacks !== 1 ? 's' : ''} from earlier Evil victories nearby).`;
+      return `💀 ${fact.realmName}'s Terror lingers in ${fact.provName} — defenders fight at −${String(fact.terrorPct)}% strength (${String(fact.terrorStacks)} terror stack${fact.terrorStacks !== 1 ? 's' : ''} from earlier Evil victories nearby).`;
     case "a hero not at war with the province's realm gains a host inside it":
       return `👁 ${fact.cName}${theRealmsTag(fact.realmTag)} now leads ${String(fact.unitCount)} unit${fact.unitCount !== 1 ? 's' : ''} inside your province of ${fact.provName}, but makes no move against it — ${fact.theRealmsAreAllied ? 'your realms are allied' : 'your realms are not at war'}. ${fact.provName2} remains yours.`;
     case "a hero's new host is still forming up in a province":

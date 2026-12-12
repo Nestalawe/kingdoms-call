@@ -1,10 +1,9 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 73 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 75 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
-// - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (the Terror
-//   doctrine's two lines, whose fact names no realm: the realm whose Terror mark the saved world holds on the line's
-//   province, see WhereALineNamesTheRealm);
+// - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
+//   the realm whose Terror it is, which their fact names since B-09f; see WhereALineNamesTheRealm);
 // - by an order that takes effect: each line its order writes when it does, for the realm of its actor (a line the
 //   turn writes when it refuses the order is of another kind, and is no use: A14, a maintainer, 29 November);
 // - by a fact: what a line's fact records (a gold sum, the realm that declared, the heroes who fought);
@@ -23,13 +22,12 @@ import {
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { getDruidLevel } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
-import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import {
-  CREATURE_ARMIES,
-  MONSTER_ARMIES,
-} from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+  BEAST_CMD_TYPES,
+  getDruidLevel,
+} from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
+import { CREATURE_ARMIES } from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
 
@@ -60,8 +58,6 @@ export interface TheWorldAsTheCountReadsIt {
     readonly provinces?: readonly {
       readonly owner?: number | null;
       readonly battleGraves?: readonly unknown[];
-      /** The realm whose Terror lies on the province (an Evil victory's, until the next battle there spends it). */
-      readonly _terrorisedBy?: number;
     }[];
   };
 }
@@ -83,11 +79,8 @@ export interface ATurnAsTheCountReadsIt {
 
 /** Where a line names the realm whose use it is: its actor, its first or its second target (a battle's lines name the
  *  attacker's realm first and the defender's second), each realm it names, or each but its actor (a battle's actor is
- *  its attacker: the defender's realm, whether or not the attacker has one). The Terror doctrine's two lines name no
- *  realm in their fact: the realm is the one whose Terror lies on the line's province (the saved world's mark), after
- *  the turn for the line that lays it (if the line names that realm, else each realm it names), as the turn begins for
- *  the line that spends it; a Terror laid within the turn and spent in it is the realm of the turn's line that laid it
- *  there (on its own province or one around it), else each realm the line names. The realm of the hero it names: the
+ *  its attacker: the defender's realm, whether or not the attacker has one). Terror's lines name the realm whose
+ *  Terror it is in their fact (B-09f). The realm of the hero it names: the
  *  realm of each hero of the world as the turn begins by the name in its fact (a line a battle tells has the battle's
  *  actor, whoever's hero it names). */
 type WhereALineNamesTheRealm =
@@ -96,8 +89,7 @@ type WhereALineNamesTheRealm =
   | 'its second target'
   | 'each realm it names'
   | 'each realm it names but its actor'
-  | 'the realm whose Terror it lays'
-  | 'the realm whose Terror it spends'
+  | 'the realm whose Terror it is'
   | 'the realm of the hero it names';
 /** The orders whose lines the count reads: the six alignment orders, and a Research. */
 type AnOrderTheCountReads = (typeof THE_ALIGNMENT_ORDERS)[keyof typeof THE_ALIGNMENT_ORDERS]['key'] | 'research';
@@ -215,16 +207,6 @@ const theBeastsLedWithoutTheDruid =
         theClass.has(company.type) &&
         getDruidLevel(company.type) > (hero.skills?.['druid'] ?? 0),
     ).length;
-
-/** The pairs allied before the turn and at war after it, the realm one of them (both realms Evil or Undead: both
- *  counted, whichever broke it). */
-const theAlliancesBrokenIntoWar = (turn: ATurnAsTheCountReadsIt, realm: number): number =>
-  Object.entries(turn.after.relations ?? {}).filter(
-    ([pair, state]) =>
-      state === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-      turn.before.relations?.[pair] === THE_STATES_TWO_REALMS_STAND_IN.allied &&
-      pair.split('-').map(Number).includes(realm),
-  ).length;
 
 /** A duel before a battle: each Undead hero of the two who fight it (the fact's challenger and challenged, found among
  *  the heroes the battle's line lists). Personal combat in a lair or an encounter (no duel before a battle) isn't
@@ -363,13 +345,47 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'zeal-of-a-pagan-realm': THE_ZEAL_LINES,
   'zeal-of-an-evil-realm': THE_ZEAL_LINES,
   'zeal-of-an-undead-realm': THE_ZEAL_LINES,
-  // a side's lines name both realms of the battle: an Evil realm against an Evil realm, both counted
+  // a side's lines name both realms of the battle: an Evil realm against an Evil realm, both counted (a garrison's,
+  // R-313: the defenders')
   'savage-fury': {
     by: "a line's kind",
     lines: [
       { kind: "the attacker's monsters are driven to savage fury", realm: 'its first target' },
       { kind: "a side's monsters are driven to savage fury", realm: 'each realm it names' },
+      { kind: "a realm's garrison's monsters are driven to savage fury", realm: 'each realm it names but its actor' },
     ],
+  },
+  // B-09f: in Monster country, the attacker's line names him first; a side's, both realms; a garrison's, the defenders
+  'dominion-of-the-pits': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights in its dominion of the pits", realm: 'its first target' },
+      { kind: "a side's host fights in its dominion of the pits", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights in its dominion of the pits", realm: 'each realm it names but its actor' },
+    ],
+  },
+  // B-09f: each capture of consecrated ground where a company of the realm's column rises, the realm that takes it
+  // (only the realms of its alignment count: an Undead column's rise is not this ability's)
+  'casting-down-the-altars': byAFact("a conquering column casts down a province's altars", (fact, line) =>
+    fact.unitsThatRose.length > 0 && line.actor !== null ? [line.actor] : [],
+  ),
+  // R-304: each hero of the realm who leads more beasts at the turn's end than his trained Druid level, which only
+  // Beast-masters allows (only the realms of its alignment count)
+  'the-beast-masters-of-an-evil-realm': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).filter((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)).length >
+            (hero.skills?.['druid'] ?? 0),
+      ).length,
+  },
+  // R-315: each Early Winter's tribute the realm takes, the realm that takes it
+  'tribute-of-fear': {
+    by: "a line's kind",
+    lines: [{ kind: 'a realm takes its tribute of fear', realm: 'its actor' }],
   },
   'skeletal-fervour': {
     by: "a line's kind",
@@ -430,11 +446,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: 'not countable yet',
     why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
   },
-  // as savage fury's: an Evil realm against an Evil realm, both counted
-  'reign-of-fear': {
-    by: "a line's kind",
-    lines: [{ kind: 'the province still cowers under a reign of fear', realm: 'each realm it names' }],
-  },
   'the-deathless-march': {
     by: "a line's kind",
     lines: [{ kind: "the loser's skeletal host stands its ground in a deathless march", realm: 'each realm it names' }],
@@ -447,11 +458,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: 'a stand-in from the state',
     holds: theBeastsLedWithoutTheDruid(CREATURE_ARMIES),
     why: "the Creatures its heroes lead with less Druid than they need; its use is the Druid's penalty waived in a battle, which no event keeps",
-  },
-  'monsters-follow-without-a-druid': {
-    by: 'a stand-in from the state',
-    holds: theBeastsLedWithoutTheDruid(MONSTER_ARMIES),
-    why: "the Monsters its heroes lead with less Druid than they need; its use is the Druid's penalty waived in a battle, which no event keeps",
   },
   // each Research rolled, which the scholars' bonus raises (a Sage's roll, or the hidden field's find that stands in for it)
   'neutral-scholars': {
@@ -476,16 +482,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     // a Pagan: both counted, whichever harvests)
     lines: [{ kind: 'the blood harvest claims offerings from the fallen enemy units', realm: 'each realm it names' }],
   },
-  'plunder-or-enslave': {
+  // Terror (B-09f): any victory lays it, so does a hero's slaying of a hero, and each battle where it weakens the
+  // defenders uses it
+  terror: {
     by: "a line's kind",
     lines: [
-      { kind: "an Evil conqueror's forces plunder a province", realm: 'its actor' },
-      { kind: 'an Evil conqueror presses the beaten folk into the garrison in chains', realm: 'its actor' },
-      // the Terror doctrine: a decisive victory under it lays Terror, and the next battle there spends it
-      { kind: 'terror radiates from a province after an evil victory', realm: 'the realm whose Terror it lays' },
+      { kind: 'terror radiates from a province after an evil victory', realm: 'the realm whose Terror it is' },
+      { kind: "an Evil realm's Terror falls where its hero slays a hero", realm: 'the realm whose Terror it is' },
       {
         kind: 'terror lingers in a province and its defenders fight demoralised',
-        realm: 'the realm whose Terror it spends',
+        realm: 'the realm whose Terror it is',
       },
     ],
   },
@@ -500,8 +506,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'war-without-warning-of-an-undead-realm': byAFact('an Evil or Undead realm declares war without warning', (fact) => [
     fact.declarer.seat,
   ]),
-  'a-broken-alliance-means-war-for-an-evil-realm': { by: 'the state', uses: theAlliancesBrokenIntoWar },
-  'a-broken-alliance-means-war-for-an-undead-realm': { by: 'the state', uses: theAlliancesBrokenIntoWar },
   'the-risen-dead-follow-only-the-undead': {
     by: 'a stand-in from the state',
     holds: (turn, realm) =>
@@ -640,6 +644,27 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the realm holds no crusade against the realm named',
     ],
   },
+  'spread-dread': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['spread-dread'].key,
+    takesEffectIn: [{ kind: 'a hero spreads dread' }],
+    isRefusedIn: [
+      'only an Evil realm spreads dread',
+      'dread is spread only beyond the realm',
+      'Terror already grips the province',
+    ],
+  },
+  'night-attack': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['night-attack'].key,
+    takesEffectIn: [{ kind: 'the king strikes by night' }],
+    isRefusedIn: [
+      'only an Evil crown strikes by night',
+      'only the king leads a Night Attack',
+      "the king has already given a king's order of this kind this turn",
+      'a Night Attack falls only on a neighbouring province',
+    ],
+  },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he
   // keeps, follows a fight won)
   'the-vow-of-the-quest': byAFact(
@@ -755,34 +780,6 @@ function add(into: TheUsesOfEachAlignmentAbility, key: AlignmentAbilitySlug, rea
 /** The realms of the world, by seat. */
 const theRealms = (world: TheWorldAsTheCountReadsIt) => world.players.map((_, seat) => seat);
 
-/** The realm whose Terror lies on a line's province in a world (none: no province, or no Terror there). */
-const theRealmWhoseTerrorLiesOnTheLinesProvince = (
-  world: TheWorldAsTheCountReadsIt,
-  line: ALineAsTheCountReadsIt,
-): number | undefined =>
-  typeof line.provinceId === 'number' ? world.world?.provinces?.[line.provinceId]?._terrorisedBy : undefined;
-
-/** The realms whose Terror the turn's lines lay on a spending line's province: each line laying it there (its own
- *  province, by id) or around it (its fact's lands around, by the spending fact's province), read as that line's. */
-function theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(
-  line: ALineAsTheCountReadsIt,
-  turn: ATurnAsTheCountReadsIt,
-): readonly number[] {
-  const spent =
-    line.fact?.kind === 'terror lingers in a province and its defenders fight demoralised' ? line.fact : null;
-  const laidHere = (laying: ALineAsTheCountReadsIt): boolean =>
-    laying.fact?.kind === 'terror radiates from a province after an evil victory' &&
-    ((typeof line.provinceId === 'number' && laying.provinceId === line.provinceId) ||
-      (spent !== null && laying.fact.surroundingLands.includes(spent.provName)));
-  return [
-    ...new Set(
-      turn.lines
-        .filter(laidHere)
-        .flatMap((laying) => theRealmsALineNames(laying, 'the realm whose Terror it lays', turn)),
-    ),
-  ];
-}
-
 /** The realms a line names in the given place. */
 function theRealmsALineNames(
   line: ALineAsTheCountReadsIt,
@@ -802,16 +799,10 @@ function theRealmsALineNames(
       return eachRealm;
     case 'each realm it names but its actor':
       return eachRealm.filter((realm) => realm !== line.actor);
-    case 'the realm whose Terror it lays': {
-      const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.after, line);
-      return theLayer !== undefined && eachRealm.includes(theLayer) ? [theLayer] : eachRealm;
-    }
-    case 'the realm whose Terror it spends': {
-      const theLayer = theRealmWhoseTerrorLiesOnTheLinesProvince(turn.before, line);
-      if (theLayer !== undefined) return [theLayer];
-      const laidWithinTheTurn = theRealmsWhoseTerrorTheTurnLaidOnTheLinesProvince(line, turn);
-      return laidWithinTheTurn.length > 0 ? laidWithinTheTurn : eachRealm;
-    }
+    case 'the realm whose Terror it is':
+      return line.fact !== undefined && 'realm' in line.fact && typeof line.fact.realm === 'number'
+        ? [line.fact.realm]
+        : [];
     case 'the realm of the hero it names': {
       const theHero = theHeroALinesFactNames(line);
       return (turn.before.characters ?? []).flatMap((c) =>

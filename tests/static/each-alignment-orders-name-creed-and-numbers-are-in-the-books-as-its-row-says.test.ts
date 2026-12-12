@@ -264,16 +264,25 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
     ['proclaim_crusade', "THE_ALIGNMENT_ORDERS['proclaim-crusade'].name"],
     ['end_crusade', "THE_ALIGNMENT_ORDERS['end-crusade'].name"],
+    ['spread_dread', "THE_ALIGNMENT_ORDERS['spread-dread'].name"],
+    ['night_attack', "THE_ALIGNMENT_ORDERS['night-attack'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
   const theOrdersOfEachCreed = new Map<string, number>();
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
-  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({ Divine: 3, Neutral: 1, Undead: 1, Pagan: 1, Good: 2 });
+  expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
+    Divine: 3,
+    Neutral: 1,
+    Undead: 1,
+    Pagan: 1,
+    Good: 2,
+    Evil: 2,
+  });
 });
 
 test("the rows' numbers are the ones the books state today", () => {
@@ -295,6 +304,8 @@ test("the rows' numbers are the ones the books state today", () => {
     "Lend the King's Arm": {},
     'Proclaim Crusade': { theShareOfTheLastCollection: 10 },
     'End Crusade': {},
+    'Spread Dread': {},
+    'Night Attack': { theShareOfTheEnemyCommandersTacticalByNight: 0.5 },
   });
 });
 
@@ -394,45 +405,41 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
   ]);
 });
 
-// The words of the turn's rule the Evil and Pagan texts state (the intro's Evil row too: it restates the plunder), and
-// the words they said before, which none may (R-136, question 46 (d) and (f)): an Evil hero conquers by the
-// doctrine on his orders, Terror plundering 50% of the province's tax and Enslave pressing a free Green garrison unit,
-// the province paying 1g less tax this turn and the next 3, as the order form and the turn's line say
-// (src/engine/realms/relations-and-captures.ts, applyEvilConquest; the tax in src/engine/turn/early-winter-…ts, which
-// counts the turn of the conquest too: question 68, R-176); the Wild Hunt binds two of a province's creatures, as
+// The words of the turn's rule the Evil and Pagan texts state (the intro's Evil row too), and the words they said
+// before, which none may (R-136, question 46 (d) and (f)): an Evil hero's conquest doctrine (Terror's plunder and
+// Enslave's garrison and tax cut) went in B-09f, so no Evil text may promise it; the Wild Hunt binds two of a province's creatures, as
 // Veterans until the end of the following turn (its row's numbers, above).
 const THE_EVIL_BONUS_LINES = stringsOf(THE_REPORTS_SUMMARIES).filter((s) =>
   s.includes('<strong>Evil bonuses</strong>'),
 );
 const THE_JOIN_FORMS_PAGAN = TEXTS.theJoinFormsStrings.filter((s) => s.includes('**Pagan:**'));
-const THE_EVIL_DOCTRINE = [
-  'Terror plunders 50%',
-  'Enslave',
-  'free Green garrison unit',
-  '1g less tax this turn and the next 3',
-];
 const WHAT_THE_EVIL_TEXTS_SAID = [
   'instant 50% loot',
   'your forces immediately plunder 50%',
   'conquering a province immediately yields',
+  // the conquest doctrine, gone in B-09f
+  'plunders 50%',
+  'Enslave',
+  'free Green garrison unit',
+  '1g less tax this turn and the next 3',
 ];
 test.for([
   {
     text: "the report's Evil summary",
     seen: asAReaderSeesThePagesText(TEXTS.theReportsSummaries['Evil'] ?? ''),
-    says: THE_EVIL_DOCTRINE,
+    says: [],
     saidBefore: WHAT_THE_EVIL_TEXTS_SAID,
   },
   {
     text: "the report's Evil bonus line",
     seen: THE_EVIL_BONUS_LINES.length === 1 ? asAReaderSeesIt(THE_EVIL_BONUS_LINES[0] ?? '') : '',
-    says: THE_EVIL_DOCTRINE,
+    says: [],
     saidBefore: WHAT_THE_EVIL_TEXTS_SAID,
   },
   {
     text: "the rulebook's Evil section",
     seen: theEntriesOfItsCreedsSection(BOOKS, 'Evil').join(' '),
-    says: THE_EVIL_DOCTRINE,
+    says: [],
     saidBefore: WHAT_THE_EVIL_TEXTS_SAID,
   },
   {
@@ -441,8 +448,8 @@ test.for([
       .filter((cells) => (cells[0] ?? '').includes('<strong>Evil</strong>'))
       .map((cells) => asAReaderSeesIt(cells.join(' ')))
       .join(' '),
-    says: ['under the Terror doctrine a conquest plunders 50%', 'Enslave (passive), the other doctrine'],
-    saidBefore: ["; plunder 50% of a conquered province's tax"],
+    says: [],
+    saidBefore: ["; plunder 50% of a conquered province's tax", 'plunders 50%', 'Enslave'],
   },
   {
     text: "the report's Pagan summary",
@@ -544,9 +551,13 @@ test("the abilities' numbers are the ones the books state today", () => {
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
     'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
     'zeal-of-a-pagan-realm': { theChanceOfZeal: 15 },
-    'zeal-of-an-evil-realm': { theChanceOfZeal: 25 },
+    'zeal-of-an-evil-realm': { theChanceOfZeal: 0 },
     'zeal-of-an-undead-realm': { theChanceOfZeal: 0 },
-    'savage-fury': { theStrengthOfTheHost: 1.25 },
+    'savage-fury': { theStrengthAttacking: 1.5, theStrengthDefending: 1.25 },
+    'dominion-of-the-pits': { theStrengthInMonsterCountry: 1.5 },
+    'tribute-of-fear': { theGoldEachProvincePays: 1 },
+    'casting-down-the-altars': {},
+    'the-beast-masters-of-an-evil-realm': { theMoreBeastsAHeroLeads: 2 },
     'skeletal-fervour': { underTheKing: 1.5, underAnyOtherCommander: 1.3 },
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,
@@ -570,24 +581,16 @@ test("the abilities' numbers are the ones the books state today", () => {
       theGoldOfAParole: 3,
     },
     'home-of-the-wild': { theStrengthOfACreature: 1.5 },
-    'reign-of-fear': { theStrengthOfAMonster: 1.5 },
     'the-deathless-march': {},
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
     'creatures-follow-without-a-druid': {},
-    'monsters-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
-    'plunder-or-enslave': {
-      theShareOfTheTaxPlundered: 50,
-      theGradeOfTheEnslavedGarrison: 'Green',
-      theTurnsTheEnslavedProvincePaysLess: 3,
-    },
+    terror: {},
     'graves-keep-on-undead-land': { theShareOfTheGravesThatRotEachTurn: 5 },
     'war-without-warning-of-an-evil-realm': {},
     'war-without-warning-of-an-undead-realm': {},
-    'a-broken-alliance-means-war-for-an-evil-realm': {},
-    'a-broken-alliance-means-war-for-an-undead-realm': {},
     'the-risen-dead-follow-only-the-undead': {},
     'an-undead-hero-is-undead-in-personal-combat': {},
     'a-divine-king-starts-with-white-magic': { theLevelsMore: 1 },

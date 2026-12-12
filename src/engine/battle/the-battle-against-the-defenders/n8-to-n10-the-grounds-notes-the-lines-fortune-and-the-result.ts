@@ -23,6 +23,7 @@ import {
   theLadderReasonOfASmiting,
   theFactorASwornCommandersVowStrengthensHisAttackBy,
   theFervourOfASide,
+  theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import {
   didTheFoeDeclareAWarOnTheRealmOrItsAlly,
@@ -98,7 +99,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     armies,
     defenders,
     theAttackersRealm,
-    _fearAtk,
     _npcAtkMorale,
     _npcDefMorale,
     cName,
@@ -218,7 +218,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           isAttacker: true,
           amphibious: !!c._amphibiousAssault,
           coastal: _provCoastal,
-          reignOfFear: _fearAtk,
         },
         cmd,
       );
@@ -357,8 +356,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
         theForce: armies,
       }); // fanatic discoveries
   // Undead skeletal legions never waver under ANY of the realm's commanders — the king's presence
-  // merely sharpens it (×1.5 king-led, ×1.3 hero-led). Evil: a host with Monster armies fights with savage
-  // fury. (The Druidic mirror, Wild Ferocity — ×1.25 for a host with any Creature — was retired on 2026-10-13
+  // merely sharpens it (×1.5 king-led, ×1.3 hero-led). (Evil's savage fury is a whole-force factor since B-09f, below.)
+  // (The Druidic mirror, Wild Ferocity — ×1.25 for a host with any Creature — was retired on 2026-10-13
   // (Toby, Creatures and Monsters I): the Druidic crown keeps its waiver, Home of the Wild and mastery.)
   const fervour = theFervourOfASide(theAttackersRealm?.alignment, {
     isItSeizedByZeal: fanatic,
@@ -367,10 +366,34 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   });
   const skeletalFanatic = fervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && c.isKing;
   const skelHeroFanatic = fervour.theAbilitiesThatStirredIt.includes('skeletal-fervour') && !c.isKing;
-  const evilMonsterFanatic = fervour.theAbilitiesThatStirredIt.includes('savage-fury');
   const fanMult = fervour.theFactor; // strongest counts (2026-09-23b)
-  if (evilMonsterFanatic && !fanatic)
-    narrate(narrative, { kind: "the attacker's monsters are driven to savage fury", cName: atkSide });
+  // EVIL — Savage Fury (B-09f, R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment
+  // holds it, with a Monster in its force: its row's factor attacking or defending, among the whole-force factors
+  // (R-258; the alignment abilities' registry's runner). And Dominion of the Pits (B-09f), in Monster country no realm
+  // holds when attacking, its own when defending.
+  const _atkWholeForceNPC = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
+    isItAttacking: true,
+    theForce: armies,
+    theProvince: {
+      race: prov.race,
+      armyTypes: prov.armyTypes,
+      isItHeldByNoRealm: prov.owner == null,
+      isItHeldByTheSidesRealm: prov.owner != null && prov.owner === c.player,
+    },
+  });
+  for (const s of _atkWholeForceNPC)
+    if (s.theAbility === 'dominion-of-the-pits')
+      narrate(narrative, {
+        kind: "the attacker's host fights in its dominion of the pits",
+        cName: atkSide,
+        theFactor: s.theFactor,
+      });
+    else
+      narrate(narrative, {
+        kind: "the attacker's monsters are driven to savage fury",
+        cName: atkSide,
+        theFactor: s.theFactor,
+      });
   if (fanatic && !skeletalFanatic && !skelHeroFanatic)
     narrate(narrative, { kind: "the attacker's troops fight with fanatical zeal", cName: atkSide });
   if (skeletalFanatic)
@@ -386,8 +409,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       undeadHeroFanaticismPct: Math.round((UNDEAD_SKEL_HERO_FAN - 1) * 100),
     });
   // R-164 (B-09a): a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker (holy
-  // ground no longer doubles it since B-09d). Its creed's other fervours (savage fury, skeletal fervour)
-  // need a commander to stir them, so it fights with none (the maintainers' answer of 8 December 2026).
+  // ground no longer doubles it since B-09d). Skeletal fervour needs a commander to stir it, so it fights with none (the
+  // maintainers' answer of 8 December 2026); Savage Fury needs none (R-313), below.
   const _garrisonsChanceOfZeal = theRealmOfTheGarrison
     ? Math.max(
         0,
@@ -409,6 +432,31 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     : 1;
   if (garrisonFanatic)
     narrate(narrative, { kind: "a realm's garrison fights with fanatical zeal", provName: prov.name });
+  const _defWholeForceNPC = theRealmOfTheGarrison
+    ? theStrengthsARealmsAlignmentGivesASidesWholeForce(theRealmOfTheGarrison.alignment, {
+        isItAttacking: false,
+        theForce: defenders,
+        theProvince: {
+          race: prov.race,
+          armyTypes: prov.armyTypes,
+          isItHeldByNoRealm: prov.owner == null,
+          isItHeldByTheSidesRealm: prov.owner != null,
+        },
+      })
+    : [];
+  for (const s of _defWholeForceNPC)
+    if (s.theAbility === 'dominion-of-the-pits')
+      narrate(narrative, {
+        kind: "a realm's garrison fights in its dominion of the pits",
+        provName: prov.name,
+        theFactor: s.theFactor,
+      });
+    else
+      narrate(narrative, {
+        kind: "a realm's garrison's monsters are driven to savage fury",
+        provName: prov.name,
+        theFactor: s.theFactor,
+      });
   const discArmyBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
   if (discArmyBonus > 1)
     narrate(narrative, {
@@ -499,6 +547,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'a-just-war', m: _atkJustWarNPC ?? 1 },
     { reason: theLadderReasonOfASmiting(_atkSmiteNPC), m: _atkSmiteNPC?.theFactor ?? 1 },
     { reason: 'sanctuary-wards', m: atkSanct },
+    ..._atkWholeForceNPC.map((s) => ({ reason: s.theAbility, m: s.theFactor })),
   ];
   const _nDefFM: AForceWideModifierOfASide[] = [
     { reason: 'fanaticism', m: defFanMult },
@@ -508,6 +557,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     { reason: 'sanctuary-wards', m: defSanct },
     { reason: 'orders', m: defOrdN },
     { reason: theLadderReasonOfASmiting(_defSmiteNPC), m: _defSmiteNPC?.theFactor ?? 1 },
+    ..._defWholeForceNPC.map((s) => ({ reason: s.theAbility, m: s.theFactor })),
   ];
   const _gA: { grid?: BattleGrid } = {},
     _gD: { grid?: BattleGrid } = {};
