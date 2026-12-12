@@ -753,7 +753,7 @@ export function botSignaturePre(
       desc: `${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — the ${THE_NAME_OF_EACH_VOW[theVow]}`,
     };
   }
-  // Druidic: no signature order since 2026-10-12 (Toby item 22: Awaken the Wild and Call from the Pit removed).
+  // Druidic: no signature order since 2026-10-12 (a maintainer: Awaken the Wild and Call from the Pit removed).
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
     // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province
     // his realm doesn't hold, where its view shows no Terror, spreads dread there; two heroes never the same province

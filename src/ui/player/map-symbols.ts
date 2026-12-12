@@ -1013,7 +1013,7 @@ export function _renderDiplomacyInto(
       } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
         controls = btn(k.index, THE_TREAT_DECLARATION, 'Propose Peace', '#2d6a2d');
       } else {
-        // allied — 2026-09-24 (Toby item 6): breaking a pact drops the pair to Neutral, for every crown (R-305)
+        // allied — 2026-09-24 (a maintainer): breaking a pact drops the pair to Neutral, for every crown (R-305)
         controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Break Alliance', '#8a1c1c');
       }
       return kcHtml`<div style="border:1px solid var(--parchment-dark);border-radius:2px;padding:8px 10px;margin-bottom:6px">

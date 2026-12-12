@@ -3,7 +3,7 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (ten since B-09f: `consecrate`, `broker`,
+// it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
 // `harvest-the-field`, `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
@@ -87,7 +87,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (P1-19aw1: the alignment orders, nine since B-09f). */
+ *  realm of its alignment may give it (P1-19aw1: the alignment orders, ten). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -397,8 +397,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // an Evil realm's Beast-masters (B-09f, R-103, R-304): a hero of the realm with Druid 1 or more leads more Creature
-  // and Monster companies than his Druid level; with Druid 0 he leads none, as in every realm
   // an Evil realm's Casting down the altars (B-09f, R-045's note): when its column takes a consecrated province, one
   // of its companies, drawn by lot from those that can rise, rises one quality tier
   'casting-down-the-altars': {
@@ -406,6 +404,8 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Evil',
     theNumbers: {},
   },
+  // an Evil realm's Beast-masters (B-09f, R-103, R-304): a hero of the realm with Druid 1 or more leads more Creature
+  // and Monster companies than his Druid level; with Druid 0 he leads none, as in every realm
   'the-beast-masters-of-an-evil-realm': {
     howItIsUsed: 'always on',
     alignment: 'Evil',
