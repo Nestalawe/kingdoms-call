@@ -58,8 +58,9 @@ export function isTheBattleFoughtByNight(
   );
 }
 
-/** The share of a defending commander's Tactical `level` the battle counts: the row's share, rounded down. */
-const theHalfOf = (level: number): number =>
+/** The share of a defending commander's Tactical `level` the battle counts: the row's share, rounded down. Also read
+ *  when a Curse picks the skill it withers (R-319: Tactical only if it is still his highest after the night). */
+export const theHalfOf = (level: number): number =>
   Math.floor(level * THE_SHARE_OF_THE_ENEMY_COMMANDERS_TACTICAL_BY_NIGHT.value);
 
 /** The Tactical level the defending commander counts in a battle in `prov` attacked by `theAttackersRealm`'s host: his

@@ -55,6 +55,7 @@ import type { TurnContext } from '../turn/context.ts';
 import type { ArmyInABattle, HeroInABattle } from '../army-tables.ts';
 import type { UnitAbilityContext } from './strength.ts';
 import type { BattleGrid, BattleGridOptions } from './lines.ts';
+import { theHalfOf } from './a-battle-fought-by-night.ts';
 import type {
   ACommandMultiplierInTheLadder,
   AModifierOfAUnitInTheLadder,
@@ -135,11 +136,12 @@ export function illusoryTerrainMult(armyType: string) {
 // target and cappable. Battle-magic Curse: pick the commander's best combat-affecting skill to
 // halve. Candidates are Tactical (land battles), Druid (army penalties/creature buffs) and Naval
 // (sea battles).
-export function bestCurseSkill(turnContext: TurnContext, hero: Character) {
-  // 2026-09-09e: Druid was read RAW here while Tactical and Naval were item-boosted, so a commander
-  // whose Druid came from an item had the wrong skill chosen for the Curse. All three now use the
-  // same stack.
-  const tac = effStat(turnContext, hero, 'tactical', 'in a battle'),
+// R-319: a commander the night falls on (`theNightHalvesHisTactical`: an Evil king's Night Attack) has his Tactical
+// weighed at half, so a Curse withers it only if it is still his highest skill.
+export function bestCurseSkill(turnContext: TurnContext, hero: Character, theNightHalvesHisTactical = false) {
+  // Druid, Tactical and Naval are each read through the same stack (items included).
+  const hisTactical = effStat(turnContext, hero, 'tactical', 'in a battle');
+  const tac = theNightHalvesHisTactical ? theHalfOf(hisTactical) : hisTactical,
     dru = effStat(turnContext, hero, 'druid'),
     nav = effStat(turnContext, hero, 'naval');
   if (nav >= tac && nav >= dru && nav > 0) return 'naval';

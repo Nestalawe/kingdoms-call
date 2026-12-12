@@ -61,7 +61,8 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
   def: HeroInABattle,
   theSetUp: WhatTheSetUpOfTheBattleBetweenHeroesHandsOn,
 ) {
-  const { G, narrative, _atkLA, atkArmies, defArmies, isPvPSea, atkCmdrSlain, defCmdrSlain, MISSILE_A } = theSetUp;
+  const { G, narrative, _atkLA, _atkNight, atkArmies, defArmies, isPvPSea, atkCmdrSlain, defCmdrSlain, MISSILE_A } =
+    theSetUp;
   // ════
   // PRE-BATTLE PHASE 1: MAGIC (both sides)
   // ════
@@ -73,6 +74,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
     targets: ArmyInABattle[],
     narr: NarrativeLine[],
     enemyCmdr: HeroInABattle,
+    theNightHalvesTheEnemysTactical: boolean, // R-319: the attacker's spell on a defender struck by night
   ) {
     const tactics = caster.encounterPlan?.tactics ?? [];
     const pick = pickBattleSpell(turnContext, tactics, caster, enemyCmdr, targets);
@@ -124,7 +126,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
       theEnemyCommander: asItsGuardReadsIt(enemyCmdr)
         ? {
             tactical: effStat(turnContext, enemyCmdr, 'tactical', 'in a battle'),
-            theSkillACurseWithers: bestCurseSkill(turnContext, enemyCmdr),
+            theSkillACurseWithers: bestCurseSkill(turnContext, enemyCmdr, theNightHalvesTheEnemysTactical),
           }
         : null,
       atSea: isPvPSea,
@@ -264,8 +266,8 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
         break;
     }
   }
-  if (!atkCmdrSlain) applyPreBattleMagic(atk, defArmies, narrative, def);
-  if (!defCmdrSlain && !_atkLA) applyPreBattleMagic(def, atkArmies, narrative, atk);
+  if (!atkCmdrSlain) applyPreBattleMagic(atk, defArmies, narrative, def, _atkNight);
+  if (!defCmdrSlain && !_atkLA) applyPreBattleMagic(def, atkArmies, narrative, atk, false);
 
   // Army battle spells (primal/special units)
   function applyArmyBattleSpells(
