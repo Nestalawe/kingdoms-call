@@ -800,6 +800,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'the-beast-masters-of-an-evil-realm',
   // B-09i item 4 (R-355): Beast mastery, read by the mastery the battle, the army card and the bots share
   'beast-mastery',
+  // B-09i item 6 (R-357): Beast-friend, read by the beast command Beast-masters shares
+  'beast-friend',
   // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
   // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values

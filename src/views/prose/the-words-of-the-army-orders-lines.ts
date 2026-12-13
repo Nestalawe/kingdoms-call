@@ -12,13 +12,19 @@ import type {
 import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsDescribeArmyNamesIt } from '../../engine/dice-and-army-names.ts';
 import type { ABeastCommandAsALineTellsIt } from '../../engine/world/tables.ts';
+import type { THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS } from '../../engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { strandLabel } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 
+/** The name a line gives each row that lets a leader lead more beasts than his Druid. */
+const THE_NAME_OF_THE_ROW_THAT_LETS_HIM_LEAD_MORE = {
+  'the-beast-masters-of-an-evil-realm': 'Beast-masters',
+  'beast-friend': 'Beast-friend',
+} as const satisfies Record<(typeof THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS)[number], string>;
 /** The words of a commander's beast command: "Aldric can lead only 2 Creature or Monster units (Druid 2)". */
 export function theWordsOfABeastCommand(command: ABeastCommandAsALineTellsIt): string {
   const d = command.druid;
   const most = command.theMost ?? d;
-  return `${command.commanderName} can lead only ${String(most)} Creature or Monster unit${most !== 1 ? 's' : ''} (Druid ${String(d)}${most > d ? `, Beast-masters +${String(most - d)}` : ''})`;
+  return `${command.commanderName} can lead only ${String(most)} Creature or Monster unit${most !== 1 ? 's' : ''} (Druid ${String(d)}${most > d ? `, ${THE_NAME_OF_THE_ROW_THAT_LETS_HIM_LEAD_MORE[command.theRowThatLetsHimLeadMore ?? 'the-beast-masters-of-an-evil-realm']} +${String(most - d)}` : ''})`;
 }
 
 /** The units a line names, each by its name (or its type, if it has none), joined. */

@@ -90,7 +90,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 
 Some rows are read in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only
 `src/content`; their entries have no stage (the registry's unit test lists them): `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
-`theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) `druidMasteryGainOver` (R-355: the battle, the army card, the bots) and `theMostBeastsALeaderLeads` (R-304: the beast
+`theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) `druidMasteryGainOver` (R-355: the battle, the army card, the bots) and `theMostBeastsALeaderLeads` (R-304, R-357: the beast
 command, the order form, the hero card). The portal reads two more rows from `src/content` (B-06bs): the
 Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
 factors, for a realm of its row's alignment. The words that restate a
@@ -244,7 +244,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (37) and not valued yet (20: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (38) and not valued yet (20: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor

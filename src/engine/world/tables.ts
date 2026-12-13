@@ -30,6 +30,7 @@ import {
   druidShortfall,
   strengthLeftByADruidShortfall,
   theMostBeastsALeaderLeads,
+  theRowThatLetsALeaderLeadMoreBeasts,
   theRoomALeadersBeastCommandLeaves,
   unitAsItsRealmSeesIt,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
@@ -296,6 +297,9 @@ export interface ABeastCommandAsALineTellsIt {
   readonly druid: number;
   /** (none in a line written before B-09f: his Druid level) */
   readonly theMost?: number | undefined;
+  /** The row that lets him lead more than his Druid (Beast-masters or Beast-friend), or none (none in a line written
+   *  before B-09i: Beast-masters, the only one then). */
+  readonly theRowThatLetsHimLeadMore?: ReturnType<typeof theRowThatLetsALeaderLeadMoreBeasts> | undefined;
 }
 export function theBeastCommandAsALineTellsIt(
   c: AHeroAsHisSkillIsRead & { readonly name: string },
@@ -303,7 +307,12 @@ export function theBeastCommandAsALineTellsIt(
   theAlignmentOfHisRealm: string | null | undefined,
 ): ABeastCommandAsALineTellsIt {
   const druid = Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0;
-  return { commanderName: c.name, druid, theMost: theMostBeastsALeaderLeads(druid, theAlignmentOfHisRealm) };
+  return {
+    commanderName: c.name,
+    druid,
+    theMost: theMostBeastsALeaderLeads(druid, theAlignmentOfHisRealm),
+    theRowThatLetsHimLeadMore: theRowThatLetsALeaderLeadMoreBeasts(theAlignmentOfHisRealm),
+  };
 }
 /** A commander's Druid as a battle counts it, in its Druid check and his Druid mastery alike: his Druid as every rule
  *  counts it (effStat's level: his training, his items, a Curse spell's halving and a Crown of Command's aura beside

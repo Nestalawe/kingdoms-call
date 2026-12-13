@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 83 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 84 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -26,6 +26,7 @@ import {
 import {
   BEAST_CMD_TYPES,
   getDruidLevel,
+  theDruidAMasteryReads,
 } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
@@ -428,6 +429,19 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
               BEAST_CMD_TYPES.has(a.type) &&
               (hero.skills?.['druid'] ?? 0) > getDruidLevel(a.type),
           ),
+      ).length,
+  },
+  // B-09i, R-357: each hero of the realm who leads more beasts at the turn's end than his Druid (trained, with the
+  // creed's level, R-356), which only Beast-friend allows (only the realms of its alignment count)
+  'beast-friend': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).filter((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)).length >
+            theDruidAMasteryReads(hero.skills?.['druid'] ?? 0, ALIGNMENT_ABILITIES['beast-friend'].alignment),
       ).length,
   },
   // B-09i, R-356: each hero of the realm who, at the turn's end, has trained Druid from the row's least level and leads a

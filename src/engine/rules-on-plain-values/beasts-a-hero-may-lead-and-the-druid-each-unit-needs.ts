@@ -51,15 +51,29 @@ export const BEAST_CMD_TYPES = new Set([...KC_UNIT_CLASS.creature, ...KC_UNIT_CL
 export function countsAgainstBeastCommand(a: AUnitAsItsRealmSeesIt | null | undefined): boolean {
   return !!a && BEAST_CMD_TYPES.has(a.type) && !a.skeletal && !a.temporary && !a.wildHunt && !a.phantom;
 }
-/** The most beasts a leader leads (R-103): his Druid as it counts; a hero of an Evil realm, from Druid 1, the row's
- *  more (Beast-masters, B-09f, R-304); with Druid 0, none in any realm. The row is read here, not through the
- *  registry's runner, since the player portal shares this file and it may import only src/content. */
+/** The rows that let a leader of their alignment lead more beasts than his Druid: Evil's Beast-masters (B-09f, R-304)
+ *  and Druidic's Beast-friend (B-09i, R-357), one rule. */
+export const THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS = [
+  'the-beast-masters-of-an-evil-realm',
+  'beast-friend',
+] as const;
+/** The row that lets a leader of his realm's alignment lead more beasts, or null for none. */
+export function theRowThatLetsALeaderLeadMoreBeasts(
+  hisRealmsAlignment: string | null | undefined,
+): (typeof THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS)[number] | null {
+  return (
+    THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS.find(
+      (slug) => ALIGNMENT_ABILITIES[slug].alignment === hisRealmsAlignment,
+    ) ?? null
+  );
+}
+/** The most beasts a leader leads (R-103): his Druid as it counts; a hero of an Evil or a Druidic realm, from Druid 1,
+ *  its row's more (Beast-masters, R-304; Beast-friend, R-357); with Druid 0, none in any realm. The rows are read here,
+ *  not through the registry's runner, since the player portal shares this file and it may import only src/content. */
 export function theMostBeastsALeaderLeads(hisDruid: number, hisRealmsAlignment: string | null | undefined): number {
-  const theRow = ALIGNMENT_ABILITIES['the-beast-masters-of-an-evil-realm'];
   if (!(hisDruid >= 1)) return 0;
-  return hisRealmsAlignment === theRow.alignment
-    ? hisDruid + theRow.theNumbers.theMoreBeastsAHeroLeads.value
-    : hisDruid;
+  const theRow = theRowThatLetsALeaderLeadMoreBeasts(hisRealmsAlignment);
+  return theRow === null ? hisDruid : hisDruid + ALIGNMENT_ABILITIES[theRow].theNumbers.theMoreBeastsAHeroLeads.value;
 }
 /** The room a leader's beast command leaves (plan P1-11e15): the most beasts he leads (theMostBeastsALeaderLeads), less
  *  the beasts he leads that count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands

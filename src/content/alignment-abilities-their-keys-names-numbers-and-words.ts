@@ -879,6 +879,23 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
+  // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
+  // allows; with Druid 0 he leads none
+  'beast-friend': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theMoreBeastsAHeroLeads: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'Beast-friend: from Druid 1, each hero of yours leads {N} more',
+        inTheIntrosTable: 'Beast-friend: {N} more from Druid 1',
+        inTheReportsSummary: 'Beast-friend: from Druid 1, each hero of yours leads {N} more',
+        inTheJoinForm: 'lead {N} more beasts than their Druid',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {
