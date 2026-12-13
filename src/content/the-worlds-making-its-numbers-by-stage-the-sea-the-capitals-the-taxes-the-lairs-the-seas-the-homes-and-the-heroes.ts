@@ -164,3 +164,11 @@ export const THE_BARROWS = {
   theHexesFromTheUndeadCapital: { theNearest: 1, theFarthest: 2 },
   theirNames: ['Barrow of the Old Kings', 'Howe of the Fallen', 'Grave Mound', 'Barrow of the Nameless'],
 } as const;
+
+/** The graves seeded at the world's making (B-09h, R-350): every humanoid province of a new world holds some, after the
+ *  world is named, in every world. The share of the provinces that hold none, one and two (a die under the first
+ *  gives none, under the first two one, else two), and the quality of each grave's company. */
+export const THE_GRAVES_SEEDED = {
+  theShareThatHoldNoneOneAndTwo: [0.25, 0.5, 0.25],
+  theQualityOfTheirDead: 'Average',
+} as const;
