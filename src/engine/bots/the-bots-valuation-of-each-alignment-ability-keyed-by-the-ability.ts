@@ -178,6 +178,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'beast command and the battle estimate, through effSkillOf; the recruit price, through its rule',
   },
   'beast-friend': THE_TURN_APPLIES_IT,
+  'the-wood-provides': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "botUpkeep (strategy.ts), through the rule's own test",
+  },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

@@ -16,7 +16,11 @@ import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/th
 import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
+import {
+  aCompanyDrawsNoWage,
+  doesTheWoodProvideForACompany,
+  theWageABeastPaysUnderADruid,
+} from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import { hexDistP } from '../world/map-helpers.ts';
@@ -1419,8 +1423,9 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const view = input.view();
   const itsAlignment = input.realm()?.alignment;
   let theHalfGoldsCarried = 0;
-  const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean) => {
-    const theWage = theWageOfACompany(a);
+  const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean, theWoodProvides = false) => {
+    // The Wood Provides (B-09i, R-358): a Druidic host's Creatures in forest or jungle draw the Druid's half
+    const theWage = theWoodProvides ? theWageABeastPaysUnderADruid(theWageOfACompany(a)) : theWageOfACompany(a);
     if (!onItsOwnGround || a._isSkeletal) return theWage;
     const theCut = theWageOfACompanyOnItsRealmsOwnGround(itsAlignment, { theWage, theHalfGoldsCarried });
     theHalfGoldsCarried = theCut.theHalfGoldsCarried;
@@ -1430,9 +1435,10 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi) {
       const onItsOwnGround = view.sight.owned.has(c.location);
+      const theGroundHeStandsOn = view.provinces[c.location]?.terrain;
       (asItsGuardReadsIt(c.armies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
         if (aCompanyDrawsNoWage(a)) return;
-        w += theWageOf(a, onItsOwnGround);
+        w += theWageOf(a, onItsOwnGround, doesTheWoodProvideForACompany(itsAlignment, theGroundHeStandsOn, a.type));
       });
     }
   });

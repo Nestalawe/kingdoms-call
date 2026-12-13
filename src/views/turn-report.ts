@@ -41,6 +41,7 @@ import {
   aCompanyDrawsNoWage,
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   theCompaniesTheHostLeaderSavesOn,
 } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../engine/grand-design.ts';
@@ -1288,6 +1289,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
         if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWageR.add(a);
       });
+    // THE WOOD PROVIDES (B-09i, R-358, report mirror): one half at most (R-359)
+    const theGroundHeStandsOn = view.provinces[ch.location]?.terrain;
+    (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
+      if (doesTheWoodProvideForACompany(player.alignment, theGroundHeStandsOn, a.type)) _druidHalfWageR.add(a);
+    });
   }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
   // SHIELD OF THE REALM (B-09b, report mirror): the companies standing in a province the realm owns, led or not (its
   // garrisons, and each hero's companies where he stands on its land), pay the cut its alignment gives, the half golds

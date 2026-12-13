@@ -11,6 +11,7 @@ import {
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,
   aHerosWageAfterTheCutsAndTheCeilings,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
   aSkillAtThisLevelIsPractisedNoFurther,
   aWageAfterEachCut,
@@ -114,6 +115,8 @@ interface ACutTheReportGives {
 }
 /** A province's part of the report's order data, as the ledger reads it too. */
 interface AProvincesOrderDataAsTheLedgerReadsIt extends AProvincesOrderData {
+  /** Its ground (B-09i: The Wood Provides halves a Druidic host's Creatures there in forest or jungle). */
+  readonly terrain?: string | null | undefined;
   readonly availableHeroes?: readonly AHeroForHire[] | null | undefined;
   readonly armyTypes?:
     readonly { readonly type?: string | undefined; readonly cost?: number | null | undefined }[] | null | undefined;
@@ -581,7 +584,11 @@ export function theTreasuryLedgerOnTheseOrders(
           const standsOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
           // (one company's: each draws on the upkeep discoveries' room in turn)
           const theWageOf = (type: string, joinsTheColumn: boolean) => {
-            const halved = joinsTheColumn && hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(type);
+            // (The Wood Provides, R-358: a Druidic host's Creatures in forest or jungle, the same half once: R-359)
+            const halved =
+              joinsTheColumn &&
+              ((hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(type)) ||
+                doesTheWoodProvideForACompany(k.alignment, pd?.terrain, type));
             const raw = thePriceOfACompanyOfAType(type, P.unitCost ?? {});
             let w: number;
             if (upkeepCuts) {

@@ -896,6 +896,15 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Druidic realm's The Wood Provides (B-09i, R-358, R-359): the Creature companies (never a Monster) of a host of the
+  // realm standing in a forest or jungle province as the turn ends draw the Druid's half wage, never a second half;
+  // a garrison is no host. Asked on plain values (doesTheWoodProvideForACompany) by Early Winter, the report, the army
+  // card, the ledger and the bots' upkeep
+  'the-wood-provides': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {},
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

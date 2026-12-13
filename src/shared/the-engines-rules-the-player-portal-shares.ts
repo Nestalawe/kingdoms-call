@@ -146,6 +146,7 @@ export {
 export {
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   aSkillAtThisLevelIsPractisedNoFurther,
   isAHeroAQuickLearnerByHisRaceAndHisRealms,
   theChanceAHeroPractisingAloneRaisesHisSkill,

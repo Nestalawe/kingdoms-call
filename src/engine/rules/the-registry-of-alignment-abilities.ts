@@ -281,6 +281,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
   'beast-friend': {},
+  // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
+  'the-wood-provides': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage

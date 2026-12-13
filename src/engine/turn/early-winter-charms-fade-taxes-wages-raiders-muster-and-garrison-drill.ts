@@ -11,6 +11,7 @@ import {
   aCompanyDrawsNoWage,
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   theCompaniesTheHostLeaderSavesOn,
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../grand-design.ts';
@@ -461,6 +462,12 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         (ch.armies ?? []).forEach((a) => {
           if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWage.add(a);
         });
+      // THE WOOD PROVIDES (B-09i, R-358): a Druidic host's Creatures in forest or jungle; one half at most (R-359): the
+      // Set holds each company once, whichever halves it
+      const theGroundHeStandsOn = provincesOrNone()[ch.location]?.terrain;
+      (ch.armies ?? []).forEach((a) => {
+        if (doesTheWoodProvideForACompany(p.alignment, theGroundHeStandsOn, a.type)) _druidHalfWage.add(a);
+      });
     }); // + GRAND DESIGN Druidic
     // SHIELD OF THE REALM (B-09b) — every company standing in a province its realm owns, led by a hero there or not
     // (the garrisons above, and each hero's companies where he stands on its land), draws the cut its realm's alignment

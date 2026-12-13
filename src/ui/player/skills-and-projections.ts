@@ -10,6 +10,7 @@ import {
   TAMED_FLYER_TYPES_D,
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   druidALeaderBringsToAUnit,
   druidLevelALeaderNeeds,
   druidLevelTheMasteryCounts,
@@ -357,6 +358,9 @@ export function theArmyCardsFiguresOfAColumn(
     c.locationId != null &&
     (report.ownedProvinces ?? []).some((p) => p.id === c.locationId);
   let theHalfGoldsCarried = 0;
+  // the ground he stands on, as the report's order data gives it (The Wood Provides)
+  const theGroundHeStandsOn =
+    c.locationId != null ? report.provinceOrderData?.[String(c.locationId)]?.terrain : undefined;
   // Druid requirement, waivers and shortfall: ONE rule, druidNeedP (the engine's, with the portal's level).
   let totalStr = 0,
     totalCost = 0,
@@ -417,8 +421,12 @@ export function theArmyCardsFiguresOfAColumn(
     const bs = _str.strength;
     totalStr += bs;
     const wage = a.cost ?? 2;
+    // (The Wood Provides, R-358: a Druidic host's Creatures in forest or jungle draw the same half, once: R-359)
     const theWageUnderHim =
-      hisBeastsPayHalfWages && !a.temporary && !a.wildHunt && aCompanyIsABeastADruidHalves(a.type)
+      !a.temporary &&
+      !a.wildHunt &&
+      ((hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(a.type)) ||
+        doesTheWoodProvideForACompany(kingdom.alignment, theGroundHeStandsOn, a.type))
         ? theWageABeastPaysUnderADruid(wage)
         : wage;
     if (heStandsOnItsOwnGround && !a.temporary && !a.wildHunt && !a.skeletal) {

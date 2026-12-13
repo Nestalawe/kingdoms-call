@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 84 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 85 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -23,6 +23,7 @@ import {
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { doesTheWoodProvideForACompany } from '../../src/engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
   BEAST_CMD_TYPES,
   getDruidLevel,
@@ -48,6 +49,8 @@ interface AHero {
   readonly armies?: readonly ACompany[];
   /** The vow he holds (B-09b), as the save holds it. */
   readonly vow?: string;
+  /** The province he stands in, by its id (B-09i: The Wood Provides). */
+  readonly location?: number;
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
@@ -58,6 +61,8 @@ export interface TheWorldAsTheCountReadsIt {
     /** By id (a province's place in the list is its id). */
     readonly provinces?: readonly {
       readonly owner?: number | null;
+      /** Its ground (B-09i: The Wood Provides). */
+      readonly terrain?: string;
       readonly battleGraves?: readonly unknown[];
       readonly features?: readonly ({ readonly barrow?: boolean } | null)[];
       readonly garrisonArmies?: readonly { readonly _isSkeletal?: boolean }[];
@@ -442,6 +447,26 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
           hero.alive === true &&
           (hero.armies ?? []).filter((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)).length >
             theDruidAMasteryReads(hero.skills?.['druid'] ?? 0, ALIGNMENT_ABILITIES['beast-friend'].alignment),
+      ).length,
+  },
+  // B-09i, R-358: each hero of the realm who, at the turn's end, stands in forest or jungle leading a Creature company
+  // the rule halves (only the realms of its alignment count)
+  'the-wood-provides': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).some(
+            (a) =>
+              a.type !== undefined &&
+              doesTheWoodProvideForACompany(
+                ALIGNMENT_ABILITIES['the-wood-provides'].alignment,
+                turn.after.world?.provinces?.[hero.location ?? -1]?.terrain,
+                a.type,
+              ),
+          ),
       ).length,
   },
   // B-09i, R-356: each hero of the realm who, at the turn's end, has trained Druid from the row's least level and leads a

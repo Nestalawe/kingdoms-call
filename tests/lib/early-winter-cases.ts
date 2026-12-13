@@ -887,6 +887,46 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
+    name: "The Wood Provides (B-09i, R-358): a Druidic host's Creatures in forest pay half; its Monsters, its host on plains and its garrison pay in full",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Druidic';
+      b.X.terrain = 'forest';
+      // the king's host in the forest: Great Bears (a Creature) 2g of 4, Cave Trolls (a Monster, 4g) and Men-at-Arms (3g)
+      // in full; the plains' and the garrison's Great Bears 4g each: 17g of armies
+      king(b, [unit('Bears', 'Great Bears'), unit('Trolls', 'Cave Trolls'), unit('Men', 'Men-at-Arms')]);
+      // a hero's Great Bears on plains beside it, in full
+      const plains = ring1(b, 0);
+      plains.terrain = 'plain';
+      b.own(plains, 2);
+      paid(b, 1, [unit('Plains Bears', 'Great Bears')], { at: plains });
+      // Great Bears in the forest's garrison, no host: in full
+      b.X.garrisonArmies = [unit('Garrison Bears', 'Great Bears')];
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 40), owes(n, 18, 17, 1), pays(n, 18, 22)] } };
+    },
+  },
+  {
+    name: "The Wood Provides beside Druid 6 (B-09i, R-359): a Druidic host's Creatures in forest under a Druid 6 leader pay half, never a quarter",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Druidic';
+      b.X.terrain = 'forest';
+      // trained Druid 5 counts 6 in a Druidic realm (R-356): his Great Bears pay half (2g of 4), once
+      paid(b, 0, [unit('Bears', 'Great Bears')], { king: true, skills: { druid: 5 } });
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 40), owes(n, 2, 2, 0), pays(n, 2, 38)] } };
+    },
+  },
+  {
     name: "Shield of the Realm (B-09b): a Good realm's companies in a province it holds pay half, the halves carried, led or not; its host in another realm's province pays in full",
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
