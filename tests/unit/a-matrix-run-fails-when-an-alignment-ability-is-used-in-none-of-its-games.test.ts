@@ -119,14 +119,11 @@ describe('the ability check', () => {
     ]);
   });
 
-  test('an ability counted by no use, or unused, and not on the list, fails', () => {
+  test('an ability unused, and not on the list, fails', () => {
     const shorter = Object.fromEntries(
-      Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(
-        ([k]) => k !== 'home-of-the-wild' && k !== 'the-neutral-mercenary-discount',
-      ),
+      Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(([k]) => k !== 'the-neutral-mercenary-discount'),
     );
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)], shorter)).toEqual([
-      'home of the wild (of the Druidic realms) is counted by no use (not countable yet), and is not on the stand-in list',
       'the neutral mercenary discount (of the Neutral realms) was used in none of the 1 games (of all 1, bot and scripted) its realms played',
     ]);
   });
@@ -157,17 +154,16 @@ describe('the ability check', () => {
 });
 
 describe("the check's list", () => {
-  test('its stand-ins and "cannot act" only shrink: no more than their four (two by the answer of 28 November, two a tooling choice; B-09f took the Evil waiver, B-09i the Druidic one)', () => {
+  test('its stand-ins and "cannot act" only shrink: no more than their three (two by the answer of 28 November, one a tooling choice; B-09f took the Evil waiver, B-09i the Druidic one and the home of the wild)', () => {
     // by the maintainers' answer (BOT-S3, A13): the mercenary discount's scenario and the Undead zeal (the set-up
-    // abilities need no entry); by the run's tooling choice, put to a maintainer: the three with no scenario yet
-    const THE_FOUR = [
+    // abilities need no entry); by the run's tooling choice, put to a maintainer: the one with no scenario yet
+    const THE_THREE = [
       'the-neutral-mercenary-discount',
       'zeal-of-an-undead-realm',
       'the-risen-dead-follow-only-the-undead',
-      'home-of-the-wild',
     ];
     const extra = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW)
-      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_FOUR.includes(k))
+      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_THREE.includes(k))
       .map(([k]) => k);
     expect(extra, `entries added to the list: ${extra.join(', ')}`).toEqual([]);
   });
@@ -260,9 +256,6 @@ describe("the check's list", () => {
     const lines = whatIsNotMeasuredYet();
     expect(lines).toHaveLength(Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).length);
     expect(lines[0]).toBe(
-      "home of the wild: no scenario yet, until the strength ladder's units line names its side, and the count reads it there (KD-533)",
-    );
-    expect(lines).toContain(
       'the neutral mercenary discount: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
     );
     expect(lines).toContain(

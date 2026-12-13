@@ -26,7 +26,6 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
-  A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR,
@@ -90,7 +89,6 @@ import type {
   TheSituationAHerosSkillIsReadIn,
   TheStagesOfEachHookPoint,
   TheTendingASwornHerosVowGivesHisProvince,
-  AUnitAsTheWildWeighsIt,
   TheTaxOfAProvinceOnConsecratedGround,
   TheReturnARealmsAlignmentGivesItsFallen,
   AVictoryAsTheVictorsChoiceWeighsIt,
@@ -298,8 +296,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   'home-of-the-wild': {
     strength: {
-      "a realm's alignment strengthens a unit in the wild":
-        A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD['home-of-the-wild'],
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['home-of-the-wild'],
     },
   },
   'the-neutral-mercenary-discount': {
@@ -491,7 +489,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     // the skeletal companies' of a led host (R-325)
     "a realm's alignment strengthens a company its commander leads": ['the-dead-fear-nothing'],
-    "a realm's alignment strengthens a side's whole force": ['savage-fury', 'dominion-of-the-pits'],
+    "a realm's alignment strengthens a side's whole force": ['savage-fury', 'dominion-of-the-pits', 'home-of-the-wild'],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [
@@ -502,7 +500,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment smites its foe": ['smite-the-unholy', 'a-divine-realms-hosts-on-crusade'],
-    "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
   },
   fate: {
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
@@ -835,23 +832,6 @@ export function theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment: stri
     return theReach == null ? [] : [theReach];
   });
   return theReaches.length === 0 ? null : Math.max(...theReaches);
-}
-
-/** The runner of "strength: a realm's alignment strengthens a unit in the wild" (armStr, after the unit's abilities):
- *  the factor of the abilities the realm's alignment or its commander's own holds (either), or null (no step then). */
-export function theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(
-  theRealmsAlignment: string | null | undefined,
-  theCommandersAlignment: string | null | undefined,
-  facts: AUnitAsTheWildWeighsIt,
-): number | null {
-  const theStage = "a realm's alignment strengthens a unit in the wild";
-  const fs = theFactorsOf(
-    STRENGTH[theStage].filter(
-      (slug) => ROWS[slug].alignment === theRealmsAlignment || ROWS[slug].alignment === theCommandersAlignment,
-    ),
-    (slug) => ENTRIES[slug].strength?.[theStage]?.(facts),
-  );
-  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 
 /** The runner of "orderOutcome: a realm's alignment cuts a mercenary band's price" (resolveRecruitArmiesOrder, and the

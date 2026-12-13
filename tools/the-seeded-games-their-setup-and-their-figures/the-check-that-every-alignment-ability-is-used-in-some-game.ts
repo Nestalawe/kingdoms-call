@@ -25,7 +25,7 @@ import {
   THE_ABILITY_KEYS,
   theBaseOfAnAbilitysFigure,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** The named scenarios a stand-in names (tests/balance/scenarios/), each a required one. */
 export type AStandInsScenario = 'a-neutral-realm-hires-a-mercenary-band-at-its-discount';
@@ -87,12 +87,6 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     scenario: 'no scenario yet',
     row: 'KD-529',
     until: 'the count reads its use from its act, not the risen dead the heroes lead',
-  },
-  'home-of-the-wild': {
-    why: 'a stand-in',
-    scenario: 'no scenario yet',
-    row: 'KD-533',
-    until: "the strength ladder's units line names its side, and the count reads it there",
   },
   'an-undead-hero-is-undead-in-personal-combat': {
     why: 'shown by its scenario',
@@ -241,7 +235,7 @@ export function theAbilitiesTheGamesFailOn(
       return used ? [`${named(key)} is listed as "cannot act", but was used ${inGames}: it leaves the list`] : [];
     }
     if (entry) return used ? [`${named(key)} was used ${inGames}: it leaves the stand-in list (${entry.row})`] : [];
-    const how = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by;
+    const how = howAnAbilitysUseIsCounted(key).by;
     if (how === 'a stand-in from the state' || how === 'not countable yet')
       return [`${named(key)} is counted by no use (${how}), and is not on the stand-in list`];
     return used ? [] : [`${named(key)} was used in none of the ${String(played)} games ${ofAll} its realms played`];

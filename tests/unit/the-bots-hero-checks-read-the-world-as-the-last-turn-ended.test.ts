@@ -508,19 +508,19 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     expect(led(), 'the companion fallen: weaker').toBeLessThan(ledBeside);
   });
 
-  test("a commander's Druid waivers are his own realm's, not the first realm's", () => {
+  test("a commander's Druid need is his beasts' own whatever his realm (R-351: no creed's waiver)", () => {
     const { b } = stage();
     const G = b.state();
     b.must(G.players[0], 'realm 0').alignment = 'Good';
     const theirs = b.must(G.players[1], 'realm 1');
     theirs.alignment = 'Druidic';
-    // a Druid-0 commander of realm 1, of no creed of his own, leading Great Bears (a Creature: a Druidic realm's waiver)
+    // a Druid-0 commander of realm 1, of no creed of his own, leading Great Bears (a Creature: no waiver since B-09i)
     const commander = b.hero({ player: 1, at: b.X });
     const bears = [{ type: 'Great Bears', race: 'Primal', quality: 'Average' }];
     const led = () => botEffForce(theInputAComputerRealmPlansFrom(G, 1), commander, bears, 1);
     const asADruidicRealms = led();
     theirs.alignment = 'Good';
-    expect(led(), 'his realm Good: the Bears at a shortfall').toBeLessThan(asADruidicRealms);
+    expect(led(), 'his realm Good: the Bears at the same shortfall as under a Druidic realm').toBe(asADruidicRealms);
   });
 
   test('a wanderer: his best skill where it sees him, his whole sheet beside a hero of its own (B-17bx)', () => {

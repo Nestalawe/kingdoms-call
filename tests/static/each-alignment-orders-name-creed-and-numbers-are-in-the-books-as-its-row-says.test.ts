@@ -594,7 +594,7 @@ test("the abilities' numbers are the ones the books state today", () => {
       theCompaniesMercyTakesABattle: 1,
       theGoldOfAParole: 3,
     },
-    'home-of-the-wild': { theStrengthOfACreature: 1.5 },
+    'home-of-the-wild': { theStrengthInForestAndJungle: 1.5 },
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },

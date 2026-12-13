@@ -3,8 +3,8 @@
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
-// from the world after the turn; the set-up, once a realm at the world's making. The home of the wild, whose line names
-// no side, is the key not countable yet. The count over the matrix's 60 games is in the pull request.
+// from the world after the turn; the set-up, once a realm at the world's making. No key is not countable yet (the home
+// of the wild's lines name its side since B-09i). The count over the matrix's 60 games is in the pull request.
 // What a played turn hands the count (every-realm.ts's theTurnAsTheCountReadsIt) is read as the count reads it.
 // Level 1 (unit): pure functions on made-up turns; no game is played.
 import { describe, expect, test } from 'vitest';
@@ -85,9 +85,9 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and one is a stand-in: 79 of the 81 keys count a use', () => {
+  test('none is not countable yet and one is a stand-in: 80 of the 81 keys count a use', () => {
     expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(81);
-    expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
+    expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
   test("where each line rule reads its realm: each kind's place, as the engine names the realm in it", () => {
@@ -139,6 +139,11 @@ describe('the map', () => {
         "the attacker's host fights in its dominion of the pits: its first target",
         "a side's host fights in its dominion of the pits: each realm it names",
         "a realm's garrison fights in its dominion of the pits: each realm it names but its actor",
+      ],
+      'home-of-the-wild': [
+        "the attacker's host fights in its home of the wild: its first target",
+        "a side's host fights in its home of the wild: each realm it names",
+        "a realm's garrison fights in its home of the wild: each realm it names but its actor",
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
       'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],

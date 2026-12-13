@@ -93,8 +93,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
   ability's own effect; one is a typed stand-in (what the world holds where the ability could act: the risen dead
   held), not a use. Only a realm of the ability's alignment counts (an Undead hero in a
-  duel: his own). It reads kinds, facts and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
-  strength line names no side: KD-533). The counts ride on each game's result (`abilityUses`);
+  duel: his own). It reads kinds, facts and state, never words (BOT-S6). None is "not countable yet" today (a kind
+  kept for an ability whose use no line shows). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
 - **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
   realm's figures a game, summed by its alignment and by its race, as slices the noise rule judges.
@@ -200,7 +200,7 @@ own starting `bots: `:
   summed over his schools, but no more than his phases padded or left empty (the casts he could really have made);
   and beside it that room alone (`bots: room under the cast limits`);
 - from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), a stand-in's figure under
-  `bots: an ability's stand-in: `, and nothing for the one not countable yet.
+  `bots: an ability's stand-in: `, and nothing for one not countable yet.
 
 Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
 the slice (the gold's: their turns). An ability counts only for the realms of its alignment. Every base is in every
@@ -227,12 +227,12 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
-for the stand-in from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
+for the stand-in from the state), or "cannot act" (an Undead realm's zeal, 0%:
 the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
 discoveries add none, R-213). One of these seen used in a game
-fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their four
-entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
-mercenary discount and the zeal), two ("no scenario yet") by the run's tooling choice, a question for a maintainer.
+fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their three
+entries: two by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
+mercenary discount and the zeal), one ("no scenario yet") by the run's tooling choice, a question for a maintainer.
 A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails.
 **"Shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
 games, with its required scenario, held to the same; it passes whether or not the games show it, names no row, and

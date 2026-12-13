@@ -781,23 +781,22 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Druidic realm's Home of the Wild: its Creature units fight at a factor in forest and jungle, each rounded; a
-  // Druidic commander brings it to any realm's Creatures he leads (P1-19au2; R-193)
+  // a Druidic realm's Home of the Wild (B-09i, R-352): its whole force, every company, fights at a factor in a forest
+  // or jungle province, attacking or defending, a garrison with no hero too, among the side's force-wide factors
+  // (R-258); a Druidic hero serving another realm brings nothing
   'home-of-the-wild': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
     theNumbers: {
-      theStrengthOfACreature: {
+      theStrengthInForestAndJungle: {
         value: 1.5,
         writtenAs: 'as a multiplier',
         inItsCreedsSection:
-          'Home of the Wild: in forest and jungle your Creature armies fight at {N}, and so do the Creatures a Druidic hero leads in any realm',
-        inTheIntrosTable:
-          'Creatures fight {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+          'Home of the Wild: in a forest or jungle province every company of yours fights at {N}, attacking or defending, a garrison with no hero too',
+        inTheIntrosTable: 'every company fights {N} in forest and jungle',
         inTheReportsSummary:
-          'your Creature armies fight at {N} strength, and so do the Creatures a Druidic hero leads in any realm',
-        inTheJoinForm:
-          'Creature armies fight at {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+          'in a forest or jungle province every company of yours fights at {N} strength, attacking or defending, a garrison with no hero too',
+        inTheJoinForm: 'Every company of yours fights at {N} in forest and jungle',
       },
     },
   },

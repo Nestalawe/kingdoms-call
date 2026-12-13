@@ -1619,7 +1619,8 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 // itself is a roll and is left out, as before; an Undead host's skeletal companies are weighed each in its row (the dead
 // fear nothing, B-09g). Each factor is the rule's, asked of the realm's alignment (P1-19bb8): Savage Fury's (B-09f: ×1.5
 // attacking, ×1.25 defending its own province, multiplied; a garrison too), and Shield of the Realm's (its row) where
-// both battles give it: to the realm defending a province it owns, a garrison too.
+// both battles give it: to the realm defending a province it owns, a garrison too. Home of the Wild (B-09i, R-352) is
+// asked by the same runner, handed the battle's ground: a Druidic force's ×1.5 in forest and jungle.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
   input: TheInputAComputerRealmPlansFrom,
@@ -1627,6 +1628,7 @@ export function botFervourMult(
   armies: readonly (AUnitAsTheEstimatesWeighIt | null | undefined)[],
   defendingItsOwnProvince: boolean | null | undefined,
   theRealm: number | null | undefined = c?.player,
+  terrain?: string | null,
 ) {
   let m = 1;
   // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
@@ -1637,8 +1639,8 @@ export function botFervourMult(
       {
         isItAttacking: !defendingItsOwnProvince,
         theForce: armies.flatMap((a) => (a ? [a] : [])),
-        // no province: the bots don't weigh Dominion of the Pits yet
-        theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+        // the ground only: the bots don't weigh Dominion of the Pits yet
+        theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
       },
     ))
       m *= s.theFactor;
@@ -1770,7 +1772,7 @@ export function botBattleForce(
       : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm) *
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain) *
     theAllysGround *
     theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights)
   );

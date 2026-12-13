@@ -2,8 +2,8 @@
 // src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts holds every row of
 // ALIGNMENT_ABILITIES and no other, in the rows' order. The compiler refuses a missing key too (`satisfies
 // Record<AlignmentAbilitySlug, …>`); this test also turns red when a key is left out or added. Each entry asked of a
-// rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 9 asked of
-// a runner, 17 chosen by a pass of the plan, 35 with nothing to choose, 20 not valued yet.
+// rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 10 asked of
+// a runner, 17 chosen by a pass of the plan, 35 with nothing to choose, 19 not valued yet.
 //
 // Level 1 (unit): the table and the registry read directly. Not lower: a static test reads the text, not which
 // function an entry holds.
@@ -34,6 +34,7 @@ describe("the bots' valuation of each alignment ability", () => {
   test("each entry asked of a rule's runner names the registry's runner for its ability", () => {
     const theRunners: Record<string, unknown> = {
       'savage-fury': theStrengthsARealmsAlignmentGivesASidesWholeForce,
+      'home-of-the-wild': theStrengthsARealmsAlignmentGivesASidesWholeForce,
       'the-dead-fear-nothing': theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
       'shield-of-the-realm': theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
       'neutral-scholars': whatARealmsAlignmentAddsToResearch,
@@ -58,10 +59,10 @@ describe("the bots' valuation of each alignment ability", () => {
     const theCounts: Record<string, number> = {};
     for (const entry of Object.values(TABLE)) theCounts[entry.how] = (theCounts[entry.how] ?? 0) + 1;
     expect(theCounts).toEqual({
-      "asked of the rule's runner, weighed by its kind": 9,
+      "asked of the rule's runner, weighed by its kind": 10,
       'chosen by a pass of the plan': 17,
       'nothing to choose': 35,
-      'not valued yet': 20,
+      'not valued yet': 19,
     });
   });
 });

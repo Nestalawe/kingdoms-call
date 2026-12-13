@@ -518,9 +518,14 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     const theRealm = fact.theVictorsSide === 'the attacker' ? line.targets[0] : line.targets[1];
     return theRealm == null ? [] : [theRealm];
   }),
+  // B-09i (R-352): a Druidic side's whole force in forest or jungle, its lines as Dominion of the Pits'
   'home-of-the-wild': {
-    by: 'not countable yet',
-    why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights in its home of the wild", realm: 'its first target' },
+      { kind: "a side's host fights in its home of the wild", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights in its home of the wild", realm: 'each realm it names but its actor' },
+    ],
   },
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
@@ -840,6 +845,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
+/** How a key's use is counted, as any of the kinds (the map's own type narrows to the kinds it holds today: none is
+ *  "not countable yet" since B-09i, but the kind stays for an ability whose use no line shows). */
+export function howAnAbilitysUseIsCounted(key: AlignmentAbilitySlug): HowAnAbilitysUseIsCounted {
+  return HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key];
+}
+
 /** Each key's uses in a game, by realm. */
 export type TheUsesOfEachAlignmentAbility = Map<AlignmentAbilitySlug, Record<number, number>>;
 
@@ -943,7 +954,7 @@ const theHeroALinesFactNames = (line: ALineAsTheCountReadsIt): string | undefine
 /** Counts one turn's uses of every ability, by realm (a stand-in's figure too). */
 export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlignmentAbility): void {
   for (const key of THE_KEYS) {
-    const rule: HowAnAbilitysUseIsCounted = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key];
+    const rule = howAnAbilitysUseIsCounted(key);
     const ofTheAlignment = (realm: number) =>
       turn.before.players[realm]?.alignment === ALIGNMENT_ABILITIES[key].alignment;
     switch (rule.by) {
@@ -989,7 +1000,7 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
 
 /** The keys not countable yet. */
 export const THE_KEYS_NOT_COUNTABLE_YET = THE_KEYS.filter(
-  (key) => HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by === 'not countable yet',
+  (key) => howAnAbilitysUseIsCounted(key).by === 'not countable yet',
 );
 
 /** The keys counted by a stand-in from the state: not a use (B-17e treats them as not used). */

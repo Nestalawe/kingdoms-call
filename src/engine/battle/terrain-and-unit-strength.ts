@@ -9,7 +9,6 @@ import {
   KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD,
   KC_THE_WONDERS_FIGURES_IN_A_BATTLE,
 } from '../../content/kingdoms-call-data.ts';
-import { theFactorARealmsAlignmentStrengthensAUnitInTheWildBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { battleGrid } from './lines.ts';
 import {
   AERIAL_TYPES,
@@ -548,17 +547,8 @@ export function armStr(
     str = Math.round(str * abilityM);
     if (_tr) _tr.push({ reason: { kind: "the unit's ability", unitType: army.type, multiplier: abilityM } });
   }
-  // DRUIDIC — Home of the Wild: Creature armies of a Druidic realm fight ×1.5 in forest and
-  // jungle (the long-advertised bonus, previously described but never implemented); a Druidic commander brings it too
-  // (its runner, the alignment abilities' registry's, P1-19au2: one rounded step).
-  const _homeOfTheWild = theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(playerAlignment, heroChar?.alignment, {
-    theUnitType: army.type,
-    theTerrain: terrain,
-  });
-  if (_homeOfTheWild !== null) {
-    str = Math.round(str * _homeOfTheWild);
-    if (_tr) _tr.push({ reason: { kind: 'the home of the wild' } });
-  }
+  // (DRUIDIC — Home of the Wild is a factor of a Druidic realm's whole force in forest and jungle since B-09i, R-352:
+  // each battle's force-wide factors, not a step here.)
   // ── LIVE TITLE PERK ── Grand Marshal (land) / Sea Lord (at sea): the title-holder's armies
   // +5%.
   if (heroChar) {

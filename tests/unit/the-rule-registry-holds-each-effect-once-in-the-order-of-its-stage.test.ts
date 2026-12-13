@@ -40,7 +40,7 @@
 // (B-09g, R-325); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
-// Creature in forest or jungle (the realm's or the commander's creed; the Reign of Fear went in B-09f, the Deathless
+// Druidic realm's whole force in forest or jungle (B-09i, R-352; the Reign of Fear went in B-09f, the Deathless
 // March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
 // its runners of the prices and the scholars give what the
 // engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
@@ -155,7 +155,6 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
-  theFactorARealmsAlignmentStrengthensAUnitInTheWildBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
   whatARealmsAlignmentAddsToResearch,
@@ -1025,20 +1024,22 @@ test("the runners of the other battle factors give each creed what the engine's 
     // Shield of the Realm (B-09b; Righteous Defence's ×1.1 before it): a Good realm's defenders of its own province
     // fight at ×1.5
     expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.5 : null);
-    // Home of the Wild: `(realm === 'Druidic' || commander === 'Druidic') && forest or jungle && a Creature`, then ×1.5
-    for (const b of creeds)
-      for (const theTerrain of ['forest', 'jungle', 'plain', null])
-        for (const theUnitType of ['Forest Ents', 'Cave Trolls'])
-          expect(
-            theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(a, b, { theUnitType, theTerrain }),
-            `${said}, ${String(b)}, ${String(theTerrain)}, ${theUnitType}`,
-          ).toBe(
-            (a === 'Druidic' || b === 'Druidic') &&
-              (theTerrain === 'forest' || theTerrain === 'jungle') &&
-              theUnitType === 'Forest Ents'
-              ? 1.5
-              : null,
-          );
+    // Home of the Wild (B-09i, R-352): a Druidic realm's whole force, any company, attacking or defending, ×1.5 in a
+    // forest or jungle province
+    for (const terrain of ['forest', 'jungle', 'plain', null])
+      for (const isItAttacking of [true, false])
+        expect(
+          theStrengthsARealmsAlignmentGivesASidesWholeForce(a, {
+            isItAttacking,
+            theForce: [{ type: 'Yeoman Longbows' }],
+            theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+          }),
+          `${said}, ${String(terrain)}`,
+        ).toEqual(
+          a === 'Druidic' && (terrain === 'forest' || terrain === 'jungle')
+            ? [{ theAbility: 'home-of-the-wild', theFactor: 1.5 }]
+            : [],
+        );
   }
 });
 

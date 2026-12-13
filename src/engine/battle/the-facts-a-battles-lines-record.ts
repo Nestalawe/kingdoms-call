@@ -29,6 +29,7 @@ import type { AValueInALinesWords } from '../personal-combat/the-facts-a-persona
 import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 import type { WhereACompanyThatLeavesNoGraveReturns } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import type { AnAbilityAsTheLadderNamesIt, WhyAShotGlancesOffAUnit } from '../rules/the-registry-of-content-effects.ts';
+import type { AnAbilityThatStrengthensASidesWholeForce } from '../rules/the-registry-of-alignment-abilities.ts';
 import type { UnitAbilitySlug } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
@@ -199,7 +200,6 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: 'phantasmal armies'; readonly multiplier: number }
   | { readonly kind: "the commander's magic items" }
   | { readonly kind: "the unit's ability"; readonly unitType: string; readonly multiplier: number }
-  | { readonly kind: 'the home of the wild' }
   | { readonly kind: "the commander's druid mastery"; readonly multiplier: number }
   | { readonly kind: "a naturalist's or beastmaster's title" }
   | { readonly kind: "a cavalier's title" }
@@ -245,12 +245,52 @@ export type AForceWideModifierInTheLadder =
   | 'a-just-war'
   | 'savage-fury'
   | 'dominion-of-the-pits'
+  | 'home-of-the-wild'
   | 'smite-the-unholy'
   | 'a-crusade'
   | 'defenders-position'
   | 'home'
   | 'duel-morale'
   | 'sanctuary-wards';
+
+/** The line each ability that strengthens a side's whole force is told with: in the battle between heroes (a side's
+ *  host), and in the battle against a province's defenders (the attacker's host, or a realm's garrison with no hero). */
+export const THE_LINE_OF_A_SIDES_WHOLE_FORCE_FACTOR: Readonly<
+  Record<
+    AnAbilityThatStrengthensASidesWholeForce,
+    | "a side's monsters are driven to savage fury"
+    | "a side's host fights in its dominion of the pits"
+    | "a side's host fights in its home of the wild"
+  >
+> = {
+  'savage-fury': "a side's monsters are driven to savage fury",
+  'dominion-of-the-pits': "a side's host fights in its dominion of the pits",
+  'home-of-the-wild': "a side's host fights in its home of the wild",
+};
+export const THE_LINE_OF_AN_ATTACKERS_WHOLE_FORCE_FACTOR: Readonly<
+  Record<
+    AnAbilityThatStrengthensASidesWholeForce,
+    | "the attacker's monsters are driven to savage fury"
+    | "the attacker's host fights in its dominion of the pits"
+    | "the attacker's host fights in its home of the wild"
+  >
+> = {
+  'savage-fury': "the attacker's monsters are driven to savage fury",
+  'dominion-of-the-pits': "the attacker's host fights in its dominion of the pits",
+  'home-of-the-wild': "the attacker's host fights in its home of the wild",
+};
+export const THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR: Readonly<
+  Record<
+    AnAbilityThatStrengthensASidesWholeForce,
+    | "a realm's garrison's monsters are driven to savage fury"
+    | "a realm's garrison fights in its dominion of the pits"
+    | "a realm's garrison fights in its home of the wild"
+  >
+> = {
+  'savage-fury': "a realm's garrison's monsters are driven to savage fury",
+  'dominion-of-the-pits': "a realm's garrison fights in its dominion of the pits",
+  'home-of-the-wild': "a realm's garrison fights in its home of the wild",
+};
 
 /** A multiplier of the whole force that moved it, and why. */
 export interface AForceWideModifierOfASide {
@@ -797,6 +837,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
   /** Dominion of the Pits (B-09f): an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
   | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
+  /** Home of the Wild (B-09i, R-352): a Druidic realm's host in a forest or jungle province, attacking or defending. */
+  | { kind: "a side's host fights in its home of the wild"; sideName: ASideOfABattle; theFactor: number }
   /** The dead fear nothing (B-09g, R-325): an Undead realm's host its king or a hero leads, its skeletal companies each
    *  at the factor. */
   | { kind: "a side's dead fear nothing"; sideName: ASideOfABattle; theSkeletalCompanies: number; theFactor: number }
@@ -1193,6 +1235,10 @@ export type TheFactOfOneOfABattlesSentences =
    *  defending its own. */
   | { kind: "the attacker's host fights in its dominion of the pits"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison fights in its dominion of the pits"; provName: string; theFactor: number }
+  /** Home of the Wild (B-09i, R-352): a Druidic realm's host attacking, or its garrison with no hero defending, a forest
+   *  or jungle province. */
+  | { kind: "the attacker's host fights in its home of the wild"; cName: ASideOfABattle; theFactor: number }
+  | { kind: "a realm's garrison fights in its home of the wild"; provName: string; theFactor: number }
   | { kind: "the attacker's troops fight with fanatical zeal"; cName: ASideOfABattle }
   | { kind: "the attacker's realm discoveries strengthen his army"; discoveriesArmyBonus: number }
   | { kind: "the attacker's free lances find no room to ride"; cName: ASideOfABattle; terrain: string }
@@ -1574,6 +1620,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defenders fight on home ground': "the fight's",
   "a side's monsters are driven to savage fury": "the fight's",
   "a side's host fights in its dominion of the pits": "the fight's",
+  "a side's host fights in its home of the wild": "the fight's",
   "a side's dead fear nothing": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
   "the defender's forces fight with fanatical zeal": "the fight's",
@@ -1705,6 +1752,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a realm's garrison's monsters are driven to savage fury": "the fight's",
   "the attacker's host fights in its dominion of the pits": "the fight's",
   "a realm's garrison fights in its dominion of the pits": "the fight's",
+  "the attacker's host fights in its home of the wild": "the fight's",
+  "a realm's garrison fights in its home of the wild": "the fight's",
   "the attacker's troops fight with fanatical zeal": "the fight's",
   "the attacker's realm discoveries strengthen his army": "the fight's",
   "the attacker's free lances find no room to ride": "the fight's",
@@ -1814,6 +1863,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   'the defenders fight on home ground': 'k',
   "a side's monsters are driven to savage fury": 'k',
   "a side's host fights in its dominion of the pits": 'k',
+  "a side's host fights in its home of the wild": 'k',
   "a side's dead fear nothing": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
   "the defender's forces fight with fanatical zeal": 'k',
@@ -1946,6 +1996,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a realm's garrison's monsters are driven to savage fury": 'k',
   "the attacker's host fights in its dominion of the pits": 'k',
   "a realm's garrison fights in its dominion of the pits": 'k',
+  "the attacker's host fights in its home of the wild": 'k',
+  "a realm's garrison fights in its home of the wild": 'k',
   "the attacker's troops fight with fanatical zeal": 'k',
   "the attacker's realm discoveries strengthen his army": 'k',
   "the attacker's free lances find no room to ride": 'd',
