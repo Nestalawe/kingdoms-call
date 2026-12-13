@@ -41,7 +41,8 @@ export type AScenarioThatShowsARareAbility =
   | 'a-good-realm-refuses-an-evil-realms-alliance'
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
   | 'an-evil-king-strikes-a-neighbour-by-night'
-  | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds';
+  | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
+  | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -141,6 +142,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'the-standing-dead': {
     why: 'shown by its scenario',
     scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds',
+  },
+  // B-09h (R-342, R-343): it needs an Undead king slain while his realm holds a barrow, which the games, as B-09i's
+  // play moved them, show in none
+  lichdom: {
+    why: 'shown by its scenario',
+    scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds',
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',

@@ -182,6 +182,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   - `an-evil-king-strikes-a-neighbour-by-night` (required, 20 runs; B-09f): Night Attack, which bots never give; no die;
   - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (required, 20 runs; B-09h): the standing dead, which bots
     never leave in a barrow; 2 skeletal companies garrison a barrow their Undead realm holds; no die;
+  - `an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds` (required, 20 runs; R-342): an Undead king at
+    0 HP, his realm holding a barrow, accepts a duel and falls; he rises there; no die decides it;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
