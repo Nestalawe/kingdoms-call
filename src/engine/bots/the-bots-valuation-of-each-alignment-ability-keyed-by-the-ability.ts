@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 77 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 78 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -121,6 +121,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
+  // B-09h, R-341: the turn keeps the skeletons in a barrow or blighted province by itself; the bots don't seek it yet
+  'the-standing-dead': THE_TURN_APPLIES_IT,
   // B-09h, R-336, R-337: the new turn keeps and fills a barrow's graves; the bots raise them as any graves
   'the-barrow-dead': {
     ...THE_TURN_APPLIES_IT,

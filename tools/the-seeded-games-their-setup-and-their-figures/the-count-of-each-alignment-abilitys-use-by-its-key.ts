@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 77 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 78 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -60,7 +60,10 @@ export interface TheWorldAsTheCountReadsIt {
       readonly owner?: number | null;
       readonly battleGraves?: readonly unknown[];
       readonly features?: readonly ({ readonly barrow?: boolean } | null)[];
+      readonly garrisonArmies?: readonly { readonly _isSkeletal?: boolean }[];
     }[];
+    /** The provinces blighted for good (B-09h). */
+    readonly blightedProvIds?: readonly number[];
   };
 }
 /** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names, and its province. */
@@ -456,6 +459,20 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     'a skeletal company rises from the graves',
     theCastersWhoseNecromancyTheirRealmRaises,
   ),
+  // each skeletal company of the realm's garrisons that stands with no necromancer in a barrow or blighted province the
+  // realm holds as the turn ends (B-09h, R-341): a garrison of skeletons keeps nowhere else
+  'the-standing-dead': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.world?.provinces ?? []).reduce(
+        (n, pv, id) =>
+          pv.owner === realm &&
+          ((pv.features ?? []).some((f) => !!f?.barrow) || (turn.after.world?.blightedProvIds ?? []).includes(id))
+            ? n + (pv.garrisonArmies ?? []).filter((a) => a._isSkeletal === true).length
+            : n,
+        0,
+      ),
+  },
   // each barrow whose graves its Undead holder tops up at the new turn (B-09h, R-336), the holder
   'the-barrow-dead': {
     by: "a line's kind",

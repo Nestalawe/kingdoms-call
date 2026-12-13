@@ -563,6 +563,16 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // the standing dead (B-09h, R-341): at the turn's end every skeletal company in a barrow or blighted province its
+  // realm (of this alignment) holds keeps with no necromancer, a garrison and a host led by a hero with no Necromancy
+  // alike; everywhere else the dead still need a master. Asked on plain values
+  // (rules-on-plain-values/the-standing-dead-skeletal-companies-that-keep-in-a-barrow-or-blighted-province.ts) by the
+  // crumbling after the phases
+  'the-standing-dead': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {},
+  },
   // the barrow dead (B-09h, R-336, R-337): at the new turn each barrow a realm of its alignment holds tops its graves up
   // to the row's count (a humanoid province's, or a creature or monster one's), never taking any away, each new grave a
   // company of the row's quality, of a kind drawn by lot from those its province recruits (garrisons and fleets left
