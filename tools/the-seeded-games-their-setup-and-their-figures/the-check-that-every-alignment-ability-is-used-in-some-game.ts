@@ -25,7 +25,7 @@ import {
   THE_ABILITY_KEYS,
   theBaseOfAnAbilitysFigure,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** The named scenarios a stand-in names (tests/balance/scenarios/), each a required one. */
 export type AStandInsScenario = 'a-neutral-realm-hires-a-mercenary-band-at-its-discount';
@@ -37,10 +37,12 @@ export type AScenarioThatShowsARareAbility =
   | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts'
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
+  | 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
   | 'an-evil-king-strikes-a-neighbour-by-night'
-  | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds';
+  | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
+  | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -87,18 +89,6 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     row: 'KD-529',
     until: 'the count reads its use from its act, not the risen dead the heroes lead',
   },
-  'creatures-follow-without-a-druid': {
-    why: 'a stand-in',
-    scenario: 'no scenario yet',
-    row: 'KD-530',
-    until: "the count reads its use from the battle, where the Druid's penalty is waived",
-  },
-  'home-of-the-wild': {
-    why: 'a stand-in',
-    scenario: 'no scenario yet',
-    row: 'KD-533',
-    until: "the strength ladder's units line names its side, and the count reads it there",
-  },
   'an-undead-hero-is-undead-in-personal-combat': {
     why: 'shown by its scenario',
     scenario: 'an-undead-king-fights-a-duel-before-a-battle',
@@ -119,6 +109,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-an-evil-realm': {
     why: 'shown by its scenario',
     scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts',
+  },
+  // R-262, R-351 (B-09i): a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
+  // stirs it, and the bots seldom take one
+  'zeal-of-a-druidic-realm': {
+    why: 'shown by its scenario',
+    scenario: 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods',
   },
   // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
   // shows the refusal
@@ -146,6 +142,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'the-standing-dead': {
     why: 'shown by its scenario',
     scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds',
+  },
+  // B-09h (R-342, R-343): it needs an Undead king slain while his realm holds a barrow, which the games, as B-09i's
+  // play moved them, show in none
+  lichdom: {
+    why: 'shown by its scenario',
+    scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds',
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
@@ -240,7 +242,7 @@ export function theAbilitiesTheGamesFailOn(
       return used ? [`${named(key)} is listed as "cannot act", but was used ${inGames}: it leaves the list`] : [];
     }
     if (entry) return used ? [`${named(key)} was used ${inGames}: it leaves the stand-in list (${entry.row})`] : [];
-    const how = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by;
+    const how = howAnAbilitysUseIsCounted(key).by;
     if (how === 'a stand-in from the state' || how === 'not countable yet')
       return [`${named(key)} is counted by no use (${how}), and is not on the stand-in list`];
     return used ? [] : [`${named(key)} was used in none of the ${String(played)} games ${ofAll} its realms played`];

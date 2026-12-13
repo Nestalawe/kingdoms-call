@@ -5,6 +5,7 @@
 // src/views applies them. The engine may not import src/views, so they live here, in one copy.
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES,
@@ -95,10 +96,26 @@ export function theProvincesTheWatchFiresReach(gs: GameState, owned: Set<number>
   }
   return new Set([...reached].filter((id) => !owned.has(id) && remembered.has(id)));
 }
-/** A rule that hides a hero from another realm's watch-fires (B-09c1: the seam a later rule hides him through): none
- *  yet. */
+/** Whether Hidden Paths hides hero `c` (B-09i; R-361, R-362): he is the king of a realm of its row's creed that took the
+ *  hidden paths this turn (its mark, which the turn's start lifts), and he stands in forest or jungle. It hides him
+ *  only from the sight of a realm's border and from the watch-fires, never in a province the realm holds, beside its
+ *  own hero, or from a spell. */
+export function theHiddenPathsHideHim(gs: GameState, c: Character): boolean {
+  if (!c.isKing || c.player == null) return false;
+  const hisRealm = gs.players[c.player];
+  const theGround = gs.world.provinces[c.location]?.terrain;
+  return (
+    hisRealm?._hiddenPathsThisTurn === true &&
+    hisRealm.alignment === THE_ALIGNMENT_ORDERS['hidden-paths'].alignment &&
+    (theGround === 'forest' || theGround === 'jungle')
+  );
+}
+/** A rule that hides a hero from another realm's watch-fires (B-09c1: the seam a later rule hides him through). */
 type ARuleThatHidesAHeroFromTheWatchFires = (gs: GameState, viewerPi: number, c: Character) => boolean;
-const THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES: readonly ARuleThatHidesAHeroFromTheWatchFires[] = [];
+const THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES: readonly ARuleThatHidesAHeroFromTheWatchFires[] = [
+  // Hidden Paths (B-09i, R-361)
+  (gs, _viewerPi, c) => theHiddenPathsHideHim(gs, c),
+];
 /** Whether realm `viewerPi`'s watch-fires show hero `c` (B-09c1, R-274): he serves a realm at war with it, leads
  *  companies, and stands in a province they reach (the context's `withinTheWatchFires`), and no rule hides him from
  *  them. Invisibility hides none who leads companies (R-158). */
@@ -164,9 +181,13 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     ownHere = ctx.ownedProvIds.has(p.id),
     spied = ctx.spiedThisTurn.has(p.id);
   // B-09a: another realm's hero who leads armies next to land the realm holds is seen there, with his host's rough size
-  // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158)
+  // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158), unless Hidden
+  // Paths hides him there (B-09i, R-361)
   const leadingArmiesBesideItsLand =
-    !!ctx.nextToOwned?.has(p.id) && c.player != null && (asItsGuardReadsIt(c.armies) ?? []).length > 0;
+    !!ctx.nextToOwned?.has(p.id) &&
+    c.player != null &&
+    (asItsGuardReadsIt(c.armies) ?? []).length > 0 &&
+    !theHiddenPathsHideHim(gs, c);
   // B-09c1: a realm's watch-fires show a hero of a realm at war with it leading companies where they reach (R-274)
   const seenByItsWatchFires = theWatchFiresShowHim(gs, viewerPi, c, ctx);
   if (!coLoc && !ownHere && !spied && !leadingArmiesBesideItsLand && !seenByItsWatchFires) return false; // no line of sight at all

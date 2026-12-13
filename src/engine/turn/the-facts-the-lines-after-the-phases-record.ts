@@ -119,6 +119,14 @@ export type TheFactOfALineAfterThePhases =
       thePlague: boolean;
     }
   | {
+      /** B-09i item 9 (R-360): a Druidic realm's hero ends the turn in forest or jungle. */
+      kind: 'Green healing mends a hero in the wood';
+      heroName: string;
+      hpGained: number;
+      hp: number;
+      maxHp: number;
+    }
+  | {
       kind: "a hero's maximum hit points are now earned in battle";
       heroName: string;
       oldMaxHp: number;
@@ -147,6 +155,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_LINE_AFTER_THE_PHASES: Readonly<
   "a master's Mass Healing mends a friend's wounds": "its event's",
   "a sworn hero's vow tends a friend's wounds": "its event's",
   "a sworn hero's vow lifts the Terror and the plague from his province": "its event's",
+  'Green healing mends a hero in the wood': "its event's",
   "a hero's maximum hit points are now earned in battle": "its event's",
   'a coward spared on the field makes his way home': "its event's",
 };

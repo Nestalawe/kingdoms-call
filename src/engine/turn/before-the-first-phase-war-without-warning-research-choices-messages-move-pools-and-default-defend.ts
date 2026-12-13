@@ -463,6 +463,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
     p._spiedProvincesLastTurn = (p._spiedProvincesThisTurn ?? []).slice();
     p._spiedProvincesThisTurn = [];
     p._clairCharThisTurn = null;
+    // Hidden Paths (B-09i, R-362) holds until this turn's orders: the king gives it again, or his host is seen
+    delete p._hiddenPathsThisTurn;
     p._spiedHeroSkills ??= {};
   }); // _clairCharThisTurn: 2026-09-12 Clairvoyance reveal (one per realm)
 

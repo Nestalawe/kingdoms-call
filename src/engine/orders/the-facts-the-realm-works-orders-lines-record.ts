@@ -138,6 +138,27 @@ export type TheFactOfTheRealmWorksOrdersLine =
       provinceName: string;
       cost: number;
     }
+  // Hidden Paths (B-09i item 10, R-361): its refusals, then the order
+  | { kind: 'only a Druidic crown walks the hidden paths'; heroName: string }
+  | { kind: 'only the king walks the hidden paths'; heroName: string }
+  | { kind: 'the king takes the hidden paths'; heroName: string }
+  // Grow the Wild (B-09i item 11, R-363, R-364): its refusals, then the ground grown
+  | { kind: 'only a Druidic realm grows the wild'; heroName: string }
+  | { kind: 'the wild grows forest or jungle'; heroName: string }
+  | { kind: 'only land of the realm grows wild'; heroName: string; provinceName: string }
+  | { kind: 'only plains or desert grow wild'; heroName: string; provinceName: string }
+  | { kind: 'a hero lacks the Druid to grow the wild'; heroName: string; level: number }
+  | { kind: 'the treasury cannot pay to grow the wild'; heroName: string; cost: number }
+  | {
+      kind: 'a hero grows the wild';
+      /** The hero's realm, by its seat (the count reads it). */
+      realm: number;
+      heroName: string;
+      provinceName: string;
+      /** The ground it is now: forest or jungle. */
+      ground: string;
+      cost: number;
+    }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
   | { kind: 'the king cannot lend his arm to himself'; heroName: string }
   | {
@@ -297,6 +318,16 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'the province is blighted already': "its event's",
   'the treasury cannot pay to blight the land': "its event's",
   'a hero blights the land': "its event's",
+  'only a Druidic crown walks the hidden paths': "its event's",
+  'only the king walks the hidden paths': "its event's",
+  'the king takes the hidden paths': "its event's",
+  'only a Druidic realm grows the wild': "its event's",
+  'the wild grows forest or jungle': "its event's",
+  'only land of the realm grows wild': "its event's",
+  'only plains or desert grow wild': "its event's",
+  'a hero lacks the Druid to grow the wild': "its event's",
+  'the treasury cannot pay to grow the wild': "its event's",
+  'a hero grows the wild': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",
   'the king cannot lend his arm to himself': "its event's",
   'the king lends his arm only to a hero of his realm': "its event's",

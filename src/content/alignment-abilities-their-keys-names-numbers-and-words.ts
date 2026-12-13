@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (eleven: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (thirteen: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -284,17 +284,13 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Good — zeal {N}' },
     },
   },
+  // a Druidic realm's zeal is 0 (B-09i, R-351): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // share is then the whole chance (R-262)
   'zeal-of-a-druidic-realm': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 20,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Druidic {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Druidic — zeal {N}' },
     },
   },
   'zeal-of-a-neutral-realm': {
@@ -785,23 +781,162 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Druidic realm's Home of the Wild: its Creature units fight at a factor in forest and jungle, each rounded; a
-  // Druidic commander brings it to any realm's Creatures he leads (P1-19au2; R-193)
+  // a Druidic realm's Home of the Wild (B-09i, R-352): its whole force, every company, fights at a factor in a forest
+  // or jungle province, attacking or defending, a garrison with no hero too, among the side's force-wide factors
+  // (R-258); a Druidic hero serving another realm brings nothing
   'home-of-the-wild': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
     theNumbers: {
-      theStrengthOfACreature: {
+      theStrengthInForestAndJungle: {
         value: 1.5,
         writtenAs: 'as a multiplier',
         inItsCreedsSection:
-          'Home of the Wild: in forest and jungle your Creature armies fight at {N}, and so do the Creatures a Druidic hero leads in any realm',
-        inTheIntrosTable:
-          'Creatures fight {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+          'Home of the Wild: in a forest or jungle province every company of yours fights at {N}, attacking or defending, a garrison with no hero too',
+        inTheIntrosTable: 'every company fights {N} in forest and jungle',
         inTheReportsSummary:
-          'your Creature armies fight at {N} strength, and so do the Creatures a Druidic hero leads in any realm',
-        inTheJoinForm:
-          'Creature armies fight at {N} in forest and jungle, and so do the Creatures a Druidic hero leads in any realm',
+          'in a forest or jungle province every company of yours fights at {N} strength, attacking or defending, a garrison with no hero too',
+        inTheJoinForm: 'Every company of yours fights at {N} in forest and jungle',
+      },
+    },
+  },
+  // a Druidic realm's The beasts are yours (B-09i, R-353, R-354): its force fights at a factor attacking a Creature
+  // province no realm holds (the wild's folk, its first beast a Creature), the mirror of Dominion of the Pits' Monster
+  // country; multiplied with Home of the Wild's (R-258); the battle and its end are as before
+  'the-beasts-are-yours': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theStrengthInCreatureCountry: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection:
+          'The beasts are yours: attacking a Creature province no realm holds, your forces fight at {N}',
+        inTheIntrosTable: '{N} attacking an unclaimed Creature province',
+        inTheReportsSummary:
+          'The beasts are yours: your forces fight at {N} attacking a Creature province no realm holds',
+        inTheJoinForm: 'fights at {N} attacking an unclaimed Creature province',
+      },
+    },
+  },
+  // Beast mastery (B-09i, R-355): each level of Druid a leader holds above a Creature's or Monster's need lifts it a
+  // share, the larger when his realm is Druidic, always to the most it lifts, his Druid counted to a level; read by the
+  // shared rule on plain values (druidMasteryGainOver), which every realm's leader asks
+  'beast-mastery': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theShareALevelUnderADruidicLeader: {
+        value: 40,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection:
+          "Beast mastery: each level of Druid your commander holds above a Creature's or Monster's need adds +{N} to it",
+        inTheIntrosTable: 'beasts +{N} a Druid level over their need',
+        inTheReportsSummary:
+          "Beast mastery: each level of Druid your commander holds above a beast's need adds +{N} to it",
+        inTheJoinForm: 'each level of Druid above the need of a beast adds +{N} to it',
+      },
+      theShareALevelUnderAnyOtherLeader: {
+        value: 20,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: '(+{N} under a commander of any other realm)',
+      },
+      theMostItLifts: {
+        value: 100,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'up to +{N}, his Druid',
+        inTheReportsSummary: 'to it, up to +{N}',
+      },
+      theLevelDruidIsCountedTo: {
+        value: 9,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'his Druid counted to {N}',
+      },
+    },
+  },
+  // a Druidic realm's alignment skill (B-09i, R-356): as Undead's, for Druid. Every hero serving a Druidic realm with at
+  // least one trained level of Druid counts it a level higher, to 9, in every reading of the skill, and for Druid alone
+  // in its masteries too (Druid 6, Druid 8, Awaken Grove, Wild Calling: theDruidAMasteryReads). "aHerosStanding: a
+  // realm's alignment raises the level a hero's skill counts at"
+  'druidic-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theSkillItRaises: 'druid',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'it counts {N} level higher, up to 9, in every reading, its masteries too',
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: 'it counts {N} level higher, up to 9, its masteries too',
+        inTheJoinForm: 'trained Druid counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
+  // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
+  // allows; with Druid 0 he leads none
+  'beast-friend': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theMoreBeastsAHeroLeads: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'Beast-friend: from Druid 1, each hero of yours leads {N} more',
+        inTheIntrosTable: 'Beast-friend: {N} more from Druid 1',
+        inTheReportsSummary: 'Beast-friend: from Druid 1, each hero of yours leads {N} more',
+        inTheJoinForm: 'lead {N} more beasts than their Druid',
+      },
+    },
+  },
+  // a Druidic realm's The Wood Provides (B-09i, R-358, R-359): the Creature companies (never a Monster) of a host of the
+  // realm standing in a forest or jungle province as the turn ends draw the Druid's half wage, never a second half;
+  // a garrison is no host. Asked on plain values (doesTheWoodProvideForACompany) by Early Winter, the report, the army
+  // card, the ledger and the bots' upkeep
+  'the-wood-provides': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {},
+  },
+  // a Druidic realm's Healers' fees (B-09i item 8): each Early Winter, each hero of the realm in a humanoid province
+  // (neither the wild's nor the sea), whoever holds it, earns it his Druid as it counts (R-356) over the row's levels,
+  // rounded up; none in a consecrated province, one under any Terror, or a blighted one. Asked on plain values
+  // (theHealersFeeAHeroEarns) by Early Winter and the report
+  'healers-fees': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theDruidLevelsOfAGoldPiece: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '1g for each {N} levels of his Druid, rounded up',
+        inTheIntrosTable: '1g a turn for each {N} Druid levels',
+        inTheReportsSummary: '1g for each {N} levels of his Druid, rounded up',
+        inTheJoinForm: '1g a turn for each {N} Druid levels',
+      },
+    },
+  },
+  // a Druidic realm's Green healing (B-09i item 9, R-360): at the turn's end, each living hero of the realm standing in a
+  // forest or jungle province regains a share of his most health, rounded up, never past full. Asked on plain values
+  // (theHpGreenHealingGivesAHero) after the phases
+  'green-healing': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theShareOfHisMostHpItHeals: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'regains {N} his most hit points',
+        inTheIntrosTable: 'heals {N} his most HP',
+        inTheReportsSummary: 'regains {N} his most hit points',
+        inTheJoinForm: 'heals {N} his most HP',
       },
     },
   },
@@ -818,14 +953,6 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: 'Mercenary bands cost {N}g less to hire than the going rate',
       },
     },
-  },
-  // a Druidic realm's Creatures follow its heroes with no Druid need, as they follow a Druidic wandering hero (his own
-  // creed counts: Decision G). Read by druidNeedWaivedByAlignment, in src/engine/rules-on-plain-values/ (the player
-  // portal shares it), so its entry in the registry is empty (P1-19av1). The books state no number for it
-  'creatures-follow-without-a-druid': {
-    howItIsUsed: 'always on',
-    alignment: 'Druidic',
-    theNumbers: {},
   },
   // a Neutral realm's scholars: each Sage level adds a further share to a Research's chance of a discovery, doubling
   // the base rate (P1-19av1)
@@ -907,7 +1034,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsMore: {
         value: 1,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too), and ALL Creature',
+        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too). Your heroes lead Creature',
       },
     },
   },
@@ -1218,6 +1345,50 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Druidic realm's Hidden Paths (B-09i item 10; R-361, R-362): the king's order, free and once a turn (R-256), given
+  // anywhere: the realm's mark (_hiddenPathsThisTurn) holds for the rest of the turn and its views, until the next
+  // turn's orders; while it holds, the king's host is hidden whenever it stands in forest or jungle, from the sight that
+  // shows a rival's host next to a realm's land and from Good's Watch-fires (src/engine/sight/heroes-in-sight-…ts)
+  'hidden-paths': {
+    howItIsUsed: "a king's order",
+    alignment: 'Druidic',
+    key: 'hidden_paths',
+    name: 'Hidden Paths',
+    theOtherNamesTheTurnReads: ['hidden paths'],
+    theNumbers: {},
+  },
+  // a Druidic realm's Grow the Wild (B-09i item 11; R-363, R-364): any hero of a Druidic realm, the king too, whose
+  // Druid counts the row's least (R-356) turns the plains or desert province of his realm he stands in into forest or
+  // jungle, as the order names, for good, for its price. Only the ground changes: its tax, folk and recruits stay. Under
+  // a Flood the ground beneath the water is grown. Checks on plain values
+  // (rules-on-plain-values/grow-the-wild-its-checks.ts)
+  'grow-the-wild': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Druidic',
+    key: 'grow_wild',
+    name: 'Grow the Wild',
+    theOtherNamesTheTurnReads: ['grow the wild', 'grow wild'],
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for good, for {N}g',
+        inTheRulebooksOrdersTable: 'for good, for {N}g',
+        inTheIntrosTable: 'for good, for {N}g',
+        inTheReportsSummary: 'for good, for {N}g',
+        inTheJoinForm: 'for good, for {N}g',
+      },
+      theLeastDruid: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'with Druid {N} or more',
+        inTheRulebooksOrdersTable: 'with Druid {N} or more',
+        inTheIntrosTable: 'with Druid {N} or more',
+        inTheReportsSummary: 'with Druid {N} or more',
+        inTheJoinForm: 'with Druid {N} or more',
+      },
+    },
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1431,6 +1602,8 @@ export const THE_ALIGNMENT_ORDERS = {
   'night-attack': ALIGNMENT_ABILITIES['night-attack'],
   'bind-the-bones': ALIGNMENT_ABILITIES['bind-the-bones'],
   'blight-the-land': ALIGNMENT_ABILITIES['blight-the-land'],
+  'hidden-paths': ALIGNMENT_ABILITIES['hidden-paths'],
+  'grow-the-wild': ALIGNMENT_ABILITIES['grow-the-wild'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

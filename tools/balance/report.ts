@@ -72,7 +72,7 @@ import {
 } from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_ALIGNMENTS, KC_HUMANOID_RACES } from '../../src/content/kingdoms-call-data.ts';
-import { HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED } from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { howAnAbilitysUseIsCounted } from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** At least this share of the games played out differently: a reshape, judged as a whole. */
 export const RESHAPE_SHARE = 0.9;
@@ -975,7 +975,7 @@ function theAbilities(games: readonly { stats: Stats }[]) {
   return THE_ABILITY_KEYS.flatMap((key) => {
     const base = theBaseOfAnAbilitysFigure(key);
     const alignment = ALIGNMENT_ABILITIES[key].alignment;
-    const how = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by;
+    const how = howAnAbilitysUseIsCounted(key).by;
     if (!base) return [{ key, alignment, how, games: 0, withAny: 0, mean: NaN }];
     return [{ key, alignment, how, ...pooled(games, `${base} | by alignment: ${alignment}`) }];
   });

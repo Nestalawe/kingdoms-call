@@ -100,6 +100,10 @@ const theBindTheBonesOrder =
   await import('../../src/engine/orders/alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts');
 const theBlightTheLandOrder =
   await import('../../src/engine/orders/alignment/blight-the-land-an-undead-heros-order-to-blight-a-province-of-his-realm-for-good.ts');
+const theHiddenPathsOrder =
+  await import('../../src/engine/orders/alignment/hidden-paths-a-druidic-kings-order-to-hide-his-host-in-the-woods.ts');
+const theGrowTheWildOrder =
+  await import('../../src/engine/orders/alignment/grow-the-wild-a-druidic-heros-order-to-turn-plains-or-desert-into-forest-or-jungle.ts');
 const theSwearAVowOrder =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const theLendTheKingsArmOrder =
@@ -192,6 +196,8 @@ const HANDED: Record<string, [string, Arg[]]> = {
   night_attack: ['resolveNightAttackOrder', ['c', 'ph', 'target', 'prov', 'player']],
   bind_bones: ['resolveBindTheBonesOrder', ['c', 'prov', 'player']],
   blight_land: ['resolveBlightTheLandOrder', ['c', 'prov', 'player']],
+  hidden_paths: ['resolveHiddenPathsOrder', ['c', 'player']],
+  grow_wild: ['resolveGrowTheWildOrder', ['c', 'target', 'prov', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
   lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
   proclaim_crusade: ['resolveProclaimCrusadeOrder', ['c', 'target', 'player']],
@@ -290,6 +296,10 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theBindTheBonesOrder, 'resolveBindTheBonesOrder'), record),
   resolveBlightTheLandOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theBlightTheLandOrder, 'resolveBlightTheLandOrder'), record),
+  resolveHiddenPathsOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theHiddenPathsOrder, 'resolveHiddenPathsOrder'), record),
+  resolveGrowTheWildOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theGrowTheWildOrder, 'resolveGrowTheWildOrder'), record),
   resolveHireHeroOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRecruitAndHireOrders, 'resolveHireHeroOrder'), record),
   resolveHuntingRumoursOrder: (record: (args: unknown[]) => void) =>

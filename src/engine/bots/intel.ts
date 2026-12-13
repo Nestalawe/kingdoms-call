@@ -29,7 +29,13 @@ import {
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
-import { druIdPenaltyMult } from '../world/tables.ts';
+import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
+import {
+  druidLevelALeaderNeeds,
+  druidLevelTheMasteryCounts,
+  druidMasteryGainOver,
+  theDruidMasteryLiftsAUnitOfThisType,
+} from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
@@ -212,6 +218,10 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     dreaded?: number[];
     /** Whether its king bound the bones this turn (B-09g). */
     bound?: boolean;
+    /** Whether its king took the hidden paths this turn (B-09i). */
+    hidden?: boolean;
+    /** The provinces a hero of the realm grows the wild in this turn (B-09i). */
+    grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
   };
@@ -1471,8 +1481,8 @@ function theRaceOfAHeroAsTheViewerKnowsIt(
   return view.me.seenCharIntel?.[String(c.id)]?.race;
 }
 /** B-17ce (R-043): a hero's own alignment as realm `viewerPi`'s report shows it, as his race is shown (above): another
- *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. The Druid check
- *  reads it (a personally Evil or Druidic commander's waiver). */
+ *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. (The Druid check
+ *  no longer reads it: no creed waives a beast's Druid since B-09i, R-351.) */
 function theAlignmentOfAHeroAsTheViewerKnowsIt(
   input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'alignment'>,
@@ -1619,7 +1629,8 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 // itself is a roll and is left out, as before; an Undead host's skeletal companies are weighed each in its row (the dead
 // fear nothing, B-09g). Each factor is the rule's, asked of the realm's alignment (P1-19bb8): Savage Fury's (B-09f: ×1.5
 // attacking, ×1.25 defending its own province, multiplied; a garrison too), and Shield of the Realm's (its row) where
-// both battles give it: to the realm defending a province it owns, a garrison too.
+// both battles give it: to the realm defending a province it owns, a garrison too. Home of the Wild (B-09i, R-352) is
+// asked by the same runner, handed the battle's ground: a Druidic force's ×1.5 in forest and jungle.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
 export function botFervourMult(
   input: TheInputAComputerRealmPlansFrom,
@@ -1627,6 +1638,7 @@ export function botFervourMult(
   armies: readonly (AUnitAsTheEstimatesWeighIt | null | undefined)[],
   defendingItsOwnProvince: boolean | null | undefined,
   theRealm: number | null | undefined = c?.player,
+  terrain?: string | null,
 ) {
   let m = 1;
   // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
@@ -1637,8 +1649,8 @@ export function botFervourMult(
       {
         isItAttacking: !defendingItsOwnProvince,
         theForce: armies.flatMap((a) => (a ? [a] : [])),
-        // no province: the bots don't weigh Dominion of the Pits yet
-        theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+        // the ground only: the bots don't weigh Dominion of the Pits yet
+        theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
       },
     ))
       m *= s.theFactor;
@@ -1707,17 +1719,25 @@ export function botBattleForce(
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
       let m = 1;
+      // Beast mastery (B-09i, R-355): the battle's lift of a beast his Druid leads above its need, the row's share a
+      // level for his realm's creed as the computer realm knows it, to +100%
+      let theMastery = 1;
       if (c && asKnown) {
         try {
-          m = druIdPenaltyMult(
-            asKnown,
-            a,
-            align,
-            aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-            theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
-          );
+          const tamed = aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type });
+          const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
+          m = druIdPenaltyMult(asKnown, a, align, tamed, beside);
+          if (theDruidMasteryLiftsAUnitOfThisType(a.type, a._isSkeletal))
+            theMastery =
+              1 +
+              druidMasteryGainOver(
+                druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(asKnown, beside, align)),
+                druidLevelALeaderNeeds(a.type, tamed),
+                align,
+              );
         } catch {
           m = 1;
+          theMastery = 1;
         }
       }
       const fly = BOT_AERIAL_TYPES.has(a.type),
@@ -1750,7 +1770,7 @@ export function botBattleForce(
               },
             ) ?? 1)
           : 1;
-      return { a, base: theCompanysStrength * (sea ? nav : tac) * theDead, fly, sea };
+      return { a, base: theCompanysStrength * theMastery * (sea ? nav : tac) * theDead, fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
   // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds
@@ -1770,7 +1790,7 @@ export function botBattleForce(
       : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm) *
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain) *
     theAllysGround *
     theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights)
   );

@@ -1,8 +1,8 @@
 // The other battle factors of a realm's alignment (plan P1-19's alignment abilities family, row P1-19au2; consecrated
 // ground's weakening of an Undead or Evil attacker went in B-09d; Smite the Unholy came, "strength: a realm's alignment
 // smites its foe"; Savage Fury came in B-09f, "strength: a realm's alignment strengthens a side's whole force"): Shield of the
-// Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild (one
-// rounded step of a unit's strength in armStr; the Reign of Fear went in B-09f; the Deathless March in B-09g), and the Vow of the Banner's ×1.5 ("strength: a sworn
+// Realm's ×1.5 ("strength: a realm's alignment strengthens its defence of its own ground"), Home of the Wild (a
+// whole-force factor since B-09i, R-352; the Reign of Fear went in B-09f; the Deathless March in B-09g), and the Vow of the Banner's ×1.5 ("strength: a sworn
 // commander's vow strengthens his host attacking outside his realm's land", B-09b, handed his vow). Each reads its numbers from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runners
 // (the-registry-of-alignment-abilities.ts) ask those the alignment handed holds. None draws a die.
@@ -37,8 +37,10 @@ export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
 } satisfies Partial<Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment smites its foe"]>>;
 
 /** "strength: a realm's alignment strengthens a side's whole force": Savage Fury (B-09f, R-313), a force of an Evil
- *  realm with any Monster company in it, a garrison with no hero too, at its row's factor attacking or defending; and
- *  Dominion of the Pits (B-09f), at its row's factor in Monster country, each multiplied with the other. */
+ *  realm with any Monster company in it, a garrison with no hero too, at its row's factor attacking or defending;
+ *  Dominion of the Pits (B-09f), at its row's factor in Monster country; and Home of the Wild (B-09i, R-352), a
+ *  Druidic realm's whole force in a forest or jungle province; and The beasts are yours (B-09i, R-353), a Druidic
+ *  realm's host attacking a Creature province no realm holds; each multiplied with the others. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
   'savage-fury': (facts) => {
     if (!facts.theForce.some((a) => MONSTER_ARMIES.has(a.type))) return null;
@@ -54,6 +56,21 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
     const isItTheirDominion = facts.isItAttacking ? p.isItHeldByNoRealm : p.isItHeldByTheSidesRealm;
     return isItMonsterCountry && isItTheirDominion
       ? ALIGNMENT_ABILITIES['dominion-of-the-pits'].theNumbers.theStrengthInMonsterCountry.value
+      : null;
+  },
+  // Home of the Wild (B-09i, R-352): every company of the side, attacking or defending, in a forest or jungle province
+  'home-of-the-wild': (facts) =>
+    facts.theProvince.terrain === 'forest' || facts.theProvince.terrain === 'jungle'
+      ? ALIGNMENT_ABILITIES['home-of-the-wild'].theNumbers.theStrengthInForestAndJungle.value
+      : null,
+  // The beasts are yours (B-09i, R-353): attacking a province no realm holds whose wild host is Creatures, the mirror
+  // of Dominion of the Pits' Monster country (a Monster province doesn't count)
+  'the-beasts-are-yours': (facts) => {
+    const p = facts.theProvince;
+    const isItCreatureCountry =
+      isTheRaceTheWildsOrOneOfItsSubRaces(p.race) && CREATURE_ARMIES.has(p.armyTypes?.[0] ?? '');
+    return facts.isItAttacking && p.isItHeldByNoRealm && isItCreatureCountry
+      ? ALIGNMENT_ABILITIES['the-beasts-are-yours'].theNumbers.theStrengthInCreatureCountry.value
       : null;
   },
 } satisfies Partial<
@@ -112,15 +129,4 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR = {
       .theStrengthInAJustWar.value,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens its host in a just war"]>
->;
-
-/** "strength: a realm's alignment strengthens a unit in the wild": a Creature unit in forest or jungle, at its row's
- *  factor. */
-export const A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD = {
-  'home-of-the-wild': (facts) =>
-    (facts.theTerrain === 'forest' || facts.theTerrain === 'jungle') && CREATURE_ARMIES.has(facts.theUnitType)
-      ? ALIGNMENT_ABILITIES['home-of-the-wild'].theNumbers.theStrengthOfACreature.value
-      : null,
-} satisfies Partial<
-  Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a unit in the wild"]>
 >;

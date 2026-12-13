@@ -10,6 +10,7 @@ import {
   TAMED_FLYER_TYPES_D,
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   druidALeaderBringsToAUnit,
   druidLevelALeaderNeeds,
   druidLevelTheMasteryCounts,
@@ -20,6 +21,7 @@ import {
   seaLiftOfAColumn,
   strengthLeftByADruidShortfall,
   takesHalfAHullAboard,
+  theDruidAMasteryReads,
   theDruidMasteryLiftsAUnitOfThisType,
   theItemsAHeroUses,
   theMasteryTierATrainedLevelGives,
@@ -310,9 +312,8 @@ const theHumanoidRaces: ReadonlySet<string> = HUMANOID_RACES_UI;
 // one table), the same-race Druid 1 (druidALeaderBringsToAUnit) and the shortfall (druidShortfall). What stays the
 // portal's is the commander's Druid it feeds in: the report's effective level (effSkillP), which counts a Crown of
 // Command's +1 as the battle's druIdPenaltyMult does (R-120).
-//   req       — Druid needed after waivers: skeletons 0; a creature under a Druidic realm OR a
-//               personally Druidic commander 0; a monster under an Evil realm OR a personally Evil
-//               commander 0; a winged beast with sd40 Dragon Taming 0
+//   req       — Druid needed after the waivers: skeletons 0; a winged beast with sd40 Dragon Taming 0
+//               (no creed waives it: R-304, R-351)
 //   effDru    — the commander's Druid, counted as at least 1 for units of his own race
 //   shortfall — levels short (each costs 20% strength in battle)
 //   counts    — whether leading this unit depends on Druid training at all (an own-race unit's
@@ -324,9 +325,8 @@ export function druidNeedP(
 ): { readonly req: number; readonly effDru: number; readonly shortfall: number; readonly counts: boolean } {
   const rep = report ?? currentReport ?? {};
   if (!a || a.skeletal || a._isSkeletal) return { req: 0, effDru: 0, shortfall: 0, counts: false };
-  const realmAlign = (rep.kingdom?.alignment ?? '') || null;
   const tamed = TAMED_FLYER_TYPES_D.has(a.type) && (rep.discoveries ?? []).some((d) => d?.id === 'sd40');
-  const req = druidLevelALeaderNeeds(a.type, realmAlign, c?.alignment, tamed);
+  const req = druidLevelALeaderNeeds(a.type, tamed);
   const druLevel = effSkillP(c, 'druid');
   const sameRace = !!(a.race && a.race === c?.race);
   const effDru = druidALeaderBringsToAUnit(druLevel, sameRace);
@@ -342,11 +342,11 @@ export function theArmyCardsFiguresOfAColumn(
 ) {
   const kingdom = report.kingdom ?? {};
   const druLevel = effSkillP(c, 'druid');
-  // the wage the turn charges: a beast he leads pays half if he holds Druid 6 or his realm's Druidic Wonder
+  // the wage the turn charges: a beast he leads pays half if he holds Druid 6 (as a mastery reads it, R-356) or his realm's Druidic Wonder
   // stands (aLeadersBeastsPayHalfWages, as Early Winter asks it: R-135); a summons and a Wild Hunt beast draw
   // none, a skeleton its 1g, halved or not
   const hisBeastsPayHalfWages = aLeadersBeastsPayHalfWages(
-    rawSkillLvl(c, 'druid') >= 6,
+    theDruidAMasteryReads(rawSkillLvl(c, 'druid'), kingdom.alignment) >= 6,
     () => !!kingdom.itsDruidicWonderHalvesItsBeastsWages,
   );
   // Shield of the Realm (B-09b): where he stands in a province his realm holds and the report says its alignment cuts
@@ -358,6 +358,9 @@ export function theArmyCardsFiguresOfAColumn(
     c.locationId != null &&
     (report.ownedProvinces ?? []).some((p) => p.id === c.locationId);
   let theHalfGoldsCarried = 0;
+  // the ground he stands on, as the report's order data gives it (The Wood Provides)
+  const theGroundHeStandsOn =
+    c.locationId != null ? report.provinceOrderData?.[String(c.locationId)]?.terrain : undefined;
   // Druid requirement, waivers and shortfall: ONE rule, druidNeedP (the engine's, with the portal's level).
   let totalStr = 0,
     totalCost = 0,
@@ -369,7 +372,7 @@ export function theArmyCardsFiguresOfAColumn(
     // shortfall and the mastery below handed in.
     const creature = CREATURE_ARMIES.has(a.type),
       monster = MONSTER_ARMIES.has(a.type);
-    const _dn = druidNeedP(a, c, report); // skeleton / Druidic-creature / sd40 waivers, same-race Druid 1
+    const _dn = druidNeedP(a, c, report); // skeleton / sd40 waivers, same-race Druid 1
     const req = _dn.req;
     if (_dn.counts) druidUnits++;
     const effDru = _dn.effDru;
@@ -383,13 +386,13 @@ export function theArmyCardsFiguresOfAColumn(
       theShareHisShortfallLeaves = strengthLeftByADruidShortfall(shortfall);
     }
     // DRUID MASTERY (2026-09-24; the engine's own rule, as druidMasteryGain asks it): on a living
-    // Creature or Monster, +20% per Druid level over the unit's minimum (0 where the requirement is
+    // Creature or Monster, +20% per Druid level over the unit's minimum (+40% in a Druidic realm: R-355; 0 where the requirement is
     // waived), Druid counted to 9, capped +100%; shown in percent, and applied after the kin below, as
     // in the battle.
     const mastery = theDruidMasteryLiftsAUnitOfThisType(a.type, a.skeletal)
-      ? Math.round(druidMasteryGainOver(druidLevelTheMasteryCounts(druLevel), req) * 100)
+      ? Math.round(druidMasteryGainOver(druidLevelTheMasteryCounts(druLevel), req, kingdom.alignment) * 100)
       : 0;
-    // In armStr's order: Druid 8 and Necromancy 6 lift its quality (his trained levels); its base strength at
+    // In armStr's order: Druid 8 and Necromancy 6 lift its quality (his trained levels; Druid as a mastery reads it, R-356); its base strength at
     // that quality; the shortfall, rounded down; its kin (+20% your king's, +20% its leader's: +44% both) and
     // a rival kin's leader (−20%); the unit-strength effects of the realm's discoveries its report carries (none on
     // a report stored before it carried them: plan P1-11z2); the items he uses; the Druid mastery; his minor titles
@@ -397,7 +400,9 @@ export function theArmyCardsFiguresOfAColumn(
     const _str = theStrengthAUnitHasBeforeTheGroundAndTheFoe(
       { unitType: a.type, quality: a.quality, isSkeletal: !!a.skeletal, race: a.race },
       {
-        hisDruidMasteryTier: theMasteryTierATrainedLevelGives(rawSkillLvl(c, 'druid')),
+        hisDruidMasteryTier: theMasteryTierATrainedLevelGives(
+          theDruidAMasteryReads(rawSkillLvl(c, 'druid'), kingdom.alignment),
+        ),
         hisNecromancyMasteryTier: theMasteryTierATrainedLevelGives(rawSkillLvl(c, 'necromancy')),
         theShareHisDruidShortfallLeaves: theShareHisShortfallLeaves,
         theKingsRace: kingdom.race,
@@ -416,8 +421,12 @@ export function theArmyCardsFiguresOfAColumn(
     const bs = _str.strength;
     totalStr += bs;
     const wage = a.cost ?? 2;
+    // (The Wood Provides, R-358: a Druidic host's Creatures in forest or jungle draw the same half, once: R-359)
     const theWageUnderHim =
-      hisBeastsPayHalfWages && !a.temporary && !a.wildHunt && aCompanyIsABeastADruidHalves(a.type)
+      !a.temporary &&
+      !a.wildHunt &&
+      ((hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(a.type)) ||
+        doesTheWoodProvideForACompany(kingdom.alignment, theGroundHeStandsOn, a.type))
         ? theWageABeastPaysUnderADruid(wage)
         : wage;
     if (heStandsOnItsOwnGround && !a.temporary && !a.wildHunt && !a.skeletal) {

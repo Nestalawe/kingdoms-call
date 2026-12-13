@@ -17,6 +17,7 @@ seven companies into the hills two provinces from her border fort, where her sco
 him there with a sizeable host, legendary for Melee.
 
 **What it feeds:** as R-259's sight does: the realm's map, its report's sightings, the heroes its Encounter orders can
-name, and the computer realms' view. A later rule may hide a hero from the watch-fires; none does yet.
+name, and the computer realms' view. A later rule may hide a hero from the watch-fires: since B-09i, Hidden Paths does
+([R-361](R-361-hidden-paths-hides-the-kings-host-only-from-the-border-sight-and-the-watch-fires.md)).
 
 In the maintainer's words: "Go, as recommended"

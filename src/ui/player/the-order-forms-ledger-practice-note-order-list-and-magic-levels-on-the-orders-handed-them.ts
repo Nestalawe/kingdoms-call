@@ -11,6 +11,7 @@ import {
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,
   aHerosWageAfterTheCutsAndTheCeilings,
   aLeadersBeastsPayHalfWages,
+  doesTheWoodProvideForACompany,
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
   aSkillAtThisLevelIsPractisedNoFurther,
   aWageAfterEachCut,
@@ -22,6 +23,7 @@ import {
   theAlignmentOrdersByTheNameTheFormWrites,
   theChanceAHeroPractisingAloneRaisesHisSkill,
   theCompaniesBindTheBonesRaises,
+  theDruidAMasteryReads,
   theHostLeadersCut,
   theLevelAHerosSkillCountsAt,
   theNameTheFormWritesOfTheAlignmentOrder,
@@ -113,6 +115,8 @@ interface ACutTheReportGives {
 }
 /** A province's part of the report's order data, as the ledger reads it too. */
 interface AProvincesOrderDataAsTheLedgerReadsIt extends AProvincesOrderData {
+  /** Its ground (B-09i: The Wood Provides halves a Druidic host's Creatures there in forest or jungle). */
+  readonly terrain?: string | null | undefined;
   readonly availableHeroes?: readonly AHeroForHire[] | null | undefined;
   readonly armyTypes?:
     readonly { readonly type?: string | undefined; readonly cost?: number | null | undefined }[] | null | undefined;
@@ -215,6 +219,8 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
   theNameTheFormWritesOfTheAlignmentOrder('bind-the-bones'),
   theNameTheFormWritesOfTheAlignmentOrder('blight-the-land'),
+  theNameTheFormWritesOfTheAlignmentOrder('hidden-paths'),
+  theNameTheFormWritesOfTheAlignmentOrder('grow-the-wild'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -240,8 +246,8 @@ export const ACTIONS = [
 ];
 // Alignment-signature actions: shown only to the realm that owns them (and Perform Rite joins the
 // same gating — no more dangling Pagan action in every dropdown). King-only actions are hidden from
-// heroes' dropdowns entirely: the engine rejects them from a hero. Druidic has no signature order since
-// 2026-10-12 (item 22); Evil's are Spread Dread and Night Attack (B-09f); Undead's are Bind the Bones (B-09g) and Blight the Land (B-09h). Each by the name the form writes, its row: its creed and whether the
+// heroes' dropdowns entirely: the engine rejects them from a hero. Druidic's are Hidden Paths and Grow the
+// Wild (B-09i); Evil's are Spread Dread and Night Attack (B-09f); Undead's are Bind the Bones (B-09g) and Blight the Land (B-09h). Each by the name the form writes, its row: its creed and whether the
 // king alone gives it, which actionsFor asks the engine's two checks of (plan P1-11d7).
 export const ALIGN_ACTIONS = theAlignmentOrdersByTheNameTheFormWrites();
 // 2026-09-27 (Toby item 4): ONE Wonder per realm, ever. The engine pushes the discovery with id 'gd'
@@ -255,6 +261,14 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
   const levels = charObj?.skills ?? {};
   return (levels[sk] ?? 0) || 0;
 };
+/** A hero's level in a skill as a mastery reads it: his trained level, and for Druid the levels a Druidic realm's
+ *  alignment skill adds too (R-356: the engine's theDruidAMasteryReads). */
+export const masteryLvlP = (
+  charObj: AHerosSkillsAsTheFormReadsThem | null | undefined,
+  sk: string,
+  theRealmsAlignment: string | null | undefined,
+): number =>
+  sk === 'druid' ? theDruidAMasteryReads(rawSkillLvl(charObj, sk), theRealmsAlignment) : rawSkillLvl(charObj, sk);
 // ── A CHARACTER WHOSE SHEET THE PLAYER CANNOT READ ──────────────────────────────────────────────
 // Two pre-order cards carry one: a hero being HIRED this turn (`_unknownSkills` — the GM ships only
 // their fame, never their levels) and a hero being CHARMED (`_hiddenSkills` — you have borrowed a
@@ -271,7 +285,7 @@ export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined)
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
 // (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
-// Spread Dread, Night Attack, Bind the Bones, Blight the Land)
+// Spread Dread, Night Attack, Bind the Bones, Blight the Land, Hidden Paths, Grow the Wild)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -289,6 +303,8 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
   theNameTheFormWritesOfTheAlignmentOrder('bind-the-bones'),
   theNameTheFormWritesOfTheAlignmentOrder('blight-the-land'),
+  theNameTheFormWritesOfTheAlignmentOrder('hidden-paths'),
+  theNameTheFormWritesOfTheAlignmentOrder('grow-the-wild'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.
@@ -362,7 +378,7 @@ export function theOrdersTheFormOffersAHero(
     // stands, the order leaves every hero's dropdown — the engine already refuses a second, and an
     // order that can only ever be refused should not be on the form.
     if (a === 'Grand Design' && gdAlreadyBuiltP(report)) return false;
-    if (itsMastery && !skillsUnseenP(c) && rawSkillLvl(c, itsMastery.skill) < itsMastery.lvl) return false;
+    if (itsMastery && !skillsUnseenP(c) && masteryLvlP(c, itsMastery.skill, align) < itsMastery.lvl) return false;
     // Research (Sage 1+) and Steal (Thief 1+) are gated as the engine gates them: Research on the
     // character's BASE Sage (the research order reads the raw level), Steal on the Thief the turn
     // counts, his items' too (the steal order reads `effStat`; R-130: Gloves of the Nightcrawler
@@ -564,7 +580,7 @@ export function theTreasuryLedgerOnTheseOrders(
           const musters = whereTheCompaniesAHerosRecruitRaisesMusterOnTheseOrders(report, orders, c, ph, ticks);
           const leader = theHeroAsTheLedgerReadsHim(musters.dest);
           const hisBeastsPayHalfWages = aLeadersBeastsPayHalfWages(
-            rawSkillLvl(leader, 'druid') >= 6,
+            masteryLvlP(leader, 'druid', k.alignment) >= 6,
             () => !!k.itsDruidicWonderHalvesItsBeastsWages,
           );
           const heIsTheHostLeader = (leader.minorHeld ?? []).some((t) => t?.key === 'hostleader');
@@ -572,7 +588,11 @@ export function theTreasuryLedgerOnTheseOrders(
           const standsOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
           // (one company's: each draws on the upkeep discoveries' room in turn)
           const theWageOf = (type: string, joinsTheColumn: boolean) => {
-            const halved = joinsTheColumn && hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(type);
+            // (The Wood Provides, R-358: a Druidic host's Creatures in forest or jungle, the same half once: R-359)
+            const halved =
+              joinsTheColumn &&
+              ((hisBeastsPayHalfWages && aCompanyIsABeastADruidHalves(type)) ||
+                doesTheWoodProvideForACompany(k.alignment, pd?.terrain, type));
             const raw = thePriceOfACompanyOfAType(type, P.unitCost ?? {});
             let w: number;
             if (upkeepCuts) {
@@ -612,7 +632,7 @@ export function theTreasuryLedgerOnTheseOrders(
             const n = Math.max(1, parseInt(String(q)) || 1);
             const at = (pd?.armyTypes ?? []).find((a) => a.type === type);
             let cost = at?.cost ?? thePriceOfACompanyOfAType(type, P.unitCost ?? {});
-            if (rawSkillLvl(c, 'druid') >= 6 && aCompanyIsABeastADruidHalves(type))
+            if (masteryLvlP(c, 'druid', k.alignment) >= 6 && aCompanyIsABeastADruidHalves(type))
               cost = thePriceADruidPaysForABeast(cost); // a Druid 6 recruiter's half price (R-134)
             cats.armies.g += cost * n;
             cats.armies.n += n;

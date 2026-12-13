@@ -30,6 +30,7 @@ import {
   druidShortfall,
   strengthLeftByADruidShortfall,
   theMostBeastsALeaderLeads,
+  theRowThatLetsALeaderLeadMoreBeasts,
   theRoomALeadersBeastCommandLeaves,
   unitAsItsRealmSeesIt,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
@@ -296,6 +297,9 @@ export interface ABeastCommandAsALineTellsIt {
   readonly druid: number;
   /** (none in a line written before B-09f: his Druid level) */
   readonly theMost?: number | undefined;
+  /** The row that lets him lead more than his Druid (Beast-masters or Beast-friend), or none (none in a line written
+   *  before B-09i: Beast-masters, the only one then). */
+  readonly theRowThatLetsHimLeadMore?: ReturnType<typeof theRowThatLetsALeaderLeadMoreBeasts> | undefined;
 }
 export function theBeastCommandAsALineTellsIt(
   c: AHeroAsHisSkillIsRead & { readonly name: string },
@@ -303,7 +307,12 @@ export function theBeastCommandAsALineTellsIt(
   theAlignmentOfHisRealm: string | null | undefined,
 ): ABeastCommandAsALineTellsIt {
   const druid = Number(effSkillOf(c, 'druid', chars ?? [], theAlignmentOfHisRealm)) | 0;
-  return { commanderName: c.name, druid, theMost: theMostBeastsALeaderLeads(druid, theAlignmentOfHisRealm) };
+  return {
+    commanderName: c.name,
+    druid,
+    theMost: theMostBeastsALeaderLeads(druid, theAlignmentOfHisRealm),
+    theRowThatLetsHimLeadMore: theRowThatLetsALeaderLeadMoreBeasts(theAlignmentOfHisRealm),
+  };
 }
 /** A commander's Druid as a battle counts it, in its Druid check and his Druid mastery alike: his Druid as every rule
  *  counts it (effStat's level: his training, his items, a Curse spell's halving and a Crown of Command's aura beside
@@ -342,11 +351,10 @@ export function druIdPenaltyMult(
   // OWN race as if he had at least Druid 1. A unit's race is the race of the province it was raised in.
   const sameRace = !!(armyRace && armyRace === heroRace);
 
-  // The waivers (druidLevelALeaderNeeds): a Druidic realm's Creatures, an Evil realm's Monsters (or a personally
-  // Druidic or Evil commander's), and sd40 Dragon Taming's winged beasts. The realm alignment is the caller's
-  // (druIdPenaltyMult is module-level; every combat call site passes it); so is `tamed`: the caller (inside runTurn,
-  // where G is visible) passes tamed=true when the commander's realm holds the discovery and the army is a winged beast.
-  const required = druidLevelALeaderNeeds(armyType, playerAlignment, heroChar.alignment, tamed);
+  // The one waiver (druidLevelALeaderNeeds): sd40 Dragon Taming's winged beasts; no creed waives the need (R-304,
+  // R-351). `tamed` is the caller's: the caller (inside runTurn, where G is visible) passes tamed=true when the
+  // commander's realm holds the discovery and the army is a winged beast.
+  const required = druidLevelALeaderNeeds(armyType, tamed);
   if (required === 0) return 1.0;
 
   // His Druid as the battle counts it, as his Druid mastery does (theDruidACommanderLeadsWithInABattle: a battle's

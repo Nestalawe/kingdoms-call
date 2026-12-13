@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 82 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 89 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -23,12 +23,13 @@ import {
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { doesTheWoodProvideForACompany } from '../../src/engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import {
   BEAST_CMD_TYPES,
   getDruidLevel,
+  theDruidAMasteryReads,
 } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
-import { CREATURE_ARMIES } from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
 
@@ -48,6 +49,8 @@ interface AHero {
   readonly armies?: readonly ACompany[];
   /** The vow he holds (B-09b), as the save holds it. */
   readonly vow?: string;
+  /** The province he stands in, by its id (B-09i: The Wood Provides). */
+  readonly location?: number;
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
@@ -58,6 +61,8 @@ export interface TheWorldAsTheCountReadsIt {
     /** By id (a province's place in the list is its id). */
     readonly provinces?: readonly {
       readonly owner?: number | null;
+      /** Its ground (B-09i: The Wood Provides). */
+      readonly terrain?: string;
       readonly battleGraves?: readonly unknown[];
       readonly features?: readonly ({ readonly barrow?: boolean } | null)[];
       readonly garrisonArmies?: readonly { readonly _isSkeletal?: boolean }[];
@@ -201,17 +206,6 @@ const theCompaniesARealmLeads = (world: TheWorldAsTheCountReadsIt, realm: number
   (world.characters ?? [])
     .filter((c) => c.player === realm && c.alive === true)
     .flatMap((hero) => (hero.armies ?? []).map((company) => ({ hero, company })));
-
-/** The beasts of a class a realm's heroes lead at the turn's end with less Druid than the beast needs. */
-const theBeastsLedWithoutTheDruid =
-  (theClass: ReadonlySet<string>) =>
-  (turn: ATurnAsTheCountReadsIt, realm: number): number =>
-    theCompaniesARealmLeads(turn.after, realm).filter(
-      ({ hero, company }) =>
-        company.type !== undefined &&
-        theClass.has(company.type) &&
-        getDruidLevel(company.type) > (hero.skills?.['druid'] ?? 0),
-    ).length;
 
 /** A duel before a battle: each Undead hero of the two who fight it (the fact's challenger and challenged, found among
  *  the heroes the battle's line lists). Personal combat in a lair or an encounter (no duel before a battle) isn't
@@ -425,6 +419,70 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
             (hero.skills?.['druid'] ?? 0),
       ).length,
   },
+  // B-09i, R-355: each hero of the realm who leads, at the turn's end, a living beast his trained Druid stands above
+  // its need (only the realms of its alignment count: the +40% share is theirs)
+  'beast-mastery': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).some(
+            (a) =>
+              a.type !== undefined &&
+              BEAST_CMD_TYPES.has(a.type) &&
+              (hero.skills?.['druid'] ?? 0) > getDruidLevel(a.type),
+          ),
+      ).length,
+  },
+  // B-09i, R-357: each hero of the realm who leads more beasts at the turn's end than his Druid (trained, with the
+  // creed's level, R-356), which only Beast-friend allows (only the realms of its alignment count)
+  'beast-friend': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).filter((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)).length >
+            theDruidAMasteryReads(hero.skills?.['druid'] ?? 0, ALIGNMENT_ABILITIES['beast-friend'].alignment),
+      ).length,
+  },
+  // B-09i, R-358: each hero of the realm who, at the turn's end, stands in forest or jungle leading a Creature company
+  // the rule halves (only the realms of its alignment count)
+  'the-wood-provides': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).some(
+            (a) =>
+              a.type !== undefined &&
+              doesTheWoodProvideForACompany(
+                ALIGNMENT_ABILITIES['the-wood-provides'].alignment,
+                turn.after.world?.provinces?.[hero.location ?? -1]?.terrain,
+                a.type,
+              ),
+          ),
+      ).length,
+  },
+  // B-09i, R-356: each hero of the realm who, at the turn's end, has trained Druid from the row's least level and leads a
+  // living beast (his beast command, need and mastery read the level more)
+  'druidic-alignment-skill': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.skills?.['druid'] ?? 0) >=
+            ALIGNMENT_ABILITIES['druidic-alignment-skill'].theNumbers.theLeastTrainedLevel.value &&
+          (hero.armies ?? []).some((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)),
+      ).length,
+  },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {
     by: "a line's kind",
@@ -434,6 +492,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-dead-fear-nothing': {
     by: "a line's kind",
     lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
+  },
+  // B-09i item 8: each fee a hero of the realm earns by his healing, his realm
+  'healers-fees': {
+    by: "a line's kind",
+    lines: [{ kind: "a hero's healing earns a fee", realm: 'its actor' }],
+  },
+  // B-09i item 9: each hero the wood mends at the turn's end, his realm
+  'green-healing': {
+    by: "a line's kind",
+    lines: [{ kind: 'Green healing mends a hero in the wood', realm: 'its actor' }],
   },
   // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
@@ -533,18 +601,26 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     const theRealm = fact.theVictorsSide === 'the attacker' ? line.targets[0] : line.targets[1];
     return theRealm == null ? [] : [theRealm];
   }),
+  // B-09i (R-352): a Druidic side's whole force in forest or jungle, its lines as Dominion of the Pits'
   'home-of-the-wild': {
-    by: 'not countable yet',
-    why: "the strength ladder's units line carries it among a unit's modifiers, but names neither its side nor its realm: only the order of the lines ties it to its side (KD-533)",
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights in its home of the wild", realm: 'its first target' },
+      { kind: "a side's host fights in its home of the wild", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights in its home of the wild", realm: 'each realm it names but its actor' },
+    ],
+  },
+  // B-09i (R-353): attacking a Creature province no realm holds; a garrison's kind is never told
+  'the-beasts-are-yours': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host wins the beasts over", realm: 'its first target' },
+      { kind: "a side's host wins the beasts over", realm: 'each realm it names' },
+    ],
   },
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
-  },
-  'creatures-follow-without-a-druid': {
-    by: 'a stand-in from the state',
-    holds: theBeastsLedWithoutTheDruid(CREATURE_ARMIES),
-    why: "the Creatures its heroes lead with less Druid than they need; its use is the Druid's penalty waived in a battle, which no event keeps",
   },
   // each Research rolled, which the scholars' bonus raises (a Sage's roll, or the hidden field's find that stands in for it)
   'neutral-scholars': {
@@ -764,6 +840,30 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay to blight the land',
     ],
   },
+  // B-09i item 10: each Hidden Paths the king takes, his realm
+  'hidden-paths': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['hidden-paths'].key,
+    takesEffectIn: [{ kind: 'the king takes the hidden paths' }],
+    isRefusedIn: [
+      'only a Druidic crown walks the hidden paths',
+      'only the king walks the hidden paths',
+      "the king has already given a king's order of this kind this turn",
+    ],
+  },
+  'grow-the-wild': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['grow-the-wild'].key,
+    takesEffectIn: [{ kind: 'a hero grows the wild' }],
+    isRefusedIn: [
+      'only a Druidic realm grows the wild',
+      'the wild grows forest or jungle',
+      'only land of the realm grows wild',
+      'only plains or desert grow wild',
+      'a hero lacks the Druid to grow the wild',
+      'the treasury cannot pay to grow the wild',
+    ],
+  },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he
   // keeps, follows a fight won)
   'the-vow-of-the-quest': byAFact(
@@ -859,6 +959,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     ],
   },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
+
+/** How a key's use is counted, as any of the kinds (the map's own type narrows to the kinds it holds today: none is
+ *  "not countable yet" since B-09i, but the kind stays for an ability whose use no line shows). */
+export function howAnAbilitysUseIsCounted(key: AlignmentAbilitySlug): HowAnAbilitysUseIsCounted {
+  return HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key];
+}
 
 /** Each key's uses in a game, by realm. */
 export type TheUsesOfEachAlignmentAbility = Map<AlignmentAbilitySlug, Record<number, number>>;
@@ -963,7 +1069,7 @@ const theHeroALinesFactNames = (line: ALineAsTheCountReadsIt): string | undefine
 /** Counts one turn's uses of every ability, by realm (a stand-in's figure too). */
 export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlignmentAbility): void {
   for (const key of THE_KEYS) {
-    const rule: HowAnAbilitysUseIsCounted = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key];
+    const rule = howAnAbilitysUseIsCounted(key);
     const ofTheAlignment = (realm: number) =>
       turn.before.players[realm]?.alignment === ALIGNMENT_ABILITIES[key].alignment;
     switch (rule.by) {
@@ -1009,7 +1115,7 @@ export function countATurn(turn: ATurnAsTheCountReadsIt, into: TheUsesOfEachAlig
 
 /** The keys not countable yet. */
 export const THE_KEYS_NOT_COUNTABLE_YET = THE_KEYS.filter(
-  (key) => HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key].by === 'not countable yet',
+  (key) => howAnAbilitysUseIsCounted(key).by === 'not countable yet',
 );
 
 /** The keys counted by a stand-in from the state: not a use (B-17e treats them as not used). */

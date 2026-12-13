@@ -40,12 +40,12 @@
 // (B-09g, R-325); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
-// Creature in forest or jungle (the realm's or the commander's creed; the Reign of Fear went in B-09f, the Deathless
+// Druidic realm's whole force in forest or jungle (B-09i, R-352; the Reign of Fear went in B-09f, the Deathless
 // March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
-// its runners of the prices and the scholars, and the Druid waiver (read in rules-on-plain-values), give what the
+// its runners of the prices and the scholars give what the
 // engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
-// in B-09d), Neutral's Sage level × 5, and no Druid need for a Creature under a Druidic realm
-// or leader (a Monster under an Evil one went in B-09f, R-304). Since P1-19aw2 its runner of who may give an alignment order refuses as
+// in B-09d) and Neutral's Sage level × 5 (the Druid waivers went: an Evil realm's Monsters' in B-09f, R-304, a
+// Druidic realm's Creatures' in B-09i, R-351). Since P1-19aw2 its runner of who may give an alignment order refuses as
 // each resolver did: Consecrate the king before the creed, Broker the creed first, the others the creed.
 // Since P1-19ax1 its runners of Divine grace and the Blood Harvest (the Divine Rest went in B-09d; the conquest
 // doctrine in B-09f, for Evil's Terror after its victory) give each creed what the engine's checks gave: Divine one
@@ -155,7 +155,6 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
-  theFactorARealmsAlignmentStrengthensAUnitInTheWildBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
   whatARealmsAlignmentAddsToResearch,
@@ -177,7 +176,6 @@ import {
 } from '../../src/engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../../src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import { theRisenDeadFollowAHandOverTo } from '../../src/engine/rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
-import { druidNeedWaivedByAlignment } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX,
   A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX,
@@ -735,6 +733,8 @@ const THE_ORDERS_KEYS = [
   'night-attack',
   'bind-the-bones',
   'blight-the-land',
+  'hidden-paths',
+  'grow-the-wild',
 ];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>
@@ -772,10 +772,9 @@ const ABILITIES_REGISTRY = (entries: Entries, orders: Orders, rows: AbilityRows)
   );
 
 /** The abilities read in src/engine/rules-on-plain-values/, which the player portal shares and which may import only
- *  src/content, so their entries have no stage (P1-19av1: the Druid waiver, druidNeedWaivedByAlignment; P1-19ax2: war
+ *  src/content, so their entries have no stage (P1-19ax2: war
  *  without warning, the risen dead's hand-over; P1-19ay1: the world). */
 const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
-  'creatures-follow-without-a-druid',
   'war-without-warning-of-an-evil-realm',
   'war-without-warning-of-an-undead-realm',
   'the-risen-dead-follow-only-the-undead',
@@ -801,6 +800,16 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'casting-down-the-altars',
   // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share
   'the-beast-masters-of-an-evil-realm',
+  // B-09i item 4 (R-355): Beast mastery, read by the mastery the battle, the army card and the bots share
+  'beast-mastery',
+  // B-09i item 6 (R-357): Beast-friend, read by the beast command Beast-masters shares
+  'beast-friend',
+  // B-09i item 7 (R-358): The Wood Provides, read by the wages on plain values
+  'the-wood-provides',
+  // B-09i item 8: Healers' fees, read by Early Winter on plain values
+  'healers-fees',
+  // B-09i item 9 (R-360): Green healing, read after the phases on plain values
+  'green-healing',
   // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
   // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values
@@ -920,7 +929,7 @@ test('the runner of "a realm\'s alignment gives a side its chance of zeal" gives
   const theOldTable: Readonly<Record<string, number>> = {
     Divine: 0, // since B-09d (R-262): 0.5 before
     Good: 0, // since B-09b (R-262): 0.4 before
-    Druidic: 0.2,
+    Druidic: 0, // since B-09i (R-351): 0.2 before
     Neutral: 0.1,
     Pagan: 0.15,
     Evil: 0, // since B-09f (R-262): 0.25 before
@@ -1027,24 +1036,26 @@ test("the runners of the other battle factors give each creed what the engine's 
     // Shield of the Realm (B-09b; Righteous Defence's ×1.1 before it): a Good realm's defenders of its own province
     // fight at ×1.5
     expect(theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(a), said).toBe(a === 'Good' ? 1.5 : null);
-    // Home of the Wild: `(realm === 'Druidic' || commander === 'Druidic') && forest or jungle && a Creature`, then ×1.5
-    for (const b of creeds)
-      for (const theTerrain of ['forest', 'jungle', 'plain', null])
-        for (const theUnitType of ['Forest Ents', 'Cave Trolls'])
-          expect(
-            theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(a, b, { theUnitType, theTerrain }),
-            `${said}, ${String(b)}, ${String(theTerrain)}, ${theUnitType}`,
-          ).toBe(
-            (a === 'Druidic' || b === 'Druidic') &&
-              (theTerrain === 'forest' || theTerrain === 'jungle') &&
-              theUnitType === 'Forest Ents'
-              ? 1.5
-              : null,
-          );
+    // Home of the Wild (B-09i, R-352): a Druidic realm's whole force, any company, attacking or defending, ×1.5 in a
+    // forest or jungle province
+    for (const terrain of ['forest', 'jungle', 'plain', null])
+      for (const isItAttacking of [true, false])
+        expect(
+          theStrengthsARealmsAlignmentGivesASidesWholeForce(a, {
+            isItAttacking,
+            theForce: [{ type: 'Yeoman Longbows' }],
+            theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+          }),
+          `${said}, ${String(terrain)}`,
+        ).toEqual(
+          a === 'Druidic' && (terrain === 'forest' || terrain === 'jungle')
+            ? [{ theAbility: 'home-of-the-wild', theFactor: 1.5 }]
+            : [],
+        );
   }
 });
 
-test("the runners of the prices and the scholars, and the Druid waiver, give each creed what the engine's checks gave before", () => {
+test("the runners of the prices and the scholars give each creed what the engine's checks gave before", () => {
   const creeds = [...KC_ALIGNMENTS, null, undefined] as const;
   for (const a of creeds) {
     const said = String(a);
@@ -1055,13 +1066,6 @@ test("the runners of the prices and the scholars, and the Druid waiver, give eac
       expect(whatARealmsAlignmentAddsToResearch(a, { theSageLevel }), `${said}, ${String(theSageLevel)}`).toBe(
         a === 'Neutral' ? theSageLevel * 5 : 0,
       );
-    // the Druid waiver: `Creature && (realm === 'Druidic' || leader === 'Druidic')` (an Evil realm's Monsters' went
-    // in B-09f, R-304: a Cave Troll needs its Druid under every creed)
-    for (const b of creeds)
-      for (const unitType of ['Forest Ents', 'Cave Trolls', 'Men-at-Arms'])
-        expect(druidNeedWaivedByAlignment(unitType, a, b), `${said}, ${String(b)}, ${unitType}`).toBe(
-          unitType === 'Forest Ents' && (a === 'Druidic' || b === 'Druidic'),
-        );
   }
 });
 
@@ -1124,7 +1128,7 @@ test("the graves, the undead, war without warning and the risen dead give each c
   for (const v of [0, Number.NaN, {}, ['Evil']]) expect(doesAnAlignmentDeclareWarWithoutWarning(v)).toBe(false);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d), an Undead realm's his Necromancy (R-330, B-09g); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d), an Undead realm's his Necromancy (R-330, B-09g), a Druidic realm's his Druid (R-356, B-09i); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
   const theSituations = [
     'any',
     "against a lair's guardians",
@@ -1187,6 +1191,7 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
               ['necromancy', 1],
               ['necromancy', 0],
               ['druid', 3],
+              ['druid', 0],
               ['spy', 2],
             ] as const)
               expect(
@@ -1213,7 +1218,11 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                       ? theSkill === 'necromancy' && theTrainedLevel >= 1
                         ? 1 + theBarrowsHisRealmHolds
                         : 0
-                      : 0,
+                      : a === 'Druidic'
+                        ? theSkill === 'druid' && theTrainedLevel >= 1
+                          ? 1
+                          : 0
+                        : 0,
               );
 });
 

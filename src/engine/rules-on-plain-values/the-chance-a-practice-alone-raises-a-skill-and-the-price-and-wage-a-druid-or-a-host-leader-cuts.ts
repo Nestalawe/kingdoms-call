@@ -14,6 +14,7 @@
 import { THE_ECONOMYS_RULES } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
 import { RACE_GIFTS } from '../../content/the-race-gifts-their-keys-races-and-numbers.ts';
 import { CREATURE_ARMIES, MONSTER_ARMIES } from './units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
 /** The Druid's half and the Host-Leader's cut: their numbers, from their rows in the economy's rules (B-06d). */
 const THE_DRUIDS_HALF = THE_ECONOMYS_RULES['a-druid-halves-a-beasts-price-and-wage'].theNumbers;
@@ -94,6 +95,21 @@ export function aLeadersBeastsPayHalfWages(
   return heHoldsDruidSix || hisRealmHasBuiltTheDruidicWonder();
 }
 
+/** Whether The Wood Provides halves a company's wage (B-09i, R-358): a Creature company (never a Monster) in the host of
+ *  a hero of a Druidic realm, the host standing in a forest or jungle province as the turn ends (a garrison is no host:
+ *  the caller asks it for a hero's companies only). Its half is the Druid's (theWageABeastPaysUnderADruid), never a
+ *  second one (R-359): the caller halves a company once, whichever halves it. */
+export function doesTheWoodProvideForACompany(
+  hisRealmsAlignment: string | null | undefined,
+  theTerrainHisHostStandsIn: string | null | undefined,
+  theType: string,
+): boolean {
+  return (
+    hisRealmsAlignment === ALIGNMENT_ABILITIES['the-wood-provides'].alignment &&
+    (theTerrainHisHostStandsIn === 'forest' || theTerrainHisHostStandsIn === 'jungle') &&
+    CREATURE_ARMIES.has(theType)
+  );
+}
 /** The wage a beast pays under a Druid: half (his row's share), rounded down, at least his row's least wage (1g). */
 export function theWageABeastPaysUnderADruid(theWage: number): number {
   return Math.max(THE_DRUIDS_HALF.theLeastWage, Math.floor(theWage * THE_DRUIDS_HALF.theShareOfThePriceAndTheWage));

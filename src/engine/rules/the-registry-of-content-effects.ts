@@ -1429,12 +1429,6 @@ export interface TheHitPointsARaceGiftGivesAHero {
   readonly theShiftOfTheHardeningsBands: number;
 }
 
-/** A unit of a force, as Home of the Wild weighs it (armStr, after the unit's abilities). */
-export interface AUnitAsTheWildWeighsIt {
-  readonly theUnitType: string;
-  readonly theTerrain: string | null | undefined;
-}
-
 /** A company as the Victor's Choice weighs it (B-09b): its quality before the battle's fate (a beaten company's before
  *  its drop, a fallen one's as it fell), its recruit price, and whether it would need room in the victor's beast
  *  command to join him. */
@@ -1885,8 +1879,9 @@ export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
   /** Its companies. */
   readonly theForce: readonly { readonly type: string }[];
   /** The battle's province: its folk's race and its beasts (the first its kind), and whether no realm holds it or the
-   *  side's own realm does (B-09f's Dominion of the Pits). */
+   *  side's own realm does (B-09f's Dominion of the Pits); its ground (B-09i's Home of the Wild). */
   readonly theProvince: {
+    readonly terrain?: string | null | undefined;
     readonly race?: string | null | undefined;
     readonly armyTypes?: readonly string[] | null | undefined;
     readonly isItHeldByNoRealm: boolean;
@@ -2303,9 +2298,6 @@ export interface TheStagesOfEachHookPoint {
     readonly "a sworn commander's vow strengthens his host attacking outside his realm's land": (
       theVow: AVow,
     ) => number | null;
-    /** The factor a unit fights at in the wild, or nothing (armStr, after the unit's abilities: one rounded step; the
-     *  runner asks the abilities the realm's or the commander's alignment holds). */
-    readonly "a realm's alignment strengthens a unit in the wild": (facts: AUnitAsTheWildWeighsIt) => number | null;
     /** Whether a discovery the commander's realm holds lets a winged beast he leads follow him without his Druid
      *  (dragonTamed: the runner asks each effect of the kind the realm holds). */
     readonly "a realm's discoveries let a beast follow without its Druid": (

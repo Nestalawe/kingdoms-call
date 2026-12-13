@@ -41,10 +41,7 @@ import {
   type Stats,
   type TelemetryRow,
 } from './stats.ts';
-import {
-  HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED,
-  type HowAnAbilitysUseIsCounted,
-} from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** The start of every base of the bots' statistics. */
 export const THE_BOTS_STATISTICS = 'bots: ';
@@ -303,7 +300,7 @@ export function theBotsStatisticsOfThePageHalf(
 
 /** The base an ability's figure goes under: its use, its stand-in, or none (not countable yet). */
 export function theBaseOfAnAbilitysFigure(key: AlignmentAbilitySlug): string | null {
-  const how: HowAnAbilitysUseIsCounted = HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key];
+  const how = howAnAbilitysUseIsCounted(key);
   if (how.by === 'not countable yet') return null;
   return (how.by === 'a stand-in from the state' ? ABILITY_STAND_IN : ABILITY_USED) + key;
 }

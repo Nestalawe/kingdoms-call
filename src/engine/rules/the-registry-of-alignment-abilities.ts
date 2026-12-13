@@ -26,7 +26,6 @@ import {
   A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS,
 } from './alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts';
 import {
-  A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_ALLYS_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_DEFENCE_OF_ITS_OWN_GROUND,
   A_REALMS_ALIGNMENT_STRENGTHENS_ITS_HOST_IN_A_JUST_WAR,
@@ -90,7 +89,6 @@ import type {
   TheSituationAHerosSkillIsReadIn,
   TheStagesOfEachHookPoint,
   TheTendingASwornHerosVowGivesHisProvince,
-  AUnitAsTheWildWeighsIt,
   TheTaxOfAProvinceOnConsecratedGround,
   TheReturnARealmsAlignmentGivesItsFallen,
   AVictoryAsTheVictorsChoiceWeighsIt,
@@ -217,6 +215,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-304: read from its row in src/engine/rules-on-plain-values/, which the engine's beast command and the player
   // portal ask (no stage)
   'the-beast-masters-of-an-evil-realm': {},
+  // R-355: read from its row in src/engine/rules-on-plain-values/, which the battle, the player portal and the bots'
+  // estimate ask (no stage)
+  'beast-mastery': {},
   'the-dead-fear-nothing': {
     strength: {
       "a realm's alignment strengthens a company its commander leads":
@@ -272,6 +273,20 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['undead-alignment-skill'],
     },
   },
+  'druidic-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['druidic-alignment-skill'],
+    },
+  },
+  // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
+  'beast-friend': {},
+  // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
+  'the-wood-provides': {},
+  // Healers' fees (B-09i item 8): asked on plain values by Early Winter (theHealersFeeAHeroEarns), at no stage
+  'healers-fees': {},
+  // Green healing (B-09i item 9, R-360): asked on plain values after the phases (theHpGreenHealingGivesAHero), at no stage
+  'green-healing': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage
@@ -298,8 +313,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   'home-of-the-wild': {
     strength: {
-      "a realm's alignment strengthens a unit in the wild":
-        A_REALMS_ALIGNMENT_STRENGTHENS_A_UNIT_IN_THE_WILD['home-of-the-wild'],
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['home-of-the-wild'],
+    },
+  },
+  'the-beasts-are-yours': {
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['the-beasts-are-yours'],
     },
   },
   'the-neutral-mercenary-discount': {
@@ -308,9 +329,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE['the-neutral-mercenary-discount'],
     },
   },
-  // read by druidNeedWaivedByAlignment in src/engine/rules-on-plain-values/, which the player portal shares (it may
-  // import only src/content), so it has no effect here
-  'creatures-follow-without-a-druid': {},
   'neutral-scholars': {
     orderOutcome: { "a realm's alignment adds to research": A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH['neutral-scholars'] },
   },
@@ -405,6 +423,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'blight-the-land': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['blight-the-land'] },
   },
+  // Hidden Paths (B-09i item 10): who may give it, as each order's; the mark is its resolver's, the hiding the sight's
+  'hidden-paths': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['hidden-paths'] },
+  },
+  // Grow the Wild (B-09i item 11): who may give it, as each order's; the ground, the Druid and the price its resolver's
+  'grow-the-wild': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['grow-the-wild'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -494,7 +520,12 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     // the skeletal companies' of a led host (R-325)
     "a realm's alignment strengthens a company its commander leads": ['the-dead-fear-nothing'],
-    "a realm's alignment strengthens a side's whole force": ['savage-fury', 'dominion-of-the-pits'],
+    "a realm's alignment strengthens a side's whole force": [
+      'savage-fury',
+      'dominion-of-the-pits',
+      'home-of-the-wild',
+      'the-beasts-are-yours',
+    ],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [
@@ -505,7 +536,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     "a sworn commander's vow strengthens his host attacking outside his realm's land": ['the-vow-of-the-banner'],
     "a realm's alignment smites its foe": ['smite-the-unholy', 'a-divine-realms-hosts-on-crusade'],
-    "a realm's alignment strengthens a unit in the wild": ['home-of-the-wild'],
   },
   fate: {
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
@@ -533,6 +563,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'night-attack',
       'bind-the-bones',
       'blight-the-land',
+      'hidden-paths',
+      'grow-the-wild',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
@@ -556,6 +588,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'good-alignment-skill',
       'divine-alignment-skill',
       'undead-alignment-skill',
+      'druidic-alignment-skill',
       'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
@@ -838,23 +871,6 @@ export function theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment: stri
     return theReach == null ? [] : [theReach];
   });
   return theReaches.length === 0 ? null : Math.max(...theReaches);
-}
-
-/** The runner of "strength: a realm's alignment strengthens a unit in the wild" (armStr, after the unit's abilities):
- *  the factor of the abilities the realm's alignment or its commander's own holds (either), or null (no step then). */
-export function theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(
-  theRealmsAlignment: string | null | undefined,
-  theCommandersAlignment: string | null | undefined,
-  facts: AUnitAsTheWildWeighsIt,
-): number | null {
-  const theStage = "a realm's alignment strengthens a unit in the wild";
-  const fs = theFactorsOf(
-    STRENGTH[theStage].filter(
-      (slug) => ROWS[slug].alignment === theRealmsAlignment || ROWS[slug].alignment === theCommandersAlignment,
-    ),
-    (slug) => ENTRIES[slug].strength?.[theStage]?.(facts),
-  );
-  return fs.length === 0 ? null : fs.reduce((theFactor, f) => theFactor * f, 1);
 }
 
 /** The runner of "orderOutcome: a realm's alignment cuts a mercenary band's price" (resolveRecruitArmiesOrder, and the

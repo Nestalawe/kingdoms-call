@@ -36,6 +36,8 @@ import { resolveBrokerOrder } from './alignment/broker-a-neutral-kings-order-to-
 import { resolveSpreadDreadOrder } from './alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts';
 import { resolveNightAttackOrder } from './alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts';
 import { resolveBindTheBonesOrder } from './alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts';
+import { resolveHiddenPathsOrder } from './alignment/hidden-paths-a-druidic-kings-order-to-hide-his-host-in-the-woods.ts';
+import { resolveGrowTheWildOrder } from './alignment/grow-the-wild-a-druidic-heros-order-to-turn-plains-or-desert-into-forest-or-jungle.ts';
 import { resolveBlightTheLandOrder } from './alignment/blight-the-land-an-undead-heros-order-to-blight-a-province-of-his-realm-for-good.ts';
 import { resolvePerformRiteOrder } from './alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
 import { resolveSwearAVowOrder } from './alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
@@ -201,6 +203,12 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   },
   blight_land: ({ turnContext, c, prov, player }) => {
     resolveBlightTheLandOrder(turnContext, c, prov, player);
+  },
+  hidden_paths: ({ turnContext, c, player }) => {
+    resolveHiddenPathsOrder(turnContext, c, player);
+  },
+  grow_wild: ({ turnContext, c, target, prov, player }) => {
+    resolveGrowTheWildOrder(turnContext, c, target, prov, player);
   },
   research: ({ turnContext, c, ph, target, player }) => {
     resolveResearchOrder(turnContext, c, ph, target, player);

@@ -25,6 +25,8 @@ import {
   theCompaniesABloodOfferingGivesAndRaises,
   theCompaniesBindTheBonesRaises,
   whyAHeroMayNotBlightAProvince,
+  whyAHeroMayNotGrowTheWild,
+  THE_GROUNDS_THE_WILD_GROWS,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
@@ -95,6 +97,7 @@ import {
   effMagicLvl,
   heroHireWageOfP,
   rawMagicLvl,
+  masteryLvlP,
   rawSkillLvl,
   skillsUnseenP,
   theHireListsWordsForAHerosPriceAndWage,
@@ -1041,6 +1044,61 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
                     : `Blights ${theName} for good, for ${String(thePrice)}g.`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
+    }
+
+    // ── DRUIDIC: HIDDEN PATHS (B-09i; R-361, R-362) ── the king's host is hidden in forest and jungle from the sight of
+    // a realm's border and from the watch-fires, until the next turn's orders; free, once a turn
+    case 'Hidden Paths': {
+      const theOrder = ALIGNMENT_ABILITIES['hidden-paths'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm walks the hidden paths" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING walks the hidden paths" disabled>`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your host is hidden in forest and jungle until the next turn's orders." readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 Until the next turn's orders, whenever your king's host stands in forest or jungle, no realm sees it from its border or by its watch-fires. A realm still sees it in a province it holds, beside its own hero, or by a spell. Free; once a turn.</div>`;
+    }
+
+    // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
+    // the turn's checks on the report's facts where the hero will stand, and the treasury as the turn begins (the form
+    // can't know what the phases before change: a forecast limit, R-134)
+    case 'Grow the Wild': {
+      const theOrder = ALIGNMENT_ABILITIES['grow-the-wild'];
+      const theCreed = theAlignmentARealmReadsAs(report.kingdom?.alignment);
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theCreed))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of a ${theOrder.alignment} realm grow the wild" disabled>`;
+      const loc = predictedLocation(c.id, ph);
+      const pdG = loc ? provOrderData[String(loc.id)] : null;
+      const theGround = THE_GROUNDS_THE_WILD_GROWS.find((g) => g === target) ?? 'forest';
+      const theAnswer = pdG
+        ? whyAHeroMayNotGrowTheWild({
+            whatTheOrderNames: theGround,
+            itIsHisRealms: pdG.owner != null && pdG.owner === c.player,
+            theGroundBeneath: () => pdG.terrain ?? '',
+            theDruidHeCounts: () => masteryLvlP(c, 'druid', theCreed),
+            theTreasury: () => report.kingdom?.gold ?? Infinity,
+          })
+        : null;
+      const thePrice = theOrder.theNumbers.thePrice.value;
+      const theName = loc?.name ?? 'his province';
+      const theForecast =
+        theAnswer === null
+          ? '⚠ Province unknown this phase.'
+          : theAnswer.refused === 'it is not a province of his realm'
+            ? `⚠ ${theName} is not yours this phase — the wild grows only on land you hold.`
+            : theAnswer.refused === 'it is not plains or desert'
+              ? `⚠ ${theName} is not plains or desert.`
+              : theAnswer.refused === 'he lacks the Druid'
+                ? `⚠ ${c.name ?? 'He'} needs Druid ${String(theAnswer.theLeastDruid)} or more, as it counts.`
+                : theAnswer.refused === 'the treasury cannot pay'
+                  ? `⚠ The treasury cannot pay ${String(thePrice)}g.`
+                  : theAnswer.refused === null
+                    ? `${theName} becomes ${theGround} for good, for ${String(thePrice)}g.`
+                    : '';
+      return kcHtml`<select id="po-target-${c.id}-${ph}">
+          ${THE_GROUNDS_THE_WILD_GROWS.map((g) => kcHtml`<option value="${g}" ${theGround === g ? 'selected' : ''}>${g}</option>`)}
+        </select>
+        <div style="font-size:.68rem;color:var(--forest);margin-top:2px">${theForecast}</div>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 The plains or desert province ${c.name} stands in, which you hold, becomes forest or jungle, as you choose, for good, for ${String(thePrice)}g. Any hero of yours with Druid ${String(theOrder.theNumbers.theLeastDruid.value)} or more, the king too. Only the ground changes.</div>`;
     }
 
     // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first

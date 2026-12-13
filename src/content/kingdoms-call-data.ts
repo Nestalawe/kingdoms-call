@@ -15932,7 +15932,7 @@ export const KC_A_PERSONAL_COMBATS_ROUNDS_WARD_INITIATIVE_SECOND_WIND_AND_MERCY 
 
 // DRUID needed to lead each unit type without the −20%-per-level shortfall. A commander leads his
 // OWN race's units as if he had Druid 1, so level 1 only bites on a foreign-race humanoid unit.
-// A Druidic realm (or a personally Druidic commander) waives it for creatures; sd40 for tamedFlyer;
+// No creed waives it (R-304, R-351); sd40 waives it for tamedFlyer;
 // skeletons are exempt. Level 2 is empty since 2026-09-27 (Gyrocopters are machines).
 export const KC_DRUID_LEVELS = {
   1: [

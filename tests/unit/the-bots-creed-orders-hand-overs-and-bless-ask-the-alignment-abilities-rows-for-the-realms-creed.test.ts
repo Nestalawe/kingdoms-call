@@ -1,7 +1,8 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
 // realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for a
-// Druidic, a Pagan or an Evil king; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
+// Pagan or an Evil king; B-09i, R-361: a Druidic king who leads companies in forest or jungle next to another realm's
+// land takes the hidden paths; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
 // lowest tax his realm could blight, when the treasury pays beyond the wages; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
 // leading no companies, spreads dread in a province his realm doesn't hold where its view shows no Terror),
 // Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
@@ -215,6 +216,65 @@ describe("botSignaturePre: an Undead realm's hero blights the province he stands
       theOrderOf('Undead', { wild: true }),
       theOrderOf('Undead', { budget: 10, upkeep: 8 }),
     ]).toEqual(['none 50', 'none 50', 'none 50', 'none 50', 'none 50', 'none 10']);
+  });
+});
+
+describe('botSignaturePre: a Druidic king takes the hidden paths when he leads companies in forest or jungle next to another realm (B-09i, R-361)', () => {
+  /** King Aldric of a realm of the creed given, leading companies (or none), in Ashford of the ground given; Coldwater
+   *  (beside it) Esterhold's (realm 1), or the realm's own. */
+  const theOrderOf = (creed: string, { ground = 'forest', led = true, nextToAnother = true } = {}): string => {
+    const { G, king, ashford } = aKingdom(creed);
+    Object.assign(ashford, { terrain: ground });
+    if (!led) Object.assign(king, { armies: [] });
+    Object.assign(G.world.provinces[3] ?? {}, { owner: nextToAnother ? 1 : 0 });
+    G.players.push({ alignment: 'Neutral', gold: 0 } as unknown as GameState['players'][number]);
+    const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[0], aLedger());
+    return order?.action ?? 'none';
+  };
+  test('in forest or jungle next to Esterhold: Hidden Paths, and only for a Druidic king', () => {
+    expect([theOrderOf('Druidic'), theOrderOf('Druidic', { ground: 'jungle' })]).toEqual([
+      'hidden_paths',
+      'hidden_paths',
+    ]);
+    expect(CREEDS.filter((creed) => theOrderOf(creed) === 'hidden_paths')).toEqual(['Druidic']);
+  });
+  test('not on the plains, not with no companies, not where no other realm holds the land beside him', () => {
+    expect([
+      theOrderOf('Druidic', { ground: 'plains' }),
+      theOrderOf('Druidic', { led: false }),
+      theOrderOf('Druidic', { nextToAnother: false }),
+    ]).toEqual(['none', 'none', 'none']);
+  });
+});
+
+describe('botSignaturePre: a Druidic hero grows the plains or desert of his realm he stands in (B-09i, R-363, R-364)', () => {
+  /** King Aldric (trained Druid 2, or the level given) of a realm of the creed given, in Ashford (the realm's, or
+   *  Esterhold's) of the ground given, with the gold given to spend: the order and its target. */
+  const theOrderOf = (creed: string, { ground = 'plain', druid = 2, budget = 50, hisRealms = true } = {}): string => {
+    const { G, king, ashford } = aKingdom(creed);
+    Object.assign(ashford, { terrain: ground, owner: hisRealms ? 0 : 1 });
+    Object.assign(king, { skills: { ...king.skills, druid } });
+    G.players.push({ alignment: 'Neutral', gold: 0 } as unknown as GameState['players'][number]);
+    const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[0], {
+      ...aLedger(),
+      budget,
+    });
+    return order ? `${order.action} ${order.target}` : 'none';
+  };
+  test('plains grow forest, desert jungle, and only for a Druidic realm', () => {
+    expect([theOrderOf('Druidic'), theOrderOf('Druidic', { ground: 'desert' })]).toEqual([
+      'grow_wild forest',
+      'grow_wild jungle',
+    ]);
+    expect(CREEDS.filter((creed) => theOrderOf(creed).startsWith('grow_wild'))).toEqual(['Druidic']);
+  });
+  test('not on hills, not at trained Druid 1 (counts 2), not with 4g to spend, not on land another realm holds', () => {
+    expect([
+      theOrderOf('Druidic', { ground: 'hills' }),
+      theOrderOf('Druidic', { druid: 1 }),
+      theOrderOf('Druidic', { budget: 4 }),
+      theOrderOf('Druidic', { hisRealms: false }),
+    ]).toEqual(['none', 'none', 'none', 'none']);
   });
 });
 

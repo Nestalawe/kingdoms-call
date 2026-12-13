@@ -3834,6 +3834,8 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only an Evil crown strikes by night',
   'only an Undead crown binds the bones',
   'only an Undead realm blights the land',
+  'only a Druidic crown walks the hidden paths',
+  'only a Druidic realm grows the wild',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
@@ -3841,6 +3843,7 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only the king ends a crusade',
   'only the king leads a Night Attack',
   'only the king binds the bones',
+  'only the king walks the hidden paths',
   'a hero with no Thief skill cannot steal',
   'a hero without Sage learning cannot research',
   'a king cannot release himself from his own service',
@@ -4014,6 +4017,8 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           'Night Attack',
           'Bind the Bones',
           'Blight the Land',
+          'Hidden Paths',
+          'Grow the Wild',
         ],
         creed,
       });

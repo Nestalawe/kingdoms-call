@@ -267,10 +267,12 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['night_attack', "THE_ALIGNMENT_ORDERS['night-attack'].name"],
     ['bind_bones', "THE_ALIGNMENT_ORDERS['bind-the-bones'].name"],
     ['blight_land', "THE_ALIGNMENT_ORDERS['blight-the-land'].name"],
+    ['hidden_paths', "THE_ALIGNMENT_ORDERS['hidden-paths'].name"],
+    ['grow_wild', "THE_ALIGNMENT_ORDERS['grow-the-wild'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -283,6 +285,7 @@ test('neither table names a signature order with no row, and each creed has one 
     Good: 2,
     Evil: 2,
     Undead: 2,
+    Druidic: 2,
   });
 });
 
@@ -308,6 +311,8 @@ test("the rows' numbers are the ones the books state today", () => {
     'Night Attack': { theShareOfTheEnemyCommandersTacticalByNight: 0.5 },
     'Bind the Bones': { thePriceOfACompany: 2, theHighestTier: 'Crack' },
     'Blight the Land': { thePrice: 3, theTaxOfBlightedLand: 1 },
+    'Hidden Paths': {},
+    'Grow the Wild': { thePrice: 5, theLeastDruid: 3 },
   });
 });
 
@@ -550,7 +555,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'holy-wrath': { theMeleeLevelsHigher: 2, theShareOfHarmMore: 25 },
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
-    'zeal-of-a-druidic-realm': { theChanceOfZeal: 20 },
+    'zeal-of-a-druidic-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
     'zeal-of-a-pagan-realm': { theChanceOfZeal: 15 },
     'zeal-of-an-evil-realm': { theChanceOfZeal: 0 },
@@ -578,6 +583,11 @@ test("the abilities' numbers are the ones the books state today", () => {
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'divine-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'druidic-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'beast-friend': { theMoreBeastsAHeroLeads: 2 },
+    'the-wood-provides': {},
+    'healers-fees': { theDruidLevelsOfAGoldPiece: 2 },
+    'green-healing': { theShareOfHisMostHpItHeals: 0.5 },
     'the-standing-dead': {},
     'the-barrow-dead': { theGravesOfAHumanoidBarrow: 3, theGravesOfAWildBarrow: 1 },
     'barrows-strengthen-the-necromancers': { theLevelsABarrowAdds: 1, theLeastTrainedLevel: 1 },
@@ -594,9 +604,15 @@ test("the abilities' numbers are the ones the books state today", () => {
       theCompaniesMercyTakesABattle: 1,
       theGoldOfAParole: 3,
     },
-    'home-of-the-wild': { theStrengthOfACreature: 1.5 },
+    'home-of-the-wild': { theStrengthInForestAndJungle: 1.5 },
+    'the-beasts-are-yours': { theStrengthInCreatureCountry: 1.5 },
+    'beast-mastery': {
+      theShareALevelUnderADruidicLeader: 40,
+      theShareALevelUnderAnyOtherLeader: 20,
+      theMostItLifts: 100,
+      theLevelDruidIsCountedTo: 9,
+    },
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
-    'creatures-follow-without-a-druid': {},
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },

@@ -521,8 +521,8 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       ).not.toBe(hisForce('Human', true, true));
     });
 
-    test("a rival hero's own alignment counts only as its record of the heroes it has met names it: a Druidic leader's giants", () => {
-      /** His host of Stone Giants (a Creature, which a Druidic leader leads with no Druid) in a province its spies
+    test("a rival hero's own alignment, met or not, changes nothing for a Druidic leader's giants (R-351, R-352)", () => {
+      /** His host of Stone Giants (a Creature, which a Druidic leader no longer leads with no Druid) in a province its spies
        *  saw, he Druidic, his realm Neutral, weighed by realm 0. */
       const hisForce = (itsRecordNamesHim: boolean) => {
         const { G, him, X } = aCopyOf(theGiantsHost, (world, hisId, theMiddle) => {
@@ -553,10 +553,9 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           { viewerPi: 0 },
         );
       };
-      expect(
-        hisForce(false),
-        'never met: his giants weighed short of a Druid, as no report names him Druidic',
-      ).toBeLessThan(hisForce(true));
+      expect(hisForce(false), 'never met or met: his giants weighed alike, his own creed bringing nothing').toBe(
+        hisForce(true),
+      );
     });
   });
 

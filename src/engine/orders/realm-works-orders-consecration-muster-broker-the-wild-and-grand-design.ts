@@ -13,7 +13,7 @@ import {
 import { beastCommandCount, beastCommandRoom } from '../world/tables.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { d100 } from '../dice-and-army-names.ts';
-import { TM, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { TM, theDruidAMasteryReadsOf, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import {
   emit,
   logSplit,
@@ -97,14 +97,18 @@ export function resolveRemovedHarvestTheFieldOrder(turnContext: TurnContext, c: 
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
 }
-// Awaken Grove (Druid 7, once a turn): Forest Ents march with the druid until the turn's end.
+// Awaken Grove (Druid 7 as a mastery reads it, a Druidic realm's creed level included: R-356; once a turn): Forest
+// Ents march with the druid until the turn's end.
 export function resolveAwakenGroveOrder(
   turnContext: TurnContext,
   c: Character,
   ph: number,
   prov: Province | undefined,
 ) {
-  if (theTrainedLevelAMasteryReads(c, 'druid') < THE_MASTERY_ORDERS.awaken_grove.level) {
+  if (
+    theDruidAMasteryReadsOf(c, theAlignmentOfTheRealmAHeroServes(turnContext.G.players, c)) <
+    THE_MASTERY_ORDERS.awaken_grove.level
+  ) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Druid mastery to Awaken a Grove', heroName: c.name },
@@ -158,7 +162,7 @@ export function resolveAwakenGroveOrder(
   trySkillGain(turnContext, c, 'druid', SKILLGAIN_STD);
   return;
 }
-// Wild Calling (Druid 9, once a turn): wild beasts in the province that serve another may break and follow the caller.
+// Wild Calling (Druid 9 as a mastery reads it: R-356; once a turn): wild beasts in the province that serve another may break and follow the caller.
 export function resolveWildCallingOrder(
   turnContext: TurnContext,
   c: Character,
@@ -172,7 +176,9 @@ export function resolveWildCallingOrder(
   // already serve you — a neutral primal host, an enemy commander's beasts, or unled garrison
   // beasts — defects on THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING (an even chance) and falls in
   // behind the caller. Humanoid troops, fleets, machines and the walking dead are deaf to it.
-  if (theTrainedLevelAMasteryReads(c, 'druid') < THE_MASTERY_ORDERS.wild_calling.level) {
+  if (
+    theDruidAMasteryReadsOf(c, theAlignmentOfTheRealmAHeroServes(G.players, c)) < THE_MASTERY_ORDERS.wild_calling.level
+  ) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Druid mastery to sound a Wild Calling', heroName: c.name },

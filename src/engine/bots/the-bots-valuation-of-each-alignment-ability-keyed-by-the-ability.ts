@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 82 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each row of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -161,13 +161,31 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'botSetVictorsChoices (missions.ts): the king Tends the Wounded and every other hero shows Mercy, for a realm ' +
       'whose alignment makes the choice (doesAnAlignmentMakeAVictorsChoice)',
   },
-  'home-of-the-wild': NOT_VALUED_YET,
-  'the-neutral-mercenary-discount': NOT_VALUED_YET,
-  'creatures-follow-without-a-druid': {
-    how: 'chosen by a pass of the plan',
-    thePass:
-      "botEffForce, botBattleForce and botDruidShortfall (intel.ts) and botRecruitableTypes (strategy.ts): the beasts a host leads, by the battles' Druid check (druIdPenaltyMult)",
+  'home-of-the-wild': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
+    whereTheBotsWeighIt:
+      "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor on the battle's " +
+      'ground (B-09i, R-352)',
   },
+  // the province's folk are no part of the bots' estimates (as Dominion of the Pits'): its factor never counts
+  'the-beasts-are-yours': NOT_VALUED_YET,
+  // the battle applies it, and the bots' estimate asks the same rule (botBattleForce, intel.ts)
+  'beast-mastery': THE_TURN_APPLIES_IT,
+  'druidic-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'beast command and the battle estimate, through effSkillOf; the recruit price, through its rule',
+  },
+  'beast-friend': THE_TURN_APPLIES_IT,
+  'the-wood-provides': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "botUpkeep (strategy.ts), through the rule's own test",
+  },
+  // B-09i item 8: the bots' treasury forecasts don't count Healers' fees yet (as Grave Goods)
+  'healers-fees': NOT_VALUED_YET,
+  'green-healing': THE_TURN_APPLIES_IT,
+  'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: whatARealmsAlignmentAddsToResearch,
@@ -257,6 +275,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'blight-the-land': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero blights the humanoid province of his realm he stands in, not a capital, of the lowest tax of those he could, when the treasury pays the price beyond the wages (R-338)`,
+  },
+  'hidden-paths': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn, when he leads companies in a forest or jungle province next to another realm's land (theHiddenPathsABotsKingTakes)`,
+  },
+  'grow-the-wild': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a hero whose Druid counts enough grows the plains (forest) or desert (jungle) of his realm he stands in, when the treasury pays the price beyond the wages (theGrowingABotsHeroGives)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

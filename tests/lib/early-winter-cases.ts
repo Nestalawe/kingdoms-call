@@ -153,6 +153,9 @@ export const owes = (n: string, w: number, armies: number, heroes: number, notes
   `${n} owes ${String(w)}g wages (armies: ${String(armies)}g, heroes: ${String(heroes)}g)${notes.length ? ` — after ${notes.join(', ')}` : ''}.`;
 export const pays = (n: string, w: number, left: number) =>
   `${n} pays ${String(w)}g in wages. Treasury: ${String(left)}g remaining.`;
+/** Healers' fees (B-09i): a hero's healing earns his realm gold in the province he ends the turn in. */
+export const healingEarns = (hero: string, g: number, prov: string) =>
+  `🌿 ${hero}'s healing earns ${String(g)}g in ${prov}.`;
 export const noWages = (n: string) => `${n}: no wages to pay.`;
 export const cannotPay = (n: string, w: number, g: number) =>
   `⚠ ${n} cannot pay ${String(w)}g wages! Only ${String(g)}g available. The rawest troops melt away first — the greenest companies anywhere in the realm, garrison or field alike — then better men as the shortfall bites. The skeletal dead ask for nothing and are the last to go. Heroes may desert.`;
@@ -884,6 +887,77 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     check(o) {
       const n = realmOf(o).name;
       return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 30), owes(n, 14, 13, 1), pays(n, 14, 16)] } };
+    },
+  },
+  {
+    name: "Healers' fees (B-09i): each hero of a Druidic realm in a humanoid province earns half his Druid as it counts, rounded up",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Druidic';
+      b.X['race'] = 'Human';
+      b.X.terrain = 'plain';
+      // trained Druid 3 counts 4 (R-356): 2g; trained Druid 1 counts 2: 1g; one fee for each hero
+      const fenn = paid(b, 0, [], { king: true, skills: { druid: 3 } });
+      const mossa = paid(b, 0, [], { skills: { druid: 1 } });
+      return { orders: [], hero: fenn, others: [mossa], there: b.X };
+    },
+    check(o, s) {
+      const there = must(s.there, 'the province').name;
+      const [mossa] = must(s.others, 'Mossa');
+      return {
+        got: { fees: accounts(o).filter((l) => l.includes('healing earns')), gold: goldOf(o) },
+        want: {
+          fees: [healingEarns(hero(s).name, 2, there), healingEarns(must(mossa, 'Mossa').name, 1, there)],
+          // 40g, the fees 3g, a hero's wage 1g
+          gold: 42,
+        },
+      };
+    },
+  },
+  {
+    name: "The Wood Provides (B-09i, R-358): a Druidic host's Creatures in forest pay half; its Monsters, its host on plains and its garrison pay in full",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Druidic';
+      b.X.terrain = 'forest';
+      // the king's host in the forest: Great Bears (a Creature) 2g of 4, Cave Trolls (a Monster, 4g) and Men-at-Arms (3g)
+      // in full; the plains' and the garrison's Great Bears 4g each: 17g of armies
+      king(b, [unit('Bears', 'Great Bears'), unit('Trolls', 'Cave Trolls'), unit('Men', 'Men-at-Arms')]);
+      // a hero's Great Bears on plains beside it, in full
+      const plains = ring1(b, 0);
+      plains.terrain = 'plain';
+      b.own(plains, 2);
+      paid(b, 1, [unit('Plains Bears', 'Great Bears')], { at: plains });
+      // Great Bears in the forest's garrison, no host: in full
+      b.X.garrisonArmies = [unit('Garrison Bears', 'Great Bears')];
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 40), owes(n, 18, 17, 1), pays(n, 18, 22)] } };
+    },
+  },
+  {
+    name: "The Wood Provides beside Druid 6 (B-09i, R-359): a Druidic host's Creatures in forest under a Druid 6 leader pay half, never a quarter",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Druidic';
+      b.X.terrain = 'forest';
+      // trained Druid 5 counts 6 in a Druidic realm (R-356): his Great Bears pay half (2g of 4), once
+      const mossa = paid(b, 0, [unit('Bears', 'Great Bears')], { king: true, skills: { druid: 5 } });
+      return { orders: [], hero: mossa, there: b.X };
+    },
+    check(o, s) {
+      const n = realmOf(o).name;
+      // (his Druid 6 earns a 3g Healers' fee too: B-09i item 8)
+      const fee = healingEarns(hero(s).name, 3, must(s.there, 'the province').name);
+      return {
+        got: { accounts: accounts(o) },
+        want: { accounts: [has(n, 40), fee, owes(n, 2, 2, 0), pays(n, 2, 41)] },
+      };
     },
   },
   {

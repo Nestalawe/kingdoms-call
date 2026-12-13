@@ -574,10 +574,10 @@ describe.each(['def', 'defenders'] as const)(
 
     test.each([
       ['the realm', 'Druidic', 'Neutral', true],
-      ['the commander alone', 'Neutral', 'Druidic', true],
+      ['the commander alone (R-352: he brings nothing)', 'Neutral', 'Druidic', false],
       ['neither', 'Neutral', 'Neutral', false],
     ] as const)(
-      'Creatures in a forest, %s Druidic: Home of the Wild a step of each unit',
+      'Creatures in a forest, %s Druidic: Home of the Wild a factor of the whole force (B-09i)',
       (_, realm, commander, wild) => {
         const shown = aBattle(
           { atk: companies(2, 'Average', 'Forest Ents'), [site]: companies(2, 'Average') },
@@ -588,9 +588,10 @@ describe.each(['def', 'defenders'] as const)(
             f.terrain = 'forest';
           },
         );
-        expect(aLineHolds(shown.words, 'Home of the Wild ×1.5 (2 units)')).toBe(wild);
-        // the host's units after the step, as the row's base gives them (a lower figure without it)
-        expect(aLineHolds(shown.words, 'Units: base 44 → 60 (')).toBe(wild);
+        expect(aLineHolds(shown.words, '× Home of the Wild ×1.5')).toBe(wild);
+        expect(aLineHolds(shown.words, 'host fights on its wild ground (×1.5)')).toBe(wild);
+        // no step of each unit now: the units' figure is the same with or without it
+        expect(aLineHolds(shown.words, 'Home of the Wild ×1.5 (2 units)')).toBe(false);
       },
     );
 

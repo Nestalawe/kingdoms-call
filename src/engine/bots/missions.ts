@@ -1,3 +1,6 @@
+import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import { theTrainedLevelOfASkill } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import { whyAHeroMayNotBlightAProvince } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { theCompaniesBindTheBonesRaises } from '../rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
@@ -662,6 +665,63 @@ function theBindingABotsKingGives(
   };
 }
 
+/** HIDDEN PATHS (B-09i, R-361): the order a bot's king gives, or none: when he leads companies in a forest or jungle
+ *  province (as his realm's view shows its land) next to a province another realm holds (as his realm believes). A
+ *  bot's own simple judgement (R-329's spirit). */
+function theHiddenPathsABotsKingTakes(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+) {
+  const theGround = theLandOf(input, P);
+  if ((asItsGuardReadsIt(c.armies) ?? []).length === 0 || (theGround !== 'forest' && theGround !== 'jungle'))
+    return null;
+  let nextToAnotherRealm = false;
+  for (let i = 0; i < 6; i++) {
+    const N = botTheNeighbourOnTheMap(input, P, i);
+    const theHolder = N ? botBelievedOwner(input, N) : null;
+    if (theHolder != null && theHolder !== input.seat) nextToAnotherRealm = true;
+  }
+  if (!nextToAnotherRealm) return null;
+  const theOrder = THE_ALIGNMENT_ORDERS['hidden-paths'];
+  return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
+}
+
+/** GROW THE WILD (B-09i, R-363, R-364): the order a bot's hero gives, or none: he grows the province he stands in when
+ *  his realm's view shows the turn's checks pass there (his realm's, plains or desert, his Druid as it counts, the
+ *  treasury beyond the wages), and no other hero of the realm grows it this turn. Plains grow forest, desert jungle. A
+ *  bot's own simple judgement (R-329's spirit). */
+function theGrowingABotsHeroGives(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+  theAlignmentOfHisRealm: string | null | undefined,
+) {
+  const sig = L.sig ?? {};
+  const theClaimed = (sig.grown ??= []);
+  if (theClaimed.includes(P.id)) return null;
+  const theGroundNow = theLandOf(input, P);
+  const theGround = theGroundNow === 'desert' ? 'jungle' : 'forest';
+  const theAnswer = whyAHeroMayNotGrowTheWild({
+    whatTheOrderNames: theGround,
+    itIsHisRealms: input.view().sight.owned.has(P.id),
+    theGroundBeneath: () => theGroundNow,
+    theDruidHeCounts: () => theDruidAMasteryReads(theTrainedLevelOfASkill(c.skills.druid), theAlignmentOfHisRealm),
+    theTreasury: () => L.budget - L.upkeep,
+  });
+  if (theAnswer.refused !== null) return null;
+  theClaimed.push(P.id);
+  botSpend(L, theAnswer.thePrice, 0);
+  const theOrder = THE_ALIGNMENT_ORDERS['grow-the-wild'];
+  return {
+    action: theOrder.key,
+    target: theGround,
+    extra: '',
+    desc: `${theOrder.name} — ${theGround} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+  };
+}
+
 /** BLIGHT THE LAND (B-09h, R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
  *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), its tax is the
  *  lowest of the provinces of his realm the checks would pass in, no other hero of the realm blights it this turn, and
@@ -828,7 +888,18 @@ export function botSignaturePre(
       desc: `${THE_ALIGNMENT_ORDERS['swear-a-vow'].name} — the ${THE_NAME_OF_EACH_VOW[theVow]}`,
     };
   }
-  // Druidic: no signature order since 2026-10-12 (a maintainer: Awaken the Wild and Call from the Pit removed).
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['hidden-paths'], pl.alignment)) {
+    // HIDDEN PATHS (B-09i, R-361): the king, once a turn, when his host stands in forest or jungle next to another
+    // realm's land
+    const theHiding = c.isKing && !sig.hidden ? theHiddenPathsABotsKingTakes(input, c, P) : null;
+    if (theHiding !== null) {
+      sig.hidden = true;
+      return theHiding;
+    }
+    // GROW THE WILD (B-09i, R-363, R-364): a hero grows the plains or desert of his realm he stands in, when his Druid
+    // counts enough and the treasury pays its price beyond the wages
+    return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
+  }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
     // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province
     // his realm doesn't hold, where its view shows no Terror, spreads dread there; two heroes never the same province

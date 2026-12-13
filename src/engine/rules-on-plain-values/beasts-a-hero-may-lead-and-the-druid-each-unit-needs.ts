@@ -11,6 +11,7 @@ import {
   KC_UNIT_CLASS,
 } from '../../content/kingdoms-call-data.ts';
 import { CREATURE_ARMIES, MONSTER_ARMIES } from './units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { SKILL_MAX } from './the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 
 /** A unit as its realm sees it (the turn report's projection names): its type, and whether it is a skeleton, summoned
  *  for a while (a grove, an elemental), a Wild Hunt beast, or a spectral double (a phantom, in a battle only). */
@@ -50,15 +51,29 @@ export const BEAST_CMD_TYPES = new Set([...KC_UNIT_CLASS.creature, ...KC_UNIT_CL
 export function countsAgainstBeastCommand(a: AUnitAsItsRealmSeesIt | null | undefined): boolean {
   return !!a && BEAST_CMD_TYPES.has(a.type) && !a.skeletal && !a.temporary && !a.wildHunt && !a.phantom;
 }
-/** The most beasts a leader leads (R-103): his Druid as it counts; a hero of an Evil realm, from Druid 1, the row's
- *  more (Beast-masters, B-09f, R-304); with Druid 0, none in any realm. The row is read here, not through the
- *  registry's runner, since the player portal shares this file and it may import only src/content. */
+/** The rows that let a leader of their alignment lead more beasts than his Druid: Evil's Beast-masters (B-09f, R-304)
+ *  and Druidic's Beast-friend (B-09i, R-357), one rule. */
+export const THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS = [
+  'the-beast-masters-of-an-evil-realm',
+  'beast-friend',
+] as const;
+/** The row that lets a leader of his realm's alignment lead more beasts, or null for none. */
+export function theRowThatLetsALeaderLeadMoreBeasts(
+  hisRealmsAlignment: string | null | undefined,
+): (typeof THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS)[number] | null {
+  return (
+    THE_ROWS_THAT_LET_A_LEADER_LEAD_MORE_BEASTS.find(
+      (slug) => ALIGNMENT_ABILITIES[slug].alignment === hisRealmsAlignment,
+    ) ?? null
+  );
+}
+/** The most beasts a leader leads (R-103): his Druid as it counts; a hero of an Evil or a Druidic realm, from Druid 1,
+ *  its row's more (Beast-masters, R-304; Beast-friend, R-357); with Druid 0, none in any realm. The rows are read here,
+ *  not through the registry's runner, since the player portal shares this file and it may import only src/content. */
 export function theMostBeastsALeaderLeads(hisDruid: number, hisRealmsAlignment: string | null | undefined): number {
-  const theRow = ALIGNMENT_ABILITIES['the-beast-masters-of-an-evil-realm'];
   if (!(hisDruid >= 1)) return 0;
-  return hisRealmsAlignment === theRow.alignment
-    ? hisDruid + theRow.theNumbers.theMoreBeastsAHeroLeads.value
-    : hisDruid;
+  const theRow = theRowThatLetsALeaderLeadMoreBeasts(hisRealmsAlignment);
+  return theRow === null ? hisDruid : hisDruid + ALIGNMENT_ABILITIES[theRow].theNumbers.theMoreBeastsAHeroLeads.value;
 }
 /** The room a leader's beast command leaves (plan P1-11e15): the most beasts he leads (theMostBeastsALeaderLeads), less
  *  the beasts he leads that count against it, never below none. A company is read as its realm sees it (`seenAs`: the engine hands
@@ -137,34 +152,11 @@ export function getDruidLevel(armyType: string): number {
 // (Gnomish Gyrocopters are machines, not beasts, and are deliberately NOT tamed).
 export const TAMED_FLYER_TYPES_D = new Set(KC_UNIT_CLASS.tamedFlyer);
 
-/** Whether a unit of this type follows its leader whatever his Druid, for his realm's alignment or his own.
- *  Druidic alignment: no Druid penalty for Creature armies (they follow willingly). Keyed on the KINGDOM's alignment —
- *  NOT the commander's personal alignment — so EVERY character of a Druidic realm (king and heroes alike) leads
- *  Creatures freely, even though a Druidic king's heroes are seeded with a randomised personal alignment near his own
- *  (Good/Druidic/Neutral) and so are usually NOT personally Druidic. A personally-Druidic wandering hero (no realm, so
- *  no realm alignment) also qualifies by his own. A Monster needs its Druid under every realm (R-304: Evil's waiver went
- *  in B-09f). (sd40 Dragon Taming's winged beasts are waived too: the caller knows the realm's discoveries, so it passes
- *  that on its own, to druidLevelALeaderNeeds.) */
-export function druidNeedWaivedByAlignment(
-  unitType: string,
-  realmAlignment: string | null | undefined,
-  leaderAlignment: string | null | undefined,
-): boolean {
-  // the ability's row (P1-19av1): read here, not through the registry's runner, since the player portal shares this
-  // file and it may import only src/content
-  const creatures = ALIGNMENT_ABILITIES['creatures-follow-without-a-druid'].alignment;
-  return CREATURE_ARMIES.has(unitType) && (realmAlignment === creatures || leaderAlignment === creatures);
-}
-/** The Druid a leader needs to lead a unit of this type at full strength, the waivers counted: none where his realm's
- *  alignment or his own waives it, or where the unit is a winged beast his realm has tamed (`tamed`: sd40 Dragon
- *  Taming); else the unit's level in the table. (A skeleton needs none either: each caller leaves it out first.) */
-export function druidLevelALeaderNeeds(
-  unitType: string,
-  realmAlignment: string | null | undefined,
-  leaderAlignment: string | null | undefined,
-  tamed: boolean,
-): number {
-  if (druidNeedWaivedByAlignment(unitType, realmAlignment, leaderAlignment)) return 0;
+/** The Druid a leader needs to lead a unit of this type at full strength: none where the unit is a winged beast his
+ *  realm has tamed (`tamed`: sd40 Dragon Taming); else the unit's level in the table, in every realm and for every
+ *  creed (no alignment waives it: Evil's Monsters' waiver went in B-09f, R-304, and Druidic's Creatures' in B-09i,
+ *  R-351). (A skeleton needs none either: each caller leaves it out first.) */
+export function druidLevelALeaderNeeds(unitType: string, tamed: boolean): number {
   if (tamed) return 0;
   return getDruidLevel(unitType);
 }
@@ -194,19 +186,50 @@ export function strengthLeftByADruidShortfall(shortfall: number): number {
   );
 }
 
-// DRUID MASTERY (2026-09-24, Toby): +20% per Druid level over the minimum to lead a Creature/Monster,
-// Druid counted to 9, gain capped at +100%. Applied in armStr via druidMasteryGain.
-export const DRUID_MASTERY_PER_LVL = 0.2,
-  DRUID_MASTERY_CAP = 1.0,
-  DRUID_MASTERY_MAX_LVL = 9;
-/** A leader's Druid as the mastery counts it: from 0 to 9. */
+// BEAST MASTERY (2026-09-24, the owner; its row since B-09i, R-355): each Druid level over the need to lead a
+// Creature/Monster lifts it a share (Beast mastery's row: +40% under a leader of a Druidic realm, +20% under any other),
+// Druid counted to 9, the gain capped at +100%. Applied in armStr via druidMasteryGain. The row is read here, not
+// through the registry, since the player portal shares this file.
+/** A leader's Druid as the mastery counts it: from 0 to the row's level (9). */
 export function druidLevelTheMasteryCounts(druidLevel: number): number {
-  return Math.max(0, Math.min(DRUID_MASTERY_MAX_LVL, druidLevel));
+  const theLevel = ALIGNMENT_ABILITIES['beast-mastery'].theNumbers.theLevelDruidIsCountedTo.value;
+  return Math.max(0, Math.min(theLevel, druidLevel));
 }
-/** The Druid mastery's gain on a Creature or Monster unit (0 to 1: +20% a level the leader holds over the unit's need,
- *  to +100%), from the level the mastery counts (druidLevelTheMasteryCounts) and the unit's need (0 where waived). */
-export function druidMasteryGainOver(levelCounted: number, levelNeeded: number): number {
-  return Math.min(DRUID_MASTERY_CAP, DRUID_MASTERY_PER_LVL * Math.max(0, levelCounted - levelNeeded));
+/** The Druid mastery's gain on a Creature or Monster unit (0 to 1: the row's share a level the leader holds over the
+ *  unit's need, +40% when his realm's alignment is the row's (Druidic), +20% otherwise, to +100%), from the level the
+ *  mastery counts (druidLevelTheMasteryCounts), the unit's need (0 where waived) and his realm's alignment. */
+export function druidMasteryGainOver(
+  levelCounted: number,
+  levelNeeded: number,
+  hisRealmsAlignment: string | null | undefined,
+): number {
+  const theRow = ALIGNMENT_ABILITIES['beast-mastery'];
+  const n = theRow.theNumbers;
+  const theShare =
+    (hisRealmsAlignment === theRow.alignment
+      ? n.theShareALevelUnderADruidicLeader.value
+      : n.theShareALevelUnderAnyOtherLeader.value) / 100;
+  return Math.min(n.theMostItLifts.value / 100, theShare * Math.max(0, levelCounted - levelNeeded));
+}
+// THE ALIGNMENT SKILL (B-09i, R-356): a Druidic realm's hero counts his Druid a level higher in every reading, to 9,
+// and for Druid alone his masteries read it too (Druid 6's half price and wage, Druid 8's tier, Awaken Grove, Wild
+// Calling); every other skill's masteries and every other source keep R-261. The row is read here, not through the
+// registry, since the player portal shares this file; the registry's entry asks the same rule.
+/** The levels a Druidic realm's alignment skill adds to a hero's Druid: its row's, once he has trained it to its least
+ *  level; none below. */
+export function theLevelsTheDruidicAlignmentSkillAdds(theTrainedLevel: number): number {
+  const n = ALIGNMENT_ABILITIES['druidic-alignment-skill'].theNumbers;
+  return theTrainedLevel >= n.theLeastTrainedLevel.value ? n.theLevelsHigher.value : 0;
+}
+/** The Druid a mastery reads (R-356): his trained level and, when his realm is Druidic, the levels its alignment skill
+ *  adds, to 9; nothing from items, auras or any other rule. */
+export function theDruidAMasteryReads(theTrainedLevel: number, hisRealmsAlignment: string | null | undefined): number {
+  const theTrained = Math.max(0, theTrainedLevel || 0);
+  const theCreeds =
+    hisRealmsAlignment === ALIGNMENT_ABILITIES['druidic-alignment-skill'].alignment
+      ? theLevelsTheDruidicAlignmentSkillAdds(theTrained)
+      : 0;
+  return Math.min(SKILL_MAX, theTrained + theCreeds);
 }
 /** Whether the Druid mastery lifts a unit of this type: a Creature or a Monster, and not a skeleton (the dead follow no
  *  Druid). The battle's druidMasteryGain and the army card ask it (plan P1-11d12). */

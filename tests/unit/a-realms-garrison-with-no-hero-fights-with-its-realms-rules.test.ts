@@ -1,8 +1,7 @@
 // R-164 (B-09a, item 4): a realm's garrison that fights with no hero to lead it fights with its realm's rules, as a
 // hero's host would, not as a province's neutral defenders. On a free field the test gives to realm 1, its garrison
 // alone against realm 0's hero:
-// - a Druidic garrison's Creatures in forest fight at Home of the Wild's ×1.5 in the battle's rows, as its header
-//   counts them;
+// - a Druidic garrison in forest fights at Home of the Wild's ×1.5 among its whole force's factors (B-09i, R-352);
 // - a Divine garrison on its realm's consecrated ground rolls no zeal (B-09d: its creed's chance is 0, and holy
 //   ground no longer doubles it), so it never fights with it;
 // - an Undead garrison of skeletal companies fights with no fanaticism and none of the dead fear nothing's ×1.5: that
@@ -81,7 +80,7 @@ function theForceWideModifiersOfEachSide(narrative: readonly NarrativeLine[]) {
   return { attacker: sides[0] ?? new Map<string, number>(), garrison: sides[1] ?? new Map<string, number>() };
 }
 
-test("a Druidic garrison's Creatures fight in forest at Home of the Wild's ×1.5 in the battle's rows", () => {
+test("a Druidic garrison fights in forest at Home of the Wild's ×1.5 among its whole force's factors", () => {
   const { text } = aBattleAgainstAGarrison(
     'forest',
     'Druidic',

@@ -528,6 +528,9 @@ export const RealmSchema = z.object({
   _spiedProvincesThisTurn: z.array(z.number()).optional(),
   // the hero the realm watches with Clairvoyance this turn (the matrix's states hold only null)
   _clairCharThisTurn: z.number().nullable().optional(),
+  // Hidden Paths (B-09i, R-362): the king took the hidden paths this turn; the turn's start lifts it. Optional, so an
+  // older save meets it
+  _hiddenPathsThisTurn: z.boolean().optional(),
   _spiedHeroSkills: z
     .record(
       z.string(),

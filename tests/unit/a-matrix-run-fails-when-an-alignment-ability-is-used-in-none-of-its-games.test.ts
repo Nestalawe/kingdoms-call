@@ -119,14 +119,11 @@ describe('the ability check', () => {
     ]);
   });
 
-  test('an ability counted by no use, or unused, and not on the list, fails', () => {
+  test('an ability unused, and not on the list, fails', () => {
     const shorter = Object.fromEntries(
-      Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(
-        ([k]) => k !== 'home-of-the-wild' && k !== 'the-neutral-mercenary-discount',
-      ),
+      Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(([k]) => k !== 'the-neutral-mercenary-discount'),
     );
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)], shorter)).toEqual([
-      'home of the wild (of the Druidic realms) is counted by no use (not countable yet), and is not on the stand-in list',
       'the neutral mercenary discount (of the Neutral realms) was used in none of the 1 games (of all 1, bot and scripted) its realms played',
     ]);
   });
@@ -157,18 +154,16 @@ describe('the ability check', () => {
 });
 
 describe("the check's list", () => {
-  test('its stand-ins and "cannot act" only shrink: no more than their five (three by the answer of 28 November, three a tooling choice; B-09f took the Evil waiver)', () => {
+  test('its stand-ins and "cannot act" only shrink: no more than their three (two by the answer of 28 November, one a tooling choice; B-09f took the Evil waiver, B-09i the Druidic one and the home of the wild)', () => {
     // by the maintainers' answer (BOT-S3, A13): the mercenary discount's scenario and the Undead zeal (the set-up
-    // abilities need no entry); by the run's tooling choice, put to a maintainer: the three with no scenario yet
-    const THE_FIVE = [
+    // abilities need no entry); by the run's tooling choice, put to a maintainer: the one with no scenario yet
+    const THE_THREE = [
       'the-neutral-mercenary-discount',
       'zeal-of-an-undead-realm',
       'the-risen-dead-follow-only-the-undead',
-      'creatures-follow-without-a-druid',
-      'home-of-the-wild',
     ];
     const extra = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW)
-      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_FIVE.includes(k))
+      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_THREE.includes(k))
       .map(([k]) => k);
     expect(extra, `entries added to the list: ${extra.join(', ')}`).toEqual([]);
   });
@@ -180,7 +175,9 @@ describe("the check's list", () => {
     // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
     // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath, and its Last Rites (B-09e); and an Evil realm's
     // zeal, which R-262 left to a zeal discovery alone (B-09f); and an Evil king's Night Attack, which the bots never give
-    // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h)
+    // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h); and a
+    // Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351, B-09i); and Lichdom (R-342), which needs
+    // an Undead king slain while his realm holds a barrow, and B-09i's games show in none
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -189,7 +186,12 @@ describe("the check's list", () => {
       { key: 'holy-wrath', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'zeal-of-a-divine-realm', scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts' },
       { key: 'zeal-of-a-good-realm', scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts' },
+      {
+        key: 'zeal-of-a-druidic-realm',
+        scenario: 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods',
+      },
       { key: 'zeal-of-an-evil-realm', scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts' },
+      { key: 'lichdom', scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds' },
       { key: 'the-standing-dead', scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
@@ -256,9 +258,6 @@ describe("the check's list", () => {
     const lines = whatIsNotMeasuredYet();
     expect(lines).toHaveLength(Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).length);
     expect(lines[0]).toBe(
-      "home of the wild: no scenario yet, until the strength ladder's units line names its side, and the count reads it there (KD-533)",
-    );
-    expect(lines).toContain(
       'the neutral mercenary discount: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
     );
     expect(lines).toContain(

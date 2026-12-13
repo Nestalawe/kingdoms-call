@@ -70,7 +70,11 @@ import type { CommandMultiplier } from '../terrain-and-unit-strength.ts';
 import type { BattleGrid } from '../lines.ts';
 import { druidShortfallLine, terrainNoteList } from '../battle-report-lines-and-force-markers.ts';
 import { raidLandedHere } from '../raid-the-coast-and-landing-parties.ts';
-import { theFortuneAsTheLineTellsIt } from '../the-facts-a-battles-lines-record.ts';
+import {
+  THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR,
+  THE_LINE_OF_AN_ATTACKERS_WHOLE_FORCE_FACTOR,
+  theFortuneAsTheLineTellsIt,
+} from '../the-facts-a-battles-lines-record.ts';
 import { narrateAll, narrate } from '../../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../../turn/context.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
@@ -303,7 +307,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           reason: { kind: 'tactical', multiplier: tacMulted(defTactBonus, defHero) },
           m: tacMulted(defTactBonus, defHero),
         });
-      // the creed of the realm that holds the province, as the defenders' header counts it (Home of the Wild: R-164)
+      // the creed of the realm that holds the province, as the defenders' header counts it (R-164)
       return ladderRow(
         turnContext,
         a,
@@ -385,16 +389,18 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // (An Undead host's skeletal companies fight at the dead fear nothing's factor, each in its row above, since B-09g;
   // Evil's savage fury is a whole-force factor since B-09f, below. The Druidic mirror, Wild Ferocity — ×1.25 for a
   // host with any Creature — was retired on 2026-10-13 (a maintainer, Creatures and Monsters I): the Druidic crown keeps its
-  // waiver, Home of the Wild and mastery.)
+  // Home of the Wild and mastery; its waiver went in B-09i, R-351.)
   const fanMult = theFactorZealLiftsASideBy(fanatic);
   // EVIL — Savage Fury (B-09f, R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment
   // holds it, with a Monster in its force: its row's factor attacking or defending, among the whole-force factors
   // (R-258; the alignment abilities' registry's runner). And Dominion of the Pits (B-09f), in Monster country no realm
-  // holds when attacking, its own when defending.
+  // holds when attacking, its own when defending; and Home of the Wild (B-09i, R-352), a Druidic side in forest or
+  // jungle.
   const _atkWholeForceNPC = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,
     theForce: armies,
     theProvince: {
+      terrain: prov.terrain,
       race: prov.race,
       armyTypes: prov.armyTypes,
       isItHeldByNoRealm: prov.owner == null,
@@ -402,18 +408,11 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     },
   });
   for (const s of _atkWholeForceNPC)
-    if (s.theAbility === 'dominion-of-the-pits')
-      narrate(narrative, {
-        kind: "the attacker's host fights in its dominion of the pits",
-        cName: atkSide,
-        theFactor: s.theFactor,
-      });
-    else
-      narrate(narrative, {
-        kind: "the attacker's monsters are driven to savage fury",
-        cName: atkSide,
-        theFactor: s.theFactor,
-      });
+    narrate(narrative, {
+      kind: THE_LINE_OF_AN_ATTACKERS_WHOLE_FORCE_FACTOR[s.theAbility],
+      cName: atkSide,
+      theFactor: s.theFactor,
+    });
   if (fanatic) narrate(narrative, { kind: "the attacker's troops fight with fanatical zeal", cName: atkSide });
   if (theSkeletalCompaniesLifted > 0)
     narrate(narrative, {
@@ -444,6 +443,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
         isItAttacking: false,
         theForce: defenders,
         theProvince: {
+          terrain: prov.terrain,
           race: prov.race,
           armyTypes: prov.armyTypes,
           isItHeldByNoRealm: prov.owner == null,
@@ -452,18 +452,11 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       })
     : [];
   for (const s of _defWholeForceNPC)
-    if (s.theAbility === 'dominion-of-the-pits')
-      narrate(narrative, {
-        kind: "a realm's garrison fights in its dominion of the pits",
-        provName: prov.name,
-        theFactor: s.theFactor,
-      });
-    else
-      narrate(narrative, {
-        kind: "a realm's garrison's monsters are driven to savage fury",
-        provName: prov.name,
-        theFactor: s.theFactor,
-      });
+    narrate(narrative, {
+      kind: THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR[s.theAbility],
+      provName: prov.name,
+      theFactor: s.theFactor,
+    });
   const discArmyBonus = 1 + whatARealmsDiscoveriesAddToTheWholeArmy();
   if (discArmyBonus > 1)
     narrate(narrative, {

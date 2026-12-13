@@ -99,7 +99,9 @@ describe('the strength estimates: a realm of none gets no Druid waiver nor fervo
     const [none, nothing, neutral, druidic, evil, good] = ALIGNMENTS.map(estimates);
     expect(none, 'an empty alignment estimates as Neutral').toEqual(neutral);
     expect(nothing, 'no alignment given estimates as Neutral').toEqual(neutral);
-    expect(neutral?.bear[2], "a Neutral realm's shortfall under a Great Bear").not.toEqual(druidic?.bear[2]);
+    expect(neutral?.bear[2], "a Neutral realm's shortfall under a Great Bear, a Druidic realm's too (R-351)").toEqual(
+      druidic?.bear[2],
+    );
     expect(neutral?.dragon, "a Neutral realm's estimates under an Elder Dragon").not.toEqual(evil?.dragon);
     expect(neutral?.raised, "a Neutral realm's first kinds raised").not.toEqual(evil?.raised);
     expect(neutral?.fervour, "a Neutral realm's fervour defending").not.toEqual(good?.fervour);

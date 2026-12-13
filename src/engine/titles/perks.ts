@@ -5,6 +5,7 @@ import {
   theTrainedLevelOfASkill,
 } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
+import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   theTrainedLevelAHeroCounts,
   type AHeroAsTheKingsArmReadsHim,
@@ -251,6 +252,16 @@ export function theTrainedLevelAMasteryReads(c: SkillsAsTheseRead, stat: string)
 }
 export function perkTier(c: SkillsAsTheseRead, stat: string) {
   return theMasteryTierATrainedLevelGives(c?.skills?.[stat]);
+}
+/** A hero's Druid as a mastery reads it (B-09i, R-356: Druid 6's half price and wage, Druid 8's tier, Awaken Grove,
+ *  Wild Calling): his trained level (theTrainedLevelAMasteryReads) and the levels his realm's alignment skill adds
+ *  (Druidic's), to 9; nothing from items. */
+export function theDruidAMasteryReadsOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
+  return theDruidAMasteryReads(theTrainedLevelAMasteryReads(c, 'druid'), theAlignmentOfHisRealm);
+}
+/** The Druid mastery tier a hero holds (Druid 6 is tier 1, Druid 8 tier 3), his Druid read as theDruidAMasteryReadsOf. */
+export function theDruidMasteryTierOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
+  return theMasteryTierATrainedLevelGives(theDruidAMasteryReadsOf(c, theAlignmentOfHisRealm));
 }
 // 2026-09-26 (Toby item 3): the personal-combat ceiling. SKILL_MAX is the highest any skill can
 // reach, however it is reached — training, items, the Crown aura, minor titles, discoveries. Every

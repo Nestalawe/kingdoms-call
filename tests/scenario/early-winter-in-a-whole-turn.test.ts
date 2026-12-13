@@ -23,7 +23,7 @@
 // collection told without province income); Taxation Records under its ceiling; neutral trade; the Thief network; the
 // Castellan, the Cutpurse and the Champion of the People. The wages: every company in the field and in garrison, every
 // hero but the king; summoned companies and the Wild Hunt free, the dead 1, an unknown kind 2; Orcish war-spoils (the
-// halves carried); Druid 6 and the Druidic Grand Design; an upkeep discovery and the Host-Leader; hero wage
+// halves carried); Druid 6, the Druidic Grand Design and The Wood Provides (once); an upkeep discovery and the Host-Leader; hero wage
 // discoveries; the figures kept for the report, and "no wages to pay". A realm that can't pay: warned, emptied, its
 // rawest companies first, garrison or field alike, the dead last, never a summoned company, the Wild Hunt or a
 // Deathless Legion's dead; a ship carrying troops at sea passed over, then taken once they've gone, or kept and told;

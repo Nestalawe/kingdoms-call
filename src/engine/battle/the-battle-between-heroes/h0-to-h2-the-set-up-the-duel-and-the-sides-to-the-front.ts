@@ -96,6 +96,7 @@ import { magicItemsLine } from '../../personal-combat/duels-and-character-encoun
 import { preBattleDuel } from '../pre-battle-duels.ts';
 import { narrate } from '../../turn/events-and-their-audiences.ts';
 import {
+  THE_LINE_OF_A_SIDES_WHOLE_FORCE_FACTOR,
   THE_VERB_A_HERO_ATTACKS_A_HEROS_HOST_WITH,
   THE_VERB_A_HERO_HOLDS_A_PROVINCE_WITH,
 } from '../the-facts-a-battles-lines-record.ts';
@@ -597,8 +598,10 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   const defDead = theDeadWhoFearNothing(theDefendersRealm?.alignment, def.player, defArmies);
   // EVIL — Savage Fury (B-09f, R-313): each side's host whose realm's alignment holds it, with a Monster in its force,
   // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner); and
-  // Dominion of the Pits (B-09f), in Monster country no realm holds when attacking, its own when defending
+  // Dominion of the Pits (B-09f), in Monster country no realm holds when attacking, its own when defending; Home of the
+  // Wild (B-09i, R-352), in a forest or jungle province
   const theProvinceAsASideHoldsIt = (theRealm: number | null | undefined) => ({
+    terrain: prov.terrain,
     race: prov.race,
     armyTypes: prov.armyTypes,
     isItHeldByNoRealm: prov.owner == null,
@@ -622,10 +625,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   ] as const)
     for (const s of theStrengths)
       narrate(narrative, {
-        kind:
-          s.theAbility === 'dominion-of-the-pits'
-            ? "a side's host fights in its dominion of the pits"
-            : "a side's monsters are driven to savage fury",
+        kind: THE_LINE_OF_A_SIDES_WHOLE_FORCE_FACTOR[s.theAbility],
         sideName,
         theFactor: s.theFactor,
       });

@@ -27,8 +27,8 @@ describe('the most beasts a leader leads', () => {
   test('a hero of an Evil realm: his Druid level and 2 more from Druid 1; none at Druid 0', () => {
     expect([0, 1, 2, 4].map((d) => theMostBeastsALeaderLeads(d, 'Evil'))).toEqual([0, 3, 4, 6]);
   });
-  test('a hero of any other realm, or of none: his Druid level', () => {
-    expect([theMostBeastsALeaderLeads(1, 'Druidic'), theMostBeastsALeaderLeads(2, 'Good')]).toEqual([1, 2]);
+  test('a hero of any other realm but a Druidic one (Beast-friend, R-357), or of none: his Druid level', () => {
+    expect([theMostBeastsALeaderLeads(1, 'Neutral'), theMostBeastsALeaderLeads(2, 'Good')]).toEqual([1, 2]);
     expect([theMostBeastsALeaderLeads(0, 'Pagan'), theMostBeastsALeaderLeads(3, undefined)]).toEqual([0, 3]);
   });
 });

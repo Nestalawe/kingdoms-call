@@ -9,7 +9,6 @@ import {
   KC_THE_STRENGTH_OF_A_UNIT_THE_TABLES_DONT_HOLD,
   KC_THE_WONDERS_FIGURES_IN_A_BATTLE,
 } from '../../content/kingdoms-call-data.ts';
-import { theFactorARealmsAlignmentStrengthensAUnitInTheWildBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { battleGrid } from './lines.ts';
 import {
   AERIAL_TYPES,
@@ -31,7 +30,6 @@ import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world
 import {
   druidLevelTheMasteryCounts,
   druidMasteryGainOver,
-  druidNeedWaivedByAlignment,
   getDruidLevel,
   theDruidMasteryLiftsAUnitOfThisType,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
@@ -41,7 +39,7 @@ import {
   theStrengthAfterTheCommandersItems,
 } from '../rules/the-registry-of-magic-item-effects.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
-import { perkTier } from '../titles/perks.ts';
+import { perkTier, theDruidMasteryTierOf } from '../titles/perks.ts';
 import {
   theQualityACommandersDruid8AndNecromancy6LiftAUnitTo,
   type AMinorTitlesArmyPerk,
@@ -315,11 +313,9 @@ export function druidMasteryGain(
   const lvl = druidLevelTheMasteryCounts(
     theDruidACommanderLeadsWithInABattle(heroChar, turnContext.G.characters, playerAlignment),
   );
-  const waived =
-    druidNeedWaivedByAlignment(army.type, playerAlignment, heroChar.alignment) ||
-    dragonTamed(turnContext, heroChar, army);
-  const min = waived ? 0 : getDruidLevel(army.type);
-  const gain = druidMasteryGainOver(lvl, min);
+  // the need is the beast's own, in every realm (R-351), but a winged beast its realm has tamed (sd40)
+  const min = dragonTamed(turnContext, heroChar, army) ? 0 : getDruidLevel(army.type);
+  const gain = druidMasteryGainOver(lvl, min, playerAlignment);
   return { gain: Math.round(gain * 100) / 100, lvl, min };
 }
 /** The reason armStr's ladder names each race gift's step by (its words are the views'). */
@@ -351,11 +347,12 @@ export function armStr(
     const _oN = (heroChar._oratoryBoost === true ? 1 : heroChar._oratoryBoost | 0) || 1;
     for (let _oi = 0; _oi < _oN; _oi++) effQuality = Q_UP[effQuality] ?? effQuality;
   } // PSYCHIC Oratory: +1 quality tier (+2 with Words of Awe, L6)
-  // DRUID L8 and NECROMANCY L6: one rule on plain values (plan P1-11e35), which the army card can ask too
+  // DRUID L8 and NECROMANCY L6: one rule on plain values (plan P1-11e35), which the army card can ask too (Druid 8 as a
+  // mastery reads it: a Druidic realm's creed level counts, R-356)
   const _mastery = theQualityACommandersDruid8AndNecromancy6LiftAUnitTo(
     { unitType: army.type, quality: effQuality, isSkeletal: Boolean(army._isSkeletal) },
     {
-      hisDruidMasteryTier: heroChar ? perkTier(heroChar, 'druid') : 0,
+      hisDruidMasteryTier: heroChar ? theDruidMasteryTierOf(heroChar, playerAlignment) : 0,
       hisNecromancyMasteryTier: heroChar ? perkTier(heroChar, 'necromancy') : 0,
     },
   );
@@ -551,17 +548,8 @@ export function armStr(
     str = Math.round(str * abilityM);
     if (_tr) _tr.push({ reason: { kind: "the unit's ability", unitType: army.type, multiplier: abilityM } });
   }
-  // DRUIDIC — Home of the Wild: Creature armies of a Druidic realm fight ×1.5 in forest and
-  // jungle (the long-advertised bonus, previously described but never implemented); a Druidic commander brings it too
-  // (its runner, the alignment abilities' registry's, P1-19au2: one rounded step).
-  const _homeOfTheWild = theFactorARealmsAlignmentStrengthensAUnitInTheWildBy(playerAlignment, heroChar?.alignment, {
-    theUnitType: army.type,
-    theTerrain: terrain,
-  });
-  if (_homeOfTheWild !== null) {
-    str = Math.round(str * _homeOfTheWild);
-    if (_tr) _tr.push({ reason: { kind: 'the home of the wild' } });
-  }
+  // (DRUIDIC — Home of the Wild is a factor of a Druidic realm's whole force in forest and jungle since B-09i, R-352:
+  // each battle's force-wide factors, not a step here.)
   // ── LIVE TITLE PERK ── Grand Marshal (land) / Sea Lord (at sea): the title-holder's armies
   // +5%.
   if (heroChar) {
@@ -572,8 +560,8 @@ export function armStr(
   // Monster unit led — is RETIRED.)
   // ── DRUID MASTERY (2026-09-24, Toby) ── A Creature or Monster unit fights +20% for every level of
   // Druid its commander holds OVER the minimum needed to lead it (the DRUID_ARMY_LEVELS_P table),
-  // counting Druid all the way to 9, capped at +100%. Where the requirement is WAIVED — a Druidic
-  // realm's (or personally Druidic commander's) Creatures, or sd40 Dragon Taming's winged beasts —
+  // counting Druid all the way to 9, capped at +100%. Where the requirement is WAIVED — sd40 Dragon
+  // Taming's winged beasts (no creed waives it: R-304, R-351) —
   // the minimum is 0, so every level counts (still capped at +100%). A neutral guard's native
   // command is NOT a waiver: his minimum stays the table level. Psychic Blast (Druid negated) and
   // Curse (his whole Druid halved) cut it exactly as they cut the shortfall check: both read

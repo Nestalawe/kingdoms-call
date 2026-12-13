@@ -85,16 +85,16 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 82 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 89 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
   order that takes effect (each line its order writes when it does, for its actor's realm: a line the turn writes when
   it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
-  ability's own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead
-  held, beasts led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a
-  duel: his own). It reads kinds, facts and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
-  strength line names no side: KD-533). The counts ride on each game's result (`abilityUses`);
+  ability's own effect; one is a typed stand-in (what the world holds where the ability could act: the risen dead
+  held), not a use. Only a realm of the ability's alignment counts (an Undead hero in a
+  duel: his own). It reads kinds, facts and state, never words (BOT-S6). None is "not countable yet" today (a kind
+  kept for an ability whose use no line shows). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
 - **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
   realm's figures a game, summed by its alignment and by its race, as slices the noise rule judges.
@@ -173,7 +173,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     on an enemy hero who accepts; the duel's line precedes any die;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
-    `an-orcish-evil-realm-…` alike, 64 at 15%;
+    `an-orcish-evil-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` (B-09i), 64 in forest at 20%;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds
@@ -182,6 +182,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   - `an-evil-king-strikes-a-neighbour-by-night` (required, 20 runs; B-09f): Night Attack, which bots never give; no die;
   - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (required, 20 runs; B-09h): the standing dead, which bots
     never leave in a barrow; 2 skeletal companies garrison a barrow their Undead realm holds; no die;
+  - `an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds` (required, 20 runs; R-342): an Undead king at
+    0 HP, his realm holding a barrow, accepts a duel and falls; he rises there; no die decides it;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
@@ -200,7 +202,7 @@ own starting `bots: `:
   summed over his schools, but no more than his phases padded or left empty (the casts he could really have made);
   and beside it that room alone (`bots: room under the cast limits`);
 - from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), a stand-in's figure under
-  `bots: an ability's stand-in: `, and nothing for the one not countable yet.
+  `bots: an ability's stand-in: `, and nothing for one not countable yet.
 
 Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
 the slice (the gold's: their turns). An ability counts only for the realms of its alignment. Every base is in every
@@ -227,12 +229,12 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
-for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
+for the stand-in from the state), or "cannot act" (an Undead realm's zeal, 0%:
 the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
 discoveries add none, R-213). One of these seen used in a game
-fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their six
-entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
-mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.
+fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their three
+entries: two by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
+mercenary discount and the zeal), one ("no scenario yet") by the run's tooling choice, a question for a maintainer.
 A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails.
 **"Shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
 games, with its required scenario, held to the same; it passes whether or not the games show it, names no row, and

@@ -2,8 +2,8 @@
 // every live Creature and Monster's family, type, cost, base strength, move rate, Druid level and terrain multipliers,
 // read from the content's tables and the engine's; terrain written once (the always-on terrain multipliers of Stone
 // Giants, Forest Ents, Cave Trolls and the Titans' Colossal Bulk are gone from unitAbilityMult, the others stay); the
-// Druidic crown's waiver in the one function that applies the Druid shortfall (Druidic leads Creatures free; Evil's
-// Monsters went in B-09f, R-304: they need their Druid as anyone's); the player portal's mirror of it, and its speeds built from the one primal table. (The summoning tier
+// crowns in the one function that applies the Druid shortfall (no crown waives it: Evil's Monsters' waiver went in
+// B-09f, R-304, Druidic's Creatures' in B-09i, R-351: they need their Druid as anyone's); the player portal's mirror of it, and its speeds built from the one primal table. (The summoning tier
 // tables went with Awaken the Wild and Call from the Pit on 2026-10-12, item 22:
 // tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-a-turn-… checks they are gone.) The books' words of the
 // same roster are tests/static/the-rulebooks-and-the-player-portal-give-each-beast-as-the-wild-roster-table-decides.test.ts.
@@ -206,8 +206,8 @@ describe("the engine's rules", () => {
     expect(pen('Evil', 0, 'Elder Dragons')).toBeLessThan(1);
   });
 
-  test('a Druidic realm still leads Creatures free', () => {
-    expect(pen('Druidic', 0, 'Forest Ents')).toBe(1);
+  test('a Druidic realm leads Forest Ents short of their Druid, as any realm: at Druid 0, ×0.2 (R-351)', () => {
+    expect(near(pen('Druidic', 0, 'Forest Ents'), 0.2)).toBe(true);
   });
 
   test('an Evil realm gets no waiver for a Creature: Ents at Druid 0 fight ×0.2', () => {
