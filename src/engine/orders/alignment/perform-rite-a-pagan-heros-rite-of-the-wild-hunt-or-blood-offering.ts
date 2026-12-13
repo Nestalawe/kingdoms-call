@@ -82,12 +82,12 @@ export function resolvePerformRiteOrder(
   // performed here this turn, every later attempt in the province fails, whoever makes it.
   // Stamped with the turn number (prov._riteTurn) rather than a per-turn scratch flag, so there
   // is nothing to clear. Only a rite that actually HAPPENS stamps it — one that fails for want
-  // of gold, creatures or units leaves the stones free for someone else.
+  // of gold, creatures or units leaves the ritual site free for someone else.
   if (prov._riteTurn === G.turn) {
     emit(turnContext, {
       type: 'system',
       fact: {
-        kind: 'the stones have already answered a rite this turn',
+        kind: 'the ritual site has already answered a rite this turn',
         heroName: c.name,
         siteName: _riteSite.name,
         provinceName: prov.name,

@@ -557,7 +557,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
-    'zeal-of-a-pagan-realm': { theChanceOfZeal: 15 },
+    'zeal-of-a-pagan-realm': { theChanceOfZeal: 0 },
     'zeal-of-an-evil-realm': { theChanceOfZeal: 0 },
     'zeal-of-an-undead-realm': { theChanceOfZeal: 0 },
     'savage-fury': { theStrengthAttacking: 1.5, theStrengthDefending: 1.25 },

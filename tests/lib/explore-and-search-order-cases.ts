@@ -400,7 +400,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
       return {
         got: {
           qualities: qualities(char(o, h)),
-          refused: says(o, 'the stones have already answered once this turn'),
+          refused: says(o, 'the ritual site has already answered a rite this turn'),
         },
         want: { qualities: ['Crack', 'Average', 'Average'], refused: true },
       };
@@ -612,7 +612,9 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
     check(o) {
       return {
-        got: { told: says(o, 'The old stones hum with something older than realms — a Pagan may Perform Rites here') },
+        got: {
+          told: says(o, 'The ritual site hums with something older than realms — a Pagan may Perform Rites here'),
+        },
         want: { told: true },
       };
     },
@@ -955,7 +957,7 @@ export const DISCOVER_RUIN_ORDER_CASES: ExploreAndSearchOrderCase[] = [
         got: {
           here: features(o, here).map(known),
           there: features(o, must(there, 'there')).map(known),
-          told: says(o, 'reads the land for the old stones and lays bare 1 site across 1 province'),
+          told: says(o, 'reads the land for the ritual sites and lays bare 1 site across 1 province'),
         },
         want: { here: [false], there: [true], told: true },
       };

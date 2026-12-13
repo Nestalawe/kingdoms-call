@@ -901,7 +901,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ['Moderate', 'Moderate lairs'],
         ['Powerful', 'Powerful lairs'],
         ['Legendary', 'Legendary lairs'],
-        ['Ritual', 'Ritual sites (the old stones)'],
+        ['Ritual', 'Ritual sites'],
       ];
       const opts = TIERS.map(
         ([v, lbl]) =>
@@ -1570,8 +1570,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${proclaiming ? `${String(thePrice)}g now, and its price again at each Early Winter while it lasts (each crusade paid apart). Your armies fight the realm's forces at ×${String(theFactor)} while it lasts and you are at war (against an Evil or Undead realm, only the better of this and Smite the Unholy counts). A province your hero takes from that realm is holy ground at once, free. It ends by itself at the next Early Winter once the war has ended in peace or alliance or the realm has fallen, and at an Early Winter your treasury can't pay it.` : 'The crusade ends at once, and is paid for no more.'} It is your king's order this phase, and he gives it once a turn.</div>`;
     }
     case 'Perform Rite': {
-      // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their
-      // kin) in the province the character will be standing in this phase.
+      // PAGAN only — rites are performed at a ritual site the realm knows, in the province the character
+      // will be standing in this phase.
       if (
         !aRealmOfThisCreedMayGiveTheAlignmentOrder(
           theAlignmentOrdersRow('Perform Rite'),
@@ -1583,7 +1583,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const pd = loc ? report.provinceOrderData?.[String(loc.id)] : null;
       const site = (pd?.features ?? []).find((f) => f.ritualSite);
       if (!site)
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No known ritual site in ${String(loc.name)} — Explore to find standing stones` : 'Province unknown'}" disabled>`;
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No known ritual site in ${String(loc.name)} — Explore to find one` : 'Province unknown'}" disabled>`;
       // Wild Hunt needs wild creatures to bind: only offered where the province's recruitable pool
       // still holds a primal unit (Creature or Monster country). The GM report names the exact type
       // the engine will bind and its price (the cost of ONE beast, however many answer), so this

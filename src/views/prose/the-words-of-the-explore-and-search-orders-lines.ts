@@ -48,7 +48,7 @@ function theBandOfTheOdds(winPercent: number): { text: (guardianName: string) =>
   return band;
 }
 
-/** The class Discover Lost Ruin names, as its lines say it: the old stones, or "weak lairs". */
+/** The class Discover Lost Ruin names, as its lines say it: the ritual sites, or "weak lairs". */
 function theLairsOfAClass(lairClass: string, ritual: string): string {
   return lairClass === 'Ritual' ? ritual : `${lairClass.toLowerCase()} lairs`;
 }
@@ -80,9 +80,9 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero who does not keep the old faith cannot perform rites':
       return `${fact.heroName} does not keep the old faith — only Pagan realms may perform rites.`;
     case 'a hero finds no ritual site for a rite':
-      return `${fact.heroName} finds no ritual site in ${fact.provinceName} — rites need standing stones, and stones must first be found.`;
-    case 'the stones have already answered a rite this turn':
-      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the stones have already answered once this turn — the old gods will hear no second rite here until the turn has passed.`;
+      return `${fact.heroName} finds no ritual site in ${fact.provinceName} — a rite needs a ritual site, and it must first be found.`;
+    case 'the ritual site has already answered a rite this turn':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site has already answered a rite this turn — the old gods will hear no second rite here until the turn has passed.`;
     case 'nothing wild answers the Wild Hunt':
       return `${fact.heroName} calls the Wild Hunt at the ${fact.siteName}, but nothing wild answers in ${fact.provinceName} — the rite needs a province where Creatures or Monsters still roam.`;
     case 'a hero cannot afford the Wild Hunt offerings':
@@ -129,7 +129,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'the lair a hero meant to search is not here':
       return `${fact.heroName} looks for the lair they meant to search in ${fact.provinceName}, but it is not here.`;
     case 'a hero walks a ritual site':
-      return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The old stones hum with something older than realms${fact.isPagan ? ' — a Pagan may Perform Rites here' : ', but they do not answer'}.`;
+      return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The ritual site hums with something older than realms${fact.isPagan ? ' — a Pagan may Perform Rites here' : ', but they do not answer'}.`;
     case 'a hero walks a barrow':
       return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The old dead lie still beneath it: no guardian, and nothing to search.`;
     case 'a hero revisits a cleared lair':
@@ -182,7 +182,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
         .map((g) => `${g.siteNames.map((name) => name ?? 'a hidden lair').join(', ')} in ${g.provinceName}`)
         .join('; ');
       const provinces = fact.byProvince.length;
-      return `🏛 ${fact.heroName} reads the land for ${theLairsOfAClass(fact.lairClass, 'the old stones')} and lays bare ${String(fact.sites)} site${fact.sites !== 1 ? 's' : ''} across ${String(provinces)} province${provinces !== 1 ? 's' : ''} — ${_drTxt}.`;
+      return `🏛 ${fact.heroName} reads the land for ${theLairsOfAClass(fact.lairClass, 'the ritual sites')} and lays bare ${String(fact.sites)} site${fact.sites !== 1 ? 's' : ''} across ${String(provinces)} province${provinces !== 1 ? 's' : ''} — ${_drTxt}.`;
     }
     default: {
       const unknown: never = fact;

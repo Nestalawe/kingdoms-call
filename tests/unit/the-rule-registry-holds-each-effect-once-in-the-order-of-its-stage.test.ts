@@ -931,7 +931,7 @@ test('the runner of "a realm\'s alignment gives a side its chance of zeal" gives
     Good: 0, // since B-09b (R-262): 0.4 before
     Druidic: 0, // since B-09i (R-351): 0.2 before
     Neutral: 0.1,
-    Pagan: 0.15,
+    Pagan: 0, // since B-09j (R-262): 0.15 before
     Evil: 0, // since B-09f (R-262): 0.25 before
     Undead: 0.0,
   };

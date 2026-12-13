@@ -883,7 +883,7 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   [
     'perform-rite',
     {
-      kind: 'the stones have already answered a rite this turn',
+      kind: 'the ritual site has already answered a rite this turn',
       heroName: 'Hrolf',
       siteName: 'the Old Stones',
       provinceName: 'Ashfen',

@@ -733,7 +733,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     isRefusedIn: [
       'a hero who does not keep the old faith cannot perform rites',
       'a hero finds no ritual site for a rite',
-      'the stones have already answered a rite this turn',
+      'the ritual site has already answered a rite this turn',
       'nothing wild answers the Wild Hunt',
       'a hero cannot afford the Wild Hunt offerings',
       'a hero makes no Blood Offering',

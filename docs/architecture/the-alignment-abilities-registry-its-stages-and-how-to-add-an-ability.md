@@ -65,7 +65,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
-| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Neutral 10%, Pagan 15%; Divine, Good, Druidic, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
+| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Neutral 10%; Divine, Good, Druidic, Pagan, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
 | **a realm's alignment strengthens a company its commander leads** | the dead fear nothing (Undead: ×1.5, +0.05 a blighted province held, ×2 at most; R-325) | whether the company is skeletal, the blighted provinces its realm holds; the factors multiplied, or null. Each battle's command stage asks it for each company a king or hero leads, never a garrison with no leader; zeal's ×1.3 is `theFactorZealLiftsASideBy` |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both

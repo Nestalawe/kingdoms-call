@@ -38,6 +38,7 @@ export type AScenarioThatShowsARareAbility =
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
   | 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods'
+  | 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
   | 'an-evil-king-strikes-a-neighbour-by-night'
@@ -115,6 +116,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-a-druidic-realm': {
     why: 'shown by its scenario',
     scenario: 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods',
+  },
+  // R-262 (B-09j item 1): a Pagan realm's own zeal is 0%, so only a zeal discovery (Blood Runes, in forest, jungle or
+  // mountain) stirs it, and the bots seldom take one
+  'zeal-of-a-pagan-realm': {
+    why: 'shown by its scenario',
+    scenario: 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods',
   },
   // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
   // shows the refusal

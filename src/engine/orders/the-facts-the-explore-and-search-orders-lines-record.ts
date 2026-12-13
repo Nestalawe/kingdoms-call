@@ -122,7 +122,7 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
   | { kind: 'a hero who does not keep the old faith cannot perform rites'; heroName: string }
   | { kind: 'a hero finds no ritual site for a rite'; heroName: string; provinceName: string }
   | {
-      kind: 'the stones have already answered a rite this turn';
+      kind: 'the ritual site has already answered a rite this turn';
       heroName: string;
       siteName: string;
       provinceName: string;
@@ -326,7 +326,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero explores a province and finds no new site': "its event's",
   'a hero who does not keep the old faith cannot perform rites': "its event's",
   'a hero finds no ritual site for a rite': "its event's",
-  'the stones have already answered a rite this turn': "its event's",
+  'the ritual site has already answered a rite this turn': "its event's",
   'nothing wild answers the Wild Hunt': "its event's",
   'a hero cannot afford the Wild Hunt offerings': "its event's",
   'a hero performs the Rite of the Wild Hunt': "its event's",

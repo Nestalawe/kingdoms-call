@@ -306,17 +306,13 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's zeal is 0 (B-09j item 1): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // share (Blood Runes) is then the whole chance (R-262)
   'zeal-of-a-pagan-realm': {
     howItIsUsed: 'always on',
     alignment: 'Pagan',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 15,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Pagan {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Pagan — zeal {N}' },
     },
   },
   // an Evil realm's zeal is 0 (B-09f): the books write it in the creed's heading ("zeal 0%"); its discoveries' share is
