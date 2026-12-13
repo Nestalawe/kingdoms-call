@@ -560,7 +560,11 @@ test("the abilities' numbers are the ones the books state today", () => {
     'tribute-of-fear': { theGoldEachProvincePays: 1 },
     'casting-down-the-altars': {},
     'the-beast-masters-of-an-evil-realm': { theMoreBeastsAHeroLeads: 2 },
-    'the-dead-fear-nothing': { theStrengthOfASkeletalCompany: 1.5, theShareOfABlightedProvince: 0.05, theMostStrength: 2 },
+    'the-dead-fear-nothing': {
+      theStrengthOfASkeletalCompany: 1.5,
+      theShareOfABlightedProvince: 0.05,
+      theMostStrength: 2,
+    },
     'grave-goods': { theGoldOfABlightedProvince: 5 },
     lichdom: { theTurnsUntilTheRise: 1, theShareOfHealthHeRisesWith: 0.5 },
     'the-soul-is-taken': {},

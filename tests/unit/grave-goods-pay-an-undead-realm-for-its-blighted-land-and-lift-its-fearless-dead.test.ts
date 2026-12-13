@@ -72,7 +72,7 @@ describe('the rules on plain values', () => {
       { theGold: 0, theProvinces: 0 },
     ]);
   });
-  test("the dead fear nothing: ×1.5, then 0.05 more for each blighted province the realm holds, ×2 at most", () => {
+  test('the dead fear nothing: ×1.5, then 0.05 more for each blighted province the realm holds, ×2 at most', () => {
     const theFactor = (n: number, isItSkeletal = true) =>
       theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy('Undead', {
         isItSkeletal,
@@ -191,7 +191,7 @@ function aBattlesWorldWithBlight(n: number): World {
 }
 
 describe('both battles lift the dead by the blighted land their realm holds', () => {
-  test("against a guard: Grimholt, holding 3 blighted provinces, sends its skeletal company in at ×1.65", () => {
+  test('against a guard: Grimholt, holding 3 blighted provinces, sends its skeletal company in at ×1.65', () => {
     const G = aBattlesWorldWithBlight(3);
     const tc = theTurnsContext(G);
     const H = G.characters.find((c) => c.alive && c.player === 0 && !c.isKing);

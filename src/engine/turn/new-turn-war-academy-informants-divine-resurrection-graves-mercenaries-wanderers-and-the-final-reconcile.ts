@@ -361,7 +361,12 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       G.heroGraveyard = G.heroGraveyard.filter((g) => g.id !== king.id);
       emit(turnContext, {
         type: 'explore',
-        fact: { kind: 'an Undead king rises at a barrow', kingName: king.name, provinceName: theBarrow.name, hp: king.hp },
+        fact: {
+          kind: 'an Undead king rises at a barrow',
+          kingName: king.name,
+          provinceName: theBarrow.name,
+          hp: king.hp,
+        },
         audience: { actor: pi, realms: [pi] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

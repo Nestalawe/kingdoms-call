@@ -26,7 +26,11 @@ import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
 import { graveIntelFor } from '../graves.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
-import { isBlighted, isDesecrated, provinceConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import {
+  isBlighted,
+  isDesecrated,
+  provinceConsecrated,
+} from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { monsterCatLabel } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';

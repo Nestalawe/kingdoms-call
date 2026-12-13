@@ -18,8 +18,7 @@ export const theBlightedProvincesARealmHolds = (
   theRealm: number | null | undefined,
   theProvinces: readonly (AProvinceAsGraveGoodsReadIt | null | undefined)[],
   isItBlighted: (provId: number) => boolean,
-): number =>
-  theRealm == null ? 0 : theProvinces.filter((pv) => pv?.owner === theRealm && isItBlighted(pv.id)).length;
+): number => (theRealm == null ? 0 : theProvinces.filter((pv) => pv?.owner === theRealm && isItBlighted(pv.id)).length);
 
 /** The Grave Goods a realm of the alignment given takes: the gold, and the blighted provinces of its that pay it (none
  *  for a realm of another creed). */

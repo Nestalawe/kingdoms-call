@@ -26,7 +26,8 @@ export interface AProvinceAsTheBarrowDeadReadIt {
   readonly race?: string | null | undefined;
   readonly owner?: number | null | undefined;
   readonly armyTypes?: readonly string[] | null | undefined;
-  readonly features?: readonly ({ readonly barrow?: boolean | null | undefined } | null | undefined)[] | null | undefined;
+  readonly features?:
+    readonly ({ readonly barrow?: boolean | null | undefined } | null | undefined)[] | null | undefined;
   battleGraves?: AGraveAsTheBarrowFillsIt[] | undefined;
 }
 

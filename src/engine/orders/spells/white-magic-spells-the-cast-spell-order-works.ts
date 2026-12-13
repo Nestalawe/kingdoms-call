@@ -133,7 +133,11 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   if (grave._soulBoundBy != null) {
     emit(turnContext, {
       type: 'system',
-      fact: { kind: 'Resurrect cannot reach a soul an Undead realm holds bound', heroName: c.name, fallenName: grave.name },
+      fact: {
+        kind: 'Resurrect cannot reach a soul an Undead realm holds bound',
+        heroName: c.name,
+        fallenName: grave.name,
+      },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

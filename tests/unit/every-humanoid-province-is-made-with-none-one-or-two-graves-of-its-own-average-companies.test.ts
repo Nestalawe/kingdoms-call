@@ -72,7 +72,8 @@ describe('a new world', () => {
     for (const p of humanoid) {
       const graves = p.battleGraves ?? [];
       expect(graves.length, `province ${String(p.id)}`).toBeLessThanOrEqual(2);
-      for (const g of graves) expect([p.armyTypes.includes(g.type), g.quality, g.race]).toEqual([true, 'Average', p.race]);
+      for (const g of graves)
+        expect([p.armyTypes.includes(g.type), g.quality, g.race]).toEqual([true, 'Average', p.race]);
     }
     expect(humanoid.some((p) => (p.battleGraves ?? []).length > 0)).toBe(true);
   });

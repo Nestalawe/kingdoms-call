@@ -956,7 +956,11 @@ export function handleHeroDeath(
   }
   // any death of the king of a realm that binds souls frees every soul it bound: they return by Divine Grace at the next
   // turn's start as if just fallen (R-346, R-347), even when Lichdom raises him again
-  if (deadChar.isKing && deadChar.player != null && doesAHeroOfThisAlignmentTakeTheSoulsHeSlays(theFallensRealm?.alignment)) {
+  if (
+    deadChar.isKing &&
+    deadChar.player != null &&
+    doesAHeroOfThisAlignmentTakeTheSoulsHeSlays(theFallensRealm?.alignment)
+  ) {
     const theFreed = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter((g) => g._soulBoundBy === deadChar.player);
     theFreed.forEach((g) => {
       delete g._soulBoundBy;

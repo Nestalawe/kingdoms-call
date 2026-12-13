@@ -29,7 +29,8 @@ const { newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns: partO
   await import('../../src/engine/turn/new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts');
 const { newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile: partTwo } =
   await import('../../src/engine/turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts');
-const { workResurrect } = await import('../../src/engine/orders/spells/white-magic-spells-the-cast-spell-order-works.ts');
+const { workResurrect } =
+  await import('../../src/engine/orders/spells/white-magic-spells-the-cast-spell-order-works.ts');
 
 /** Grimholt (realm 0, `slayersCreed`, King Morth at the middle) holds Varn's Ford, where Captain Vesk stands; Esterhold
  *  (realm 1, Divine, King Odo) holds Ashvale, consecrated, two hexes off; Sir Aldo and Brother Osric of Esterhold stand
@@ -122,7 +123,7 @@ describe("a Divine hero slain by an Undead realm's hero: his soul is bound (R-34
   });
 });
 
-describe("a Divine king whose soul is bound (R-348), and a Divine hero slain on blighted land", () => {
+describe('a Divine king whose soul is bound (R-348), and a Divine hero slain on blighted land', () => {
   test('King Odo bound: his heir is crowned; freed, he returns as a hero of Esterhold, not its king', () => {
     const s = stage();
     slain(s, s.odo, s.vesk);

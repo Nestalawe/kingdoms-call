@@ -216,7 +216,8 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
   const _cols = (gs.world?.cols ?? 0) || 0;
   provs.forEach((p) => {
     (p.features ?? []).forEach((f) => {
-      if (f && !isASiteWithNoGuardian(f) && !f.cleared) (f.hoardItems ?? []).forEach((it) => provSet(p.id).add(itemEffectKey(it)));
+      if (f && !isASiteWithNoGuardian(f) && !f.cleared)
+        (f.hoardItems ?? []).forEach((it) => provSet(p.id).add(itemEffectKey(it)));
     });
   });
   const effectsNear = (prov: AProvinceAsTheStockingReadsIt, r: number) => {

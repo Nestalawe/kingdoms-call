@@ -158,7 +158,12 @@ export type TheFactOfAHerosDeathsLine =
   /** B-09h (Lichdom, R-342, R-343): an Undead realm's king who fell waits to rise at a barrow. */
   | { kind: 'a fallen Undead king waits to rise at a barrow'; heroName: string }
   /** B-09h (the soul taken, R-344, R-348): a Divine realm's hero slain by an Undead realm's hero is bound. */
-  | { kind: "a Divine hero's soul is taken by an Undead realm's hero"; heroName: string; slayerName: string; wasKing: boolean }
+  | {
+      kind: "a Divine hero's soul is taken by an Undead realm's hero";
+      heroName: string;
+      slayerName: string;
+      wasKing: boolean;
+    }
   /** B-09h (the soul taken's plan): a Divine realm's hero slain on blighted land never returns by Divine Grace. */
   | { kind: 'a Divine hero slain on blighted land is beyond Divine Grace'; heroName: string }
   /** B-09h (R-347): an Undead realm's king falls, and every soul his realm bound is freed. */

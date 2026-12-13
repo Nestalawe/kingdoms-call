@@ -62,7 +62,7 @@ describe('effStat: the level the turn counts an Undead hero’s Necromancy at', 
     const level = effStat(aTurnOf(creed, hero, holding(barrows)), hero, 'necromancy');
     expect([level, skeletalRaiseCount(level)]).toEqual([counted, raised]);
   });
-  test("a barrow another realm holds adds nothing, though he stands in it", () => {
+  test('a barrow another realm holds adds nothing, though he stands in it', () => {
     const hero = { ...aHero(1), location: 30 };
     expect(effStat(aTurnOf('Undead', hero, holding(0)), hero, 'necromancy')).toBe(2);
   });
@@ -75,7 +75,11 @@ test('the barrows a realm holds: those of its provinces that hold one', () => {
 test('the chance to cast: Necromancy 1 with two barrows held casts at 70%', () => {
   const hero = aHero(1);
   expect(
-    castChanceFor(hero, 'necromancy', { alignment: 'Undead', discoveries: [] }, { chars: [hero], theBarrowsHisRealmHolds: 2 })
-      .chance,
+    castChanceFor(
+      hero,
+      'necromancy',
+      { alignment: 'Undead', discoveries: [] },
+      { chars: [hero], theBarrowsHisRealmHolds: 2 },
+    ).chance,
   ).toBe(70);
 });

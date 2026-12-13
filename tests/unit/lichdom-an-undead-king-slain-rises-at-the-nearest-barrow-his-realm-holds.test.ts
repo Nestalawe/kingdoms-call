@@ -76,9 +76,14 @@ describe('an Undead king slain rises at the barrow his realm holds nearest where
     const s = stage();
     const marked = slainAndTheTurnTurns(s);
     const m = s.morth;
-    expect({ marked, alive: m.alive, hp: m.hp, at: m.location, armies: m.armies.length, items: m.items.length }).toEqual(
-      { marked: true, alive: true, hp: 20, at: s.b.X.id, armies: 0, items: 0 },
-    );
+    expect({
+      marked,
+      alive: m.alive,
+      hp: m.hp,
+      at: m.location,
+      armies: m.armies.length,
+      items: m.items.length,
+    }).toEqual({ marked: true, alive: true, hp: 20, at: s.b.X.id, armies: 0, items: 0 });
     expect(s.aldo.items.map((i) => i['name'])).toContain('Sword of the Barrow-King');
     expect(theLivingKingsOf(s.b, 0).map((c) => c.name)).toEqual(['King Morth']);
     expect((s.morth as unknown as Record<string, unknown>)['_lichReturn']).toBeUndefined();
@@ -89,7 +94,7 @@ describe('an Undead king slain rises at the barrow his realm holds nearest where
     slainAndTheTurnTurns(s);
     expect([s.morth.alive, s.morth.location]).toEqual([true, s.thornmere.id]);
   });
-  test('with no barrow held at the next turn\'s start, he stays dead and the heir is crowned', () => {
+  test("with no barrow held at the next turn's start, he stays dead and the heir is crowned", () => {
     const s = stage();
     slainAndTheTurnTurns(s, (b) => {
       for (const p of b.G.world.provinces)

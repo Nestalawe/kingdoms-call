@@ -76,7 +76,12 @@ function takes(w: ReturnType<typeof aWorld>, realm: number, host: ACompany[], di
     return die;
   });
   try {
-    const hero = { id: realm === 0 ? 8 : 7, name: realm === 0 ? 'Captain Vesk' : 'Sir Aldo', player: realm, armies: host };
+    const hero = {
+      id: realm === 0 ? 8 : 7,
+      name: realm === 0 ? 'Captain Vesk' : 'Sir Aldo',
+      player: realm,
+      armies: host,
+    };
     setProvinceOwner(w.tc, w.G.world.provinces[0], realm, hero, 1);
   } finally {
     kcRng.use(was);
