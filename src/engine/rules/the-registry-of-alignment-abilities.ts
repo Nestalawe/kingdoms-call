@@ -308,9 +308,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE['the-neutral-mercenary-discount'],
     },
   },
-  // read by druidNeedWaivedByAlignment in src/engine/rules-on-plain-values/, which the player portal shares (it may
-  // import only src/content), so it has no effect here
-  'creatures-follow-without-a-druid': {},
   'neutral-scholars': {
     orderOutcome: { "a realm's alignment adds to research": A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH['neutral-scholars'] },
   },

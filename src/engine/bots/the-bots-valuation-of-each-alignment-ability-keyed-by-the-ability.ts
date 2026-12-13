@@ -163,11 +163,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'home-of-the-wild': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
-  'creatures-follow-without-a-druid': {
-    how: 'chosen by a pass of the plan',
-    thePass:
-      "botEffForce, botBattleForce and botDruidShortfall (intel.ts) and botRecruitableTypes (strategy.ts): the beasts a host leads, by the battles' Druid check (druIdPenaltyMult)",
-  },
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: whatARealmsAlignmentAddsToResearch,

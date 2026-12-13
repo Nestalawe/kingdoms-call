@@ -36,7 +36,7 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   `THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES`. Within a stage the effects run in the order the list gives,
   and every multiply keeps today's order.
 - **A runner is handed the alignment the rule reads**: the realm's today; the leader's or the fighter's own where the
-  rule reads his (the Druid waiver, mercy), never another one. A rule gated by something else today is handed that
+  rule reads his (mercy), never another one. A rule gated by something else today is handed that
   instead (a sworn hero's bond: his vow), and no alignment: the consecrated tax is gated by the realm's consecration list. It asks, in the stage's order, the effects of the
   abilities that alignment holds, and adds, multiplies or picks them as the old code did. The resolvers keep their
   names and ask the runner.
@@ -65,7 +65,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
-| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
+| **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Neutral 10%, Pagan 15%; Divine, Good, Druidic, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
 | **a realm's alignment strengthens a company its commander leads** | the dead fear nothing (Undead: ×1.5, +0.05 a blighted province held, ×2 at most; R-325) | whether the company is skeletal, the blighted provinces its realm holds; the factors multiplied, or null. Each battle's command stage asks it for each company a king or hero leads, never a garrison with no leader; zeal's ×1.3 is `theFactorZealLiftsASideBy` |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
@@ -89,10 +89,8 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | **a realm's alignment adds to research** | Neutral's scholars | the Research order and the report's odds, after the Sage level's own points; the level × 5 |
 | **a realm's alignment musters a recruit at a grade** | Divine's Blessed levies (B-09d) | the Recruit Armies order, for each company, before the Druidic Wonder and the discoveries' roll: Veteran for a humanoid company on the realm's consecrated ground, with no die; or null |
 
-**The Druid waiver** (Druidic Creatures: one row, no number) is read by `druidNeedWaivedByAlignment`
-in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only `src/content`: it
-reads the row's alignment, the realm's or the leader's own; their entries have no stage (the registry's unit test
-lists them). So are `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
+Some rows are read in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only
+`src/content`; their entries have no stage (the registry's unit test lists them): `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
 `theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) and `theMostBeastsALeaderLeads` (R-304: the beast
 command, the order form, the hero card). The portal reads two more rows from `src/content` (B-06bs): the
 Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
@@ -247,7 +245,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (18), nothing to choose (35) and not valued yet (20: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (35) and not valued yet (20: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
@@ -269,7 +267,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   stage's order; each row's alignment one, its key no discovery's name or slug, and the eleven orders' keys rows given
   as an order, each with its `orderValidity` stages; the runners' sums
   (the trade's against `neutralTradeGold` and the consecrated tax's, over 301 values; zeal's chance by creed, the
-  doubling, the fervours, the other battle factors', the prices', the scholars' and the Druid waiver's; who may give
+  doubling, the fervours, the other battle factors', the prices' and the scholars'; who may give
   each order, by creed and king).
 - `tests/lib/recruit-hire-and-realm-works-order-cases.ts` (unit, and a whole turn in `tests/scenario/`): each order's
   refusals and outcomes; a hero of another crown who is not the king hears Consecrate's king line, and Broker's creed

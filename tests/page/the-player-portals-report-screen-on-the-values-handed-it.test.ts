@@ -424,7 +424,7 @@ describe('the read-only view: the realm card', () => {
     const CREATURES =
       '[C] Creatures: Thunderbirds, Forest Ents, Great Bears, Stone Giants, Unicorn Herd, Mammoth Host, Crimson Rocs, Whale Cohort, Great Turtles';
     expect(theGuides('Druidic')).toEqual([
-      `🌿 Druidic bonuses — [C] Creature armies get no Druid penalty, and every level of Druid your commander holds adds +20% to them. In forest/jungle they fight at ×1.5, and so do the Creatures a Druidic hero leads in any realm. Your king starts with Druid +1. ${CREATURES}`,
+      `🌿 Druidic bonuses — [C] Creature armies need their Druid level, as in every realm, and every level of Druid your commander holds above it adds +20% to them. In forest/jungle they fight at ×1.5, and so do the Creatures a Druidic hero leads in any realm. Your king starts with Druid +1. ${CREATURES}`,
     ]);
     expect(theGuides('Evil')).toEqual([
       `💀 Evil bonuses — [M] Monster armies lift the whole force to ×1.5 attacking and ×1.25 defending, a garrison too; they need their Druid level, as in every realm, and every level of Druid your commander holds adds +20% to them. Your king starts with Druid +1. On every win: Terror over the province and its neighbours. ${CREATURES} [M] Monsters: Cave Trolls, Manticore Pride, Basilisk Brood, Sea Giants, Eldritch Kraken, Elder Dragons, Titan Warbeasts, Dread Hydras, Shark Shoals`,

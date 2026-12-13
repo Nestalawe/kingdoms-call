@@ -310,9 +310,8 @@ const theHumanoidRaces: ReadonlySet<string> = HUMANOID_RACES_UI;
 // one table), the same-race Druid 1 (druidALeaderBringsToAUnit) and the shortfall (druidShortfall). What stays the
 // portal's is the commander's Druid it feeds in: the report's effective level (effSkillP), which counts a Crown of
 // Command's +1 as the battle's druIdPenaltyMult does (R-120).
-//   req       — Druid needed after waivers: skeletons 0; a creature under a Druidic realm OR a
-//               personally Druidic commander 0; a monster under an Evil realm OR a personally Evil
-//               commander 0; a winged beast with sd40 Dragon Taming 0
+//   req       — Druid needed after the waivers: skeletons 0; a winged beast with sd40 Dragon Taming 0
+//               (no creed waives it: R-304, R-351)
 //   effDru    — the commander's Druid, counted as at least 1 for units of his own race
 //   shortfall — levels short (each costs 20% strength in battle)
 //   counts    — whether leading this unit depends on Druid training at all (an own-race unit's
@@ -324,9 +323,8 @@ export function druidNeedP(
 ): { readonly req: number; readonly effDru: number; readonly shortfall: number; readonly counts: boolean } {
   const rep = report ?? currentReport ?? {};
   if (!a || a.skeletal || a._isSkeletal) return { req: 0, effDru: 0, shortfall: 0, counts: false };
-  const realmAlign = (rep.kingdom?.alignment ?? '') || null;
   const tamed = TAMED_FLYER_TYPES_D.has(a.type) && (rep.discoveries ?? []).some((d) => d?.id === 'sd40');
-  const req = druidLevelALeaderNeeds(a.type, realmAlign, c?.alignment, tamed);
+  const req = druidLevelALeaderNeeds(a.type, tamed);
   const druLevel = effSkillP(c, 'druid');
   const sameRace = !!(a.race && a.race === c?.race);
   const effDru = druidALeaderBringsToAUnit(druLevel, sameRace);
@@ -369,7 +367,7 @@ export function theArmyCardsFiguresOfAColumn(
     // shortfall and the mastery below handed in.
     const creature = CREATURE_ARMIES.has(a.type),
       monster = MONSTER_ARMIES.has(a.type);
-    const _dn = druidNeedP(a, c, report); // skeleton / Druidic-creature / sd40 waivers, same-race Druid 1
+    const _dn = druidNeedP(a, c, report); // skeleton / sd40 waivers, same-race Druid 1
     const req = _dn.req;
     if (_dn.counts) druidUnits++;
     const effDru = _dn.effDru;

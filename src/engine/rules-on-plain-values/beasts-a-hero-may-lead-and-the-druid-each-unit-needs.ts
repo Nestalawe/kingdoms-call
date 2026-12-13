@@ -137,34 +137,11 @@ export function getDruidLevel(armyType: string): number {
 // (Gnomish Gyrocopters are machines, not beasts, and are deliberately NOT tamed).
 export const TAMED_FLYER_TYPES_D = new Set(KC_UNIT_CLASS.tamedFlyer);
 
-/** Whether a unit of this type follows its leader whatever his Druid, for his realm's alignment or his own.
- *  Druidic alignment: no Druid penalty for Creature armies (they follow willingly). Keyed on the KINGDOM's alignment —
- *  NOT the commander's personal alignment — so EVERY character of a Druidic realm (king and heroes alike) leads
- *  Creatures freely, even though a Druidic king's heroes are seeded with a randomised personal alignment near his own
- *  (Good/Druidic/Neutral) and so are usually NOT personally Druidic. A personally-Druidic wandering hero (no realm, so
- *  no realm alignment) also qualifies by his own. A Monster needs its Druid under every realm (R-304: Evil's waiver went
- *  in B-09f). (sd40 Dragon Taming's winged beasts are waived too: the caller knows the realm's discoveries, so it passes
- *  that on its own, to druidLevelALeaderNeeds.) */
-export function druidNeedWaivedByAlignment(
-  unitType: string,
-  realmAlignment: string | null | undefined,
-  leaderAlignment: string | null | undefined,
-): boolean {
-  // the ability's row (P1-19av1): read here, not through the registry's runner, since the player portal shares this
-  // file and it may import only src/content
-  const creatures = ALIGNMENT_ABILITIES['creatures-follow-without-a-druid'].alignment;
-  return CREATURE_ARMIES.has(unitType) && (realmAlignment === creatures || leaderAlignment === creatures);
-}
-/** The Druid a leader needs to lead a unit of this type at full strength, the waivers counted: none where his realm's
- *  alignment or his own waives it, or where the unit is a winged beast his realm has tamed (`tamed`: sd40 Dragon
- *  Taming); else the unit's level in the table. (A skeleton needs none either: each caller leaves it out first.) */
-export function druidLevelALeaderNeeds(
-  unitType: string,
-  realmAlignment: string | null | undefined,
-  leaderAlignment: string | null | undefined,
-  tamed: boolean,
-): number {
-  if (druidNeedWaivedByAlignment(unitType, realmAlignment, leaderAlignment)) return 0;
+/** The Druid a leader needs to lead a unit of this type at full strength: none where the unit is a winged beast his
+ *  realm has tamed (`tamed`: sd40 Dragon Taming); else the unit's level in the table, in every realm and for every
+ *  creed (no alignment waives it: Evil's Monsters' waiver went in B-09f, R-304, and Druidic's Creatures' in B-09i,
+ *  R-351). (A skeleton needs none either: each caller leaves it out first.) */
+export function druidLevelALeaderNeeds(unitType: string, tamed: boolean): number {
   if (tamed) return 0;
   return getDruidLevel(unitType);
 }

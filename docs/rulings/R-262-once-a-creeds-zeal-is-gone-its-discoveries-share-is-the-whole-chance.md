@@ -21,3 +21,6 @@ seized by zeal 15 times in 100, at ×1.3, and one without it never is.
 
 Built for Evil in B-09f (item 1): the Evil creed's own chance is 0, so an Orcish Evil host with War Chants is seized
 by zeal 15 times in 100 when it attacks, and an Evil host with no zeal discovery never is.
+
+Built for Druidic in B-09i (item 1, [R-351](R-351-a-druidic-realms-creatures-need-their-druid-like-any-realms.md)): the
+Druidic creed's own chance is 0, so a Druidic host is seized by zeal only as far as its discoveries add a chance.

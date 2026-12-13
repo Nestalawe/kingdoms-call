@@ -42,10 +42,10 @@
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
 // Creature in forest or jungle (the realm's or the commander's creed; the Reign of Fear went in B-09f, the Deathless
 // March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
-// its runners of the prices and the scholars, and the Druid waiver (read in rules-on-plain-values), give what the
+// its runners of the prices and the scholars give what the
 // engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
-// in B-09d), Neutral's Sage level × 5, and no Druid need for a Creature under a Druidic realm
-// or leader (a Monster under an Evil one went in B-09f, R-304). Since P1-19aw2 its runner of who may give an alignment order refuses as
+// in B-09d) and Neutral's Sage level × 5 (the Druid waivers went: an Evil realm's Monsters' in B-09f, R-304, a
+// Druidic realm's Creatures' in B-09i, R-351). Since P1-19aw2 its runner of who may give an alignment order refuses as
 // each resolver did: Consecrate the king before the creed, Broker the creed first, the others the creed.
 // Since P1-19ax1 its runners of Divine grace and the Blood Harvest (the Divine Rest went in B-09d; the conquest
 // doctrine in B-09f, for Evil's Terror after its victory) give each creed what the engine's checks gave: Divine one
@@ -177,7 +177,6 @@ import {
 } from '../../src/engine/rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../../src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import { theRisenDeadFollowAHandOverTo } from '../../src/engine/rules-on-plain-values/the-items-a-send-item-hands-over-and-the-companies-a-hand-over-or-a-pick-up-moves.ts';
-import { druidNeedWaivedByAlignment } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
   A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX,
   A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX,
@@ -772,10 +771,9 @@ const ABILITIES_REGISTRY = (entries: Entries, orders: Orders, rows: AbilityRows)
   );
 
 /** The abilities read in src/engine/rules-on-plain-values/, which the player portal shares and which may import only
- *  src/content, so their entries have no stage (P1-19av1: the Druid waiver, druidNeedWaivedByAlignment; P1-19ax2: war
+ *  src/content, so their entries have no stage (P1-19ax2: war
  *  without warning, the risen dead's hand-over; P1-19ay1: the world). */
 const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
-  'creatures-follow-without-a-druid',
   'war-without-warning-of-an-evil-realm',
   'war-without-warning-of-an-undead-realm',
   'the-risen-dead-follow-only-the-undead',
@@ -920,7 +918,7 @@ test('the runner of "a realm\'s alignment gives a side its chance of zeal" gives
   const theOldTable: Readonly<Record<string, number>> = {
     Divine: 0, // since B-09d (R-262): 0.5 before
     Good: 0, // since B-09b (R-262): 0.4 before
-    Druidic: 0.2,
+    Druidic: 0, // since B-09i (R-351): 0.2 before
     Neutral: 0.1,
     Pagan: 0.15,
     Evil: 0, // since B-09f (R-262): 0.25 before
@@ -1044,7 +1042,7 @@ test("the runners of the other battle factors give each creed what the engine's 
   }
 });
 
-test("the runners of the prices and the scholars, and the Druid waiver, give each creed what the engine's checks gave before", () => {
+test("the runners of the prices and the scholars give each creed what the engine's checks gave before", () => {
   const creeds = [...KC_ALIGNMENTS, null, undefined] as const;
   for (const a of creeds) {
     const said = String(a);
@@ -1055,13 +1053,6 @@ test("the runners of the prices and the scholars, and the Druid waiver, give eac
       expect(whatARealmsAlignmentAddsToResearch(a, { theSageLevel }), `${said}, ${String(theSageLevel)}`).toBe(
         a === 'Neutral' ? theSageLevel * 5 : 0,
       );
-    // the Druid waiver: `Creature && (realm === 'Druidic' || leader === 'Druidic')` (an Evil realm's Monsters' went
-    // in B-09f, R-304: a Cave Troll needs its Druid under every creed)
-    for (const b of creeds)
-      for (const unitType of ['Forest Ents', 'Cave Trolls', 'Men-at-Arms'])
-        expect(druidNeedWaivedByAlignment(unitType, a, b), `${said}, ${String(b)}, ${unitType}`).toBe(
-          unitType === 'Forest Ents' && (a === 'Druidic' || b === 'Druidic'),
-        );
   }
 });
 

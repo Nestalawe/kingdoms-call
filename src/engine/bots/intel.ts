@@ -1471,8 +1471,8 @@ function theRaceOfAHeroAsTheViewerKnowsIt(
   return view.me.seenCharIntel?.[String(c.id)]?.race;
 }
 /** B-17ce (R-043): a hero's own alignment as realm `viewerPi`'s report shows it, as his race is shown (above): another
- *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. The Druid check
- *  reads it (a personally Evil or Druidic commander's waiver). */
+ *  realm's hero as its record of the heroes it has met names it (seenCharIntel), none without one. (The Druid check
+ *  no longer reads it: no creed waives a beast's Druid since B-09i, R-351.) */
 function theAlignmentOfAHeroAsTheViewerKnowsIt(
   input: TheInputAComputerRealmPlansFrom,
   c: Pick<ACommanderAsTheEstimatesReadHim, 'id' | 'player' | 'alignment'>,

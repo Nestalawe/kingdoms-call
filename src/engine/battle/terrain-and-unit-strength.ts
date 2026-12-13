@@ -31,7 +31,6 @@ import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world
 import {
   druidLevelTheMasteryCounts,
   druidMasteryGainOver,
-  druidNeedWaivedByAlignment,
   getDruidLevel,
   theDruidMasteryLiftsAUnitOfThisType,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
@@ -315,10 +314,8 @@ export function druidMasteryGain(
   const lvl = druidLevelTheMasteryCounts(
     theDruidACommanderLeadsWithInABattle(heroChar, turnContext.G.characters, playerAlignment),
   );
-  const waived =
-    druidNeedWaivedByAlignment(army.type, playerAlignment, heroChar.alignment) ||
-    dragonTamed(turnContext, heroChar, army);
-  const min = waived ? 0 : getDruidLevel(army.type);
+  // the need is the beast's own, in every realm (R-351), but a winged beast its realm has tamed (sd40)
+  const min = dragonTamed(turnContext, heroChar, army) ? 0 : getDruidLevel(army.type);
   const gain = druidMasteryGainOver(lvl, min);
   return { gain: Math.round(gain * 100) / 100, lvl, min };
 }
@@ -572,8 +569,8 @@ export function armStr(
   // Monster unit led — is RETIRED.)
   // ── DRUID MASTERY (2026-09-24, Toby) ── A Creature or Monster unit fights +20% for every level of
   // Druid its commander holds OVER the minimum needed to lead it (the DRUID_ARMY_LEVELS_P table),
-  // counting Druid all the way to 9, capped at +100%. Where the requirement is WAIVED — a Druidic
-  // realm's (or personally Druidic commander's) Creatures, or sd40 Dragon Taming's winged beasts —
+  // counting Druid all the way to 9, capped at +100%. Where the requirement is WAIVED — sd40 Dragon
+  // Taming's winged beasts (no creed waives it: R-304, R-351) —
   // the minimum is 0, so every level counts (still capped at +100%). A neutral guard's native
   // command is NOT a waiver: his minimum stays the table level. Psychic Blast (Druid negated) and
   // Curse (his whole Druid halved) cut it exactly as they cut the shortfall check: both read

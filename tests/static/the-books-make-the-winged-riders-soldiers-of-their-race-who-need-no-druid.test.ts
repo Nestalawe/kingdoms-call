@@ -61,7 +61,7 @@ test("the rulebook says the riders' strikes land one time in two", () => {
 });
 
 test("the Druidic creed's Creature list names no rider", () => {
-  const at = rules.indexOf('ALL <strong>Creature</strong> armies');
+  const at = rules.indexOf('Your heroes lead <strong>Creature</strong> armies');
   const creed = at < 0 ? '' : rules.slice(at, at + 300);
   expect(creed.length, 'the Druidic creed was found').toBeGreaterThan(10);
   expect(creed).not.toMatch(/Griffons|Eagle Riders/);
@@ -81,7 +81,7 @@ test(
   timeLimitForTheWork({ everyFileReads: 1 }),
   () => {
     const pp = pageText(PP);
-    expect(pp, 'the Druidic text').not.toMatch(/all Creature armies — [^—]*(Griffons|Eagle Riders)[^—]*—/);
+    expect(pp, 'the Druidic text').not.toMatch(/lead Creature armies — [^—]*(Griffons|Eagle Riders)[^—]*—/);
     expect(pp, 'the Creature key').not.toMatch(/\[C\] Creatures:<\/span>[^<]*(Griffons|Eagle Riders)/);
   },
 );

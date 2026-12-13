@@ -43,11 +43,6 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
     "P1-19av1, Bless Province's rates: one yield for every creed since B-09d (the Divine blessing's row went)",
   ],
   [
-    'src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts',
-    'druidNeedWaivedByAlignment',
-    "P1-19av1, the Druid waiver: the Druidic Creatures' and the Evil Monsters' alignments, from their rows",
-  ],
-  [
     'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
     'resolveResearchOrder',
     'P1-19av1, the Neutral scholars: their points a Sage level, from their row',

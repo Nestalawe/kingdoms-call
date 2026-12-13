@@ -7,7 +7,7 @@
 //   runs 30% + 10% a level to 90;
 // - backfillHomeRosters, on the GM page: in a running game the new units reach a realm's capital on its next turn,
 //   and every other province keeps the pool it was generated with (the ruling R-094);
-// - the player page's PRIMAL_ARMY_SPEEDS and druidNeedP: each beast's move, and the two crowns' waivers.
+// - the player page's PRIMAL_ARMY_SPEEDS and druidNeedP: each beast's move, and the two crowns' needs (no crown waives one).
 //
 // Level 4 (page): each page booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts). The rules
 // are the engine's and the player portal's modules, and a unit test could call them there; but these calls are the
@@ -240,8 +240,8 @@ describe('the player page', () => {
     test('an Evil realm needs Druid 4 for Cave Trolls, as any realm (R-304)', () => {
       expect(need('Evil', 'Cave Trolls', 0)).toMatchObject({ req: 4, shortfall: 4 });
     });
-    test('…and a Druidic realm none for Forest Ents', () => {
-      expect(need('Druidic', 'Forest Ents', 0)).toMatchObject({ req: 0 });
+    test('…and a Druidic realm Druid 4 for Forest Ents, as any realm (R-351)', () => {
+      expect(need('Druidic', 'Forest Ents', 0)).toMatchObject({ req: 4, shortfall: 4 });
     });
     test('…and a Neutral Druid 1 hero is 3 short for Cave Trolls', () => {
       expect(need('Neutral', 'Cave Trolls', 1)).toMatchObject({ req: 4, shortfall: 3 });

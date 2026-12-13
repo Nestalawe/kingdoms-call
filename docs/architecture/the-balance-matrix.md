@@ -91,8 +91,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
   order that takes effect (each line its order writes when it does, for its actor's realm: a line the turn writes when
   it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
-  ability's own effect; three are typed stand-ins (what the world holds where the ability could act: the risen dead
-  held, beasts led without the Druid), not uses. Only a realm of the ability's alignment counts (an Undead hero in a
+  ability's own effect; one is a typed stand-in (what the world holds where the ability could act: the risen dead
+  held), not a use. Only a realm of the ability's alignment counts (an Undead hero in a
   duel: his own). It reads kinds, facts and state, never words (BOT-S6). One is "not countable yet": the home of the wild (its
   strength line names no side: KD-533). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
@@ -173,7 +173,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     on an enemy hero who accepts; the duel's line precedes any die;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
-    `an-orcish-evil-realm-…` alike, 64 at 15%;
+    `an-orcish-evil-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` (B-09i), 64 in forest at 20%;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds
@@ -227,12 +227,12 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
 of its alignment; a set-up ability when the world is made with it), naming it, unless it is on the check's list
 (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): a stand-in, with its backlog row and its named scenario ("no scenario yet"
-for the three stand-ins from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
+for the stand-in from the state and the one not countable yet), or "cannot act" (an Undead realm's zeal, 0%:
 the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
 discoveries add none, R-213). One of these seen used in a game
-fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their six
+fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their four
 entries: three by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
-mercenary discount and the zeal), four ("no scenario yet") by the run's tooling choice, a question for a maintainer.
+mercenary discount and the zeal), two ("no scenario yet") by the run's tooling choice, a question for a maintainer.
 A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails.
 **"Shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
 games, with its required scenario, held to the same; it passes whether or not the games show it, names no row, and

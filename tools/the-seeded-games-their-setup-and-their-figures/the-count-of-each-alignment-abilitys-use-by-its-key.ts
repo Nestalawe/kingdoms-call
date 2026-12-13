@@ -23,12 +23,8 @@ import {
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import {
-  BEAST_CMD_TYPES,
-  getDruidLevel,
-} from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import { BEAST_CMD_TYPES } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
-import { CREATURE_ARMIES } from '../../src/engine/rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
 
@@ -201,17 +197,6 @@ const theCompaniesARealmLeads = (world: TheWorldAsTheCountReadsIt, realm: number
   (world.characters ?? [])
     .filter((c) => c.player === realm && c.alive === true)
     .flatMap((hero) => (hero.armies ?? []).map((company) => ({ hero, company })));
-
-/** The beasts of a class a realm's heroes lead at the turn's end with less Druid than the beast needs. */
-const theBeastsLedWithoutTheDruid =
-  (theClass: ReadonlySet<string>) =>
-  (turn: ATurnAsTheCountReadsIt, realm: number): number =>
-    theCompaniesARealmLeads(turn.after, realm).filter(
-      ({ hero, company }) =>
-        company.type !== undefined &&
-        theClass.has(company.type) &&
-        getDruidLevel(company.type) > (hero.skills?.['druid'] ?? 0),
-    ).length;
 
 /** A duel before a battle: each Undead hero of the two who fight it (the fact's challenger and challenged, found among
  *  the heroes the battle's line lists). Personal combat in a lair or an encounter (no duel before a battle) isn't
@@ -540,11 +525,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
-  },
-  'creatures-follow-without-a-druid': {
-    by: 'a stand-in from the state',
-    holds: theBeastsLedWithoutTheDruid(CREATURE_ARMIES),
-    why: "the Creatures its heroes lead with less Druid than they need; its use is the Druid's penalty waived in a battle, which no event keeps",
   },
   // each Research rolled, which the scholars' bonus raises (a Sage's roll, or the hidden field's find that stands in for it)
   'neutral-scholars': {

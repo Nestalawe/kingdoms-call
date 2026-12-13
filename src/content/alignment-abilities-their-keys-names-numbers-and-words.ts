@@ -284,17 +284,13 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Good — zeal {N}' },
     },
   },
+  // a Druidic realm's zeal is 0 (B-09i, R-351): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // share is then the whole chance (R-262)
   'zeal-of-a-druidic-realm': {
     howItIsUsed: 'always on',
     alignment: 'Druidic',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 20,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Druidic {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Druidic — zeal {N}' },
     },
   },
   'zeal-of-a-neutral-realm': {
@@ -819,14 +815,6 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Druidic realm's Creatures follow its heroes with no Druid need, as they follow a Druidic wandering hero (his own
-  // creed counts: Decision G). Read by druidNeedWaivedByAlignment, in src/engine/rules-on-plain-values/ (the player
-  // portal shares it), so its entry in the registry is empty (P1-19av1). The books state no number for it
-  'creatures-follow-without-a-druid': {
-    howItIsUsed: 'always on',
-    alignment: 'Druidic',
-    theNumbers: {},
-  },
   // a Neutral realm's scholars: each Sage level adds a further share to a Research's chance of a discovery, doubling
   // the base rate (P1-19av1)
   'neutral-scholars': {
@@ -907,7 +895,7 @@ export const ALIGNMENT_ABILITIES = {
       theLevelsMore: {
         value: 1,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too), and ALL Creature',
+        inItsCreedsSection: 'Your king starts with Druid +{N} (heirs too). Your heroes lead Creature',
       },
     },
   },

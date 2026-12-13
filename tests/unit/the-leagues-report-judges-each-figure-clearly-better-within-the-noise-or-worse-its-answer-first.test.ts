@@ -198,9 +198,9 @@ describe("the report's edges", () => {
     expect(judged('bots: ability used: perform-rite', 0, 20, 'bots: ability used: perform-rite', 'Pagan')).toBe(
       'worse',
     );
-    const STAND_IN = "bots: an ability's stand-in: creatures-follow-without-a-druid";
-    expect(judged(STAND_IN, 20, 0, STAND_IN, 'Druidic')).toBe('more');
-    expect(judged(STAND_IN, 0, 20, STAND_IN, 'Druidic')).toBe('fewer');
+    const STAND_IN = "bots: an ability's stand-in: the-risen-dead-follow-only-the-undead";
+    expect(judged(STAND_IN, 20, 0, STAND_IN, 'Undead')).toBe('more');
+    expect(judged(STAND_IN, 0, 20, STAND_IN, 'Undead')).toBe('fewer');
   });
 });
 
