@@ -23,7 +23,10 @@ import {
   THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { BEAST_CMD_TYPES } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
+import {
+  BEAST_CMD_TYPES,
+  getDruidLevel,
+} from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { SKILL_BENEFIT_CAP } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import { theAlliesWhoseSightARealmShares } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import type { LineFact } from '../../src/engine/turn/events-and-their-audiences.ts';
@@ -408,6 +411,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
           hero.alive === true &&
           (hero.armies ?? []).filter((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)).length >
             (hero.skills?.['druid'] ?? 0),
+      ).length,
+  },
+  // B-09i, R-355: each hero of the realm who leads, at the turn's end, a living beast his trained Druid stands above
+  // its need (only the realms of its alignment count: the +40% share is theirs)
+  'beast-mastery': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.armies ?? []).some(
+            (a) =>
+              a.type !== undefined &&
+              BEAST_CMD_TYPES.has(a.type) &&
+              (hero.skills?.['druid'] ?? 0) > getDruidLevel(a.type),
+          ),
       ).length,
   },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it

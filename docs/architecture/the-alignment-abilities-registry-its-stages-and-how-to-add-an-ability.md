@@ -90,7 +90,7 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 
 Some rows are read in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only
 `src/content`; their entries have no stage (the registry's unit test lists them): `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
-`theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) and `theMostBeastsALeaderLeads` (R-304: the beast
+`theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) `druidMasteryGainOver` (R-355: the battle, the army card, the bots) and `theMostBeastsALeaderLeads` (R-304: the beast
 command, the order form, the hero card). The portal reads two more rows from `src/content` (B-06bs): the
 Research forecast adds Neutral's scholars' points, and the beasts' guide names Home of the Wild's and Savage Fury's
 factors, for a realm of its row's alignment. The words that restate a

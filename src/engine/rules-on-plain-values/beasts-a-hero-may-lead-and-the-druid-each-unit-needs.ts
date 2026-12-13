@@ -171,19 +171,30 @@ export function strengthLeftByADruidShortfall(shortfall: number): number {
   );
 }
 
-// DRUID MASTERY (2026-09-24, Toby): +20% per Druid level over the minimum to lead a Creature/Monster,
-// Druid counted to 9, gain capped at +100%. Applied in armStr via druidMasteryGain.
-export const DRUID_MASTERY_PER_LVL = 0.2,
-  DRUID_MASTERY_CAP = 1.0,
-  DRUID_MASTERY_MAX_LVL = 9;
-/** A leader's Druid as the mastery counts it: from 0 to 9. */
+// BEAST MASTERY (2026-09-24, Toby; its row since B-09i, R-355): each Druid level over the need to lead a
+// Creature/Monster lifts it a share (Beast mastery's row: +40% under a leader of a Druidic realm, +20% under any other),
+// Druid counted to 9, the gain capped at +100%. Applied in armStr via druidMasteryGain. The row is read here, not
+// through the registry, since the player portal shares this file.
+/** A leader's Druid as the mastery counts it: from 0 to the row's level (9). */
 export function druidLevelTheMasteryCounts(druidLevel: number): number {
-  return Math.max(0, Math.min(DRUID_MASTERY_MAX_LVL, druidLevel));
+  const theLevel = ALIGNMENT_ABILITIES['beast-mastery'].theNumbers.theLevelDruidIsCountedTo.value;
+  return Math.max(0, Math.min(theLevel, druidLevel));
 }
-/** The Druid mastery's gain on a Creature or Monster unit (0 to 1: +20% a level the leader holds over the unit's need,
- *  to +100%), from the level the mastery counts (druidLevelTheMasteryCounts) and the unit's need (0 where waived). */
-export function druidMasteryGainOver(levelCounted: number, levelNeeded: number): number {
-  return Math.min(DRUID_MASTERY_CAP, DRUID_MASTERY_PER_LVL * Math.max(0, levelCounted - levelNeeded));
+/** The Druid mastery's gain on a Creature or Monster unit (0 to 1: the row's share a level the leader holds over the
+ *  unit's need, +40% when his realm's alignment is the row's (Druidic), +20% otherwise, to +100%), from the level the
+ *  mastery counts (druidLevelTheMasteryCounts), the unit's need (0 where waived) and his realm's alignment. */
+export function druidMasteryGainOver(
+  levelCounted: number,
+  levelNeeded: number,
+  hisRealmsAlignment: string | null | undefined,
+): number {
+  const theRow = ALIGNMENT_ABILITIES['beast-mastery'];
+  const n = theRow.theNumbers;
+  const theShare =
+    (hisRealmsAlignment === theRow.alignment
+      ? n.theShareALevelUnderADruidicLeader.value
+      : n.theShareALevelUnderAnyOtherLeader.value) / 100;
+  return Math.min(n.theMostItLifts.value / 100, theShare * Math.max(0, levelCounted - levelNeeded));
 }
 /** Whether the Druid mastery lifts a unit of this type: a Creature or a Monster, and not a skeleton (the dead follow no
  *  Druid). The battle's druidMasteryGain and the army card ask it (plan P1-11d12). */

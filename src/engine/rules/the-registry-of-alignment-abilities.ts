@@ -215,6 +215,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-304: read from its row in src/engine/rules-on-plain-values/, which the engine's beast command and the player
   // portal ask (no stage)
   'the-beast-masters-of-an-evil-realm': {},
+  // R-355: read from its row in src/engine/rules-on-plain-values/, which the battle, the player portal and the bots'
+  // estimate ask (no stage)
+  'beast-mastery': {},
   'the-dead-fear-nothing': {
     strength: {
       "a realm's alignment strengthens a company its commander leads":

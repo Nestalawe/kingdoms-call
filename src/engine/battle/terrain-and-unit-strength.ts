@@ -315,7 +315,7 @@ export function druidMasteryGain(
   );
   // the need is the beast's own, in every realm (R-351), but a winged beast its realm has tamed (sd40)
   const min = dragonTamed(turnContext, heroChar, army) ? 0 : getDruidLevel(army.type);
-  const gain = druidMasteryGainOver(lvl, min);
+  const gain = druidMasteryGainOver(lvl, min, playerAlignment);
   return { gain: Math.round(gain * 100) / 100, lvl, min };
 }
 /** The reason armStr's ladder names each race gift's step by (its words are the views'). */

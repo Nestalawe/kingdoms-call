@@ -596,6 +596,12 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'home-of-the-wild': { theStrengthInForestAndJungle: 1.5 },
     'the-beasts-are-yours': { theStrengthInCreatureCountry: 1.5 },
+    'beast-mastery': {
+      theShareALevelUnderADruidicLeader: 40,
+      theShareALevelUnderAnyOtherLeader: 20,
+      theMostItLifts: 100,
+      theLevelDruidIsCountedTo: 9,
+    },
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },

@@ -819,6 +819,41 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Beast mastery (B-09i, R-355): each level of Druid a leader holds above a Creature's or Monster's need lifts it a
+  // share, the larger when his realm is Druidic, always to the most it lifts, his Druid counted to a level; read by the
+  // shared rule on plain values (druidMasteryGainOver), which every realm's leader asks
+  'beast-mastery': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theShareALevelUnderADruidicLeader: {
+        value: 40,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection:
+          "Beast mastery: each level of Druid your commander holds above a Creature's or Monster's need adds +{N} to it",
+        inTheIntrosTable: 'beasts +{N} a Druid level over their need',
+        inTheReportsSummary:
+          "Beast mastery: each level of Druid your commander holds above a beast's need adds +{N} to it",
+        inTheJoinForm: 'each level of Druid above the need of a beast adds +{N} to it',
+      },
+      theShareALevelUnderAnyOtherLeader: {
+        value: 20,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: '(+{N} under a commander of any other realm)',
+      },
+      theMostItLifts: {
+        value: 100,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'up to +{N}, his Druid',
+        inTheReportsSummary: 'to it, up to +{N}',
+      },
+      theLevelDruidIsCountedTo: {
+        value: 9,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'his Druid counted to {N}',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

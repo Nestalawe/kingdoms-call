@@ -381,11 +381,11 @@ export function theArmyCardsFiguresOfAColumn(
       theShareHisShortfallLeaves = strengthLeftByADruidShortfall(shortfall);
     }
     // DRUID MASTERY (2026-09-24; the engine's own rule, as druidMasteryGain asks it): on a living
-    // Creature or Monster, +20% per Druid level over the unit's minimum (0 where the requirement is
+    // Creature or Monster, +20% per Druid level over the unit's minimum (+40% in a Druidic realm: R-355; 0 where the requirement is
     // waived), Druid counted to 9, capped +100%; shown in percent, and applied after the kin below, as
     // in the battle.
     const mastery = theDruidMasteryLiftsAUnitOfThisType(a.type, a.skeletal)
-      ? Math.round(druidMasteryGainOver(druidLevelTheMasteryCounts(druLevel), req) * 100)
+      ? Math.round(druidMasteryGainOver(druidLevelTheMasteryCounts(druLevel), req, kingdom.alignment) * 100)
       : 0;
     // In armStr's order: Druid 8 and Necromancy 6 lift its quality (his trained levels); its base strength at
     // that quality; the shortfall, rounded down; its kin (+20% your king's, +20% its leader's: +44% both) and

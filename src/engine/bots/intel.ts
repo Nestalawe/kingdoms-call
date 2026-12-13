@@ -29,7 +29,13 @@ import {
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
-import { druIdPenaltyMult } from '../world/tables.ts';
+import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
+import {
+  druidLevelALeaderNeeds,
+  druidLevelTheMasteryCounts,
+  druidMasteryGainOver,
+  theDruidMasteryLiftsAUnitOfThisType,
+} from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { THE_MOST_UNITS_EACH_BAND_OF_AN_ARMYS_SIZE_NAMES } from '../../content/the-sight-rules-numbers-an-armys-size-band-spotting-an-enemy-in-an-owned-province-and-a-spys-success.ts';
 import {
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
@@ -1709,17 +1715,25 @@ export function botBattleForce(
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
       let m = 1;
+      // Beast mastery (B-09i, R-355): the battle's lift of a beast his Druid leads above its need, the row's share a
+      // level for his realm's creed as the computer realm knows it, to +100%
+      let theMastery = 1;
       if (c && asKnown) {
         try {
-          m = druIdPenaltyMult(
-            asKnown,
-            a,
-            align,
-            aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-            theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
-          );
+          const tamed = aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type });
+          const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
+          m = druIdPenaltyMult(asKnown, a, align, tamed, beside);
+          if (theDruidMasteryLiftsAUnitOfThisType(a.type, a._isSkeletal))
+            theMastery =
+              1 +
+              druidMasteryGainOver(
+                druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(asKnown, beside, align)),
+                druidLevelALeaderNeeds(a.type, tamed),
+                align,
+              );
         } catch {
           m = 1;
+          theMastery = 1;
         }
       }
       const fly = BOT_AERIAL_TYPES.has(a.type),
@@ -1752,7 +1766,7 @@ export function botBattleForce(
               },
             ) ?? 1)
           : 1;
-      return { a, base: theCompanysStrength * (sea ? nav : tac) * theDead, fly, sea };
+      return { a, base: theCompanysStrength * theMastery * (sea ? nav : tac) * theDead, fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
   // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds

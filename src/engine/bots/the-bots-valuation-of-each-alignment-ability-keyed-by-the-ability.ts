@@ -170,6 +170,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   // the province's folk are no part of the bots' estimates (as Dominion of the Pits'): its factor never counts
   'the-beasts-are-yours': NOT_VALUED_YET,
+  // the battle applies it, and the bots' estimate asks the same rule (botBattleForce, intel.ts)
+  'beast-mastery': THE_TURN_APPLIES_IT,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",
