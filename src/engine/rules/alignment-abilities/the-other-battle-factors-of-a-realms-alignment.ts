@@ -10,7 +10,10 @@ import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
 } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { MONSTER_ARMIES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import {
+  CREATURE_ARMIES,
+  MONSTER_ARMIES,
+} from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
@@ -36,7 +39,8 @@ export const A_REALMS_ALIGNMENT_SMITES_ITS_FOE = {
 /** "strength: a realm's alignment strengthens a side's whole force": Savage Fury (B-09f, R-313), a force of an Evil
  *  realm with any Monster company in it, a garrison with no hero too, at its row's factor attacking or defending;
  *  Dominion of the Pits (B-09f), at its row's factor in Monster country; and Home of the Wild (B-09i, R-352), a
- *  Druidic realm's whole force in a forest or jungle province; each multiplied with the others. */
+ *  Druidic realm's whole force in a forest or jungle province; and The beasts are yours (B-09i, R-353), a Druidic
+ *  realm's host attacking a Creature province no realm holds; each multiplied with the others. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
   'savage-fury': (facts) => {
     if (!facts.theForce.some((a) => MONSTER_ARMIES.has(a.type))) return null;
@@ -59,6 +63,16 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
     facts.theProvince.terrain === 'forest' || facts.theProvince.terrain === 'jungle'
       ? ALIGNMENT_ABILITIES['home-of-the-wild'].theNumbers.theStrengthInForestAndJungle.value
       : null,
+  // The beasts are yours (B-09i, R-353): attacking a province no realm holds whose wild host is Creatures, the mirror
+  // of Dominion of the Pits' Monster country (a Monster province doesn't count)
+  'the-beasts-are-yours': (facts) => {
+    const p = facts.theProvince;
+    const isItCreatureCountry =
+      isTheRaceTheWildsOrOneOfItsSubRaces(p.race) && CREATURE_ARMIES.has(p.armyTypes?.[0] ?? '');
+    return facts.isItAttacking && p.isItHeldByNoRealm && isItCreatureCountry
+      ? ALIGNMENT_ABILITIES['the-beasts-are-yours'].theNumbers.theStrengthInCreatureCountry.value
+      : null;
+  },
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a side's whole force"]>
 >;

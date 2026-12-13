@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 80 of the 81 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(81);
+  test('none is not countable yet and one is a stand-in: 81 of the 82 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(82);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -144,6 +144,10 @@ describe('the map', () => {
         "the attacker's host fights in its home of the wild: its first target",
         "a side's host fights in its home of the wild: each realm it names",
         "a realm's garrison fights in its home of the wild: each realm it names but its actor",
+      ],
+      'the-beasts-are-yours': [
+        "the attacker's host wins the beasts over: its first target",
+        "a side's host wins the beasts over: each realm it names",
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
       'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],

@@ -300,6 +300,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['home-of-the-wild'],
     },
   },
+  'the-beasts-are-yours': {
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['the-beasts-are-yours'],
+    },
+  },
   'the-neutral-mercenary-discount': {
     orderOutcome: {
       "a realm's alignment cuts a mercenary band's price":
@@ -489,7 +495,12 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     ],
     // the skeletal companies' of a led host (R-325)
     "a realm's alignment strengthens a company its commander leads": ['the-dead-fear-nothing'],
-    "a realm's alignment strengthens a side's whole force": ['savage-fury', 'dominion-of-the-pits', 'home-of-the-wild'],
+    "a realm's alignment strengthens a side's whole force": [
+      'savage-fury',
+      'dominion-of-the-pits',
+      'home-of-the-wild',
+      'the-beasts-are-yours',
+    ],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
     "a realm's alignment strengthens its defence of its ally's ground": [

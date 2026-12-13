@@ -774,6 +774,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   'savage-fury': 'Savage Fury',
   'dominion-of-the-pits': 'Dominion of the Pits',
   'home-of-the-wild': 'Home of the Wild',
+  'the-beasts-are-yours': 'The beasts are yours',
   'smite-the-unholy': 'Smite the Unholy',
   'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
@@ -1104,6 +1105,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's host fights in its home of the wild":
       return `🌿 Home of the Wild — ${theLabelOfASide(fact.sideName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
+    case "a side's host wins the beasts over":
+      return `🐾 The beasts are yours — ${theLabelOfASide(fact.sideName)}'s host wins the wild's Creatures over (×${String(fact.theFactor)}).`;
     case "a side's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "a side's dead fear nothing":
@@ -1379,6 +1382,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🌿 Home of the Wild — ${theLabelOfASide(fact.cName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights in its home of the wild":
       return `🌿 Home of the Wild — the garrison of ${fact.provName} fights on its wild ground (×${String(fact.theFactor)}).`;
+    case "the attacker's host wins the beasts over":
+      return `🐾 The beasts are yours — ${theLabelOfASide(fact.cName)}'s host wins the wild's Creatures over (×${String(fact.theFactor)}).`;
+    case "a realm's garrison wins the beasts over":
+      return `🐾 The beasts are yours — the garrison of ${fact.provName} wins the wild's Creatures over (×${String(fact.theFactor)}).`;
     case "a realm's garrison's monsters are driven to savage fury":
       return `The monsters of the garrison of ${fact.provName} are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's troops fight with fanatical zeal":

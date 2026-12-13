@@ -527,6 +527,14 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights in its home of the wild", realm: 'each realm it names but its actor' },
     ],
   },
+  // B-09i (R-353): attacking a Creature province no realm holds; a garrison's kind is never told
+  'the-beasts-are-yours': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host wins the beasts over", realm: 'its first target' },
+      { kind: "a side's host wins the beasts over", realm: 'each realm it names' },
+    ],
+  },
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],

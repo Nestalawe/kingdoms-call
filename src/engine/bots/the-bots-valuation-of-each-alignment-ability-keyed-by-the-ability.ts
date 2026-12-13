@@ -168,6 +168,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor on the battle's " +
       'ground (B-09i, R-352)',
   },
+  // the province's folk are no part of the bots' estimates (as Dominion of the Pits'): its factor never counts
+  'the-beasts-are-yours': NOT_VALUED_YET,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

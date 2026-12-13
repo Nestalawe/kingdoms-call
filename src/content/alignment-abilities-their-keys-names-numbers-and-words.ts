@@ -800,6 +800,25 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Druidic realm's The beasts are yours (B-09i, R-353, R-354): its force fights at a factor attacking a Creature
+  // province no realm holds (the wild's folk, its first beast a Creature), the mirror of Dominion of the Pits' Monster
+  // country; multiplied with Home of the Wild's (R-258); the battle and its end are as before
+  'the-beasts-are-yours': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theStrengthInCreatureCountry: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection:
+          'The beasts are yours: attacking a Creature province no realm holds, your forces fight at {N}',
+        inTheIntrosTable: '{N} attacking an unclaimed Creature province',
+        inTheReportsSummary:
+          'The beasts are yours: your forces fight at {N} attacking a Creature province no realm holds',
+        inTheJoinForm: 'fights at {N} attacking an unclaimed Creature province',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {
