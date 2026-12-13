@@ -492,6 +492,8 @@ export function botConsecrateOK(
         const theHome = theHomeId != null ? botTheProvinceOnTheMap(input, theHomeId) : null;
         return theHome && whetherTheProvinceIsItsOwnAsItsViewShows(input, theHome) ? theHome.id : null;
       },
+      // never desecrated land, as its view shows the province (B-09h, R-349)
+      isItDesecrated: () => !!input.view().provinces[X.id]?.desecrated,
       theConsecrated: () => consecratedIds(pl),
       theProvincesBesideIt: () => theProvincesBeside(X),
       // his White as the turn counts it: his items, his realm's heroes' auras and its alignment skill (R-280)

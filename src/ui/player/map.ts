@@ -47,6 +47,8 @@ interface AProvinceTheMapDraws extends AProvinceThePopupReads {
   readonly tax?: number | null | undefined;
   readonly consecrated?: unknown;
   readonly blighted?: unknown;
+  /** Desecrated for good (B-09h, R-349): never consecrated again. */
+  readonly desecrated?: unknown;
   readonly hadBattle?: unknown;
   readonly battleUnresolved?: unknown;
   readonly hadCombat?: unknown;

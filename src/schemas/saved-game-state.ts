@@ -801,6 +801,8 @@ export const GameStateSchema = z.object({
     // the provinces an Undead realm's hero has blighted, for good, whoever holds them (B-09h, R-338 to R-340): Blight
     // the Land adds to it; a world with none blighted holds none
     blightedProvIds: z.array(z.number()).optional(),
+    // the provinces an Undead realm took while consecrated, never holy again, whoever holds them (B-09h, R-349)
+    desecratedProvIds: z.array(z.number()).optional(),
   }),
   players: z.array(RealmSchema),
   characters: z.array(CharacterSchema),

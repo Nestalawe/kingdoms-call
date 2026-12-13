@@ -31,7 +31,6 @@ import { theTurnsLinesInWords } from '../../src/views/prose/the-words-of-each-li
 import {
   MITHRIL_ARMOUR,
   claimWandererName,
-  consecCaptureXpPct,
   demoteGuardToWanderer,
   detRoll,
   nearestConsecratedProv,
@@ -110,12 +109,9 @@ function aTurnWhoseRollFallsIn(lo: number, hi: number): number {
 }
 
 describe("the five leaves' lines no matrix game reaches keep their values", () => {
-  test("names and the altars' experience: no list of items, no realm", () => {
+  test('names: no list of items', () => {
     expect(itemNameList(null)).toBe('');
     expect(itemNameList(undefined)).toBe('');
-    expect(consecCaptureXpPct(null)).toBe(0);
-    expect(consecCaptureXpPct(undefined)).toBe(0);
-    expect(consecCaptureXpPct({ alignment: 'Good' })).toBe(0);
   });
 
   test('the consecrated provinces a realm owns: no list of realms, a province not on the map, one held by another', () => {
@@ -409,13 +405,14 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       expect(theStatisticsOfTheTurn(tc2._tel).captures).toEqual([
         { ph: 4, prov: 0, terrain: 'plain', tax: 0, from: 0, to: 1, charId: null },
       ]);
-      expect(tc2.turnLog.map((l) => l.phase)).toEqual([4, 4]);
+      // the consecration broken, Varn's desecration of it (an Undead realm: B-09h, R-349) and the capture
+      expect(tc2.turnLog.map((l) => l.phase)).toEqual([4, 4, 4]);
     });
 
     test('the altars cast down: no armies list, a gap and a unit left out of the column, a unit of no name', () => {
       const bare = aTurn(G());
       breakConsecrationOnCapture(bare, { id: 0, name: 'Wendmeadow' }, 0, 1, { id: 9, name: 'Thorn' }, 2);
-      expect(bare.turnLog).toHaveLength(1);
+      expect(bare.turnLog).toHaveLength(2); // the consecration broken, and Varn's desecration of it (B-09h, R-349)
       const column = [
         null,
         { type: 'Shieldwall Levies', quality: 'Green', unitName: 'the Old Guard', _died: true },
@@ -435,7 +432,8 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       expect(column[1]).toMatchObject({ quality: 'Green' });
       expect(column[2]).toMatchObject({ quality: 'Average', unitName: '' });
       const pool: readonly string[] = ARMY_UNIT_NAMES['Shieldwall Levies'];
-      const text = theTurnsLinesInWords(tc.turnLog).gmLog[1]?.text ?? '';
+      const text = theTurnsLinesInWords(tc.turnLog).gmLog[2]?.text ?? ''; // after the desecration's line
+
       const named = /Flushed with the deed, (.+) \(now Average\) gains an experience level\./.exec(text)?.[1] ?? '';
       expect(pool.some((name) => named.startsWith(name))).toBe(true);
     });
@@ -463,10 +461,10 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       }
     });
 
-    // the pin of the capture's rise (P1-19ax1): an Undead column's units rise on any die, and any other creed's but
-    // Evil's draw none; the table stays in fame-and-consecration.ts (its books' words differ). An Evil column's one
-    // company drawn by lot (B-09f): unit/an-evil-column-casting-down-the-altars-raises-one-company-drawn-by-lot.
-    test('the altars cast down: each unit of an Undead column rises, of others none', () => {
+    // the pin of the capture's rise (P1-19ax1): an Undead column's one company drawn by lot rises (Desecrate, B-09h:
+    // R-349), and any other creed's but Evil's draw none. An Evil column's one company drawn by lot (B-09f):
+    // unit/an-evil-column-casting-down-the-altars-raises-one-company-drawn-by-lot.
+    test('the altars cast down: one unit of an Undead column drawn by lot rises, of others none', () => {
       const theRise = (alignment: string, die: number) => {
         const g = G();
         const tc = aTurn({
@@ -498,8 +496,8 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
         }
         return { qualities: column.map((u) => u.quality), draws };
       };
-      // a die a unit: the Elite and the skeletal draw none
-      expect(theRise('Undead', 0.99)).toEqual({ qualities: ['Average', 'Elite', 'Green', 'Veteran'], draws: 2 });
+      // one die: the lot of the two that can rise (never the Elite nor the skeletal) draws the second
+      expect(theRise('Undead', 0.99)).toEqual({ qualities: ['Green', 'Elite', 'Green', 'Veteran'], draws: 1 });
       for (const alignment of ['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan'])
         expect(theRise(alignment, 0), alignment).toEqual({
           qualities: ['Green', 'Elite', 'Green', 'Average'],

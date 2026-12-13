@@ -450,6 +450,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "a Divine hero's soul is taken by an Undead realm's hero", realm: 'its actor' }],
   },
+  // B-09h item 9, R-349: each holy province an Undead realm takes and desecrates, its realm
+  desecrate: {
+    by: "a line's kind",
+    lines: [{ kind: 'holy ground an Undead realm takes is desecrated for good', realm: 'its actor' }],
+  },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
   // wages line, which a line's kind can't tell apart)
@@ -618,6 +623,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'only a province of the realm can be consecrated',
       'the capital is where holy ground begins',
       'blighted land is never made holy',
+      'desecrated land is never made holy again',
       'the province is already consecrated',
       'holy ground grows only beside the capital or holy ground',
       'consecration flows from the White arts',

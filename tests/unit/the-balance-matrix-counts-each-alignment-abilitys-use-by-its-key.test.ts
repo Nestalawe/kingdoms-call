@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 78 of the 81 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(81);
+  test('one battle factor is not countable yet and two are stand-ins: 79 of the 82 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(82);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -148,6 +148,7 @@ describe('the map', () => {
       'grave-goods': ['a realm takes its grave goods: its actor'],
       lichdom: ['an Undead king rises at a barrow: its actor'],
       'the-soul-is-taken': ["a Divine hero's soul is taken by an Undead realm's hero: its actor"],
+      desecrate: ['holy ground an Undead realm takes is desecrated for good: its actor'],
       'the-barrow-dead': ['the barrow dead stir: its actor'],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
@@ -844,6 +845,7 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ['consecrate', { kind: 'only a province of the realm can be consecrated', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the capital is where holy ground begins', heroName: 'Aldric', provinceName: 'Thornmere' }],
   ['consecrate', { kind: 'blighted land is never made holy', heroName: 'Aldric', provinceName: 'Thornmere' }],
+  ['consecrate', { kind: 'desecrated land is never made holy again', heroName: 'Aldric', provinceName: 'Thornmere' }],
   ['consecrate', { kind: 'the province is already consecrated', provinceName: 'Thornmere' }],
   [
     'consecrate',

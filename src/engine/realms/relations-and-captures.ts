@@ -13,7 +13,7 @@ import {
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
-import { consecCaptureXpPct } from '../heroes/fame-and-consecration.ts';
+import { doesARealmOfThisAlignmentDesecrate } from '../rules-on-plain-values/desecrate-holy-ground-an-undead-realm-takes-is-never-holy-again.ts';
 import {
   doesARealmOfThisAlignmentCastDownTheAltars,
   theCompanyTheLotDraws,
@@ -21,7 +21,9 @@ import {
 import {
   consecratedIds,
   isBlighted,
+  isDesecrated,
   layConsecratedGround,
+  layDesecration,
   liftConsecratedGround,
   liftEveryStackOfTerrorFromAProvince,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -96,12 +98,25 @@ export function breakConsecrationOnCapture(
     phase: _ph ?? 'none',
     form: 'bare',
   });
-  if (!byChar || newOwner == null) return;
+  if (newOwner == null) return;
+  // DESECRATE (B-09h, R-349): holy ground an Undead realm takes is never holy again, whoever holds it after
+  const desecrates = doesARealmOfThisAlignmentDesecrate(G.players[newOwner]?.alignment);
+  if (desecrates) {
+    layDesecration(G.world, prov.id);
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: 'holy ground an Undead realm takes is desecrated for good', provinceName: prov.name },
+      audience: { actor: newOwner, realms: [newOwner, prev] },
+      province: prov.id,
+      hero: null,
+      phase: _ph ?? 'none',
+    });
+  }
+  if (!byChar) return;
   const units = (byChar.armies ?? []).filter(
     (a): a is AUnitOfTheColumn => !!a && !a._died && !a._disbanded && !a._phantom,
   );
   if (!units.length) return;
-  const _pct = consecCaptureXpPct(G.players[newOwner]); // Undead 100 · others 0
   const rose: AUnitThatRoseAsTheLineNamesIt[] = [];
   // skeletons rise only by their king's Bind the Bones (R-328); Elite (or unknown) cannot rise
   const canRise = (a: AUnitOfTheColumn) => {
@@ -112,17 +127,15 @@ export function breakConsecrationOnCapture(
     a.quality = QUALITY_TIERS[QUALITY_TIERS.indexOf(a.quality) + 1] ?? a.quality; // a tier: Elite can't rise
     rose.push({ unitName: String(a.unitName || armyUnitName(a.type)), quality: a.quality });
   };
-  // B-09f: an Evil column casts down the altars, one company that can rise drawn by lot, on one die
-  const castsDownTheAltars = doesARealmOfThisAlignmentCastDownTheAltars(G.players[newOwner]?.alignment);
-  if (castsDownTheAltars) {
+  // B-09f: an Evil column casts down the altars, and an Undead one desecrates them (B-09h, R-349): one company that can
+  // rise drawn by lot, on one die; any other creed's troops none
+  const theTroopsMayRise = doesARealmOfThisAlignmentCastDownTheAltars(G.players[newOwner]?.alignment) || desecrates;
+  if (theTroopsMayRise) {
     const theCompaniesThatCanRise = units.filter(canRise);
     const theDrawn =
       theCompaniesThatCanRise.length > 0 ? theCompanyTheLotDraws(theCompaniesThatCanRise, kcRng()) : undefined;
     if (theDrawn) riseATier(theDrawn);
-  } else
-    units.forEach((a) => {
-      if (canRise(a) && _pct > 0 && kcRng() * 100 < _pct) riseATier(a);
-    });
+  }
   emit(turnContext, {
     type: 'combat',
     fact: {
@@ -130,7 +143,7 @@ export function breakConsecrationOnCapture(
       heroName: byChar.name,
       provinceName: prov.name,
       unitsThatRose: rose,
-      theTroopsMayRise: _pct > 0 || castsDownTheAltars,
+      theTroopsMayRise,
     },
     audience: { actor: newOwner, realms: [newOwner] },
     province: prov.id,
@@ -154,8 +167,13 @@ function aCrusadeConsecratesItsConquest(
   if (!byChar || theRealm?.alignment !== THE_ALIGNMENT_ORDERS['proclaim-crusade'].alignment) return;
   if (!doesTheRealmCrusadeAgainst(turnContext, newOwner, prev)) return;
   const theHolyGround = consecratedIds(theRealm);
-  // blighted land is never made holy, by any route (B-09h, R-340)
-  if (theHolyGround.includes(prov.id) || isBlighted(turnContext.G.world, prov.id)) return;
+  // blighted or desecrated land is never made holy, by any route (B-09h, R-340, R-349)
+  if (
+    theHolyGround.includes(prov.id) ||
+    isBlighted(turnContext.G.world, prov.id) ||
+    isDesecrated(turnContext.G.world, prov.id)
+  )
+    return;
   layConsecratedGround(theHolyGround, prov.id);
   emit(turnContext, {
     type: 'system',
@@ -202,9 +220,8 @@ export function setProvinceOwner(
   // Evil realm's capture lays none there: its battle's Terror falls on the provinces around)
   if (prev !== newOwner) liftEveryStackOfTerrorFromAProvince(prov);
   // HOLY GROUND FALLS. A consecrated province that changes hands loses its consecration at once
-  // (not at the end-of-turn sweep, which remains as the safety net), and every real unit of the
-  // conquering column has a consecCaptureXpPct() chance (Undead 100 · else 0) to gain an experience level; an Evil
-  // column's one company drawn by lot rises instead (Casting down the altars, B-09f).
+  // (not at the end-of-turn sweep, which remains as the safety net); an Evil or an Undead column's one company drawn by
+  // lot rises a tier (Casting down the altars, B-09f; Desecrate, B-09h), and an Undead realm's capture desecrates it.
   if (prev != null && prev !== newOwner)
     breakConsecrationOnCapture(
       turnContext,

@@ -795,6 +795,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'lichdom',
   // B-09h item 8 (R-344 to R-348): the soul taken, which the hero's death, the new turn and Resurrect ask
   'the-soul-is-taken',
+  // B-09h item 9 (R-349): Desecrate, which the capture asks
+  'desecrate',
   // B-09f item 9: Casting down the altars, read by the capture of consecrated ground
   'casting-down-the-altars',
   // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share

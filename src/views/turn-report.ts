@@ -2034,6 +2034,7 @@ function worldMetaOf(view: PlayerView) {
           ownArmyHere: _ownArmyHere,
           consecrated: isConsecrated(view.me, p.id), // DIVINE — Consecrate: mark the realm's holy ground so the player can confirm it is active
           blighted: !!p.blighted, // UNDEAD — Blight the Land: blighted land, seen by anyone who sees the province (B-09h)
+          desecrated: !!p.desecrated, // UNDEAD — Desecrate: never holy again (B-09h, R-349)
           hadBattle: !!p.hadBattleThisTurn,
           hadCombat: p.thisRealmFoughtHere,
           battleUnresolved: !!p.battleUnresolved /* item 14 */,
@@ -2077,6 +2078,7 @@ function worldMetaOf(view: PlayerView) {
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
           blighted: !!p.blighted, // blighted land too (B-09h)
+          desecrated: !!p.desecrated, // and desecrated land (B-09h, R-349)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,
@@ -2127,6 +2129,7 @@ function worldMetaOf(view: PlayerView) {
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
           blighted: !!p.blighted, // blighted land too (B-09h)
+          desecrated: !!p.desecrated, // and desecrated land (B-09h, R-349)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,

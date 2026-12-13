@@ -355,18 +355,17 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   );
 });
 
-// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each
-test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's one drawn by lot, any other creed's none", () => {
-  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+) \};/.exec(
-    source('src/engine/heroes/fame-and-consecration.ts'),
-  );
-  expect(table?.[1]).toBe('100');
+// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each; B-09h
+// item 9 (R-349): an Undead column's one unit drawn by lot (Desecrate) took the place of its every unit
+test("holy ground's fall: an Evil or an Undead conqueror's one unit drawn by lot rises, any other creed's none", () => {
+  expect(source('src/engine/heroes/fame-and-consecration.ts')).not.toContain('CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT');
+  expect(source('src/engine/realms/relations-and-captures.ts')).toContain('doesARealmOfThisAlignmentDesecrate(');
   const theWords =
-    'every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, one drawn by lot under an Evil one (Casting down the altars), and none under any other creed (skeletal and Elite units never rise)';
+    'one unit of the conquering column may rise a quality tier on the spot: one drawn by lot under an Evil crown (Casting down the altars) or an Undead one (Desecrate), and none under any other creed (skeletal and Elite units never rise)';
   expect(FULL).toContain(theWords);
   expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
-    'each unit of the army that takes it may rise an experience level: every one does under an Undead crown, one drawn by lot under an Evil one, and none under any other creed.',
+    'one unit of the army that takes it, drawn by lot, rises a quality tier under an Evil or an Undead crown, and none under any other creed;',
   );
 });
 

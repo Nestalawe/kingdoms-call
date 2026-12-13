@@ -64,6 +64,22 @@ export function keepOnlyTheConsecratedGroundARealmHolds(pl: ARealmAsConsecration
   pl.consecratedProvIds = kept;
 }
 
+/// ── DESECRATION ──
+/** The world as desecration reads it: the provinces an Undead realm took while holy (B-09h, R-349), kept whoever
+ *  holds them. */
+export interface AWorldAsTheDesecrationReadsIt {
+  desecratedProvIds?: number[] | undefined;
+}
+/** Whether a province is desecrated: never consecrated again, by any route (R-349). */
+export function isDesecrated(world: AWorldAsTheDesecrationReadsIt | null | undefined, provId: number) {
+  return (world?.desecratedProvIds ?? []).includes(provId);
+}
+/** Desecrates a province, for good (an Undead realm takes it while consecrated); once. */
+export function layDesecration(world: AWorldAsTheDesecrationReadsIt, provId: number) {
+  const theList = (world.desecratedProvIds ??= []);
+  if (!theList.includes(provId)) theList.push(provId);
+}
+
 /// ── BLIGHT ──
 /** The world as the blight reads it: the provinces blighted (B-09h, R-338), kept whoever holds them. */
 export interface AWorldAsTheBlightReadsIt {

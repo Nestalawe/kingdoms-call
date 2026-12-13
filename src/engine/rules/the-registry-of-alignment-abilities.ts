@@ -232,6 +232,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // B-09h item 8 (R-344 to R-348): read from its row in src/engine/rules-on-plain-values/, which the hero's death, the
   // new turn and Resurrect ask (no stage)
   'the-soul-is-taken': {},
+  // B-09h item 9 (R-349): read from its row in src/engine/rules-on-plain-values/, which the capture asks (no stage)
+  desecrate: {},
   'shield-of-the-realm': {
     strength: {
       "a realm's alignment strengthens its defence of its own ground":

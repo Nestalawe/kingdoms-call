@@ -1,7 +1,8 @@
 // An Evil column casting down the altars raises one company drawn by lot (B-09f item 9, R-045's note): when an Evil
 // realm's hero takes a consecrated province, one company of his column, drawn by lot from those that can rise (not an
 // Elite, not a skeleton, not one dead, disbanded or a phantom), rises one quality tier, on one die; the line names it.
-// A column with none that can rise draws no die. An Undead column's companies each still rise (R-045's Undead half).
+// A column with none that can rise draws no die. An Undead column's one company drawn by lot rises too (Desecrate,
+// B-09h: R-349, which replaced R-045's Undead half).
 // Level 1 (unit): breakConsecrationOnCapture called on a small staged world, the die fixed (kcRng.use). Not lower:
 // it reads the conqueror's realm and writes the line. Not higher: a whole turn adds nothing the rule reads.
 import '../lib/the-whole-engine.ts';
@@ -112,13 +113,10 @@ describe('Casting down the altars', () => {
       line: "✨ Captain Mord's column casts down the altars of Brackmoor — the ground is holy no longer. None of the troops is the better for it.",
     });
   });
-  test('an Undead column: each company that can rise still does (R-045)', () => {
-    expect(theAltarsCastDown('Undead', 0.99, aColumn()).qualities).toEqual([
-      'Average',
-      'Elite',
-      'Green',
-      'Veteran',
-      'Green',
-    ]);
+  test('an Undead column: one company drawn by lot rises too, on one die (Desecrate, B-09h: R-349)', () => {
+    expect(theAltarsCastDown('Undead', 0.99, aColumn())).toMatchObject({
+      qualities: ['Green', 'Elite', 'Green', 'Veteran', 'Green'],
+      draws: 1,
+    });
   });
 });

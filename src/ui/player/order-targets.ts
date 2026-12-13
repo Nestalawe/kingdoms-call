@@ -1373,6 +1373,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             itIsHisRealms: ownedHere,
             theCapital: () => theCapital,
             isItBlighted: () => !!curP?.blighted,
+            isItDesecrated: () => !!curP?.desecrated,
             theConsecrated: () => consecIds,
             theProvincesBesideIt: () => nbrs,
             hisWhiteAsItCounts: () => effSkillP(c, 'white'),
@@ -1387,6 +1388,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         warn = `${String(loc.name)} is not yours this phase — you may only consecrate land you hold.`;
       else if (theAnswer.refused === 'it is the capital')
         warn = `${String(loc.name)} is your capital, where holy ground begins — consecrate a province beside it.`;
+      else if (theAnswer.refused === 'it is desecrated')
+        warn = `${String(loc.name)} was desecrated by an Undead realm — it can never be made holy again.`;
       else if (theAnswer.refused === 'it is blighted')
         warn = `${String(loc.name)} is blighted — blighted land can never be made holy.`;
       else if (theAnswer.refused === 'it is consecrated already') warn = `${String(loc.name)} is already consecrated.`;

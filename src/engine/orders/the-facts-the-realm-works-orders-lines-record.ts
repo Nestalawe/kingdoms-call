@@ -26,6 +26,8 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'the province is already consecrated'; provinceName: string }
   /** B-09h, R-340: blighted land is never made holy. */
   | { kind: 'blighted land is never made holy'; heroName: string; provinceName: string }
+  /** B-09h (Desecrate, R-349): holy ground an Undead realm took is never consecrated again. */
+  | { kind: 'desecrated land is never made holy again'; heroName: string; provinceName: string }
   | { kind: 'holy ground grows only beside the capital or holy ground'; heroName: string; provinceName: string }
   | {
       kind: 'consecration flows from the White arts';
@@ -247,6 +249,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'the capital is where holy ground begins': "its event's",
   'the province is already consecrated': "its event's",
   'blighted land is never made holy': "its event's",
+  'desecrated land is never made holy again': "its event's",
   'holy ground grows only beside the capital or holy ground': "its event's",
   'consecration flows from the White arts': "its event's",
   'the treasury cannot pay for a consecration': "its event's",

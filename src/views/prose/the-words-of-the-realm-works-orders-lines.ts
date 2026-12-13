@@ -57,6 +57,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: only a province of your own realm can be consecrated — take and hold this land first.`;
     case 'the capital is where holy ground begins':
       return `${fact.heroName}: ${fact.provinceName} is your capital, where holy ground begins — consecrate a province beside it.`;
+    case 'desecrated land is never made holy again':
+      return `${fact.heroName}: ${fact.provinceName} was desecrated by an Undead realm, and it can never be made holy again.`;
     case 'blighted land is never made holy':
       return `${fact.heroName}: ${fact.provinceName} is blighted, and blighted land can never be made holy.`;
     case 'the province is already consecrated':
