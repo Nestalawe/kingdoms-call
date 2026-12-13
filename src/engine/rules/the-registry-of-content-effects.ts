@@ -1887,6 +1887,9 @@ export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
     readonly isItHeldByNoRealm: boolean;
     readonly isItHeldByTheSidesRealm: boolean;
   };
+  /** The side's realm's Favour of the Old Gods, as the world's provinces give it (B-09j, R-372: theFavourOfTheOldGods);
+   *  0 for a side of no realm. */
+  readonly theFavourOfTheSidesRealm: number;
 }
 
 /** The quarry a hero chases or Encounters, as the alignment of the realm the hero serves weighs him (the chase: B-09e's

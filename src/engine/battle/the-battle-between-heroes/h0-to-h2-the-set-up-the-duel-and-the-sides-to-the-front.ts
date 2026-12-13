@@ -60,6 +60,8 @@ import {
   theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import {} from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
 import { homeFounderOf } from '../../grand-design.ts';
@@ -611,11 +613,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     isItAttacking: true,
     theForce: atkArmies,
     theProvince: theProvinceAsASideHoldsIt(atk.player),
+    // Favour of the Old Gods (B-09j, R-372): each side's realm's, from the world's provinces
+    theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, atk.player),
   });
   const defWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theDefendersRealm?.alignment, {
     isItAttacking: false,
     theForce: defArmies,
     theProvince: theProvinceAsASideHoldsIt(def.player),
+    theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, def.player),
   });
   const atkFanMult = theFactorZealLiftsASideBy(atkFanatic);
   const defFanMult = theFactorZealLiftsASideBy(defFanatic);

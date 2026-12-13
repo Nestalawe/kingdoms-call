@@ -9,7 +9,10 @@ import {
   TITLE_DEFS,
 } from '../content/kingdoms-call-data.ts';
 import { thePriceOfACrusadeForARealm } from '../engine/realms/the-price-of-a-crusade-for-a-realm.ts';
-import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_ALIGNMENT_ORDERS,
+} from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
@@ -75,7 +78,10 @@ import {
   theDruidMasteryTierOf,
   theTrainedLevelAMasteryReads,
 } from '../engine/titles/perks.ts';
-import { theGoldARealmsWokenRitualSitesPayIt } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import {
+  theFavourOfTheOldGods,
+  theGoldARealmsWokenRitualSitesPayIt,
+} from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -1472,6 +1478,15 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       color: player.color,
       // R-124: while its Grand Cathedral stands (as the turn counts it), the order form counts Bless Province as free
       ...(view.books.wonderBlesses.Divine ? { itsGrandCathedralStands: true } : {}),
+      // Favour of the Old Gods (B-09j, R-372): a Pagan realm's, from the ritual sites its view shows in its own land
+      ...(player.alignment === ALIGNMENT_ABILITIES['favour-of-the-old-gods'].alignment
+        ? {
+            theFavourOfTheOldGods: theFavourOfTheOldGods(
+              view.provinces.map((pv) => ({ owner: pv.seen.owned ? playerIndex : null, features: pv.features })),
+              playerIndex,
+            ),
+          }
+        : {}),
       // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:
       // its home province (its founding capital, held or lost: Consecrate's holy ground grows beside it while held),
       // the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic Wonder halves its

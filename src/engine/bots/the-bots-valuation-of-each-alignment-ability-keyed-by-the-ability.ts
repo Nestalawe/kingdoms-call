@@ -197,6 +197,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass:
       "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held sites another's gods hold",
   },
+  'favour-of-the-old-gods': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
+    whereTheBotsWeighIt:
+      "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its realm's Favour as its " +
+      'view shows the ritual sites (B-09j, R-372)',
+  },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

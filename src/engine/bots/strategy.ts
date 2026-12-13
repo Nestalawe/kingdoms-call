@@ -1365,6 +1365,8 @@ export function botRecruitableTypes(
           isItAttacking: true,
           theForce,
           theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+          // the host's with the unit over its without: Favour lifts both alike, so it is left out
+          theFavourOfTheSidesRealm: 0,
         })
         .reduce((m, s) => m * s.theFactor, 1);
     return (theCompanysStrength * theFervourOf([...theHostHeLeads, { type: t }])) / theFervourOf(theHostHeLeads);

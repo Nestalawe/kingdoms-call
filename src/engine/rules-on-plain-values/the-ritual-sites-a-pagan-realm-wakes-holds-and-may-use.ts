@@ -61,6 +61,22 @@ export function theHeldRitualSitesSacredToARealm(
     .length;
 }
 
+/** A realm's Favour of the Old Gods (R-372): 1 for each province holding a ritual site that it holds, and 1 more for
+ *  each of those whose site is woken and sacred to it. */
+export function theFavourOfTheOldGods(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+): number {
+  return theRitualSiteProvincesARealmHolds(provinces, realm) + theHeldRitualSitesSacredToARealm(provinces, realm);
+}
+
+/** The factor every company of a Pagan realm fights at for its Favour (R-373): its row's percentage a point, no cap. */
+export function theFactorFavourLiftsACompanyBy(theFavour: number): number {
+  const theShare = ALIGNMENT_ABILITIES['favour-of-the-old-gods'].theNumbers.theShareAPointOfFavourAdds.value;
+  const theWhole = 100; // a percentage's whole
+  return (theWhole + theShare * theFavour) / theWhole;
+}
+
 /** The woken ritual sites a realm may use: those sacred to it or to a realm `isAnAlliedPaganRealm` names, wherever they
  *  are. */
 export function theRitualSitesARealmMayUse(

@@ -592,6 +592,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/a-pagan-realm-has-no-zeal-of-its-own.test.ts` (unit): B-09j item 1, R-262: a Pagan realm's zeal row is 0, and the runner the battles ask gives the Pagan creed 0
 - `tests/unit/the-rite-of-awakening-wakes-a-ritual-site-sacred-to-its-realm-which-pays-it-every-turn.test.ts` (unit): B-09j item 2, R-366 to R-370: the Rite of Awakening (5g, a held province, found or not, once), its refusals, a realm's woken and usable sites, 3g each a turn, and who sees it
 - `tests/unit/the-rite-of-supplanting-takes-a-non-allied-pagan-realms-woken-ritual-site-in-a-held-province.test.ts` (unit): B-09j item 3, R-371: the Rite of Supplanting (5g, a held province, a woken site of a realm not an ally), the loser told, and its six refusals
+- `tests/unit/favour-of-the-old-gods-lifts-every-company-of-a-pagan-realm-by-its-ritual-sites.test.ts` (unit): B-09j item 4, R-372, R-373: Favour from held ritual-site provinces; a Pagan host or garrison at ×(1 + 10% a point) in both battles; none for another creed; the bots too
 
 ## Access layer (level db, `npm run test:db`)
 

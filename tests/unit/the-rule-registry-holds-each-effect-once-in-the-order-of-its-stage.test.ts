@@ -1002,6 +1002,7 @@ test("savage fury is an Evil force's with a Monster in it, Ã—1.5 attacking and Ã
             isItAttacking,
             theForce,
             theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+            theFavourOfTheSidesRealm: 0,
           }),
           said,
         ).toEqual(
@@ -1049,6 +1050,7 @@ test("the runners of the other battle factors give each creed what the engine's 
             isItAttacking,
             theForce: [{ type: 'Yeoman Longbows' }],
             theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+            theFavourOfTheSidesRealm: 0,
           }),
           `${said}, ${String(terrain)}`,
         ).toEqual(

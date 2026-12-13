@@ -15,6 +15,7 @@ import {
   MONSTER_ARMIES,
 } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
+import { theFactorFavourLiftsACompanyBy } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
@@ -73,6 +74,10 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
       ? ALIGNMENT_ABILITIES['the-beasts-are-yours'].theNumbers.theStrengthInCreatureCountry.value
       : null;
   },
+  // Favour of the Old Gods (B-09j, R-372, R-373): every company of the side, attacking or defending, by its realm's
+  // Favour, the row's percentage a point, no cap; none at Favour 0
+  'favour-of-the-old-gods': (facts) =>
+    facts.theFavourOfTheSidesRealm > 0 ? theFactorFavourLiftsACompanyBy(facts.theFavourOfTheSidesRealm) : null,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a side's whole force"]>
 >;

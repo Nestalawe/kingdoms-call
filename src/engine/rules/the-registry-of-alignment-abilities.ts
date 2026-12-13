@@ -328,6 +328,13 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['the-beasts-are-yours'],
     },
   },
+  // Favour of the Old Gods (B-09j item 4, R-372, R-373): both battles, among each side's whole-force factors
+  'favour-of-the-old-gods': {
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['favour-of-the-old-gods'],
+    },
+  },
   'the-neutral-mercenary-discount': {
     orderOutcome: {
       "a realm's alignment cuts a mercenary band's price":
@@ -530,6 +537,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'dominion-of-the-pits',
       'home-of-the-wild',
       'the-beasts-are-yours',
+      'favour-of-the-old-gods',
     ],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],

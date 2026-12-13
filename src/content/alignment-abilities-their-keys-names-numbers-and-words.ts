@@ -982,6 +982,25 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Favour of the Old Gods (B-09j item 4, R-372, R-373): its Favour is 1 for each province holding a
+  // ritual site that it holds, and 1 more for each of those whose site is woken and sacred to it; every company of the
+  // realm, attacking or defending, a garrison with no hero too, fights at ×(1 + the row's share × Favour), no cap,
+  // among the side's whole-force factors. Favour is asked on plain values (theFavourOfTheOldGods) by both battles,
+  // the bots and the report
+  'favour-of-the-old-gods': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      theShareAPointOfFavourAdds: {
+        value: 10,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'fights {N} stronger for each point of Favour',
+        inTheIntrosTable: '+{N} strength a point of Favour',
+        inTheReportsSummary: 'fights {N} stronger for each point of Favour',
+        inTheJoinForm: '+{N} strength a point of Favour',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

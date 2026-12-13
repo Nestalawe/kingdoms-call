@@ -1,3 +1,4 @@
+import { theFavourOfTheOldGods } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theBlightedProvincesARealmHolds } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
@@ -1653,6 +1654,8 @@ export function botFervourMult(
         theForce: armies.flatMap((a) => (a ? [a] : [])),
         // the ground only: the bots don't weigh Dominion of the Pits yet
         theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+        // Favour of the Old Gods (B-09j, R-372): the force's realm's, as the computer realm's view shows the sites
+        theFavourOfTheSidesRealm: theFavourOfTheOldGods(input.view().provinces, theRealm),
       },
     ))
       m *= s.theFactor;
