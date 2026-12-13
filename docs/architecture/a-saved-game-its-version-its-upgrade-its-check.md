@@ -53,7 +53,8 @@ the turn reads it.
   counting from the save's turn; and the realms that declared each war (`theRealmsThatDeclaredEachWar`, R-279), empty:
   an older save's wars have no declarer. Checked by `tests/unit/a-good-realm-and-its-ally-exchange-gifts-of-friendship-each-allied-turn.test.ts`.
 - **Version 4's step** (B-09h, `version-4-the-barrows-a-running-world-is-given.ts`): a world with an Undead realm is
-  given its barrows once (R-331), drawn from a stream its own provinces' names seed, never the turn's dice.
+  given its barrows once (R-331), drawn from a stream its own provinces' names seed, never the turn's dice. Checked by
+  `tests/unit/barrows-lie-in-a-world-with-an-undead-realm-one-near-its-capital-and-reach-running-games.test.ts`.
 - **What checks it:** `tests/unit/a-saved-games-old-shapes-are-mended-before-the-turn.test.ts` (each old shape staged on
   a new world and mended, version 2's on the version-1 fixture; the upgrade run twice equals once; a new world changes only by a known list: Mithril Armour's
   tier, the guardians' cut) and

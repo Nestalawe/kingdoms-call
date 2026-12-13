@@ -17,6 +17,7 @@ import { generateBotSetups } from '../../src/engine/bots/setup.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { theBarrowsARunningWorldIsGiven } from '../../src/engine/saves/version-4-the-barrows-a-running-world-is-given.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
@@ -118,6 +119,16 @@ describe('a running game (a save of version 3) is upgraded to version 4', () => 
     expect(theBarrowProvinces(two).map((p) => p.id)).toEqual(placed);
     upgradeGameState(one);
     expect(theBarrowProvinces(one).map((p) => p.id)).toEqual(placed);
+  });
+  test("version 4's step itself, called on a world that holds its barrows already, adds none", () => {
+    // (the upgrade skips the step on a save of version 4, so "a second upgrade adds none" never reaches the step)
+    const G = aWorld(2, 'Undead');
+    const before = theBarrowProvinces(G).map((p) => p.id);
+    expect(before.length).toBeGreaterThan(0);
+    theBarrowsARunningWorldIsGiven(G);
+    expect(
+      theBarrowProvinces(G).map((p) => [p.id, p.features.filter((f) => (f as { barrow?: boolean }).barrow).length]),
+    ).toEqual(before.map((id) => [id, 1]));
   });
   test('one with no Undead realm gains none, and its dice are not drawn', () => {
     const G = anOlderSave(2, 'Good');
