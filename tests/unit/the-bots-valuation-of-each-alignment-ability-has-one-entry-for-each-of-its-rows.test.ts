@@ -17,7 +17,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
-  theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+  whatARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   whatARealmsAlignmentAddsToResearch,
 } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
@@ -41,7 +41,7 @@ describe("the bots' valuation of each alignment ability", () => {
       'shield-of-the-realm': theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
       'neutral-scholars': whatARealmsAlignmentAddsToResearch,
       'divine-grace': theReturnARealmsAlignmentGivesItsFallen,
-      'a-pagan-victors-blood-harvest': theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+      'a-pagan-victors-blood-harvest': whatARealmsAlignmentClaimsForEachFoeDestroyed,
       'loyal-hearts': doesARealmsAlignmentShieldItsHeroesFromCharm,
       'a-good-realm-and-its-ally-fight-harder-defending-each-others-land':
         theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,

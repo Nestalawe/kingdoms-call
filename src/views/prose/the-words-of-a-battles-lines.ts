@@ -1440,6 +1440,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `\u{1F396} ${fact.leaderName} takes command of the combined host at ${fact.provName} \u2014 the most seasoned captain on the field, and ${fact.previousCommanderName}'s troops fall in behind him.`;
     case 'the blood harvest claims offerings from the fallen enemy units':
       return `\u{1FA78} Blood Harvest — the old gods claim their due from ${String(fact.fallenUnitCount)} fallen enemy unit${fact.fallenUnitCount !== 1 ? 's' : ''}: +${String(fact.offeringsGold)}g in offerings.`;
+    case 'the blood harvest raises companies of the victor':
+      return `\u{1FA78} Blood Harvest — the old gods raise ${fact.theRisen.map((a) => `${a.unitName} to ${a.quality}`).join(', ')}.`;
     case "the victor's choice after the battle": {
       const c = fact.theChoice;
       if (c.kind === 'the beaten companies are granted parole')

@@ -96,6 +96,7 @@ import type {
   AHeroCarriedOffTheField,
   ARestAsARealmsAlignmentWeighsIt,
   TheVictorsChoiceAfterABattle,
+  WhatABloodHarvestClaimsForEachFoe,
 } from './the-registry-of-content-effects.ts';
 
 /** An entry: the ability's effect at each stage it acts in. */
@@ -983,11 +984,11 @@ export function theFactorARealmsAlignmentMultipliesARestsWholeHealBy(
 }
 
 /** The runner of "fate: a realm's alignment claims gold for each foe destroyed" (bloodHarvest, both battles' victories,
- *  before the discoveries add theirs): the gold of the first ability the victor's realm's alignment holds, or null when
- *  it holds none (no harvest then). */
-export function theGoldARealmsAlignmentClaimsForEachFoeDestroyed(
+ *  before the discoveries add theirs): the gold, and the chance a company of the victor's rises (B-09j, R-375), of the
+ *  first ability the victor's realm's alignment holds, or null when it holds none (no harvest then). */
+export function whatARealmsAlignmentClaimsForEachFoeDestroyed(
   theAlignment: string | null | undefined,
-): number | null {
+): WhatABloodHarvestClaimsForEachFoe | null {
   const theStage = "a realm's alignment claims gold for each foe destroyed";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.()) ?? null;

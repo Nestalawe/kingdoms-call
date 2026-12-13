@@ -18,7 +18,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
-  theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+  whatARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -225,7 +225,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'a-pagan-victors-blood-harvest': {
     how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+    theRunner: whatARealmsAlignmentClaimsForEachFoeDestroyed,
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a stronger lean against its rival",
   },
   terror: NOT_VALUED_YET,

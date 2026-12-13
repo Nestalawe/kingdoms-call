@@ -619,7 +619,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-neutral-mercenary-discount': { theGoldLess: 2 },
     'neutral-scholars': { thePointsASageLevelAdds: 5 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
-    'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 1 },
+    'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 2, theChanceACompanyRises: 50 },
     terror: {},
     'war-without-warning-of-an-evil-realm': {},
     'war-without-warning-of-an-undead-realm': {},

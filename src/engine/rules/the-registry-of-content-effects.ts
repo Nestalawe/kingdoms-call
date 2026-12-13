@@ -1871,6 +1871,13 @@ export interface AFoeAsARealmsAlignmentWeighsIt {
   readonly isItAFoeTheRealmCrusadesAgainst: boolean;
 }
 
+/** What a victor's realm's alignment claims for each enemy company destroyed (B-09j, R-375): its gold, and the chance
+ *  (0 to 1) that one of the victor's own companies that can rise rises a tier. */
+export interface WhatABloodHarvestClaimsForEachFoe {
+  readonly theGold: number;
+  readonly theChanceACompanyRises: number;
+}
+
 /** A side of a battle, as an ability of its realm's alignment strengthens its whole force (both battles, each side, a
  *  garrison with no hero too: B-09f's Savage Fury, R-313). */
 export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
@@ -2373,8 +2380,9 @@ export interface TheStagesOfEachHookPoint {
       facts: AFallenCompanyAsARaceGiftWeighsItsFlight,
     ) => number | null;
     /** The gold an ability of a victor's realm's alignment claims for each enemy unit destroyed, before the discoveries
-     *  add theirs (bloodHarvest, both battles: the alignment abilities' registry, P1-19ax1). */
-    readonly "a realm's alignment claims gold for each foe destroyed": () => number;
+     *  add theirs, and the chance (0 to 1) for each that one of the victor's own companies rises a tier (bloodHarvest,
+     *  both battles: the alignment abilities' registry, P1-19ax1; the rise B-09j, R-375). */
+    readonly "a realm's alignment claims gold for each foe destroyed": () => WhatABloodHarvestClaimsForEachFoe;
     /** Whether an ability of the alignment of the realm that held a battle's field as it began lays every company
      *  killed there to rest, so none leaves a grave (R-303); the runner asks whether any does (each battle's set-up:
      *  recordBattleGraves reads its answer, the alignment abilities' registry, B-09e's Last Rites). */

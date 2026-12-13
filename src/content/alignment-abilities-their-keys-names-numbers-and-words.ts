@@ -1067,15 +1067,27 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Pagan victor's blood harvest: gold for each enemy unit destroyed (the discoveries add theirs to it: Skull Tithe)
+  // a Pagan victor's blood harvest (B-09j item 6, R-375): gold for each enemy unit destroyed (the discoveries add theirs
+  // to it: Skull Tithe), and for each the chance that one company of the victor's own that can rise rises a tier
   'a-pagan-victors-blood-harvest': {
     howItIsUsed: 'always on',
     alignment: 'Pagan',
     theNumbers: {
       theGoldForEachFoeDestroyed: {
-        value: 1,
+        value: 2,
         writtenAs: 'as it is',
         inItsCreedsSection: 'Blood Harvest: +{N}g per enemy unit',
+        inTheIntrosTable: '+{N} gold per enemy unit',
+        inTheReportsSummary: 'Blood Harvest: +{N}g per enemy unit',
+        inTheJoinForm: '+{N}g for every enemy unit',
+      },
+      theChanceACompanyRises: {
+        value: 50,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'a {N} chance',
+        inTheIntrosTable: 'a {N} chance',
+        inTheReportsSummary: 'a {N} chance',
+        inTheJoinForm: 'a {N} chance',
       },
     },
   },

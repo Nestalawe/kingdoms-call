@@ -1319,6 +1319,11 @@ export type TheFactOfOneOfABattlesSentences =
       offeringsGold: number;
     }
   | {
+      // B-09j (R-375): the companies of the Pagan victor's own host the harvest raised, each with its new quality
+      kind: 'the blood harvest raises companies of the victor';
+      theRisen: readonly { readonly unitName: string; readonly quality: string }[];
+    }
+  | {
       // B-09b: a Good commander's Victor's Choice after the battle he won (theVictorsChoiceAfterABattleHeWon): Mercy
       // on a beaten company (it joins him at the quality it dropped to, for the gold; or is not taken, and why),
       // Parole (the companies counted and the gold), or Tend the Wounded (his fallen company, and the quality it
@@ -1818,6 +1823,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": "the fight's",
   'the most seasoned captain takes command of the combined host': "its event's",
   'the blood harvest claims offerings from the fallen enemy units': "the fight's",
+  'the blood harvest raises companies of the victor': "the fight's",
   "the victor's choice after the battle": "the fight's",
   "the iron throne of skulls raises the enemy's fallen as skeletons": "the fight's",
   'terror radiates from a province after an evil victory': "the fight's",
@@ -2071,6 +2077,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": 'k',
   'the most seasoned captain takes command of the combined host': 'k',
   'the blood harvest claims offerings from the fallen enemy units': 'k',
+  'the blood harvest raises companies of the victor': 'k',
   "the victor's choice after the battle": 'k',
   "the iron throne of skulls raises the enemy's fallen as skeletons": 'k',
   'terror radiates from a province after an evil victory': 'k',

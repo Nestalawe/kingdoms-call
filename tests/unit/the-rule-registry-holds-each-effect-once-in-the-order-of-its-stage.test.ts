@@ -160,7 +160,7 @@ import {
   whatARealmsAlignmentAddsToResearch,
   theReturnARealmsAlignmentGivesItsFallen,
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
-  theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+  whatARealmsAlignmentClaimsForEachFoeDestroyed,
   doesARealmsAlignmentLayTerrorAfterItsVictory,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   doesARealmsAlignmentShieldItsHeroesFromCharm,
@@ -1088,8 +1088,11 @@ test("the runners of Divine grace, the Blood Harvest and Terror after a victory 
         theFactorARealmsAlignmentMultipliesARestsWholeHealBy(a, { theCompanionsBesideHim }),
         `${said}, ${String(theCompanionsBesideHim)} companions`,
       ).toBe(a === 'Good' && theCompanionsBesideHim > 0 ? 2 : null);
-    // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (BLOOD_HARVEST_PER_UNIT (1) + the discoveries')`
-    expect(theGoldARealmsAlignmentClaimsForEachFoeDestroyed(a), said).toBe(a === 'Pagan' ? 1 : null);
+    // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (its gold (2, B-09j) + the discoveries')`,
+    // and an even chance a foe that a company of the victor's rises (R-375)
+    expect(whatARealmsAlignmentClaimsForEachFoeDestroyed(a), said).toEqual(
+      a === 'Pagan' ? { theGold: 2, theChanceACompanyRises: 0.5 } : null,
+    );
     // Terror after a victory (B-09f: the conquest doctrine went): both battles' `alignment === 'Evil'`
     expect(doesARealmsAlignmentLayTerrorAfterItsVictory(a), said).toBe(a === 'Evil');
   }

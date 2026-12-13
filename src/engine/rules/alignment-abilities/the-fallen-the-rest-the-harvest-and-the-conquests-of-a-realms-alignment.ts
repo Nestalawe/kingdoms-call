@@ -41,10 +41,18 @@ export const A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL = {
   >
 >;
 
-/** "fate: a realm's alignment claims gold for each foe destroyed": the Blood Harvest, its row's gold. */
+/** "fate: a realm's alignment claims gold for each foe destroyed": the Blood Harvest, its row's gold, and its row's
+ *  chance (a percentage, given as a share) that a company of the victor's rises (B-09j, R-375). */
 export const A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED = {
-  'a-pagan-victors-blood-harvest': () =>
-    ALIGNMENT_ABILITIES['a-pagan-victors-blood-harvest'].theNumbers.theGoldForEachFoeDestroyed.value,
+  'a-pagan-victors-blood-harvest': () => {
+    const { theGoldForEachFoeDestroyed, theChanceACompanyRises } =
+      ALIGNMENT_ABILITIES['a-pagan-victors-blood-harvest'].theNumbers;
+    const theWhole = 100; // a percentage's whole
+    return {
+      theGold: theGoldForEachFoeDestroyed.value,
+      theChanceACompanyRises: theChanceACompanyRises.value / theWhole,
+    };
+  },
 } satisfies Partial<
   Record<
     AlignmentAbilitySlug,
