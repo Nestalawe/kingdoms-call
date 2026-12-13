@@ -77,6 +77,15 @@ export function theFactorFavourLiftsACompanyBy(theFavour: number): number {
   return (theWhole + theShare * theFavour) / theWhole;
 }
 
+/** The factor a Pagan realm's companies fight at defending a ritual-site province it holds (Ground of the Old Gods,
+ *  R-374), in place of their Favour's: its row's, or their Favour's where that is higher. */
+export function theFactorTheGroundOfTheOldGodsGives(theFavour: number): number {
+  return Math.max(
+    ALIGNMENT_ABILITIES['ground-of-the-old-gods'].theNumbers.theLeastFactorDefendingItsRitualSite.value,
+    theFactorFavourLiftsACompanyBy(theFavour),
+  );
+}
+
 /** The woken ritual sites a realm may use: those sacred to it or to a realm `isAnAlliedPaganRealm` names, wherever they
  *  are. */
 export function theRitualSitesARealmMayUse(

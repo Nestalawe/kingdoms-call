@@ -452,6 +452,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           armyTypes: prov.armyTypes,
           isItHeldByNoRealm: prov.owner == null,
           isItHeldByTheSidesRealm: prov.owner != null,
+          // Ground of the Old Gods (B-09j, R-374): the garrison defends a province holding a ritual site
+          doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
         },
         theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, prov.owner),
       })

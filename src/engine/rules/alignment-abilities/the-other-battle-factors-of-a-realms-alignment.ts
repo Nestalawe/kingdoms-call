@@ -15,10 +15,21 @@ import {
   MONSTER_ARMIES,
 } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
-import { theFactorFavourLiftsACompanyBy } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
-import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
+import {
+  theFactorFavourLiftsACompanyBy,
+  theFactorTheGroundOfTheOldGodsGives,
+} from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import type {
+  ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
+  TheStagesOfEachHookPoint,
+} from '../the-registry-of-content-effects.ts';
 
 type TheStrengthsStages = TheStagesOfEachHookPoint['strength'];
+
+/** Whether a side stands on the Ground of the Old Gods (B-09j, R-374): it defends a province its realm holds that
+ *  holds a ritual site. */
+const isItTheGroundOfTheOldGods = (facts: ASideAsItsRealmsAlignmentStrengthensItsWholeForce): boolean =>
+  !facts.isItAttacking && facts.theProvince.isItHeldByTheSidesRealm && facts.theProvince.doesItHoldARitualSite === true;
 
 /** "strength: a realm's alignment smites its foe": Smite the Unholy (B-09d, R-290), its row's factor against a foe of an
  *  Evil realm, its greater one against an Undead realm's; none against a foe of any other creed or of no realm. And a
@@ -75,9 +86,16 @@ export const A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE = {
       : null;
   },
   // Favour of the Old Gods (B-09j, R-372, R-373): every company of the side, attacking or defending, by its realm's
-  // Favour, the row's percentage a point, no cap; none at Favour 0
+  // Favour, the row's percentage a point, no cap; none at Favour 0, and none where Ground of the Old Gods stands in its
+  // place (R-374)
   'favour-of-the-old-gods': (facts) =>
-    facts.theFavourOfTheSidesRealm > 0 ? theFactorFavourLiftsACompanyBy(facts.theFavourOfTheSidesRealm) : null,
+    facts.theFavourOfTheSidesRealm > 0 && !isItTheGroundOfTheOldGods(facts)
+      ? theFactorFavourLiftsACompanyBy(facts.theFavourOfTheSidesRealm)
+      : null,
+  // Ground of the Old Gods (B-09j, R-374): defending a province its realm holds that holds a ritual site, the row's
+  // factor or the Favour's, whichever is higher, in place of Favour
+  'ground-of-the-old-gods': (facts) =>
+    isItTheGroundOfTheOldGods(facts) ? theFactorTheGroundOfTheOldGodsGives(facts.theFavourOfTheSidesRealm) : null,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a side's whole force"]>
 >;

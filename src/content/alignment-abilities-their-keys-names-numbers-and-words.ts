@@ -1001,6 +1001,23 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Ground of the Old Gods (B-09j item 5, R-374): defending a province it holds that holds a ritual
+  // site, its companies fight at the row's factor or at their Favour's, whichever is higher, in place of Favour there;
+  // every other factor still multiplies
+  'ground-of-the-old-gods': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      theLeastFactorDefendingItsRitualSite: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'at least {N} defending',
+        inTheIntrosTable: 'at least {N} defending',
+        inTheReportsSummary: 'at least {N} defending',
+        inTheJoinForm: 'at least {N} defending',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

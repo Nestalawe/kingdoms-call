@@ -629,6 +629,15 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights with the favour of the old gods", realm: 'each realm it names but its actor' },
     ],
   },
+  // B-09j (R-374): a Pagan side defending a ritual-site province it holds; the attacker's kind is never told
+  'ground-of-the-old-gods': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights on the ground of the old gods", realm: 'its first target' },
+      { kind: "a side's host fights on the ground of the old gods", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights on the ground of the old gods", realm: 'each realm it names but its actor' },
+    ],
+  },
   // B-09i (R-353): attacking a Creature province no realm holds; a garrison's kind is never told
   'the-beasts-are-yours': {
     by: "a line's kind",

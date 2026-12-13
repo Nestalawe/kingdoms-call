@@ -194,6 +194,7 @@ export {
   doesTheOrderNameTheRiteOfAwakening,
   doesTheOrderNameTheRiteOfSupplanting,
   theFactorFavourLiftsACompanyBy,
+  theFactorTheGroundOfTheOldGodsGives,
   THE_RITE_OF_AWAKENINGS_PRICE,
   THE_RITE_OF_SUPPLANTINGS_PRICE,
 } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';

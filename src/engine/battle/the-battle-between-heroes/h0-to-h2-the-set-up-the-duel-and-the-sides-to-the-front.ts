@@ -608,6 +608,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     armyTypes: prov.armyTypes,
     isItHeldByNoRealm: prov.owner == null,
     isItHeldByTheSidesRealm: prov.owner != null && prov.owner === theRealm,
+    // Ground of the Old Gods (B-09j, R-374): whether the province holds a ritual site
+    doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
   });
   const atkWholeForce = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,

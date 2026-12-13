@@ -776,6 +776,7 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   'home-of-the-wild': 'Home of the Wild',
   'the-beasts-are-yours': 'The beasts are yours',
   'favour-of-the-old-gods': 'Favour of the Old Gods',
+  'ground-of-the-old-gods': 'Ground of the Old Gods',
   'smite-the-unholy': 'Smite the Unholy',
   'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
@@ -1106,6 +1107,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's host fights with the favour of the old gods":
       return `\u{1F319} Favour of the Old Gods — ${theLabelOfASide(fact.sideName)}'s host fights with its gods' favour (×${String(fact.theFactor)}).`;
+    case "a side's host fights on the ground of the old gods":
+      return `\u{1F319} Ground of the Old Gods — ${theLabelOfASide(fact.sideName)}'s host defends a ritual site of its gods (×${String(fact.theFactor)}).`;
     case "a side's host fights in its home of the wild":
       return `🌿 Home of the Wild — ${theLabelOfASide(fact.sideName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a side's host wins the beasts over":
@@ -1385,6 +1388,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `\u{1F319} Favour of the Old Gods — ${theLabelOfASide(fact.cName)}'s host fights with its gods' favour (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights with the favour of the old gods":
       return `\u{1F319} Favour of the Old Gods — the garrison of ${fact.provName} fights with its gods' favour (×${String(fact.theFactor)}).`;
+    case "the attacker's host fights on the ground of the old gods":
+      return `\u{1F319} Ground of the Old Gods — ${theLabelOfASide(fact.cName)}'s host fights on its gods' ground (×${String(fact.theFactor)}).`;
+    case "a realm's garrison fights on the ground of the old gods":
+      return `\u{1F319} Ground of the Old Gods — the garrison of ${fact.provName} defends a ritual site of its gods (×${String(fact.theFactor)}).`;
     case "the attacker's host fights in its home of the wild":
       return `🌿 Home of the Wild — ${theLabelOfASide(fact.cName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights in its home of the wild":

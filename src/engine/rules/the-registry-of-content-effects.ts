@@ -1886,6 +1886,8 @@ export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
     readonly armyTypes?: readonly string[] | null | undefined;
     readonly isItHeldByNoRealm: boolean;
     readonly isItHeldByTheSidesRealm: boolean;
+    /** Whether it holds a ritual site (B-09j's Ground of the Old Gods, R-374); none given: it holds none. */
+    readonly doesItHoldARitualSite?: boolean | undefined;
   };
   /** The side's realm's Favour of the Old Gods, as the world's provinces give it (B-09j, R-372: theFavourOfTheOldGods);
    *  0 for a side of no realm. */

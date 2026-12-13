@@ -593,6 +593,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/the-rite-of-awakening-wakes-a-ritual-site-sacred-to-its-realm-which-pays-it-every-turn.test.ts` (unit): B-09j item 2, R-366 to R-370: the Rite of Awakening (5g, a held province, found or not, once), its refusals, a realm's woken and usable sites, 3g each a turn, and who sees it
 - `tests/unit/the-rite-of-supplanting-takes-a-non-allied-pagan-realms-woken-ritual-site-in-a-held-province.test.ts` (unit): B-09j item 3, R-371: the Rite of Supplanting (5g, a held province, a woken site of a realm not an ally), the loser told, and its six refusals
 - `tests/unit/favour-of-the-old-gods-lifts-every-company-of-a-pagan-realm-by-its-ritual-sites.test.ts` (unit): B-09j item 4, R-372, R-373: Favour from held ritual-site provinces; a Pagan host or garrison at ×(1 + 10% a point) in both battles; none for another creed; the bots too
+- `tests/unit/ground-of-the-old-gods-lifts-a-pagan-realm-defending-a-ritual-site-province-it-holds.test.ts` (unit): B-09j item 5, R-374: a Pagan realm defending a ritual-site province it holds fights at the higher of ×1.5 and Favour, in its place; elsewhere Favour alone; both battles, the bots
 
 ## Access layer (level db, `npm run test:db`)
 
