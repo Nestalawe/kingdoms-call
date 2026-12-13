@@ -1,3 +1,4 @@
+import { theBlightedProvincesARealmHolds } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
@@ -1738,7 +1739,15 @@ export function botBattleForce(
         c?.player != null
           ? (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-dead-fear-nothing'].theRunner(
               theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player),
-              { isItSkeletal: Boolean(a._isSkeletal) },
+              {
+                isItSkeletal: Boolean(a._isSkeletal),
+                // (lifted by each blighted province the realm holds, as the computer realm sees them: B-09h item 6)
+                theBlightedProvincesItsRealmHolds: theBlightedProvincesARealmHolds(
+                  c.player,
+                  input.view().provinces,
+                  (id) => !!input.view().provinces[id]?.blighted,
+                ),
+              },
             ) ?? 1)
           : 1;
       return { a, base: theCompanysStrength * (sea ? nav : tac) * theDead, fly, sea };

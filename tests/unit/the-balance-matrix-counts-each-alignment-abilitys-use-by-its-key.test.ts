@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 75 of the 78 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(78);
+  test('one battle factor is not countable yet and two are stand-ins: 76 of the 79 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(79);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -145,6 +145,7 @@ describe('the map', () => {
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
       'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],
+      'grave-goods': ['a realm takes its grave goods: its actor'],
       'the-barrow-dead': ['the barrow dead stir: its actor'],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",

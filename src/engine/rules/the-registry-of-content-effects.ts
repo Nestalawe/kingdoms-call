@@ -1383,6 +1383,8 @@ export interface ASideAsItsFanaticismIsRolled {
 /** A company its commander leads in a battle, as its realm's alignment weighs it (both battles' command stage). */
 export interface ACompanyItsCommanderLeads {
   readonly isItSkeletal: boolean;
+  /** The blighted provinces the commander's realm holds (B-09h item 6: the dead fear nothing grows with them). */
+  readonly theBlightedProvincesItsRealmHolds: number;
 }
 
 /** A company of a force, as a gift of its realm's race weighs it (armStr, after the ground). */

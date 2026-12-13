@@ -40,13 +40,26 @@ export const A_REALMS_ALIGNMENT_GIVES_A_SIDE_ITS_CHANCE_OF_ZEAL = {
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment gives a side its chance of zeal"]>
 >;
 
+/** The dead fear nothing's factor for a realm holding `n` blighted provinces (B-09h item 6): the row's strength, and
+ *  its share for each, up to its most; reckoned in thousandths, so 1.5 and three shares of 0.05 are 1.65 as written. */
+const theFactorTheDeadFearNothingGives = (n: number): number => {
+  const { theStrengthOfASkeletalCompany, theShareOfABlightedProvince, theMostStrength } =
+    ALIGNMENT_ABILITIES['the-dead-fear-nothing'].theNumbers;
+  const inThousandths = (x: number) => Math.round(x * 1000);
+  return (
+    Math.min(
+      inThousandths(theMostStrength.value),
+      inThousandths(theStrengthOfASkeletalCompany.value) + inThousandths(theShareOfABlightedProvince.value) * n,
+    ) / 1000
+  );
+};
+
 /** "strength: a realm's alignment strengthens a company its commander leads": the dead fear nothing (R-325), a skeletal
- *  company of an Undead host its king or any hero leads, at its row's factor; a living company, none. No roll. */
+ *  company of an Undead host its king or any hero leads, at its row's factor, lifted by each blighted province its
+ *  realm holds (B-09h item 6); a living company, none. No roll. */
 export const A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS = {
   'the-dead-fear-nothing': (facts) =>
-    facts.isItSkeletal
-      ? ALIGNMENT_ABILITIES['the-dead-fear-nothing'].theNumbers.theStrengthOfASkeletalCompany.value
-      : null,
+    facts.isItSkeletal ? theFactorTheDeadFearNothingGives(facts.theBlightedProvincesItsRealmHolds) : null,
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheStrengthsStages["a realm's alignment strengthens a company its commander leads"]>
 >;

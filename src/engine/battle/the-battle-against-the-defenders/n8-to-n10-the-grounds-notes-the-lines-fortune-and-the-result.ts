@@ -26,6 +26,7 @@ import {
   theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theBlightedProvincesARealmHoldsInTheWorld } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   didTheFoeDeclareAWarOnTheRealmOrItsAlly,
   doesTheRealmCrusadeAgainst,
@@ -184,12 +185,17 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // alignment abilities' registry's runner); the living companies beside them, none.
   let theSkeletalCompaniesLifted = 0;
   let theFactorTheDeadFearNothingGives = 1;
+  // (lifted by each blighted province the attacker's realm holds: B-09h item 6)
+  const theBlightedProvincesTheAttackersRealmHolds = theBlightedProvincesARealmHoldsInTheWorld(G.world, c.player);
   const armiesWithStr = armies
     .map((a) => {
       const cmd: CommandMultiplier[] = [];
       const theDeadFearNothing = theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(
         theAttackersRealm?.alignment,
-        { isItSkeletal: Boolean(a._isSkeletal) },
+        {
+          isItSkeletal: Boolean(a._isSkeletal),
+          theBlightedProvincesItsRealmHolds: theBlightedProvincesTheAttackersRealmHolds,
+        },
       );
       if (theDeadFearNothing !== null) {
         cmd.push({

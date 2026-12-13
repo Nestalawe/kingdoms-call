@@ -86,6 +86,13 @@ export type TheFactOfAnEarlyWintersLine =
       gold: number;
     }
   | {
+      /** B-09h item 6: an Undead realm takes its Grave Goods from the blighted provinces it holds. */
+      kind: 'a realm takes its grave goods';
+      realmName: string;
+      provinces: number;
+      gold: number;
+    }
+  | {
       /** B-09f (R-315): a realm pays an Evil realm's Tribute of Fear for its provinces under that realm's Terror (what
        *  its treasury holds, at most). */
       kind: 'a realm pays a tribute of fear';
@@ -181,6 +188,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_EARLY_WINTERS_LINE: Readonly<
   "a realm receives its ally's gifts of friendship": "its event's",
   'a realm takes its tribute of fear': "its event's",
   'a realm pays a tribute of fear': "its event's",
+  'a realm takes its grave goods': "its event's",
   'the wages are reckoned': "its event's",
   'a realm has no wages to pay': "its event's",
   'a realm owes its wages': "its event's",

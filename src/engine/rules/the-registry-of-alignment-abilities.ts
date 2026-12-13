@@ -223,6 +223,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS['the-dead-fear-nothing'],
     },
   },
+  // B-09h item 6: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask
+  // (no stage)
+  'grave-goods': {},
   'shield-of-the-realm': {
     strength: {
       "a realm's alignment strengthens its defence of its own ground":

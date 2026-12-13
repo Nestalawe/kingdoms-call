@@ -435,6 +435,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
   },
+  // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
+  'grave-goods': {
+    by: "a line's kind",
+    lines: [{ kind: 'a realm takes its grave goods', realm: 'its actor' }],
+  },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
   // wages line, which a line's kind can't tell apart)

@@ -1,4 +1,8 @@
 import { TERROR_MAX_STACKS } from '../rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
+import {
+  theBlightedProvincesARealmHolds,
+  type AProvinceAsGraveGoodsReadIt,
+} from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { Province } from '../../schemas/saved-game-state.ts';
 
 // ── THE MARKS ON A PROVINCE (plan P1-19ay2) ────
@@ -72,6 +76,13 @@ export function isBlighted(world: AWorldAsTheBlightReadsIt | null | undefined, p
 /** Lays the blight on a province, for good (Blight the Land's outcome, its checks passed). */
 export function layBlight(world: AWorldAsTheBlightReadsIt, provId: number) {
   (world.blightedProvIds ??= []).push(provId);
+}
+/** The blighted provinces a realm holds in the world (Grave Goods and the dead fear nothing read it: B-09h item 6). */
+export function theBlightedProvincesARealmHoldsInTheWorld(
+  world: (AWorldAsTheBlightReadsIt & { readonly provinces: readonly AProvinceAsGraveGoodsReadIt[] }) | null | undefined,
+  theRealm: number | null | undefined,
+): number {
+  return theBlightedProvincesARealmHolds(theRealm, world?.provinces ?? [], (id) => isBlighted(world, id));
 }
 
 // ── TERROR ──

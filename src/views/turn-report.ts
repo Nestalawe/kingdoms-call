@@ -50,6 +50,7 @@ import {
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
 } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
 import {
@@ -1234,9 +1235,20 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             owner: pv.seen.owned ? playerIndex : null,
           })),
         ).theGold;
+  // B-09h item 6, the collector's mirror: next turn's Grave Goods, from each blighted province the realm holds, as its
+  // view shows the blight
+  const graveGoodsG = player._eliminated
+    ? 0
+    : theGraveGoodsARealmTakes(
+        playerIndex,
+        player.alignment,
+        view.provinces.map((pv) => ({ id: pv.id, owner: pv.seen.owned ? playerIndex : null })),
+        (id) => !!view.provinces[id]?.blighted,
+      ).theGold;
   const taxIncome =
     giftsOfFriendshipG +
     tributeOfFearG +
+    graveGoodsG +
     provTaxIncome +
     taxBonus +
     perProvBonus +
@@ -1374,6 +1386,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       thiefStipend,
       giftsOfFriendshipG,
       tributeOfFearG,
+      graveGoodsG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,

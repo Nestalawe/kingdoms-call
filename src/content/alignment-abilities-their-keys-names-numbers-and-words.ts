@@ -441,6 +441,37 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: 'each skeletal company fights at {N}',
         inTheJoinForm: 'skeletal companies fight at {N} when led',
       },
+      // B-09h item 6: each blighted province the realm holds lifts the factor by a share, up to the most
+      theShareOfABlightedProvince: {
+        value: 0.05,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'and {N} more for each blighted province you hold',
+        inTheReportsSummary: 'and {N} more for each blighted province you hold',
+      },
+      theMostStrength: {
+        value: 2,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'up to {N}',
+        inTheReportsSummary: 'up to {N}',
+      },
+    },
+  },
+  // an Undead realm's Grave Goods (B-09h item 6): each Early Winter, each blighted province the realm holds pays it
+  // gold, beside its tax. Asked on plain values (rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-
+  // blighted-land-it-holds.ts) by the turn's Early Winter and the realm's report
+  'grave-goods': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {
+      theGoldOfABlightedProvince: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'Grave Goods: each Early Winter, each blighted province you hold pays you {N}g',
+        inTheRulebooksParagraphOnGold: 'Grave Goods, {N}g from each blighted province it holds',
+        inTheIntrosTable: 'each blighted province pays you {N}g a turn',
+        inTheReportsSummary: 'Grave Goods: each Early Winter, each blighted province you hold pays you {N}g',
+        inTheJoinForm: 'each blighted province pays you {N}g a turn',
+      },
     },
   },
   // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
