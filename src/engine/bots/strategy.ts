@@ -1160,7 +1160,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
     .theDeadItKnowsOf.flatMap((g) => {
       const id = g.id,
         loc = g.location;
-      if (id == null || loc == null || g.player !== pi) return [];
+      if (id == null || loc == null || g.player !== pi || g.soulBound) return []; // a bound soul is beyond Resurrect (R-345)
       const itMayRise = g._monarch
         ? p?._resurrectableMonarchId === id
         : !g.isKing && known.has(id) && !g.servedOther && !itsHeroesAlive.has(id);

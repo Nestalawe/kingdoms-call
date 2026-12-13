@@ -496,6 +496,11 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // the soul taken (B-09h item 8, R-344 to R-348): a Divine realm's hero slain by a hero of an Undead realm, by his own
+  // blow or spell, is bound until the Undead king falls; Divine Grace and every Resurrect pass him by meanwhile. Read in
+  // src/engine/rules-on-plain-values/. The books state no number for it
+  'the-soul-is-taken': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
+
   // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
   // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
   // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a
@@ -834,7 +839,8 @@ export const ALIGNMENT_ABILITIES = {
   // Divine grace (P1-19ax1, B-09e): a Divine realm's slain heroes, its king included, rise at the start of the next
   // turn at half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d;
   // R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
-  // death, the succession and the return
+  // death, the succession and the return. Two exceptions (B-09h): one slain on blighted land never rises by it, and one
+  // whose soul an Undead realm's hero took waits until its king falls (the soul taken, R-344 to R-348)
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',

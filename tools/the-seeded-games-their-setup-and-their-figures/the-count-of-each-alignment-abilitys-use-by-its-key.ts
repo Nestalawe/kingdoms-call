@@ -445,6 +445,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'an Undead king rises at a barrow', realm: 'its actor' }],
   },
+  // B-09h item 8, R-344: each Divine hero's soul an Undead realm's hero binds, the slayer's realm
+  'the-soul-is-taken': {
+    by: "a line's kind",
+    lines: [{ kind: "a Divine hero's soul is taken by an Undead realm's hero", realm: 'its actor' }],
+  },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
   // wages line, which a line's kind can't tell apart)

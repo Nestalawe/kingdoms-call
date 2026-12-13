@@ -563,6 +563,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-dead-fear-nothing': { theStrengthOfASkeletalCompany: 1.5, theShareOfABlightedProvince: 0.05, theMostStrength: 2 },
     'grave-goods': { theGoldOfABlightedProvince: 5 },
     lichdom: { theTurnsUntilTheRise: 1, theShareOfHealthHeRisesWith: 0.5 },
+    'the-soul-is-taken': {},
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,
       theLeastWage: 1,

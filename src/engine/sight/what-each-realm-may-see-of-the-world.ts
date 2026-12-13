@@ -194,6 +194,8 @@ export interface GraveAsKnown {
   location: AsItIs<number>;
   locationName: AsItIs<string>;
   servedOther: unknown;
+  /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (B-09h, R-345). */
+  soulBound: boolean;
 }
 
 /** Another realm as this realm knows it (P1-12b5). */
@@ -752,6 +754,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         location: r.location,
         locationName: r.location != null ? asSaved(provinces[r.location])?.name : undefined,
         servedOther,
+        soulBound: r._soulBoundBy != null,
       };
     });
   const mercenariesItSees = (world.mercenaries ?? [])

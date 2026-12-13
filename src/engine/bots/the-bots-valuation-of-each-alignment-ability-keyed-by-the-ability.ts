@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 80 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 81 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -95,6 +95,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'grave-goods': NOT_VALUED_YET,
   // B-09h item 7, R-342, R-343: the new turn raises the king at a barrow by itself; the bots don't guard barrows for it
   lichdom: THE_TURN_APPLIES_IT,
+  // B-09h item 8, R-344 to R-348: the hero's death binds the soul by itself; the bots don't yet hunt Divine heroes for it
+  'the-soul-is-taken': THE_TURN_APPLIES_IT,
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
   // theProvincesARealmsHostOnDefendRidesOutAcross, by botZoneOf (specialists.ts), through the watch's own rule

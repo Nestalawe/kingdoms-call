@@ -793,6 +793,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'grave-goods',
   // B-09h item 7 (R-342, R-343): Lichdom, which the hero's death and the new turn ask
   'lichdom',
+  // B-09h item 8 (R-344 to R-348): the soul taken, which the hero's death, the new turn and Resurrect ask
+  'the-soul-is-taken',
   // B-09f item 9: Casting down the altars, read by the capture of consecrated ground
   'casting-down-the-altars',
   // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share

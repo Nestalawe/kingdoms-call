@@ -141,6 +141,12 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
       return `✨ ${fact.heroName}, monarch of a Divine realm, has fallen — but the divine do not abandon their anointed while the realm keeps holy ground. No heir will be crowned: the crown lies empty only until the turn ends, and ${fact.heroName} will rise again at the start of the next turn, in the nearest consecrated province (which gives up its consecration to restore them), at half health, without armies or items. Should the realm lose all its consecrated ground first, the grace is lost and an heir is crowned. Until then the realm has no king: no diplomacy may be declared and no Reckoning called.`;
     case 'a fallen Divine monarch has no holy ground to return to':
       return `✨ ${fact.heroName}, monarch of a Divine realm, has fallen — and the realm holds no consecrated ground to which the divine could return them. An heir must take the crown.`;
+    case "a Divine hero's soul is taken by an Undead realm's hero":
+      return `💀 **The soul taken**: ${fact.slayerName} binds the soul of ${fact.heroName}. Neither Divine Grace nor any Resurrect can reach him while the Undead king lives${fact.wasKing ? '; his heir takes the crown' : ''}. When that king falls, the soul goes free.`;
+    case 'a Divine hero slain on blighted land is beyond Divine Grace':
+      return `🥀 ${fact.heroName} fell on blighted land: Divine Grace cannot reach him there, and he will not return by it.`;
+    case 'the souls a fallen Undead king held bound are freed':
+      return `🕊️ With ${fact.kingName} fallen, the souls his realm held bound go free: ${fact.heroNames.join(', ')}. At the start of the next turn, Divine Grace may return them.`;
     case 'a fallen Undead king waits to rise at a barrow':
       return `💀 ${fact.heroName}, king of an Undead realm, has fallen — but no heir is crowned while he waits. If the realm holds a barrow at the start of the next turn, he rises there, at the one nearest where he fell, at half health, without armies or items; if it holds none, an heir takes the crown.`;
     case "an Evil realm's Terror falls where its hero slays a hero":

@@ -752,6 +752,10 @@ export const GraveSchema = z.object({
   _releasedBy: z.number().nullable(),
   _monarch: z.boolean().optional(),
   _divineLost: z.boolean().optional(),
+  // the realm whose hero took this Divine hero's soul, while it is bound (B-09h, the soul taken: R-344, R-345)
+  _soulBoundBy: z.number().int().optional(),
+  // the turn the soul was freed, his return counted from it as if he had just fallen (R-346, R-347)
+  _soulFreedOnTurn: z.number().int().optional(),
 });
 export type Grave = z.infer<typeof GraveSchema>;
 

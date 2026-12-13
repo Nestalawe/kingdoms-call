@@ -152,6 +152,8 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `${fact.heroName}: ${fact.fallenName} was a king — kings cannot be resurrected.`;
     case 'a fallen hero sworn to another crown will not answer':
       return `${fact.heroName}: ${fact.fallenName} once swore to another crown — that oath holds even in death, and the spirit will not answer.`;
+    case 'Resurrect cannot reach a soul an Undead realm holds bound':
+      return `💀 ${fact.heroName} calls to ${fact.fallenName}'s spirit, but an Undead realm holds his soul bound. No spell can raise him until its king falls.`;
     case 'a fallen hero has already been raised this turn':
       return `${fact.heroName}: ${fact.fallenName} has already been raised this turn.`;
     case "a fallen hero's spirit cannot be found":

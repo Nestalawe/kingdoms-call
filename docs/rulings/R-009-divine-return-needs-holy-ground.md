@@ -10,3 +10,9 @@ A fallen Divine character is restored only at the nearest consecrated province t
 **Note:** Since B-09d any hero of a Divine realm may consecrate, beside the capital or holy ground ([R-283](R-283-holy-ground-grows-from-the-founding-capital-only-while-the-realm-holds-it.md)); the return still spends the province's consecration. Since B-09e the fallen rise at the start of the next turn
 (no longer a full turn later), still spending the holy ground they rise on
 ([R-296](R-296-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md)).
+
+**Note:** B-09h item 8: the return has two exceptions. A character slain on blighted land never returns by it (B-09h's
+plan); one whose soul an Undead realm's hero took waits until that realm's king falls
+([R-344](R-344-a-divine-heros-soul-is-taken-when-an-undead-realms-hero-slays-him-by-his-own-blow-or-spell.md) to
+[R-348](R-348-a-divine-king-whose-soul-is-bound-is-succeeded-and-freed-returns-as-a-hero.md)),
+[`the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls`](../../tests/unit/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls.test.ts).
