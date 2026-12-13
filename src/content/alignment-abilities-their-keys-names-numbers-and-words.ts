@@ -854,6 +854,31 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Druidic realm's alignment skill (B-09i, R-356): as Undead's, for Druid. Every hero serving a Druidic realm with at
+  // least one trained level of Druid counts it a level higher, to 9, in every reading of the skill, and for Druid alone
+  // in its masteries too (Druid 6, Druid 8, Awaken Grove, Wild Calling: theDruidAMasteryReads). "aHerosStanding: a
+  // realm's alignment raises the level a hero's skill counts at"
+  'druidic-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theSkillItRaises: 'druid',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'it counts {N} level higher, up to 9, in every reading, its masteries too',
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: 'it counts {N} level higher, up to 9, its masteries too',
+        inTheJoinForm: 'trained Druid counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

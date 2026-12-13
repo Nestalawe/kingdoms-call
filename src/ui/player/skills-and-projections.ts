@@ -20,6 +20,7 @@ import {
   seaLiftOfAColumn,
   strengthLeftByADruidShortfall,
   takesHalfAHullAboard,
+  theDruidAMasteryReads,
   theDruidMasteryLiftsAUnitOfThisType,
   theItemsAHeroUses,
   theMasteryTierATrainedLevelGives,
@@ -340,11 +341,11 @@ export function theArmyCardsFiguresOfAColumn(
 ) {
   const kingdom = report.kingdom ?? {};
   const druLevel = effSkillP(c, 'druid');
-  // the wage the turn charges: a beast he leads pays half if he holds Druid 6 or his realm's Druidic Wonder
+  // the wage the turn charges: a beast he leads pays half if he holds Druid 6 (as a mastery reads it, R-356) or his realm's Druidic Wonder
   // stands (aLeadersBeastsPayHalfWages, as Early Winter asks it: R-135); a summons and a Wild Hunt beast draw
   // none, a skeleton its 1g, halved or not
   const hisBeastsPayHalfWages = aLeadersBeastsPayHalfWages(
-    rawSkillLvl(c, 'druid') >= 6,
+    theDruidAMasteryReads(rawSkillLvl(c, 'druid'), kingdom.alignment) >= 6,
     () => !!kingdom.itsDruidicWonderHalvesItsBeastsWages,
   );
   // Shield of the Realm (B-09b): where he stands in a province his realm holds and the report says its alignment cuts
@@ -387,7 +388,7 @@ export function theArmyCardsFiguresOfAColumn(
     const mastery = theDruidMasteryLiftsAUnitOfThisType(a.type, a.skeletal)
       ? Math.round(druidMasteryGainOver(druidLevelTheMasteryCounts(druLevel), req, kingdom.alignment) * 100)
       : 0;
-    // In armStr's order: Druid 8 and Necromancy 6 lift its quality (his trained levels); its base strength at
+    // In armStr's order: Druid 8 and Necromancy 6 lift its quality (his trained levels; Druid as a mastery reads it, R-356); its base strength at
     // that quality; the shortfall, rounded down; its kin (+20% your king's, +20% its leader's: +44% both) and
     // a rival kin's leader (−20%); the unit-strength effects of the realm's discoveries its report carries (none on
     // a report stored before it carried them: plan P1-11z2); the items he uses; the Druid mastery; his minor titles
@@ -395,7 +396,9 @@ export function theArmyCardsFiguresOfAColumn(
     const _str = theStrengthAUnitHasBeforeTheGroundAndTheFoe(
       { unitType: a.type, quality: a.quality, isSkeletal: !!a.skeletal, race: a.race },
       {
-        hisDruidMasteryTier: theMasteryTierATrainedLevelGives(rawSkillLvl(c, 'druid')),
+        hisDruidMasteryTier: theMasteryTierATrainedLevelGives(
+          theDruidAMasteryReads(rawSkillLvl(c, 'druid'), kingdom.alignment),
+        ),
         hisNecromancyMasteryTier: theMasteryTierATrainedLevelGives(rawSkillLvl(c, 'necromancy')),
         theShareHisDruidShortfallLeaves: theShareHisShortfallLeaves,
         theKingsRace: kingdom.race,

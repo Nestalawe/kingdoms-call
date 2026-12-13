@@ -23,7 +23,7 @@ import { theTaxOfAProvinceOnBlightedLand } from '../rules-on-plain-values/blight
 import { activeItems } from '../items/equipment.ts';
 import { GARRISON_DRILL_LEVEL, UNIT_DRILL_BASE, humanXPMult } from '../units/drill-and-spoils.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
-import { perkTier } from '../titles/perks.ts';
+import { perkTier, theDruidMasteryTierOf } from '../titles/perks.ts';
 import { noteServedRealm } from '../heroes/charms-and-neutrals.ts';
 import {
   capItemTaxGold,
@@ -448,13 +448,13 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
     // WAR-SPOILS — an Orcish unit of an Orcish realm that won a battle as part of an attacking
     // force THIS turn pays only half upkeep for this turn (min 1g).
     const _orcKingdom = doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking(p.race);
-    // DRUID L6 — creatures/monsters led by a Druid-6 character pay half wages. Built as a Set
+    // DRUID L6 — creatures/monsters led by a Druid-6 character (as a mastery reads it: R-356) pay half wages. A Set
     // of the actual army objects (identity), since the wage sum flattens away the leader
     // association.
     const _druidHalfWage = new Set<ArmyInABattle>();
     playerChars.forEach((ch: AHeroAsEarlyWinterReadsHisArmies) => {
       if (
-        aLeadersBeastsPayHalfWages(perkTier(ch, 'druid') > 0, () =>
+        aLeadersBeastsPayHalfWages(theDruidMasteryTierOf(ch, p.alignment) > 0, () =>
           theWonderServesTheRealm(turnContext, p.id, 'world-tree-grove'),
         )
       )

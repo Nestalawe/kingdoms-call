@@ -66,6 +66,7 @@ export {
   druidMasteryGainOver,
   druidShortfall,
   getDruidLevel,
+  theDruidAMasteryReads,
   strengthLeftByADruidShortfall,
   theDruidMasteryLiftsAUnitOfThisType,
   aMercenaryBandIsNotHiredIntoAFullColumn,

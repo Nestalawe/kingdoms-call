@@ -39,7 +39,7 @@ import {
   theStrengthAfterTheCommandersItems,
 } from '../rules/the-registry-of-magic-item-effects.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
-import { perkTier } from '../titles/perks.ts';
+import { perkTier, theDruidMasteryTierOf } from '../titles/perks.ts';
 import {
   theQualityACommandersDruid8AndNecromancy6LiftAUnitTo,
   type AMinorTitlesArmyPerk,
@@ -347,11 +347,12 @@ export function armStr(
     const _oN = (heroChar._oratoryBoost === true ? 1 : heroChar._oratoryBoost | 0) || 1;
     for (let _oi = 0; _oi < _oN; _oi++) effQuality = Q_UP[effQuality] ?? effQuality;
   } // PSYCHIC Oratory: +1 quality tier (+2 with Words of Awe, L6)
-  // DRUID L8 and NECROMANCY L6: one rule on plain values (plan P1-11e35), which the army card can ask too
+  // DRUID L8 and NECROMANCY L6: one rule on plain values (plan P1-11e35), which the army card can ask too (Druid 8 as a
+  // mastery reads it: a Druidic realm's creed level counts, R-356)
   const _mastery = theQualityACommandersDruid8AndNecromancy6LiftAUnitTo(
     { unitType: army.type, quality: effQuality, isSkeletal: Boolean(army._isSkeletal) },
     {
-      hisDruidMasteryTier: heroChar ? perkTier(heroChar, 'druid') : 0,
+      hisDruidMasteryTier: heroChar ? theDruidMasteryTierOf(heroChar, playerAlignment) : 0,
       hisNecromancyMasteryTier: heroChar ? perkTier(heroChar, 'necromancy') : 0,
     },
   );

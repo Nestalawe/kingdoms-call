@@ -29,7 +29,7 @@ import {
   thePriceADruidPaysForABeast,
 } from './rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { thePriceOfACompanyOfAType } from './rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import { perkTier } from './titles/perks.ts';
+import { theDruidMasteryTierOf } from './titles/perks.ts';
 import { gdActiveFor, homeFounderOf } from './grand-design.ts';
 import { getNeighborsP } from './world/map-helpers.ts';
 import type { TurnContext } from './turn/context.ts';
@@ -291,14 +291,15 @@ export function realmRecruitCost(
 }
 /** The price the Recruit Armies order charges for one company of a type: the type's price, cut by the realm's
  *  discoveries (realmRecruitCost), then halved (rounded down) for a beast when the hero who gives the order holds
- *  Druid 6. The order charges it, and the bots plan their recruits with it. */
+ *  Druid 6 as a mastery reads it (a Druidic realm's creed level counts: R-356). The order charges it, and the bots plan
+ *  their recruits with it. */
 export function thePriceTheRecruitOrderChargesForACompany(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
-  theRecruiter: Parameters<typeof perkTier>[0],
+  theRecruiter: Parameters<typeof theDruidMasteryTierOf>[0],
   theType: string,
 ): number {
   const thePrice = realmRecruitCost(theRealm, theType, thePriceOfACompanyOfAType(theType));
-  return perkTier(theRecruiter, 'druid') > 0 && aCompanyIsABeastADruidHalves(theType)
+  return theDruidMasteryTierOf(theRecruiter, theRealm?.alignment) > 0 && aCompanyIsABeastADruidHalves(theType)
     ? thePriceADruidPaysForABeast(thePrice)
     : thePrice;
 }

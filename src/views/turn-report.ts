@@ -66,7 +66,13 @@ import {
   thePriceOfAMercenaryBand,
   theWageOfACompany,
 } from '../engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
-import { RECKONING_MIN_TURN, TITLES_PUBLIC_FROM_TURN, itemAcquiredThisTurn, perkTier } from '../engine/titles/perks.ts';
+import {
+  RECKONING_MIN_TURN,
+  TITLES_PUBLIC_FROM_TURN,
+  itemAcquiredThisTurn,
+  perkTier,
+  theDruidMasteryTierOf,
+} from '../engine/titles/perks.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { MINOR_TITLES } from '../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
@@ -1273,7 +1279,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
 
   const _druidHalfWageR = new Set();
   playerCharsForWages.forEach((ch) => {
-    if (aLeadersBeastsPayHalfWages(perkTier(ch, 'druid') > 0, () => view.books.wonderBlesses.Druidic))
+    if (
+      aLeadersBeastsPayHalfWages(
+        theDruidMasteryTierOf(ch, player.alignment) > 0,
+        () => view.books.wonderBlesses.Druidic,
+      )
+    )
       (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
         if (aCompanyIsABeastADruidHalves(a.type)) _druidHalfWageR.add(a);
       });

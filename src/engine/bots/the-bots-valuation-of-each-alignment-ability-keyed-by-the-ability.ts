@@ -172,6 +172,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-beasts-are-yours': NOT_VALUED_YET,
   // the battle applies it, and the bots' estimate asks the same rule (botBattleForce, intel.ts)
   'beast-mastery': THE_TURN_APPLIES_IT,
+  'druidic-alignment-skill': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'beast command and the battle estimate, through effSkillOf; the recruit price, through its rule',
+  },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

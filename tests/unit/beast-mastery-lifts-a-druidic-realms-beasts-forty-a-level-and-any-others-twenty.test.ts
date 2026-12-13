@@ -87,5 +87,7 @@ test("the bots' estimate gains the mastery: a host of Great Bears under a Druid 
       {},
     );
   expect(weigh('Good', 7) / weigh('Good', 4)).toBeCloseTo(1.6, 1);
-  expect(weigh('Druidic', 7) / weigh('Druidic', 4)).toBeCloseTo(2, 1);
+  // a Druidic realm's leaders count a level more (B-09i item 5, R-356): trained 7 counts 8 (+100%), trained 4 counts 5
+  // (+40%), so 2 / 1.4
+  expect(weigh('Druidic', 7) / weigh('Druidic', 4)).toBeCloseTo(2 / 1.4, 1);
 });

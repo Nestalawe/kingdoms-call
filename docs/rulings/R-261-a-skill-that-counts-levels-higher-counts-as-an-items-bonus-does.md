@@ -14,3 +14,5 @@ Good. Her general with Tactical 2 commands at Tactical 3; her general with Tacti
 Tactical 5 hero for any mastery.
 
 In the maintainer's words: "Yes build with your recommended answers"
+
+**Note:** Druid is the one exception since B-09i: a Druidic realm's creed level counts for Druid's masteries too ([R-356](R-356-a-druidic-realms-heroes-count-their-druid-one-level-higher-in-every-reading-their-masteries-too.md)); items still give none.

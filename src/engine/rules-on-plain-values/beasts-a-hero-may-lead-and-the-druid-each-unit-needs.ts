@@ -11,6 +11,7 @@ import {
   KC_UNIT_CLASS,
 } from '../../content/kingdoms-call-data.ts';
 import { CREATURE_ARMIES, MONSTER_ARMIES } from './units-that-fly-sail-or-can-be-carried-through-the-air.ts';
+import { SKILL_MAX } from './the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 
 /** A unit as its realm sees it (the turn report's projection names): its type, and whether it is a skeleton, summoned
  *  for a while (a grove, an elemental), a Wild Hunt beast, or a spectral double (a phantom, in a battle only). */
@@ -195,6 +196,26 @@ export function druidMasteryGainOver(
       ? n.theShareALevelUnderADruidicLeader.value
       : n.theShareALevelUnderAnyOtherLeader.value) / 100;
   return Math.min(n.theMostItLifts.value / 100, theShare * Math.max(0, levelCounted - levelNeeded));
+}
+// THE ALIGNMENT SKILL (B-09i, R-356): a Druidic realm's hero counts his Druid a level higher in every reading, to 9,
+// and for Druid alone his masteries read it too (Druid 6's half price and wage, Druid 8's tier, Awaken Grove, Wild
+// Calling); every other skill's masteries and every other source keep R-261. The row is read here, not through the
+// registry, since the player portal shares this file; the registry's entry asks the same rule.
+/** The levels a Druidic realm's alignment skill adds to a hero's Druid: its row's, once he has trained it to its least
+ *  level; none below. */
+export function theLevelsTheDruidicAlignmentSkillAdds(theTrainedLevel: number): number {
+  const n = ALIGNMENT_ABILITIES['druidic-alignment-skill'].theNumbers;
+  return theTrainedLevel >= n.theLeastTrainedLevel.value ? n.theLevelsHigher.value : 0;
+}
+/** The Druid a mastery reads (R-356): his trained level and, when his realm is Druidic, the levels its alignment skill
+ *  adds, to 9; nothing from items, auras or any other rule. */
+export function theDruidAMasteryReads(theTrainedLevel: number, hisRealmsAlignment: string | null | undefined): number {
+  const theTrained = Math.max(0, theTrainedLevel || 0);
+  const theCreeds =
+    hisRealmsAlignment === ALIGNMENT_ABILITIES['druidic-alignment-skill'].alignment
+      ? theLevelsTheDruidicAlignmentSkillAdds(theTrained)
+      : 0;
+  return Math.min(SKILL_MAX, theTrained + theCreeds);
 }
 /** Whether the Druid mastery lifts a unit of this type: a Creature or a Monster, and not a skeleton (the dead follow no
  *  Druid). The battle's druidMasteryGain and the army card ask it (plan P1-11d12). */

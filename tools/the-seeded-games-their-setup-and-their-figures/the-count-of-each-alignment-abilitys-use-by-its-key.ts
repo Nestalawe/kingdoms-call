@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 82 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 83 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -428,6 +428,20 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
               BEAST_CMD_TYPES.has(a.type) &&
               (hero.skills?.['druid'] ?? 0) > getDruidLevel(a.type),
           ),
+      ).length,
+  },
+  // B-09i, R-356: each hero of the realm who, at the turn's end, has trained Druid from the row's least level and leads a
+  // living beast (his beast command, need and mastery read the level more)
+  'druidic-alignment-skill': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.characters ?? []).filter(
+        (hero) =>
+          hero.player === realm &&
+          hero.alive === true &&
+          (hero.skills?.['druid'] ?? 0) >=
+            ALIGNMENT_ABILITIES['druidic-alignment-skill'].theNumbers.theLeastTrainedLevel.value &&
+          (hero.armies ?? []).some((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)),
       ).length,
   },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it

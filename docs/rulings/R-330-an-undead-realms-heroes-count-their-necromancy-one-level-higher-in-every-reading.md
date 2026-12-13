@@ -15,3 +15,5 @@ Grimholt's Mother Sable, Necromancy 1, casts Skeletal Armies at Ashvale at 50% a
 she counts 3 and raises 2.
 
 In the maintainer's words: "yes"
+
+**Note:** Druidic's alignment skill is the same rule for Druid, but its creed level counts for Druid's masteries too ([R-356](R-356-a-druidic-realms-heroes-count-their-druid-one-level-higher-in-every-reading-their-masteries-too.md)); Necromancy's masteries still read the trained level.

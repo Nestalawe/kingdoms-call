@@ -22,6 +22,7 @@ import {
   theAlignmentOrdersByTheNameTheFormWrites,
   theChanceAHeroPractisingAloneRaisesHisSkill,
   theCompaniesBindTheBonesRaises,
+  theDruidAMasteryReads,
   theHostLeadersCut,
   theLevelAHerosSkillCountsAt,
   theNameTheFormWritesOfTheAlignmentOrder,
@@ -255,6 +256,14 @@ export const rawSkillLvl = (charObj: AHerosSkillsAsTheFormReadsThem | null | und
   const levels = charObj?.skills ?? {};
   return (levels[sk] ?? 0) || 0;
 };
+/** A hero's level in a skill as a mastery reads it: his trained level, and for Druid the levels a Druidic realm's
+ *  alignment skill adds too (R-356: the engine's theDruidAMasteryReads). */
+export const masteryLvlP = (
+  charObj: AHerosSkillsAsTheFormReadsThem | null | undefined,
+  sk: string,
+  theRealmsAlignment: string | null | undefined,
+): number =>
+  sk === 'druid' ? theDruidAMasteryReads(rawSkillLvl(charObj, sk), theRealmsAlignment) : rawSkillLvl(charObj, sk);
 // ── A CHARACTER WHOSE SHEET THE PLAYER CANNOT READ ──────────────────────────────────────────────
 // Two pre-order cards carry one: a hero being HIRED this turn (`_unknownSkills` — the GM ships only
 // their fame, never their levels) and a hero being CHARMED (`_hiddenSkills` — you have borrowed a
@@ -362,7 +371,7 @@ export function theOrdersTheFormOffersAHero(
     // stands, the order leaves every hero's dropdown — the engine already refuses a second, and an
     // order that can only ever be refused should not be on the form.
     if (a === 'Grand Design' && gdAlreadyBuiltP(report)) return false;
-    if (itsMastery && !skillsUnseenP(c) && rawSkillLvl(c, itsMastery.skill) < itsMastery.lvl) return false;
+    if (itsMastery && !skillsUnseenP(c) && masteryLvlP(c, itsMastery.skill, align) < itsMastery.lvl) return false;
     // Research (Sage 1+) and Steal (Thief 1+) are gated as the engine gates them: Research on the
     // character's BASE Sage (the research order reads the raw level), Steal on the Thief the turn
     // counts, his items' too (the steal order reads `effStat`; R-130: Gloves of the Nightcrawler
@@ -564,7 +573,7 @@ export function theTreasuryLedgerOnTheseOrders(
           const musters = whereTheCompaniesAHerosRecruitRaisesMusterOnTheseOrders(report, orders, c, ph, ticks);
           const leader = theHeroAsTheLedgerReadsHim(musters.dest);
           const hisBeastsPayHalfWages = aLeadersBeastsPayHalfWages(
-            rawSkillLvl(leader, 'druid') >= 6,
+            masteryLvlP(leader, 'druid', k.alignment) >= 6,
             () => !!k.itsDruidicWonderHalvesItsBeastsWages,
           );
           const heIsTheHostLeader = (leader.minorHeld ?? []).some((t) => t?.key === 'hostleader');
@@ -612,7 +621,7 @@ export function theTreasuryLedgerOnTheseOrders(
             const n = Math.max(1, parseInt(String(q)) || 1);
             const at = (pd?.armyTypes ?? []).find((a) => a.type === type);
             let cost = at?.cost ?? thePriceOfACompanyOfAType(type, P.unitCost ?? {});
-            if (rawSkillLvl(c, 'druid') >= 6 && aCompanyIsABeastADruidHalves(type))
+            if (masteryLvlP(c, 'druid', k.alignment) >= 6 && aCompanyIsABeastADruidHalves(type))
               cost = thePriceADruidPaysForABeast(cost); // a Druid 6 recruiter's half price (R-134)
             cats.armies.g += cost * n;
             cats.armies.n += n;
