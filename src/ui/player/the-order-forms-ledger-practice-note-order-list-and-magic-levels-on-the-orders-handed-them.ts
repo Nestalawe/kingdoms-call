@@ -37,6 +37,7 @@ import {
   theWageACompanyPaysUnderTheShieldOfTheRealm,
   theVowAHeroHolds,
   theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theWildHuntSourceAnOrderBindsFrom,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -124,7 +125,6 @@ interface AProvincesOrderDataAsTheLedgerReadsIt extends AProvincesOrderData {
   readonly availableHeroes?: readonly AHeroForHire[] | null | undefined;
   readonly armyTypes?:
     readonly { readonly type?: string | undefined; readonly cost?: number | null | undefined }[] | null | undefined;
-  readonly wildHuntCost?: number | null | undefined;
   readonly features?:
     | readonly {
         readonly idx?: unknown;
@@ -692,8 +692,10 @@ export function theTreasuryLedgerOnTheseOrders(
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);
           const pd = loc ? theOrderDataOfAProvince(rep, loc.id) : null;
-          if (pd?.wildHuntCost != null) {
-            cats.other.g += pd.wildHuntCost;
+          // the price of one beast of the wild province the order binds from (R-379)
+          const theSource = theWildHuntSourceAnOrderBindsFrom(pd?.wildHuntSources, tgt);
+          if (theSource) {
+            cats.other.g += theSource.cost;
             cats.other.n++;
           } // bound beasts draw no wage
         } else if (act === 'Hunting Rumours') {

@@ -6,7 +6,8 @@
 // A refusal or an effect added to the engine and not to the count fails here first.
 // Its limit: it reads only the `kind:` literals in each resolver's own body and in the helpers named beside it (the
 // king's orders' once-a-turn check, R-256: aKingsOrderGivenAlreadyThisTurnIsRefused; Perform Rite's Rites of
-// Awakening and Supplanting, resolveTheRiteOfAwakening and resolveTheRiteOfSupplanting), so a line written by another
+// Awakening and Supplanting, resolveTheRiteOfAwakening and resolveTheRiteOfSupplanting, and its check of a rite at a
+// woken ritual site, isTheRiteRefusedAtTheRitualSite), so a line written by another
 // helper it calls, or by the dispatcher before the resolver runs, is unseen (none is today: the seven resolvers and the
 // registry's dispatch).
 //
@@ -54,6 +55,10 @@ const EACH_ORDER = [
       {
         file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
         fn: 'resolveTheRiteOfSupplanting',
+      },
+      {
+        file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
+        fn: 'isTheRiteRefusedAtTheRitualSite',
       },
     ],
     beside: [],

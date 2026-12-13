@@ -32,6 +32,7 @@ import {
   theVowsStillFreeAmong,
   theVowWhoseBondForbidsAHeroToLeadCompanies,
   theVowWhoseBondForbidsASkillToRise,
+  theWildHuntSourceAnOrderBindsFrom,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -212,6 +213,8 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
         readonly crusades?: readonly { readonly against: number; readonly since: number }[] | null | undefined;
         readonly theTurnsAWildHuntServesBeyondThisOne?: number | null | undefined;
         readonly itsGrandCathedralStands?: unknown;
+        /** A Pagan realm's: whether a woken ritual site its report knows is sacred to it (B-09j, R-377). */
+        readonly theRitesAreOpen?: boolean | undefined;
       })
     | null
     | undefined;
@@ -1589,13 +1592,21 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const site = (pd?.features ?? []).find((f) => f.ritualSite);
       if (!site)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No known ritual site in ${String(loc.name)} — Explore to find one` : 'Province unknown'}" disabled>`;
-      // Wild Hunt needs wild creatures to bind: only offered where the province's recruitable pool
-      // still holds a primal unit (Creature or Monster country). The GM report names the exact type
-      // the engine will bind and its price (the cost of ONE beast, however many answer), so this
-      // form never has to re-derive it and drift from the engine.
-      const canHunt = !!pd?.wildHuntType;
+      // The Wild Hunt (B-09j, R-376 to R-379): offered while a woken ritual site is sacred to the realm (its report's),
+      // at a site woken and sacred to it or to an ally, once for each wild province it may bind from (the site's own,
+      // then those next to it). The report names the beast the engine will bind and its price (the cost of ONE beast,
+      // however many answer), so this form never re-derives it. The turn checks the rest (a realm holds the province,
+      // with no company of another realm there).
+      const isAnAlly = (k: number) =>
+        (report.diplomacy?.known ?? []).some((x) => x.index === k && x.relation === 'allied');
+      const isTheSiteUsable =
+        site.sacredTo != null && (site.sacredTo === report.playerIndex || isAnAlly(site.sacredTo));
+      const theHuntSources = report.kingdom?.theRitesAreOpen && isTheSiteUsable ? (pd?.wildHuntSources ?? []) : [];
+      const theSavedRite = inWords(itOrElse(target, ''));
+      const theHuntChosen = /^wild/i.test(theSavedRite)
+        ? theWildHuntSourceAnOrderBindsFrom(theHuntSources, theSavedRite)
+        : undefined;
       const theRitesRow = theAlignmentOrdersRow('Perform Rite'); // its row's: the beasts the Wild Hunt binds and their grade, the tiers a Blood Offering raises
-      const huntCost = pd?.wildHuntCost;
       // the turns its beasts serve beyond this one as the turn counts them (The Long Hunt's too: the report's), else
       // its row's (plan P1-11e26, R-132)
       const huntTurns =
@@ -1656,16 +1667,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // the Rite of Supplanting (B-09j item 3, R-371): offered at a site sacred to another realm, not an ally, in a
       // province the realm holds
       const theirs = site.sacredTo;
-      const canSupplant =
-        !!pd?.isOwned &&
-        theirs != null &&
-        theirs !== report.playerIndex &&
-        !(report.diplomacy?.known ?? []).some((k) => k.index === theirs && k.relation === 'allied');
+      const canSupplant = !!pd?.isOwned && theirs != null && theirs !== report.playerIndex && !isAnAlly(theirs);
       const theSupplantingPrice = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value; // its row's
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="updateBloodOffering(${kcArg(String(c.id))},${kcArg(ph)})">
         ${canSupplant ? kcHtml`<option value="Supplanting" ${target === 'Supplanting' ? 'selected' : ''}>\u{1F319} Rite of Supplanting — take the ritual site from ${site.sacredToRealmName ?? ''}'s gods, sacred to your realm from now on (${String(theSupplantingPrice)}g)</option>` : ''}
         ${canWake ? kcHtml`<option value="Awakening" ${target === 'Awakening' ? 'selected' : ''}>\u{1F319} Rite of Awakening — wake the ritual site, sacred to your realm from now on (${String(theWakingPrice)}g)</option>` : ''}
-        ${canHunt ? kcHtml`<option value="Wild Hunt" ${target === 'Wild Hunt' ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${pd.wildHuntType} (${huntCost}g — the price of one, no wages, serve until end of ${huntUntil})</option>` : ''}
+        ${theHuntSources.map((s) => kcHtml`<option value="Wild Hunt:${String(s.id)}" ${s === theHuntChosen ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${s.type} of ${s.name ?? ''} (${String(s.cost)}g — the price of one, no wages, serve until end of ${huntUntil})</option>`)}
         <option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Blood Offering — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>
       </select>
       <input id="po-extra-${c.id}-${ph}" type="hidden" value="${itOrElse(extra, '')}">

@@ -3,7 +3,7 @@
 // alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the rest is the order's own, as
 // the explore and search orders' file held it until P1-19aw2. Its dice in their place: the Wild Hunt's beasts' names,
 // drawn in its loop.
-import { PRIMAL_ARMY_DEFS_P, THE_RACE_OF_THE_WILD } from '../../../content/kingdoms-call-data.ts';
+import { THE_RACE_OF_THE_WILD } from '../../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { WILD_HUNT_UNITS, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../../items/tiers-and-hoards.ts';
@@ -33,9 +33,15 @@ import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry
 import {
   doesTheOrderNameTheRiteOfAwakening,
   doesTheOrderNameTheRiteOfSupplanting,
+  theWildHuntSourceAnOrderBindsFrom,
+  theRitesAreOpenToARealm,
+  theWildProvincesAWildHuntMayBindFrom,
+  whyAHeroMayNotPerformARiteAtARitualSite,
   whyAHeroMayNotSupplantARitualSite,
   whyAHeroMayNotWakeARitualSite,
+  type ARiteAtAWokenRitualSite,
 } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { getNeighborsP } from '../../world/map-helpers.ts';
 import { areAllied } from '../../realms/relations-and-captures.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
@@ -133,6 +139,63 @@ function resolveTheRiteOfSupplanting(
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: prov.id,
   });
+}
+
+/** Whether the Wild Hunt or the Rite of Blood is refused at the ritual site where the hero stands (B-09j items 7 and 8,
+ *  R-376 to R-378): his realm's rites are open (a woken site sacred to it anywhere); the site is woken and sacred to his
+ *  realm or an ally; a realm holds the province; and, for the Wild Hunt, no company of another realm stands there, a
+ *  garrison or a host. Tells the hero's realm why, and returns true, when refused. */
+function isTheRiteRefusedAtTheRitualSite(
+  turnContext: TurnContext,
+  c: Character & { player: number },
+  prov: Province,
+  theSite: NonNullable<Province['features']>[number],
+  theRite: ARiteAtAWokenRitualSite,
+): boolean {
+  const { G } = turnContext;
+  const theAnswer = whyAHeroMayNotPerformARiteAtARitualSite({
+    theRite,
+    theRitesAreOpen: theRitesAreOpenToARealm(G.world.provinces, c.player),
+    theSite,
+    hisRealm: c.player,
+    isAnAlly: (other) => areAllied(turnContext, c.player, other),
+    isTheProvinceHeldByARealm: prov.owner != null,
+    doesACompanyOfAnotherRealmStandThere: () =>
+      (prov.owner !== c.player && prov.garrisonArmies.length > 0) ||
+      G.characters.some(
+        (x) => x.alive && x.location === prov.id && x.player != null && x.player !== c.player && x.armies.length > 0,
+      ),
+  });
+  const theWhere = { heroName: c.name, siteName: theSite.name, provinceName: prov.name };
+  let fact: TheFactOfTheExploreAndSearchOrdersLine;
+  switch (theAnswer.refused) {
+    case null:
+      return false;
+    case 'the rites are not open to his realm':
+      fact = { kind: 'the rites are not open to a realm with no woken ritual site', ...theWhere };
+      break;
+    case 'its ritual site is not woken':
+      fact = { kind: 'a hero cannot perform a rite at a ritual site not woken', ...theWhere };
+      break;
+    case 'its ritual site is sacred to a realm not his ally':
+      fact = { kind: 'a hero cannot perform a rite at a ritual site sacred to a realm not his ally', ...theWhere };
+      break;
+    case 'no realm holds the province':
+      fact = { kind: 'a hero cannot perform a rite in a province no realm holds', ...theWhere };
+      break;
+    case 'a company of another realm stands there':
+      fact = { kind: 'a company of another realm stands at the ritual site', ...theWhere };
+      break;
+  }
+  emit(turnContext, {
+    type: 'system',
+    fact,
+    audience: { actor: c.player, realms: [c.player] },
+    hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+    phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    province: prov.id,
+  });
+  return true;
 }
 
 /** The Rite of Awakening (B-09j item 2, R-366 to R-368): the hero wakes the ritual site of the province he stands in,
@@ -282,10 +345,17 @@ export function resolvePerformRiteOrder(
   }
   const _rite = (target || '').toLowerCase();
   if (_rite.startsWith('wild')) {
-    // ── Rite of the Wild Hunt ── Bind the province's native primal creatures for this turn
-    // and WILD_HUNT_TURNS more. The ONLY way to field Creatures/Monsters without Druid magic.
-    const primalDefs: Readonly<Partial<Record<string, object>>> = PRIMAL_ARMY_DEFS_P; // read by any unit's type
-    const _wildType = (asItsGuardReadsIt(prov.armyTypes) ?? []).find((t) => primalDefs[t]);
+    // ── Rite of the Wild Hunt ── At a usable woken ritual site (B-09j, R-376 to R-378), bind the beasts of the site's
+    // own province if it is wild, or of a wild province next to it, the one the order names (R-379; none named: the
+    // first of them), for this turn and WILD_HUNT_TURNS more. They need no Druid while bound (R-214).
+    if (isTheRiteRefusedAtTheRitualSite(turnContext, c, prov, _riteSite, 'the Wild Hunt')) return;
+    const theSources = theWildProvincesAWildHuntMayBindFrom(
+      prov,
+      getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces),
+    );
+    const theSource = theWildHuntSourceAnOrderBindsFrom(theSources, target);
+    const _wildType = theSource?.theBeast;
+    const theWildProvince = theSource ? G.world.provinces[theSource.id] : undefined;
     if (!_wildType) {
       emit(turnContext, {
         type: 'system',
@@ -325,7 +395,7 @@ export function resolvePerformRiteOrder(
       const _u: Army = {
         type: _wildType,
         quality: THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.theWildHuntsGrade.value,
-        race: (prov.race ?? '') || THE_RACE_OF_THE_WILD,
+        race: (theWildProvince?.race ?? '') || THE_RACE_OF_THE_WILD,
         unitName: theNameDrawn(armyUnitName(_wildType)),
         _wildHuntUntilTurn: G.turn + theTurnsAWildHuntServesBeyondThisOne(G.players[c.player]),
       };

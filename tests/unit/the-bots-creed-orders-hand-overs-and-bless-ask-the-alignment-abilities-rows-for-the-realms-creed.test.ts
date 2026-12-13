@@ -306,6 +306,8 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
   test("a Pagan host at a ritual site with a fight ahead binds the wild kind; a host of any other creed doesn't", () => {
     const theRites = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
+      // its ritual site woken for realm 0 (B-09j: the Wild Hunt needs it)
+      for (const f of G.world.provinces[ashford.id]?.features ?? []) Object.assign(f, { sacredTo: 0 });
       const rite = botRitePre(
         theInputAComputerRealmPlansFrom(G, 0),
         king,
@@ -316,7 +318,7 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
       return `${creed} ${rite ? `${rite.action} ${rite.target}` : 'none'}`;
     });
     expect(theRites.join(', ')).toBe(
-      'Divine none, Good none, Druidic none, Neutral none, Pagan rite wild hunt, Evil none, Undead none',
+      'Divine none, Good none, Druidic none, Neutral none, Pagan rite wild hunt:0, Evil none, Undead none',
     );
   });
 });

@@ -36,6 +36,7 @@ import {
   doesADeclarationOfWarStandFromTheFirstPhase,
   theCompaniesABloodOfferingGivesAndRaises,
   itemSlot,
+  theWildHuntSourceAnOrderBindsFrom,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 // The order form's forecasts (plan P1-11e3): where a hero will stand, what he will carry and what he will lead, and what a
@@ -134,8 +135,16 @@ interface ARealmTheReportKnows {
   readonly relation?: string | null | undefined;
 }
 /** A province's part of the report's order data, as the forecasts read it. */
+/** A wild province a Wild Hunt at a ritual site may bind from (B-09j, R-379), as the report lists it: its id and name,
+ *  the beast it gives and the price of one. */
+export interface AWildHuntSourceTheReportLists {
+  readonly id: number;
+  readonly name?: string | undefined;
+  readonly type: string;
+  readonly cost: number;
+}
 export interface AProvincesOrderData {
-  readonly wildHuntType?: string | null | undefined;
+  readonly wildHuntSources?: readonly AWildHuntSourceTheReportLists[] | null | undefined;
   readonly garrisonArmies?: readonly ACompanyAsTheFormCarriesIt[] | null | undefined;
 }
 /** A mercenary band the report shows roaming a province (mercIntel). */
@@ -918,9 +927,10 @@ export function theColumnAHeroMarchesWithInAPhase(
     if (!act) continue;
     const tgt = String(theFieldOrNoWords(theOrderField(orders, 'target', charId, p)?.value)).trim();
     if (act === 'Perform Rite') {
-      if (tgt === 'Wild Hunt') {
+      if (/^wild/i.test(tgt)) {
         const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, charId, p);
-        const wt = loc ? pod[String(loc.id)]?.wildHuntType : null;
+        // the wild province the order binds from, as the turn picks it (R-379)
+        const wt = loc ? theWildHuntSourceAnOrderBindsFrom(pod[String(loc.id)]?.wildHuntSources, tgt)?.type : null;
         if (wt) {
           const theRitesNumbers = theNumbersOfTheRow(theAlignmentOrdersByTheNameTheFormWrites()['Perform Rite']);
           const theBeasts = theRitesNumbers.theWildHuntsBeasts.value; // its row's

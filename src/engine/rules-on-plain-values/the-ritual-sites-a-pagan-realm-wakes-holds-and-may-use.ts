@@ -5,6 +5,7 @@
 // the rite, Early Winter, the report, the order form and the bots ask these rules of the provinces they read (the
 // world's, or a realm's view of it).
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { PRIMAL_ARMY_DEFS_P } from '../../content/kingdoms-call-data.ts';
 
 const AWAKENING = ALIGNMENT_ABILITIES['the-rite-of-awakening'];
 /** The Rite of Awakening's price, its row's. */
@@ -183,3 +184,86 @@ export const doesTheOrderNameTheRiteOfSupplanting = (target: string | null | und
 /** Whether the rite an order names is the Rite of Awakening (its case and spaces ignored). */
 export const doesTheOrderNameTheRiteOfAwakening = (target: string | null | undefined): boolean =>
   (target ?? '').trim().toLowerCase().startsWith('awak');
+
+/** Whether the rites of a woken ritual site (the Wild Hunt, the Rite of Blood, the Ley) are open to a realm (R-377):
+ *  while at least one woken site is sacred to it, wherever it is and whoever holds it. */
+export function theRitesAreOpenToARealm(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+): boolean {
+  return theWokenRitualSitesSacredToARealm(provinces, realm) > 0;
+}
+
+/** The rites performed at a woken ritual site. */
+export type ARiteAtAWokenRitualSite = 'the Wild Hunt' | 'the Rite of Blood';
+/** Why a hero may not perform a rite at the ritual site where he stands, each check in the turn's order. */
+export type WhyAHeroMayNotPerformARiteAtARitualSite =
+  | { readonly refused: 'the rites are not open to his realm' }
+  | { readonly refused: 'its ritual site is not woken' }
+  | { readonly refused: 'its ritual site is sacred to a realm not his ally' }
+  | { readonly refused: 'no realm holds the province' }
+  | { readonly refused: 'a company of another realm stands there' }
+  | { readonly refused: null };
+/** The facts a rite at a woken ritual site reads, each asked only once the checks before it have passed. */
+export interface TheFactsARiteAtAWokenRitualSiteReads {
+  readonly theRite: ARiteAtAWokenRitualSite;
+  /** Whether a woken site is sacred to his realm anywhere (theRitesAreOpenToARealm). */
+  readonly theRitesAreOpen: boolean;
+  readonly theSite: AFeatureAsTheRitualSitesRulesReadIt;
+  readonly hisRealm: number;
+  readonly isAnAlly: (other: number) => boolean;
+  readonly isTheProvinceHeldByARealm: boolean;
+  /** Whether a company of a realm not his stands in the province, a garrison or a host (the Wild Hunt's check). */
+  readonly doesACompanyOfAnotherRealmStandThere: () => boolean;
+}
+/** Why a hero may not perform the Wild Hunt or the Rite of Blood at the ritual site of the province he stands in, or
+ *  (refused: null) that he may: his realm's rites are open (R-377); the site is usable, woken and sacred to his realm
+ *  or an ally (R-376); a realm holds the province, and, for the Wild Hunt, no company of another realm stands there
+ *  (R-378). */
+export function whyAHeroMayNotPerformARiteAtARitualSite(
+  facts: TheFactsARiteAtAWokenRitualSiteReads,
+): WhyAHeroMayNotPerformARiteAtARitualSite {
+  if (!facts.theRitesAreOpen) return { refused: 'the rites are not open to his realm' };
+  const theirs = facts.theSite.sacredTo;
+  if (theirs == null) return { refused: 'its ritual site is not woken' };
+  if (theirs !== facts.hisRealm && !facts.isAnAlly(theirs))
+    return { refused: 'its ritual site is sacred to a realm not his ally' };
+  if (!facts.isTheProvinceHeldByARealm) return { refused: 'no realm holds the province' };
+  if (facts.theRite === 'the Wild Hunt' && facts.doesACompanyOfAnotherRealmStandThere())
+    return { refused: 'a company of another realm stands there' };
+  return { refused: null };
+}
+
+/** The province a Wild Hunt order names to bind from ("Wild Hunt:12": province 12), or none. */
+export function theProvinceAWildHuntOrderNames(target: string | null | undefined): number | null {
+  const m = /^\s*wild[^:]*:\s*(\d+)\s*$/i.exec(target ?? '');
+  return m?.[1] === undefined ? null : Number(m[1]);
+}
+
+/** A province as the Wild Hunt's reach reads it: its id and the companies its folk raise. */
+export interface AProvinceAsTheWildHuntReadsIt {
+  readonly id: number;
+  readonly armyTypes?: readonly string[] | null | undefined;
+}
+/** The wild provinces a Wild Hunt at a ritual site may bind from (R-379): the site's own province if it is wild, then
+ *  each wild province next to it, each with the beast it gives (the first Creature or Monster its folk raise). */
+export function theWildProvincesAWildHuntMayBindFrom(
+  theSitesProvince: AProvinceAsTheWildHuntReadsIt,
+  itsNeighbours: readonly (AProvinceAsTheWildHuntReadsIt | null | undefined)[],
+): readonly { readonly id: number; readonly theBeast: string }[] {
+  const thePrimal: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P; // read by any unit's type
+  return [theSitesProvince, ...itsNeighbours].flatMap((p) => {
+    const theBeast = (p?.armyTypes ?? []).find((t) => thePrimal[t]);
+    return p && theBeast !== undefined ? [{ id: p.id, theBeast }] : [];
+  });
+}
+
+/** The wild province a Wild Hunt order binds from, among those it may (R-379): the one it names, or, naming none, the
+ *  first (the site's own if wild); none when it names one it may not. The turn and the order form ask it alike. */
+export function theWildHuntSourceAnOrderBindsFrom<TheSource extends { readonly id: number }>(
+  theSources: readonly TheSource[] | null | undefined,
+  target: string | null | undefined,
+): TheSource | undefined {
+  const theNamed = theProvinceAWildHuntOrderNames(target);
+  return theNamed === null ? theSources?.[0] : theSources?.find((s) => s.id === theNamed);
+}

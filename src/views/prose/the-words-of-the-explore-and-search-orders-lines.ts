@@ -103,6 +103,16 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `\u{1F319} ${fact.heroName} wakes the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site is sacred to your realm's gods.`;
     case 'the ritual site has already answered a rite this turn':
       return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site has already answered a rite this turn — the old gods will hear no second rite here until the turn has passed.`;
+    case 'the rites are not open to a realm with no woken ritual site':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the old gods hear no rite from a realm with no woken ritual site sacred to them: wake one first.`;
+    case 'a hero cannot perform a rite at a ritual site not woken':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is not woken: no rite answers there yet.`;
+    case 'a hero cannot perform a rite at a ritual site sacred to a realm not his ally':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is sacred to a realm that is not your ally.`;
+    case 'a hero cannot perform a rite in a province no realm holds':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but no realm holds the land: the rite needs a province a realm holds.`;
+    case 'a company of another realm stands at the ritual site':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but another realm's companies stand there: the Wild Hunt is not called with them watching.`;
     case 'nothing wild answers the Wild Hunt':
       return `${fact.heroName} calls the Wild Hunt at the ${fact.siteName}, but nothing wild answers in ${fact.provinceName} — the rite needs a province where Creatures or Monsters still roam.`;
     case 'a hero cannot afford the Wild Hunt offerings':

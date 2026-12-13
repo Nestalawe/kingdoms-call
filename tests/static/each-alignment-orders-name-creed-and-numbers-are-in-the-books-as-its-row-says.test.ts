@@ -414,8 +414,9 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
 
 // The words of the turn's rule the Evil and Pagan texts state (the intro's Evil row too), and the words they said
 // before, which none may (R-136, question 46 (d) and (f)): an Evil hero's conquest doctrine (Terror's plunder and
-// Enslave's garrison and tax cut) went in B-09f, so no Evil text may promise it; the Wild Hunt binds two of a province's creatures, as
-// Veterans until the end of the following turn (its row's numbers, above).
+// Enslave's garrison and tax cut) went in B-09f, so no Evil text may promise it; the Wild Hunt binds two creatures of a wild province
+// (since B-09j, R-379: the site's own or one beside it), as Veterans until the end of the following turn (its row's
+// numbers, above).
 const THE_EVIL_BONUS_LINES = stringsOf(THE_REPORTS_SUMMARIES).filter((s) =>
   s.includes('<strong>Evil bonuses</strong>'),
 );
@@ -462,15 +463,15 @@ test.for([
     text: "the report's Pagan summary",
     seen: asAReaderSeesThePagesText(TEXTS.theReportsSummaries['Pagan'] ?? ''),
     says: [
-      "the Wild Hunt binds two of the province's creatures to your host as Veterans until the end of the following turn",
+      "the Wild Hunt binds two of the creatures of a wild province (the site's own, or one beside it you name) to your host as Veterans until the end of the following turn",
     ],
-    saidBefore: ["binds a province's creatures"],
+    saidBefore: ["binds a province's creatures", "binds two of the province's creatures"],
   },
   {
     text: "the join form's Pagan description",
     seen: THE_JOIN_FORMS_PAGAN.length === 1 ? asAReaderSeesThePagesText(THE_JOIN_FORMS_PAGAN[0] ?? '') : '',
-    says: ["the Wild Hunt binds two of that province's beasts"],
-    saidBefore: ["binds that province's beasts"],
+    says: ["the Wild Hunt binds two of the beasts of a wild province (the site's own, or one beside it)"],
+    saidBefore: ["binds that province's beasts", "binds two of that province's beasts"],
   },
 ] as const)('$text says what the turn does (R-136)', ({ text, seen, says, saidBefore }) => {
   expect(seen, `${text} is found once`).not.toBe('');

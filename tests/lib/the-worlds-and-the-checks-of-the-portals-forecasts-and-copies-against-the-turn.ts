@@ -4261,9 +4261,10 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
     p['race'] = race;
     p['armyTypes'] = [...types];
   }
-  // the standing stones a Pagan hero performs his rites at, in a province of beasts
+  // the ritual site a Pagan hero performs his rites at, woken for realm 0 (B-09j: the rites need it), in a province of
+  // beasts
   const stones = take();
-  stones['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true }];
+  stones['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true, sacredTo: 0 }];
   stones['armyTypes'] = ['Stone Giants'];
   const hunter = at(stones);
   let unitN = 0;
@@ -4383,12 +4384,14 @@ export function theCreedFieldsAgainstTheRowsAndTheTurn(c: Copies): ACreedFieldCo
       Object.entries(kingdom).filter(([k]) => k !== 'theTurnsAWildHuntServesBeyondThisOne'),
     );
     const theField = theReport === 'as built' ? pagan : { ...pagan, report: { ...pagan.report, kingdom: older } };
-    const option = theOptionsOf(field_(theField, hunter['id'], 'Perform Rite', 'Wild Hunt')).find(
-      (o) => o.value === 'Wild Hunt',
+    // (since B-09j an option for each wild province the hunt may bind from, the site's own first: "Wild Hunt:<id>")
+    const option = theOptionsOf(field_(theField, hunter['id'], 'Perform Rite', 'Wild Hunt')).find((o) =>
+      o.value.startsWith('Wild Hunt'),
     );
-    const said = /bind (\d+) (\S+) (.+) \((\d+)g — the price of one, no wages, serve until end of (.+?)\)$/.exec(
-      option?.words ?? '',
-    );
+    const said =
+      /bind (\d+) (\S+) (.+?) of [^(]+ \((\d+)g — the price of one, no wages, serve until end of (.+?)\)$/.exec(
+        option?.words ?? '',
+      );
     const [beasts, grade, type, price, until] = said?.slice(1) ?? [];
     const played = theTurnPlaysTheOrder(pagan.state, hunter['id'], 'Perform Rite', 'Wild Hunt');
     const bound = objects(objects(played.G['characters']).find((h) => h['id'] === hunter['id'])?.['armies']).filter(
@@ -5026,7 +5029,7 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
   );
   {
     const p = take('Stone Giants');
-    p['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true }];
+    p['features'] = [{ name: 'Staged Stones', index: 0, ritualSite: true, discovered: true, sacredTo: 0 }];
     stage('the Rite of the Wild Hunt', at(p), [{ action: 'Perform Rite', target: 'Wild Hunt' }], (G) => {
       realmZeroIn(G)['alignment'] = 'Pagan';
     });

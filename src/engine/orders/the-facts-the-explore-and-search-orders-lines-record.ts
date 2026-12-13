@@ -157,6 +157,18 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
     }
   | { kind: 'a hero wakes a ritual site'; heroName: string; siteName: string; provinceName: string; price: number }
   | { kind: 'nothing wild answers the Wild Hunt'; heroName: string; siteName: string; provinceName: string }
+  | {
+      // B-09j items 7 and 8 (R-376 to R-378): a rite at a woken ritual site refused
+      kind:
+        | 'the rites are not open to a realm with no woken ritual site'
+        | 'a hero cannot perform a rite at a ritual site not woken'
+        | 'a hero cannot perform a rite at a ritual site sacred to a realm not his ally'
+        | 'a hero cannot perform a rite in a province no realm holds'
+        | 'a company of another realm stands at the ritual site';
+      heroName: string;
+      siteName: string;
+      provinceName: string;
+    }
   | { kind: 'a hero cannot afford the Wild Hunt offerings'; heroName: string; price: number }
   | {
       kind: 'a hero performs the Rite of the Wild Hunt';
@@ -367,6 +379,11 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero cannot afford the Rite of Supplanting': "its event's",
   'a hero supplants a ritual site': "its event's",
   'nothing wild answers the Wild Hunt': "its event's",
+  'the rites are not open to a realm with no woken ritual site': "its event's",
+  'a hero cannot perform a rite at a ritual site not woken': "its event's",
+  'a hero cannot perform a rite at a ritual site sacred to a realm not his ally': "its event's",
+  'a hero cannot perform a rite in a province no realm holds': "its event's",
+  'a company of another realm stands at the ritual site': "its event's",
   'a hero cannot afford the Wild Hunt offerings': "its event's",
   'a hero performs the Rite of the Wild Hunt': "its event's",
   'a hero makes no Blood Offering': "its event's",

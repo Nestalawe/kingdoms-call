@@ -946,6 +946,21 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
       ] as const,
   ),
   ['perform-rite', { kind: 'a hero cannot afford the Rite of Supplanting', heroName: 'Odo', price: 5 }],
+  ...(
+    [
+      'the rites are not open to a realm with no woken ritual site',
+      'a hero cannot perform a rite at a ritual site not woken',
+      'a hero cannot perform a rite at a ritual site sacred to a realm not his ally',
+      'a hero cannot perform a rite in a province no realm holds',
+      'a company of another realm stands at the ritual site',
+    ] as const
+  ).map(
+    (kind) =>
+      [
+        'perform-rite',
+        { kind, heroName: 'Odo', siteName: 'Circle of the Old Gods', provinceName: 'the Grey Ring' },
+      ] as const,
+  ),
   ['swear-a-vow', { kind: 'a hero whose realm keeps no vows cannot swear one', heroName: 'Aldwyn' }],
   ['swear-a-vow', { kind: 'a Swear a Vow order names no vow', heroName: 'Aldwyn' }],
   ['swear-a-vow', { kind: 'a hero who has sworn a vow swears no other', heroName: 'Aldwyn', vow: 'mercy' }],

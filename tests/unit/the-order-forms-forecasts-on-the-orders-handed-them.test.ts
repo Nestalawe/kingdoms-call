@@ -320,7 +320,12 @@ describe('what a hero will lead and carry, and a garrison hold, on the orders ha
     const report = aReport();
     const staged = {
       ...report,
-      provinceOrderData: { 1: { ...report.provinceOrderData[1], wildHuntType: 'Stone Giants' } },
+      provinceOrderData: {
+        1: {
+          ...report.provinceOrderData[1],
+          wildHuntSources: [{ id: 1, name: 'the Grey Ring', type: 'Stone Giants', cost: 4 }],
+        },
+      },
     };
     const orders = ordersOf({
       1: [

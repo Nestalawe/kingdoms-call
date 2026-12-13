@@ -2,6 +2,9 @@ import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wil
 import {
   whyAHeroMayNotSupplantARitualSite,
   whyAHeroMayNotWakeARitualSite,
+  theRitesAreOpenToARealm,
+  theWildProvincesAWildHuntMayBindFrom,
+  whyAHeroMayNotPerformARiteAtARitualSite,
 } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theTrainedLevelOfASkill } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
@@ -17,7 +20,6 @@ import {
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
-  PRIMAL_ARMY_DEFS_P,
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
@@ -1060,19 +1062,42 @@ export function botRitePre(
   if (!site) return null;
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
   const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
-  const primal: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P;
-  const wild = theProvinceAsTheRealmSeesItNow(input, pi, P).armyTypes.find((t) => primal[t]); // its levies, as it sees them
-  if (wild) {
-    const cost = wildHuntPrice(wild);
-    if (L.budget >= cost) {
-      L.budget -= cost;
-      return {
-        action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
-        target: 'wild hunt',
-        extra: '',
-        desc: 'Perform Rite — the Wild Hunt',
-      };
-    }
+  // the Wild Hunt only at a ritual site it may use, as its view shows (B-09j, R-376 to R-378): its realm's rites open,
+  // the site woken for it or an ally, the province held, no company of another realm there; it binds from the site's
+  // own province if wild, else from a wild one beside it (R-379), the first it can pay for
+  const theOwner = botBelievedOwner(input, P);
+  const mayHuntHere =
+    whyAHeroMayNotPerformARiteAtARitualSite({
+      theRite: 'the Wild Hunt',
+      theRitesAreOpen: theRitesAreOpenToARealm(input.view().provinces, pi),
+      theSite: site,
+      hisRealm: pi,
+      isAnAlly: (other) => botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.allied,
+      isTheProvinceHeldByARealm: theOwner != null,
+      doesACompanyOfAnotherRealmStandThere: () => theOwner !== pi && !botProvUndefended(input, P),
+    }).refused === null;
+  const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
+    id: Q.id,
+    armyTypes: theProvinceAsTheRealmSeesItNow(input, pi, Q).armyTypes, // its levies, as it sees them
+  });
+  const theSources = mayHuntHere
+    ? theWildProvincesAWildHuntMayBindFrom(
+        levies(P),
+        [0, 1, 2, 3, 4, 5].map((i) => {
+          const N = botTheNeighbourOnTheMap(input, P, i);
+          return N ? levies(N) : null;
+        }),
+      )
+    : [];
+  const theSource = theSources.find((s) => L.budget >= wildHuntPrice(s.theBeast));
+  if (theSource) {
+    L.budget -= wildHuntPrice(theSource.theBeast);
+    return {
+      action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
+      target: `wild hunt:${String(theSource.id)}`,
+      extra: '',
+      desc: 'Perform Rite — the Wild Hunt',
+    };
   }
   if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering) {
     const idx = theUnitsWithGapsOf(c)

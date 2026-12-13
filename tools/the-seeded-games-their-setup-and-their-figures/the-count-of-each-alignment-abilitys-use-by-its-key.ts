@@ -778,6 +778,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the ritual site is already sacred to his realm',
       'a hero cannot supplant a ritual site sacred to an ally',
       'a hero cannot afford the Rite of Supplanting',
+      'the rites are not open to a realm with no woken ritual site',
+      'a hero cannot perform a rite at a ritual site not woken',
+      'a hero cannot perform a rite at a ritual site sacred to a realm not his ally',
+      'a hero cannot perform a rite in a province no realm holds',
+      'a company of another realm stands at the ritual site',
     ],
   },
   'swear-a-vow': {

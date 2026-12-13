@@ -3,7 +3,6 @@ import {
   KC_SKILLS as ABILITIES_P,
   KC_UNIT_CLASS,
   MONSTERS_P,
-  PRIMAL_ARMY_DEFS_P,
   SAGE_DISCOVERIES_P,
   THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH,
   TITLE_DEFS,
@@ -81,6 +80,8 @@ import {
 import {
   theFavourOfTheOldGods,
   theGoldARealmsWokenRitualSitesPayIt,
+  theRitesAreOpenToARealm,
+  theWildProvincesAWildHuntMayBindFrom,
 } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
@@ -1485,6 +1486,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               view.provinces.map((pv) => ({ owner: pv.seen.owned ? playerIndex : null, features: pv.features })),
               playerIndex,
             ),
+            // R-377: the rites of a woken site are open while one known to it is sacred to it
+            theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, playerIndex),
           }
         : {}),
       // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:
@@ -2376,7 +2379,6 @@ function availableHeroesByProvOf(view: PlayerView) {
 // provinceOrderData: per-province data needed for order dropdowns
 function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType<typeof availableHeroesByProvOf>) {
   const provinceOrderData: Record<number, unknown> = {};
-  const primalByAnyType: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P; // (read by any unit's type)
   // also expose provinces ADJACENT to owned/visited ones — the map already shows these neighbours
   // and their recruitable units, so a player may queue a conditional recruit that only fires if
   // they capture the province this turn. canRecruit stays false until owned.
@@ -2402,14 +2404,23 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         // exploredBy[playerIndex], never the legacy shared p.explored (that holds whichever player
         // explored the province most recently, so it leaks/misreports across realms).
         explored: Number(p.explored) || 0,
-        // Rite of the Wild Hunt: resolve the type the ENGINE will bind (first primal type in the
-        // province's pool) and its price — the cost of ONE beast — so the player's order form
-        // displays exactly what will be charged instead of re-deriving it and drifting.
-        wildHuntType: (p.armyTypes ?? []).find((t) => primalByAnyType[t]) ?? null,
-        wildHuntCost: (() => {
-          const t = (p.armyTypes ?? []).find((x) => primalByAnyType[x]);
-          return t ? wildHuntPrice(t) : null;
-        })(),
+        // Rite of the Wild Hunt (B-09j, R-379): the wild provinces a hunt at a ritual site here may bind from (its own,
+        // then those next to it, as the engine's rule lists them), each with the beast the ENGINE will bind and its
+        // price (the cost of ONE beast), so the order form shows exactly what will be charged. Only where a ritual site
+        // stands.
+        ...(p.features.some((f) => f.ritualSite)
+          ? {
+              wildHuntSources: theWildProvincesAWildHuntMayBindFrom(
+                p,
+                p.neighbours.map((id) => view.provinces[id]),
+              ).map((s) => ({
+                id: s.id,
+                name: view.provinces[s.id]?.name ?? '',
+                type: s.theBeast,
+                cost: wildHuntPrice(s.theBeast),
+              })),
+            }
+          : {}),
         // blighted land raises no living company, for anyone (B-09h, R-338): its mercenaries are hired as anywhere
         canRecruit: isOwned && !p.blighted,
         ...(p.blighted ? { blighted: true } : {}),

@@ -64,6 +64,8 @@ interface AUnitAsTheDruidCheckReadsIt {
   readonly type: string;
   readonly race?: string | null | undefined;
   readonly _isSkeletal?: boolean | undefined;
+  /** A beast the Wild Hunt binds: the last turn it serves (none: not bound). */
+  readonly _wildHuntUntilTurn?: number | null | undefined;
 }
 /** A feature's treasure as a save holds it: gold as a number (version 2's step mends a sea feature's older `{ gold }`). */
 type AFeaturesTreasure = number | null | undefined;
@@ -340,6 +342,9 @@ export function druIdPenaltyMult(
 ) {
   // Skeletal armies never suffer Druid penalties — they are already dead
   if (army._isSkeletal) return 1.0;
+  // A beast the Wild Hunt binds needs no Druid while the rite holds it (R-214); its commander's mastery still counts
+  // from its own need (R-239: the mastery reads druidLevelALeaderNeeds, which waives nothing for it)
+  if (army._wildHuntUntilTurn != null) return 1.0;
   // Neutral guard heroes natively command their province's armies — no Druid penalty (no commander at all throws
   // here, as it did on his race's read below)
   if (heroChar._isNeutralGuard) return 1.0;
