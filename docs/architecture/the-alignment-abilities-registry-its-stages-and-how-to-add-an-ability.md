@@ -23,8 +23,8 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   `income / 5` did (`income * 0.2` would drift by a gold).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
   discovery's name). The eleven alignment orders (`consecrate`, `broker`, `perform-rite`, `swear-a-vow`,
-  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`)
-  are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
+  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`,
+  `blight-the-land`) are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
   one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
   in the order of `ALIGNMENT_ORDER_KEYS` (one left out, or a row not given as an order, fails to compile), so the
