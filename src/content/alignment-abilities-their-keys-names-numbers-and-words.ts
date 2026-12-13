@@ -81,6 +81,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theBondForbidsHimToLeadCompanies?: true;
   /** Its bond lets no skill of the hero rise but those it raises, where it does (B-09b: the Vow of the Lore). */
   readonly theBondLetsNoOtherSkillRise?: true;
+  /** The quality of the graves it fills, where it fills some (B-09h: the barrow dead, R-336). */
+  readonly theQualityOfItsDead?: (typeof KC_QUALITY_TIERS)[number];
   /** Its realm's discoveries add nothing to its chance of zeal, where they add none (R-213: an Undead realm's). */
   readonly itsDiscoveriesAddNoZeal?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
@@ -558,6 +560,28 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a word',
         inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // the barrow dead (B-09h, R-336, R-337): at the new turn each barrow a realm of its alignment holds tops its graves up
+  // to the row's count (a humanoid province's, or a creature or monster one's), never taking any away, each new grave a
+  // company of the row's quality, of a kind drawn by lot from those its province recruits (garrisons and fleets left
+  // out); graves never rot in a barrow province, whoever holds it. Asked on plain values
+  // (src/engine/world/the-barrow-dead-graves-that-keep-and-fill-in-a-barrow.ts) at the new turn's graves step
+  'the-barrow-dead': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theQualityOfItsDead: 'Average',
+    theNumbers: {
+      theGravesOfAHumanoidBarrow: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'tops its graves up to {N} Average companies',
+      },
+      theGravesOfAWildBarrow: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'a creature or monster barrow to {N}',
       },
     },
   },

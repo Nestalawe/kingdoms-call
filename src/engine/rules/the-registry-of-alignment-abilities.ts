@@ -261,6 +261,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['undead-alignment-skill'],
     },
   },
+  // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage
+  'the-barrow-dead': {},
   'barrows-strengthen-the-necromancers': {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":

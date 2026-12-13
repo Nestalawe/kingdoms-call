@@ -286,8 +286,9 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts',
     'newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile',
     "P1-19ag, a realm's discoveries promote the capital's armies, heal the wounded, name an unseen captain, chart a province and keep the graves",
-    // the type of the Observatory's two lines and of a Divine hero's return (found, or not), `'explore'`
-    theExploreLines(4),
+    // the type of the Observatory's two lines, of a Divine hero's return (found, or not) and of the barrow dead's
+    // stirring (B-09h), `'explore'`
+    theExploreLines(5),
   ],
   [
     'src/engine/turn/phase-stages-start-intents-and-reactions-orders-in-two-tiers-and-end.ts',

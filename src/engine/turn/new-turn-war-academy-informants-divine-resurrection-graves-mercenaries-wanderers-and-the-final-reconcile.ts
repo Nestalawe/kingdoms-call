@@ -1,4 +1,8 @@
 import { kcRng } from '../rng.ts';
+import {
+  doTheGravesOfAProvinceRot,
+  theGravesOfTheBarrowsRefilled,
+} from '../world/the-barrow-dead-graves-that-keep-and-fill-in-a-barrow.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { nearestConsecratedProv, normaliseStrandedGuards } from '../heroes/fame-and-consecration.ts';
 import { liftConsecratedGround } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -53,7 +57,8 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 //      (sd39) charts in full one province the realm hasn't mapped;
 //   4. a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground the realm holds, spending
 //      it; with none, the grace is lost for good;
-//   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers);
+//   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers, nor in a barrow
+//      province); then each barrow an Undead realm holds tops its graves up (B-09h);
 //   6. each mercenary band may retire, or moves on to a province around it;
 //   7. the clean-up: the "driven from home" mark cleared, wanderers made whole, the save's repairs told (names, retired
 //      discoveries, graves of the living), each realm noting the graves it can see, the dead seen this turn forgotten;
@@ -307,12 +312,27 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // realm's too since B-09g).
   G.world.provinces.forEach((p) => {
     if (!p.battleGraves || p.battleGraves.length === 0) return;
+    // a barrow's graves never rot, whoever holds it (B-09h, R-337)
+    if (!doTheGravesOfAProvinceRot(p)) return;
     let decay = 0.1;
     // az08 Embalmers (the discoveries' registry's since plan P1-19ag: "turnEnd: a realm's discoveries keep the graves",
     // the lowest rate)
     if (p.owner != null) decay = theRateARealmsDiscoveriesLetTheGravesRotAt(G.players[p.owner], decay);
     p.battleGraves = p.battleGraves.filter(() => kcRng() > decay);
   });
+  // ... and each barrow an Undead realm holds tops its graves up (B-09h, R-336), told to its holder
+  for (const told of theGravesOfTheBarrowsRefilled(G.world.provinces, G.players, kcRng)) {
+    const p = G.world.provinces[told.provinceId];
+    if (!p) continue;
+    emit(turnContext, {
+      type: 'explore',
+      fact: { kind: 'the barrow dead stir', provinceName: p.name, theGravesAdded: told.theGravesAdded },
+      audience: { actor: told.realm, realms: [told.realm] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: p.id,
+    });
+  }
 
   // 7f. Mercenary army movement and retirement
   if (asItsGuardReadsIt(G.mercenaries) && G.mercenaries.length > 0) {

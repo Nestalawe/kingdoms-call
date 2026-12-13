@@ -246,7 +246,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (30) and not valued yet (19: the bots'
+  runner from the table), chosen by a pass of the plan (17), nothing to choose (31) and not valued yet (19: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor

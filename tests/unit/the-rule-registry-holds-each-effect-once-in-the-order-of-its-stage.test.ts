@@ -792,6 +792,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'casting-down-the-altars',
   // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share
   'the-beast-masters-of-an-evil-realm',
+  // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values
+  'the-barrow-dead',
   // P1-19ay1: the world, which world creation asks at no stage of a turn (the join form shares the last two)
   'a-divine-king-starts-with-white-magic',
   'a-druidic-king-starts-with-druid',

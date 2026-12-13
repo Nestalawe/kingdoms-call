@@ -121,6 +121,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
+  // B-09h, R-336, R-337: the new turn keeps and fills a barrow's graves; the bots raise them as any graves
+  'the-barrow-dead': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: 'the graves their necromancers raise, as their view shows them',
+  },
   // B-09h, R-335: the turn counts the barrows a realm holds in every hero's Necromancy (effStat, the cast's chance); the
   // bots' strategy pass reads it through effSkillOf, handed the barrows its view shows it holds
   'barrows-strengthen-the-necromancers': {

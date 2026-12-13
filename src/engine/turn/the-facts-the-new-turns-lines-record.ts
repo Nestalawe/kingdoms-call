@@ -110,6 +110,12 @@ export type TheFactOfANewTurnsLine =
       hp: number;
     }
   | {
+      /** B-09h, R-336: a barrow an Undead realm holds tops up its graves. */
+      kind: 'the barrow dead stir';
+      provinceName: string;
+      theGravesAdded: number;
+    }
+  | {
       kind: 'a mercenary band retires and disperses';
       /** The band's name, else its type, as the world holds it. */
       bandName: string;
@@ -154,6 +160,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   'the Arcane Observatory charts a province in full': "its event's",
   'a Divine hero does not return with no consecrated ground held': "its event's",
   'a Divine hero returns to life on the nearest consecrated ground': "its event's",
+  'the barrow dead stir': "its event's",
   'a mercenary band retires and disperses': "its event's",
   "the heroes' wandering tags are corrected": "its event's",
   'retired Sage discoveries are removed from the realms': "its event's",
