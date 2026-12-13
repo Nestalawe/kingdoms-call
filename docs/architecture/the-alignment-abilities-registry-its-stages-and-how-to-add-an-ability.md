@@ -150,8 +150,9 @@ diplomacy card, the forecasts' replay), with empty entries.
 The line "declares war without warning" chooses its words ("the dead keep no truce") by the Undead's row
 (`doesAnAlignmentDeclareWarWithoutWarningAsTheDead`, P1-19bb5).
 
-The capture of consecrated land (Undead 100%: R-045) stays in `fame-and-consecration.ts`; Evil's Casting down the
-altars (one company by lot) in `rules-on-plain-values/`. A unit case pins each rise.
+Taking consecrated land raises one company by lot for an Evil column (Casting down the altars) or an Undead one
+(Desecrate, R-349: never holy again). Lichdom (R-342, R-343) and the soul taken (R-344 to R-348) are read at a hero's
+death and the new turn. All three: `rules-on-plain-values/`, empty entries; a unit case pins each.
 
 **The world** (P1-19ay1): world creation asks its rows once, at no stage of a turn, through `rules-on-plain-values/`'s
 `the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts` (empty entries; the join
@@ -246,7 +247,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (18), nothing to choose (31) and not valued yet (19: the bots'
+  runner from the table), chosen by a pass of the plan (18), nothing to choose (35) and not valued yet (20: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
