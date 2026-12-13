@@ -11,7 +11,7 @@ import type { Province } from '../../schemas/saved-game-state.ts';
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
 // _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), which no battle spends: it lasts until the province changes
 // hands or a Vow of Mercy lifts it (B-09f, R-307, R-309); and Enslave (an older save's Evil conquest's, on the
-/// province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
+// province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
 // world.blightedProvIds), which nothing wipes (B-09h, R-340).
 // The fields stay where the save keeps them. This module writes state, so it is not in src/engine/rules/; the rows that
 // say how much each mark gives are the alignment abilities' (src/content/alignment-abilities-…).
@@ -64,7 +64,7 @@ export function keepOnlyTheConsecratedGroundARealmHolds(pl: ARealmAsConsecration
   pl.consecratedProvIds = kept;
 }
 
-/// ── DESECRATION ──
+// ── DESECRATION ──
 /** The world as desecration reads it: the provinces an Undead realm took while holy (B-09h, R-349), kept whoever
  *  holds them. */
 export interface AWorldAsTheDesecrationReadsIt {
@@ -80,7 +80,7 @@ export function layDesecration(world: AWorldAsTheDesecrationReadsIt, provId: num
   if (!theList.includes(provId)) theList.push(provId);
 }
 
-/// ── BLIGHT ──
+// ── BLIGHT ──
 /** The world as the blight reads it: the provinces blighted (B-09h, R-338), kept whoever holds them. */
 export interface AWorldAsTheBlightReadsIt {
   blightedProvIds?: number[] | undefined;

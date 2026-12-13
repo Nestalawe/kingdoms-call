@@ -39,7 +39,7 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 // Once the turn's five phases are played (no phase is current any more, and every later line is filed after them),
 // the turn settles what the seasons left, in this order:
 //   1. a stand-off struck in the last phase is flagged, so the saved map shows the province contested;
-///   2. the dead need a master: skeletal companies led by a character with no Necromancy, or left in a garrison, crumble
+//   2. the dead need a master: skeletal companies led by a character with no Necromancy, or left in a garrison, crumble
 //      (but in a barrow or blighted province an Undead realm holds: the standing dead, B-09h);
 //   3. graves underfoot: a necromancer who never moved senses the battlefield dead where he stands;
 //   4. neutral heroes may learn a skill; a consecrated province that has changed hands loses its blessing;
