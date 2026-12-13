@@ -70,8 +70,11 @@ describe("a computer realm's signature orders, rites and kit read its own land f
 
   test("a host uses a ritual site it hasn't found on land its view shows as its own", () => {
     const b = aBoardWithNoLandOfItsOwn(THE_ALIGNMENT_ORDERS['perform-rite'].alignment);
-    b.X['features'] = [{ tier: 'Weak', ritualSite: true, discoveredBy: [] }];
+    // (woken for realm 0: since B-09j the Rite of Blood needs a woken site sacred to it or an ally, R-376)
+    b.X['features'] = [{ tier: 'Weak', ritualSite: true, discoveredBy: [], sacredTo: 0 }];
     b.X['armyTypes'] = [];
+    // nor beside it (since B-09j the Wild Hunt may bind from a wild province next to the site, R-379)
+    for (const q of b.ring1) q['armyTypes'] = [];
     b.own(b.X, 0); // its own as the last turn ended
     const him = b.hero({ player: 0, at: b.X, troops: 6 }); // enough for a Blood Offering
     const G = keptThen(b);

@@ -596,6 +596,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/ground-of-the-old-gods-lifts-a-pagan-realm-defending-a-ritual-site-province-it-holds.test.ts` (unit): B-09j item 5, R-374: a Pagan realm defending a ritual-site province it holds fights at the higher of ×1.5 and Favour, in its place; elsewhere Favour alone; both battles, the bots
 - `tests/unit/blood-harvest-pays-2g-a-company-destroyed-and-may-raise-a-pagan-victors-own-company.test.ts` (unit): B-09j item 6, R-375: a Pagan victory pays 2g a company destroyed, and each an even chance one of the victor's own companies that can rise rises a tier; fixed dice
 - `tests/unit/the-wild-hunt-binds-at-a-usable-ritual-site-from-a-wild-province-beside-it.test.ts` (unit): B-09j item 7, R-376 to R-379, R-214, R-239: the Wild Hunt binds at a woken site of the realm or an ally, held, from a wild province by it; a refusal spends nothing; bound beasts need no Druid
+- `tests/unit/the-rite-of-blood-is-made-only-at-a-usable-ritual-site.test.ts` (unit): B-09j item 8, R-376 to R-378: the Rite of Blood (the Blood Offering) is made only at a woken site of the realm or an ally, in a held province, while its rites are open; a refusal changes nothing; its line names it
 
 ## Access layer (level db, `npm run test:db`)
 

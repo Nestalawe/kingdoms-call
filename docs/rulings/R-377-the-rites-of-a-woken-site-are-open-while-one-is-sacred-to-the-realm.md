@@ -3,7 +3,7 @@
 - **Decided:** 2026-12-14, a maintainer
 - **Status:** Confirmed
 - **Source:** Question 331 (B-09j's plan, 14 December 2026): do the rites stay open if a Pagan realm loses its woken sites? Answer: they are open while at least one woken site is sacred to the realm, held or not; a realm supplanted out of its last must wake or supplant another first.
-- **Enforced by:** [`the-wild-hunt-binds-at-a-usable-ritual-site-from-a-wild-province-beside-it`](../../tests/unit/the-wild-hunt-binds-at-a-usable-ritual-site-from-a-wild-province-beside-it.test.ts)
+- **Enforced by:** [`the-wild-hunt-binds-at-a-usable-ritual-site-from-a-wild-province-beside-it`](../../tests/unit/the-wild-hunt-binds-at-a-usable-ritual-site-from-a-wild-province-beside-it.test.ts), [`the-rite-of-blood-is-made-only-at-a-usable-ritual-site`](../../tests/unit/the-rite-of-blood-is-made-only-at-a-usable-ritual-site.test.ts)
 
 The Wild Hunt, the Rite of Blood and the Rite of the Ley are open to a Pagan realm only while at least one woken
 ritual site is sacred to its gods, wherever it is and whoever holds its province. While none is, these rites are

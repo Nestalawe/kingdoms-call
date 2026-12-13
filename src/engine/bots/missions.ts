@@ -1065,10 +1065,10 @@ export function botRitePre(
   // the Wild Hunt only at a ritual site it may use, as its view shows (B-09j, R-376 to R-378): its realm's rites open,
   // the site woken for it or an ally, the province held, no company of another realm there; it binds from the site's
   // own province if wild, else from a wild one beside it (R-379), the first it can pay for
-  const theOwner = botBelievedOwner(input, P);
-  const mayHuntHere =
+  const theOwner = itsOwn ? pi : botBelievedOwner(input, P); // its own as its view shows it, else as it believes
+  const mayPerform = (theRite: 'the Wild Hunt' | 'the Rite of Blood') =>
     whyAHeroMayNotPerformARiteAtARitualSite({
-      theRite: 'the Wild Hunt',
+      theRite,
       theRitesAreOpen: theRitesAreOpenToARealm(input.view().provinces, pi),
       theSite: site,
       hisRealm: pi,
@@ -1076,6 +1076,7 @@ export function botRitePre(
       isTheProvinceHeldByARealm: theOwner != null,
       doesACompanyOfAnotherRealmStandThere: () => theOwner !== pi && !botProvUndefended(input, P),
     }).refused === null;
+  const mayHuntHere = mayPerform('the Wild Hunt');
   const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
     id: Q.id,
     armyTypes: theProvinceAsTheRealmSeesItNow(input, pi, Q).armyTypes, // its levies, as it sees them
@@ -1099,7 +1100,8 @@ export function botRitePre(
       desc: 'Perform Rite — the Wild Hunt',
     };
   }
-  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering) {
+  // the Rite of Blood at a usable site too (B-09j, R-376 to R-378)
+  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering && mayPerform('the Rite of Blood')) {
     const idx = theUnitsWithGapsOf(c)
       .map((a, i) => ({ a, i }))
       .filter((x): x is { a: Army; i: number } => Boolean(x.a && army.includes(x.a)))
@@ -1112,7 +1114,7 @@ export function botRitePre(
       action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
       target: 'blood offering',
       extra: `S:${S.join(',')}|E:${E.join(',')}`,
-      desc: 'Perform Rite — a Blood Offering',
+      desc: 'Perform Rite — the Rite of Blood',
     };
   }
   return null;

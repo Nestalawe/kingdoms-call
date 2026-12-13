@@ -421,11 +421,14 @@ export function resolvePerformRiteOrder(
     resolveUnitGainInProvince(turnContext, c, prov, ph);
     return;
   }
-  // ── Blood Offering (default) ── The player names units to SACRIFICE and an EQUAL number of
+  // ── Blood Offering (default; "the Rite of Blood" in what players read) ── At a usable woken ritual site (B-09j,
+  // R-376 to R-378; another realm's company there doesn't stop it). The player names units to SACRIFICE and an EQUAL
+  // number of
   // units to EMPOWER; each empowered unit gains TWO experience tiers (capped at Elite). Some
   // units are given up to make others stronger. Encoded in the order's `extra` as
   // "S:i,j|E:a,b" — indices into the character's army. Borrowed/temporary/skeletal units can
   // be neither offered nor raised.
+  if (isTheRiteRefusedAtTheRitualSite(turnContext, c, prov, _riteSite, 'the Rite of Blood')) return;
   const _tiers = QUALITY_TIERS.slice();
   const _army: ACompanyAsTheBloodOfferingReadsIt[] = asItsGuardReadsIt(c.armies) ?? [];
   // a company the offering names, by an index the rite may take (so there is one); for none, a TypeError

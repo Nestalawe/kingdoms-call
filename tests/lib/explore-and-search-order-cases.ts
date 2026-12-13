@@ -317,7 +317,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
       return {
         got: {
           qualities: qualities(char(o, h)),
-          offered: says(o, 'makes a Blood Offering at the Circle of Test Stones'),
+          offered: says(o, 'performs the Rite of Blood at the Circle of Test Stones'),
         },
         want: { qualities: ['Crack', 'Average'], offered: true },
       };
@@ -386,7 +386,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
     check(o, { hero: h }) {
       return {
-        got: { left: unitNames(char(o, h)), refused: says(o, 'makes no Blood Offering') },
+        got: { left: unitNames(char(o, h)), refused: says(o, 'performs no Rite of Blood') },
         want: { left: ['Men-at-Arms c0', 'Bound'], refused: true },
       };
     },

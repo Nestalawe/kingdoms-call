@@ -120,9 +120,9 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero performs the Rite of the Wild Hunt':
       return `\u{1F525} ${fact.heroName} performs the Rite of the Wild Hunt at the ${fact.siteName} (${String(fact.price)}g — the price of a single beast, whatever number answer). The old gods answer: ${fact.beasts.map((b) => `${b.unitName} (${b.type})`).join(' and ')} come down from the wilds to serve as veterans — they draw no wages, and hold until the end of next turn, when the binding fails.`;
     case 'a hero makes no Blood Offering':
-      return `${fact.heroName} makes no Blood Offering — name units to sacrifice and an equal number to empower (needs at least two of its own units).`;
+      return `${fact.heroName} performs no Rite of Blood — name units to sacrifice and an equal number to empower (needs at least two of its own units).`;
     case 'a hero makes a Blood Offering':
-      return `\u{1FA78} ${fact.heroName} makes a Blood Offering at the ${fact.siteName} — ${fact.offered.join(', ')} (${String(fact.count)} unit${fact.count !== 1 ? 's' : ''}) are given to the old gods, and their strength passes to ${fact.empowered.map((a) => `${a.name} (rise to ${a.quality})`).join(', ')}.`;
+      return `\u{1FA78} ${fact.heroName} performs the Rite of Blood at the ${fact.siteName} — ${fact.offered.join(', ')} (${String(fact.count)} unit${fact.count !== 1 ? 's' : ''}) are given to the old gods, and their strength passes to ${fact.empowered.map((a) => `${a.name} (rise to ${a.quality})`).join(', ')}.`;
     case 'a hero asks after the lairs of a province but none is known':
       return `${fact.heroName} asks after the lairs of ${fact.provinceName}, but no one has anything to tell — there is no known lair here to ask about.`;
     case 'a hero spends the season hunting rumours of lairs':

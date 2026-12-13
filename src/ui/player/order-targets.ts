@@ -1601,7 +1601,9 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         (report.diplomacy?.known ?? []).some((x) => x.index === k && x.relation === 'allied');
       const isTheSiteUsable =
         site.sacredTo != null && (site.sacredTo === report.playerIndex || isAnAlly(site.sacredTo));
-      const theHuntSources = report.kingdom?.theRitesAreOpen && isTheSiteUsable ? (pd?.wildHuntSources ?? []) : [];
+      // the Wild Hunt and the Rite of Blood: only while the realm's rites are open, at a site woken for it or an ally
+      const theRitesAreUsableHere = !!report.kingdom?.theRitesAreOpen && isTheSiteUsable;
+      const theHuntSources = theRitesAreUsableHere ? (pd?.wildHuntSources ?? []) : [];
       const theSavedRite = inWords(itOrElse(target, ''));
       const theHuntChosen = /^wild/i.test(theSavedRite)
         ? theWildHuntSourceAnOrderBindsFrom(theHuntSources, theSavedRite)
@@ -1669,15 +1671,17 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theirs = site.sacredTo;
       const canSupplant = !!pd?.isOwned && theirs != null && theirs !== report.playerIndex && !isAnAlly(theirs);
       const theSupplantingPrice = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value; // its row's
+      if (!canSupplant && !canWake && !theRitesAreUsableHere)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${report.kingdom?.theRitesAreOpen ? `The ${site.name ?? 'ritual site'} is not woken for your realm or an ally: no rite here` : 'Your rites open once a woken ritual site is sacred to your realm'}" disabled>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="updateBloodOffering(${kcArg(String(c.id))},${kcArg(ph)})">
         ${canSupplant ? kcHtml`<option value="Supplanting" ${target === 'Supplanting' ? 'selected' : ''}>\u{1F319} Rite of Supplanting — take the ritual site from ${site.sacredToRealmName ?? ''}'s gods, sacred to your realm from now on (${String(theSupplantingPrice)}g)</option>` : ''}
         ${canWake ? kcHtml`<option value="Awakening" ${target === 'Awakening' ? 'selected' : ''}>\u{1F319} Rite of Awakening — wake the ritual site, sacred to your realm from now on (${String(theWakingPrice)}g)</option>` : ''}
         ${theHuntSources.map((s) => kcHtml`<option value="Wild Hunt:${String(s.id)}" ${s === theHuntChosen ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${s.type} of ${s.name ?? ''} (${String(s.cost)}g — the price of one, no wages, serve until end of ${huntUntil})</option>`)}
-        <option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Blood Offering — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>
+        ${theRitesAreUsableHere ? kcHtml`<option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Rite of Blood — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>` : ''}
       </select>
       <input id="po-extra-${c.id}-${ph}" type="hidden" value="${itOrElse(extra, '')}">
-      <div id="bo-block-${c.id}-${ph}" style="margin-top:5px;border:1px solid var(--parchment-dark);border-radius:3px;padding:6px;background:#fdf5e0">
-        <div style="font-size:.7rem;font-weight:600;color:#7a4a00;margin-bottom:3px">Blood Offering — mark units to Sacrifice, and an equal number to Empower (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} quality tiers each, max Elite):</div>
+      <div id="bo-block-${c.id}-${ph}" style="${theRitesAreUsableHere ? '' : 'display:none;'}margin-top:5px;border:1px solid var(--parchment-dark);border-radius:3px;padding:6px;background:#fdf5e0">
+        <div style="font-size:.7rem;font-weight:600;color:#7a4a00;margin-bottom:3px">Rite of Blood — mark units to Sacrifice, and an equal number to Empower (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} quality tiers each, max Elite):</div>
         ${_boRows}
         ${_boArmy.some((a, i) => _boLocked(i)) ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin-top:2px">Bound beasts, summoned or charmed companies and risen dead can be neither sacrificed nor empowered.</div>` : ''}
         <div id="bo-hint-${c.id}-${ph}" style="font-size:.7rem;color:${_boHint.colour};margin-top:3px">${_boHint.words}</div>
