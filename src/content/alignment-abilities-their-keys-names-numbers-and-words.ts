@@ -905,6 +905,24 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Druidic',
     theNumbers: {},
   },
+  // a Druidic realm's Healers' fees (B-09i item 8): each Early Winter, each hero of the realm in a humanoid province
+  // (neither the wild's nor the sea), whoever holds it, earns it his Druid as it counts (R-356) over the row's levels,
+  // rounded up; none in a consecrated province, one under any Terror, or a blighted one. Asked on plain values
+  // (theHealersFeeAHeroEarns) by Early Winter and the report
+  'healers-fees': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theDruidLevelsOfAGoldPiece: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '1g for each {N} levels of his Druid, rounded up',
+        inTheIntrosTable: '1g a turn for each {N} Druid levels',
+        inTheReportsSummary: '1g for each {N} levels of his Druid, rounded up',
+        inTheJoinForm: '1g a turn for each {N} Druid levels',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

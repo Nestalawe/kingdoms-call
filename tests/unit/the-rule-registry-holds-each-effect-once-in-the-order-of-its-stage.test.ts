@@ -804,6 +804,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'beast-friend',
   // B-09i item 7 (R-358): The Wood Provides, read by the wages on plain values
   'the-wood-provides',
+  // B-09i item 8: Healers' fees, read by Early Winter on plain values
+  'healers-fees',
   // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
   // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values

@@ -18,13 +18,15 @@ import { neutralTradeGold } from '../grand-design.ts';
 import {
   isBlighted,
   isConsecrated,
+  provinceConsecrated,
+  terrorLingersOnAProvince,
   theEnslavedProvinceStillPaysLess,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems } from '../items/equipment.ts';
 import { GARRISON_DRILL_LEVEL, UNIT_DRILL_BASE, humanXPMult } from '../units/drill-and-spoils.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
-import { perkTier, theDruidMasteryTierOf } from '../titles/perks.ts';
+import { perkTier, theDruidMasteryTierOf, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import { noteServedRealm } from '../heroes/charms-and-neutrals.ts';
 import {
   capItemTaxGold,
@@ -89,6 +91,7 @@ import {
   theTributeAHolderPays,
   theTributeOfFearARealmTakes,
 } from '../rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
+import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { theGraveGoodsARealmTakes } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { TurnContext } from './context.ts';
 import type { AGarrisonCompanyDrilledAGrade, ATitlesPerkOfGold } from './the-facts-early-winters-lines-record.ts';
@@ -422,6 +425,34 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
+  });
+  // B-09i item 8: Healers' fees, beside Grave Goods: each hero of a Druidic realm in a humanoid province, whoever holds
+  // it, earns his realm half his Druid as it counts, rounded up; none where the ground is consecrated, under Terror or
+  // blighted
+  G.players.forEach((p) => {
+    if (p._eliminated) return;
+    (G.characters ?? [])
+      .filter((c) => c.player === p.id && c.alive)
+      .forEach((c) => {
+        const prov = provincesOrNone()[c.location];
+        if (!prov) return;
+        const theFee = theHealersFeeAHeroEarns(p.alignment, theTrainedLevelAMasteryReads(c, 'druid'), {
+          terrain: prov.terrain,
+          race: prov.race,
+          isItConsecrated: provinceConsecrated(G, prov),
+          isItUnderTerror: terrorLingersOnAProvince(prov),
+          isItBlighted: isBlighted(G.world, prov.id),
+        });
+        if (theFee <= 0) return;
+        p.gold = (p.gold || 0) + theFee;
+        emit(turnContext, {
+          type: 'system',
+          fact: { kind: "a hero's healing earns a fee", heroName: c.name, provinceName: prov.name, gold: theFee },
+          audience: { actor: p.id, realms: [p.id] },
+          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        });
+      });
   });
   emit(turnContext, {
     type: 'system',

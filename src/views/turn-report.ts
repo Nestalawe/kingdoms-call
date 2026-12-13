@@ -73,7 +73,9 @@ import {
   itemAcquiredThisTurn,
   perkTier,
   theDruidMasteryTierOf,
+  theTrainedLevelAMasteryReads,
 } from '../engine/titles/perks.ts';
+import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { MINOR_TITLES } from '../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
@@ -1252,7 +1254,29 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         view.provinces.map((pv) => ({ id: pv.id, owner: pv.seen.owned ? playerIndex : null })),
         (id) => !!view.provinces[id]?.blighted,
       ).theGold;
+  // B-09i item 8, the collector's mirror: next turn's Healers' fees, a fee for each hero of the realm in a humanoid
+  // province, as its view shows the province's marks (where it stands now)
+  const healersFeesG = player._eliminated
+    ? 0
+    : view.ownHeroes
+        .filter((c) => c.player === playerIndex && c.alive)
+        .reduce((theFees, c) => {
+          const pv = view.provinces[c.location];
+          return (
+            theFees +
+            (pv
+              ? theHealersFeeAHeroEarns(player.alignment, theTrainedLevelAMasteryReads(c, 'druid'), {
+                  terrain: pv.terrain,
+                  race: pv.race,
+                  isItConsecrated: !!pv.consecrated,
+                  isItUnderTerror: !!pv.terror?._terrorStacks,
+                  isItBlighted: !!pv.blighted,
+                })
+              : 0)
+          );
+        }, 0);
   const taxIncome =
+    healersFeesG +
     giftsOfFriendshipG +
     tributeOfFearG +
     graveGoodsG +
@@ -1404,6 +1428,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       giftsOfFriendshipG,
       tributeOfFearG,
       graveGoodsG,
+      healersFeesG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,
