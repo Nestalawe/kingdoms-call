@@ -154,6 +154,8 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly explored?: number | null | undefined;
   readonly owner?: number | null | undefined;
   readonly canRecruit?: unknown;
+  /** Blighted for good (B-09h, R-338): it raises no living company; none where it isn't. */
+  readonly blighted?: unknown;
   readonly armyTypes?:
     | readonly ({
         readonly type: string;
@@ -1725,7 +1727,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // pre-planned move-in — the GM engine re-checks that you actually control the province
       // (prov.owner===player) when the order resolves; if you don't, the recruit is simply skipped.
       // A ⚑ notice makes the conditional nature clear.
-      const conditionalRecruit = !!(pd && !pd.canRecruit && (pd.armyTypes ?? []).length > 0 && loc);
+      // (blighted land raises no living company, for anyone, held or taken: B-09h, R-338)
+      const conditionalRecruit = !!(pd && !pd.canRecruit && !pd.blighted && (pd.armyTypes ?? []).length > 0 && loc);
       // Mercenary bands answer to gold, not to borders: they can be hired in ANY province this
       // character occupies, owned or not, and are never subject to the native per-turn recruit cap.
       // They are therefore listed independently of every gate below.
@@ -1768,6 +1771,15 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${inner}
         <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
       </div>`;
+      if (pd?.blighted) {
+        // blighted land raises no living company (B-09h, R-338), as the turn refuses it; its mercenaries are hired
+        const theName = String(thereOrTheTypeError(loc, "'name'").name);
+        if (mercRows.length)
+          return mercWrap(
+            kcHtml`<div style="font-size:.68rem;color:#6a3030;margin-bottom:4px;line-height:1.35">${theName} is blighted: no living companies are raised there, but mercenaries can be hired.</div>${mercRows}`,
+          );
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theName} is blighted — no living companies are raised there" disabled>`;
+      }
       if (!pd || (!pd.canRecruit && !conditionalRecruit)) {
         // No native recruitment here — but if mercenaries are roaming the province, offer those.
         if (mercRows.length)

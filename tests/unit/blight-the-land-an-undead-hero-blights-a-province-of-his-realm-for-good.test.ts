@@ -135,6 +135,52 @@ describe('blighted land raises no living companies (R-338), and is never made ho
       "Captain Vesk cannot raise living companies in Varn's Ford: the land is blighted.",
     );
   });
+  test("the report's order data offers no living company in blighted Varn's Ford, and the computer realm raises none there, as the turn (mercenaries aside)", async () => {
+    const { b, vesk, grimholt, varnsFord } = stage();
+    // Grimholt's capital, so its computer realm wants a garrison there too; the mark is laid on the world itself (the order
+    // refuses a capital, but the turn refuses a living company on any blighted land)
+    grimholt['homeProvinceId'] = varnsFord.id;
+    varnsFord['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows', 'Human Garrison'];
+    const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+    const { buildTurnReport } = await import('../../src/views/turn-report.ts');
+    const { botFieldRecruitTokensCore, botGarrisonOrder } = await import('../../src/engine/bots/strategy.ts');
+    const { theInputAComputerRealmPlansFrom } =
+      await import('../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts');
+    const whatEachOffers = () => {
+      const report = buildTurnReport(playerView(b.G as never, 0)) as {
+        provinceOrderData?: Record<number, { canRecruit?: unknown; blighted?: unknown }>;
+      };
+      const pd = report.provinceOrderData?.[varnsFord.id];
+      const aLedger = () => ({
+        budget: 50,
+        upkeep: 0,
+        upkeepCap: 40,
+        income: 0,
+        warFooting: false,
+        recruitedByProv: {},
+      });
+      const input = theInputAComputerRealmPlansFrom(b.G as never, 0);
+      return {
+        theReportsCanRecruit: pd?.canRecruit,
+        theReportsBlighted: pd?.blighted ?? false,
+        theBotsFieldRecruits: botFieldRecruitTokensCore(input, vesk as never, varnsFord, aLedger()).length > 0,
+        theBotsGarrison: botGarrisonOrder(input, varnsFord, aLedger()) !== null,
+      };
+    };
+    expect(whatEachOffers()).toEqual({
+      theReportsCanRecruit: true,
+      theReportsBlighted: false,
+      theBotsFieldRecruits: true,
+      theBotsGarrison: true,
+    });
+    Object.assign(b.G.world, { blightedProvIds: [varnsFord.id] });
+    expect(whatEachOffers()).toEqual({
+      theReportsCanRecruit: false,
+      theReportsBlighted: true,
+      theBotsFieldRecruits: false,
+      theBotsGarrison: false,
+    });
+  });
   test('the Consecrate checks refuse a blighted province, before its other checks', () => {
     const facts = {
       theProvinceId: 7,

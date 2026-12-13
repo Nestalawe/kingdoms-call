@@ -662,6 +662,11 @@ export function botGarrisonTarget(
     ? theRecruiting.theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear
     : 0;
 }
+/** Whether a living company is raised in a province, as the computer realm's view shows it: never on blighted land
+ *  (B-09h, R-338), as the Recruit Armies order refuses it. */
+function whetherALivingCompanyIsRaisedThereAsItsViewShows(input: TheInputAComputerRealmPlansFrom, id: number) {
+  return !input.view().provinces[id]?.blighted;
+}
 /** The garrison type among the levies a province raises (its `armyTypes`, as the realm's view gives them), or null. */
 export function botGarrisonType(prov: { readonly armyTypes?: readonly string[] | null | undefined }) {
   return ((asItsGuardReadsIt(prov.armyTypes) ?? []).find((x) => /garrison/i.test(x)) ?? '') || null;
@@ -671,6 +676,8 @@ export function botGarrisonOrder(
   prov: AProvinceTheBotsNameByItsId,
   L: ABotRealmsLedger,
 ) {
+  // blighted land raises no living company, as the turn refuses it (B-09h, R-338)
+  if (!whetherALivingCompanyIsRaisedThereAsItsViewShows(input, prov.id)) return null;
   // its garrison, levies and name as its view lists them (B-17cg)
   const tgt = botGarrisonTarget(input, prov),
     have = botTheCompaniesGarrisonedAsItsViewListsThem(input, prov);
@@ -778,6 +785,8 @@ export function botFieldRecruitTokensCore(
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, provNamed)) return [];
   const prov = theProvinceAsTheMusterReadsIt(input, provNamed);
   if (!prov) return [];
+  // blighted land raises no living company, as the turn refuses it (B-09h, R-338)
+  if (!whetherALivingCompanyIsRaisedThereAsItsViewShows(input, prov.id)) return [];
   const theWealthHere = theProvinceAsTheRealmSeesItNow(input, input.seat, prov).tax;
   const done = L.recruitedByProv[prov.id] ?? {};
   L.recruitedByProv[prov.id] = done;

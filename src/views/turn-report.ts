@@ -2333,7 +2333,9 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           const t = (p.armyTypes ?? []).find((x) => primalByAnyType[x]);
           return t ? wildHuntPrice(t) : null;
         })(),
-        canRecruit: isOwned,
+        // blighted land raises no living company, for anyone (B-09h, R-338): its mercenaries are hired as anywhere
+        canRecruit: isOwned && !p.blighted,
+        ...(p.blighted ? { blighted: true } : {}),
         // Primal sea beasts are only offered where they can actually be summoned: at sea.
         armyTypes: (p.armyTypes ?? [])
           .filter((at) => !(PRIMAL_SEA_NAMES.has(at) && p.terrain !== 'sea'))

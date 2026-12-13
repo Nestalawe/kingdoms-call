@@ -506,6 +506,32 @@ describe('order-targets.ts: the target field', () => {
     expect(words(m)).toContain('Pikes (Veteran Pikes, 4g)');
     expect(String(m)).toContain('value="merc:3"');
   });
+  test('the Recruit field offers no living company on blighted land, as the turn refuses it; its mercenaries still (B-09h, R-338)', () => {
+    stage('');
+    // Ashmere, held and blighted, as the report's order data gives it: no recruit there, the kinds it raises still listed
+    const blightedAshmere = {
+      canRecruit: false,
+      blighted: true,
+      name: 'Ashmere',
+      armyTypes: [{ type: 'Militia', maxPerTurn: 2 }],
+    };
+    g['currentReport'] = { characters: [hero()], provinceOrderData: { 7: blightedAshmere } };
+    const f = field({}, 'Recruit Armies');
+    expect([placeholderOf(f), String(f).includes('Militia|1')]).toEqual([
+      'Ashmere is blighted — no living companies are raised there',
+      false,
+    ]);
+    g['currentReport'] = {
+      characters: [hero()],
+      provinceOrderData: { 7: blightedAshmere },
+      mercIntel: [{ id: 3, type: 'Pikes', quality: 'Veteran', unitName: '', locationId: 7, cost: 4 }],
+    };
+    const m = field({}, 'Recruit Armies');
+    expect([String(m).includes('value="merc:3"'), String(m).includes('Militia|1')]).toEqual([true, false]);
+    expect(words(m)).toContain(
+      'Ashmere is blighted: no living companies are raised there, but mercenaries can be hired.',
+    );
+  });
   test("the Recruit field gives each unit's move in the realm beside its price, a flyer's by air and a fleet's by sea (R-245)", () => {
     stage('');
     g['currentReport'] = {
