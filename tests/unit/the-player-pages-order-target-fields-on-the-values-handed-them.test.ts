@@ -300,6 +300,33 @@ describe('order-targets.ts: the target field', () => {
     g['currentReport'] = report(besideTheCapital, { homeProvinceId: 8, gold: 4 });
     expect(say()).toContain('The treasury holds 4g; a consecration costs 5g');
   });
+  test("the Blight the Land field refuses any realm's founding capital, as the turn does: one his realm took too (B-09h, R-338)", () => {
+    stage('');
+    // Ser Vell's Undead realm holds Ashmere (7): its own, or the capital another realm founded, which it took
+    const say = (ashmere: Record<string, unknown>) => {
+      g['currentReport'] = {
+        characters: [hero()],
+        kingdom: { alignment: 'Undead', gold: 20 },
+        worldMeta: {
+          cols: 20,
+          rows: 10,
+          provinces: [
+            { id: 7, row: 0, col: 7, terrain: 'plains', name: 'Ashmere', tier: 'owned', race: 'Human', ...ashmere },
+          ],
+        },
+      };
+      return placeholderOf(field({}, 'Blight the Land'));
+    };
+    expect([
+      say({}),
+      say({ isHomeCapitalOfOwner: true, isAFoundingCapital: true }),
+      say({ isHomeCapitalOfOwner: false, isAFoundingCapital: true }),
+    ]).toEqual([
+      'Blights Ashmere for good, for 3g.',
+      '⚠ Ashmere is a capital, and a capital is never blighted.',
+      '⚠ Ashmere is a capital, and a capital is never blighted.',
+    ]);
+  });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
     stage('');
     g['currentReport'] = {

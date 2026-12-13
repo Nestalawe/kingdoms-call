@@ -1015,7 +1015,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theAnswer = curP
         ? whyAHeroMayNotBlightAProvince({
             itIsHisRealms: curP.tier === 'owned',
-            isItACapital: () => !!curP.isHomeCapitalOfOwner,
+            isItACapital: () => !!curP.isAFoundingCapital,
             theRaceOfItsFolk: () => curP.race,
             isItBlightedAlready: () => !!curP.blighted,
             theTreasury: () => report.kingdom?.gold ?? Infinity,

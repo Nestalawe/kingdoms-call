@@ -680,7 +680,7 @@ function theBlightABotsHeroGives(
       !theClaimed.includes(id) &&
       whyAHeroMayNotBlightAProvince({
         itIsHisRealms: view.sight.owned.has(id),
-        isItACapital: () => !!v.isHomeCapitalOfOwner,
+        isItACapital: () => !!v.isAFoundingCapital,
         theRaceOfItsFolk: () => (typeof v.race === 'string' ? v.race : null),
         isItBlightedAlready: () => !!v.blighted,
         theTreasury: () => L.budget - L.upkeep,

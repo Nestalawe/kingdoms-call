@@ -53,6 +53,8 @@ interface AProvinceTheMapDraws extends AProvinceThePopupReads {
   readonly battleUnresolved?: unknown;
   readonly hadCombat?: unknown;
   readonly isHomeCapitalOfOwner?: unknown;
+  /** The capital a realm founded, any realm's, whoever holds it now (B-09h, R-338): its own provinces. */
+  readonly isAFoundingCapital?: unknown;
   readonly ownArmyHere?: unknown;
   readonly seenTurn?: number | null | undefined;
   readonly armyTypes?: readonly string[] | null | undefined;

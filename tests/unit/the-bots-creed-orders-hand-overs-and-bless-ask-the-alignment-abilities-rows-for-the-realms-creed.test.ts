@@ -187,12 +187,16 @@ describe("botSignaturePre: an Undead realm's hero blights the province he stands
    *  order, and the budget left. */
   const theOrderOf = (
     creed: string,
-    { tax = 5, budget = 50, upkeep = 0, home = false, blighted = false, wild = false } = {},
+    { tax = 5, budget = 50, upkeep = 0, home = false, anothersHome = false, blighted = false, wild = false } = {},
   ) => {
     const { G, king, ashford } = aKingdom(creed);
     Object.assign(king, { isKing: false, name: 'Captain Vesk' });
     Object.assign(ashford, { tax, ...(wild ? { race: 'Primal:Wolf' } : {}) });
     if (home) Object.assign(G.players[0] ?? {}, { homeProvinceId: ashford.id });
+    // Ashford the founding capital of another realm, Eastmarch, that his realm has taken: any realm's capital is never
+    // blighted, as the turn checks (R-338)
+    if (anothersHome)
+      Object.assign(G.players, { 1: { name: 'Eastmarch', alignment: 'Good', homeProvinceId: ashford.id } });
     if (blighted) Object.assign(G.world, { blightedProvIds: [ashford.id] });
     const L = { ...aLedger(), budget, upkeep };
     const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id], L);
@@ -202,14 +206,15 @@ describe("botSignaturePre: an Undead realm's hero blights the province he stands
     expect(theOrderOf('Undead', { tax: 2 })).toBe('blight_land 47');
     expect(CREEDS.filter((creed) => theOrderOf(creed).startsWith('blight_land'))).toEqual(['Undead']);
   });
-  test("none: a province of his realm of lower tax, the capital, blighted already, the wild's land, or the wages unmet", () => {
+  test("none: a province of his realm of lower tax, the capital, another realm's capital it holds, blighted already, the wild's land, or the wages unmet", () => {
     expect([
       theOrderOf('Undead', { tax: 6 }),
       theOrderOf('Undead', { home: true }),
+      theOrderOf('Undead', { anothersHome: true }),
       theOrderOf('Undead', { blighted: true }),
       theOrderOf('Undead', { wild: true }),
       theOrderOf('Undead', { budget: 10, upkeep: 8 }),
-    ]).toEqual(['none 50', 'none 50', 'none 50', 'none 50', 'none 10']);
+    ]).toEqual(['none 50', 'none 50', 'none 50', 'none 50', 'none 50', 'none 10']);
   });
 });
 

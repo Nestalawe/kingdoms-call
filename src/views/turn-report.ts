@@ -2029,6 +2029,7 @@ function worldMetaOf(view: PlayerView) {
           terrain: p.terrain,
           tier: 'owned',
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // Grand Heist needs to know a capital when it sees one
+          ...(p.isAFoundingCapital ? { isAFoundingCapital: true } : {}), // UNDEAD — Blight the Land: any realm's founding capital is never blighted (R-338)
           tax: p.tax,
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           ownArmyHere: _ownArmyHere,

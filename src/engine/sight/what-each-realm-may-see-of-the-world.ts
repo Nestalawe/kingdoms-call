@@ -349,6 +349,9 @@ export interface ProvinceAsSeen {
   ownerRealmName?: AsItIs<string>;
   ownerRealmColor?: AsItIs<string>;
   isHomeCapitalOfOwner?: boolean;
+  /** The capital a realm founded, any realm's, whoever holds it now (B-09h, R-338: never blighted): on the map now;
+   *  none where it isn't. */
+  isAFoundingCapital?: boolean;
   consecrated?: unknown;
   /** Blighted for good (B-09h, R-338): on the map now, whoever holds it; none where it isn't. */
   blighted?: boolean;
@@ -533,6 +536,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const characters = state.characters;
   // each hero by his id: a province's list of the heroes standing there names them by id
   const theHeroWithTheId = new Map<unknown, Character>(characters.map((c) => [c.id, c]));
+  // the capital each realm founded, whoever holds it now (Blight the Land refuses any of them: R-338)
+  const theFoundingCapitals = new Set(state.players.map((_, pi) => homeProvinceIdFor(state, pi)));
 
   // ── The province sets (each sight rule's) ──
   const ownedProvIds = new Set<number>(player.provinces ?? []);
@@ -1032,6 +1037,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             ownerRealmName: ownerRealm?.name,
             ownerRealmColor: ownerRealm?.color,
             isHomeCapitalOfOwner: q.owner != null && homeProvinceIdFor(state, q.owner) === p.id,
+            // (named only where it is one: most land is no realm's capital)
+            ...(theFoundingCapitals.has(p.id) ? { isAFoundingCapital: true } : {}),
             consecrated: provinceConsecrated(state, p),
             // (named only where it lies: most land is never blighted)
             ...(isBlighted(state.world, p.id) ? { blighted: true } : {}),

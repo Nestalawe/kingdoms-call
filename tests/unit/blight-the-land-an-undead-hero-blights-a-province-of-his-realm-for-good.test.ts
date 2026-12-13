@@ -72,6 +72,19 @@ describe('Blight the Land blights a province of the realm for good, for 3g (R-33
     expect([blighted(b), grimholt['gold']]).toEqual([[], 20]);
     expect(toldTo(b, vesk)).toEqual(["Captain Vesk: Varn's Ford is a capital, and a capital is never blighted."]);
   });
+  test("the realm's map marks another realm's founding capital it holds as one, for the order form and the bots to refuse (R-338)", async () => {
+    const { b, varnsFord } = stage();
+    Object.assign(must(b.G.players[1], 'realm 1'), { name: 'Eastmarch', homeProvinceId: varnsFord.id });
+    const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+    const { buildTurnReport } = await import('../../src/views/turn-report.ts');
+    const view = playerView(b.G as never, 0);
+    const report = buildTurnReport(view) as { worldMeta?: { provinces?: ({ id: number } | null)[] } };
+    const onTheMap = report.worldMeta?.provinces?.find((p) => p?.id === varnsFord.id);
+    expect([view.provinces[varnsFord.id], onTheMap]).toMatchObject([
+      { isHomeCapitalOfOwner: false, isAFoundingCapital: true },
+      { isHomeCapitalOfOwner: false, isAFoundingCapital: true },
+    ]);
+  });
   test("refused in the wild's land", () => {
     const { b, vesk, varnsFord } = stage();
     varnsFord['race'] = 'Primal:Wolf';
