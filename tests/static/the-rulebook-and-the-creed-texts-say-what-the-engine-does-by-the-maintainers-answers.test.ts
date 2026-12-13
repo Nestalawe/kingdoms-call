@@ -570,3 +570,17 @@ test("the Broker's words follow the turn (R-190): a hero where the realm holds o
     'buy a spy report on any province you hold, have visited or have explored',
   );
 });
+
+// B-09h (R-340, R-344, R-348, R-349): Divine grace's two exceptions and the land that is never consecrated, in the join
+// screen's box as the report's Divine text gives them
+test("the join screen's Divine box gives grace's two exceptions and the land never consecrated, as the report's text does", () => {
+  const report = theCreedText(THE_REPORT, 'Divine');
+  expect(report).toContain(
+    "The grace never reaches a character slain on blighted land, nor one whose soul a hero of an Undead realm bound by slaying him, until that realm's king falls.",
+  );
+  const join = theCreedText(THE_JOIN_SCREEN, 'Divine');
+  expect(join).toContain(
+    "unless he was slain on blighted land, or a hero of an Undead realm slew him and bound his soul (until that realm's king falls)",
+  );
+  expect(join).toContain('Blighted or desecrated land can never be consecrated.');
+});
