@@ -71,6 +71,7 @@ export function theCompaniesABloodOfferingGivesAndRaises<TheCompany>(
 export type WhyAHeroMayNotConsecrateAProvince<TheList extends readonly number[]> =
   | { readonly refused: 'it is not a province of his realm' }
   | { readonly refused: 'it is the capital' }
+  | { readonly refused: 'it is blighted' }
   | { readonly refused: 'it is consecrated already' }
   | { readonly refused: 'it borders neither the capital nor holy ground' }
   | { readonly refused: 'his White Magic is too low'; readonly theLeast: number }
@@ -84,6 +85,8 @@ export interface TheFactsAConsecrationsChecksRead<TheList extends readonly numbe
   readonly itIsHisRealms: boolean;
   /** The capital holy ground grows from: the realm's founding capital while the realm holds it, else none (R-283). */
   readonly theCapital: () => number | null;
+  /** Whether the province is blighted (never made holy: B-09h, R-340); none asked, none is. */
+  readonly isItBlighted?: () => boolean;
   /** The provinces the realm holds consecrated (the list the turn adds to). */
   readonly theConsecrated: () => TheList;
   /** The provinces beside the one he stands in. */
@@ -94,7 +97,7 @@ export interface TheFactsAConsecrationsChecksRead<TheList extends readonly numbe
   readonly theTreasury: () => number;
 }
 /** Why a hero may not consecrate the province he stands in, or (refused: null) that he may (B-09d): it must be his
- *  realm's; not the capital itself (R-282); not consecrated already; beside the capital while the realm holds it, or
+ *  realm's; not the capital itself (R-282); never blighted land (R-340); not consecrated already; beside the capital while the realm holds it, or
  *  beside a province the realm holds consecrated (holy ground grows one province at a time: R-281, R-283); his White
  *  Magic must count the least level the order's row gives; and the treasury must hold its price. No limit. The answer
  *  carries what the turn's lines name: the least White, the price, and the list to add to. */
@@ -105,6 +108,7 @@ export function whyAHeroMayNotConsecrateAProvince<TheList extends readonly numbe
   if (!facts.itIsHisRealms) return { refused: 'it is not a province of his realm' };
   const theCapital = facts.theCapital();
   if (facts.theProvinceId === theCapital) return { refused: 'it is the capital' };
+  if (facts.isItBlighted?.() === true) return { refused: 'it is blighted' };
   const _cList = facts.theConsecrated();
   if (_cList.includes(facts.theProvinceId)) return { refused: 'it is consecrated already' };
   const besideIt = facts.theProvincesBesideIt();

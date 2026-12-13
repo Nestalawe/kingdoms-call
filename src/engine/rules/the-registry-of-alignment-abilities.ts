@@ -388,6 +388,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'bind-the-bones': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['bind-the-bones'] },
   },
+  // Blight the Land (B-09h): who may give it (any hero of the creed, R-338); its checks are its resolver's
+  'blight-the-land': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['blight-the-land'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -515,6 +519,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'spread-dread',
       'night-attack',
       'bind-the-bones',
+      'blight-the-land',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

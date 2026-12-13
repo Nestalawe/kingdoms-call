@@ -50,6 +50,7 @@ import {
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
 } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
 import {
   theExplorationTheMoversItemsAdd,
@@ -1129,6 +1130,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       _sdGrand += t - _w0;
     } // GRAND DESIGN — Good: +2 tax per garrisoned province (only while the Wonder's province is held) (the collector's
     // runner since B-06c: "turnEnd: a province's tax from the realm's Wonder")
+    // blighted land pays the row's tax, whatever would add to it (B-09h, R-339), as the collector
+    t = theTaxOfAProvinceOnBlightedLand({ theTax: t, isItBlighted: !!pv.blighted });
     return s + t;
   }, 0);
   const _pChars = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
@@ -2017,6 +2020,7 @@ function worldMetaOf(view: PlayerView) {
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           ownArmyHere: _ownArmyHere,
           consecrated: isConsecrated(view.me, p.id), // DIVINE — Consecrate: mark the realm's holy ground so the player can confirm it is active
+          blighted: !!p.blighted, // UNDEAD — Blight the Land: blighted land, seen by anyone who sees the province (B-09h)
           hadBattle: !!p.hadBattleThisTurn,
           hadCombat: p.thisRealmFoughtHere,
           battleUnresolved: !!p.battleUnresolved /* item 14 */,
@@ -2059,6 +2063,7 @@ function worldMetaOf(view: PlayerView) {
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // Grand Heist eligibility
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
+          blighted: !!p.blighted, // blighted land too (B-09h)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,
@@ -2108,6 +2113,7 @@ function worldMetaOf(view: PlayerView) {
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // crown marker
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
+          blighted: !!p.blighted, // blighted land too (B-09h)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,

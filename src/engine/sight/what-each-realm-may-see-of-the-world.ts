@@ -26,7 +26,7 @@ import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
 import { graveIntelFor } from '../graves.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
-import { provinceConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { isBlighted, provinceConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { monsterCatLabel } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
@@ -348,6 +348,8 @@ export interface ProvinceAsSeen {
   ownerRealmColor?: AsItIs<string>;
   isHomeCapitalOfOwner?: boolean;
   consecrated?: unknown;
+  /** Blighted for good (B-09h, R-338): on the map now, whoever holds it; none where it isn't. */
+  blighted?: boolean;
   grandDesign?: { name: AsItIs<string>; ownerRealmName: AsItIs<string>; active: unknown } | null;
   battleUnresolved?: AsItIs<boolean>;
   /** A battle was fought here this turn: on the map now, or a battle it witnessed. */
@@ -1026,6 +1028,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             ownerRealmColor: ownerRealm?.color,
             isHomeCapitalOfOwner: q.owner != null && homeProvinceIdFor(state, q.owner) === p.id,
             consecrated: provinceConsecrated(state, p),
+            // (named only where it lies: most land is never blighted)
+            ...(isBlighted(state.world, p.id) ? { blighted: true } : {}),
             grandDesign: gd
               ? {
                   name: gd.name,

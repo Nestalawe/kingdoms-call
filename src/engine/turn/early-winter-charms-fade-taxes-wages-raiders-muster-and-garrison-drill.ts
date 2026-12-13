@@ -15,9 +15,11 @@ import {
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../grand-design.ts';
 import {
+  isBlighted,
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { theTaxOfAProvinceOnBlightedLand } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems } from '../items/equipment.ts';
 import { GARRISON_DRILL_LEVEL, UNIT_DRILL_BASE, humanXPMult } from '../units/drill-and-spoils.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
@@ -117,7 +119,13 @@ interface TheStateAsEarlyWinterReadsIt {
   readonly characters?: readonly Character[] | null;
   readonly players: readonly ARealmAsEarlyWinterReadsIt[];
   // the map's size: discTaxAdd reads it (a coastal province's discovery)
-  readonly world: { readonly cols: number; readonly rows: number; readonly provinces: readonly ProvinceInABattle[] };
+  // (and the provinces blighted for good: their tax, R-339)
+  readonly world: {
+    readonly cols: number;
+    readonly rows: number;
+    readonly provinces: readonly ProvinceInABattle[];
+    readonly blightedProvIds?: number[] | undefined;
+  };
 }
 /** A realm as Early Winter reads it: its provinces and heroes guarded. */
 type ARealmAsEarlyWinterReadsIt = Omit<Realm, 'provinces' | 'heroes'> & {
@@ -237,6 +245,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         itKeepsAGarrison: (pv.garrisonArmies ?? []).length > 0,
         theFreeCityCharterStands: () => theWonderServesTheRealm(turnContext, pi, 'free-city-charter'),
       });
+      // blighted land pays its holder the row's tax, whatever would add to it (B-09h, R-339)
+      t = theTaxOfAProvinceOnBlightedLand({ theTax: t, isItBlighted: isBlighted(G.world, pv.id) });
       return s + t;
     }, 0);
     const pChars = (G.characters ?? []).filter((c) => c.player === p.id && c.alive);

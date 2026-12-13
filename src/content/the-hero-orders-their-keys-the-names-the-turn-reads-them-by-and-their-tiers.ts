@@ -130,6 +130,7 @@ export const THE_HERO_ORDERS = {
     pinnedByTheBattleLock: true,
   },
   bind_bones: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['bind-the-bones']),
+  blight_land: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['blight-the-land']),
   // Awaken the Wild and Call from the Pit: removed orders (2026-10-12) whose names the turn still reads
   awaken_wild: { key: 'awaken_wild', theNamesTheTurnReads: ['awaken the wild', 'awaken_wild'], tier: 0 },
   call_pit: { key: 'call_pit', theNamesTheTurnReads: ['call from the pit', 'call_pit'], tier: 0 },

@@ -407,6 +407,7 @@ export const MAP_SYM: Readonly<
     | 'capital'
     | 'flag'
     | 'consecrate'
+    | 'blight'
     | 'ritual'
     | 'wonder'
     | 'garrison'
@@ -448,6 +449,7 @@ export const MAP_SYM: Readonly<
   },
   flag: { glyph: '⚑', text: true, fill: null, legend: '#c8922a', label: 'your army in the field' },
   consecrate: { glyph: '✨', text: false, fill: null, label: 'consecrated — holy ground' },
+  blight: { glyph: '🥀', text: false, fill: null, label: 'blighted — for good' },
   ritual: { glyph: '🌙', text: false, fill: null, label: 'a ritual site you have discovered' },
   wonder: { glyph: '🏛', text: false, fill: null, label: 'a Grand Design — a Wonder of the age' },
   garrison: { glyph: '🛡', text: false, fill: null, label: 'a standing garrison holds this province' },

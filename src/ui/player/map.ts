@@ -46,6 +46,7 @@ interface AProvinceTheMapDraws extends AProvinceThePopupReads {
   readonly race?: string | null | undefined;
   readonly tax?: number | null | undefined;
   readonly consecrated?: unknown;
+  readonly blighted?: unknown;
   readonly hadBattle?: unknown;
   readonly battleUnresolved?: unknown;
   readonly hadCombat?: unknown;
@@ -797,6 +798,20 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ctxt.setAttribute('class', 'sym-consec');
       symbolLayer.appendChild(ctxt);
     }
+    // UNDEAD — Blight the Land (B-09h): a 🥀 in the same corner marks blighted land, for every realm that sees it
+    // (blighted land is never consecrated, so the two never share it)
+    if (pd.blighted) {
+      const btxt = document.createElementNS(svgNS, 'text');
+      btxt.setAttribute('x', String(x + HS * 0.42));
+      btxt.setAttribute('y', String(y - HS * 0.2));
+      btxt.setAttribute('text-anchor', 'middle');
+      btxt.setAttribute('font-size', '8');
+      btxt.setAttribute('pointer-events', 'none');
+      btxt.setAttribute('filter', 'drop-shadow(0 0 2px #000)');
+      mapSymSvg(btxt, MAP_SYM.blight);
+      btxt.setAttribute('class', 'sym-blight');
+      symbolLayer.appendChild(btxt);
+    }
 
     // Capital crown — a ♛ at the TOP-LEFT of any hex that is a realm's HOME CAPITAL, drawn in that
     // realm's own colour. Shown to ANYONE who can see the province (owned, occupied, bordering,
@@ -1133,6 +1148,7 @@ export const MAP_ICON_TYPES: readonly {
   { key: 'capital', sym: 'capital', label: 'Capitals' },
   { key: 'dead', sym: 'dead', label: 'Fallen' },
   { key: 'consec', sym: 'consecrate', label: 'Consecrated' },
+  { key: 'blight', sym: 'blight', label: 'Blighted' },
   { key: 'ritual', sym: 'ritual', label: 'Ritual sites' },
   { key: 'prosper', dot: '#FFD700', label: 'Prosperity' },
   { key: 'graves', sym: 'gravesFresh', label: 'Graves' },

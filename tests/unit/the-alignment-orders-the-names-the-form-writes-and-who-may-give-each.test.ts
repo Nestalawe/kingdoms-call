@@ -42,12 +42,13 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     'spread-dread': ['Evil'],
     'night-attack': ['Evil'],
     'bind-the-bones': ['Undead'],
+    'blight-the-land': ['Undead'],
   });
   for (const slug of slugs)
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f) and Bind the Bones (B-09g); any hero the other four, Consecrate among them (B-09d) and Spread Dread (B-09f)', () => {
+test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f) and Bind the Bones (B-09g); any hero the other five, Consecrate among them (B-09d), Spread Dread (B-09f) and Blight the Land (B-09h)', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
   expect(whoMayGive(true)).toEqual([
@@ -61,10 +62,17 @@ test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, 
     'spread-dread',
     'night-attack',
     'bind-the-bones',
+    'blight-the-land',
   ]);
   // a hero who isn't the king, and one the order form holds no rank for (a card with no hero, or none read)
   for (const isKing of [false, null, undefined])
-    expect(whoMayGive(isKing)).toEqual(['consecrate', 'perform-rite', 'swear-a-vow', 'spread-dread']);
+    expect(whoMayGive(isKing)).toEqual([
+      'consecrate',
+      'perform-rite',
+      'swear-a-vow',
+      'spread-dread',
+      'blight-the-land',
+    ]);
 });
 
 test('the names the order form writes: each by its slug, and the orders by their names, in the rows’ order', () => {
@@ -79,6 +87,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     'Spread Dread',
     'Night Attack',
     'Bind the Bones',
+    'Blight the Land',
   ]);
   const byName = theAlignmentOrdersByTheNameTheFormWrites();
   expect(
@@ -99,6 +108,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     ['Spread Dread', 'spread_dread', 'Evil', false],
     ['Night Attack', 'night_attack', 'Evil', true],
     ['Bind the Bones', 'bind_bones', 'Undead', true],
+    ['Blight the Land', 'blight_land', 'Undead', false],
   ]);
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];

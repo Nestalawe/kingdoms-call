@@ -46,7 +46,7 @@ import {
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
   theGradeARealmsAlignmentMustersARecruitAt,
 } from '../rules/the-registry-of-alignment-abilities.ts';
-import { isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { isBlighted, isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   emit,
   notifyTarget,
@@ -428,6 +428,17 @@ export function resolveRecruitArmiesOrder(
         heroName: c.name,
         provinceName: prov.name,
       },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    return;
+  }
+  // blighted land raises no living company, for anyone (B-09h, R-338); its mercenaries, above, are hired as anywhere
+  if (isBlighted(G.world, prov.id)) {
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: 'no living company is raised on blighted land', heroName: c.name, provinceName: prov.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

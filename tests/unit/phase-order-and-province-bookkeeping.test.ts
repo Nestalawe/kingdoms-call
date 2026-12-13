@@ -333,6 +333,10 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['bind_bones', 'bind_bones'],
   ['bind the bones', 'bind_bones'],
   ['bind bones', 'bind_bones'],
+  // (Blight the Land's names, B-09h)
+  ['blight_land', 'blight_land'],
+  ['blight the land', 'blight_land'],
+  ['blight land', 'blight_land'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 76 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 77 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -585,6 +585,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the gods answer a consecration only from a Divine crown',
       'only a province of the realm can be consecrated',
       'the capital is where holy ground begins',
+      'blighted land is never made holy',
       'the province is already consecrated',
       'holy ground grows only beside the capital or holy ground',
       'consecration flows from the White arts',
@@ -710,6 +711,19 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'no skeletal company with the king can rise',
       'the treasury cannot pay to bind the bones',
       "the king has already given a king's order of this kind this turn",
+    ],
+  },
+  'blight-the-land': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['blight-the-land'].key,
+    takesEffectIn: [{ kind: 'a hero blights the land' }],
+    isRefusedIn: [
+      'only an Undead realm blights the land',
+      'only land of the realm can be blighted',
+      'a capital is never blighted',
+      "the wild's land is never blighted",
+      'the province is blighted already',
+      'the treasury cannot pay to blight the land',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

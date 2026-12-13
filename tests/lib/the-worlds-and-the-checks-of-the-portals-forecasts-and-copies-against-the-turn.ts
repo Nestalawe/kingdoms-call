@@ -3833,6 +3833,7 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only an Evil realm spreads dread',
   'only an Evil crown strikes by night',
   'only an Undead crown binds the bones',
+  'only an Undead realm blights the land',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
@@ -4012,6 +4013,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           'Spread Dread',
           'Night Attack',
           'Bind the Bones',
+          'Blight the Land',
         ],
         creed,
       });

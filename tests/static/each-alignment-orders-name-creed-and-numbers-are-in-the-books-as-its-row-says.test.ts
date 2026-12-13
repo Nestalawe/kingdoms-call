@@ -266,10 +266,11 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['spread_dread', "THE_ALIGNMENT_ORDERS['spread-dread'].name"],
     ['night_attack', "THE_ALIGNMENT_ORDERS['night-attack'].name"],
     ['bind_bones', "THE_ALIGNMENT_ORDERS['bind-the-bones'].name"],
+    ['blight_land', "THE_ALIGNMENT_ORDERS['blight-the-land'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -281,7 +282,7 @@ test('neither table names a signature order with no row, and each creed has one 
     Pagan: 1,
     Good: 2,
     Evil: 2,
-    Undead: 1,
+    Undead: 2,
   });
 });
 
@@ -306,6 +307,7 @@ test("the rows' numbers are the ones the books state today", () => {
     'Spread Dread': {},
     'Night Attack': { theShareOfTheEnemyCommandersTacticalByNight: 0.5 },
     'Bind the Bones': { thePriceOfACompany: 2, theHighestTier: 'Crack' },
+    'Blight the Land': { thePrice: 3, theTaxOfBlightedLand: 1 },
   });
 });
 

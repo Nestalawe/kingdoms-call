@@ -24,6 +24,8 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only a province of the realm can be consecrated'; heroName: string }
   | { kind: 'the capital is where holy ground begins'; heroName: string; provinceName: string }
   | { kind: 'the province is already consecrated'; provinceName: string }
+  /** B-09h, R-340: blighted land is never made holy. */
+  | { kind: 'blighted land is never made holy'; heroName: string; provinceName: string }
   | { kind: 'holy ground grows only beside the capital or holy ground'; heroName: string; provinceName: string }
   | {
       kind: 'consecration flows from the White arts';
@@ -117,6 +119,21 @@ export type TheFactOfTheRealmWorksOrdersLine =
       provinceName: string;
       /** Each company that rose, by its name, and the tier it rose to. */
       theRisen: { unitName: string; quality: string }[];
+      cost: number;
+    }
+  // Blight the Land (B-09h, R-338): its refusals, then the blight
+  | { kind: 'only an Undead realm blights the land'; heroName: string }
+  | { kind: 'only land of the realm can be blighted'; heroName: string; provinceName: string }
+  | { kind: 'a capital is never blighted'; heroName: string; provinceName: string }
+  | { kind: "the wild's land is never blighted"; heroName: string; provinceName: string }
+  | { kind: 'the province is blighted already'; heroName: string; provinceName: string }
+  | { kind: 'the treasury cannot pay to blight the land'; heroName: string; cost: number }
+  | {
+      kind: 'a hero blights the land';
+      /** The hero's realm, by its seat (the count reads it). */
+      realm: number;
+      heroName: string;
+      provinceName: string;
       cost: number;
     }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
@@ -229,6 +246,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'only a province of the realm can be consecrated': "its event's",
   'the capital is where holy ground begins': "its event's",
   'the province is already consecrated': "its event's",
+  'blighted land is never made holy': "its event's",
   'holy ground grows only beside the capital or holy ground': "its event's",
   'consecration flows from the White arts': "its event's",
   'the treasury cannot pay for a consecration': "its event's",
@@ -269,6 +287,13 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'no skeletal company with the king can rise': "its event's",
   'the treasury cannot pay to bind the bones': "its event's",
   'the king binds the bones': "its event's",
+  'only an Undead realm blights the land': "its event's",
+  'only land of the realm can be blighted': "its event's",
+  'a capital is never blighted': "its event's",
+  "the wild's land is never blighted": "its event's",
+  'the province is blighted already': "its event's",
+  'the treasury cannot pay to blight the land': "its event's",
+  'a hero blights the land': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",
   'the king cannot lend his arm to himself': "its event's",
   'the king lends his arm only to a hero of his realm': "its event's",

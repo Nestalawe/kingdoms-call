@@ -20,6 +20,7 @@ import {
 } from '../rules-on-plain-values/casting-down-the-altars-one-company-of-an-evil-column-drawn-by-lot-rises-a-tier.ts';
 import {
   consecratedIds,
+  isBlighted,
   layConsecratedGround,
   liftConsecratedGround,
   liftEveryStackOfTerrorFromAProvince,
@@ -153,7 +154,8 @@ function aCrusadeConsecratesItsConquest(
   if (!byChar || theRealm?.alignment !== THE_ALIGNMENT_ORDERS['proclaim-crusade'].alignment) return;
   if (!doesTheRealmCrusadeAgainst(turnContext, newOwner, prev)) return;
   const theHolyGround = consecratedIds(theRealm);
-  if (theHolyGround.includes(prov.id)) return;
+  // blighted land is never made holy, by any route (B-09h, R-340)
+  if (theHolyGround.includes(prov.id) || isBlighted(turnContext.G.world, prov.id)) return;
   layConsecratedGround(theHolyGround, prov.id);
   emit(turnContext, {
     type: 'system',

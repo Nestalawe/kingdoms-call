@@ -787,7 +787,15 @@ export const GameStateSchema = z.object({
   // the version of the save's shape (P1-15c): world generation writes it on a new world, and the upgrade
   // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) on a save from before it, which holds none (version 0)
   schemaVersion: z.number(),
-  world: z.object({ provinces: z.array(ProvinceSchema), cols: z.number(), rows: z.number(), seaPct: z.number() }),
+  world: z.object({
+    provinces: z.array(ProvinceSchema),
+    cols: z.number(),
+    rows: z.number(),
+    seaPct: z.number(),
+    // the provinces an Undead realm's hero has blighted, for good, whoever holds them (B-09h, R-338 to R-340): Blight
+    // the Land adds to it; a world with none blighted holds none
+    blightedProvIds: z.array(z.number()).optional(),
+  }),
   players: z.array(RealmSchema),
   characters: z.array(CharacterSchema),
   mercenaries: z.array(MercenarySchema),

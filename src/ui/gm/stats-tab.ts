@@ -77,7 +77,7 @@ export const STATS_ACTION_LABEL = {
   equip_items: 'Equip',
   give_item: 'Give item',
   encounter: 'Encounter',
-  // the ten creed orders by their rows' names (R-189); the four removed orders have no row, so keep their words
+  // the eleven creed orders by their rows' names (R-189); the four removed orders have no row, so keep their words
   consecrate: THE_ALIGNMENT_ORDERS.consecrate.name,
   call_to_arms: 'Call to Arms',
   broker: THE_ALIGNMENT_ORDERS.broker.name,
@@ -92,6 +92,7 @@ export const STATS_ACTION_LABEL = {
   spread_dread: THE_ALIGNMENT_ORDERS['spread-dread'].name,
   night_attack: THE_ALIGNMENT_ORDERS['night-attack'].name,
   bind_bones: THE_ALIGNMENT_ORDERS['bind-the-bones'].name,
+  blight_land: THE_ALIGNMENT_ORDERS['blight-the-land'].name,
 };
 export const STATS_COL = { crimson: '#7a1c1c', forest: '#2d4a1e', gold: '#c8922a', blue: '#2f5f8f', stone: '#6b5a42' };
 

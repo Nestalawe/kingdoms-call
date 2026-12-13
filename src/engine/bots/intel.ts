@@ -211,6 +211,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     dreaded?: number[];
     /** Whether its king bound the bones this turn (B-09g). */
     bound?: boolean;
+    /** The provinces a hero of the realm blights this turn (B-09h). */
+    blighted?: number[];
   };
   [field: string]: unknown;
 }

@@ -2,12 +2,13 @@ import { TERROR_MAX_STACKS } from '../rules-on-plain-values/the-terror-an-evil-v
 import type { Province } from '../../schemas/saved-game-state.ts';
 
 // ── THE MARKS ON A PROVINCE (plan P1-19ay2) ────
-// The three marks a realm's alignment leaves on a province, each read, laid, lifted and faded here, and each with its own
+// The marks a realm's alignment leaves on a province, each read, laid, lifted and faded here, and each with its own
 // wipe: consecrated ground (a Divine realm's, laid by its heroes: player.consecratedProvIds), wiped when its province
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
 // _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), which no battle spends: it lasts until the province changes
 // hands or a Vow of Mercy lifts it (B-09f, R-307, R-309); and Enslave (an older save's Evil conquest's, on the
-// province: _enslavedUntil), which fades with the turns.
+/// province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
+// world.blightedProvIds), which nothing wipes (B-09h, R-340).
 // The fields stay where the save keeps them. This module writes state, so it is not in src/engine/rules/; the rows that
 // say how much each mark gives are the alignment abilities' (src/content/alignment-abilities-…).
 
@@ -57,6 +58,20 @@ export function liftConsecratedGround(pl: ARealmAsConsecrationReadsIt | null | u
  *  closes). */
 export function keepOnlyTheConsecratedGroundARealmHolds(pl: ARealmAsConsecrationReadsIt, kept: number[]) {
   pl.consecratedProvIds = kept;
+}
+
+/// ── BLIGHT ──
+/** The world as the blight reads it: the provinces blighted (B-09h, R-338), kept whoever holds them. */
+export interface AWorldAsTheBlightReadsIt {
+  blightedProvIds?: number[] | undefined;
+}
+/** Whether a province is blighted (Blight the Land's mark: for good, R-340). */
+export function isBlighted(world: AWorldAsTheBlightReadsIt | null | undefined, provId: number) {
+  return (world?.blightedProvIds ?? []).includes(provId);
+}
+/** Lays the blight on a province, for good (Blight the Land's outcome, its checks passed). */
+export function layBlight(world: AWorldAsTheBlightReadsIt, provId: number) {
+  (world.blightedProvIds ??= []).push(provId);
 }
 
 // ── TERROR ──

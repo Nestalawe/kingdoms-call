@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (eleven: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -1113,6 +1113,38 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Undead realm's Blight the Land (B-09h, R-338 to R-340): any hero of an Undead realm, the king too, blights the
+  // humanoid province of his realm he stands in, for good, for its price: never a capital (any realm's), never the wild's
+  // land, never twice. Blighted land pays its holder the row's tax, whatever would add to it, raises no living company,
+  // and is never made holy; the mark is the world's (world.blightedProvIds), kept whoever holds the province. Checks on
+  // plain values (rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts)
+  'blight-the-land': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Undead',
+    key: 'blight_land',
+    name: 'Blight the Land',
+    theOtherNamesTheTurnReads: ['blight the land', 'blight land'],
+    theNumbers: {
+      thePrice: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for good, for {N}g',
+        inTheRulebooksOrdersTable: 'for good, for {N}g',
+        inTheIntrosTable: 'for good, for {N}g',
+        inTheReportsSummary: 'for good, for {N}g',
+        inTheJoinForm: 'for good, for {N}g',
+      },
+      theTaxOfBlightedLand: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'pays {N} tax to whoever holds it',
+        inTheRulebooksOrdersTable: 'pays {N} tax to whoever holds it',
+        inTheIntrosTable: 'pays {N} tax',
+        inTheReportsSummary: 'pays {N} tax to whoever holds it',
+        inTheJoinForm: 'pays {N} tax',
+      },
+    },
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1325,6 +1357,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'spread-dread': ALIGNMENT_ABILITIES['spread-dread'],
   'night-attack': ALIGNMENT_ABILITIES['night-attack'],
   'bind-the-bones': ALIGNMENT_ABILITIES['bind-the-bones'],
+  'blight-the-land': ALIGNMENT_ABILITIES['blight-the-land'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

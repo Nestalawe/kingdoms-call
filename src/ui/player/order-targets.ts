@@ -24,6 +24,7 @@ import {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
   theCompaniesBindTheBonesRaises,
+  whyAHeroMayNotBlightAProvince,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
@@ -1003,6 +1004,43 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 
+    // ── UNDEAD: BLIGHT THE LAND (B-09h, R-338) ── the turn's checks on the report's facts where the hero will stand, and
+    // the treasury as the turn begins (the form can't know what the phases before change: a forecast limit, R-134)
+    case 'Blight the Land': {
+      const theOrder = ALIGNMENT_ABILITIES['blight-the-land'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of an ${theOrder.alignment} realm blight the land" disabled>`;
+      const loc = predictedLocation(c.id, ph);
+      const curP = loc ? (report.worldMeta?.provinces ?? []).find((p) => p.id === loc.id) : null;
+      const theAnswer = curP
+        ? whyAHeroMayNotBlightAProvince({
+            itIsHisRealms: curP.tier === 'owned',
+            isItACapital: () => !!curP.isHomeCapitalOfOwner,
+            theRaceOfItsFolk: () => curP.race,
+            isItBlightedAlready: () => !!curP.blighted,
+            theTreasury: () => report.kingdom?.gold ?? Infinity,
+          })
+        : null;
+      const thePrice = theOrder.theNumbers.thePrice.value;
+      const theName = loc?.name ?? 'his province';
+      const theForecast =
+        theAnswer === null
+          ? '⚠ Province unknown this phase.'
+          : theAnswer.refused === 'it is not a province of his realm'
+            ? `⚠ ${theName} is not yours this phase — you may blight only land you hold.`
+            : theAnswer.refused === 'it is a capital'
+              ? `⚠ ${theName} is a capital, and a capital is never blighted.`
+              : theAnswer.refused === "it is the wild's land"
+                ? `⚠ ${theName} is the wild's land — only a people's land can be blighted.`
+                : theAnswer.refused === 'it is blighted already'
+                  ? `⚠ ${theName} is blighted already.`
+                  : theAnswer.refused === 'the treasury cannot pay'
+                    ? `⚠ The treasury cannot pay ${String(thePrice)}g.`
+                    : `Blights ${theName} for good, for ${String(thePrice)}g.`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
+    }
+
     // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first
     // while the gold lasts; the forecast reads the companies the report shows where he stands, as the turn begins (the
     // form can't know what the phases before change: a forecast limit, R-134)
@@ -1334,6 +1372,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             theProvinceId: theIdOrNoProvince(loc.id),
             itIsHisRealms: ownedHere,
             theCapital: () => theCapital,
+            isItBlighted: () => !!curP?.blighted,
             theConsecrated: () => consecIds,
             theProvincesBesideIt: () => nbrs,
             hisWhiteAsItCounts: () => effSkillP(c, 'white'),
@@ -1348,6 +1387,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         warn = `${String(loc.name)} is not yours this phase — you may only consecrate land you hold.`;
       else if (theAnswer.refused === 'it is the capital')
         warn = `${String(loc.name)} is your capital, where holy ground begins — consecrate a province beside it.`;
+      else if (theAnswer.refused === 'it is blighted')
+        warn = `${String(loc.name)} is blighted — blighted land can never be made holy.`;
       else if (theAnswer.refused === 'it is consecrated already') warn = `${String(loc.name)} is already consecrated.`;
       else if (theAnswer.refused === 'it borders neither the capital nor holy ground')
         warn = `${String(loc.name)} borders neither your capital nor your consecrated ground — holy ground grows one province at a time.`;
