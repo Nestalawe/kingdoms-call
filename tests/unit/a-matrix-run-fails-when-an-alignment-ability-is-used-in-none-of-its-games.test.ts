@@ -180,7 +180,7 @@ describe("the check's list", () => {
     // realm's zeal, which R-262 left to a zeal discovery alone (B-09d); and a Divine realm's crusade, its two orders and its
     // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath, and its Last Rites (B-09e); and an Evil realm's
     // zeal, which R-262 left to a zeal discovery alone (B-09f); and an Evil king's Night Attack, which the bots never give
-    // (R-312, B-09f)
+    // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h)
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -190,6 +190,7 @@ describe("the check's list", () => {
       { key: 'zeal-of-a-divine-realm', scenario: 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts' },
       { key: 'zeal-of-a-good-realm', scenario: 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts' },
       { key: 'zeal-of-an-evil-realm', scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts' },
+      { key: 'the-standing-dead', scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',

@@ -39,7 +39,8 @@ export type AScenarioThatShowsARareAbility =
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
-  | 'an-evil-king-strikes-a-neighbour-by-night';
+  | 'an-evil-king-strikes-a-neighbour-by-night'
+  | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -141,6 +142,11 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'the-last-rites': { why: 'shown by its scenario', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
   // the computer realms never give it (R-312)
   'night-attack': { why: 'shown by its scenario', scenario: 'an-evil-king-strikes-a-neighbour-by-night' },
+  // B-09h (R-341): the computer realms never leave skeletons to garrison a barrow or blighted province
+  'the-standing-dead': {
+    why: 'shown by its scenario',
+    scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds',
+  },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',
     reason:
