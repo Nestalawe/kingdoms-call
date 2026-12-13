@@ -184,6 +184,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   // B-09i item 8: the bots' treasury forecasts don't count Healers' fees yet (as Grave Goods)
   'healers-fees': NOT_VALUED_YET,
+  'green-healing': THE_TURN_APPLIES_IT,
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

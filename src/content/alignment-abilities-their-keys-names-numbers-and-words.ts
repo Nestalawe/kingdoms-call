@@ -923,6 +923,23 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Druidic realm's Green healing (B-09i item 9, R-360): at the turn's end, each living hero of the realm standing in a
+  // forest or jungle province regains a share of his most health, rounded up, never past full. Asked on plain values
+  // (theHpGreenHealingGivesAHero) after the phases
+  'green-healing': {
+    howItIsUsed: 'always on',
+    alignment: 'Druidic',
+    theNumbers: {
+      theShareOfHisMostHpItHeals: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'regains {N} his most hit points',
+        inTheIntrosTable: 'heals {N} his most HP',
+        inTheReportsSummary: 'regains {N} his most hit points',
+        inTheJoinForm: 'heals {N} his most HP',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

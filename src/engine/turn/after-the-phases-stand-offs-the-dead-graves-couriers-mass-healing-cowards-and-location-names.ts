@@ -10,6 +10,7 @@ import {
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { liftThePlagueFromAProvince } from '../magic/plague-and-bless-ward.ts';
 import { theTendingASwornHerosVowGivesHisProvince } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theHpGreenHealingGivesAHero } from '../rules-on-plain-values/green-healing-a-druidic-hero-regains-half-his-most-health-in-forest-and-jungle.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { maxHpPlayers, theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
@@ -46,7 +47,8 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 //   5. couriers deliver the parcels sent across provinces; Elven companies that slipped a lost battle reach home;
 //   6. skill rises still pending are told; a fallen commander's host garrisons, retreats or scatters; intrusions are
 //      told once each; wounded lair guardians recover; Mass Healing mends friends standing with a White master; a
-//      hero sworn to the Vow of Mercy tends the friends beside him and lifts his province's Terror and plague;
+//      hero sworn to the Vow of Mercy tends the friends beside him and lifts his province's Terror and plague; a
+//      Druidic realm's hero in forest or jungle heals (Green healing);
 //   7. every maximum HP is resynced (with a save's one-time note on the earned-HP pool);
 //   8. a coward spared on the field makes his way home, his host left behind, and the provinces' lists are rebuilt;
 //   9. every hero's location name is brought up to date.
@@ -486,6 +488,37 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: where.id,
       });
+  });
+
+  // ── GREEN HEALING (B-09i item 9, R-360) ── Each living hero of a Druidic realm who ends the turn in a forest or jungle
+  // province regains half his most HP, rounded up, never past full: after every other healing of the turn, which it adds to.
+  (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
+    if (!c?.alive || c.player == null || asItsGuardReadsIt(c.location) == null) return;
+    const where = G.world.provinces[c.location];
+    const max = c.maxHp;
+    const _before = asItsGuardReadsIt(c.hp) ?? max;
+    const theHeal = theHpGreenHealingGivesAHero(
+      theAlignmentOfTheRealmAHeroServes(G.players, c),
+      where?.terrain,
+      _before,
+      max,
+    );
+    if (theHeal <= 0) return;
+    c.hp = _before + theHeal;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'Green healing mends a hero in the wood',
+        heroName: c.name,
+        hpGained: theHeal,
+        hp: c.hp,
+        maxHp: max,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: c.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: c.location,
+    });
   });
 
   // ── MAX-HP SYNC ── every living character's maximum HP is resynced (earned pool + kit + realm

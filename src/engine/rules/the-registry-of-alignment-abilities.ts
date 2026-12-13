@@ -285,6 +285,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'the-wood-provides': {},
   // Healers' fees (B-09i item 8): asked on plain values by Early Winter (theHealersFeeAHeroEarns), at no stage
   'healers-fees': {},
+  // Green healing (B-09i item 9, R-360): asked on plain values after the phases (theHpGreenHealingGivesAHero), at no stage
+  'green-healing': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage

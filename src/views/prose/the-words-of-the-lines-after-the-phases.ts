@@ -55,6 +55,8 @@ export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases
       return `🕊 ${fact.healerName ?? 'An unseen friend'}'s ${THE_NAME_OF_EACH_VOW[fact.vow]} tends ${fact.healsHimself ? 'them' : fact.healedName} — ${fact.healsHimself ? 'their' : fact.healedName + "'s"} wounds close (+${String(fact.hpGained)} HP → ${String(fact.hp)}/${String(fact.maxHp)}${fact.hp >= fact.maxHp ? ', fully restored' : ''}).`;
     case "a sworn hero's vow lifts the Terror and the plague from his province":
       return `🕊 ${fact.healerName}'s ${THE_NAME_OF_EACH_VOW[fact.vow]} lifts ${[fact.theTerror ? 'the Terror' : '', fact.thePlague ? 'the plague' : ''].filter((w) => w !== '').join(' and ')} from ${fact.provinceName}.`;
+    case 'Green healing mends a hero in the wood':
+      return `🌿 Green healing: the wood mends ${fact.heroName} (+${String(fact.hpGained)} HP → ${String(fact.hp)}/${String(fact.maxHp)}).`;
     case "a hero's maximum hit points are now earned in battle":
       return `📜 A new reckoning of vigour: ${fact.heroName}'s maximum HP is now earned in battle rather than set by skill — ${String(fact.oldMaxHp)} becomes ${String(fact.newMaxHp)}. Victories over lair guardians and enemy commanders will raise it from here.`;
     case 'a coward spared on the field makes his way home':
