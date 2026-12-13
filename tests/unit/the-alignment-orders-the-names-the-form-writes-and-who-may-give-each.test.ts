@@ -44,12 +44,13 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     'bind-the-bones': ['Undead'],
     'blight-the-land': ['Undead'],
     'hidden-paths': ['Druidic'],
+    'grow-the-wild': ['Druidic'],
   });
   for (const slug of slugs)
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f), Bind the Bones (B-09g) and Hidden Paths (B-09i); any hero the other five, Consecrate among them (B-09d), Spread Dread (B-09f) and Blight the Land (B-09h)', () => {
+test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f), Bind the Bones (B-09g) and Hidden Paths (B-09i); any hero the other six, Consecrate among them (B-09d), Spread Dread (B-09f), Blight the Land (B-09h) and Grow the Wild (B-09i)', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
   expect(whoMayGive(true)).toEqual([
@@ -65,6 +66,7 @@ test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, 
     'bind-the-bones',
     'blight-the-land',
     'hidden-paths',
+    'grow-the-wild',
   ]);
   // a hero who isn't the king, and one the order form holds no rank for (a card with no hero, or none read)
   for (const isKing of [false, null, undefined])
@@ -74,6 +76,7 @@ test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, 
       'swear-a-vow',
       'spread-dread',
       'blight-the-land',
+      'grow-the-wild',
     ]);
 });
 
@@ -91,6 +94,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     'Bind the Bones',
     'Blight the Land',
     'Hidden Paths',
+    'Grow the Wild',
   ]);
   const byName = theAlignmentOrdersByTheNameTheFormWrites();
   expect(
@@ -113,6 +117,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     ['Bind the Bones', 'bind_bones', 'Undead', true],
     ['Blight the Land', 'blight_land', 'Undead', false],
     ['Hidden Paths', 'hidden_paths', 'Druidic', true],
+    ['Grow the Wild', 'grow_wild', 'Druidic', false],
   ]);
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];

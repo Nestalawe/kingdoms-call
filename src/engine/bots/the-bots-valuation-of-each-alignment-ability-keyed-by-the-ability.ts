@@ -280,6 +280,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn, when he leads companies in a forest or jungle province next to another realm's land (theHiddenPathsABotsKingTakes)`,
   },
+  'grow-the-wild': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a hero whose Druid counts enough grows the plains (forest) or desert (jungle) of his realm he stands in, when the treasury pays the price beyond the wages (theGrowingABotsHeroGives)`,
+  },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
     ...THE_TURN_APPLIES_IT,

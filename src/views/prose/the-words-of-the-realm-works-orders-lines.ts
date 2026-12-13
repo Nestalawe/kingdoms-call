@@ -22,6 +22,7 @@ const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_
 const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
 const BLIGHT = THE_ALIGNMENT_ORDERS['blight-the-land'];
 const HIDDEN_PATHS = THE_ALIGNMENT_ORDERS['hidden-paths'];
+const GROW = THE_ALIGNMENT_ORDERS['grow-the-wild'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
 const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
@@ -166,6 +167,20 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: only the king may give ${HIDDEN_PATHS.name}.`;
     case 'the king takes the hidden paths':
       return `🌿 ${HIDDEN_PATHS.name} — ${fact.heroName} takes the hidden paths: until the next turn's orders, his host is hidden in forest and jungle from the sight of a realm's border and from its watch-fires.`;
+    case 'only a Druidic realm grows the wild':
+      return `${fact.heroName}: only the heroes of a ${GROW.alignment} realm grow the wild.`;
+    case 'the wild grows forest or jungle':
+      return `${fact.heroName}: ${GROW.name} names the ground to grow, forest or jungle, and this order names neither.`;
+    case 'only land of the realm grows wild':
+      return `${fact.heroName}: ${fact.provinceName} is not your realm's — the wild grows only on land your realm holds.`;
+    case 'only plains or desert grow wild':
+      return `${fact.heroName}: ${fact.provinceName} is not plains or desert, so the wild cannot grow there.`;
+    case 'a hero lacks the Druid to grow the wild':
+      return `${fact.heroName}: ${GROW.name} needs Druid ${String(fact.level)} or more, as it counts.`;
+    case 'the treasury cannot pay to grow the wild':
+      return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g to grow the wild.`;
+    case 'a hero grows the wild':
+      return `🌿 ${GROW.name} — ${fact.heroName} grows the wild at ${fact.provinceName} for ${String(fact.cost)}g: it is ${fact.ground} now, for good.`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

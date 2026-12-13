@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (twelve: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (thirteen: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -1357,6 +1357,38 @@ export const ALIGNMENT_ABILITIES = {
     theOtherNamesTheTurnReads: ['hidden paths'],
     theNumbers: {},
   },
+  // a Druidic realm's Grow the Wild (B-09i item 11; R-363, R-364): any hero of a Druidic realm, the king too, whose
+  // Druid counts the row's least (R-356) turns the plains or desert province of his realm he stands in into forest or
+  // jungle, as the order names, for good, for its price. Only the ground changes: its tax, folk and recruits stay. Under
+  // a Flood the ground beneath the water is grown. Checks on plain values
+  // (rules-on-plain-values/grow-the-wild-its-checks.ts)
+  'grow-the-wild': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Druidic',
+    key: 'grow_wild',
+    name: 'Grow the Wild',
+    theOtherNamesTheTurnReads: ['grow the wild', 'grow wild'],
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for good, for {N}g',
+        inTheRulebooksOrdersTable: 'for good, for {N}g',
+        inTheIntrosTable: 'for good, for {N}g',
+        inTheReportsSummary: 'for good, for {N}g',
+        inTheJoinForm: 'for good, for {N}g',
+      },
+      theLeastDruid: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'with Druid {N} or more',
+        inTheRulebooksOrdersTable: 'with Druid {N} or more',
+        inTheIntrosTable: 'with Druid {N} or more',
+        inTheReportsSummary: 'with Druid {N} or more',
+        inTheJoinForm: 'with Druid {N} or more',
+      },
+    },
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1571,6 +1603,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'bind-the-bones': ALIGNMENT_ABILITIES['bind-the-bones'],
   'blight-the-land': ALIGNMENT_ABILITIES['blight-the-land'],
   'hidden-paths': ALIGNMENT_ABILITIES['hidden-paths'],
+  'grow-the-wild': ALIGNMENT_ABILITIES['grow-the-wild'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

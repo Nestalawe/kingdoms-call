@@ -427,6 +427,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'hidden-paths': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['hidden-paths'] },
   },
+  // Grow the Wild (B-09i item 11): who may give it, as each order's; the ground, the Druid and the price its resolver's
+  'grow-the-wild': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['grow-the-wild'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -560,6 +564,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'bind-the-bones',
       'blight-the-land',
       'hidden-paths',
+      'grow-the-wild',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

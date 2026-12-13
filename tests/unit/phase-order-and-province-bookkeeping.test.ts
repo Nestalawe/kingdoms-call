@@ -340,6 +340,10 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   // (Hidden Paths' names, B-09i)
   ['hidden_paths', 'hidden_paths'],
   ['hidden paths', 'hidden_paths'],
+  // (Grow the Wild's names, B-09i)
+  ['grow_wild', 'grow_wild'],
+  ['grow the wild', 'grow_wild'],
+  ['grow wild', 'grow_wild'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

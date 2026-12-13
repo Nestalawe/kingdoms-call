@@ -45,6 +45,10 @@
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export { whyAHeroMayNotBlightAProvince } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
+export {
+  whyAHeroMayNotGrowTheWild,
+  THE_GROUNDS_THE_WILD_GROWS,
+} from '../engine/rules-on-plain-values/grow-the-wild-its-checks.ts';
 export { theCompaniesBindTheBonesRaises } from '../engine/rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
 export { dispFloor } from '../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';

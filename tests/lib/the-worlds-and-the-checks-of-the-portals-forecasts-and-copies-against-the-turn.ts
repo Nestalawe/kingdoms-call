@@ -3835,6 +3835,7 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only an Undead crown binds the bones',
   'only an Undead realm blights the land',
   'only a Druidic crown walks the hidden paths',
+  'only a Druidic realm grows the wild',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
@@ -4017,6 +4018,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           'Bind the Bones',
           'Blight the Land',
           'Hidden Paths',
+          'Grow the Wild',
         ],
         creed,
       });
