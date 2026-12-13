@@ -92,7 +92,8 @@
 // exceptions naming a file ESLint lints, with its reason (P1-13d); `dice-and-clock`'s planted cases (a `Math.random()`,
 // `Math['random']`, `window.Math.random`, a passed `Math.random`, `new Date()`, `Date.now()`, and the same in the real
 // `run-turn.ts`) are found and its quiet ones aren't; ESLint's suppressions (P1-13b): the list is the one ESLint's
-// command line reads by default, `npm run lint` is `eslint .`, nothing lints with another list or lets a stale entry
+// command line reads by default, `npm run lint` is `eslint --concurrency=auto .` (in workers, each under Node's
+// memory limit), nothing lints with another list or lets a stale entry
 // through, and on the smallest file the list names, a finding the list lacks fails (exit 1) and an entry the file no
 // longer holds fails (exit 2); no ratchet count has risen, and the ratchet counts the engine's checks of a unit by its
 // type's name outside the rule registry (`unitNameChecksInEngine`, P1-19a: a comparison planted in `src/engine/battle/`
@@ -800,7 +801,7 @@ describe("ESLint's suppressions", () => {
 
   test('the list is the one ESLint reads by default, and the ratchet counts it', () => {
     expect(ESLINT_SUPPRESSIONS_FILE).toBe('eslint-suppressions.json');
-    expect(pkg.scripts['lint']).toBe('eslint .');
+    expect(pkg.scripts['lint']).toBe('eslint --concurrency=auto .');
     const sum = Object.values(list)
       .flatMap((rules) => Object.values(rules))
       .reduce((n, e) => n + e.count, 0);

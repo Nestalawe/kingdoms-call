@@ -14,7 +14,7 @@
     "test:quarantine": "KC_QUARANTINE=1 vitest run --project quarantine --passWithNoTests",
     "test:db": "KC_DB=1 vitest run --project db",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint --concurrency=auto .",
     "lint:cached": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/kc/eslint .",
     "lint:arch": "depcruise src --ignore-known --output-type err",
     "knip": "knip",
