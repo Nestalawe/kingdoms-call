@@ -72,15 +72,6 @@ export const MITHRIL_ARMOUR = {
 // through this first. (Different items that happen to share a stat still stack normally.) Consecration itself (its list,
 // whether a province is consecrated, laid, lifted and faded) is the marks' module's (src/engine/world/the-marks-on-a-
 // province-…, plan P1-19ay2).
-// 2026-09-24 (Toby item 7): only the profane profit from casting down altars — an UNDEAD realm's
-// column always rises a level, everyone else gains nothing here (an EVIL realm's one company drawn by lot: its row,
-// Casting down the altars, B-09f).
-export const CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = { Undead: 100 };
-export function consecCaptureXpPct(pl: { readonly alignment: string } | null | undefined) {
-  // the table read by any alignment's name
-  const pctByAlignment: Readonly<Partial<Record<string, number>>> = CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT;
-  return (pl && pctByAlignment[pl.alignment]) ?? 0; // 100, never 0
-}
 // DIVINE RETURN needs holy ground. The consecrated provinces a realm still OWNS — the only places a
 // fallen Divine character can be restored. `nearestConsecratedProv` picks the one closest (hex
 // distance, ties → the richer) to where the body lies. Each hands back the provinces of the state it is handed

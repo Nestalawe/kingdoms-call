@@ -10,6 +10,8 @@ export function theWordsOfARelationsAndCapturesLine(fact: TheFactOfARelationsAnd
   switch (fact.kind) {
     case 'a consecration is broken as its province is captured':
       return `✨ The consecration of ${fact.provinceName} is broken — it has passed from ${fact.realmName}'s hands, and the hallowed light departs. The crown may sanctify new ground in its place.`;
+    case 'holy ground an Undead realm takes is desecrated for good':
+      return `💀 **Desecrated**: the altars of ${fact.provinceName} are defiled by the dead. It can never be made holy again, whoever holds it.`;
     case "a conquering column casts down a province's altars": {
       const rose = fact.unitsThatRose.map((u) => `${u.unitName} (now ${u.quality})`);
       return `✨ ${fact.heroName}'s column casts down the altars of ${fact.provinceName} — the ground is holy no longer. ${rose.length ? `Flushed with the deed, ${rose.join(', ')} gain${rose.length === 1 ? 's' : ''} an experience level.` : fact.theTroopsMayRise ? 'None of the troops is the better for it.' : 'The troops take no pride in the sacrilege.'}`;

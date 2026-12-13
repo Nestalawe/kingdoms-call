@@ -8,6 +8,8 @@ import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their
 import { homeProvinceIdFor } from '../../grand-design.ts';
 import {
   consecratedIds,
+  isBlighted,
+  isDesecrated,
   layConsecratedGround,
 } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getNeighborsP } from '../../world/map-helpers.ts';
@@ -61,6 +63,8 @@ export function resolveConsecrateOrder(
       const theHomeId = homeProvinceIdFor(G, c.player);
       return theHomeId != null && G.world.provinces[theHomeId]?.owner === c.player ? theHomeId : null;
     },
+    isItBlighted: () => isBlighted(G.world, prov.id),
+    isItDesecrated: () => isDesecrated(G.world, prov.id),
     theConsecrated: () => consecratedIds(player),
     theProvincesBesideIt: () => getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).map((x) => x.id),
     hisWhiteAsItCounts: () => effStat(turnContext, c, 'white'),
@@ -80,6 +84,26 @@ export function resolveConsecrateOrder(
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'the capital is where holy ground begins', heroName: c.name, provinceName: prov.name },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    return;
+  }
+  if (theAnswer.refused === 'it is desecrated') {
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: 'desecrated land is never made holy again', heroName: c.name, provinceName: prov.name },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    return;
+  }
+  if (theAnswer.refused === 'it is blighted') {
+    emit(turnContext, {
+      type: 'system',
+      fact: { kind: 'blighted land is never made holy', heroName: c.name, provinceName: prov.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

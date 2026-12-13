@@ -87,7 +87,10 @@ import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
 import { weakenTheDefendersByTheTerrorThere } from '../evil-terror.ts';
-import { isConsecrated } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import {
+  isConsecrated,
+  theBlightedProvincesARealmHoldsInTheWorld,
+} from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { magicItemsLine } from '../../personal-combat/duels-and-character-encounters.ts';
 import { preBattleDuel } from '../pre-battle-duels.ts';
@@ -577,18 +580,21 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
   // its realm's alignment gives, each in its row (the command stage's builders); the line names how many. (An Evil host
   // with Monsters fights with Savage Fury, a whole-force factor since B-09f: below.)
   // (Wild Ferocity, the Druidic ×1.25 with any Creature, retired 2026-10-13.)
+  // (lifted by each blighted province the side's realm holds: B-09h item 6)
   const theDeadWhoFearNothing = (
     theAlignment: string | null | undefined,
+    theRealm: number | null | undefined,
     theForce: readonly { readonly _isSkeletal?: boolean | undefined }[],
   ) => {
     const theFactor = theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(theAlignment, {
       isItSkeletal: true,
+      theBlightedProvincesItsRealmHolds: theBlightedProvincesARealmHoldsInTheWorld(G.world, theRealm),
     });
     const theSkeletalCompanies = theForce.filter((a) => a._isSkeletal).length;
     return theFactor === null || theSkeletalCompanies === 0 ? null : { theFactor, theSkeletalCompanies };
   };
-  const atkDead = theDeadWhoFearNothing(theAttackersRealm?.alignment, atkArmies);
-  const defDead = theDeadWhoFearNothing(theDefendersRealm?.alignment, defArmies);
+  const atkDead = theDeadWhoFearNothing(theAttackersRealm?.alignment, atk.player, atkArmies);
+  const defDead = theDeadWhoFearNothing(theDefendersRealm?.alignment, def.player, defArmies);
   // EVIL — Savage Fury (B-09f, R-313): each side's host whose realm's alignment holds it, with a Monster in its force,
   // at its row's factor attacking or defending, among its whole-force factors (R-258; the registry's runner); and
   // Dominion of the Pits (B-09f), in Monster country no realm holds when attacking, its own when defending

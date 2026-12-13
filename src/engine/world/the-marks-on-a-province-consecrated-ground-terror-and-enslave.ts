@@ -1,13 +1,18 @@
 import { TERROR_MAX_STACKS } from '../rules-on-plain-values/the-terror-an-evil-victory-leaves-its-share-a-stack-and-its-most-stacks.ts';
+import {
+  theBlightedProvincesARealmHolds,
+  type AProvinceAsGraveGoodsReadIt,
+} from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { Province } from '../../schemas/saved-game-state.ts';
 
 // ── THE MARKS ON A PROVINCE (plan P1-19ay2) ────
-// The three marks a realm's alignment leaves on a province, each read, laid, lifted and faded here, and each with its own
+// The marks a realm's alignment leaves on a province, each read, laid, lifted and faded here, and each with its own
 // wipe: consecrated ground (a Divine realm's, laid by its heroes: player.consecratedProvIds), wiped when its province
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
 // _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), which no battle spends: it lasts until the province changes
 // hands or a Vow of Mercy lifts it (B-09f, R-307, R-309); and Enslave (an older save's Evil conquest's, on the
-// province: _enslavedUntil), which fades with the turns.
+// province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
+// world.blightedProvIds), which nothing wipes (B-09h, R-340).
 // The fields stay where the save keeps them. This module writes state, so it is not in src/engine/rules/; the rows that
 // say how much each mark gives are the alignment abilities' (src/content/alignment-abilities-…).
 
@@ -57,6 +62,43 @@ export function liftConsecratedGround(pl: ARealmAsConsecrationReadsIt | null | u
  *  closes). */
 export function keepOnlyTheConsecratedGroundARealmHolds(pl: ARealmAsConsecrationReadsIt, kept: number[]) {
   pl.consecratedProvIds = kept;
+}
+
+// ── DESECRATION ──
+/** The world as desecration reads it: the provinces an Undead realm took while holy (B-09h, R-349), kept whoever
+ *  holds them. */
+export interface AWorldAsTheDesecrationReadsIt {
+  desecratedProvIds?: number[] | undefined;
+}
+/** Whether a province is desecrated: never consecrated again, by any route (R-349). */
+export function isDesecrated(world: AWorldAsTheDesecrationReadsIt | null | undefined, provId: number) {
+  return (world?.desecratedProvIds ?? []).includes(provId);
+}
+/** Desecrates a province, for good (an Undead realm takes it while consecrated); once. */
+export function layDesecration(world: AWorldAsTheDesecrationReadsIt, provId: number) {
+  const theList = (world.desecratedProvIds ??= []);
+  if (!theList.includes(provId)) theList.push(provId);
+}
+
+// ── BLIGHT ──
+/** The world as the blight reads it: the provinces blighted (B-09h, R-338), kept whoever holds them. */
+export interface AWorldAsTheBlightReadsIt {
+  blightedProvIds?: number[] | undefined;
+}
+/** Whether a province is blighted (Blight the Land's mark: for good, R-340). */
+export function isBlighted(world: AWorldAsTheBlightReadsIt | null | undefined, provId: number) {
+  return (world?.blightedProvIds ?? []).includes(provId);
+}
+/** Lays the blight on a province, for good (Blight the Land's outcome, its checks passed). */
+export function layBlight(world: AWorldAsTheBlightReadsIt, provId: number) {
+  (world.blightedProvIds ??= []).push(provId);
+}
+/** The blighted provinces a realm holds in the world (Grave Goods and the dead fear nothing read it: B-09h item 6). */
+export function theBlightedProvincesARealmHoldsInTheWorld(
+  world: (AWorldAsTheBlightReadsIt & { readonly provinces: readonly AProvinceAsGraveGoodsReadIt[] }) | null | undefined,
+  theRealm: number | null | undefined,
+): number {
+  return theBlightedProvincesARealmHolds(theRealm, world?.provinces ?? [], (id) => isBlighted(world, id));
 }
 
 // ── TERROR ──

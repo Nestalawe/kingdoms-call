@@ -1,3 +1,10 @@
+import {
+  doesAHeroOfThisAlignmentTakeTheSoulsHeSlays,
+  doesDivineGraceReachAHeroSlainThere,
+  isTheSoulOfTheFallenTaken,
+} from '../rules-on-plain-values/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-is-bound-until-the-undead-king-falls.ts';
+import { isBlighted } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { doesAKingOfThisAlignmentRiseByLichdom } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   KC_A_PRE_BATTLE_DUELS_FIGURES,
@@ -800,6 +807,19 @@ export function handleHeroDeath(
   }
   deadChar.items = [];
 
+  // THE SOUL TAKEN (B-09h, R-344 to R-348): a hero of a realm Divine Grace returns, slain by a hero of another realm whose
+  // creed binds the souls it slays (Undead), is bound to the slayer's realm until its king falls; and Divine Grace never
+  // reaches a hero slain on blighted land. Both are marked on his grave, below.
+  const theFallensRealm = deadChar.player != null ? G.players[deadChar.player] : null;
+  const theFallensRealmRaisesItsFallen = theReturnARealmsAlignmentGivesItsFallen(theFallensRealm?.alignment) !== null;
+  const theSlayersRealm = killerChar?.player ?? null;
+  const theSoulIsTaken = isTheSoulOfTheFallenTaken({
+    theFallensRealmRaisesItsFallen,
+    theSlayersAlignment: theSlayersRealm != null ? G.players[theSlayersRealm]?.alignment : undefined,
+    theSlayerServesAnotherRealm: theSlayersRealm != null && theSlayersRealm !== deadChar.player,
+  });
+  const theGraceIsLostOnBlight =
+    theFallensRealmRaisesItsFallen && !doesDivineGraceReachAHeroSlainThere(isBlighted(G.world, deadChar.location));
   // 3. Record to graveyard (non-kings only — kings use heir system)
   if (!deadChar.isKing) {
     recordHeroGrave(turnContext, deadChar);
@@ -832,6 +852,8 @@ export function handleHeroDeath(
       pKing &&
       deadChar.player != null && // (sure: his realm was found by it)
       theRealmRaisesItsFallen &&
+      !theSoulIsTaken && // a bound king is succeeded (R-348)
+      !theGraceIsLostOnBlight &&
       (asItsGuardReadsIt(pKing.provinces) ?? []).length > 0 &&
       ownedConsecratedProvs(G, deadChar.player).length > 0
     ) {
@@ -847,10 +869,27 @@ export function handleHeroDeath(
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
-    } else if (theRealmRaisesItsFallen) {
+    } else if (theRealmRaisesItsFallen && !theSoulIsTaken && !theGraceIsLostOnBlight) {
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'a fallen Divine monarch has no holy ground to return to', heroName: deadChar.name },
+        audience: { actor: deadChar.player, realms: [deadChar.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: asItsGuardReadsIt(deadChar.location) ?? undefined,
+      });
+    } else if (
+      // UNDEAD — Lichdom (B-09h, R-342, R-343): the king of a realm that holds land waits to rise at a barrow, not
+      // succeeded; whether a barrow is held is asked at the next turn's start
+      pKing &&
+      deadChar.player != null &&
+      doesAKingOfThisAlignmentRiseByLichdom(pKing.alignment) &&
+      (asItsGuardReadsIt(pKing.provinces) ?? []).length > 0
+    ) {
+      deadChar._lichReturn = true;
+      emit(turnContext, {
+        type: 'system',
+        fact: { kind: 'a fallen Undead king waits to rise at a barrow', heroName: deadChar.name },
         audience: { actor: deadChar.player, realms: [deadChar.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
@@ -885,6 +924,63 @@ export function handleHeroDeath(
       if (!Array.isArray(pKing.knownDeadHeroIds)) pKing.knownDeadHeroIds = [];
       if (!pKing.knownDeadHeroIds.includes(deadChar.id)) pKing.knownDeadHeroIds.push(deadChar.id);
     }
+  }
+  // the soul taken, or the grace lost on blighted land, marked on his grave and told (B-09h, R-344, R-348)
+  if (theSoulIsTaken || theGraceIsLostOnBlight) {
+    const theGrave = (asItsGuardReadsIt(G.heroGraveyard) ?? []).find((g) => g.id === deadChar.id);
+    if (theGrave && theSoulIsTaken && theSlayersRealm != null) theGrave._soulBoundBy = theSlayersRealm;
+    if (theGrave && theGraceIsLostOnBlight) theGrave._divineLost = true;
+    if (theSoulIsTaken && theSlayersRealm != null)
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: "a Divine hero's soul is taken by an Undead realm's hero",
+          heroName: deadChar.name,
+          slayerName: killerChar?.name ?? '',
+          wasKing: deadChar.isKing,
+        },
+        audience: { actor: theSlayersRealm, realms: [theSlayersRealm, deadChar.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: asItsGuardReadsIt(deadChar.location) ?? undefined,
+      });
+    else
+      emit(turnContext, {
+        type: 'system',
+        fact: { kind: 'a Divine hero slain on blighted land is beyond Divine Grace', heroName: deadChar.name },
+        audience: { actor: deadChar.player, realms: [deadChar.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: asItsGuardReadsIt(deadChar.location) ?? undefined,
+      });
+  }
+  // any death of the king of a realm that binds souls frees every soul it bound: they return by Divine Grace at the next
+  // turn's start as if just fallen (R-346, R-347), even when Lichdom raises him again
+  if (
+    deadChar.isKing &&
+    deadChar.player != null &&
+    doesAHeroOfThisAlignmentTakeTheSoulsHeSlays(theFallensRealm?.alignment)
+  ) {
+    const theFreed = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter((g) => g._soulBoundBy === deadChar.player);
+    theFreed.forEach((g) => {
+      delete g._soulBoundBy;
+      g._soulFreedOnTurn = G.turn;
+    });
+    if (theFreed.length > 0)
+      emit(turnContext, {
+        type: 'system',
+        fact: {
+          kind: 'the souls a fallen Undead king held bound are freed',
+          kingName: deadChar.name,
+          heroNames: theFreed.map((g) => g.name),
+        },
+        audience: {
+          actor: deadChar.player,
+          realms: [deadChar.player, ...theFreed.flatMap((g) => (g.player != null ? [g.player] : []))],
+        },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      });
   }
   deadChar.alive = false;
   deadChar.killedThisTurn = true;

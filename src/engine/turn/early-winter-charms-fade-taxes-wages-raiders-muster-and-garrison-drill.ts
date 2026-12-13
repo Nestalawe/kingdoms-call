@@ -15,9 +15,11 @@ import {
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../grand-design.ts';
 import {
+  isBlighted,
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { theTaxOfAProvinceOnBlightedLand } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems } from '../items/equipment.ts';
 import { GARRISON_DRILL_LEVEL, UNIT_DRILL_BASE, humanXPMult } from '../units/drill-and-spoils.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
@@ -86,6 +88,7 @@ import {
   theTributeAHolderPays,
   theTributeOfFearARealmTakes,
 } from '../rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
+import { theGraveGoodsARealmTakes } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { TurnContext } from './context.ts';
 import type { AGarrisonCompanyDrilledAGrade, ATitlesPerkOfGold } from './the-facts-early-winters-lines-record.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
@@ -94,7 +97,8 @@ import type { Character, Realm } from '../../schemas/saved-game-state.ts';
 // After the four stages of the turn's last phase (Early Winter), the realms settle their accounts, in this order:
 //   1. a hero whose command an enemy Charm seized returns to his own lord, before anyone pays him;
 //   2. taxes: each realm's treasury is told, then each province's tax with its spells and discoveries, item and title
-//      gold, interest, Taxation Records, neutral trade and the Thief network are collected;
+//      gold, interest, Taxation Records, neutral trade and the Thief network are collected; then the Tribute of Fear
+//      and Grave Goods (B-09h);
 //   3. wages: every company (in the field or in garrison) and every hero but the king is paid, after the discounts
 //      (war-spoils, Druid, discoveries, the Host-Leader); a realm that can't pay loses its rawest companies first (the
 //      dead last, ships carrying troops at sea kept), then heroes may desert;
@@ -117,7 +121,13 @@ interface TheStateAsEarlyWinterReadsIt {
   readonly characters?: readonly Character[] | null;
   readonly players: readonly ARealmAsEarlyWinterReadsIt[];
   // the map's size: discTaxAdd reads it (a coastal province's discovery)
-  readonly world: { readonly cols: number; readonly rows: number; readonly provinces: readonly ProvinceInABattle[] };
+  // (and the provinces blighted for good: their tax, R-339)
+  readonly world: {
+    readonly cols: number;
+    readonly rows: number;
+    readonly provinces: readonly ProvinceInABattle[];
+    readonly blightedProvIds?: number[] | undefined;
+  };
 }
 /** A realm as Early Winter reads it: its provinces and heroes guarded. */
 type ARealmAsEarlyWinterReadsIt = Omit<Realm, 'provinces' | 'heroes'> & {
@@ -237,6 +247,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         itKeepsAGarrison: (pv.garrisonArmies ?? []).length > 0,
         theFreeCityCharterStands: () => theWonderServesTheRealm(turnContext, pi, 'free-city-charter'),
       });
+      // blighted land pays its holder the row's tax, whatever would add to it (B-09h, R-339)
+      t = theTaxOfAProvinceOnBlightedLand({ theTax: t, isItBlighted: isBlighted(G.world, pv.id) });
       return s + t;
     }, 0);
     const pChars = (G.characters ?? []).filter((c) => c.player === p.id && c.alive);
@@ -388,6 +400,26 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
+    });
+  });
+  // B-09h item 6: Grave Goods, once every realm has collected its taxes: each blighted province an Undead realm holds
+  // pays it the row's gold, beside the province's tax
+  G.players.forEach((p) => {
+    if (p._eliminated) return;
+    const theGoods = theGraveGoodsARealmTakes(p.id, p.alignment, provincesOrNone(), (id) => isBlighted(G.world, id));
+    if (theGoods.theProvinces === 0) return;
+    p.gold = (p.gold || 0) + theGoods.theGold;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'a realm takes its grave goods',
+        realmName: p.name,
+        provinces: theGoods.theProvinces,
+        gold: theGoods.theGold,
+      },
+      audience: { actor: p.id, realms: [p.id] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   });
   emit(turnContext, {

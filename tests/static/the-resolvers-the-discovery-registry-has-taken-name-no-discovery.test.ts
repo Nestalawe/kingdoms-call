@@ -187,7 +187,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts',
     'resolveSearchLairOrder',
     "P1-19ad, a realm's discoveries add to a lair's gold and its item",
-    theExploreLines(22),
+    theExploreLines(23), // B-09h: and a barrow walked
   ],
   [
     'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
@@ -286,8 +286,9 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-final-reconcile.ts',
     'newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile',
     "P1-19ag, a realm's discoveries promote the capital's armies, heal the wounded, name an unseen captain, chart a province and keep the graves",
-    // the type of the Observatory's two lines and of a Divine hero's return (found, or not), `'explore'`
-    theExploreLines(4),
+    // the type of the Observatory's two lines, of a Divine hero's return (found, or not), of the barrow dead's
+    // stirring and of an Undead king's rise at a barrow (B-09h), `'explore'`
+    theExploreLines(6),
   ],
   [
     'src/engine/turn/phase-stages-start-intents-and-reactions-orders-in-two-tiers-and-end.ts',

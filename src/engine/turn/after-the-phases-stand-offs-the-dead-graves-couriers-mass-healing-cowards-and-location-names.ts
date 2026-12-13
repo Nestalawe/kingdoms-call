@@ -1,8 +1,10 @@
+import { doTheDeadStandThere } from '../rules-on-plain-values/the-standing-dead-skeletal-companies-that-keep-in-a-barrow-or-blighted-province.ts';
 import { monarchRestProvId } from '../grand-design.ts';
 import { senseGravesUnderfoot } from '../graves.ts';
 import { relOfReport } from '../heroes/fame-and-consecration.ts';
 import {
   consecratedIds,
+  isBlighted,
   keepOnlyTheConsecratedGroundARealmHolds,
   liftEveryStackOfTerrorFromAProvince,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -37,7 +39,8 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 // Once the turn's five phases are played (no phase is current any more, and every later line is filed after them),
 // the turn settles what the seasons left, in this order:
 //   1. a stand-off struck in the last phase is flagged, so the saved map shows the province contested;
-//   2. the dead need a master: skeletal companies led by a character with no Necromancy, or left in a garrison, crumble;
+//   2. the dead need a master: skeletal companies led by a character with no Necromancy, or left in a garrison, crumble
+//      (but in a barrow or blighted province an Undead realm holds: the standing dead, B-09h);
 //   3. graves underfoot: a necromancer who never moved senses the battlefield dead where he stands;
 //   4. neutral heroes may learn a skill; a consecrated province that has changed hands loses its blessing;
 //   5. couriers deliver the parcels sent across provinces; Elven companies that slipped a lost battle reach home;
@@ -89,10 +92,20 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       _crumbled[pi] = here;
       here.push(where);
     };
+    // ... but in a barrow or blighted province an Undead realm holds, the dead stand with no master (B-09h, R-341)
+    const theDeadStandIn = (pv: Province | null | undefined, pi: number) =>
+      !!pv &&
+      doTheDeadStandThere({
+        theAlignmentOfItsRealm: G.players[pi]?.alignment,
+        itsRealmHoldsIt: pv.owner === pi,
+        itHoldsABarrow: pv.features.some((f) => !!f.barrow),
+        itIsBlighted: isBlighted(G.world, pv.id),
+      });
     // (a) led by a character with no Necromancy
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
       if (c?.player == null || !Array.isArray(c.armies) || !c.armies.length) return;
       if (effStat(turnContext, c, 'necromancy') >= 1) return;
+      if (theDeadStandIn(G.world.provinces[c.location], c.player)) return;
       const dead = c.armies.filter((a: Army | null | undefined) => a?._isSkeletal);
       if (!dead.length) return;
       c.armies = c.armies.filter((a: Army | null | undefined) => !a?._isSkeletal);
@@ -107,6 +120,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
     // (b) set down as a garrison, where no character leads them at all
     (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((pv: Province | null | undefined) => {
       if (!pv || !Array.isArray(pv.garrisonArmies) || !pv.garrisonArmies.length) return;
+      if (pv.owner != null && theDeadStandIn(pv, pv.owner)) return;
       const dead = pv.garrisonArmies.filter((a: Army | null | undefined) => a?._isSkeletal);
       if (!dead.length) return;
       pv.garrisonArmies = pv.garrisonArmies.filter((a: Army | null | undefined) => !a?._isSkeletal);

@@ -1,4 +1,8 @@
 import { kcRng } from '../rng.ts';
+import {
+  doTheGravesOfAProvinceRot,
+  theGravesOfTheBarrowsRefilled,
+} from '../world/the-barrow-dead-graves-that-keep-and-fill-in-a-barrow.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import { nearestConsecratedProv, normaliseStrandedGuards } from '../heroes/fame-and-consecration.ts';
 import { liftConsecratedGround } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -21,6 +25,14 @@ import type { TurnContext } from './context.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesAKingOfThisAlignmentRiseByLichdom,
+  theBarrowAKingRisesAt,
+  theHealthALichRisesWith,
+  theRiseLichdomGives,
+} from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
+import { hexDistP } from '../world/map-helpers.ts';
+import { theTurnAReturnIsCountedFrom } from '../rules-on-plain-values/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-is-bound-until-the-undead-king-falls.ts';
 import type { Character, GameState, Grave, Province, Realm } from '../../schemas/saved-game-state.ts';
 
 /** The state as the new turn's end clears it: the turn's lists of the heroes raised and the orders held for the
@@ -52,8 +64,11 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 //   3. the Informant Network (sd22) names one captain of another realm the realm can't see; the Arcane Observatory
 //      (sd39) charts in full one province the realm hasn't mapped;
 //   4. a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground the realm holds, spending
-//      it; with none, the grace is lost for good;
-//   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers);
+//      it; with none, the grace is lost for good; a soul an Undead realm's hero bound waits until its king falls, and
+//      one slain on blighted land never rises (B-09h); an Undead realm's king awaiting his rise rises at the barrow it holds
+//      nearest where he fell (Lichdom, B-09h);
+//   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers, nor in a barrow
+//      province); then each barrow an Undead realm holds tops its graves up (B-09h);
 //   6. each mercenary band may retire, or moves on to a province around it;
 //   7. the clean-up: the "driven from home" mark cleared, wanderers made whole, the save's repairs told (names, retired
 //      discoveries, graves of the living), each realm noting the graves it can see, the dead seen this turn forgotten;
@@ -233,22 +248,28 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // step runs AFTER the turn counter advanced (§7 above), so when a hero dies during turn N's
   // resolution their grave carries killedOnTurn=N and G.turn is now N+1: with the row's one turn until
   // the return, G.turn >= killedOnTurn+1 and he rises on this very pass, ready for turn N+1's orders.
+  // A soul an Undead realm's hero bound waits until its king falls; freed, it returns as if just fallen, and a king
+  // freed returns as a hero of his realm, not its king (B-09h, the soul taken: R-345 to R-348). The longest dead first.
   if (!asItsGuardReadsIt(G.heroGraveyard)) G.heroGraveyard = [];
   G.heroGraveyard
     .filter(
       (g): g is ADivineRealmsGrave =>
         g.player !== null &&
         theReturnARealmsAlignmentGivesItsFallen(G.players[g.player]?.alignment) !== null && // Divine grace (its row)
-        (!g._monarch || G.characters.some((h) => h.id === g.id && h._divineReturn)),
+        g._soulBoundBy == null &&
+        (!g._monarch || g._soulFreedOnTurn != null || G.characters.some((h) => h.id === g.id && h._divineReturn)),
     )
+    .sort((a, b) => (a.killedOnTurn || 0) - (b.killedOnTurn || 0))
     .forEach((grave) => {
       // its turns until the return and its share of health, from the row (a pure read: the filter took it, so it gives one)
       const theReturn = theReturnARealmsAlignmentGivesItsFallen(G.players[grave.player]?.alignment);
       if (theReturn === null) return;
-      if (G.turn < (grave.killedOnTurn || 0) + theReturn.theTurnsUntilTheReturn) return; // not yet due
+      const theTurnCountedFrom = theTurnAReturnIsCountedFrom(grave.killedOnTurn || 0, grave._soulFreedOnTurn);
+      if (G.turn < theTurnCountedFrom + theReturn.theTurnsUntilTheReturn) return; // not yet due
       const hero = G.characters.find((h) => h.id === grave.id);
       if (!hero) return;
-      const _wasKing = !!grave._monarch; // Divine kings return the same way
+      const _wasKing = !!grave._monarch && !!hero._divineReturn; // Divine kings return the same way
+      const _aFreedKing = !!grave._monarch && !_wasKing; // a freed king, his heir crowned meanwhile (R-348)
       // The fallen return ONLY to consecrated ground — the nearest consecrated province the realm
       // still owns, measured from where the body lies — and the return SPENDS that consecration.
       // With no holy ground the grace is lost for good: the body stays an ordinary grave (the
@@ -272,6 +293,10 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         hero.isKing = true;
         delete hero._divineReturn;
         if (playerP) delete playerP._resurrectableMonarchId;
+      }
+      if (_aFreedKing) {
+        hero.isKing = false;
+        if (playerP?._resurrectableMonarchId === hero.id) delete playerP._resurrectableMonarchId;
       }
       liftConsecratedGround(playerP, homeProv.id); // the return spends it (the marks' module, plan P1-19ay2)
       // Resurrect — strip armies and items (divine gift, not a free ride)
@@ -303,16 +328,77 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       });
     });
 
+  // 7d-bis. Lichdom (B-09h, R-342, R-343): an Undead king who fell rises at the barrow his realm holds nearest where he
+  // fell (a tie: the first in the world's order), as Divine Grace returns a hero: at the row's share of his most health,
+  // without companies or items, still king. Part one took the mark from a king whose realm holds no barrow.
+  // (a staged world may hold no roll of heroes)
+  (asItsGuardReadsIt(G.characters) ?? [])
+    .filter((k) => k.isKing && !k.alive && k._lichReturn && k.player != null)
+    .forEach((king) => {
+      const pi = king.player;
+      if (pi == null) return;
+      const theRealm = G.players[pi];
+      if (!theRealm || !doesAKingOfThisAlignmentRiseByLichdom(theRealm.alignment)) return;
+      const grave = G.heroGraveyard.find((g) => g.id === king.id);
+      if (G.turn < (grave?.killedOnTurn ?? 0) + theRiseLichdomGives().theTurnsUntilTheRise) return; // not yet due
+      const whereHeFell = G.world.provinces[king.location];
+      const theBarrow = theBarrowAKingRisesAt(
+        G.world.provinces.filter(
+          (p) => p.owner === pi && (asItsGuardReadsIt(p.features) ?? []).some((f) => !!f.barrow),
+        ),
+        (p) => (whereHeFell ? hexDistP(whereHeFell, p, G.world.cols) : 0),
+      );
+      if (!theBarrow) return; // (part one saw to it: none held, the heir is crowned)
+      delete king._lichReturn;
+      delete theRealm._resurrectableMonarchId;
+      king.alive = true;
+      king.hp = theHealthALichRisesWith(king.maxHp);
+      king.killedThisTurn = false;
+      king.armies = [];
+      king.items = [];
+      king.location = theBarrow.id;
+      if (!theBarrow.characters.includes(king.id)) theBarrow.characters.push(king.id);
+      G.heroGraveyard = G.heroGraveyard.filter((g) => g.id !== king.id);
+      emit(turnContext, {
+        type: 'explore',
+        fact: {
+          kind: 'an Undead king rises at a barrow',
+          kingName: king.name,
+          provinceName: theBarrow.name,
+          hp: king.hp,
+        },
+        audience: { actor: pi, realms: [pi] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: theBarrow.id,
+      });
+    });
+
   // 7e. Battlefield grave pool decay — ~10% of remaining graves rot each turn, on every realm's land (an Undead
   // realm's too since B-09g).
   G.world.provinces.forEach((p) => {
     if (!p.battleGraves || p.battleGraves.length === 0) return;
+    // a barrow's graves never rot, whoever holds it (B-09h, R-337)
+    if (!doTheGravesOfAProvinceRot(p)) return;
     let decay = 0.1;
     // az08 Embalmers (the discoveries' registry's since plan P1-19ag: "turnEnd: a realm's discoveries keep the graves",
     // the lowest rate)
     if (p.owner != null) decay = theRateARealmsDiscoveriesLetTheGravesRotAt(G.players[p.owner], decay);
     p.battleGraves = p.battleGraves.filter(() => kcRng() > decay);
   });
+  // ... and each barrow an Undead realm holds tops its graves up (B-09h, R-336), told to its holder
+  for (const told of theGravesOfTheBarrowsRefilled(G.world.provinces, G.players, kcRng)) {
+    const p = G.world.provinces[told.provinceId];
+    if (!p) continue;
+    emit(turnContext, {
+      type: 'explore',
+      fact: { kind: 'the barrow dead stir', provinceName: p.name, theGravesAdded: told.theGravesAdded },
+      audience: { actor: told.realm, realms: [told.realm] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: p.id,
+    });
+  }
 
   // 7f. Mercenary army movement and retirement
   if (asItsGuardReadsIt(G.mercenaries) && G.mercenaries.length > 0) {

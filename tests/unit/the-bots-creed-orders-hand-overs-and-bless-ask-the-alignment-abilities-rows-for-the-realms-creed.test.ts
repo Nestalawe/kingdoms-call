@@ -1,7 +1,8 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
 // realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for a
-// Druidic, a Pagan, an Evil or (since B-09g) an Undead king; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
+// Druidic, a Pagan or an Evil king; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
+// lowest tax his realm could blight, when the treasury pays beyond the wages; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
 // leading no companies, spreads dread in a province his realm doesn't hold where its view shows no Terror),
 // Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
 // by its row's creed; the order hygiene's hand-over (runBotOrderHygiene), which keeps the risen dead only with a comrade
@@ -74,7 +75,7 @@ const aKingdom = (alignment: string) => {
 const aLedger = () => ({ budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} });
 
 describe("botSignaturePre: a king gives his creed's order, by its row", () => {
-  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers; the others give none (an Undead one too, since B-09g)', () => {
+  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, an Undead one blights Ashford (B-09h); the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
       const order = botSignaturePre(
@@ -86,7 +87,7 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
-      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead none',
+      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead blight_land',
     );
   });
 });
@@ -135,13 +136,15 @@ describe("botSignaturePre: an Evil realm's hero with nothing better to do spread
 
 describe('botSignaturePre: an Undead king binds the bones when he can pay for every skeletal company with him and still meet the wages (B-09g, R-329)', () => {
   /** The king of the creed given in Ashford, leading the skeletal companies of the grades given, with a ledger of the
-   *  budget and wages given: his order, and the budget left. */
+   *  budget and wages given: his order, and the budget left. Ashford is blighted already, so the Undead realm's other
+   *  order, Blight the Land (B-09h), is not given there in its place. */
   const theOrderOf = (
     creed: string,
     grades: string[],
     { budget = 50, upkeep = 0, king = true, garrison = [] as string[] } = {},
   ) => {
     const { G, king: theKing, ashford } = aKingdom(creed);
+    Object.assign(G.world, { blightedProvIds: [ashford.id] });
     Object.assign(ashford, {
       garrisonArmies: garrison.map((quality) => ({
         type: 'Shieldwall Levies',
@@ -179,6 +182,42 @@ describe('botSignaturePre: an Undead king binds the bones when he can pay for ev
   });
 });
 
+describe("botSignaturePre: an Undead realm's hero blights the province he stands in, of the lowest tax his realm could blight, when the treasury pays beyond the wages (B-09h, R-338)", () => {
+  /** Captain Vesk of the creed given, in Ashford (taxed as given), with a ledger of the budget and wages given: his
+   *  order, and the budget left. */
+  const theOrderOf = (
+    creed: string,
+    { tax = 5, budget = 50, upkeep = 0, home = false, anothersHome = false, blighted = false, wild = false } = {},
+  ) => {
+    const { G, king, ashford } = aKingdom(creed);
+    Object.assign(king, { isKing: false, name: 'Captain Vesk' });
+    Object.assign(ashford, { tax, ...(wild ? { race: 'Primal:Wolf' } : {}) });
+    if (home) Object.assign(G.players[0] ?? {}, { homeProvinceId: ashford.id });
+    // Ashford the founding capital of another realm, Eastmarch, that his realm has taken: any realm's capital is never
+    // blighted, as the turn checks (R-338)
+    if (anothersHome)
+      Object.assign(G.players, { 1: { name: 'Eastmarch', alignment: 'Good', homeProvinceId: ashford.id } });
+    if (blighted) Object.assign(G.world, { blightedProvIds: [ashford.id] });
+    const L = { ...aLedger(), budget, upkeep };
+    const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id], L);
+    return `${order?.action ?? 'none'} ${String(L.budget)}`;
+  };
+  test('Ashford of the lowest tax and 3g beyond the wages: Blight the Land, 3g from the ledger; no other creed gives it', () => {
+    expect(theOrderOf('Undead', { tax: 2 })).toBe('blight_land 47');
+    expect(CREEDS.filter((creed) => theOrderOf(creed).startsWith('blight_land'))).toEqual(['Undead']);
+  });
+  test("none: a province of his realm of lower tax, the capital, another realm's capital it holds, blighted already, the wild's land, or the wages unmet", () => {
+    expect([
+      theOrderOf('Undead', { tax: 6 }),
+      theOrderOf('Undead', { home: true }),
+      theOrderOf('Undead', { anothersHome: true }),
+      theOrderOf('Undead', { blighted: true }),
+      theOrderOf('Undead', { wild: true }),
+      theOrderOf('Undead', { budget: 10, upkeep: 8 }),
+    ]).toEqual(['none 50', 'none 50', 'none 50', 'none 50', 'none 50', 'none 10']);
+  });
+});
+
 describe("botConsecrateOK: only a realm of Consecrate's creed", () => {
   test('a Divine king may consecrate Ashford; a king of any other creed may not', () => {
     const theAnswers = CREEDS.map((creed) => {
@@ -188,6 +227,18 @@ describe("botConsecrateOK: only a realm of Consecrate's creed", () => {
     expect(theAnswers.join(', ')).toBe(
       'Divine true, Good false, Druidic false, Neutral false, Pagan false, Evil false, Undead false',
     );
+  });
+  test('a Divine king may not consecrate Ashford blighted (R-340) or desecrated (R-349), as the turn refuses both', () => {
+    const theAnswerWith = (theMark: Record<string, number[]>) => {
+      const { G, king, ashford } = aKingdom('Divine');
+      Object.assign(G.world, theMark);
+      return botConsecrateOK(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id]);
+    };
+    expect([
+      theAnswerWith({}),
+      theAnswerWith({ blightedProvIds: [0] }),
+      theAnswerWith({ desecratedProvIds: [0] }),
+    ]).toEqual([true, false, false]);
   });
 });
 

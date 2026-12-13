@@ -14,6 +14,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 const GOOD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['good-alignment-skill'];
 const DIVINE_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['divine-alignment-skill'];
 const UNDEAD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['undead-alignment-skill'];
+const BARROWS_STRENGTHEN_THE_NECROMANCERS = ALIGNMENT_ABILITIES['barrows-strengthen-the-necromancers'];
 const FELLOWSHIP_OF_THE_TABLE = ALIGNMENT_ABILITIES['fellowship-of-the-table'];
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
 const THE_VOW_OF_THE_CHAMPION = ALIGNMENT_ABILITIES['the-vow-of-the-champion'];
@@ -27,7 +28,8 @@ const aVowsBoonRaises = (
 
 /** "aHerosStanding: a realm's alignment raises the level a hero's skill counts at": Good's alignment skill, its row's
  *  levels to its skill (Tactical) once he has its least trained level, in any situation; Divine's (B-09d, R-280) the
- *  same to White Magic; Undead's (B-09g, R-330) to Necromancy; nothing otherwise. */
+ *  same to White Magic; Undead's (B-09g, R-330) to Necromancy, and its barrows a level each (B-09h, R-335); nothing
+ *  otherwise. */
 export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   'good-alignment-skill': (facts) =>
     facts.theSkill === GOOD_ALIGNMENT_SKILL.theSkillItRaises &&
@@ -43,6 +45,12 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
     facts.theSkill === UNDEAD_ALIGNMENT_SKILL.theSkillItRaises &&
     facts.theTrainedLevel >= UNDEAD_ALIGNMENT_SKILL.theNumbers.theLeastTrainedLevel.value
       ? UNDEAD_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
+      : 0,
+  // barrows strengthen the necromancers (B-09h, R-335): its row's levels for each barrow his realm holds
+  'barrows-strengthen-the-necromancers': (facts) =>
+    facts.theSkill === BARROWS_STRENGTHEN_THE_NECROMANCERS.theSkillItRaises &&
+    facts.theTrainedLevel >= BARROWS_STRENGTHEN_THE_NECROMANCERS.theNumbers.theLeastTrainedLevel.value
+      ? facts.theBarrowsHisRealmHolds * BARROWS_STRENGTHEN_THE_NECROMANCERS.theNumbers.theLevelsABarrowAdds.value
       : 0,
   // Fellowship of the Table (B-09c1): in a battle, its row's levels to his Tactical for each companion who has trained it
   // to the row's least level (R-267, R-268); against a lair's guardians, its row's share of the Melee his best companion

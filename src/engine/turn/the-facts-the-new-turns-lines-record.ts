@@ -29,6 +29,11 @@ export type TheFactOfANewTurnsLine =
       kingName: string;
     }
   | {
+      /** B-09h (Lichdom, R-343): an Undead king waiting to rise finds no barrow held at the turn's start. */
+      kind: 'an Undead king cannot rise with no barrow held';
+      kingName: string;
+    }
+  | {
       kind: "a realm's king has fallen with no lands left and the dynasty is extinguished";
       realmName: string;
     }
@@ -110,6 +115,19 @@ export type TheFactOfANewTurnsLine =
       hp: number;
     }
   | {
+      /** B-09h (Lichdom, R-342): an Undead king rises at the barrow his realm holds nearest where he fell. */
+      kind: 'an Undead king rises at a barrow';
+      kingName: string;
+      provinceName: string;
+      hp: number;
+    }
+  | {
+      /** B-09h, R-336: a barrow an Undead realm holds tops up its graves. */
+      kind: 'the barrow dead stir';
+      provinceName: string;
+      theGravesAdded: number;
+    }
+  | {
       kind: 'a mercenary band retires and disperses';
       /** The band's name, else its type, as the world holds it. */
       bandName: string;
@@ -139,6 +157,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   Record<TheFactOfANewTurnsLine['kind'], Extract<TheAudienceOfAKindOfLine, "its event's">>
 > = {
   'a Divine king cannot return with no consecrated ground left': "its event's",
+  'an Undead king cannot rise with no barrow held': "its event's",
   "a realm's king has fallen with no lands left and the dynasty is extinguished": "its event's",
   'an heir is crowned': "its event's",
   'summoned elementals are released as the season turns': "its event's",
@@ -154,6 +173,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   'the Arcane Observatory charts a province in full': "its event's",
   'a Divine hero does not return with no consecrated ground held': "its event's",
   'a Divine hero returns to life on the nearest consecrated ground': "its event's",
+  'an Undead king rises at a barrow': "its event's",
+  'the barrow dead stir': "its event's",
   'a mercenary band retires and disperses': "its event's",
   "the heroes' wandering tags are corrected": "its event's",
   'retired Sage discoveries are removed from the realms': "its event's",

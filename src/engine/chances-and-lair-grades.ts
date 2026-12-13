@@ -19,6 +19,7 @@ import {
 import { whatTheCommandersItemsAddToAStrikesChance } from './rules/the-registry-of-magic-item-effects.ts';
 import type { AMagicItemAsTheRegistryReadsIt } from './rules-on-plain-values/the-effects-a-held-item-carries.ts';
 import { theChanceOfAUnitsStrikeBeforeTheBattle } from './rules/the-registry-of-spell-effects.ts';
+import { isASiteWithNoGuardian } from './rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** A commander as the primal strike's bonus reads him: his items (or none), as the items' registry reads them. */
 type ACommanderAsThePrimalStrikeReadsHim =
@@ -29,6 +30,7 @@ type TheGradeOfALair = 'Legendary' | 'Powerful' | 'Moderate' | 'Weak';
  *  its grade. */
 interface AFeatureAsTheGradingReadsIt {
   readonly ritualSite?: boolean | null | undefined;
+  readonly barrow?: boolean | null | undefined;
   monster?: { readonly name: string; power?: string | undefined } | null | undefined;
   tier?: string | undefined;
 }
@@ -137,7 +139,7 @@ export function assignLairGrades(
   const lairsFound: ALairAsTheGradingFindsIt[] = [];
   provinces.forEach((p) => {
     (p.features ?? []).forEach((f) => {
-      if (f && !f.ritualSite) lairsFound.push({ f, p });
+      if (f && !isASiteWithNoGuardian(f)) lairsFound.push({ f, p });
     });
   });
   if (!lairsFound.length) return;
@@ -340,6 +342,8 @@ export function castChanceFor(
     readonly itemCast?: boolean | undefined;
     readonly necroAuto?: boolean | undefined;
     readonly chars?: TheHeroesAsTheCastChanceReadsThem;
+    /** The barrows the realm he serves holds (R-335); none: 0. */
+    readonly theBarrowsHisRealmHolds?: number | undefined;
   } | null,
 ) {
   opts = opts ?? {};
@@ -347,9 +351,9 @@ export function castChanceFor(
   const lvl = opts.itemCast
     ? Math.max(
         KC_A_SPELL_WORKED_FROM_AN_ITEM_ITS_CAST_CHANCE_AND_THE_LEAST_LEVEL_IT_COUNTS_AS.theLeastLevelOfItsSchoolItCountsAs,
-        Number(effSkillOf(c, school, opts.chars, player?.alignment)),
+        Number(effSkillOf(c, school, opts.chars, player?.alignment, 'any', null, opts.theBarrowsHisRealmHolds)),
       )
-    : effSkillOf(c, school, opts.chars, player?.alignment); // `player`: the realm he serves (R-260)
+    : effSkillOf(c, school, opts.chars, player?.alignment, 'any', null, opts.theBarrowsHisRealmHolds); // `player`: the realm he serves (R-260)
   if (Number(lvl) <= 0 && !opts.itemCast) return { level: 0, chance: 0, reason: 'no skill' };
   if (opts.itemCast)
     return {

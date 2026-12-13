@@ -65,6 +65,7 @@ interface ALairAsItsGuardianIsFoughtThere {
   readonly monster?: ALairsGuardian | null | undefined;
   readonly _hoardV2?: boolean | undefined;
   readonly ritualSite?: boolean | undefined;
+  readonly barrow?: boolean | undefined;
   hoardItems?: Item[] | null | undefined;
 }
 /** A lair as a hero fights its guardian there (resolveEncounter): its name, its guardian and its hoard. */

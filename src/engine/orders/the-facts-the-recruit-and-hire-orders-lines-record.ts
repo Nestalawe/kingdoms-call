@@ -80,6 +80,8 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       baseCost: number;
     }
   | { kind: 'a hero cannot recruit in a province his realm does not hold'; heroName: string; provinceName: string }
+  /** B-09h, R-338: blighted land raises no living company. */
+  | { kind: 'no living company is raised on blighted land'; heroName: string; provinceName: string }
   | {
       kind: 'no company is raised for a comrade whose vow forbids him companies';
       heroName: string;
@@ -161,6 +163,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_RECRUIT_AND_HIRE_ORDERS_LINE: Read
   'a hero cannot afford a mercenary band': "its event's",
   'a hero hires a mercenary band': "its event's",
   'a hero cannot recruit in a province his realm does not hold': "its event's",
+  'no living company is raised on blighted land': "its event's",
   'no company is raised for a comrade whose vow forbids him companies': "its event's",
   'a hero recruits companies': "its event's",
   "companies muster to a comrade's banner": "its event's",

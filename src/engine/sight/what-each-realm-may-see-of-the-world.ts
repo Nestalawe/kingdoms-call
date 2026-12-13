@@ -26,7 +26,11 @@ import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
 import { graveIntelFor } from '../graves.ts';
 import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
-import { provinceConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import {
+  isBlighted,
+  isDesecrated,
+  provinceConsecrated,
+} from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { monsterCatLabel } from '../rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
@@ -72,6 +76,7 @@ import {
 } from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
+import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type {
   Army,
   Character,
@@ -193,6 +198,8 @@ export interface GraveAsKnown {
   location: AsItIs<number>;
   locationName: AsItIs<string>;
   servedOther: unknown;
+  /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (B-09h, R-345). */
+  soulBound: boolean;
 }
 
 /** Another realm as this realm knows it (P1-12b5). */
@@ -233,13 +240,15 @@ export interface WandererAsSeen {
 }
 
 /** A feature of a province (a lair, a ruin, a ritual site) the realm knows: it has discovered it, explored the
- *  province far enough to see it (the feature's share of 100%), or it is a ritual site in the realm's own land. */
+ *  province far enough to see it (the feature's share of 100%), or it is a ritual site or a barrow in the realm's own land. */
 export interface FeatureAsKnown {
   /** Its place among the province's features (the order forms and the lair rumours name it by this). */
   index: number;
   name: AsItIs<string>;
   cleared: AsItIs<boolean>;
   ritualSite: AsItIs<boolean>;
+  /** A barrow (R-333): a site with no guardian its province's holder always knows. */
+  barrow: AsItIs<boolean>;
   monsterName: AsItIs<string>;
   monsterPower: AsItIs<string>;
   tier: AsItIs<string>;
@@ -344,7 +353,14 @@ export interface ProvinceAsSeen {
   ownerRealmName?: AsItIs<string>;
   ownerRealmColor?: AsItIs<string>;
   isHomeCapitalOfOwner?: boolean;
+  /** The capital a realm founded, any realm's, whoever holds it now (B-09h, R-338: never blighted): on the map now;
+   *  none where it isn't. */
+  isAFoundingCapital?: boolean;
   consecrated?: unknown;
+  /** Blighted for good (B-09h, R-338): on the map now, whoever holds it; none where it isn't. */
+  blighted?: boolean;
+  /** Desecrated for good (B-09h, R-349): on the map now, whoever holds it; none where it isn't. */
+  desecrated?: boolean;
   grandDesign?: { name: AsItIs<string>; ownerRealmName: AsItIs<string>; active: unknown } | null;
   battleUnresolved?: AsItIs<boolean>;
   /** A battle was fought here this turn: on the map now, or a battle it witnessed. */
@@ -524,6 +540,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const characters = state.characters;
   // each hero by his id: a province's list of the heroes standing there names them by id
   const theHeroWithTheId = new Map<unknown, Character>(characters.map((c) => [c.id, c]));
+  // the capital each realm founded, whoever holds it now (Blight the Land refuses any of them: R-338)
+  const theFoundingCapitals = new Set(state.players.map((_, pi) => homeProvinceIdFor(state, pi)));
 
   // ── The province sets (each sight rule's) ──
   const ownedProvIds = new Set<number>(player.provinces ?? []);
@@ -747,6 +765,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         location: r.location,
         locationName: r.location != null ? asSaved(provinces[r.location])?.name : undefined,
         servedOther,
+        soulBound: r._soulBoundBy != null,
       };
     });
   const mercenariesItSees = (world.mercenaries ?? [])
@@ -904,13 +923,14 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       const threshold = total > 0 ? Math.ceil(100 / total) * (idx + 1) : 100;
       const discovered = featDiscovered(f, realm);
       const revealedByExploring = explored >= threshold;
-      if (!(discovered || revealedByExploring || (owned && !!f.ritualSite))) return;
+      if (!(discovered || revealedByExploring || (owned && isASiteWithNoGuardian(f)))) return;
       const g = asSaved(f);
       features.push({
         index: idx,
         name: g.name,
         cleared: g.cleared,
         ritualSite: g.ritualSite,
+        barrow: g.barrow,
         monsterName: g.monster?.name,
         monsterPower: g.monster?.power,
         tier: g.tier,
@@ -1021,7 +1041,12 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             ownerRealmName: ownerRealm?.name,
             ownerRealmColor: ownerRealm?.color,
             isHomeCapitalOfOwner: q.owner != null && homeProvinceIdFor(state, q.owner) === p.id,
+            // (named only where it is one: most land is no realm's capital)
+            ...(theFoundingCapitals.has(p.id) ? { isAFoundingCapital: true } : {}),
             consecrated: provinceConsecrated(state, p),
+            // (named only where it lies: most land is never blighted)
+            ...(isBlighted(state.world, p.id) ? { blighted: true } : {}),
+            ...(isDesecrated(state.world, p.id) ? { desecrated: true } : {}),
             grandDesign: gd
               ? {
                   name: gd.name,

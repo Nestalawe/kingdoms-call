@@ -266,10 +266,11 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['spread_dread', "THE_ALIGNMENT_ORDERS['spread-dread'].name"],
     ['night_attack', "THE_ALIGNMENT_ORDERS['night-attack'].name"],
     ['bind_bones', "THE_ALIGNMENT_ORDERS['bind-the-bones'].name"],
+    ['blight_land', "THE_ALIGNMENT_ORDERS['blight-the-land'].name"],
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -281,7 +282,7 @@ test('neither table names a signature order with no row, and each creed has one 
     Pagan: 1,
     Good: 2,
     Evil: 2,
-    Undead: 1,
+    Undead: 2,
   });
 });
 
@@ -306,6 +307,7 @@ test("the rows' numbers are the ones the books state today", () => {
     'Spread Dread': {},
     'Night Attack': { theShareOfTheEnemyCommandersTacticalByNight: 0.5 },
     'Bind the Bones': { thePriceOfACompany: 2, theHighestTier: 'Crack' },
+    'Blight the Land': { thePrice: 3, theTaxOfBlightedLand: 1 },
   });
 });
 
@@ -558,7 +560,15 @@ test("the abilities' numbers are the ones the books state today", () => {
     'tribute-of-fear': { theGoldEachProvincePays: 1 },
     'casting-down-the-altars': {},
     'the-beast-masters-of-an-evil-realm': { theMoreBeastsAHeroLeads: 2 },
-    'the-dead-fear-nothing': { theStrengthOfASkeletalCompany: 1.5 },
+    'the-dead-fear-nothing': {
+      theStrengthOfASkeletalCompany: 1.5,
+      theShareOfABlightedProvince: 0.05,
+      theMostStrength: 2,
+    },
+    'grave-goods': { theGoldOfABlightedProvince: 5 },
+    lichdom: { theTurnsUntilTheRise: 1, theShareOfHealthHeRisesWith: 0.5 },
+    'the-soul-is-taken': {},
+    desecrate: {},
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,
       theLeastWage: 1,
@@ -568,6 +578,9 @@ test("the abilities' numbers are the ones the books state today", () => {
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'divine-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'the-standing-dead': {},
+    'the-barrow-dead': { theGravesOfAHumanoidBarrow: 3, theGravesOfAWildBarrow: 1 },
+    'barrows-strengthen-the-necromancers': { theLevelsABarrowAdds: 1, theLeastTrainedLevel: 1 },
     'fellowship-of-the-table': {
       theLeastTacticalOfACompanion: 1,
       theLevelsEachCompanionAdds: 1,

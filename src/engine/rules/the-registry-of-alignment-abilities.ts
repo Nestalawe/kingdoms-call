@@ -223,6 +223,17 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS['the-dead-fear-nothing'],
     },
   },
+  // B-09h item 6: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask
+  // (no stage)
+  'grave-goods': {},
+  // B-09h item 7 (R-342, R-343): read from its row in src/engine/rules-on-plain-values/, which the hero's death and both
+  // parts of the new turn ask (no stage)
+  lichdom: {},
+  // B-09h item 8 (R-344 to R-348): read from its row in src/engine/rules-on-plain-values/, which the hero's death, the
+  // new turn and Resurrect ask (no stage)
+  'the-soul-is-taken': {},
+  // B-09h item 9 (R-349): read from its row in src/engine/rules-on-plain-values/, which the capture asks (no stage)
+  desecrate: {},
   'shield-of-the-realm': {
     strength: {
       "a realm's alignment strengthens its defence of its own ground":
@@ -259,6 +270,16 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['undead-alignment-skill'],
+    },
+  },
+  // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
+  'the-standing-dead': {},
+  // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage
+  'the-barrow-dead': {},
+  'barrows-strengthen-the-necromancers': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['barrows-strengthen-the-necromancers'],
     },
   },
   'fellowship-of-the-table': {
@@ -379,6 +400,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // Bind the Bones (B-09g): who may give it, as each order's; the companies that rise are its resolver's (R-327)
   'bind-the-bones': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['bind-the-bones'] },
+  },
+  // Blight the Land (B-09h): who may give it (any hero of the creed, R-338); its checks are its resolver's
+  'blight-the-land': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['blight-the-land'] },
   },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
@@ -507,6 +532,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'spread-dread',
       'night-attack',
       'bind-the-bones',
+      'blight-the-land',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
@@ -530,6 +556,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'good-alignment-skill',
       'divine-alignment-skill',
       'undead-alignment-skill',
+      'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',

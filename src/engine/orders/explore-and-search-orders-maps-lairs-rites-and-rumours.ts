@@ -65,6 +65,7 @@ import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders
 import type { TheFactOfTheExploreAndSearchOrdersLine } from './the-facts-the-explore-and-search-orders-lines-record.ts';
 import type { Character, Item, Province, ProvinceFeature, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
+import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // ── THE EXPLORE AND SEARCH ORDERS (plan P1-08j2: the second family taken out of processOrder in resolveTurn) ──
 // Five orders a hero spends a phase on where he stands: Explore, Hunting Rumours, Search Lair, Chart the Unknown
@@ -498,8 +499,8 @@ export function resolveSearchLairOrder(
   const theSites: readonly (ALairAsTheSearchReadsIt | null | undefined)[] = prov.features;
   const f =
     theSites[fi] ??
-    theSites.find((fe) => fe && !fe.cleared && !fe.ritualSite) ??
-    theSites.find((fe) => fe && !fe.ritualSite) ??
+    theSites.find((fe) => fe && !fe.cleared && !isASiteWithNoGuardian(fe)) ??
+    theSites.find((fe) => fe && !isASiteWithNoGuardian(fe)) ??
     theSites[0];
   if (!f) {
     return;
@@ -522,6 +523,18 @@ export function resolveSearchLairOrder(
         provinceName: prov.name,
         isPagan: isPagan,
       },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    return;
+  }
+  // a barrow (R-333) holds no guardian and no hoard either: nothing to search
+  if (f.barrow) {
+    emit(turnContext, {
+      type: 'explore',
+      fact: { kind: 'a hero walks a barrow', heroName: c.name, siteName: f.name, provinceName: prov.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
@@ -1114,7 +1127,7 @@ export function resolveDiscoverLostRuinOrder(
   const { G } = turnContext;
   // Explorer L9: the order now names a CLASS of lair — Weak, Moderate, Powerful or Legendary
   // — and lays bare EVERY lair of that class in this province and in each province bordering
-  // it. A ritual site counts as its own class ('Ritual'). A rival's Hide Lairs glamour still
+  // it. A ritual site counts as its own class ('Ritual'), a barrow as its own ('Barrow', never named). A rival's Hide Lairs glamour still
   // holds against it; those lairs stay concealed.
   if (theTrainedLevelAMasteryReads(c, 'explorer') < THE_MASTERY_ORDERS.discover_ruin.level) {
     emit(turnContext, {
@@ -1136,7 +1149,7 @@ export function resolveDiscoverLostRuinOrder(
           .toLowerCase(),
     ) ?? 'Weak'; // a class of the five, never ''
   const _drClassOf = (f: ProvinceFeature | null | undefined) =>
-    f?.ritualSite ? 'Ritual' : (f?.monster?.power ?? '') || 'Weak';
+    f?.ritualSite ? 'Ritual' : f?.barrow ? 'Barrow' : (f?.monster?.power ?? '') || 'Weak';
   theProvinceIsHanded(prov);
   const _drScope = [prov, ...getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).filter(Boolean)];
   const _drFound: { name: string | null; prov: Province }[] = [];

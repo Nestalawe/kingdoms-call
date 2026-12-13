@@ -34,6 +34,7 @@ import {
   unitAsItsRealmSeesIt,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theGoldALairsHoardHoldsOnADie } from '../rules-on-plain-values/the-gold-a-lairs-hoard-holds-drawn-from-its-guardians-band.ts';
+import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // Its types (plan P1-10b19): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. A table read by any string is read through a typed local inside its function.
@@ -73,6 +74,7 @@ interface AnItemInAHoard {
  *  stocking leaves (each optional: an older save holds none). */
 interface ALairAsItsHoardIsStocked {
   readonly ritualSite?: boolean | undefined;
+  readonly barrow?: boolean | undefined;
   readonly cleared?: boolean | undefined;
   readonly monster?: { readonly power?: string | undefined } | null | undefined;
   treasure?: AFeaturesTreasure;
@@ -401,7 +403,7 @@ export function ensureLairHoard(
   gs: TheStateAsTheStockingReadsIt | null | undefined,
   opts?: { readonly noItems?: boolean | undefined },
 ): void {
-  if (!f || f.ritualSite) return;
+  if (!f || isASiteWithNoGuardian(f)) return;
   const _noItems = !!opts?.noItems; // balanced stocking (ensureAllLairHoards) fills items itself
   // the hoard, the same list each push below fills
   const hoardItems = Array.isArray(f.hoardItems) ? f.hoardItems : [];

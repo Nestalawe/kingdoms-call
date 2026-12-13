@@ -22,9 +22,9 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   its row, and keeps the sum as the code wrote it: the trade's 20 divides the income by `100 / 20`, exactly 5, as
   `income / 5` did (`income * 0.2` would drift by a gold).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
-  discovery's name). The ten alignment orders (`consecrate`, `broker`, `perform-rite`, `swear-a-vow`,
-  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`)
-  are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
+  discovery's name). The eleven alignment orders (`consecrate`, `broker`, `perform-rite`, `swear-a-vow`,
+  `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`,
+  `blight-the-land`) are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
   one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
   in the order of `ALIGNMENT_ORDER_KEYS` (one left out, or a row not given as an order, fails to compile), so the
@@ -66,7 +66,7 @@ asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old ta
 | Stage (`strength`) | Its abilities | What it is handed, and gives |
 |---|---|---|
 | **a realm's alignment gives a side its chance of zeal** | the seven creeds' zeal rows (Druidic 20% to Divine, Good, Evil and Undead 0%) | nothing; the creed's chance (0 is a creed's own, not the 0.1 of none). The runner reads the side's realm's alignment (Neutral for none), and 0.1 for one no row holds. The discoveries' share is added after it (`theChanceOfZealOfASide`), but not to an Undead realm's: its row says they add none (R-213) |
-| **a realm's alignment strengthens a company its commander leads** | the dead fear nothing (Undead: ×1.5, R-325) | whether the company is skeletal; the factors multiplied, or null. Each battle's command stage asks it for each company a king or hero leads, never a garrison with no leader; zeal's ×1.3 is `theFactorZealLiftsASideBy` |
+| **a realm's alignment strengthens a company its commander leads** | the dead fear nothing (Undead: ×1.5, +0.05 a blighted province held, ×2 at most; R-325) | whether the company is skeletal, the blighted provinces its realm holds; the factors multiplied, or null. Each battle's command stage asks it for each company a king or hero leads, never a garrison with no leader; zeal's ×1.3 is `theFactorZealLiftsASideBy` |
 
 The battles still draw the rolls themselves, where they did: between heroes the attacker's, then the defender's, both
 always (even at 0, and when a fervour wins); against a province's defenders the attacker's alone.
@@ -107,7 +107,7 @@ of the registry: each alignment order's checks of the hero's king and creed are 
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
-| **who may give an alignment order** | the ten orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm, the crusade's two, Night Attack and Bind the Bones the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
+| **who may give an alignment order** | the eleven orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Lend the King's Arm, the crusade's two, Night Attack and Bind the Bones the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
 | **a sworn hero's bond forbids an order** | Swear a Vow | `processOrder`, before a sworn hero's order: the vow whose bond (`THE_BONDS_OF_THE_VOWS`) forbids it, or null; then the order comes to nothing, with a line |
 
 The runner is handed the order's row (`THE_ALIGNMENT_ORDERS.consecrate`), so the resolvers name no order's key. A hero
@@ -150,8 +150,9 @@ diplomacy card, the forecasts' replay), with empty entries.
 The line "declares war without warning" chooses its words ("the dead keep no truce") by the Undead's row
 (`doesAnAlignmentDeclareWarWithoutWarningAsTheDead`, P1-19bb5).
 
-The capture of consecrated land (Undead 100%: R-045) stays in `fame-and-consecration.ts`; Evil's Casting down the
-altars (one company by lot) in `rules-on-plain-values/`. A unit case pins each rise.
+Taking consecrated land raises one company by lot for an Evil column (Casting down the altars) or an Undead one
+(Desecrate, R-349: never holy again). Lichdom (R-342, R-343) and the soul taken (R-344 to R-348) are read at a hero's
+death and the new turn. All three: `rules-on-plain-values/`, empty entries; a unit case pins each.
 
 **The world** (P1-19ay1): world creation asks its rows once, at no stage of a turn, through `rules-on-plain-values/`'s
 `the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts` (empty entries; the join
@@ -246,7 +247,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation as the bots make it today, of four kinds: asked of the registry's runner (9: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (17), nothing to choose (29) and not valued yet (19: the bots'
+  runner from the table), chosen by a pass of the plan (18), nothing to choose (35) and not valued yet (20: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
@@ -265,7 +266,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 ## The tests
 
 - `tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts`: each effect once in its
-  stage's order; each row's alignment one, its key no discovery's name or slug, and the ten orders' keys rows given
+  stage's order; each row's alignment one, its key no discovery's name or slug, and the eleven orders' keys rows given
   as an order, each with its `orderValidity` stages; the runners' sums
   (the trade's against `neutralTradeGold` and the consecrated tax's, over 301 values; zeal's chance by creed, the
   doubling, the fervours, the other battle factors', the prices', the scholars' and the Druid waiver's; who may give

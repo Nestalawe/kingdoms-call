@@ -20,6 +20,7 @@ import type { AUnitAsDescribeArmyNamesIt } from '../dice-and-army-names.ts';
 export interface ASiteSpottedOnTheMarchAsTheLineNamesIt {
   readonly name: string;
   readonly isARitualSite: boolean;
+  readonly isABarrow: boolean;
   readonly isCleared: boolean;
   readonly guardianName: string | null;
 }
@@ -28,6 +29,7 @@ export interface ASiteSpottedOnTheMarchAsTheLineNamesIt {
 interface ASiteAsTheWorldHoldsIt {
   readonly name: string;
   readonly ritualSite?: boolean | undefined;
+  readonly barrow?: boolean | undefined;
   readonly cleared?: boolean | undefined;
   readonly monster?: { readonly name?: string | undefined } | null | undefined;
 }
@@ -36,7 +38,13 @@ interface ASiteAsTheWorldHoldsIt {
 export function aSiteSpottedOnTheMarchAsTheLineNamesIt(
   f: ASiteAsTheWorldHoldsIt,
 ): ASiteSpottedOnTheMarchAsTheLineNamesIt {
-  return { name: f.name, isARitualSite: !!f.ritualSite, isCleared: !!f.cleared, guardianName: f.monster?.name ?? null };
+  return {
+    name: f.name,
+    isARitualSite: !!f.ritualSite,
+    isABarrow: !!f.barrow,
+    isCleared: !!f.cleared,
+    guardianName: f.monster?.name ?? null,
+  };
 }
 
 /** The sites a hero spots as he marches in, copied as the line is told. */

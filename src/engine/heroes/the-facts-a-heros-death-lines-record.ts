@@ -155,6 +155,19 @@ export type TheFactOfAHerosDeathsLine =
   | { kind: "a fallen hero's possessions are lost with no heir"; heroName: string }
   | { kind: 'a fallen Divine monarch will rise again on holy ground'; heroName: string }
   | { kind: 'a fallen Divine monarch has no holy ground to return to'; heroName: string }
+  /** B-09h (Lichdom, R-342, R-343): an Undead realm's king who fell waits to rise at a barrow. */
+  | { kind: 'a fallen Undead king waits to rise at a barrow'; heroName: string }
+  /** B-09h (the soul taken, R-344, R-348): a Divine realm's hero slain by an Undead realm's hero is bound. */
+  | {
+      kind: "a Divine hero's soul is taken by an Undead realm's hero";
+      heroName: string;
+      slayerName: string;
+      wasKing: boolean;
+    }
+  /** B-09h (the soul taken's plan): a Divine realm's hero slain on blighted land never returns by Divine Grace. */
+  | { kind: 'a Divine hero slain on blighted land is beyond Divine Grace'; heroName: string }
+  /** B-09h (R-347): an Undead realm's king falls, and every soul his realm bound is freed. */
+  | { kind: 'the souls a fallen Undead king held bound are freed'; kingName: string; heroNames: string[] }
   /** B-09f (R-308, R-321): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the realm's seat
    *  and name (the count reads the seat). */
   | {
@@ -192,6 +205,10 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's possessions are lost with no heir": "its event's",
   'a fallen Divine monarch will rise again on holy ground': "its event's",
   'a fallen Divine monarch has no holy ground to return to': "its event's",
+  'a fallen Undead king waits to rise at a barrow': "its event's",
+  "a Divine hero's soul is taken by an Undead realm's hero": "its event's",
+  'a Divine hero slain on blighted land is beyond Divine Grace': "its event's",
+  'the souls a fallen Undead king held bound are freed': "its event's",
   "an Evil realm's Terror falls where its hero slays a hero": "its event's",
 };
 
@@ -222,6 +239,10 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's possessions are lost with no heir": 'k',
   'a fallen Divine monarch will rise again on holy ground': 'k',
   'a fallen Divine monarch has no holy ground to return to': 'k',
+  'a fallen Undead king waits to rise at a barrow': 'k',
+  "a Divine hero's soul is taken by an Undead realm's hero": 'k',
+  'a Divine hero slain on blighted land is beyond Divine Grace': 'k',
+  'the souls a fallen Undead king held bound are freed': 'k',
   "an Evil realm's Terror falls where its hero slays a hero": 'k',
 };
 

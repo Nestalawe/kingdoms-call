@@ -306,6 +306,7 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
             name: f.name,
             cleared: f.cleared,
             ritualSite: !!f.ritualSite,
+            barrow: !!f.barrow,
             power: f.monster?.power ?? '',
           })),
         owner: pv.owner,

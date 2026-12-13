@@ -154,3 +154,21 @@ export const THE_BOTS_REALMS = {
   theTriesForANameNotYetTaken: 400,
   theCostOfEachRealmOfAnAlignmentInPlay: 0.25,
 } as const;
+
+/** The barrows (B-09h, R-331 to R-334): placed only when an Undead realm plays, after the world is named (the same rule
+ *  places them in a running world, by its save's upgrade to version 4). The share of the land provinces that hold one
+ *  (rounded), the nearest and farthest hexes from the Undead capital the first is placed at, and the names a barrow is
+ *  given by lot. */
+export const THE_BARROWS = {
+  theShareOfTheLandProvinces: 0.2,
+  theHexesFromTheUndeadCapital: { theNearest: 1, theFarthest: 2 },
+  theirNames: ['Barrow of the Old Kings', 'Howe of the Fallen', 'Grave Mound', 'Barrow of the Nameless'],
+} as const;
+
+/** The graves seeded at the world's making (B-09h, R-350): every humanoid province of a new world holds some, after the
+ *  world is named, in every world. The share of the provinces that hold none, one and two (a die under the first
+ *  gives none, under the first two one, else two), and the quality of each grave's company. */
+export const THE_GRAVES_SEEDED = {
+  theShareThatHoldNoneOneAndTwo: [0.25, 0.5, 0.25],
+  theQualityOfTheirDead: 'Average',
+} as const;

@@ -325,6 +325,8 @@ export const CharacterSchema = z.object({
     .optional(),
   _lightningAdvanceTurn: z.number().optional(),
   _divineReturn: z.boolean().optional(),
+  // an Undead king who fell waits to rise at a barrow his realm holds (B-09h, Lichdom: R-342, R-343)
+  _lichReturn: z.boolean().optional(),
   _grandStratagemTurn: z.number().optional(),
   _grandHeistTurn: z.number().optional(),
   // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)
@@ -428,6 +430,8 @@ export const ProvinceSchema = z.object({
         .record(z.string(), z.object({ turn: z.number(), charId: z.number(), band: z.number(), rating: z.number() }))
         .optional(),
       ritualSite: z.boolean().optional(),
+      // a barrow (B-09h, R-333): a site with no guardian, placed when an Undead realm plays; never cleared
+      barrow: z.boolean().optional(),
       _stolenItems: z.array(z.string()).optional(),
       _pickedCleanBy: z.array(z.number()).optional(),
       // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)
@@ -560,7 +564,14 @@ export const RealmSchema = z.object({
         tax: z.number(),
         armyTypes: z.array(z.string()),
         features: z.array(
-          z.object({ name: z.string(), cleared: z.boolean(), ritualSite: z.boolean(), power: z.string() }),
+          z.object({
+            name: z.string(),
+            cleared: z.boolean(),
+            ritualSite: z.boolean(),
+            // a barrow (B-09h): a remembered province written before it holds none
+            barrow: z.boolean().optional(),
+            power: z.string(),
+          }),
         ),
         owner: z.number().nullable(),
         ownerName: z.string().nullable(),
@@ -741,6 +752,10 @@ export const GraveSchema = z.object({
   _releasedBy: z.number().nullable(),
   _monarch: z.boolean().optional(),
   _divineLost: z.boolean().optional(),
+  // the realm whose hero took this Divine hero's soul, while it is bound (B-09h, the soul taken: R-344, R-345)
+  _soulBoundBy: z.number().int().optional(),
+  // the turn the soul was freed, his return counted from it as if he had just fallen (R-346, R-347)
+  _soulFreedOnTurn: z.number().int().optional(),
 });
 export type Grave = z.infer<typeof GraveSchema>;
 
@@ -778,7 +793,17 @@ export const GameStateSchema = z.object({
   // the version of the save's shape (P1-15c): world generation writes it on a new world, and the upgrade
   // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) on a save from before it, which holds none (version 0)
   schemaVersion: z.number(),
-  world: z.object({ provinces: z.array(ProvinceSchema), cols: z.number(), rows: z.number(), seaPct: z.number() }),
+  world: z.object({
+    provinces: z.array(ProvinceSchema),
+    cols: z.number(),
+    rows: z.number(),
+    seaPct: z.number(),
+    // the provinces an Undead realm's hero has blighted, for good, whoever holds them (B-09h, R-338 to R-340): Blight
+    // the Land adds to it; a world with none blighted holds none
+    blightedProvIds: z.array(z.number()).optional(),
+    // the provinces an Undead realm took while consecrated, never holy again, whoever holds them (B-09h, R-349)
+    desecratedProvIds: z.array(z.number()).optional(),
+  }),
   players: z.array(RealmSchema),
   characters: z.array(CharacterSchema),
   mercenaries: z.array(MercenarySchema),

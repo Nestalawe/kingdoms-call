@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (ten: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (eleven: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -81,6 +81,8 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
   readonly theBondForbidsHimToLeadCompanies?: true;
   /** Its bond lets no skill of the hero rise but those it raises, where it does (B-09b: the Vow of the Lore). */
   readonly theBondLetsNoOtherSkillRise?: true;
+  /** The quality of the graves it fills, where it fills some (B-09h: the barrow dead, R-336). */
+  readonly theQualityOfItsDead?: (typeof KC_QUALITY_TIERS)[number];
   /** Its realm's discoveries add nothing to its chance of zeal, where they add none (R-213: an Undead realm's). */
   readonly itsDiscoveriesAddNoZeal?: true;
   /** The land terrains world creation deals its realms' home from, where it sets them (B-09a: a Druidic home), in the
@@ -439,8 +441,70 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: 'each skeletal company fights at {N}',
         inTheJoinForm: 'skeletal companies fight at {N} when led',
       },
+      // B-09h item 6: each blighted province the realm holds lifts the factor by a share, up to the most
+      theShareOfABlightedProvince: {
+        value: 0.05,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'and {N} more for each blighted province you hold',
+        inTheReportsSummary: 'and {N} more for each blighted province you hold',
+      },
+      theMostStrength: {
+        value: 2,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'up to {N}',
+        inTheReportsSummary: 'up to {N}',
+      },
     },
   },
+  // an Undead realm's Grave Goods (B-09h item 6): each Early Winter, each blighted province the realm holds pays it
+  // gold, beside its tax. Asked on plain values (rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-
+  // blighted-land-it-holds.ts) by the turn's Early Winter and the realm's report
+  'grave-goods': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {
+      theGoldOfABlightedProvince: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'Grave Goods: each Early Winter, each blighted province you hold pays you {N}g',
+        inTheRulebooksParagraphOnGold: 'Grave Goods, {N}g from each blighted province it holds',
+        inTheIntrosTable: 'each blighted province pays you {N}g a turn',
+        inTheReportsSummary: 'Grave Goods: each Early Winter, each blighted province you hold pays you {N}g',
+        inTheJoinForm: 'each blighted province pays you {N}g a turn',
+      },
+    },
+  },
+  // an Undead realm's Lichdom (B-09h item 7, R-342, R-343): its king who falls is not succeeded while he waits; at the
+  // start of the next turn he rises at the barrow the realm holds nearest where he fell, as Divine Grace returns a hero;
+  // with no barrow held then, the heir is crowned. Asked on plain values (rules-on-plain-values/lichdom-an-undead-king-
+  // who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts) by the hero's death and both parts of the new turn
+  lichdom: {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {
+      // the turns after the one he fell in, at whose start he rises
+      theTurnsUntilTheRise: {
+        value: 1,
+        writtenAs: 'as the turn it lasts until',
+        inItsCreedsSection: 'he rises at the start of {N}',
+      },
+      theShareOfHealthHeRisesWith: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'at {N} health, without armies or items',
+        inTheReportsSummary: 'at {N} health',
+      },
+    },
+  },
+  // the soul taken (B-09h item 8, R-344 to R-348): a Divine realm's hero slain by a hero of an Undead realm, by his own
+  // blow or spell, is bound until the Undead king falls; Divine Grace and every Resurrect pass him by meanwhile. Read in
+  // src/engine/rules-on-plain-values/. The books state no number for it
+  'the-soul-is-taken': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
+  // Desecrate (B-09h item 9, R-349): a consecrated province an Undead realm takes is never holy again, by any route, and
+  // one living company of the host that took it, drawn by lot, rises a tier. Read in src/engine/rules-on-plain-values/.
+  // The books state no number for it
+  desecrate: { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
+
   // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
   // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
   // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a
@@ -558,6 +622,63 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as a word',
         inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
         inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // the standing dead (B-09h, R-341): at the turn's end every skeletal company in a barrow or blighted province its
+  // realm (of this alignment) holds keeps with no necromancer, a garrison and a host led by a hero with no Necromancy
+  // alike; everywhere else the dead still need a master. Asked on plain values
+  // (rules-on-plain-values/the-standing-dead-skeletal-companies-that-keep-in-a-barrow-or-blighted-province.ts) by the
+  // crumbling after the phases
+  'the-standing-dead': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {},
+  },
+  // the barrow dead (B-09h, R-336, R-337): at the new turn each barrow a realm of its alignment holds tops its graves up
+  // to the row's count (a humanoid province's, or a creature or monster one's), never taking any away, each new grave a
+  // company of the row's quality, of a kind drawn by lot from those its province recruits (garrisons and fleets left
+  // out); graves never rot in a barrow province, whoever holds it. Asked on plain values
+  // (src/engine/world/the-barrow-dead-graves-that-keep-and-fill-in-a-barrow.ts) at the new turn's graves step
+  'the-barrow-dead': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theQualityOfItsDead: 'Average',
+    theNumbers: {
+      theGravesOfAHumanoidBarrow: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'tops its graves up to {N} Average companies',
+      },
+      theGravesOfAWildBarrow: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'a creature or monster barrow to {N}',
+      },
+    },
+  },
+  // barrows strengthen the necromancers (B-09h, R-335): each barrow an Undead realm holds adds a level to the Necromancy
+  // of each of its heroes who has trained it to the row's least level, on top of the alignment skill's, as an item's
+  // bonus counts, in every reading of the skill; the level counts at most the skill's ceiling, 9, every bonus included
+  // (theLevelAHerosSkillCountsAt). "aHerosStanding: a realm's alignment raises the level a hero's skill counts at",
+  // handed the barrows his realm holds
+  'barrows-strengthen-the-necromancers': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theSkillItRaises: 'necromancy',
+    theNumbers: {
+      theLevelsABarrowAdds: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'each barrow you hold adds {N} level more',
+        inTheIntrosTable: 'each barrow held adds {N} more',
+        inTheReportsSummary: 'each barrow you hold adds {N} level more',
+        inTheJoinForm: 'each barrow held adds {N} more',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
       },
     },
   },
@@ -722,7 +843,8 @@ export const ALIGNMENT_ABILITIES = {
   // Divine grace (P1-19ax1, B-09e): a Divine realm's slain heroes, its king included, rise at the start of the next
   // turn at half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d;
   // R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
-  // death, the succession and the return
+  // death, the succession and the return. Two exceptions (B-09h): one slain on blighted land never rises by it, and one
+  // whose soul an Undead realm's hero took waits until its king falls (the soul taken, R-344 to R-348)
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
@@ -1064,6 +1186,38 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Undead realm's Blight the Land (B-09h, R-338 to R-340): any hero of an Undead realm, the king too, blights the
+  // humanoid province of his realm he stands in, for good, for its price: never a capital (any realm's), never the wild's
+  // land, never twice. Blighted land pays its holder the row's tax, whatever would add to it, raises no living company,
+  // and is never made holy; the mark is the world's (world.blightedProvIds), kept whoever holds the province. Checks on
+  // plain values (rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts)
+  'blight-the-land': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Undead',
+    key: 'blight_land',
+    name: 'Blight the Land',
+    theOtherNamesTheTurnReads: ['blight the land', 'blight land'],
+    theNumbers: {
+      thePrice: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for good, for {N}g',
+        inTheRulebooksOrdersTable: 'for good, for {N}g',
+        inTheIntrosTable: 'for good, for {N}g',
+        inTheReportsSummary: 'for good, for {N}g',
+        inTheJoinForm: 'for good, for {N}g',
+      },
+      theTaxOfBlightedLand: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'pays {N} tax to whoever holds it',
+        inTheRulebooksOrdersTable: 'pays {N} tax to whoever holds it',
+        inTheIntrosTable: 'pays {N} tax',
+        inTheReportsSummary: 'pays {N} tax to whoever holds it',
+        inTheJoinForm: 'pays {N} tax',
+      },
+    },
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1276,6 +1430,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'spread-dread': ALIGNMENT_ABILITIES['spread-dread'],
   'night-attack': ALIGNMENT_ABILITIES['night-attack'],
   'bind-the-bones': ALIGNMENT_ABILITIES['bind-the-bones'],
+  'blight-the-land': ALIGNMENT_ABILITIES['blight-the-land'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,
@@ -1498,7 +1653,8 @@ export interface ASiteOfTheWorld {
 }
 
 /** The sites of the world, by kind: the ritual stones (the old gods' standing stones, where a Pagan realm performs its
- *  rites) first. */
+ *  rites) first, then the barrows (the old dead's mounds, where an Undead realm draws its strength: R-332). */
 export const THE_SITES_OF_THE_WORLD = {
   'the-ritual-stones': { theAlignmentThatMustBeInTheGame: 'Pagan' },
+  'the-barrows': { theAlignmentThatMustBeInTheGame: 'Undead' },
 } as const satisfies Readonly<Record<string, ASiteOfTheWorld>>;

@@ -129,6 +129,21 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     });
     return false;
   }
+  // a soul an Undead realm's hero bound is beyond every realm's Resurrect until its king falls (B-09h, R-345)
+  if (grave._soulBoundBy != null) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'Resurrect cannot reach a soul an Undead realm holds bound',
+        heroName: c.name,
+        fallenName: grave.name,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    return false;
+  }
   if (G._resurrectedThisTurn.includes(grave.id)) {
     emit(turnContext, {
       type: 'system',

@@ -46,10 +46,15 @@ interface AProvinceTheMapDraws extends AProvinceThePopupReads {
   readonly race?: string | null | undefined;
   readonly tax?: number | null | undefined;
   readonly consecrated?: unknown;
+  readonly blighted?: unknown;
+  /** Desecrated for good (B-09h, R-349): never consecrated again. */
+  readonly desecrated?: unknown;
   readonly hadBattle?: unknown;
   readonly battleUnresolved?: unknown;
   readonly hadCombat?: unknown;
   readonly isHomeCapitalOfOwner?: unknown;
+  /** The capital a realm founded, any realm's, whoever holds it now (B-09h, R-338): its own provinces. */
+  readonly isAFoundingCapital?: unknown;
   readonly ownArmyHere?: unknown;
   readonly seenTurn?: number | null | undefined;
   readonly armyTypes?: readonly string[] | null | undefined;
@@ -797,6 +802,20 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ctxt.setAttribute('class', 'sym-consec');
       symbolLayer.appendChild(ctxt);
     }
+    // UNDEAD — Blight the Land (B-09h): a 🥀 in the same corner marks blighted land, for every realm that sees it
+    // (blighted land is never consecrated, so the two never share it)
+    if (pd.blighted) {
+      const btxt = document.createElementNS(svgNS, 'text');
+      btxt.setAttribute('x', String(x + HS * 0.42));
+      btxt.setAttribute('y', String(y - HS * 0.2));
+      btxt.setAttribute('text-anchor', 'middle');
+      btxt.setAttribute('font-size', '8');
+      btxt.setAttribute('pointer-events', 'none');
+      btxt.setAttribute('filter', 'drop-shadow(0 0 2px #000)');
+      mapSymSvg(btxt, MAP_SYM.blight);
+      btxt.setAttribute('class', 'sym-blight');
+      symbolLayer.appendChild(btxt);
+    }
 
     // Capital crown — a ♛ at the TOP-LEFT of any hex that is a realm's HOME CAPITAL, drawn in that
     // realm's own colour. Shown to ANYONE who can see the province (owned, occupied, bordering,
@@ -973,13 +992,17 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
         // its standing lairs, one per line (2026-09-24, Toby item 9), and its ritual sites (item 4)
         const lairsAndRites = () => {
           const kf = (pd.features ?? []).filter((f) => !f.cleared);
-          const lairs = kf.filter((f) => !f.ritualSite),
-            rituals = kf.filter((f) => f.ritualSite);
+          const lairs = kf.filter((f) => !f.ritualSite && !f.barrow),
+            rituals = kf.filter((f) => f.ritualSite),
+            barrows = kf.filter((f) => f.barrow);
           return [
             lairs.length ? kcHtml`<br>${kcJoinP(lairs.map(_lairStar), kcHtml`<br>`)}` : '',
             _lairsClearedNote(pd),
             rituals.length
               ? kcHtml`<br>\u{1F319} ${rituals.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(ritual site${rituals.length !== 1 ? 's' : ''})</span>`
+              : '',
+            barrows.length
+              ? kcHtml`<br>\u26B0 ${barrows.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(barrow)</span>`
               : '',
           ];
         };
@@ -1129,6 +1152,7 @@ export const MAP_ICON_TYPES: readonly {
   { key: 'capital', sym: 'capital', label: 'Capitals' },
   { key: 'dead', sym: 'dead', label: 'Fallen' },
   { key: 'consec', sym: 'consecrate', label: 'Consecrated' },
+  { key: 'blight', sym: 'blight', label: 'Blighted' },
   { key: 'ritual', sym: 'ritual', label: 'Ritual sites' },
   { key: 'prosper', dot: '#FFD700', label: 'Prosperity' },
   { key: 'graves', sym: 'gravesFresh', label: 'Graves' },

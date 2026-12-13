@@ -1,5 +1,5 @@
 // The bots' valuation of each alignment ability, keyed by the ability (B-17p; BOT-V5, the requirements' answer A12):
-// one entry for each of the 74 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
+// one entry for each of the 82 rows of ALIGNMENT_ABILITIES (src/content/alignment-abilities-their-keys-names-numbers-
 // and-words.ts), and no other. A new ability with no entry fails to compile (`satisfies Record<AlignmentAbilitySlug,
 // …>`). The content holds the rules only; what an ability is worth to a bot lives here.
 //
@@ -91,6 +91,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botBattleForce (intel.ts): each skeletal company a commander leads, at its factor, in a host's strength in the " +
       'estimates',
   },
+  // B-09h item 6: the bots' treasury forecasts don't count Grave Goods yet
+  'grave-goods': NOT_VALUED_YET,
+  // B-09h item 7, R-342, R-343: the new turn raises the king at a barrow by itself; the bots don't guard barrows for it
+  lichdom: THE_TURN_APPLIES_IT,
+  // B-09h item 8, R-344 to R-348: the hero's death binds the soul by itself; the bots don't yet hunt Divine heroes for it
+  'the-soul-is-taken': THE_TURN_APPLIES_IT,
+  // B-09h item 9, R-349: the capture desecrates by itself; the bots don't yet seek holy ground to take for it
+  desecrate: THE_TURN_APPLIES_IT,
   // its factor defending (the runner named); its half wages are asked of their own runner,
   // theWageOfACompanyOnItsRealmsOwnGround, by botUpkeep (strategy.ts); its ride-out's reach (R-264) is asked of
   // theProvincesARealmsHostOnDefendRidesOutAcross, by botZoneOf (specialists.ts), through the watch's own rule
@@ -120,6 +128,19 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'undead-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
+  },
+  // B-09h, R-341: the turn keeps the skeletons in a barrow or blighted province by itself; the bots don't seek it yet
+  'the-standing-dead': THE_TURN_APPLIES_IT,
+  // B-09h, R-336, R-337: the new turn keeps and fills a barrow's graves; the bots raise them as any graves
+  'the-barrow-dead': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: 'the graves their necromancers raise, as their view shows them',
+  },
+  // B-09h, R-335: the turn counts the barrows a realm holds in every hero's Necromancy (effStat, the cast's chance); the
+  // bots' strategy pass reads it through effSkillOf, handed the barrows its view shows it holds
+  'barrows-strengthen-the-necromancers': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "the strategy pass's skills (strategy.ts), through effSkillOf handed the barrows it holds",
   },
   // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
@@ -232,6 +253,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'bind-the-bones': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: the king binds the bones once a turn when he can pay for every skeletal company with him that may rise and still meet the wages (R-329)`,
+  },
+  'blight-the-land': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: a hero blights the humanoid province of his realm he stands in, not a capital, of the lowest tax of those he could, when the treasury pays the price beyond the wages (R-338)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

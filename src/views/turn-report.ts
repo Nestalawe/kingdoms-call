@@ -50,6 +50,8 @@ import {
   isConsecrated,
   theEnslavedProvinceStillPaysLess,
 } from '../engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
+import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
+import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
 import {
   theExplorationTheMoversItemsAdd,
@@ -142,6 +144,7 @@ import type {
   WandererAsSeen,
 } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { doesARealmOfTheAlignmentReadThePart } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { theBarrowsARealmHolds } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** What the realm's lines of the turn show its report (playerEvents' result, src/views/every-realms-report-and-the-
  *  lines-each-realm-reads.ts): its chronicle, its spy activity, and the province events it reads, each with its
@@ -261,6 +264,7 @@ interface AFeatureTheRealmKnows {
   cleared: FeatureAsKnown['cleared'];
   rumour: ALairRumour | null;
   ritualSite: boolean;
+  barrow: boolean;
   monster: string;
   monsterCat: unknown;
   monsterPower: string;
@@ -508,7 +512,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           >
         > = {};
         ABILITIES_P.forEach((k) => {
-          const b = skillBonusBreakdown(c, k, view.ownHeroes, player.alignment);
+          const b = skillBonusBreakdown(
+            c,
+            k,
+            view.ownHeroes,
+            player.alignment,
+            'any',
+            null,
+            true,
+            theBarrowsARealmHolds(view.provinces, c.player),
+          );
           if (b.base > 0 || Number(b.total) > 0)
             out[k] = {
               base: b.base,
@@ -531,7 +544,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           Record<string, { level: number; chance: number; arcane: number; mastery: number; discovery: number }>
         > = {};
         MAGIC_L8_SCHOOLS.forEach((sc) => {
-          const r = castChanceFor(c, sc, player, { chars: view.ownHeroes });
+          const r = castChanceFor(c, sc, player, {
+            chars: view.ownHeroes,
+            theBarrowsHisRealmHolds: theBarrowsARealmHolds(view.provinces, c.player),
+          });
           if (r.level !== undefined && r.level > 0)
             out[sc] = {
               level: r.level,
@@ -552,7 +568,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       orderChance: (() => {
         const pl = player;
         const has = (id: string) => (pl.discoveries ?? []).some((d) => d.id === id);
-        const eff = (k: string) => effSkillOf(c, k, view.ownHeroes, player.alignment);
+        const eff = (k: string) =>
+          effSkillOf(
+            c,
+            k,
+            view.ownHeroes,
+            player.alignment,
+            'any',
+            null,
+            theBarrowsARealmHolds(view.provinces, c.player),
+          );
         const raw = (k: string) => {
           const levels: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {}; // by any skill
           return Math.max(0, Math.min(9, Number(levels[k]) || 0));
@@ -1106,6 +1131,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       _sdGrand += t - _w0;
     } // GRAND DESIGN — Good: +2 tax per garrisoned province (only while the Wonder's province is held) (the collector's
     // runner since B-06c: "turnEnd: a province's tax from the realm's Wonder")
+    // blighted land pays the row's tax, whatever would add to it (B-09h, R-339), as the collector
+    t = theTaxOfAProvinceOnBlightedLand({ theTax: t, isItBlighted: !!pv.blighted });
     return s + t;
   }, 0);
   const _pChars = view.ownHeroes.filter((c) => c.player === playerIndex && c.alive);
@@ -1208,9 +1235,20 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             owner: pv.seen.owned ? playerIndex : null,
           })),
         ).theGold;
+  // B-09h item 6, the collector's mirror: next turn's Grave Goods, from each blighted province the realm holds, as its
+  // view shows the blight
+  const graveGoodsG = player._eliminated
+    ? 0
+    : theGraveGoodsARealmTakes(
+        playerIndex,
+        player.alignment,
+        view.provinces.map((pv) => ({ id: pv.id, owner: pv.seen.owned ? playerIndex : null })),
+        (id) => !!view.provinces[id]?.blighted,
+      ).theGold;
   const taxIncome =
     giftsOfFriendshipG +
     tributeOfFearG +
+    graveGoodsG +
     provTaxIncome +
     taxBonus +
     perProvBonus +
@@ -1348,6 +1386,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       thiefStipend,
       giftsOfFriendshipG,
       tributeOfFearG,
+      graveGoodsG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,
@@ -1743,13 +1782,14 @@ function ownedProvincesOf(view: PlayerView) {
             const known = f.discovered;
             // a ritual site in your OWN province is always visible — you hold the ground and know your
             // own standing stones. Other features still follow the explore-threshold reveal.
-            const canSee = known || f.revealedByExploring || !!f.ritualSite;
+            const canSee = known || f.revealedByExploring || !!f.ritualSite || !!f.barrow;
             if (!canSee) return null;
             return {
               name: f.name,
               discovered: canSee,
               cleared: f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
               monsterCat: f.monsterCat,
               treasure: known ? f.treasure : null,
@@ -1868,15 +1908,16 @@ function knownFeaturesOf(view: PlayerView) {
       const _rum: Partial<Record<string, ALairRumour>> = view.me._lairRumours ?? {};
       p.features.forEach((f) => {
         const _fi = f.index;
-        if (!(f.discovered || (p.seen.owned && !!f.ritualSite))) return;
+        if (!(f.discovered || (p.seen.owned && (!!f.ritualSite || !!f.barrow)))) return;
         knownFeatures.push({
           province: p.name,
           name: f.name,
           cleared: f.cleared,
           rumour: !f.cleared ? (_rum[lairRumourKey(p.id, _fi)] ?? null) : null, // hoard learned by Hunting Rumours
           ritualSite: !!f.ritualSite,
-          monster: f.ritualSite ? '' : (f.monsterName ?? '') || 'unknown guardian',
-          monsterCat: f.ritualSite ? '' : f.monsterCat,
+          barrow: !!f.barrow,
+          monster: f.ritualSite || f.barrow ? '' : (f.monsterName ?? '') || 'unknown guardian',
+          monsterCat: f.ritualSite || f.barrow ? '' : f.monsterCat,
           monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
           isOwned: p.seen.owned,
         });
@@ -1988,10 +2029,13 @@ function worldMetaOf(view: PlayerView) {
           terrain: p.terrain,
           tier: 'owned',
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // Grand Heist needs to know a capital when it sees one
+          ...(p.isAFoundingCapital ? { isAFoundingCapital: true } : {}), // UNDEAD — Blight the Land: any realm's founding capital is never blighted (R-338)
           tax: p.tax,
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           ownArmyHere: _ownArmyHere,
           consecrated: isConsecrated(view.me, p.id), // DIVINE — Consecrate: mark the realm's holy ground so the player can confirm it is active
+          blighted: !!p.blighted, // UNDEAD — Blight the Land: blighted land, seen by anyone who sees the province (B-09h)
+          desecrated: !!p.desecrated, // UNDEAD — Desecrate: never holy again (B-09h, R-349)
           hadBattle: !!p.hadBattleThisTurn,
           hadCombat: p.thisRealmFoughtHere,
           battleUnresolved: !!p.battleUnresolved /* item 14 */,
@@ -2008,6 +2052,7 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
           grandDesign: p.grandDesign
@@ -2033,6 +2078,8 @@ function worldMetaOf(view: PlayerView) {
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // Grand Heist eligibility
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
+          blighted: !!p.blighted, // blighted land too (B-09h)
+          desecrated: !!p.desecrated, // and desecrated land (B-09h, R-349)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,
@@ -2048,6 +2095,7 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
           grandDesign: p.grandDesign
@@ -2081,6 +2129,8 @@ function worldMetaOf(view: PlayerView) {
           isHomeCapitalOfOwner: p.isHomeCapitalOfOwner, // crown marker
           wealth: Number(p.tax) >= 7 ? 'Rich' : Number(p.tax) >= 4 ? 'Prosperous' : 'Poor',
           consecrated: p.consecrated, // holy ground is visible to anyone who can see the province
+          blighted: !!p.blighted, // blighted land too (B-09h)
+          desecrated: !!p.desecrated, // and desecrated land (B-09h, R-349)
           owner: p.owner,
           ownerName: p.owner !== null ? p.ownerRealmName : null,
           ownerColor: p.owner !== null ? p.ownerRealmColor : null,
@@ -2096,6 +2146,7 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
           grandDesign: p.grandDesign
@@ -2282,7 +2333,9 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           const t = (p.armyTypes ?? []).find((x) => primalByAnyType[x]);
           return t ? wildHuntPrice(t) : null;
         })(),
-        canRecruit: isOwned,
+        // blighted land raises no living company, for anyone (B-09h, R-338): its mercenaries are hired as anywhere
+        canRecruit: isOwned && !p.blighted,
+        ...(p.blighted ? { blighted: true } : {}),
         // Primal sea beasts are only offered where they can actually be summoned: at sea.
         armyTypes: (p.armyTypes ?? [])
           .filter((at) => !(PRIMAL_SEA_NAMES.has(at) && p.terrain !== 'sea'))
@@ -2298,12 +2351,13 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           return p.features
             .filter((f) => {
               if (f.cleared) return false;
-              return f.discovered || f.revealedByExploring || (isOwned && !!f.ritualSite);
+              return f.discovered || f.revealedByExploring || (isOwned && (!!f.ritualSite || !!f.barrow));
             })
             .map((f) => ({
               name: f.name,
               idx: f.index,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
               monster: f.monsterName ?? '',
               monsterCat: f.monsterCat,

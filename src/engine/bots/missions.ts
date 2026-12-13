@@ -1,3 +1,4 @@
+import { whyAHeroMayNotBlightAProvince } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { theCompaniesBindTheBonesRaises } from '../rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import type { AFeatureAsTheBotsKnowIt, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
@@ -491,6 +492,9 @@ export function botConsecrateOK(
         const theHome = theHomeId != null ? botTheProvinceOnTheMap(input, theHomeId) : null;
         return theHome && whetherTheProvinceIsItsOwnAsItsViewShows(input, theHome) ? theHome.id : null;
       },
+      // never blighted (R-340) nor desecrated (R-349) land, as its view shows the province (B-09h)
+      isItBlighted: () => !!input.view().provinces[X.id]?.blighted,
+      isItDesecrated: () => !!input.view().provinces[X.id]?.desecrated,
       theConsecrated: () => consecratedIds(pl),
       theProvincesBesideIt: () => theProvincesBeside(X),
       // his White as the turn counts it: his items, his realm's heroes' auras and its alignment skill (R-280)
@@ -628,6 +632,78 @@ export function theKingsArmABotsKingLends(
     desc: `${theOrder.name} — ${SKILL_LABELS[THE_SKILL_A_BOTS_KING_LENDS]} ${String(theKingsLevel)} to ${theHero.name}`,
   };
 }
+/** BIND THE BONES (B-09g, R-329): the order a bot's king gives, or none: when he can pay for every skeletal company with
+ *  him (his host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there,
+ *  as the turn raises them: R-327) that may rise, and still meet the wages. */
+function theBindingABotsKingGives(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const pi = input.seat;
+  const theHosts = [
+    c,
+    ...input.heroes().filter((h) => h.alive && h.player === pi && h.id !== c.id && h.location === P.id),
+  ];
+  const theGarrison = input.view().sight.owned.has(P.id) ? botTheGarrisonAsItsViewListsIt(input, P) : [];
+  // (a company its view lists with no quality is one it can't weigh: left out)
+  const theCompanies = [...theHosts.flatMap((h) => asItsGuardReadsIt(h.armies) ?? []), ...theGarrison].flatMap((a) =>
+    a.quality ? [{ type: a.type, quality: a.quality, isItSkeletal: !!a._isSkeletal }] : [],
+  );
+  const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, L.budget - L.upkeep);
+  if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
+  botSpend(L, theAnswer.thePrice, 0);
+  return {
+    action: THE_ALIGNMENT_ORDERS['bind-the-bones'].key,
+    target: '',
+    extra: '',
+    desc: `${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} — ${String(theAnswer.theRising.length)} skeletal companies`,
+  };
+}
+
+/** BLIGHT THE LAND (B-09h, R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
+ *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), its tax is the
+ *  lowest of the provinces of his realm the checks would pass in, no other hero of the realm blights it this turn, and
+ *  the treasury pays the price beyond the wages. */
+function theBlightABotsHeroGives(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const sig = L.sig ?? {};
+  const theClaimed = (sig.blighted ??= []);
+  const view = input.view();
+  const mayBlight = (id: number) => {
+    const v = view.provinces[id];
+    return (
+      !!v &&
+      !theClaimed.includes(id) &&
+      whyAHeroMayNotBlightAProvince({
+        itIsHisRealms: view.sight.owned.has(id),
+        isItACapital: () => !!v.isAFoundingCapital,
+        theRaceOfItsFolk: () => (typeof v.race === 'string' ? v.race : null),
+        isItBlightedAlready: () => !!v.blighted,
+        theTreasury: () => L.budget - L.upkeep,
+      }).refused === null
+    );
+  };
+  if (!mayBlight(P.id)) return null;
+  const theTaxOf = (id: number) => Number(view.provinces[id]?.tax) || 0;
+  if ([...view.sight.owned].some((id) => mayBlight(id) && theTaxOf(id) < theTaxOf(P.id))) return null;
+  theClaimed.push(P.id);
+  botSpend(L, THE_ALIGNMENT_ORDERS['blight-the-land'].theNumbers.thePrice.value, 0);
+  return {
+    action: THE_ALIGNMENT_ORDERS['blight-the-land'].key,
+    target: '',
+    extra: '',
+    desc:
+      THE_ALIGNMENT_ORDERS['blight-the-land'].name +
+      ' in ' +
+      (botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''),
+  };
+}
+
 /** Proclaim Crusade and End Crusade as a bot's king gives them (B-09d; R-285 to R-287): a king ends the realm's first
  *  crusade when the gold he may spend can't pay all its crusades' price again; else he proclaims one, when he can pay
  *  it, against a foe at war with his realm he doesn't crusade against yet: an Evil or Undead realm first (the first such
@@ -779,26 +855,14 @@ export function botSignaturePre(
     // BIND THE BONES (B-09g, R-329): the king, once a turn, when he can pay for every skeletal company with him (his
     // host, the garrison of a province his view shows his realm holds, and his realm's other heroes' hosts there, as
     // the turn raises them: R-327) that may rise, and still meet the wages
-    if (!c.isKing || sig.bound) return null;
-    const theHosts = [
-      c,
-      ...input.heroes().filter((h) => h.alive && h.player === pi && h.id !== c.id && h.location === P.id),
-    ];
-    const theGarrison = input.view().sight.owned.has(P.id) ? botTheGarrisonAsItsViewListsIt(input, P) : [];
-    // (a company its view lists with no quality is one it can't weigh: left out)
-    const theCompanies = [...theHosts.flatMap((h) => asItsGuardReadsIt(h.armies) ?? []), ...theGarrison].flatMap((a) =>
-      a.quality ? [{ type: a.type, quality: a.quality, isItSkeletal: !!a._isSkeletal }] : [],
-    );
-    const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, L.budget - L.upkeep);
-    if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
-    sig.bound = true;
-    botSpend(L, theAnswer.thePrice, 0);
-    return {
-      action: THE_ALIGNMENT_ORDERS['bind-the-bones'].key,
-      target: '',
-      extra: '',
-      desc: `${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} — ${String(theAnswer.theRising.length)} skeletal companies`,
-    };
+    const theBinding = c.isKing && !sig.bound ? theBindingABotsKingGives(input, c, P, L) : null;
+    if (theBinding !== null) {
+      sig.bound = true;
+      return theBinding;
+    }
+    // BLIGHT THE LAND (B-09h, R-338): a hero blights the humanoid province of his realm he stands in, not a capital,
+    // of the lowest tax of those his view shows he could blight, when the treasury pays its price beyond the wages
+    return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
     // BROKER: hire a seen wanderer from afar, else buy a Spy report (2g)
@@ -1243,7 +1307,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
     // its land as its view gives it (B-17cj); the lairs its map shows, found or revealed by its exploring, as
     // its view lists them (B-17cd)
     botKnownFeaturesAndTheirPlaces(input, pi, X).forEach(({ f, li }) => {
-      if (f.cleared || f.ritualSite) return;
+      if (f.cleared || f.ritualSite || f.barrow) return;
       const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
       if (d == null || d > maxD) return;
       const grade = (f.monster?.power ?? '') || (f.tier ?? '');

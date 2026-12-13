@@ -9,6 +9,7 @@ import { tacMulted } from '../../units/movement.ts';
 import { SEA_TYPES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { illusoryTerrainMult, ladderRow } from '../terrain-and-unit-strength.ts';
 import { theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theBlightedProvincesARealmHoldsInTheWorld } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import type { TurnContext } from '../../turn/context.ts';
 import type { ArmyInABattle, HeroInABattle } from '../../army-tables.ts';
 import type { CommandMultiplier } from '../terrain-and-unit-strength.ts';
@@ -92,7 +93,14 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
       });
     const theDeadFearNothing = theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy(
       isAtk ? atkAlign2 : defAlign2,
-      { isItSkeletal: Boolean(a._isSkeletal) },
+      {
+        isItSkeletal: Boolean(a._isSkeletal),
+        // (lifted by each blighted province the side's realm holds: B-09h item 6)
+        theBlightedProvincesItsRealmHolds: theBlightedProvincesARealmHoldsInTheWorld(
+          turnContext.G.world,
+          (isAtk ? atk : def).player,
+        ),
+      },
     );
     if (theDeadFearNothing !== null)
       cmd.push({

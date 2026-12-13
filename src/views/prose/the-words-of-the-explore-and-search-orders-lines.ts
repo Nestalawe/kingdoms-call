@@ -32,11 +32,13 @@ function theWordsOfTheItemsLore(items: readonly AnItemAsItsLoreIsTold[]): string
   return items.map((d) => `📜 The ${d.name}${isLegendaryItem(d) ? ' (LEGENDARY)' : ''} — ${d.lore}`).join('\n');
 }
 
-/** What a site found is: an ancient ritual site, or guarded by its guardian. */
+/** What a site found is: an ancient ritual site, a barrow, or guarded by its guardian. */
 function _rtTail(f: ASiteFoundAsTheLineNamesIt): string {
   return f.isARitualSite
     ? `It is an ancient ritual site of the old gods — no guardian lairs here.`
-    : `Legend says it is guarded by ${_art(f.guardianName)}.`;
+    : f.isABarrow
+      ? `It is a barrow of the old dead — no guardian lairs here.`
+      : `Legend says it is guarded by ${_art(f.guardianName)}.`;
 }
 
 /** The band Hunting Rumours reads a hero's chances in (rumourOddsBand: the last band past the others). */
@@ -64,7 +66,11 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `${fact.heroName} explores ${fact.provinceName} (+${String(fact.gain)}%, now ${String(fact.explored)}% mapped) and discovers the ${fact.site.name}! ${_rtTail(fact.site)}`;
     case 'a hero explores a province and uncovers several sites': {
       const frags = fact.sites.map((f) =>
-        f.isARitualSite ? `the ${f.name} (a ritual site)` : `the ${f.name} (guarded by ${_art(f.guardianName)})`,
+        f.isARitualSite
+          ? `the ${f.name} (a ritual site)`
+          : f.isABarrow
+            ? `the ${f.name} (a barrow)`
+            : `the ${f.name} (guarded by ${_art(f.guardianName)})`,
       );
       const list = frags.slice(0, -1).join(', ') + ' and ' + String(frags[frags.length - 1]);
       return `${fact.heroName} explores ${fact.provinceName} (+${String(fact.gain)}%, now ${String(fact.explored)}% mapped) and uncovers ${String(fact.sites.length)} sites: ${list}.`;
@@ -124,6 +130,8 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `${fact.heroName} looks for the lair they meant to search in ${fact.provinceName}, but it is not here.`;
     case 'a hero walks a ritual site':
       return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The old stones hum with something older than realms${fact.isPagan ? ' — a Pagan may Perform Rites here' : ', but they do not answer'}.`;
+    case 'a hero walks a barrow':
+      return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The old dead lie still beneath it: no guardian, and nothing to search.`;
     case 'a hero revisits a cleared lair':
       return `${fact.heroName} revisits the cleared ${fact.siteName} in ${fact.provinceName}.`;
     case "a guardian drags a fallen hero's possessions into its hoard":

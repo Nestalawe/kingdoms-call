@@ -141,6 +141,8 @@ export type TheFactOfTheCastSpellOrdersLine =
   | ({ kind: 'a fallen king cannot be resurrected'; fallenName: string } & ACaster)
   | ({ kind: 'a fallen hero sworn to another crown will not answer'; fallenName: string } & ACaster)
   | ({ kind: 'a fallen hero has already been raised this turn'; fallenName: string } & ACaster)
+  /** B-09h (the soul taken, R-345): a soul an Undead realm's hero bound is beyond Resurrect. */
+  | ({ kind: 'Resurrect cannot reach a soul an Undead realm holds bound'; fallenName: string } & ACaster)
   | ({ kind: "a fallen hero's spirit cannot be found"; fallenName: string } & ACaster)
   | ({ kind: 'kings cannot be resurrected' } & ACaster)
   | {
@@ -508,6 +510,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'a fallen king cannot be resurrected': "its event's",
   'a fallen hero sworn to another crown will not answer': "its event's",
   'a fallen hero has already been raised this turn': "its event's",
+  'Resurrect cannot reach a soul an Undead realm holds bound': "its event's",
   "a fallen hero's spirit cannot be found": "its event's",
   'kings cannot be resurrected': "its event's",
   'a reigning monarch steps down as the fallen monarch is restored': "its event's",

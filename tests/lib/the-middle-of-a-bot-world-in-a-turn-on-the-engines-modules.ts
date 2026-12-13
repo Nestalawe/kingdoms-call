@@ -346,6 +346,8 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
   const ps = G.world.provinces;
   ps.forEach((p) => {
     p.characters = [];
+    // the graves a new world seeds (B-09h, R-350) lifted: a case's board holds only the graves its case lays
+    Reflect.deleteProperty(p, 'battleGraves');
   });
   const nbrs = (p: Province) => getNeighborsP(p, G.world.cols, G.world.rows, ps);
   const X = must(

@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 74 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 82 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('one battle factor is not countable yet and two are stand-ins: 71 of the 74 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(74);
+  test('one battle factor is not countable yet and two are stand-ins: 79 of the 82 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(82);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual(['home-of-the-wild']);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual([
       'creatures-follow-without-a-druid',
@@ -145,6 +145,11 @@ describe('the map', () => {
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
       'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],
+      'grave-goods': ['a realm takes its grave goods: its actor'],
+      lichdom: ['an Undead king rises at a barrow: its actor'],
+      'the-soul-is-taken': ["a Divine hero's soul is taken by an Undead realm's hero: its actor"],
+      desecrate: ['holy ground an Undead realm takes is desecrated for good: its actor'],
+      'the-barrow-dead': ['the barrow dead stir: its actor'],
       'shield-of-the-realm': [
         "the defender's host defends ground held justly: each realm it names but its actor",
         'the defenders of a province defend ground held justly: each realm it names but its actor',
@@ -839,6 +844,8 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ['consecrate', { kind: 'the gods answer a consecration only from a Divine crown', heroName: 'Aldric' }],
   ['consecrate', { kind: 'only a province of the realm can be consecrated', heroName: 'Aldric' }],
   ['consecrate', { kind: 'the capital is where holy ground begins', heroName: 'Aldric', provinceName: 'Thornmere' }],
+  ['consecrate', { kind: 'blighted land is never made holy', heroName: 'Aldric', provinceName: 'Thornmere' }],
+  ['consecrate', { kind: 'desecrated land is never made holy again', heroName: 'Aldric', provinceName: 'Thornmere' }],
   ['consecrate', { kind: 'the province is already consecrated', provinceName: 'Thornmere' }],
   [
     'consecrate',

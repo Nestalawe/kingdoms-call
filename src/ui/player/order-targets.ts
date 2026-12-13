@@ -24,6 +24,7 @@ import {
   aBloodOfferingMayTakeTheCompany,
   theCompaniesABloodOfferingGivesAndRaises,
   theCompaniesBindTheBonesRaises,
+  whyAHeroMayNotBlightAProvince,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
@@ -119,6 +120,7 @@ interface ALairTheTargetFieldsList {
   readonly idx?: unknown;
   readonly name?: string | undefined;
   readonly ritualSite?: unknown;
+  readonly barrow?: unknown;
   readonly monster?: unknown;
   readonly monsterCat?: string | null | undefined;
   readonly monsterPower?: string | undefined;
@@ -152,6 +154,8 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly explored?: number | null | undefined;
   readonly owner?: number | null | undefined;
   readonly canRecruit?: unknown;
+  /** Blighted for good (B-09h, R-338): it raises no living company; none where it isn't. */
+  readonly blighted?: unknown;
   readonly armyTypes?:
     | readonly ({
         readonly type: string;
@@ -524,7 +528,7 @@ export function defaultLairTarget(
     }
   });
   const ranked = (feats ?? [])
-    .filter((f) => !f.ritualSite && !taken.has(String(f.idx)))
+    .filter((f) => !f.ritualSite && !f.barrow && !taken.has(String(f.idx)))
     .sort(
       (a, b) =>
         (a.ritualSite ? 9 : (theLairsRanks[String(a.monsterPower)] ?? 5)) -
@@ -1002,6 +1006,43 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌙 Your king leads his host into the province next door by night: its defenders loose no volley before the battle, no host on watch rides out to them, and their commander's Tactical counts for less in the dark. Once a turn.</div>`;
     }
 
+    // ── UNDEAD: BLIGHT THE LAND (B-09h, R-338) ── the turn's checks on the report's facts where the hero will stand, and
+    // the treasury as the turn begins (the form can't know what the phases before change: a forecast limit, R-134)
+    case 'Blight the Land': {
+      const theOrder = ALIGNMENT_ABILITIES['blight-the-land'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of an ${theOrder.alignment} realm blight the land" disabled>`;
+      const loc = predictedLocation(c.id, ph);
+      const curP = loc ? (report.worldMeta?.provinces ?? []).find((p) => p.id === loc.id) : null;
+      const theAnswer = curP
+        ? whyAHeroMayNotBlightAProvince({
+            itIsHisRealms: curP.tier === 'owned',
+            isItACapital: () => !!curP.isAFoundingCapital,
+            theRaceOfItsFolk: () => curP.race,
+            isItBlightedAlready: () => !!curP.blighted,
+            theTreasury: () => report.kingdom?.gold ?? Infinity,
+          })
+        : null;
+      const thePrice = theOrder.theNumbers.thePrice.value;
+      const theName = loc?.name ?? 'his province';
+      const theForecast =
+        theAnswer === null
+          ? '⚠ Province unknown this phase.'
+          : theAnswer.refused === 'it is not a province of his realm'
+            ? `⚠ ${theName} is not yours this phase — you may blight only land you hold.`
+            : theAnswer.refused === 'it is a capital'
+              ? `⚠ ${theName} is a capital, and a capital is never blighted.`
+              : theAnswer.refused === "it is the wild's land"
+                ? `⚠ ${theName} is the wild's land — only a people's land can be blighted.`
+                : theAnswer.refused === 'it is blighted already'
+                  ? `⚠ ${theName} is blighted already.`
+                  : theAnswer.refused === 'the treasury cannot pay'
+                    ? `⚠ The treasury cannot pay ${String(thePrice)}g.`
+                    : `Blights ${theName} for good, for ${String(thePrice)}g.`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theForecast}" readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
+    }
+
     // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first
     // while the gold lasts; the forecast reads the companies the report shows where he stands, as the turn begins (the
     // form can't know what the phases before change: a forecast limit, R-134)
@@ -1193,7 +1234,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // which lair to send a hero to can see they are picking a fight with an undead thing (White
       // Magic doubles) rather than a beast, without opening the Known Lairs card.
       const feats = (pd?.features ?? [])
-        .filter((f) => !f.ritualSite)
+        .filter((f) => !f.ritualSite && !f.barrow)
         .map((f) => {
           const diff = f.ritualSite ? 'Ritual Site' : (f.monsterPower ?? '');
           /* ritual sites cannot be searched — only a Pagan's Perform Rite uses them */ const _g = f.ritualSite
@@ -1333,6 +1374,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             theProvinceId: theIdOrNoProvince(loc.id),
             itIsHisRealms: ownedHere,
             theCapital: () => theCapital,
+            isItBlighted: () => !!curP?.blighted,
+            isItDesecrated: () => !!curP?.desecrated,
             theConsecrated: () => consecIds,
             theProvincesBesideIt: () => nbrs,
             hisWhiteAsItCounts: () => effSkillP(c, 'white'),
@@ -1347,6 +1390,10 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         warn = `${String(loc.name)} is not yours this phase — you may only consecrate land you hold.`;
       else if (theAnswer.refused === 'it is the capital')
         warn = `${String(loc.name)} is your capital, where holy ground begins — consecrate a province beside it.`;
+      else if (theAnswer.refused === 'it is desecrated')
+        warn = `${String(loc.name)} was desecrated by an Undead realm — it can never be made holy again.`;
+      else if (theAnswer.refused === 'it is blighted')
+        warn = `${String(loc.name)} is blighted — blighted land can never be made holy.`;
       else if (theAnswer.refused === 'it is consecrated already') warn = `${String(loc.name)} is already consecrated.`;
       else if (theAnswer.refused === 'it borders neither the capital nor holy ground')
         warn = `${String(loc.name)} borders neither your capital nor your consecrated ground — holy ground grows one province at a time.`;
@@ -1680,7 +1727,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // pre-planned move-in — the GM engine re-checks that you actually control the province
       // (prov.owner===player) when the order resolves; if you don't, the recruit is simply skipped.
       // A ⚑ notice makes the conditional nature clear.
-      const conditionalRecruit = !!(pd && !pd.canRecruit && (pd.armyTypes ?? []).length > 0 && loc);
+      // (blighted land raises no living company, for anyone, held or taken: B-09h, R-338)
+      const conditionalRecruit = !!(pd && !pd.canRecruit && !pd.blighted && (pd.armyTypes ?? []).length > 0 && loc);
       // Mercenary bands answer to gold, not to borders: they can be hired in ANY province this
       // character occupies, owned or not, and are never subject to the native per-turn recruit cap.
       // They are therefore listed independently of every gate below.
@@ -1723,6 +1771,15 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${inner}
         <input type="hidden" id="po-target-${c.id}-${ph}" value="${itOrElse(target, '')}">
       </div>`;
+      if (pd?.blighted) {
+        // blighted land raises no living company (B-09h, R-338), as the turn refuses it; its mercenaries are hired
+        const theName = String(thereOrTheTypeError(loc, "'name'").name);
+        if (mercRows.length)
+          return mercWrap(
+            kcHtml`<div style="font-size:.68rem;color:#6a3030;margin-bottom:4px;line-height:1.35">${theName} is blighted: no living companies are raised there, but mercenaries can be hired.</div>${mercRows}`,
+          );
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${theName} is blighted — no living companies are raised there" disabled>`;
+      }
       if (!pd || (!pd.canRecruit && !conditionalRecruit)) {
         // No native recruitment here — but if mercenaries are roaming the province, offer those.
         if (mercRows.length)

@@ -355,18 +355,17 @@ test('"where the map allows": the wild neighbour, the Legendary lair at home, th
   );
 });
 
-// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each
-test("holy ground's fall: an Undead conqueror's units all rise a level, an Evil one's one drawn by lot, any other creed's none", () => {
-  const table = /CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT = \{ Undead: (\d+) \};/.exec(
-    source('src/engine/heroes/fame-and-consecration.ts'),
-  );
-  expect(table?.[1]).toBe('100');
+// B-09f item 9: an Evil column's one unit drawn by lot (Casting down the altars) took the place of its 50% each; B-09h
+// item 9 (R-349): an Undead column's one unit drawn by lot (Desecrate) took the place of its every unit
+test("holy ground's fall: an Evil or an Undead conqueror's one unit drawn by lot rises, any other creed's none", () => {
+  expect(source('src/engine/heroes/fame-and-consecration.ts')).not.toContain('CONSEC_CAPTURE_XP_PCT_BY_ALIGNMENT');
+  expect(source('src/engine/realms/relations-and-captures.ts')).toContain('doesARealmOfThisAlignmentDesecrate(');
   const theWords =
-    'every unit in the conquering column may rise an experience level on the spot: every one does under an Undead crown, one drawn by lot under an Evil one (Casting down the altars), and none under any other creed (skeletal and Elite units never rise)';
+    'one unit of the conquering column may rise a quality tier on the spot: one drawn by lot under an Evil crown (Casting down the altars) or an Undead one (Desecrate), and none under any other creed (skeletal and Elite units never rise)';
   expect(FULL).toContain(theWords);
   expect(FULL).not.toContain('every unit in the conquering column has a 50% chance to gain an experience level');
   expect(theCreedText(THE_REPORT, 'Divine')).toContain(
-    'each unit of the army that takes it may rise an experience level: every one does under an Undead crown, one drawn by lot under an Evil one, and none under any other creed.',
+    'one unit of the army that takes it, drawn by lot, rises a quality tier under an Evil or an Undead crown, and none under any other creed;',
   );
 });
 
@@ -570,4 +569,18 @@ test("the Broker's words follow the turn (R-190): a hero where the realm holds o
   expect(theCreedText(THE_JOIN_SCREEN, 'Neutral')).toContain(
     'buy a spy report on any province you hold, have visited or have explored',
   );
+});
+
+// B-09h (R-340, R-344, R-348, R-349): Divine grace's two exceptions and the land that is never consecrated, in the join
+// screen's box as the report's Divine text gives them
+test("the join screen's Divine box gives grace's two exceptions and the land never consecrated, as the report's text does", () => {
+  const report = theCreedText(THE_REPORT, 'Divine');
+  expect(report).toContain(
+    "The grace never reaches a character slain on blighted land, nor one whose soul a hero of an Undead realm bound by slaying him, until that realm's king falls.",
+  );
+  const join = theCreedText(THE_JOIN_SCREEN, 'Divine');
+  expect(join).toContain(
+    "unless he was slain on blighted land, or a hero of an Undead realm slew him and bound his soul (until that realm's king falls)",
+  );
+  expect(join).toContain('Blighted or desecrated land can never be consecrated.');
 });

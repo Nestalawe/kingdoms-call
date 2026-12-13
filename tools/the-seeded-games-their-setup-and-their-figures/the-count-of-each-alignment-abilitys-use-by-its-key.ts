@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 74 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 82 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -16,6 +16,7 @@
 // ability's alignment count (the undead hero in a duel: his own alignment). The count reads the
 // kinds, the facts and the state, never the words players read (BOT-S6), and it changes nothing: every-realm.ts
 // gathers it beside each game's reports, outside the baselines (the statistics report is B-17d's).
+import { theBarrowsARealmHolds } from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
@@ -58,7 +59,11 @@ export interface TheWorldAsTheCountReadsIt {
     readonly provinces?: readonly {
       readonly owner?: number | null;
       readonly battleGraves?: readonly unknown[];
+      readonly features?: readonly ({ readonly barrow?: boolean } | null)[];
+      readonly garrisonArmies?: readonly { readonly _isSkeletal?: boolean }[];
     }[];
+    /** The provinces blighted for good (B-09h). */
+    readonly blightedProvIds?: readonly number[];
   };
 }
 /** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names, and its province. */
@@ -284,6 +289,26 @@ const theCastersWhoseNecromancyTheirRealmRaises = (
       : [];
   });
 };
+/** A skeletal company Skeletal Armies raises from the graves while the caster's realm holds a barrow (B-09h, R-335): the
+ *  caster, found by his name among the heroes before the turn, when his trained Necromancy is one the barrows raise
+ *  (from its row's least level) and his realm holds a barrow as the turn begins: the cast's chance and its count read
+ *  the levels more. */
+const theCastersWhoseNecromancyTheirBarrowsRaise = (
+  fact: Extract<LineFact, { kind: 'a skeletal company rises from the graves' }>,
+  line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theRow = ALIGNMENT_ABILITIES['barrows-strengthen-the-necromancers'];
+  return theCastersWhoseNecromancyTheirRealmRaises(fact, line, turn).filter(
+    (realm) =>
+      theBarrowsARealmHolds(turn.before.world?.provinces, realm) > 0 &&
+      (turn.before.characters ?? []).some(
+        (c) =>
+          c.name === fact.heroName &&
+          (c.skills?.[theRow.theSkillItRaises] ?? 0) >= theRow.theNumbers.theLeastTrainedLevel.value,
+      ),
+  );
+};
 /** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
@@ -410,6 +435,26 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
   },
+  // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
+  'grave-goods': {
+    by: "a line's kind",
+    lines: [{ kind: 'a realm takes its grave goods', realm: 'its actor' }],
+  },
+  // B-09h item 7, R-342: each rise of an Undead king at a barrow, his realm
+  lichdom: {
+    by: "a line's kind",
+    lines: [{ kind: 'an Undead king rises at a barrow', realm: 'its actor' }],
+  },
+  // B-09h item 8, R-344: each Divine hero's soul an Undead realm's hero binds, the slayer's realm
+  'the-soul-is-taken': {
+    by: "a line's kind",
+    lines: [{ kind: "a Divine hero's soul is taken by an Undead realm's hero", realm: 'its actor' }],
+  },
+  // B-09h item 9, R-349: each holy province an Undead realm takes and desecrates, its realm
+  desecrate: {
+    by: "a line's kind",
+    lines: [{ kind: 'holy ground an Undead realm takes is desecrated for good', realm: 'its actor' }],
+  },
   // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
   // wages line, which a line's kind can't tell apart)
@@ -433,6 +478,30 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'undead-alignment-skill': byAFact(
     'a skeletal company rises from the graves',
     theCastersWhoseNecromancyTheirRealmRaises,
+  ),
+  // each skeletal company of the realm's garrisons that stands with no necromancer in a barrow or blighted province the
+  // realm holds as the turn ends (B-09h, R-341): a garrison of skeletons keeps nowhere else
+  'the-standing-dead': {
+    by: 'the state',
+    uses: (turn, realm) =>
+      (turn.after.world?.provinces ?? []).reduce(
+        (n, pv, id) =>
+          pv.owner === realm &&
+          ((pv.features ?? []).some((f) => !!f?.barrow) || (turn.after.world?.blightedProvIds ?? []).includes(id))
+            ? n + (pv.garrisonArmies ?? []).filter((a) => a._isSkeletal === true).length
+            : n,
+        0,
+      ),
+  },
+  // each barrow whose graves its Undead holder tops up at the new turn (B-09h, R-336), the holder
+  'the-barrow-dead': {
+    by: "a line's kind",
+    lines: [{ kind: 'the barrow dead stir', realm: 'its actor' }],
+  },
+  // each company Skeletal Armies raises while the caster's realm holds a barrow (B-09h, R-335)
+  'barrows-strengthen-the-necromancers': byAFact(
+    'a skeletal company rises from the graves',
+    theCastersWhoseNecromancyTheirBarrowsRaise,
   ),
   // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
@@ -553,6 +622,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the gods answer a consecration only from a Divine crown',
       'only a province of the realm can be consecrated',
       'the capital is where holy ground begins',
+      'blighted land is never made holy',
+      'desecrated land is never made holy again',
       'the province is already consecrated',
       'holy ground grows only beside the capital or holy ground',
       'consecration flows from the White arts',
@@ -678,6 +749,19 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'no skeletal company with the king can rise',
       'the treasury cannot pay to bind the bones',
       "the king has already given a king's order of this kind this turn",
+    ],
+  },
+  'blight-the-land': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['blight-the-land'].key,
+    takesEffectIn: [{ kind: 'a hero blights the land' }],
+    isRefusedIn: [
+      'only an Undead realm blights the land',
+      'only land of the realm can be blighted',
+      'a capital is never blighted',
+      "the wild's land is never blighted",
+      'the province is blighted already',
+      'the treasury cannot pay to blight the land',
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

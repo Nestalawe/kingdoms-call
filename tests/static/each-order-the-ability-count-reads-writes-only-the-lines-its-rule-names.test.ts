@@ -6,7 +6,7 @@
 // A refusal or an effect added to the engine and not to the count fails here first.
 // Its limit: it reads only the `kind:` literals in each resolver's own body and in the helpers named beside it (the
 // king's orders' once-a-turn check, R-256: aKingsOrderGivenAlreadyThisTurnIsRefused), so a line written by another
-// helper it calls, or by the dispatcher before the resolver runs, is unseen (none is today: the six resolvers and the
+// helper it calls, or by the dispatcher before the resolver runs, is unseen (none is today: the seven resolvers and the
 // registry's dispatch).
 //
 // Level 0 (static): the resolvers' syntax trees; nothing runs. A unit case couldn't see a kind the count doesn't name.
@@ -59,6 +59,13 @@ const EACH_ORDER = [
     file: 'src/engine/orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts',
     fn: 'resolveLendTheKingsArmOrder',
     helpers: [THE_KINGS_ORDERS_ONCE_A_TURN],
+    beside: [],
+  },
+  {
+    key: 'blight-the-land',
+    file: 'src/engine/orders/alignment/blight-the-land-an-undead-heros-order-to-blight-a-province-of-his-realm-for-good.ts',
+    fn: 'resolveBlightTheLandOrder',
+    helpers: [],
     beside: [],
   },
   {

@@ -114,6 +114,7 @@ import '../../engine/orders/alignment/broker-a-neutral-kings-order-to-hire-a-her
 import '../../engine/orders/alignment/spread-dread-an-evil-heros-order-to-lay-a-stack-of-terror-where-he-stands.ts';
 import '../../engine/orders/alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts';
 import '../../engine/orders/alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts';
+import '../../engine/orders/alignment/blight-the-land-an-undead-heros-order-to-blight-a-province-of-his-realm-for-good.ts';
 import '../../engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';
 import '../../engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
 import '../../engine/orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts';

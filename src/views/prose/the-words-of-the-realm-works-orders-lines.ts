@@ -20,6 +20,7 @@ import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts
 const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_LABELS, skill) ?? skill;
 /** Lend the King's Arm's name, as the books write it. */
 const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
+const BLIGHT = THE_ALIGNMENT_ORDERS['blight-the-land'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
 const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
@@ -56,6 +57,10 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: only a province of your own realm can be consecrated — take and hold this land first.`;
     case 'the capital is where holy ground begins':
       return `${fact.heroName}: ${fact.provinceName} is your capital, where holy ground begins — consecrate a province beside it.`;
+    case 'desecrated land is never made holy again':
+      return `${fact.heroName}: ${fact.provinceName} was desecrated by an Undead realm, and it can never be made holy again.`;
+    case 'blighted land is never made holy':
+      return `${fact.heroName}: ${fact.provinceName} is blighted, and blighted land can never be made holy.`;
     case 'the province is already consecrated':
       return `${fact.provinceName} is already consecrated — the ground is holy and needs no second blessing.`;
     case 'holy ground grows only beside the capital or holy ground':
@@ -140,6 +145,20 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g for even one company, so ${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} is not given.`;
     case 'the king binds the bones':
       return `💀 ${THE_ALIGNMENT_ORDERS['bind-the-bones'].name} — ${fact.heroName} binds the dead in ${fact.provinceName} for ${String(fact.cost)}g: ${fact.theRisen.map((x) => `${x.unitName} rise to ${x.quality}`).join(', ')}.`;
+    case 'only an Undead realm blights the land':
+      return `${fact.heroName}: only the heroes of an ${BLIGHT.alignment} realm blight the land.`;
+    case 'only land of the realm can be blighted':
+      return `${fact.heroName}: ${fact.provinceName} is not your realm's — you may blight only land your realm holds.`;
+    case 'a capital is never blighted':
+      return `${fact.heroName}: ${fact.provinceName} is a capital, and a capital is never blighted.`;
+    case "the wild's land is never blighted":
+      return `${fact.heroName}: ${fact.provinceName} is the wild's land — only a people's land can be blighted.`;
+    case 'the province is blighted already':
+      return `${fact.heroName}: ${fact.provinceName} is blighted already.`;
+    case 'the treasury cannot pay to blight the land':
+      return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g to blight the land.`;
+    case 'a hero blights the land':
+      return `💀 ${BLIGHT.name} — ${fact.heroName} blights ${fact.provinceName} for ${String(fact.cost)}g: for good, it pays ${String(BLIGHT.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy.`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

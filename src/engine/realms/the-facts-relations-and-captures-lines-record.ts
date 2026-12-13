@@ -23,6 +23,11 @@ export type TheFactOfARelationsAndCapturesLine =
       readonly realmName: string;
     }
   | {
+      /** B-09h (Desecrate, R-349): holy ground an Undead realm takes is never holy again. */
+      readonly kind: 'holy ground an Undead realm takes is desecrated for good';
+      readonly provinceName: string;
+    }
+  | {
       readonly kind: "a conquering column casts down a province's altars";
       readonly heroName: string;
       readonly provinceName: string;
@@ -52,6 +57,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_RELATIONS_AND_CAPTURES_LINE: Readonl
   Record<TheFactOfARelationsAndCapturesLine['kind'], Extract<TheAudienceOfAKindOfLine, "its event's">>
 > = {
   'a consecration is broken as its province is captured': "its event's",
+  'holy ground an Undead realm takes is desecrated for good': "its event's",
   "a conquering column casts down a province's altars": "its event's",
   "a crusade's conquest is consecrated as it is won": "its event's",
   'a realm is told a province has been captured from it': "its event's",

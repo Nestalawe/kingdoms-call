@@ -16,6 +16,7 @@ import { skillLevel } from '../titles/perks.ts';
 import type { HeroOfSkills } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import type { SkillLevels } from '../../schemas/saved-game-state.ts';
 import type { TheSituationAHerosSkillIsReadIn } from '../rules/the-registry-of-content-effects.ts';
+import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // Its types (plan P1-10b18): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. A table read by any skill's name is read through a typed local inside its function.
@@ -37,6 +38,8 @@ interface TheStateAsTheseReadIt {
   readonly characters?: (AHeroAsHisSkillIsRead | null | undefined)[] | null | undefined;
   /** The relations between the realms (a hero's allies: R-268); none reads as no alliance. */
   readonly relations?: Readonly<Partial<Record<string, string>>> | null | undefined;
+  /** The world's provinces, as the barrows a realm holds are counted (R-335); none reads as none held. */
+  readonly world?: { readonly provinces?: Parameters<typeof theBarrowsARealmHolds>[0] } | null | undefined;
   readonly players?:
     | readonly (
         | { readonly _clairCharThisTurn?: number | null | undefined; readonly alignment?: string | null | undefined }
@@ -74,7 +77,15 @@ export function effStat(
 ): number {
   const { G } = turnContext;
   return aHerosSkillAsItIsCounted(
-    effSkillOf(c, stat, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, c), theSituation, G.relations),
+    effSkillOf(
+      c,
+      stat,
+      G.characters ?? [],
+      theAlignmentOfTheRealmAHeroServes(G.players, c),
+      theSituation,
+      G.relations,
+      theBarrowsARealmHolds(G.world?.provinces, c.player),
+    ),
   );
 }
 /** The levels a hero's companions add to his skill in a situation, as the turn stands (B-09c1: Fellowship of the Table;
@@ -196,7 +207,16 @@ export function theSkillInPlayAsALineTellsIt(
   const b: {
     readonly total?: number | undefined;
     readonly sources?: readonly (ASourceOfASkillsBonus | null | undefined)[] | null | undefined;
-  } = skillBonusBreakdown(ch, skill, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, ch));
+  } = skillBonusBreakdown(
+    ch,
+    skill,
+    G.characters ?? [],
+    theAlignmentOfTheRealmAHeroServes(G.players, ch),
+    'any',
+    null,
+    true,
+    theBarrowsARealmHolds(G.world?.provinces, ch.player),
+  );
   const raw = skillLevel(ch, skill);
   const { total } = b;
   if (total === undefined || !(total > raw)) return null;
@@ -216,7 +236,16 @@ export function theLevelsHisRealmsAlignmentAddsAsALineTellsIt(
   skill: string,
 ): { readonly label: string; readonly delta: number } | null {
   const { G } = turnContext;
-  const b = skillBonusBreakdown(ch, skill, G.characters ?? [], theAlignmentOfTheRealmAHeroServes(G.players, ch));
+  const b = skillBonusBreakdown(
+    ch,
+    skill,
+    G.characters ?? [],
+    theAlignmentOfTheRealmAHeroServes(G.players, ch),
+    'any',
+    null,
+    true,
+    theBarrowsARealmHolds(G.world?.provinces, ch.player),
+  );
   const theAlignments = b.sources.find((s) => s.kind === 'alignment' && s.delta > 0);
   return theAlignments ? { label: theAlignments.label, delta: theAlignments.delta } : null;
 }

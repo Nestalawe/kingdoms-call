@@ -1,3 +1,4 @@
+import { theTaxOfAProvinceOnBlightedLand } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
@@ -212,7 +213,11 @@ export function botOwnPower(input: TheInputAComputerRealmPlansFrom) {
   // its own land's wealth and garrisons as its view lists them (B-17cg)
   botTheProvincesOnTheMap(input).forEach((p) => {
     if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, p)) return;
-    inc += theProvinceAsTheRealmSeesItNow(input, pi, p).tax || 0;
+    // (blighted land pays the row's tax, as the turn: B-09h, R-339)
+    inc += theTaxOfAProvinceOnBlightedLand({
+      theTax: theProvinceAsTheRealmSeesItNow(input, pi, p).tax || 0,
+      isItBlighted: !!input.view().provinces[p.id]?.blighted,
+    });
     gar += botForceStrength(botTheGarrisonAsItsViewListsIt(input, p));
   });
   return (
@@ -626,7 +631,7 @@ export function botLairDir(
       continue;
     if (
       botKnownFeatures(input, N).some(
-        (f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, input, pi, f),
+        (f) => !f.cleared && !f.ritualSite && !f.barrow && botCanBeatGuardian(c, f.monster, input, pi, f),
       )
     )
       return i;
