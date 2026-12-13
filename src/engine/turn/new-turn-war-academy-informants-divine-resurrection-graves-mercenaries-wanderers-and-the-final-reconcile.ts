@@ -25,6 +25,13 @@ import type { TurnContext } from './context.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesAKingOfThisAlignmentRiseByLichdom,
+  theBarrowAKingRisesAt,
+  theHealthALichRisesWith,
+  theRiseLichdomGives,
+} from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
+import { hexDistP } from '../world/map-helpers.ts';
 import type { Character, GameState, Grave, Province, Realm } from '../../schemas/saved-game-state.ts';
 
 /** The state as the new turn's end clears it: the turn's lists of the heroes raised and the orders held for the
@@ -56,7 +63,8 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 //   3. the Informant Network (sd22) names one captain of another realm the realm can't see; the Arcane Observatory
 //      (sd39) charts in full one province the realm hasn't mapped;
 //   4. a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground the realm holds, spending
-//      it; with none, the grace is lost for good;
+//      it; with none, the grace is lost for good; an Undead realm's king awaiting his rise rises at the barrow it holds
+//      nearest where he fell (Lichdom, B-09h);
 //   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers, nor in a barrow
 //      province); then each barrow an Undead realm holds tops its graves up (B-09h);
 //   6. each mercenary band may retire, or moves on to a province around it;
@@ -305,6 +313,47 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: homeProv.id,
+      });
+    });
+
+  // 7d-bis. Lichdom (B-09h, R-342, R-343): an Undead king who fell rises at the barrow his realm holds nearest where he
+  // fell (a tie: the first in the world's order), as Divine Grace returns a hero: at the row's share of his most health,
+  // without companies or items, still king. Part one took the mark from a king whose realm holds no barrow.
+  // (a staged world may hold no roll of heroes)
+  (asItsGuardReadsIt(G.characters) ?? [])
+    .filter((k) => k.isKing && !k.alive && k._lichReturn && k.player != null)
+    .forEach((king) => {
+      const pi = king.player;
+      if (pi == null) return;
+      const theRealm = G.players[pi];
+      if (!theRealm || !doesAKingOfThisAlignmentRiseByLichdom(theRealm.alignment)) return;
+      const grave = G.heroGraveyard.find((g) => g.id === king.id);
+      if (G.turn < (grave?.killedOnTurn ?? 0) + theRiseLichdomGives().theTurnsUntilTheRise) return; // not yet due
+      const whereHeFell = G.world.provinces[king.location];
+      const theBarrow = theBarrowAKingRisesAt(
+        G.world.provinces.filter(
+          (p) => p.owner === pi && (asItsGuardReadsIt(p.features) ?? []).some((f) => !!f.barrow),
+        ),
+        (p) => (whereHeFell ? hexDistP(whereHeFell, p, G.world.cols) : 0),
+      );
+      if (!theBarrow) return; // (part one saw to it: none held, the heir is crowned)
+      delete king._lichReturn;
+      delete theRealm._resurrectableMonarchId;
+      king.alive = true;
+      king.hp = theHealthALichRisesWith(king.maxHp);
+      king.killedThisTurn = false;
+      king.armies = [];
+      king.items = [];
+      king.location = theBarrow.id;
+      if (!theBarrow.characters.includes(king.id)) theBarrow.characters.push(king.id);
+      G.heroGraveyard = G.heroGraveyard.filter((g) => g.id !== king.id);
+      emit(turnContext, {
+        type: 'explore',
+        fact: { kind: 'an Undead king rises at a barrow', kingName: king.name, provinceName: theBarrow.name, hp: king.hp },
+        audience: { actor: pi, realms: [pi] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: theBarrow.id,
       });
     });
 

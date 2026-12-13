@@ -474,6 +474,28 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // an Undead realm's Lichdom (B-09h item 7, R-342, R-343): its king who falls is not succeeded while he waits; at the
+  // start of the next turn he rises at the barrow the realm holds nearest where he fell, as Divine Grace returns a hero;
+  // with no barrow held then, the heir is crowned. Asked on plain values (rules-on-plain-values/lichdom-an-undead-king-
+  // who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts) by the hero's death and both parts of the new turn
+  lichdom: {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theNumbers: {
+      // the turns after the one he fell in, at whose start he rises
+      theTurnsUntilTheRise: {
+        value: 1,
+        writtenAs: 'as the turn it lasts until',
+        inItsCreedsSection: 'he rises at the start of {N}',
+      },
+      theShareOfHealthHeRisesWith: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'at {N} health, without armies or items',
+        inTheReportsSummary: 'at {N} health',
+      },
+    },
+  },
   // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
   // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
   // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a

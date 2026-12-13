@@ -1,3 +1,4 @@
+import { doesAKingOfThisAlignmentRiseByLichdom } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import {
   KC_A_PRE_BATTLE_DUELS_FIGURES,
@@ -851,6 +852,23 @@ export function handleHeroDeath(
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'a fallen Divine monarch has no holy ground to return to', heroName: deadChar.name },
+        audience: { actor: deadChar.player, realms: [deadChar.player] },
+        hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: asItsGuardReadsIt(deadChar.location) ?? undefined,
+      });
+    } else if (
+      // UNDEAD — Lichdom (B-09h, R-342, R-343): the king of a realm that holds land waits to rise at a barrow, not
+      // succeeded; whether a barrow is held is asked at the next turn's start
+      pKing &&
+      deadChar.player != null &&
+      doesAKingOfThisAlignmentRiseByLichdom(pKing.alignment) &&
+      (asItsGuardReadsIt(pKing.provinces) ?? []).length > 0
+    ) {
+      deadChar._lichReturn = true;
+      emit(turnContext, {
+        type: 'system',
+        fact: { kind: 'a fallen Undead king waits to rise at a barrow', heroName: deadChar.name },
         audience: { actor: deadChar.player, realms: [deadChar.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

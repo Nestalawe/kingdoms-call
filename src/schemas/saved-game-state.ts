@@ -325,6 +325,8 @@ export const CharacterSchema = z.object({
     .optional(),
   _lightningAdvanceTurn: z.number().optional(),
   _divineReturn: z.boolean().optional(),
+  // an Undead king who fell waits to rise at a barrow his realm holds (B-09h, Lichdom: R-342, R-343)
+  _lichReturn: z.boolean().optional(),
   _grandStratagemTurn: z.number().optional(),
   _grandHeistTurn: z.number().optional(),
   // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)

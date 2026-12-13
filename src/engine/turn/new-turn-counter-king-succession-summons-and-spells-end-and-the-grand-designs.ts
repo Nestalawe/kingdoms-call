@@ -19,7 +19,8 @@ import { syncAllMaxHp } from '../heroes/experience-skill-rises-and-earned-hp.ts'
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
-import { theSkillAKingOfTheAlignmentStartsWith } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
+import { doesAKingOfThisAlignmentRiseByLichdom } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
+import { theBarrowsARealmHolds, theSkillAKingOfTheAlignmentStartsWith } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type { Army, Character, Mercenary, Province, Realm, SkillLevels } from '../../schemas/saved-game-state.ts';
 
 /** A hero as the succession crowns him: his id and his realm's index plain numbers (the brands are the saved state's)
@@ -115,8 +116,10 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
 // and the new turn begins, in this order:
 //   1. the turn counter advances (G.turn);
 //   2. a Divine king awaiting his return loses it if his realm holds no consecrated ground;
+//   2b. an Undead king awaiting his rise loses it if his realm holds no barrow (Lichdom, B-09h);
 //   3. a realm whose king has fallen crowns an heir in its wealthiest province (his skills to allocate), or, with no
-//      province left, its dynasty ends; a Divine king still awaiting his return is not replaced;
+//      province left, its dynasty ends; a Divine king still awaiting his return, or an Undead one his rise, is not
+//      replaced;
 //   4. what was summoned for the turn leaves: temporary companies (on heroes, in garrisons, among the mercenaries) and
 //      Wild Hunt bindings past their last turn; a hero hired this turn acts from every phase; the one-turn spell marks on
 //      heroes, companies and provinces end (Illusory Terrain and hidden lairs may fade; Part Sea and Flood give the
@@ -152,6 +155,25 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       });
   });
 
+  // 7a-ter. Lichdom (B-09h, R-343): an Undead king awaiting his rise whose realm holds no barrow now cannot rise: the
+  // mark goes and 7b crowns an heir in this same pass.
+  (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
+    if (!doesAKingOfThisAlignmentRiseByLichdom(p?.alignment)) return;
+    G.characters
+      .filter((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
+      .forEach((k) => {
+        if (theBarrowsARealmHolds(G.world.provinces, pi) > 0) return;
+        delete k._lichReturn;
+        emit(turnContext, {
+          type: 'system',
+          fact: { kind: 'an Undead king cannot rise with no barrow held', kingName: k.name },
+          audience: { actor: pi, realms: [pi] },
+          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        });
+      });
+  });
+
   // 7b. King succession — crown an heir for any player whose king has died.
   G.players.forEach((p, pi) => {
     const aliveKing = G.characters.find((c) => c.isKing && c.player === pi && c.alive);
@@ -171,6 +193,15 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
           c._divineReturn &&
           (asItsGuardReadsIt(G.heroGraveyard) ?? []).some((g) => g.id === c.id),
       )
+    ) {
+      p.heirPending = false;
+      return;
+    }
+    // an Undead king awaiting his rise at a barrow (Lichdom, B-09h: R-343) is not replaced either
+    if (
+      doesAKingOfThisAlignmentRiseByLichdom(p.alignment) &&
+      (asItsGuardReadsIt(p.provinces) ?? []).length > 0 &&
+      G.characters.some((c) => c.isKing && c.player === pi && !c.alive && c._lichReturn)
     ) {
       p.heirPending = false;
       return;

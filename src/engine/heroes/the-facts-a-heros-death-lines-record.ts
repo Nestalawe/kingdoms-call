@@ -155,6 +155,8 @@ export type TheFactOfAHerosDeathsLine =
   | { kind: "a fallen hero's possessions are lost with no heir"; heroName: string }
   | { kind: 'a fallen Divine monarch will rise again on holy ground'; heroName: string }
   | { kind: 'a fallen Divine monarch has no holy ground to return to'; heroName: string }
+  /** B-09h (Lichdom, R-342, R-343): an Undead realm's king who fell waits to rise at a barrow. */
+  | { kind: 'a fallen Undead king waits to rise at a barrow'; heroName: string }
   /** B-09f (R-308, R-321): a stack of an Evil realm's Terror on the province where its hero slew a hero, by the realm's seat
    *  and name (the count reads the seat). */
   | {
@@ -192,6 +194,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's possessions are lost with no heir": "its event's",
   'a fallen Divine monarch will rise again on holy ground': "its event's",
   'a fallen Divine monarch has no holy ground to return to': "its event's",
+  'a fallen Undead king waits to rise at a barrow': "its event's",
   "an Evil realm's Terror falls where its hero slays a hero": "its event's",
 };
 
@@ -222,6 +225,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   "a fallen hero's possessions are lost with no heir": 'k',
   'a fallen Divine monarch will rise again on holy ground': 'k',
   'a fallen Divine monarch has no holy ground to return to': 'k',
+  'a fallen Undead king waits to rise at a barrow': 'k',
   "an Evil realm's Terror falls where its hero slays a hero": 'k',
 };
 

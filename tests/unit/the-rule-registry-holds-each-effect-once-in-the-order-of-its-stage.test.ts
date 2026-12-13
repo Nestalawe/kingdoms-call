@@ -791,6 +791,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'tribute-of-fear',
   // B-09h item 6: Grave Goods, which Early Winter takes and the report forecasts
   'grave-goods',
+  // B-09h item 7 (R-342, R-343): Lichdom, which the hero's death and the new turn ask
+  'lichdom',
   // B-09f item 9: Casting down the altars, read by the capture of consecrated ground
   'casting-down-the-altars',
   // B-09f item 8 (R-304): Beast-masters, read by the beast command the engine and the player portal share

@@ -28,6 +28,8 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
   switch (fact.kind) {
     case 'a Divine king cannot return with no consecrated ground left':
       return `✨ The realm's last consecrated ground is gone, and with it the way back for ${fact.kingName}: the divine cannot restore a monarch where no holy ground remains. An heir takes the crown.`;
+    case 'an Undead king cannot rise with no barrow held':
+      return `💀 The realm holds no barrow, and ${fact.kingName} cannot rise from the grave. An heir takes the crown.`;
     case "a realm's king has fallen with no lands left and the dynasty is extinguished":
       return `⚠ ${fact.realmName}'s king has fallen and no lands remain — their dynasty is extinguished.`;
     case 'an heir is crowned':
@@ -60,6 +62,8 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
       return `✨ ${fact.heroName} does not return. The divine restore the fallen only upon consecrated ground, and the realm holds none — the grace is lost. (The body remains where it lies; a Resurrect spell may yet reach it.)`;
     case 'a Divine hero returns to life on the nearest consecrated ground':
       return `✨ **Divine Resurrection**: ${fact.heroName}${fact.wasKing ? ', your monarch,' : ''} returns to life by the grace of the divine! They appear in ${fact.provinceName}, the nearest consecrated ground, with ${String(fact.hp)} HP — no armies or items, but their spirit and skills endure. The miracle spends the province's consecration: ${fact.provinceName} is holy ground no longer, and the crown may sanctify new ground in its place.${fact.wasKing ? ' The crown is worn once more.' : ''}`;
+    case 'an Undead king rises at a barrow':
+      return `💀 **Lichdom**: ${fact.kingName}, your king, rises from the barrow at ${fact.provinceName} with ${String(fact.hp)} HP — no armies or items, but the crown is his once more.`;
     case 'the barrow dead stir':
       return `⚰ The barrow at ${fact.provinceName} stirs: ${String(fact.theGravesAdded)} grave${fact.theGravesAdded !== 1 ? 's' : ''} of the old dead lie open to your necromancers.`;
     case 'a mercenary band retires and disperses':
