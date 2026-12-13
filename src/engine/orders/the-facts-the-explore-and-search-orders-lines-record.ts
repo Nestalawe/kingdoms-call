@@ -127,6 +127,15 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       siteName: string;
       provinceName: string;
     }
+  | {
+      kind: 'a hero cannot wake a ritual site his realm does not hold';
+      heroName: string;
+      siteName: string;
+      provinceName: string;
+    }
+  | { kind: 'the ritual site is already woken'; heroName: string; siteName: string; provinceName: string }
+  | { kind: 'a hero cannot afford the Rite of Awakening'; heroName: string; price: number }
+  | { kind: 'a hero wakes a ritual site'; heroName: string; siteName: string; provinceName: string; price: number }
   | { kind: 'nothing wild answers the Wild Hunt'; heroName: string; siteName: string; provinceName: string }
   | { kind: 'a hero cannot afford the Wild Hunt offerings'; heroName: string; price: number }
   | {
@@ -327,6 +336,10 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero who does not keep the old faith cannot perform rites': "its event's",
   'a hero finds no ritual site for a rite': "its event's",
   'the ritual site has already answered a rite this turn': "its event's",
+  'a hero cannot wake a ritual site his realm does not hold': "its event's",
+  'the ritual site is already woken': "its event's",
+  'a hero cannot afford the Rite of Awakening': "its event's",
+  'a hero wakes a ritual site': "its event's",
   'nothing wild answers the Wild Hunt': "its event's",
   'a hero cannot afford the Wild Hunt offerings': "its event's",
   'a hero performs the Rite of the Wild Hunt': "its event's",

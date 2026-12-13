@@ -30,6 +30,81 @@ import type { ABeastBoundAsTheLineNamesIt } from '../the-facts-the-explore-and-s
 import type { Army, Character, Province, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../../turn/context.ts';
 import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesTheOrderNameTheRiteOfAwakening,
+  whyAHeroMayNotWakeARitualSite,
+} from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
+
+/** The Rite of Awakening (B-09j item 2, R-366 to R-368): the hero wakes the ritual site of the province he stands in,
+ *  his realm's (found or not, R-367), for the row's price; the site is then sacred to his realm, woken once (R-368), and
+ *  the province's one rite is spent (R-008). A refusal leaves the site, the treasury and the province's rite as they
+ *  were. */
+function resolveTheRiteOfAwakening(
+  turnContext: TurnContext,
+  c: Character & { player: number },
+  prov: Province,
+  player: Realm | undefined,
+  theSite: NonNullable<Province['features']>[number],
+) {
+  const tell = (fact: TheFactOfTheExploreAndSearchOrdersLine) => {
+    emit(turnContext, {
+      type: 'system',
+      fact,
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+  };
+  theRealmIsHanded(player);
+  const theAnswer = whyAHeroMayNotWakeARitualSite({
+    itIsHisRealms: prov.owner === c.player,
+    theSite,
+    theTreasury: () => player.gold || 0,
+  });
+  if (theAnswer.refused === 'it is not a province of his realm') {
+    tell({
+      kind: 'a hero cannot wake a ritual site his realm does not hold',
+      heroName: c.name,
+      siteName: theSite.name,
+      provinceName: prov.name,
+    });
+    return;
+  }
+  if (theAnswer.refused === 'its ritual site is already woken') {
+    tell({
+      kind: 'the ritual site is already woken',
+      heroName: c.name,
+      siteName: theSite.name,
+      provinceName: prov.name,
+    });
+    return;
+  }
+  if (theAnswer.refused === 'the treasury cannot pay') {
+    tell({ kind: 'a hero cannot afford the Rite of Awakening', heroName: c.name, price: theAnswer.thePrice });
+    return;
+  }
+  player.gold -= theAnswer.thePrice;
+  prov._riteTurn = turnContext.G.turn; // the province's one rite this turn is spent
+  theSite.sacredTo = c.player;
+  discoverFeat(theSite, c.player); // his realm knows the site it woke, wherever its province goes
+  emit(turnContext, {
+    type: 'explore',
+    fact: {
+      kind: 'a hero wakes a ritual site',
+      heroName: c.name,
+      siteName: theSite.name,
+      provinceName: prov.name,
+      price: theAnswer.thePrice,
+    },
+    audience: { actor: c.player, realms: [c.player], seen: 'there' },
+    hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+    phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    province: prov.id,
+  });
+}
 /** A company as the Blood Offering reads it: a hero's, and whether it is borrowed for a while (summoned, charmed). */
 type ACompanyAsTheBloodOfferingReadsIt = Army & { readonly _temporary?: boolean | undefined };
 // Perform Rite (Pagan realms, at a ritual site): the Rite of the Wild Hunt, or the Blood Offering.
@@ -97,6 +172,10 @@ export function resolvePerformRiteOrder(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
+    return;
+  }
+  if (doesTheOrderNameTheRiteOfAwakening(target)) {
+    resolveTheRiteOfAwakening(turnContext, c, prov, player, _riteSite);
     return;
   }
   const _rite = (target || '').toLowerCase();

@@ -11,7 +11,9 @@ import {
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,
   aHerosWageAfterTheCutsAndTheCeilings,
   aLeadersBeastsPayHalfWages,
+  doesTheOrderNameTheRiteOfAwakening,
   doesTheWoodProvideForACompany,
+  THE_RITE_OF_AWAKENINGS_PRICE,
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
   aSkillAtThisLevelIsPractisedNoFurther,
   aWageAfterEachCut,
@@ -676,6 +678,10 @@ export function theTreasuryLedgerOnTheseOrders(
             ...theOthers.flatMap((x) => x.armies ?? []),
           ].map((a) => ({ type: a.type, quality: a.quality ?? 'Average', isItSkeletal: !!a.skeletal }));
           cats.other.g += theCompaniesBindTheBonesRaises(theCompanies, rep.kingdom?.gold ?? 0).thePrice;
+          cats.other.n++;
+        } else if (act === 'Perform Rite' && doesTheOrderNameTheRiteOfAwakening(tgt)) {
+          // the Rite of Awakening's price, its row's (B-09j item 2)
+          cats.other.g += THE_RITE_OF_AWAKENINGS_PRICE;
           cats.other.n++;
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);

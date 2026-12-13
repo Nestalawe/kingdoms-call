@@ -81,6 +81,14 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `${fact.heroName} does not keep the old faith — only Pagan realms may perform rites.`;
     case 'a hero finds no ritual site for a rite':
       return `${fact.heroName} finds no ritual site in ${fact.provinceName} — a rite needs a ritual site, and it must first be found.`;
+    case 'a hero cannot wake a ritual site his realm does not hold':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the old gods wake only for the realm that holds the land.`;
+    case 'the ritual site is already woken':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is already woken.`;
+    case 'a hero cannot afford the Rite of Awakening':
+      return `${fact.heroName} cannot pay the ${String(fact.price)}g the Rite of Awakening asks.`;
+    case 'a hero wakes a ritual site':
+      return `\u{1F319} ${fact.heroName} wakes the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site is sacred to your realm's gods.`;
     case 'the ritual site has already answered a rite this turn':
       return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site has already answered a rite this turn — the old gods will hear no second rite here until the turn has passed.`;
     case 'nothing wild answers the Wild Hunt':

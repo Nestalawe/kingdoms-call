@@ -75,6 +75,7 @@ import {
   theDruidMasteryTierOf,
   theTrainedLevelAMasteryReads,
 } from '../engine/titles/perks.ts';
+import { theGoldARealmsWokenRitualSitesPayIt } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -273,6 +274,8 @@ interface AFeatureTheRealmKnows {
   cleared: FeatureAsKnown['cleared'];
   rumour: ALairRumour | null;
   ritualSite: boolean;
+  /** A woken ritual site: the realm it is sacred to (R-370); null: not woken. */
+  sacredToRealmName: string | null;
   barrow: boolean;
   monster: string;
   monsterCat: unknown;
@@ -1275,7 +1278,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               : 0)
           );
         }, 0);
+  // B-09j item 2, the collector's mirror (R-369): next turn's gold from the woken ritual sites sacred to the realm, as its
+  // view knows them, wherever they are
+  const ritualSitesG = player._eliminated
+    ? 0
+    : theGoldARealmsWokenRitualSitesPayIt(
+        view.provinces.map((pv) => ({ features: pv.features })),
+        playerIndex,
+      ).theGold;
   const taxIncome =
+    ritualSitesG +
     healersFeesG +
     giftsOfFriendshipG +
     tributeOfFearG +
@@ -1429,6 +1441,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       tributeOfFearG,
       graveGoodsG,
       healersFeesG,
+      ritualSitesG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,
@@ -1957,6 +1970,7 @@ function knownFeaturesOf(view: PlayerView) {
           cleared: f.cleared,
           rumour: !f.cleared ? (_rum[lairRumourKey(p.id, _fi)] ?? null) : null, // hoard learned by Hunting Rumours
           ritualSite: !!f.ritualSite,
+          sacredToRealmName: f.sacredToRealmName ?? null, // a woken ritual site: the realm it is sacred to (R-370)
           barrow: !!f.barrow,
           monster: f.ritualSite || f.barrow ? '' : (f.monsterName ?? '') || 'unknown guardian',
           monsterCat: f.ritualSite || f.barrow ? '' : f.monsterCat,
@@ -2094,6 +2108,8 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370)
+              ...(f.sacredToRealmName != null ? { sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
@@ -2137,6 +2153,8 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370)
+              ...(f.sacredToRealmName != null ? { sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
@@ -2188,6 +2206,8 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370)
+              ...(f.sacredToRealmName != null ? { sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
@@ -2399,6 +2419,8 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
               name: f.name,
               idx: f.index,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370), which the rites' choices read
+              ...(f.sacredTo != null ? { sacredTo: f.sacredTo, sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
               monster: f.monsterName ?? '',

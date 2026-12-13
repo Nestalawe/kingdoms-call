@@ -224,6 +224,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
+    /** The provinces whose ritual site a hero of the realm wakes this turn (B-09j). */
+    woken?: number[];
   };
   [field: string]: unknown;
 }

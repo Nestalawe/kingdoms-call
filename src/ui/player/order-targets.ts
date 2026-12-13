@@ -123,6 +123,9 @@ interface ALairTheTargetFieldsList {
   readonly idx?: unknown;
   readonly name?: string | undefined;
   readonly ritualSite?: unknown;
+  /** A woken ritual site: the realm it is sacred to, and its name (R-370). */
+  readonly sacredTo?: number | null | undefined;
+  readonly sacredToRealmName?: string | null | undefined;
   readonly barrow?: unknown;
   readonly monster?: unknown;
   readonly monsterCat?: string | null | undefined;
@@ -156,6 +159,8 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly terrain?: string | null | undefined;
   readonly explored?: number | null | undefined;
   readonly owner?: number | null | undefined;
+  /** The realm holds it. */
+  readonly isOwned?: unknown;
   readonly canRecruit?: unknown;
   /** Blighted for good (B-09h, R-338): it raises no living company; none where it isn't. */
   readonly blighted?: unknown;
@@ -1645,7 +1650,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             </select></div>`,
           )
         : kcHtml`<div style="font-size:.72rem;color:var(--stone)">This character leads no army units to offer.</div>`;
+      // the Rite of Awakening (B-09j item 2, R-367, R-368): offered at a site not yet woken in a province the realm holds
+      const canWake = !!pd?.isOwned && site.sacredTo == null;
+      const theWakingPrice = ALIGNMENT_ABILITIES['the-rite-of-awakening'].theNumbers.thePrice.value; // its row's
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="updateBloodOffering(${kcArg(String(c.id))},${kcArg(ph)})">
+        ${canWake ? kcHtml`<option value="Awakening" ${target === 'Awakening' ? 'selected' : ''}>\u{1F319} Rite of Awakening — wake the ritual site, sacred to your realm from now on (${String(theWakingPrice)}g)</option>` : ''}
         ${canHunt ? kcHtml`<option value="Wild Hunt" ${target === 'Wild Hunt' ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${pd.wildHuntType} (${huntCost}g — the price of one, no wages, serve until end of ${huntUntil})</option>` : ''}
         <option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Blood Offering — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>
       </select>
@@ -1656,7 +1665,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ${_boArmy.some((a, i) => _boLocked(i)) ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin-top:2px">Bound beasts, summoned or charmed companies and risen dead can be neither sacrificed nor empowered.</div>` : ''}
         <div id="bo-hint-${c.id}-${ph}" style="font-size:.7rem;color:${_boHint.colour};margin-top:3px">${_boHint.words}</div>
       </div>
-      <div style="font-size:.68rem;color:#7a4a00;margin-top:3px">At the ${site.name}. The old gods always take payment.</div>
+      <div style="font-size:.68rem;color:#7a4a00;margin-top:3px">At the ${site.name}${site.sacredToRealmName ? `, woken: sacred to ${site.sacredToRealmName}'s gods` : ''}. The old gods always take payment.</div>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Only one rite per province per turn — if anyone (your own characters included) performs a rite here earlier in the turn, this one fails.</div>`;
     }
     case 'Cast Spell': {

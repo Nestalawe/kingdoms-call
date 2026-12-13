@@ -503,6 +503,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'Green healing mends a hero in the wood', realm: 'its actor' }],
   },
+  // B-09j item 2: each ritual site a hero of the realm wakes, his realm
+  'the-rite-of-awakening': {
+    by: "a line's kind",
+    lines: [{ kind: 'a hero wakes a ritual site', realm: 'its actor' }],
+  },
   // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
     by: "a line's kind",
@@ -729,7 +734,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'perform-rite': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['perform-rite'].key,
-    takesEffectIn: [{ kind: 'a hero performs the Rite of the Wild Hunt' }, { kind: 'a hero makes a Blood Offering' }],
+    takesEffectIn: [
+      { kind: 'a hero performs the Rite of the Wild Hunt' },
+      { kind: 'a hero makes a Blood Offering' },
+      { kind: 'a hero wakes a ritual site' },
+    ],
     isRefusedIn: [
       'a hero who does not keep the old faith cannot perform rites',
       'a hero finds no ritual site for a rite',
@@ -737,6 +746,9 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'nothing wild answers the Wild Hunt',
       'a hero cannot afford the Wild Hunt offerings',
       'a hero makes no Blood Offering',
+      'a hero cannot wake a ritual site his realm does not hold',
+      'the ritual site is already woken',
+      'a hero cannot afford the Rite of Awakening',
     ],
   },
   'swear-a-vow': {

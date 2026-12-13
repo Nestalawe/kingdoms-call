@@ -588,6 +588,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-wood-provides': {},
     'healers-fees': { theDruidLevelsOfAGoldPiece: 2 },
     'green-healing': { theShareOfHisMostHpItHeals: 0.5 },
+    'the-rite-of-awakening': { thePrice: 5, theGoldAWokenSitePays: 3 },
     'the-standing-dead': {},
     'the-barrow-dead': { theGravesOfAHumanoidBarrow: 3, theGravesOfAWildBarrow: 1 },
     'barrows-strengthen-the-necromancers': { theLevelsABarrowAdds: 1, theLeastTrainedLevel: 1 },

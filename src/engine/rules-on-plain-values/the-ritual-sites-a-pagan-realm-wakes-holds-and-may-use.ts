@@ -1,0 +1,120 @@
+// ── THE RITUAL SITES A PAGAN REALM WAKES, HOLDS AND MAY USE (B-09j item 2, R-366 to R-370) ────
+// The engine's rules of a hero, an army, an item, a level or a number, never the world, live in this folder
+// (src/engine/rules-on-plain-values/): its files import only src/content and each other, so the player portal can
+// share them (P1-11a). A woken ritual site is sacred to one Pagan realm at a time (the feature's `sacredTo`, R-368);
+// the rite, Early Winter, the report, the order form and the bots ask these rules of the provinces they read (the
+// world's, or a realm's view of it).
+import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+
+const AWAKENING = ALIGNMENT_ABILITIES['the-rite-of-awakening'];
+/** The Rite of Awakening's price, its row's. */
+export const THE_RITE_OF_AWAKENINGS_PRICE = AWAKENING.theNumbers.thePrice.value;
+
+/** A province's feature as these rules read it: whether it is a ritual site, and the realm it is sacred to (none: not
+ *  woken). */
+export interface AFeatureAsTheRitualSitesRulesReadIt {
+  readonly ritualSite?: boolean | null | undefined;
+  readonly sacredTo?: number | null | undefined;
+}
+/** A province as these rules read it: its holder and its features. */
+export interface AProvinceAsTheRitualSitesRulesReadIt {
+  readonly owner?: number | null | undefined;
+  readonly features?: readonly (AFeatureAsTheRitualSitesRulesReadIt | null | undefined)[] | null | undefined;
+}
+/** The provinces these rules read; a gap in the list, or among a province's features, is passed over. */
+export type TheProvincesTheRitualSitesRulesRead =
+  readonly (AProvinceAsTheRitualSitesRulesReadIt | null | undefined)[] | null | undefined;
+
+/** The ritual sites among a province's features. */
+const theRitualSitesOf = (p: AProvinceAsTheRitualSitesRulesReadIt | null | undefined) =>
+  (p?.features ?? []).filter((f): f is AFeatureAsTheRitualSitesRulesReadIt => !!f?.ritualSite);
+
+/** Whether a ritual site is woken: sacred to a realm (R-368). */
+export const isTheRitualSiteWoken = (f: AFeatureAsTheRitualSitesRulesReadIt | null | undefined): boolean =>
+  f?.sacredTo != null;
+
+/** The woken ritual sites sacred to a realm, wherever they are and whoever holds them: "its own" woken sites. */
+export function theWokenRitualSitesSacredToARealm(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+): number {
+  if (realm == null) return 0;
+  return (provinces ?? []).reduce((n, p) => n + theRitualSitesOf(p).filter((f) => f.sacredTo === realm).length, 0);
+}
+
+/** The provinces a realm holds that hold a ritual site, woken or not. */
+export function theRitualSiteProvincesARealmHolds(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+): number {
+  if (realm == null) return 0;
+  return (provinces ?? []).filter((p) => p?.owner === realm && theRitualSitesOf(p).length > 0).length;
+}
+
+/** The provinces a realm holds whose ritual site is woken and sacred to it. */
+export function theHeldRitualSitesSacredToARealm(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+): number {
+  if (realm == null) return 0;
+  return (provinces ?? []).filter((p) => p?.owner === realm && theRitualSitesOf(p).some((f) => f.sacredTo === realm))
+    .length;
+}
+
+/** The woken ritual sites a realm may use: those sacred to it or to a realm `isAnAlliedPaganRealm` names, wherever they
+ *  are. */
+export function theRitualSitesARealmMayUse(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+  isAnAlliedPaganRealm: (other: number) => boolean,
+): number {
+  if (realm == null) return 0;
+  return (provinces ?? []).reduce(
+    (n, p) =>
+      n +
+      theRitualSitesOf(p).filter(
+        (f) => f.sacredTo != null && (f.sacredTo === realm || isAnAlliedPaganRealm(f.sacredTo)),
+      ).length,
+    0,
+  );
+}
+
+/** What a realm's woken ritual sites pay it each turn, with its taxes (R-369): the row's gold a site sacred to it,
+ *  whoever holds the province. */
+export function theGoldARealmsWokenRitualSitesPayIt(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+): { readonly theSites: number; readonly theGold: number } {
+  const theSites = theWokenRitualSitesSacredToARealm(provinces, realm);
+  return { theSites, theGold: theSites * AWAKENING.theNumbers.theGoldAWokenSitePays.value };
+}
+
+/** Why a hero may not wake the ritual site where he stands, each check in the turn's order, or (refused: null) its
+ *  price. */
+export type WhyAHeroMayNotWakeARitualSite =
+  | { readonly refused: 'it is not a province of his realm' }
+  | { readonly refused: 'its ritual site is already woken' }
+  | { readonly refused: 'the treasury cannot pay'; readonly thePrice: number }
+  | { readonly refused: null; readonly thePrice: number };
+/** The facts the Rite of Awakening's checks read, each asked only once the checks before it have passed. */
+export interface TheFactsTheRiteOfAwakeningsChecksRead {
+  readonly itIsHisRealms: boolean;
+  readonly theSite: AFeatureAsTheRitualSitesRulesReadIt;
+  readonly theTreasury: () => number;
+}
+/** Why a hero may not wake the ritual site of the province he stands in, or (refused: null) that he may (R-367,
+ *  R-368): his realm holds the province (its site found or not); the site isn't woken yet; and the treasury holds the
+ *  row's price. */
+export function whyAHeroMayNotWakeARitualSite(
+  facts: TheFactsTheRiteOfAwakeningsChecksRead,
+): WhyAHeroMayNotWakeARitualSite {
+  const thePrice = AWAKENING.theNumbers.thePrice.value;
+  if (!facts.itIsHisRealms) return { refused: 'it is not a province of his realm' };
+  if (isTheRitualSiteWoken(facts.theSite)) return { refused: 'its ritual site is already woken' };
+  if (facts.theTreasury() < thePrice) return { refused: 'the treasury cannot pay', thePrice };
+  return { refused: null, thePrice };
+}
+
+/** Whether the rite an order names is the Rite of Awakening (its case and spaces ignored). */
+export const doesTheOrderNameTheRiteOfAwakening = (target: string | null | undefined): boolean =>
+  (target ?? '').trim().toLowerCase().startsWith('awak');

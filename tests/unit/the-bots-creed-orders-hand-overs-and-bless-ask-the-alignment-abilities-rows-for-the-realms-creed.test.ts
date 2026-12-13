@@ -1,7 +1,7 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
-// realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for a
-// Pagan or an Evil king; B-09i, R-361: a Druidic king who leads companies in forest or jungle next to another realm's
+// realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for an
+// Evil king; B-09j: a Pagan realm's hero wakes the held ritual site he stands in when the treasury pays; B-09i, R-361: a Druidic king who leads companies in forest or jungle next to another realm's
 // land takes the hidden paths; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
 // lowest tax his realm could blight, when the treasury pays beyond the wages; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
 // leading no companies, spreads dread in a province his realm doesn't hold where its view shows no Terror),
@@ -76,7 +76,7 @@ const aKingdom = (alignment: string) => {
 const aLedger = () => ({ budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} });
 
 describe("botSignaturePre: a king gives his creed's order, by its row", () => {
-  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, an Undead one blights Ashford (B-09h); the others give none', () => {
+  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, a Pagan one wakes Ashford’s ritual site (B-09j), an Undead one blights Ashford (B-09h); the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
       const order = botSignaturePre(
@@ -88,7 +88,7 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
-      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead blight_land',
+      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan rite, Evil none, Undead blight_land',
     );
   });
 });

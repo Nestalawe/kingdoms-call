@@ -999,7 +999,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
             lairs.length ? kcHtml`<br>${kcJoinP(lairs.map(_lairStar), kcHtml`<br>`)}` : '',
             _lairsClearedNote(pd),
             rituals.length
-              ? kcHtml`<br>\u{1F319} ${rituals.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(ritual site${rituals.length !== 1 ? 's' : ''})</span>`
+              ? kcHtml`<br>\u{1F319} ${rituals.map((f) => (f.sacredToRealmName ? `${String(f.name)} (woken, sacred to ${f.sacredToRealmName}'s gods)` : f.name)).join(', ')} <span style="opacity:.7;font-style:italic">(ritual site${rituals.length !== 1 ? 's' : ''})</span>`
               : '',
             barrows.length
               ? kcHtml`<br>\u26B0 ${barrows.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(barrow)</span>`

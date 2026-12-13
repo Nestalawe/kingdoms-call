@@ -936,6 +936,34 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Rite of Awakening (B-09j item 2, R-366 to R-369): a rite of Perform Rite (R-366), not an order of
+  // its own. A hero of the realm in a province it holds wakes its ritual site, found or not (R-367), for the row's
+  // price; the site is then sacred to the realm (the feature's `sacredTo`), woken once (R-368), and pays the realm it
+  // is sacred to the row's gold every turn with the taxes, whoever holds the province (R-369). Asked on plain values
+  // (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, Early Winter, the report, the order form
+  // and the bots
+  'the-rite-of-awakening': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'wakes its ritual site for {N}g',
+        inTheIntrosTable: 'wake the ritual site of a province you hold for {N}g',
+        inTheReportsSummary: 'wakes its ritual site for {N}g',
+        inTheJoinForm: 'wakes the ritual site of a province you hold for {N}g',
+      },
+      theGoldAWokenSitePays: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'pays you {N}g every turn',
+        inTheIntrosTable: '{N}g every turn',
+        inTheReportsSummary: 'pays you {N}g every turn',
+        inTheJoinForm: '{N}g every turn',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

@@ -430,6 +430,9 @@ export const ProvinceSchema = z.object({
         .record(z.string(), z.object({ turn: z.number(), charId: z.number(), band: z.number(), rating: z.number() }))
         .optional(),
       ritualSite: z.boolean().optional(),
+      // a woken ritual site (B-09j, R-368): the Pagan realm it is sacred to (its index), the realm that woke it or the
+      // last to supplant it; none: not woken
+      sacredTo: z.number().optional(),
       // a barrow (B-09h, R-333): a site with no guardian, placed when an Undead realm plays; never cleared
       barrow: z.boolean().optional(),
       _stolenItems: z.array(z.string()).optional(),
@@ -573,6 +576,8 @@ export const RealmSchema = z.object({
             ritualSite: z.boolean(),
             // a barrow (B-09h): a remembered province written before it holds none
             barrow: z.boolean().optional(),
+            // the realm a woken ritual site was sacred to when the province was last seen, by its name (B-09j, R-370)
+            sacredToRealmName: z.string().optional(),
             power: z.string(),
           }),
         ),

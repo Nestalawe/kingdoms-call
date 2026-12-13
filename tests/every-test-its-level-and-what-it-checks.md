@@ -590,6 +590,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/xp-fled-fight.test.ts` (unit): Item 11's last part, once in `xp-small-chances`: a hero who flees a personal fight (`resolvePersonalCombat`, the flight made certain) rolls Melee at the small rate while the one left standing does not. `unit/xp-fled-fight.test.ts` …
 - `tests/unit/xp-naval-passenger.test.ts` (unit + static): `rollNavalVoyage` rolls Naval for a hero leading ships or a sea beast and not for one with none (each roll made certain by the dice, read by the rise it holds back), on the engine's modules …
 - `tests/unit/a-pagan-realm-has-no-zeal-of-its-own.test.ts` (unit): B-09j item 1, R-262: a Pagan realm's zeal row is 0, and the runner the battles ask gives the Pagan creed 0
+- `tests/unit/the-rite-of-awakening-wakes-a-ritual-site-sacred-to-its-realm-which-pays-it-every-turn.test.ts` (unit): B-09j item 2, R-366 to R-370: the Rite of Awakening (5g, a held province, found or not, once), its refusals, a realm's woken and usable sites, 3g each a turn, and who sees it
 
 ## Access layer (level db, `npm run test:db`)
 

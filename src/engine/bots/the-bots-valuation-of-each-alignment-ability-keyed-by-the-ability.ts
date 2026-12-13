@@ -185,6 +185,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // B-09i item 8: the bots' treasury forecasts don't count Healers' fees yet (as Grave Goods)
   'healers-fees': NOT_VALUED_YET,
   'green-healing': THE_TURN_APPLIES_IT,
+  // B-09j item 2: a computer Pagan hero wakes the ritual site of a province his realm holds when the treasury pays it
+  'the-rite-of-awakening': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held, unwoken ritual sites",
+  },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

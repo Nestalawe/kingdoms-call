@@ -1,4 +1,5 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import { whyAHeroMayNotWakeARitualSite } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theTrainedLevelOfASkill } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import { whyAHeroMayNotBlightAProvince } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
@@ -722,6 +723,38 @@ function theGrowingABotsHeroGives(
   };
 }
 
+/** THE RITE OF AWAKENING (B-09j item 2, R-367, R-368): the order a bot's hero gives, or none: he wakes the ritual site
+ *  of the province he stands in when his realm's view shows the turn's checks pass there (his realm's, its site not yet
+ *  woken, the treasury beyond the wages), and no other hero of the realm wakes it this turn. A bot's own simple
+ *  judgement (R-329's spirit): a woken site pays its price back in two turns. */
+function theAwakeningABotsHeroGives(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const sig = L.sig ?? {};
+  const theClaimed = (sig.woken ??= []);
+  if (theClaimed.includes(P.id)) return null;
+  const view = input.view();
+  const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
+  if (!theSite) return null;
+  const theAnswer = whyAHeroMayNotWakeARitualSite({
+    itIsHisRealms: view.sight.owned.has(P.id),
+    theSite,
+    theTreasury: () => L.budget - L.upkeep,
+  });
+  if (theAnswer.refused !== null) return null;
+  theClaimed.push(P.id);
+  botSpend(L, theAnswer.thePrice, 0);
+  const theOrder = THE_ALIGNMENT_ORDERS['perform-rite'];
+  return {
+    action: theOrder.key,
+    target: 'Awakening',
+    extra: '',
+    desc: `${theOrder.name} — the Rite of Awakening in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+  };
+}
+
 /** BLIGHT THE LAND (B-09h, R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
  *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), its tax is the
  *  lowest of the provinces of his realm the checks would pass in, no other hero of the realm blights it this turn, and
@@ -899,6 +932,11 @@ export function botSignaturePre(
     // GROW THE WILD (B-09i, R-363, R-364): a hero grows the plains or desert of his realm he stands in, when his Druid
     // counts enough and the treasury pays its price beyond the wages
     return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
+  }
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl.alignment)) {
+    // THE RITE OF AWAKENING (B-09j item 2, R-367): a hero wakes the ritual site of his realm's province he stands in,
+    // when the treasury pays its price beyond the wages
+    return theAwakeningABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
     // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province

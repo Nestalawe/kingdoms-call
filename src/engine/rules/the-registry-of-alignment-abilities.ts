@@ -287,6 +287,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'healers-fees': {},
   // Green healing (B-09i item 9, R-360): asked on plain values after the phases (theHpGreenHealingGivesAHero), at no stage
   'green-healing': {},
+  // the Rite of Awakening (B-09j item 2, R-366 to R-369): asked on plain values by Perform Rite, Early Winter, the report
+  // and the bots (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts), at no stage
+  'the-rite-of-awakening': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage

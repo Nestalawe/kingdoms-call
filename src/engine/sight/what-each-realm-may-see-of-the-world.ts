@@ -247,6 +247,10 @@ export interface FeatureAsKnown {
   name: AsItIs<string>;
   cleared: AsItIs<boolean>;
   ritualSite: AsItIs<boolean>;
+  /** A woken ritual site (R-370): the realm it is sacred to, and its name, for every realm that knows the site; none:
+   *  not woken. */
+  sacredTo?: number;
+  sacredToRealmName?: string;
   /** A barrow (R-333): a site with no guardian its province's holder always knows. */
   barrow: AsItIs<boolean>;
   monsterName: AsItIs<string>;
@@ -930,6 +934,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         name: g.name,
         cleared: g.cleared,
         ritualSite: g.ritualSite,
+        ...(g.sacredTo != null
+          ? { sacredTo: g.sacredTo, sacredToRealmName: state.players[g.sacredTo]?.name ?? '' }
+          : {}),
         barrow: g.barrow,
         monsterName: g.monster?.name,
         monsterPower: g.monster?.power,
