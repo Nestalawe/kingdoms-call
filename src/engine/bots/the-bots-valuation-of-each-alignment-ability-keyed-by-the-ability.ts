@@ -121,6 +121,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botCastLimit and the strategy pass's skills (strategy.ts), through effSkillOf",
   },
+  // B-09h, R-335: the turn counts the barrows a realm holds in every hero's Necromancy (effStat, the cast's chance); the
+  // bots' strategy pass reads it through effSkillOf, handed the barrows its view shows it holds
+  'barrows-strengthen-the-necromancers': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt: "the strategy pass's skills (strategy.ts), through effSkillOf handed the barrows it holds",
+  },
   // B-09c1: the turn counts a commander's companions in each battle's Tactical (effStat, 'in a battle'), and so in
   // commandScore, which picks who leads a pooled host; the bots' estimates of a battle read his trained Tactical alone
   // (KD-477), so they leave his companions out; and handleHeroDeath carries a hero struck down by another hero off the

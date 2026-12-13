@@ -33,6 +33,27 @@ export const isASiteWithNoGuardian = (
     | undefined,
 ): boolean => !!f && (!!f.ritualSite || !!f.barrow);
 
+/** The barrows a realm holds: its provinces among `provinces` that hold one (R-335: each raises its necromancers a
+ *  level). A gap in the list, or among a province's features, is passed over. */
+export function theBarrowsARealmHolds(
+  provinces:
+    | readonly (
+        | {
+            readonly owner?: number | null | undefined;
+            readonly features?:
+              readonly ({ readonly barrow?: boolean | null | undefined } | null | undefined)[] | null | undefined;
+          }
+        | null
+        | undefined
+      )[]
+    | null
+    | undefined,
+  realm: number | null | undefined,
+): number {
+  if (realm == null) return 0;
+  return (provinces ?? []).filter((p) => p?.owner === realm && (p.features ?? []).some((f) => !!f?.barrow)).length;
+}
+
 /** Whether a capital of the alignment opens beside a primal forest or jungle with ritual stones. */
 export const doesACapitalOfTheAlignmentOpenBesideTheRitualStones = (theAlignment: unknown): boolean =>
   theAbilitiesOfTheListOf(['a-pagan-capital-opens-beside-the-ritual-stones'], theAlignment).length > 0;

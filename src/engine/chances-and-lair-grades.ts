@@ -342,6 +342,8 @@ export function castChanceFor(
     readonly itemCast?: boolean | undefined;
     readonly necroAuto?: boolean | undefined;
     readonly chars?: TheHeroesAsTheCastChanceReadsThem;
+    /** The barrows the realm he serves holds (R-335); none: 0. */
+    readonly theBarrowsHisRealmHolds?: number | undefined;
   } | null,
 ) {
   opts = opts ?? {};
@@ -349,9 +351,9 @@ export function castChanceFor(
   const lvl = opts.itemCast
     ? Math.max(
         KC_A_SPELL_WORKED_FROM_AN_ITEM_ITS_CAST_CHANCE_AND_THE_LEAST_LEVEL_IT_COUNTS_AS.theLeastLevelOfItsSchoolItCountsAs,
-        Number(effSkillOf(c, school, opts.chars, player?.alignment)),
+        Number(effSkillOf(c, school, opts.chars, player?.alignment, 'any', null, opts.theBarrowsHisRealmHolds)),
       )
-    : effSkillOf(c, school, opts.chars, player?.alignment); // `player`: the realm he serves (R-260)
+    : effSkillOf(c, school, opts.chars, player?.alignment, 'any', null, opts.theBarrowsHisRealmHolds); // `player`: the realm he serves (R-260)
   if (Number(lvl) <= 0 && !opts.itemCast) return { level: 0, chance: 0, reason: 'no skill' };
   if (opts.itemCast)
     return {

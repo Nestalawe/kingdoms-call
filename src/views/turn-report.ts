@@ -142,6 +142,7 @@ import type {
   WandererAsSeen,
 } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { doesARealmOfTheAlignmentReadThePart } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { theBarrowsARealmHolds } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** What the realm's lines of the turn show its report (playerEvents' result, src/views/every-realms-report-and-the-
  *  lines-each-realm-reads.ts): its chronicle, its spy activity, and the province events it reads, each with its
@@ -509,7 +510,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           >
         > = {};
         ABILITIES_P.forEach((k) => {
-          const b = skillBonusBreakdown(c, k, view.ownHeroes, player.alignment);
+          const b = skillBonusBreakdown(
+            c,
+            k,
+            view.ownHeroes,
+            player.alignment,
+            'any',
+            null,
+            true,
+            theBarrowsARealmHolds(view.provinces, c.player),
+          );
           if (b.base > 0 || Number(b.total) > 0)
             out[k] = {
               base: b.base,
@@ -532,7 +542,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           Record<string, { level: number; chance: number; arcane: number; mastery: number; discovery: number }>
         > = {};
         MAGIC_L8_SCHOOLS.forEach((sc) => {
-          const r = castChanceFor(c, sc, player, { chars: view.ownHeroes });
+          const r = castChanceFor(c, sc, player, {
+            chars: view.ownHeroes,
+            theBarrowsHisRealmHolds: theBarrowsARealmHolds(view.provinces, c.player),
+          });
           if (r.level !== undefined && r.level > 0)
             out[sc] = {
               level: r.level,
@@ -553,7 +566,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       orderChance: (() => {
         const pl = player;
         const has = (id: string) => (pl.discoveries ?? []).some((d) => d.id === id);
-        const eff = (k: string) => effSkillOf(c, k, view.ownHeroes, player.alignment);
+        const eff = (k: string) =>
+          effSkillOf(
+            c,
+            k,
+            view.ownHeroes,
+            player.alignment,
+            'any',
+            null,
+            theBarrowsARealmHolds(view.provinces, c.player),
+          );
         const raw = (k: string) => {
           const levels: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {}; // by any skill
           return Math.max(0, Math.min(9, Number(levels[k]) || 0));

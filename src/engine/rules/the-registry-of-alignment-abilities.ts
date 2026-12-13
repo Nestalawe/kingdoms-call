@@ -261,6 +261,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['undead-alignment-skill'],
     },
   },
+  'barrows-strengthen-the-necromancers': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['barrows-strengthen-the-necromancers'],
+    },
+  },
   'fellowship-of-the-table': {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
@@ -530,6 +536,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'good-alignment-skill',
       'divine-alignment-skill',
       'undead-alignment-skill',
+      'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',

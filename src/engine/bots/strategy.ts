@@ -118,6 +118,7 @@ import {
 } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import { theWageOfACompanyOnItsRealmsOwnGround } from '../rules/the-registry-of-alignment-abilities.ts';
+import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
 // Design (BOT_PLAYERS_DESIGN §8, v2.4): ONE big field army under the bot's BEST GENERAL is both its
@@ -186,7 +187,10 @@ function theHopsABotsColumnMayMakeInASeason(
   const heroes = [...input.heroes()];
   const hisRealm = c.player === input.seat ? input.realm() : null;
   // his skills as the turn counts them, his realm's alignment's rules among them (R-260: the realm he serves)
-  const hisSkill = (theSkill: string) => Number(effSkillOf(c, theSkill, heroes, hisRealm?.alignment)) || 0;
+  // and the barrows his realm holds as its view shows them (R-335)
+  const theBarrows = hisRealm ? theBarrowsARealmHolds(input.view().provinces, c.player) : 0;
+  const hisSkill = (theSkill: string) =>
+    Number(effSkillOf(c, theSkill, heroes, hisRealm?.alignment, 'any', null, theBarrows)) || 0;
   // the minor titles as its Titles card lists them, the holders the turn's start works out from the same world
   // (B-17cg): none before the titles are public
   const theMinorTitles = input.view().titles.minor;
@@ -1192,6 +1196,9 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
       school,
       [...input.heroes()], // the aura of a hero of his own realm beside him (B-17cg)
       c.player === input.seat ? input.realm()?.alignment : undefined, // his realm's alignment's rules (R-260)
+      'any',
+      null,
+      c.player === input.seat ? theBarrowsARealmHolds(input.view().provinces, c.player) : 0, // its barrows (R-335)
     ),
   ); // a hero's figure, a number (effSkillOf gives none only for no hero)
   // the casts his minor titles add in his best school as he stands before the practice (the Warlock's): the Cast Spell

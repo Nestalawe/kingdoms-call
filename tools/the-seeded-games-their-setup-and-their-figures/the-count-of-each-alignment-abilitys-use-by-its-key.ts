@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 74 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 75 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -16,6 +16,7 @@
 // ability's alignment count (the undead hero in a duel: his own alignment). The count reads the
 // kinds, the facts and the state, never the words players read (BOT-S6), and it changes nothing: every-realm.ts
 // gathers it beside each game's reports, outside the baselines (the statistics report is B-17d's).
+import { theBarrowsARealmHolds } from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import {
   ALIGNMENT_ABILITIES,
   THE_ALIGNMENT_ORDERS,
@@ -58,6 +59,7 @@ export interface TheWorldAsTheCountReadsIt {
     readonly provinces?: readonly {
       readonly owner?: number | null;
       readonly battleGraves?: readonly unknown[];
+      readonly features?: readonly ({ readonly barrow?: boolean } | null)[];
     }[];
   };
 }
@@ -284,6 +286,26 @@ const theCastersWhoseNecromancyTheirRealmRaises = (
       : [];
   });
 };
+/** A skeletal company Skeletal Armies raises from the graves while the caster's realm holds a barrow (B-09h, R-335): the
+ *  caster, found by his name among the heroes before the turn, when his trained Necromancy is one the barrows raise
+ *  (from its row's least level) and his realm holds a barrow as the turn begins: the cast's chance and its count read
+ *  the levels more. */
+const theCastersWhoseNecromancyTheirBarrowsRaise = (
+  fact: Extract<LineFact, { kind: 'a skeletal company rises from the graves' }>,
+  line: ALineAsTheCountReadsIt,
+  turn: ATurnAsTheCountReadsIt,
+): readonly number[] => {
+  const theRow = ALIGNMENT_ABILITIES['barrows-strengthen-the-necromancers'];
+  return theCastersWhoseNecromancyTheirRealmRaises(fact, line, turn).filter(
+    (realm) =>
+      theBarrowsARealmHolds(turn.before.world?.provinces, realm) > 0 &&
+      (turn.before.characters ?? []).some(
+        (c) =>
+          c.name === fact.heroName &&
+          (c.skills?.[theRow.theSkillItRaises] ?? 0) >= theRow.theNumbers.theLeastTrainedLevel.value,
+      ),
+  );
+};
 /** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
@@ -433,6 +455,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'undead-alignment-skill': byAFact(
     'a skeletal company rises from the graves',
     theCastersWhoseNecromancyTheirRealmRaises,
+  ),
+  // each company Skeletal Armies raises while the caster's realm holds a barrow (B-09h, R-335)
+  'barrows-strengthen-the-necromancers': byAFact(
+    'a skeletal company rises from the graves',
+    theCastersWhoseNecromancyTheirBarrowsRaise,
   ),
   // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but

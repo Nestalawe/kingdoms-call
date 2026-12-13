@@ -161,7 +161,8 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // raises it only in one situation (a vow's lair, its personal combat) counts where `theSituation` names it ('any': the
 // report, and every reader that names none). In a battle, the rules are handed the trained levels of his companions
 // (R-268: theCompanionsOfAHero, among `chars`, his realm's allies read from `theRelations`, a save's relations; none:
-// his own realm's heroes alone), which Fellowship of the Table counts (B-09c1, R-267).
+// his own realm's heroes alone), which Fellowship of the Table counts (B-09c1, R-267). They are handed the barrows his
+// realm holds (B-09h, R-335: theBarrowsARealmHolds, from the world or the realm's view; 0 where a reader hands none).
 export function skillBonusBreakdown(
   c: AHeroAsHisSkillIsRead | null | undefined,
   stat: string,
@@ -170,6 +171,7 @@ export function skillBonusBreakdown(
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
   theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
   hisCompanionsCount = true,
+  theBarrowsHisRealmHolds = 0,
 ) {
   // his trained level, as the King's Arm leaves it (B-09c1, R-273: the king's level lent him, or 0 in one he lent)
   const out: ASkillsLevelAndItsSources = {
@@ -239,6 +241,7 @@ export function skillBonusBreakdown(
                 .total ?? 0,
           )
         : [],
+    theBarrowsHisRealmHolds,
   });
   if (out.rules)
     out.sources.push({
@@ -258,8 +261,18 @@ export function effSkillOf(
   theAlignmentOfHisRealm: string | null | undefined,
   theSituation: TheSituationAHerosSkillIsReadIn = 'any',
   theRelations: Readonly<Partial<Record<string, string>>> | null | undefined = null,
+  theBarrowsHisRealmHolds = 0,
 ) {
-  return skillBonusBreakdown(c, stat, chars, theAlignmentOfHisRealm, theSituation, theRelations).total;
+  return skillBonusBreakdown(
+    c,
+    stat,
+    chars,
+    theAlignmentOfHisRealm,
+    theSituation,
+    theRelations,
+    true,
+    theBarrowsHisRealmHolds,
+  ).total;
 }
 /** The levels a hero's companions add to his skill in a situation (B-09c1: Fellowship of the Table, R-268): his skill
  *  as it counts there, less as it would count with no companion beside him (his realm's rules handed none). */

@@ -1959,6 +1959,9 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
    *  the skill read in 'any', which asks no companion again), where the situation is against a lair's guardians
    *  (B-09c1: Fellowship of the Table, R-270); none in any other situation. */
   readonly theEffectiveLevelsOfHisCompanions: readonly number[];
+  /** The barrows his realm holds (B-09h, R-335: each raises an Undead realm's necromancers a level); 0 where the
+   *  reader hands none. */
+  readonly theBarrowsHisRealmHolds: number;
 }
 
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment

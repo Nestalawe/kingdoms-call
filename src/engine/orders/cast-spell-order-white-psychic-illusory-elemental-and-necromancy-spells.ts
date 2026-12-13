@@ -44,6 +44,7 @@ import type {
   TheStateAsTheCastReadsIt,
   ASpellAsTheCastReadsIt,
 } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
+import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // ── THE CAST SPELL ORDER (plan P1-08j7: the seventh family taken out of processOrder in resolveTurn) ──
 // A hero works a spell as a phase order: the casting limits (a school's casts a turn, a mastery spell once a turn), the
@@ -272,6 +273,7 @@ export function resolveCastSpellOrder(
     chars: asItsGuardReadsIt(G.characters) ?? [],
     itemCast: !!_itemCast,
     necroAuto,
+    theBarrowsHisRealmHolds: theBarrowsARealmHolds(G.world.provinces, c.player),
   }).chance;
   if (necroAuto && !_itemCast) c._necroAutoUsed = true;
   // ── TARGET STILL HERE? ── Refused BEFORE the roll, so a spell that was never worked costs

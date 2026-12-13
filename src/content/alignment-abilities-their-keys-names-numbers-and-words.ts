@@ -561,6 +561,31 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // barrows strengthen the necromancers (B-09h, R-335): each barrow an Undead realm holds adds a level to the Necromancy
+  // of each of its heroes who has trained it to the row's least level, on top of the alignment skill's, as an item's
+  // bonus counts, in every reading of the skill; the level counts at most the skill's ceiling, 9, every bonus included
+  // (theLevelAHerosSkillCountsAt). "aHerosStanding: a realm's alignment raises the level a hero's skill counts at",
+  // handed the barrows his realm holds
+  'barrows-strengthen-the-necromancers': {
+    howItIsUsed: 'always on',
+    alignment: 'Undead',
+    theSkillItRaises: 'necromancy',
+    theNumbers: {
+      theLevelsABarrowAdds: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'each barrow you hold adds {N} level more',
+        inTheIntrosTable: 'each barrow held adds {N} more',
+        inTheReportsSummary: 'each barrow you hold adds {N} level more',
+        inTheJoinForm: 'each barrow held adds {N} more',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Good realm's Fellowship of the Table (B-09c1): a hero of a Good realm (R-260) is stronger with his companions
   // beside him, the other living heroes of his realm and of its allies in his province (R-268, theCompanionsOfAHero).
   // In a battle, each companion who has trained Tactical to the row's least level adds its levels to the commander's
