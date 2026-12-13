@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 91 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 92 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 90 of the 91 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(91);
+  test('none is not countable yet and one is a stand-in: 91 of the 92 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(92);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -155,6 +155,7 @@ describe('the map', () => {
       'healers-fees': ["a hero's healing earns a fee: its actor"],
       'green-healing': ['Green healing mends a hero in the wood: its actor'],
       'the-rite-of-awakening': ['a hero wakes a ritual site: its actor'],
+      'the-rite-of-supplanting': ['a hero supplants a ritual site: its actor'],
       lichdom: ['an Undead king rises at a barrow: its actor'],
       'the-soul-is-taken': ["a Divine hero's soul is taken by an Undead realm's hero: its actor"],
       desecrate: ['holy ground an Undead realm takes is desecrated for good: its actor'],
@@ -920,6 +921,21 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
     },
   ],
   ['perform-rite', { kind: 'a hero cannot afford the Rite of Awakening', heroName: 'Wenna', price: 5 }],
+  ...(
+    [
+      'a hero cannot supplant a ritual site his realm does not hold',
+      'a hero cannot supplant a ritual site that is not woken',
+      'the ritual site is already sacred to his realm',
+      'a hero cannot supplant a ritual site sacred to an ally',
+    ] as const
+  ).map(
+    (kind) =>
+      [
+        'perform-rite',
+        { kind, heroName: 'Odo', siteName: 'Circle of the Old Gods', provinceName: 'the Grey Ring' },
+      ] as const,
+  ),
+  ['perform-rite', { kind: 'a hero cannot afford the Rite of Supplanting', heroName: 'Odo', price: 5 }],
   ['swear-a-vow', { kind: 'a hero whose realm keeps no vows cannot swear one', heroName: 'Aldwyn' }],
   ['swear-a-vow', { kind: 'a Swear a Vow order names no vow', heroName: 'Aldwyn' }],
   ['swear-a-vow', { kind: 'a hero who has sworn a vow swears no other', heroName: 'Aldwyn', vow: 'mercy' }],

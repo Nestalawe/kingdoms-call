@@ -812,6 +812,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'green-healing',
   // B-09j item 2 (R-366 to R-369): the Rite of Awakening, read by Perform Rite, Early Winter and the report on plain values
   'the-rite-of-awakening',
+  // B-09j item 3 (R-371): the Rite of Supplanting, read by Perform Rite on plain values
+  'the-rite-of-supplanting',
   // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
   // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values

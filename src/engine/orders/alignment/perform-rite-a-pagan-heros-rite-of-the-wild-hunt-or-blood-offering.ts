@@ -32,10 +32,108 @@ import type { TurnContext } from '../../turn/context.ts';
 import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry-of-alignment-abilities.ts';
 import {
   doesTheOrderNameTheRiteOfAwakening,
+  doesTheOrderNameTheRiteOfSupplanting,
+  whyAHeroMayNotSupplantARitualSite,
   whyAHeroMayNotWakeARitualSite,
 } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { areAllied } from '../../realms/relations-and-captures.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
+
+/** The Rite of Supplanting (B-09j item 3, R-371): the hero takes over the woken ritual site of the province he stands in,
+ *  his realm's, sacred to another Pagan realm that is not its ally, for the row's price; the site is then sacred to his
+ *  realm, and the province's one rite is spent (R-008). The realm that loses it is told. A refusal leaves the site, the
+ *  treasury and the province's rite as they were. */
+function resolveTheRiteOfSupplanting(
+  turnContext: TurnContext,
+  c: Character & { player: number },
+  prov: Province,
+  player: Realm | undefined,
+  theSite: NonNullable<Province['features']>[number],
+) {
+  const tell = (fact: TheFactOfTheExploreAndSearchOrdersLine) => {
+    emit(turnContext, {
+      type: 'system',
+      fact,
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+  };
+  theRealmIsHanded(player);
+  const theAnswer = whyAHeroMayNotSupplantARitualSite({
+    itIsHisRealms: prov.owner === c.player,
+    theSite,
+    hisRealm: c.player,
+    isAnAlly: (other) => areAllied(turnContext, c.player, other),
+    theTreasury: () => player.gold || 0,
+  });
+  switch (theAnswer.refused) {
+    case 'it is not a province of his realm':
+      tell({
+        kind: 'a hero cannot supplant a ritual site his realm does not hold',
+        heroName: c.name,
+        siteName: theSite.name,
+        provinceName: prov.name,
+      });
+      return;
+    case 'its ritual site is not woken':
+      tell({
+        kind: 'a hero cannot supplant a ritual site that is not woken',
+        heroName: c.name,
+        siteName: theSite.name,
+        provinceName: prov.name,
+      });
+      return;
+    case 'its ritual site is sacred to his realm':
+      tell({
+        kind: 'the ritual site is already sacred to his realm',
+        heroName: c.name,
+        siteName: theSite.name,
+        provinceName: prov.name,
+      });
+      return;
+    case 'its ritual site is sacred to an ally':
+      tell({
+        kind: 'a hero cannot supplant a ritual site sacred to an ally',
+        heroName: c.name,
+        siteName: theSite.name,
+        provinceName: prov.name,
+      });
+      return;
+    case 'the treasury cannot pay':
+      tell({ kind: 'a hero cannot afford the Rite of Supplanting', heroName: c.name, price: theAnswer.thePrice });
+      return;
+    case null:
+      break;
+  }
+  const theFormerRealm = theSite.sacredTo;
+  player.gold -= theAnswer.thePrice;
+  prov._riteTurn = turnContext.G.turn; // the province's one rite this turn is spent
+  theSite.sacredTo = c.player;
+  discoverFeat(theSite, c.player);
+  emit(turnContext, {
+    type: 'explore',
+    fact: {
+      kind: 'a hero supplants a ritual site',
+      heroName: c.name,
+      siteName: theSite.name,
+      provinceName: prov.name,
+      realmName: player.name,
+      formerRealmName: theFormerRealm != null ? (turnContext.G.players[theFormerRealm]?.name ?? '') : '',
+      price: theAnswer.thePrice,
+    },
+    audience: {
+      actor: c.player,
+      realms: theFormerRealm != null ? [c.player, theFormerRealm] : [c.player],
+      seen: 'there',
+    },
+    hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+    phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    province: prov.id,
+  });
+}
 
 /** The Rite of Awakening (B-09j item 2, R-366 to R-368): the hero wakes the ritual site of the province he stands in,
  *  his realm's (found or not, R-367), for the row's price; the site is then sacred to his realm, woken once (R-368), and
@@ -172,6 +270,10 @@ export function resolvePerformRiteOrder(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
+    return;
+  }
+  if (doesTheOrderNameTheRiteOfSupplanting(target)) {
+    resolveTheRiteOfSupplanting(turnContext, c, prov, player, _riteSite);
     return;
   }
   if (doesTheOrderNameTheRiteOfAwakening(target)) {

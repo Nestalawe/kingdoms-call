@@ -1653,7 +1653,17 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // the Rite of Awakening (B-09j item 2, R-367, R-368): offered at a site not yet woken in a province the realm holds
       const canWake = !!pd?.isOwned && site.sacredTo == null;
       const theWakingPrice = ALIGNMENT_ABILITIES['the-rite-of-awakening'].theNumbers.thePrice.value; // its row's
+      // the Rite of Supplanting (B-09j item 3, R-371): offered at a site sacred to another realm, not an ally, in a
+      // province the realm holds
+      const theirs = site.sacredTo;
+      const canSupplant =
+        !!pd?.isOwned &&
+        theirs != null &&
+        theirs !== report.playerIndex &&
+        !(report.diplomacy?.known ?? []).some((k) => k.index === theirs && k.relation === 'allied');
+      const theSupplantingPrice = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value; // its row's
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="updateBloodOffering(${kcArg(String(c.id))},${kcArg(ph)})">
+        ${canSupplant ? kcHtml`<option value="Supplanting" ${target === 'Supplanting' ? 'selected' : ''}>\u{1F319} Rite of Supplanting — take the ritual site from ${site.sacredToRealmName ?? ''}'s gods, sacred to your realm from now on (${String(theSupplantingPrice)}g)</option>` : ''}
         ${canWake ? kcHtml`<option value="Awakening" ${target === 'Awakening' ? 'selected' : ''}>\u{1F319} Rite of Awakening — wake the ritual site, sacred to your realm from now on (${String(theWakingPrice)}g)</option>` : ''}
         ${canHunt ? kcHtml`<option value="Wild Hunt" ${target === 'Wild Hunt' ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${pd.wildHuntType} (${huntCost}g — the price of one, no wages, serve until end of ${huntUntil})</option>` : ''}
         <option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Blood Offering — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>

@@ -39,6 +39,7 @@ export type AScenarioThatShowsARareAbility =
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
   | 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods'
+  | 'a-pagan-realm-supplants-another-pagan-realms-ritual-site'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
   | 'an-evil-king-strikes-a-neighbour-by-night'
@@ -122,6 +123,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-a-pagan-realm': {
     why: 'shown by its scenario',
     scenario: 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods',
+  },
+  // R-371 (B-09j item 3): the Rite of Supplanting needs two Pagan realms, one holding a site the other woke, which the
+  // games seldom deal
+  'the-rite-of-supplanting': {
+    why: 'shown by its scenario',
+    scenario: 'a-pagan-realm-supplants-another-pagan-realms-ritual-site',
   },
   // R-275 (B-09c2 item 8): no bot seeks an alliance its creeds forbid, and no new game holds one, so only a scenario
   // shows the refusal

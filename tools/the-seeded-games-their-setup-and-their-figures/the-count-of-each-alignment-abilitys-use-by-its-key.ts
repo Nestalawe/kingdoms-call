@@ -508,6 +508,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero wakes a ritual site', realm: 'its actor' }],
   },
+  // B-09j item 3: each ritual site a hero of the realm takes over by the Rite of Supplanting, his realm
+  'the-rite-of-supplanting': {
+    by: "a line's kind",
+    lines: [{ kind: 'a hero supplants a ritual site', realm: 'its actor' }],
+  },
   // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
     by: "a line's kind",
@@ -738,6 +743,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: 'a hero performs the Rite of the Wild Hunt' },
       { kind: 'a hero makes a Blood Offering' },
       { kind: 'a hero wakes a ritual site' },
+      { kind: 'a hero supplants a ritual site' },
     ],
     isRefusedIn: [
       'a hero who does not keep the old faith cannot perform rites',
@@ -749,6 +755,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a hero cannot wake a ritual site his realm does not hold',
       'the ritual site is already woken',
       'a hero cannot afford the Rite of Awakening',
+      'a hero cannot supplant a ritual site his realm does not hold',
+      'a hero cannot supplant a ritual site that is not woken',
+      'the ritual site is already sacred to his realm',
+      'a hero cannot supplant a ritual site sacred to an ally',
+      'a hero cannot afford the Rite of Supplanting',
     ],
   },
   'swear-a-vow': {

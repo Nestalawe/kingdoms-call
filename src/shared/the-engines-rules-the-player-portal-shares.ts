@@ -192,7 +192,9 @@ export {
 } from '../engine/rules-on-plain-values/the-share-a-march-into-a-province-maps-and-the-coast-a-voyage-charts.ts';
 export {
   doesTheOrderNameTheRiteOfAwakening,
+  doesTheOrderNameTheRiteOfSupplanting,
   THE_RITE_OF_AWAKENINGS_PRICE,
+  THE_RITE_OF_SUPPLANTINGS_PRICE,
 } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 export { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../engine/rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 export {

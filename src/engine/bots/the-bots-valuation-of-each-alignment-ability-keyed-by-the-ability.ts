@@ -191,6 +191,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass:
       "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held, unwoken ritual sites",
   },
+  // B-09j item 3: a computer Pagan hero takes over a held site sacred to a realm not its ally when the treasury pays it
+  'the-rite-of-supplanting': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held sites another's gods hold",
+  },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",

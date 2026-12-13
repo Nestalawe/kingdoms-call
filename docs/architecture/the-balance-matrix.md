@@ -173,7 +173,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     on an enemy hero who accepts; the duel's line precedes any die;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
-    `an-orcish-evil-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` (B-09i) and `a-pagan-realm-with-blood-runes-…` (B-09j), 64 in forest at 20%;
+    `an-orcish-evil-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;
+  - `a-pagan-realm-supplants-…` (required, 20 runs; R-371): a Supplanting; no die;
   - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds

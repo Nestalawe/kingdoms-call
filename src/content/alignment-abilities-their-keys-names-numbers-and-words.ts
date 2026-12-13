@@ -964,6 +964,24 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Rite of Supplanting (B-09j item 3, R-371): a rite of Perform Rite (R-366). A hero of the realm in a
+  // province it holds takes over the woken ritual site there, sacred to another Pagan realm that is not its ally, for
+  // the row's price; the site is then sacred to his realm. Asked on plain values
+  // (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, the order form and the bots
+  'the-rite-of-supplanting': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'makes it sacred to your realm for {N}g',
+        inTheIntrosTable: 'take one sacred to a Pagan realm not your ally for {N}g',
+        inTheReportsSummary: 'makes it sacred to your realm for {N}g',
+        inTheJoinForm: 'takes one sacred to a Pagan realm not your ally for {N}g',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {

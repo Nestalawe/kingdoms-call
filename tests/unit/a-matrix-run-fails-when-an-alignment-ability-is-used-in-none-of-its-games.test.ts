@@ -197,6 +197,7 @@ describe("the check's list", () => {
       { key: 'zeal-of-an-evil-realm', scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts' },
       { key: 'lichdom', scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds' },
       { key: 'the-standing-dead', scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds' },
+      { key: 'the-rite-of-supplanting', scenario: 'a-pagan-realm-supplants-another-pagan-realms-ritual-site' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',

@@ -1,5 +1,8 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
-import { whyAHeroMayNotWakeARitualSite } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import {
+  whyAHeroMayNotSupplantARitualSite,
+  whyAHeroMayNotWakeARitualSite,
+} from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theTrainedLevelOfASkill } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import { whyAHeroMayNotBlightAProvince } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
@@ -723,9 +726,10 @@ function theGrowingABotsHeroGives(
   };
 }
 
-/** THE RITE OF AWAKENING (B-09j item 2, R-367, R-368): the order a bot's hero gives, or none: he wakes the ritual site
- *  of the province he stands in when his realm's view shows the turn's checks pass there (his realm's, its site not yet
- *  woken, the treasury beyond the wages), and no other hero of the realm wakes it this turn. A bot's own simple
+/** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or
+ *  none: he wakes the ritual site of the province he stands in, or takes it over when it is sacred to a realm not his
+ *  ally, when his realm's view shows the turn's checks pass there (his realm's, the treasury beyond the wages), and no
+ *  other hero of the realm performs a rite there this turn. A bot's own simple
  *  judgement (R-329's spirit): a woken site pays its price back in two turns. */
 function theAwakeningABotsHeroGives(
   input: TheInputAComputerRealmPlansFrom,
@@ -738,20 +742,29 @@ function theAwakeningABotsHeroGives(
   const view = input.view();
   const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
   if (!theSite) return null;
-  const theAnswer = whyAHeroMayNotWakeARitualSite({
-    itIsHisRealms: view.sight.owned.has(P.id),
-    theSite,
-    theTreasury: () => L.budget - L.upkeep,
-  });
+  const itIsHisRealms = view.sight.owned.has(P.id);
+  const theTreasury = () => L.budget - L.upkeep;
+  // a woken site sacred to another realm, not an ally, is supplanted (B-09j item 3, R-371); an unwoken one, woken
+  const theAnswer =
+    theSite.sacredTo != null
+      ? whyAHeroMayNotSupplantARitualSite({
+          itIsHisRealms,
+          theSite,
+          hisRealm: input.seat,
+          isAnAlly: (other) => view.realms[other]?.relation === THE_STATES_TWO_REALMS_STAND_IN.allied,
+          theTreasury,
+        })
+      : whyAHeroMayNotWakeARitualSite({ itIsHisRealms, theSite, theTreasury });
   if (theAnswer.refused !== null) return null;
   theClaimed.push(P.id);
   botSpend(L, theAnswer.thePrice, 0);
   const theOrder = THE_ALIGNMENT_ORDERS['perform-rite'];
+  const theRite = theSite.sacredTo != null ? 'Supplanting' : 'Awakening';
   return {
     action: theOrder.key,
-    target: 'Awakening',
+    target: theRite,
     extra: '',
-    desc: `${theOrder.name} — the Rite of Awakening in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+    desc: `${theOrder.name} — the Rite of ${theRite} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
   };
 }
 
@@ -934,8 +947,8 @@ export function botSignaturePre(
     return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl.alignment)) {
-    // THE RITE OF AWAKENING (B-09j item 2, R-367): a hero wakes the ritual site of his realm's province he stands in,
-    // when the treasury pays its price beyond the wages
+    // THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-371): a hero wakes the ritual site of his
+    // realm's province he stands in, or takes it from a realm not his ally, when the treasury pays beyond the wages
     return theAwakeningABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {

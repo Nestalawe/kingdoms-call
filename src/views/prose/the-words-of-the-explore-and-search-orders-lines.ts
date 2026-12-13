@@ -87,6 +87,18 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is already woken.`;
     case 'a hero cannot afford the Rite of Awakening':
       return `${fact.heroName} cannot pay the ${String(fact.price)}g the Rite of Awakening asks.`;
+    case 'a hero cannot supplant a ritual site his realm does not hold':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but only the realm that holds the land may take its ritual site.`;
+    case 'a hero cannot supplant a ritual site that is not woken':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is not woken: there is nothing to take.`;
+    case 'the ritual site is already sacred to his realm':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is already sacred to your realm's gods.`;
+    case 'a hero cannot supplant a ritual site sacred to an ally':
+      return `${fact.heroName} will not take the ${fact.siteName} in ${fact.provinceName}: the ritual site is sacred to an ally.`;
+    case 'a hero cannot afford the Rite of Supplanting':
+      return `${fact.heroName} cannot pay the ${String(fact.price)}g the Rite of Supplanting asks.`;
+    case 'a hero supplants a ritual site':
+      return `\u{1F319} ${fact.heroName} of ${fact.realmName} performs the Rite of Supplanting at the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site, sacred to ${fact.formerRealmName}'s gods, is sacred to ${fact.realmName}'s gods now.`;
     case 'a hero wakes a ritual site':
       return `\u{1F319} ${fact.heroName} wakes the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site is sacred to your realm's gods.`;
     case 'the ritual site has already answered a rite this turn':

@@ -928,8 +928,8 @@ export function theColumnAHeroMarchesWithInAPhase(
           for (let bound = 0; bound < theBeasts; bound++)
             add({ type: wt, quality: theGrade, unitName: `${wt} (bound by the Wild Hunt)`, _projected: true });
         } else out.uncounted.push('the Wild Hunt');
-      } else if (tgt === 'Awakening') {
-        // the Rite of Awakening (B-09j item 2) changes no company the hero leads
+      } else if (tgt === 'Awakening' || tgt === 'Supplanting') {
+        // the Rites of Awakening and Supplanting (B-09j items 2 and 3) change no company the hero leads
       } else {
         // Blood Offering — the sacrificed units are gone by the time the column marches: those the turn gives (its own
         // rule: with a side left empty, the first company it may take; R-133, plan P1-11e27).

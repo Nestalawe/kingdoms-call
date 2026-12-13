@@ -135,6 +135,26 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
     }
   | { kind: 'the ritual site is already woken'; heroName: string; siteName: string; provinceName: string }
   | { kind: 'a hero cannot afford the Rite of Awakening'; heroName: string; price: number }
+  | {
+      kind:
+        | 'a hero cannot supplant a ritual site his realm does not hold'
+        | 'a hero cannot supplant a ritual site that is not woken'
+        | 'the ritual site is already sacred to his realm'
+        | 'a hero cannot supplant a ritual site sacred to an ally';
+      heroName: string;
+      siteName: string;
+      provinceName: string;
+    }
+  | { kind: 'a hero cannot afford the Rite of Supplanting'; heroName: string; price: number }
+  | {
+      kind: 'a hero supplants a ritual site';
+      heroName: string;
+      siteName: string;
+      provinceName: string;
+      realmName: string;
+      formerRealmName: string;
+      price: number;
+    }
   | { kind: 'a hero wakes a ritual site'; heroName: string; siteName: string; provinceName: string; price: number }
   | { kind: 'nothing wild answers the Wild Hunt'; heroName: string; siteName: string; provinceName: string }
   | { kind: 'a hero cannot afford the Wild Hunt offerings'; heroName: string; price: number }
@@ -340,6 +360,12 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'the ritual site is already woken': "its event's",
   'a hero cannot afford the Rite of Awakening': "its event's",
   'a hero wakes a ritual site': "its event's",
+  'a hero cannot supplant a ritual site his realm does not hold': "its event's",
+  'a hero cannot supplant a ritual site that is not woken': "its event's",
+  'the ritual site is already sacred to his realm': "its event's",
+  'a hero cannot supplant a ritual site sacred to an ally': "its event's",
+  'a hero cannot afford the Rite of Supplanting': "its event's",
+  'a hero supplants a ritual site': "its event's",
   'nothing wild answers the Wild Hunt': "its event's",
   'a hero cannot afford the Wild Hunt offerings': "its event's",
   'a hero performs the Rite of the Wild Hunt': "its event's",

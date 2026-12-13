@@ -591,6 +591,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/xp-naval-passenger.test.ts` (unit + static): `rollNavalVoyage` rolls Naval for a hero leading ships or a sea beast and not for one with none (each roll made certain by the dice, read by the rise it holds back), on the engine's modules …
 - `tests/unit/a-pagan-realm-has-no-zeal-of-its-own.test.ts` (unit): B-09j item 1, R-262: a Pagan realm's zeal row is 0, and the runner the battles ask gives the Pagan creed 0
 - `tests/unit/the-rite-of-awakening-wakes-a-ritual-site-sacred-to-its-realm-which-pays-it-every-turn.test.ts` (unit): B-09j item 2, R-366 to R-370: the Rite of Awakening (5g, a held province, found or not, once), its refusals, a realm's woken and usable sites, 3g each a turn, and who sees it
+- `tests/unit/the-rite-of-supplanting-takes-a-non-allied-pagan-realms-woken-ritual-site-in-a-held-province.test.ts` (unit): B-09j item 3, R-371: the Rite of Supplanting (5g, a held province, a woken site of a realm not an ally), the loser told, and its six refusals
 
 ## Access layer (level db, `npm run test:db`)
 

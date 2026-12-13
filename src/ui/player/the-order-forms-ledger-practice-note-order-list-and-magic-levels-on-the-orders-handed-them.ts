@@ -12,8 +12,10 @@ import {
   aHerosWageAfterTheCutsAndTheCeilings,
   aLeadersBeastsPayHalfWages,
   doesTheOrderNameTheRiteOfAwakening,
+  doesTheOrderNameTheRiteOfSupplanting,
   doesTheWoodProvideForACompany,
   THE_RITE_OF_AWAKENINGS_PRICE,
+  THE_RITE_OF_SUPPLANTINGS_PRICE,
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
   aSkillAtThisLevelIsPractisedNoFurther,
   aWageAfterEachCut,
@@ -682,6 +684,10 @@ export function theTreasuryLedgerOnTheseOrders(
         } else if (act === 'Perform Rite' && doesTheOrderNameTheRiteOfAwakening(tgt)) {
           // the Rite of Awakening's price, its row's (B-09j item 2)
           cats.other.g += THE_RITE_OF_AWAKENINGS_PRICE;
+          cats.other.n++;
+        } else if (act === 'Perform Rite' && doesTheOrderNameTheRiteOfSupplanting(tgt)) {
+          // the Rite of Supplanting's price, its row's (B-09j item 3)
+          cats.other.g += THE_RITE_OF_SUPPLANTINGS_PRICE;
           cats.other.n++;
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);

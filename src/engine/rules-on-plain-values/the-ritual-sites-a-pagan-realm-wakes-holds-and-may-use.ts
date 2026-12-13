@@ -115,6 +115,46 @@ export function whyAHeroMayNotWakeARitualSite(
   return { refused: null, thePrice };
 }
 
+/** The Rite of Supplanting's price, its row's. */
+export const THE_RITE_OF_SUPPLANTINGS_PRICE = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value;
+
+/** Why a hero may not supplant the ritual site where he stands, each check in the turn's order, or (refused: null) its
+ *  price. */
+export type WhyAHeroMayNotSupplantARitualSite =
+  | { readonly refused: 'it is not a province of his realm' }
+  | { readonly refused: 'its ritual site is not woken' }
+  | { readonly refused: 'its ritual site is sacred to his realm' }
+  | { readonly refused: 'its ritual site is sacred to an ally' }
+  | { readonly refused: 'the treasury cannot pay'; readonly thePrice: number }
+  | { readonly refused: null; readonly thePrice: number };
+/** The facts the Rite of Supplanting's checks read, each asked only once the checks before it have passed. */
+export interface TheFactsTheRiteOfSupplantingsChecksRead {
+  readonly itIsHisRealms: boolean;
+  readonly theSite: AFeatureAsTheRitualSitesRulesReadIt;
+  readonly hisRealm: number;
+  readonly isAnAlly: (other: number) => boolean;
+  readonly theTreasury: () => number;
+}
+/** Why a hero may not supplant the ritual site of the province he stands in, or (refused: null) that he may (R-371):
+ *  his realm holds the province; the site is woken, sacred to another realm, not an ally of his; and the treasury
+ *  holds the row's price. */
+export function whyAHeroMayNotSupplantARitualSite(
+  facts: TheFactsTheRiteOfSupplantingsChecksRead,
+): WhyAHeroMayNotSupplantARitualSite {
+  const thePrice = THE_RITE_OF_SUPPLANTINGS_PRICE;
+  if (!facts.itIsHisRealms) return { refused: 'it is not a province of his realm' };
+  const theirs = facts.theSite.sacredTo;
+  if (theirs == null) return { refused: 'its ritual site is not woken' };
+  if (theirs === facts.hisRealm) return { refused: 'its ritual site is sacred to his realm' };
+  if (facts.isAnAlly(theirs)) return { refused: 'its ritual site is sacred to an ally' };
+  if (facts.theTreasury() < thePrice) return { refused: 'the treasury cannot pay', thePrice };
+  return { refused: null, thePrice };
+}
+
+/** Whether the rite an order names is the Rite of Supplanting (its case and spaces ignored). */
+export const doesTheOrderNameTheRiteOfSupplanting = (target: string | null | undefined): boolean =>
+  (target ?? '').trim().toLowerCase().startsWith('supplant');
+
 /** Whether the rite an order names is the Rite of Awakening (its case and spaces ignored). */
 export const doesTheOrderNameTheRiteOfAwakening = (target: string | null | undefined): boolean =>
   (target ?? '').trim().toLowerCase().startsWith('awak');
