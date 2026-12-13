@@ -423,6 +423,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'blight-the-land': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['blight-the-land'] },
   },
+  // Hidden Paths (B-09i item 10): who may give it, as each order's; the mark is its resolver's, the hiding the sight's
+  'hidden-paths': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['hidden-paths'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -555,6 +559,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'night-attack',
       'bind-the-bones',
       'blight-the-land',
+      'hidden-paths',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

@@ -21,6 +21,7 @@ const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_
 /** Lend the King's Arm's name, as the books write it. */
 const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
 const BLIGHT = THE_ALIGNMENT_ORDERS['blight-the-land'];
+const HIDDEN_PATHS = THE_ALIGNMENT_ORDERS['hidden-paths'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
 const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
@@ -159,6 +160,12 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g to blight the land.`;
     case 'a hero blights the land':
       return `💀 ${BLIGHT.name} — ${fact.heroName} blights ${fact.provinceName} for ${String(fact.cost)}g: for good, it pays ${String(BLIGHT.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy.`;
+    case 'only a Druidic crown walks the hidden paths':
+      return `${fact.heroName}: only the king of a ${HIDDEN_PATHS.alignment} realm walks the hidden paths.`;
+    case 'only the king walks the hidden paths':
+      return `${fact.heroName}: only the king may give ${HIDDEN_PATHS.name}.`;
+    case 'the king takes the hidden paths':
+      return `🌿 ${HIDDEN_PATHS.name} — ${fact.heroName} takes the hidden paths: until the next turn's orders, his host is hidden in forest and jungle from the sight of a realm's border and from its watch-fires.`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

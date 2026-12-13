@@ -219,6 +219,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
   theNameTheFormWritesOfTheAlignmentOrder('bind-the-bones'),
   theNameTheFormWritesOfTheAlignmentOrder('blight-the-land'),
+  theNameTheFormWritesOfTheAlignmentOrder('hidden-paths'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -283,7 +284,7 @@ export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined)
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
 // (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
-// Spread Dread, Night Attack, Bind the Bones, Blight the Land)
+// Spread Dread, Night Attack, Bind the Bones, Blight the Land, Hidden Paths)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -301,6 +302,7 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('night-attack'),
   theNameTheFormWritesOfTheAlignmentOrder('bind-the-bones'),
   theNameTheFormWritesOfTheAlignmentOrder('blight-the-land'),
+  theNameTheFormWritesOfTheAlignmentOrder('hidden-paths'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.

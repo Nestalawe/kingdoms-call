@@ -218,6 +218,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     dreaded?: number[];
     /** Whether its king bound the bones this turn (B-09g). */
     bound?: boolean;
+    /** Whether its king took the hidden paths this turn (B-09i). */
+    hidden?: boolean;
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
   };

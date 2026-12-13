@@ -337,6 +337,9 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['blight_land', 'blight_land'],
   ['blight the land', 'blight_land'],
   ['blight land', 'blight_land'],
+  // (Hidden Paths' names, B-09i)
+  ['hidden_paths', 'hidden_paths'],
+  ['hidden paths', 'hidden_paths'],
   ['awaken the wild', 'awaken_wild'],
   ['awaken_wild', 'awaken_wild'],
   ['call from the pit', 'call_pit'],

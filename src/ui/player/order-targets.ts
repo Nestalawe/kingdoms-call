@@ -1043,6 +1043,18 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">💀 Blights the province ${c.name} stands in, for good, for ${String(thePrice)}g: it pays ${String(theOrder.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy. Any hero of yours, the king too; a province of a people you hold, never a capital.</div>`;
     }
 
+    // ── DRUIDIC: HIDDEN PATHS (B-09i; R-361, R-362) ── the king's host is hidden in forest and jungle from the sight of
+    // a realm's border and from the watch-fires, until the next turn's orders; free, once a turn
+    case 'Hidden Paths': {
+      const theOrder = ALIGNMENT_ABILITIES['hidden-paths'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm walks the hidden paths" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING walks the hidden paths" disabled>`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your host is hidden in forest and jungle until the next turn's orders." readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 Until the next turn's orders, whenever your king's host stands in forest or jungle, no realm sees it from its border or by its watch-fires. A realm still sees it in a province it holds, beside its own hero, or by a spell. Free; once a turn.</div>`;
+    }
+
     // ── UNDEAD: BIND THE BONES (B-09g, R-327) ── the skeletal companies with the king rise a tier each, strongest first
     // while the gold lasts; the forecast reads the companies the report shows where he stands, as the turn begins (the
     // form can't know what the phases before change: a forecast limit, R-134)

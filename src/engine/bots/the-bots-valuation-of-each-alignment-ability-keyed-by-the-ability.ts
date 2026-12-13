@@ -276,6 +276,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero blights the humanoid province of his realm he stands in, not a capital, of the lowest tax of those he could, when the treasury pays the price beyond the wages (R-338)`,
   },
+  'hidden-paths': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn, when he leads companies in a forest or jungle province next to another realm's land (theHiddenPathsABotsKingTakes)`,
+  },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
     ...THE_TURN_APPLIES_IT,

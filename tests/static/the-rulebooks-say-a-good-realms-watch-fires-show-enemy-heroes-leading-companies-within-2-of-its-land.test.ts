@@ -1,6 +1,7 @@
 // B-09c1, item 6: the rulebooks and the realm's texts say Watch-fires (R-274): a Good realm sees, as far as 2 provinces
 // from its land and only where it has been before, every hero of a realm at war with it who leads companies, with his
-// host's rough size and his best skill as his fame tells it. What a realm's view and turn data say is
+// host's rough size and his best skill as his fame tells it, but a Druidic king's host on Hidden Paths in the woods (B-09i,
+// R-361). What a realm's view and turn data say is
 // tests/unit/watch-fires-a-good-realm-sees-each-enemy-hero-leading-companies-within-2-of-its-land-where-it-has-been.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single, and the
@@ -29,7 +30,7 @@ test("the full rulebook: Good's Watch-fires, and the fog of war points to it", (
       'you see every hero of a realm at war with you who leads companies, on the map and in your report, with the rough size of his host and his best skill as his fame tells it',
     ),
     whoIsNot: R.includes(
-      'A hero travelling alone, a hero of a realm you are not at war with, and a province you have never seen are not lit this way.',
+      "A hero travelling alone, a hero of a realm you are not at war with, a Druidic king's host on Hidden Paths in forest or jungle, and a province you have never seen are not lit this way.",
     ),
     theFogOfWar: R.includes(
       "A Good realm's watch-fires: a Good realm also sees, as far as two provinces from its land",

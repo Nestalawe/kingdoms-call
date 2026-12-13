@@ -138,6 +138,10 @@ export type TheFactOfTheRealmWorksOrdersLine =
       provinceName: string;
       cost: number;
     }
+  // Hidden Paths (B-09i item 10, R-361): its refusals, then the order
+  | { kind: 'only a Druidic crown walks the hidden paths'; heroName: string }
+  | { kind: 'only the king walks the hidden paths'; heroName: string }
+  | { kind: 'the king takes the hidden paths'; heroName: string }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
   | { kind: 'the king cannot lend his arm to himself'; heroName: string }
   | {
@@ -297,6 +301,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'the province is blighted already': "its event's",
   'the treasury cannot pay to blight the land': "its event's",
   'a hero blights the land': "its event's",
+  'only a Druidic crown walks the hidden paths': "its event's",
+  'only the king walks the hidden paths': "its event's",
+  'the king takes the hidden paths': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",
   'the king cannot lend his arm to himself': "its event's",
   'the king lends his arm only to a hero of his realm': "its event's",
