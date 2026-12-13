@@ -186,7 +186,7 @@ export function strengthLeftByADruidShortfall(shortfall: number): number {
   );
 }
 
-// BEAST MASTERY (2026-09-24, Toby; its row since B-09i, R-355): each Druid level over the need to lead a
+// BEAST MASTERY (2026-09-24, the owner; its row since B-09i, R-355): each Druid level over the need to lead a
 // Creature/Monster lifts it a share (Beast mastery's row: +40% under a leader of a Druidic realm, +20% under any other),
 // Druid counted to 9, the gain capped at +100%. Applied in armStr via druidMasteryGain. The row is read here, not
 // through the registry, since the player portal shares this file.

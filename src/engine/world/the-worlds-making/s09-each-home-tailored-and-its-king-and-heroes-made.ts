@@ -295,7 +295,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
     // ── Tasks 6 & 7: alignment starting primal neighbour ── Pagan kings open beside a PRIMAL
     // FOREST or JUNGLE province that holds a RITUAL SITE (somewhere to Perform Rites from turn
     // one). Druidic kings open beside a PRIMAL CREATURE province (Eagles, Ents, Giants, Rocs — a wild
-    // host led by Druid since B-09i, R-351, as in any realm), and since 2026-10-13 (Toby, Creatures and
+    // host led by Druid since B-09i, R-351, as in any realm), and since 2026-10-13 (the owner, Creatures and
     // Monsters I) Evil kings beside a PRIMAL MONSTER province (Trolls, Basilisks, Manticores… — led by
     // Druid since B-09f, R-304, as in any realm)
     // We convert a free neighbour, preferring one that is NOT the king's own-race homeland

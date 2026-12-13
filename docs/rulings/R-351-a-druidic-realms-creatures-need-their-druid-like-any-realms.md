@@ -11,8 +11,10 @@ penalty, and the Druid mastery counts his levels above the beast's need, not fro
 only a discovery does (Dragon Taming's winged beasts). The Druidic creed also gives its armies no zeal of its own: its
 discoveries' share is the whole chance ([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)).
 
-Example: Warden Fenn of Thornwood (Druidic), Druid 0, leads Great Bears (Druid 4): they fight four levels short, at
-×0.2, as they would in Brackmoor. A running game's Druidic hero who leads beasts above his Druid keeps them, but they
+Example: Warden Fenn of Thornwood (Druidic), trained to Druid 1, counts Druid 2 by his creed's skill
+([R-356](R-356-a-druidic-realms-heroes-count-their-druid-one-level-higher-in-every-reading-their-masteries-too.md)) and
+leads Great Bears (Druid 4): they fight two levels short, at ×0.6. Brackmoor's Sir Holt, Druid 1, would lead them three
+short, at ×0.4. A running game's Druidic hero who leads beasts above his Druid keeps them, but they
 fight short.
 
 In the maintainer's words: "Go with all your recommendations"
