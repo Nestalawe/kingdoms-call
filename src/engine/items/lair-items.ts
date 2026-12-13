@@ -21,6 +21,7 @@ import {
   theOneThePickFell,
 } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { Province, ProvinceFeature } from '../../schemas/saved-game-state.ts';
+import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** The state as homeProvinceIdFor reads it, and a realm there. */
 type TheStateAsTheHomesAreRead = NonNullable<Parameters<typeof homeProvinceIdFor>[0]>;
@@ -172,7 +173,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
     const tier: ALairAndItsProvince[] = [];
     provs.forEach((p) => {
       (p.features ?? []).forEach((f) => {
-        if (f && !f.ritualSite && powOf(f) === pw) tier.push({ f, prov: p });
+        if (f && !isASiteWithNoGuardian(f) && powOf(f) === pw) tier.push({ f, prov: p });
       });
     });
     shuffleP(tier).forEach((x) => lairs.push(x)); // {f,prov} pairs — the province is NEVER stored on the feature (game_state is JSON-serialised, and that would be circular)
@@ -215,7 +216,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
   const _cols = (gs.world?.cols ?? 0) || 0;
   provs.forEach((p) => {
     (p.features ?? []).forEach((f) => {
-      if (f && !f.ritualSite && !f.cleared) (f.hoardItems ?? []).forEach((it) => provSet(p.id).add(itemEffectKey(it)));
+      if (f && !isASiteWithNoGuardian(f) && !f.cleared) (f.hoardItems ?? []).forEach((it) => provSet(p.id).add(itemEffectKey(it)));
     });
   });
   const effectsNear = (prov: AProvinceAsTheStockingReadsIt, r: number) => {

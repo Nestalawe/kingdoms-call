@@ -119,6 +119,7 @@ interface ALairTheTargetFieldsList {
   readonly idx?: unknown;
   readonly name?: string | undefined;
   readonly ritualSite?: unknown;
+  readonly barrow?: unknown;
   readonly monster?: unknown;
   readonly monsterCat?: string | null | undefined;
   readonly monsterPower?: string | undefined;
@@ -524,7 +525,7 @@ export function defaultLairTarget(
     }
   });
   const ranked = (feats ?? [])
-    .filter((f) => !f.ritualSite && !taken.has(String(f.idx)))
+    .filter((f) => !f.ritualSite && !f.barrow && !taken.has(String(f.idx)))
     .sort(
       (a, b) =>
         (a.ritualSite ? 9 : (theLairsRanks[String(a.monsterPower)] ?? 5)) -
@@ -1193,7 +1194,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // which lair to send a hero to can see they are picking a fight with an undead thing (White
       // Magic doubles) rather than a beast, without opening the Known Lairs card.
       const feats = (pd?.features ?? [])
-        .filter((f) => !f.ritualSite)
+        .filter((f) => !f.ritualSite && !f.barrow)
         .map((f) => {
           const diff = f.ritualSite ? 'Ritual Site' : (f.monsterPower ?? '');
           /* ritual sites cannot be searched — only a Pagan's Perform Rite uses them */ const _g = f.ritualSite

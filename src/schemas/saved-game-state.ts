@@ -428,6 +428,8 @@ export const ProvinceSchema = z.object({
         .record(z.string(), z.object({ turn: z.number(), charId: z.number(), band: z.number(), rating: z.number() }))
         .optional(),
       ritualSite: z.boolean().optional(),
+      // a barrow (B-09h, R-333): a site with no guardian, placed when an Undead realm plays; never cleared
+      barrow: z.boolean().optional(),
       _stolenItems: z.array(z.string()).optional(),
       _pickedCleanBy: z.array(z.number()).optional(),
       // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)
@@ -560,7 +562,14 @@ export const RealmSchema = z.object({
         tax: z.number(),
         armyTypes: z.array(z.string()),
         features: z.array(
-          z.object({ name: z.string(), cleared: z.boolean(), ritualSite: z.boolean(), power: z.string() }),
+          z.object({
+            name: z.string(),
+            cleared: z.boolean(),
+            ritualSite: z.boolean(),
+            // a barrow (B-09h): a remembered province written before it holds none
+            barrow: z.boolean().optional(),
+            power: z.string(),
+          }),
         ),
         owner: z.number().nullable(),
         ownerName: z.string().nullable(),

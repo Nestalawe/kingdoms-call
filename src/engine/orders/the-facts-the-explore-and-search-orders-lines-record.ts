@@ -22,11 +22,12 @@ import type {
   AnItemAsTheLineNamesIt,
 } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 
-/** A site a hero's exploring brings to light, as the line names it: its name, whether it is a ritual site, and its
+/** A site a hero's exploring brings to light, as the line names it: its name, whether it is a ritual site or a barrow, and its
  *  guardian's name (null: none named; the prose says "a creature"). */
 export interface ASiteFoundAsTheLineNamesIt {
   readonly name: string;
   readonly isARitualSite: boolean;
+  readonly isABarrow: boolean;
   readonly guardianName: string | null;
 }
 
@@ -35,10 +36,16 @@ export function theSitesFoundAsTheLineNamesThem(
   sites: readonly {
     readonly name: string;
     readonly ritualSite?: boolean | undefined;
+    readonly barrow?: boolean | undefined;
     readonly monster?: { readonly name?: string | undefined } | null | undefined;
   }[],
 ): ASiteFoundAsTheLineNamesIt[] {
-  return sites.map((f) => ({ name: f.name, isARitualSite: !!f.ritualSite, guardianName: f.monster?.name ?? null }));
+  return sites.map((f) => ({
+    name: f.name,
+    isARitualSite: !!f.ritualSite,
+    isABarrow: !!f.barrow,
+    guardianName: f.monster?.name ?? null,
+  }));
 }
 
 /** An item as its lore is told: its name, its tier (a legendary item is named so), and its lore as the engine found it
@@ -197,6 +204,7 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       /** A Pagan may Perform Rites here. */
       isPagan: boolean;
     }
+  | { kind: 'a hero walks a barrow'; heroName: string; siteName: string; provinceName: string }
   | { kind: 'a hero revisits a cleared lair'; heroName: string; siteName: string; provinceName: string }
   | {
       kind: "a guardian drags a fallen hero's possessions into its hoard";
@@ -336,6 +344,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero searches a province with no sites': "its event's",
   'the lair a hero meant to search is not here': "its event's",
   'a hero walks a ritual site': "its event's",
+  'a hero walks a barrow': "its event's",
   'a hero revisits a cleared lair': "its event's",
   "a guardian drags a fallen hero's possessions into its hoard": "its event's",
   'a thief finds a hoard already picked clean': "its event's",

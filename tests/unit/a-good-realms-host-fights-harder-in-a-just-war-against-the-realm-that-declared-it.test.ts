@@ -31,6 +31,7 @@ import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
+import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../src/engine/saves/the-saved-games-version-this-build-writes.ts';
 import {
   aBattleAgainstTheProvince,
   aBattleBetweenHeroes,
@@ -287,6 +288,7 @@ describe('an older save (version 2) is upgraded to version 3', () => {
     delete old.theRealmsThatDeclaredEachWar;
     G.schemaVersion = 2;
     upgradeGameState(G);
-    expect([G.schemaVersion, G.theRealmsThatDeclaredEachWar]).toEqual([3, {}]);
+    // the version this build writes: version 3's step, and every later one, ran
+    expect([G.schemaVersion, G.theRealmsThatDeclaredEachWar]).toEqual([THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES, {}]);
   });
 });

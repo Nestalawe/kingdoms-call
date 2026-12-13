@@ -187,7 +187,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts',
     'resolveSearchLairOrder',
     "P1-19ad, a realm's discoveries add to a lair's gold and its item",
-    theExploreLines(22),
+    theExploreLines(23), // B-09h: and a barrow walked
   ],
   [
     'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',

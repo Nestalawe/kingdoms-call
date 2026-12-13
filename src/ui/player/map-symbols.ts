@@ -77,6 +77,7 @@ interface AProvincesFeature {
   readonly monsterCat?: string | undefined;
   readonly cleared?: unknown;
   readonly ritualSite?: unknown;
+  readonly barrow?: unknown;
 }
 /** A Grand Design standing in a province. */
 interface AGrandDesignStanding {
@@ -574,7 +575,7 @@ export function _lairStar(f: AProvincesFeature) {
 // what the player knows.
 export function _lairsClearedNote(pd: AProvinceThePopupReads | null | undefined) {
   if (pd?.explored == null || pd.explored < 100) return '';
-  const lairs = (pd.features ?? []).filter((f): f is AProvincesFeature => Boolean(f) && !f?.ritualSite);
+  const lairs = (pd.features ?? []).filter((f): f is AProvincesFeature => Boolean(f) && !f?.ritualSite && !f?.barrow);
   if (lairs.length === 0)
     return kcHtml`<br><span style="color:${_tintForDarkTooltip('#6a7f5a')};font-style:italic">\u{1F5FA} Fully mapped \u2014 no lair was ever found in this province.</span>`;
   if (lairs.some((f) => !f.cleared)) return '';

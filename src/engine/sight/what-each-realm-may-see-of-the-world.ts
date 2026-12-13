@@ -72,6 +72,7 @@ import {
 } from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
+import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import type {
   Army,
   Character,
@@ -233,13 +234,15 @@ export interface WandererAsSeen {
 }
 
 /** A feature of a province (a lair, a ruin, a ritual site) the realm knows: it has discovered it, explored the
- *  province far enough to see it (the feature's share of 100%), or it is a ritual site in the realm's own land. */
+ *  province far enough to see it (the feature's share of 100%), or it is a ritual site or a barrow in the realm's own land. */
 export interface FeatureAsKnown {
   /** Its place among the province's features (the order forms and the lair rumours name it by this). */
   index: number;
   name: AsItIs<string>;
   cleared: AsItIs<boolean>;
   ritualSite: AsItIs<boolean>;
+  /** A barrow (R-333): a site with no guardian its province's holder always knows. */
+  barrow: AsItIs<boolean>;
   monsterName: AsItIs<string>;
   monsterPower: AsItIs<string>;
   tier: AsItIs<string>;
@@ -904,13 +907,14 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       const threshold = total > 0 ? Math.ceil(100 / total) * (idx + 1) : 100;
       const discovered = featDiscovered(f, realm);
       const revealedByExploring = explored >= threshold;
-      if (!(discovered || revealedByExploring || (owned && !!f.ritualSite))) return;
+      if (!(discovered || revealedByExploring || (owned && isASiteWithNoGuardian(f)))) return;
       const g = asSaved(f);
       features.push({
         index: idx,
         name: g.name,
         cleared: g.cleared,
         ritualSite: g.ritualSite,
+        barrow: g.barrow,
         monsterName: g.monster?.name,
         monsterPower: g.monster?.power,
         tier: g.tier,

@@ -159,6 +159,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     name,
     cleared: false,
     ritualSite,
+    barrow: false,
     monster: null,
     tier: null,
     rumourOdds: null,

@@ -1049,7 +1049,7 @@ export function botBeatableLairIn(
   let bestIdx = -1,
     bestRating = -1;
   features.forEach(({ f, li: idx }) => {
-    if (f.cleared || f.ritualSite) return;
+    if (f.cleared || f.ritualSite || f.barrow) return;
     if (!botCanBeatGuardian(c, f.monster, input, pi, f)) return; // no rumour yet in the band the weight asks
     const POWER_RANK: Readonly<Partial<Record<string, number>>> = { ...GUARDIAN_POWER_RANK };
     const rating = POWER_RANK[f.monster?.power ?? ''] ?? 0; // the guardian's power band IS public once discovered

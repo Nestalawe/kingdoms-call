@@ -1498,7 +1498,8 @@ export interface ASiteOfTheWorld {
 }
 
 /** The sites of the world, by kind: the ritual stones (the old gods' standing stones, where a Pagan realm performs its
- *  rites) first. */
+ *  rites) first, then the barrows (the old dead's mounds, where an Undead realm draws its strength: R-332). */
 export const THE_SITES_OF_THE_WORLD = {
   'the-ritual-stones': { theAlignmentThatMustBeInTheGame: 'Pagan' },
+  'the-barrows': { theAlignmentThatMustBeInTheGame: 'Undead' },
 } as const satisfies Readonly<Record<string, ASiteOfTheWorld>>;

@@ -19,6 +19,7 @@ import {
 import { whatTheCommandersItemsAddToAStrikesChance } from './rules/the-registry-of-magic-item-effects.ts';
 import type { AMagicItemAsTheRegistryReadsIt } from './rules-on-plain-values/the-effects-a-held-item-carries.ts';
 import { theChanceOfAUnitsStrikeBeforeTheBattle } from './rules/the-registry-of-spell-effects.ts';
+import { isASiteWithNoGuardian } from './rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** A commander as the primal strike's bonus reads him: his items (or none), as the items' registry reads them. */
 type ACommanderAsThePrimalStrikeReadsHim =
@@ -29,6 +30,7 @@ type TheGradeOfALair = 'Legendary' | 'Powerful' | 'Moderate' | 'Weak';
  *  its grade. */
 interface AFeatureAsTheGradingReadsIt {
   readonly ritualSite?: boolean | null | undefined;
+  readonly barrow?: boolean | null | undefined;
   monster?: { readonly name: string; power?: string | undefined } | null | undefined;
   tier?: string | undefined;
 }
@@ -137,7 +139,7 @@ export function assignLairGrades(
   const lairsFound: ALairAsTheGradingFindsIt[] = [];
   provinces.forEach((p) => {
     (p.features ?? []).forEach((f) => {
-      if (f && !f.ritualSite) lairsFound.push({ f, p });
+      if (f && !isASiteWithNoGuardian(f)) lairsFound.push({ f, p });
     });
   });
   if (!lairsFound.length) return;

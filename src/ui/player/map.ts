@@ -973,13 +973,17 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
         // its standing lairs, one per line (2026-09-24, Toby item 9), and its ritual sites (item 4)
         const lairsAndRites = () => {
           const kf = (pd.features ?? []).filter((f) => !f.cleared);
-          const lairs = kf.filter((f) => !f.ritualSite),
-            rituals = kf.filter((f) => f.ritualSite);
+          const lairs = kf.filter((f) => !f.ritualSite && !f.barrow),
+            rituals = kf.filter((f) => f.ritualSite),
+            barrows = kf.filter((f) => f.barrow);
           return [
             lairs.length ? kcHtml`<br>${kcJoinP(lairs.map(_lairStar), kcHtml`<br>`)}` : '',
             _lairsClearedNote(pd),
             rituals.length
               ? kcHtml`<br>\u{1F319} ${rituals.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(ritual site${rituals.length !== 1 ? 's' : ''})</span>`
+              : '',
+            barrows.length
+              ? kcHtml`<br>\u26B0 ${barrows.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(barrow)</span>`
               : '',
           ];
         };

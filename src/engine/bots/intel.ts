@@ -1232,6 +1232,8 @@ export interface AFeatureAsTheBotsKnowIt {
   readonly name: string;
   readonly cleared: boolean;
   readonly ritualSite: boolean;
+  /** A barrow (R-333): no guardian, nothing to search. */
+  readonly barrow: boolean;
   readonly monster: { readonly power: string } | null;
   readonly tier: string | null;
   readonly rumourOdds: {
@@ -1257,6 +1259,7 @@ export function botKnownFeaturesAndTheirPlaces(
         name: k.name ?? '',
         cleared: !!k.cleared,
         ritualSite: !!k.ritualSite,
+        barrow: !!k.barrow,
         monster: k.guarded ? { power: k.monsterPower ?? '' } : null,
         tier: k.tier ?? null,
         rumourOdds: k.rumourOddsItWasTold,

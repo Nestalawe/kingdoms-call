@@ -626,7 +626,7 @@ export function botLairDir(
       continue;
     if (
       botKnownFeatures(input, N).some(
-        (f) => !f.cleared && !f.ritualSite && botCanBeatGuardian(c, f.monster, input, pi, f),
+        (f) => !f.cleared && !f.ritualSite && !f.barrow && botCanBeatGuardian(c, f.monster, input, pi, f),
       )
     )
       return i;

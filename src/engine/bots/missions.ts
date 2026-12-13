@@ -1243,7 +1243,7 @@ export function botLairCandidates(input: TheInputAComputerRealmPlansFrom, c: Cha
     // its land as its view gives it (B-17cj); the lairs its map shows, found or revealed by its exploring, as
     // its view lists them (B-17cd)
     botKnownFeaturesAndTheirPlaces(input, pi, X).forEach(({ f, li }) => {
-      if (f.cleared || f.ritualSite) return;
+      if (f.cleared || f.ritualSite || f.barrow) return;
       const d = X.id === from.id ? 0 : botPathLen(input, pi, from, X.id, true);
       if (d == null || d > maxD) return;
       const grade = (f.monster?.power ?? '') || (f.tier ?? '');

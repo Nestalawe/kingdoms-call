@@ -22,6 +22,7 @@ import { createTurnContext } from '../../src/engine/turn/context.ts';
 import { diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings } from '../../src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts';
 import { earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill } from '../../src/engine/turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../src/engine/saves/the-saved-games-version-this-build-writes.ts';
 import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { buildTurnReport } from '../../src/views/turn-report.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -184,7 +185,11 @@ describe('an older save (version 2) is upgraded to version 3', () => {
     delete old.theTurnEachAllianceBegan;
     G.schemaVersion = 2;
     upgradeGameState(G);
-    expect([G.schemaVersion, G.theTurnEachAllianceBegan]).toEqual([3, { '0-1': 12 }]);
+    // the version this build writes: version 3's step, and every later one, ran
+    expect([G.schemaVersion, G.theTurnEachAllianceBegan]).toEqual([
+      THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES,
+      { '0-1': 12 },
+    ]);
     expect(theGiftsAt(G, 0)).toBe(2);
   });
 });

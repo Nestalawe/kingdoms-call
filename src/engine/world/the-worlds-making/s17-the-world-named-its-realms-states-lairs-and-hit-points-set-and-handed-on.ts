@@ -10,6 +10,8 @@ import { ensureAllLairHoards } from '../../items/lair-items.ts';
 import { GUARDIAN_TABLE_VER, computeMaxHp, maxHpPlayers } from '../../heroes/skills-and-hp.ts';
 import { grantMithrilToDwarves } from '../../personal-combat/helpers.ts';
 import { assignLairGrades } from '../../chances-and-lair-grades.ts';
+import { kcRng } from '../../rng.ts';
+import { theBarrowsPlaced } from '../the-barrows-placed-in-a-world-with-an-undead-realm.ts';
 import { THE_DIPLOMACY_LADDER } from '../../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import type { eachHomeTailoredAndItsKingAndHeroesMade } from './s09-each-home-tailored-and-its-king-and-heroes-made.ts';
 import type {
@@ -102,6 +104,9 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   // across the world. Must run after assignLairGrades, which re-draws the guardians.
   renameLairsThematicP(_newGameState);
   ensureAllLairHoards(_newGameState); // every lair's gold and magic decided now
+  // the barrows, once every lair is graded and stocked, only when an Undead realm plays (R-331 to R-334: with none, no
+  // die is drawn, so such a world is made as before)
+  theBarrowsPlaced(_newGameState.world, players, kcRng);
   // 2026-09-10 revert: earned HP — every starting character opens with an empty pool (15 HP; 18 for
   // an Orc of an Orcish realm), at full health.
   maxHpPlayers.players = players;

@@ -24,16 +24,20 @@ function _artM(n: string | null): string {
 function _featTail(f: ASiteSpottedOnTheMarchAsTheLineNamesIt): string {
   return f.isARitualSite
     ? `It is an ancient ritual site of the old gods — no guardian lairs here.`
-    : f.isCleared
-      ? `Its guardian has already been slain — the lair lies cleared.`
-      : `Legend says it is guarded by ${_artM(f.guardianName)}.`;
+    : f.isABarrow
+      ? `It is a barrow of the old dead — no guardian lairs here.`
+      : f.isCleared
+        ? `Its guardian has already been slain — the lair lies cleared.`
+        : `Legend says it is guarded by ${_artM(f.guardianName)}.`;
 }
 
 /** A site spotted on the march, as a list of them names it. */
 function _featFrag(f: ASiteSpottedOnTheMarchAsTheLineNamesIt): string {
   return f.isARitualSite
     ? `the ${f.name} (a ritual site)`
-    : `the ${f.name}${f.isCleared ? ' (already cleared)' : ` (guarded by ${_artM(f.guardianName)})`}`;
+    : f.isABarrow
+      ? `the ${f.name} (a barrow)`
+      : `the ${f.name}${f.isCleared ? ' (already cleared)' : ` (guarded by ${_artM(f.guardianName)})`}`;
 }
 
 /** How far a march mapped the province, after the line that moves a hero into it (nothing when it mapped nothing). */

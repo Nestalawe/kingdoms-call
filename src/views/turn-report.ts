@@ -261,6 +261,7 @@ interface AFeatureTheRealmKnows {
   cleared: FeatureAsKnown['cleared'];
   rumour: ALairRumour | null;
   ritualSite: boolean;
+  barrow: boolean;
   monster: string;
   monsterCat: unknown;
   monsterPower: string;
@@ -1743,13 +1744,14 @@ function ownedProvincesOf(view: PlayerView) {
             const known = f.discovered;
             // a ritual site in your OWN province is always visible — you hold the ground and know your
             // own standing stones. Other features still follow the explore-threshold reveal.
-            const canSee = known || f.revealedByExploring || !!f.ritualSite;
+            const canSee = known || f.revealedByExploring || !!f.ritualSite || !!f.barrow;
             if (!canSee) return null;
             return {
               name: f.name,
               discovered: canSee,
               cleared: f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
               monsterCat: f.monsterCat,
               treasure: known ? f.treasure : null,
@@ -1868,15 +1870,16 @@ function knownFeaturesOf(view: PlayerView) {
       const _rum: Partial<Record<string, ALairRumour>> = view.me._lairRumours ?? {};
       p.features.forEach((f) => {
         const _fi = f.index;
-        if (!(f.discovered || (p.seen.owned && !!f.ritualSite))) return;
+        if (!(f.discovered || (p.seen.owned && (!!f.ritualSite || !!f.barrow)))) return;
         knownFeatures.push({
           province: p.name,
           name: f.name,
           cleared: f.cleared,
           rumour: !f.cleared ? (_rum[lairRumourKey(p.id, _fi)] ?? null) : null, // hoard learned by Hunting Rumours
           ritualSite: !!f.ritualSite,
-          monster: f.ritualSite ? '' : (f.monsterName ?? '') || 'unknown guardian',
-          monsterCat: f.ritualSite ? '' : f.monsterCat,
+          barrow: !!f.barrow,
+          monster: f.ritualSite || f.barrow ? '' : (f.monsterName ?? '') || 'unknown guardian',
+          monsterCat: f.ritualSite || f.barrow ? '' : f.monsterCat,
           monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
           isOwned: p.seen.owned,
         });
@@ -2008,6 +2011,7 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
           grandDesign: p.grandDesign
@@ -2048,6 +2052,7 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
           grandDesign: p.grandDesign
@@ -2096,6 +2101,7 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
           grandDesign: p.grandDesign
@@ -2298,12 +2304,13 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           return p.features
             .filter((f) => {
               if (f.cleared) return false;
-              return f.discovered || f.revealedByExploring || (isOwned && !!f.ritualSite);
+              return f.discovered || f.revealedByExploring || (isOwned && (!!f.ritualSite || !!f.barrow));
             })
             .map((f) => ({
               name: f.name,
               idx: f.index,
               ritualSite: !!f.ritualSite,
+              barrow: !!f.barrow,
               monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
               monster: f.monsterName ?? '',
               monsterCat: f.monsterCat,
