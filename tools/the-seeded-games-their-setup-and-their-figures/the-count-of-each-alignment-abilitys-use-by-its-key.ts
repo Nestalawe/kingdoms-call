@@ -493,7 +493,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
   },
-  // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
+  // B-09i item 8: each fee a hero of the realm earns by his healing, his realm
   'healers-fees': {
     by: "a line's kind",
     lines: [{ kind: "a hero's healing earns a fee", realm: 'its actor' }],
@@ -503,6 +503,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'Green healing mends a hero in the wood', realm: 'its actor' }],
   },
+  // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
     by: "a line's kind",
     lines: [{ kind: 'a realm takes its grave goods', realm: 'its actor' }],

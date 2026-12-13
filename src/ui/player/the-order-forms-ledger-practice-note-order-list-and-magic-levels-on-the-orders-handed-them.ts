@@ -246,8 +246,8 @@ export const ACTIONS = [
 ];
 // Alignment-signature actions: shown only to the realm that owns them (and Perform Rite joins the
 // same gating — no more dangling Pagan action in every dropdown). King-only actions are hidden from
-// heroes' dropdowns entirely: the engine rejects them from a hero. Druidic has no signature order since
-// 2026-10-12 (item 22); Evil's are Spread Dread and Night Attack (B-09f); Undead's are Bind the Bones (B-09g) and Blight the Land (B-09h). Each by the name the form writes, its row: its creed and whether the
+// heroes' dropdowns entirely: the engine rejects them from a hero. Druidic's are Hidden Paths and Grow the
+// Wild (B-09i); Evil's are Spread Dread and Night Attack (B-09f); Undead's are Bind the Bones (B-09g) and Blight the Land (B-09h). Each by the name the form writes, its row: its creed and whether the
 // king alone gives it, which actionsFor asks the engine's two checks of (plan P1-11d7).
 export const ALIGN_ACTIONS = theAlignmentOrdersByTheNameTheFormWrites();
 // 2026-09-27 (Toby item 4): ONE Wonder per realm, ever. The engine pushes the discovery with id 'gd'
