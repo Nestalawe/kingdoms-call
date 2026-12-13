@@ -228,6 +228,18 @@ describe("botConsecrateOK: only a realm of Consecrate's creed", () => {
       'Divine true, Good false, Druidic false, Neutral false, Pagan false, Evil false, Undead false',
     );
   });
+  test('a Divine king may not consecrate Ashford blighted (R-340) or desecrated (R-349), as the turn refuses both', () => {
+    const theAnswerWith = (theMark: Record<string, number[]>) => {
+      const { G, king, ashford } = aKingdom('Divine');
+      Object.assign(G.world, theMark);
+      return botConsecrateOK(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[ashford.id]);
+    };
+    expect([
+      theAnswerWith({}),
+      theAnswerWith({ blightedProvIds: [0] }),
+      theAnswerWith({ desecratedProvIds: [0] }),
+    ]).toEqual([true, false, false]);
+  });
 });
 
 describe("botRitePre: only a realm of Perform Rite's creed", () => {

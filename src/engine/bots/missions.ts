@@ -492,7 +492,8 @@ export function botConsecrateOK(
         const theHome = theHomeId != null ? botTheProvinceOnTheMap(input, theHomeId) : null;
         return theHome && whetherTheProvinceIsItsOwnAsItsViewShows(input, theHome) ? theHome.id : null;
       },
-      // never desecrated land, as its view shows the province (B-09h, R-349)
+      // never blighted (R-340) nor desecrated (R-349) land, as its view shows the province (B-09h)
+      isItBlighted: () => !!input.view().provinces[X.id]?.blighted,
       isItDesecrated: () => !!input.view().provinces[X.id]?.desecrated,
       theConsecrated: () => consecratedIds(pl),
       theProvincesBesideIt: () => theProvincesBeside(X),
