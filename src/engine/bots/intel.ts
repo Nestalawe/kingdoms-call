@@ -1650,13 +1650,13 @@ export function botFervourMult(
   theProvinceItDefends?: number | null,
 ) {
   let m = 1;
-  const theProvinces = input.view().provinces;
+  // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
+  // own province, else attacking. A force of no realm (a neutral army) has no creed, so its estimate reads no view.
+  const theProvinces = theRealm != null ? input.view().provinces : [];
   const doesItHoldARitualSite =
     !!defendingItsOwnProvince &&
     theProvinceItDefends != null &&
     (theProvinces[theProvinceItDefends]?.features ?? []).some((f) => !!f.ritualSite);
-  // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
-  // own province, else attacking
   if (theRealm != null)
     for (const s of THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
       theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
