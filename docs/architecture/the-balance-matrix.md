@@ -113,7 +113,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   tuning tool or Claude's tools alone plays no matrix. The runner refuses to
   play if its page loads a file that isn't on the list. Otherwise three `balance-part` jobs side by side each play a
   third of set A on the page and for every realm's report (`npm run balance -- --shard 2/3 --out
-  FILE`; part 1 plays the required scenarios too), and judge nothing; the `balance` job joins them (`--join DIR`,
+  FILE`; each also plays a third of the required scenarios, part 1 their checks too), and judge nothing; the `balance` job joins them (`--join DIR`,
   `tools/balance/parts.ts`) and judges them as one run, with every check above, so it fails if any game differs from
   the committed baseline: commit the new baseline with a change that is meant to change play. A joined run's `--out`
   files are byte for byte one unsplit run's. A pull request labelled `refactor-only` fails at the first step of each

@@ -394,7 +394,7 @@ jobs:
   # side (balance-part), then judged as one run (balance). Each job's first step, in plain Node (before npm ci),
   # compares this commit with the one before it: a pull request's base (HEAD^1 of GitHub's merge commit), or, in
   # deploy.yml's run on main, the commit before the push. If no engine path changed, the job ends there. Otherwise each
-  # part plays a third of the 60 games (one per core; part 1 the required named scenarios too) and hands them on, judging
+  # part plays a third of the 60 games (one per core) and of the required named scenarios, and hands them on, judging
   # nothing (tools/balance/parts.ts); the balance job joins them and fails if any game differs from the committed
   # baseline (tests/balance/baseline/), as one run of npm run balance does: a change meant to change play commits its
   # new baseline (npm run balance:update). A pull request labelled refactor-only fails at the first step of each job if
