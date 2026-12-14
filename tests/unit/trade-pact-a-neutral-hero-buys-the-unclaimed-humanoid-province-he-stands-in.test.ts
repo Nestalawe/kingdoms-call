@@ -10,7 +10,7 @@
 // Every realm's alignment is staged (KD-691).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
-import { aWorld, own, place, theTurnsContext } from '../lib/a-battle-called-directly.ts';
+import { aWorld, place, theTurnsContext } from '../lib/a-battle-called-directly.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 // the resolver, or null before it is written (so each case fails on its own)
@@ -135,8 +135,8 @@ describe('refused with a line, the world and the treasury as they were', () => {
   test.for([
     ['a realm of another creed', 'only a Neutral realm makes a trade pact', (r: Brackmoor) => r, 'Good'],
     [
-      'a province a realm holds (Hollowmere’s)',
-      'a trade pact buys only unclaimed land',
+      'Hollowmere’s home province (R-397: held land is item 3’s)',
+      'a trade pact buys no realm’s home province',
       (r: Brackmoor) => ({ ...r, ashvale: r.hollowmeres }),
       'Neutral',
     ],

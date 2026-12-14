@@ -198,14 +198,18 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `🌿 ${GROW.name} — ${fact.heroName} grows the wild at ${fact.provinceName} for ${String(fact.cost)}g: it is ${fact.ground} now, for good.`;
     case 'only a Neutral realm makes a trade pact':
       return `${fact.heroName}: only the heroes of a ${PACT.alignment} realm make a ${PACT.name}.`;
-    case 'a trade pact buys only unclaimed land':
-      return `${fact.heroName}: ${fact.provinceName} is held by a realm — a ${PACT.name} buys only land no realm holds.`;
+    case 'a trade pact buys no land of his own realm':
+      return `${fact.heroName}: ${fact.provinceName} is your realm's already — a ${PACT.name} buys another's land.`;
+    case 'a trade pact buys no realm’s home province':
+      return `${fact.heroName}: ${fact.provinceName} is a realm's home province, and no ${PACT.name} can buy it.`;
+    case 'a trade pact buys no land its holder’s companies stand in':
+      return `${fact.heroName}: the companies of the realm that holds ${fact.provinceName} stand there, so no ${PACT.name} can buy it.`;
     case 'a trade pact buys only humanoid land':
       return `${fact.heroName}: the people of ${fact.provinceName} are not Human, Elven, Dwarven or Orcish, so no ${PACT.name} can buy it.`;
     case 'the treasury cannot pay for a trade pact':
       return `${fact.heroName}: the treasury cannot pay the ${String(fact.cost)}g a ${PACT.name} costs here.`;
     case 'a hero makes a trade pact':
-      return `⚖ ${PACT.name} — ${fact.heroName} buys ${fact.provinceName} for ${String(fact.cost)}g, with no battle, and it passes to his realm.${fact.guardName ? ` Its chieftain, ${fact.guardName}, wanders there.` : ''}${fact.bands > 0 ? ` ${String(fact.bands)} of its compan${fact.bands === 1 ? 'y is a mercenary band' : 'ies are mercenary bands'} there, for hire.` : ''}`;
+      return `⚖ ${PACT.name} — ${fact.heroName} buys ${fact.provinceName}${fact.sellerName ? ` from ${fact.sellerName}` : ''} for ${String(fact.cost)}g, with no battle, and it passes to ${fact.realmName}.${fact.sellerName && fact.sellersShare !== null ? ` ${fact.sellerName} is paid ${String(fact.sellersShare)}g.` : ''}${fact.guardName ? ` Its chieftain, ${fact.guardName}, wanders there.` : ''}${fact.bands > 0 ? ` ${String(fact.bands)} of its compan${fact.bands === 1 ? 'y is a mercenary band' : 'ies are mercenary bands'} there, for hire.` : ''}`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

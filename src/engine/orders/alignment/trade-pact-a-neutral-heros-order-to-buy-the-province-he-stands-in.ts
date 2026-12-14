@@ -1,9 +1,11 @@
-// Trade Pact (B-09l items 2-3, R-398): a Neutral realm's hero's order, any hero's, the king's too: he buys the province
-// he stands in, with no battle, for its price, paid at once from his realm's treasury. Who may give it (the creed alone)
-// is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the checks are the shared
-// ones on plain values (whyAHeroMayNotMakeATradePact): no realm holds it, its people are humanoid, the treasury holds
-// the row's gold for each point of its tax. The province is his realm's as a capture makes it (setProvinceOwner: its
-// Terror lifted). Its chieftain (the neutral guard) becomes a wandering hero there, and his companies (or the province's
+// Trade Pact (B-09l items 2-3, R-395..R-398): a Neutral realm's hero's order, any hero's, the king's too: he buys the
+// province he stands in, with no battle, for its price, paid at once from his realm's treasury. Who may give it (the
+// creed alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the checks
+// are the shared ones on plain values (whyAHeroMayNotMakeATradePact): not his realm's, its people humanoid, no realm's
+// home province (R-397), none of its holder's companies there, the treasury holds the row's gold for each point of its
+// tax (more for land a realm holds). Any realm's land, an ally's too; no war starts and no alliance breaks (R-395). The
+// holder gets its share of the price, rounded down; the League pays it all (R-396). The province is his realm's as a
+// capture makes it (setProvinceOwner: its Terror lifted, its holiness broken, the holder told). Its chieftain (the neutral guard) becomes a wandering hero there, and his companies (or the province's
 // leaderless ones) mercenary bands there, of their own quality, for any realm to hire; a skeletal company never becomes
 // one (R-215). No limit but gold and his one order a phase (R-398). It draws no die and wins no merit.
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
@@ -19,6 +21,7 @@ import { servesARealm } from '../spells/what-an-action-spell-of-the-cast-spell-o
 import { demoteGuardToWanderer } from '../../heroes/fame-and-consecration.ts';
 import { setProvinceOwner } from '../../realms/relations-and-captures.ts';
 import { newMercId } from '../../turn/mercenary-ids-and-battle-records.ts';
+import { homeProvinceIdFor } from '../../grand-design.ts';
 import type { Army, Character, Province, Realm } from '../../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../../turn/context.ts';
 import type { TheFactOfTheRealmWorksOrdersLine } from '../the-facts-the-realm-works-orders-lines-record.ts';
@@ -55,17 +58,34 @@ export function resolveTradePactOrder(
   theProvinceIsHanded(prov);
   const theAnswer = whyAHeroMayNotMakeATradePact({
     theOwner: prov.owner,
+    hisRealm: c.player,
     itIsSea: prov.terrain === 'sea',
     theRace: prov.race,
-    theTax: Number(prov.tax) || 0,
+    theTax: prov.tax || 0,
+    isItAHomeProvince: () => G.players.some((_, pi) => homeProvinceIdFor(G, pi) === prov.id),
+    doTheHoldersCompaniesStandThere: () =>
+      prov.garrisonArmies.length > 0 ||
+      G.characters.some((h) => h.alive && h.player === prov.owner && h.location === prov.id && h.armies.length > 0),
     theTreasury: () => player.gold || 0,
   });
-  if (theAnswer.refused === 'it is held') {
-    tell({ kind: 'a trade pact buys only unclaimed land', heroName: c.name, provinceName: prov.name });
+  if (theAnswer.refused === 'it is his own realm’s') {
+    tell({ kind: 'a trade pact buys no land of his own realm', heroName: c.name, provinceName: prov.name });
     return;
   }
   if (theAnswer.refused === 'its people are not humanoid') {
     tell({ kind: 'a trade pact buys only humanoid land', heroName: c.name, provinceName: prov.name });
+    return;
+  }
+  if (theAnswer.refused === 'it is a home province') {
+    tell({ kind: 'a trade pact buys no realm’s home province', heroName: c.name, provinceName: prov.name });
+    return;
+  }
+  if (theAnswer.refused === 'its holder’s companies stand there') {
+    tell({
+      kind: 'a trade pact buys no land its holder’s companies stand in',
+      heroName: c.name,
+      provinceName: prov.name,
+    });
     return;
   }
   if (theAnswer.refused === 'the treasury cannot pay') {
@@ -73,10 +93,17 @@ export function resolveTradePactOrder(
     return;
   }
   player.gold -= theAnswer.thePrice;
+  // the realm that held it gets its share, and the province leaves its list (R-396)
+  const theSeller = prov.owner;
+  const theSellersRealm = theSeller === null ? null : (G.players[theSeller] ?? null);
+  if (theSellersRealm) {
+    theSellersRealm.gold = (theSellersRealm.gold || 0) + theAnswer.theHoldersShare;
+    theSellersRealm.provinces = theSellersRealm.provinces.filter((id) => id !== prov.id);
+  }
   // its chieftain wanders there, and his companies (or the province's leaderless ones) are bands there
   const theGuard = G.characters.find((h) => h.alive && h._isNeutralGuard === true && h.location === prov.id) ?? null;
   const theCompanies: readonly Army[] = theGuard
-    ? (theGuard.armies ?? [])
+    ? theGuard.armies
     : prov._leaderlessDefenders === true
       ? prov.neutralDefenders
       : [];
@@ -109,13 +136,21 @@ export function resolveTradePactOrder(
     fact: {
       kind: 'a hero makes a trade pact',
       realm: c.player,
+      realmName: player.name,
       heroName: c.name,
       provinceName: prov.name,
       cost: theAnswer.thePrice,
       guardName: theGuard ? theGuard.name.replace(/\s*\(wandering\)/i, '') : null,
       bands: theBands,
+      seller: theSellersRealm ? theSeller : null,
+      sellerName: theSellersRealm ? theSellersRealm.name : null,
+      sellersShare: theSellersRealm ? theAnswer.theHoldersShare : null,
     },
-    audience: { actor: c.player, realms: [c.player], seen: 'there' },
+    audience: {
+      actor: c.player,
+      realms: theSellersRealm && theSeller !== null ? [c.player, theSeller] : [c.player],
+      seen: 'there',
+    },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: prov.id,

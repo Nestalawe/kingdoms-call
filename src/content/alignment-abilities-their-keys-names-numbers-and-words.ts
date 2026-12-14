@@ -1455,6 +1455,22 @@ export const ALIGNMENT_ABILITIES = {
         inTheReportsSummary: 'for {N}g for each point of its tax',
         inTheJoinForm: '{N}g a point of tax',
       },
+      thePriceOfAPointOfTaxOfHeldLand: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'or {N}g a point if another realm holds it',
+        inTheRulebooksOrdersTable: '{N}g if another realm holds it',
+        inTheIntrosTable: '{N}g if another realm holds it',
+        inTheReportsSummary: 'or {N}g a point if another realm holds it',
+        inTheJoinForm: '{N}g if another realm holds it',
+      },
+      theShareTheHolderGets: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'that realm gets {N} the price',
+        inTheReportsSummary: 'that realm gets {N} the price',
+        inTheJoinForm: 'its holder gets {N}',
+      },
     },
   },
   'perform-rite': {

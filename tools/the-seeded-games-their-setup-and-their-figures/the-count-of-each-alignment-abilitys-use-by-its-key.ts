@@ -1036,8 +1036,10 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     takesEffectIn: [{ kind: 'a hero makes a trade pact' }],
     isRefusedIn: [
       'only a Neutral realm makes a trade pact',
-      'a trade pact buys only unclaimed land',
+      'a trade pact buys no land of his own realm',
       'a trade pact buys only humanoid land',
+      'a trade pact buys no realm’s home province',
+      'a trade pact buys no land its holder’s companies stand in',
       'the treasury cannot pay for a trade pact',
     ],
   },

@@ -2441,6 +2441,8 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         tax: p.tax,
         // the realm that holds it, as the map shows it (Trade Pact's forecast, B-09l; Grow the Wild's reads it too)
         owner: p.owner,
+        // a realm's home province, whoever holds it: no Trade Pact buys it (B-09l, R-397)
+        ...(p.isAFoundingCapital ? { isAFoundingCapital: true } : {}),
         isOwned,
         isVisited,
         isAdjacent,

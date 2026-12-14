@@ -176,7 +176,12 @@ import {
   THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
+import {
+  botRelationRaw,
+  botTheCompaniesGarrisonedAsItsViewListsThem,
+  botTurnCache,
+  whetherTheProvinceIsItsOwnAsItsViewShows,
+} from './intel.ts';
 import { botAtWar, botHasMetPlayers, botHomeId } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
@@ -757,10 +762,11 @@ function theGrowingABotsHeroGives(
   };
 }
 
-/** TRADE PACT (B-09l item 2, R-398): the order a bot's hero gives, or none: he buys the province he stands in when his
- *  realm's view shows the turn's checks pass there (no realm holds it as the bots believe, its people humanoid, the
- *  treasury beyond the wages), and no other hero of the realm buys it this turn. A bot's own simple judgement (R-329's
- *  spirit): land for gold, with no battle, is always worth it when the wages are met. */
+/** TRADE PACT (B-09l items 2-3, R-395..R-398): the order a bot's hero gives, or none: he buys the province he stands in
+ *  when his realm's view shows the turn's checks pass there (not his realm's, its people humanoid, no realm's home
+ *  province, no garrison of its holder in sight and no hero of its holder there, the treasury beyond the wages), and
+ *  no other hero of the realm buys it this turn. A bot's own simple judgement (R-329's spirit): land for gold, with no
+ *  battle, is always worth it when the wages are met; but it buys no ally's land, to keep the alliance sweet. */
 function theTradePactABotsHeroMakes(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
@@ -770,11 +776,19 @@ function theTradePactABotsHeroMakes(
   const theClaimed = (sig.bought ??= []);
   const v = input.view().provinces[P.id];
   if (!v || theClaimed.includes(P.id)) return null;
+  const pi = input.seat;
+  const theOwner = whetherTheProvinceIsItsOwnAsItsViewShows(input, P) ? pi : (botBelievedOwner(input, P) ?? null);
+  if (theOwner !== null && botRelationRaw(input, pi, theOwner) === THE_STATES_TWO_REALMS_STAND_IN.allied) return null;
   const theAnswer = whyAHeroMayNotMakeATradePact({
-    theOwner: botBelievedOwner(input, P) ?? null,
+    theOwner,
+    hisRealm: pi,
     itIsSea: theLandOf(input, P) === 'sea',
     theRace: typeof v.race === 'string' ? v.race : null,
     theTax: Number(v.tax) || 0,
+    isItAHomeProvince: () => !!v.isAFoundingCapital,
+    doTheHoldersCompaniesStandThere: () =>
+      botTheCompaniesGarrisonedAsItsViewListsThem(input, P) > 0 ||
+      input.heroes().some((h) => h.alive && h.player === theOwner && h.location === P.id),
     theTreasury: () => L.budget - L.upkeep,
   });
   if (theAnswer.refused !== null) return null;
@@ -1100,8 +1114,8 @@ export function botSignaturePre(
     return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
-    // TRADE PACT (B-09l item 2): any hero buys the unclaimed humanoid province he stands in, when the treasury pays
-    // its price beyond the wages
+    // TRADE PACT (B-09l items 2-3): any hero buys the humanoid province he stands in, unclaimed or another realm's not
+    // his ally's, when the treasury pays its price beyond the wages
     const thePact = theTradePactABotsHeroMakes(input, P, L);
     if (thePact !== null) return thePact;
     // BROKER first, then EMBARGO (B-09k item 9): the king, once a turn each, on what the Broker leaves him

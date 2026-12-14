@@ -317,7 +317,11 @@ test("the rows' numbers are the ones the books state today", () => {
     'Blight the Land': { thePrice: 3, theTaxOfBlightedLand: 1 },
     'Hidden Paths': {},
     'Grow the Wild': { thePrice: 5, theLeastDruid: 3 },
-    'Trade Pact': { thePriceOfAPointOfTaxOfUnclaimedLand: 2 },
+    'Trade Pact': {
+      thePriceOfAPointOfTaxOfUnclaimedLand: 2,
+      thePriceOfAPointOfTaxOfHeldLand: 3,
+      theShareTheHolderGets: 0.5,
+    },
     'Call the Mist': {},
   });
 });

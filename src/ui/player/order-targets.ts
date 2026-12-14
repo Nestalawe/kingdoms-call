@@ -163,6 +163,8 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly race?: string | null | undefined;
   readonly tax?: number | null | undefined;
   readonly owner?: number | null | undefined;
+  /** Whether it is a realm's home province, whoever holds it (Trade Pact, R-397). */
+  readonly isAFoundingCapital?: boolean | undefined;
   /** The realm holds it. */
   readonly isOwned?: unknown;
   readonly canRecruit?: unknown;
@@ -1097,9 +1099,13 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theAnswer = pdT
         ? whyAHeroMayNotMakeATradePact({
             theOwner: pdT.owner ?? null,
+            hisRealm: report.playerIndex ?? -1,
             itIsSea: pdT.terrain === 'sea',
             theRace: pdT.race,
             theTax: Number(pdT.tax) || 0,
+            isItAHomeProvince: () => !!pdT.isAFoundingCapital,
+            // the form can't see every company there: the turn checks it, and the words below say so
+            doTheHoldersCompaniesStandThere: () => false,
             theTreasury: () => report.kingdom?.gold ?? Infinity,
           })
         : null;
@@ -1107,16 +1113,20 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theForecast =
         theAnswer === null
           ? '⚠ Province unknown this phase.'
-          : theAnswer.refused === 'it is held'
-            ? `⚠ A realm holds ${theName} — a ${theOrder.name} buys only land no realm holds.`
+          : theAnswer.refused === 'it is his own realm’s'
+            ? `⚠ ${theName} is yours already.`
             : theAnswer.refused === 'its people are not humanoid'
               ? `⚠ The people of ${theName} are not Human, Elven, Dwarven or Orcish.`
-              : theAnswer.refused === 'the treasury cannot pay'
-                ? `⚠ The treasury cannot pay ${String(theAnswer.thePrice)}g.`
-                : `${theName} becomes yours for ${String(theAnswer.thePrice)}g, with no battle.`;
+              : theAnswer.refused === 'it is a home province'
+                ? `⚠ ${theName} is a realm's home province.`
+                : theAnswer.refused === 'its holder’s companies stand there'
+                  ? `⚠ The companies of the realm that holds ${theName} stand there.`
+                  : theAnswer.refused === 'the treasury cannot pay'
+                    ? `⚠ The treasury cannot pay ${String(theAnswer.thePrice)}g.`
+                    : `${theName} becomes yours for ${String(theAnswer.thePrice)}g, with no battle${theAnswer.theHoldersShare > 0 ? ` (its holder gets ${String(theAnswer.theHoldersShare)}g), unless that realm's companies stand there` : ''}.`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="The province ${c.name} stands in" readonly>
         <div style="font-size:.68rem;color:var(--forest);margin-top:2px">${theForecast}</div>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if no realm holds it and its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax. No battle: its chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax, or ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfHeldLand.value)}g if another realm holds it (that realm gets half, and none of its companies may stand there; never a realm's home province; an ally's too, and no war starts). No battle: a chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;
     }
 
     // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
