@@ -74,6 +74,7 @@ import {
   theProvincesInSightNow,
   theSightContextOfARealm,
 } from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
+import { theProvincesTheAncestorsWatch } from './the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts';
 import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
 import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
@@ -559,9 +560,12 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     });
   });
   const ownCharLocs = new Set<number>(characters.filter((c) => c.alive && c.player === realm).map((c) => c.location));
+  // and the provinces its ancestors watch (B-09j, R-384: a Pagan realm's, where each hero who served it lies, and
+  // beside), which it sees as if a hero of its own stood in each: its map, its intelligence and the bots' sight
+  const heroesOrAncestorsThere = new Set<number>([...ownCharLocs, ...theProvincesTheAncestorsWatch(state, realm)]);
   const spiedThisTurn = new Set<number>(player._spiedProvincesThisTurn ?? []);
   // the sight rule's three sources, as the report reads them (the sight rule's, src/engine/sight/)
-  const sightSources = { owned: ownedProvIds, heroesThere: ownCharLocs, spied: spiedThisTurn };
+  const sightSources = { owned: ownedProvIds, heroesThere: heroesOrAncestorsThere, spied: spiedThisTurn };
   const mem = player._provMemory ?? {};
   // its watch-fires (B-09c1, R-274), for a realm whose creed reads them: the provinces they reach, by its memory
   const itReadsTheWatchFires = doesARealmOfTheAlignmentReadThePart('the-watch-fires', player.alignment);
@@ -578,7 +582,10 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       ally,
       sources: {
         owned: itsLand,
-        heroesThere: new Set<number>(characters.filter((c) => c.alive && c.player === ally).map((c) => c.location)),
+        heroesThere: new Set<number>([
+          ...characters.filter((c) => c.alive && c.player === ally).map((c) => c.location),
+          ...theProvincesTheAncestorsWatch(state, ally),
+        ]),
         spied: new Set<number>(theAlly?._spiedProvincesThisTurn ?? []),
       },
       withinTheWatchFires: doesARealmOfTheAlignmentReadThePart('the-watch-fires', theAlly?.alignment)
@@ -634,7 +641,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const hiringSight: SightContext = { ownedProvIds, ownCharLocs, spiedThisTurn };
   const provinceIntelligenceSight: SightContext = {
     ownedProvIds: new Set(),
-    ownCharLocs,
+    ownCharLocs: heroesOrAncestorsThere,
     spiedThisTurn: spiedByItsLines,
   };
 
@@ -888,7 +895,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const q = asSaved(p);
     const owned = ownedProvIds.has(p.id);
     const visited = visitedProvIds.has(p.id);
-    const heroThere = ownCharLocs.has(p.id);
+    const heroThere = heroesOrAncestorsThere.has(p.id);
     const spied = spiedThisTurn.has(p.id);
     const nextToSpied = nearSpied.has(p.id);
     const nextToOwned = ownedAdjacentIds.has(p.id);
@@ -1119,7 +1126,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     sight: {
       owned: ownedProvIds,
       visited: visitedProvIds,
-      heroThere: ownCharLocs,
+      heroThere: heroesOrAncestorsThere,
       spied: spiedThisTurn,
       nextToSpied: nearSpied,
     },

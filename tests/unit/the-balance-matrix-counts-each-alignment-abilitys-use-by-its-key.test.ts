@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 96 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 97 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 95 of the 96 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(96);
+  test('none is not countable yet and one is a stand-in: 96 of the 97 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(97);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -542,6 +542,11 @@ describe('each kind of rule', () => {
       theUsesOf('a-good-realm-and-its-ally-share-their-sight-of-a-common-enemy', aTurn({})),
       'no alliance',
     ).toEqual({});
+  });
+  test("the state (R-384): each grave of a hero who served the realm when he died, as the turn ends (its ancestors' watch)", () => {
+    const graves = { heroGraveyard: [{ player: 5 }, { player: 5 }, { player: 1 }, { player: null }] };
+    expect(theUsesOf('the-ancestors-watch', aTurn({ after: { ...WORLD, ...graves } }))).toEqual({ 5: 2 });
+    expect(theUsesOf('the-ancestors-watch', aTurn({})), 'no graves').toEqual({});
   });
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });

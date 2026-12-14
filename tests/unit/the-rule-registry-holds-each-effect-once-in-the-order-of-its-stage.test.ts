@@ -817,6 +817,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'the-rite-of-supplanting',
   // B-09j item 9 (R-380, R-381): the Rite of the Ley, read by Perform Rite, the report and the bots on plain values
   'the-rite-of-the-ley',
+  // B-09j item 11 (R-384): the ancestors' watch, read by the realm's view on plain values
+  'the-ancestors-watch',
   // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
   // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values

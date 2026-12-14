@@ -296,6 +296,8 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // the Rite of the Ley (B-09j item 9, R-380, R-381): asked on plain values by Perform Rite, the report and the bots, at
   // no stage
   'the-rite-of-the-ley': {},
+  // the ancestors' watch (B-09j item 11): the realm's view asks it of the world (src/engine/sight/), at no stage
+  'the-ancestors-watch': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage

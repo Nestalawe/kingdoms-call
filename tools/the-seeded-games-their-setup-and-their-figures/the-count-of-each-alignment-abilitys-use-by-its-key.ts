@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 90 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 91 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -56,6 +56,8 @@ interface AHero {
 export interface TheWorldAsTheCountReadsIt {
   readonly players: readonly { readonly alignment?: string; readonly _encountered?: readonly number[] }[];
   readonly characters?: readonly AHero[];
+  /** The graves of the fallen heroes, each with the realm he served when he died (B-09j: the ancestors' watch). */
+  readonly heroGraveyard?: readonly { readonly player?: number | null }[];
   readonly relations?: Readonly<Record<string, string>>;
   readonly world?: {
     /** By id (a province's place in the list is its id). */
@@ -517,6 +519,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-rite-of-the-ley': {
     by: "a line's kind",
     lines: [{ kind: 'a hero steps along the ley', realm: 'its actor' }],
+  },
+  // B-09j item 11, R-384: each grave of a hero who served the realm when he died, at the turn's end (its watch)
+  'the-ancestors-watch': {
+    by: 'the state',
+    uses: (turn, realm) => (turn.after.heroGraveyard ?? []).filter((g) => g.player === realm).length,
   },
   // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {

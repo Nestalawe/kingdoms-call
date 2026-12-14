@@ -594,6 +594,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'the-rite-of-awakening': { thePrice: 5, theGoldAWokenSitePays: 3 },
     'the-rite-of-supplanting': { thePrice: 5 },
     'the-rite-of-the-ley': {},
+    'the-ancestors-watch': {},
     'favour-of-the-old-gods': { theShareAPointOfFavourAdds: 10 },
     'ground-of-the-old-gods': { theLeastFactorDefendingItsRitualSite: 1.5 },
     'the-standing-dead': {},
