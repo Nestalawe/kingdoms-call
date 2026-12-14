@@ -10,6 +10,7 @@
 import {
   ALIGNMENT_ABILITIES,
   type AVow,
+  THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS,
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
   type AnAlignmentAbility,
@@ -35,7 +36,6 @@ import {
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
-  A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH,
   A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE,
   A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
@@ -72,7 +72,6 @@ import type {
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
   AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
-  AResearchARealmsAlignmentMayHelp,
   AFoeAsARealmsAlignmentWeighsIt,
   ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
   AQuarryAsARealmsAlignmentWeighsHim,
@@ -360,9 +359,6 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE['the-neutral-mercenary-discount'],
     },
   },
-  'neutral-scholars': {
-    orderOutcome: { "a realm's alignment adds to research": A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH['neutral-scholars'] },
-  },
   'divine-grace': {
     turnStart: {
       "a realm's alignment raises its fallen on holy ground":
@@ -608,7 +604,6 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   },
   orderOutcome: {
     "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
-    "a realm's alignment adds to research": ['neutral-scholars'],
     "a realm's alignment musters a recruit at a grade": ['blessed-levies'],
     "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
@@ -693,12 +688,19 @@ export const theAlignmentASideFightsUnder = (theAlignment: string | null | undef
   theAlignmentARealmReadsAs(theAlignment);
 
 /** The runner of "strength: a realm's alignment gives a side its chance of zeal" (both battles, before the realm's
- *  fanaticism discoveries add theirs): the chance of the ability the side's alignment holds, or 0.1 for an alignment
- *  none holds, as the old table's `?? 0.1` gave. */
+ *  fanaticism discoveries add theirs): the chance of the ability the side's alignment holds, or, for an alignment none
+ *  holds, the chance of the one a realm of none reads as (B-09k: the old table's `?? 0.1` repeated Neutral's figure). */
 export function theChanceOfZealARealmsAlignmentGivesASide(theAlignment: string | null | undefined): number {
   const theStage = "a realm's alignment gives a side its chance of zeal";
-  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentASideFightsUnder(theAlignment), STRENGTH[theStage]);
-  return (slug === undefined ? undefined : ENTRIES[slug].strength?.[theStage]?.()) ?? 0.1;
+  const theChanceOf = (anAlignment: string): number | undefined => {
+    const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(anAlignment, STRENGTH[theStage]);
+    return slug === undefined ? undefined : ENTRIES[slug].strength?.[theStage]?.();
+  };
+  return (
+    theChanceOf(theAlignmentASideFightsUnder(theAlignment)) ??
+    theChanceOf(theAlignmentASideFightsUnder(THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS)) ??
+    0
+  );
 }
 
 /** A side's whole chance of zeal (both battles, before each side's roll): its creed's, and the share its realm's
@@ -936,20 +938,6 @@ export function theGradeARealmsAlignmentMustersARecruitAt(
     if (theGrade !== null) return theGrade;
   }
   return null;
-}
-
-/** The runner of "orderOutcome: a realm's alignment adds to research" (resolveResearchOrder, and the report's odds,
- *  after the Sage level's own points): the points of the abilities the scholar's realm's alignment holds, added (0
- *  for none). */
-export function whatARealmsAlignmentAddsToResearch(
-  theAlignment: string | null | undefined,
-  facts: AResearchARealmsAlignmentMayHelp,
-): number {
-  const theStage = "a realm's alignment adds to research";
-  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
-    (thePoints, slug) => thePoints + (ENTRIES[slug].orderOutcome?.[theStage]?.(facts) ?? 0),
-    0,
-  );
 }
 
 /** The runner of "orderValidity: who may give an alignment order" (each alignment order's resolver, in

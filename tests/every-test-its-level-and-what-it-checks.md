@@ -602,6 +602,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/the-ancestors-watch-a-pagan-realm-sees-where-each-of-its-fallen-heroes-lies-and-beside.test.ts` (unit): B-09j 11, R-384: a Pagan realm sees where each hero who served it lies, and beside, king too; not two off, once he is raised or the realm falls, for another creed or realm's hero.
 - `tests/unit/every-fallen-pagan-king-keeps-his-watch-though-only-the-last-can-be-raised.test.ts` (unit): B-09j item 17, R-384: a king beyond recall (a later king fell) is still watched; only the last fallen king may be raised.
 - `tests/unit/a-hero-serving-a-pagan-realm-counts-his-explorer-one-level-higher.test.ts` (unit): B-09j 12, R-385: a Pagan realm's hero with Explorer 1+ counts it one higher (effStat, the share an Explore maps, the report's breakdown), never past 5; not a Good realm's, nor his trained level.
+- `tests/unit/a-neutral-realm-has-no-zeal-of-its-own.test.ts` (unit): B-09k item 1, R-262: a Neutral realm's zeal row is 0, the runner the battles ask gives the Neutral creed 0, and a realm of none and a creed no row holds read the Neutral row's chance
 
 ## Access layer (level db, `npm run test:db`)
 

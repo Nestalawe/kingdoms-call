@@ -1857,12 +1857,6 @@ export interface TheIncomeARealmsAlignmentAddsTo {
   readonly theIncome: number | null | undefined;
 }
 
-/** A Research as its scholar's realm's alignment weighs it (resolveResearchOrder, the report's odds: plan P1-19av1). */
-export interface AResearchARealmsAlignmentMayHelp {
-  /** His Sage level, as the order (or the report) reads it. */
-  readonly theSageLevel: number;
-}
-
 /** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy and a crusade). */
 export interface AFoeAsARealmsAlignmentWeighsIt {
   /** The alignment of the foe's realm, or null for a foe of no realm (a neutral guard: R-290). */
@@ -2876,9 +2870,6 @@ export interface TheStagesOfEachHookPoint {
      *  (resolveRecruitArmiesOrder, and the report's price, before the discoveries': the alignment abilities' registry,
      *  plan P1-19av1). */
     readonly "a realm's alignment cuts a mercenary band's price": () => number;
-    /** The points an ability of a scholar's realm's alignment adds to his chance of a discovery; the runner adds them
-     *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
-    readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
     /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
      *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
      *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */

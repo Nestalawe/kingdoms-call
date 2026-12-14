@@ -13,7 +13,7 @@
 // (`playTurn`, from plain realms: `stageCase`): each case of `lib/research-and-practice-order-cases.ts`, in game terms,
 // never what the dice gave (a case reads the chance a roll was made at, or checks that what the roll decided holds
 // together with the line that tells it; a realm that knows every Heroic and Special discovery makes no unlooked-for
-// find). Research: refused without Sage; five in a hundred a level, no more past Sage 5; doubled for a Neutral realm;
+// find). Research: refused without Sage; five in a hundred a level, no more past Sage 5; no Neutral double (B-09k);
 // Open Archives and Lich Lore (own creed's field only); a hidden field can't be named; a spent field turns to another
 // before the roll, and with every field spent (the hidden ones are no field to turn to) there is nothing to research;
 // two discoveries to choose between, keyed by the phase, or the last one outright; Perseverance, ×1.2 a failure, reset

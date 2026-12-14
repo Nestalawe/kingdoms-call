@@ -71,11 +71,8 @@ const TheWeightsOfAnAlignmentAbilitySchema = z.object({
   /** A realm whose dearest wandering hero asks the least wage any realm's dearest asks (the ladder's middle) wants
    *  this many heroes more at court. */
   theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants: z.number(),
-  /** A realm whose alignment adds to a Research's chance with each Sage level wants this many scholars more. */
-  theScholarsMoreARealmWhoseAlignmentAddsToResearchWants: z.number(),
-  /** Such a realm's scholar researches from this Sage level, and trains Sage below it, ... */
-  theSageLevelFromWhichSuchARealmsScholarResearches: z.number(),
-  /** ... and any other realm's from this one. */
+  /** A realm's scholar researches from this Sage level, and trains Sage below it (every realm's since B-09k, when the
+   *  Neutral scholars, who researched from a lower one, went). */
   theSageLevelFromWhichAnyOtherRealmsScholarResearches: z.number(),
 });
 

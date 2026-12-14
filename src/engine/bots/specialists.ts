@@ -47,7 +47,6 @@ import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import {
   BOT_NAVAL_TYPES,
   BOT_SLAYER_FIGHTERS_ONLY,
@@ -328,11 +327,7 @@ export function botSpecialistRoles(
         : 0,
     scholar:
       (land >= theCourt.theProvincesFromWhichTheCourtWantsASecondScholar ? theCourt.theScholarsALargerCourtWants : 1) +
-      (doesARealmOfThisAlignmentAddToResearch(p?.alignment)
-        ? theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', p?.alignment)
-            .theScholarsMoreARealmWhoseAlignmentAddsToResearchWants
-        : 0) +
-      aChasedTitleWantsMore('scholar'), // Neutral scholars find twice as much   // 2026-09-26 (Toby item 4): a second scholar only in a larger realm — gold and armies come first (12 in the first cut cost a third of the discoveries)
+      aChasedTitleWantsMore('scholar'), // 2026-09-26 (Toby item 4): a second scholar only in a larger realm — gold and armies come first (12 in the first cut cost a third of the discoveries)
     spy:
       (met || turn >= theCourt.theTurnFromWhichTheCourtWantsASpyWithNoRealmMet
         ? war
@@ -534,24 +529,13 @@ export function botTrainOrders(
   while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...pr });
   return out.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON);
 }
-/** Whether a realm of this alignment adds to a Research's chance with each Sage level: the rule (its alignment's
- *  research, asked of a Sage 1 scholar) gives more than nothing (the Neutral scholars' row; P1-19bb8). The alignment as
- *  the realm holds it: a realm of none's empty one adds nothing. */
-function doesARealmOfThisAlignmentAddToResearch(alignment: string | null | undefined): boolean {
-  return THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['neutral-scholars'].theRunner(alignment, { theSageLevel: 1 }) > 0;
-}
 /** The Sage level from which a realm's scholar researches, and below which he trains Sage: the bots' choice, by their
- *  weights (P1-19bb8), the lower for a realm whose alignment adds to a Research with each Sage level. */
+ *  weights (P1-19bb8; the same for every realm since B-09k, when the Neutral scholars, who added to a Research, went). */
 function theSageLevelFromWhichTheRealmsScholarResearches(input: TheInputAComputerRealmPlansFrom): number {
-  const theWeights = theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(
-    'alignmentAbility',
-    input.realm()?.alignment,
-  );
-  return doesARealmOfThisAlignmentAddToResearch(input.realm()?.alignment)
-    ? theWeights.theSageLevelFromWhichSuchARealmsScholarResearches
-    : theWeights.theSageLevelFromWhichAnyOtherRealmsScholarResearches;
+  return theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', input.realm()?.alignment)
+    .theSageLevelFromWhichAnyOtherRealmsScholarResearches;
 }
-// SCHOLAR — Research at Sage 2+ (Neutral: 1+; every Sage level is 5%, 10% for Neutral), else train Sage.
+// SCHOLAR — Research at Sage 2+ (every Sage level is 5%), else train Sage.
 export function botScholarOrders(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,

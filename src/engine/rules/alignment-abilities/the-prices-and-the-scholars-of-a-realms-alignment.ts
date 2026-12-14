@@ -1,12 +1,11 @@
 // The prices and the scholars of a realm's alignment (plan P1-19's alignment abilities family, row P1-19av1): the
-// abilities that cut a mercenary band's price ("orderOutcome: a realm's alignment cuts a mercenary band's price") and
-// add to a Research's chance ("orderOutcome: a realm's alignment adds to research"; the Divine blessing of a Bless
-// went in B-09d), and that muster a recruit at a grade ("orderOutcome: a realm's alignment musters a recruit at a
+// abilities that cut a mercenary band's price ("orderOutcome: a realm's alignment cuts a mercenary band's price"), and
+// that muster a recruit at a grade ("orderOutcome: a realm's alignment musters a recruit at a
 // grade": Blessed levies, B-09d). Each is handed the facts of its stage and reads its numbers
 // from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die. (The Druids'
 // Creature need is read in src/engine/rules-on-plain-values/, which the player portal shares; Evil's Monsters' went in
-// B-09f.)
+// B-09f; the Neutral scholars, who added to a Research's chance, in B-09k, and the Divine blessing of a Bless in B-09d.)
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
@@ -23,13 +22,6 @@ export const A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE = {
 } satisfies Partial<
   Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment cuts a mercenary band's price"]>
 >;
-
-/** "orderOutcome: a realm's alignment adds to research": the Neutral scholars, the Sage level times its row's points
- *  (`sageLevel * 5`, as before). */
-export const A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH = {
-  'neutral-scholars': (facts) =>
-    facts.theSageLevel * ALIGNMENT_ABILITIES['neutral-scholars'].theNumbers.thePointsASageLevelAdds.value,
-} satisfies Partial<Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment adds to research"]>>;
 
 /** "orderOutcome: a realm's alignment musters a recruit at a grade": Blessed levies (B-09d), its row's grade for a
  *  company of the realm's own peoples (the discoveries' "humanoid") recruited on the realm's consecrated ground. */

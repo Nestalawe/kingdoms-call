@@ -293,17 +293,14 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Druidic — zeal {N}' },
     },
   },
+  // a Neutral realm's zeal is 0 (B-09k item 1): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // share (War Chants, for an Orcish Neutral realm attacking) is then the whole chance (R-262). A realm of no creed, and
+  // a creed no row holds, read this row (the runner's default)
   'zeal-of-a-neutral-realm': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 10,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Neutral {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Neutral — zeal {N}' },
     },
   },
   // a Pagan realm's zeal is 0 (B-09j item 1): the books write it in the creed's heading ("zeal 0%"); its discoveries'
@@ -1065,19 +1062,6 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as it is',
         inItsCreedsSection: 'mercenary bands cost {N}g less than the going rate',
         inTheReportsSummary: 'Mercenary bands cost {N}g less to hire than the going rate',
-      },
-    },
-  },
-  // a Neutral realm's scholars: each Sage level adds a further share to a Research's chance of a discovery, doubling
-  // the base rate (P1-19av1)
-  'neutral-scholars': {
-    howItIsUsed: 'always on',
-    alignment: 'Neutral',
-    theNumbers: {
-      thePointsASageLevelAdds: {
-        value: 5,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'each Sage level adds a further +{N} discovery chance',
       },
     },
   },

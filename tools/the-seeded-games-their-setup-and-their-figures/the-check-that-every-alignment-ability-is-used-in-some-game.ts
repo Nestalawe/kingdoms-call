@@ -37,6 +37,7 @@ export type AScenarioThatShowsARareAbility =
   | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts'
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
+  | 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts'
   | 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-supplants-another-pagan-realms-ritual-site'
@@ -112,6 +113,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-an-evil-realm': {
     why: 'shown by its scenario',
     scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts',
+  },
+  // R-262 (B-09k item 1): a Neutral realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's,
+  // when attacking) stirs it, and the bots seldom take one
+  'zeal-of-a-neutral-realm': {
+    why: 'shown by its scenario',
+    scenario: 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts',
   },
   // R-262, R-351 (B-09i): a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
   // stirs it, and the bots seldom take one

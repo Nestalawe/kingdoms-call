@@ -1791,14 +1791,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     case 'Research': {
       const sg = Math.min(5, effSkillP(c, 'sage'));
       const per = 5;
-      // a Neutral realm's scholars: their row's alignment and the points each Sage level adds (P1-19av1's row, as the
-      // turn's Research reads it)
-      const theScholars = ALIGNMENT_ABILITIES['neutral-scholars'];
-      const neutral =
-        report.kingdom?.alignment === theScholars.alignment
-          ? sg * theScholars.theNumbers.thePointsASageLevelAdds.value
-          : 0;
-      const chance = sg * per + neutral;
+      const chance = sg * per;
       // choose a FIELD of study. Categories with every discovery already made are greyed out.
       const cats = report.researchCategories ?? [];
       //no saved field → what a companion researches here this phase, else this
@@ -1815,7 +1808,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         }),
       ];
       return kcHtml`<select id="po-target-${c.id}-${ph}">${catOpts}</select>
-        <div style="font-size:.72rem;color:var(--forest)">📜 ${skillsUnseenP(c) ? `Rolls for a Sage discovery: 5% per Sage level${neutral ? ' (doubled for Neutral scholars)' : ''} — ${unseenSuffixP(c)}; without Sage training the search fails.` : kcHtml`Rolls for a Sage discovery: about <strong>${chance}%</strong> (Sage ${sg}${neutral ? ', Neutral scholars' : ''}).`}</div>
+        <div style="font-size:.72rem;color:var(--forest)">📜 ${skillsUnseenP(c) ? `Rolls for a Sage discovery: 5% per Sage level — ${unseenSuffixP(c)}; without Sage training the search fails.` : kcHtml`Rolls for a Sage discovery: about <strong>${chance}%</strong> (Sage ${sg}).`}</div>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Discoveries are permanent realm-wide upgrades. A successful roll turns up <strong>two</strong> discoveries in the field; in next turn's orders you keep one and the other is forgotten for good. Research trains Sage only when it makes a discovery — use Practice Skill to train it reliably. A scholar sometimes turns up a find from a field you never chose; when that happens it is the discovery you make this season <em>instead</em> of an ordinary one, not as well as it.</div>${orderChanceNote(c, 'Research', ph)}`;
     }
 

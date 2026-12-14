@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 98 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 97 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -697,16 +697,6 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-neutral-mercenary-discount': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
-  },
-  // each Research rolled, which the scholars' bonus raises (a Sage's roll, or the hidden field's find that stands in for it)
-  'neutral-scholars': {
-    by: 'an order that takes effect',
-    order: 'research',
-    takesEffectIn: [{ kind: "a Sage's discovery roll" }, { kind: 'an unlooked-for discovery in a hidden field' }],
-    isRefusedIn: [
-      'a hero without Sage learning cannot research',
-      'every field of discovery is spent and nothing is left to research',
-    ],
   },
   'divine-grace': {
     by: "a line's kind",

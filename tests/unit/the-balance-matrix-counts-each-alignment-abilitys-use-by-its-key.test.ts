@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 98 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 97 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 97 of the 98 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(98);
+  test('none is not countable yet and one is a stand-in: 96 of the 97 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(97);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -422,38 +422,6 @@ describe('each kind of rule', () => {
       theUsesOf('broker', aTurn({ lines: [hires('Wenna'), hires('Wenna'), hires('Corran'), hires('Corran')] })),
       'two heroes hired, each line twice',
     ).toEqual({ 3: 2 });
-  });
-  test("an order that takes effect: the scholars' Research, each roll and each find in a hidden field", () => {
-    const rolls = aLine({
-      kind: "a Sage's discovery roll",
-      fact: {
-        kind: "a Sage's discovery roll",
-        field: '',
-        chance: 20,
-        sageLevel: 2,
-        neutralBonus: 10,
-        earlierFailures: 0,
-        perseverance: 1,
-        roll: 55,
-      },
-      actor: 3,
-      targets: [3],
-    });
-    const finds = aLine({
-      kind: 'an unlooked-for discovery in a hidden field',
-      fact: {
-        kind: 'an unlooked-for discovery in a hidden field',
-        heroName: 'Quill',
-        discoveryName: 'Starlore',
-        discoveryCategory: 'Special',
-        discoveryDescription: '',
-      },
-      actor: 3,
-      targets: [3],
-    });
-    expect(theUsesOf('neutral-scholars', aTurn({ lines: [rolls, rolls, finds] })), 'two rolls and a find').toEqual({
-      3: 3,
-    });
   });
   test('a fact: the realm that declares war without warning, and the gold a tax line names', () => {
     const war = aLine({
@@ -853,7 +821,6 @@ const A_REALM_OF_EACH_ORDER = {
   'perform-rite': 5,
   'swear-a-vow': 4,
   'lend-the-kings-arm': 4,
-  'neutral-scholars': 3,
 } as const;
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
 const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
@@ -880,16 +847,6 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     otherName: 'Bertram',
     skill: 'tactical',
     level: 4,
-  },
-  'neutral-scholars': {
-    kind: "a Sage's discovery roll",
-    field: '',
-    chance: 20,
-    sageLevel: 2,
-    neutralBonus: 10,
-    earlierFailures: 0,
-    perseverance: 1,
-    roll: 55,
   },
 };
 const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
@@ -1046,11 +1003,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   [
     'lend-the-kings-arm',
     { kind: 'the king holds no level in the skill to lend', heroName: 'Aldwyn', skill: 'archery' },
-  ],
-  ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
-  [
-    'neutral-scholars',
-    { kind: 'every field of discovery is spent and nothing is left to research', heroName: 'Quill', field: 'Arcane' },
   ],
 ];
 const theLineOf = (key: AnOrdersKey, fact: LineFact) =>

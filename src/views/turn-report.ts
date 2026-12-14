@@ -122,7 +122,6 @@ import {
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
   theTaxOfAProvinceOnConsecratedGround,
   theWageOfACompanyOnItsRealmsOwnGround,
-  whatARealmsAlignmentAddsToResearch,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
 import {
   theCompanyWagesUnderTheHostLeader,
@@ -631,7 +630,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           ),
         }; // unscoped spy discoveries only (terrain/coastal ones depend on the target; the discoveries' registry's since
         // plan P1-19ad: "orderOutcome: a realm's discoveries add to a spy's chance", the rule the Spy order reads)
-        // RESEARCH — Sage level x 5%, doubled for Neutral realms, + Loreseeker.
+        // RESEARCH — Sage level x 5%, + Loreseeker.
         {
           const per = 5;
           out.research = {
@@ -639,7 +638,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             rawLevel: raw('sage'),
             chance:
               Number(eff('sage')) * per +
-              whatARealmsAlignmentAddsToResearch(pl.alignment, { theSageLevel: Number(eff('sage')) }) + // (P1-19av1)
               ((_minT['loreseeker'] ?? view.titles.lastTurnsMinorHoldersOfItsHeroes['loreseeker'])?.charId === c.id
                 ? per
                 : 0) +

@@ -31,10 +31,7 @@ import {
   whatARealmsDiscoveriesAddToPractice,
   whatARealmsDiscoveriesAddToResearch,
 } from '../rules/the-registry-of-discovery-effects.ts';
-import {
-  theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
-  whatARealmsAlignmentAddsToResearch,
-} from '../rules/the-registry-of-alignment-abilities.ts';
+import { theFactorARealmsAlignmentMultipliesARestsWholeHealBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { theCompanionsOfAHeroAsTheTurnStands } from '../realms/relations-and-captures.ts';
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import {
@@ -171,17 +168,11 @@ export function resolveResearchOrder(
       _rcat = _to;
     }
   }
-  // the realm's alignment's scholars (Neutral: double sage discovery chance, pragmatic scholars; the alignment
-  // abilities' registry's since plan P1-19av1)
-  const neutralSageBonus = whatARealmsAlignmentAddsToResearch(G.players[c.player]?.alignment, {
-    theSageLevel: sageLevel,
-  });
   const perLevel = 5;
   // The discovery-chance benefit CAPS at level 5 (via effStat); levels 6+ grant the Sage's
   // distinct mastery orders instead of a further per-level climb.
   const _discBase =
     sageLevel * perLevel +
-    neutralSageBonus +
     theLevelsAHerosTitlesAddToHisSageInResearch((theTitle) => charMinor(turnContext, c, theTitle)) * perLevel +
     whatARealmsDiscoveriesAddToResearch(G.players[c.player], {
       isTheFieldStudiedItsOwnCreed: () =>
@@ -267,7 +258,6 @@ export function resolveResearchOrder(
       field: _rcat,
       chance: discoveryChance,
       sageLevel,
-      neutralBonus: neutralSageBonus,
       earlierFailures: _rStreak,
       perseverance: _rPersevere,
       roll: dRoll,

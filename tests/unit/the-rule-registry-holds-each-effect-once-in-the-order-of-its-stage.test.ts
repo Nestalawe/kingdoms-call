@@ -35,16 +35,16 @@
 // Since P1-19at2 its runner of "turnEnd: a realm's consecrated ground raises a province's tax" gives a province's tax
 // ×1.5, rounded to the nearest gold, as Early Winter and the report wrote it, whatever realm holds the ground (it is
 // handed no alignment: the consecration list gates it). Since P1-19au1 its runners of the battles' zeal and fervour give
-// what both battles wrote before: each creed's chance of zeal as the old table (0.1 for an alignment none holds; Good's 0 since B-09b and Divine's since B-09d, R-262;
+// what both battles wrote before: each creed's chance of zeal as the old table (Neutral's for an alignment none holds, 0.1 before B-09k; Good's 0 since B-09b and Divine's since B-09d, R-262;
 // the doubling on consecrated ground went in B-09d), and zeal's ×1.3; the dead fear nothing's ×1.5 on a skeletal company
 // (B-09g, R-325); savage fury's ×1.5 attacking and ×1.25 defending its own whole-force factor (B-09f).
 // Since P1-19au2 its runners of the other battle factors give what the engine wrote before (consecrated
 // ground's 0.85 to an Undead or Evil attacker went in B-09d): Shield of the Realm's 1.5 (Righteous Defence's 1.1 before B-09b), Home of the Wild's 1.5 to a
 // Druidic realm's whole force in forest or jungle (B-09i, R-352; the Reign of Fear went in B-09f, the Deathless
 // March in B-09g), each to its creed alone (the Banner's 15 points went in B-09b). Since P1-19av1
-// its runners of the prices and the scholars give what the
+// its runner of the prices gives what the
 // engine wrote before: Neutral's 2g off a mercenary band (Divine's Bless at 2 by the king and 1.8 by another went
-// in B-09d) and Neutral's Sage level × 5 (the Druid waivers went: an Evil realm's Monsters' in B-09f, R-304, a
+// in B-09d, and Neutral's Sage level × 5 in B-09k; the Druid waivers went: an Evil realm's Monsters' in B-09f, R-304, a
 // Druidic realm's Creatures' in B-09i, R-351). Since P1-19aw2 its runner of who may give an alignment order refuses as
 // each resolver did: Consecrate the king before the creed, Broker the creed first, the others the creed.
 // Since P1-19ax1 its runners of Divine grace and the Blood Harvest (the Divine Rest went in B-09d; the conquest
@@ -157,7 +157,6 @@ import {
   whatARealmsAlignmentAddsToItsTax,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
   theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
-  whatARealmsAlignmentAddsToResearch,
   theReturnARealmsAlignmentGivesItsFallen,
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
   whatARealmsAlignmentClaimsForEachFoeDestroyed,
@@ -934,21 +933,22 @@ test('the runner of "a realm\'s consecrated ground raises a province\'s tax" and
   expect([1, 5, 10].map((theTax) => theTaxOfAProvinceOnConsecratedGround({ theTax }))).toEqual([1, 7, 13]);
 });
 
-test('the runner of "a realm\'s alignment gives a side its chance of zeal" gives each creed\'s chance as the old table did, and 0.1 to any other', () => {
+test("the runner of \"a realm's alignment gives a side its chance of zeal\" gives each creed's chance as the old table did, and Neutral's to any other", () => {
   const theOldTable: Readonly<Record<string, number>> = {
     Divine: 0, // since B-09d (R-262): 0.5 before
     Good: 0, // since B-09b (R-262): 0.4 before
     Druidic: 0, // since B-09i (R-351): 0.2 before
-    Neutral: 0.1,
+    Neutral: 0, // since B-09k (R-262): 0.1 before
     Pagan: 0, // since B-09j (R-262): 0.15 before
     Evil: 0, // since B-09f (R-262): 0.25 before
     Undead: 0.0,
   };
   for (const alignment of KC_ALIGNMENTS)
     expect(theChanceOfZealARealmsAlignmentGivesASide(alignment), alignment).toBe(theOldTable[alignment]);
-  // a realm of none, or none given, fights as Neutral; an alignment none holds, at the old `?? 0.1`
+  // a realm of none, or none given, fights as Neutral; an alignment none holds reads Neutral's row too (B-09k: the old
+  // `?? 0.1` repeated Neutral's figure)
   expect([null, undefined, '', 'Mercantile'].map((a) => theChanceOfZealARealmsAlignmentGivesASide(a))).toEqual([
-    0.1, 0.1, 0.1, 0.1,
+    0, 0, 0, 0,
   ]);
 });
 
@@ -969,7 +969,7 @@ test("a side's whole chance of zeal is its creed's and its discoveries' share, n
     expect(theChanceOfZealOfASide(alignment, 0.15), alignment).toBeCloseTo(
       alignment === 'Undead' ? 0 : theChanceOfZealARealmsAlignmentGivesASide(alignment) + 0.15,
     );
-  expect(theChanceOfZealOfASide(null, 0.15)).toBeCloseTo(0.25);
+  expect(theChanceOfZealOfASide(null, 0.15)).toBeCloseTo(0.15); // a realm of none reads Neutral's 0 (B-09k)
   expect(theChanceOfZealOfASide('Evil', -0.5)).toBe(0);
 });
 
@@ -1066,17 +1066,12 @@ test("the runners of the other battle factors give each creed what the engine's 
   }
 });
 
-test("the runners of the prices and the scholars give each creed what the engine's checks gave before", () => {
+test("the runner of the prices gives each creed what the engine's checks gave before", () => {
   const creeds = [...KC_ALIGNMENTS, null, undefined] as const;
   for (const a of creeds) {
     const said = String(a);
     // the mercenary discount: `baseMercCost - (alignment === 'Neutral' ? 2 : 0) + …`
     expect(theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(a), said).toBe(a === 'Neutral' ? 2 : 0);
-    // the Neutral scholars: `alignment === 'Neutral' ? sageLevel * 5 : 0`
-    for (const theSageLevel of [0, 1, 2, 3, 4, 5, Number.NaN])
-      expect(whatARealmsAlignmentAddsToResearch(a, { theSageLevel }), `${said}, ${String(theSageLevel)}`).toBe(
-        a === 'Neutral' ? theSageLevel * 5 : 0,
-      );
   }
 });
 

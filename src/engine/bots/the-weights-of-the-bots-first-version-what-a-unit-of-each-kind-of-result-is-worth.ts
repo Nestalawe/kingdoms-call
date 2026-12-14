@@ -46,12 +46,10 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** What an ability of a realm's alignment gives it: the heroes its court wants (botHeroCap, bots/strategy.ts), and
    *  the scholars it wants and the Sage level they work from (botSpecialistRoles and the scholar's orders,
    *  bots/specialists.ts). What each ability does is its row's, asked through the rules (the hire wage by the ladder,
-   *  a Research's chance by the alignment); a host's fervour (botFervourMult, bots/intel.ts) and a recruit's
+   *  and since B-09k no alignment adds to a Research's chance); a host's fervour (botFervourMult, bots/intel.ts) and a recruit's
    *  (botRecruitableTypes) are the rules' factors themselves, weighed at a point of strength a point. */
   alignmentAbility: {
     theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants: 1,
-    theScholarsMoreARealmWhoseAlignmentAddsToResearchWants: 1,
-    theSageLevelFromWhichSuchARealmsScholarResearches: 1,
     theSageLevelFromWhichAnyOtherRealmsScholarResearches: 2,
   },
   /** What a gift of a realm's race gives it: its tuning's margins and wage cap (botTuning, bots/intel.ts). What each

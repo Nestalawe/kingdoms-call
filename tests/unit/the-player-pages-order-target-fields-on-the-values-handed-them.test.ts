@@ -452,7 +452,7 @@ describe('order-targets.ts: the target field', () => {
       expect(theWords).not.toContain(' a turn');
     }
   });
-  test("the Research forecast adds the Neutral scholars' points for a Neutral realm alone, its words as they were (B-06bs)", () => {
+  test("the Research forecast is five in a hundred a Sage level, a Neutral realm's too (B-06bs; B-09k: the Neutral scholars went)", () => {
     stage('');
     // the realm's alignment and the scholar's Sage (raw, and one past the cap of 5) pinned; no field of study
     const forecast = (alignment: string | undefined, c: Record<string, unknown>) => {
@@ -460,19 +460,16 @@ describe('order-targets.ts: the target field', () => {
       return words(field(c, 'Research')).split('Discoveries are permanent')[0]?.trim();
     };
     const sage3 = { skills: { sage: 3 } };
-    expect(forecast('Neutral', sage3)).toBe(
-      'Any field of study 📜 Rolls for a Sage discovery: about 30% (Sage 3, Neutral scholars).',
+    expect(forecast('Good', { skills: { sage: 7 } }), 'the Sage counts up to 5').toBe(
+      'Any field of study 📜 Rolls for a Sage discovery: about 25% (Sage 5).',
     );
-    expect(forecast('Neutral', { skills: { sage: 7 } }), 'the Sage counts up to 5').toBe(
-      'Any field of study 📜 Rolls for a Sage discovery: about 50% (Sage 5, Neutral scholars).',
-    );
-    for (const alignment of ['Good', 'Druidic', 'Evil', '', undefined])
+    for (const alignment of ['Neutral', 'Good', 'Druidic', 'Evil', '', undefined])
       expect(forecast(alignment, sage3), `a realm of ${String(alignment)}`).toBe(
         'Any field of study 📜 Rolls for a Sage discovery: about 15% (Sage 3).',
       );
     const unseen = { ...sage3, _hiddenSkills: true };
     expect(forecast('Neutral', unseen), "a Neutral realm's hero of hidden skills").toBe(
-      'Any field of study 📜 Rolls for a Sage discovery: 5% per Sage level (doubled for Neutral scholars) — Ser Vell’s level is hidden from you; without Sage training the search fails.',
+      'Any field of study 📜 Rolls for a Sage discovery: 5% per Sage level — Ser Vell’s level is hidden from you; without Sage training the search fails.',
     );
     expect(forecast('Good', unseen), "another realm's hero of hidden skills").toBe(
       'Any field of study 📜 Rolls for a Sage discovery: 5% per Sage level — Ser Vell’s level is hidden from you; without Sage training the search fails.',

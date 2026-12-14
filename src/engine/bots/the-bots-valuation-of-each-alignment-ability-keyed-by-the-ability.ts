@@ -20,7 +20,6 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   whatARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
-  whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
 /** How the bots value one alignment ability today. */
@@ -224,12 +223,6 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'ritual site (B-09j, R-374)',
   },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
-  'neutral-scholars': {
-    how: "asked of the rule's runner, weighed by its kind",
-    theRunner: whatARealmsAlignmentAddsToResearch,
-    whereTheBotsWeighIt:
-      "doesARealmOfThisAlignmentAddToResearch (specialists.ts): the Sage level from which a realm's scholar researches",
-  },
   'divine-grace': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theReturnARealmsAlignmentGivesItsFallen,
