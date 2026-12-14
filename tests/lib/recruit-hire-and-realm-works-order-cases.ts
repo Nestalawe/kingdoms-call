@@ -77,6 +77,9 @@ const char = (o: Outcome, c: Character) =>
 const realmOf = (o: Outcome, i: number) => must(o.world.players[i], 'realm ' + String(i));
 const units = (us: Unit[] | undefined) => (us ?? []).map((u) => `${u.quality} ${u.type}`);
 const led = (o: Outcome, c: Character) => units(char(o, c).armies);
+/** The companies `c` leads after the orders, each with whether it carries the League's mark (B-09k's Condottieri). */
+const marks = (o: Outcome, c: Character) =>
+  char(o, c).armies.map((u) => `${u.quality} ${u.type}: ${u['hiredByTheLeague'] === true ? 'marked' : 'none'}`);
 /** The kinds of company in `p`'s garrison. Not their grades: a garrison may be drilled a grade up at the turn's end
  *  (a die decides), so the tests called directly check the grades. */
 const garrison = (o: Outcome, p: Province) => province(o, p).garrisonArmies.map((u) => u.type);
@@ -507,6 +510,42 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
           paid: treasury(o, 17),
         },
         want: { led: ['Crack Free Lances', 'Average Yeoman Longbows'], told: true, paid: true },
+      };
+    },
+  },
+  {
+    // B-09k item 6 (Condottieri, R-393): the band a Neutral crown hires carries the League's mark for the rest of the
+    // game, and the hire line says so; the company raised beside it carries none
+    name: 'Recruit Armies: a band a Neutral crown hires carries the League’s mark; the company raised beside it, none',
+    stage(b) {
+      holds(b, b.X);
+      creed(b, 'Neutral');
+      band(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('recruit', 'merc:merc_test,Yeoman Longbows|1')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          marks: marks(o, h),
+          told: says(o, 'It fights for the League as condottieri for the rest of the game.'),
+        },
+        want: { marks: ['Crack Free Lances: marked', 'Average Yeoman Longbows: none'], told: true },
+      };
+    },
+  },
+  {
+    // B-09k item 6: a band another crown hires carries no mark
+    name: 'Recruit Armies: a band a crown of another creed hires carries no mark of the League',
+    stage(b) {
+      holds(b, b.X);
+      creed(b, 'Divine');
+      band(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('recruit', 'merc:merc_test')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: { marks: marks(o, h), told: says(o, 'condottieri') },
+        want: { marks: ['Veteran Free Lances: none'], told: false },
       };
     },
   },

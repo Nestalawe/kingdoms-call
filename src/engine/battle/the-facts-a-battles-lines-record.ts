@@ -192,6 +192,8 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: 'a racial animosity' }
   // B-09k item 4: a Neutral realm's Open ranks, in place of the two above (R-387, R-388)
   | { readonly kind: 'its open ranks'; readonly multiplier: number }
+  // B-09k item 6: a company the League hired (Condottieri, R-393), by its mark alone
+  | { readonly kind: 'condottieri'; readonly multiplier: number }
   | { readonly kind: 'the ground'; readonly terrain: string; readonly multiplier: number }
   | { readonly kind: 'elven woodland mastery' }
   | { readonly kind: 'the dwarven bulwark' }
@@ -1598,6 +1600,14 @@ export type TheFactOfOneOfABattlesSentences =
       humanoid: number;
       multiplier: number;
     }
+  // B-09k item 6: a side's companies the League hired (Condottieri, R-393), and whether the foe fields a beast
+  | {
+      kind: "a side's companies hired by the League fight as condottieri";
+      sideName: ASideAsABattlesReportLinesNameIt;
+      hired: number;
+      multiplier: number;
+      againstBeasts: boolean;
+    }
   | {
       kind: "a hero's host turns on a province it has shared with a realm at war";
       attackersRealmName: string | undefined;
@@ -1876,6 +1886,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's gyrocopters climb to meet the enemy's flyers": "the fight's",
   "a side's units fight beside their own kin": "the fight's",
   "a side's humanoid companies fight in open ranks": "the fight's",
+  "a side's companies hired by the League fight as condottieri": "the fight's",
   "a hero's host turns on a province it has shared with a realm at war": "its event's",
 };
 
@@ -2131,6 +2142,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's gyrocopters climb to meet the enemy's flyers": 'k',
   "a side's units fight beside their own kin": 'd',
   "a side's humanoid companies fight in open ranks": 'd',
+  "a side's companies hired by the League fight as condottieri": 'd',
   "a hero's host turns on a province it has shared with a realm at war": 'k',
 };
 

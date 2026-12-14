@@ -101,6 +101,10 @@ const char = (o: Outcome, c: Character) =>
 const names = (us: { unitName?: unknown }[] | undefined) => (us ?? []).map((u) => String(u.unitName));
 /** The companies `c` leads after the orders, by name. */
 const led = (o: Outcome, c: Character) => names(char(o, c).armies);
+/** The companies `c` leads after the orders, by name, each with whether it carries the League's mark (B-09k's
+ *  Condottieri). */
+const marked = (o: Outcome, c: Character) =>
+  char(o, c).armies.map((u) => `${u.unitName}: ${u['hiredByTheLeague'] === true ? 'marked' : 'none'}`);
 /** The companies in `p`'s garrison, by name: not their grades (the turn's end may drill a garrison a grade up). */
 const garrison = (o: Outcome, p: Province) => names(province(o, p).garrisonArmies);
 const pack = (o: Outcome, c: Character) => char(o, c).items.map((i) => String(i['name']));
@@ -1597,6 +1601,33 @@ export const PICKUP_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
           leads: leadsLine(o, 3),
         },
         want: { led: ['Keep c0', 'Keep c1', 'Men-at-Arms c0'], garrison: [], told: true, leads: true },
+      };
+    },
+  },
+  {
+    // B-09k item 6 (Condottieri, R-393): the League's mark stays on the company for the rest of the game, whoever holds it
+    name: 'Pick Up Army: a company the League hired keeps its mark through the garrison, the Pick Up and a hand-over',
+    stage(b) {
+      realm(b)['alignment'] = 'Neutral';
+      const hired: Unit = {
+        ...must(companies(1, 'Free Lances', 'Crack', 'Hired')[0], 'a company'),
+        hiredByTheLeague: true,
+      };
+      const h = leads(king(b), [hired, ...companies(1)]);
+      const r = comrade(b);
+      return {
+        hero: h,
+        orders: [
+          one(h, order('leave_army', 'all'), order('pickup_army', 'all'), order('leave_army', 'all', place(b, r))),
+        ],
+        other: r,
+      };
+    },
+    check(o, s) {
+      const r = must(s.other, 'the comrade');
+      return {
+        got: { led: led(o, s.hero), marks: marked(o, r).sort() },
+        want: { led: [], marks: ['Hired c0: marked', 'Men-at-Arms c0: none'] },
       };
     },
   },

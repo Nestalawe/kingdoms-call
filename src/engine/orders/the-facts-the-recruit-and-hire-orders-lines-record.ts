@@ -82,6 +82,8 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
        *  the band joined at (0, or the League's one); `quality` is the tier it joined at. */
       theShareTheRealmPaid: number;
       theTiersHigher: number;
+      /** Whether the band carries the League's mark and fights as condottieri for the rest of the game (B-09k item 6). */
+      itFightsAsCondottieri: boolean;
     }
   | { kind: 'a hero cannot recruit in a province his realm does not hold'; heroName: string; provinceName: string }
   /** B-09h, R-338: blighted land raises no living company. */

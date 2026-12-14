@@ -2873,6 +2873,10 @@ export interface TheStagesOfEachHookPoint {
     /** The quality tiers a band a realm of an ability's alignment hires joins it higher; the runner adds them, 0 for
      *  none (resolveRecruitArmiesOrder: B-09k's the League hires best; Elite stays Elite). */
     readonly "a realm's alignment lifts a hired band's quality": () => number;
+    /** Whether a band a realm of an ability's alignment hires carries the League's mark (Condottieri: the battles
+     *  read the mark alone, for the rest of the game); the runner asks whether any does (resolveRecruitArmiesOrder:
+     *  B-09k item 6, R-393). */
+    readonly "a realm's alignment marks a band it hires": () => boolean;
     /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
      *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
      *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */

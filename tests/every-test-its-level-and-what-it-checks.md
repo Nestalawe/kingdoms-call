@@ -606,6 +606,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/a-neutral-realm-has-no-zeal-of-its-own.test.ts` (unit): B-09k item 1, R-262: a Neutral realm's zeal row is 0, the runner the battles ask gives the Neutral creed 0, and a realm of none and a creed no row holds read the Neutral row's chance
 - `tests/unit/a-hero-serving-a-neutral-realm-counts-his-sage-one-level-higher.test.ts` (unit): B-09k item 3: a Neutral realm's hero with Sage 1 or more counts it one level higher, to 5, in effStat and the report's breakdown; the masteries read his trained level
 - `tests/unit/open-ranks-a-neutral-realms-humanoid-companies-fight-at-one-point-two-whatever-their-race.test.ts` (unit): R-387, R-388: a Neutral realm's humanoid companies fight ×1.2, led or in a garrison, in place of kin; no Druid shortfall; the report's line and the army card
+- `tests/unit/condottieri-a-company-a-neutral-realm-hires-fights-at-one-point-five-for-the-rest-of-the-game.test.ts` (unit): B-09k 6, R-393: a band a Neutral realm hired fights ×1.5 (×1.75 against beasts) in both battles by its mark; the bots' estimate
 
 ## Access layer (level db, `npm run test:db`)
 

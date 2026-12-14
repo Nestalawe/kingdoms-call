@@ -84,7 +84,7 @@ export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitA
     case 'a hero cannot afford a mercenary band':
       return `${fact.heroName}: cannot afford ${fact.mercenaryName ?? fact.mercenaryType} mercenaries (${String(fact.cost)}g).`;
     case 'a hero hires a mercenary band':
-      return `${fact.heroName} hires mercenary band ${fact.mercenaryName ?? fact.mercenaryType} (${fact.quality}) for ${String(fact.cost)}g${theWordsOfTheLeaguesHire(fact.theShareTheRealmPaid, fact.theTiersHigher)}.`;
+      return `${fact.heroName} hires mercenary band ${fact.mercenaryName ?? fact.mercenaryType} (${fact.quality}) for ${String(fact.cost)}g${theWordsOfTheLeaguesHire(fact.theShareTheRealmPaid, fact.theTiersHigher)}.${fact.itFightsAsCondottieri ? ' It fights for the League as condottieri for the rest of the game.' : ''}`;
     case 'no company is raised for a comrade whose vow forbids him companies':
       return `${fact.heroName}: ${fact.comradeName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]} and may lead no companies — no company is raised.`;
     case 'no living company is raised on blighted land':

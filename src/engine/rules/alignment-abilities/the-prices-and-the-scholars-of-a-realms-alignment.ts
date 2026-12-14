@@ -34,6 +34,11 @@ export const A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY = {
   Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment lifts a hired band's quality"]>
 >;
 
+/** "orderOutcome: a realm's alignment marks a band it hires": Condottieri (B-09k item 6, R-393), always. */
+export const A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES = {
+  condottieri: () => true,
+} satisfies Partial<Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment marks a band it hires"]>>;
+
 /** "orderOutcome: a realm's alignment musters a recruit at a grade": Blessed levies (B-09d), its row's grade for a
  *  company of the realm's own peoples (the discoveries' "humanoid") recruited on the realm's consecrated ground. */
 export const A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE = {

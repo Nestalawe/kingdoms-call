@@ -173,7 +173,7 @@ describe("the check's list", () => {
     // zeal, which R-262 left to a zeal discovery alone (B-09f); and an Evil king's Night Attack, which the bots never give
     // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h); and a
     // Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351, B-09i), and a Pagan realm's (B-09j), and a
-    // Neutral realm's (B-09k); and Lichdom (R-342), which needs
+    // Neutral realm's (B-09k), and Condottieri, which needs a band a Neutral realm hired (B-09k); and Lichdom (R-342), which needs
     // an Undead king slain while his realm holds a barrow, and B-09i's games show in none
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -200,6 +200,7 @@ describe("the check's list", () => {
         key: 'the-rite-of-the-ley',
         scenario: 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm',
       },
+      { key: 'condottieri', scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',

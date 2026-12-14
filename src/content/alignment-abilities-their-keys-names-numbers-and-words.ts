@@ -1116,6 +1116,32 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Condottieri (B-09k item 6, R-393): a company a Neutral realm hires from a mercenary band carries the League's mark
+  // for the rest of the game, and fights at a factor, more against a side with a Creature or Monster company in it (a
+  // neutral guard's beasts too), multiplied with the battle's other factors (R-258), led or in a garrison. The mark
+  // alone decides, whatever realm leads the company later.
+  condottieri: {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {
+      theStrengthOfAHiredCompany: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fights at {N} for the rest of the game',
+        inTheIntrosTable: 'Condottieri: bands you hire fight {N}',
+        inTheReportsSummary: 'fights at {N} for the rest of the game',
+        inTheJoinForm: 'bands you hire fight at {N}',
+      },
+      theStrengthAgainstBeasts: {
+        value: 1.75,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'at {N} against a side with a Creature or Monster company in it',
+        inTheIntrosTable: '{N} against beasts',
+        inTheReportsSummary: 'at {N} against a side with a Creature or Monster company in it',
+        inTheJoinForm: '{N} against beasts',
+      },
+    },
+  },
   // Divine grace (P1-19ax1, B-09e): a Divine realm's slain heroes, its king included, rise at the start of the next
   // turn at half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d;
   // R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the

@@ -38,6 +38,7 @@ export type AScenarioThatShowsARareAbility =
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
   | 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts'
+  | 'a-neutral-realms-hired-bands-fight-as-condottieri'
   | 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-supplants-another-pagan-realms-ritual-site'
@@ -119,6 +120,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-a-neutral-realm': {
     why: 'shown by its scenario',
     scenario: 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts',
+  },
+  // B-09k item 6 (R-393): a company fights as condottieri only once a Neutral realm has hired a band, which the bots
+  // seldom do
+  condottieri: {
+    why: 'shown by its scenario',
+    scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri',
   },
   // R-262, R-351 (B-09i): a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
   // stirs it, and the bots seldom take one

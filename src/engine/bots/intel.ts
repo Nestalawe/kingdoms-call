@@ -30,6 +30,7 @@ import {
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
+import { theFactorTheLeaguesMarkGivesACompany } from '../rules-on-plain-values/the-strength-the-leagues-mark-gives-a-company-it-hired.ts';
 import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
 import {
   druidLevelALeaderNeeds,
@@ -1800,7 +1801,14 @@ export function botBattleForce(
               },
             ) ?? 1)
           : 1;
-      return { a, base: theCompanysStrength * theMastery * (sea ? nav : tac) * theDead, fly, sea };
+      // Condottieri (B-09k item 6, R-393): a company the League hired, by its mark, at the rule's factor (the foe's beasts
+      // are not known here: its plain factor)
+      const theLeaguesMark =
+        theFactorTheLeaguesMarkGivesACompany(
+          { hiredByTheLeague: 'hiredByTheLeague' in a ? a.hiredByTheLeague : undefined },
+          false,
+        ) ?? 1;
+      return { a, base: theCompanysStrength * theMastery * (sea ? nav : tac) * theDead * theLeaguesMark, fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
   // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds

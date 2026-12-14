@@ -37,6 +37,7 @@ import {
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
   A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY,
+  A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES,
   A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS,
   A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
@@ -372,6 +373,13 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY['the-league-hires-best'],
     },
   },
+  // Condottieri (B-09k item 6, R-393): the hire marks the band; both battles read the mark alone, with its numbers from
+  // its row in src/engine/rules-on-plain-values/ (no stage: whatever realm leads the company later)
+  condottieri: {
+    orderOutcome: {
+      "a realm's alignment marks a band it hires": A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES.condottieri,
+    },
+  },
   'divine-grace': {
     turnStart: {
       "a realm's alignment raises its fallen on holy ground":
@@ -618,6 +626,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   orderOutcome: {
     "a realm's alignment sets the share of a mercenary band's price it pays": ['the-league-hires-best'],
     "a realm's alignment lifts a hired band's quality": ['the-league-hires-best'],
+    "a realm's alignment marks a band it hires": ['condottieri'],
     "a realm's alignment musters a recruit at a grade": ['blessed-levies'],
     "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
@@ -937,6 +946,15 @@ export function theShareOfAMercenaryBandsPriceARealmsAlignmentPays(theAlignment:
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
     (theShare, slug) => theShare * (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 1),
     1,
+  );
+}
+
+/** The runner of "orderOutcome: a realm's alignment marks a band it hires" (resolveRecruitArmiesOrder, as the band
+ *  joins: B-09k item 6, R-393): whether any ability the alignment holds marks it (false for none). */
+export function doesARealmsAlignmentMarkABandItHires(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment marks a band it hires";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).some(
+    (slug) => ENTRIES[slug].orderOutcome?.[theStage]?.() ?? false,
   );
 }
 

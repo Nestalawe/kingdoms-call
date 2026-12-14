@@ -728,6 +728,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },
+  // B-09k item 6: each battle side's line naming its companies the League hired, each realm the battle names
+  condottieri: {
+    by: "a line's kind",
+    lines: [{ kind: "a side's companies hired by the League fight as condottieri", realm: 'each realm it names' }],
+  },
   'divine-grace': {
     by: "a line's kind",
     lines: [

@@ -28,6 +28,10 @@ import {
   theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt,
 } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import {
+  doesAForceHoldABeast,
+  theFactorTheLeaguesMarkGivesACompany,
+} from '../rules-on-plain-values/the-strength-the-leagues-mark-gives-a-company-it-hired.ts';
+import {
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
   type ARaceGiftThatStrengthensACompany,
 } from '../rules/the-registry-of-the-race-gifts.ts';
@@ -296,6 +300,29 @@ export function kinNarrative(
     unitsOfTheirCommandersRace: leadOnly,
   };
 }
+// Condottieri (B-09k item 6, R-393): one line a side whose force holds a company the League hired, before the force
+// rows, naming how many and their factor against the foe's force (the ladder names it on each company).
+export function condottieriNarrative(
+  force: readonly ForceUnit[] | null | undefined,
+  enemyForce: readonly ForceUnit[] | null | undefined,
+  sideName: ASideAsABattlesReportLinesNameIt,
+): TheFactOfOneOfABattlesSentences | null {
+  const againstBeasts = doesAForceHoldABeast(enemyForce);
+  const theFactors = (force ?? []).flatMap((a) => {
+    const f = a ? theFactorTheLeaguesMarkGivesACompany(a, againstBeasts) : null;
+    return f === null ? [] : [f];
+  });
+  const theFactor = theFactors[0];
+  return theFactor === undefined
+    ? null
+    : {
+        kind: "a side's companies hired by the League fight as condottieri",
+        sideName,
+        hired: theFactors.length,
+        multiplier: theFactor,
+        againstBeasts,
+      };
+}
 // ownedUnitName / unitRef moved to module level beside disbandLine (2026-10-11), so rollUnitFates and the
 // tests can reach them; since P1-13g they are the prose's (src/views/prose/the-words-of-a-unit-a-list-of-items-a-hit-
 // point-rise-and-a-mastery-order.ts).
@@ -428,6 +455,14 @@ export function armStr(
     const _k = (_kin.itsKingIsOfItsKin ? 1 : 0) + (_kin.itsLeaderIsOfItsKin ? 1 : 0);
     if (_k) _tr.push({ reason: { kind: 'its kin', bothTheKingsAndTheLeaders: _k === 2 } });
     if (_kin.aLeaderOfItsRivalKinLeadsIt) _tr.push({ reason: { kind: 'a racial animosity' } });
+  }
+  // CONDOTTIERI (B-09k item 6, R-393): a company the League hired, by its mark alone (whatever realm leads it now, led or
+  // in a garrison), at its row's factor, more against a foe with a Creature or Monster company in it; its own rounded
+  // step, multiplied with the rest (R-258)
+  const _condottieri = theFactorTheLeaguesMarkGivesACompany(army, doesAForceHoldABeast(ctx?.enemyForce));
+  if (_condottieri !== null) {
+    str = Math.round(str * _condottieri);
+    if (_tr) _tr.push({ reason: { kind: 'condottieri', multiplier: _condottieri } });
   }
   // Apply terrain modifier
   if (terrain) {

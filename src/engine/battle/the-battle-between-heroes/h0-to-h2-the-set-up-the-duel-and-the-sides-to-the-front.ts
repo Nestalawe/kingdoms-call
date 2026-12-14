@@ -81,6 +81,7 @@ import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import {
   armStr,
+  condottieriNarrative,
   kinNarrative,
   provIsCoastal,
   theBonusACommandersTacticalGivesHisHost,
@@ -285,6 +286,11 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
       theDefendersRealm,
     );
     if (_kD) narrate(narrative, _kD);
+    // Condottieri (B-09k item 6, R-393): each side's companies the League hired
+    const _cA = condottieriNarrative(atkArmies, defArmies, { kind: "a hero's host in the battle", heroName: atk.name });
+    if (_cA) narrate(narrative, _cA);
+    const _cD = condottieriNarrative(defArmies, atkArmies, { kind: "a hero's host in the battle", heroName: def.name });
+    if (_cD) narrate(narrative, _cD);
   }
   // each side's army strength on the ground: every per-unit modifier (terrain, kinship, Dwarven
   // Bulwark, unit abilities, Druid bond…) — before Tactical, battle lines, force-wide multipliers

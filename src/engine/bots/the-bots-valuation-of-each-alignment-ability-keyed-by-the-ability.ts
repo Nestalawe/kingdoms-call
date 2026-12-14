@@ -233,6 +233,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'ritual site (B-09j, R-374)',
   },
   'the-league-hires-best': NOT_VALUED_YET,
+  // B-09k item 6: the battles apply it by the company's mark; the estimates weigh a marked company at its factor
+  condottieri: THE_TURN_APPLIES_IT,
   'divine-grace': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theReturnARealmsAlignmentGivesItsFallen,

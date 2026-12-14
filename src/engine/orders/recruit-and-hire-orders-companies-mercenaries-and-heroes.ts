@@ -46,6 +46,7 @@ import {
 import {
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
   theTiersARealmsAlignmentLiftsAHiredBand,
+  doesARealmsAlignmentMarkABandItHires,
   theGradeARealmsAlignmentMustersARecruitAt,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 import { isBlighted, isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -379,7 +380,15 @@ export function resolveRecruitArmiesOrder(
       // the tiers higher the band joins the realm at (B-09k's the League hires best: one for a Neutral realm; Elite stays)
       const theTiersHigher = theTiersARealmsAlignmentLiftsAHiredBand(G.players[c.player]?.alignment);
       const theQualityItJoinsAt = theQualityTiersHigher(merc.quality, theTiersHigher);
-      _pushRecruit({ type: merc.type, quality: theQualityItJoinsAt, race: merc.race, unitName: merc.unitName });
+      // the League's mark the band carries for the rest of the game (B-09k item 6, Condottieri, R-393: a Neutral realm's)
+      const itFightsAsCondottieri = doesARealmsAlignmentMarkABandItHires(G.players[c.player]?.alignment);
+      _pushRecruit({
+        type: merc.type,
+        quality: theQualityItJoinsAt,
+        race: merc.race,
+        unitName: merc.unitName,
+        ...(itFightsAsCondottieri ? { hiredByTheLeague: true } : {}),
+      });
       G.mercenaries = G.mercenaries.filter((m) => m.id !== merc.id);
       mHired = true;
       emit(turnContext, {
@@ -394,6 +403,7 @@ export function resolveRecruitArmiesOrder(
           baseCost: baseMercCost,
           theShareTheRealmPaid: theShareTheRealmPays,
           theTiersHigher,
+          itFightsAsCondottieri,
         },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
