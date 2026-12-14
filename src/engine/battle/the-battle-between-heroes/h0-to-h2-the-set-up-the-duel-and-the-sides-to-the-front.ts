@@ -61,7 +61,6 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
-import {} from '../../rules/the-registry-of-alignment-abilities.ts';
 import { rollBattleWidth } from '../lines.ts';
 import { ARCHERY_MISSILE_PCT } from '../ladder.ts';
 import { homeFounderOf } from '../../grand-design.ts';

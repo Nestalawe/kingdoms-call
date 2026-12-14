@@ -777,7 +777,7 @@ function theAwakeningABotsHeroGives(
           itIsHisRealms,
           theSite,
           hisRealm: input.seat,
-          isAnAlly: (other) => view.realms[other]?.relation === THE_STATES_TWO_REALMS_STAND_IN.allied,
+          isAnAlly: (other) => botRelationRaw(input, input.seat, other) === THE_STATES_TWO_REALMS_STAND_IN.allied,
           theTreasury,
         })
       : whyAHeroMayNotWakeARitualSite({ itIsHisRealms, theSite, theTreasury });

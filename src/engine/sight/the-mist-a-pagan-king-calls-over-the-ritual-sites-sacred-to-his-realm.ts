@@ -14,7 +14,7 @@ import type { GameState } from '../../schemas/saved-game-state.ts';
 /** The world as the mist's rules read it: the realms, their relations, and the map. */
 type TheWorldTheMistReads = Pick<GameState, 'players' | 'relations' | 'world'>;
 
-/** The provinces realm `realm`'s mist covers now (R-382): none unless its king called the mist this turn and it is of
+/** The provinces realm `realm`'s mist covers now (R-383): none unless its king called the mist this turn and it is of
  *  the order's creed; else each province holding a woken ritual site sacred to it, and each province beside one. */
 export function theProvincesTheMistCovers(gs: TheWorldTheMistReads, realm: number): ReadonlySet<number> {
   const theRealm = gs.players[realm];

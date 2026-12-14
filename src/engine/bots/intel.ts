@@ -227,7 +227,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
-    /** The provinces whose ritual site a hero of the realm wakes this turn (B-09j). */
+    /** The provinces where a hero of the realm performs a rite this turn (B-09j): wakes or supplants a ritual site, or
+     *  steps along the ley; one rite a province a turn, so a second hero looks elsewhere. */
     woken?: number[];
   };
   [field: string]: unknown;
@@ -1663,12 +1664,12 @@ export function botFervourMult(
       {
         isItAttacking: !defendingItsOwnProvince,
         theForce: armies.flatMap((a) => (a ? [a] : [])),
-        // the ground only: the bots don't weigh Dominion of the Pits yet
-        // (and Ground of the Old Gods, B-09j R-374: its own ritual-site province defended)
+        // the ground, and whether the force defends its own province (Ground of the Old Gods, B-09j R-374, reads it with
+        // the ritual site); the bots don't weigh Dominion of the Pits yet: they hand no race or army types
         theProvince: {
           terrain,
           isItHeldByNoRealm: false,
-          isItHeldByTheSidesRealm: doesItHoldARitualSite,
+          isItHeldByTheSidesRealm: !!defendingItsOwnProvince,
           doesItHoldARitualSite,
         },
         // Favour of the Old Gods (B-09j, R-372): the force's realm's, as the computer realm's view shows the sites
