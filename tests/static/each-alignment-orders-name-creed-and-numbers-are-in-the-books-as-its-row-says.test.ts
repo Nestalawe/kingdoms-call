@@ -673,11 +673,11 @@ test("planted, an ability's number in its row alone, or in each place that state
       TEXTS,
     ),
   ).toEqual([
-    `its creed's section's theShareOfTheProvincesIncome: "Trade: province tax income is +25%"`,
-    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add a +25% trade bonus (rounded down)"`,
-    `the intro's table's theShareOfTheProvincesIncome: "+25% tax"`,
-    `the report's summary's theShareOfTheProvincesIncome: "Province tax income flows 25% richer"`,
-    `the join form's description's theShareOfTheProvincesIncome: "+25% tax from every province"`,
+    `its creed's section's theShareOfTheProvincesIncome: "Markets: province tax income is +25%"`,
+    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +25% from their Markets (rounded down)"`,
+    `the intro's table's theShareOfTheProvincesIncome: "Markets: +25% tax"`,
+    `the report's summary's theShareOfTheProvincesIncome: "Markets: province tax income flows 25% richer"`,
+    `the join form's description's theShareOfTheProvincesIncome: "Markets: +25% tax from every province"`,
   ]);
   const aBookWith = (from: string, to: string, inTheIntro = false): TheBooks => {
     const page = inTheIntro ? INTRO : RULEBOOK;
@@ -686,14 +686,18 @@ test("planted, an ability's number in its row alone, or in each place that state
   };
   expect(
     whatAnAbilitysRowBreaks(trade, aBookWith('tax income is <strong>+20%</strong>', 'tax income is +25%'), TEXTS),
-  ).toEqual([`its creed's section's theShareOfTheProvincesIncome: "Trade: province tax income is +20%"`]);
+  ).toEqual([`its creed's section's theShareOfTheProvincesIncome: "Markets: province tax income is +20%"`]);
   expect(
-    whatAnAbilitysRowBreaks(trade, aBookWith('<strong>+20% trade bonus</strong>', '+25% trade bonus'), TEXTS),
+    whatAnAbilitysRowBreaks(
+      trade,
+      aBookWith('<strong>+20% from their Markets</strong>', '+25% from their Markets'),
+      TEXTS,
+    ),
   ).toEqual([
-    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add a +20% trade bonus (rounded down)"`,
+    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +20% from their Markets (rounded down)"`,
   ]);
   expect(whatAnAbilitysRowBreaks(trade, aBookWith('+20% tax; cheapest', '+25% tax; cheapest', true), TEXTS)).toEqual([
-    `the intro's table's theShareOfTheProvincesIncome: "+20% tax"`,
+    `the intro's table's theShareOfTheProvincesIncome: "Markets: +20% tax"`,
   ]);
   const summary = TEXTS.theReportsSummaries['Neutral'] ?? '';
   expect(summary.split('flows 20% richer')).toHaveLength(2);
@@ -702,7 +706,7 @@ test("planted, an ability's number in its row alone, or in each place that state
     theReportsSummaries: { ...TEXTS.theReportsSummaries, Neutral: summary.replace('flows 20%', 'flows 25%') },
   };
   expect(whatAnAbilitysRowBreaks(trade, BOOKS, aSummary)).toEqual([
-    `the report's summary's theShareOfTheProvincesIncome: "Province tax income flows 20% richer"`,
+    `the report's summary's theShareOfTheProvincesIncome: "Markets: province tax income flows 20% richer"`,
   ]);
   expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes('+20% tax from every province'))).toHaveLength(1);
   const aJoinForm: ThePagesTexts = {
@@ -710,7 +714,7 @@ test("planted, an ability's number in its row alone, or in each place that state
     theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace('+20% tax from', '+25% tax from')),
   };
   expect(whatAnAbilitysRowBreaks(trade, BOOKS, aJoinForm)).toEqual([
-    `the join form's description's theShareOfTheProvincesIncome: "+20% tax from every province"`,
+    `the join form's description's theShareOfTheProvincesIncome: "Markets: +20% tax from every province"`,
   ]);
 });
 

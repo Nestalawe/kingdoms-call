@@ -647,7 +647,7 @@ export const TAX_CASES: EarlyWinterCase[] = [
       const n = realmOf(o).name;
       return {
         got: { accounts: accounts(o), gold: goldOf(o) },
-        want: { accounts: [has(n, 20), collects(n, 16, ' (+2g Neutral trade bonus)')], gold: 36 },
+        want: { accounts: [has(n, 20), collects(n, 16, ' (+2g Markets)')], gold: 36 },
       };
     },
   },

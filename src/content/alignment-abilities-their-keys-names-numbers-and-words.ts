@@ -107,8 +107,8 @@ export type AnAlignmentAbility = AnAlignmentAbilityAlwaysOn | AnAlignmentAbility
 
 /** The alignment abilities the registry holds, by slug. */
 export const ALIGNMENT_ABILITIES = {
-  // a Neutral realm's trade: a share of its provinces' tax income, rounded down (the books call it its trade, or its
-  // trade bonus; the turn's line "Neutral trade bonus")
+  // Markets (B-09k item 2): a Neutral realm's share of its provinces' tax income, rounded down (the books and the turn's
+  // line call it Markets). Its key keeps its old slug, which the balance baseline's figures are keyed by
   'neutral-trade': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
@@ -116,11 +116,11 @@ export const ALIGNMENT_ABILITIES = {
       theShareOfTheProvincesIncome: {
         value: 20,
         writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Trade: province tax income is +{N}',
-        inTheRulebooksParagraphOnGold: 'Neutral realms add a +{N} trade bonus (rounded down)',
-        inTheIntrosTable: '+{N} tax',
-        inTheReportsSummary: 'Province tax income flows {N} richer',
-        inTheJoinForm: '+{N} tax from every province',
+        inItsCreedsSection: 'Markets: province tax income is +{N}',
+        inTheRulebooksParagraphOnGold: 'Neutral realms add +{N} from their Markets (rounded down)',
+        inTheIntrosTable: 'Markets: +{N} tax',
+        inTheReportsSummary: 'Markets: province tax income flows {N} richer',
+        inTheJoinForm: 'Markets: +{N} tax from every province',
       },
     },
   },

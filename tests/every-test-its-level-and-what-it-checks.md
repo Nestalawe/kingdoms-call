@@ -120,6 +120,7 @@ prove and run a test, and the levels: [README.md](README.md).
 - `tests/static/the-templates-scripts-pass-the-sites-lint-rules.test.ts` (static): The templates' own code passes the site's lint rules: each script page's template has its one inline script (the boot-failure reporter) and its `on…="…"` handlers (in its markup, and in the HTML its inline …)
 - `tests/static/the-tools-map-in-the-tools-readme-is-generated-from-the-imports-and-no-two-tools-use-each-other.test.ts` (static): No two folders of `tools/` use each other; each has its `README.md`, its uses and users as the map's; none is loose; the map in `tools/README.md` is the imports' …
 - `tests/static/the-words-players-read-call-pagans-sites-ritual-sites-never-stones.test.ts` (static): R-365: both rulebooks, the player portal page, src/ui and src/views strings and the alignment rows never say "the stones", "old stones" or "standing stones" for a site; the proper name stays
+- `tests/static/the-words-players-read-call-the-neutral-trade-bonus-markets.test.ts` (static): B-09k item 2: the books, the portal and the lines name the Neutral +20% Markets, never "trade bonus" or "Neutral trade"
 
 ## Unit (level 1)
 
