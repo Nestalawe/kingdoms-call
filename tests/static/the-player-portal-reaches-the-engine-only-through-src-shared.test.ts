@@ -135,11 +135,11 @@ const THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = [
 ];
 const THE_NAME_OF_AN_ALIGNMENT_ORDER = 'theNameTheFormWritesOfTheAlignmentOrder';
 /** The target widget's (buildTargetField's) alignment orders (P1-11d8): the creeds' orders it gates, each by the
- *  folder's creed check, and the seven the king alone gives by the king check too (Call to Arms went in B-09b; Swear a
+ *  folder's creed check, and the eight the king alone gives by the king check too (Call to Arms went in B-09b; Swear a
  *  Vow came; Lend the King's Arm in B-09c1; Consecrate became any hero's in B-09d; Proclaim and End Crusade, which share
- *  one field and its checks, came in B-09d; Night Attack in B-09f; Harvest the Field went and Bind the Bones came in B-09g; Blight the Land in B-09h; Hidden Paths and Grow the Wild in B-09i; Call the Mist in B-09j). */
-const THE_WIDGETS_CREED_ORDERS = 12;
-const THE_WIDGETS_KINGS_ORDERS = 7;
+ *  one field and its checks, came in B-09d; Night Attack in B-09f; Harvest the Field went and Bind the Bones came in B-09g; Blight the Land in B-09h; Hidden Paths and Grow the Wild in B-09i; Call the Mist in B-09j; Embargo in B-09k). */
+const THE_WIDGETS_CREED_ORDERS = 13;
+const THE_WIDGETS_KINGS_ORDERS = 8;
 /** The words the portal wrote a number of an alignment order in (P1-11d8): each is the order's row's now, so none of
  *  these may be written again: Call to Arms' grade (twice, until B-09b took the order), the Broker's price (twice, and the ledger's fallback), the
  *  Wild Hunt's beasts, the Blood Offering's tiers (four), since P1-11e26 the carters' price (the note's and the

@@ -47,6 +47,11 @@ import {
   theCompaniesTheHostLeaderSavesOn,
 } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../engine/grand-design.ts';
+import {
+  isARealmUnderAnEmbargo,
+  theTaxAnEmbargoCuts,
+  thePriceOfACompanyUnderAnEmbargo,
+} from '../engine/rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
 import { twoATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
 import {
@@ -1193,6 +1198,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // sd14 Taxation Records — keep in step with the collector (whether the realm holds it: the registry's since P1-19ag)
   _sdRecords = doARealmsDiscoveriesAddToTheRealmsTax(player) ? taxRecordsGold(provTaxIncome, _taxCapR) : 0;
   const neutralTradeBonus = neutralTradeGold(player, provTaxIncome);
+  // B-09k item 9 (Embargo, R-391): the collector's cut, while an Embargo holds the realm at the Early Winter forecast
+  const embargoReduction = isARealmUnderAnEmbargo(player, _nextTurn) ? theTaxAnEmbargoCuts(provTaxIncome) : 0;
   // title perks that add tax-season gold (mirrors the end-of-turn collection). computeStandings /
   // computeMinorTitles are module-level and already used above, so the report builder can read the
   // live holders without runTurn's G-scoped helpers. Each perk is tracked separately for
@@ -1316,7 +1323,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     neutralTradeBonus +
     _sdRecords +
     titlePerkGold +
-    thiefStipend;
+    thiefStipend -
+    embargoReduction;
   // Tax Income box ledger: bare base, then one line per SOURCE. Every Sage discovery that pays gold
   // (Agriculture, Mining, Aqueducts, Taxation Records, Merchant Guilds interest, heritage / creed tax
   // and interest discoveries) is rolled into ONE total. Must satisfy
@@ -1473,6 +1481,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       sdRecords: _sdRecords,
       enslaveReduction: _enslaveReduction,
       earthquakeReduction: _eqReduction,
+      embargoReduction,
+      // B-09k item 9: the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
+      embargoedUntil: isARealmUnderAnEmbargo(player, _nextTurn) ? player._embargoedUntil : undefined,
       cutpurseG,
       championG,
       castellanG,
@@ -1677,6 +1688,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             concededTurn: (view.realms[o]?.concededTurn ?? 0) || null,
             eliminated: !!view.realms[o]?.eliminated,
             relation: relOf(o),
+            // B-09k item 9: the last turn an Embargo on it covers, while one holds it at the coming Early Winter
+            embargoedUntil: isARealmUnderAnEmbargo({ _embargoedUntil: view.realms[o]?.embargoedUntil }, view.turn)
+              ? view.realms[o]?.embargoedUntil
+              : null,
           })),
       };
     })(),
@@ -2448,7 +2463,10 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           .filter((at) => !(PRIMAL_SEA_NAMES.has(at) && p.terrain !== 'sea'))
           .map((at) => ({
             type: at,
-            cost: realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), // realm discounts shown in the preview
+            // realm discounts shown in the preview, and an Embargo's doubled beasts (B-09k item 9)
+            cost: isARealmUnderAnEmbargo(view.me, view.turn)
+              ? thePriceOfACompanyUnderAnEmbargo(realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), at)
+              : realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)),
             maxPerTurn: twoATurn(at) || isHome ? 2 : 1, // the same gate as getRecruitLimit (garrisons, fleets, Goblin Hordes; two of anything at the founder's capital)
             // R-245: its move in the realm, as the company would be raised here (its race the recruit's), led by no
             // hero: the base speed and the realm's move discoveries, how it moves (land, air or sea)

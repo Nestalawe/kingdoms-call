@@ -447,6 +447,11 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   broker: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.broker },
   },
+  // Embargo (B-09k item 9, R-391): the order's own resolver applies it; the turn's Early Winter and the Recruit Armies
+  // order read the record it leaves
+  embargo: {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.embargo },
+  },
   'perform-rite': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['perform-rite'] },
   },
@@ -626,6 +631,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     'who may give an alignment order': [
       'consecrate',
       'broker',
+      'embargo',
       'perform-rite',
       'swear-a-vow',
       'lend-the-kings-arm',

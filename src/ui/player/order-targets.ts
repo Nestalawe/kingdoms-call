@@ -1537,6 +1537,25 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       </select>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
     }
+    // ── NEUTRAL: EMBARGO (B-09k item 9; R-391, R-392) ── the king names a realm his crown has met (the report's known
+    // realms), not his own, for its row's price
+    case 'Embargo': {
+      const theOrder = ALIGNMENT_ABILITIES.embargo;
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm lays an Embargo" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING lays an Embargo" disabled>`;
+      const theRealms = (report.diplomacy?.known ?? []).filter((k) => !k.eliminated);
+      if (!theRealms.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your crown has met no realm to lay an Embargo on" disabled>`;
+      const n = theOrder.theNumbers;
+      const opts = theRealms.map(
+        (k) =>
+          kcHtml`<option value="${k.index}" ${isTheSavedChoice(target, k.index) ? 'selected' : ''}>${k.name ?? 'A realm'}${k.embargoedUntil != null ? ` (under an Embargo until turn ${String(k.embargoedUntil)})` : ''}</option>`,
+      );
+      return kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${String(n.thePrice.value)}g. For ${String(n.theTurns.value)} turns (this turn's Early Winter and the next ${String(n.theTurns.value - 1)}) the realm collects ${String(n.theShareOfTheTax.value)}% less of its province tax, and its Creature and Monster companies cost ×${String(n.theFactorOnABeastsPrice.value)} to recruit (not their wages). A new Embargo on a realm already under one starts the turns again; two never add up. It is your king's order this phase, and he gives it once a turn.</div>`;
+    }
     // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-273) ── the king names a hero of his realm and a skill he holds a
     // level in: to the turn's end the hero counts the king's trained level in it, and the king counts none
     case "Lend the King's Arm": {

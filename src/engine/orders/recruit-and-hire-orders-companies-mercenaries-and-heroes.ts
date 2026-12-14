@@ -501,7 +501,7 @@ export function resolveRecruitArmiesOrder(
     const alreadyDone = Number(recruitedThisTurn[`${String(prov.id)}:${armyType}`]) || 0;
     const actualQty = Math.min(qty, limit - alreadyDone);
     // sd16 + the recruitCost discoveries, then DRUID L6: creatures/monsters cost half (rounded down)
-    const unitCost = thePriceTheRecruitOrderChargesForACompany(G.players[c.player], c, armyType);
+    const unitCost = thePriceTheRecruitOrderChargesForACompany(G.players[c.player], c, armyType, G.turn);
     const cost = actualQty * unitCost;
     if ((player.gold || 0) < totalCost + cost) {
       blocked.push({ kind: 'the treasury cannot pay for the unit', type: armyType, cost });

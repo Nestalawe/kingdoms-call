@@ -637,6 +637,9 @@ export const RealmSchema = z.object({
   // so an older save meets them
   crusades: z.array(z.object({ against: z.number(), since: z.number() })).optional(),
   _goldCollectedAtTheLastEarlyWinter: z.number().optional(),
+  // B-09k item 9 (Embargo, R-391): the last turn whose Early Winter an Embargo laid on this realm covers. Optional, so an
+  // older save meets it
+  _embargoedUntil: z.number().optional(),
   _botStall: z.number().optional(),
   _botWar: z.record(z.string(), z.object({ since: z.number().optional(), peaceAt: z.number().optional() })).optional(),
   // the battles between two realms this realm fought, as its report told them, kept as the world keeps their news (R-242)

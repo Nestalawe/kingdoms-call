@@ -258,6 +258,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   expect(ROWS.map((row) => [row.key, labels.get(row.key)])).toEqual([
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
+    ['embargo', 'THE_ALIGNMENT_ORDERS.embargo.name'],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
@@ -273,7 +274,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j); Neutral two (B-09k)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -281,7 +282,7 @@ test('neither table names a signature order with no row, and each creed has one 
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
   expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
     Divine: 3,
-    Neutral: 1,
+    Neutral: 2,
     Pagan: 2,
     Good: 2,
     Evil: 2,
@@ -298,6 +299,7 @@ test("the rows' numbers are the ones the books state today", () => {
   ).toEqual({
     Consecrate: { thePrice: 5, theLeastWhiteMagic: 2 },
     Broker: { thePriceOfWordFromAProvince: 2 },
+    Embargo: { thePrice: 10, theTurns: 3, theShareOfTheTax: 20, theFactorOnABeastsPrice: 2 },
     'Perform Rite': {
       theWildHuntsBeasts: 2,
       theWildHuntsGrade: 'Veteran',

@@ -724,6 +724,7 @@ const THE_DISCOVERIES_NAMES: ReadonlySet<string> = new Set([
 const THE_ORDERS_KEYS = [
   'consecrate',
   'broker',
+  'embargo',
   'perform-rite',
   'swear-a-vow',
   'lend-the-kings-arm',

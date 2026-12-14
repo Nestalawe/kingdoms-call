@@ -836,6 +836,20 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a Broker order names no target',
     ],
   },
+  // B-09k item 9: each Embargo laid, for the king's realm
+  embargo: {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS.embargo.key,
+    takesEffectIn: [{ kind: 'a Neutral king lays an embargo' }],
+    isRefusedIn: [
+      'only a Neutral crown lays an embargo',
+      'only the king lays an embargo',
+      "the king has already given a king's order of this kind this turn",
+      'an embargo must name another realm',
+      'an embargo names only a realm the crown has met',
+      'the treasury cannot pay for an embargo',
+    ],
+  },
   'perform-rite': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['perform-rite'].key,

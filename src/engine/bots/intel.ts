@@ -216,6 +216,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     lent?: boolean;
     consecrated?: number[];
     crusade?: boolean;
+    /** Whether its king laid an Embargo this turn (B-09k item 9). */
+    embargo?: boolean;
     /** The provinces a hero of the realm spreads dread in this turn (B-09f). */
     dreaded?: number[];
     /** Whether its king bound the bones this turn (B-09g). */

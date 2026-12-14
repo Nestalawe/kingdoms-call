@@ -1359,6 +1359,46 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Neutral realm's Embargo (B-09k item 9; R-391, R-392): the king names a realm his crown has met, for its price;
+  // for its turns (this turn's Early Winter and the next ones) that realm collects its share less of its province tax,
+  // rounded down, and its Creature and Monster companies cost the factor more to recruit (not their wages). A new
+  // Embargo on the same realm starts its turns again; two on one realm don't stack. The king's order for its phase,
+  // once a turn (R-256)
+  embargo: {
+    howItIsUsed: "a king's order",
+    alignment: 'Neutral',
+    key: 'embargo',
+    name: 'Embargo',
+    theOtherNamesTheTurnReads: [],
+    theNumbers: {
+      thePrice: {
+        value: 10,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N}g, name a realm',
+        inTheRulebooksOrdersTable: '{N}g',
+        inTheReportsSummary: 'for {N}g, name a realm',
+      },
+      theTurns: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N} turns',
+        inTheReportsSummary: 'for {N} turns',
+      },
+      theShareOfTheTax: {
+        value: 20,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'collects {N} less',
+        inTheIntrosTable: '{N} less tax',
+        inTheReportsSummary: 'collects {N} less',
+      },
+      theFactorOnABeastsPrice: {
+        value: 2,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'cost {N} to recruit',
+        inTheReportsSummary: 'cost {N} to recruit',
+      },
+    },
+  },
   'perform-rite': {
     howItIsUsed: "a hero's order",
     alignment: 'Pagan',
@@ -1810,6 +1850,7 @@ type AlignmentOrderSlug = {
 export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
   broker: ALIGNMENT_ABILITIES.broker,
+  embargo: ALIGNMENT_ABILITIES.embargo,
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],

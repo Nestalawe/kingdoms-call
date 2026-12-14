@@ -215,6 +215,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
+  theNameTheFormWritesOfTheAlignmentOrder('embargo'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
@@ -298,6 +299,7 @@ export const ACTION_DISPLAY_ORDER = [
   // ── SPECIAL actions the character can take — pinned to the very top ── Alignment-signature
   // orders (each shown only to its own realm), by the names their rows give (plan P1-19ba1), in this order…
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
+  theNameTheFormWritesOfTheAlignmentOrder('embargo'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
@@ -658,6 +660,9 @@ export function theTreasuryLedgerOnTheseOrders(
           cats.other.n++;
         } else if (act === 'Blight the Land') {
           cats.other.g += theNumbersOfTheRow(ALIGN_ACTIONS['Blight the Land']).thePrice.value; // its row's price (B-09h)
+          cats.other.n++;
+        } else if (act === 'Embargo') {
+          cats.other.g += theNumbersOfTheRow(ALIGN_ACTIONS['Embargo']).thePrice.value; // its row's price (B-09k item 9)
           cats.other.n++;
         } else if (act === 'Proclaim Crusade') {
           cats.other.g += P.crusade ?? 0; // its price as the turn takes it (B-09d, R-287)

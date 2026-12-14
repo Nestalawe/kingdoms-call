@@ -4090,8 +4090,9 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       ]),
     ).toBe(
       // a Good king of no skills on his realm's ground would want the Vow of Mercy, whose bond forbids him companies:
-      // a bot's king never swears it (B-09b, item 10), so he swears nothing
-      '[null,null,null,null,null,null,null,false]',
+      // a bot's king never swears it (B-09b, item 10), so he swears nothing; the Neutral king, whose Broker finds no
+      // wanderer to hire nor word to buy, lays an Embargo on realm 1, at war with his (B-09k item 9; the stub names it not)
+      '[null,null,{"action":"embargo","target":"1","extra":"","desc":"Embargo — "},{"action":"embargo","target":"1","extra":"","desc":"Embargo — "},null,null,null,false]',
     );
   });
   test("a Good realm's hero of no skills swears the Vow of Mercy only while he leads no companies and isn't the king (B-09b, item 10)", () => {

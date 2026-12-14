@@ -616,7 +616,7 @@ function botRecruitPriceAndWage(
   theType: string,
 ) {
   return {
-    thePrice: thePriceTheRecruitOrderChargesForACompany(input.realm(), theRecruiter, theType),
+    thePrice: thePriceTheRecruitOrderChargesForACompany(input.realm(), theRecruiter, theType, input.turn || 0),
     theWage: theWageOfACompany({ type: theType }),
   };
 }

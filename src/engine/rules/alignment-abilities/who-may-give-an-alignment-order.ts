@@ -53,6 +53,7 @@ const theFirstOf =
 export const WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = {
   consecrate: theFirstOf(THE_ALIGNMENT_ORDERS.consecrate, [ITS_CREED]),
   broker: theFirstOf(THE_ALIGNMENT_ORDERS.broker, [ITS_CREED, THE_KING]),
+  embargo: theFirstOf(THE_ALIGNMENT_ORDERS.embargo, [ITS_CREED, THE_KING]),
   'perform-rite': theFirstOf(THE_ALIGNMENT_ORDERS['perform-rite'], [ITS_CREED]),
   'swear-a-vow': theFirstOf(THE_ALIGNMENT_ORDERS['swear-a-vow'], [ITS_CREED]),
   'lend-the-kings-arm': theFirstOf(THE_ALIGNMENT_ORDERS['lend-the-kings-arm'], [ITS_CREED, THE_KING]),

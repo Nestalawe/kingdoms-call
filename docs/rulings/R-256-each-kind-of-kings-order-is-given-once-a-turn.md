@@ -21,3 +21,6 @@ In the maintainer's words: "Yes, as recommended" (question 3); "2" (B-09a's ques
 **Note:** Since B-09d Consecrate is any hero's order, not a king's, and is not once a turn; the king's orders are Broker, Lend the King's Arm, Proclaim Crusade and End Crusade.
 
 **Note (B-09g, R-327):** Bind the Bones is the one exception: refused because no company can rise or the gold pays for none, it is not spent.
+
+**Note (B-09k):** a Neutral king's Embargo is a king's order too, given once a turn
+([R-391](R-391-an-embargo-lasts-this-turns-early-winter-and-the-next-two-and-two-embargoes-dont-stack.md)).

@@ -292,6 +292,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK: any hero whose White counts enough, B-09d), and runBotMovement (movement.ts): such a hero walks to the province botConsecrateTarget picks`,
   },
   broker: { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
+  embargo: {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can spare its price, lays an Embargo on a realm at war with his that his crown has met and no Embargo holds, one that fields Creature or Monster companies first (theEmbargoABotsKingLays)`,
+  },
   'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',

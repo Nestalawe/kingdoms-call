@@ -81,6 +81,7 @@ export const STATS_ACTION_LABEL = {
   consecrate: THE_ALIGNMENT_ORDERS.consecrate.name,
   call_to_arms: 'Call to Arms',
   broker: THE_ALIGNMENT_ORDERS.broker.name,
+  embargo: THE_ALIGNMENT_ORDERS.embargo.name,
   awaken_wild: 'Awaken Wild',
   call_pit: 'Call from the Pit',
   harvest_field: 'Harvest the Field',

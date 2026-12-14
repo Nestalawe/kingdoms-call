@@ -609,6 +609,8 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/condottieri-a-company-a-neutral-realm-hires-fights-at-one-point-five-for-the-rest-of-the-game.test.ts` (unit): B-09k 6, R-393: a band a Neutral realm hired fights ×1.5 (×1.75 against beasts) in both battles by its mark; the bots' estimate
 - `tests/unit/the-bands-come-to-the-league-a-band-steps-toward-the-nearest-neutral-capital-and-waits-there.test.ts` (unit): B-09k 7: a land band steps along the shortest way over land to the nearest held Neutral capital and waits there; ties, sea, no way
 - `tests/unit/deserters-turn-mercenary-the-beaten-companies-that-disband-become-a-band-when-a-neutral-side-wins.test.ts` (unit): B-09k 8: a Neutral side's win (a garrison too) turns beaten Green companies that disband into Green bands in the field; no skeleton; no other creed
+- `tests/unit/embargo-a-neutral-kings-order-cuts-a-realms-tax-and-doubles-its-beasts-price.test.ts` (unit): B-09k 9: Embargo's resolver (10g, a realm met, 3 turns, a restart, its refusals, once a turn), its rule, a beast's doubled recruit price, the bots' choice
+- `tests/page/the-orders-forms-embargo-offers-a-neutral-king-the-realms-his-crown-has-met.test.ts` (page): B-09k 9: Embargo is offered to a Neutral king alone; its field lists the realms his crown has met, none fallen, with its price and terms
 
 ## Access layer (level db, `npm run test:db`)
 

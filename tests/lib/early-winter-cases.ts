@@ -652,6 +652,50 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
   },
   {
+    // B-09k item 9 (Embargo, R-391): this turn's Early Winter is one of the three an Embargo covers
+    name: 'a realm under an Embargo collects a fifth less of its province income, rounded down, and is told so',
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 9], [ring1(b, 0), 5]);
+      realm(b, 0)['_embargoedUntil'] = b.G.turn;
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return {
+        got: { accounts: accounts(o), gold: goldOf(o) },
+        want: { accounts: [has(n, 20), collects(n, 12, ' (−2g Embargo)')], gold: 32 },
+      };
+    },
+  },
+  {
+    name: '… a Neutral realm under one: Markets and the Embargo each read the same province income',
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 9], [ring1(b, 0), 5]);
+      realm(b, 0)['alignment'] = 'Neutral';
+      realm(b, 0)['_embargoedUntil'] = b.G.turn;
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return {
+        got: { accounts: accounts(o) },
+        want: { accounts: [has(n, 20), collects(n, 14, ' (+2g Markets) (−2g Embargo)')] },
+      };
+    },
+  },
+  {
+    name: '… and once its last Early Winter has passed, it collects in full',
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 9], [ring1(b, 0), 5]);
+      realm(b, 0)['_embargoedUntil'] = b.G.turn - 1;
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 20), collects(n, 14)] } };
+    },
+  },
+  {
     name: 'the Thief network: 5 for each hero of Thief 6, told in a collection of its own though the realm holds no land',
     stage(b) {
       holdsOnly(b, 0);
@@ -887,6 +931,21 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     check(o) {
       const n = realmOf(o).name;
       return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 30), owes(n, 14, 13, 1), pays(n, 14, 16)] } };
+    },
+  },
+  {
+    // B-09k item 9 (R-392): an Embargo doubles the recruit price of creatures and monsters, never their wages
+    name: 'a realm under an Embargo pays its creatures and monsters their usual wage',
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 30);
+      realm(b, 0)['_embargoedUntil'] = b.G.turn;
+      paid(b, 0, [unit('Bears', 'Great Bears'), unit('Trolls', 'Cave Trolls')], { king: true });
+      return { orders: [] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return { got: { accounts: accounts(o) }, want: { accounts: [has(n, 30), owes(n, 8, 8, 0), pays(n, 8, 22)] } };
     },
   },
   {

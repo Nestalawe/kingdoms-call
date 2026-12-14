@@ -27,6 +27,13 @@ const GROW = THE_ALIGNMENT_ORDERS['grow-the-wild'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
 const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
+/** Embargo's name and numbers, as the books write them. */
+const EMBARGO = THE_ALIGNMENT_ORDERS.embargo;
+/** What an Embargo does to the realm named, as its lines write it. */
+function whatAnEmbargoDoes(until: number): string {
+  const n = EMBARGO.theNumbers;
+  return `until the Early Winter of turn ${String(until)}, it collects ${String(n.theShareOfTheTax.value)}% less of its province tax, and its Creature and Monster companies cost ×${String(n.theFactorOnABeastsPrice.value)} to recruit`;
+}
 
 /** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, from its row (the doubled zeal
  *  and the unholy invaders' \u221215% went in B-09d). */
@@ -226,6 +233,20 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: ${END_CRUSADE.name} must name a realm your realm crusades against.`;
     case 'a Divine king ends a crusade':
       return `✨ ${END_CRUSADE.name} — ${fact.heroName} ends the crusade against ${fact.foeName}.`;
+    case 'only a Neutral crown lays an embargo':
+      return `${fact.heroName}: only the king of a Neutral realm lays an ${EMBARGO.name}.`;
+    case 'only the king lays an embargo':
+      return `${fact.heroName}: only the king lays an ${EMBARGO.name}.`;
+    case 'an embargo must name another realm':
+      return `${fact.heroName}: an ${EMBARGO.name} must name another realm.`;
+    case 'an embargo names only a realm the crown has met':
+      return `${fact.heroName}: your crown has not met ${fact.realmName}, so it cannot lay an ${EMBARGO.name} on it.`;
+    case 'the treasury cannot pay for an embargo':
+      return `${fact.heroName}: the treasury cannot pay the ${String(fact.cost)}g an ${EMBARGO.name} costs.`;
+    case 'a Neutral king lays an embargo':
+      return `⚖ ${EMBARGO.name} — ${fact.heroName} lays an ${EMBARGO.name} on ${fact.realmName} for ${String(fact.cost)}g: ${whatAnEmbargoDoes(fact.until)}.`;
+    case 'a realm is put under an embargo':
+      return `⚖ ${fact.byRealmName} lays an ${EMBARGO.name} on your realm: ${whatAnEmbargoDoes(fact.until)}.`;
     case 'a hero lacks the Druid mastery to Awaken a Grove':
       return `${fact.heroName} lacks the Druid mastery (7) to Awaken a Grove.`;
     case 'Awaken Grove works only in an owned forest, jungle or wild province':

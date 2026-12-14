@@ -16,6 +16,10 @@ import {
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../grand-design.ts';
 import {
+  isARealmUnderAnEmbargo,
+  theTaxAnEmbargoCuts,
+} from '../rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
+import {
   isBlighted,
   isConsecrated,
   provinceConsecrated,
@@ -283,6 +287,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
     // the realm's tax")
     const taxRecordsBonus = doARealmsDiscoveriesAddToTheRealmsTax(G.players[pi]) ? taxRecordsGold(income, _taxCap) : 0;
     const neutralTradeBonus = neutralTradeGold(p, income);
+    // B-09k item 9 (Embargo, R-391): a fifth of the same province income, rounded down, while an Embargo holds the realm
+    const theEmbargosCut = isARealmUnderAnEmbargo(p, G.turn) ? theTaxAnEmbargoCuts(income) : 0;
     // ── MINOR-TITLE PERKS (economy) ── Cutpurse / Champion of the People +2g, Castellan +1g
     // per 5 provinces.
     // (The nine Imperial Titles carry NO economic perk — their per-turn benefit is an intel line at end of turn.)
@@ -317,7 +323,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       neutralTradeBonus +
       taxRecordsBonus +
       titlePerkGold +
-      thiefStipend;
+      thiefStipend -
+      theEmbargosCut;
     p.gold = (p.gold || 0) + theCollected;
     if (income > 0 || perProvBonus > 0 || titlePerkGold > 0 || thiefStipend > 0)
       emit(turnContext, {
@@ -329,6 +336,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
           taxationRecords: taxRecordsBonus,
           merchantsLedger: perProvBonus,
           neutralTrade: neutralTradeBonus,
+          embargo: theEmbargosCut,
           guildsInterest: interestBonus,
           consecratedGround: _consecBonus,
           titlePerks,

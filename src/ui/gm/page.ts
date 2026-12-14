@@ -122,6 +122,7 @@ import '../../engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wil
 import '../../engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts';
 import '../../engine/orders/alignment/lend-the-kings-arm-a-good-kings-order-to-lend-a-hero-his-level-in-a-skill.ts';
 import '../../engine/orders/alignment/proclaim-crusade-and-end-crusade-a-divine-kings-orders-against-a-realm-at-war.ts';
+import '../../engine/orders/alignment/embargo-a-neutral-kings-order-against-a-realm-his-crown-has-met.ts';
 import '../../engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts';
 import '../../engine/orders/item-orders-equip-use-and-send-magic-items.ts';
 import '../../engine/orders/army-orders-hand-over-garrison-disband-and-pick-up-companies-and-release-a-hero.ts';

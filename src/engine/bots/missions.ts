@@ -42,6 +42,10 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
+import {
+  isARealmUnderAnEmbargo,
+  THE_PRICE_OF_AN_EMBARGO,
+} from '../rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
 import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -885,6 +889,44 @@ export function theCrusadeOrderABotsKingGives(
     desc: `${theProclaim.name} — ${theNameOf(theFoe)}`,
   };
 }
+/** Embargo as a bot's king lays it (B-09k item 9; R-391, R-392): when the gold he may spend pays its price, on a realm
+ *  at war with his that his crown has met, not fallen, and that no Embargo holds at this turn's Early Winter: one of a
+ *  creed whose rows field beasts first (the beasts are yours, Beast-masters: its Creature and Monster companies cost it
+ *  double), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+export function theEmbargoABotsKingLays(
+  input: TheInputAComputerRealmPlansFrom,
+  king: Pick<Character, 'isKing'>,
+  theGoldHeMaySpend: number,
+): { action: string; target: string; extra: string; desc: string } | null {
+  if (!king.isKing || !input.realm() || theGoldHeMaySpend < THE_PRICE_OF_AN_EMBARGO) return null;
+  const pi = input.seat;
+  const theRealms = input.view().realms;
+  const theRivals = theRealms.flatMap((r, i) =>
+    i !== pi &&
+    r.met &&
+    !r.eliminated &&
+    botRelationRaw(input, pi, i) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+    !isARealmUnderAnEmbargo({ _embargoedUntil: r.embargoedUntil }, input.turn || 0)
+      ? [i]
+      : [],
+  );
+  const theCreedsOfBeasts: readonly string[] = [
+    ALIGNMENT_ABILITIES['the-beasts-are-yours'].alignment,
+    ALIGNMENT_ABILITIES['beast-mastery'].alignment,
+  ];
+  const theLandOf = (r: number) => input.view().provinces.filter((p) => p.owner === r).length;
+  const theRival =
+    theRivals.find((r) => theCreedsOfBeasts.includes(theRealms[r]?.alignment ?? '')) ??
+    theRivals.reduce<number | null>((best, r) => (best === null || theLandOf(r) > theLandOf(best) ? r : best), null);
+  if (theRival === null) return null;
+  const theEmbargo = THE_ALIGNMENT_ORDERS.embargo;
+  return {
+    action: theEmbargo.key,
+    target: String(theRival),
+    extra: '',
+    desc: `${theEmbargo.name} — ${theRealms[theRival]?.name ?? ''}`,
+  };
+}
 export function botSignaturePre(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -1025,49 +1067,69 @@ export function botSignaturePre(
     return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
-    // BROKER: hire a seen wanderer from afar, else buy a Spy report (2g)
-    if (!c.isKing || sig.broker) return null;
-    const hired = L.hired ?? new Set();
-    L.hired = hired;
-    const heroes = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
-    if (heroes < botHeroCap(input)) {
-      let best: { readonly h: AWandererOnTheBrokersList; readonly w: number; readonly v: number } | null = null;
-      for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(input, c)) {
-        if (hired.has(h.id)) continue;
-        if (w == null || L.budget < w) continue;
-        const v = shown - w + botHireBias(input, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
-        if (!best || v > best.v) best = { h, w, v };
-      }
-      if (best) {
-        botSpend(L, best.w);
-        hired.add(best.h.id);
-        sig.broker = 1;
-        return {
-          action: THE_ALIGNMENT_ORDERS.broker.key,
-          target: `hire:${String(best.h.id)}`,
-          extra: '',
-          desc: 'Broker — hire ' + best.h.name,
-        };
-      }
+    // BROKER first, then EMBARGO (B-09k item 9): the king, once a turn each, on what the Broker leaves him
+    const theBrokersOrder = theBrokerABotsKingGives(input, c, L, sig);
+    if (theBrokersOrder !== null) return theBrokersOrder;
+    const theEmbargo = sig.embargo ? null : theEmbargoABotsKingLays(input, c, L.budget);
+    if (theEmbargo !== null) {
+      sig.embargo = true;
+      botSpend(L, THE_PRICE_OF_AN_EMBARGO, 0);
     }
-    const thePriceOfWord = THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value;
-    if (L.budget >= thePriceOfWord) {
-      const t = botSpyTarget(input, c, 99);
-      if (t && botKnows(input, t.X.id)) {
-        L.budget -= thePriceOfWord;
-        sig.broker = 1;
-        const memo = pl._botSpyMemo ?? {};
-        pl._botSpyMemo = memo;
-        memo[t.X.id] = input.turn;
-        return {
-          action: THE_ALIGNMENT_ORDERS.broker.key,
-          target: `spy:${String(t.X.id)}`,
-          extra: '',
-          desc: 'Broker — buy word from ' + t.X.name,
-        };
-      }
+    return theEmbargo;
+  }
+  return null;
+}
+/** BROKER as a bot's king gives it: hire a seen wanderer from afar, else buy a Spy report (2g); none if he isn't the
+ *  king, gave it this turn, or finds nothing worth it. */
+function theBrokerABotsKingGives(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  L: ABotRealmsLedger,
+  sig: NonNullable<ABotRealmsLedger['sig']>,
+): { action: string; target: string; extra: string; desc: string } | null {
+  const pi = input.seat;
+  const pl = input.realm();
+  if (!pl) return null;
+  if (!c.isKing || sig.broker) return null;
+  const hired = L.hired ?? new Set();
+  L.hired = hired;
+  const heroes = input.heroes().filter((x) => x.alive && x.player === pi && !x.isKing && !x._isHeir).length;
+  if (heroes < botHeroCap(input)) {
+    let best: { readonly h: AWandererOnTheBrokersList; readonly w: number; readonly v: number } | null = null;
+    for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(input, c)) {
+      if (hired.has(h.id)) continue;
+      if (w == null || L.budget < w) continue;
+      const v = shown - w + botHireBias(input, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
+      if (!best || v > best.v) best = { h, w, v };
     }
-    return null;
+    if (best) {
+      botSpend(L, best.w);
+      hired.add(best.h.id);
+      sig.broker = 1;
+      return {
+        action: THE_ALIGNMENT_ORDERS.broker.key,
+        target: `hire:${String(best.h.id)}`,
+        extra: '',
+        desc: 'Broker — hire ' + best.h.name,
+      };
+    }
+  }
+  const thePriceOfWord = THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value;
+  if (L.budget >= thePriceOfWord) {
+    const t = botSpyTarget(input, c, 99);
+    if (t && botKnows(input, t.X.id)) {
+      L.budget -= thePriceOfWord;
+      sig.broker = 1;
+      const memo = pl._botSpyMemo ?? {};
+      pl._botSpyMemo = memo;
+      memo[t.X.id] = input.turn;
+      return {
+        action: THE_ALIGNMENT_ORDERS.broker.key,
+        target: `spy:${String(t.X.id)}`,
+        extra: '',
+        desc: 'Broker — buy word from ' + t.X.name,
+      };
+    }
   }
   return null;
 }
