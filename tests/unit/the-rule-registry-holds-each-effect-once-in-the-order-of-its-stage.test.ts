@@ -735,6 +735,7 @@ const THE_ORDERS_KEYS = [
   'blight-the-land',
   'hidden-paths',
   'grow-the-wild',
+  'call-the-mist',
 ];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>

@@ -534,6 +534,9 @@ export const RealmSchema = z.object({
   // Hidden Paths (B-09i, R-362): the king took the hidden paths this turn; the turn's start lifts it. Optional, so an
   // older save meets it
   _hiddenPathsThisTurn: z.boolean().optional(),
+  // Call the Mist (B-09j, R-382): the king called the mist this turn; the turn's start lifts it. Optional, so an older
+  // save meets it
+  _mistThisTurn: z.boolean().optional(),
   _spiedHeroSkills: z
     .record(
       z.string(),

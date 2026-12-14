@@ -1069,6 +1069,18 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 Until the next turn's orders, whenever your king's host stands in forest or jungle, no realm sees it from its border or by its watch-fires. A realm still sees it in a province it holds, beside its own hero, or by a spell. Free; once a turn.</div>`;
     }
 
+    // ── PAGAN: CALL THE MIST (B-09j; R-382, R-383) ── every host at and beside the ritual sites sacred to the realm is
+    // hidden from realms not its allies, and their Defend doesn't ride out there, to the turn's end; free, once a turn
+    case 'Call the Mist': {
+      const theOrder = ALIGNMENT_ABILITIES['call-the-mist'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm calls the mist" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING calls the mist" disabled>`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="A mist lies over the ritual sites sacred to your realm's gods until the turn's end." readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">\u{1F32B} From this order to the turn's end, a mist lies over each woken ritual site sacred to your realm's gods, whoever holds it, and the provinces beside it. Every hero and host there is hidden from realms that are not your allies, even a hero of theirs beside him, though a Spy or Clairvoyance still sees them; and their Defend does not ride out there. Free; once a turn.</div>`;
+    }
+
     // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
     // the turn's checks on the report's facts where the hero will stand, and the treasury as the turn begins (the form
     // can't know what the phases before change: a forecast limit, R-134)

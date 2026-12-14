@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (thirteen: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (fourteen: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`, `call-the-mist`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -1484,6 +1484,19 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Call the Mist (B-09j item 10; R-382, R-383): the king's order, free and once a turn (R-256), given
+  // anywhere: the realm's mark (_mistThisTurn) holds from the order to the turn's end and its views; while it holds, a
+  // mist covers each woken ritual site sacred to the realm, whoever holds it, and the provinces beside it, hiding every
+  // hero and host there from realms not the realm's allies, and barring their Defend ride-outs
+  // (src/engine/sight/the-mist-a-pagan-king-calls-…ts)
+  'call-the-mist': {
+    howItIsUsed: "a king's order",
+    alignment: 'Pagan',
+    key: 'call_mist',
+    name: 'Call the Mist',
+    theOtherNamesTheTurnReads: ['call the mist'],
+    theNumbers: {},
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1699,6 +1712,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'blight-the-land': ALIGNMENT_ABILITIES['blight-the-land'],
   'hidden-paths': ALIGNMENT_ABILITIES['hidden-paths'],
   'grow-the-wild': ALIGNMENT_ABILITIES['grow-the-wild'],
+  'call-the-mist': ALIGNMENT_ABILITIES['call-the-mist'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

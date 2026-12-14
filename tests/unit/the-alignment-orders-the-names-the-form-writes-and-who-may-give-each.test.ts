@@ -45,12 +45,13 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     'blight-the-land': ['Undead'],
     'hidden-paths': ['Druidic'],
     'grow-the-wild': ['Druidic'],
+    'call-the-mist': ['Pagan'],
   });
   for (const slug of slugs)
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f), Bind the Bones (B-09g) and Hidden Paths (B-09i); any hero the other six, Consecrate among them (B-09d), Spread Dread (B-09f), Blight the Land (B-09h) and Grow the Wild (B-09i)', () => {
+test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f), Bind the Bones (B-09g), Hidden Paths (B-09i) and Call the Mist (B-09j); any hero the other six, Consecrate among them (B-09d), Spread Dread (B-09f), Blight the Land (B-09h) and Grow the Wild (B-09i)', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
   expect(whoMayGive(true)).toEqual([
@@ -67,6 +68,7 @@ test('the king alone gives the Broker, Lend the King’s Arm, Proclaim Crusade, 
     'blight-the-land',
     'hidden-paths',
     'grow-the-wild',
+    'call-the-mist',
   ]);
   // a hero who isn't the king, and one the order form holds no rank for (a card with no hero, or none read)
   for (const isKing of [false, null, undefined])
@@ -95,6 +97,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     'Blight the Land',
     'Hidden Paths',
     'Grow the Wild',
+    'Call the Mist',
   ]);
   const byName = theAlignmentOrdersByTheNameTheFormWrites();
   expect(
@@ -118,6 +121,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     ['Blight the Land', 'blight_land', 'Undead', false],
     ['Hidden Paths', 'hidden_paths', 'Druidic', true],
     ['Grow the Wild', 'grow_wild', 'Druidic', false],
+    ['Call the Mist', 'call_mist', 'Pagan', true],
   ]);
   // a new table each time: a caller that changes its own leaves the next one as the rows are
   delete byName['Broker'];
@@ -138,7 +142,7 @@ test("each kind of king's order is given once a turn (R-256): one given this tur
   expect(aKingsOrderOfThisKindWasGivenThisTurn(THE_ALIGNMENT_ORDERS['perform-rite'], { rite: 7 }, 7)).toBe(false);
 });
 
-test("the order form's once-a-turn list names the king's orders: Broker, Lend the King's Arm, the crusade's two, Night Attack, Bind the Bones and Hidden Paths", () => {
+test("the order form's once-a-turn list names the king's orders: Broker, Lend the King's Arm, the crusade's two, Night Attack, Bind the Bones, Hidden Paths and Call the Mist", () => {
   expect(theNamesTheFormWritesOfTheKingsOrders()).toEqual([
     'Broker',
     "Lend the King's Arm",
@@ -147,5 +151,6 @@ test("the order form's once-a-turn list names the king's orders: Broker, Lend th
     'Night Attack',
     'Bind the Bones',
     'Hidden Paths',
+    'Call the Mist',
   ]);
 });

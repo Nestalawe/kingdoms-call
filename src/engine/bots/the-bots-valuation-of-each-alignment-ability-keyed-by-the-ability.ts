@@ -316,6 +316,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero whose Druid counts enough grows the plains (forest) or desert (jungle) of his realm he stands in, when the treasury pays the price beyond the wages (theGrowingABotsHeroGives)`,
   },
+  'call-the-mist': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn, when a host of his realm stands where the mist would lie, next to a province of a realm at war with it (theMistABotsKingCalls)`,
+  },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {
     ...THE_TURN_APPLIES_IT,

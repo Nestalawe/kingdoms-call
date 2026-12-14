@@ -598,6 +598,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/the-wild-hunt-binds-at-a-usable-ritual-site-from-a-wild-province-beside-it.test.ts` (unit): B-09j item 7, R-376 to R-379, R-214, R-239: the Wild Hunt binds at a woken site of the realm or an ally, held, from a wild province by it; a refusal spends nothing; bound beasts need no Druid
 - `tests/unit/the-rite-of-blood-is-made-only-at-a-usable-ritual-site.test.ts` (unit): B-09j item 8, R-376 to R-378: the Rite of Blood (the Blood Offering) is made only at a woken site of the realm or an ally, in a held province, while its rites are open; a refusal changes nothing; its line names it
 - `tests/unit/the-rite-of-the-ley-steps-a-hero-and-his-host-to-another-usable-ritual-site-and-arrives-as-a-march.test.ts` (unit): B-09j item 9, R-380, R-381: the Ley steps a hero and his host to another usable site, free, arriving as a march; its refusals; the form's forecast
+- `tests/unit/call-the-mist-hides-every-host-at-and-beside-a-pagan-realms-ritual-sites-from-rival-realms.test.ts` (unit): B-09j item 10, R-382, R-383: a Pagan king's order, once a turn; every host at and beside his realm's woken sites is hidden from realms not its allies, but by Spy or Clairvoyance.
 
 ## Access layer (level db, `npm run test:db`)
 

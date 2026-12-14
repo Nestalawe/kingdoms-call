@@ -694,6 +694,29 @@ function theHiddenPathsABotsKingTakes(
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
 
+/** CALL THE MIST (B-09j, R-382): the order a bot's king gives, or none: when a hero of his realm who leads companies
+ *  stands where the mist would lie (a woken ritual site his realm's view shows sacred to it, or a province beside one),
+ *  next to a province it believes a realm at war with it holds. A bot's own simple judgement (R-329's spirit). */
+function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom) {
+  const pi = input.seat;
+  const view = input.view();
+  const isSacredToIt = (Q: AProvinceTheBotsNameByItsIdAndPlace | null | undefined) =>
+    (Q ? (view.provinces[Q.id]?.features ?? []) : []).some((f) => !!f.ritualSite && f.sacredTo === pi);
+  const theNeighbours = (Q: AProvinceTheBotsNameByItsIdAndPlace) =>
+    [0, 1, 2, 3, 4, 5].map((i) => botTheNeighbourOnTheMap(input, Q, i));
+  const isAtWarWith = (other: number | null | undefined) =>
+    other != null && other !== pi && botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+  const aHostStandsThere = input.heroes().some((h) => {
+    if (!h.alive || h.player !== pi || (asItsGuardReadsIt(h.armies) ?? []).length === 0) return false;
+    const Q = botTheProvinceOnTheMap(input, h.location);
+    if (!Q || !(isSacredToIt(Q) || theNeighbours(Q).some(isSacredToIt))) return false;
+    return theNeighbours(Q).some((N) => !!N && isAtWarWith(botBelievedOwner(input, N)));
+  });
+  if (!aHostStandsThere) return null;
+  const theOrder = THE_ALIGNMENT_ORDERS['call-the-mist'];
+  return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
+}
+
 /** GROW THE WILD (B-09i, R-363, R-364): the order a bot's hero gives, or none: he grows the province he stands in when
  *  his realm's view shows the turn's checks pass there (his realm's, plains or desert, his Druid as it counts, the
  *  treasury beyond the wages), and no other hero of the realm grows it this turn. Plains grow forest, desert jungle. A
@@ -950,6 +973,18 @@ export function botSignaturePre(
     return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl.alignment)) {
+    // CALL THE MIST (B-09j, R-382): the king, once a turn, when a host of his realm stands where the mist would lie next
+    // to a realm at war with it
+    const theMist =
+      c.isKing &&
+      !sig.mist &&
+      aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-the-mist'], pl.alignment)
+        ? theMistABotsKingCalls(input)
+        : null;
+    if (theMist !== null) {
+      sig.mist = true;
+      return theMist;
+    }
     // THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-371): a hero wakes the ritual site of his
     // realm's province he stands in, or takes it from a realm not his ally, when the treasury pays beyond the wages
     return theAwakeningABotsHeroGives(input, P, L);

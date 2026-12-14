@@ -22,6 +22,7 @@ const theNameOfASkill = (skill: string): string => theWordsInATableFor(KC_SKILL_
 const LEND = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];
 const BLIGHT = THE_ALIGNMENT_ORDERS['blight-the-land'];
 const HIDDEN_PATHS = THE_ALIGNMENT_ORDERS['hidden-paths'];
+const CALL_THE_MIST = THE_ALIGNMENT_ORDERS['call-the-mist'];
 const GROW = THE_ALIGNMENT_ORDERS['grow-the-wild'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
@@ -161,6 +162,12 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g to blight the land.`;
     case 'a hero blights the land':
       return `💀 ${BLIGHT.name} — ${fact.heroName} blights ${fact.provinceName} for ${String(fact.cost)}g: for good, it pays ${String(BLIGHT.theNumbers.theTaxOfBlightedLand.value)} tax to whoever holds it, raises no living companies, and can never be made holy.`;
+    case 'only a Pagan crown calls the mist':
+      return `${fact.heroName}: only the king of a ${CALL_THE_MIST.alignment} realm calls the mist.`;
+    case 'only the king calls the mist':
+      return `${fact.heroName}: only the king may give ${CALL_THE_MIST.name}.`;
+    case 'the king calls the mist':
+      return `\u{1F32B} ${CALL_THE_MIST.name} — ${fact.heroName} calls the mist: until the turn's end, every host at and beside the ritual sites sacred to your realm's gods is hidden from realms not your allies, and their Defend does not ride out there.`;
     case 'only a Druidic crown walks the hidden paths':
       return `${fact.heroName}: only the king of a ${HIDDEN_PATHS.alignment} realm walks the hidden paths.`;
     case 'only the king walks the hidden paths':

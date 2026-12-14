@@ -454,6 +454,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'grow-the-wild': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['grow-the-wild'] },
   },
+  // Call the Mist (B-09j item 10): who may give it, as each order's; the mark is its resolver's, the mist the sight's
+  'call-the-mist': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-the-mist'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -590,6 +594,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'blight-the-land',
       'hidden-paths',
       'grow-the-wild',
+      'call-the-mist',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },

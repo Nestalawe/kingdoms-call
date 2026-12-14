@@ -15,6 +15,7 @@ import { relOfReport, spotEnemyInOwnedProvince } from '../heroes/fame-and-consec
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
+import { theMistHidesHimFrom } from './the-mist-a-pagan-king-calls-over-the-ritual-sites-sacred-to-his-realm.ts';
 import type { Character, GameState, ProvinceFeature } from '../../schemas/saved-game-state.ts';
 
 // ── Items 1 & 12: ONE visibility rule for non-own characters ────
@@ -115,6 +116,8 @@ type ARuleThatHidesAHeroFromTheWatchFires = (gs: GameState, viewerPi: number, c:
 const THE_RULES_THAT_HIDE_A_HERO_FROM_THE_WATCH_FIRES: readonly ARuleThatHidesAHeroFromTheWatchFires[] = [
   // Hidden Paths (B-09i, R-361)
   (gs, _viewerPi, c) => theHiddenPathsHideHim(gs, c),
+  // Call the Mist (B-09j, R-382)
+  (gs, viewerPi, c) => theMistHidesHimFrom(gs, viewerPi, c.player, c.location),
 ];
 /** Whether realm `viewerPi`'s watch-fires show hero `c` (B-09c1, R-274): he serves a realm at war with it, leads
  *  companies, and stands in a province they reach (the context's `withinTheWatchFires`), and no rule hides him from
@@ -176,6 +179,10 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     const _vp = gs.players && gs.players[viewerPi];
     if (_vp && _vp._clairCharThisTurn != null && _vp._clairCharThisTurn === c.id) return true;
   }
+  // B-09j (R-382): a Pagan king's mist hides every hero and host where it lies from a realm not his realm's ally, from
+  // its border, its watch-fires and its hero beside him; a Spy on the province still sees him (Clairvoyance: above)
+  if (theMistHidesHimFrom(gs, viewerPi, c.player, p.id))
+    return ctx.spiedThisTurn.has(p.id) && !theHerosInvisibilityHidesHimNow(c, gs.turn);
   // 2026-10-15 (Toby, D2): a province next to one spied this turn is seen as if a hero of yours stood there.
   const coLoc = ctx.ownCharLocs.has(p.id) || !!(ctx.nearSpied && ctx.nearSpied.has(p.id)),
     ownHere = ctx.ownedProvIds.has(p.id),

@@ -221,6 +221,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     bound?: boolean;
     /** Whether its king took the hidden paths this turn (B-09i). */
     hidden?: boolean;
+    /** Whether its king called the mist this turn (B-09j). */
+    mist?: boolean;
     /** The provinces a hero of the realm grows the wild in this turn (B-09i). */
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
