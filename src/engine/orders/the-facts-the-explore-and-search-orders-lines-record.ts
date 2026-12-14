@@ -156,6 +156,15 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       price: number;
     }
   | { kind: 'a hero wakes a ritual site'; heroName: string; siteName: string; provinceName: string; price: number }
+  | { kind: 'the ley reaches no usable ritual site there'; heroName: string; siteName: string; provinceName: string }
+  | {
+      kind: 'a hero steps along the ley';
+      heroName: string;
+      siteName: string;
+      provinceName: string;
+      toSiteName: string;
+      toProvinceName: string;
+    }
   | { kind: 'nothing wild answers the Wild Hunt'; heroName: string; siteName: string; provinceName: string }
   | {
       // B-09j items 7 and 8 (R-376 to R-378): a rite at a woken ritual site refused
@@ -372,6 +381,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'the ritual site is already woken': "its event's",
   'a hero cannot afford the Rite of Awakening': "its event's",
   'a hero wakes a ritual site': "its event's",
+  'the ley reaches no usable ritual site there': "its event's",
+  'a hero steps along the ley': "its event's",
   'a hero cannot supplant a ritual site his realm does not hold': "its event's",
   'a hero cannot supplant a ritual site that is not woken': "its event's",
   'the ritual site is already sacred to his realm': "its event's",

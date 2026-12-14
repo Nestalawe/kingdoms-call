@@ -513,6 +513,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero supplants a ritual site', realm: 'its actor' }],
   },
+  // B-09j item 9: each step a hero of the realm takes along the ley, his realm
+  'the-rite-of-the-ley': {
+    by: "a line's kind",
+    lines: [{ kind: 'a hero steps along the ley', realm: 'its actor' }],
+  },
   // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
     by: "a line's kind",
@@ -762,6 +767,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: 'a hero makes a Blood Offering' },
       { kind: 'a hero wakes a ritual site' },
       { kind: 'a hero supplants a ritual site' },
+      { kind: 'a hero steps along the ley' },
     ],
     isRefusedIn: [
       'a hero who does not keep the old faith cannot perform rites',
@@ -778,6 +784,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the ritual site is already sacred to his realm',
       'a hero cannot supplant a ritual site sacred to an ally',
       'a hero cannot afford the Rite of Supplanting',
+      'the ley reaches no usable ritual site there',
       'the rites are not open to a realm with no woken ritual site',
       'a hero cannot perform a rite at a ritual site not woken',
       'a hero cannot perform a rite at a ritual site sacred to a realm not his ally',

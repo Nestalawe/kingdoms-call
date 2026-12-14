@@ -197,6 +197,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass:
       "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held sites another's gods hold",
   },
+  // B-09j item 9: a computer Pagan hero at a usable site steps to one beside a realm at war with it, or home when a host
+  // of that realm stands near his capital
+  'the-rite-of-the-ley': {
+    how: 'chosen by a pass of the plan',
+    thePass: 'theLeyABotsHeroTakes (missions.ts, through botSignaturePre): the usable ritual sites its view shows',
+  },
   'favour-of-the-old-gods': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,

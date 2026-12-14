@@ -195,7 +195,7 @@ export function theRitesAreOpenToARealm(
 }
 
 /** The rites performed at a woken ritual site. */
-export type ARiteAtAWokenRitualSite = 'the Wild Hunt' | 'the Rite of Blood';
+export type ARiteAtAWokenRitualSite = 'the Wild Hunt' | 'the Rite of Blood' | 'the Rite of the Ley';
 /** Why a hero may not perform a rite at the ritual site where he stands, each check in the turn's order. */
 export type WhyAHeroMayNotPerformARiteAtARitualSite =
   | { readonly refused: 'the rites are not open to his realm' }
@@ -216,10 +216,10 @@ export interface TheFactsARiteAtAWokenRitualSiteReads {
   /** Whether a company of a realm not his stands in the province, a garrison or a host (the Wild Hunt's check). */
   readonly doesACompanyOfAnotherRealmStandThere: () => boolean;
 }
-/** Why a hero may not perform the Wild Hunt or the Rite of Blood at the ritual site of the province he stands in, or
- *  (refused: null) that he may: his realm's rites are open (R-377); the site is usable, woken and sacred to his realm
- *  or an ally (R-376); a realm holds the province, and, for the Wild Hunt, no company of another realm stands there
- *  (R-378). */
+/** Why a hero may not perform the Wild Hunt, the Rite of Blood or the Rite of the Ley at the ritual site of the province
+ *  he stands in (for the Ley, the site he leaves), or (refused: null) that he may: his realm's rites are open (R-377);
+ *  the site is usable, woken and sacred to his realm or an ally (R-376); a realm holds the province, and, for the Wild
+ *  Hunt, no company of another realm stands there (R-378). */
 export function whyAHeroMayNotPerformARiteAtARitualSite(
   facts: TheFactsARiteAtAWokenRitualSiteReads,
 ): WhyAHeroMayNotPerformARiteAtARitualSite {
@@ -266,4 +266,32 @@ export function theWildHuntSourceAnOrderBindsFrom<TheSource extends { readonly i
 ): TheSource | undefined {
   const theNamed = theProvinceAWildHuntOrderNames(target);
   return theNamed === null ? theSources?.[0] : theSources?.find((s) => s.id === theNamed);
+}
+
+/** Whether the rite an order names is the Rite of the Ley (its case and spaces ignored). */
+export const doesTheOrderNameTheRiteOfTheLey = (target: string | null | undefined): boolean =>
+  (target ?? '').trim().toLowerCase().startsWith('ley');
+
+/** The province a Ley order names to step to ("Ley:12": province 12), or none. */
+export function theProvinceALeyOrderNames(target: string | null | undefined): number | null {
+  const m = /^\s*ley[^:]*:\s*(\d+)\s*$/i.exec(target ?? '');
+  return m?.[1] === undefined ? null : Number(m[1]);
+}
+
+/** The provinces the Rite of the Ley reaches from the one a hero stands in (R-380): each other province (by its place
+ *  in the list, its id) holding a woken ritual site sacred to his realm or to a realm `isAnAlliedPaganRealm` names,
+ *  whoever holds it. */
+export function theRitualSitesTheLeyReaches(
+  provinces: TheProvincesTheRitualSitesRulesRead,
+  realm: number | null | undefined,
+  isAnAlliedPaganRealm: (other: number) => boolean,
+  from: number | null | undefined,
+): number[] {
+  if (realm == null) return [];
+  return (provinces ?? []).flatMap((p, id) =>
+    id !== from &&
+    theRitualSitesOf(p).some((f) => f.sacredTo != null && (f.sacredTo === realm || isAnAlliedPaganRealm(f.sacredTo)))
+      ? [id]
+      : [],
+  );
 }

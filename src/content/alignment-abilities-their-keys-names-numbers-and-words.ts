@@ -982,6 +982,11 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Rite of the Ley (B-09j item 9, R-380, R-381): a rite of Perform Rite (R-366), free. A hero of the realm
+  // at a usable ritual site steps with his host to another usable site, whoever holds it, and arrives as a march would.
+  // Asked on plain values (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, the report, the order
+  // form and the bots
+  'the-rite-of-the-ley': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
   // a Pagan realm's Favour of the Old Gods (B-09j item 4, R-372, R-373): its Favour is 1 for each province holding a
   // ritual site that it holds, and 1 more for each of those whose site is woken and sacred to it; every company of the
   // realm, attacking or defending, a garrison with no hero too, fights at ×(1 + the row's share × Favour), no cap,

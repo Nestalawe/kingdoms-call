@@ -5,6 +5,7 @@ import {
   theRitesAreOpenToARealm,
   theWildProvincesAWildHuntMayBindFrom,
   whyAHeroMayNotPerformARiteAtARitualSite,
+  theRitualSitesTheLeyReaches,
 } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theTrainedLevelOfASkill } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
@@ -41,7 +42,7 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
-import { getNeighborsP } from '../world/map-helpers.ts';
+import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -171,7 +172,7 @@ import {
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
-import { botAtWar, botHasMetPlayers } from './strategy.ts';
+import { botAtWar, botHasMetPlayers, botHomeId } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import {
@@ -1118,6 +1119,74 @@ export function botRitePre(
     };
   }
   return null;
+}
+/** THE RITE OF THE LEY (B-09j item 9, R-380, R-381): the order a bot's hero gives, or none. A hero leading companies,
+ *  at a ritual site his realm's view shows usable (the checks of every rite there), steps along the ley: home, to the
+ *  site in his capital or the nearest beside it, when `homeIsThreatened` (a host of a realm at war near his capital);
+ *  else to a site beside a province it believes a realm at war with it holds. Never to a site in the land of a realm it
+ *  is merely neutral with (the march would turn him back), and one rite a province a turn among its heroes. A bot's own
+ *  simple judgement (R-329's spirit). */
+export function theLeyABotsHeroTakes(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsLedger,
+  homeIsThreatened: boolean,
+) {
+  const pi = input.seat;
+  if (
+    !P ||
+    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], input.realm()?.alignment) ||
+    theUnitsWithGapsOf(c).length === 0
+  )
+    return null;
+  const sig = (L.sig ??= {});
+  const theClaimed = (sig.woken ??= []);
+  if (theClaimed.includes(P.id)) return null;
+  const view = input.view();
+  const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
+  if (!theSite) return null;
+  const isAnAlly = (other: number) => botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+  const itsOwn = whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
+  const theRefusal = whyAHeroMayNotPerformARiteAtARitualSite({
+    theRite: 'the Rite of the Ley',
+    theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, pi),
+    theSite,
+    hisRealm: pi,
+    isAnAlly,
+    isTheProvinceHeldByARealm: (itsOwn ? pi : botBelievedOwner(input, P)) != null,
+    doesACompanyOfAnotherRealmStandThere: () => false, // (the Wild Hunt's check alone)
+  }).refused;
+  if (theRefusal !== null) return null;
+  const isAtWarWith = (other: number | null | undefined) =>
+    other != null && other !== pi && botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+  const theEnds = theRitualSitesTheLeyReaches(view.provinces, pi, isAnAlly, P.id).flatMap((id) => {
+    const E = botTheProvinceOnTheMap(input, id);
+    if (!E) return [];
+    const theirs = whetherTheProvinceIsItsOwnAsItsViewShows(input, E) ? pi : botBelievedOwner(input, E);
+    // a column steps only into its own land, an ally's, a realm's at war with it, or no realm's
+    return theirs == null || theirs === pi || isAnAlly(theirs) || isAtWarWith(theirs) ? [E] : [];
+  });
+  const { cols } = theMapsColumnsAndRows(input);
+  const theHome = homeIsThreatened ? botTheProvinceOnTheMap(input, botHomeId(input)) : null;
+  const theEnd = theHome
+    ? theEnds
+        .filter((E) => hexDistP(E, theHome, cols) <= 1)
+        .sort((a, b) => hexDistP(a, theHome, cols) - hexDistP(b, theHome, cols))[0]
+    : theEnds.find((E) =>
+        [0, 1, 2, 3, 4, 5].some((i) => {
+          const N = botTheNeighbourOnTheMap(input, E, i);
+          return !!N && isAtWarWith(botBelievedOwner(input, N));
+        }),
+      );
+  if (!theEnd) return null;
+  theClaimed.push(P.id);
+  return {
+    action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
+    target: `ley:${String(theEnd.id)}`,
+    extra: '',
+    desc: `Perform Rite — the Rite of the Ley to ${botTheNameOfAProvinceAsItsViewGivesIt(input, theEnd.id) ?? ''}`,
+  };
 }
 // RESEARCH CHOICE (R1): a bot keeps the discovery whose category / wording fits its situation — war-craft
 // while at war, statecraft and wealth while expanding, espionage once other crowns are met. Public fields only.

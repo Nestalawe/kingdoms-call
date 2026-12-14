@@ -293,6 +293,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'the-rite-of-awakening': {},
   // the Rite of Supplanting (B-09j item 3, R-371): asked on plain values by Perform Rite and the bots, at no stage
   'the-rite-of-supplanting': {},
+  // the Rite of the Ley (B-09j item 9, R-380, R-381): asked on plain values by Perform Rite, the report and the bots, at
+  // no stage
+  'the-rite-of-the-ley': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage

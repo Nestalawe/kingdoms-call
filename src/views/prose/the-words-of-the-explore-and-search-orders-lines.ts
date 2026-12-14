@@ -99,6 +99,10 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
       return `${fact.heroName} cannot pay the ${String(fact.price)}g the Rite of Supplanting asks.`;
     case 'a hero supplants a ritual site':
       return `\u{1F319} ${fact.heroName} of ${fact.realmName} performs the Rite of Supplanting at the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site, sacred to ${fact.formerRealmName}'s gods, is sacred to ${fact.realmName}'s gods now.`;
+    case 'the ley reaches no usable ritual site there':
+      return `${fact.heroName} stands at the ${fact.siteName} in ${fact.provinceName}, but the ley leads only to another woken ritual site sacred to your realm's gods or an ally's: none answers where the order points.`;
+    case 'a hero steps along the ley':
+      return `\u{1F319} ${fact.heroName} performs the Rite of the Ley at the ${fact.siteName} in ${fact.provinceName}: he and his host step along the ley to the ${fact.toSiteName} in ${fact.toProvinceName}, and march no further this turn.`;
     case 'a hero wakes a ritual site':
       return `\u{1F319} ${fact.heroName} wakes the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site is sacred to your realm's gods.`;
     case 'the ritual site has already answered a rite this turn':

@@ -1153,6 +1153,7 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
 // ("S:i,j|E:a,b"), show the block only for the Blood Offering rite, and say what the turn gives and raises
 // (theBloodOfferingsHint: a side left empty or the counts unmatched too; R-133, plan P1-11e27).
 export function updateBloodOffering(charId: unknown, ph: number): void {
+  onMoveEdited(charId, ph); // a Rite of the Ley (B-09j item 9) changes where his later Moves set out from
   const rite = theFieldOrNoWords(theValueOfThePagesField(`po-target-${String(charId)}-${String(ph)}`));
   const block = document.getElementById(`bo-block-${String(charId)}-${String(ph)}`);
   const extra = document.getElementById(`po-extra-${String(charId)}-${String(ph)}`);

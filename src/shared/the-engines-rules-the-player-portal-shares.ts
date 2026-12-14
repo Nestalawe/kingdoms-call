@@ -193,6 +193,8 @@ export {
 export {
   doesTheOrderNameTheRiteOfAwakening,
   doesTheOrderNameTheRiteOfSupplanting,
+  doesTheOrderNameTheRiteOfTheLey,
+  theProvinceALeyOrderNames,
   theFactorFavourLiftsACompanyBy,
   theFactorTheGroundOfTheOldGodsGives,
   theRitesAreOpenToARealm,

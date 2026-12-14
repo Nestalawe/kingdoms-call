@@ -81,6 +81,7 @@ import {
   theFavourOfTheOldGods,
   theGoldARealmsWokenRitualSitesPayIt,
   theRitesAreOpenToARealm,
+  theRitualSitesTheLeyReaches,
   theWildProvincesAWildHuntMayBindFrom,
 } from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
@@ -1488,6 +1489,13 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             ),
             // R-377: the rites of a woken site are open while one known to it is sacred to it
             theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, playerIndex),
+            // R-380: the provinces whose ritual sites the Rite of the Ley reaches, as its view shows them
+            theRitualSitesTheLeyReaches: theRitualSitesTheLeyReaches(
+              view.provinces,
+              playerIndex,
+              (other) => view.realms[other]?.relation === THE_STATES_TWO_REALMS_STAND_IN.allied,
+              null,
+            ).map((id) => ({ id, name: view.provinces[id]?.name ?? '' })),
           }
         : {}),
       // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:

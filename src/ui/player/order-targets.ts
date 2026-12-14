@@ -215,6 +215,9 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
         readonly itsGrandCathedralStands?: unknown;
         /** A Pagan realm's: whether a woken ritual site its report knows is sacred to it (B-09j, R-377). */
         readonly theRitesAreOpen?: boolean | undefined;
+        /** A Pagan realm's: the provinces whose ritual sites the Rite of the Ley reaches (B-09j, R-380). */
+        readonly theRitualSitesTheLeyReaches?:
+          readonly { readonly id: number; readonly name?: string | undefined }[] | null | undefined;
       })
     | null
     | undefined;
@@ -1671,11 +1674,17 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theirs = site.sacredTo;
       const canSupplant = !!pd?.isOwned && theirs != null && theirs !== report.playerIndex && !isAnAlly(theirs);
       const theSupplantingPrice = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value; // its row's
+      // the Rite of the Ley (B-09j item 9, R-380, R-381): free, from a usable site to each other usable site the report
+      // lists, whoever holds it; the turn turns his column back where a march would be
+      const theLeysEnds = theRitesAreUsableHere
+        ? (report.kingdom.theRitualSitesTheLeyReaches ?? []).filter((e) => e.id !== loc?.id)
+        : [];
       if (!canSupplant && !canWake && !theRitesAreUsableHere)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${report.kingdom?.theRitesAreOpen ? `The ${site.name ?? 'ritual site'} is not woken for your realm or an ally: no rite here` : 'Your rites open once a woken ritual site is sacred to your realm'}" disabled>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="updateBloodOffering(${kcArg(String(c.id))},${kcArg(ph)})">
         ${canSupplant ? kcHtml`<option value="Supplanting" ${target === 'Supplanting' ? 'selected' : ''}>\u{1F319} Rite of Supplanting — take the ritual site from ${site.sacredToRealmName ?? ''}'s gods, sacred to your realm from now on (${String(theSupplantingPrice)}g)</option>` : ''}
         ${canWake ? kcHtml`<option value="Awakening" ${target === 'Awakening' ? 'selected' : ''}>\u{1F319} Rite of Awakening — wake the ritual site, sacred to your realm from now on (${String(theWakingPrice)}g)</option>` : ''}
+        ${theLeysEnds.map((e) => kcHtml`<option value="Ley:${String(e.id)}" ${target === `Ley:${String(e.id)}` ? 'selected' : ''}>\u{1F319} Rite of the Ley — step with your host to the ritual site in ${e.name ?? ''} (free; you march no further this turn)</option>`)}
         ${theHuntSources.map((s) => kcHtml`<option value="Wild Hunt:${String(s.id)}" ${s === theHuntChosen ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${s.type} of ${s.name ?? ''} (${String(s.cost)}g — the price of one, no wages, serve until end of ${huntUntil})</option>`)}
         ${theRitesAreUsableHere ? kcHtml`<option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Rite of Blood — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>` : ''}
       </select>

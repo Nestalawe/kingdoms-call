@@ -199,6 +199,10 @@ describe("the check's list", () => {
       { key: 'the-standing-dead', scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds' },
       { key: 'the-rite-of-supplanting', scenario: 'a-pagan-realm-supplants-another-pagan-realms-ritual-site' },
       {
+        key: 'the-rite-of-the-ley',
+        scenario: 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm',
+      },
+      {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',
       },

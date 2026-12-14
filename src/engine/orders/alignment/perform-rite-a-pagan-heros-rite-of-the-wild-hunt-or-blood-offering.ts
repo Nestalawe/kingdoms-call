@@ -1,8 +1,8 @@
-// Perform Rite (plan P1-19's alignment abilities family, row P1-19aw2): a Pagan hero's rite at a ritual site, the Rite
-// of the Wild Hunt or the Blood Offering, one rite a province a turn (R-008). Who may give it (the creed alone) is the
-// alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the rest is the order's own, as
-// the explore and search orders' file held it until P1-19aw2. Its dice in their place: the Wild Hunt's beasts' names,
-// drawn in its loop.
+// Perform Rite (plan P1-19's alignment abilities family, row P1-19aw2): a Pagan hero's rite at a ritual site (B-09j: the
+// Rites of Awakening, Supplanting, the Wild Hunt, Blood and the Ley), one rite a province a turn (R-008). Who may give
+// it (the creed alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the
+// rest is the order's own, as the explore and search orders' file held it until P1-19aw2. Its dice in their place: the
+// Wild Hunt's beasts' names, drawn in its loop.
 import { THE_RACE_OF_THE_WILD } from '../../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
@@ -33,6 +33,9 @@ import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../../rules/the-registry
 import {
   doesTheOrderNameTheRiteOfAwakening,
   doesTheOrderNameTheRiteOfSupplanting,
+  doesTheOrderNameTheRiteOfTheLey,
+  theProvinceALeyOrderNames,
+  theRitualSitesTheLeyReaches,
   theWildHuntSourceAnOrderBindsFrom,
   theRitesAreOpenToARealm,
   theWildProvincesAWildHuntMayBindFrom,
@@ -42,6 +45,7 @@ import {
   type ARiteAtAWokenRitualSite,
 } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { getNeighborsP } from '../../world/map-helpers.ts';
+import { resolveMoveOrder } from '../move-order-marches-voyages-and-battles-on-arrival.ts';
 import { areAllied } from '../../realms/relations-and-captures.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
@@ -198,6 +202,82 @@ function isTheRiteRefusedAtTheRitualSite(
   return true;
 }
 
+/** The province a hero stepped into this phase, as the march marks it (read again after the call that may mark it). */
+const theProvinceHeSteppedInto = (c: Pick<Character, '_enteredProvThisPhase'>) => c._enteredProvThisPhase;
+/** The Rite of the Ley (B-09j item 9, R-380, R-381): free; from a usable ritual site (the checks of every rite at a
+ *  woken site, isTheRiteRefusedAtTheRitualSite), the hero and his host step to the province the order names, which
+ *  holds another ritual site usable by his realm, whoever holds it. He arrives as a march would: the Move order's own
+ *  arrival (resolveMoveOrder, handed the ley's end) turns his column back at a neutral realm's border or where a
+ *  neutral realm's host stands, fights what stands in his way, and takes a province no realm or an enemy holds. Once
+ *  he has stepped in, the rite is the province's one rite this turn (the one he left, R-008) and he marches no further
+ *  this turn. A refusal leaves him, his host and the province's rite as they were. */
+function resolveTheRiteOfTheLey(
+  turnContext: TurnContext,
+  c: Character & { player: number },
+  ph: number,
+  target: string,
+  prov: Province,
+  player: Realm | undefined,
+  theSite: NonNullable<Province['features']>[number],
+) {
+  const { G } = turnContext;
+  if (isTheRiteRefusedAtTheRitualSite(turnContext, c, prov, theSite, 'the Rite of the Ley')) return;
+  const theEndsId = theProvinceALeyOrderNames(target);
+  const theEnd =
+    theEndsId !== null &&
+    theRitualSitesTheLeyReaches(
+      G.world.provinces,
+      c.player,
+      (other) => areAllied(turnContext, c.player, other),
+      prov.id,
+    ).includes(theEndsId)
+      ? G.world.provinces[theEndsId]
+      : undefined;
+  if (!theEnd) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: 'the ley reaches no usable ritual site there',
+        heroName: c.name,
+        siteName: theSite.name,
+        provinceName: prov.name,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    return;
+  }
+  // the march's arrival marks the province he steps into: cleared first, so a step turned back leaves it unmarked
+  const theMarkBefore = c._enteredProvThisPhase;
+  delete c._enteredProvThisPhase;
+  resolveMoveOrder(turnContext, c, ph, false, target, prov, player, theEnd);
+  if (theProvinceHeSteppedInto(c) !== theEnd.id) {
+    if (theMarkBefore !== undefined) c._enteredProvThisPhase = theMarkBefore;
+    return; // turned back: the march told him why
+  }
+  prov._riteTurn = G.turn; // the province's one rite this turn is spent: the one he left
+  turnContext.movePoints[c.id] = 0; // he marches no further this turn
+  turnContext.seaMovePoints[c.id] = 0;
+  const theEndsSite = (asItsGuardReadsIt(theEnd.features) ?? []).find((f) => f.ritualSite);
+  emit(turnContext, {
+    type: 'move',
+    fact: {
+      kind: 'a hero steps along the ley',
+      heroName: c.name,
+      siteName: theSite.name,
+      provinceName: prov.name,
+      toSiteName: theEndsSite?.name ?? '',
+      toProvinceName: theEnd.name,
+    },
+    audience: { actor: c.player, realms: [c.player], seen: 'there' },
+    hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+    phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    province: theEnd.id,
+  });
+}
+
 /** The Rite of Awakening (B-09j item 2, R-366 to R-368): the hero wakes the ritual site of the province he stands in,
  *  his realm's (found or not, R-367), for the row's price; the site is then sacred to his realm, woken once (R-368), and
  *  the province's one rite is spent (R-008). A refusal leaves the site, the treasury and the province's rite as they
@@ -341,6 +421,10 @@ export function resolvePerformRiteOrder(
   }
   if (doesTheOrderNameTheRiteOfAwakening(target)) {
     resolveTheRiteOfAwakening(turnContext, c, prov, player, _riteSite);
+    return;
+  }
+  if (doesTheOrderNameTheRiteOfTheLey(target)) {
+    resolveTheRiteOfTheLey(turnContext, c, ph, target, prov, player, _riteSite);
     return;
   }
   const _rite = (target || '').toLowerCase();
