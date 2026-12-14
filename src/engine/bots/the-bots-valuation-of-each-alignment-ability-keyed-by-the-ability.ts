@@ -188,6 +188,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsWeighIt:
       'theSageAScholarCountsAt (specialists.ts): the Sage from which a scholar researches, is ready and has work',
   },
+  // B-09l item 1 (R-399): the turn counts it in every hero's Spy and Thief (effStat) and doubles their rises; the bots'
+  // spies and thieves ask the levels of it
+  guilds: {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theLevelsARealmsAlignmentRaisesAHerosSkillBy,
+    whereTheBotsWeighIt:
+      'theSkillASpecialistCountsAt (specialists.ts): the Spy and Thief from which a spy or a thief is ready and has work',
+  },
   // B-09k item 4: the battles apply it; the bots' estimate asks the kin rule with the owner's creed as it knows it
   'open-ranks': THE_TURN_APPLIES_IT,
   'beast-friend': THE_TURN_APPLIES_IT,

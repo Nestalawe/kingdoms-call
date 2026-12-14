@@ -53,7 +53,10 @@ import {
   A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD,
   A_REALMS_ALIGNMENT_LAYS_THE_DEAD_OF_ITS_HOLY_GROUND_TO_REST,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
-import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
+import {
+  A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES,
+  A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT,
+} from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import {
   A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE,
   A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY,
@@ -293,6 +296,15 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['neutral-alignment-skill'],
+    },
+  },
+  // Guilds (B-09l, R-399): Spy and Thief a level higher, and their rises twice as likely
+  guilds: {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT.guilds,
+      "a realm's alignment multiplies the chance a hero's skill rises":
+        A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES.guilds,
     },
   },
   // B-09k item 4 (R-387, R-388): read from its row in src/engine/rules-on-plain-values/ (the kin rule's file), which both
@@ -671,12 +683,14 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'druidic-alignment-skill',
       'pagan-alignment-skill',
       'neutral-alignment-skill',
+      'guilds',
       'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',
       'the-vow-of-the-lore',
     ],
+    "a realm's alignment multiplies the chance a hero's skill rises": ['guilds'],
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
     "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
     "a realm's alignment lets its hero always catch his quarry": ['hounds-of-god'],
@@ -1209,6 +1223,21 @@ export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
+}
+
+/** The runner of "aHerosStanding: a realm's alignment multiplies the chance a hero's skill rises" (trySkillGain, within
+ *  its cap, and resolvePracticeSkillOrder; the player portal's practice note asks the same row through the shared rule):
+ *  the factors of the abilities of the alignment of the realm the hero serves (R-260), multiplied; 1 for none. A realm
+ *  of none reads as its constant, as the levels' runner reads it (B-09l, R-399). */
+export function theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(
+  theAlignment: string | null | undefined,
+  facts: { readonly theSkill: string },
+): number {
+  const theStage = "a realm's alignment multiplies the chance a hero's skill rises";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).reduce((theFactor, slug) => theFactor * (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 1), 1);
 }
 
 /** The runner of "aHerosStanding: a sworn hero's bond forbids him spells in a fight" (his combatant, as personal combat

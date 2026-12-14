@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 102 of the 103 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(103);
+  test('none is not countable yet and one is a stand-in: 103 of the 104 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(104);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -545,6 +545,61 @@ describe('each kind of rule', () => {
     const lines = ['Odo', 'Odo', 'Wenna', 'Brannoc'].map(anExplore);
     // Odo's two count; Wenna's Explorer 5 counts 5 either way; Brannoc has no trained level
     expect(theUsesOf('pagan-alignment-skill', aTurn({ before, lines }))).toEqual({ 5: 2 });
+  });
+  test('the state (B-09l): each rise in Spy or Thief of a hero of the realm, in the field or by an unmentored Practice', () => {
+    const aRise = (actor: number, skill: string) =>
+      aLine({
+        kind: "a hero's skill rises through experience",
+        fact: {
+          kind: "a hero's skill rises through experience",
+          heroName: 'Wick',
+          skill,
+          level: 2,
+          duelWith: null,
+          provinceName: null,
+          skillInPlay: null,
+          maxHpRise: 0,
+          maxHpFrom: [],
+          maxHp: 15,
+        },
+        actor,
+        targets: [actor],
+      });
+    const aPractice = (skill: string, mentored: boolean) =>
+      aLine({
+        kind: 'a hero practises a skill and improves',
+        fact: {
+          kind: 'a hero practises a skill and improves',
+          heroName: 'Wick',
+          skill,
+          level: 2,
+          skillInPlay: null,
+          mentored,
+          chance: 20,
+          roll: 5,
+          theChance: { kind: 'a hero practises alone', baseChance: 20, level: 1, astronomicalTables: false },
+          earlierFailures: 0,
+          perseverance: 1,
+          quickLearner: false,
+          theGuilds: 2,
+          belowCertain: true,
+          pupils: [],
+          maxHpRise: 0,
+          maxHpFrom: [],
+          maxHp: 15,
+        },
+        actor: 3,
+        targets: [3],
+      });
+    const lines = [
+      aRise(3, 'spy'),
+      aRise(3, 'thief'),
+      aRise(3, 'melee'),
+      aPractice('spy', false),
+      aPractice('thief', true),
+    ];
+    // Neutral realm 3: two rises in the field and one practice count; Melee and the mentored practice don't
+    expect(theUsesOf('guilds', aTurn({ lines }))).toEqual({ 3: 3 });
   });
   test('the state (B-09k): each Research roll by a hero of the realm whose trained Sage the creed raises (1 to 4)', () => {
     const aRoll = (heroId: number) => ({

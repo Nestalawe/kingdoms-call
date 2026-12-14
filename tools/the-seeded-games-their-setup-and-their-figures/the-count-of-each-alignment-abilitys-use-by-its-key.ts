@@ -550,6 +550,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       ).length;
     },
   },
+  // B-09l item 1 (R-399): each rise of the turn in Spy or Thief of a hero of the realm, in the field or by a Practice not
+  // a mentor made certain (each was rolled at the doubled chance); the line's actor is his realm
+  guilds: {
+    by: 'the state',
+    uses: (turn, realm) => {
+      const theRow = ALIGNMENT_ABILITIES.guilds;
+      const isOneOfItsSkills = (theSkill: string): boolean => theRow.theSkillsItRaises.some((s) => s === theSkill);
+      return turn.lines.filter(
+        (line) =>
+          line.actor === realm &&
+          ((line.fact?.kind === "a hero's skill rises through experience" && isOneOfItsSkills(line.fact.skill)) ||
+            (line.fact?.kind === 'a hero practises a skill and improves' &&
+              !line.fact.mentored &&
+              isOneOfItsSkills(line.fact.skill))),
+      ).length;
+    },
+  },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {
     by: "a line's kind",

@@ -45,10 +45,10 @@ describe('effStat: the level the turn counts a Neutral hero’s Sage at', () => 
     const hero = aHero({ sage: trained }, hisOwn);
     expect(effStat(aTurnOf(theRealms, hero), hero, 'sage')).toBe(counted);
   });
-  test('no other skill of his counts higher: Explorer 2 and Spy 1 count as trained', () => {
-    const hero = aHero({ sage: 2, explorer: 2, spy: 1 });
+  test('no other skill of his counts higher: Explorer 2 and Melee 1 count as trained (Spy and Thief are Guilds’ own)', () => {
+    const hero = aHero({ sage: 2, explorer: 2, melee: 1 });
     const turn = aTurnOf('Neutral', hero);
-    expect([effStat(turn, hero, 'explorer'), effStat(turn, hero, 'spy')]).toEqual([2, 1]);
+    expect([effStat(turn, hero, 'explorer'), effStat(turn, hero, 'melee')]).toEqual([2, 1]);
   });
   test('it never raises his trained level: the masteries read Sage 6 as 6', () => {
     const hero = aHero({ sage: 6 });

@@ -2928,6 +2928,12 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment raises the level a hero's skill counts at": (
       facts: AHerosSkillAsARealmsAlignmentWeighsIt,
     ) => number;
+    /** The factor an ability of the alignment of the realm a hero serves (R-260) multiplies the chance of a rise in his
+     *  skill by, in the field and by Practice, or 1 for none; the runner multiplies them (trySkillGain, within its cap,
+     *  and resolvePracticeSkillOrder: the alignment abilities' registry, B-09l's Guilds, R-399). */
+    readonly "a realm's alignment multiplies the chance a hero's skill rises": (facts: {
+      readonly theSkill: string;
+    }) => number;
     /** Whether a sworn hero's vow's bond forbids him every spell in a fight of the situation given (his combatant, as
      *  personal combat builds it; the alignment abilities' registry, B-09b's Vow of the Champion; handed his vow). */
     readonly "a sworn hero's bond forbids him spells in a fight": (

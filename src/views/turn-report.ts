@@ -124,6 +124,7 @@ import {
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
   doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
+  theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
   theTaxOfAProvinceOnConsecratedGround,
   theWageOfACompanyOnItsRealmsOwnGround,
@@ -675,6 +676,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             });
             return m;
           })(),
+          // the factor his realm's alignment multiplies each skill's practice chance by, where it isn't 1 (B-09l: Guilds,
+          // R-399), asked of the rule's runner as the order asks it
+          factorBySkill: Object.fromEntries(
+            ABILITIES_P.flatMap((theSkill) => {
+              const theFactor = theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(pl.alignment, {
+                theSkill,
+              });
+              return theFactor === 1 ? [] : [[theSkill, theFactor]];
+            }),
+          ),
         }; // sd26 is now a `practice` effect; skill-scoped practice discoveries itemised per skill (the discoveries'
         // registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to practice", as the order reads it)
         // BLOCKADE (Naval 7) — the blockade forms half the time.

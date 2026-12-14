@@ -590,6 +590,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'pagan-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'neutral-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    guilds: { theLevelsHigher: 1, theLeastTrainedLevel: 1, theFactorOfARise: 2 },
     'open-ranks': { theStrengthOfAHumanoidCompany: 1.2 },
     'druidic-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'beast-friend': { theMoreBeastsAHeroLeads: 2 },

@@ -89,6 +89,8 @@ interface TheChanceOfAPractice {
   readonly astro?: number | undefined;
   readonly discovery?: number | undefined;
   readonly bySkill?: Readonly<Partial<Record<string, number>>> | null | undefined;
+  /** The factor his realm's alignment multiplies a skill's chance by, where it isn't 1 (B-09l: Guilds, R-399). */
+  readonly factorBySkill?: Readonly<Partial<Record<string, number>>> | null | undefined;
 }
 /** A hero as the order list, the note, the ledger and the magic levels read him: the forecasts' hero, and the marks of a
  *  card whose sheet the player can't read, his chances as the report gives them, his race and his titles. */
@@ -850,9 +852,10 @@ export function theNoteUnderAnOrderThatQuotesItsChance(
       const discoveries =
         ((o.astro ?? 0) || 0) + ((o.discovery ?? 0) || 0) + (o.bySkill ? (o.bySkill[String(sel)] ?? 0) || 0 : 0); // + skill-scoped practice discoveries
       const quick = isAHeroAQuickLearnerByHisRaceAndHisRealms(c.race, report?.kingdom?.race); // Quick learners' row (B-06ak)
-      const chance = theChanceAHeroPractisingAloneRaisesHisSkill(lvl, discoveries / 100, 0, quick) * 100;
+      const guilds = (o.factorBySkill?.[String(sel)] ?? 1) || 1; // Guilds (R-399): the report's factor for his realm
+      const chance = theChanceAHeroPractisingAloneRaisesHisSkill(lvl, discoveries / 100, 0, quick) * guilds * 100;
       return chanceLine(
-        kcHtml`Improvement: ${pct(chance)} at ${label} ${lvl}.${quick ? ' A Human of a Human realm learns half as fast again (×1.5).' : ''} ${extra}`,
+        kcHtml`Improvement: ${pct(chance)} at ${label} ${lvl}.${quick ? ' A Human of a Human realm learns half as fast again (×1.5).' : ''}${guilds !== 1 ? ` Your guilds make it ×${String(guilds)}.` : ''} ${extra}`,
       );
     }
     default:

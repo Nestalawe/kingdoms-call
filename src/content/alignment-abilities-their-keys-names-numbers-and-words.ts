@@ -924,6 +924,41 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Guilds (B-09l item 1, R-399): as the alignment skill, for Spy and Thief. Every hero serving a Neutral realm with at
+  // least one trained level of either counts it a level higher, as an item's bonus counts, in every reading of the skill,
+  // never past the level a skill counts at (5); his trained level stays, so the masteries read it (R-261). And the chance
+  // of each rise in either is multiplied by its factor, in the field (trySkillGain, within its cap) and by Practice.
+  // "aHerosStanding: a realm's alignment raises the level a hero's skill counts at" and "aHerosStanding: a realm's
+  // alignment multiplies the chance a hero's skill rises"
+  guilds: {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theSkillsItRaises: ['spy', 'thief'],
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheIntrosTable: 'once trained, count {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheJoinForm: 'trained Spy and Thief count {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained either to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained either to level {N} or more',
+      },
+      theFactorOfARise: {
+        value: 2,
+        writtenAs: 'as a multiple',
+        inItsCreedsSection: 'the chance of each rise in either is {N}',
+        inTheIntrosTable: 'and rise at {N} the chance',
+        inTheReportsSummary: 'the chance of each rise in either is {N}',
+        inTheJoinForm: 'rise at {N} the chance',
+      },
+    },
+  },
   // a Neutral realm's Open ranks (B-09k item 4, R-387, R-388): each humanoid company of the realm, led by its king or a
   // hero or in a garrison with no hero, fights at the row's factor whatever its race and the king's, in place of the kin
   // rule's two factors and the rival kin's (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt); and its commanders lead
