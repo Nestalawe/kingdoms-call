@@ -74,6 +74,9 @@ interface TheOptionsOfEveryUnitsFate {
    *  before the drop, once its line is said (B-09b: the Victor's Choice weighs them). A company that can't drop one (a
    *  skeleton, one behind a Shield Fort, one the knightly example holds) is never handed on. */
   aBeatenCompanyDropsAStep?: ((theCompany: ArmyInABattle, itsQualityBefore: string) => void) | null;
+  /** Receives each beaten company that disbands, once its line is said, when the victor's realm turns the deserters
+   *  mercenary (B-09k item 8, R-386: theWayTheDesertersOfABattleJoinTheBands); none, and they vanish. */
+  aDeserterJoinsTheBands?: ((theCompany: ArmyInABattle) => void) | null;
   dieAt: AUnitsChanceOfAFate;
   promoteTo: AUnitsChanceOfAFate;
 }
@@ -214,6 +217,7 @@ export function rollUnitFates(
             whomItFaced: whom,
           });
           o.aBeatenCompanyDropsAStep?.(a, q0);
+          o.aDeserterJoinsTheBands?.(a);
         } else {
           r.demoted++;
           if (o.notable) a._notable = true;

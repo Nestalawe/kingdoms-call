@@ -1600,6 +1600,15 @@ export type TheFactOfOneOfABattlesSentences =
       humanoid: number;
       multiplier: number;
     }
+  // B-09k item 8: a beaten company that would disband deserts to the mercenary bands, the victor's realm a Neutral one
+  // (R-386); the realm whose victory it is, for the count
+  | {
+      kind: 'a beaten company deserts to the mercenary bands';
+      unitName: string | undefined;
+      unitType: string;
+      provName: string;
+      theVictorsRealm: number;
+    }
   // B-09k item 6: a side's companies the League hired (Condottieri, R-393), and whether the foe fields a beast
   | {
       kind: "a side's companies hired by the League fight as condottieri";
@@ -1887,6 +1896,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's units fight beside their own kin": "the fight's",
   "a side's humanoid companies fight in open ranks": "the fight's",
   "a side's companies hired by the League fight as condottieri": "the fight's",
+  'a beaten company deserts to the mercenary bands': "the fight's",
   "a hero's host turns on a province it has shared with a realm at war": "its event's",
 };
 
@@ -2143,6 +2153,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's units fight beside their own kin": 'd',
   "a side's humanoid companies fight in open ranks": 'd',
   "a side's companies hired by the League fight as condottieri": 'd',
+  'a beaten company deserts to the mercenary bands': 'd',
   "a hero's host turns on a province it has shared with a realm at war": 'k',
 };
 

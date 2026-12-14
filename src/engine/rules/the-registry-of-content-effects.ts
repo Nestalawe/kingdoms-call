@@ -2397,6 +2397,9 @@ export interface TheStagesOfEachHookPoint {
     /** Whether an ability of a victor's realm's alignment lays its Terror around the battle's province (both battles,
      *  after any victory: the alignment abilities' registry, B-09f's Terror). */
     readonly "a realm's alignment lays terror after its victory": () => boolean;
+    /** Whether an ability of a victor's realm's alignment turns the beaten companies that disband into mercenary bands
+     *  where the battle was fought (both battles, the beaten side's fates: B-09k item 8, deserters turn mercenary). */
+    readonly "a realm's alignment turns the beaten deserters mercenary": () => boolean;
     /** A pursuit of the beaten by the winning force, or nothing (the rout of both battles, before the beaten units'
      *  death rolls). */
     readonly 'the winner runs the beaten down': (facts: AWinningForceOnItsGround) => APursuitOfTheBeaten | null;

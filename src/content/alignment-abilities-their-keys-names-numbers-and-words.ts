@@ -1124,6 +1124,14 @@ export const ALIGNMENT_ABILITIES = {
     alignment: 'Neutral',
     theNumbers: {},
   },
+  // Deserters turn mercenary (B-09k item 8, R-386): when a Neutral realm's side wins a battle (its garrison with no
+  // hero too, R-164), each beaten company that would disband (a Green one that would drop a tier further) becomes a
+  // mercenary band in the battle's province, at Green, for any realm to hire; a skeletal company never (R-215)
+  'deserters-turn-mercenary': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {},
+  },
   // Condottieri (B-09k item 6, R-393): a company a Neutral realm hires from a mercenary band carries the League's mark
   // for the rest of the game, and fights at a factor, more against a side with a Creature or Monster company in it (a
   // neutral guard's beasts too), multiplied with the battle's other factors (R-258), led or in a garrison. The mark

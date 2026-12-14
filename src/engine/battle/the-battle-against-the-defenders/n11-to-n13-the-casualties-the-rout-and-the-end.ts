@@ -22,6 +22,7 @@ import type { APursuitOfTheBeaten } from '../../rules/the-registry-of-content-ef
 import { theLinesOfThePursuitsOfTheBeaten } from '../battle-report-lines-and-force-markers.ts';
 import { theBeatenForceMayRetreatByTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
 import { doesARealmsAlignmentLayTerrorAfterItsVictory } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theWayTheDesertersOfABattleJoinTheBands } from '../the-deserters-a-neutral-victory-turns-mercenary.ts';
 import { QUALITY_TIERS } from '../../army-tables.ts';
 import { battleMarginBand, rollUnitFates } from '../fates.ts';
 import { theVictorsChoiceAfterABattleHeWon } from '../the-victors-choice-after-a-battle-he-won.ts';
@@ -600,6 +601,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       say: (l) => {
         narrate(narrative, l);
       },
+      // B-09k item 8 (R-386): a Neutral realm's garrison with no hero (R-164) turns the beaten hero's deserters
+      // mercenary; a province's neutral defenders, or a guard's, hold no realm
+      aDeserterJoinsTheBands: theRealmOfTheGarrison
+        ? theWayTheDesertersOfABattleJoinTheBands(turnContext, prov.owner, prov, narrative)
+        : null,
     });
 
     // Retreat logic

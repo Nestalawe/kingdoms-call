@@ -1542,6 +1542,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🤝 Open ranks — ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}: ${String(fact.humanoid)} humanoid unit${fact.humanoid !== 1 ? 's' : ''} fight${fact.humanoid !== 1 ? '' : 's'} at ${ladderFm(fact.multiplier)}, whatever their race.`;
     case "a side's companies hired by the League fight as condottieri":
       return `💰 Condottieri — ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}: ${String(fact.hired)} compan${fact.hired !== 1 ? 'ies' : 'y'} hired by the League fight${fact.hired !== 1 ? '' : 's'} at ${ladderFm(fact.multiplier)}${fact.againstBeasts ? ` against the beasts ${fact.hired !== 1 ? 'they face' : 'it faces'}` : ''}.`;
+    case 'a beaten company deserts to the mercenary bands':
+      return `💰 ${fact.unitName ?? fact.unitType} deserts to the mercenary bands: it stands in ${fact.provName} as a Green band, for any realm to hire.`;
     case "a hero's host turns on a province it has shared with a realm at war":
       return `⚔ War stands between ${theNameOrElse(fact.attackersRealmName, 'their realm')} and ${theNameOrElse(fact.ownersRealmName, 'the realm whose host shares the ground')}, and ${fact.cName}${theRealmsTag(fact.realmTag)} has held ${String(fact.unitCount)} unit${fact.unitCount !== 1 ? 's' : ''} in ${fact.provName} since the season opened. With ${fact.seasonName}'s orders done, the host turns on the province${fact.ownersRealmName ? ` of ${fact.ownersRealmName}` : ''}.`;
     default: {

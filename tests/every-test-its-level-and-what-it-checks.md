@@ -608,6 +608,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/open-ranks-a-neutral-realms-humanoid-companies-fight-at-one-point-two-whatever-their-race.test.ts` (unit): R-387, R-388: a Neutral realm's humanoid companies fight ×1.2, led or in a garrison, in place of kin; no Druid shortfall; the report's line and the army card
 - `tests/unit/condottieri-a-company-a-neutral-realm-hires-fights-at-one-point-five-for-the-rest-of-the-game.test.ts` (unit): B-09k 6, R-393: a band a Neutral realm hired fights ×1.5 (×1.75 against beasts) in both battles by its mark; the bots' estimate
 - `tests/unit/the-bands-come-to-the-league-a-band-steps-toward-the-nearest-neutral-capital-and-waits-there.test.ts` (unit): B-09k 7: a land band steps along the shortest way over land to the nearest held Neutral capital and waits there; ties, sea, no way
+- `tests/unit/deserters-turn-mercenary-the-beaten-companies-that-disband-become-a-band-when-a-neutral-side-wins.test.ts` (unit): B-09k 8: a Neutral side's win (a garrison too) turns beaten Green companies that disband into Green bands in the field; no skeleton; no other creed
 
 ## Access layer (level db, `npm run test:db`)
 

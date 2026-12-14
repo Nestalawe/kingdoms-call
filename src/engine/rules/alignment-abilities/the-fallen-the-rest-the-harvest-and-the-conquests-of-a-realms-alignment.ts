@@ -62,6 +62,17 @@ export const A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED = {
 
 /** "fate: a realm's alignment lays terror after its victory": Terror (B-09f; the Terror doctrine's half of the old
  *  doctrine, which went), always. */
+/** "fate: a realm's alignment turns the beaten deserters mercenary": deserters turn mercenary (B-09k item 8, R-386),
+ *  always. */
+export const A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY = {
+  'deserters-turn-mercenary': () => true,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['fate']["a realm's alignment turns the beaten deserters mercenary"]
+  >
+>;
+
 export const A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY = {
   terror: () => true,
 } satisfies Partial<

@@ -45,6 +45,7 @@ import {
 import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
   A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY,
+  A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY,
   A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
@@ -381,6 +382,13 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL['the-bands-come-to-the-league'],
     },
   },
+  // Deserters turn mercenary (B-09k item 8, R-386): the beaten side's fates in both battles
+  'deserters-turn-mercenary': {
+    fate: {
+      "a realm's alignment turns the beaten deserters mercenary":
+        A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY['deserters-turn-mercenary'],
+    },
+  },
   // Condottieri (B-09k item 6, R-393): the hire marks the band; both battles read the mark alone, with its numbers from
   // its row in src/engine/rules-on-plain-values/ (no stage: whatever realm leads the company later)
   condottieri: {
@@ -602,6 +610,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   fate: {
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment lays terror after its victory": ['terror'],
+    "a realm's alignment turns the beaten deserters mercenary": ['deserters-turn-mercenary'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
     "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
     "a realm's alignment lays the dead of its holy ground to rest": ['the-last-rites'],
@@ -1089,6 +1098,15 @@ export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
  *  whether an ability the victor's realm's alignment holds lays its Terror there. */
 export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment lays terror after its victory";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
+    (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
+  );
+}
+
+/** The runner of "fate: a realm's alignment turns the beaten deserters mercenary" (both battles, the beaten side's
+ *  fates: B-09k item 8, R-386): whether an ability the victor's realm's alignment holds turns them (false for none). */
+export function doesARealmsAlignmentTurnTheBeatenDesertersMercenary(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment turns the beaten deserters mercenary";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
     (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
   );

@@ -50,6 +50,7 @@ import {
   CARRYON_DEATH_CAP,
   CARRYON_DEATH_STEP,
 } from '../the-death-chances-a-battle-carried-on-round-after-round-scales-by.ts';
+import { theWayTheDesertersOfABattleJoinTheBands } from '../the-deserters-a-neutral-victory-turns-mercenary.ts';
 import { narrate, recordForTheStatistics } from '../../turn/events-and-their-audiences.ts';
 import {
   THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH,
@@ -407,6 +408,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       aBeatenCompanyDropsAStep: (theCompany, itsQualityBefore) => {
         theDefendersDrops.push({ theCompany, itsQualityBefore });
       },
+      // B-09k item 8 (R-386): a Neutral attacker's victory turns the defender's deserters mercenary
+      aDeserterJoinsTheBands: theWayTheDesertersOfABattleJoinTheBands(turnContext, atk.player, prov, narrative),
     });
     survLine(defArmies, _cas1);
     // B-09b: the winning attacker's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
@@ -585,6 +588,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       aBeatenCompanyDropsAStep: (theCompany, itsQualityBefore) => {
         theAttackersDrops.push({ theCompany, itsQualityBefore });
       },
+      // B-09k item 8 (R-386): a Neutral defender's victory turns the attacker's deserters mercenary
+      aDeserterJoinsTheBands: theWayTheDesertersOfABattleJoinTheBands(turnContext, def.player, prov, narrative),
     });
     survLine(atkArmies, _cas2);
     narrate(narrative, { kind: "the defender's casualties begin", defName: defSide });

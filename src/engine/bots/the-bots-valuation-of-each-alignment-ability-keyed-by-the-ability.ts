@@ -235,6 +235,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-league-hires-best': NOT_VALUED_YET,
   // B-09k item 7: the turn walks the bands to the League's capitals by itself
   'the-bands-come-to-the-league': THE_TURN_APPLIES_IT,
+  // B-09k item 8: the battles turn the deserters mercenary by themselves
+  'deserters-turn-mercenary': THE_TURN_APPLIES_IT,
   // B-09k item 6: the battles apply it by the company's mark; the estimates weigh a marked company at its factor
   condottieri: THE_TURN_APPLIES_IT,
   'divine-grace': {

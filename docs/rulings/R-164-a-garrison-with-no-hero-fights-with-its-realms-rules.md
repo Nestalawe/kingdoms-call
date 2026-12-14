@@ -38,4 +38,6 @@ Monster in it fights with Savage Fury ([R-313](R-313-savage-fury-counts-for-any-
 **Note:** B-09g: skeletal fervour is now the dead fear nothing ([R-325](R-325-the-dead-fear-nothing-lifts-only-the-skeletal-companies-of-a-led-host.md)), which still needs a leader.
 
 **Note:** B-09k: a Neutral garrison with no hero gives its humanoid companies Open ranks' ×1.2 in place of the king's
-kin ([R-388](R-388-a-neutral-garrison-with-no-hero-gives-its-humanoid-companies-open-ranks.md)).
+kin ([R-388](R-388-a-neutral-garrison-with-no-hero-gives-its-humanoid-companies-open-ranks.md)), and a
+Neutral garrison with no hero that wins turns the beaten companies that would disband into mercenary bands
+([R-386](R-386-the-beaten-companies-that-disband-become-a-mercenary-band-when-a-neutral-realms-side-wins.md)).

@@ -71,6 +71,8 @@ export interface World {
   characters: Character[];
   players: { name: string; race?: string; alignment?: string; provinces: number[]; [key: string]: unknown }[];
   world: { cols: number; rows: number; provinces: Province[] };
+  /** The mercenary bands (B-09k item 8: a beaten company may desert to them). */
+  mercenaries?: { type: string; quality: string; unitName?: string; location: number }[];
 }
 
 /** The console quiet while `body` runs (the GM's log echoes each line the battle writes, and world-making warns). */

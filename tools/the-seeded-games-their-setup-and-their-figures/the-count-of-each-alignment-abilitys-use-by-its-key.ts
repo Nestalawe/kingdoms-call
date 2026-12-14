@@ -733,6 +733,10 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a mercenary band makes for a capital of the League', realm: 'its actor' }],
   },
+  // B-09k item 8: each beaten company that deserts to the bands: the realm whose victory it is
+  'deserters-turn-mercenary': byAFact('a beaten company deserts to the mercenary bands', (fact) => [
+    fact.theVictorsRealm,
+  ]),
   // B-09k item 6: each battle side's line naming its companies the League hired, each realm the battle names
   condottieri: {
     by: "a line's kind",
