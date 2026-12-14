@@ -560,7 +560,9 @@ describe('each kind of rule', () => {
       },
       actor: 3,
       targets: [3],
-      charIds: [heroId],
+      // as emit writes it: the hero whose order is resolving is the line's own hero, and it names no other
+      charId: heroId,
+      charIds: null,
     });
     const before = {
       ...WORLD,
@@ -1110,5 +1112,25 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
     const uses = noUsesYet();
     countATurn(turn, uses);
     expect(uses.get('terror'), 'the Terror of the realm its fact names').toEqual({ 1: 1 });
+  });
+  test("a line's own hero (its charId): a Research roll names its Sage there, as emit files the hero whose order is resolving", () => {
+    // emit puts the hero whose order is resolving in charId, and leaves charIds (a line's many heroes) null
+    const fact = {
+      kind: "a Sage's discovery roll",
+      field: '',
+      chance: 15,
+      sageLevel: 3,
+      earlierFailures: 0,
+      perseverance: 1,
+      roll: 55,
+    } as const;
+    const turn = theTurnAsTheCountReadsIt({
+      before: JSON.stringify(WORLD),
+      after: JSON.stringify(WORLD),
+      events: [{ line: { actor: 3, targets: [3], charId: 13, charIds: null }, fact }],
+    });
+    const uses = noUsesYet();
+    countATurn(turn, uses);
+    expect(uses.get('neutral-alignment-skill'), "Quill's Research, his Sage 2 raised").toEqual({ 3: 1 });
   });
 });

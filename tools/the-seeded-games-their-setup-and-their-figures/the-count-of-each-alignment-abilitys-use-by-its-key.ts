@@ -73,12 +73,14 @@ export interface TheWorldAsTheCountReadsIt {
     readonly blightedProvIds?: readonly number[];
   };
 }
-/** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names, and its province. */
+/** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names (its own hero, as emit
+ *  files the hero whose order is resolving, and a line's many heroes, such as a battle's), and its province. */
 export interface ALineAsTheCountReadsIt {
   readonly kind: LineFact['kind'] | null;
   readonly fact?: LineFact;
   readonly actor: number | null;
   readonly targets: readonly (number | null)[];
+  readonly charId?: number | null;
   readonly charIds: readonly number[] | null;
   readonly provinceId?: number | null;
 }
@@ -523,7 +525,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   },
   // B-09k item 3: each Research roll of the turn (a Sage's roll, or the hidden field's find that stands in for it) by a
   // hero of the realm whose trained Sage the creed raises: from the row's least level to below the level a skill counts
-  // at (the chance reads the level more), found by his id (the line's heroes) among the heroes before the turn
+  // at (the chance reads the level more), found by his id (the line's own hero: emit files the hero whose order is
+  // resolving there) among the heroes before the turn
   'neutral-alignment-skill': {
     by: 'the state',
     uses: (turn, realm) => {
@@ -542,7 +545,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
         (line) =>
           (line.fact?.kind === "a Sage's discovery roll" ||
             line.fact?.kind === 'an unlooked-for discovery in a hidden field') &&
-          (line.charIds ?? []).some((id) => raised.has(id)),
+          line.charId != null &&
+          raised.has(line.charId),
       ).length;
     },
   },
@@ -1185,6 +1189,7 @@ export interface APlayedTurnAsTheCountTakesIt {
     readonly line: {
       readonly actor: number | null;
       readonly targets: readonly (number | null)[];
+      readonly charId?: number | null;
       readonly charIds: readonly number[] | null;
       readonly provinceId?: number | null;
     };
@@ -1201,6 +1206,7 @@ export const theTurnAsTheCountReadsIt = (played: APlayedTurnAsTheCountTakesIt): 
     ...(fact ? { fact } : {}),
     actor: line.actor,
     targets: line.targets,
+    ...(line.charId !== undefined ? { charId: line.charId } : {}),
     charIds: line.charIds,
     ...(line.provinceId !== undefined ? { provinceId: line.provinceId } : {}),
   })),
