@@ -104,6 +104,8 @@ const theHiddenPathsOrder =
   await import('../../src/engine/orders/alignment/hidden-paths-a-druidic-kings-order-to-hide-his-host-in-the-woods.ts');
 const theGrowTheWildOrder =
   await import('../../src/engine/orders/alignment/grow-the-wild-a-druidic-heros-order-to-turn-plains-or-desert-into-forest-or-jungle.ts');
+const theCallTheMistOrder =
+  await import('../../src/engine/orders/alignment/call-the-mist-a-pagan-kings-order-to-veil-the-ritual-sites-sacred-to-his-realm.ts');
 const theSwearAVowOrder =
   await import('../../src/engine/orders/alignment/swear-a-vow-a-good-heros-order-to-take-one-of-the-five-vows.ts');
 const theLendTheKingsArmOrder =
@@ -198,6 +200,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   blight_land: ['resolveBlightTheLandOrder', ['c', 'prov', 'player']],
   hidden_paths: ['resolveHiddenPathsOrder', ['c', 'player']],
   grow_wild: ['resolveGrowTheWildOrder', ['c', 'target', 'prov', 'player']],
+  call_mist: ['resolveCallTheMistOrder', ['c', 'player']],
   swear_vow: ['resolveSwearAVowOrder', ['c', 'target', 'prov']],
   lend_arm: ['resolveLendTheKingsArmOrder', ['c', 'target', 'extra', 'player']],
   proclaim_crusade: ['resolveProclaimCrusadeOrder', ['c', 'target', 'player']],
@@ -300,6 +303,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theHiddenPathsOrder, 'resolveHiddenPathsOrder'), record),
   resolveGrowTheWildOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theGrowTheWildOrder, 'resolveGrowTheWildOrder'), record),
+  resolveCallTheMistOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theCallTheMistOrder, 'resolveCallTheMistOrder'), record),
   resolveHireHeroOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theRecruitAndHireOrders, 'resolveHireHeroOrder'), record),
   resolveHuntingRumoursOrder: (record: (args: unknown[]) => void) =>

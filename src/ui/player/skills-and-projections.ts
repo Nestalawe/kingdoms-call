@@ -330,6 +330,9 @@ export function druidNeedP(
   const druLevel = effSkillP(c, 'druid');
   const sameRace = !!(a.race && a.race === c?.race);
   const effDru = druidALeaderBringsToAUnit(druLevel, sameRace);
+  // a beast the Wild Hunt binds needs no Druid (R-214): no shortfall, and it isn't counted among those that need it;
+  // its need stays, which the mastery counts from (R-239)
+  if (a.wildHunt) return { req, effDru, shortfall: 0, counts: false };
   return { req, effDru, shortfall: druidShortfall(req, effDru), counts: req > 0 && !(sameRace && req <= 1) };
 }
 // The army card's figures for the column `arr` the hero `c` leads, on the report `report` (renderReportView's

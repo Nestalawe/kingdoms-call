@@ -430,6 +430,9 @@ export const ProvinceSchema = z.object({
         .record(z.string(), z.object({ turn: z.number(), charId: z.number(), band: z.number(), rating: z.number() }))
         .optional(),
       ritualSite: z.boolean().optional(),
+      // a woken ritual site (B-09j, R-368): the Pagan realm it is sacred to (its index), the realm that woke it or the
+      // last to supplant it; none: not woken
+      sacredTo: z.number().optional(),
       // a barrow (B-09h, R-333): a site with no guardian, placed when an Undead realm plays; never cleared
       barrow: z.boolean().optional(),
       _stolenItems: z.array(z.string()).optional(),
@@ -531,6 +534,9 @@ export const RealmSchema = z.object({
   // Hidden Paths (B-09i, R-362): the king took the hidden paths this turn; the turn's start lifts it. Optional, so an
   // older save meets it
   _hiddenPathsThisTurn: z.boolean().optional(),
+  // Call the Mist (B-09j, R-382): the king called the mist this turn; the turn's start lifts it. Optional, so an older
+  // save meets it
+  _mistThisTurn: z.boolean().optional(),
   _spiedHeroSkills: z
     .record(
       z.string(),
@@ -573,6 +579,8 @@ export const RealmSchema = z.object({
             ritualSite: z.boolean(),
             // a barrow (B-09h): a remembered province written before it holds none
             barrow: z.boolean().optional(),
+            // the realm a woken ritual site was sacred to when the province was last seen, by its name (B-09j, R-370)
+            sacredToRealmName: z.string().optional(),
             power: z.string(),
           }),
         ),
@@ -706,6 +714,9 @@ export const RealmSchema = z.object({
     )
     .optional(),
   _resurrectableMonarchId: z.number().nullable().optional(),
+  // where each of its kings lies who passed beyond recall when a later king fell (his grave left the graveyard): its
+  // ancestors still watch there (B-09j item 17, R-384); none in an older save, or while no king of it has passed so
+  _gravesOfItsKingsBeyondRecall: z.array(z.object({ id: CharacterIdSchema, location: ProvinceIdSchema })).optional(),
   conceded: z.boolean().optional(),
   concededTurn: z.number().optional(),
   _spiedOnThisTurn: z

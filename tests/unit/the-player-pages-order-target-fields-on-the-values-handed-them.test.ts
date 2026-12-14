@@ -328,6 +328,11 @@ describe('order-targets.ts: the target field', () => {
     ]);
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
+    // (a ritual site woken for the reader's realm, one wild province beside it: B-09j)
+    const theGreyRing = {
+      features: [{ ritualSite: true, name: 'the Grey Stones', sacredTo: 0 }],
+      wildHuntSources: [{ id: 8, name: 'Elder Howe', type: 'Wolves', cost: 4 }],
+    };
     stage('');
     g['currentReport'] = {
       characters: [hero({ armies: [{ type: 'Militia' }, { type: 'Archers' }] })],
@@ -337,16 +342,18 @@ describe('order-targets.ts: the target field', () => {
     expect(placeholderOf(field({}, 'Perform Rite'))).toContain('No known ritual site in Ashmere');
     g['currentReport'] = {
       characters: [hero({ armies: [{ type: 'Militia' }, { type: 'Archers' }] })],
-      kingdom: { alignment: 'Pagan', theTurnsAWildHuntServesBeyondThisOne: 2 },
-      provinceOrderData: { 7: { features: [{ ritualSite: true, name: 'the Grey Stones' }], wildHuntType: 'Wolves' } },
+      playerIndex: 0,
+      kingdom: { alignment: 'Pagan', theTurnsAWildHuntServesBeyondThisOne: 2, theRitesAreOpen: true },
+      provinceOrderData: { 7: theGreyRing },
     };
     const f = field({ armies: [{ type: 'Militia' }, { type: 'Archers' }] }, 'Perform Rite', { extra: 'S:0|E:1' });
     expect(words(f)).toContain('serve until end of the turn after next');
     const turns = (n: number) => {
       g['currentReport'] = {
         characters: [hero()],
-        kingdom: { alignment: 'Pagan', theTurnsAWildHuntServesBeyondThisOne: n },
-        provinceOrderData: { 7: { features: [{ ritualSite: true, name: 'the Grey Stones' }], wildHuntType: 'Wolves' } },
+        playerIndex: 0,
+        kingdom: { alignment: 'Pagan', theTurnsAWildHuntServesBeyondThisOne: n, theRitesAreOpen: true },
+        provinceOrderData: { 7: theGreyRing },
       };
       return words(field({}, 'Perform Rite'));
     };

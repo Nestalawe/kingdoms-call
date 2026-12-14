@@ -15,7 +15,7 @@
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
 // one per core), --only id,id (some games; no baseline check of the scripted cases), --out FILE (also write this run
 // in the baseline's form, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
-// --out FILE plays part 2 of 3 of the set's games (part 1 the required scenarios too) and writes them to FILE, judging
+// --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
 // nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
 // another copy of the site instead, as it is. A game fails on the save's check (P1-15e1, play.ts): with KC_SITE, its
 // `[Save check]` lines are that copy's and the last save's check is this checkout's.
@@ -62,7 +62,16 @@ import {
   meaningfulChanges,
   type Change,
 } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
-import { joinParts, parseShard, readParts, theShare, writePart, type RequiredScenarios, type Shard } from './parts.ts';
+import {
+  joinParts,
+  parseShard,
+  readParts,
+  theScenariosShare,
+  theShare,
+  writePart,
+  type RequiredScenarios,
+  type Shard,
+} from './parts.ts';
 import { CASE_NAMES, type Cases, type GameResult } from './play.ts';
 import { show, showDiff, showRange, theBotsStatisticsInBrief } from './report.ts';
 import { playRuns, playScenario } from './scenario-run.ts';
@@ -168,35 +177,47 @@ export function theScriptedCasesThatNeverHappened(cases: Cases): string[] {
     .map(([, name]) => name);
 }
 
-/** Plays every named scenario with requirements, `jobs` runs at a time, on this site (or KC_SITE's): a line each, and
- *  failed if one missed a requirement, or if a scenario CASES_A_REQUIRED_SCENARIO_GIVES names requires nothing. */
-async function playTheRequiredScenarios(jobs: number): Promise<RequiredScenarios> {
+/** Every named scenario with requirements, in scenarioNames' order. */
+async function theRequiredScenarios(): Promise<{ name: string; scenario: Scenario }[]> {
   const all = await Promise.all(
     scenarioNames().map(async (name) => ({
       name,
       scenario: ((await import(pathToFileURL(scenarioFile(name)).href)) as { default: Scenario }).default,
     })),
   );
-  const required = all.filter((s) => s.scenario.requires?.length);
+  return all.filter((s) => s.scenario.requires?.length);
+}
+
+/** Part `shard`'s share of the named scenarios with requirements (all of them by default) played, `jobs` runs at a time,
+ *  on this site (or KC_SITE's): a line each, and failed if one missed a requirement. Part 1 also checks them as a whole:
+ *  failed if a scenario CASES_A_REQUIRED_SCENARIO_GIVES names requires nothing, or a stand-in's scenario lacks. */
+async function playTheRequiredScenarios(jobs: number, shard: Shard = { part: 1, of: 1 }): Promise<RequiredScenarios> {
+  const required = await theRequiredScenarios();
   const lines: string[] = [];
   let failed = false;
-  for (const name of Object.values(CASES_A_REQUIRED_SCENARIO_GIVES))
-    if (!required.some((s) => s.name === name)) {
-      lines.push(`The scenario "${name}" is to give a scripted case, but it isn't there or requires nothing.`);
-      failed = true;
-    }
-  for (const standIn of [
-    ...THE_SCENARIOS_THE_STAND_INS_NAME,
-    ...THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
-  ]) {
-    const lacks = whatAStandInsScenarioLacks(standIn, required.find((s) => s.name === standIn.scenario)?.scenario);
-    if (lacks) {
-      lines.push(lacks);
-      failed = true;
+  if (shard.part === 1) {
+    for (const name of Object.values(CASES_A_REQUIRED_SCENARIO_GIVES))
+      if (!required.some((s) => s.name === name)) {
+        lines.push(`The scenario "${name}" is to give a scripted case, but it isn't there or requires nothing.`);
+        failed = true;
+      }
+    for (const standIn of [
+      ...THE_SCENARIOS_THE_STAND_INS_NAME,
+      ...THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
+    ]) {
+      const lacks = whatAStandInsScenarioLacks(standIn, required.find((s) => s.name === standIn.scenario)?.scenario);
+      if (lacks) {
+        lines.push(lacks);
+        failed = true;
+      }
     }
   }
   const where = process.env['KC_SITE'] ? ` on ${process.env['KC_SITE']}` : '';
-  for (const { name, scenario } of required) {
+  const mine = theScenariosShare(
+    required.map((s) => s.name),
+    shard,
+  );
+  for (const { name, scenario } of required.filter((s) => mine.includes(s.name))) {
     const played = await playRuns(name, scenario.runs, jobs);
     const missed = whatAScenariosRunsMissed(scenario, played.stats, played.errors);
     lines.push(
@@ -206,7 +227,7 @@ async function playTheRequiredScenarios(jobs: number): Promise<RequiredScenarios
     );
     if (missed.length) failed = true;
   }
-  return { lines, failed };
+  return { lines, failed, played: mine };
 }
 
 /** The required scenarios' lines printed: true if one failed. */
@@ -327,15 +348,15 @@ async function playEveryRealmNow(
   return { ...played, secs: (performance.now() - t0) / 1000 };
 }
 
-/** Part `shard` of set `set`'s games played, on the page and for every realm's report (part 1: the required scenarios
- *  first), and written to `out` for --join to judge (parts.ts). It judges nothing: 0 once the part is written. */
+/** Part `shard` of set `set`'s games played, on the page and for every realm's report (its share of the required
+ *  scenarios first), and written to `out` for --join to judge (parts.ts). It judges nothing: 0 once the part is written. */
 async function playAPart(shard: Shard, set: SeedSet, jobs: number, out: string | undefined): Promise<number> {
   if (!out) {
     console.log('--shard writes its part to the file --out names.');
     return 1;
   }
-  const required = shard.part === 1 ? await playTheRequiredScenarios(jobs) : null;
-  if (required) printed(required);
+  const required = await playTheRequiredScenarios(jobs, shard);
+  printed(required);
   const games = theShare(matrix(set), shard);
   const t0 = performance.now();
   const page = await playAll(games, jobs);
@@ -362,13 +383,18 @@ async function playAPart(shard: Shard, set: SeedSet, jobs: number, out: string |
 async function joinTheParts(dir: string, set: SeedSet, out: string | undefined): Promise<number> {
   const games = matrix(set);
   const parts = readParts(dir);
-  const join = joinParts(parts, set, games);
+  const join = joinParts(
+    parts,
+    set,
+    games,
+    (await theRequiredScenarios()).map((s) => s.name),
+  );
   if (!('joined' in join)) {
     console.log(`The parts in ${dir} don't make one run of set ${set}:\n  ${join.problems.join('\n  ')}`);
     return 1;
   }
   const { required, page, vm } = join.joined;
-  const failed = required ? printed(required) : false;
+  const failed = printed(required);
   const judged = await judgeTheSet(
     {
       set,

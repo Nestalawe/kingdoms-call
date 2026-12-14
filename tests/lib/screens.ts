@@ -1631,8 +1631,7 @@ const playerPortal = aTourOf({
             { id: 41, name: N('hero', 21), race: 'Orcish', alignment: 'Divine', ...at5, skills: { spy: 3 } },
           ],
           garrisonArmies: [{ type: 'Shieldwall Levies', quality: 'Green', unitName: N('unit', 12) }],
-          wildHuntType: N('unit', 13),
-          wildHuntCost: 4,
+          wildHuntSources: [{ id: 5, name: OP.home, type: N('unit', 13), cost: 4 }],
         },
         6: {
           id: 6,

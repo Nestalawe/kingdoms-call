@@ -128,6 +128,8 @@ export const ritualSite = (name = 'Circle of Test Stones'): Feature => ({
   cleared: false,
   treasure: 0,
 });
+/** A ritual site woken for realm 0 (sacred to its gods): the Wild Hunt and the Blood Offering need one (B-09j, R-376). */
+export const aWokenRitualSite = (): Feature => ({ ...ritualSite(), sacredTo: 0 });
 /** A real magic item of the game's (or the Mithril Armour), by name, as a hoard holds it. */
 export const magicItem = (b: Board, name: string): Record<string, unknown> => {
   const json = JSON.stringify(
@@ -304,7 +306,9 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: 'Perform Rite: stones found in a province not your own will answer',
     stage(b) {
       must(b.G.players[0], 'realm 0')['alignment'] = 'Pagan';
-      withFeatures(b.X, { ...ritualSite(), discovered: true, discoveredBy: [0] });
+      // (held by realm 1, the site woken for realm 0: since B-09j a rite needs both, R-376 and R-378)
+      b.own(b.X, 1);
+      withFeatures(b.X, { ...aWokenRitualSite(), discovered: true, discoveredBy: [0] });
       const h = at(b);
       h.armies = companies(3);
       return { hero: h, here: b.X, orders: plan(order('rite', '', 'S:0|E:1')) };
@@ -313,7 +317,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
       return {
         got: {
           qualities: qualities(char(o, h)),
-          offered: says(o, 'makes a Blood Offering at the Circle of Test Stones'),
+          offered: says(o, 'performs the Rite of Blood at the Circle of Test Stones'),
         },
         want: { qualities: ['Crack', 'Average'], offered: true },
       };
@@ -323,7 +327,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: 'Blood Offering as named: the companies given are gone and leave graves, and as many others rise two tiers',
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       const h = at(b);
       h.armies = companies(4);
       return { hero: h, here: b.X, orders: plan(order('rite', 'blood', 'S:0,1|E:3,2')) };
@@ -357,7 +361,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: 'Blood Offering with nothing named: the first company is given and the second rises, no higher than Elite',
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       const h = at(b);
       h.armies = [...companies(1, 'Green'), ...companies(1, 'Crack').map((u) => ({ ...u, unitName: 'Old Guard' }))];
       return { hero: h, here: b.X, orders: plan(order('rite')) };
@@ -374,7 +378,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: "Blood Offering needs two of the hero's own companies: a beast bound by the Wild Hunt doesn't count",
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       const h = at(b);
       const bound = { ...must(companies(1)[0], 'a company'), unitName: 'Bound', _wildHuntUntilTurn: 99 };
       h.armies = [...companies(1), bound];
@@ -382,7 +386,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
     check(o, { hero: h }) {
       return {
-        got: { left: unitNames(char(o, h)), refused: says(o, 'makes no Blood Offering') },
+        got: { left: unitNames(char(o, h)), refused: says(o, 'performs no Rite of Blood') },
         want: { left: ['Men-at-Arms c0', 'Bound'], refused: true },
       };
     },
@@ -391,7 +395,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: 'the stones answer once a turn: a second rite in the same province is refused',
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       const h = at(b);
       h.armies = companies(4);
       return { hero: h, here: b.X, orders: plan(order('rite', '', 'S:0|E:1'), order('rite', '', 'S:2|E:3')) };
@@ -400,7 +404,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
       return {
         got: {
           qualities: qualities(char(o, h)),
-          refused: says(o, 'the stones have already answered once this turn'),
+          refused: says(o, 'the ritual site has already answered a rite this turn'),
         },
         want: { qualities: ['Crack', 'Average', 'Average'], refused: true },
       };
@@ -410,7 +414,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: "the Wild Hunt binds two Veteran beasts of the province's own kind, until the end of next turn, for one beast's price",
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       b.X['armyTypes'] = ['Mammoth Host'];
       b.X['race'] = 'Primal:Mammoth';
       must(b.G.players[0], 'realm 0')['gold'] = 40;
@@ -442,7 +446,7 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: "The Long Hunt keeps the Wild Hunt's beasts a turn longer",
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       b.X['armyTypes'] = ['Mammoth Host'];
       b.X['race'] = 'Primal:Mammoth';
       const realm = must(b.G.players[0], 'realm 0');
@@ -464,8 +468,10 @@ export const RITE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: 'the Wild Hunt needs wild creatures: where none roam, nothing answers',
     stage(b) {
       paganHolding(b);
-      withFeatures(b.X, ritualSite());
+      withFeatures(b.X, aWokenRitualSite());
       b.X['armyTypes'] = ['Men-at-Arms'];
+      // (nor beside it: since B-09j the hunt may bind from a wild province next to the site, R-379)
+      for (const q of b.nbrs(b.X)) q['armyTypes'] = [];
       must(b.G.players[0], 'realm 0')['gold'] = 40;
       const h = at(b);
       h.armies = companies(1);
@@ -612,7 +618,9 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
     check(o) {
       return {
-        got: { told: says(o, 'The old stones hum with something older than realms — a Pagan may Perform Rites here') },
+        got: {
+          told: says(o, 'The ritual site hums with something older than realms — a Pagan may Perform Rites here'),
+        },
         want: { told: true },
       };
     },
@@ -955,7 +963,7 @@ export const DISCOVER_RUIN_ORDER_CASES: ExploreAndSearchOrderCase[] = [
         got: {
           here: features(o, here).map(known),
           there: features(o, must(there, 'there')).map(known),
-          told: says(o, 'reads the land for the old stones and lays bare 1 site across 1 province'),
+          told: says(o, 'reads the land for the ritual sites and lays bare 1 site across 1 province'),
         },
         want: { here: [false], there: [true], told: true },
       };

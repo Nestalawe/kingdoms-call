@@ -24,3 +24,6 @@ by zeal 15 times in 100 when it attacks, and an Evil host with no zeal discovery
 
 Built for Druidic in B-09i (item 1, [R-351](R-351-a-druidic-realms-creatures-need-their-druid-like-any-realms.md)): the
 Druidic creed's own chance is 0, so a Druidic host is seized by zeal only as far as its discoveries add a chance.
+
+Built for Pagan in B-09j (item 1): the Pagan creed's own chance is 0, so a Pagan host is seized by zeal only as far as
+its discoveries add a chance (Blood Runes: 20 times in 100 in forest, jungle or mountain).

@@ -1,3 +1,4 @@
+import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
 import {
@@ -461,8 +462,11 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income from its own provinces' tax as its view shows them (B-17bl)
-  const income = view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0);
+  // its income from its own provinces' tax as its view shows them (B-17bl), and the gold its woken ritual sites pay it
+  // wherever they lie, as its view knows them (B-09j item 18, R-369: paid with the taxes)
+  const income =
+    view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0) +
+    theGoldARealmsWokenRitualSitesPayIt(view.provinces, pi).theGold;
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -1365,6 +1369,8 @@ export function botRecruitableTypes(
           isItAttacking: true,
           theForce,
           theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+          // the host's with the unit over its without: Favour lifts both alike, so it is left out
+          theFavourOfTheSidesRealm: 0,
         })
         .reduce((m, s) => m * s.theFactor, 1);
     return (theCompanysStrength * theFervourOf([...theHostHeLeads, { type: t }])) / theFervourOf(theHostHeLeads);

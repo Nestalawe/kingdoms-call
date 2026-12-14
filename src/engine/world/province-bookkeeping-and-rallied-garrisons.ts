@@ -307,6 +307,8 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
             cleared: f.cleared,
             ritualSite: !!f.ritualSite,
             barrow: !!f.barrow,
+            // a woken ritual site: the realm it is sacred to as last seen, by its name (B-09j, R-370)
+            ...(f.sacredTo != null ? { sacredToRealmName: G.players[f.sacredTo]?.name ?? '' } : {}),
             power: f.monster?.power ?? '',
           })),
         owner: pv.owner,

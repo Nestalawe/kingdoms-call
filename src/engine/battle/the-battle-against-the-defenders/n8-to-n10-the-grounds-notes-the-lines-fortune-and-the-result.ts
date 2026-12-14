@@ -26,6 +26,8 @@ import {
   theFactorZealLiftsASideBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
 } from '../../rules/the-registry-of-alignment-abilities.ts';
+import { theFavourOfTheOldGods } from '../../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
+import { featDiscovered } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { theBlightedProvincesARealmHoldsInTheWorld } from '../../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   didTheFoeDeclareAWarOnTheRealmOrItsAlly,
@@ -406,6 +408,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       isItHeldByNoRealm: prov.owner == null,
       isItHeldByTheSidesRealm: prov.owner != null && prov.owner === c.player,
     },
+    // Favour of the Old Gods (B-09j, R-372): the attacker's realm's, from the world's provinces and the sites it found
+    theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, c.player, (f) => featDiscovered(f, c.player)),
   });
   for (const s of _atkWholeForceNPC)
     narrate(narrative, {
@@ -448,7 +452,12 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           armyTypes: prov.armyTypes,
           isItHeldByNoRealm: prov.owner == null,
           isItHeldByTheSidesRealm: prov.owner != null,
+          // Ground of the Old Gods (B-09j, R-374): the garrison defends a province holding a ritual site
+          doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
         },
+        theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, prov.owner, (f) =>
+          featDiscovered(f, prov.owner),
+        ),
       })
     : [];
   for (const s of _defWholeForceNPC)

@@ -1243,17 +1243,17 @@ describe("war's spoils and the march, in their runners (P1-19af: no game meets R
 });
 
 describe("war's spoils and the march, in the functions that ask the runners (P1-19af)", () => {
-  test("Skull Tithe: a Pagan victor's blood harvest takes 2g, not 1g, for each enemy unit destroyed", () => {
+  test("Skull Tithe: a Pagan victor's blood harvest takes 3g, not 2g (B-09j), for each enemy unit destroyed", () => {
     const harvest = (held: readonly { readonly id: string }[]) => {
       const { G, realm } = aTurnWith('Pagan', held);
       const narrative: NarrativeLine[] = [];
-      bloodHarvest({ G } as never, { player: 0 }, 3, narrative);
+      bloodHarvest({ G } as never, { player: 0 }, 3, narrative, []);
       return { gold: realm.gold, words: narrative.map((l) => theWordsOf(l)).join(' ') };
     };
     const [withTithe, without] = [harvest([SPOILS.skullTithe]), harvest([])];
-    expect([withTithe.gold, without.gold]).toEqual([16, 13]);
-    expect(withTithe.words).toContain('3 fallen enemy units: +6g in offerings');
-    expect(without.words).toContain('3 fallen enemy units: +3g in offerings');
+    expect([withTithe.gold, without.gold]).toEqual([19, 16]);
+    expect(withTithe.words).toContain('3 fallen enemy units: +9g in offerings');
+    expect(without.words).toContain('3 fallen enemy units: +6g in offerings');
   });
 
   test('Reign of Terror: each province the terror grips costs 25%, not 10%, a stack, and the line says so', () => {

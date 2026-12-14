@@ -420,7 +420,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     }
     const _defFallen = defenders.filter((a) => a._died);
     if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen, null, theSetUp.theLastRites);
-    bloodHarvest(turnContext, c, _defFallen.length, narrative);
+    bloodHarvest(turnContext, c, _defFallen.length, narrative, c.armies); // c.armies: his host still standing
     ironThroneRaise(turnContext, c, _defFallen, narrative); // GRAND DESIGN — Evil
     const _defLeft = defenders.filter((a) => !a._died && !a._disbanded);
     // (No "all other defenders hold their ground" line here: the CALLER runs erodeGuardSurvivors

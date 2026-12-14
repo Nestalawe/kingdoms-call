@@ -48,7 +48,7 @@ function theBandOfTheOdds(winPercent: number): { text: (guardianName: string) =>
   return band;
 }
 
-/** The class Discover Lost Ruin names, as its lines say it: the old stones, or "weak lairs". */
+/** The class Discover Lost Ruin names, as its lines say it: the ritual sites, or "weak lairs". */
 function theLairsOfAClass(lairClass: string, ritual: string): string {
   return lairClass === 'Ritual' ? ritual : `${lairClass.toLowerCase()} lairs`;
 }
@@ -80,9 +80,43 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero who does not keep the old faith cannot perform rites':
       return `${fact.heroName} does not keep the old faith — only Pagan realms may perform rites.`;
     case 'a hero finds no ritual site for a rite':
-      return `${fact.heroName} finds no ritual site in ${fact.provinceName} — rites need standing stones, and stones must first be found.`;
-    case 'the stones have already answered a rite this turn':
-      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the stones have already answered once this turn — the old gods will hear no second rite here until the turn has passed.`;
+      return `${fact.heroName} finds no ritual site in ${fact.provinceName} — a rite needs a ritual site, and it must first be found.`;
+    case 'a hero cannot wake a ritual site his realm does not hold':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the old gods wake only for the realm that holds the land.`;
+    case 'the ritual site is already woken':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is already woken.`;
+    case 'a hero cannot afford the Rite of Awakening':
+      return `${fact.heroName} cannot pay the ${String(fact.price)}g the Rite of Awakening asks.`;
+    case 'a hero cannot supplant a ritual site his realm does not hold':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but only the realm that holds the land may take its ritual site.`;
+    case 'a hero cannot supplant a ritual site that is not woken':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is not woken: there is nothing to take.`;
+    case 'the ritual site is already sacred to his realm':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is already sacred to your realm's gods.`;
+    case 'a hero cannot supplant a ritual site sacred to an ally':
+      return `${fact.heroName} will not take the ${fact.siteName} in ${fact.provinceName}: the ritual site is sacred to an ally.`;
+    case 'a hero cannot afford the Rite of Supplanting':
+      return `${fact.heroName} cannot pay the ${String(fact.price)}g the Rite of Supplanting asks.`;
+    case 'a hero supplants a ritual site':
+      return `\u{1F319} ${fact.heroName} of ${fact.realmName} performs the Rite of Supplanting at the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site, sacred to ${fact.formerRealmName}'s gods, is sacred to ${fact.realmName}'s gods now.`;
+    case 'the ley reaches no usable ritual site there':
+      return `${fact.heroName} stands at the ${fact.siteName} in ${fact.provinceName}, but the ley leads only to another woken ritual site sacred to your realm's gods or an ally's: none answers where the order points.`;
+    case 'a hero steps along the ley':
+      return `\u{1F319} ${fact.heroName} performs the Rite of the Ley at the ${fact.siteName} in ${fact.provinceName}: he and his host step along the ley to the ${fact.toSiteName} in ${fact.toProvinceName}, and march no further this turn.`;
+    case 'a hero wakes a ritual site':
+      return `\u{1F319} ${fact.heroName} wakes the ${fact.siteName} in ${fact.provinceName} for ${String(fact.price)}g: the ritual site is sacred to your realm's gods.`;
+    case 'the ritual site has already answered a rite this turn':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site has already answered a rite this turn — the old gods will hear no second rite here until the turn has passed.`;
+    case 'the rites are not open to a realm with no woken ritual site':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the old gods hear no rite from a realm with no woken ritual site sacred to them: wake one first.`;
+    case 'a hero cannot perform a rite at a ritual site not woken':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is not woken: no rite answers there yet.`;
+    case 'a hero cannot perform a rite at a ritual site sacred to a realm not his ally':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but the ritual site is sacred to a realm that is not your ally.`;
+    case 'a hero cannot perform a rite in a province no realm holds':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but no realm holds the land: the rite needs a province a realm holds.`;
+    case 'a company of a realm not his ally stands at the ritual site':
+      return `${fact.heroName} comes to the ${fact.siteName} in ${fact.provinceName}, but companies of a realm that is not your ally stand there: the Wild Hunt is not called with them watching.`;
     case 'nothing wild answers the Wild Hunt':
       return `${fact.heroName} calls the Wild Hunt at the ${fact.siteName}, but nothing wild answers in ${fact.provinceName} — the rite needs a province where Creatures or Monsters still roam.`;
     case 'a hero cannot afford the Wild Hunt offerings':
@@ -90,9 +124,9 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero performs the Rite of the Wild Hunt':
       return `\u{1F525} ${fact.heroName} performs the Rite of the Wild Hunt at the ${fact.siteName} (${String(fact.price)}g — the price of a single beast, whatever number answer). The old gods answer: ${fact.beasts.map((b) => `${b.unitName} (${b.type})`).join(' and ')} come down from the wilds to serve as veterans — they draw no wages, and hold until the end of next turn, when the binding fails.`;
     case 'a hero makes no Blood Offering':
-      return `${fact.heroName} makes no Blood Offering — name units to sacrifice and an equal number to empower (needs at least two of its own units).`;
+      return `${fact.heroName} performs no Rite of Blood — name units to sacrifice and an equal number to empower (needs at least two of its own units).`;
     case 'a hero makes a Blood Offering':
-      return `\u{1FA78} ${fact.heroName} makes a Blood Offering at the ${fact.siteName} — ${fact.offered.join(', ')} (${String(fact.count)} unit${fact.count !== 1 ? 's' : ''}) are given to the old gods, and their strength passes to ${fact.empowered.map((a) => `${a.name} (rise to ${a.quality})`).join(', ')}.`;
+      return `\u{1FA78} ${fact.heroName} performs the Rite of Blood at the ${fact.siteName} — ${fact.offered.join(', ')} (${String(fact.count)} unit${fact.count !== 1 ? 's' : ''}) are given to the old gods, and their strength passes to ${fact.empowered.map((a) => `${a.name} (rise to ${a.quality})`).join(', ')}.`;
     case 'a hero asks after the lairs of a province but none is known':
       return `${fact.heroName} asks after the lairs of ${fact.provinceName}, but no one has anything to tell — there is no known lair here to ask about.`;
     case 'a hero spends the season hunting rumours of lairs':
@@ -129,7 +163,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'the lair a hero meant to search is not here':
       return `${fact.heroName} looks for the lair they meant to search in ${fact.provinceName}, but it is not here.`;
     case 'a hero walks a ritual site':
-      return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The old stones hum with something older than realms${fact.isPagan ? ' — a Pagan may Perform Rites here' : ', but they do not answer'}.`;
+      return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The ritual site hums with something older than realms${fact.isPagan ? ' — a Pagan may Perform Rites here' : ', but they do not answer'}.`;
     case 'a hero walks a barrow':
       return `${fact.heroName} walks the ${fact.siteName} of ${fact.provinceName}. The old dead lie still beneath it: no guardian, and nothing to search.`;
     case 'a hero revisits a cleared lair':
@@ -182,7 +216,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
         .map((g) => `${g.siteNames.map((name) => name ?? 'a hidden lair').join(', ')} in ${g.provinceName}`)
         .join('; ');
       const provinces = fact.byProvince.length;
-      return `🏛 ${fact.heroName} reads the land for ${theLairsOfAClass(fact.lairClass, 'the old stones')} and lays bare ${String(fact.sites)} site${fact.sites !== 1 ? 's' : ''} across ${String(provinces)} province${provinces !== 1 ? 's' : ''} — ${_drTxt}.`;
+      return `🏛 ${fact.heroName} reads the land for ${theLairsOfAClass(fact.lairClass, 'the ritual sites')} and lays bare ${String(fact.sites)} site${fact.sites !== 1 ? 's' : ''} across ${String(provinces)} province${provinces !== 1 ? 's' : ''} — ${_drTxt}.`;
     }
     default: {
       const unknown: never = fact;

@@ -1,5 +1,6 @@
 // A computer realm's ledger and its war helpers read its own books, land and heroes from its view of the world as the
-// last turn ended (B-17bl, R-043): its chest and its income (botLedger), whether a met rival has fallen (botAtWar), how
+// last turn ended (B-17bl, R-043): its chest and its income (botLedger; a Pagan realm's with the gold its woken ritual
+// sites pay it, B-09j item 18), whether a met rival has fallen (botAtWar), how
 // many land provinces it holds (botLandCount), its wage bill (botUpkeep), its own strength (botOwnPower), whether it
 // still has free land on its border (botStillExpanding), a rival province on its border as a prize (botWarPrize), and
 // where its economy raises troops (runBotEconomy), on a march's spare phase too. Each case keeps the world as the turn does, then changes the world as it stands, and asks
@@ -11,6 +12,7 @@ import { describe, expect, test } from 'vitest';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { botAtWar, botLandCount, botLedger, botRoles, botUpkeep } from '../../src/engine/bots/strategy.ts';
 import { botTaxIncome } from '../../src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts';
+import { theGoldARealmsWokenRitualSitesPayIt } from '../../src/engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { botOwnPower, botStillExpanding, botWarPrize } from '../../src/engine/bots/war.ts';
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { botTheNeighbourOnTheMap } from '../../src/engine/bots/intel.ts';
@@ -80,6 +82,31 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     expect(L.income, 'the income').toBe(income);
     expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
     expect(botLandCount(theInputAComputerRealmPlansFrom(G, 0)), 'its land provinces').toBe(land);
+  });
+
+  test('a Pagan realm’s income counts the gold its woken ritual sites pay it, in its land or another’s (R-369)', () => {
+    const { b, realm } = stage();
+    realm(0)['alignment'] = 'Pagan';
+    const aWokenSite = (name: string) => ({
+      name,
+      ritualSite: true,
+      monster: null,
+      discovered: true,
+      discoveredBy: [0],
+      cleared: false,
+      treasure: 0,
+      sacredTo: 0,
+    });
+    const elderHowe = b.must(b.ring2[0], 'a province');
+    b.own(elderHowe, 1);
+    Object.assign(b.X, { features: [aWokenSite('Circle of the Old Gods')] });
+    Object.assign(elderHowe, { features: [aWokenSite('Blood Altar')] });
+    const G = keptThen(b);
+    const theSitesGold = theGoldARealmsWokenRitualSitesPayIt(G.world.provinces, 0).theGold;
+    expect([theSitesGold, botLedger(theInputAComputerRealmPlansFrom(G, 0)).income]).toEqual([
+      6,
+      botTaxIncome(G, 0) + 6,
+    ]);
   });
 
   test('a met rival at war is not beaten while its Diplomacy card shows him standing', () => {

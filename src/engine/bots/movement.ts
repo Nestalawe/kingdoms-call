@@ -89,6 +89,7 @@ import {
   botSetVictorsChoices,
   botSignaturePre,
   botSpareBerths,
+  theLeyABotsHeroTakes,
 } from './missions.ts';
 import {
   botBeatableLairIn,
@@ -389,6 +390,14 @@ export function runBotMovement(
       {
         const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
+        // THE RITE OF THE LEY (B-09j item 9, R-380, R-381): a Pagan hero with no signature order steps along the ley,
+        // home when a host threatens his capital, else beside an enemy; he marches no further this turn
+        const theLey = sig ? null : theLeyABotsHeroTakes(input, c, P, L, homeThreat != null);
+        if (theLey) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, theLey], []));
+          assigned.add(c.id);
+          return;
+        }
       }
       {
         const ip = botItemPre(input, c, roles);

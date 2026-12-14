@@ -63,6 +63,8 @@ export function theWordsOfAnEarlyWintersLine(fact: TheFactOfAnEarlyWintersLine):
     case 'a realm pays a tribute of fear':
       // R-316: the paying realm is told which of its provinces lie under the Terror
       return `💀 ${fact.realmName} pays ${fact.evilRealmName} ${String(fact.gold)}g in Tribute of Fear for its ${fact.provinces === 1 ? 'province' : `${String(fact.provinces)} provinces`} under its Terror: ${fact.provinceNames.join(', ')}.`;
+    case "a realm's woken ritual sites pay it":
+      return `\u{1F319} ${String(fact.sites)} woken ritual site${fact.sites === 1 ? '' : 's'} sacred to ${fact.realmName}'s gods ${fact.sites === 1 ? 'pays' : 'pay'} ${String(fact.gold)}g.`;
     case "a hero's healing earns a fee":
       return `🌿 ${fact.heroName}'s healing earns ${String(fact.gold)}g in ${fact.provinceName}.`;
     case 'a realm takes its grave goods':

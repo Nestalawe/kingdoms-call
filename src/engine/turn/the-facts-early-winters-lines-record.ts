@@ -86,6 +86,13 @@ export type TheFactOfAnEarlyWintersLine =
       gold: number;
     }
   | {
+      /** B-09j item 2 (R-369): the woken ritual sites sacred to a realm pay it, whoever holds their provinces. */
+      kind: "a realm's woken ritual sites pay it";
+      realmName: string;
+      sites: number;
+      gold: number;
+    }
+  | {
       /** B-09i item 8: a hero of a Druidic realm earns it a Healers' fee in the province he stands in. */
       kind: "a hero's healing earns a fee";
       heroName: string;
@@ -197,6 +204,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_AN_EARLY_WINTERS_LINE: Readonly<
   'a realm pays a tribute of fear': "its event's",
   'a realm takes its grave goods': "its event's",
   "a hero's healing earns a fee": "its event's",
+  "a realm's woken ritual sites pay it": "its event's",
   'the wages are reckoned': "its event's",
   'a realm has no wages to pay': "its event's",
   'a realm owes its wages': "its event's",

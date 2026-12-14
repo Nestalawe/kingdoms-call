@@ -113,7 +113,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   tuning tool or Claude's tools alone plays no matrix. The runner refuses to
   play if its page loads a file that isn't on the list. Otherwise three `balance-part` jobs side by side each play a
   third of set A on the page and for every realm's report (`npm run balance -- --shard 2/3 --out
-  FILE`; part 1 plays the required scenarios too), and judge nothing; the `balance` job joins them (`--join DIR`,
+  FILE`; each also plays a third of the required scenarios, part 1 their checks too), and judge nothing; the `balance` job joins them (`--join DIR`,
   `tools/balance/parts.ts`) and judges them as one run, with every check above, so it fails if any game differs from
   the committed baseline: commit the new baseline with a change that is meant to change play. A joined run's `--out`
   files are byte for byte one unsplit run's. A pull request labelled `refactor-only` fails at the first step of each
@@ -158,31 +158,33 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
   showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
-  with none are played by hand.
-  - `a-chase-held-by-an-unresolved-battle` (required, 20 runs): an enemy king with 12 Elite Heavy Infantry besieges a
+  with none are played by hand. Each below but the last three is required, and plays 20 runs:
+  - `a-chase-held-by-an-unresolved-battle`: an enemy king with 12 Elite Heavy Infantry besieges a
     province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
     hunter, with 4 Veteran Heavy Infantry, rides after him in Spring. The siege can't end in Spring (the fortune of
     battle's bound; one holder fights a round), so the chase is held in Early Summer in every run, and on the catch
     whenever the catch roll succeeds (70%). It checks its own staging.
     Required: held in Early Summer in every run, held on the catch in some run;
-  - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (required, 20 runs; B-17e): a Neutral king stands where a
+  - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (B-17e): a Neutral king stands where a
     band of Veteran Gilded Lances roams, his treasury holding exactly its discounted price, and hires
     it in Spring; no die. At the full price he couldn't, so the hire is the discount used. It
     stands in for the discount in the ability check (below) until KD-528;
-  - `an-undead-king-fights-a-duel-before-a-battle` (required, 20 runs; B-17au): an Undead king who challenges marches
+  - `an-undead-king-fights-a-duel-before-a-battle` (B-17au): an Undead king who challenges marches
     on an enemy hero who accepts; the duel's line precedes any die;
-  - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (required, 20 runs; R-262): 30 fights, each
+  - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (R-262): 30 fights, each
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…` and
-    `an-orcish-evil-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` (B-09i), 64 in forest at 20%;
-  - `a-good-realm-refuses-an-evil-realms-alliance` (required, 20 runs; R-275): a Good and an Evil realm allied; it
+    `an-orcish-evil-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;
+  - `a-pagan-realm-supplants-…` (R-371): a Supplanting; no die;
+  - `a-pagan-hero-steps-along-the-ley-…` (R-380): a step along the ley; no die;
+  - `a-good-realm-refuses-an-evil-realms-alliance` (R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die;
-  - `a-divine-realm-on-crusade-holds-its-holy-ground` (required, 20 runs; B-09d): a crusading Divine realm holds
+  - `a-divine-realm-on-crusade-holds-its-holy-ground` (B-09d): a crusading Divine realm holds
     holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
     abilities its header names;
-  - `an-evil-king-strikes-a-neighbour-by-night` (required, 20 runs; B-09f): Night Attack, which bots never give; no die;
-  - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (required, 20 runs; B-09h): the standing dead, which bots
+  - `an-evil-king-strikes-a-neighbour-by-night` (B-09f): Night Attack, which bots never give; no die;
+  - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (B-09h): the standing dead, which bots
     never leave in a barrow; 2 skeletal companies garrison a barrow their Undead realm holds; no die;
-  - `an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds` (required, 20 runs; R-342): an Undead king at
+  - `an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds` (R-342): an Undead king at
     0 HP, his realm holding a barrow, accepts a duel and falls; he rises there; no die decides it;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;

@@ -1,6 +1,6 @@
 // The balance matrix played in parts side by side, then joined (CI's balance-part jobs, then its balance job): npm run
 // balance -- --shard 2/3 --out FILE plays part 2 of 3 of the set's games, on the page and in the vm for every realm's
-// report (part 1 also plays the required named scenarios), and writes what it played to FILE, judging nothing; npm run
+// report (and its share of the required named scenarios: part 1 their checks too), and writes what it played to FILE, judging nothing; npm run
 // balance -- --join DIR reads every part in DIR and judges the whole as one run does (run.ts): the scripted cases, the
 // baseline, every realm's report, the vm's states against the page's, and --out. The parts play, the join judges, so a
 // joined run passes or fails as one unsplit run would, and its --out files are byte for byte the same
@@ -37,13 +37,23 @@ export function theShare(games: readonly GameSpec[], { part, of }: Shard): GameS
   return games.filter((g) => mine.has(g));
 }
 
-/** The required named scenarios' lines, as run.ts prints them, and whether one missed (part 1 plays them). */
+/** Part `part` of `of`'s share of the required named scenarios `names`: every `of`th, from the `part`th, so each
+ *  part plays a few and the long ones (the sieges on many fronts) are spread across the parts. Every one is in one part. */
+export function theScenariosShare(names: readonly string[], { part, of }: Shard): string[] {
+  return names.filter((_, k) => k % of === part - 1);
+}
+
+/** The required named scenarios a part played (its share), their lines as run.ts prints them (part 1's first lines its
+ *  checks of the scenarios as a whole), and whether one missed or a check failed. */
 export interface RequiredScenarios {
   lines: string[];
   failed: boolean;
+  played: string[];
 }
 
 const KIND = 'a part of the balance matrix';
+/** How run.ts begins a required scenario's line, before its name in quotes. */
+const SCENARIO_LINE = 'Required scenario ';
 
 /** What a part played: its games on the page, and in the vm for every realm's report (null: not played, KC_SITE). */
 export interface Part {
@@ -52,7 +62,7 @@ export interface Part {
   part: number;
   of: number;
   ids: string[];
-  required: RequiredScenarios | null;
+  required: RequiredScenarios;
   page: { results: GameResult[]; errors: string[]; secs: number; jobs: number };
   vm: { results: ReportsResult[]; errors: string[]; secs: number } | null;
 }
@@ -77,12 +87,13 @@ export function readParts(dir: string): Part[] {
 }
 
 /** The parts joined into one run of `games` (set `set`), in `games`' order, as one unsplit run plays them; or what
- *  keeps them from making that run: a part missing or there twice, of another set or another split, the required
- *  scenarios played by another part than the first or by none, or a game played in none of them or in two. */
+ *  keeps them from making that run: a part missing or there twice, of another set or another split, or a game or a
+ *  required scenario (`required`, by name) played in none of them or in two. */
 export function joinParts(
   parts: readonly Part[],
   set: SeedSet,
   games: readonly GameSpec[],
+  required: readonly string[],
 ): { problems: string[] } | { problems: []; joined: Omit<Part, 'kind' | 'set' | 'part' | 'of' | 'ids'> } {
   if (!parts.length) return { problems: ['no part to join'] };
   const problems: string[] = [];
@@ -95,15 +106,19 @@ export function joinParts(
     const n = parts.filter((p) => p.part === i).length;
     if (n !== 1) problems.push(`part ${String(i)} of ${String(of)} is ${n ? `there ${String(n)} times` : 'missing'}`);
   }
-  for (const p of parts)
-    if ((p.part === 1) !== (p.required !== null))
-      problems.push(`part ${String(p.part)} ${p.part === 1 ? "didn't play" : 'played'} the required scenarios`);
   const played = parts.flatMap((p) => p.ids);
   for (const g of games) {
     const n = played.filter((id) => id === g.id).length;
     if (n !== 1) problems.push(`${g.id} is played in ${String(n)} parts`);
   }
   for (const id of played) if (!games.some((g) => g.id === id)) problems.push(`${id} is not a game of set ${set}`);
+  const playedScenarios = parts.flatMap((p) => p.required.played);
+  for (const name of required) {
+    const n = playedScenarios.filter((x) => x === name).length;
+    if (n !== 1) problems.push(`the required scenario "${name}" is played in ${String(n)} parts`);
+  }
+  for (const name of playedScenarios)
+    if (!required.includes(name)) problems.push(`the required scenario "${name}" is not one`);
   if (new Set(parts.map((p) => p.vm === null)).size > 1)
     problems.push("some parts played every realm's report, some not");
   if (problems.length) return { problems };
@@ -117,7 +132,16 @@ export function joinParts(
   return {
     problems: [],
     joined: {
-      required: sorted.find((p) => p.required)?.required ?? null,
+      required: {
+        lines: [
+          ...sorted.flatMap((p) => p.required.lines.filter((l) => !l.startsWith(SCENARIO_LINE))),
+          ...required.flatMap((name) =>
+            sorted.flatMap((p) => p.required.lines.filter((l) => l.startsWith(`${SCENARIO_LINE}"${name}"`))),
+          ),
+        ],
+        failed: sorted.some((p) => p.required.failed),
+        played: [...required],
+      },
       page: {
         results: inOrder(sorted.flatMap((p) => p.page.results)),
         errors: sorted.flatMap((p) => p.page.errors),

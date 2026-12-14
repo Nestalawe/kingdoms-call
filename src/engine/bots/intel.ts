@@ -1,3 +1,4 @@
+import { theFavourOfTheOldGods } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theBlightedProvincesARealmHolds } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
@@ -220,10 +221,15 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     bound?: boolean;
     /** Whether its king took the hidden paths this turn (B-09i). */
     hidden?: boolean;
+    /** Whether its king called the mist this turn (B-09j). */
+    mist?: boolean;
     /** The provinces a hero of the realm grows the wild in this turn (B-09i). */
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
+    /** The provinces where a hero of the realm performs a rite this turn (B-09j): wakes or supplants a ritual site, or
+     *  steps along the ley; one rite a province a turn, so a second hero looks elsewhere. */
+    woken?: number[];
   };
   [field: string]: unknown;
 }
@@ -1210,6 +1216,7 @@ export function botGuessDefence(
           defending: true,
           ownerPi: b.owner,
           theOwnerOfTheProvinceItDefends: b.owner,
+          theProvinceItDefends: prov.id,
           viewerPi: pi,
         }) * BOT_DEF_BONUS
       );
@@ -1632,6 +1639,8 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
 // both battles give it: to the realm defending a province it owns, a garrison too. Home of the Wild (B-09i, R-352) is
 // asked by the same runner, handed the battle's ground: a Druidic force's ×1.5 in forest and jungle.
 // `defendingItsOwnProvince`: the host defends a province of `theRealm` (the commander's; a garrison's, its owner).
+// `theProvinceItDefends`: that province's id, if known, for Ground of the Old Gods (B-09j, R-374): a ritual site there,
+// as the computer realm's view shows it.
 export function botFervourMult(
   input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
@@ -1639,18 +1648,33 @@ export function botFervourMult(
   defendingItsOwnProvince: boolean | null | undefined,
   theRealm: number | null | undefined = c?.player,
   terrain?: string | null,
+  theProvinceItDefends?: number | null,
 ) {
   let m = 1;
   // Savage Fury (B-09f, R-313): the force's realm's, a garrison's with no commander too, at its factor defending its
-  // own province, else attacking
+  // own province, else attacking. A force of no realm (a neutral army) has no creed, so its estimate reads no view.
+  const theProvinces = theRealm != null ? input.view().provinces : [];
+  const doesItHoldARitualSite =
+    !!defendingItsOwnProvince &&
+    theProvinceItDefends != null &&
+    (theProvinces[theProvinceItDefends]?.features ?? []).some((f) => !!f.ritualSite);
   if (theRealm != null)
     for (const s of THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['savage-fury'].theRunner(
       theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
       {
         isItAttacking: !defendingItsOwnProvince,
         theForce: armies.flatMap((a) => (a ? [a] : [])),
-        // the ground only: the bots don't weigh Dominion of the Pits yet
-        theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+        // the ground, and whether the force defends its own province (Ground of the Old Gods, B-09j R-374, reads it with
+        // the ritual site); the bots don't weigh Dominion of the Pits yet: they hand no race or army types
+        theProvince: {
+          terrain,
+          isItHeldByNoRealm: false,
+          isItHeldByTheSidesRealm: !!defendingItsOwnProvince,
+          doesItHoldARitualSite,
+        },
+        // Favour of the Old Gods (B-09j, R-372): the force's realm's, as the computer realm's view shows the sites, each
+        // counted once its view shows it found
+        theFavourOfTheSidesRealm: theFavourOfTheOldGods(theProvinces, theRealm, (f) => f.discovered),
       },
     ))
       m *= s.theFactor;
@@ -1675,6 +1699,8 @@ export function botBattleForce(
         readonly ownerPi?: number | null | undefined;
         /** The realm that owns the province the host defends (none: unowned, or not given) */
         readonly theOwnerOfTheProvinceItDefends?: number | null | undefined;
+        /** The province the host defends, by its id (none: not given), for Ground of the Old Gods (B-09j, R-374) */
+        readonly theProvinceItDefends?: number | null | undefined;
         /** The realm the host fights (none: not known, or not given), for a just war (R-279) */
         readonly theRealmItFights?: number | null | undefined;
       }
@@ -1790,7 +1816,7 @@ export function botBattleForce(
       : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
-    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain) *
+    botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain, opts.theProvinceItDefends) *
     theAllysGround *
     theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights)
   );
@@ -1935,6 +1961,7 @@ export function botTargetDefence(
           defending: true,
           viewerPi: pi,
           theOwnerOfTheProvinceItDefends: holder,
+          theProvinceItDefends: N.id,
           theRealmItFights: pi,
         });
     });
@@ -1943,6 +1970,7 @@ export function botTargetDefence(
       defending: true,
       ownerPi: holder,
       theOwnerOfTheProvinceItDefends: holder,
+      theProvinceItDefends: N.id,
       viewerPi: pi,
     });
   }

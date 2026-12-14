@@ -11,7 +11,11 @@ import {
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,
   aHerosWageAfterTheCutsAndTheCeilings,
   aLeadersBeastsPayHalfWages,
+  doesTheOrderNameTheRiteOfAwakening,
+  doesTheOrderNameTheRiteOfSupplanting,
   doesTheWoodProvideForACompany,
+  THE_RITE_OF_AWAKENINGS_PRICE,
+  THE_RITE_OF_SUPPLANTINGS_PRICE,
   aRealmOfThisCreedMayGiveTheAlignmentOrder,
   aSkillAtThisLevelIsPractisedNoFurther,
   aWageAfterEachCut,
@@ -33,6 +37,7 @@ import {
   theWageACompanyPaysUnderTheShieldOfTheRealm,
   theVowAHeroHolds,
   theVowWhoseBondForbidsAHeroToLeadCompanies,
+  theWildHuntSourceAnOrderBindsFrom,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { L79_ORDERS } from './l79-orders.ts';
 import {
@@ -120,7 +125,6 @@ interface AProvincesOrderDataAsTheLedgerReadsIt extends AProvincesOrderData {
   readonly availableHeroes?: readonly AHeroForHire[] | null | undefined;
   readonly armyTypes?:
     readonly { readonly type?: string | undefined; readonly cost?: number | null | undefined }[] | null | undefined;
-  readonly wildHuntCost?: number | null | undefined;
   readonly features?:
     | readonly {
         readonly idx?: unknown;
@@ -221,6 +225,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('blight-the-land'),
   theNameTheFormWritesOfTheAlignmentOrder('hidden-paths'),
   theNameTheFormWritesOfTheAlignmentOrder('grow-the-wild'),
+  theNameTheFormWritesOfTheAlignmentOrder('call-the-mist'),
   'Sabotage',
   'Forced March',
   'Grand Heist',
@@ -285,7 +290,7 @@ export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined)
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
 // (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
-// Spread Dread, Night Attack, Bind the Bones, Blight the Land, Hidden Paths, Grow the Wild)
+// Spread Dread, Night Attack, Bind the Bones, Blight the Land, Hidden Paths, Grow the Wild, Call the Mist)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
 // Adjust freely — this array is the single source of the ordering.
@@ -305,6 +310,7 @@ export const ACTION_DISPLAY_ORDER = [
   theNameTheFormWritesOfTheAlignmentOrder('blight-the-land'),
   theNameTheFormWritesOfTheAlignmentOrder('hidden-paths'),
   theNameTheFormWritesOfTheAlignmentOrder('grow-the-wild'),
+  theNameTheFormWritesOfTheAlignmentOrder('call-the-mist'),
   // …and MASTERY (L7/L9) orders, which surface only when the hero's skill is high enough.
   // actionsFor() already filters both groups down to what THIS character actually qualifies for, so
   // only the specials available to them appear here.
@@ -677,11 +683,21 @@ export function theTreasuryLedgerOnTheseOrders(
           ].map((a) => ({ type: a.type, quality: a.quality ?? 'Average', isItSkeletal: !!a.skeletal }));
           cats.other.g += theCompaniesBindTheBonesRaises(theCompanies, rep.kingdom?.gold ?? 0).thePrice;
           cats.other.n++;
+        } else if (act === 'Perform Rite' && doesTheOrderNameTheRiteOfAwakening(tgt)) {
+          // the Rite of Awakening's price, its row's (B-09j item 2)
+          cats.other.g += THE_RITE_OF_AWAKENINGS_PRICE;
+          cats.other.n++;
+        } else if (act === 'Perform Rite' && doesTheOrderNameTheRiteOfSupplanting(tgt)) {
+          // the Rite of Supplanting's price, its row's (B-09j item 3)
+          cats.other.g += THE_RITE_OF_SUPPLANTINGS_PRICE;
+          cats.other.n++;
         } else if (act === 'Perform Rite' && /^wild/i.test(tgt)) {
           const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, c.id, ph);
           const pd = loc ? theOrderDataOfAProvince(rep, loc.id) : null;
-          if (pd?.wildHuntCost != null) {
-            cats.other.g += pd.wildHuntCost;
+          // the price of one beast of the wild province the order binds from (R-379)
+          const theSource = theWildHuntSourceAnOrderBindsFrom(pd?.wildHuntSources, tgt);
+          if (theSource) {
+            cats.other.g += theSource.cost;
             cats.other.n++;
           } // bound beasts draw no wage
         } else if (act === 'Hunting Rumours') {

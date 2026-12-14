@@ -775,6 +775,8 @@ const A_FORCE_WIDE_MODIFIERS_WORDS: Readonly<Record<AForceWideModifierInTheLadde
   'dominion-of-the-pits': 'Dominion of the Pits',
   'home-of-the-wild': 'Home of the Wild',
   'the-beasts-are-yours': 'The beasts are yours',
+  'favour-of-the-old-gods': 'Favour of the Old Gods',
+  'ground-of-the-old-gods': 'Ground of the Old Gods',
   'smite-the-unholy': 'Smite the Unholy',
   'a-crusade': 'A crusade',
   'defenders-position': "defender's position",
@@ -1103,6 +1105,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `The defenders fight on home ground, gaining ×1.5 total defensive bonus.`;
     case "a side's host fights in its dominion of the pits":
       return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
+    case "a side's host fights with the favour of the old gods":
+      return `\u{1F319} Favour of the Old Gods — ${theLabelOfASide(fact.sideName)}'s host fights with its gods' favour (×${String(fact.theFactor)}).`;
+    case "a side's host fights on the ground of the old gods":
+      return `\u{1F319} Ground of the Old Gods — ${theLabelOfASide(fact.sideName)}'s host defends a ritual site of its gods (×${String(fact.theFactor)}).`;
     case "a side's host fights in its home of the wild":
       return `🌿 Home of the Wild — ${theLabelOfASide(fact.sideName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a side's host wins the beasts over":
@@ -1378,6 +1384,14 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.cName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights in its dominion of the pits":
       return `⛧ Dominion of the Pits — the garrison of ${fact.provName} fights in its Monster country (×${String(fact.theFactor)}).`;
+    case "the attacker's host fights with the favour of the old gods":
+      return `\u{1F319} Favour of the Old Gods — ${theLabelOfASide(fact.cName)}'s host fights with its gods' favour (×${String(fact.theFactor)}).`;
+    case "a realm's garrison fights with the favour of the old gods":
+      return `\u{1F319} Favour of the Old Gods — the garrison of ${fact.provName} fights with its gods' favour (×${String(fact.theFactor)}).`;
+    case "the attacker's host fights on the ground of the old gods":
+      return `\u{1F319} Ground of the Old Gods — ${theLabelOfASide(fact.cName)}'s host fights on its gods' ground (×${String(fact.theFactor)}).`;
+    case "a realm's garrison fights on the ground of the old gods":
+      return `\u{1F319} Ground of the Old Gods — the garrison of ${fact.provName} defends a ritual site of its gods (×${String(fact.theFactor)}).`;
     case "the attacker's host fights in its home of the wild":
       return `🌿 Home of the Wild — ${theLabelOfASide(fact.cName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights in its home of the wild":
@@ -1426,6 +1440,8 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `\u{1F396} ${fact.leaderName} takes command of the combined host at ${fact.provName} \u2014 the most seasoned captain on the field, and ${fact.previousCommanderName}'s troops fall in behind him.`;
     case 'the blood harvest claims offerings from the fallen enemy units':
       return `\u{1FA78} Blood Harvest — the old gods claim their due from ${String(fact.fallenUnitCount)} fallen enemy unit${fact.fallenUnitCount !== 1 ? 's' : ''}: +${String(fact.offeringsGold)}g in offerings.`;
+    case 'the blood harvest raises companies of the victor':
+      return `\u{1FA78} Blood Harvest — the old gods raise ${fact.theRisen.map((a) => `${a.unitName} to ${a.quality}`).join(', ')}.`;
     case "the victor's choice after the battle": {
       const c = fact.theChoice;
       if (c.kind === 'the beaten companies are granted parole')
