@@ -107,3 +107,8 @@ B-17's rows from B-17au on; its first rows are in
 - B-09c2: #1063 Batch 2026-12-08: B-09c2, Good part 2b: Sworn Friends
 - B-09d: #1065 Batch 2026-12-11: B-09d, Divine part 1: holy ground, Smite the Unholy and the crusade
 - B-09e: #1067 Batch 2026-12-11: B-09e, Divine part 2: Hounds of God, Holy wrath, Divine Grace and the Last Rites
+- B-09f: #1069 Batch 2026-12-11: B-09f, Evil: Terror, Spread Dread, Savage Fury, Dominion of the Pits, Night Attack, Tribute of Fear, Beast-masters and Casting down the altars
+- B-09g: #1071 Batch 2026-12-12: B-09g, Undead part 1: raising the dead, Bind the Bones, the dead fear nothing, two skeletons at the start and the alignment skill
+- B-09h: #1073 Batch 2026-12-13: B-09h, Undead part 2: barrows, the standing dead, Blight the Land, Grave Goods, Lichdom, the soul taken, Desecrate and graves at the world's making
+- B-09i: #1074 Batch 2026-12-14: B-09i, Druidic: Home of the Wild, the beasts are yours, Beast mastery, Beast-friend, the Wood Provides, Healers' fees, Green healing, Hidden Paths and Grow the Wild
+- B-09j: #1075 Batch 2026-12-14: B-09j, Pagan: ritual sites, Favour and the five rites
