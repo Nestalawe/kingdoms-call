@@ -898,6 +898,32 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Neutral realm's alignment skill (B-09k item 3): as Pagan's, for Sage. Every hero serving a Neutral realm with at
+  // least one trained level of Sage counts it a level higher, as an item's bonus counts, in every reading of the skill
+  // (a Research's chance, the bots' choice of a scholar), never past the level a skill counts at (5); his trained level
+  // stays, so the masteries read it (R-261). A Neutral king's first Sage 1 counts 2. "aHerosStanding: a realm's
+  // alignment raises the level a hero's skill counts at"
+  'neutral-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theSkillItRaises: 'sage',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheJoinForm: 'trained Sage counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
   // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
   // allows; with Druid 0 he leads none

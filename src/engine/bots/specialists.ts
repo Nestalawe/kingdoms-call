@@ -43,6 +43,7 @@ import {
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
+import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay,
@@ -535,14 +536,32 @@ function theSageLevelFromWhichTheRealmsScholarResearches(input: TheInputACompute
   return theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay('alignmentAbility', input.realm()?.alignment)
     .theSageLevelFromWhichAnyOtherRealmsScholarResearches;
 }
-// SCHOLAR — Research at Sage 2+ (every Sage level is 5%), else train Sage.
+/** The Sage a scholar counts when the bots choose his work: his trained level and the levels his realm's alignment adds
+ *  to it, asked of the rule's runner (B-09k: a Neutral realm's alignment skill, a Sage 1 counting 2); never his items'
+ *  (read as before). */
+function theSageAScholarCountsAt(input: TheInputAComputerRealmPlansFrom, c: AHeroOfSkills): number {
+  const theTrainedLevel = Number(theSkillsOf(c).sage) || 0;
+  return (
+    theTrainedLevel +
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['neutral-alignment-skill'].theRunner(input.realm()?.alignment, {
+      theSkill: 'sage',
+      theTrainedLevel,
+      theSituation: 'any',
+      theVowHeHolds: null,
+      theTrainedLevelsOfHisCompanions: [],
+      theEffectiveLevelsOfHisCompanions: [],
+      theBarrowsHisRealmHolds: 0,
+    })
+  );
+}
+// SCHOLAR — Research at Sage 2+ as he counts it (every Sage level is 5%), else train Sage.
 export function botScholarOrders(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   pre: readonly AnOrderAsThePassesReadIt[],
 ) {
   const pi = input.seat;
-  const sg = Number(theSkillsOf(c).sage) || 0;
+  const sg = theSageAScholarCountsAt(input, c);
   const working = sg >= theSageLevelFromWhichTheRealmsScholarResearches(input);
   if (!working) {
     // Sept 2026 (Toby): the scholar studies WITH THE KING (every king starts at Sage 1) — if the king's plan this
@@ -1182,8 +1201,7 @@ export function botRoleWork(
       return null;
     }
     case 'scholar': {
-      const sg = Number(theSkillsOf(c).sage) || 0;
-      if (!(sg >= theSageLevelFromWhichTheRealmsScholarResearches(input))) return null;
+      if (!(theSageAScholarCountsAt(input, c) >= theSageLevelFromWhichTheRealmsScholarResearches(input))) return null;
       return botScholarOrders(input, c, pre);
     }
     case 'scout': {
@@ -1608,7 +1626,7 @@ export function botRoleReady(
         (Number(s.archery) || 0) >= theRoles.theLevelOfMeleeOrArcheryFromWhichASlayerIsReady
       );
     case 'scholar':
-      return (Number(s.sage) || 0) >= theSageLevelFromWhichTheRealmsScholarResearches(input);
+      return theSageAScholarCountsAt(input, c) >= theSageLevelFromWhichTheRealmsScholarResearches(input);
     case 'spy':
       return (Number(s.spy) || 0) >= theRoles.theSpySkillFromWhichASpyHasWork;
     case 'thief':

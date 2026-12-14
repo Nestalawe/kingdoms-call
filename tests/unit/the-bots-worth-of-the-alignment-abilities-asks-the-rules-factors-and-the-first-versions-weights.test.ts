@@ -378,7 +378,7 @@ describe('the scholars: as many for every creed, and the Sage level they researc
       ),
     ).toBe('Divine: 0; Good: 0; Druidic: 0; Neutral: 0; Pagan: 0; Evil: 0; Undead: 0; none: 0');
   });
-  test("every realm's scholar, a Neutral realm's too, trains until Sage 2, then is ready, researches and has work", () => {
+  test("every realm's scholar trains until his Sage counts 2, then is ready, researches and has work: a Neutral realm's Sage 1 counts 2 (B-09k)", () => {
     const theScholars = byCreed((creed) =>
       [1, 2]
         .map((sage) => {
@@ -394,8 +394,10 @@ describe('the scholars: as many for every creed, and the Sage level they researc
     const theOthers = 'Sage 1 not ready practice no work, Sage 2 ready research works';
     expect(theScholars).toBe(
       `Divine: ${theOthers}; Good: ${theOthers}; Druidic: ${theOthers}; ` +
-        `Neutral: ${theOthers}; ` +
-        `Pagan: ${theOthers}; Evil: ${theOthers}; Undead: ${theOthers}; none: ${theOthers}`,
+        'Neutral: Sage 1 ready research works, Sage 2 ready research works; ' +
+        `Pagan: ${theOthers}; Evil: ${theOthers}; Undead: ${theOthers}; ` +
+        // a realm of none reads as Neutral
+        'none: Sage 1 ready research works, Sage 2 ready research works',
     );
   });
 });

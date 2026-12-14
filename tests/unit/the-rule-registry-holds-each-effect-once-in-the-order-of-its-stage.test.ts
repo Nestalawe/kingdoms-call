@@ -1137,7 +1137,7 @@ test("the graves, the undead, war without warning and the risen dead give each c
   for (const v of [0, Number.NaN, {}, ['Evil']]) expect(doesAnAlignmentDeclareWarWithoutWarning(v)).toBe(false);
 });
 
-test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d), an Undead realm's his Necromancy (R-330, B-09g), a Druidic realm's his Druid (R-356, B-09i); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
+test("a Good realm's alignment raises a hero's Tactical a level once he has trained one, in every situation, a vow's boon his Melee and Archery where it says, and his companions his Tactical in a battle; a Divine realm's his White a level once he has trained one (R-280, B-09d), an Undead realm's his Necromancy (R-330, B-09g), a Druidic realm's his Druid (R-356, B-09i), a Neutral realm's (or a realm of none) his Sage (B-09k); no other creed raises a skill (R-260, R-261, R-267, B-09b, B-09c1)", () => {
   const theSituations = [
     'any',
     "against a lair's guardians",
@@ -1231,7 +1231,12 @@ test("a Good realm's alignment raises a hero's Tactical a level once he has trai
                         ? theSkill === 'druid' && theTrainedLevel >= 1
                           ? 1
                           : 0
-                        : 0,
+                        : // B-09k item 3: a Neutral realm's (and a realm of none, which reads as Neutral) his Sage
+                          a === 'Neutral' || !a
+                          ? theSkill === 'sage' && theTrainedLevel >= 1
+                            ? 1
+                            : 0
+                          : 0,
               );
 });
 

@@ -197,8 +197,8 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
   },
   {
     // B-09k item 1: the Neutral scholars are gone, so a Neutral realm's Sage researches at the same five in a hundred a
-    // level as any other's, and the line names no Neutral double
-    name: 'Research: a Neutral realm’s scholars have no double chance',
+    // level as any other's, and the line names no Neutral double; item 3: his Sage 3 counts 4 (the alignment skill)
+    name: 'Research: a Neutral realm’s scholar has no double chance, and his Sage counts one level higher',
     stage(b) {
       creed(b, 'Neutral');
       knowsHidden(b);
@@ -208,7 +208,7 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     check(o, { hero: h }) {
       return {
         got: { chance: firstRoll(o, h).chance, quoted: firstRoll(o, h).text.includes('Neutral ×2') },
-        want: { chance: 15, quoted: false },
+        want: { chance: 20, quoted: false },
       };
     },
   },
@@ -222,8 +222,8 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return { hero: h, orders: [one(h, order('research', 'any'))] };
     },
     check(o, { hero: h }) {
-      // Sage 3's fifteen and the four (thirty and four with the Neutral scholars before B-09k)
-      return { got: { chance: firstRoll(o, h).chance }, want: { chance: 19 } };
+      // Sage 3, counting 4 in a Neutral realm (its alignment skill, B-09k item 3): twenty, and the four
+      return { got: { chance: firstRoll(o, h).chance }, want: { chance: 24 } };
     },
   },
   {

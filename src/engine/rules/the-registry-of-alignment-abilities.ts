@@ -285,6 +285,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['pagan-alignment-skill'],
     },
   },
+  'neutral-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['neutral-alignment-skill'],
+    },
+  },
   // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
   'beast-friend': {},
   // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
@@ -623,6 +629,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'undead-alignment-skill',
       'druidic-alignment-skill',
       'pagan-alignment-skill',
+      'neutral-alignment-skill',
       'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',

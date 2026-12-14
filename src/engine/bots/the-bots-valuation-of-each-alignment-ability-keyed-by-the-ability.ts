@@ -20,6 +20,7 @@ import {
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
   whatARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
+  theLevelsARealmsAlignmentRaisesAHerosSkillBy,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
 /** How the bots value one alignment ability today. */
@@ -179,6 +180,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // B-09j, R-385: the turn counts it in every hero's Explorer (effStat: the share an Explore maps, a march's); the bots
   // read the level he trained (their scouts' choices)
   'pagan-alignment-skill': THE_TURN_APPLIES_IT,
+  // B-09k item 3: the turn counts it in every hero's Sage (effStat: a Research's chance); the bots' scholars ask it
+  'neutral-alignment-skill': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theLevelsARealmsAlignmentRaisesAHerosSkillBy,
+    whereTheBotsWeighIt:
+      'theSageAScholarCountsAt (specialists.ts): the Sage from which a scholar researches, is ready and has work',
+  },
   'beast-friend': THE_TURN_APPLIES_IT,
   'the-wood-provides': {
     ...THE_TURN_APPLIES_IT,

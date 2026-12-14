@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 97 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 98 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -519,6 +519,31 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
         }),
       );
       return turn.lines.filter((line) => isALineOfAnExplore(line.fact) && raised.has(line.fact.heroName)).length;
+    },
+  },
+  // B-09k item 3: each Research roll of the turn (a Sage's roll, or the hidden field's find that stands in for it) by a
+  // hero of the realm whose trained Sage the creed raises: from the row's least level to below the level a skill counts
+  // at (the chance reads the level more), found by his id (the line's heroes) among the heroes before the turn
+  'neutral-alignment-skill': {
+    by: 'the state',
+    uses: (turn, realm) => {
+      const theRow = ALIGNMENT_ABILITIES['neutral-alignment-skill'];
+      const raised = new Set(
+        (turn.before.characters ?? []).flatMap((c) => {
+          const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+          return c.player === realm &&
+            trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+            trained < SKILL_BENEFIT_CAP
+            ? [c.id]
+            : [];
+        }),
+      );
+      return turn.lines.filter(
+        (line) =>
+          (line.fact?.kind === "a Sage's discovery roll" ||
+            line.fact?.kind === 'an unlooked-for discovery in a hidden field') &&
+          (line.charIds ?? []).some((id) => raised.has(id)),
+      ).length;
     },
   },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
