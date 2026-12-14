@@ -225,22 +225,22 @@ describe('elsewhere, Favour alone', () => {
 
 describe("the bots' estimate", () => {
   /** A computer realm's input as botFervourMult reads it: its own seat's creed, and its view's provinces: province 0
-   *  holds a ritual site, province 1 none, both its own (Favour 1). */
-  const theInputOfARealmOf = (alignment: string) =>
+   *  holds a ritual site, found (Favour 1) unless `found` is false (Favour 0), province 1 none, both its own. */
+  const theInputOfARealmOf = (alignment: string, found = true) =>
     ({
       seat: 0,
       realm: () => ({ alignment }),
       view: () => ({
         realms: [],
         provinces: [
-          { id: 0, owner: 0, features: [{ ritualSite: true }] },
+          { id: 0, owner: 0, features: [{ ritualSite: true, discovered: found }] },
           { id: 1, owner: 0, features: [] },
         ],
       }),
     }) as unknown as Parameters<typeof botFervourMult>[0];
-  const estimate = (alignment: string, defending: boolean, theProvince: number) =>
+  const estimate = (alignment: string, defending: boolean, theProvince: number, found = true) =>
     botFervourMult(
-      theInputOfARealmOf(alignment),
+      theInputOfARealmOf(alignment, found),
       { player: 0 },
       LONGBOWS().map((a) => ({ ...a, race: 'Human', unitName: a.type })),
       defending,
@@ -252,5 +252,8 @@ describe("the bots' estimate", () => {
     expect([estimate('Pagan', true, 0), estimate('Pagan', true, 1), estimate('Pagan', false, 0)]).toEqual([
       1.5, 1.1, 1.1,
     ]);
+  });
+  test('its site not yet found (Favour 0): still ×1.5 defending its ritual-site province (R-374), ×1 attacking', () => {
+    expect([estimate('Pagan', true, 0, false), estimate('Pagan', false, 0, false)]).toEqual([1.5, 1]);
   });
 });

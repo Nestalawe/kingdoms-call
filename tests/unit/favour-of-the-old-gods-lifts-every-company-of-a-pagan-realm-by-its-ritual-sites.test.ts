@@ -1,5 +1,6 @@
-// Favour of the Old Gods (B-09j item 4; R-372, R-373). A Pagan realm's Favour is 1 for each province holding a ritual
-// site that it holds, and 1 more for each of those whose site is woken and sacred to it (R-372). Every company of the
+// Favour of the Old Gods (B-09j items 4 and 15; R-372, R-373). A Pagan realm's Favour is 1 for each province it holds
+// whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to the realm (R-372, as
+// the maintainer answered after the PR: a site the realm hasn't found counts nothing). Every company of the
 // realm, attacking or defending, a host or a garrison with no hero, fights at ×(1 + 10% × Favour), with no cap, among
 // the side's force-wide factors (R-258); a Pagan hero leading another realm's host brings nothing (R-373). The bots'
 // estimate weighs it too (botFervourMult, from its view's provinces).
@@ -60,13 +61,13 @@ interface ItsFeatures {
 }
 
 const LONGBOWS = () => companies('Yeoman Longbows', 3, 'Average');
-/** A ritual site, woken for the realm `sacredTo` names (none: not woken). */
-const aRitualSite = (sacredTo?: number) => ({
+/** A ritual site, woken for the realm `sacredTo` names (none: not woken), found by realms 0 and 1 (none: `found` false). */
+const aRitualSite = (sacredTo?: number, found = true) => ({
   name: 'Circle of the Old Gods',
   ritualSite: true,
   monster: null,
-  discovered: true,
-  discoveredBy: [0, 1],
+  discovered: found,
+  discoveredBy: found ? [0, 1] : [],
   cleared: false,
   treasure: 0,
   ...(sacredTo === undefined ? {} : { sacredTo }),
@@ -74,7 +75,8 @@ const aRitualSite = (sacredTo?: number) => ({
 
 /** The battle staged: realm 0's hero, with three companies, attacks a plains field held by nobody (its guard defends
  *  it), or by realm 1, defended by realm 1's king (`a host`) or by its garrison alone. The realm `pagan` names holds
- *  `sites` ritual-site provinces away from the field, the first `woken` of them woken and sacred to it. Returns each
+ *  `sites` ritual-site provinces away from the field, the first `woken` of them woken and sacred to it, the last `unfound`
+ *  of them found by no realm. Returns each
  *  side's Favour factor (1 for none), and the lines that name it. */
 function aBattle(o: {
   creeds: [string, string];
@@ -82,6 +84,7 @@ function aBattle(o: {
   pagan: number;
   sites: number;
   woken: number;
+  unfound?: number;
   hisOwnCreed?: string;
 }) {
   const G = JSON.parse(THE_WORLD) as World;
@@ -104,7 +107,7 @@ function aBattle(o: {
   theSites.forEach((p, i) => {
     own(G, p, o.pagan);
     const q: ItsFeatures = p;
-    q.features = [aRitualSite(i < o.woken ? o.pagan : undefined)];
+    q.features = [aRitualSite(i < o.woken ? o.pagan : undefined, i < o.sites - (o.unfound ?? 0))];
   });
   const hero = G.characters.find((c) => c.alive && c.player === 0 && c.isKing);
   const king = G.characters.find((c) => c.alive && c.player === 1 && c.isKing);
@@ -148,17 +151,25 @@ function aBattle(o: {
 
 describe("a Pagan realm's Favour (R-372)", () => {
   // Hollowmere (0) holds the Grey Ring (woken, its own), Cragmaw (not woken) and Fernholm's site woken for Stonecrag
-  // (2); Brackmoor (1) holds Elder Howe, woken for Hollowmere; a province of Hollowmere's with no site
-  const site = (sacredTo?: number) => ({ ritualSite: true, ...(sacredTo === undefined ? {} : { sacredTo }) });
+  // (2), each found by every realm, and a site in Barrow Hill no realm has found; Brackmoor (1) holds Elder Howe, woken
+  // for Hollowmere; a province of Hollowmere's with no site
+  const site = (sacredTo?: number, foundBy: readonly number[] = [0, 1, 2]) => ({
+    ritualSite: true,
+    foundBy,
+    ...(sacredTo === undefined ? {} : { sacredTo }),
+  });
   const provinces = [
     { owner: 0, features: [site(0)] },
     { owner: 0, features: [site()] },
     { owner: 0, features: [site(2)] },
+    { owner: 0, features: [site(undefined, [])] },
     { owner: 1, features: [site(0)] },
     { owner: 0, features: [] },
   ];
-  test('Hollowmere: 3 ritual-site provinces held, 1 of them woken for it: Favour 4; Brackmoor 1; Stonecrag 0', () => {
-    expect([0, 1, 2].map((r) => theRules.theFavourOfTheOldGods(provinces, r))).toEqual([4, 1, 0]);
+  test('Hollowmere: 3 ritual-site provinces held whose site it found, 1 of them woken for it: Favour 4 (the site it hasn’t found: nothing); Brackmoor 1; Stonecrag 0', () => {
+    expect([0, 1, 2].map((r) => theRules.theFavourOfTheOldGods(provinces, r, (f) => f.foundBy.includes(r)))).toEqual([
+      4, 1, 0,
+    ]);
   });
 });
 
@@ -176,6 +187,11 @@ describe("Hollowmere's host attacks, holding 3 ritual-site provinces, 2 of them 
       defender: 1,
       lines: ["a side's host fights with the favour of the old gods"],
     });
+  });
+  test('the third site, not woken, found by no realm: Favour 4, ×1.4', () => {
+    expect(
+      aBattle({ creeds: ['Pagan', 'Neutral'], heldBy: 'nobody', pagan: 0, sites: 3, woken: 2, unfound: 1 }).attacker,
+    ).toBe(1.4);
   });
   test('holding no ritual site: ×1, and no line', () => {
     expect(aBattle({ creeds: ['Pagan', 'Neutral'], heldBy: 'nobody', pagan: 0, sites: 0, woken: 0 })).toEqual({
@@ -220,8 +236,10 @@ describe("the bots' estimate", () => {
       view: () => ({
         realms: [],
         provinces: [
-          { owner: 0, features: [{ ritualSite: true, sacredTo: 0 }] },
-          { owner: 0, features: [{ ritualSite: true }] },
+          { owner: 0, features: [{ ritualSite: true, sacredTo: 0, discovered: true }] },
+          { owner: 0, features: [{ ritualSite: true, discovered: true }] },
+          // a site it holds and hasn't found: its view shows it, and it counts nothing
+          { owner: 0, features: [{ ritualSite: true, discovered: false }] },
         ],
       }),
     }) as unknown as Parameters<typeof botFervourMult>[0];
@@ -234,7 +252,7 @@ describe("the bots' estimate", () => {
       0,
       'plain',
     );
-  test('Hollowmere, Favour 3, attacking or defending: ×1.3; Brackmoor: ×1', () => {
+  test('Hollowmere, Favour 3 (a site it hasn’t found counts nothing), attacking or defending: ×1.3; Brackmoor: ×1', () => {
     expect([estimate('Pagan', false), estimate('Pagan', true), estimate('Good', false)]).toEqual([1.3, 1.3, 1]);
   });
 });

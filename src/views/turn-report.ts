@@ -1480,12 +1480,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       color: player.color,
       // R-124: while its Grand Cathedral stands (as the turn counts it), the order form counts Bless Province as free
       ...(view.books.wonderBlesses.Divine ? { itsGrandCathedralStands: true } : {}),
-      // Favour of the Old Gods (B-09j, R-372): a Pagan realm's, from the ritual sites its view shows in its own land
+      // Favour of the Old Gods (B-09j, R-372): a Pagan realm's, from the ritual sites its view shows it found in its own
+      // land
       ...(player.alignment === ALIGNMENT_ABILITIES['favour-of-the-old-gods'].alignment
         ? {
             theFavourOfTheOldGods: theFavourOfTheOldGods(
               view.provinces.map((pv) => ({ owner: pv.seen.owned ? playerIndex : null, features: pv.features })),
               playerIndex,
+              (f) => f.discovered,
             ),
             // R-377: the rites of a woken site are open while one known to it is sacred to it
             theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, playerIndex),

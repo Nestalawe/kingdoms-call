@@ -1672,8 +1672,9 @@ export function botFervourMult(
           isItHeldByTheSidesRealm: !!defendingItsOwnProvince,
           doesItHoldARitualSite,
         },
-        // Favour of the Old Gods (B-09j, R-372): the force's realm's, as the computer realm's view shows the sites
-        theFavourOfTheSidesRealm: theFavourOfTheOldGods(theProvinces, theRealm),
+        // Favour of the Old Gods (B-09j, R-372): the force's realm's, as the computer realm's view shows the sites, each
+        // counted once its view shows it found
+        theFavourOfTheSidesRealm: theFavourOfTheOldGods(theProvinces, theRealm, (f) => f.discovered),
       },
     ))
       m *= s.theFactor;

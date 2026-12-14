@@ -1018,8 +1018,8 @@ export const ALIGNMENT_ABILITIES = {
   // or the realm falls (src/engine/sight/the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts, which the
   // realm's view reads)
   'the-ancestors-watch': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
-  // a Pagan realm's Favour of the Old Gods (B-09j item 4, R-372, R-373): its Favour is 1 for each province holding a
-  // ritual site that it holds, and 1 more for each of those whose site is woken and sacred to it; every company of the
+  // a Pagan realm's Favour of the Old Gods (B-09j items 4 and 15, R-372, R-373): its Favour is 1 for each province it
+  // holds whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to it; every company of the
   // realm, attacking or defending, a garrison with no hero too, fights at ×(1 + the row's share × Favour), no cap,
   // among the side's whole-force factors. Favour is asked on plain values (theFavourOfTheOldGods) by both battles,
   // the bots and the report
