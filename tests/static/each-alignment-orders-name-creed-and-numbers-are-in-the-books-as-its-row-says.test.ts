@@ -586,6 +586,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'good-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'divine-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'pagan-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'druidic-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'beast-friend': { theMoreBeastsAHeroLeads: 2 },
     'the-wood-provides': {},

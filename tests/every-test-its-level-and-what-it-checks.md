@@ -600,6 +600,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/the-rite-of-the-ley-steps-a-hero-and-his-host-to-another-usable-ritual-site-and-arrives-as-a-march.test.ts` (unit): B-09j item 9, R-380, R-381: the Ley steps a hero and his host to another usable site, free, arriving as a march; its refusals; the form's forecast
 - `tests/unit/call-the-mist-hides-every-host-at-and-beside-a-pagan-realms-ritual-sites-from-rival-realms.test.ts` (unit): B-09j item 10, R-382, R-383: a Pagan king's order, once a turn; every host at and beside his realm's woken sites is hidden from realms not its allies, but by Spy or Clairvoyance.
 - `tests/unit/the-ancestors-watch-a-pagan-realm-sees-where-each-of-its-fallen-heroes-lies-and-beside.test.ts` (unit): B-09j 11, R-384: a Pagan realm sees where each hero who served it lies, and beside, king too; not two off, once he is raised or the realm falls, for another creed or realm's hero.
+- `tests/unit/a-hero-serving-a-pagan-realm-counts-his-explorer-one-level-higher.test.ts` (unit): B-09j 12, R-385: a Pagan realm's hero with Explorer 1+ counts it one higher (effStat, the share an Explore maps, the report's breakdown), never past 5; not a Good realm's, nor his trained level.
 
 ## Access layer (level db, `npm run test:db`)
 

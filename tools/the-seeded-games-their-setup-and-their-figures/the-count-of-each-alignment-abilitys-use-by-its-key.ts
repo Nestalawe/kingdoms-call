@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 91 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 92 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -191,6 +191,22 @@ function byAFact<K extends LineFact['kind']>(
 
 const theRealmOfALinesActor = (line: ALineAsTheCountReadsIt): readonly number[] =>
   line.actor === null ? [] : [line.actor];
+
+/** A line an Explore writes, whatever it finds (B-09j: the Pagan alignment skill). */
+const isALineOfAnExplore = (
+  fact: LineFact | undefined,
+): fact is Extract<
+  LineFact,
+  {
+    kind:
+      | 'a hero explores a province and discovers a site'
+      | 'a hero explores a province and uncovers several sites'
+      | 'a hero explores a province and finds no new site';
+  }
+> =>
+  fact?.kind === 'a hero explores a province and discovers a site' ||
+  fact?.kind === 'a hero explores a province and uncovers several sites' ||
+  fact?.kind === 'a hero explores a province and finds no new site';
 
 /** The zeal lines: the attacker's (a battle's, a lair's), the defender's (the consecrated ground's own line went in
  *  B-09d). */
@@ -484,6 +500,26 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
             ALIGNMENT_ABILITIES['druidic-alignment-skill'].theNumbers.theLeastTrainedLevel.value &&
           (hero.armies ?? []).some((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)),
       ).length,
+  },
+  // B-09j, R-385: each Explore of the turn by a hero of the realm whose trained Explorer the creed raises: from the row's
+  // least level to below the level a skill counts at (the share it maps read the level more), found by his name among
+  // the heroes before the turn
+  'pagan-alignment-skill': {
+    by: 'the state',
+    uses: (turn, realm) => {
+      const theRow = ALIGNMENT_ABILITIES['pagan-alignment-skill'];
+      const raised = new Set(
+        (turn.before.characters ?? []).flatMap((c) => {
+          const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+          return c.player === realm &&
+            trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+            trained < SKILL_BENEFIT_CAP
+            ? [c.name]
+            : [];
+        }),
+      );
+      return turn.lines.filter((line) => isALineOfAnExplore(line.fact) && raised.has(line.fact.heroName)).length;
+    },
   },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {

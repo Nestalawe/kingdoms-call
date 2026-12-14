@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 97 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 98 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 96 of the 97 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(97);
+  test('none is not countable yet and one is a stand-in: 97 of the 98 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(98);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -547,6 +547,32 @@ describe('each kind of rule', () => {
     const graves = { heroGraveyard: [{ player: 5 }, { player: 5 }, { player: 1 }, { player: null }] };
     expect(theUsesOf('the-ancestors-watch', aTurn({ after: { ...WORLD, ...graves } }))).toEqual({ 5: 2 });
     expect(theUsesOf('the-ancestors-watch', aTurn({})), 'no graves').toEqual({});
+  });
+  test('the state (R-385): each Explore by a hero of the realm whose trained Explorer the creed raises (1 to 4)', () => {
+    const anExplore = (heroName: string) => ({
+      kind: 'a hero explores a province and finds no new site' as const,
+      fact: {
+        kind: 'a hero explores a province and finds no new site' as const,
+        heroName,
+        provinceName: 'Cragmaw',
+        gain: 20,
+        explored: 40,
+      },
+      actor: 5,
+      targets: [],
+      charIds: null,
+    });
+    const before = {
+      ...WORLD,
+      characters: [
+        { id: 20, name: 'Odo', player: 5, alive: true, alignment: 'Pagan', skills: { explorer: 2 }, armies: [] },
+        { id: 21, name: 'Wenna', player: 5, alive: true, alignment: 'Pagan', skills: { explorer: 5 }, armies: [] },
+        { id: 22, name: 'Brannoc', player: 5, alive: true, alignment: 'Pagan', skills: {}, armies: [] },
+      ],
+    };
+    const lines = ['Odo', 'Odo', 'Wenna', 'Brannoc'].map(anExplore);
+    // Odo's two count; Wenna's Explorer 5 counts 5 either way; Brannoc has no trained level
+    expect(theUsesOf('pagan-alignment-skill', aTurn({ before, lines }))).toEqual({ 5: 2 });
   });
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });

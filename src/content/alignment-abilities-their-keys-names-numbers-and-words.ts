@@ -875,6 +875,32 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's alignment skill (B-09j item 12, R-385): as Undead's, for Explorer. Every hero serving a Pagan realm
+  // with at least one trained level of Explorer counts it a level higher, as an item's bonus counts, in every reading of
+  // the skill (the share an Explore maps, a march's), never past the level a skill counts at (5); his trained level
+  // stays, so no mastery comes of it (R-261). A Pagan king's first Explorer 1 counts 2. "aHerosStanding: a realm's
+  // alignment raises the level a hero's skill counts at"
+  'pagan-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theSkillItRaises: 'explorer',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheJoinForm: 'trained Explorer counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
   // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
   // allows; with Druid 0 he leads none

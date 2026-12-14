@@ -177,6 +177,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       'beast command and the battle estimate, through effSkillOf; the recruit price, through its rule',
   },
+  // B-09j, R-385: the turn counts it in every hero's Explorer (effStat: the share an Explore maps, a march's); the bots
+  // read the level he trained (their scouts' choices)
+  'pagan-alignment-skill': THE_TURN_APPLIES_IT,
   'beast-friend': THE_TURN_APPLIES_IT,
   'the-wood-provides': {
     ...THE_TURN_APPLIES_IT,
