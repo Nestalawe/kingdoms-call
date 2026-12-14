@@ -9,7 +9,13 @@
 import { expect, test } from 'vitest';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt as kin } from '../../src/engine/rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 
-const none = { itsKingIsOfItsKin: false, itsLeaderIsOfItsKin: false, aLeaderOfItsRivalKinLeadsIt: false };
+// no realm's alignment handed: no Open ranks (B-09k item 4: tests/unit/open-ranks-…)
+const none = {
+  itsKingIsOfItsKin: false,
+  itsLeaderIsOfItsKin: false,
+  aLeaderOfItsRivalKinLeadsIt: false,
+  itsRanksAreOpen: false,
+};
 
 test("its king's kin and its leader's are ×1.2 each, rounded as each is taken", () => {
   expect(kin(12, 'Elven', 'Human', null)).toEqual({ strength: 12, ...none });

@@ -291,6 +291,9 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['neutral-alignment-skill'],
     },
   },
+  // B-09k item 4 (R-387, R-388): read from its row in src/engine/rules-on-plain-values/ (the kin rule's file), which both
+  // battles, the Druid check, the player portal's army card and the bots' estimate ask (no stage)
+  'open-ranks': {},
   // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
   'beast-friend': {},
   // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage

@@ -2528,9 +2528,11 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => {
           // an Orcish lord in Human land two hops from Orcish land of the realm's, past a province of it that lists no units:
-          // the grudge race gives him nothing, and a muster there with no tally finds no kin
+          // the grudge race gives him nothing, and a muster there with no tally finds no kin (a Good realm: a realm of none
+          // reads as Neutral, whose Open ranks know no grudge, B-09k item 4)
           const prov = aProvince({ race: 'Human', armyTypes: ['Shieldwall Levies'] });
           const G = aWorld({
+            players: [{ alignment: 'Good' }],
             world: {
               cols: 4,
               provinces: [
@@ -5484,12 +5486,13 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       return `${String(withMe)}/${String(withThem)}: ${String(r['ratio'])} ${JSON.stringify(r['opp'])}`;
     };
     // the bot's own relation with the third realm counts; the rival's alliance or war with it is not on the bot's
-    // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities
+    // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities.
+    // (The bot's realm is of none, which reads as Neutral: its Militia fight in Open ranks, B-09k item 4.)
     const ofItsOwn: Record<string, string> = {
-      enemy: '1.9166666666666667 []',
-      allied: '2.766666666666667 []',
-      neutral: '2.1666666666666665 []',
-      null: '2.1666666666666665 []',
+      enemy: '2.25 []',
+      allied: '3.1 []',
+      neutral: '2.5 []',
+      null: '2.5 []',
     };
     expect(EACH.flatMap((a) => EACH.map((b) => weigh(a, b)))).toEqual(
       EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${ofItsOwn[String(a)] ?? ''}`)),

@@ -352,12 +352,13 @@ describe('skills-and-projections.ts: the skill row, the Druid and the army card'
   test("the army card's strength counts the unit-strength effects its realm's report carries; an older report without them, none (P1-11z2)", () => {
     // Human Men-at-Arms under a Human hero of a Human realm: 12, and +44% for their kin, 17 (17.28, rounded); War Drums'
     // +4% makes 18 (17.97). A report stored before the report carried the effects, or with none, shows the strength
-    // before them, as the card did then.
+    // before them, as the card did then. A Good realm: a realm of none reads as Neutral, whose Open ranks take the kin's
+    // place (B-09k item 4).
     const strength = (fields: Record<string, unknown>) =>
       theArmyCardsFiguresOfAColumn(
         [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human' }],
         { id: 1, items: null, race: 'Human' },
-        { kingdom: { race: 'Human', ...fields } },
+        { kingdom: { race: 'Human', alignment: 'Good', ...fields } },
       ).units[0]?.bs;
     expect([
       strength({ theUnitStrengthEffectsOfItsDiscoveries: [{ kind: 'unitStr', pct: 0.04 }] }),

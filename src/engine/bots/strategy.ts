@@ -8,6 +8,7 @@ import {
 } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
+import { theFactorOpenRanksGiveAHumanoidCompany } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { ARMY_SPEED_MASTER, botSafeWindow, SKILL_LABELS } from '../army-tables.ts';
 import { thePriceTheRecruitOrderChargesForACompany } from '../discoveries.ts';
 import { marchSpeedBonus, navalSpeedBonus } from '../units/movement.ts';
@@ -1378,7 +1379,14 @@ export function botRecruitableTypes(
   // Sept 2026 (Toby): a general raises troops of his own blood and the king's (+20% kinship each) and never
   // troops of the grudge race (Elf↔Dwarf, Human↔Orc: −20% under him) while any other muster is possible — a
   // grudge-race province yields nothing to that commander; the feeder pipeline brings him kin instead.
-  if (input && cmdr) {
+  // A realm whose creed holds Open ranks (B-09k, R-387) knows no grudge race: its companies fight alike under anyone
+  if (
+    input &&
+    cmdr &&
+    theFactorOpenRanksGiveAHumanoidCompany({
+      alignment: theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, cmdr.player),
+    }) === null
+  ) {
     const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
     const pr = (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS;
     if (cmdr.race && RIV[pr] === cmdr.race && !isTheRaceTheWildsOrOneOfItsSubRaces(pr)) {

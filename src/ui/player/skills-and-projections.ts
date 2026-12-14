@@ -26,6 +26,7 @@ import {
   theItemsAHeroUses,
   theMasteryTierATrainedLevelGives,
   theStrengthAUnitHasBeforeTheGroundAndTheFoe,
+  doOpenRanksLeadACompanyOfThisRaceWithNoDruid,
   theWageABeastPaysUnderADruid,
   theWageACompanyPaysUnderTheShieldOfTheRealm,
   theWildsSubRaceOf,
@@ -331,8 +332,10 @@ export function druidNeedP(
   const sameRace = !!(a.race && a.race === c?.race);
   const effDru = druidALeaderBringsToAUnit(druLevel, sameRace);
   // a beast the Wild Hunt binds needs no Druid (R-214): no shortfall, and it isn't counted among those that need it;
-  // its need stays, which the mastery counts from (R-239)
-  if (a.wildHunt) return { req, effDru, shortfall: 0, counts: false };
+  // its need stays, which the mastery counts from (R-239); nor does a humanoid company of a realm with Open ranks
+  // (B-09k, R-387: druIdPenaltyMult's own rule)
+  if (a.wildHunt || doOpenRanksLeadACompanyOfThisRaceWithNoDruid({ alignment: rep.kingdom?.alignment }, a.race, a.type))
+    return { req, effDru, shortfall: 0, counts: false };
   return { req, effDru, shortfall: druidShortfall(req, effDru), counts: req > 0 && !(sameRace && req <= 1) };
 }
 // The army card's figures for the column `arr` the hero `c` leads, on the report `report` (renderReportView's
@@ -421,6 +424,7 @@ export function theArmyCardsFiguresOfAColumn(
     const kingRaceMatch = _str.theKin.itsKingIsOfItsKin;
     const leadRaceMatch = _str.theKin.itsLeaderIsOfItsKin;
     const feudLed = _str.theKin.aLeaderOfItsRivalKinLeadsIt;
+    const openRanks = _str.theKin.itsRanksAreOpen;
     const bs = _str.strength;
     totalStr += bs;
     const wage = a.cost ?? 2;
@@ -448,6 +452,7 @@ export function theArmyCardsFiguresOfAColumn(
       kingRaceMatch,
       leadRaceMatch,
       feudLed,
+      openRanks,
       bs,
     };
   });

@@ -165,16 +165,20 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     if (_ic) narrate(narrative, _ic);
   } // commander's magic items in play
   {
-    const _kA = kinNarrative(armies, c, c.player != null ? G.players[c.player]?.race : null, {
-      kind: "a hero's host in the battle",
-      heroName: c.name,
-    });
+    const _kA = kinNarrative(
+      armies,
+      c,
+      c.player != null ? G.players[c.player]?.race : null,
+      { kind: "a hero's host in the battle", heroName: c.name },
+      c.player != null ? { alignment: G.players[c.player]?.alignment } : null,
+    );
     if (_kA) narrate(narrative, _kA); // item 7
     const _kD = kinNarrative(
       defenders,
       neutralGuardHero ?? null,
       prov.owner != null ? G.players[prov.owner]?.race : null,
       { kind: "a province's defenders, whoever leads them", provName: prov.name },
+      prov.owner != null ? { alignment: G.players[prov.owner]?.alignment } : null,
     );
     if (_kD) narrate(narrative, _kD);
   }

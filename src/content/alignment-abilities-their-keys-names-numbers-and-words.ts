@@ -924,6 +924,24 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Neutral realm's Open ranks (B-09k item 4, R-387, R-388): each humanoid company of the realm, led by its king or a
+  // hero or in a garrison with no hero, fights at the row's factor whatever its race and the king's, in place of the kin
+  // rule's two factors and the rival kin's (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt); and its commanders lead
+  // any humanoid race with no Druid (druIdPenaltyMult). Creatures and Monsters need their Druid as anyone's
+  'open-ranks': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {
+      theStrengthOfAHumanoidCompany: {
+        value: 1.2,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'every humanoid company of yours fights at {N}',
+        inTheIntrosTable: 'Open ranks: every humanoid company fights {N}',
+        inTheReportsSummary: 'every humanoid company of yours fights at {N}',
+        inTheJoinForm: 'every humanoid company fights at {N}',
+      },
+    },
+  },
   // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
   // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
   // allows; with Druid 0 he leads none

@@ -269,15 +269,21 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     if (_id) narrate(narrative, _id);
   } // item 5
   {
-    const _kA = kinNarrative(atkArmies, atk, (theAttackersRealm?.race ?? '') || null, {
-      kind: "a hero's host in the battle",
-      heroName: atk.name,
-    });
+    const _kA = kinNarrative(
+      atkArmies,
+      atk,
+      (theAttackersRealm?.race ?? '') || null,
+      { kind: "a hero's host in the battle", heroName: atk.name },
+      theAttackersRealm,
+    );
     if (_kA) narrate(narrative, _kA); // item 7
-    const _kD = kinNarrative(defArmies, def, (theDefendersRealm?.race ?? '') || null, {
-      kind: "a hero's host in the battle",
-      heroName: def.name,
-    });
+    const _kD = kinNarrative(
+      defArmies,
+      def,
+      (theDefendersRealm?.race ?? '') || null,
+      { kind: "a hero's host in the battle", heroName: def.name },
+      theDefendersRealm,
+    );
     if (_kD) narrate(narrative, _kD);
   }
   // each side's army strength on the ground: every per-unit modifier (terrain, kinship, Dwarven

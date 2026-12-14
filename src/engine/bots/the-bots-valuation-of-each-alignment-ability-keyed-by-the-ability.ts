@@ -187,6 +187,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsWeighIt:
       'theSageAScholarCountsAt (specialists.ts): the Sage from which a scholar researches, is ready and has work',
   },
+  // B-09k item 4: the battles apply it; the bots' estimate asks the kin rule with the owner's creed as it knows it
+  'open-ranks': THE_TURN_APPLIES_IT,
   'beast-friend': THE_TURN_APPLIES_IT,
   'the-wood-provides': {
     ...THE_TURN_APPLIES_IT,

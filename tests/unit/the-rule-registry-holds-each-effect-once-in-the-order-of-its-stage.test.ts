@@ -802,6 +802,8 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'the-beast-masters-of-an-evil-realm',
   // B-09i item 4 (R-355): Beast mastery, read by the mastery the battle, the army card and the bots share
   'beast-mastery',
+  // B-09k item 4 (R-387, R-388): Open ranks, read by the kin rule the battle, the army card and the bots share
+  'open-ranks',
   // B-09i item 6 (R-357): Beast-friend, read by the beast command Beast-masters shares
   'beast-friend',
   // B-09i item 7 (R-358): The Wood Provides, read by the wages on plain values

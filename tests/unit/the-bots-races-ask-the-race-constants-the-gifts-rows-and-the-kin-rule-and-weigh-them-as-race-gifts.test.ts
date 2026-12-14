@@ -61,10 +61,10 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
       G: { turn: 1, players: [{ alignment: 'Neutral', race: theRealmsRace, discoveries: [] }], characters: [] },
     }) as unknown as TurnContext;
   /** The bots' world for the same realm, the turn's ground figure handed in as the turn hands it (hooks.terrainMult). */
-  const theBotsWorld = (theRealmsRace: string | undefined) => {
+  const theBotsWorld = (theRealmsRace: string | undefined, alignment = 'Neutral') => {
     const G = {
       turn: 1,
-      players: [{ alignment: 'Neutral', race: theRealmsRace, discoveries: [] }],
+      players: [{ alignment, race: theRealmsRace, discoveries: [] }],
       characters: [],
     };
     // `as`: the bots' world made of the few fields the estimate reads, as it reads them
@@ -135,9 +135,16 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
     const theKing = { id: 1, player: 0, race: 'Dwarven', isKing: true, skills: {}, items: [] };
     const company = { type: 'Dwarven Guard', quality: 'Green', race: 'Dwarven' };
     expect(
-      botBattleForce(theInputAComputerRealmPlansFrom(theBotsWorld('Dwarven'), 0), theKing, [company], 'plain', {
-        defending: true,
-      }),
+      // a Pagan realm: a Neutral one's Open ranks take the kin's place (B-09k item 4), which this case doesn't weigh
+      botBattleForce(
+        theInputAComputerRealmPlansFrom(theBotsWorld('Dwarven', 'Pagan'), 0),
+        theKing,
+        [company],
+        'plain',
+        {
+          defending: true,
+        },
+      ),
     ).toBe(11);
   });
 });
@@ -165,7 +172,8 @@ describe("botRecruitableTypes: a recruit's province of no race reads as content'
         rows: 1,
         provinces: [aProvince(0, theNeighboursRace, ['Shieldwall Levies']), recruits, aProvince(2, 'Elven', [])],
       },
-      players: [{ alignment: 'Neutral', race: hisRace, discoveries: [] }],
+      // a Pagan realm: a Neutral one has Open ranks, so no grudge and no Druid for humanoids (B-09k item 4)
+      players: [{ alignment: 'Pagan', race: hisRace, discoveries: [] }],
       characters: [commander],
     };
     // `as`: a world made of the few fields the muster reads, as it reads them

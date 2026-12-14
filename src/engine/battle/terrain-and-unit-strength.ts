@@ -21,7 +21,12 @@ import {
   theSeasPenaltyIsWaivedForALandUnit,
 } from '../rules/the-registry-of-content-effects.ts';
 import { UNIT_BASE_STR, UNIT_Q_MULT, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
-import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
+import {
+  isACompanysRaceHumanoid,
+  type ARealmAsOpenRanksReadIt,
+  theFactorOpenRanksGiveAHumanoidCompany,
+  theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt,
+} from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import {
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
   type ARaceGiftThatStrengthensACompany,
@@ -259,15 +264,25 @@ export function isAirborneAtSea(force: readonly ForceUnit[] | null | undefined) 
 }
 // the race-affinity ("kin") bonus has always been applied inside armStr, but no battle line ever
 // said so, so players could not tell it was in effect. One line per side, before the force rows.
-// ownerRace = race of the OWNING king (the province owner's for a leaderless garrison).
+// ownerRace = race of the OWNING king (the province owner's for a leaderless garrison). theRealm = the side's realm
+// (none: a province of no realm's): where it holds Open ranks (B-09k, R-387, R-388), the line names them for its humanoid companies, and
+// no kinship (the kin rule gives way to them).
 export function kinNarrative(
   force: readonly ForceUnit[] | null | undefined,
   leader: Character | null | undefined,
   ownerRace: string | null | undefined,
   sideName: ASideAsABattlesReportLinesNameIt,
+  theRealm?: ARealmAsOpenRanksReadIt,
 ): TheFactOfOneOfABattlesSentences | null {
   const f = (force ?? []).filter((a): a is ArmyInABattle => Boolean(a?.race));
   if (!f.length) return null;
+  const theOpenRanks = theFactorOpenRanksGiveAHumanoidCompany(theRealm);
+  if (theOpenRanks !== null) {
+    const humanoid = f.filter((a) => isACompanysRaceHumanoid(a.race)).length;
+    return humanoid
+      ? { kind: "a side's humanoid companies fight in open ranks", sideName, humanoid, multiplier: theOpenRanks }
+      : null;
+  }
   const lr = (leader?.race ?? '') || null;
   const both = f.filter((a) => ownerRace && a.race === ownerRace && lr && a.race === lr).length;
   const kingOnly = f.filter((a) => ownerRace && a.race === ownerRace && !(lr && a.race === lr)).length;
@@ -396,10 +411,20 @@ export function armStr(
   const _leaderRace = (heroChar?.race ?? '') || null;
   // ── HUMANOID RACE AFFINITY and RACIAL ANIMOSITY ── ×1.2 for the king's race, ×1.2 for the leader's (a king
   // personally leading his own-race troops → ×1.44), then ×0.8 under a commander of the RIVAL kin (Elves & Dwarves,
-  // Humans & Orcs), each rounded: one rule, which the army card on the player's report asks too (plan P1-11c5).
-  const _kin = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(str, _unitRace, _ownerRace, _leaderRace);
+  // Humans & Orcs), each rounded: one rule, which the army card on the player's report asks too (plan P1-11c5). A
+  // realm whose alignment holds Open ranks gives its humanoid companies their factor instead, led or in a garrison
+  // (B-09k, R-387, R-388: `playerAlignment` is the leader's realm's, or the garrison's owner's).
+  // the realm the company serves: its leader's (no guard of a province of no realm), or a garrison's owner's
+  const _itsRealm = (heroChar ? heroChar.player != null && !heroChar._isNeutralGuard : ctx?.ownerPi != null)
+    ? { alignment: playerAlignment }
+    : null;
+  const _kin = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(str, _unitRace, _ownerRace, _leaderRace, _itsRealm);
   str = _kin.strength;
   if (_tr) {
+    if (_kin.itsRanksAreOpen)
+      _tr.push({
+        reason: { kind: 'its open ranks', multiplier: theFactorOpenRanksGiveAHumanoidCompany(_itsRealm) ?? 1 },
+      });
     const _k = (_kin.itsKingIsOfItsKin ? 1 : 0) + (_kin.itsLeaderIsOfItsKin ? 1 : 0);
     if (_k) _tr.push({ reason: { kind: 'its kin', bothTheKingsAndTheLeaders: _k === 2 } });
     if (_kin.aLeaderOfItsRivalKinLeadsIt) _tr.push({ reason: { kind: 'a racial animosity' } });

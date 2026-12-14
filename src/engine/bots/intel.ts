@@ -1604,11 +1604,15 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(input, oPi, viewerPi) : null;
   const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi) : null;
   const lRace = hisRace != null && hisRace !== '' ? hisRace : null;
+  // the owner's creed as the viewer knows it: Open ranks in place of the kin where it holds them (B-09k, R-387, R-388);
+  // none for a province of no realm, or a realm it never met, whose creed no report shows (R-241: no creed's bonus)
+  const theOwnersCreed = oPi != null ? theCreedOfARealmAsTheComputerRealmKnowsIt(input, oPi) : null;
   let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
     theStrengthAfterTheDruidShortfall,
     uRace,
     oRace,
     lRace,
+    theOwnersCreed != null ? { alignment: theOwnersCreed } : null,
   ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {

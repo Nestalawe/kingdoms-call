@@ -484,6 +484,9 @@ describe('a computer realm weighs a rival host it sees by the band its report na
           const rival = world.characters.find((c) => c.id === hisId);
           if (!rival) throw new Error('no rival');
           rival.race = hisRace;
+          // his realm Pagan: a Neutral realm's Open ranks take the kin's place (B-09k item 4), which this case doesn't weigh
+          const hisRealm = world.players[1];
+          if (hisRealm) hisRealm.alignment = 'Pagan';
           const me = world.players[0];
           if (itsRecordNamesHim && me)
             me.seenCharIntel = {
