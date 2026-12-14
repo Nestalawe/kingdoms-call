@@ -1,6 +1,7 @@
-// The Wild Hunt at a usable ritual site (B-09j item 7; R-376 to R-379, R-214, R-239). A hero of a Pagan realm binds two
-// beasts at a woken ritual site sacred to his realm or to an allied Pagan realm (R-376), only while at least one woken
-// site is sacred to his realm (R-377), in a province a realm holds with no company of another realm there (R-378). The
+// The Wild Hunt at a usable ritual site (B-09j items 7 and 16; R-376 to R-379, R-214, R-239). A hero of a Pagan realm
+// binds two beasts at a woken ritual site sacred to his realm or to an allied Pagan realm (R-376), only while at least
+// one woken site is sacred to his realm (R-377), in a province a realm holds with no company there of a realm neither
+// his own nor allied (R-378; an ally's garrison or host doesn't stop it). The
 // beasts come from the site's own province if it is wild, or from a wild province next to it, the one the order names
 // (R-379). Each refusal leaves the treasury, the host and the province's rite as they were. The beasts lose nothing to
 // a Druid shortfall (R-214), and their commander's mastery still counts from their own need (R-239).
@@ -129,6 +130,25 @@ describe('the Wild Hunt at a woken ritual site sacred to Hollowmere (R-376, R-37
     // (the host he gains in a province of a realm he is not at war with is told after, as for any host gained there)
     expect(hunt(r, `Wild Hunt:${String(r.elderHowe.id)}`).kinds[0]).toBe('a hero performs the Rite of the Wild Hunt');
   });
+  test('Brackmoor, allied with Hollowmere, holds the Grey Ring with its garrison: allowed (R-378, as answered after the PR)', () => {
+    const r = hollowmere();
+    r.G.relations = { ...r.G.relations, '0-1': 'allied' };
+    own(r.G, r.greyRing, 1);
+    Object.assign(r.greyRing, {
+      features: [aRitualSite('Circle of the Old Gods', 0)],
+      garrisonArmies: companies('Spearmen', 1, 'Average'),
+    });
+    expect(hunt(r, `Wild Hunt:${String(r.elderHowe.id)}`).kinds[0]).toBe('a hero performs the Rite of the Wild Hunt');
+  });
+  test('Sir Holt of allied Brackmoor leads his host in the Grey Ring: allowed', () => {
+    const r = hollowmere();
+    r.G.relations = { ...r.G.relations, '0-1': 'allied' };
+    const holt = r.G.characters.find((c) => c.alive && c.player === 1);
+    if (!holt) throw new Error('could not stage: no hero of realm 1');
+    holt.armies = companies('Spearmen', 1, 'Average');
+    place(r.G, holt, r.greyRing);
+    expect(hunt(r, `Wild Hunt:${String(r.elderHowe.id)}`).kinds).toEqual(['a hero performs the Rite of the Wild Hunt']);
+  });
 });
 
 describe('refused, nothing changed (R-376 to R-379)', () => {
@@ -164,15 +184,15 @@ describe('refused, nothing changed (R-376 to R-379)', () => {
       features: [aRitualSite('Circle of the Old Gods', 0)],
       garrisonArmies: companies('Spearmen', 1, 'Average'),
     });
-    expect(refused(r)).toEqual(['a company of another realm stands at the ritual site', true]);
+    expect(refused(r)).toEqual(['a company of a realm not his ally stands at the ritual site', true]);
   });
-  test("Sir Holt's host in Hollowmere's Grey Ring", () => {
+  test("Sir Holt's host in Hollowmere's Grey Ring, Brackmoor not its ally", () => {
     const r = hollowmere();
     const holt = r.G.characters.find((c) => c.alive && c.player === 1);
     if (!holt) throw new Error('could not stage: no hero of realm 1');
     holt.armies = companies('Spearmen', 1, 'Average');
     place(r.G, holt, r.greyRing);
-    expect(refused(r)).toEqual(['a company of another realm stands at the ritual site', true]);
+    expect(refused(r)).toEqual(['a company of a realm not his ally stands at the ritual site', true]);
   });
   test('naming a wild province not next to the site: nothing wild answers', () => {
     const r = hollowmere();

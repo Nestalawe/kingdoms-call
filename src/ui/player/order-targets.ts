@@ -1611,7 +1611,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       // at a site woken and sacred to it or to an ally, once for each wild province it may bind from (the site's own,
       // then those next to it). The report names the beast the engine will bind and its price (the cost of ONE beast,
       // however many answer), so this form never re-derives it. The turn checks the rest (a realm holds the province,
-      // with no company of another realm there).
+      // with no company there of a realm neither its own nor allied).
       const isAnAlly = (k: number) =>
         (report.diplomacy?.known ?? []).some((x) => x.index === k && x.relation === 'allied');
       const isTheSiteUsable =

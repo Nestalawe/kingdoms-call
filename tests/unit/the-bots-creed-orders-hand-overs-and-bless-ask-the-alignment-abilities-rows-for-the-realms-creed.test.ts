@@ -359,6 +359,29 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
       'Divine none, Good none, Druidic none, Neutral none, Pagan rite wild hunt:0, Evil none, Undead none',
     );
   });
+  test('Ashford held by realm 1 with its garrison: the Pagan host binds the wild kind while realm 1 is its ally, not while they are at peace or war (R-378)', () => {
+    const theRiteWhen = (relation: string) => {
+      const { G, king, ashford } = aKingdom('Pagan');
+      for (const f of G.world.provinces[ashford.id]?.features ?? []) Object.assign(f, { sacredTo: 0 });
+      Object.assign(ashford, {
+        owner: 1,
+        garrisonArmies: [{ type: 'Shieldwall Levies', quality: 'Average', race: 'Human' }],
+      });
+      Object.assign(G, { relations: { '0-1': relation } });
+      G.players.push({ alignment: 'Good', homeProvinceId: 3, gold: 50 } as unknown as GameState['players'][number]);
+      const rite = botRitePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        king,
+        G.world.provinces[ashford.id],
+        aLedger(),
+        true,
+      );
+      return `${relation} ${rite ? `${rite.action} ${rite.target}` : 'none'}`;
+    };
+    expect([theRiteWhen('allied'), theRiteWhen('neutral'), theRiteWhen('enemy')].join(', ')).toBe(
+      'allied rite wild hunt:0, neutral none, enemy none',
+    );
+  });
 });
 
 describe('runBotOrderHygiene: the risen dead follow a hand-over only to an Undead comrade or one of an Undead realm', () => {

@@ -993,7 +993,7 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
       'a hero cannot perform a rite at a ritual site not woken',
       'a hero cannot perform a rite at a ritual site sacred to a realm not his ally',
       'a hero cannot perform a rite in a province no realm holds',
-      'a company of another realm stands at the ritual site',
+      'a company of a realm not his ally stands at the ritual site',
     ] as const
   ).map(
     (kind) =>

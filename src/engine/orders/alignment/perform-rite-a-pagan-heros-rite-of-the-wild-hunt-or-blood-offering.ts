@@ -147,8 +147,8 @@ function resolveTheRiteOfSupplanting(
 
 /** Whether the Wild Hunt or the Rite of Blood is refused at the ritual site where the hero stands (B-09j items 7 and 8,
  *  R-376 to R-378): his realm's rites are open (a woken site sacred to it anywhere); the site is woken and sacred to his
- *  realm or an ally; a realm holds the province; and, for the Wild Hunt, no company of another realm stands there, a
- *  garrison or a host. Tells the hero's realm why, and returns true, when refused. */
+ *  realm or an ally; a realm holds the province; and, for the Wild Hunt, no company of a realm neither his nor his ally
+ *  stands there, a garrison or a host (R-378). Tells the hero's realm why, and returns true, when refused. */
 function isTheRiteRefusedAtTheRitualSite(
   turnContext: TurnContext,
   c: Character & { player: number },
@@ -164,11 +164,16 @@ function isTheRiteRefusedAtTheRitualSite(
     hisRealm: c.player,
     isAnAlly: (other) => areAllied(turnContext, c.player, other),
     isTheProvinceHeldByARealm: prov.owner != null,
-    doesACompanyOfAnotherRealmStandThere: () =>
-      (prov.owner !== c.player && prov.garrisonArmies.length > 0) ||
-      G.characters.some(
-        (x) => x.alive && x.location === prov.id && x.player != null && x.player !== c.player && x.armies.length > 0,
-      ),
+    doesACompanyOfARealmNotHisAllyStandThere: () => {
+      const isHisOrAllied = (other: number) => other === c.player || areAllied(turnContext, c.player, other);
+      return (
+        (prov.owner != null && !isHisOrAllied(prov.owner) && prov.garrisonArmies.length > 0) ||
+        G.characters.some(
+          (x) =>
+            x.alive && x.location === prov.id && x.player != null && !isHisOrAllied(x.player) && x.armies.length > 0,
+        )
+      );
+    },
   });
   const theWhere = { heroName: c.name, siteName: theSite.name, provinceName: prov.name };
   let fact: TheFactOfTheExploreAndSearchOrdersLine;
@@ -187,8 +192,8 @@ function isTheRiteRefusedAtTheRitualSite(
     case 'no realm holds the province':
       fact = { kind: 'a hero cannot perform a rite in a province no realm holds', ...theWhere };
       break;
-    case 'a company of another realm stands there':
-      fact = { kind: 'a company of another realm stands at the ritual site', ...theWhere };
+    case 'a company of a realm not his ally stands there':
+      fact = { kind: 'a company of a realm not his ally stands at the ritual site', ...theWhere };
       break;
   }
   emit(turnContext, {

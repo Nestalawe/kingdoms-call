@@ -224,7 +224,7 @@ export type WhyAHeroMayNotPerformARiteAtARitualSite =
   | { readonly refused: 'its ritual site is not woken' }
   | { readonly refused: 'its ritual site is sacred to a realm not his ally' }
   | { readonly refused: 'no realm holds the province' }
-  | { readonly refused: 'a company of another realm stands there' }
+  | { readonly refused: 'a company of a realm not his ally stands there' }
   | { readonly refused: null };
 /** The facts a rite at a woken ritual site reads, each asked only once the checks before it have passed. */
 export interface TheFactsARiteAtAWokenRitualSiteReads {
@@ -235,13 +235,14 @@ export interface TheFactsARiteAtAWokenRitualSiteReads {
   readonly hisRealm: number;
   readonly isAnAlly: (other: number) => boolean;
   readonly isTheProvinceHeldByARealm: boolean;
-  /** Whether a company of a realm not his stands in the province, a garrison or a host (the Wild Hunt's check). */
-  readonly doesACompanyOfAnotherRealmStandThere: () => boolean;
+  /** Whether a company of a realm neither his nor allied with his stands in the province, a garrison or a host (the Wild
+   *  Hunt's check, R-378: an ally's companies don't stop it). */
+  readonly doesACompanyOfARealmNotHisAllyStandThere: () => boolean;
 }
 /** Why a hero may not perform the Wild Hunt, the Rite of Blood or the Rite of the Ley at the ritual site of the province
  *  he stands in (for the Ley, the site he leaves), or (refused: null) that he may: his realm's rites are open (R-377);
  *  the site is usable, woken and sacred to his realm or an ally (R-376); a realm holds the province, and, for the Wild
- *  Hunt, no company of another realm stands there (R-378). */
+ *  Hunt, no company of a realm neither his nor his ally stands there (R-378). */
 export function whyAHeroMayNotPerformARiteAtARitualSite(
   facts: TheFactsARiteAtAWokenRitualSiteReads,
 ): WhyAHeroMayNotPerformARiteAtARitualSite {
@@ -251,8 +252,8 @@ export function whyAHeroMayNotPerformARiteAtARitualSite(
   if (theirs !== facts.hisRealm && !facts.isAnAlly(theirs))
     return { refused: 'its ritual site is sacred to a realm not his ally' };
   if (!facts.isTheProvinceHeldByARealm) return { refused: 'no realm holds the province' };
-  if (facts.theRite === 'the Wild Hunt' && facts.doesACompanyOfAnotherRealmStandThere())
-    return { refused: 'a company of another realm stands there' };
+  if (facts.theRite === 'the Wild Hunt' && facts.doesACompanyOfARealmNotHisAllyStandThere())
+    return { refused: 'a company of a realm not his ally stands there' };
   return { refused: null };
 }
 

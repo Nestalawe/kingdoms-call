@@ -1099,18 +1099,26 @@ export function botRitePre(
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
   const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
   // the Wild Hunt only at a ritual site it may use, as its view shows (B-09j, R-376 to R-378): its realm's rites open,
-  // the site woken for it or an ally, the province held, no company of another realm there; it binds from the site's
+  // the site woken for it or an ally, the province held, no company there of a realm neither its own nor allied; it binds from the site's
   // own province if wild, else from a wild one beside it (R-379), the first it can pay for
   const theOwner = itsOwn ? pi : botBelievedOwner(input, P); // its own as its view shows it, else as it believes
+  const isItsAlly = (other: number) => botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+  const isItsOwnOrAllied = (other: number) => other === pi || isItsAlly(other);
   const mayPerform = (theRite: 'the Wild Hunt' | 'the Rite of Blood') =>
     whyAHeroMayNotPerformARiteAtARitualSite({
       theRite,
       theRitesAreOpen: theRitesAreOpenToARealm(input.view().provinces, pi),
       theSite: site,
       hisRealm: pi,
-      isAnAlly: (other) => botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.allied,
+      isAnAlly: isItsAlly,
       isTheProvinceHeldByARealm: theOwner != null,
-      doesACompanyOfAnotherRealmStandThere: () => theOwner !== pi && !botProvUndefended(input, P),
+      // a garrison its view lists there of a holder neither it nor its ally, or a host of such a realm it sees there
+      doesACompanyOfARealmNotHisAllyStandThere: () =>
+        (theOwner != null && !isItsOwnOrAllied(theOwner) && botTheGarrisonAsItsViewListsIt(input, P).length > 0) ||
+        botVisibleCharsIn(input, pi, P).some(
+          (e) =>
+            e.player != null && !isItsOwnOrAllied(e.player) && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
+        ),
     }).refused === null;
   const mayHuntHere = mayPerform('the Wild Hunt');
   const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
@@ -1190,7 +1198,7 @@ export function theLeyABotsHeroTakes(
     hisRealm: pi,
     isAnAlly,
     isTheProvinceHeldByARealm: (itsOwn ? pi : botBelievedOwner(input, P)) != null,
-    doesACompanyOfAnotherRealmStandThere: () => false, // (the Wild Hunt's check alone)
+    doesACompanyOfARealmNotHisAllyStandThere: () => false, // (the Wild Hunt's check alone)
   }).refused;
   if (theRefusal !== null) return null;
   const isAtWarWith = (other: number | null | undefined) =>
