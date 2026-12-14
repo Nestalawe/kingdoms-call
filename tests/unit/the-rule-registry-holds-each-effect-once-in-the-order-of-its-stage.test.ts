@@ -956,7 +956,7 @@ test("the runner of \"a realm's alignment gives a side its chance of zeal\" give
   ]);
 });
 
-test("a Good realm's creed gives its side no zeal: its row's chance is 0, not the 10% of a creed no row holds (R-262, B-09b)", () => {
+test("a Good realm's creed gives its side no zeal: its row's chance is 0 (R-262, B-09b)", () => {
   expect(ALIGNMENT_ABILITIES['zeal-of-a-good-realm'].theNumbers.theChanceOfZeal.value).toBe(0);
   expect(theChanceOfZealARealmsAlignmentGivesASide('Good')).toBe(0);
 });

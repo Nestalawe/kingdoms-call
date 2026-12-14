@@ -1096,7 +1096,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // Tax Income forecast — mirror the end-of-turn tax-collection engine so the player sees an
   // accurate projection of what they'll actually collect. We include every PERSISTENT modifier the
   // engine applies (discovery bonuses sd11/sd15/sd18, Ring of Wealth, Merchant's Ledger, Merchant
-  // Guilds interest sd12, Neutral trade bonus, and any lingering _earthquakeTax reduction). We
+  // Guilds interest sd12, Neutral's Markets, and any lingering _earthquakeTax reduction). We
   // deliberately do NOT fold in the two SAME-TURN transient effects (Bless Province / Earthquake
   // no-tax), since those depend on orders not yet given this turn and can't be forecast at turn
   // start.

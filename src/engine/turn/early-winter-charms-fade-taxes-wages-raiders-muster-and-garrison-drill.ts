@@ -278,7 +278,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       theTreasury: p.gold || 0,
       theCeiling: _taxCap,
     });
-    // Neutral trade: +20% of province income, rounded down.
+    // Neutral's Markets: +20% of province income, rounded down.
     // (10 -> floor(1.9999...) = 1 instead of 2). Keep in step with neutralTradeGold / the report builder.
     // sd14 Taxation Records: +10% of province income, rounded down. Integer maths for the same
     // reason neutralTradeGold uses it — floor(income*0.10) drifts a gold on float-unfriendly

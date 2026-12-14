@@ -62,7 +62,6 @@ function theCompaniesRaised(recruited: readonly CompaniesRaisedAsTheLineCountsTh
   return recruited.map((r) => `${String(r.count)}× ${r.type}`);
 }
 
-/** The words of one fact of the recruit and hire orders' lines. */
 /** What the League's hire adds to the hire line (B-09k): ", at half price and a tier higher (the League hires best)",
  *  as the share the realm paid and the tiers higher say; nothing when neither applies (a discovery's cut is not named). */
 function theWordsOfTheLeaguesHire(theShare: number, theTiers: number): string {
@@ -73,6 +72,7 @@ function theWordsOfTheLeaguesHire(theShare: number, theTiers: number): string {
   return parts.length ? `, ${parts.join(' and ')} (the League hires best)` : '';
 }
 
+/** The words of one fact of the recruit and hire orders' lines. */
 export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitAndHireOrdersLine): string {
   switch (fact.kind) {
     case 'a hired hero takes up the orders his hirer laid down':

@@ -92,7 +92,7 @@ export function homeFounderOf(gs: StateAsTheseRead | null | undefined, provId: n
   return null;
 }
 
-// What a realm's alignment adds to its tax (the Neutral trade bonus: +20% of province tax income, rounded down), asked
+// What a realm's alignment adds to its tax (Neutral's Markets: +20% of province tax income, rounded down), asked
 // by the end-of-turn collector and the Tax Income forecast alike. The alignment abilities' registry's since plan
 // P1-19at1 ("turnEnd: a realm's alignment adds to its tax"), its share in the ability's row.
 export function neutralTradeGold(
