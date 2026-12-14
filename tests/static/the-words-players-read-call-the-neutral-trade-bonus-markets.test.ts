@@ -19,7 +19,16 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 const THE_OLD_NAMES = /\btrade bonus\b|\bNeutral trade\b/gi;
 
 const read = (file: string) => fs.readFileSync(path.join(ROOT, file), 'utf8');
-const stripTags = (s: string) => s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+/** The text without its tags, stripped until none is left (one pass could join `<scr<x>ipt>` into a tag), and its
+ *  runs of space made one. */
+const stripTags = (s: string) => {
+  let t = s;
+  for (;;) {
+    const u = t.replace(/<[^>]*>/g, '');
+    if (u === t) return u.replace(/\s+/g, ' ');
+    t = u;
+  }
+};
 
 /** The `.ts` files under a folder of src/. */
 const scriptsUnder = (folder: string): string[] =>
