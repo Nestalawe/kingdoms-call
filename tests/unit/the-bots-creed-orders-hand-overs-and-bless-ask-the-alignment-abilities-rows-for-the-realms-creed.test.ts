@@ -1,8 +1,9 @@
 // The bots' creed orders, their hand-overs and their Bless ask the alignment abilities' rows for the realm's creed
 // (plan P1-19bb7), each with the bot's own conditions and numbers as they were: the signature order a king gives by his
-// realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for a
-// Pagan or an Evil king; B-09i, R-361: a Druidic king who leads companies in forest or jungle next to another realm's
-// land takes the hidden paths; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
+// realm's creed (botSignaturePre: Consecrate, Broker, Swear a Vow, each by its order's row; none for an
+// Evil king; B-09j: a Pagan realm's hero wakes the held ritual site he stands in when the treasury pays; B-09i, R-361: a Druidic king who leads companies in forest or jungle next to another realm's
+// land takes the hidden paths; B-09j, R-382: a Pagan king calls the mist when a host of his stands at or beside a woken site
+// sacred to his realm next to a realm at war with it; B-09h, R-338: an Undead realm's hero blights the province he stands in, of the
 // lowest tax his realm could blight, when the treasury pays beyond the wages; B-09f, R-312: an Evil realm's hero with nothing better to do, not the king and
 // leading no companies, spreads dread in a province his realm doesn't hold where its view shows no Terror),
 // Consecrate's own check (botConsecrateOK) and Perform Rite's (botRitePre), each
@@ -76,7 +77,7 @@ const aKingdom = (alignment: string) => {
 const aLedger = () => ({ budget: 50, upkeep: 0, upkeepCap: 40, income: 0, warFooting: false, recruitedByProv: {} });
 
 describe("botSignaturePre: a king gives his creed's order, by its row", () => {
-  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, an Undead one blights Ashford (B-09h); the others give none', () => {
+  test('a Divine king consecrates, a Good one swears a vow, a Neutral one brokers, a Pagan one wakes Ashford’s ritual site (B-09j), an Undead one blights Ashford (B-09h); the others give none', () => {
     const theOrders = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
       const order = botSignaturePre(
@@ -88,7 +89,7 @@ describe("botSignaturePre: a king gives his creed's order, by its row", () => {
       return `${creed} ${order?.action ?? 'none'}`;
     });
     expect(theOrders.join(', ')).toBe(
-      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan none, Evil none, Undead blight_land',
+      'Divine consecrate, Good swear_vow, Druidic none, Neutral broker, Pagan rite, Evil none, Undead blight_land',
     );
   });
 });
@@ -247,6 +248,43 @@ describe('botSignaturePre: a Druidic king takes the hidden paths when he leads c
   });
 });
 
+describe('botSignaturePre: a Pagan king calls the mist when a host of his stands at or beside a site sacred to his realm next to a realm at war (B-09j, R-382)', () => {
+  /** King Aldric of a realm of the creed given, leading companies (or none), in Ashford, whose ritual site is woken for
+   *  his realm (or not); every other province Esterhold's (realm 1), at war with his realm (or at peace). */
+  const theOrderOf = (
+    creed: string,
+    { led = true, woken = true, atWar = true, king = true, calledAlready = false } = {},
+  ): string => {
+    const { G, king: aldric, ashford } = aKingdom(creed);
+    Object.assign(ashford, {
+      features: [{ name: 'the Grey Ring', ritualSite: true, discovered: true, ...(woken ? { sacredTo: 0 } : {}) }],
+    });
+    if (!led) Object.assign(aldric, { armies: [] });
+    Object.assign(aldric, { isKing: king });
+    for (const p of G.world.provinces.slice(1)) Object.assign(p, { owner: 1 });
+    G.players.push({ alignment: 'Neutral', gold: 0 } as unknown as GameState['players'][number]);
+    (G as unknown as { relations: Record<string, string> }).relations = { '0-1': atWar ? 'enemy' : 'neutral' };
+    const L = { ...aLedger(), ...(calledAlready ? { sig: { mist: true } } : {}) };
+    const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), aldric, G.world.provinces[0], L);
+    return order?.action ?? 'none';
+  };
+  test('his host at the Grey Ring, woken for his realm, beside Esterhold at war: Call the Mist, and only for a Pagan king', () => {
+    expect(theOrderOf('Pagan')).toBe('call_mist');
+    expect(CREEDS.filter((creed) => theOrderOf(creed) === 'call_mist')).toEqual(['Pagan']);
+  });
+  test('not with no companies, not at a site not woken, not beside a realm at peace, not a hero not the king, not twice in a turn', () => {
+    expect(
+      [
+        theOrderOf('Pagan', { led: false }),
+        theOrderOf('Pagan', { woken: false }),
+        theOrderOf('Pagan', { atWar: false }),
+        theOrderOf('Pagan', { king: false }),
+        theOrderOf('Pagan', { calledAlready: true }),
+      ].map((o) => o === 'call_mist'),
+    ).toEqual([false, false, false, false, false]);
+  });
+});
+
 describe('botSignaturePre: a Druidic hero grows the plains or desert of his realm he stands in (B-09i, R-363, R-364)', () => {
   /** King Aldric (trained Druid 2, or the level given) of a realm of the creed given, in Ashford (the realm's, or
    *  Esterhold's) of the ground given, with the gold given to spend: the order and its target. */
@@ -306,6 +344,8 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
   test("a Pagan host at a ritual site with a fight ahead binds the wild kind; a host of any other creed doesn't", () => {
     const theRites = CREEDS.map((creed) => {
       const { G, king, ashford } = aKingdom(creed);
+      // its ritual site woken for realm 0 (B-09j: the Wild Hunt needs it)
+      for (const f of G.world.provinces[ashford.id]?.features ?? []) Object.assign(f, { sacredTo: 0 });
       const rite = botRitePre(
         theInputAComputerRealmPlansFrom(G, 0),
         king,
@@ -316,7 +356,30 @@ describe("botRitePre: only a realm of Perform Rite's creed", () => {
       return `${creed} ${rite ? `${rite.action} ${rite.target}` : 'none'}`;
     });
     expect(theRites.join(', ')).toBe(
-      'Divine none, Good none, Druidic none, Neutral none, Pagan rite wild hunt, Evil none, Undead none',
+      'Divine none, Good none, Druidic none, Neutral none, Pagan rite wild hunt:0, Evil none, Undead none',
+    );
+  });
+  test('Ashford held by realm 1 with its garrison: the Pagan host binds the wild kind while realm 1 is its ally, not while they are at peace or war (R-378)', () => {
+    const theRiteWhen = (relation: string) => {
+      const { G, king, ashford } = aKingdom('Pagan');
+      for (const f of G.world.provinces[ashford.id]?.features ?? []) Object.assign(f, { sacredTo: 0 });
+      Object.assign(ashford, {
+        owner: 1,
+        garrisonArmies: [{ type: 'Shieldwall Levies', quality: 'Average', race: 'Human' }],
+      });
+      Object.assign(G, { relations: { '0-1': relation } });
+      G.players.push({ alignment: 'Good', homeProvinceId: 3, gold: 50 } as unknown as GameState['players'][number]);
+      const rite = botRitePre(
+        theInputAComputerRealmPlansFrom(G, 0),
+        king,
+        G.world.provinces[ashford.id],
+        aLedger(),
+        true,
+      );
+      return `${relation} ${rite ? `${rite.action} ${rite.target}` : 'none'}`;
+    };
+    expect([theRiteWhen('allied'), theRiteWhen('neutral'), theRiteWhen('enemy')].join(', ')).toBe(
+      'allied rite wild hunt:0, neutral none, enemy none',
     );
   });
 });

@@ -33,6 +33,7 @@ import {
   companies,
   lair,
   magicItem,
+  aWokenRitualSite,
   ritualSite,
   type Feature,
 } from '../lib/explore-and-search-order-cases.ts';
@@ -257,7 +258,7 @@ describe('Perform Rite, called directly', () => {
   const pagan = (b: Board) => {
     realm0(b)['alignment'] = 'Pagan';
     b.own(b.X, 0);
-    withFeatures(b.X, ritualSite());
+    withFeatures(b.X, aWokenRitualSite());
   };
 
   test('the Blood Offering leaves a grave for each company given', () => {
@@ -303,10 +304,12 @@ describe('Perform Rite, called directly', () => {
     expect(textOf(b, h)).toContain('cannot afford the Wild Hunt offerings (5g).');
   });
 
-  test("the Wild Hunt at stones found in a province not his own: the beasts are bound, of the wilds' own race, and the empty province is taken", () => {
+  // (since B-09j a rite needs a province a realm holds, R-378: realm 1's, with no company there, so it is taken)
+  test("the Wild Hunt at stones found in a province not his own: the beasts are bound, of the wilds' own race, and the undefended province is taken", () => {
     const b = board(engine, world, 0);
     realm0(b)['alignment'] = 'Pagan';
-    withFeatures(b.X, { ...ritualSite(), discoveredBy: [0] });
+    b.own(b.X, 1);
+    withFeatures(b.X, { ...aWokenRitualSite(), discoveredBy: [0] });
     b.X['armyTypes'] = ['Mammoth Host'];
     delete b.X['race'];
     realm0(b)['gold'] = 9;

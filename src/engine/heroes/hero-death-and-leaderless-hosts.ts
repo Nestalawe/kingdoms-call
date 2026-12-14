@@ -899,11 +899,13 @@ export function handleHeroDeath(
     if (pKing && deadChar.player != null) {
       // (his realm's index is sure: his realm was found by it)
       // The previously-resurrectable monarch (whom this king's line replaced) passes beyond
-      // recall.
-      if (pKing._resurrectableMonarchId != null && pKing._resurrectableMonarchId !== deadChar.id) {
-        G.heroGraveyard = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter(
-          (g) => g.id !== pKing._resurrectableMonarchId,
-        );
+      // recall. His realm keeps where he lies, which its ancestors still watch (B-09j item 17, R-384).
+      const theEarlierKing = pKing._resurrectableMonarchId;
+      if (theEarlierKing != null && theEarlierKing !== deadChar.id) {
+        const hisGrave = (asItsGuardReadsIt(G.heroGraveyard) ?? []).find((g) => g.id === theEarlierKing);
+        if (hisGrave)
+          (pKing._gravesOfItsKingsBeyondRecall ??= []).push({ id: hisGrave.id, location: hisGrave.location });
+        G.heroGraveyard = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter((g) => g.id !== theEarlierKing);
       }
       recordHeroGrave(turnContext, deadChar);
       const grec: AMonarchsGraveAsItIsWritten | undefined = (asItsGuardReadsIt(G.heroGraveyard) ?? []).find(

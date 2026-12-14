@@ -247,6 +247,8 @@ export type AForceWideModifierInTheLadder =
   | 'dominion-of-the-pits'
   | 'home-of-the-wild'
   | 'the-beasts-are-yours'
+  | 'favour-of-the-old-gods'
+  | 'ground-of-the-old-gods'
   | 'smite-the-unholy'
   | 'a-crusade'
   | 'defenders-position'
@@ -263,12 +265,16 @@ export const THE_LINE_OF_A_SIDES_WHOLE_FORCE_FACTOR: Readonly<
     | "a side's host fights in its dominion of the pits"
     | "a side's host fights in its home of the wild"
     | "a side's host wins the beasts over"
+    | "a side's host fights with the favour of the old gods"
+    | "a side's host fights on the ground of the old gods"
   >
 > = {
   'savage-fury': "a side's monsters are driven to savage fury",
   'dominion-of-the-pits': "a side's host fights in its dominion of the pits",
   'home-of-the-wild': "a side's host fights in its home of the wild",
   'the-beasts-are-yours': "a side's host wins the beasts over",
+  'favour-of-the-old-gods': "a side's host fights with the favour of the old gods",
+  'ground-of-the-old-gods': "a side's host fights on the ground of the old gods",
 };
 export const THE_LINE_OF_AN_ATTACKERS_WHOLE_FORCE_FACTOR: Readonly<
   Record<
@@ -277,12 +283,17 @@ export const THE_LINE_OF_AN_ATTACKERS_WHOLE_FORCE_FACTOR: Readonly<
     | "the attacker's host fights in its dominion of the pits"
     | "the attacker's host fights in its home of the wild"
     | "the attacker's host wins the beasts over"
+    | "the attacker's host fights with the favour of the old gods"
+    | "the attacker's host fights on the ground of the old gods"
   >
 > = {
   'savage-fury': "the attacker's monsters are driven to savage fury",
   'dominion-of-the-pits': "the attacker's host fights in its dominion of the pits",
   'home-of-the-wild': "the attacker's host fights in its home of the wild",
   'the-beasts-are-yours': "the attacker's host wins the beasts over",
+  'favour-of-the-old-gods': "the attacker's host fights with the favour of the old gods",
+  // never told: the ground of the old gods is a defender's (R-374)
+  'ground-of-the-old-gods': "the attacker's host fights on the ground of the old gods",
 };
 export const THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR: Readonly<
   Record<
@@ -291,6 +302,8 @@ export const THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR: Readonly<
     | "a realm's garrison fights in its dominion of the pits"
     | "a realm's garrison fights in its home of the wild"
     | "a realm's garrison wins the beasts over"
+    | "a realm's garrison fights with the favour of the old gods"
+    | "a realm's garrison fights on the ground of the old gods"
   >
 > = {
   'savage-fury': "a realm's garrison's monsters are driven to savage fury",
@@ -298,6 +311,8 @@ export const THE_LINE_OF_A_GARRISONS_WHOLE_FORCE_FACTOR: Readonly<
   'home-of-the-wild': "a realm's garrison fights in its home of the wild",
   // never told: the beasts are won over attacking (R-353), a garrison only defends
   'the-beasts-are-yours': "a realm's garrison wins the beasts over",
+  'favour-of-the-old-gods': "a realm's garrison fights with the favour of the old gods",
+  'ground-of-the-old-gods': "a realm's garrison fights on the ground of the old gods",
 };
 
 /** A multiplier of the whole force that moved it, and why. */
@@ -847,6 +862,9 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
   /** Home of the Wild (B-09i, R-352): a Druidic realm's host in a forest or jungle province, attacking or defending. */
   | { kind: "a side's host fights in its home of the wild"; sideName: ASideOfABattle; theFactor: number }
+  | { kind: "a side's host fights with the favour of the old gods"; sideName: ASideOfABattle; theFactor: number }
+  /** Ground of the Old Gods (B-09j, R-374): a Pagan realm's host defending a ritual-site province it holds. */
+  | { kind: "a side's host fights on the ground of the old gods"; sideName: ASideOfABattle; theFactor: number }
   /** The beasts are yours (B-09i, R-353): a Druidic realm's host attacking a Creature province no realm holds. */
   | { kind: "a side's host wins the beasts over"; sideName: ASideOfABattle; theFactor: number }
   /** The dead fear nothing (B-09g, R-325): an Undead realm's host its king or a hero leads, its skeletal companies each
@@ -1249,6 +1267,10 @@ export type TheFactOfOneOfABattlesSentences =
    *  or jungle province. */
   | { kind: "the attacker's host fights in its home of the wild"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison fights in its home of the wild"; provName: string; theFactor: number }
+  | { kind: "the attacker's host fights with the favour of the old gods"; cName: ASideOfABattle; theFactor: number }
+  | { kind: "a realm's garrison fights with the favour of the old gods"; provName: string; theFactor: number }
+  | { kind: "the attacker's host fights on the ground of the old gods"; cName: ASideOfABattle; theFactor: number }
+  | { kind: "a realm's garrison fights on the ground of the old gods"; provName: string; theFactor: number }
   /** The beasts are yours (B-09i, R-353): a Druidic realm's host attacking a Creature province no realm holds (the
    *  garrison's kind is never told: a garrison only defends). */
   | { kind: "the attacker's host wins the beasts over"; cName: ASideOfABattle; theFactor: number }
@@ -1295,6 +1317,11 @@ export type TheFactOfOneOfABattlesSentences =
       kind: 'the blood harvest claims offerings from the fallen enemy units';
       fallenUnitCount: number;
       offeringsGold: number;
+    }
+  | {
+      // B-09j (R-375): the companies of the Pagan victor's own host the harvest raised, each with its new quality
+      kind: 'the blood harvest raises companies of the victor';
+      theRisen: readonly { readonly unitName: string; readonly quality: string }[];
     }
   | {
       // B-09b: a Good commander's Victor's Choice after the battle he won (theVictorsChoiceAfterABattleHeWon): Mercy
@@ -1635,6 +1662,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's monsters are driven to savage fury": "the fight's",
   "a side's host fights in its dominion of the pits": "the fight's",
   "a side's host fights in its home of the wild": "the fight's",
+  "a side's host fights with the favour of the old gods": "the fight's",
+  "a side's host fights on the ground of the old gods": "the fight's",
   "a side's host wins the beasts over": "the fight's",
   "a side's dead fear nothing": "the fight's",
   "the attacker's forces fight with fanatical zeal": "the fight's",
@@ -1769,6 +1798,10 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a realm's garrison fights in its dominion of the pits": "the fight's",
   "the attacker's host fights in its home of the wild": "the fight's",
   "a realm's garrison fights in its home of the wild": "the fight's",
+  "the attacker's host fights with the favour of the old gods": "the fight's",
+  "a realm's garrison fights with the favour of the old gods": "the fight's",
+  "the attacker's host fights on the ground of the old gods": "the fight's",
+  "a realm's garrison fights on the ground of the old gods": "the fight's",
   "the attacker's host wins the beasts over": "the fight's",
   "a realm's garrison wins the beasts over": "the fight's",
   "the attacker's troops fight with fanatical zeal": "the fight's",
@@ -1790,6 +1823,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": "the fight's",
   'the most seasoned captain takes command of the combined host': "its event's",
   'the blood harvest claims offerings from the fallen enemy units': "the fight's",
+  'the blood harvest raises companies of the victor': "the fight's",
   "the victor's choice after the battle": "the fight's",
   "the iron throne of skulls raises the enemy's fallen as skeletons": "the fight's",
   'terror radiates from a province after an evil victory': "the fight's",
@@ -1881,6 +1915,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a side's monsters are driven to savage fury": 'k',
   "a side's host fights in its dominion of the pits": 'k',
   "a side's host fights in its home of the wild": 'k',
+  "a side's host fights with the favour of the old gods": 'k',
+  "a side's host fights on the ground of the old gods": 'k',
   "a side's host wins the beasts over": 'k',
   "a side's dead fear nothing": 'k',
   "the attacker's forces fight with fanatical zeal": 'k',
@@ -2016,6 +2052,10 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a realm's garrison fights in its dominion of the pits": 'k',
   "the attacker's host fights in its home of the wild": 'k',
   "a realm's garrison fights in its home of the wild": 'k',
+  "the attacker's host fights with the favour of the old gods": 'k',
+  "a realm's garrison fights with the favour of the old gods": 'k',
+  "the attacker's host fights on the ground of the old gods": 'k',
+  "a realm's garrison fights on the ground of the old gods": 'k',
   "the attacker's host wins the beasts over": 'k',
   "a realm's garrison wins the beasts over": 'k',
   "the attacker's troops fight with fanatical zeal": 'k',
@@ -2037,6 +2077,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "the onlookers' summary of a battle": 'k',
   'the most seasoned captain takes command of the combined host': 'k',
   'the blood harvest claims offerings from the fallen enemy units': 'k',
+  'the blood harvest raises companies of the victor': 'k',
   "the victor's choice after the battle": 'k',
   "the iron throne of skulls raises the enemy's fallen as skeletons": 'k',
   'terror radiates from a province after an evil victory': 'k',

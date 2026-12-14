@@ -1,4 +1,12 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import {
+  whyAHeroMayNotSupplantARitualSite,
+  whyAHeroMayNotWakeARitualSite,
+  theRitesAreOpenToARealm,
+  theWildProvincesAWildHuntMayBindFrom,
+  whyAHeroMayNotPerformARiteAtARitualSite,
+  theRitualSitesTheLeyReaches,
+} from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theTrainedLevelOfASkill } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import { whyAHeroMayNotBlightAProvince } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
@@ -13,7 +21,6 @@ import {
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
-  PRIMAL_ARMY_DEFS_P,
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
@@ -35,7 +42,7 @@ import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-s
 import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
-import { getNeighborsP } from '../world/map-helpers.ts';
+import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { itemSlot, itemUsableBy } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
@@ -165,7 +172,7 @@ import {
   THE_PHASES_OF_A_SEASON,
 } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
-import { botAtWar, botHasMetPlayers } from './strategy.ts';
+import { botAtWar, botHasMetPlayers, botHomeId } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
 import {
@@ -687,6 +694,29 @@ function theHiddenPathsABotsKingTakes(
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
 
+/** CALL THE MIST (B-09j, R-382): the order a bot's king gives, or none: when a hero of his realm who leads companies
+ *  stands where the mist would lie (a woken ritual site his realm's view shows sacred to it, or a province beside one),
+ *  next to a province it believes a realm at war with it holds. A bot's own simple judgement (R-329's spirit). */
+function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom) {
+  const pi = input.seat;
+  const view = input.view();
+  const isSacredToIt = (Q: AProvinceTheBotsNameByItsIdAndPlace | null | undefined) =>
+    (Q ? (view.provinces[Q.id]?.features ?? []) : []).some((f) => !!f.ritualSite && f.sacredTo === pi);
+  const theNeighbours = (Q: AProvinceTheBotsNameByItsIdAndPlace) =>
+    [0, 1, 2, 3, 4, 5].map((i) => botTheNeighbourOnTheMap(input, Q, i));
+  const isAtWarWith = (other: number | null | undefined) =>
+    other != null && other !== pi && botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+  const aHostStandsThere = input.heroes().some((h) => {
+    if (!h.alive || h.player !== pi || (asItsGuardReadsIt(h.armies) ?? []).length === 0) return false;
+    const Q = botTheProvinceOnTheMap(input, h.location);
+    if (!Q || !(isSacredToIt(Q) || theNeighbours(Q).some(isSacredToIt))) return false;
+    return theNeighbours(Q).some((N) => !!N && isAtWarWith(botBelievedOwner(input, N)));
+  });
+  if (!aHostStandsThere) return null;
+  const theOrder = THE_ALIGNMENT_ORDERS['call-the-mist'];
+  return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
+}
+
 /** GROW THE WILD (B-09i, R-363, R-364): the order a bot's hero gives, or none: he grows the province he stands in when
  *  his realm's view shows the turn's checks pass there (his realm's, plains or desert, his Druid as it counts, the
  *  treasury beyond the wages), and no other hero of the realm grows it this turn. Plains grow forest, desert jungle. A
@@ -719,6 +749,48 @@ function theGrowingABotsHeroGives(
     target: theGround,
     extra: '',
     desc: `${theOrder.name} — ${theGround} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+  };
+}
+
+/** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or
+ *  none: he wakes the ritual site of the province he stands in, or takes it over when it is sacred to a realm not his
+ *  ally, when his realm's view shows the turn's checks pass there (his realm's, the treasury beyond the wages), and no
+ *  other hero of the realm performs a rite there this turn. A bot's own simple
+ *  judgement (R-329's spirit): a woken site pays its price back in two turns. */
+function theAwakeningABotsHeroGives(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const sig = L.sig ?? {};
+  const theClaimed = (sig.woken ??= []);
+  if (theClaimed.includes(P.id)) return null;
+  const view = input.view();
+  const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
+  if (!theSite) return null;
+  const itIsHisRealms = view.sight.owned.has(P.id);
+  const theTreasury = () => L.budget - L.upkeep;
+  // a woken site sacred to another realm, not an ally, is supplanted (B-09j item 3, R-371); an unwoken one, woken
+  const theAnswer =
+    theSite.sacredTo != null
+      ? whyAHeroMayNotSupplantARitualSite({
+          itIsHisRealms,
+          theSite,
+          hisRealm: input.seat,
+          isAnAlly: (other) => botRelationRaw(input, input.seat, other) === THE_STATES_TWO_REALMS_STAND_IN.allied,
+          theTreasury,
+        })
+      : whyAHeroMayNotWakeARitualSite({ itIsHisRealms, theSite, theTreasury });
+  if (theAnswer.refused !== null) return null;
+  theClaimed.push(P.id);
+  botSpend(L, theAnswer.thePrice, 0);
+  const theOrder = THE_ALIGNMENT_ORDERS['perform-rite'];
+  const theRite = theSite.sacredTo != null ? 'Supplanting' : 'Awakening';
+  return {
+    action: theOrder.key,
+    target: theRite,
+    extra: '',
+    desc: `${theOrder.name} — the Rite of ${theRite} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
   };
 }
 
@@ -900,6 +972,23 @@ export function botSignaturePre(
     // counts enough and the treasury pays its price beyond the wages
     return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
   }
+  if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl.alignment)) {
+    // CALL THE MIST (B-09j, R-382): the king, once a turn, when a host of his realm stands where the mist would lie next
+    // to a realm at war with it
+    const theMist =
+      c.isKing &&
+      !sig.mist &&
+      aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-the-mist'], pl.alignment)
+        ? theMistABotsKingCalls(input)
+        : null;
+    if (theMist !== null) {
+      sig.mist = true;
+      return theMist;
+    }
+    // THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-371): a hero wakes the ritual site of his
+    // realm's province he stands in, or takes it from a realm not his ally, when the treasury pays beyond the wages
+    return theAwakeningABotsHeroGives(input, P, L);
+  }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
     // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province
     // his realm doesn't hold, where its view shows no Terror, spreads dread there; two heroes never the same province
@@ -1009,21 +1098,54 @@ export function botRitePre(
   if (!site) return null;
   const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
   const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
-  const primal: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P;
-  const wild = theProvinceAsTheRealmSeesItNow(input, pi, P).armyTypes.find((t) => primal[t]); // its levies, as it sees them
-  if (wild) {
-    const cost = wildHuntPrice(wild);
-    if (L.budget >= cost) {
-      L.budget -= cost;
-      return {
-        action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
-        target: 'wild hunt',
-        extra: '',
-        desc: 'Perform Rite — the Wild Hunt',
-      };
-    }
+  // the Wild Hunt only at a ritual site it may use, as its view shows (B-09j, R-376 to R-378): its realm's rites open,
+  // the site woken for it or an ally, the province held, no company there of a realm neither its own nor allied; it binds from the site's
+  // own province if wild, else from a wild one beside it (R-379), the first it can pay for
+  const theOwner = itsOwn ? pi : botBelievedOwner(input, P); // its own as its view shows it, else as it believes
+  const isItsAlly = (other: number) => botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+  const isItsOwnOrAllied = (other: number) => other === pi || isItsAlly(other);
+  const mayPerform = (theRite: 'the Wild Hunt' | 'the Rite of Blood') =>
+    whyAHeroMayNotPerformARiteAtARitualSite({
+      theRite,
+      theRitesAreOpen: theRitesAreOpenToARealm(input.view().provinces, pi),
+      theSite: site,
+      hisRealm: pi,
+      isAnAlly: isItsAlly,
+      isTheProvinceHeldByARealm: theOwner != null,
+      // a garrison its view lists there of a holder neither it nor its ally, or a host of such a realm it sees there
+      doesACompanyOfARealmNotHisAllyStandThere: () =>
+        (theOwner != null && !isItsOwnOrAllied(theOwner) && botTheGarrisonAsItsViewListsIt(input, P).length > 0) ||
+        botVisibleCharsIn(input, pi, P).some(
+          (e) =>
+            e.player != null && !isItsOwnOrAllied(e.player) && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
+        ),
+    }).refused === null;
+  const mayHuntHere = mayPerform('the Wild Hunt');
+  const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
+    id: Q.id,
+    armyTypes: theProvinceAsTheRealmSeesItNow(input, pi, Q).armyTypes, // its levies, as it sees them
+  });
+  const theSources = mayHuntHere
+    ? theWildProvincesAWildHuntMayBindFrom(
+        levies(P),
+        [0, 1, 2, 3, 4, 5].map((i) => {
+          const N = botTheNeighbourOnTheMap(input, P, i);
+          return N ? levies(N) : null;
+        }),
+      )
+    : [];
+  const theSource = theSources.find((s) => L.budget >= wildHuntPrice(s.theBeast));
+  if (theSource) {
+    L.budget -= wildHuntPrice(theSource.theBeast);
+    return {
+      action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
+      target: `wild hunt:${String(theSource.id)}`,
+      extra: '',
+      desc: 'Perform Rite — the Wild Hunt',
+    };
   }
-  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering) {
+  // the Rite of Blood at a usable site too (B-09j, R-376 to R-378)
+  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering && mayPerform('the Rite of Blood')) {
     const idx = theUnitsWithGapsOf(c)
       .map((a, i) => ({ a, i }))
       .filter((x): x is { a: Army; i: number } => Boolean(x.a && army.includes(x.a)))
@@ -1036,10 +1158,78 @@ export function botRitePre(
       action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
       target: 'blood offering',
       extra: `S:${S.join(',')}|E:${E.join(',')}`,
-      desc: 'Perform Rite — a Blood Offering',
+      desc: 'Perform Rite — the Rite of Blood',
     };
   }
   return null;
+}
+/** THE RITE OF THE LEY (B-09j item 9, R-380, R-381): the order a bot's hero gives, or none. A hero leading companies,
+ *  at a ritual site his realm's view shows usable (the checks of every rite there), steps along the ley: home, to the
+ *  site in his capital or the nearest beside it, when `homeIsThreatened` (a host of a realm at war near his capital);
+ *  else to a site beside a province it believes a realm at war with it holds. Never to a site in the land of a realm it
+ *  is merely neutral with (the march would turn him back), and one rite a province a turn among its heroes. A bot's own
+ *  simple judgement (R-329's spirit). */
+export function theLeyABotsHeroTakes(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsLedger,
+  homeIsThreatened: boolean,
+) {
+  const pi = input.seat;
+  if (
+    !P ||
+    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], input.realm()?.alignment) ||
+    theUnitsWithGapsOf(c).length === 0
+  )
+    return null;
+  const sig = (L.sig ??= {});
+  const theClaimed = (sig.woken ??= []);
+  if (theClaimed.includes(P.id)) return null;
+  const view = input.view();
+  const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
+  if (!theSite) return null;
+  const isAnAlly = (other: number) => botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+  const itsOwn = whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
+  const theRefusal = whyAHeroMayNotPerformARiteAtARitualSite({
+    theRite: 'the Rite of the Ley',
+    theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, pi),
+    theSite,
+    hisRealm: pi,
+    isAnAlly,
+    isTheProvinceHeldByARealm: (itsOwn ? pi : botBelievedOwner(input, P)) != null,
+    doesACompanyOfARealmNotHisAllyStandThere: () => false, // (the Wild Hunt's check alone)
+  }).refused;
+  if (theRefusal !== null) return null;
+  const isAtWarWith = (other: number | null | undefined) =>
+    other != null && other !== pi && botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+  const theEnds = theRitualSitesTheLeyReaches(view.provinces, pi, isAnAlly, P.id).flatMap((id) => {
+    const E = botTheProvinceOnTheMap(input, id);
+    if (!E) return [];
+    const theirs = whetherTheProvinceIsItsOwnAsItsViewShows(input, E) ? pi : botBelievedOwner(input, E);
+    // a column steps only into its own land, an ally's, a realm's at war with it, or no realm's
+    return theirs == null || theirs === pi || isAnAlly(theirs) || isAtWarWith(theirs) ? [E] : [];
+  });
+  const { cols } = theMapsColumnsAndRows(input);
+  const theHome = homeIsThreatened ? botTheProvinceOnTheMap(input, botHomeId(input)) : null;
+  const theEnd = theHome
+    ? theEnds
+        .filter((E) => hexDistP(E, theHome, cols) <= 1)
+        .sort((a, b) => hexDistP(a, theHome, cols) - hexDistP(b, theHome, cols))[0]
+    : theEnds.find((E) =>
+        [0, 1, 2, 3, 4, 5].some((i) => {
+          const N = botTheNeighbourOnTheMap(input, E, i);
+          return !!N && isAtWarWith(botBelievedOwner(input, N));
+        }),
+      );
+  if (!theEnd) return null;
+  theClaimed.push(P.id);
+  return {
+    action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
+    target: `ley:${String(theEnd.id)}`,
+    extra: '',
+    desc: `Perform Rite — the Rite of the Ley to ${botTheNameOfAProvinceAsItsViewGivesIt(input, theEnd.id) ?? ''}`,
+  };
 }
 // RESEARCH CHOICE (R1): a bot keeps the discovery whose category / wording fits its situation — war-craft
 // while at war, statecraft and wealth while expanding, espionage once other crowns are met. Public fields only.

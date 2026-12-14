@@ -8,7 +8,10 @@ import {
 } from '../rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { theWonderServesTheRealm } from '../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABloodHarvest } from '../rules/the-registry-of-discovery-effects.ts';
-import { theGoldARealmsAlignmentClaimsForEachFoeDestroyed } from '../rules/the-registry-of-alignment-abilities.ts';
+import { whatARealmsAlignmentClaimsForEachFoeDestroyed } from '../rules/the-registry-of-alignment-abilities.ts';
+import { QUALITY_TIERS } from '../army-tables.ts';
+import { aBloodOfferingMayTakeTheCompany } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
+import { unitAsItsRealmSeesIt } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { narrate } from '../turn/events-and-their-audiences.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -24,33 +27,67 @@ interface AVictor {
 /** A fallen unit as the Iron Throne reads it: its type, quality and name, and the marks that keep it from rising
  *  (skeletal already; summoned or bound, R-254). */
 type AFallenUnit = Pick<Army, 'type' | 'quality' | 'unitName' | '_isSkeletal'> & ACompanyAsTheGravelessTestReadsIt;
+/** A company of the victor's own host as Blood Harvest's rise reads it (R-375): its quality (which it may raise), its
+ *  name, and the marks that keep it from rising (borrowed for a while: summoned or charmed; a bound beast; a skeleton). */
+export type ACompanyABloodHarvestMayRaise = Pick<
+  Army,
+  'type' | 'quality' | 'unitName' | '_isSkeletal' | '_wildHuntUntilTurn' | '_phantom'
+> & { readonly _temporary?: boolean | undefined };
+
+/** Whether Blood Harvest may raise a company (R-375): one a Blood Offering may take (R-133's rule: not borrowed, bound
+ *  or risen) and below the top tier. */
+function mayTheHarvestRaiseIt(a: ACompanyABloodHarvestMayRaise): boolean {
+  const theTier = QUALITY_TIERS.indexOf(a.quality);
+  return aBloodOfferingMayTakeTheCompany(unitAsItsRealmSeesIt(a)) && theTier > -1 && theTier < QUALITY_TIERS.length - 1;
+}
 
 // ── BLOOD HARVEST AND THE IRON THRONE (plan P1-08c: lifted out of resolveTurn) ────
-// What a victory gives back: a Pagan victor's gold from the fallen, and an Evil realm's fallen foes rising as its
-// skeletons (the Iron Throne of Skulls). Both take the turn's context first (src/engine/turn/context.ts).
+// What a victory gives back: a Pagan victor's gold from the fallen, and the rise of his own companies (B-09j, R-375),
+// and an Evil realm's fallen foes rising as its skeletons (the Iron Throne of Skulls). Both take the turn's context
+// first (src/engine/turn/context.ts). `theVictorsCompanies`: the victor's own host still standing (an ally's never
+// rises), raised in place.
 export function bloodHarvest(
   turnContext: Pick<TurnContext, 'G'>,
   winner: AVictor | null | undefined,
   destroyed: number,
   narrative: NarrativeLine[],
+  theVictorsCompanies: readonly ACompanyABloodHarvestMayRaise[],
 ) {
   const { G } = turnContext;
   if (winner?.player == null || !(destroyed > 0)) return;
   // the Blood Harvest's gold for each foe (the alignment abilities' registry's since P1-19ax1: "fate: a realm's
   // alignment claims gold for each foe destroyed"), from its row
-  const theGoldForEachFoe = theGoldARealmsAlignmentClaimsForEachFoeDestroyed(G.players[winner.player]?.alignment);
-  if (theGoldForEachFoe === null) return;
+  const theClaim = whatARealmsAlignmentClaimsForEachFoeDestroyed(G.players[winner.player]?.alignment);
+  if (theClaim === null) return;
   const _pl = G.players[winner.player];
   if (!_pl) return; // a Pagan realm: its alignment was read above
   // + ap09 Skull Tithe (the discoveries' registry's since plan P1-19af: "fate: a realm's discoveries add to a blood
   // harvest")
-  const _take = destroyed * (theGoldForEachFoe + whatARealmsDiscoveriesAddToABloodHarvest(_pl));
+  const _take = destroyed * (theClaim.theGold + whatARealmsDiscoveriesAddToABloodHarvest(_pl));
   _pl.gold = (_pl.gold || 0) + _take;
   narrate(narrative, {
     kind: 'the blood harvest claims offerings from the fallen enemy units',
     fallenUnitCount: destroyed,
     offeringsGold: _take,
   });
+  // the rise (R-375): for each foe destroyed, the row's chance that one company drawn among those that can rise rises a
+  // tier (its chance die always drawn; the die that draws the company only when one can rise)
+  const theRisen: ACompanyABloodHarvestMayRaise[] = [];
+  for (let i = 0; i < destroyed; i++) {
+    if (kcRng() >= theClaim.theChanceACompanyRises) continue;
+    const theRisable = theVictorsCompanies.filter(mayTheHarvestRaiseIt);
+    if (theRisable.length === 0) continue;
+    const theCompany = theRisable[Math.floor(kcRng() * theRisable.length)];
+    const theNextTier = theCompany ? QUALITY_TIERS[QUALITY_TIERS.indexOf(theCompany.quality) + 1] : undefined;
+    if (!theCompany || theNextTier === undefined) continue; // (a die under 1 draws one of them, below the top tier)
+    theCompany.quality = theNextTier;
+    if (!theRisen.includes(theCompany)) theRisen.push(theCompany);
+  }
+  if (theRisen.length > 0)
+    narrate(narrative, {
+      kind: 'the blood harvest raises companies of the victor',
+      theRisen: theRisen.map((a) => ({ unitName: a.unitName, quality: a.quality })),
+    });
 }
 // GRAND DESIGN — Evil (Iron Throne of Skulls): enemy units that fall in a battle you WIN have a
 // 20% chance to rise as your skeletons. Copies are pushed into the winner's WORKING array before

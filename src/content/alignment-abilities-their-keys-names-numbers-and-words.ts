@@ -3,8 +3,8 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). Since P1-19aw1 the alignment orders are rows given as an order (thirteen: `consecrate`, `broker`,
-// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`): each gives the key the turn dispatches it by, its name as the
+// it). Since P1-19aw1 the alignment orders are rows given as an order (fourteen: `consecrate`, `broker`,
+// `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`, `call-the-mist`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
 // ALIGNMENT_ORDER_KEYS (src/engine/army-tables.ts, built from them: a key that is no kind of order fails to compile).
@@ -306,17 +306,13 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's zeal is 0 (B-09j item 1): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // share (Blood Runes) is then the whole chance (R-262)
   'zeal-of-a-pagan-realm': {
     howItIsUsed: 'always on',
     alignment: 'Pagan',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 15,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Pagan {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Pagan — zeal {N}' },
     },
   },
   // an Evil realm's zeal is 0 (B-09f): the books write it in the creed's heading ("zeal 0%"); its discoveries' share is
@@ -879,6 +875,32 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's alignment skill (B-09j item 12, R-385): as Undead's, for Explorer. Every hero serving a Pagan realm
+  // with at least one trained level of Explorer counts it a level higher, as an item's bonus counts, in every reading of
+  // the skill (the share an Explore maps, a march's), never past the level a skill counts at (5); his trained level
+  // stays, so no mastery comes of it (R-261). A Pagan king's first Explorer 1 counts 2. "aHerosStanding: a realm's
+  // alignment raises the level a hero's skill counts at"
+  'pagan-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theSkillItRaises: 'explorer',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheJoinForm: 'trained Explorer counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
   // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
   // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
   // allows; with Druid 0 he leads none
@@ -940,6 +962,98 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Rite of Awakening (B-09j item 2, R-366 to R-369): a rite of Perform Rite (R-366), not an order of
+  // its own. A hero of the realm in a province it holds wakes its ritual site, found or not (R-367), for the row's
+  // price; the site is then sacred to the realm (the feature's `sacredTo`), woken once (R-368), and pays the realm it
+  // is sacred to the row's gold every turn with the taxes, whoever holds the province (R-369). Asked on plain values
+  // (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, Early Winter, the report, the order form
+  // and the bots
+  'the-rite-of-awakening': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'wakes its ritual site for {N}g',
+        inTheIntrosTable: 'wake the ritual site of a province you hold for {N}g',
+        inTheReportsSummary: 'wakes its ritual site for {N}g',
+        inTheJoinForm: 'wakes the ritual site of a province you hold for {N}g',
+      },
+      theGoldAWokenSitePays: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'pays you {N}g every turn',
+        inTheIntrosTable: '{N}g every turn',
+        inTheReportsSummary: 'pays you {N}g every turn',
+        inTheJoinForm: '{N}g every turn',
+      },
+    },
+  },
+  // a Pagan realm's Rite of Supplanting (B-09j item 3, R-371): a rite of Perform Rite (R-366). A hero of the realm in a
+  // province it holds takes over the woken ritual site there, sacred to another Pagan realm that is not its ally, for
+  // the row's price; the site is then sacred to his realm. Asked on plain values
+  // (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, the order form and the bots
+  'the-rite-of-supplanting': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      thePrice: {
+        value: 5,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'makes it sacred to your realm for {N}g',
+        inTheIntrosTable: 'take one sacred to a Pagan realm not your ally for {N}g',
+        inTheReportsSummary: 'makes it sacred to your realm for {N}g',
+        inTheJoinForm: 'takes one sacred to a Pagan realm not your ally for {N}g',
+      },
+    },
+  },
+  // a Pagan realm's Rite of the Ley (B-09j item 9, R-380, R-381): a rite of Perform Rite (R-366), free. A hero of the realm
+  // at a usable ritual site steps with his host to another usable site, whoever holds it, and arrives as a march would.
+  // Asked on plain values (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts) by the rite, the report, the order
+  // form and the bots
+  'the-rite-of-the-ley': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
+  // a Pagan realm's ancestors' watch (B-09j item 11, R-384): the realm sees where each hero who served it when he died
+  // lies (his grave's province) and each province beside it, as if a hero of its own stood in each, until he is raised
+  // or the realm falls (src/engine/sight/the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts, which the
+  // realm's view reads)
+  'the-ancestors-watch': { howItIsUsed: 'always on', alignment: 'Pagan', theNumbers: {} },
+  // a Pagan realm's Favour of the Old Gods (B-09j items 4 and 15, R-372, R-373): its Favour is 1 for each province it
+  // holds whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to it; every company of the
+  // realm, attacking or defending, a garrison with no hero too, fights at ×(1 + the row's share × Favour), no cap,
+  // among the side's whole-force factors. Favour is asked on plain values (theFavourOfTheOldGods) by both battles,
+  // the bots and the report
+  'favour-of-the-old-gods': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      theShareAPointOfFavourAdds: {
+        value: 10,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'fights {N} stronger for each point of Favour',
+        inTheIntrosTable: '+{N} strength a point of Favour',
+        inTheReportsSummary: 'fights {N} stronger for each point of Favour',
+        inTheJoinForm: '+{N} strength a point of Favour',
+      },
+    },
+  },
+  // a Pagan realm's Ground of the Old Gods (B-09j item 5, R-374): defending a province it holds that holds a ritual
+  // site, its companies fight at the row's factor or at their Favour's, whichever is higher, in place of Favour there;
+  // every other factor still multiplies
+  'ground-of-the-old-gods': {
+    howItIsUsed: 'always on',
+    alignment: 'Pagan',
+    theNumbers: {
+      theLeastFactorDefendingItsRitualSite: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'at least {N} defending',
+        inTheIntrosTable: 'at least {N} defending',
+        inTheReportsSummary: 'at least {N} defending',
+        inTheJoinForm: 'at least {N} defending',
+      },
+    },
+  },
   // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
   // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
   'the-neutral-mercenary-discount': {
@@ -989,15 +1103,27 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Pagan victor's blood harvest: gold for each enemy unit destroyed (the discoveries add theirs to it: Skull Tithe)
+  // a Pagan victor's blood harvest (B-09j item 6, R-375): gold for each enemy unit destroyed (the discoveries add theirs
+  // to it: Skull Tithe), and for each the chance that one company of the victor's own that can rise rises a tier
   'a-pagan-victors-blood-harvest': {
     howItIsUsed: 'always on',
     alignment: 'Pagan',
     theNumbers: {
       theGoldForEachFoeDestroyed: {
-        value: 1,
+        value: 2,
         writtenAs: 'as it is',
         inItsCreedsSection: 'Blood Harvest: +{N}g per enemy unit',
+        inTheIntrosTable: '+{N} gold per enemy unit',
+        inTheReportsSummary: 'Blood Harvest: +{N}g per enemy unit',
+        inTheJoinForm: '+{N}g for every enemy unit',
+      },
+      theChanceACompanyRises: {
+        value: 50,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'a {N} chance',
+        inTheIntrosTable: 'a {N} chance',
+        inTheReportsSummary: 'a {N} chance',
+        inTheJoinForm: 'a {N} chance',
       },
     },
   },
@@ -1389,6 +1515,20 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Pagan realm's Call the Mist (B-09j item 10; R-382, R-383): the king's order, free and once a turn (R-256), given
+  // anywhere: the realm's mark (_mistThisTurn) holds from the order to the turn's end and its views; while it holds, a
+  // mist covers each woken ritual site sacred to the realm, whoever holds it, and the provinces beside it, hiding every
+  // hero, host and garrison there from realms not the realm's allies (but in their own land), and barring their Defend
+  // ride-outs
+  // (src/engine/sight/the-mist-a-pagan-king-calls-…ts)
+  'call-the-mist': {
+    howItIsUsed: "a king's order",
+    alignment: 'Pagan',
+    key: 'call_mist',
+    name: 'Call the Mist',
+    theOtherNamesTheTurnReads: ['call the mist'],
+    theNumbers: {},
+  },
   // a Good realm's Vow of the Quest (B-09b), the boon and the bond of the hero who holds it (Swear a Vow; R-260: while
   // he serves a Good realm). His Melee and Archery count levels higher against a lair's guardians, as an item's bonus
   // counts, within their ceiling of 9 (R-261: "aHerosStanding: a realm's alignment raises the level a hero's skill
@@ -1604,6 +1744,7 @@ export const THE_ALIGNMENT_ORDERS = {
   'blight-the-land': ALIGNMENT_ABILITIES['blight-the-land'],
   'hidden-paths': ALIGNMENT_ABILITIES['hidden-paths'],
   'grow-the-wild': ALIGNMENT_ABILITIES['grow-the-wild'],
+  'call-the-mist': ALIGNMENT_ABILITIES['call-the-mist'],
 } satisfies { readonly [S in AlignmentOrderSlug]: (typeof ALIGNMENT_ABILITIES)[S] };
 
 /** The alignment a realm of none reads as (P1-19bb1): a realm whose alignment is empty or not given fights, commands,

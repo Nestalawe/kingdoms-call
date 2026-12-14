@@ -16,6 +16,7 @@ const GOOD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['good-alignment-skill'];
 const DIVINE_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['divine-alignment-skill'];
 const UNDEAD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['undead-alignment-skill'];
 const DRUIDIC_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['druidic-alignment-skill'];
+const PAGAN_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['pagan-alignment-skill'];
 const BARROWS_STRENGTHEN_THE_NECROMANCERS = ALIGNMENT_ABILITIES['barrows-strengthen-the-necromancers'];
 const FELLOWSHIP_OF_THE_TABLE = ALIGNMENT_ABILITIES['fellowship-of-the-table'];
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
@@ -31,8 +32,8 @@ const aVowsBoonRaises = (
 /** "aHerosStanding: a realm's alignment raises the level a hero's skill counts at": Good's alignment skill, its row's
  *  levels to its skill (Tactical) once he has its least trained level, in any situation; Divine's (B-09d, R-280) the
  *  same to White Magic; Undead's (B-09g, R-330) to Necromancy, and its barrows a level each (B-09h, R-335); Druidic's
- *  (B-09i, R-356) to Druid, by the rule the masteries' Druid shares (theLevelsTheDruidicAlignmentSkillAdds); nothing
- *  otherwise. */
+ *  (B-09i, R-356) to Druid, by the rule the masteries' Druid shares (theLevelsTheDruidicAlignmentSkillAdds); Pagan's
+ *  (B-09j, R-385) to Explorer, as Undead's; nothing otherwise. */
 export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   'good-alignment-skill': (facts) =>
     facts.theSkill === GOOD_ALIGNMENT_SKILL.theSkillItRaises &&
@@ -52,6 +53,11 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   'druidic-alignment-skill': (facts) =>
     facts.theSkill === DRUIDIC_ALIGNMENT_SKILL.theSkillItRaises
       ? theLevelsTheDruidicAlignmentSkillAdds(facts.theTrainedLevel)
+      : 0,
+  'pagan-alignment-skill': (facts) =>
+    facts.theSkill === PAGAN_ALIGNMENT_SKILL.theSkillItRaises &&
+    facts.theTrainedLevel >= PAGAN_ALIGNMENT_SKILL.theNumbers.theLeastTrainedLevel.value
+      ? PAGAN_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
       : 0,
   // barrows strengthen the necromancers (B-09h, R-335): its row's levels for each barrow his realm holds
   'barrows-strengthen-the-necromancers': (facts) =>

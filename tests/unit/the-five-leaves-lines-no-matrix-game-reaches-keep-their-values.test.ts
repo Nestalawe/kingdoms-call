@@ -516,7 +516,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       const G: Obj = world();
       const narrative: NarrativeLine[] = [];
       for (const winner of [null, undefined, {}, { player: null, id: 1 }]) {
-        bloodHarvest({ G } as never, winner, 3, narrative);
+        bloodHarvest({ G } as never, winner, 3, narrative, []);
         ironThroneRaise({ G } as never, winner, [{ type: 'Shieldwall Levies' }] as never, narrative);
       }
       withDice(0, () => {

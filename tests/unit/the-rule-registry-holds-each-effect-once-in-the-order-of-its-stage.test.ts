@@ -160,7 +160,7 @@ import {
   whatARealmsAlignmentAddsToResearch,
   theReturnARealmsAlignmentGivesItsFallen,
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
-  theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+  whatARealmsAlignmentClaimsForEachFoeDestroyed,
   doesARealmsAlignmentLayTerrorAfterItsVictory,
   isAHeroOfTheAlignmentUndeadInPersonalCombat,
   doesARealmsAlignmentShieldItsHeroesFromCharm,
@@ -735,6 +735,7 @@ const THE_ORDERS_KEYS = [
   'blight-the-land',
   'hidden-paths',
   'grow-the-wild',
+  'call-the-mist',
 ];
 /** Whether a row is given as an order (a king's or a hero's), not always on. */
 const isGivenAsAnOrder = (row: { readonly howItIsUsed?: string | undefined }): boolean =>
@@ -810,6 +811,14 @@ const THE_ABILITIES_READ_IN_THE_RULES_THE_PORTAL_SHARES: readonly string[] = [
   'healers-fees',
   // B-09i item 9 (R-360): Green healing, read after the phases on plain values
   'green-healing',
+  // B-09j item 2 (R-366 to R-369): the Rite of Awakening, read by Perform Rite, Early Winter and the report on plain values
+  'the-rite-of-awakening',
+  // B-09j item 3 (R-371): the Rite of Supplanting, read by Perform Rite on plain values
+  'the-rite-of-supplanting',
+  // B-09j item 9 (R-380, R-381): the Rite of the Ley, read by Perform Rite, the report and the bots on plain values
+  'the-rite-of-the-ley',
+  // B-09j item 11 (R-384): the ancestors' watch, read by the realm's view on plain values
+  'the-ancestors-watch',
   // B-09h item 5 (R-341): the standing dead, read by the crumbling after the phases on plain values
   'the-standing-dead',
   // B-09h item 3 (R-336, R-337): the barrow dead, read by the new turn's graves step on plain values
@@ -931,7 +940,7 @@ test('the runner of "a realm\'s alignment gives a side its chance of zeal" gives
     Good: 0, // since B-09b (R-262): 0.4 before
     Druidic: 0, // since B-09i (R-351): 0.2 before
     Neutral: 0.1,
-    Pagan: 0.15,
+    Pagan: 0, // since B-09j (R-262): 0.15 before
     Evil: 0, // since B-09f (R-262): 0.25 before
     Undead: 0.0,
   };
@@ -998,6 +1007,7 @@ test("savage fury is an Evil force's with a Monster in it, Ã—1.5 attacking and Ã
             isItAttacking,
             theForce,
             theProvince: { isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+            theFavourOfTheSidesRealm: 0,
           }),
           said,
         ).toEqual(
@@ -1045,6 +1055,7 @@ test("the runners of the other battle factors give each creed what the engine's 
             isItAttacking,
             theForce: [{ type: 'Yeoman Longbows' }],
             theProvince: { terrain, isItHeldByNoRealm: false, isItHeldByTheSidesRealm: false },
+            theFavourOfTheSidesRealm: 0,
           }),
           `${said}, ${String(terrain)}`,
         ).toEqual(
@@ -1082,8 +1093,11 @@ test("the runners of Divine grace, the Blood Harvest and Terror after a victory 
         theFactorARealmsAlignmentMultipliesARestsWholeHealBy(a, { theCompanionsBesideHim }),
         `${said}, ${String(theCompanionsBesideHim)} companions`,
       ).toBe(a === 'Good' && theCompanionsBesideHim > 0 ? 2 : null);
-    // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (BLOOD_HARVEST_PER_UNIT (1) + the discoveries')`
-    expect(theGoldARealmsAlignmentClaimsForEachFoeDestroyed(a), said).toBe(a === 'Pagan' ? 1 : null);
+    // the Blood Harvest: `alignment !== 'Pagan'` returns; then `destroyed * (its gold (2, B-09j) + the discoveries')`,
+    // and an even chance a foe that a company of the victor's rises (R-375)
+    expect(whatARealmsAlignmentClaimsForEachFoeDestroyed(a), said).toEqual(
+      a === 'Pagan' ? { theGold: 2, theChanceACompanyRises: 0.5 } : null,
+    );
     // Terror after a victory (B-09f: the conquest doctrine went): both battles' `alignment === 'Evil'`
     expect(doesARealmsAlignmentLayTerrorAfterItsVictory(a), said).toBe(a === 'Evil');
   }

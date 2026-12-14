@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 89 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 98 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -56,6 +56,8 @@ interface AHero {
 export interface TheWorldAsTheCountReadsIt {
   readonly players: readonly { readonly alignment?: string; readonly _encountered?: readonly number[] }[];
   readonly characters?: readonly AHero[];
+  /** The graves of the fallen heroes, each with the realm he served when he died (B-09j: the ancestors' watch). */
+  readonly heroGraveyard?: readonly { readonly player?: number | null }[];
   readonly relations?: Readonly<Record<string, string>>;
   readonly world?: {
     /** By id (a province's place in the list is its id). */
@@ -189,6 +191,22 @@ function byAFact<K extends LineFact['kind']>(
 
 const theRealmOfALinesActor = (line: ALineAsTheCountReadsIt): readonly number[] =>
   line.actor === null ? [] : [line.actor];
+
+/** A line an Explore writes, whatever it finds (B-09j: the Pagan alignment skill). */
+const isALineOfAnExplore = (
+  fact: LineFact | undefined,
+): fact is Extract<
+  LineFact,
+  {
+    kind:
+      | 'a hero explores a province and discovers a site'
+      | 'a hero explores a province and uncovers several sites'
+      | 'a hero explores a province and finds no new site';
+  }
+> =>
+  fact?.kind === 'a hero explores a province and discovers a site' ||
+  fact?.kind === 'a hero explores a province and uncovers several sites' ||
+  fact?.kind === 'a hero explores a province and finds no new site';
 
 /** The zeal lines: the attacker's (a battle's, a lair's), the defender's (the consecrated ground's own line went in
  *  B-09d). */
@@ -483,6 +501,26 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
           (hero.armies ?? []).some((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)),
       ).length,
   },
+  // B-09j, R-385: each Explore of the turn by a hero of the realm whose trained Explorer the creed raises: from the row's
+  // least level to below the level a skill counts at (the share it maps read the level more), found by his name among
+  // the heroes before the turn
+  'pagan-alignment-skill': {
+    by: 'the state',
+    uses: (turn, realm) => {
+      const theRow = ALIGNMENT_ABILITIES['pagan-alignment-skill'];
+      const raised = new Set(
+        (turn.before.characters ?? []).flatMap((c) => {
+          const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+          return c.player === realm &&
+            trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+            trained < SKILL_BENEFIT_CAP
+            ? [c.name]
+            : [];
+        }),
+      );
+      return turn.lines.filter((line) => isALineOfAnExplore(line.fact) && raised.has(line.fact.heroName)).length;
+    },
+  },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {
     by: "a line's kind",
@@ -502,6 +540,26 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'green-healing': {
     by: "a line's kind",
     lines: [{ kind: 'Green healing mends a hero in the wood', realm: 'its actor' }],
+  },
+  // B-09j item 2: each ritual site a hero of the realm wakes, his realm
+  'the-rite-of-awakening': {
+    by: "a line's kind",
+    lines: [{ kind: 'a hero wakes a ritual site', realm: 'its actor' }],
+  },
+  // B-09j item 3: each ritual site a hero of the realm takes over by the Rite of Supplanting, his realm
+  'the-rite-of-supplanting': {
+    by: "a line's kind",
+    lines: [{ kind: 'a hero supplants a ritual site', realm: 'its actor' }],
+  },
+  // B-09j item 9: each step a hero of the realm takes along the ley, his realm
+  'the-rite-of-the-ley': {
+    by: "a line's kind",
+    lines: [{ kind: 'a hero steps along the ley', realm: 'its actor' }],
+  },
+  // B-09j item 11, R-384: each grave of a hero who served the realm when he died, at the turn's end (its watch)
+  'the-ancestors-watch': {
+    by: 'the state',
+    uses: (turn, realm) => (turn.after.heroGraveyard ?? []).filter((g) => g.player === realm).length,
   },
   // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
@@ -608,6 +666,24 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "the attacker's host fights in its home of the wild", realm: 'its first target' },
       { kind: "a side's host fights in its home of the wild", realm: 'each realm it names' },
       { kind: "a realm's garrison fights in its home of the wild", realm: 'each realm it names but its actor' },
+    ],
+  },
+  // B-09j (R-372, R-373): a Pagan side's whole force by its realm's Favour, its lines as Home of the Wild's
+  'favour-of-the-old-gods': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights with the favour of the old gods", realm: 'its first target' },
+      { kind: "a side's host fights with the favour of the old gods", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights with the favour of the old gods", realm: 'each realm it names but its actor' },
+    ],
+  },
+  // B-09j (R-374): a Pagan side defending a ritual-site province it holds; the attacker's kind is never told
+  'ground-of-the-old-gods': {
+    by: "a line's kind",
+    lines: [
+      { kind: "the attacker's host fights on the ground of the old gods", realm: 'its first target' },
+      { kind: "a side's host fights on the ground of the old gods", realm: 'each realm it names' },
+      { kind: "a realm's garrison fights on the ground of the old gods", realm: 'each realm it names but its actor' },
     ],
   },
   // B-09i (R-353): attacking a Creature province no realm holds; a garrison's kind is never told
@@ -729,14 +805,34 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'perform-rite': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['perform-rite'].key,
-    takesEffectIn: [{ kind: 'a hero performs the Rite of the Wild Hunt' }, { kind: 'a hero makes a Blood Offering' }],
+    takesEffectIn: [
+      { kind: 'a hero performs the Rite of the Wild Hunt' },
+      { kind: 'a hero makes a Blood Offering' },
+      { kind: 'a hero wakes a ritual site' },
+      { kind: 'a hero supplants a ritual site' },
+      { kind: 'a hero steps along the ley' },
+    ],
     isRefusedIn: [
       'a hero who does not keep the old faith cannot perform rites',
       'a hero finds no ritual site for a rite',
-      'the stones have already answered a rite this turn',
+      'the ritual site has already answered a rite this turn',
       'nothing wild answers the Wild Hunt',
       'a hero cannot afford the Wild Hunt offerings',
       'a hero makes no Blood Offering',
+      'a hero cannot wake a ritual site his realm does not hold',
+      'the ritual site is already woken',
+      'a hero cannot afford the Rite of Awakening',
+      'a hero cannot supplant a ritual site his realm does not hold',
+      'a hero cannot supplant a ritual site that is not woken',
+      'the ritual site is already sacred to his realm',
+      'a hero cannot supplant a ritual site sacred to an ally',
+      'a hero cannot afford the Rite of Supplanting',
+      'the ley reaches no usable ritual site there',
+      'the rites are not open to a realm with no woken ritual site',
+      'a hero cannot perform a rite at a ritual site not woken',
+      'a hero cannot perform a rite at a ritual site sacred to a realm not his ally',
+      'a hero cannot perform a rite in a province no realm holds',
+      'a company of a realm not his ally stands at the ritual site',
     ],
   },
   'swear-a-vow': {
@@ -862,6 +958,17 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'only plains or desert grow wild',
       'a hero lacks the Druid to grow the wild',
       'the treasury cannot pay to grow the wild',
+    ],
+  },
+  // B-09j item 10: each Call the Mist the king gives, his realm
+  'call-the-mist': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['call-the-mist'].key,
+    takesEffectIn: [{ kind: 'the king calls the mist' }],
+    isRefusedIn: [
+      'only a Pagan crown calls the mist',
+      'only the king calls the mist',
+      "the king has already given a king's order of this kind this turn",
     ],
   },
   // each fight at a lair whose guardians the vow's boon lifts its hero's Melee or Archery against (its bond, the gold he

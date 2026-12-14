@@ -36,6 +36,9 @@ import {
   doesADeclarationOfWarStandFromTheFirstPhase,
   theCompaniesABloodOfferingGivesAndRaises,
   itemSlot,
+  theWildHuntSourceAnOrderBindsFrom,
+  doesTheOrderNameTheRiteOfTheLey,
+  theProvinceALeyOrderNames,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 // The order form's forecasts (plan P1-11e3): where a hero will stand, what he will carry and what he will lead, and what a
@@ -134,8 +137,16 @@ interface ARealmTheReportKnows {
   readonly relation?: string | null | undefined;
 }
 /** A province's part of the report's order data, as the forecasts read it. */
+/** A wild province a Wild Hunt at a ritual site may bind from (B-09j, R-379), as the report lists it: its id and name,
+ *  the beast it gives and the price of one. */
+export interface AWildHuntSourceTheReportLists {
+  readonly id: number;
+  readonly name?: string | undefined;
+  readonly type: string;
+  readonly cost: number;
+}
 export interface AProvincesOrderData {
-  readonly wildHuntType?: string | null | undefined;
+  readonly wildHuntSources?: readonly AWildHuntSourceTheReportLists[] | null | undefined;
   readonly garrisonArmies?: readonly ACompanyAsTheFormCarriesIt[] | null | undefined;
 }
 /** A mercenary band the report shows roaming a province (mercIntel). */
@@ -568,6 +579,29 @@ function theRelationsWithTheHostsTheReportShowsIn(
     return [typeof index === 'number' ? theRelationAMarchMeetsAtTheBorderOf(report, orders, index) : 'neutral'];
   });
 }
+/** Whether the turn turns his column back at the border of the province it steps into, as a march's (the engine's two
+ *  border rules): a realm his own is neutral with holds it, or such a realm's host stands there. The Rite of the Ley's
+ *  step asks this alone (B-09j item 9, R-381); a march asks the ground and the sea after it. */
+function aStepIsTurnedBackAtABorder(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  char: AHeroAsTheFormsForecastsReadHim,
+  ph: number,
+  to: AProvinceOfTheReportsMap,
+): boolean {
+  const column = theColumnAHeroMarchesWithInAPhase(report, orders, char.id, ph).armies;
+  const theRelation = to.owner == null ? 'neutral' : theRelationAMarchMeetsAtTheBorderOf(report, orders, to.owner);
+  return (
+    aColumnIsTurnedBackAtANeutralRealmsBorder(report.playerIndex, to.owner, column.length, theRelation) ||
+    aColumnIsTurnedBackWhereANeutralRealmsHostStands(
+      report.playerIndex,
+      to.owner,
+      column.length,
+      theRelation,
+      theRelationsWithTheHostsTheReportShowsIn(report, orders, to),
+    )
+  );
+}
 function aMarchTheTurnRefuses(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
@@ -576,24 +610,8 @@ function aMarchTheTurnRefuses(
   from: AProvinceOfTheReportsMap,
   to: AProvinceOfTheReportsMap,
 ): boolean {
+  if (aStepIsTurnedBackAtABorder(report, orders, char, ph, to)) return true;
   const column = theColumnAHeroMarchesWithInAPhase(report, orders, char.id, ph).armies;
-  const turnedBack = aColumnIsTurnedBackAtANeutralRealmsBorder(
-    report.playerIndex,
-    to.owner,
-    column.length,
-    to.owner == null ? 'neutral' : theRelationAMarchMeetsAtTheBorderOf(report, orders, to.owner),
-  );
-  if (turnedBack) return true;
-  if (
-    aColumnIsTurnedBackWhereANeutralRealmsHostStands(
-      report.playerIndex,
-      to.owner,
-      column.length,
-      to.owner == null ? 'neutral' : theRelationAMarchMeetsAtTheBorderOf(report, orders, to.owner),
-      theRelationsWithTheHostsTheReportShowsIn(report, orders, to),
-    )
-  )
-    return true;
   const lift = poSeaAnalysis(column, Number(char.skills?.['naval']) || 0).cap;
   if (to.terrain === 'sea') return !canEnterTerrain({ armies: column }, 'sea', lift);
   if (from.terrain === 'sea') return false; // a landing: the turn asks only his sea points
@@ -713,6 +731,21 @@ export function whereAHeroStandsAfterTheOrdersBefore(
       // follow a Move. Both read their target as the turn does (R-128: the engine's whatAMarchsOrderNames, through
       // src/shared/): `dir:<compass>` a step that way, `prov:<id>` or the province's bare number (as the Forced March's
       // field writes it) a province.
+      // The RITE OF THE LEY (B-09j item 9, R-380, R-381): the hero steps to the province it names, however far, unless
+      // a march's border turns his column back; he marches no further this turn. (The rest, the sites the ley reaches,
+      // is the form's choice: it offers only those; a rite the turn refuses at the site is the turn's to tell.)
+      const theTarget = theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value));
+      if (action === 'Perform Rite' && doesTheOrderNameTheRiteOfTheLey(theTarget)) {
+        const theEnd = worldMeta.provinces.find((p) => p.id === theProvinceALeyOrderNames(theTarget));
+        if (theEnd && theEnd.id !== locId && !aStepIsTurnedBackAtABorder(report, orders, char, ph, theEnd)) {
+          locId = theEnd.id;
+          if (pools) {
+            pools.land = 0;
+            pools.sea = 0;
+          }
+        }
+        continue;
+      }
       if (action !== 'Move' && action !== 'Forced March') continue;
       const named = whatAMarchsOrderNames(
         theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', charId, ph)?.value)),
@@ -918,9 +951,10 @@ export function theColumnAHeroMarchesWithInAPhase(
     if (!act) continue;
     const tgt = String(theFieldOrNoWords(theOrderField(orders, 'target', charId, p)?.value)).trim();
     if (act === 'Perform Rite') {
-      if (tgt === 'Wild Hunt') {
+      if (/^wild/i.test(tgt)) {
         const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, charId, p);
-        const wt = loc ? pod[String(loc.id)]?.wildHuntType : null;
+        // the wild province the order binds from, as the turn picks it (R-379)
+        const wt = loc ? theWildHuntSourceAnOrderBindsFrom(pod[String(loc.id)]?.wildHuntSources, tgt)?.type : null;
         if (wt) {
           const theRitesNumbers = theNumbersOfTheRow(theAlignmentOrdersByTheNameTheFormWrites()['Perform Rite']);
           const theBeasts = theRitesNumbers.theWildHuntsBeasts.value; // its row's
@@ -928,6 +962,8 @@ export function theColumnAHeroMarchesWithInAPhase(
           for (let bound = 0; bound < theBeasts; bound++)
             add({ type: wt, quality: theGrade, unitName: `${wt} (bound by the Wild Hunt)`, _projected: true });
         } else out.uncounted.push('the Wild Hunt');
+      } else if (tgt === 'Awakening' || tgt === 'Supplanting' || doesTheOrderNameTheRiteOfTheLey(tgt)) {
+        // the Rites of Awakening, Supplanting and the Ley (B-09j items 2, 3 and 9) change no company the hero leads
       } else {
         // Blood Offering — the sacrificed units are gone by the time the column marches: those the turn gives (its own
         // rule: with a side left empty, the first company it may take; R-133, plan P1-11e27).

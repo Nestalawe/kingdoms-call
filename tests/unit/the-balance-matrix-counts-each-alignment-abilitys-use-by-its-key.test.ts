@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 90 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 98 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 89 of the 90 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(90);
+  test('none is not countable yet and one is a stand-in: 97 of the 98 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(98);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -145,6 +145,16 @@ describe('the map', () => {
         "a side's host fights in its home of the wild: each realm it names",
         "a realm's garrison fights in its home of the wild: each realm it names but its actor",
       ],
+      'favour-of-the-old-gods': [
+        "the attacker's host fights with the favour of the old gods: its first target",
+        "a side's host fights with the favour of the old gods: each realm it names",
+        "a realm's garrison fights with the favour of the old gods: each realm it names but its actor",
+      ],
+      'ground-of-the-old-gods': [
+        "the attacker's host fights on the ground of the old gods: its first target",
+        "a side's host fights on the ground of the old gods: each realm it names",
+        "a realm's garrison fights on the ground of the old gods: each realm it names but its actor",
+      ],
       'the-beasts-are-yours': [
         "the attacker's host wins the beasts over: its first target",
         "a side's host wins the beasts over: each realm it names",
@@ -154,6 +164,9 @@ describe('the map', () => {
       'grave-goods': ['a realm takes its grave goods: its actor'],
       'healers-fees': ["a hero's healing earns a fee: its actor"],
       'green-healing': ['Green healing mends a hero in the wood: its actor'],
+      'the-rite-of-awakening': ['a hero wakes a ritual site: its actor'],
+      'the-rite-of-supplanting': ['a hero supplants a ritual site: its actor'],
+      'the-rite-of-the-ley': ['a hero steps along the ley: its actor'],
       lichdom: ['an Undead king rises at a barrow: its actor'],
       'the-soul-is-taken': ["a Divine hero's soul is taken by an Undead realm's hero: its actor"],
       desecrate: ['holy ground an Undead realm takes is desecrated for good: its actor'],
@@ -530,6 +543,37 @@ describe('each kind of rule', () => {
       'no alliance',
     ).toEqual({});
   });
+  test("the state (R-384): each grave of a hero who served the realm when he died, as the turn ends (its ancestors' watch)", () => {
+    const graves = { heroGraveyard: [{ player: 5 }, { player: 5 }, { player: 1 }, { player: null }] };
+    expect(theUsesOf('the-ancestors-watch', aTurn({ after: { ...WORLD, ...graves } }))).toEqual({ 5: 2 });
+    expect(theUsesOf('the-ancestors-watch', aTurn({})), 'no graves').toEqual({});
+  });
+  test('the state (R-385): each Explore by a hero of the realm whose trained Explorer the creed raises (1 to 4)', () => {
+    const anExplore = (heroName: string) => ({
+      kind: 'a hero explores a province and finds no new site' as const,
+      fact: {
+        kind: 'a hero explores a province and finds no new site' as const,
+        heroName,
+        provinceName: 'Cragmaw',
+        gain: 20,
+        explored: 40,
+      },
+      actor: 5,
+      targets: [],
+      charIds: null,
+    });
+    const before = {
+      ...WORLD,
+      characters: [
+        { id: 20, name: 'Odo', player: 5, alive: true, alignment: 'Pagan', skills: { explorer: 2 }, armies: [] },
+        { id: 21, name: 'Wenna', player: 5, alive: true, alignment: 'Pagan', skills: { explorer: 5 }, armies: [] },
+        { id: 22, name: 'Brannoc', player: 5, alive: true, alignment: 'Pagan', skills: {}, armies: [] },
+      ],
+    };
+    const lines = ['Odo', 'Odo', 'Wenna', 'Brannoc'].map(anExplore);
+    // Odo's two count; Wenna's Explorer 5 counts 5 either way; Brannoc has no trained level
+    expect(theUsesOf('pagan-alignment-skill', aTurn({ before, lines }))).toEqual({ 5: 2 });
+  });
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });
   });
@@ -883,7 +927,7 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   [
     'perform-rite',
     {
-      kind: 'the stones have already answered a rite this turn',
+      kind: 'the ritual site has already answered a rite this turn',
       heroName: 'Hrolf',
       siteName: 'the Old Stones',
       provinceName: 'Ashfen',
@@ -900,6 +944,64 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
   ],
   ['perform-rite', { kind: 'a hero cannot afford the Wild Hunt offerings', heroName: 'Hrolf', price: 30 }],
   ['perform-rite', { kind: 'a hero makes no Blood Offering', heroName: 'Hrolf' }],
+  [
+    'perform-rite',
+    {
+      kind: 'a hero cannot wake a ritual site his realm does not hold',
+      heroName: 'Wenna',
+      siteName: 'Blood Altar',
+      provinceName: 'Elder Howe',
+    },
+  ],
+  [
+    'perform-rite',
+    {
+      kind: 'the ritual site is already woken',
+      heroName: 'Wenna',
+      siteName: 'Blood Altar',
+      provinceName: 'Elder Howe',
+    },
+  ],
+  ['perform-rite', { kind: 'a hero cannot afford the Rite of Awakening', heroName: 'Wenna', price: 5 }],
+  ...(
+    [
+      'a hero cannot supplant a ritual site his realm does not hold',
+      'a hero cannot supplant a ritual site that is not woken',
+      'the ritual site is already sacred to his realm',
+      'a hero cannot supplant a ritual site sacred to an ally',
+    ] as const
+  ).map(
+    (kind) =>
+      [
+        'perform-rite',
+        { kind, heroName: 'Odo', siteName: 'Circle of the Old Gods', provinceName: 'the Grey Ring' },
+      ] as const,
+  ),
+  ['perform-rite', { kind: 'a hero cannot afford the Rite of Supplanting', heroName: 'Odo', price: 5 }],
+  [
+    'perform-rite',
+    {
+      kind: 'the ley reaches no usable ritual site there',
+      heroName: 'Odo',
+      siteName: 'Circle of the Old Gods',
+      provinceName: 'the Grey Ring',
+    },
+  ],
+  ...(
+    [
+      'the rites are not open to a realm with no woken ritual site',
+      'a hero cannot perform a rite at a ritual site not woken',
+      'a hero cannot perform a rite at a ritual site sacred to a realm not his ally',
+      'a hero cannot perform a rite in a province no realm holds',
+      'a company of a realm not his ally stands at the ritual site',
+    ] as const
+  ).map(
+    (kind) =>
+      [
+        'perform-rite',
+        { kind, heroName: 'Odo', siteName: 'Circle of the Old Gods', provinceName: 'the Grey Ring' },
+      ] as const,
+  ),
   ['swear-a-vow', { kind: 'a hero whose realm keeps no vows cannot swear one', heroName: 'Aldwyn' }],
   ['swear-a-vow', { kind: 'a Swear a Vow order names no vow', heroName: 'Aldwyn' }],
   ['swear-a-vow', { kind: 'a hero who has sworn a vow swears no other', heroName: 'Aldwyn', vow: 'mercy' }],

@@ -96,6 +96,7 @@ import type {
   AHeroCarriedOffTheField,
   ARestAsARealmsAlignmentWeighsIt,
   TheVictorsChoiceAfterABattle,
+  WhatABloodHarvestClaimsForEachFoe,
 } from './the-registry-of-content-effects.ts';
 
 /** An entry: the ability's effect at each stage it acts in. */
@@ -279,6 +280,12 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['druidic-alignment-skill'],
     },
   },
+  'pagan-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['pagan-alignment-skill'],
+    },
+  },
   // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
   'beast-friend': {},
   // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
@@ -287,6 +294,16 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'healers-fees': {},
   // Green healing (B-09i item 9, R-360): asked on plain values after the phases (theHpGreenHealingGivesAHero), at no stage
   'green-healing': {},
+  // the Rite of Awakening (B-09j item 2, R-366 to R-369): asked on plain values by Perform Rite, Early Winter, the report
+  // and the bots (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts), at no stage
+  'the-rite-of-awakening': {},
+  // the Rite of Supplanting (B-09j item 3, R-371): asked on plain values by Perform Rite and the bots, at no stage
+  'the-rite-of-supplanting': {},
+  // the Rite of the Ley (B-09j item 9, R-380, R-381): asked on plain values by Perform Rite, the report and the bots, at
+  // no stage
+  'the-rite-of-the-ley': {},
+  // the ancestors' watch (B-09j item 11): the realm's view asks it of the world (src/engine/sight/), at no stage
+  'the-ancestors-watch': {},
   // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
   // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage
@@ -321,6 +338,20 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
     strength: {
       "a realm's alignment strengthens a side's whole force":
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['the-beasts-are-yours'],
+    },
+  },
+  // Favour of the Old Gods (B-09j item 4, R-372, R-373): both battles, among each side's whole-force factors
+  'favour-of-the-old-gods': {
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['favour-of-the-old-gods'],
+    },
+  },
+  // Ground of the Old Gods (B-09j item 5, R-374): both battles, among each side's whole-force factors, in Favour's place
+  'ground-of-the-old-gods': {
+    strength: {
+      "a realm's alignment strengthens a side's whole force":
+        A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['ground-of-the-old-gods'],
     },
   },
   'the-neutral-mercenary-discount': {
@@ -431,6 +462,10 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'grow-the-wild': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['grow-the-wild'] },
   },
+  // Call the Mist (B-09j item 10): who may give it, as each order's; the mark is its resolver's, the mist the sight's
+  'call-the-mist': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-the-mist'] },
+  },
   // the vows' boons and bonds (B-09b), each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
@@ -525,6 +560,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'dominion-of-the-pits',
       'home-of-the-wild',
       'the-beasts-are-yours',
+      'favour-of-the-old-gods',
+      'ground-of-the-old-gods',
     ],
     "a realm's alignment strengthens its defence of its own ground": ['shield-of-the-realm'],
     "a realm's alignment strengthens its defence of its consecrated ground": ['holy-defence'],
@@ -565,6 +602,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'blight-the-land',
       'hidden-paths',
       'grow-the-wild',
+      'call-the-mist',
     ],
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
@@ -589,6 +627,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'divine-alignment-skill',
       'undead-alignment-skill',
       'druidic-alignment-skill',
+      'pagan-alignment-skill',
       'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
@@ -962,11 +1001,11 @@ export function theFactorARealmsAlignmentMultipliesARestsWholeHealBy(
 }
 
 /** The runner of "fate: a realm's alignment claims gold for each foe destroyed" (bloodHarvest, both battles' victories,
- *  before the discoveries add theirs): the gold of the first ability the victor's realm's alignment holds, or null when
- *  it holds none (no harvest then). */
-export function theGoldARealmsAlignmentClaimsForEachFoeDestroyed(
+ *  before the discoveries add theirs): the gold, and the chance a company of the victor's rises (B-09j, R-375), of the
+ *  first ability the victor's realm's alignment holds, or null when it holds none (no harvest then). */
+export function whatARealmsAlignmentClaimsForEachFoeDestroyed(
   theAlignment: string | null | undefined,
-): number | null {
+): WhatABloodHarvestClaimsForEachFoe | null {
   const theStage = "a realm's alignment claims gold for each foe destroyed";
   const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]);
   return (slug === undefined ? undefined : ENTRIES[slug].fate?.[theStage]?.()) ?? null;

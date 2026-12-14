@@ -18,7 +18,7 @@ import {
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
-  theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+  whatARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   whatARealmsAlignmentAddsToResearch,
 } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -177,6 +177,9 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     whereTheBotsReadIt:
       'beast command and the battle estimate, through effSkillOf; the recruit price, through its rule',
   },
+  // B-09j, R-385: the turn counts it in every hero's Explorer (effStat: the share an Explore maps, a march's); the bots
+  // read the level he trained (their scouts' choices)
+  'pagan-alignment-skill': THE_TURN_APPLIES_IT,
   'beast-friend': THE_TURN_APPLIES_IT,
   'the-wood-provides': {
     ...THE_TURN_APPLIES_IT,
@@ -185,6 +188,41 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // B-09i item 8: the bots' treasury forecasts don't count Healers' fees yet (as Grave Goods)
   'healers-fees': NOT_VALUED_YET,
   'green-healing': THE_TURN_APPLIES_IT,
+  // B-09j item 2: a computer Pagan hero wakes the ritual site of a province his realm holds when the treasury pays it
+  'the-rite-of-awakening': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held, unwoken ritual sites",
+  },
+  // B-09j item 3: a computer Pagan hero takes over a held site sacred to a realm not its ally when the treasury pays it
+  'the-rite-of-supplanting': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held sites another's gods hold",
+  },
+  // B-09j item 9: a computer Pagan hero at a usable site steps to one beside a realm at war with it, or home when a host
+  // of that realm stands near his capital
+  'the-rite-of-the-ley': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      'theLeyABotsHeroTakes (missions.ts; runBotMovement, movement.ts, asks it after botSignaturePre): the usable ritual sites its view shows',
+  },
+  // the realm's view shows it, and the bots read the view
+  'the-ancestors-watch': THE_TURN_APPLIES_IT,
+  'favour-of-the-old-gods': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
+    whereTheBotsWeighIt:
+      "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its realm's Favour as its " +
+      'view shows the ritual sites (B-09j, R-372)',
+  },
+  'ground-of-the-old-gods': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
+    whereTheBotsWeighIt:
+      'botFervourMult (intel.ts): a host or a garrison defending a province of its realm that its view shows holding a ' +
+      'ritual site (B-09j, R-374)',
+  },
   'the-neutral-mercenary-discount': NOT_VALUED_YET,
   'neutral-scholars': {
     how: "asked of the rule's runner, weighed by its kind",
@@ -199,7 +237,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'a-pagan-victors-blood-harvest': {
     how: "asked of the rule's runner, weighed by its kind",
-    theRunner: theGoldARealmsAlignmentClaimsForEachFoeDestroyed,
+    theRunner: whatARealmsAlignmentClaimsForEachFoeDestroyed,
     whereTheBotsWeighIt: "botTuning (intel.ts): the realm's overlay, a stronger lean against its rival",
   },
   terror: NOT_VALUED_YET,
@@ -283,6 +321,10 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'grow-the-wild': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero whose Druid counts enough grows the plains (forest) or desert (jungle) of his realm he stands in, when the treasury pays the price beyond the wages (theGrowingABotsHeroGives)`,
+  },
+  'call-the-mist': {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn, when a host of his realm stands where the mist would lie, next to a province of a realm at war with it (theMistABotsKingCalls)`,
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

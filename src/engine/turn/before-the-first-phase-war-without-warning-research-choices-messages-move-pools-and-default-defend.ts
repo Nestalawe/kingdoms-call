@@ -465,6 +465,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
     p._clairCharThisTurn = null;
     // Hidden Paths (B-09i, R-362) holds until this turn's orders: the king gives it again, or his host is seen
     delete p._hiddenPathsThisTurn;
+    // Call the Mist (B-09j, R-382) holds to the turn's end and its views: the king calls it again, or it lifts
+    delete p._mistThisTurn;
     p._spiedHeroSkills ??= {};
   }); // _clairCharThisTurn: 2026-09-12 Clairvoyance reveal (one per realm)
 

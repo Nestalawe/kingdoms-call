@@ -144,7 +144,8 @@ function theNameOfAHeroWhoJoins(h: { readonly name: string } | null | undefined)
 // border of a neutral realm, the sea and the coast, the march itself and what he sees on the way in, then whatever
 // holds the province: a neutral guard, an enemy hero, a garrison, nobody, or a friend. It takes the turn's context
 // first (src/engine/turn/context.ts) and the values processOrder worked out before it. The body keeps
-// processOrder's indent (plan P1-08's Decisions); a case-level break became a return.
+// processOrder's indent (plan P1-08's Decisions); a case-level break became a return. The Rite of the Ley (B-09j item 9,
+// R-381) hands it `theLeysEnd`: the step goes there, however far, and spends no move; everything else is a march's.
 export function resolveMoveOrder(
   turnContext: TurnContext,
   c: Character,
@@ -153,6 +154,7 @@ export function resolveMoveOrder(
   target: string,
   prov: AProvinceAsTheMarchReadsIt | undefined,
   player: Realm | undefined,
+  theLeysEnd?: AProvinceAsTheMarchReadsIt,
 ) {
   const { movePoints, seaMovePoints, seaCap, lightSeaMoves, lightLandMoves } = turnContext;
   const { G }: { readonly G: TheStateAsTheMarchReadsIt } = turnContext;
@@ -178,7 +180,7 @@ export function resolveMoveOrder(
   if (typeof refreshMovePool === 'function') refreshMovePool(turnContext, c);
   const mp = movePoints[c.id] ?? 0;
   const smpAvail = seaMovePoints[c.id] ?? 0;
-  if (mp <= 0 && smpAvail <= 0) {
+  if (!theLeysEnd && mp <= 0 && smpAvail <= 0) {
     emit(turnContext, {
       type: 'move',
       fact: { kind: 'a hero has no movement points left this turn', heroName: c.name },
@@ -194,7 +196,9 @@ export function resolveMoveOrder(
   const _discoveryLines: ALineOfWhatTheMarchSpots[] = [];
   let toProv: AProvinceAsTheMarchReadsIt | null | undefined = null;
   const named = whatAMarchsOrderNames(target);
-  if (named.by === 'compass') {
+  if (theLeysEnd) {
+    toProv = theLeysEnd; // the Rite of the Ley's end (R-380), however far
+  } else if (named.by === 'compass') {
     const dir = named.direction;
     toProv = neighborInDir(turnContext, prov, dir);
     if (!toProv) {
@@ -410,7 +414,9 @@ export function resolveMoveOrder(
   }
 
   // (the coastal-hop path, retired, was the first branch here)
-  if (enteringSea) {
+  if (theLeysEnd) {
+    // the Rite of the Ley (B-09j item 9, R-381): the step along the ley spends no move point, by land or sea
+  } else if (enteringSea) {
     // Check sea capability
     if (!canEnterTerrain(c, toProv.terrain, sc)) {
       // if the target is a LAND province that a Flood spell has turned to sea, that — not a

@@ -91,6 +91,7 @@ import {
   theTributeAHolderPays,
   theTributeOfFearARealmTakes,
 } from '../rules-on-plain-values/an-evil-realms-tribute-of-fear-from-the-provinces-under-its-terror.ts';
+import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { theGraveGoodsARealmTakes } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { TurnContext } from './context.ts';
@@ -453,6 +454,26 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         });
       });
+  });
+  // B-09j item 2 (R-369): the woken ritual sites sacred to a realm pay it, every turn with the taxes, wherever they are
+  // and whoever holds them
+  G.players.forEach((p) => {
+    if (p._eliminated) return;
+    const thePay = theGoldARealmsWokenRitualSitesPayIt(provincesOrNone(), p.id);
+    if (thePay.theGold <= 0) return;
+    p.gold = (p.gold || 0) + thePay.theGold;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a realm's woken ritual sites pay it",
+        realmName: p.name,
+        sites: thePay.theSites,
+        gold: thePay.theGold,
+      },
+      audience: { actor: p.id, realms: [p.id] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
   });
   emit(turnContext, {
     type: 'system',

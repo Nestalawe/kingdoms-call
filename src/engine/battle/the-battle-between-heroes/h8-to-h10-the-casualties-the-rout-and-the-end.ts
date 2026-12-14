@@ -425,7 +425,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       theDefenderAsTheGuardsReadHim?.player,
       theSetUp.theLastRites,
     );
-    bloodHarvest(turnContext, atk, defArmies.filter((a) => a._died).length, narrative);
+    bloodHarvest(
+      turnContext,
+      atk,
+      defArmies.filter((a) => a._died).length,
+      narrative,
+      atkArmies.filter((a) => !a._died && !a._disbanded),
+    );
     ironThroneRaise(
       turnContext,
       atk,
@@ -614,7 +620,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       theDefenderAsTheGuardsReadHim?.player,
       theSetUp.theLastRites,
     );
-    bloodHarvest(turnContext, def, atkArmies.filter((a) => a._died).length, narrative);
+    bloodHarvest(
+      turnContext,
+      def,
+      atkArmies.filter((a) => a._died).length,
+      narrative,
+      defArmies.filter((a) => !a._died && !a._disbanded),
+    );
     ironThroneRaise(
       turnContext,
       def,

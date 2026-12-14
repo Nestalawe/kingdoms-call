@@ -32,6 +32,7 @@ import {
   theVowsStillFreeAmong,
   theVowWhoseBondForbidsAHeroToLeadCompanies,
   theVowWhoseBondForbidsASkillToRise,
+  theWildHuntSourceAnOrderBindsFrom,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -123,6 +124,9 @@ interface ALairTheTargetFieldsList {
   readonly idx?: unknown;
   readonly name?: string | undefined;
   readonly ritualSite?: unknown;
+  /** A woken ritual site: the realm it is sacred to, and its name (R-370). */
+  readonly sacredTo?: number | null | undefined;
+  readonly sacredToRealmName?: string | null | undefined;
   readonly barrow?: unknown;
   readonly monster?: unknown;
   readonly monsterCat?: string | null | undefined;
@@ -156,6 +160,8 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly terrain?: string | null | undefined;
   readonly explored?: number | null | undefined;
   readonly owner?: number | null | undefined;
+  /** The realm holds it. */
+  readonly isOwned?: unknown;
   readonly canRecruit?: unknown;
   /** Blighted for good (B-09h, R-338): it raises no living company; none where it isn't. */
   readonly blighted?: unknown;
@@ -207,6 +213,11 @@ export interface TheReportAsTheTargetFieldsReadIt extends TheReportAsTheMapDraws
         readonly crusades?: readonly { readonly against: number; readonly since: number }[] | null | undefined;
         readonly theTurnsAWildHuntServesBeyondThisOne?: number | null | undefined;
         readonly itsGrandCathedralStands?: unknown;
+        /** A Pagan realm's: whether a woken ritual site its report knows is sacred to it (B-09j, R-377). */
+        readonly theRitesAreOpen?: boolean | undefined;
+        /** A Pagan realm's: the provinces whose ritual sites the Rite of the Ley reaches (B-09j, R-380). */
+        readonly theRitualSitesTheLeyReaches?:
+          readonly { readonly id: number; readonly name?: string | undefined }[] | null | undefined;
       })
     | null
     | undefined;
@@ -901,7 +912,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         ['Moderate', 'Moderate lairs'],
         ['Powerful', 'Powerful lairs'],
         ['Legendary', 'Legendary lairs'],
-        ['Ritual', 'Ritual sites (the old stones)'],
+        ['Ritual', 'Ritual sites'],
       ];
       const opts = TIERS.map(
         ([v, lbl]) =>
@@ -1056,6 +1067,18 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING walks the hidden paths" disabled>`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your host is hidden in forest and jungle until the next turn's orders." readonly>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">🌿 Until the next turn's orders, whenever your king's host stands in forest or jungle, no realm sees it from its border or by its watch-fires. A realm still sees it in a province it holds, beside its own hero, or by a spell. Free; once a turn.</div>`;
+    }
+
+    // ── PAGAN: CALL THE MIST (B-09j; R-382, R-383) ── every host and garrison at and beside the ritual sites sacred to the realm is
+    // hidden from realms not its allies, and their Defend doesn't ride out there, to the turn's end; free, once a turn
+    case 'Call the Mist': {
+      const theOrder = ALIGNMENT_ABILITIES['call-the-mist'];
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm calls the mist" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING calls the mist" disabled>`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="A mist lies over the ritual sites sacred to your realm's gods until the turn's end." readonly>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">\u{1F32B} From this order to the turn's end, a mist lies over each woken ritual site sacred to your realm's gods, whoever holds it, and the provinces beside it. Every hero, host and garrison there is hidden from realms that are not your allies, even from a hero or a Spy of theirs there and from the sight their allies share, though Clairvoyance still sees through and each still sees its own land; and their Defend does not ride out there. Free; once a turn.</div>`;
     }
 
     // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
@@ -1570,8 +1593,8 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${proclaiming ? `${String(thePrice)}g now, and its price again at each Early Winter while it lasts (each crusade paid apart). Your armies fight the realm's forces at ×${String(theFactor)} while it lasts and you are at war (against an Evil or Undead realm, only the better of this and Smite the Unholy counts). A province your hero takes from that realm is holy ground at once, free. It ends by itself at the next Early Winter once the war has ended in peace or alliance or the realm has fallen, and at an Early Winter your treasury can't pay it.` : 'The crusade ends at once, and is paid for no more.'} It is your king's order this phase, and he gives it once a turn.</div>`;
     }
     case 'Perform Rite': {
-      // PAGAN only — rites are performed at a DISCOVERED ritual site (Standing Stones and their
-      // kin) in the province the character will be standing in this phase.
+      // PAGAN only — rites are performed at a ritual site the realm knows, in the province the character
+      // will be standing in this phase.
       if (
         !aRealmOfThisCreedMayGiveTheAlignmentOrder(
           theAlignmentOrdersRow('Perform Rite'),
@@ -1583,14 +1606,24 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const pd = loc ? report.provinceOrderData?.[String(loc.id)] : null;
       const site = (pd?.features ?? []).find((f) => f.ritualSite);
       if (!site)
-        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No known ritual site in ${String(loc.name)} — Explore to find standing stones` : 'Province unknown'}" disabled>`;
-      // Wild Hunt needs wild creatures to bind: only offered where the province's recruitable pool
-      // still holds a primal unit (Creature or Monster country). The GM report names the exact type
-      // the engine will bind and its price (the cost of ONE beast, however many answer), so this
-      // form never has to re-derive it and drift from the engine.
-      const canHunt = !!pd?.wildHuntType;
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${loc ? `No known ritual site in ${String(loc.name)} — Explore to find one` : 'Province unknown'}" disabled>`;
+      // The Wild Hunt (B-09j, R-376 to R-379): offered while a woken ritual site is sacred to the realm (its report's),
+      // at a site woken and sacred to it or to an ally, once for each wild province it may bind from (the site's own,
+      // then those next to it). The report names the beast the engine will bind and its price (the cost of ONE beast,
+      // however many answer), so this form never re-derives it. The turn checks the rest (a realm holds the province,
+      // with no company there of a realm neither its own nor allied).
+      const isAnAlly = (k: number) =>
+        (report.diplomacy?.known ?? []).some((x) => x.index === k && x.relation === 'allied');
+      const isTheSiteUsable =
+        site.sacredTo != null && (site.sacredTo === report.playerIndex || isAnAlly(site.sacredTo));
+      // the Wild Hunt and the Rite of Blood: only while the realm's rites are open, at a site woken for it or an ally
+      const theRitesAreUsableHere = !!report.kingdom?.theRitesAreOpen && isTheSiteUsable;
+      const theHuntSources = theRitesAreUsableHere ? (pd?.wildHuntSources ?? []) : [];
+      const theSavedRite = inWords(itOrElse(target, ''));
+      const theHuntChosen = /^wild/i.test(theSavedRite)
+        ? theWildHuntSourceAnOrderBindsFrom(theHuntSources, theSavedRite)
+        : undefined;
       const theRitesRow = theAlignmentOrdersRow('Perform Rite'); // its row's: the beasts the Wild Hunt binds and their grade, the tiers a Blood Offering raises
-      const huntCost = pd?.wildHuntCost;
       // the turns its beasts serve beyond this one as the turn counts them (The Long Hunt's too: the report's), else
       // its row's (plan P1-11e26, R-132)
       const huntTurns =
@@ -1645,18 +1678,36 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
             </select></div>`,
           )
         : kcHtml`<div style="font-size:.72rem;color:var(--stone)">This character leads no army units to offer.</div>`;
+      // the Rite of Awakening (B-09j item 2, R-367, R-368): offered at a site not yet woken in a province the realm holds
+      const canWake = !!pd?.isOwned && site.sacredTo == null;
+      const theWakingPrice = ALIGNMENT_ABILITIES['the-rite-of-awakening'].theNumbers.thePrice.value; // its row's
+      // the Rite of Supplanting (B-09j item 3, R-371): offered at a site sacred to another realm, not an ally, in a
+      // province the realm holds
+      const theirs = site.sacredTo;
+      const canSupplant = !!pd?.isOwned && theirs != null && theirs !== report.playerIndex && !isAnAlly(theirs);
+      const theSupplantingPrice = ALIGNMENT_ABILITIES['the-rite-of-supplanting'].theNumbers.thePrice.value; // its row's
+      // the Rite of the Ley (B-09j item 9, R-380, R-381): free, from a usable site to each other usable site the report
+      // lists, whoever holds it; the turn turns his column back where a march would be
+      const theLeysEnds = theRitesAreUsableHere
+        ? (report.kingdom.theRitualSitesTheLeyReaches ?? []).filter((e) => e.id !== loc?.id)
+        : [];
+      if (!canSupplant && !canWake && !theRitesAreUsableHere)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="${report.kingdom?.theRitesAreOpen ? `The ${site.name ?? 'ritual site'} is not woken for your realm or an ally: no rite here` : 'Your rites open once a woken ritual site is sacred to your realm'}" disabled>`;
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="updateBloodOffering(${kcArg(String(c.id))},${kcArg(ph)})">
-        ${canHunt ? kcHtml`<option value="Wild Hunt" ${target === 'Wild Hunt' ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${pd.wildHuntType} (${huntCost}g — the price of one, no wages, serve until end of ${huntUntil})</option>` : ''}
-        <option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Blood Offering — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>
+        ${canSupplant ? kcHtml`<option value="Supplanting" ${target === 'Supplanting' ? 'selected' : ''}>\u{1F319} Rite of Supplanting — take the ritual site from ${site.sacredToRealmName ?? ''}'s gods, sacred to your realm from now on (${String(theSupplantingPrice)}g)</option>` : ''}
+        ${canWake ? kcHtml`<option value="Awakening" ${target === 'Awakening' ? 'selected' : ''}>\u{1F319} Rite of Awakening — wake the ritual site, sacred to your realm from now on (${String(theWakingPrice)}g)</option>` : ''}
+        ${theLeysEnds.map((e) => kcHtml`<option value="Ley:${String(e.id)}" ${target === `Ley:${String(e.id)}` ? 'selected' : ''}>\u{1F319} Rite of the Ley — step with your host to the ritual site in ${e.name ?? ''} (free; you march no further this turn)</option>`)}
+        ${theHuntSources.map((s) => kcHtml`<option value="Wild Hunt:${String(s.id)}" ${s === theHuntChosen ? 'selected' : ''}>\u{1F525} Rite of the Wild Hunt — bind ${theRowsNumber(theRitesRow, 'theWildHuntsBeasts')} ${String(theRowsNumber(theRitesRow, 'theWildHuntsGrade')).toUpperCase()} ${s.type} of ${s.name ?? ''} (${String(s.cost)}g — the price of one, no wages, serve until end of ${huntUntil})</option>`)}
+        ${theRitesAreUsableHere ? kcHtml`<option value="Blood Offering" ${target === 'Blood Offering' || !target ? 'selected' : ''}>\u{1FA78} Rite of Blood — sacrifice units to empower others (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} tiers each)</option>` : ''}
       </select>
       <input id="po-extra-${c.id}-${ph}" type="hidden" value="${itOrElse(extra, '')}">
-      <div id="bo-block-${c.id}-${ph}" style="margin-top:5px;border:1px solid var(--parchment-dark);border-radius:3px;padding:6px;background:#fdf5e0">
-        <div style="font-size:.7rem;font-weight:600;color:#7a4a00;margin-bottom:3px">Blood Offering — mark units to Sacrifice, and an equal number to Empower (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} quality tiers each, max Elite):</div>
+      <div id="bo-block-${c.id}-${ph}" style="${theRitesAreUsableHere ? '' : 'display:none;'}margin-top:5px;border:1px solid var(--parchment-dark);border-radius:3px;padding:6px;background:#fdf5e0">
+        <div style="font-size:.7rem;font-weight:600;color:#7a4a00;margin-bottom:3px">Rite of Blood — mark units to Sacrifice, and an equal number to Empower (+${theRowsNumber(theRitesRow, 'theBloodOfferingsGrades')} quality tiers each, max Elite):</div>
         ${_boRows}
         ${_boArmy.some((a, i) => _boLocked(i)) ? kcHtml`<div style="font-size:.68rem;color:var(--stone);margin-top:2px">Bound beasts, summoned or charmed companies and risen dead can be neither sacrificed nor empowered.</div>` : ''}
         <div id="bo-hint-${c.id}-${ph}" style="font-size:.7rem;color:${_boHint.colour};margin-top:3px">${_boHint.words}</div>
       </div>
-      <div style="font-size:.68rem;color:#7a4a00;margin-top:3px">At the ${site.name}. The old gods always take payment.</div>
+      <div style="font-size:.68rem;color:#7a4a00;margin-top:3px">At the ${site.name}${site.sacredToRealmName ? `, woken: sacred to ${site.sacredToRealmName}'s gods` : ''}. The old gods always take payment.</div>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Only one rite per province per turn — if anyone (your own characters included) performs a rite here earlier in the turn, this one fails.</div>`;
     }
     case 'Cast Spell': {

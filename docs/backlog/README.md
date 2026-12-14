@@ -91,7 +91,6 @@ alignment; then the alignments in the order that lets each build what the later 
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-09j | Pagan: Favour of the Old Gods, the Old Stones, the four rites, Blood Harvest, Call the Mist and the ancestors' watch; Pagan's old abilities go. After B-09i | Pagan players: power from the stones they find, hold and wake | The ground for the redesign | Large | ✓ | ⬜ | | Its mist and its ancestors change sight |
 | B-09k | Neutral, part 1: Condottieri, Open ranks, the mercenaries (hired best, drawn to the League, deserters turned mercenary), Markets, Embargo, the Broker kept and the alignment skill; Neutral's old abilities go. After B-09j | Neutral players: a realm whose gold hires the best soldiers and starves a rival | The ground for the redesign | Large | – | ⬜ | | |
 | B-09l | Neutral, part 2: the two Trade Pacts, Guilds and Ransom (a hero taken captive). With it, every alignment is built as the test games played them ([R-178](../rulings/R-178-the-new-alignment-abilities-are-built-as-the-test-games-played-them.md)). After B-09k | Neutral players, and every realm beside them: land bought without a battle, heroes held for ransom | The ground for the redesign | Large | – | ⬜ | | Last: its captives touch every realm's heroes |
 

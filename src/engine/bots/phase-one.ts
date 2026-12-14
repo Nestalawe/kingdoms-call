@@ -423,6 +423,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
                   defending: true,
                   viewerPi: pi,
                   theOwnerOfTheProvinceItDefends: theHolderHere,
+                  theProvinceItDefends: P.id,
                   theRealmItFights: pi,
                 },
               );
@@ -472,6 +473,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               defending: true,
               ownerPi: pi,
               theOwnerOfTheProvinceItDefends: pi,
+              theProvinceItDefends: P.id,
             })
           : 0;
         const ratio = (mineStr + gar) / worst.f;

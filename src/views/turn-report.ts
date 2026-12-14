@@ -3,13 +3,15 @@ import {
   KC_SKILLS as ABILITIES_P,
   KC_UNIT_CLASS,
   MONSTERS_P,
-  PRIMAL_ARMY_DEFS_P,
   SAGE_DISCOVERIES_P,
   THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH,
   TITLE_DEFS,
 } from '../content/kingdoms-call-data.ts';
 import { thePriceOfACrusadeForARealm } from '../engine/realms/the-price-of-a-crusade-for-a-realm.ts';
-import { THE_ALIGNMENT_ORDERS } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  ALIGNMENT_ABILITIES,
+  THE_ALIGNMENT_ORDERS,
+} from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
@@ -75,6 +77,13 @@ import {
   theDruidMasteryTierOf,
   theTrainedLevelAMasteryReads,
 } from '../engine/titles/perks.ts';
+import {
+  theFavourOfTheOldGods,
+  theGoldARealmsWokenRitualSitesPayIt,
+  theRitesAreOpenToARealm,
+  theRitualSitesTheLeyReaches,
+  theWildProvincesAWildHuntMayBindFrom,
+} from '../engine/rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theHealersFeeAHeroEarns } from '../engine/rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
 import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grades.ts';
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
@@ -152,7 +161,10 @@ import type {
   TerrorAsSeen,
   WandererAsSeen,
 } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
-import { doesARealmOfTheAlignmentReadThePart } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
+import {
+  doesARealmOfTheAlignmentReadThePart,
+  type ArmyAsSeen,
+} from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { theBarrowsARealmHolds } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** What the realm's lines of the turn show its report (playerEvents' result, src/views/every-realms-report-and-the-
@@ -263,6 +275,14 @@ function whatTheViewHandsWhereItSeesIt<Part>(part: Part | null | undefined, what
   if (part === undefined || part === null) throw new TypeError(`the view hands no ${what} where the realm sees it so`);
   return part;
 }
+/** The garrison the view hands where the realm sees it so: none where a Pagan realm's mist hides what stands there (B-09j,
+ *  R-382), as the mist hides the heroes there; else the view's, checked. */
+function theGarrisonTheViewHands(p: {
+  readonly seen: { readonly theMistHidesWhatStandsHere?: true };
+  readonly garrison?: readonly ArmyAsSeen[] | undefined;
+}): readonly ArmyAsSeen[] {
+  return p.seen.theMistHidesWhatStandsHere ? [] : whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison');
+}
 /** A lair's hoard learned by Hunting Rumours (the realm's record, by the lair's key). */
 type ALairRumour = NonNullable<Realm['_lairRumours']>[string];
 /** A feature a province holds that the realm knows (discovered, or a ritual site in its own land), as its report
@@ -273,6 +293,8 @@ interface AFeatureTheRealmKnows {
   cleared: FeatureAsKnown['cleared'];
   rumour: ALairRumour | null;
   ritualSite: boolean;
+  /** A woken ritual site: the realm it is sacred to (R-370); null: not woken. */
+  sacredToRealmName: string | null;
   barrow: boolean;
   monster: string;
   monsterCat: unknown;
@@ -1275,7 +1297,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               : 0)
           );
         }, 0);
+  // B-09j item 2, the collector's mirror (R-369): next turn's gold from the woken ritual sites sacred to the realm, as its
+  // view knows them, wherever they are
+  const ritualSitesG = player._eliminated
+    ? 0
+    : theGoldARealmsWokenRitualSitesPayIt(
+        view.provinces.map((pv) => ({ features: pv.features })),
+        playerIndex,
+      ).theGold;
   const taxIncome =
+    ritualSitesG +
     healersFeesG +
     giftsOfFriendshipG +
     tributeOfFearG +
@@ -1429,6 +1460,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       tributeOfFearG,
       graveGoodsG,
       healersFeesG,
+      ritualSitesG,
       taxBonus,
       perProvBonus,
       taxBonusCapG: _taxCapR,
@@ -1459,6 +1491,26 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       color: player.color,
       // R-124: while its Grand Cathedral stands (as the turn counts it), the order form counts Bless Province as free
       ...(view.books.wonderBlesses.Divine ? { itsGrandCathedralStands: true } : {}),
+      // Favour of the Old Gods (B-09j, R-372): a Pagan realm's, from the ritual sites its view shows it found in its own
+      // land
+      ...(player.alignment === ALIGNMENT_ABILITIES['favour-of-the-old-gods'].alignment
+        ? {
+            theFavourOfTheOldGods: theFavourOfTheOldGods(
+              view.provinces.map((pv) => ({ owner: pv.seen.owned ? playerIndex : null, features: pv.features })),
+              playerIndex,
+              (f) => f.discovered,
+            ),
+            // R-377: the rites of a woken site are open while one known to it is sacred to it
+            theRitesAreOpen: theRitesAreOpenToARealm(view.provinces, playerIndex),
+            // R-380: the provinces whose ritual sites the Rite of the Ley reaches, as its view shows them
+            theRitualSitesTheLeyReaches: theRitualSitesTheLeyReaches(
+              view.provinces,
+              playerIndex,
+              (other) => view.realms[other]?.relation === THE_STATES_TWO_REALMS_STAND_IN.allied,
+              null,
+            ).map((id) => ({ id, name: view.provinces[id]?.name ?? '' })),
+          }
+        : {}),
       // the realm's own facts the order form's creed notes and ledger read (plan P1-11e24), each as the turn counts it:
       // its home province (its founding capital, held or lost: Consecrate's holy ground grows beside it while held),
       // the turns a Wild Hunt's beasts serve beyond the turn they are bound, whether its Druidic Wonder halves its
@@ -1854,7 +1906,7 @@ function ownedProvincesOf(view: PlayerView) {
       armyTypes: p.armyTypes,
       // Unled (garrisoned) armies the player keeps in this province — recruited directly to the
       // garrison, or left behind here by one of their characters.
-      garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+      garrisonArmies: theGarrisonTheViewHands(p).map((a) => ({
         type: a.type,
         quality: a.quality,
         unitName: a.unitName ?? '',
@@ -1957,6 +2009,7 @@ function knownFeaturesOf(view: PlayerView) {
           cleared: f.cleared,
           rumour: !f.cleared ? (_rum[lairRumourKey(p.id, _fi)] ?? null) : null, // hoard learned by Hunting Rumours
           ritualSite: !!f.ritualSite,
+          sacredToRealmName: f.sacredToRealmName ?? null, // a woken ritual site: the realm it is sacred to (R-370)
           barrow: !!f.barrow,
           monster: f.ritualSite || f.barrow ? '' : (f.monsterName ?? '') || 'unknown guardian',
           monsterCat: f.ritualSite || f.barrow ? '' : f.monsterCat,
@@ -2015,7 +2068,7 @@ function worldMetaOf(view: PlayerView) {
       const theGarrisonItsAllySees = () =>
         p.seen.itsAllySeesTheGarrison
           ? {
-              garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+              garrisonArmies: theGarrisonTheViewHands(p).map((a) => ({
                 type: a.type,
                 quality: a.quality,
                 unitName: a.unitName ?? '',
@@ -2094,6 +2147,8 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370)
+              ...(f.sacredToRealmName != null ? { sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
@@ -2137,6 +2192,8 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370)
+              ...(f.sacredToRealmName != null ? { sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
@@ -2151,7 +2208,7 @@ function worldMetaOf(view: PlayerView) {
           ownArmyHere: _ownArmyHere,
           // a character standing here sees the standing garrison, whoever owns it — the map pop-up
           // reports how many units are garrisoned (type and quality only).
-          garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+          garrisonArmies: theGarrisonTheViewHands(p).map((a) => ({
             type: a.type,
             quality: a.quality,
             unitName: a.unitName ?? '',
@@ -2188,6 +2245,8 @@ function worldMetaOf(view: PlayerView) {
               name: f.name,
               cleared: !!f.cleared,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370)
+              ...(f.sacredToRealmName != null ? { sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               power: f.monsterPower ?? '',
             })),
@@ -2341,7 +2400,6 @@ function availableHeroesByProvOf(view: PlayerView) {
 // provinceOrderData: per-province data needed for order dropdowns
 function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType<typeof availableHeroesByProvOf>) {
   const provinceOrderData: Record<number, unknown> = {};
-  const primalByAnyType: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P; // (read by any unit's type)
   // also expose provinces ADJACENT to owned/visited ones — the map already shows these neighbours
   // and their recruitable units, so a player may queue a conditional recruit that only fires if
   // they capture the province this turn. canRecruit stays false until owned.
@@ -2367,14 +2425,23 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         // exploredBy[playerIndex], never the legacy shared p.explored (that holds whichever player
         // explored the province most recently, so it leaks/misreports across realms).
         explored: Number(p.explored) || 0,
-        // Rite of the Wild Hunt: resolve the type the ENGINE will bind (first primal type in the
-        // province's pool) and its price — the cost of ONE beast — so the player's order form
-        // displays exactly what will be charged instead of re-deriving it and drifting.
-        wildHuntType: (p.armyTypes ?? []).find((t) => primalByAnyType[t]) ?? null,
-        wildHuntCost: (() => {
-          const t = (p.armyTypes ?? []).find((x) => primalByAnyType[x]);
-          return t ? wildHuntPrice(t) : null;
-        })(),
+        // Rite of the Wild Hunt (B-09j, R-379): the wild provinces a hunt at a ritual site here may bind from (its own,
+        // then those next to it, as the engine's rule lists them), each with the beast the ENGINE will bind and its
+        // price (the cost of ONE beast), so the order form shows exactly what will be charged. Only where a ritual site
+        // stands.
+        ...(p.features.some((f) => f.ritualSite)
+          ? {
+              wildHuntSources: theWildProvincesAWildHuntMayBindFrom(
+                p,
+                p.neighbours.map((id) => view.provinces[id]),
+              ).map((s) => ({
+                id: s.id,
+                name: view.provinces[s.id]?.name ?? '',
+                type: s.theBeast,
+                cost: wildHuntPrice(s.theBeast),
+              })),
+            }
+          : {}),
         // blighted land raises no living company, for anyone (B-09h, R-338): its mercenaries are hired as anywhere
         canRecruit: isOwned && !p.blighted,
         ...(p.blighted ? { blighted: true } : {}),
@@ -2399,6 +2466,8 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
               name: f.name,
               idx: f.index,
               ritualSite: !!f.ritualSite,
+              // a woken ritual site: the realm it is sacred to (R-370), which the rites' choices read
+              ...(f.sacredTo != null ? { sacredTo: f.sacredTo, sacredToRealmName: f.sacredToRealmName } : {}),
               barrow: !!f.barrow,
               monsterPower: (f.monsterPower ?? '') || (f.tier ?? ''),
               monster: f.monsterName ?? '',
@@ -2411,7 +2480,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         // surface recruitable unit TYPES for a conditional recruit.
         garrisonArmies:
           isOwned || isVisited
-            ? whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+            ? theGarrisonTheViewHands(p).map((a) => ({
                 type: a.type,
                 quality: a.quality,
                 unitName: a.unitName ?? '',

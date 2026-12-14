@@ -77,6 +77,8 @@ interface AProvincesFeature {
   readonly monsterCat?: string | undefined;
   readonly cleared?: unknown;
   readonly ritualSite?: unknown;
+  /** A woken ritual site: the realm it is sacred to (R-370). */
+  readonly sacredToRealmName?: string | null | undefined;
   readonly barrow?: unknown;
 }
 /** A Grand Design standing in a province. */

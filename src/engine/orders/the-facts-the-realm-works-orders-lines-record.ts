@@ -142,6 +142,10 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only a Druidic crown walks the hidden paths'; heroName: string }
   | { kind: 'only the king walks the hidden paths'; heroName: string }
   | { kind: 'the king takes the hidden paths'; heroName: string }
+  // Call the Mist (B-09j item 10, R-382): its refusals, then the order
+  | { kind: 'only a Pagan crown calls the mist'; heroName: string }
+  | { kind: 'only the king calls the mist'; heroName: string }
+  | { kind: 'the king calls the mist'; heroName: string }
   // Grow the Wild (B-09i item 11, R-363, R-364): its refusals, then the ground grown
   | { kind: 'only a Druidic realm grows the wild'; heroName: string }
   | { kind: 'the wild grows forest or jungle'; heroName: string }
@@ -321,6 +325,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'only a Druidic crown walks the hidden paths': "its event's",
   'only the king walks the hidden paths': "its event's",
   'the king takes the hidden paths': "its event's",
+  'only a Pagan crown calls the mist': "its event's",
+  'only the king calls the mist': "its event's",
+  'the king calls the mist': "its event's",
   'only a Druidic realm grows the wild': "its event's",
   'the wild grows forest or jungle': "its event's",
   'only land of the realm grows wild': "its event's",

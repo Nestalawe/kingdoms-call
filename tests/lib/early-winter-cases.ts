@@ -916,6 +916,38 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
+    name: 'Woken ritual sites (B-09j, R-369): each woken site sacred to a Pagan realm pays it 3g, wherever it is and whoever holds it; an unwoken one nothing',
+    stage(b) {
+      const [elderHowe, cragmaw] = [ring1(b, 0), ring1(b, 1)];
+      holdsOnly(b, 0, [b.X, 0], [cragmaw, 0]);
+      b.own(elderHowe, 1);
+      gold(b, 0, 40);
+      realm(b, 0)['alignment'] = 'Pagan';
+      const site = (sacredTo?: number) => ({
+        name: 'Circle of the Old Gods',
+        ritualSite: true,
+        monster: null,
+        discovered: true,
+        discoveredBy: [0],
+        cleared: false,
+        treasure: 0,
+        ...(sacredTo === undefined ? {} : { sacredTo }),
+      });
+      // the Grey Ring (the middle, Hollowmere's) and Elder Howe (Brackmoor's) woken for Hollowmere; Cragmaw unwoken
+      b.X['features'] = [site(0)];
+      elderHowe['features'] = [site(0)];
+      cragmaw['features'] = [site()];
+      return { orders: [], there: b.X, places: [elderHowe, cragmaw] };
+    },
+    check(o) {
+      const n = realmOf(o).name;
+      return {
+        got: { pay: accounts(o).filter((l) => l.includes('woken ritual site')), gold: goldOf(o) },
+        want: { pay: [`🌙 2 woken ritual sites sacred to ${n}'s gods pay 6g.`], gold: 46 },
+      };
+    },
+  },
+  {
     name: "The Wood Provides (B-09i, R-358): a Druidic host's Creatures in forest pay half; its Monsters, its host on plains and its garrison pay in full",
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);

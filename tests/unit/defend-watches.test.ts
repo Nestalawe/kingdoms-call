@@ -18,6 +18,8 @@
 //   each of the three answers; one of another creed, the ally of a Good realm, or one at peace with the foe stays.
 //   One who rides out to a host standing in the ally's province and wins leaves it the ally's, and the ally reads the
 //   battle (the dice pinned).
+// - Call the Mist bars a rival's Defend (B-09j, R-382), staged: a general stays out of his realm's province beside a
+//   ritual site sacred to a Pagan realm whose king called the mist, at each of the three answers; an ally's rides out.
 // Staged: the ride-out to a host already standing in the watch (runDefendMaterializedReactions), the lone hero's ambush
 // (runDefendAmbush, the first die pinned), and what a general is told when his ride-out met no battle
 // (reconcileDefendRideOuts).
@@ -759,6 +761,61 @@ describe("Good's Defend answers the ally's land (B-09c2, R-277)", () => {
       theAllyOfAGoodRealm: [false, false, false],
       atPeace: [false, false, false],
     });
+  });
+});
+
+// Call the Mist (B-09j item 10, R-382): while a Pagan king's mist holds, no host on Defend of a realm but his and its
+// allies rides out into a province it covers (a woken ritual site sacred to his realm, and the provinces beside it),
+// at any of the watch's three answers; his own realm's and its allies' hosts ride out as before.
+describe('Call the Mist bars a rival’s Defend from the provinces it covers (B-09j, R-382)', () => {
+  /** Realm 0 on watch at the middle, of the relation to realm 2 given; A, next door, is realm 0's, beside B (two from
+   *  the middle), which holds the Grey Ring, a ritual site sacred to realm 2 (Pagan); realm 1 is at war with both, and
+   *  realm 2's king has called the mist unless `noMist`. */
+  const theMist = (o: { toThePagan?: string; noMist?: boolean } = {}) => {
+    const b = board();
+    b.G.players.forEach((pl, i) => {
+      (pl as { alignment?: string }).alignment = i === 2 ? 'Pagan' : 'Neutral';
+      if (i === 2 && !o.noMist) (pl as { _mistThisTurn?: boolean })._mistThisTurn = true;
+    });
+    b.G.relations = { '0-1': 'enemy', '0-2': o.toThePagan ?? 'peace', '1-2': 'enemy' };
+    const A = must(b.ring1[0], 'A');
+    b.own(A, 0);
+    const B = must(
+      b.nbrs(A).find((q) => q !== b.X && !b.ring1.includes(q)),
+      'a province beside A, two from the middle',
+    );
+    B['features'] = [{ name: 'the Grey Ring', ritualSite: true, sacredTo: 2, discovered: true, cleared: false }];
+    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land: 2 });
+    return { b, A, B, d };
+  };
+  const whatHeDoes = (
+    answer: 'a column marching in' | 'a host raised there' | 'a host standing there',
+    o: { toThePagan?: string; noMist?: boolean } = {},
+  ) => {
+    const { b, A, B, d } = theMist(o);
+    if (answer === 'a column marching in') {
+      const e = hero(b, { player: 1, at: B, troops: 1 });
+      move(b, e, A);
+      runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+    } else if (answer === 'a host raised there') {
+      const raiser = hero(b, { player: 1, at: A, troops: 2 });
+      defendAnswerUnitGain(b.tc, raiser, A, PH);
+    } else {
+      hero(b, { player: 1, at: A, troops: 1 });
+      runDefendMaterializedReactions(b.tc, PH);
+    }
+    return d.location === A.id;
+  };
+  const ANSWERS = ['a column marching in', 'a host raised there', 'a host standing there'] as const;
+
+  test('without the mist he rides out to his realm’s province beside the Grey Ring; in it, he stays', () => {
+    expect({
+      noMist: ANSWERS.map((a) => whatHeDoes(a, { noMist: true })),
+      inTheMist: ANSWERS.map((a) => whatHeDoes(a)),
+    }).toEqual({ noMist: [true, true, true], inTheMist: [false, false, false] });
+  });
+  test('a host of the Pagan realm’s ally rides out into the mist as before', () => {
+    expect(ANSWERS.map((a) => whatHeDoes(a, { toThePagan: 'allied' }))).toEqual([true, true, true]);
   });
 });
 

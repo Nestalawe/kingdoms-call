@@ -5,6 +5,7 @@ import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
+import { theMistKeepsADefendOut } from '../sight/the-mist-a-pagan-king-calls-over-the-ritual-sites-sacred-to-his-realm.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
 import {
   emit,
@@ -306,6 +307,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
       if (!P || ![...t.players].every((pl) => doesAHostOnDefendRideOutToTheLandOf(turnContext, c.player, P.owner, pl)))
         return false;
       if (t.players.has(c.player)) return false; // not our own troops moving about
+      if (theMistKeepsADefendOut(turnContext.G, c.player, P.id)) return false; // a rival's mist covers it (R-382)
       if (!inDefendZone(turnContext, c, P, reach)) return false;
       // AK: a fleet can't march inland; ships never cross land (item 14); a ride beyond next door (R-264) only on a way
       // no enemy host bars, and with the points for each province of it
@@ -514,6 +516,7 @@ export function defendAnswerUnitGain(
     if (!doesAHostOnDefendRideOutToTheLandOf(turnContext, d.player, theOwner, raiser.player)) return;
     if ((asItsGuardReadsIt(d.armies) ?? []).length === 0) return; // only generals ride out
     if (d.location === prov.id || asItsGuardReadsIt(d.location) == null) return; // already here — he is a defender anyway
+    if (theMistKeepsADefendOut(G, d.player, prov.id)) return; // a rival's mist covers it (R-382)
     if (d._defendReactedPhase === ph) return; // one reaction per phase
     if (d._mercyFledTurn === G.turn) return;
     const here = G.world.provinces[d.location];
@@ -632,6 +635,7 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
         P.owner !== c.player &&
         foes.every((e) => doesAHostOnDefendRideOutToTheLandOf(turnContext, c.player, P.owner, e.player));
       if (P.id !== c.location && P.owner !== c.player && !_justTaken && !anAllysLandHeAnswers) continue;
+      if (P.id !== c.location && theMistKeepsADefendOut(turnContext.G, c.player, P.id)) continue; // a rival's mist (R-382)
       if (!foes.length) continue;
       if (P.id !== c.location && !canStepBetween(c, here, P, sc)) continue; // a fleet can't march inland; ships never cross land (item 14)
       const str = foes.reduce((s, e) => s + armyTotalStr(turnContext, e, P), 0);

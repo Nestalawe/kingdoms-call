@@ -176,7 +176,7 @@ describe("the check's list", () => {
     // Holy defence, which the bots seldom show (B-09d item 8); and its heroes' Hounds of God and Holy wrath, and its Last Rites (B-09e); and an Evil realm's
     // zeal, which R-262 left to a zeal discovery alone (B-09f); and an Evil king's Night Attack, which the bots never give
     // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h); and a
-    // Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351, B-09i); and Lichdom (R-342), which needs
+    // Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351, B-09i), and a Pagan realm's (B-09j); and Lichdom (R-342), which needs
     // an Undead king slain while his realm holds a barrow, and B-09i's games show in none
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -190,9 +190,18 @@ describe("the check's list", () => {
         key: 'zeal-of-a-druidic-realm',
         scenario: 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods',
       },
+      {
+        key: 'zeal-of-a-pagan-realm',
+        scenario: 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods',
+      },
       { key: 'zeal-of-an-evil-realm', scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts' },
       { key: 'lichdom', scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds' },
       { key: 'the-standing-dead', scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds' },
+      { key: 'the-rite-of-supplanting', scenario: 'a-pagan-realm-supplants-another-pagan-realms-ritual-site' },
+      {
+        key: 'the-rite-of-the-ley',
+        scenario: 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm',
+      },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
         scenario: 'an-undead-king-fights-a-duel-before-a-battle',
