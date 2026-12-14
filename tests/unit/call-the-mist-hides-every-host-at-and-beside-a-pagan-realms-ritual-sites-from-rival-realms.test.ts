@@ -318,7 +318,8 @@ describe('the sight: every host at and beside the realm’s ritual sites is hidd
     const garrisonThere = () => {
       const rep: unknown = buildTurnReport(playerView(G as never, 0));
       const provinces =
-        (rep as { worldMeta?: { provinces?: { id: number; garrisonArmies?: unknown[] }[] } }).worldMeta?.provinces ?? [];
+        (rep as { worldMeta?: { provinces?: { id: number; garrisonArmies?: unknown[] }[] } }).worldMeta?.provinces ??
+        [];
       return provinces.find((p) => p.id === fernholm.id)?.garrisonArmies?.length ?? 'no province';
     };
     expect(garrisonThere()).toBe(0);
