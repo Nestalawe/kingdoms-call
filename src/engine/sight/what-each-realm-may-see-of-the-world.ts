@@ -312,6 +312,9 @@ export interface HowSeen {
    *  a realm both are at war with and have met (a province the ally visited, or where a hero of its own stands or it
    *  spied this turn). */
   itsAllySeesTheGarrison?: boolean;
+  /** A Pagan realm's mist hides what stands here from it (B-09j, R-382): its garrison and the heroes and hosts of other
+   *  realms. Set only where it does: the view then hands no garrison, and the report shows none. */
+  theMistHidesWhatStandsHere?: true;
   /** The hero it watches by Clairvoyance ends the turn here. */
   watchedHeroThere: boolean;
   /** A province event it reads happened here. */
@@ -906,6 +909,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const itsAllySeesTheGarrison = theGarrisonsItsAlliesSee.has(p.id);
     const watchedHeroThere = clairChar?.location === p.id;
     const spiedHereByItsLines = spiedByItsLines.has(p.id);
+    const theMistHere: Pick<HowSeen, 'theMistHidesWhatStandsHere'> = theMistHidesWhatStandsThereFrom(state, realm, p.id)
+      ? { theMistHidesWhatStandsHere: true }
+      : {};
     const seen: HowSeen = {
       owned,
       visited,
@@ -917,6 +923,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       nextToOwned,
       ...(itReadsTheWatchFires ? { withinTheWatchFires: withinItsWatchFires } : {}),
       ...(sharesAnAllysSight ? { withinItsAlliesSight, itsAllySeesTheGarrison } : {}),
+      ...theMistHere,
       watchedHeroThere,
       aProvinceEventItReadsHappenedHere: provincesOfItsProvinceEvents.has(p.id),
       witnessedABattle:

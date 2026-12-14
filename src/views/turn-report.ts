@@ -161,7 +161,10 @@ import type {
   TerrorAsSeen,
   WandererAsSeen,
 } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
-import { doesARealmOfTheAlignmentReadThePart } from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
+import {
+  doesARealmOfTheAlignmentReadThePart,
+  type ArmyAsSeen,
+} from '../engine/sight/what-each-realm-may-see-of-the-world.ts';
 import { theBarrowsARealmHolds } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 /** What the realm's lines of the turn show its report (playerEvents' result, src/views/every-realms-report-and-the-
@@ -271,6 +274,14 @@ function theTypeEveryBandHolds(type: string | null | undefined): string {
 function whatTheViewHandsWhereItSeesIt<Part>(part: Part | null | undefined, what: string): Part {
   if (part === undefined || part === null) throw new TypeError(`the view hands no ${what} where the realm sees it so`);
   return part;
+}
+/** The garrison the view hands where the realm sees it so: none where a Pagan realm's mist hides what stands there (B-09j,
+ *  R-382), as the mist hides the heroes there; else the view's, checked. */
+function theGarrisonTheViewHands(p: {
+  readonly seen: { readonly theMistHidesWhatStandsHere?: true };
+  readonly garrison?: readonly ArmyAsSeen[] | undefined;
+}): readonly ArmyAsSeen[] {
+  return p.seen.theMistHidesWhatStandsHere ? [] : whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison');
 }
 /** A lair's hoard learned by Hunting Rumours (the realm's record, by the lair's key). */
 type ALairRumour = NonNullable<Realm['_lairRumours']>[string];
@@ -1895,7 +1906,7 @@ function ownedProvincesOf(view: PlayerView) {
       armyTypes: p.armyTypes,
       // Unled (garrisoned) armies the player keeps in this province — recruited directly to the
       // garrison, or left behind here by one of their characters.
-      garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+      garrisonArmies: theGarrisonTheViewHands(p).map((a) => ({
         type: a.type,
         quality: a.quality,
         unitName: a.unitName ?? '',
@@ -2057,7 +2068,7 @@ function worldMetaOf(view: PlayerView) {
       const theGarrisonItsAllySees = () =>
         p.seen.itsAllySeesTheGarrison
           ? {
-              garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+              garrisonArmies: theGarrisonTheViewHands(p).map((a) => ({
                 type: a.type,
                 quality: a.quality,
                 unitName: a.unitName ?? '',
@@ -2197,7 +2208,7 @@ function worldMetaOf(view: PlayerView) {
           ownArmyHere: _ownArmyHere,
           // a character standing here sees the standing garrison, whoever owns it — the map pop-up
           // reports how many units are garrisoned (type and quality only).
-          garrisonArmies: whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+          garrisonArmies: theGarrisonTheViewHands(p).map((a) => ({
             type: a.type,
             quality: a.quality,
             unitName: a.unitName ?? '',
@@ -2469,7 +2480,7 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         // surface recruitable unit TYPES for a conditional recruit.
         garrisonArmies:
           isOwned || isVisited
-            ? whatTheViewHandsWhereItSeesIt(p.garrison, 'garrison').map((a) => ({
+            ? theGarrisonTheViewHands(p).map((a) => ({
                 type: a.type,
                 quality: a.quality,
                 unitName: a.unitName ?? '',

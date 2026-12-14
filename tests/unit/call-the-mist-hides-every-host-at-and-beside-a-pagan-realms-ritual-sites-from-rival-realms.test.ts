@@ -306,6 +306,23 @@ describe('the sight: every host at and beside the realm’s ritual sites is hidd
     brackmoor['_spiedProvincesThisTurn'] = [fernholm.id];
     expect([without, inTheMist, theGarrisonBrackmoorSees(fernholm)]).toEqual([2, 0, 0]);
   });
+  test('Sir Holt in Fernholm beside Hollowmere’s garrison of 2, in the mist: Brackmoor’s turn report shows no garrison there, and is made', async () => {
+    const { G, holt, fernholm, moveTo, callTheMist } = await stage();
+    const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+    const { buildTurnReport } = await import('../../src/views/turn-report.ts');
+    fernholm.owner = 1;
+    G.players[1]?.provinces?.push(fernholm.id);
+    fernholm['garrisonArmies'] = Array.from({ length: 2 }, () => ({ type: 'Shieldwall Levies', quality: 'Average' }));
+    moveTo(holt, fernholm);
+    callTheMist();
+    const garrisonThere = () => {
+      const rep: unknown = buildTurnReport(playerView(G as never, 0));
+      const provinces =
+        (rep as { worldMeta?: { provinces?: { id: number; garrisonArmies?: unknown[] }[] } }).worldMeta?.provinces ?? [];
+      return provinces.find((p) => p.id === fernholm.id)?.garrisonArmies?.length ?? 'no province';
+    };
+    expect(garrisonThere()).toBe(0);
+  });
   test('Brackmoor the ally of Hollowmere: it sees him in the mist as usual', async () => {
     const { G, odo, theRing, moveTo, brackmoorSees, callTheMist } = await stage();
     G.relations = { ...G.relations, '0-1': 'allied' };
