@@ -1116,6 +1116,14 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // The bands come to the League (B-09k item 7, R-390): at the turn's end a land mercenary band that does not retire
+  // steps one province along the shortest way over land toward the nearest held capital of a Neutral realm, and waits
+  // there to be hired, by anyone; with none it can reach, it wanders as before (the random step)
+  'the-bands-come-to-the-league': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {},
+  },
   // Condottieri (B-09k item 6, R-393): a company a Neutral realm hires from a mercenary band carries the League's mark
   // for the rest of the game, and fights at a factor, more against a side with a Creature or Monster company in it (a
   // neutral guard's beasts too), multiplied with the battle's other factors (R-258), led or in a garrison. The mark

@@ -2557,6 +2557,9 @@ export interface TheStagesOfEachHookPoint {
     /** How an ability of a realm's alignment raises its fallen on holy ground (the turn's start, 7d; the death and the
      *  succession ask whether it does: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment raises its fallen on holy ground": () => TheReturnARealmsAlignmentGivesItsFallen;
+    /** Whether an ability of a realm's alignment draws the mercenary bands to its held capital (the turn's start, 7f:
+     *  the bands' move; B-09k item 7, the bands come to the League); the runner asks whether any does. */
+    readonly "a realm's alignment draws the mercenary bands to its capital": () => boolean;
   };
   readonly turnEnd: {
     /** The unit a province raises into its garrison, or nothing (Early Winter, after the wages: plan P1-19's second

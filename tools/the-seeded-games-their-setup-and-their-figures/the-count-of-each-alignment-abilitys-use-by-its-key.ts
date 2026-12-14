@@ -728,6 +728,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },
+  // B-09k item 7: each band that steps toward, or waits in, a capital of the League: the realm whose capital draws it
+  'the-bands-come-to-the-league': {
+    by: "a line's kind",
+    lines: [{ kind: 'a mercenary band makes for a capital of the League', realm: 'its actor' }],
+  },
   // B-09k item 6: each battle side's line naming its companies the League hired, each realm the battle names
   condottieri: {
     by: "a line's kind",

@@ -38,6 +38,7 @@ import {
 import {
   A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY,
   A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES,
+  A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL,
   A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS,
   A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
@@ -373,6 +374,13 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY['the-league-hires-best'],
     },
   },
+  // The bands come to the League (B-09k item 7, R-390): the mercenaries' move at the turn's end (7f)
+  'the-bands-come-to-the-league': {
+    turnStart: {
+      "a realm's alignment draws the mercenary bands to its capital":
+        A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL['the-bands-come-to-the-league'],
+    },
+  },
   // Condottieri (B-09k item 6, R-393): the hire marks the band; both battles read the mark alone, with its numbers from
   // its row in src/engine/rules-on-plain-values/ (no stage: whatever realm leads the company later)
   condottieri: {
@@ -600,6 +608,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
+    "a realm's alignment draws the mercenary bands to its capital": ['the-bands-come-to-the-league'],
   },
   movementCost: {
     "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
@@ -946,6 +955,15 @@ export function theShareOfAMercenaryBandsPriceARealmsAlignmentPays(theAlignment:
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
     (theShare, slug) => theShare * (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 1),
     1,
+  );
+}
+
+/** The runner of "turnStart: a realm's alignment draws the mercenary bands to its capital" (the turn's end, 7f: the
+ *  mercenaries' move; B-09k item 7, R-390): whether any ability the alignment holds draws them (false for none). */
+export function doesARealmsAlignmentDrawTheBandsToItsCapital(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment draws the mercenary bands to its capital";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_START[theStage]).some(
+    (slug) => ENTRIES[slug].turnStart?.[theStage]?.() ?? false,
   );
 }
 

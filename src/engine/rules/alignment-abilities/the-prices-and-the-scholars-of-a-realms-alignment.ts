@@ -39,6 +39,17 @@ export const A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES = {
   condottieri: () => true,
 } satisfies Partial<Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment marks a band it hires"]>>;
 
+/** "turnStart: a realm's alignment draws the mercenary bands to its capital": the bands come to the League (B-09k item
+ *  7, R-390), always. */
+export const A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL = {
+  'the-bands-come-to-the-league': () => true,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['turnStart']["a realm's alignment draws the mercenary bands to its capital"]
+  >
+>;
+
 /** "orderOutcome: a realm's alignment musters a recruit at a grade": Blessed levies (B-09d), its row's grade for a
  *  company of the realm's own peoples (the discoveries' "humanoid") recruited on the realm's consecrated ground. */
 export const A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE = {
