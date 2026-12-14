@@ -123,7 +123,19 @@ import {
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import { theMapsColumnsAndRows } from './intel.ts';
-import { theWageOfACompanyOnItsRealmsOwnGround } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesARealmsAlignmentMarkABandItHires,
+  theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
+  theTiersARealmsAlignmentLiftsAHiredBand,
+  theWageOfACompanyOnItsRealmsOwnGround,
+} from '../rules/the-registry-of-alignment-abilities.ts';
+import { whatARealmsDiscoveriesAddToAMercenaryBandsPrice } from '../rules/the-registry-of-discovery-effects.ts';
+import {
+  thePriceOfACompanyOfAType,
+  thePriceOfAMercenaryBand,
+} from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import { theQualityTiersHigher } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
+import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // ══ BOT STRATEGY (Sept 2026 batch) — shared helpers ════
@@ -763,6 +775,63 @@ function theProvinceAsTheMusterReadsIt(
     armyTypes,
   };
 }
+/** B-09k item 10: the mercenary bands a bot's hero hires where he stands, each a token of the Recruit order
+ *  (`merc:<id>`). It weighs each land band its view shows in his province as the battle weighs it, at the quality it
+ *  joins at (a Neutral realm's tier higher) and with Condottieri's ×1.5 for a band a Neutral realm marks, for the gold
+ *  his realm pays for it (its alignment's share, its discoveries' cut), against the best company the province raises
+ *  for his realm by the same reckoning (none where it raises none). A band at least as good for its gold, which the
+ *  ledger can pay and keep, is hired, the best first. */
+export function theMercenaryBandsABotsHeroHiresWhereHeStands(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsLedger,
+): string[] {
+  if (prov?.id !== c.location) return [];
+  const theRealm = input.realm();
+  const theAlignment = theRealm?.alignment;
+  const theMark = doesARealmsAlignmentMarkABandItHires(theAlignment)
+    ? ALIGNMENT_ABILITIES.condottieri.theNumbers.theStrengthOfAHiredCompany.value
+    : 1;
+  const theWorthPerGoldOfABand = (b: { readonly type: string; readonly quality: string }) => {
+    const thePrice = thePriceOfAMercenaryBand({
+      itsTypesPrice: thePriceOfACompanyOfAType(b.type),
+      theShareTheRealmsAlignmentPays: theShareOfAMercenaryBandsPriceARealmsAlignmentPays(theAlignment),
+      whatTheRealmsDiscoveriesAdd: whatARealmsDiscoveriesAddToAMercenaryBandsPrice(theRealm, { theUnitsType: b.type }),
+    });
+    const theQuality = theQualityTiersHigher(b.quality, theTiersARealmsAlignmentLiftsAHiredBand(theAlignment));
+    const theWorth = botForceStrength([{ type: b.type, quality: theQuality }]) * theMark;
+    return { thePrice, theWage: theWageOfACompany({ type: b.type }), perGold: theWorth / Math.max(1, thePrice) };
+  };
+  const theMuster = whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)
+    ? theProvinceAsTheMusterReadsIt(input, prov)
+    : null;
+  const theBestLevy = theMuster
+    ? Math.max(
+        0,
+        ...botRecruitableTypes(theMuster, input, botRecruitCmdr(input, c)).map((t) => {
+          const { thePrice } = botRecruitPriceAndWage(input, c, t);
+          return botForceStrength([{ type: t, quality: 'Regular' }]) / Math.max(1, thePrice);
+        }),
+      )
+    : 0;
+  const theBands = input
+    .view()
+    .mercenariesItSees.flatMap((m) =>
+      m.location === prov.id && !m.isSea && m.id && m.type && m.quality
+        ? [{ id: m.id, ...theWorthPerGoldOfABand({ type: m.type, quality: m.quality }) }]
+        : [],
+    )
+    .filter((b) => b.perGold >= theBestLevy)
+    .sort((a, b) => b.perGold - a.perGold);
+  const tokens: string[] = [];
+  for (const b of theBands) {
+    if (!botCanAfford(L, b.thePrice, b.theWage)) continue;
+    botSpend(L, b.thePrice, b.theWage);
+    tokens.push(`merc:${b.id}`);
+  }
+  return tokens;
+}
 export function botFieldRecruitTokens(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -771,7 +840,12 @@ export function botFieldRecruitTokens(
 ) {
   const cm = botRecruitCmdr(input, c);
   const pool = cm._botRole === 'admiral' ? L.nav : cm._botRole === 'skygeneral' ? L.air : null;
-  if (!pool) return botFieldRecruitTokensCore(input, c, prov, L);
+  // the bands first, where he stands (B-09k item 10): the admiral and the flying general raise for their own columns
+  if (!pool)
+    return [
+      ...theMercenaryBandsABotsHeroHiresWhereHeStands(input, c, prov, L),
+      ...botFieldRecruitTokensCore(input, c, prov, L),
+    ];
   const su = L.upkeep,
     sc = L.upkeepCap;
   L.upkeep = pool.upkeep;

@@ -168,7 +168,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (B-17e): a Neutral king stands where a
     band of Veteran Gilded Lances roams, his treasury holding exactly its discounted price, and hires
     it in Spring; no die. At the full price he couldn't, so the hire is the discount used. It
-    stands in for the discount in the ability check (below) until KD-528;
+    shows the discount in the ability check (below) in every run;
   - `an-undead-king-fights-a-duel-before-a-battle` (B-17au): an Undead king who challenges marches
     on an enemy hero who accepts; the duel's line precedes any die;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (R-262): 30 fights, each
@@ -234,9 +234,10 @@ of its alignment; a set-up ability when the world is made with it), naming it, u
 for the stand-in from the state), or "cannot act" (an Undead realm's zeal, 0%:
 the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
 discoveries add none, R-213). One of these seen used in a game
-fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their three
-entries: two by the maintainers' answer of 28 November (BOT-S3, A13: the set-up, which needs no entry, the
-mercenary discount and the zeal), one ("no scenario yet") by the run's tooling choice, a question for a maintainer.
+fails the run too, so it leaves the list: these only shrink, meant to empty (A2), and its test holds them to their
+entries: the zeal by the maintainers' answer of 28 November (BOT-S3, A13), and one ("no scenario yet") by the
+run's tooling choice, a question for a maintainer. The mercenary discount left in B-09k, when the bots began to hire
+bands.
 A stand-in's scenario must be a required one that requires the ability's own use in every run, or the run fails.
 **"Shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
 games, with its required scenario, held to the same; it passes whether or not the games show it, names no row, and

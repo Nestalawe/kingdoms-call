@@ -76,9 +76,21 @@ describe('the ability check', () => {
 
   test('a stand-in passes unused, and fails once a game shows it used: it leaves the list', () => {
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)])).toEqual([]);
+    // the one stand-in today counts no use (KD-529), so a made-up one: the League's discount as it stood until the bots
+    // hired bands (B-09k item 10)
+    const aStandIn: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = {
+      ...THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
+      'the-league-hires-best': {
+        why: 'a stand-in',
+        scenario: 'no scenario yet',
+        row: 'KD-529',
+        until: 'a made-up row',
+      },
+    };
+    expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)], aStandIn)).toEqual([]);
     const used = aGameUsing([...EVERY_ONE_BUT_THE_LIST, 'the-league-hires-best']);
-    expect(theAbilitiesTheGamesFailOn([used, aGameUsing(EVERY_ONE_BUT_THE_LIST)])).toEqual([
-      'the league hires best (of the Neutral realms) was used in 1 of the 2 games (of all 2, bot and scripted) its realms played: it leaves the stand-in list (KD-528)',
+    expect(theAbilitiesTheGamesFailOn([used, aGameUsing(EVERY_ONE_BUT_THE_LIST)], aStandIn)).toEqual([
+      'the league hires best (of the Neutral realms) was used in 1 of the 2 games (of all 2, bot and scripted) its realms played: it leaves the stand-in list (KD-529)',
     ]);
   });
 
@@ -154,12 +166,13 @@ describe('the ability check', () => {
 });
 
 describe("the check's list", () => {
-  test('its stand-ins and "cannot act" only shrink: no more than their three (two by the answer of 28 November, one a tooling choice; B-09f took the Evil waiver, B-09i the Druidic one and the home of the wild)', () => {
-    // by the maintainers' answer (BOT-S3, A13): the League's stand-in scenario (once the mercenary discount's) and the Undead zeal (the set-up
-    // abilities need no entry); by the run's tooling choice, put to a maintainer: the one with no scenario yet
-    const THE_THREE = ['the-league-hires-best', 'zeal-of-an-undead-realm', 'the-risen-dead-follow-only-the-undead'];
+  test('its stand-ins and "cannot act" only shrink: no more than their two (one by the answer of 28 November, one a tooling choice; B-09f took the Evil waiver, B-09i the Druidic one and the home of the wild, B-09k the League’s stand-in)', () => {
+    // by the maintainers' answer (BOT-S3, A13): the Undead zeal (the set-up abilities need no entry; the League's stand-in
+    // left when the bots began to hire bands, B-09k item 10); by the run's tooling choice, put to a maintainer: the one
+    // with no scenario yet
+    const THE_TWO = ['zeal-of-an-undead-realm', 'the-risen-dead-follow-only-the-undead'];
     const extra = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW)
-      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_THREE.includes(k))
+      .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_TWO.includes(k))
       .map(([k]) => k);
     expect(extra, `entries added to the list: ${extra.join(', ')}`).toEqual([]);
   });
@@ -200,6 +213,7 @@ describe("the check's list", () => {
         key: 'the-rite-of-the-ley',
         scenario: 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm',
       },
+      { key: 'the-league-hires-best', scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount' },
       { key: 'condottieri', scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
@@ -216,9 +230,8 @@ describe("the check's list", () => {
   });
 
   test("each named scenario it names is there and requires its ability's own use in every run", async () => {
-    expect(THE_SCENARIOS_THE_STAND_INS_NAME).toEqual([
-      { key: 'the-league-hires-best', scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount' },
-    ]);
+    // none since B-09k item 10: the League's discount is shown by its scenario
+    expect(THE_SCENARIOS_THE_STAND_INS_NAME).toEqual([]);
     for (const standIn of [
       ...THE_SCENARIOS_THE_STAND_INS_NAME,
       ...THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY,
@@ -266,7 +279,10 @@ describe("the check's list", () => {
     const lines = whatIsNotMeasuredYet();
     expect(lines).toHaveLength(Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).length);
     expect(lines[0]).toBe(
-      'the league hires best: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
+      `${anAbilityInWords('the-risen-dead-follow-only-the-undead')}: no scenario yet, until the count reads its use from its act, not the risen dead the heroes lead (KD-529)`,
+    );
+    expect(lines).toContain(
+      'the league hires best: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount" in every run, whatever the games show',
     );
     expect(lines).toContain(
       `${anAbilityInWords('night-attack')}: shown by the scenario "an-evil-king-strikes-a-neighbour-by-night" in every run, whatever the games show`,

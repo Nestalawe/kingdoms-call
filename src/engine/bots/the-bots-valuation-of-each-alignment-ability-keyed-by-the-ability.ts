@@ -21,6 +21,7 @@ import {
   whatARealmsAlignmentClaimsForEachFoeDestroyed,
   theReturnARealmsAlignmentGivesItsFallen,
   theLevelsARealmsAlignmentRaisesAHerosSkillBy,
+  theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 
 /** How the bots value one alignment ability today. */
@@ -232,13 +233,23 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'botFervourMult (intel.ts): a host or a garrison defending a province of its realm that its view shows holding a ' +
       'ritual site (B-09j, R-374)',
   },
-  'the-league-hires-best': NOT_VALUED_YET,
+  // B-09k item 10: a computer hero weighs a band where he stands at the price his realm pays, and the tier it joins at
+  'the-league-hires-best': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
+    whereTheBotsWeighIt:
+      'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts, through botFieldRecruitTokens): the gold a band costs his realm, against the best levy of the province',
+  },
   // B-09k item 7: the turn walks the bands to the League's capitals by itself
   'the-bands-come-to-the-league': THE_TURN_APPLIES_IT,
   // B-09k item 8: the battles turn the deserters mercenary by themselves
   'deserters-turn-mercenary': THE_TURN_APPLIES_IT,
   // B-09k item 6: the battles apply it by the company's mark; the estimates weigh a marked company at its factor
-  condottieri: THE_TURN_APPLIES_IT,
+  condottieri: {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts): a band its realm marks weighs ×1.5 (B-09k item 10)',
+  },
   'divine-grace': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theReturnARealmsAlignmentGivesItsFallen,

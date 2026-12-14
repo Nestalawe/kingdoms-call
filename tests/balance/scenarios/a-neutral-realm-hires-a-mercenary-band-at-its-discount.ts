@@ -1,7 +1,8 @@
 // A Neutral realm hires a mercenary band at its discount (B-17e; since B-09k, the League hires best's half price), which
-// the matrix's games never show (no bot hires a mercenary band: KD-528), staged so it can't miss, and required by every
-// `npm run balance` (run.ts): the ability check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lets
-// the League stand in this scenario, by its name, until the bots hire mercenaries.
+// the matrix's games show rarely (the bots hire bands since B-09k item 10, but a band stands where a Neutral hero
+// musters in few games), staged so it can't miss, and required by every `npm run balance` (run.ts): the ability check
+// (the-check-that-every-alignment-ability-is-used-in-some-game.ts) passes the League as "shown by its scenario", by its
+// name, in every run.
 //
 // The scene: two Human realms, realm 0 Neutral, realm 1 Divine. A band of Veteran Gilded Lances roams the province
 // where realm 0's king stands. Realm 0's treasury holds exactly the band's price at the League's half (half of 4g:
