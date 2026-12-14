@@ -714,6 +714,9 @@ export const RealmSchema = z.object({
     )
     .optional(),
   _resurrectableMonarchId: z.number().nullable().optional(),
+  // where each of its kings lies who passed beyond recall when a later king fell (his grave left the graveyard): its
+  // ancestors still watch there (B-09j item 17, R-384); none in an older save, or while no king of it has passed so
+  _gravesOfItsKingsBeyondRecall: z.array(z.object({ id: CharacterIdSchema, location: ProvinceIdSchema })).optional(),
   conceded: z.boolean().optional(),
   concededTurn: z.number().optional(),
   _spiedOnThisTurn: z
