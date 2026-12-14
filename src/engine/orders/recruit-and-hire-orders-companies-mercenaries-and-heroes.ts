@@ -2,6 +2,7 @@ import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../rules/the-registr
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { KC_HUMANOID_RACES } from '../../content/kingdoms-call-data.ts';
+import { theQualityTiersHigher } from '../rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 import { theRaceARecruitedCompanyTakes } from '../rules-on-plain-values/the-race-a-recruited-company-takes-its-provinces-or-the-wilds.ts';
 import { kcRng } from '../rng.ts';
 import {
@@ -43,7 +44,8 @@ import {
   whatARealmsDiscoveriesAddToAMercenaryBandsPrice,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import {
-  theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
+  theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
+  theTiersARealmsAlignmentLiftsAHiredBand,
   theGradeARealmsAlignmentMustersARecruitAt,
 } from '../rules/the-registry-of-alignment-abilities.ts';
 import { isBlighted, isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
@@ -346,12 +348,12 @@ export function resolveRecruitArmiesOrder(
         continue;
       }
       const baseMercCost = thePriceOfACompanyOfAType(merc.type);
-      // the realm's alignment's cut (Neutral: 2g less; min 1g: the alignment abilities' registry's since plan P1-19av1)
+      const theShareTheRealmPays = theShareOfAMercenaryBandsPriceARealmsAlignmentPays(G.players[c.player]?.alignment);
+      // the share of it the realm's alignment pays (B-09k's the League hires best: a Neutral realm's half, rounded down,
+      // min 1g), then its discoveries' (min 1g again)
       const mCost = thePriceOfAMercenaryBand({
         itsTypesPrice: baseMercCost,
-        theGoldTheRealmsAlignmentCuts: theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(
-          G.players[c.player]?.alignment,
-        ),
+        theShareTheRealmsAlignmentPays: theShareTheRealmPays,
         whatTheRealmsDiscoveriesAdd: whatARealmsDiscoveriesAddToAMercenaryBandsPrice(G.players[c.player], {
           theUnitsType: merc.type,
         }),
@@ -374,7 +376,10 @@ export function resolveRecruitArmiesOrder(
         continue;
       }
       player.gold -= mCost;
-      _pushRecruit({ type: merc.type, quality: merc.quality, race: merc.race, unitName: merc.unitName });
+      // the tiers higher the band joins the realm at (B-09k's the League hires best: one for a Neutral realm; Elite stays)
+      const theTiersHigher = theTiersARealmsAlignmentLiftsAHiredBand(G.players[c.player]?.alignment);
+      const theQualityItJoinsAt = theQualityTiersHigher(merc.quality, theTiersHigher);
+      _pushRecruit({ type: merc.type, quality: theQualityItJoinsAt, race: merc.race, unitName: merc.unitName });
       G.mercenaries = G.mercenaries.filter((m) => m.id !== merc.id);
       mHired = true;
       emit(turnContext, {
@@ -384,9 +389,11 @@ export function resolveRecruitArmiesOrder(
           heroName: c.name,
           mercenaryName: merc.unitName || null,
           mercenaryType: merc.type,
-          quality: merc.quality,
+          quality: theQualityItJoinsAt,
           cost: mCost,
           baseCost: baseMercCost,
+          theShareTheRealmPaid: theShareTheRealmPays,
+          theTiersHigher,
         },
         audience: { actor: c.player, realms: [c.player] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

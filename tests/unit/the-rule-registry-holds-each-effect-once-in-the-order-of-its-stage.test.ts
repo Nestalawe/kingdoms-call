@@ -156,7 +156,8 @@ import {
   theTaxOfAProvinceOnConsecratedGround,
   whatARealmsAlignmentAddsToItsTax,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
-  theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
+  theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
+  theTiersARealmsAlignmentLiftsAHiredBand,
   theReturnARealmsAlignmentGivesItsFallen,
   theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
   whatARealmsAlignmentClaimsForEachFoeDestroyed,
@@ -1072,8 +1073,10 @@ test("the runner of the prices gives each creed what the engine's checks gave be
   const creeds = [...KC_ALIGNMENTS, null, undefined] as const;
   for (const a of creeds) {
     const said = String(a);
-    // the mercenary discount: `baseMercCost - (alignment === 'Neutral' ? 2 : 0) + …`
-    expect(theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(a), said).toBe(a === 'Neutral' ? 2 : 0);
+    // the League hires best (B-09k, in the 2g discount's place): a Neutral realm pays half a band's price, and the band
+    // joins it a tier higher; a realm of no creed, as the 2g discount was, gets neither
+    expect(theShareOfAMercenaryBandsPriceARealmsAlignmentPays(a), said).toBe(a === 'Neutral' ? 0.5 : 1);
+    expect(theTiersARealmsAlignmentLiftsAHiredBand(a), said).toBe(a === 'Neutral' ? 1 : 0);
   }
 });
 

@@ -373,7 +373,7 @@ describe('Recruit Armies, called directly', () => {
     });
   });
 
-  test('a band is named as the order form names it, or by its old id, kind or name; the Neutral discount stops at 1g', () => {
+  test('a band is named as the order form names it, or by its old id, kind or name; the League’s half stops at 1g, a tier higher (Veteran to Crack)', () => {
     for (const token of ['merc:merc_test', 'merc_test', 'Black Arrows', 'Test Company']) {
       const b = fresh();
       realm(b)['alignment'] = 'Neutral';
@@ -382,13 +382,30 @@ describe('Recruit Armies, called directly', () => {
       play(b, h, o('recruit', token));
       expect({ token, led: units(h.armies), gold: realm(b)['gold'] }).toEqual({
         token,
-        led: ['Veteran Black Arrows'],
+        led: ['Crack Black Arrows'],
         gold: 19,
       });
     }
   });
 
-  test('Black Market takes 3g off a band of beasts (never below 1g), and nothing off men', () => {
+  test('R-389: a band a Neutral realm hires at half price draws its full wage after, the wage of its type', async () => {
+    const { theWageOfACompany, thePriceOfACompanyOfAType } =
+      await import('../../src/engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts');
+    const b = fresh();
+    realm(b)['alignment'] = 'Neutral';
+    band(b, b.X, 'Gilded Lances');
+    const h = at(b);
+    play(b, h, o('recruit', 'merc:merc_test'));
+    const hired = must(h.armies[0], 'the band hired');
+    expect({
+      paid: 20 - Number(realm(b)['gold']),
+      wage: theWageOfACompany(hired),
+      itsTypesPrice: thePriceOfACompanyOfAType('Gilded Lances'),
+    }).toEqual({ paid: 2, wage: 4, itsTypesPrice: 4 });
+  });
+
+  // B-09k item 5: a discovery's cut is not named as a creed's (the line once called any cut a "Neutral discount")
+  test('Black Market takes 3g off a band of beasts (never below 1g), and nothing off men; the line names no creed', () => {
     const hire = (type: string) => {
       const b = fresh();
       Object.assign(realm(b), { alignment: 'Evil', discoveries: [{ id: 'ae20' }] });
@@ -397,11 +414,12 @@ describe('Recruit Armies, called directly', () => {
       band(b, b.X, type);
       const h = at(b, { skills: skilled({ druid: 6 }) });
       play(b, h, o('recruit', 'merc:merc_test'));
-      return { led: units(h.armies), gold: realm(b)['gold'] };
+      const said = textOf(b, h);
+      return { led: units(h.armies), gold: realm(b)['gold'], named: /Neutral discount|League/.test(said) };
     };
     expect([hire('Great Bears'), hire('Free Lances')]).toEqual([
-      { led: ['Veteran Great Bears'], gold: 19 },
-      { led: ['Veteran Free Lances'], gold: 17 },
+      { led: ['Veteran Great Bears'], gold: 19, named: false },
+      { led: ['Veteran Free Lances'], gold: 17, named: false },
     ]);
   });
 

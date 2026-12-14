@@ -232,7 +232,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       'botFervourMult (intel.ts): a host or a garrison defending a province of its realm that its view shows holding a ' +
       'ritual site (B-09j, R-374)',
   },
-  'the-neutral-mercenary-discount': NOT_VALUED_YET,
+  'the-league-hires-best': NOT_VALUED_YET,
   'divine-grace': {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theReturnARealmsAlignmentGivesItsFallen,

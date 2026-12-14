@@ -1095,17 +1095,24 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
-  // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
-  'the-neutral-mercenary-discount': {
+  // The League hires best (B-09k item 5, in the 2g discount's place): a Neutral realm hires a mercenary band at its share
+  // of the going rate, rounded down and never under 1g, before the discoveries' cuts (still never under 1g); the band
+  // joins it the tiers higher (an Elite band stays Elite). It draws its full wage after (R-389).
+  'the-league-hires-best': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
     theNumbers: {
-      theGoldLess: {
-        value: 2,
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'mercenary bands cost {N}g less than the going rate',
-        inTheReportsSummary: 'Mercenary bands cost {N}g less to hire than the going rate',
+      theShareOfThePrice: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'a mercenary band costs you {N} the going rate',
+        inTheReportsSummary: 'a mercenary band costs you {N} the going rate',
+      },
+      theTiersHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'joins you {N} quality tier higher',
+        inTheReportsSummary: 'joins you {N} quality tier higher',
       },
     },
   },

@@ -37,16 +37,18 @@ export function theWageOfACompany(company: {
   return company._isSkeletal ? KC_THE_WAGE_OF_A_SKELETAL_COMPANY : thePriceOfACompanyOfAType(company.type);
 }
 
-/** A mercenary band's price to hire (B-06f): its type's price, less the gold the realm's alignment cuts from it, plus
- *  what the realm's discoveries add (a cut is a negative addition), never below content's least, 1g. The caller asks
- *  each of the three, in this order. */
+/** A mercenary band's price to hire (B-06f; B-09k's the League hires best): the share of its type's price the realm's
+ *  alignment pays (1, or a Neutral realm's half), rounded down and never below content's least, 1g; then what the
+ *  realm's discoveries add (a cut is a negative addition), never below 1g again. The caller asks each of the three, in
+ *  this order. */
 export function thePriceOfAMercenaryBand(thePrices: {
   readonly itsTypesPrice: number;
-  readonly theGoldTheRealmsAlignmentCuts: number;
+  readonly theShareTheRealmsAlignmentPays: number;
   readonly whatTheRealmsDiscoveriesAdd: number;
 }): number {
-  return Math.max(
+  const theAlignmentsPrice = Math.max(
     KC_THE_LEAST_PRICE_OF_A_MERCENARY_BAND,
-    thePrices.itsTypesPrice - thePrices.theGoldTheRealmsAlignmentCuts + thePrices.whatTheRealmsDiscoveriesAdd,
+    Math.floor(thePrices.itsTypesPrice * thePrices.theShareTheRealmsAlignmentPays),
   );
+  return Math.max(KC_THE_LEAST_PRICE_OF_A_MERCENARY_BAND, theAlignmentsPrice + thePrices.whatTheRealmsDiscoveriesAdd);
 }

@@ -81,7 +81,7 @@ const theRowOfAnUndeadRealmsZeal: { readonly theChance: number; readonly itsDisc
 
 /** The abilities the matrix's games need not show used, by key: the only list the check passes. */
 export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
-  'the-neutral-mercenary-discount': {
+  'the-league-hires-best': {
     why: 'a stand-in',
     scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount',
     row: 'KD-528',

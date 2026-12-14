@@ -13988,7 +13988,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Hired Blades',
     category: 'Neutral Creed',
     alignment: 'Neutral',
-    desc: 'Mercenary bands cost 3g less to hire (minimum 1g). (On top of the Neutral discount.)',
+    desc: "Mercenary bands cost 3g less to hire (minimum 1g). (After the League's half price.)",
     effect: { kind: 'merc', delta: -3 },
   },
   {

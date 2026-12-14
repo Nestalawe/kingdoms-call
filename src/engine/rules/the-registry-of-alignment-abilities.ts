@@ -36,7 +36,8 @@ import {
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
-  A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE,
+  A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY,
+  A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS,
   A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
 import {
@@ -362,10 +363,13 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['ground-of-the-old-gods'],
     },
   },
-  'the-neutral-mercenary-discount': {
+  // The League hires best (B-09k item 5): the Recruit Armies hire and the report's price
+  'the-league-hires-best': {
     orderOutcome: {
-      "a realm's alignment cuts a mercenary band's price":
-        A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE['the-neutral-mercenary-discount'],
+      "a realm's alignment sets the share of a mercenary band's price it pays":
+        A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS['the-league-hires-best'],
+      "a realm's alignment lifts a hired band's quality":
+        A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY['the-league-hires-best'],
     },
   },
   'divine-grace': {
@@ -612,7 +616,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {
-    "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
+    "a realm's alignment sets the share of a mercenary band's price it pays": ['the-league-hires-best'],
+    "a realm's alignment lifts a hired band's quality": ['the-league-hires-best'],
     "a realm's alignment musters a recruit at a grade": ['blessed-levies'],
     "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
@@ -924,13 +929,23 @@ export function theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment: stri
   return theReaches.length === 0 ? null : Math.max(...theReaches);
 }
 
-/** The runner of "orderOutcome: a realm's alignment cuts a mercenary band's price" (resolveRecruitArmiesOrder, and the
- *  report's price, each before the discoveries' and under its own floor of 1g): the gold of the abilities the
- *  alignment holds, added (0 for none). */
-export function theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(theAlignment: string | null | undefined): number {
-  const theStage = "a realm's alignment cuts a mercenary band's price";
+/** The runner of "orderOutcome: a realm's alignment sets the share of a mercenary band's price it pays"
+ *  (resolveRecruitArmiesOrder, and the report's price, each before the discoveries' and under its own floor of 1g:
+ *  thePriceOfAMercenaryBand): the shares of the abilities the alignment holds, multiplied (1 for none). */
+export function theShareOfAMercenaryBandsPriceARealmsAlignmentPays(theAlignment: string | null | undefined): number {
+  const theStage = "a realm's alignment sets the share of a mercenary band's price it pays";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
-    (theGold, slug) => theGold + (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 0),
+    (theShare, slug) => theShare * (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 1),
+    1,
+  );
+}
+
+/** The runner of "orderOutcome: a realm's alignment lifts a hired band's quality" (resolveRecruitArmiesOrder, as the
+ *  band joins): the tiers of the abilities the alignment holds, added (0 for none). */
+export function theTiersARealmsAlignmentLiftsAHiredBand(theAlignment: string | null | undefined): number {
+  const theStage = "a realm's alignment lifts a hired band's quality";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
+    (theTiers, slug) => theTiers + (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 0),
     0,
   );
 }

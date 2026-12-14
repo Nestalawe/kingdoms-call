@@ -488,7 +488,8 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Recruit Armies: a Neutral crown hires mercenaries 2g cheaper, and the companies named are raised besides',
+    // B-09k item 5 (the League hires best): half the going rate, rounded down, and a quality tier higher
+    name: 'Recruit Armies: a Neutral crown hires a band at half price, a tier higher, and the companies named are raised besides',
     stage(b) {
       holds(b, b.X);
       creed(b, 'Neutral');
@@ -499,10 +500,42 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           led: led(o, h),
-          told: says(o, 'hires mercenary band Test Company (Veteran) for 1g (Neutral discount).'),
+          told: says(
+            o,
+            'hires mercenary band Test Company (Crack) for 1g, at half price and a tier higher (the League hires best).',
+          ),
           paid: treasury(o, 17),
         },
-        want: { led: ['Veteran Free Lances', 'Average Yeoman Longbows'], told: true, paid: true },
+        want: { led: ['Crack Free Lances', 'Average Yeoman Longbows'], told: true, paid: true },
+      };
+    },
+  },
+  {
+    // B-09k item 5: Green becomes Average; an Elite band stays Elite; each at half its 3g, 1g (a realm of another creed
+    // pays in full and keeps the band's tier: the plain hire's case above)
+    name: 'Recruit Armies: the League lifts a Green band to Average, and an Elite one stays Elite',
+    stage(b) {
+      holds(b, b.X);
+      creed(b, 'Neutral');
+      band(b, b.X, 'Free Lances', 'Green');
+      must(b.G.mercenaries, 'the mercenaries').push({
+        id: 'merc_elite',
+        type: 'Free Lances',
+        quality: 'Elite',
+        race: 'Human',
+        unitName: 'Old Guard',
+        location: b.X.id,
+      });
+      return { hero: at(b), here: b.X, orders: plan(order('recruit', 'merc:merc_test,merc:merc_elite')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          led: led(o, h),
+          green: says(o, 'hires mercenary band Test Company (Average) for 1g, at half price and a tier higher'),
+          elite: says(o, 'hires mercenary band Old Guard (Elite) for 1g, at half price and a tier higher'),
+        },
+        want: { led: ['Average Free Lances', 'Elite Free Lances'], green: true, elite: true },
       };
     },
   },

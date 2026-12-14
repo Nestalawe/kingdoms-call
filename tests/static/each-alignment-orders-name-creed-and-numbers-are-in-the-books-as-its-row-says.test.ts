@@ -624,7 +624,7 @@ test("the abilities' numbers are the ones the books state today", () => {
       theMostItLifts: 100,
       theLevelDruidIsCountedTo: 9,
     },
-    'the-neutral-mercenary-discount': { theGoldLess: 2 },
+    'the-league-hires-best': { theShareOfThePrice: 0.5, theTiersHigher: 1 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 2, theChanceACompanyRises: 50 },
     terror: {},

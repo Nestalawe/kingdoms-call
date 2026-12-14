@@ -76,9 +76,9 @@ describe('the ability check', () => {
 
   test('a stand-in passes unused, and fails once a game shows it used: it leaves the list', () => {
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)])).toEqual([]);
-    const used = aGameUsing([...EVERY_ONE_BUT_THE_LIST, 'the-neutral-mercenary-discount']);
+    const used = aGameUsing([...EVERY_ONE_BUT_THE_LIST, 'the-league-hires-best']);
     expect(theAbilitiesTheGamesFailOn([used, aGameUsing(EVERY_ONE_BUT_THE_LIST)])).toEqual([
-      'the neutral mercenary discount (of the Neutral realms) was used in 1 of the 2 games (of all 2, bot and scripted) its realms played: it leaves the stand-in list (KD-528)',
+      'the league hires best (of the Neutral realms) was used in 1 of the 2 games (of all 2, bot and scripted) its realms played: it leaves the stand-in list (KD-528)',
     ]);
   });
 
@@ -121,10 +121,10 @@ describe('the ability check', () => {
 
   test('an ability unused, and not on the list, fails', () => {
     const shorter = Object.fromEntries(
-      Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(([k]) => k !== 'the-neutral-mercenary-discount'),
+      Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).filter(([k]) => k !== 'the-league-hires-best'),
     );
     expect(theAbilitiesTheGamesFailOn([aGameUsing(EVERY_ONE_BUT_THE_LIST)], shorter)).toEqual([
-      'the neutral mercenary discount (of the Neutral realms) was used in none of the 1 games (of all 1, bot and scripted) its realms played',
+      'the league hires best (of the Neutral realms) was used in none of the 1 games (of all 1, bot and scripted) its realms played',
     ]);
   });
 
@@ -155,13 +155,9 @@ describe('the ability check', () => {
 
 describe("the check's list", () => {
   test('its stand-ins and "cannot act" only shrink: no more than their three (two by the answer of 28 November, one a tooling choice; B-09f took the Evil waiver, B-09i the Druidic one and the home of the wild)', () => {
-    // by the maintainers' answer (BOT-S3, A13): the mercenary discount's scenario and the Undead zeal (the set-up
+    // by the maintainers' answer (BOT-S3, A13): the League's stand-in scenario (once the mercenary discount's) and the Undead zeal (the set-up
     // abilities need no entry); by the run's tooling choice, put to a maintainer: the one with no scenario yet
-    const THE_THREE = [
-      'the-neutral-mercenary-discount',
-      'zeal-of-an-undead-realm',
-      'the-risen-dead-follow-only-the-undead',
-    ];
+    const THE_THREE = ['the-league-hires-best', 'zeal-of-an-undead-realm', 'the-risen-dead-follow-only-the-undead'];
     const extra = Object.entries(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW)
       .filter(([k, e]) => e.why !== 'shown by its scenario' && !THE_THREE.includes(k))
       .map(([k]) => k);
@@ -220,7 +216,7 @@ describe("the check's list", () => {
 
   test("each named scenario it names is there and requires its ability's own use in every run", async () => {
     expect(THE_SCENARIOS_THE_STAND_INS_NAME).toEqual([
-      { key: 'the-neutral-mercenary-discount', scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount' },
+      { key: 'the-league-hires-best', scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount' },
     ]);
     for (const standIn of [
       ...THE_SCENARIOS_THE_STAND_INS_NAME,
@@ -233,16 +229,16 @@ describe("the check's list", () => {
 
   test("a stand-in's scenario that is missing, requires another figure, or only in some run, fails", () => {
     const standIn = {
-      key: 'the-neutral-mercenary-discount',
+      key: 'the-league-hires-best',
       scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount',
     } as const;
-    const own = `${ABILITY_USED}the-neutral-mercenary-discount`;
+    const own = `${ABILITY_USED}the-league-hires-best`;
     expect(whatAStandInsScenarioLacks(standIn, { requires: [{ figure: own, in: 'every run' }] })).toBeNull();
     expect(whatAStandInsScenarioLacks(standIn, undefined)).toBe(
-      'The scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount" is to show the neutral mercenary discount used, but it isn\'t there.',
+      'The scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount" is to show the league hires best used, but it isn\'t there.',
     );
     const lacks =
-      'The scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount" is to show the neutral mercenary discount used, but doesn\'t require "bots: ability used: the-neutral-mercenary-discount" in every run.';
+      'The scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount" is to show the league hires best used, but doesn\'t require "bots: ability used: the-league-hires-best" in every run.';
     expect(whatAStandInsScenarioLacks(standIn, { requires: [{ figure: 'chases: caught', in: 'every run' }] })).toBe(
       lacks,
     );
@@ -269,7 +265,7 @@ describe("the check's list", () => {
     const lines = whatIsNotMeasuredYet();
     expect(lines).toHaveLength(Object.keys(THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW).length);
     expect(lines[0]).toBe(
-      'the neutral mercenary discount: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
+      'the league hires best: shown by the scenario "a-neutral-realm-hires-a-mercenary-band-at-its-discount", until the bots hire mercenary bands (KD-528)',
     );
     expect(lines).toContain(
       `${anAbilityInWords('night-attack')}: shown by the scenario "an-evil-king-strikes-a-neighbour-by-night" in every run, whatever the games show`,

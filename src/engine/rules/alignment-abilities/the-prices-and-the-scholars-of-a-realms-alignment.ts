@@ -1,6 +1,7 @@
 // The prices and the scholars of a realm's alignment (plan P1-19's alignment abilities family, row P1-19av1): the
-// abilities that cut a mercenary band's price ("orderOutcome: a realm's alignment cuts a mercenary band's price"), and
-// that muster a recruit at a grade ("orderOutcome: a realm's alignment musters a recruit at a
+// abilities that set the share of a mercenary band's price a realm pays and lift the band a tier ("orderOutcome: a
+// realm's alignment sets the share of a mercenary band's price it pays" and "…lifts a hired band's quality": B-09k's
+// the League hires best), and that muster a recruit at a grade ("orderOutcome: a realm's alignment musters a recruit at a
 // grade": Blessed levies, B-09d). Each is handed the facts of its stage and reads its numbers
 // from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die. (The Druids'
@@ -15,12 +16,22 @@ import { discUnitIs } from '../../rules-on-plain-values/units-a-discoverys-effec
 
 type TheOrdersOutcomesStages = TheStagesOfEachHookPoint['orderOutcome'];
 
-/** "orderOutcome: a realm's alignment cuts a mercenary band's price": the Neutral discount, its row's gold. */
-export const A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE = {
-  'the-neutral-mercenary-discount': () =>
-    ALIGNMENT_ABILITIES['the-neutral-mercenary-discount'].theNumbers.theGoldLess.value,
+/** "orderOutcome: a realm's alignment sets the share of a mercenary band's price it pays": the League hires best, its
+ *  row's share. */
+export const A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS = {
+  'the-league-hires-best': () => ALIGNMENT_ABILITIES['the-league-hires-best'].theNumbers.theShareOfThePrice.value,
 } satisfies Partial<
-  Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment cuts a mercenary band's price"]>
+  Record<
+    AlignmentAbilitySlug,
+    TheOrdersOutcomesStages["a realm's alignment sets the share of a mercenary band's price it pays"]
+  >
+>;
+
+/** "orderOutcome: a realm's alignment lifts a hired band's quality": the League hires best, its row's tiers. */
+export const A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY = {
+  'the-league-hires-best': () => ALIGNMENT_ABILITIES['the-league-hires-best'].theNumbers.theTiersHigher.value,
+} satisfies Partial<
+  Record<AlignmentAbilitySlug, TheOrdersOutcomesStages["a realm's alignment lifts a hired band's quality"]>
 >;
 
 /** "orderOutcome: a realm's alignment musters a recruit at a grade": Blessed levies (B-09d), its row's grade for a

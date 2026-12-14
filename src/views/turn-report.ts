@@ -119,7 +119,7 @@ import {
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
   doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
-  theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
+  theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
   theTaxOfAProvinceOnConsecratedGround,
   theWageOfACompanyOnItsRealmsOwnGround,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
@@ -970,11 +970,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       unitName: merc.unitName,
       race: (merc.race ?? '') || null,
       // Hire price, so the Recruit Armies order form can list mercenaries beside native units.
-      // Neutral realms get 2g off (min 1g: B-06f's one price of a band), as the hire takes it: the rule the hire reads
-      // (the alignment abilities' registry's since plan P1-19av1).
+      // A Neutral realm pays half (B-09k's the League hires best; min 1g: B-06f's one price of a band), as the hire
+      // takes it: the rule the hire reads.
       cost: thePriceOfAMercenaryBand({
         itsTypesPrice: thePriceOfACompanyOfAType(String(merc.type)),
-        theGoldTheRealmsAlignmentCuts: theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(player.alignment),
+        theShareTheRealmsAlignmentPays: theShareOfAMercenaryBandsPriceARealmsAlignmentPays(player.alignment),
         whatTheRealmsDiscoveriesAdd: whatARealmsDiscoveriesAddToAMercenaryBandsPrice(player, {
           theUnitsType: theTypeEveryBandHolds(merc.type),
         }),

@@ -2866,10 +2866,13 @@ export interface TheStagesOfEachHookPoint {
     /** The share of the province's tax a discovery the caster's realm holds adds to a Bless; the runner adds them
      *  (workBlessProvince). */
     readonly "a realm's discoveries add to a Bless": (theEffect: TheEffectOfADiscovery) => number;
-    /** The gold an ability of a realm's alignment cuts from a mercenary band's price; the runner adds them
-     *  (resolveRecruitArmiesOrder, and the report's price, before the discoveries': the alignment abilities' registry,
-     *  plan P1-19av1). */
-    readonly "a realm's alignment cuts a mercenary band's price": () => number;
+    /** The share of a mercenary band's price a realm of an ability's alignment pays; the runner multiplies them, 1 for
+     *  none (resolveRecruitArmiesOrder, and the report's price, before the discoveries': B-09k's the League hires
+     *  best). */
+    readonly "a realm's alignment sets the share of a mercenary band's price it pays": () => number;
+    /** The quality tiers a band a realm of an ability's alignment hires joins it higher; the runner adds them, 0 for
+     *  none (resolveRecruitArmiesOrder: B-09k's the League hires best; Elite stays Elite). */
+    readonly "a realm's alignment lifts a hired band's quality": () => number;
     /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
      *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
      *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */

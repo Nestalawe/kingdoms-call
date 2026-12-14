@@ -33,6 +33,14 @@ export const MINOR_HEAVY = new Set([
 /** The quality one tier above each (Elite stays Elite); a quality the table doesn't hold has none. */
 const THE_QUALITY_ONE_TIER_UP: Readonly<Record<string, string | undefined>> = { ...KC_QUALITY_UP };
 
+/** A quality the tiers higher (B-09k's the League hires best: a band a Neutral realm hires joins it one higher); Elite
+ *  stays Elite, and a quality the table doesn't hold stays as it is. */
+export function theQualityTiersHigher(theQuality: string, theTiers: number): string {
+  let theQualityNow = theQuality;
+  for (let i = 0; i < theTiers; i++) theQualityNow = THE_QUALITY_ONE_TIER_UP[theQualityNow] ?? theQualityNow;
+  return theQualityNow;
+}
+
 /** A hero's trained level of a skill, from 0 to 9, as his card or the save writes it (none is 0). */
 export function theTrainedLevelOfASkill(theLevelWritten: number | null | undefined): number {
   return Math.max(0, Math.min(9, Number(theLevelWritten) || 0));

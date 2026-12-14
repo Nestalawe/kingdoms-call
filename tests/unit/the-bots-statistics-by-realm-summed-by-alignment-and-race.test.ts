@@ -172,7 +172,7 @@ test('every kind of order the committed baselines hold is on the fixed list, so 
 describe("the abilities' figures, for the realms of each ability's alignment", () => {
   const s = theBotsStatisticsOfTheAbilities(REALMS, {
     consecrate: { 0: 2, 2: 1 },
-    'the-neutral-mercenary-discount': {},
+    'the-league-hires-best': {},
     // a use by a realm of another alignment counts for nothing
     broker: { 0: 7 },
   });
@@ -181,7 +181,7 @@ describe("the abilities' figures, for the realms of each ability's alignment", (
     expect(s['bots: ability used: consecrate | by race: Human']).toEqual([3, 2]);
     expect(s['bots: ability used: consecrate | by alignment: Neutral'], 'not a Neutral ability').toBeUndefined();
     expect(s['bots: ability used: consecrate | by race: Elven'], 'no Divine Elves').toBeUndefined();
-    expect(s['bots: ability used: the-neutral-mercenary-discount | by alignment: Neutral']).toEqual([0, 2]);
+    expect(s['bots: ability used: the-league-hires-best | by alignment: Neutral']).toEqual([0, 2]);
     expect(s['bots: ability used: broker | by alignment: Neutral']).toEqual([0, 2]);
   });
   test('a stand-in has a base of its own', () => {
@@ -298,18 +298,18 @@ describe('the balance report', () => {
       aGame('bots-00', {
         [DIVINE]: [2, 1],
         'bots: ability used: consecrated-ground-tax | by alignment: Divine': [1, 1],
-        'bots: ability used: the-neutral-mercenary-discount | by alignment: Neutral': [0, 1],
+        'bots: ability used: the-league-hires-best | by alignment: Neutral': [0, 1],
       }),
       aGame('bots-01', {
         [DIVINE]: [0, 1],
         'bots: ability used: consecrated-ground-tax | by alignment: Divine': [3, 1],
       }),
-      aGame('scripted-00', { 'bots: ability used: the-neutral-mercenary-discount | by alignment: Neutral': [9, 1] }),
+      aGame('scripted-00', { 'bots: ability used: the-league-hires-best | by alignment: Neutral': [9, 1] }),
     ];
     const [lead, least] = theBotsStatisticsInBrief(games);
     expect(lead).toBe(
       'In the 2 computer-played games, the bots used 2 of the 98 alignment abilities counted by their use; never ' +
-        'used: the neutral mercenary discount (the Neutral realms, in none of the 1 bot games they played).',
+        'used: the league hires best (the Neutral realms, in none of the 1 bot games they played).',
     );
     expect(least).toBe("The least used of each alignment's: the Divine realms used consecrate in 1 of 2 games.");
     expect(theBotsStatisticsInBrief([aGame('bots-00', { 'battles: fought': [1, 1] })]), 'no bots statistics').toEqual(

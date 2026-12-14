@@ -75,9 +75,13 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       mercenaryName: string | null;
       mercenaryType: string;
       quality: string;
-      /** What he paid, and what the band costs before a Neutral realm's discount. */
+      /** What he paid, and what the band's type costs before any cut. */
       cost: number;
       baseCost: number;
+      /** The share of the price the realm's alignment paid (1, or the League's half: B-09k), and the quality tiers higher
+       *  the band joined at (0, or the League's one); `quality` is the tier it joined at. */
+      theShareTheRealmPaid: number;
+      theTiersHigher: number;
     }
   | { kind: 'a hero cannot recruit in a province his realm does not hold'; heroName: string; provinceName: string }
   /** B-09h, R-338: blighted land raises no living company. */

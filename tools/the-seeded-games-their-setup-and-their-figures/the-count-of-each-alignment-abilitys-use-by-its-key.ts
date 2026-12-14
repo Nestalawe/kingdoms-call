@@ -724,7 +724,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a side's host wins the beasts over", realm: 'each realm it names' },
     ],
   },
-  'the-neutral-mercenary-discount': {
+  'the-league-hires-best': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },

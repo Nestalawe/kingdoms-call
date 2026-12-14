@@ -184,7 +184,7 @@ describe('the map', () => {
         "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
         "a hero's companions tend him as he rests: its actor",
       ],
-      'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
+      'the-league-hires-best': ['a hero hires a mercenary band: its actor'],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
         'the blood harvest claims offerings from the fallen enemy units: each realm it names',
