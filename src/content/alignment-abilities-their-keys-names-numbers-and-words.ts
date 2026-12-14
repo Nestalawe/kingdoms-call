@@ -1518,7 +1518,8 @@ export const ALIGNMENT_ABILITIES = {
   // a Pagan realm's Call the Mist (B-09j item 10; R-382, R-383): the king's order, free and once a turn (R-256), given
   // anywhere: the realm's mark (_mistThisTurn) holds from the order to the turn's end and its views; while it holds, a
   // mist covers each woken ritual site sacred to the realm, whoever holds it, and the provinces beside it, hiding every
-  // hero and host there from realms not the realm's allies, and barring their Defend ride-outs
+  // hero, host and garrison there from realms not the realm's allies (but in their own land), and barring their Defend
+  // ride-outs
   // (src/engine/sight/the-mist-a-pagan-king-calls-…ts)
   'call-the-mist': {
     howItIsUsed: "a king's order",

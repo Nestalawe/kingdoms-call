@@ -167,7 +167,7 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
     case 'only the king calls the mist':
       return `${fact.heroName}: only the king may give ${CALL_THE_MIST.name}.`;
     case 'the king calls the mist':
-      return `\u{1F32B} ${CALL_THE_MIST.name} — ${fact.heroName} calls the mist: until the turn's end, every host at and beside the ritual sites sacred to your realm's gods is hidden from realms not your allies, and their Defend does not ride out there.`;
+      return `\u{1F32B} ${CALL_THE_MIST.name} — ${fact.heroName} calls the mist: until the turn's end, every host and garrison at and beside the ritual sites sacred to your realm's gods is hidden from realms not your allies, and their Defend does not ride out there.`;
     case 'only a Druidic crown walks the hidden paths':
       return `${fact.heroName}: only the king of a ${HIDDEN_PATHS.alignment} realm walks the hidden paths.`;
     case 'only the king walks the hidden paths':

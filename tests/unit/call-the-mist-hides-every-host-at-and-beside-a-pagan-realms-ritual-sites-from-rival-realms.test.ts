@@ -1,9 +1,11 @@
 // Call the Mist (B-09j item 10; R-382, R-383, R-256): a Pagan realm's king's order, free, once a turn, given anywhere.
 // From the order to the turn's end, and in the views made then, a mist covers every woken ritual site sacred to his
-// realm (held or not) and the provinces beside each. Every hero and host there is hidden from the sight of any realm
-// but his and its allies: the border, the watch-fires, a hero beside him. A Spy on the province and Clairvoyance still
-// see. (The Defend ride-outs it bars: tests/unit/defend-watches.test.ts.) Refused to a king of another creed, to a
-// hero who is not the king, and a second time in a turn; the next turn's start lifts it.
+// realm (held or not) and the provinces beside each. Every hero and host there, and every garrison, is hidden from the
+// sight of any realm but his and its allies: the border, the watch-fires, a hero beside him, a Spy on the province, and
+// the sight an ally shares unless the realm it shares with is his ally too. Clairvoyance still sees, and a realm always
+// sees what stands in a province it holds (the maintainer's answer after the PR, 14 December 2026). (The Defend
+// ride-outs it bars: tests/unit/defend-watches.test.ts.) Refused to a king of another creed, to a hero who is not the
+// king, and a second time in a turn; the next turn's start lifts it.
 // Level 1 (unit): the resolver called directly on a world the engine makes from a fixed seed
 // (tests/lib/a-battle-called-directly.ts), and what a realm may see (playerView) on a world the engine makes on its
 // modules (tests/lib/a-staged-turn-on-the-engines-modules.ts). Not lower: what a realm sees is computed from the whole
@@ -214,11 +216,27 @@ async function stage() {
     const h = playerView(S as never, 0, null as never).heroesItSees.find((x) => x.id === odo.id);
     return h ? h.armyBand : 'not seen';
   };
+  /** How many companies of the garrison in province `p` Brackmoor's view shows (none where it doesn't see it). */
+  const theGarrisonBrackmoorSees = (p: Province) =>
+    playerView(S as never, 0, null as never).provinces.find((q) => q.id === p.id)?.garrison?.length ?? 0;
   const callTheMist = (called = true) => {
     if (called) hollowmere['_mistThisTurn'] = true;
     else Reflect.deleteProperty(hollowmere, '_mistThisTurn');
   };
-  return { G, brackmoor, home0, odo, holt, theRing, fernholm, elderHowe, moveTo, brackmoorSees, callTheMist };
+  return {
+    G,
+    brackmoor,
+    home0,
+    odo,
+    holt,
+    theRing,
+    fernholm,
+    elderHowe,
+    moveTo,
+    brackmoorSees,
+    theGarrisonBrackmoorSees,
+    callTheMist,
+  };
 }
 
 describe('the sight: every host at and beside the realm’s ritual sites is hidden from rival realms (R-382)', () => {
@@ -245,7 +263,7 @@ describe('the sight: every host at and beside the realm’s ritual sites is hidd
     Reflect.deleteProperty(theRing.features?.[0] ?? {}, 'sacredTo');
     expect([away, brackmoorSees()]).toEqual(['a modest band', 'a modest band']);
   });
-  test('Sir Holt of Brackmoor beside him at the Grey Ring: hidden in the mist; a Spy on the province, or Clairvoyance on him: seen', async () => {
+  test('Sir Holt of Brackmoor beside him at the Grey Ring, or a Spy on the province: hidden in the mist; Clairvoyance on him: seen', async () => {
     const { brackmoor, odo, holt, theRing, moveTo, brackmoorSees, callTheMist } = await stage();
     moveTo(odo, theRing);
     moveTo(holt, theRing);
@@ -255,18 +273,38 @@ describe('the sight: every host at and beside the realm’s ritual sites is hidd
     const spied = brackmoorSees();
     brackmoor['_spiedProvincesThisTurn'] = [];
     brackmoor['_clairCharThisTurn'] = odo.id;
-    expect([beside, spied, brackmoorSees() !== 'not seen']).toEqual(['not seen', 'a modest band', true]);
+    expect([beside, spied, brackmoorSees() !== 'not seen']).toEqual(['not seen', 'not seen', true]);
   });
-  test('the Grey Ring held by Brackmoor: still in the mist (R-383); sacred to another realm’s gods: not', async () => {
-    const { brackmoor, odo, theRing, moveTo, brackmoorSees, callTheMist } = await stage();
+  test('the Grey Ring held by Brackmoor: Brackmoor sees him there, in its own land; in Fernholm beside it, still in the mist (R-383); sacred to another realm’s gods: no mist', async () => {
+    const { brackmoor, odo, theRing, fernholm, moveTo, brackmoorSees, callTheMist } = await stage();
     theRing.owner = 0;
     brackmoor.provinces = [...(brackmoor.provinces ?? []), theRing.id];
     moveTo(odo, theRing);
     callTheMist();
-    const heldByBrackmoor = brackmoorSees();
+    const inItsOwnLand = brackmoorSees();
+    moveTo(odo, fernholm);
+    const besideIt = brackmoorSees();
     const site = theRing.features?.[0];
     if (site) site['sacredTo'] = 0;
-    expect([heldByBrackmoor, brackmoorSees()]).toEqual(['not seen', 'a modest band']);
+    expect([inItsOwnLand, besideIt, brackmoorSees()]).toEqual(['a modest band', 'not seen', 'a modest band']);
+  });
+  test('in Brackmoor’s capital, beside the Grey Ring: Brackmoor always sees what stands in a province it holds', async () => {
+    const { odo, home0, moveTo, brackmoorSees, callTheMist } = await stage();
+    moveTo(odo, home0);
+    callTheMist();
+    expect(brackmoorSees()).toBe('a modest band');
+  });
+  test('Hollowmere’s garrison of 2 in Fernholm, a province Brackmoor visited: seen without the mist; in it hidden, and from a Spy on it too', async () => {
+    const { G, brackmoor, fernholm, theGarrisonBrackmoorSees, callTheMist } = await stage();
+    fernholm.owner = 1;
+    G.players[1]?.provinces?.push(fernholm.id);
+    fernholm['garrisonArmies'] = Array.from({ length: 2 }, () => ({ type: 'Shieldwall Levies', quality: 'Average' }));
+    fernholm['visitedBy'] = [0];
+    const without = theGarrisonBrackmoorSees(fernholm);
+    callTheMist();
+    const inTheMist = theGarrisonBrackmoorSees(fernholm);
+    brackmoor['_spiedProvincesThisTurn'] = [fernholm.id];
+    expect([without, inTheMist, theGarrisonBrackmoorSees(fernholm)]).toEqual([2, 0, 0]);
   });
   test('Brackmoor the ally of Hollowmere: it sees him in the mist as usual', async () => {
     const { G, odo, theRing, moveTo, brackmoorSees, callTheMist } = await stage();
@@ -274,5 +312,131 @@ describe('the sight: every host at and beside the realm’s ritual sites is hidd
     moveTo(odo, theRing);
     callTheMist();
     expect(brackmoorSees()).toBe('a modest band');
+  });
+});
+
+/** Four realms, each having met the others: Brackmoor (0, Good), Hollowmere (1, Pagan, which calls the mist), Stonecrag
+ *  (2, allied with both) and a fourth realm (3), at war with Brackmoor and Stonecrag. Each holds its capital alone, every
+ *  hero of its own there. Cragmaw: a land province 3 or more off Brackmoor's land, held by the fourth realm with a
+ *  garrison of 2, holding the Grey Ring (woken, sacred to Hollowmere); a hero of Stonecrag stands there beside a hero of
+ *  the fourth realm leading 4 companies. Brackmoor sees nothing there but by the sight Stonecrag shares (R-276). */
+async function stageTheSharedSight() {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const { S } = sc.world({ realms: 4 });
+  const G = S as unknown as World;
+  const P = G.world.provinces;
+  const near = (p: Province) =>
+    (getNeighborsP(p as never, G.world.cols, G.world.rows, P as never) as unknown as Province[]).filter(Boolean);
+  const moveTo = (c: Character, p: Province) => {
+    const old = P[c.location];
+    if (old) old.characters = old.characters.filter((id) => id !== c.id);
+    if (!p.characters.includes(c.id)) p.characters.push(c.id);
+    c.location = p.id;
+  };
+  const homes = G.players.map((r) => P[r.homeProvinceId]);
+  const home0 = homes[0];
+  if (G.players.length < 4 || !home0 || homes.some((h) => !h)) throw new Error('could not stage: four realms');
+  P.forEach((p) => {
+    if (p.owner != null && p.id !== G.players[p.owner]?.homeProvinceId) p.owner = null;
+    p.features = (p.features ?? []).filter((f) => !f['ritualSite']);
+  });
+  G.players.forEach((r, i) => {
+    Object.assign(r, {
+      provinces: [r.homeProvinceId],
+      _provMemory: {},
+      _spiedProvincesThisTurn: [],
+      _clairCharThisTurn: null,
+      _encountered: [0, 1, 2, 3].filter((j) => j !== i),
+      alignment: ['Good', 'Pagan', 'Neutral', 'Neutral'][i],
+      name: ['Brackmoor', 'Hollowmere', 'Stonecrag', 'the fourth realm'][i],
+    });
+    G.characters
+      .filter((c) => c.alive && c.player === i)
+      .forEach((c) => {
+        const h = homes[i];
+        if (h) moveTo(c, h);
+      });
+  });
+  const atPeace = {
+    '0-1': 'neutral',
+    '0-2': 'allied',
+    '1-2': 'allied',
+    '0-3': 'enemy',
+    '1-3': 'neutral',
+    '2-3': 'enemy',
+  };
+  G.relations = atPeace;
+  const distance = new Map<number, number>([[home0.id, 0]]);
+  let frontier = [home0];
+  for (let d = 1; d <= 2; d++) {
+    const next: Province[] = [];
+    frontier.forEach((p) => {
+      near(p).forEach((n) => {
+        if (distance.has(n.id)) return;
+        distance.set(n.id, d);
+        next.push(n);
+      });
+    });
+    frontier = next;
+  }
+  const cragmaw = P.find(
+    (q) => !distance.has(q.id) && q.terrain !== 'sea' && q.owner == null && !near(q).some((n) => n.owner != null),
+  );
+  const stonecragsHero = G.characters.find((c) => c.alive && c.player === 2);
+  const theirs = G.characters.find((c) => c.alive && c.player === 3);
+  if (!cragmaw || !stonecragsHero || !theirs) throw new Error('could not stage: Cragmaw, and a hero of realms 2 and 3');
+  Object.assign(cragmaw, {
+    name: 'Cragmaw',
+    owner: 3,
+    garrisonArmies: Array.from({ length: 2 }, () => ({ type: 'Shieldwall Levies', quality: 'Average' })),
+    features: [
+      {
+        name: 'the Grey Ring',
+        ritualSite: true,
+        monster: null,
+        discovered: true,
+        discoveredBy: [0, 1, 2, 3],
+        cleared: false,
+        treasure: 0,
+        sacredTo: 1,
+      },
+    ],
+  });
+  G.players[3]?.provinces?.push(cragmaw.id);
+  moveTo(stonecragsHero, cragmaw);
+  moveTo(theirs, cragmaw);
+  Object.assign(theirs, {
+    armies: Array.from({ length: 4 }, () => ({ type: 'Shieldwall Levies', quality: 'Average' })),
+    _unspottedTurn: null,
+  });
+  /** What Brackmoor sees at Cragmaw: the fourth realm's hero's band, and the garrison's companies. */
+  const whatBrackmoorSees = () => {
+    const v = playerView(S as never, 0, null as never);
+    return {
+      hero: v.heroesItSees.find((h) => h.id === theirs.id)?.armyBand ?? 'not seen',
+      garrison: v.provinces.find((p) => p.id === cragmaw.id)?.garrison?.length ?? 0,
+    };
+  };
+  const callTheMist = () => {
+    const hollowmere = G.players[1];
+    if (hollowmere) hollowmere['_mistThisTurn'] = true;
+  };
+  return { G, atPeace, whatBrackmoorSees, callTheMist };
+}
+
+describe('the sight an ally shares: the mist hides what it shares unless the realm it shares with is the caller’s ally', () => {
+  test('Stonecrag, allied with Hollowmere, sees into the mist at Cragmaw; it shares none of it with Brackmoor; Brackmoor allied with Hollowmere too: shared', async () => {
+    const { G, atPeace, whatBrackmoorSees, callTheMist } = await stageTheSharedSight();
+    const without = whatBrackmoorSees();
+    callTheMist();
+    const inTheMist = whatBrackmoorSees();
+    G.relations = { ...atPeace, '0-1': 'allied' };
+    expect([without, inTheMist, whatBrackmoorSees()]).toEqual([
+      { hero: 'a modest band', garrison: 2 },
+      { hero: 'not seen', garrison: 0 },
+      { hero: 'a modest band', garrison: 2 },
+    ]);
   });
 });

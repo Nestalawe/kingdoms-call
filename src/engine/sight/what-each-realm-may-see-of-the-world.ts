@@ -75,6 +75,7 @@ import {
   theSightContextOfARealm,
 } from './the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { theProvincesTheAncestorsWatch } from './the-ancestors-watch-a-pagan-realm-keeps-where-its-heroes-fell.ts';
+import { theMistHidesWhatStandsThereFrom } from './the-mist-a-pagan-king-calls-over-the-ritual-sites-sacred-to-his-realm.ts';
 import { theAlliesWhoseSightARealmShares } from '../rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
 import { garrisonMoveRate } from '../units/movement.ts';
 import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
@@ -377,8 +378,9 @@ export interface ProvinceAsSeen {
    *  forecast). */
   _enslavedUntil?: AsItIs<number>;
   _earthquakeTax?: AsItIs<number>;
-  /** The units garrisoned here: its own, visited, a hero of its own there or spied, or its ally sees them (R-276) (race,
-   *  skeleton and the Wild Hunt's term for its own and visited ones only). */
+  /** The units garrisoned here: its own, visited, a hero of its own there or spied, or its ally sees them (R-276), unless
+   *  a Pagan realm's mist hides them from it (R-382) (race, skeleton and the Wild Hunt's term for its own and visited ones
+   *  only). */
   garrison?: ArmyAsSeen[];
   /** The neutral guard (a local chieftain and his armies, or the province's own defenders): its own or visited. The
    *  units themselves when its own or spied, else their number; the chieftain's race and skills when its own. */
@@ -1080,7 +1082,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             _earthquakeTax: q._earthquakeTax,
           }
         : {}),
-      ...(owned || visited || heroThere || spied || itsAllySeesTheGarrison
+      // a mist hides the garrison as it hides the hosts there (B-09j, R-382): from a Spy and an ally's sight too
+      ...((owned || visited || heroThere || spied || itsAllySeesTheGarrison) &&
+      !theMistHidesWhatStandsThereFrom(state, realm, p.id)
         ? { garrison: (q.garrisonArmies ?? []).map((a) => armyAsSeen(a, owned || visited, owned)) }
         : {}),
       ...(owned || visited

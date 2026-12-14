@@ -156,13 +156,21 @@ export function enemyCharVisibleTo(
   c: Character | null | undefined,
   ctx: SightContext,
 ) {
-  return theHeroItsOwnSightShows(gs, viewerPi, c, ctx) || theSightOfItsAllyShowsHim(gs, c, ctx);
+  return theHeroItsOwnSightShows(gs, viewerPi, c, ctx) || theSightOfItsAllyShowsHim(gs, viewerPi, c, ctx);
 }
-/** B-09c2 (R-276): whether an ally's sight the realm shares (the context's `theAlliesSight`) shows hero `c`: he serves
- *  a realm that sight shows, the ally's own sight shows him, and Invisibility doesn't hide him (it hides him from the
- *  realm even where the ally's Clairvoyance pierces it: the mind-link is the caster's alone). */
-export function theSightOfItsAllyShowsHim(gs: GameState, c: Character | null | undefined, ctx: SightContext) {
+/** B-09c2 (R-276): whether an ally's sight realm `viewerPi` shares (the context's `theAlliesSight`) shows hero `c`: he
+ *  serves a realm that sight shows, the ally's own sight shows him, and Invisibility doesn't hide him (it hides him from
+ *  the realm even where the ally's Clairvoyance pierces it: the mind-link is the caster's alone), nor a mist that hides
+ *  him from the realm itself (B-09j, R-382: an ally passes on nothing a mist hides unless the realm is the caller's ally
+ *  too). */
+export function theSightOfItsAllyShowsHim(
+  gs: GameState,
+  viewerPi: number,
+  c: Character | null | undefined,
+  ctx: SightContext,
+) {
   if (!c?.alive || c.player == null || theHerosInvisibilityHidesHimNow(c, gs.turn)) return false;
+  if (theMistHidesHimFrom(gs, viewerPi, c.player, c.location)) return false;
   const hisRealm = c.player;
   return (ctx.theAlliesSight ?? []).some(
     (s) => s.theRealmsItShows.includes(hisRealm) && theHeroItsOwnSightShows(gs, s.ally, c, s.sight),
@@ -180,9 +188,9 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     if (_vp && _vp._clairCharThisTurn != null && _vp._clairCharThisTurn === c.id) return true;
   }
   // B-09j (R-382): a Pagan king's mist hides every hero and host where it lies from a realm not his realm's ally, from
-  // its border, its watch-fires and its hero beside him; a Spy on the province still sees him (Clairvoyance: above)
-  if (theMistHidesHimFrom(gs, viewerPi, c.player, p.id))
-    return ctx.spiedThisTurn.has(p.id) && !theHerosInvisibilityHidesHimNow(c, gs.turn);
+  // its border, its watch-fires, its hero beside him and its Spy on the province (Clairvoyance alone sees: above),
+  // never in a province the realm holds
+  if (theMistHidesHimFrom(gs, viewerPi, c.player, p.id)) return false;
   // 2026-10-15 (Toby, D2): a province next to one spied this turn is seen as if a hero of yours stood there.
   const coLoc = ctx.ownCharLocs.has(p.id) || !!(ctx.nearSpied && ctx.nearSpied.has(p.id)),
     ownHere = ctx.ownedProvIds.has(p.id),
