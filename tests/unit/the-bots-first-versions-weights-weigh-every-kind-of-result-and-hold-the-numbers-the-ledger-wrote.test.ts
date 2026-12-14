@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(570);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(568);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -134,8 +134,6 @@ test("a title's weights are the numbers botTargetTitles and botSpecialistRoles w
 test("an alignment ability's weights are the numbers botHeroCap, botSpecialistRoles and the scholar's orders wrote before T7", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.alignmentAbility).toEqual({
     theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants: 1,
-    theScholarsMoreARealmWhoseAlignmentAddsToResearchWants: 1,
-    theSageLevelFromWhichSuchARealmsScholarResearches: 1,
     theSageLevelFromWhichAnyOtherRealmsScholarResearches: 2,
   });
 });

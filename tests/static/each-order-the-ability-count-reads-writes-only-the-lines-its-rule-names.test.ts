@@ -89,19 +89,6 @@ const EACH_ORDER = [
     helpers: [],
     beside: [],
   },
-  {
-    key: 'neutral-scholars',
-    file: 'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
-    fn: 'resolveResearchOrder',
-    helpers: [],
-    beside: [
-      "a field's archives are spent and the research turns to another",
-      'research brings two discoveries to light and one is to be kept',
-      "research makes the field's last discovery",
-      'the research roll succeeds but every discovery is already made',
-      'research makes no discovery this turn',
-    ],
-  },
 ] as const;
 
 /** Every kind of line the function writes: each `kind: '…'` of an object it builds (a type's is not one). */

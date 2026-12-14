@@ -27,9 +27,6 @@ import {
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
-/** The named scenarios a stand-in names (tests/balance/scenarios/), each a required one. */
-export type AStandInsScenario = 'a-neutral-realm-hires-a-mercenary-band-at-its-discount';
-
 /** The named scenarios that show an ability the games show only rarely (tests/balance/scenarios/), each a required
  *  one. */
 export type AScenarioThatShowsARareAbility =
@@ -37,6 +34,8 @@ export type AScenarioThatShowsARareAbility =
   | 'a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts'
   | 'a-divine-realm-with-sacred-oaths-is-attacked-on-many-fronts'
   | 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts'
+  | 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts'
+  | 'a-neutral-realms-hired-bands-fight-as-condottieri'
   | 'a-druidic-realm-with-thornwalls-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-with-blood-runes-is-attacked-on-many-fronts-in-the-woods'
   | 'a-pagan-realm-supplants-another-pagan-realms-ritual-site'
@@ -45,7 +44,12 @@ export type AScenarioThatShowsARareAbility =
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
   | 'an-evil-king-strikes-a-neighbour-by-night'
   | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
-  | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds';
+  | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds'
+  | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount';
+
+/** The named scenarios a stand-in may name (tests/balance/scenarios/), each a required one: any of the above. None does
+ *  today: the League's stand-in left in B-09k item 10, when the bots began to hire bands, for "shown by its scenario". */
+export type AStandInsScenario = AScenarioThatShowsARareAbility;
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
@@ -80,11 +84,11 @@ const theRowOfAnUndeadRealmsZeal: { readonly theChance: number; readonly itsDisc
 
 /** The abilities the matrix's games need not show used, by key: the only list the check passes. */
 export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
-  'the-neutral-mercenary-discount': {
-    why: 'a stand-in',
+  // B-09k item 10: the bots hire mercenary bands now, but a band a Neutral realm's hero can reach stands
+  // in few games, so its scenario keeps showing the League's price in every run
+  'the-league-hires-best': {
+    why: 'shown by its scenario',
     scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount',
-    row: 'KD-528',
-    until: 'the bots hire mercenary bands',
   },
   'the-risen-dead-follow-only-the-undead': {
     why: 'a stand-in',
@@ -112,6 +116,18 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'zeal-of-an-evil-realm': {
     why: 'shown by its scenario',
     scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts',
+  },
+  // R-262 (B-09k item 1): a Neutral realm's own zeal is 0%, so only a zeal discovery (War Chants, an Orcish heritage's,
+  // when attacking) stirs it, and the bots seldom take one
+  'zeal-of-a-neutral-realm': {
+    why: 'shown by its scenario',
+    scenario: 'an-orcish-neutral-realm-with-war-chants-attacks-on-many-fronts',
+  },
+  // B-09k item 6 (R-393): a company fights as condottieri only once a Neutral realm has hired a band, which the bots
+  // seldom do
+  condottieri: {
+    why: 'shown by its scenario',
+    scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri',
   },
   // R-262, R-351 (B-09i): a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
   // stirs it, and the bots seldom take one
@@ -186,7 +202,7 @@ export interface AStandInsScenarioByItsKey {
 /** An entry of the list and the named scenario it names: a stand-in's, or a "shown by its scenario" entry's. */
 export interface AnAbilityAndTheScenarioThatShowsIt {
   readonly key: AlignmentAbilitySlug;
-  readonly scenario: AStandInsScenario | AScenarioThatShowsARareAbility;
+  readonly scenario: AScenarioThatShowsARareAbility;
 }
 /** The named scenarios the list's stand-ins name, each with its ability: run.ts fails a run if one isn't a required
  *  scenario that requires the ability's own use. */

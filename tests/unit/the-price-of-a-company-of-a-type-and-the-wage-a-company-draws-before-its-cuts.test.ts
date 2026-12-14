@@ -61,15 +61,24 @@ describe('the wage a company draws before its cuts', () => {
   });
 });
 
-describe("a mercenary band's price, after the realm's cuts, never below 1g (B-06f)", () => {
-  const price = (itsTypesPrice: number, theGoldTheRealmsAlignmentCuts: number, whatTheRealmsDiscoveriesAdd: number) =>
-    thePriceOfAMercenaryBand({ itsTypesPrice, theGoldTheRealmsAlignmentCuts, whatTheRealmsDiscoveriesAdd });
-  test("its type's price, less its alignment's cut, plus its discoveries'", () => {
+describe("a mercenary band's price, after the realm's cuts, never below 1g (B-06f; B-09k: the League's half)", () => {
+  const price = (itsTypesPrice: number, theShareTheRealmsAlignmentPays: number, whatTheRealmsDiscoveriesAdd: number) =>
+    thePriceOfAMercenaryBand({ itsTypesPrice, theShareTheRealmsAlignmentPays, whatTheRealmsDiscoveriesAdd });
+  test("its type's price, the share its alignment pays of it rounded down, plus its discoveries'", () => {
     expect(KC_THE_LEAST_PRICE_OF_A_MERCENARY_BAND).toBe(1);
-    expect([price(4, 0, 0), price(4, 2, 0), price(4, 0, -1), price(5, 2, -1), price(3, 0, 2)]).toEqual([4, 2, 3, 2, 5]);
+    expect([
+      price(4, 1, 0),
+      price(4, 0.5, 0),
+      price(5, 0.5, 0),
+      price(4, 1, -1),
+      price(9, 0.5, -3),
+      price(3, 1, 2),
+    ]).toEqual([4, 2, 2, 3, 1, 5]);
   });
-  test('1g at the least: a 2g band a Neutral realm hires, a 1g one, a cut that goes past nothing', () => {
-    expect([price(3, 2, 0), price(2, 2, 0), price(1, 2, 0), price(2, 2, -3), price(1, 0, 0)]).toEqual([1, 1, 1, 1, 1]);
+  test('1g at the least: the half of a 1g band, a cut that goes past nothing, at each step', () => {
+    expect([price(1, 0.5, 0), price(3, 0.5, 0), price(2, 0.5, -3), price(6, 0.5, -3), price(1, 1, 0)]).toEqual([
+      1, 1, 1, 1, 1,
+    ]);
   });
 });
 

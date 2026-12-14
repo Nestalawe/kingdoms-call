@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key
-// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 98 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
+// (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts, B-17c): each of the 103 keys has one counting rule, and a map that leaves one out isn't the map's type. Each
 // kind of rule counts for the realm it should and only for a realm of its ability's alignment: a line's kind, from the
 // place the line names the realm; an order that takes effect, from the lines it writes when it does (each refusal of
 // each order is no use: A14); a fact, from what the fact records; the state,
@@ -85,8 +85,8 @@ describe('the map', () => {
     expect(aMapLessOneKeyIsNotTheMapsType).toBe(false);
     expect(theWholeMapIsTheMapsType).toBe(true);
   });
-  test('none is not countable yet and one is a stand-in: 97 of the 98 keys count a use', () => {
-    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(98);
+  test('none is not countable yet and one is a stand-in: 102 of the 103 keys count a use', () => {
+    expect(Object.keys(HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED)).toHaveLength(103);
     expect(THE_KEYS_NOT_COUNTABLE_YET).toEqual([]);
     expect(THE_KEYS_COUNTED_BY_A_STAND_IN).toEqual(['the-risen-dead-follow-only-the-undead']);
   });
@@ -161,6 +161,7 @@ describe('the map', () => {
       ],
       'tribute-of-fear': ['a realm takes its tribute of fear: its actor'],
       'the-dead-fear-nothing': ["a side's dead fear nothing: each realm it names"],
+      'open-ranks': ["a side's humanoid companies fight in open ranks: each realm it names"],
       'grave-goods': ['a realm takes its grave goods: its actor'],
       'healers-fees': ["a hero's healing earns a fee: its actor"],
       'green-healing': ['Green healing mends a hero in the wood: its actor'],
@@ -183,7 +184,9 @@ describe('the map', () => {
         "a hero's companion fights beside him against a lair's guardians: the realm of the hero it names",
         "a hero's companions tend him as he rests: its actor",
       ],
-      'the-neutral-mercenary-discount': ['a hero hires a mercenary band: its actor'],
+      'the-league-hires-best': ['a hero hires a mercenary band: its actor'],
+      'the-bands-come-to-the-league': ['a mercenary band makes for a capital of the League: its actor'],
+      condottieri: ["a side's companies hired by the League fight as condottieri: each realm it names"],
       'divine-grace': ['a Divine hero returns to life on the nearest consecrated ground: its actor'],
       'a-pagan-victors-blood-harvest': [
         'the blood harvest claims offerings from the fallen enemy units: each realm it names',
@@ -423,38 +426,6 @@ describe('each kind of rule', () => {
       'two heroes hired, each line twice',
     ).toEqual({ 3: 2 });
   });
-  test("an order that takes effect: the scholars' Research, each roll and each find in a hidden field", () => {
-    const rolls = aLine({
-      kind: "a Sage's discovery roll",
-      fact: {
-        kind: "a Sage's discovery roll",
-        field: '',
-        chance: 20,
-        sageLevel: 2,
-        neutralBonus: 10,
-        earlierFailures: 0,
-        perseverance: 1,
-        roll: 55,
-      },
-      actor: 3,
-      targets: [3],
-    });
-    const finds = aLine({
-      kind: 'an unlooked-for discovery in a hidden field',
-      fact: {
-        kind: 'an unlooked-for discovery in a hidden field',
-        heroName: 'Quill',
-        discoveryName: 'Starlore',
-        discoveryCategory: 'Special',
-        discoveryDescription: '',
-      },
-      actor: 3,
-      targets: [3],
-    });
-    expect(theUsesOf('neutral-scholars', aTurn({ lines: [rolls, rolls, finds] })), 'two rolls and a find').toEqual({
-      3: 3,
-    });
-  });
   test('a fact: the realm that declares war without warning, and the gold a tax line names', () => {
     const war = aLine({
       kind: 'an Evil or Undead realm declares war without warning',
@@ -480,6 +451,7 @@ describe('each kind of rule', () => {
           taxationRecords: 0,
           merchantsLedger: 0,
           neutralTrade,
+          embargo: 0,
           guildsInterest: 0,
           consecratedGround: 0,
           titlePerks: [],
@@ -573,6 +545,36 @@ describe('each kind of rule', () => {
     const lines = ['Odo', 'Odo', 'Wenna', 'Brannoc'].map(anExplore);
     // Odo's two count; Wenna's Explorer 5 counts 5 either way; Brannoc has no trained level
     expect(theUsesOf('pagan-alignment-skill', aTurn({ before, lines }))).toEqual({ 5: 2 });
+  });
+  test('the state (B-09k): each Research roll by a hero of the realm whose trained Sage the creed raises (1 to 4)', () => {
+    const aRoll = (heroId: number) => ({
+      kind: "a Sage's discovery roll" as const,
+      fact: {
+        kind: "a Sage's discovery roll" as const,
+        field: '',
+        chance: 15,
+        sageLevel: 3,
+        earlierFailures: 0,
+        perseverance: 1,
+        roll: 55,
+      },
+      actor: 3,
+      targets: [3],
+      // as emit writes it: the hero whose order is resolving is the line's own hero, and it names no other
+      charId: heroId,
+      charIds: null,
+    });
+    const before = {
+      ...WORLD,
+      characters: [
+        { id: 30, name: 'Quill', player: 3, alive: true, alignment: 'Neutral', skills: { sage: 2 }, armies: [] },
+        { id: 31, name: 'Dunne', player: 3, alive: true, alignment: 'Neutral', skills: { sage: 5 }, armies: [] },
+        { id: 32, name: 'Wenna', player: 3, alive: true, alignment: 'Neutral', skills: {}, armies: [] },
+      ],
+    };
+    const lines = [30, 30, 31, 32].map(aRoll);
+    // Quill's two count; Dunne's Sage 5 counts 5 either way; Wenna has no trained level
+    expect(theUsesOf('neutral-alignment-skill', aTurn({ before, lines }))).toEqual({ 3: 2 });
   });
   test('a stand-in from the state: the companies of the risen dead an Undead realm leads', () => {
     expect(theUsesOf('the-risen-dead-follow-only-the-undead', aTurn({})), 'one of two companies').toEqual({ 2: 1 });
@@ -853,7 +855,6 @@ const A_REALM_OF_EACH_ORDER = {
   'perform-rite': 5,
   'swear-a-vow': 4,
   'lend-the-kings-arm': 4,
-  'neutral-scholars': 3,
 } as const;
 type AnOrdersKey = keyof typeof A_REALM_OF_EACH_ORDER;
 const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
@@ -880,16 +881,6 @@ const EACH_ORDER_TAKING_EFFECT: Readonly<Record<AnOrdersKey, LineFact>> = {
     otherName: 'Bertram',
     skill: 'tactical',
     level: 4,
-  },
-  'neutral-scholars': {
-    kind: "a Sage's discovery roll",
-    field: '',
-    chance: 20,
-    sageLevel: 2,
-    neutralBonus: 10,
-    earlierFailures: 0,
-    perseverance: 1,
-    roll: 55,
   },
 };
 const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
@@ -1047,11 +1038,6 @@ const EACH_REFUSAL: readonly (readonly [AnOrdersKey, LineFact])[] = [
     'lend-the-kings-arm',
     { kind: 'the king holds no level in the skill to lend', heroName: 'Aldwyn', skill: 'archery' },
   ],
-  ['neutral-scholars', { kind: 'a hero without Sage learning cannot research', heroName: 'Dunne' }],
-  [
-    'neutral-scholars',
-    { kind: 'every field of discovery is spent and nothing is left to research', heroName: 'Quill', field: 'Arcane' },
-  ],
 ];
 const theLineOf = (key: AnOrdersKey, fact: LineFact) =>
   aLine({ kind: fact.kind, fact, actor: A_REALM_OF_EACH_ORDER[key], targets: [A_REALM_OF_EACH_ORDER[key]] });
@@ -1126,5 +1112,25 @@ describe('what a played turn hands the count (every-realm.ts)', () => {
     const uses = noUsesYet();
     countATurn(turn, uses);
     expect(uses.get('terror'), 'the Terror of the realm its fact names').toEqual({ 1: 1 });
+  });
+  test("a line's own hero (its charId): a Research roll names its Sage there, as emit files the hero whose order is resolving", () => {
+    // emit puts the hero whose order is resolving in charId, and leaves charIds (a line's many heroes) null
+    const fact = {
+      kind: "a Sage's discovery roll",
+      field: '',
+      chance: 15,
+      sageLevel: 3,
+      earlierFailures: 0,
+      perseverance: 1,
+      roll: 55,
+    } as const;
+    const turn = theTurnAsTheCountReadsIt({
+      before: JSON.stringify(WORLD),
+      after: JSON.stringify(WORLD),
+      events: [{ line: { actor: 3, targets: [3], charId: 13, charIds: null }, fact }],
+    });
+    const uses = noUsesYet();
+    countATurn(turn, uses);
+    expect(uses.get('neutral-alignment-skill'), "Quill's Research, his Sage 2 raised").toEqual({ 3: 1 });
   });
 });

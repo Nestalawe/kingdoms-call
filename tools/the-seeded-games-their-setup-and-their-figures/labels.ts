@@ -67,7 +67,7 @@ export const THE_HYGIENES_DROPS_IN_WORDS: Readonly<Record<(typeof THE_HYGIENES_D
 };
 const isADrop = (v: string): v is (typeof THE_HYGIENES_DROPS)[number] => v in THE_HYGIENES_DROPS_IN_WORDS;
 
-/** An ability's key in words: 'the-neutral-mercenary-discount' as "the neutral mercenary discount". */
+/** An ability's key in words: 'the-league-hires-best' as "the league hires best". */
 export const anAbilityInWords = (key: string): string => key.replaceAll('-', ' ');
 
 /** The label of a base of the bots' statistics (B-17d), each a figure per bot realm of the slice; undefined if none. */

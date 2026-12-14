@@ -1857,12 +1857,6 @@ export interface TheIncomeARealmsAlignmentAddsTo {
   readonly theIncome: number | null | undefined;
 }
 
-/** A Research as its scholar's realm's alignment weighs it (resolveResearchOrder, the report's odds: plan P1-19av1). */
-export interface AResearchARealmsAlignmentMayHelp {
-  /** His Sage level, as the order (or the report) reads it. */
-  readonly theSageLevel: number;
-}
-
 /** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy and a crusade). */
 export interface AFoeAsARealmsAlignmentWeighsIt {
   /** The alignment of the foe's realm, or null for a foe of no realm (a neutral guard: R-290). */
@@ -2403,6 +2397,9 @@ export interface TheStagesOfEachHookPoint {
     /** Whether an ability of a victor's realm's alignment lays its Terror around the battle's province (both battles,
      *  after any victory: the alignment abilities' registry, B-09f's Terror). */
     readonly "a realm's alignment lays terror after its victory": () => boolean;
+    /** Whether an ability of a victor's realm's alignment turns the beaten companies that disband into mercenary bands
+     *  where the battle was fought (both battles, the beaten side's fates: B-09k item 8, deserters turn mercenary). */
+    readonly "a realm's alignment turns the beaten deserters mercenary": () => boolean;
     /** A pursuit of the beaten by the winning force, or nothing (the rout of both battles, before the beaten units'
      *  death rolls). */
     readonly 'the winner runs the beaten down': (facts: AWinningForceOnItsGround) => APursuitOfTheBeaten | null;
@@ -2563,6 +2560,9 @@ export interface TheStagesOfEachHookPoint {
     /** How an ability of a realm's alignment raises its fallen on holy ground (the turn's start, 7d; the death and the
      *  succession ask whether it does: the alignment abilities' registry, P1-19ax1). */
     readonly "a realm's alignment raises its fallen on holy ground": () => TheReturnARealmsAlignmentGivesItsFallen;
+    /** Whether an ability of a realm's alignment draws the mercenary bands to its held capital (the turn's start, 7f:
+     *  the bands' move; B-09k item 7, the bands come to the League); the runner asks whether any does. */
+    readonly "a realm's alignment draws the mercenary bands to its capital": () => boolean;
   };
   readonly turnEnd: {
     /** The unit a province raises into its garrison, or nothing (Early Winter, after the wages: plan P1-19's second
@@ -2872,13 +2872,17 @@ export interface TheStagesOfEachHookPoint {
     /** The share of the province's tax a discovery the caster's realm holds adds to a Bless; the runner adds them
      *  (workBlessProvince). */
     readonly "a realm's discoveries add to a Bless": (theEffect: TheEffectOfADiscovery) => number;
-    /** The gold an ability of a realm's alignment cuts from a mercenary band's price; the runner adds them
-     *  (resolveRecruitArmiesOrder, and the report's price, before the discoveries': the alignment abilities' registry,
-     *  plan P1-19av1). */
-    readonly "a realm's alignment cuts a mercenary band's price": () => number;
-    /** The points an ability of a scholar's realm's alignment adds to his chance of a discovery; the runner adds them
-     *  (resolveResearchOrder, and the report's odds: the alignment abilities' registry, plan P1-19av1). */
-    readonly "a realm's alignment adds to research": (facts: AResearchARealmsAlignmentMayHelp) => number;
+    /** The share of a mercenary band's price a realm of an ability's alignment pays; the runner multiplies them, 1 for
+     *  none (resolveRecruitArmiesOrder, and the report's price, before the discoveries': B-09k's the League hires
+     *  best). */
+    readonly "a realm's alignment sets the share of a mercenary band's price it pays": () => number;
+    /** The quality tiers a band a realm of an ability's alignment hires joins it higher; the runner adds them, 0 for
+     *  none (resolveRecruitArmiesOrder: B-09k's the League hires best; Elite stays Elite). */
+    readonly "a realm's alignment lifts a hired band's quality": () => number;
+    /** Whether a band a realm of an ability's alignment hires carries the League's mark (Condottieri: the battles
+     *  read the mark alone, for the rest of the game); the runner asks whether any does (resolveRecruitArmiesOrder:
+     *  B-09k item 6, R-393). */
+    readonly "a realm's alignment marks a band it hires": () => boolean;
     /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
      *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
      *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */

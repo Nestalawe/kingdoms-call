@@ -663,6 +663,10 @@ export function theWordsOfAUnitsModifier(reason: AUnitsModifierInTheLadder): str
       return `kinship ${reason.bothTheKingsAndTheLeaders ? '×1.44' : '×1.2'}`;
     case 'a racial animosity':
       return 'racial animosity ×0.8';
+    case 'its open ranks':
+      return `Open ranks ${ladderFm(reason.multiplier)}`;
+    case 'condottieri':
+      return `Condottieri ${ladderFm(reason.multiplier)}`;
     case 'the ground':
       return `${reason.terrain} terrain ${ladderFm(reason.multiplier)}`;
     case 'elven woodland mastery':
@@ -1534,6 +1538,12 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       return `🌀 ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}'s Gnomish Gyrocopters climb to meet the enemy's flyers — ${String(fact.engagedCount)} engaged.`;
     case "a side's units fight beside their own kin":
       return `🤝 Kinship — ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}: ${theWordsOfKinship(fact.unitsOfTheKingsRaceUnderACommanderOfThatBlood, fact.unitsOfTheKingsRace, fact.unitsOfTheirCommandersRace)}.`;
+    case "a side's humanoid companies fight in open ranks":
+      return `🤝 Open ranks — ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}: ${String(fact.humanoid)} humanoid unit${fact.humanoid !== 1 ? 's' : ''} fight${fact.humanoid !== 1 ? '' : 's'} at ${ladderFm(fact.multiplier)}, whatever their race.`;
+    case "a side's companies hired by the League fight as condottieri":
+      return `💰 Condottieri — ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}: ${String(fact.hired)} compan${fact.hired !== 1 ? 'ies' : 'y'} hired by the League fight${fact.hired !== 1 ? '' : 's'} at ${ladderFm(fact.multiplier)}${fact.againstBeasts ? ` against the beasts ${fact.hired !== 1 ? 'they face' : 'it faces'}` : ''}.`;
+    case 'a beaten company deserts to the mercenary bands':
+      return `💰 ${fact.unitName ?? fact.unitType} deserts to the mercenary bands: it stands in ${fact.provName} as a Green band, for any realm to hire.`;
     case "a hero's host turns on a province it has shared with a realm at war":
       return `⚔ War stands between ${theNameOrElse(fact.attackersRealmName, 'their realm')} and ${theNameOrElse(fact.ownersRealmName, 'the realm whose host shares the ground')}, and ${fact.cName}${theRealmsTag(fact.realmTag)} has held ${String(fact.unitCount)} unit${fact.unitCount !== 1 ? 's' : ''} in ${fact.provName} since the season opened. With ${fact.seasonName}'s orders done, the host turns on the province${fact.ownersRealmName ? ` of ${fact.ownersRealmName}` : ''}.`;
     default: {

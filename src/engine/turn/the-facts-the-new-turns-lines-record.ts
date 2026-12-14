@@ -127,6 +127,14 @@ export type TheFactOfANewTurnsLine =
       provinceName: string;
       theGravesAdded: number;
     }
+  // B-09k item 7: a land band steps toward, or waits in, the nearest capital of the League (told to nobody; its actor
+  // the realm whose capital draws it)
+  | {
+      kind: 'a mercenary band makes for a capital of the League';
+      bandName: string;
+      provinceName: string;
+      capitalName: string;
+    }
   | {
       kind: 'a mercenary band retires and disperses';
       /** The band's name, else its type, as the world holds it. */
@@ -176,6 +184,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_NEW_TURNS_LINE: Readonly<
   'an Undead king rises at a barrow': "its event's",
   'the barrow dead stir': "its event's",
   'a mercenary band retires and disperses': "its event's",
+  'a mercenary band makes for a capital of the League': "its event's",
   "the heroes' wandering tags are corrected": "its event's",
   'retired Sage discoveries are removed from the realms': "its event's",
   "the save the turn loaded differs from this build's schema": "its event's",

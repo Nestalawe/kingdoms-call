@@ -6,9 +6,9 @@
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
 // bot world; and, B-09c2 item 11, the ×1.25 of a host defending its ally's province, botBattleForce; and, item 13, the ×1.25 of a Good realm's host against the realm that declared war on it, botBattleForce, never counting a declaration its view can't show, the other's in a war both declared in one turn, playerView), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
 // a host, as the battles count it), the court's size (botHeroCap: one hero more for the realm whose dearest wanderer
-// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: one more for a realm whose alignment adds
-// to research) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and botRoleReady: 1 for
-// that realm, 2 for any other). By creed, and for a realm of none (its alignment empty), which the court and the
+// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: the same for every creed since B-09k, when
+// the Neutral scholars went) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and
+// botRoleReady: 2 for every creed since B-09k). By creed, and for a realm of none (its alignment empty), which the court and the
 // scholars read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight: the balance
 // games hold the bots' plans only as a whole.
 //
@@ -356,7 +356,7 @@ describe('botHeroCap: one hero more for the realm whose dearest wanderer asks th
   });
 });
 
-describe('the scholars: one more for a realm whose alignment adds to research, and the Sage level they research from', () => {
+describe('the scholars: as many for every creed, and the Sage level they research from (B-09k: the Neutral scholars went)', () => {
   /** A hero of realm 0 in Ashford, of the Sage level given (no king in the realm). */
   const aScholar = (sage: number) => ({
     id: 3,
@@ -368,7 +368,7 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
     items: [],
     armies: [],
   });
-  test('a Neutral realm wants one scholar more than any other, a realm of none none more', () => {
+  test('a Neutral realm wants no scholar more than any other, nor a realm of none', () => {
     const aDivineRealms = botSpecialistRoles(theInputAComputerRealmPlansFrom(aRealm('Divine'), 0)).want['scholar'] ?? 0;
     expect(
       byCreed((creed) =>
@@ -376,9 +376,9 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
           (botSpecialistRoles(theInputAComputerRealmPlansFrom(aRealm(creed), 0)).want['scholar'] ?? 0) - aDivineRealms,
         ),
       ),
-    ).toBe('Divine: 0; Good: 0; Druidic: 0; Neutral: 1; Pagan: 0; Evil: 0; Undead: 0; none: 0');
+    ).toBe('Divine: 0; Good: 0; Druidic: 0; Neutral: 0; Pagan: 0; Evil: 0; Undead: 0; none: 0');
   });
-  test("a Neutral realm's Sage 1 scholar is ready, researches and has work; any other realm's trains until Sage 2", () => {
+  test("every realm's scholar trains until his Sage counts 2, then is ready, researches and has work: a Neutral realm's Sage 1 counts 2 (B-09k)", () => {
     const theScholars = byCreed((creed) =>
       [1, 2]
         .map((sage) => {
@@ -395,7 +395,9 @@ describe('the scholars: one more for a realm whose alignment adds to research, a
     expect(theScholars).toBe(
       `Divine: ${theOthers}; Good: ${theOthers}; Druidic: ${theOthers}; ` +
         'Neutral: Sage 1 ready research works, Sage 2 ready research works; ' +
-        `Pagan: ${theOthers}; Evil: ${theOthers}; Undead: ${theOthers}; none: ${theOthers}`,
+        `Pagan: ${theOthers}; Evil: ${theOthers}; Undead: ${theOthers}; ` +
+        // a realm of none reads as Neutral
+        'none: Sage 1 ready research works, Sage 2 ready research works',
     );
   });
 });

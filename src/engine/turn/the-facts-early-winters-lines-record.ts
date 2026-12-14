@@ -58,6 +58,8 @@ export type TheFactOfAnEarlyWintersLine =
       taxationRecords: number;
       merchantsLedger: number;
       neutralTrade: number;
+      /** The gold an Embargo on the realm cut (B-09k item 9, R-391): none when none holds it. */
+      embargo: number;
       guildsInterest: number;
       consecratedGround: number;
       /** The title perks that add gold, in the order the realm's heroes hold them. */

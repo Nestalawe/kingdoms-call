@@ -229,14 +229,15 @@ describe('Research, called directly', () => {
       return ids(b).length;
     };
     const lore = (b: Board, h: Character) => {
-      realm(b)['alignment'] = 'Neutral';
       knows(b, (d) => d.id === 'an06');
       (b.G as unknown as Record<string, unknown>)['_minorHolders'] = { loreseeker: { charId: h.id } };
+      h['_researchFailStreak'] = { turn: b.G.turn, n: 3 };
     };
     expect({
       sage5: [finds(5, 5), finds(5, 6)],
       sage1: [finds(1, 1), finds(1, 2)],
-      // Neutral Sage 5, the Loreseeker and Open Archives: 59 in a hundred, so a fifth would be 11
+      // Sage 5, the Loreseeker and Open Archives, after three failures this turn: 34 × 1.2³, 58 in a hundred, so a fifth
+      // would be 11 (a Neutral realm's scholars made it 59 with no failure before B-09k)
       capped: [finds(5, 10, lore) - 1, finds(5, 11, lore) - 1],
     }).toEqual({ sage5: [1, 0], sage1: [1, 0], capped: [1, 0] });
   });
@@ -452,9 +453,9 @@ describe('Research, called directly', () => {
   test('the chance never passes a hundred', () => {
     const b = fresh();
     knowsHidden(b);
-    realm(b)['alignment'] = 'Neutral';
     const h = scholar(b, 5);
-    h['_researchFailStreak'] = { turn: b.G.turn, n: 5 };
+    // 25 × 1.2⁸ is 107 (a Neutral realm's scholars passed a hundred after five failures before B-09k)
+    h['_researchFailStreak'] = { turn: b.G.turn, n: 8 };
     rolls([100, 100], () => {
       play(b, h, o('research', 'any'));
     });

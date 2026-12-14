@@ -1537,6 +1537,25 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       </select>
       <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Sworn in a province your realm holds, and kept until ${c.name ?? 'he'} dies. Its boon is what the vow grants him; its bond is what it forbids, and the turn refuses an order that breaks it.</div>`;
     }
+    // ── NEUTRAL: EMBARGO (B-09k item 9; R-391, R-392) ── the king names a realm his crown has met (the report's known
+    // realms), not his own, for its row's price
+    case 'Embargo': {
+      const theOrder = ALIGNMENT_ABILITIES.embargo;
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theAlignmentARealmReadsAs(report.kingdom?.alignment)))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the king of a ${theOrder.alignment} realm lays an Embargo" disabled>`;
+      if (!aHeroMayGiveTheAlignmentOrderAsKingOrNot(theOrder, c.isKing))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the KING lays an Embargo" disabled>`;
+      const theRealms = (report.diplomacy?.known ?? []).filter((k) => !k.eliminated);
+      if (!theRealms.length)
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Your crown has met no realm to lay an Embargo on" disabled>`;
+      const n = theOrder.theNumbers;
+      const opts = theRealms.map(
+        (k) =>
+          kcHtml`<option value="${k.index}" ${isTheSavedChoice(target, k.index) ? 'selected' : ''}>${k.name ?? 'A realm'}${k.embargoedUntil != null ? ` (under an Embargo until turn ${String(k.embargoedUntil)})` : ''}</option>`,
+      );
+      return kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${String(n.thePrice.value)}g. For ${String(n.theTurns.value)} turns (this turn's Early Winter and the next ${String(n.theTurns.value - 1)}) the realm collects ${String(n.theShareOfTheTax.value)}% less of its province tax, and its Creature and Monster companies cost ×${String(n.theFactorOnABeastsPrice.value)} to recruit (not their wages). A new Embargo on a realm already under one starts the turns again; two never add up. It is your king's order this phase, and he gives it once a turn.</div>`;
+    }
     // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-273) ── the king names a hero of his realm and a skill he holds a
     // level in: to the turn's end the hero counts the king's trained level in it, and the king counts none
     case "Lend the King's Arm": {
@@ -1791,14 +1810,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
     case 'Research': {
       const sg = Math.min(5, effSkillP(c, 'sage'));
       const per = 5;
-      // a Neutral realm's scholars: their row's alignment and the points each Sage level adds (P1-19av1's row, as the
-      // turn's Research reads it)
-      const theScholars = ALIGNMENT_ABILITIES['neutral-scholars'];
-      const neutral =
-        report.kingdom?.alignment === theScholars.alignment
-          ? sg * theScholars.theNumbers.thePointsASageLevelAdds.value
-          : 0;
-      const chance = sg * per + neutral;
+      const chance = sg * per;
       // choose a FIELD of study. Categories with every discovery already made are greyed out.
       const cats = report.researchCategories ?? [];
       //no saved field → what a companion researches here this phase, else this
@@ -1815,7 +1827,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         }),
       ];
       return kcHtml`<select id="po-target-${c.id}-${ph}">${catOpts}</select>
-        <div style="font-size:.72rem;color:var(--forest)">📜 ${skillsUnseenP(c) ? `Rolls for a Sage discovery: 5% per Sage level${neutral ? ' (doubled for Neutral scholars)' : ''} — ${unseenSuffixP(c)}; without Sage training the search fails.` : kcHtml`Rolls for a Sage discovery: about <strong>${chance}%</strong> (Sage ${sg}${neutral ? ', Neutral scholars' : ''}).`}</div>
+        <div style="font-size:.72rem;color:var(--forest)">📜 ${skillsUnseenP(c) ? `Rolls for a Sage discovery: 5% per Sage level — ${unseenSuffixP(c)}; without Sage training the search fails.` : kcHtml`Rolls for a Sage discovery: about <strong>${chance}%</strong> (Sage ${sg}).`}</div>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">Discoveries are permanent realm-wide upgrades. A successful roll turns up <strong>two</strong> discoveries in the field; in next turn's orders you keep one and the other is forgotten for good. Research trains Sage only when it makes a discovery — use Practice Skill to train it reliably. A scholar sometimes turns up a find from a field you never chose; when that happens it is the discovery you make this season <em>instead</em> of an ordinary one, not as well as it.</div>${orderChanceNote(c, 'Research', ph)}`;
     }
 
@@ -2200,7 +2212,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       });
       const allChk = savedTgts.includes('all') ? 'checked' : '';
       return kcHtml`<div style="background:#fff0f0;border:1px solid #c84a4a;border-radius:2px;padding:4px">
-        <div style="font-size:.72rem;color:#701010;margin-bottom:4px">⚠ Disbanded armies become wandering mercenaries — they may move away or retire (25% chance/turn).</div>
+        <div style="font-size:.72rem;color:#701010;margin-bottom:4px">⚠ Disbanded armies become wandering mercenaries — they may move away or retire (25% chance/turn). On land they walk toward the nearest capital a Neutral realm holds, and wait there.</div>
         <label style="display:flex;align-items:center;gap:6px;padding:2px 4px;font-size:.8rem;cursor:pointer;border-bottom:1px solid #f0c0c0;margin-bottom:2px">
           <input type="checkbox" value="all" id="po-leave-all-${c.id}-${ph}" ${allChk} onchange="leaveToggleAll(${kcArg(String(c.id))},${kcArg(ph)},this.checked)" style="width:auto;margin:0">
           <strong>All armies</strong>

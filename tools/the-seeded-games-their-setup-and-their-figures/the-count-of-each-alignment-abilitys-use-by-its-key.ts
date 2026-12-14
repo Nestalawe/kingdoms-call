@@ -1,5 +1,5 @@
 // The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
-// use of each of the 98 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
+// use of each of the 99 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
@@ -73,12 +73,14 @@ export interface TheWorldAsTheCountReadsIt {
     readonly blightedProvIds?: readonly number[];
   };
 }
-/** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names, and its province. */
+/** A line of the turn as the count reads it: its kind, its fact, the realms and heroes it names (its own hero, as emit
+ *  files the hero whose order is resolving, and a line's many heroes, such as a battle's), and its province. */
 export interface ALineAsTheCountReadsIt {
   readonly kind: LineFact['kind'] | null;
   readonly fact?: LineFact;
   readonly actor: number | null;
   readonly targets: readonly (number | null)[];
+  readonly charId?: number | null;
   readonly charIds: readonly number[] | null;
   readonly provinceId?: number | null;
 }
@@ -521,6 +523,33 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       return turn.lines.filter((line) => isALineOfAnExplore(line.fact) && raised.has(line.fact.heroName)).length;
     },
   },
+  // B-09k item 3: each Research roll of the turn (a Sage's roll, or the hidden field's find that stands in for it) by a
+  // hero of the realm whose trained Sage the creed raises: from the row's least level to below the level a skill counts
+  // at (the chance reads the level more), found by his id (the line's own hero: emit files the hero whose order is
+  // resolving there) among the heroes before the turn
+  'neutral-alignment-skill': {
+    by: 'the state',
+    uses: (turn, realm) => {
+      const theRow = ALIGNMENT_ABILITIES['neutral-alignment-skill'];
+      const raised = new Set(
+        (turn.before.characters ?? []).flatMap((c) => {
+          const trained = c.skills?.[theRow.theSkillItRaises] ?? 0;
+          return c.player === realm &&
+            trained >= theRow.theNumbers.theLeastTrainedLevel.value &&
+            trained < SKILL_BENEFIT_CAP
+            ? [c.id]
+            : [];
+        }),
+      );
+      return turn.lines.filter(
+        (line) =>
+          (line.fact?.kind === "a Sage's discovery roll" ||
+            line.fact?.kind === 'an unlooked-for discovery in a hidden field') &&
+          line.charId != null &&
+          raised.has(line.charId),
+      ).length;
+    },
+  },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {
     by: "a line's kind",
@@ -530,6 +559,11 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   'the-dead-fear-nothing': {
     by: "a line's kind",
     lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
+  },
+  // B-09k item 4: each battle side whose humanoid companies fight in Open ranks (only the realms of its alignment count)
+  'open-ranks': {
+    by: "a line's kind",
+    lines: [{ kind: "a side's humanoid companies fight in open ranks", realm: 'each realm it names' }],
   },
   // B-09i item 8: each fee a hero of the realm earns by his healing, his realm
   'healers-fees': {
@@ -694,19 +728,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a side's host wins the beasts over", realm: 'each realm it names' },
     ],
   },
-  'the-neutral-mercenary-discount': {
+  'the-league-hires-best': {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },
-  // each Research rolled, which the scholars' bonus raises (a Sage's roll, or the hidden field's find that stands in for it)
-  'neutral-scholars': {
-    by: 'an order that takes effect',
-    order: 'research',
-    takesEffectIn: [{ kind: "a Sage's discovery roll" }, { kind: 'an unlooked-for discovery in a hidden field' }],
-    isRefusedIn: [
-      'a hero without Sage learning cannot research',
-      'every field of discovery is spent and nothing is left to research',
-    ],
+  // B-09k item 7: each band that steps toward, or waits in, a capital of the League: the realm whose capital draws it
+  'the-bands-come-to-the-league': {
+    by: "a line's kind",
+    lines: [{ kind: 'a mercenary band makes for a capital of the League', realm: 'its actor' }],
+  },
+  // B-09k item 8: each beaten company that deserts to the bands: the realm whose victory it is
+  'deserters-turn-mercenary': byAFact('a beaten company deserts to the mercenary bands', (fact) => [
+    fact.theVictorsRealm,
+  ]),
+  // B-09k item 6: each battle side's line naming its companies the League hired, each realm the battle names
+  condottieri: {
+    by: "a line's kind",
+    lines: [{ kind: "a side's companies hired by the League fight as condottieri", realm: 'each realm it names' }],
   },
   'divine-grace': {
     by: "a line's kind",
@@ -800,6 +838,20 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the brokers reach only provinces the realm has seen',
       'the treasury cannot pay for brokered word',
       'a Broker order names no target',
+    ],
+  },
+  // B-09k item 9: each Embargo laid, for the king's realm
+  embargo: {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS.embargo.key,
+    takesEffectIn: [{ kind: 'a Neutral king lays an embargo' }],
+    isRefusedIn: [
+      'only a Neutral crown lays an embargo',
+      'only the king lays an embargo',
+      "the king has already given a king's order of this kind this turn",
+      'an embargo must name another realm',
+      'an embargo names only a realm the crown has met',
+      'the treasury cannot pay for an embargo',
     ],
   },
   'perform-rite': {
@@ -1137,6 +1189,7 @@ export interface APlayedTurnAsTheCountTakesIt {
     readonly line: {
       readonly actor: number | null;
       readonly targets: readonly (number | null)[];
+      readonly charId?: number | null;
       readonly charIds: readonly number[] | null;
       readonly provinceId?: number | null;
     };
@@ -1153,6 +1206,7 @@ export const theTurnAsTheCountReadsIt = (played: APlayedTurnAsTheCountTakesIt): 
     ...(fact ? { fact } : {}),
     actor: line.actor,
     targets: line.targets,
+    ...(line.charId !== undefined ? { charId: line.charId } : {}),
     charIds: line.charIds,
     ...(line.provinceId !== undefined ? { provinceId: line.provinceId } : {}),
   })),

@@ -62,6 +62,16 @@ function theCompaniesRaised(recruited: readonly CompaniesRaisedAsTheLineCountsTh
   return recruited.map((r) => `${String(r.count)}× ${r.type}`);
 }
 
+/** What the League's hire adds to the hire line (B-09k): ", at half price and a tier higher (the League hires best)",
+ *  as the share the realm paid and the tiers higher say; nothing when neither applies (a discovery's cut is not named). */
+function theWordsOfTheLeaguesHire(theShare: number, theTiers: number): string {
+  const parts: string[] = [];
+  if (theShare < 1)
+    parts.push(theShare === 0.5 ? 'at half price' : `at ${String(Math.round(theShare * 100))}% of the price`);
+  if (theTiers > 0) parts.push(theTiers === 1 ? 'a tier higher' : `${String(theTiers)} tiers higher`);
+  return parts.length ? `, ${parts.join(' and ')} (the League hires best)` : '';
+}
+
 /** The words of one fact of the recruit and hire orders' lines. */
 export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitAndHireOrdersLine): string {
   switch (fact.kind) {
@@ -74,7 +84,7 @@ export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitA
     case 'a hero cannot afford a mercenary band':
       return `${fact.heroName}: cannot afford ${fact.mercenaryName ?? fact.mercenaryType} mercenaries (${String(fact.cost)}g).`;
     case 'a hero hires a mercenary band':
-      return `${fact.heroName} hires mercenary band ${fact.mercenaryName ?? fact.mercenaryType} (${fact.quality}) for ${String(fact.cost)}g${fact.cost < fact.baseCost ? ' (Neutral discount)' : ''}.`;
+      return `${fact.heroName} hires mercenary band ${fact.mercenaryName ?? fact.mercenaryType} (${fact.quality}) for ${String(fact.cost)}g${theWordsOfTheLeaguesHire(fact.theShareTheRealmPaid, fact.theTiersHigher)}.${fact.itFightsAsCondottieri ? ' It fights for the League as condottieri for the rest of the game.' : ''}`;
     case 'no company is raised for a comrade whose vow forbids him companies':
       return `${fact.heroName}: ${fact.comradeName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]} and may lead no companies — no company is raised.`;
     case 'no living company is raised on blighted land':

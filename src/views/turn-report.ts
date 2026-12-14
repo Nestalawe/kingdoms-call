@@ -47,6 +47,11 @@ import {
   theCompaniesTheHostLeaderSavesOn,
 } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../engine/grand-design.ts';
+import {
+  isARealmUnderAnEmbargo,
+  theTaxAnEmbargoCuts,
+  thePriceOfACompanyUnderAnEmbargo,
+} from '../engine/rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
 import { twoATurn } from '../engine/world/tables.ts';
 import { itemLore, theTurnsAWildHuntServesBeyondThisOne, wildHuntPrice } from '../engine/items/tiers-and-hoards.ts';
 import {
@@ -119,10 +124,9 @@ import {
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
   doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
-  theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice,
+  theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
   theTaxOfAProvinceOnConsecratedGround,
   theWageOfACompanyOnItsRealmsOwnGround,
-  whatARealmsAlignmentAddsToResearch,
 } from '../engine/rules/the-registry-of-alignment-abilities.ts';
 import {
   theCompanyWagesUnderTheHostLeader,
@@ -631,7 +635,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           ),
         }; // unscoped spy discoveries only (terrain/coastal ones depend on the target; the discoveries' registry's since
         // plan P1-19ad: "orderOutcome: a realm's discoveries add to a spy's chance", the rule the Spy order reads)
-        // RESEARCH — Sage level x 5%, doubled for Neutral realms, + Loreseeker.
+        // RESEARCH — Sage level x 5%, + Loreseeker.
         {
           const per = 5;
           out.research = {
@@ -639,7 +643,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             rawLevel: raw('sage'),
             chance:
               Number(eff('sage')) * per +
-              whatARealmsAlignmentAddsToResearch(pl.alignment, { theSageLevel: Number(eff('sage')) }) + // (P1-19av1)
               ((_minT['loreseeker'] ?? view.titles.lastTurnsMinorHoldersOfItsHeroes['loreseeker'])?.charId === c.id
                 ? per
                 : 0) +
@@ -972,11 +975,11 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       unitName: merc.unitName,
       race: (merc.race ?? '') || null,
       // Hire price, so the Recruit Armies order form can list mercenaries beside native units.
-      // Neutral realms get 2g off (min 1g: B-06f's one price of a band), as the hire takes it: the rule the hire reads
-      // (the alignment abilities' registry's since plan P1-19av1).
+      // A Neutral realm pays half (B-09k's the League hires best; min 1g: B-06f's one price of a band), as the hire
+      // takes it: the rule the hire reads.
       cost: thePriceOfAMercenaryBand({
         itsTypesPrice: thePriceOfACompanyOfAType(String(merc.type)),
-        theGoldTheRealmsAlignmentCuts: theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(player.alignment),
+        theShareTheRealmsAlignmentPays: theShareOfAMercenaryBandsPriceARealmsAlignmentPays(player.alignment),
         whatTheRealmsDiscoveriesAdd: whatARealmsDiscoveriesAddToAMercenaryBandsPrice(player, {
           theUnitsType: theTypeEveryBandHolds(merc.type),
         }),
@@ -1093,7 +1096,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // Tax Income forecast — mirror the end-of-turn tax-collection engine so the player sees an
   // accurate projection of what they'll actually collect. We include every PERSISTENT modifier the
   // engine applies (discovery bonuses sd11/sd15/sd18, Ring of Wealth, Merchant's Ledger, Merchant
-  // Guilds interest sd12, Neutral trade bonus, and any lingering _earthquakeTax reduction). We
+  // Guilds interest sd12, Neutral's Markets, and any lingering _earthquakeTax reduction). We
   // deliberately do NOT fold in the two SAME-TURN transient effects (Bless Province / Earthquake
   // no-tax), since those depend on orders not yet given this turn and can't be forecast at turn
   // start.
@@ -1195,6 +1198,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // sd14 Taxation Records — keep in step with the collector (whether the realm holds it: the registry's since P1-19ag)
   _sdRecords = doARealmsDiscoveriesAddToTheRealmsTax(player) ? taxRecordsGold(provTaxIncome, _taxCapR) : 0;
   const neutralTradeBonus = neutralTradeGold(player, provTaxIncome);
+  // B-09k item 9 (Embargo, R-391): the collector's cut, while an Embargo holds the realm at the Early Winter forecast
+  const embargoReduction = isARealmUnderAnEmbargo(player, _nextTurn) ? theTaxAnEmbargoCuts(provTaxIncome) : 0;
   // title perks that add tax-season gold (mirrors the end-of-turn collection). computeStandings /
   // computeMinorTitles are module-level and already used above, so the report builder can read the
   // live holders without runTurn's G-scoped helpers. Each perk is tracked separately for
@@ -1318,7 +1323,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     neutralTradeBonus +
     _sdRecords +
     titlePerkGold +
-    thiefStipend;
+    thiefStipend -
+    embargoReduction;
   // Tax Income box ledger: bare base, then one line per SOURCE. Every Sage discovery that pays gold
   // (Agriculture, Mining, Aqueducts, Taxation Records, Merchant Guilds interest, heritage / creed tax
   // and interest discoveries) is rolled into ONE total. Must satisfy
@@ -1475,6 +1481,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       sdRecords: _sdRecords,
       enslaveReduction: _enslaveReduction,
       earthquakeReduction: _eqReduction,
+      embargoReduction,
+      // B-09k item 9: the last turn whose Early Winter an Embargo on the realm covers, while one holds it (else none)
+      embargoedUntil: isARealmUnderAnEmbargo(player, _nextTurn) ? player._embargoedUntil : undefined,
       cutpurseG,
       championG,
       castellanG,
@@ -1679,6 +1688,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             concededTurn: (view.realms[o]?.concededTurn ?? 0) || null,
             eliminated: !!view.realms[o]?.eliminated,
             relation: relOf(o),
+            // B-09k item 9: the last turn an Embargo on it covers, while one holds it at the coming Early Winter
+            embargoedUntil: isARealmUnderAnEmbargo({ _embargoedUntil: view.realms[o]?.embargoedUntil }, view.turn)
+              ? view.realms[o]?.embargoedUntil
+              : null,
           })),
       };
     })(),
@@ -2450,7 +2463,10 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
           .filter((at) => !(PRIMAL_SEA_NAMES.has(at) && p.terrain !== 'sea'))
           .map((at) => ({
             type: at,
-            cost: realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), // realm discounts shown in the preview
+            // realm discounts shown in the preview, and an Embargo's doubled beasts (B-09k item 9)
+            cost: isARealmUnderAnEmbargo(view.me, view.turn)
+              ? thePriceOfACompanyUnderAnEmbargo(realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)), at)
+              : realmRecruitCost(view.me, at, thePriceOfACompanyOfAType(at)),
             maxPerTurn: twoATurn(at) || isHome ? 2 : 1, // the same gate as getRecruitLimit (garrisons, fleets, Goblin Hordes; two of anything at the founder's capital)
             // R-245: its move in the realm, as the company would be raised here (its race the recruit's), led by no
             // hero: the base speed and the realm's move discoveries, how it moves (land, air or sea)

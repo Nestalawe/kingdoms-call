@@ -29,6 +29,11 @@ import {
   thePriceADruidPaysForABeast,
 } from './rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { thePriceOfACompanyOfAType } from './rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import {
+  isARealmUnderAnEmbargo,
+  thePriceOfACompanyUnderAnEmbargo,
+  type ARealmAsAnEmbargoReadsIt,
+} from './rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
 import { theDruidMasteryTierOf } from './titles/perks.ts';
 import { gdActiveFor, homeFounderOf } from './grand-design.ts';
 import { getNeighborsP } from './world/map-helpers.ts';
@@ -291,17 +296,24 @@ export function realmRecruitCost(
 }
 /** The price the Recruit Armies order charges for one company of a type: the type's price, cut by the realm's
  *  discoveries (realmRecruitCost), then halved (rounded down) for a beast when the hero who gives the order holds
- *  Druid 6 as a mastery reads it (a Druidic realm's creed level counts: R-356). The order charges it, and the bots plan
+ *  Druid 6 as a mastery reads it (a Druidic realm's creed level counts: R-356), then doubled for a Creature or a
+ *  Monster while an Embargo holds the realm in `theTurn` (B-09k item 9, R-392). The order charges it, and the bots plan
  *  their recruits with it. */
 export function thePriceTheRecruitOrderChargesForACompany(
-  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  theRealm: (ARealmAsTheDiscoveriesReadIt & ARealmAsAnEmbargoReadsIt) | null | undefined,
   theRecruiter: Parameters<typeof theDruidMasteryTierOf>[0],
   theType: string,
+  theTurn: number,
 ): number {
   const thePrice = realmRecruitCost(theRealm, theType, thePriceOfACompanyOfAType(theType));
-  return theDruidMasteryTierOf(theRecruiter, theRealm?.alignment) > 0 && aCompanyIsABeastADruidHalves(theType)
-    ? thePriceADruidPaysForABeast(thePrice)
-    : thePrice;
+  const thePriceAfterTheDruid =
+    theDruidMasteryTierOf(theRecruiter, theRealm?.alignment) > 0 && aCompanyIsABeastADruidHalves(theType)
+      ? thePriceADruidPaysForABeast(thePrice)
+      : thePrice;
+  // an Embargo on the realm this turn (B-09k item 9): a Creature's or a Monster's price doubled, last; not its wage
+  return isARealmUnderAnEmbargo(theRealm, theTurn)
+    ? thePriceOfACompanyUnderAnEmbargo(thePriceAfterTheDruid, theType)
+    : thePriceAfterTheDruid;
 }
 
 // Spells available in encounters as CA tactic (subset of above)

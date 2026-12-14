@@ -225,6 +225,9 @@ export interface RealmAsSeen {
    *  war of no declarer recorded). Each was told of the war as it began; a realm that declared it reads only itself,
    *  since nothing tells it whether the other declared too. */
   theRealmsThatDeclaredItsWar?: AsItIs<readonly number[]>;
+  /** The last turn whose Early Winter an Embargo on it covers (B-09k item 9; none: no Embargo laid): an Embargo is open
+   *  trade, so every realm that has met it sees it. */
+  embargoedUntil?: AsItIs<number>;
 }
 
 /** A wandering hero this realm could hire, where it sees him (the hiring list's sight: no Spy's next-door glance). */
@@ -825,6 +828,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             theRealmsThatDeclaredItsWar: ((by) => (by?.includes(realm) ? [realm] : by))(
               asItsGuardReadsIt(state.theRealmsThatDeclaredEachWar)?.[relationKey]?.by,
             ),
+            embargoedUntil: p?._embargoedUntil,
           }
         : {}),
     };

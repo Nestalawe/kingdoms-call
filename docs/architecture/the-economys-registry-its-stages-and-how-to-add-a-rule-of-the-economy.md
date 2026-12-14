@@ -91,8 +91,8 @@ premium (`heroSkillWage`: a gold for every 4 skill points, rounded up, less 1), 
 world's founding and wandering heroes and the release read it. The hire desk quotes the same premium (`heroHireWage`).
 
 The orders' prices are no stage either: content's values, beside the price table in `kingdoms-call-data.ts` (B-06f).
-A mercenary band's price is one rule, `thePriceOfAMercenaryBand` (its type's price, less the alignment's cut, plus
-the discoveries', 1g at the least), which the Recruit Armies order and the report's price read. A Wild Hunt whose
+A mercenary band's price is one rule, `thePriceOfAMercenaryBand` (the share of its type's price the alignment pays, rounded down, 1g at the least,
+then the discoveries', 1g at the least again), which the Recruit Armies order and the report's price read. A Wild Hunt whose
 beast the table doesn't price costs 6g (`wildHuntPrice`: the rite, the report and the bots), and a province of tax 7
 or more is rich enough for a Grand Heist (`GRAND_HEIST_RICH_TAX`: the order and the bots). The bots still price their
 recruits at the table's bare price.

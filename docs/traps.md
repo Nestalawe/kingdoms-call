@@ -273,7 +273,7 @@ deletes `_terrorStacks`, `_terrorisedBy` and the rest. A new path that changes a
 
 ## A realm's alignment's rule is a row of its abilities
 
-A rule a realm holds by its alignment (a creed's zeal, the Neutral trade, a creed's order) is one row of
+A rule a realm holds by its alignment (a creed's zeal, Neutral's Markets, a creed's order) is one row of
 `src/content/alignment-abilities-their-keys-names-numbers-and-words.ts`, each number as the books write it, and one
 entry of `src/engine/rules/the-registry-of-alignment-abilities.ts`: the resolver asks its stage's runner, never
 `alignment === '…'`. A mark it leaves on a province (consecrated ground, Terror, Enslave) is laid and wiped only by

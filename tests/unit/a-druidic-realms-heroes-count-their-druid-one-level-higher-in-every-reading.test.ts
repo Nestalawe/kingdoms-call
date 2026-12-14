@@ -82,7 +82,7 @@ test('the masteries read her trained level and the creed’s, to 9, nothing from
 
 test("Druid 6's half price: Thornwood's trained 5 pays half for Great Bears, Brackmoor's trained 5 the full price", () => {
   const price = (alignment: string) =>
-    thePriceTheRecruitOrderChargesForACompany({ alignment, discoveries: [] }, mossa(5), 'Great Bears');
+    thePriceTheRecruitOrderChargesForACompany({ alignment, discoveries: [] }, mossa(5), 'Great Bears', 1);
   expect(price('Druidic') * 2).toBeLessThanOrEqual(price('Good'));
   expect(price('Druidic')).toBeLessThan(price('Good'));
 });

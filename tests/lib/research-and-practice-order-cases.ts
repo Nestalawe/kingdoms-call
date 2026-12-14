@@ -196,7 +196,9 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    name: 'Research: a Neutral realm’s scholars have twice the chance',
+    // B-09k item 1: the Neutral scholars are gone, so a Neutral realm's Sage researches at the same five in a hundred a
+    // level as any other's, and the line names no Neutral double; item 3: his Sage 3 counts 4 (the alignment skill)
+    name: 'Research: a Neutral realm’s scholar has no double chance, and his Sage counts one level higher',
     stage(b) {
       creed(b, 'Neutral');
       knowsHidden(b);
@@ -205,8 +207,8 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
     check(o, { hero: h }) {
       return {
-        got: { chance: firstRoll(o, h).chance, quoted: firstRoll(o, h).text.includes('(Sage level 3, Neutral ×2)') },
-        want: { chance: 30, quoted: true },
+        got: { chance: firstRoll(o, h).chance, quoted: firstRoll(o, h).text.includes('Neutral ×2') },
+        want: { chance: 20, quoted: false },
       };
     },
   },
@@ -220,7 +222,8 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return { hero: h, orders: [one(h, order('research', 'any'))] };
     },
     check(o, { hero: h }) {
-      return { got: { chance: firstRoll(o, h).chance }, want: { chance: 34 } };
+      // Sage 3, counting 4 in a Neutral realm (its alignment skill, B-09k item 3): twenty, and the four
+      return { got: { chance: firstRoll(o, h).chance }, want: { chance: 24 } };
     },
   },
   {
@@ -378,12 +381,12 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    name: 'Research: a certain discovery (a Neutral Sage 5 who has failed five times this turn) is two to choose, keyed by the phase',
+    // a Sage 5 after eight failures: 25 × 1.2⁸, past a hundred (a Neutral Sage 5's scholars did it in five before B-09k)
+    name: 'Research: a certain discovery (a Sage 5 who has failed eight times this turn) is two to choose, keyed by the phase',
     stage(b) {
-      creed(b, 'Neutral');
       knowsHidden(b);
       const h = king(b, { skills: skilled({ sage: 5 }) });
-      h['_researchFailStreak'] = { turn: b.G.turn, n: 5 };
+      h['_researchFailStreak'] = { turn: b.G.turn, n: 8 };
       return { hero: h, orders: [one(h, order('rest'), order('research', 'Military'))] };
     },
     check(o, { hero: h }) {
@@ -421,16 +424,15 @@ export const RESEARCH_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    // R-140: the roll certain (a Neutral Sage 5 who has failed five times this turn), and the field holding only
+    // R-140: the roll certain (a Sage 5 who has failed eight times this turn), and the field holding only
     // Cipher Scripts and Messenger Birds: before the ruling the two were the pair to choose between; now Messenger
     // Birds is retired, so Cipher Scripts is the field's last discovery and is made outright.
     name: 'Research: Messenger Birds is retired (R-140): a certain Espionage find never offers it',
     stage(b) {
-      creed(b, 'Neutral');
       knowsHidden(b);
       knows(b, (d) => d.category === 'Espionage' && d.name !== 'Messenger Birds' && d.name !== 'Cipher Scripts');
       const h = king(b, { skills: skilled({ sage: 5 }) });
-      h['_researchFailStreak'] = { turn: b.G.turn, n: 5 };
+      h['_researchFailStreak'] = { turn: b.G.turn, n: 8 };
       return { hero: h, orders: [one(h, order('rest'), order('research', 'Espionage'))], knew: knew(b) };
     },
     check(o, { hero: h, knew: k }) {

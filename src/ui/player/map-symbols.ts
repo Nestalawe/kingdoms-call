@@ -34,6 +34,8 @@ interface ARealmTheDiplomacyShows {
   readonly concededTurn?: number | null | undefined;
   readonly eliminated?: unknown;
   readonly offeredUs?: unknown;
+  /** The last turn an Embargo on it covers, while one holds it (B-09k item 9). */
+  readonly embargoedUntil?: number | null | undefined;
 }
 /** A reading of a province's graves (graveIntel): the turn it was taken, and the dead it names. */
 interface AGraveReading {

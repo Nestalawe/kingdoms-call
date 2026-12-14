@@ -107,8 +107,8 @@ export type AnAlignmentAbility = AnAlignmentAbilityAlwaysOn | AnAlignmentAbility
 
 /** The alignment abilities the registry holds, by slug. */
 export const ALIGNMENT_ABILITIES = {
-  // a Neutral realm's trade: a share of its provinces' tax income, rounded down (the books call it its trade, or its
-  // trade bonus; the turn's line "Neutral trade bonus")
+  // Markets (B-09k item 2): a Neutral realm's share of its provinces' tax income, rounded down (the books and the turn's
+  // line call it Markets). Its key keeps its old slug, which the balance baseline's figures are keyed by
   'neutral-trade': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
@@ -116,11 +116,11 @@ export const ALIGNMENT_ABILITIES = {
       theShareOfTheProvincesIncome: {
         value: 20,
         writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Trade: province tax income is +{N}',
-        inTheRulebooksParagraphOnGold: 'Neutral realms add a +{N} trade bonus (rounded down)',
-        inTheIntrosTable: '+{N} tax',
-        inTheReportsSummary: 'Province tax income flows {N} richer',
-        inTheJoinForm: '+{N} tax from every province',
+        inItsCreedsSection: 'Markets: province tax income is +{N}',
+        inTheRulebooksParagraphOnGold: 'Neutral realms add +{N} from their Markets (rounded down)',
+        inTheIntrosTable: 'Markets: +{N} tax',
+        inTheReportsSummary: 'Markets: province tax income flows {N} richer',
+        inTheJoinForm: 'Markets: +{N} tax from every province',
       },
     },
   },
@@ -293,17 +293,14 @@ export const ALIGNMENT_ABILITIES = {
       theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Druidic — zeal {N}' },
     },
   },
+  // a Neutral realm's zeal is 0 (B-09k item 1): the books write it in the creed's heading ("zeal 0%"); its discoveries'
+  // share (War Chants, for an Orcish Neutral realm attacking) is then the whole chance (R-262). A realm of no creed, and
+  // a creed no row holds, read this row (the runner's default)
   'zeal-of-a-neutral-realm': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
     theNumbers: {
-      theChanceOfZeal: {
-        value: 10,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'Fanatical zeal {N}',
-        inTheIntrosTable: 'Neutral {N}',
-        inTheReportsSummary: 'Your armies fight with a {N} chance of fanaticism',
-      },
+      theChanceOfZeal: { value: 0, writtenAs: 'as a percentage', inItsCreedsSection: 'Neutral — zeal {N}' },
     },
   },
   // a Pagan realm's zeal is 0 (B-09j item 1): the books write it in the creed's heading ("zeal 0%"); its discoveries'
@@ -901,6 +898,50 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Neutral realm's alignment skill (B-09k item 3): as Pagan's, for Sage. Every hero serving a Neutral realm with at
+  // least one trained level of Sage counts it a level higher, as an item's bonus counts, in every reading of the skill
+  // (a Research's chance, the bots' choice of a scholar), never past the level a skill counts at (5); his trained level
+  // stays, so the masteries read it (R-261). A Neutral king's first Sage 1 counts 2. "aHerosStanding: a realm's
+  // alignment raises the level a hero's skill counts at"
+  'neutral-alignment-skill': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theSkillItRaises: 'sage',
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheIntrosTable: 'once trained, counts {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheJoinForm: 'trained Sage counts {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained it to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained it to level {N} or more',
+      },
+    },
+  },
+  // a Neutral realm's Open ranks (B-09k item 4, R-387, R-388): each humanoid company of the realm, led by its king or a
+  // hero or in a garrison with no hero, fights at the row's factor whatever its race and the king's, in place of the kin
+  // rule's two factors and the rival kin's (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt); and its commanders lead
+  // any humanoid race with no Druid (druIdPenaltyMult). Creatures and Monsters need their Druid as anyone's
+  'open-ranks': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {
+      theStrengthOfAHumanoidCompany: {
+        value: 1.2,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'every humanoid company of yours fights at {N}',
+        inTheIntrosTable: 'Open ranks: every humanoid company fights {N}',
+        inTheReportsSummary: 'every humanoid company of yours fights at {N}',
+        inTheJoinForm: 'every humanoid company fights at {N}',
+      },
+    },
+  },
   // a Druidic realm's Beast-friend (B-09i, R-357): the rule of Evil's Beast-masters (theMostBeastsALeaderLeads): a hero
   // of the realm with Druid 1 or more (as it counts, R-356) leads more Creature and Monster companies than his Druid
   // allows; with Druid 0 he leads none
@@ -1054,30 +1095,66 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // a Neutral realm's mercenary discount: a mercenary band costs it gold less than the going rate, never under 1g
-  // (P1-19av1; the books give it no name of its own: it is part of the "Cheapest court")
-  'the-neutral-mercenary-discount': {
+  // The League hires best (B-09k item 5, in the 2g discount's place): a Neutral realm hires a mercenary band at its share
+  // of the going rate, rounded down and never under 1g, before the discoveries' cuts (still never under 1g); the band
+  // joins it the tiers higher (an Elite band stays Elite). It draws its full wage after (R-389).
+  'the-league-hires-best': {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
     theNumbers: {
-      theGoldLess: {
-        value: 2,
-        writtenAs: 'as it is',
-        inItsCreedsSection: 'mercenary bands cost {N}g less than the going rate',
-        inTheReportsSummary: 'Mercenary bands cost {N}g less to hire than the going rate',
+      theShareOfThePrice: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'a mercenary band costs you {N} the going rate',
+        inTheReportsSummary: 'a mercenary band costs you {N} the going rate',
+      },
+      theTiersHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'joins you {N} quality tier higher',
+        inTheReportsSummary: 'joins you {N} quality tier higher',
       },
     },
   },
-  // a Neutral realm's scholars: each Sage level adds a further share to a Research's chance of a discovery, doubling
-  // the base rate (P1-19av1)
-  'neutral-scholars': {
+  // The bands come to the League (B-09k item 7, R-390): at the turn's end a land mercenary band that does not retire
+  // steps one province along the shortest way over land toward the nearest held capital of a Neutral realm, and waits
+  // there to be hired, by anyone; with none it can reach, it wanders as before (the random step)
+  'the-bands-come-to-the-league': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {},
+  },
+  // Deserters turn mercenary (B-09k item 8, R-386): when a Neutral realm's side wins a battle (its garrison with no
+  // hero too, R-164), each beaten company that would disband (a Green one that would drop a tier further) becomes a
+  // mercenary band in the battle's province, at Green, for any realm to hire; a skeletal company never (R-215)
+  'deserters-turn-mercenary': {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {},
+  },
+  // Condottieri (B-09k item 6, R-393): a company a Neutral realm hires from a mercenary band carries the League's mark
+  // for the rest of the game, and fights at a factor, more against a side with a Creature or Monster company in it (a
+  // neutral guard's beasts too), multiplied with the battle's other factors (R-258), led or in a garrison. The mark
+  // alone decides, whatever realm leads the company later.
+  condottieri: {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
     theNumbers: {
-      thePointsASageLevelAdds: {
-        value: 5,
-        writtenAs: 'as a percentage',
-        inItsCreedsSection: 'each Sage level adds a further +{N} discovery chance',
+      theStrengthOfAHiredCompany: {
+        value: 1.5,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'fights at {N} for the rest of the game',
+        inTheIntrosTable: 'Condottieri: bands you hire fight {N}',
+        inTheReportsSummary: 'fights at {N} for the rest of the game',
+        inTheJoinForm: 'bands you hire fight at {N}',
+      },
+      theStrengthAgainstBeasts: {
+        value: 1.75,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'at {N} against a side with a Creature or Monster company in it',
+        inTheIntrosTable: '{N} against beasts',
+        inTheReportsSummary: 'at {N} against a side with a Creature or Monster company in it',
+        inTheJoinForm: '{N} against beasts',
       },
     },
   },
@@ -1279,6 +1356,46 @@ export const ALIGNMENT_ABILITIES = {
         writtenAs: 'as it is',
         inItsCreedsSection: 'holds, has visited or has explored, for {N}g',
         inTheReportsSummary: 'holds, has visited or has explored, for {N}g',
+      },
+    },
+  },
+  // a Neutral realm's Embargo (B-09k item 9; R-391, R-392): the king names a realm his crown has met, for its price;
+  // for its turns (this turn's Early Winter and the next ones) that realm collects its share less of its province tax,
+  // rounded down, and its Creature and Monster companies cost the factor more to recruit (not their wages). A new
+  // Embargo on the same realm starts its turns again; two on one realm don't stack. The king's order for its phase,
+  // once a turn (R-256)
+  embargo: {
+    howItIsUsed: "a king's order",
+    alignment: 'Neutral',
+    key: 'embargo',
+    name: 'Embargo',
+    theOtherNamesTheTurnReads: [],
+    theNumbers: {
+      thePrice: {
+        value: 10,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N}g, name a realm',
+        inTheRulebooksOrdersTable: '{N}g',
+        inTheReportsSummary: 'for {N}g, name a realm',
+      },
+      theTurns: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N} turns',
+        inTheReportsSummary: 'for {N} turns',
+      },
+      theShareOfTheTax: {
+        value: 20,
+        writtenAs: 'as a percentage',
+        inItsCreedsSection: 'collects {N} less',
+        inTheIntrosTable: '{N} less tax',
+        inTheReportsSummary: 'collects {N} less',
+      },
+      theFactorOnABeastsPrice: {
+        value: 2,
+        writtenAs: 'as a multiplier',
+        inItsCreedsSection: 'cost {N} to recruit',
+        inTheReportsSummary: 'cost {N} to recruit',
       },
     },
   },
@@ -1733,6 +1850,7 @@ type AlignmentOrderSlug = {
 export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
   broker: ALIGNMENT_ABILITIES.broker,
+  embargo: ALIGNMENT_ABILITIES.embargo,
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],

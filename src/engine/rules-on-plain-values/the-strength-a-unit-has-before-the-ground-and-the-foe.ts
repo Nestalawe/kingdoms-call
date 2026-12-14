@@ -70,7 +70,7 @@ export function theEffectsOfTheCommandersItemsInTheirOrder(
 
 /** The strength of a unit a hero leads before the ground, the foe and the battle's tactics, in armStr's order, each
  *  step rounded as armStr rounds it: Druid 8 and Necromancy 6 lift its quality; its base strength at that quality; a
- *  Druid shortfall (rounded down); its kin and a rival kin's leader; the realm's unit-strength discoveries; his items'
+ *  Druid shortfall (rounded down); its kin and a rival kin's leader, or its realm's Open ranks (B-09k); the realm's unit-strength discoveries; his items'
  *  steps; his Druid mastery; his minor titles' army perks. With the kin it counted, for the card's tags. */
 export function theStrengthAUnitHasBeforeTheGroundAndTheFoe(
   unit: AUnitAHeroLeads,
@@ -87,6 +87,7 @@ export function theStrengthAUnitHasBeforeTheGroundAndTheFoe(
     (unit.race ?? '') || null,
     hero.theKingsRace,
     (hero.hisRace ?? '') || null,
+    { alignment: hero.theRealmsAlignment },
   );
   str = theKin.strength;
   const discoveries = theFactorTheUnitStrengthDiscoveriesARealmHoldsStrengthenAUnitBy(

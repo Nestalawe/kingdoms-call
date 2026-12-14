@@ -66,6 +66,8 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
       return `💀 **Lichdom**: ${fact.kingName}, your king, rises from the barrow at ${fact.provinceName} with ${String(fact.hp)} HP — no armies or items, but the crown is his once more.`;
     case 'the barrow dead stir':
       return `⚰ The barrow at ${fact.provinceName} stirs: ${String(fact.theGravesAdded)} grave${fact.theGravesAdded !== 1 ? 's' : ''} of the old dead lie open to your necromancers.`;
+    case 'a mercenary band makes for a capital of the League':
+      return `The mercenary band ${fact.bandName} makes for ${fact.capitalName}, a capital of the League, and stands in ${fact.provinceName}.`;
     case 'a mercenary band retires and disperses':
       return `The mercenary band ${fact.bandName} in ${fact.provinceName ?? 'unknown'} has retired and dispersed.`;
     case "the heroes' wandering tags are corrected":

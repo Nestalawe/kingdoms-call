@@ -84,8 +84,6 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       /** The chance, in percent, and the roll against it. */
       chance: number;
       sageLevel: number;
-      /** A Neutral realm's bonus to the chance (above 0: doubled). */
-      neutralBonus: number;
       earlierFailures: number;
       perseverance: number;
       roll: number;

@@ -13,3 +13,6 @@ one can hire them next turn. Today Queen Isolde could hire them as ordinary Shie
 
 **Note:** Built by B-09g, which also settled the grave: a company that crumbles leaves none
 ([R-326](R-326-a-skeletal-company-that-crumbles-leaves-no-grave.md)), so Lord Brannoc's levies are simply gone.
+
+**Note:** B-09k: a beaten skeletal company never deserts to the mercenary bands when a Neutral realm's side wins
+either ([R-386](R-386-the-beaten-companies-that-disband-become-a-mercenary-band-when-a-neutral-realms-side-wins.md)).

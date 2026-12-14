@@ -1356,6 +1356,57 @@ export const MERCENARY_CASES: NewTurnCase[] = [
     },
   },
   {
+    // B-09k item 7 (the bands come to the League): a step along the shortest way over land to the nearest held capital
+    // of a Neutral realm, in place of the random step (the rule's own cases: its unit test)
+    name: 'a land band that stays in service steps toward a Neutral realm’s capital beside it, not at random',
+    stage(b) {
+      realm(b, 1)['alignment'] = 'Neutral';
+      const seat = seatOf(b, 1);
+      seat.terrain = 'plain';
+      // a province beside the seat whose last province around it (the highest die's random step) is not the seat
+      const p = must(
+        around(b, seat).find((q) => around(b, q).at(-1)?.id !== seat.id),
+        'a province beside the seat',
+      );
+      p.terrain = 'plain';
+      band(b, p, 'Free Swords');
+      return { there: seat, places: around(b, p), orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: { bands: bands(o), notTheRandomStep: must(s.places?.at(-1), 'the last').id !== there(s).id },
+        want: { bands: [['Free Swords', there(s).id]], notTheRandomStep: true },
+      };
+    },
+  },
+  {
+    name: 'a band in a Neutral realm’s capital waits there to be hired',
+    stage(b) {
+      realm(b, 1)['alignment'] = 'Neutral';
+      band(b, seatOf(b, 1), 'Waiting Blades');
+      return { there: seatOf(b, 1), orders: [] };
+    },
+    check(o, s) {
+      return { got: { bands: bands(o) }, want: { bands: [['Waiting Blades', there(s).id]] } };
+    },
+  },
+  {
+    // R-390: the 25% chance a band retires each turn stays everywhere, the Neutral capital included
+    name: 'a band in a Neutral realm’s capital still retires at a die under 25%',
+    dice: dieAt(0.2499),
+    stage(b) {
+      realm(b, 1)['alignment'] = 'Neutral';
+      band(b, seatOf(b, 1), 'Waiting Blades');
+      return { there: seatOf(b, 1), orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: { bands: bands(o), said: said(o) },
+        want: { bands: [], said: [[[], retires('Waiting Blades', there(s))]] },
+      };
+    },
+  },
+  {
     name: 'a band with only sea around it stays where it is',
     stage(b) {
       const p = ring1(b, 3);

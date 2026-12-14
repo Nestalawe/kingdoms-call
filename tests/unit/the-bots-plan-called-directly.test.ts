@@ -2528,9 +2528,11 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => {
           // an Orcish lord in Human land two hops from Orcish land of the realm's, past a province of it that lists no units:
-          // the grudge race gives him nothing, and a muster there with no tally finds no kin
+          // the grudge race gives him nothing, and a muster there with no tally finds no kin (a Good realm: a realm of none
+          // reads as Neutral, whose Open ranks know no grudge, B-09k item 4)
           const prov = aProvince({ race: 'Human', armyTypes: ['Shieldwall Levies'] });
           const G = aWorld({
+            players: [{ alignment: 'Good' }],
             world: {
               cols: 4,
               provinces: [
@@ -4088,8 +4090,9 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       ]),
     ).toBe(
       // a Good king of no skills on his realm's ground would want the Vow of Mercy, whose bond forbids him companies:
-      // a bot's king never swears it (B-09b, item 10), so he swears nothing
-      '[null,null,null,null,null,null,null,false]',
+      // a bot's king never swears it (B-09b, item 10), so he swears nothing; the Neutral king, whose Broker finds no
+      // wanderer to hire nor word to buy, lays an Embargo on realm 1, at war with his (B-09k item 9; the stub names it not)
+      '[null,null,{"action":"embargo","target":"1","extra":"","desc":"Embargo — "},{"action":"embargo","target":"1","extra":"","desc":"Embargo — "},null,null,null,false]',
     );
   });
   test("a Good realm's hero of no skills swears the Vow of Mercy only while he leads no companies and isn't the king (B-09b, item 10)", () => {
@@ -4478,11 +4481,13 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
             hero({ skills: { sage: 2 } }),
             [],
           ),
+        // a realm of none reads as Neutral, whose heroes count their trained Sage a level higher (B-09k item 3): his
+        // Sage 1 counts 2, and he is ready
         () =>
           fn('botRoleReady')(theInputOf(aWorld({ players: undefined }), 0), hero({ skills: { sage: 1 } }), 'scholar'),
       ]),
     ).toBe(
-      '[[{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"}],[{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],[{"action":"move","target":"dir:W","extra":"","desc":"Study with the king"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],[{"action":"research","target":"","extra":"","desc":"Research"},{"action":"research","target":"","extra":"","desc":"Research"},{"action":"research","target":"","extra":"","desc":"Research"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],false]',
+      '[[{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"},{"action":"practice","target":"oddcraft","extra":"","desc":"Practice oddcraft"}],[{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],[{"action":"move","target":"dir:W","extra":"","desc":"Study with the king"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],[{"action":"research","target":"","extra":"","desc":"Research"},{"action":"research","target":"","extra":"","desc":"Research"},{"action":"research","target":"","extra":"","desc":"Research"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"},{"action":"practice","target":"sage","extra":"","desc":"Practice Sage (scholar)"}],true]',
     );
   });
   test('the scout and the roamer on ground of no race, visits or features', () => {
@@ -5482,12 +5487,13 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       return `${String(withMe)}/${String(withThem)}: ${String(r['ratio'])} ${JSON.stringify(r['opp'])}`;
     };
     // the bot's own relation with the third realm counts; the rival's alliance or war with it is not on the bot's
-    // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities
+    // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities.
+    // (The bot's realm is of none, which reads as Neutral: its Militia fight in Open ranks, B-09k item 4.)
     const ofItsOwn: Record<string, string> = {
-      enemy: '1.9166666666666667 []',
-      allied: '2.766666666666667 []',
-      neutral: '2.1666666666666665 []',
-      null: '2.1666666666666665 []',
+      enemy: '2.25 []',
+      allied: '3.1 []',
+      neutral: '2.5 []',
+      null: '2.5 []',
     };
     expect(EACH.flatMap((a) => EACH.map((b) => weigh(a, b)))).toEqual(
       EACH.flatMap((a) => EACH.map((b) => `${String(a)}/${String(b)}: ${ofItsOwn[String(a)] ?? ''}`)),

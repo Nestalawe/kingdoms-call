@@ -40,7 +40,7 @@ import {
 import { charMinor } from '../../titles/title-holders-and-battle-merit.ts';
 import { theLevelsAHerosTitlesAddToHisTacticalInABattle } from '../../rules/the-registry-of-the-minor-titles-perks.ts';
 import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
-import { armStr, kinNarrative, provIsCoastal } from '../terrain-and-unit-strength.ts';
+import { armStr, condottieriNarrative, kinNarrative, provIsCoastal } from '../terrain-and-unit-strength.ts';
 import { realCharOf } from '../best-commander.ts';
 import { theTacticalACommandersCompanionsAddInABattle } from '../the-tactical-a-commanders-companions-add-in-a-battle.ts';
 import { forceMarker } from '../battle-report-lines-and-force-markers.ts';
@@ -165,18 +165,30 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     if (_ic) narrate(narrative, _ic);
   } // commander's magic items in play
   {
-    const _kA = kinNarrative(armies, c, c.player != null ? G.players[c.player]?.race : null, {
-      kind: "a hero's host in the battle",
-      heroName: c.name,
-    });
+    const _kA = kinNarrative(
+      armies,
+      c,
+      c.player != null ? G.players[c.player]?.race : null,
+      { kind: "a hero's host in the battle", heroName: c.name },
+      c.player != null ? { alignment: G.players[c.player]?.alignment } : null,
+    );
     if (_kA) narrate(narrative, _kA); // item 7
     const _kD = kinNarrative(
       defenders,
       neutralGuardHero ?? null,
       prov.owner != null ? G.players[prov.owner]?.race : null,
       { kind: "a province's defenders, whoever leads them", provName: prov.name },
+      prov.owner != null ? { alignment: G.players[prov.owner]?.alignment } : null,
     );
     if (_kD) narrate(narrative, _kD);
+    // Condottieri (B-09k item 6, R-393): each side's companies the League hired
+    const _cA = condottieriNarrative(armies, defenders, { kind: "a hero's host in the battle", heroName: c.name });
+    if (_cA) narrate(narrative, _cA);
+    const _cD = condottieriNarrative(defenders, armies, {
+      kind: "a province's defenders, whoever leads them",
+      provName: prov.name,
+    });
+    if (_cD) narrate(narrative, _cD);
   }
   {
     const _aS = Math.round(

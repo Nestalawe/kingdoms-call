@@ -24,7 +24,11 @@ import {
 import type { TurnContext } from './context.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import { theReturnARealmsAlignmentGivesItsFallen } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesARealmsAlignmentDrawTheBandsToItsCapital,
+  theReturnARealmsAlignmentGivesItsFallen,
+} from '../rules/the-registry-of-alignment-abilities.ts';
+import { theStepAMercenaryBandTakesTowardTheLeague } from '../rules-on-plain-values/the-step-a-mercenary-band-takes-toward-the-nearest-capital-of-the-league.ts';
 import {
   doesAKingOfThisAlignmentRiseByLichdom,
   theBarrowAKingRisesAt,
@@ -419,8 +423,14 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       [1, 0],
       [1, 1],
     ];
+    // The bands come to the League (B-09k item 7): the held capitals that draw the land bands, in the realms' order
+    const theCapitalsOfTheLeague = G.players.flatMap((r, pi) =>
+      doesARealmsAlignmentDrawTheBandsToItsCapital(r.alignment) && provinces[r.homeProvinceId]?.owner === pi
+        ? [r.homeProvinceId]
+        : [],
+    );
     G.mercenaries = G.mercenaries.filter((merc) => {
-      // 25% chance to retire (remove from game)
+      // 25% chance to retire, everywhere, a capital of the League too (R-390) (remove from game)
       if (kcRng() < 0.25) {
         emit(turnContext, {
           type: 'system',
@@ -435,7 +445,29 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         });
         return false; // remove
       }
-      // 100% chance to move to a random valid neighbouring province
+      // a land band steps toward the nearest capital of the League it can reach over land, and waits there (no die)
+      const toTheLeague = merc.isSea
+        ? null
+        : theStepAMercenaryBandTakesTowardTheLeague(G.world, merc.location, theCapitalsOfTheLeague);
+      const theWayOn = toTheLeague && provinces[toTheLeague.theProvince];
+      const theCapital = toTheLeague && provinces[toTheLeague.theCapital];
+      if (theWayOn && theCapital) {
+        merc.location = theWayOn.id;
+        emit(turnContext, {
+          type: 'system',
+          fact: {
+            kind: 'a mercenary band makes for a capital of the League',
+            bandName: merc.unitName || merc.type,
+            provinceName: theWayOn.name,
+            capitalName: theCapital.name,
+          },
+          audience: { actor: theCapital.owner ?? null, realms: [] },
+          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        });
+        return true;
+      }
+      // else (none to reach, or at sea) 100% chance to move to a random valid neighbouring province
       const p = provinces[merc.location];
       if (!p) return true;
       const offs = p.row % 2 === 0 ? offEven : offOdd;

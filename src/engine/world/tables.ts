@@ -35,6 +35,7 @@ import {
   unitAsItsRealmSeesIt,
 } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import { theGoldALairsHoardHoldsOnADie } from '../rules-on-plain-values/the-gold-a-lairs-hoard-holds-drawn-from-its-guardians-band.ts';
+import { doOpenRanksLeadACompanyOfThisRaceWithNoDruid } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { isASiteWithNoGuardian } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
 // Its types (plan P1-10b19): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
@@ -348,6 +349,12 @@ export function druIdPenaltyMult(
   // Neutral guard heroes natively command their province's armies — no Druid penalty (no commander at all throws
   // here, as it did on his race's read below)
   if (heroChar._isNeutralGuard) return 1.0;
+  // Open ranks (B-09k, R-387): a realm whose alignment holds them leads any humanoid company with no Druid
+  if (
+    heroChar.player != null &&
+    doOpenRanksLeadACompanyOfThisRaceWithNoDruid({ alignment: playerAlignment }, army.race, army.type)
+  )
+    return 1.0;
   const armyType = army.type;
   const heroRace = heroChar.race;
 

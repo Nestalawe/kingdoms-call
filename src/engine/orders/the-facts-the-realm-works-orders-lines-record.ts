@@ -211,6 +211,15 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'only the king ends a crusade'; heroName: string }
   | { kind: 'the realm holds no crusade against the realm named'; heroName: string }
   | { kind: 'a Divine king ends a crusade'; heroName: string; foeName: string }
+  // B-09k item 9: Embargo (R-391), its refusals, and the realm named told it is under one; `until` the last turn whose
+  // Early Winter it covers
+  | { kind: 'only a Neutral crown lays an embargo'; heroName: string }
+  | { kind: 'only the king lays an embargo'; heroName: string }
+  | { kind: 'an embargo must name another realm'; heroName: string }
+  | { kind: 'an embargo names only a realm the crown has met'; heroName: string; realmName: string }
+  | { kind: 'the treasury cannot pay for an embargo'; heroName: string; cost: number }
+  | { kind: 'a Neutral king lays an embargo'; heroName: string; realmName: string; cost: number; until: number }
+  | { kind: 'a realm is put under an embargo'; byRealmName: string; until: number }
   | { kind: 'a hero lacks the Druid mastery to Awaken a Grove'; heroName: string }
   | { kind: 'Awaken Grove works only in an owned forest, jungle or wild province'; heroName: string }
   | { kind: 'a druid awakens the grove'; heroName: string; provinceName: string }
@@ -353,6 +362,13 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'only the king ends a crusade': "its event's",
   'the realm holds no crusade against the realm named': "its event's",
   'a Divine king ends a crusade': "its event's",
+  'only a Neutral crown lays an embargo': "its event's",
+  'only the king lays an embargo': "its event's",
+  'an embargo must name another realm': "its event's",
+  'an embargo names only a realm the crown has met': "its event's",
+  'the treasury cannot pay for an embargo': "its event's",
+  'a Neutral king lays an embargo': "its event's",
+  'a realm is put under an embargo': "its event's",
   'a hero lacks the Druid mastery to Awaken a Grove': "its event's",
   'Awaken Grove works only in an owned forest, jungle or wild province': "its event's",
   'a druid awakens the grove': "its event's",

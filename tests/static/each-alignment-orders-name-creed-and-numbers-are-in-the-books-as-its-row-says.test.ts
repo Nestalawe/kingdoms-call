@@ -258,6 +258,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   expect(ROWS.map((row) => [row.key, labels.get(row.key)])).toEqual([
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
+    ['embargo', 'THE_ALIGNMENT_ORDERS.embargo.name'],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
@@ -273,7 +274,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j); Neutral two (B-09k)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -281,7 +282,7 @@ test('neither table names a signature order with no row, and each creed has one 
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
   expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
     Divine: 3,
-    Neutral: 1,
+    Neutral: 2,
     Pagan: 2,
     Good: 2,
     Evil: 2,
@@ -298,6 +299,7 @@ test("the rows' numbers are the ones the books state today", () => {
   ).toEqual({
     Consecrate: { thePrice: 5, theLeastWhiteMagic: 2 },
     Broker: { thePriceOfWordFromAProvince: 2 },
+    Embargo: { thePrice: 10, theTurns: 3, theShareOfTheTax: 20, theFactorOnABeastsPrice: 2 },
     'Perform Rite': {
       theWildHuntsBeasts: 2,
       theWildHuntsGrade: 'Veteran',
@@ -559,7 +561,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'zeal-of-a-divine-realm': { theChanceOfZeal: 0, theStrengthOfZeal: 1.3 },
     'zeal-of-a-good-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-druidic-realm': { theChanceOfZeal: 0 },
-    'zeal-of-a-neutral-realm': { theChanceOfZeal: 10 },
+    'zeal-of-a-neutral-realm': { theChanceOfZeal: 0 },
     'zeal-of-a-pagan-realm': { theChanceOfZeal: 0 },
     'zeal-of-an-evil-realm': { theChanceOfZeal: 0 },
     'zeal-of-an-undead-realm': { theChanceOfZeal: 0 },
@@ -587,6 +589,8 @@ test("the abilities' numbers are the ones the books state today", () => {
     'divine-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'pagan-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'neutral-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    'open-ranks': { theStrengthOfAHumanoidCompany: 1.2 },
     'druidic-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'beast-friend': { theMoreBeastsAHeroLeads: 2 },
     'the-wood-provides': {},
@@ -622,8 +626,10 @@ test("the abilities' numbers are the ones the books state today", () => {
       theMostItLifts: 100,
       theLevelDruidIsCountedTo: 9,
     },
-    'the-neutral-mercenary-discount': { theGoldLess: 2 },
-    'neutral-scholars': { thePointsASageLevelAdds: 5 },
+    'the-league-hires-best': { theShareOfThePrice: 0.5, theTiersHigher: 1 },
+    'deserters-turn-mercenary': {},
+    'the-bands-come-to-the-league': {},
+    condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 2, theChanceACompanyRises: 50 },
     terror: {},
@@ -674,11 +680,11 @@ test("planted, an ability's number in its row alone, or in each place that state
       TEXTS,
     ),
   ).toEqual([
-    `its creed's section's theShareOfTheProvincesIncome: "Trade: province tax income is +25%"`,
-    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add a +25% trade bonus (rounded down)"`,
-    `the intro's table's theShareOfTheProvincesIncome: "+25% tax"`,
-    `the report's summary's theShareOfTheProvincesIncome: "Province tax income flows 25% richer"`,
-    `the join form's description's theShareOfTheProvincesIncome: "+25% tax from every province"`,
+    `its creed's section's theShareOfTheProvincesIncome: "Markets: province tax income is +25%"`,
+    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +25% from their Markets (rounded down)"`,
+    `the intro's table's theShareOfTheProvincesIncome: "Markets: +25% tax"`,
+    `the report's summary's theShareOfTheProvincesIncome: "Markets: province tax income flows 25% richer"`,
+    `the join form's description's theShareOfTheProvincesIncome: "Markets: +25% tax from every province"`,
   ]);
   const aBookWith = (from: string, to: string, inTheIntro = false): TheBooks => {
     const page = inTheIntro ? INTRO : RULEBOOK;
@@ -687,14 +693,18 @@ test("planted, an ability's number in its row alone, or in each place that state
   };
   expect(
     whatAnAbilitysRowBreaks(trade, aBookWith('tax income is <strong>+20%</strong>', 'tax income is +25%'), TEXTS),
-  ).toEqual([`its creed's section's theShareOfTheProvincesIncome: "Trade: province tax income is +20%"`]);
+  ).toEqual([`its creed's section's theShareOfTheProvincesIncome: "Markets: province tax income is +20%"`]);
   expect(
-    whatAnAbilitysRowBreaks(trade, aBookWith('<strong>+20% trade bonus</strong>', '+25% trade bonus'), TEXTS),
+    whatAnAbilitysRowBreaks(
+      trade,
+      aBookWith('<strong>+20% from their Markets</strong>', '+25% from their Markets'),
+      TEXTS,
+    ),
   ).toEqual([
-    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add a +20% trade bonus (rounded down)"`,
+    `the rulebook's paragraph on gold's theShareOfTheProvincesIncome: "Neutral realms add +20% from their Markets (rounded down)"`,
   ]);
   expect(whatAnAbilitysRowBreaks(trade, aBookWith('+20% tax; cheapest', '+25% tax; cheapest', true), TEXTS)).toEqual([
-    `the intro's table's theShareOfTheProvincesIncome: "+20% tax"`,
+    `the intro's table's theShareOfTheProvincesIncome: "Markets: +20% tax"`,
   ]);
   const summary = TEXTS.theReportsSummaries['Neutral'] ?? '';
   expect(summary.split('flows 20% richer')).toHaveLength(2);
@@ -703,7 +713,7 @@ test("planted, an ability's number in its row alone, or in each place that state
     theReportsSummaries: { ...TEXTS.theReportsSummaries, Neutral: summary.replace('flows 20%', 'flows 25%') },
   };
   expect(whatAnAbilitysRowBreaks(trade, BOOKS, aSummary)).toEqual([
-    `the report's summary's theShareOfTheProvincesIncome: "Province tax income flows 20% richer"`,
+    `the report's summary's theShareOfTheProvincesIncome: "Markets: province tax income flows 20% richer"`,
   ]);
   expect(TEXTS.theJoinFormsStrings.filter((s) => s.includes('+20% tax from every province'))).toHaveLength(1);
   const aJoinForm: ThePagesTexts = {
@@ -711,7 +721,7 @@ test("planted, an ability's number in its row alone, or in each place that state
     theJoinFormsStrings: TEXTS.theJoinFormsStrings.map((s) => s.replace('+20% tax from', '+25% tax from')),
   };
   expect(whatAnAbilitysRowBreaks(trade, BOOKS, aJoinForm)).toEqual([
-    `the join form's description's theShareOfTheProvincesIncome: "+20% tax from every province"`,
+    `the join form's description's theShareOfTheProvincesIncome: "Markets: +20% tax from every province"`,
   ]);
 });
 

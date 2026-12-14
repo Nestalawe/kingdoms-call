@@ -13,7 +13,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 
 type TheTurnsEndsStages = TheStagesOfEachHookPoint['turnEnd'];
 
-/** "turnEnd: a realm's alignment adds to its tax": the Neutral trade, its row's share of the provinces' income, rounded
+/** "turnEnd: a realm's alignment adds to its tax": Neutral's Markets, its row's share of the provinces' income, rounded
  *  down. The share is a percentage, so the income is divided by 100 / 20 = 5 exactly: integer division, so Early
  *  Winter's collection and the report's forecast never part by a floating-point hair (`income * 0.2` would). */
 export const A_REALMS_ALIGNMENT_ADDS_TO_ITS_TAX = {

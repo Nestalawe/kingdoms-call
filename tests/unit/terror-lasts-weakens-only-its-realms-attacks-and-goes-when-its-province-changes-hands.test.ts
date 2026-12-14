@@ -84,7 +84,8 @@ const THE_WORLD = JSON.stringify(
   ),
 );
 const THE_REALMS = ['Grimholt', 'Esterhold', 'Brackmoor'];
-const THE_CREEDS = ['Evil', 'Neutral', 'Pagan'];
+// Esterhold Druidic: a Neutral realm's Open ranks (B-09k item 4) would change its men's strength on the plain
+const THE_CREEDS = ['Evil', 'Druidic', 'Pagan'];
 
 const men = (n: number, who: string): ArmyInABattle[] =>
   Array.from({ length: n }, (_, k) => ({

@@ -30,6 +30,7 @@ import {
 } from './the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt } from '../rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
+import { theFactorTheLeaguesMarkGivesACompany } from '../rules-on-plain-values/the-strength-the-leagues-mark-gives-a-company-it-hired.ts';
 import { druIdPenaltyMult, theDruidACommanderLeadsWithInABattle } from '../world/tables.ts';
 import {
   druidLevelALeaderNeeds,
@@ -215,6 +216,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     lent?: boolean;
     consecrated?: number[];
     crusade?: boolean;
+    /** Whether its king laid an Embargo this turn (B-09k item 9). */
+    embargo?: boolean;
     /** The provinces a hero of the realm spreads dread in this turn (B-09f). */
     dreaded?: number[];
     /** Whether its king bound the bones this turn (B-09g). */
@@ -1604,11 +1607,15 @@ export function theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBot
   const oRace = oPi != null ? theRaceOfARealmAsTheViewerKnowsIt(input, oPi, viewerPi) : null;
   const hisRace = c ? theRaceOfAHeroAsTheViewerKnowsIt(input, c, viewerPi) : null;
   const lRace = hisRace != null && hisRace !== '' ? hisRace : null;
+  // the owner's creed as the viewer knows it: Open ranks in place of the kin where it holds them (B-09k, R-387, R-388);
+  // none for a province of no realm, or a realm it never met, whose creed no report shows (R-241: no creed's bonus)
+  const theOwnersCreed = oPi != null ? theCreedOfARealmAsTheComputerRealmKnowsIt(input, oPi) : null;
   let str = theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt(
     theStrengthAfterTheDruidShortfall,
     uRace,
     oRace,
     lRace,
+    theOwnersCreed != null ? { alignment: theOwnersCreed } : null,
   ).strength;
   // terrainMod / seaPenalty are runTurn-LOCAL (the scope trap): runTurn hands them in through hooks.terrainMult
   if (terrain) {
@@ -1796,7 +1803,14 @@ export function botBattleForce(
               },
             ) ?? 1)
           : 1;
-      return { a, base: theCompanysStrength * theMastery * (sea ? nav : tac) * theDead, fly, sea };
+      // Condottieri (B-09k item 6, R-393): a company the League hired, by its mark, at the rule's factor (the foe's beasts
+      // are not known here: its plain factor)
+      const theLeaguesMark =
+        theFactorTheLeaguesMarkGivesACompany(
+          { hiredByTheLeague: 'hiredByTheLeague' in a ? a.hiredByTheLeague : undefined },
+          false,
+        ) ?? 1;
+      return { a, base: theCompanysStrength * theMastery * (sea ? nav : tac) * theDead * theLeaguesMark, fly, sea };
     }); // flyers take Tactical (2026-09-23c); `a` so the grid can place by type
   // a hero's host defending a province of a realm allied with its own (B-09c2 item 11), as the computer realm knows
   // their standing (a pair it isn't in, it doesn't know: no factor), at the rule's factor for the two realms' creeds

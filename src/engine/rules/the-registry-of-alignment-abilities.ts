@@ -10,6 +10,7 @@
 import {
   ALIGNMENT_ABILITIES,
   type AVow,
+  THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS,
   THE_ALIGNMENT_ORDERS,
   type AlignmentAbilitySlug,
   type AnAlignmentAbility,
@@ -35,13 +36,16 @@ import {
   A_SWORN_COMMANDERS_VOW_STRENGTHENS_HIS_HOST_ATTACKING_OUTSIDE_HIS_REALMS_LAND,
 } from './alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts';
 import {
-  A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH,
-  A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE,
+  A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY,
+  A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES,
+  A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL,
+  A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS,
   A_REALMS_ALIGNMENT_MUSTERS_A_RECRUIT_AT_A_GRADE,
 } from './alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts';
 import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
   A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY,
+  A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY,
   A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
@@ -72,7 +76,6 @@ import type {
   AHeroAsTheChecksOfAnAlignmentOrderReadHim,
   AnOrderAsASwornHerosBondReadsIt,
   TheCheckAnAlignmentOrderRefusesAHeroOn,
-  AResearchARealmsAlignmentMayHelp,
   AFoeAsARealmsAlignmentWeighsIt,
   ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
   AQuarryAsARealmsAlignmentWeighsHim,
@@ -286,6 +289,15 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['pagan-alignment-skill'],
     },
   },
+  'neutral-alignment-skill': {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['neutral-alignment-skill'],
+    },
+  },
+  // B-09k item 4 (R-387, R-388): read from its row in src/engine/rules-on-plain-values/ (the kin rule's file), which both
+  // battles, the Druid check, the player portal's army card and the bots' estimate ask (no stage)
+  'open-ranks': {},
   // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
   'beast-friend': {},
   // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
@@ -354,14 +366,35 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['ground-of-the-old-gods'],
     },
   },
-  'the-neutral-mercenary-discount': {
+  // The League hires best (B-09k item 5): the Recruit Armies hire and the report's price
+  'the-league-hires-best': {
     orderOutcome: {
-      "a realm's alignment cuts a mercenary band's price":
-        A_REALMS_ALIGNMENT_CUTS_A_MERCENARY_BANDS_PRICE['the-neutral-mercenary-discount'],
+      "a realm's alignment sets the share of a mercenary band's price it pays":
+        A_REALMS_ALIGNMENT_SETS_THE_SHARE_OF_A_MERCENARY_BANDS_PRICE_IT_PAYS['the-league-hires-best'],
+      "a realm's alignment lifts a hired band's quality":
+        A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY['the-league-hires-best'],
     },
   },
-  'neutral-scholars': {
-    orderOutcome: { "a realm's alignment adds to research": A_REALMS_ALIGNMENT_ADDS_TO_RESEARCH['neutral-scholars'] },
+  // The bands come to the League (B-09k item 7, R-390): the mercenaries' move at the turn's end (7f)
+  'the-bands-come-to-the-league': {
+    turnStart: {
+      "a realm's alignment draws the mercenary bands to its capital":
+        A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL['the-bands-come-to-the-league'],
+    },
+  },
+  // Deserters turn mercenary (B-09k item 8, R-386): the beaten side's fates in both battles
+  'deserters-turn-mercenary': {
+    fate: {
+      "a realm's alignment turns the beaten deserters mercenary":
+        A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY['deserters-turn-mercenary'],
+    },
+  },
+  // Condottieri (B-09k item 6, R-393): the hire marks the band; both battles read the mark alone, with its numbers from
+  // its row in src/engine/rules-on-plain-values/ (no stage: whatever realm leads the company later)
+  condottieri: {
+    orderOutcome: {
+      "a realm's alignment marks a band it hires": A_REALMS_ALIGNMENT_MARKS_A_BAND_IT_HIRES.condottieri,
+    },
   },
   'divine-grace': {
     turnStart: {
@@ -413,6 +446,11 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   },
   broker: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.broker },
+  },
+  // Embargo (B-09k item 9, R-391): the order's own resolver applies it; the turn's Early Winter and the Recruit Armies
+  // order read the record it leaves
+  embargo: {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.embargo },
   },
   'perform-rite': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['perform-rite'] },
@@ -577,12 +615,14 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
   fate: {
     "a realm's alignment claims gold for each foe destroyed": ['a-pagan-victors-blood-harvest'],
     "a realm's alignment lays terror after its victory": ['terror'],
+    "a realm's alignment turns the beaten deserters mercenary": ['deserters-turn-mercenary'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
     "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
     "a realm's alignment lays the dead of its holy ground to rest": ['the-last-rites'],
   },
   turnStart: {
     "a realm's alignment raises its fallen on holy ground": ['divine-grace'],
+    "a realm's alignment draws the mercenary bands to its capital": ['the-bands-come-to-the-league'],
   },
   movementCost: {
     "a realm's alignment lengthens a Defend's ride-out": ['shield-of-the-realm'],
@@ -591,6 +631,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     'who may give an alignment order': [
       'consecrate',
       'broker',
+      'embargo',
       'perform-rite',
       'swear-a-vow',
       'lend-the-kings-arm',
@@ -607,8 +648,9 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a sworn hero's bond forbids an order": ['swear-a-vow'],
   },
   orderOutcome: {
-    "a realm's alignment cuts a mercenary band's price": ['the-neutral-mercenary-discount'],
-    "a realm's alignment adds to research": ['neutral-scholars'],
+    "a realm's alignment sets the share of a mercenary band's price it pays": ['the-league-hires-best'],
+    "a realm's alignment lifts a hired band's quality": ['the-league-hires-best'],
+    "a realm's alignment marks a band it hires": ['condottieri'],
     "a realm's alignment musters a recruit at a grade": ['blessed-levies'],
     "a realm's alignment multiplies a rest's whole heal": ['fellowship-of-the-table'],
     "a sworn hero's bond cuts the gold he wins from a lair": ['the-vow-of-the-quest'],
@@ -628,6 +670,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'undead-alignment-skill',
       'druidic-alignment-skill',
       'pagan-alignment-skill',
+      'neutral-alignment-skill',
       'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
@@ -693,12 +736,19 @@ export const theAlignmentASideFightsUnder = (theAlignment: string | null | undef
   theAlignmentARealmReadsAs(theAlignment);
 
 /** The runner of "strength: a realm's alignment gives a side its chance of zeal" (both battles, before the realm's
- *  fanaticism discoveries add theirs): the chance of the ability the side's alignment holds, or 0.1 for an alignment
- *  none holds, as the old table's `?? 0.1` gave. */
+ *  fanaticism discoveries add theirs): the chance of the ability the side's alignment holds, or, for an alignment none
+ *  holds, the chance of the one a realm of none reads as (B-09k: the old table's `?? 0.1` repeated Neutral's figure). */
 export function theChanceOfZealARealmsAlignmentGivesASide(theAlignment: string | null | undefined): number {
   const theStage = "a realm's alignment gives a side its chance of zeal";
-  const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(theAlignmentASideFightsUnder(theAlignment), STRENGTH[theStage]);
-  return (slug === undefined ? undefined : ENTRIES[slug].strength?.[theStage]?.()) ?? 0.1;
+  const theChanceOf = (anAlignment: string): number | undefined => {
+    const [slug] = theAbilitiesOfTheStageAnAlignmentHolds(anAlignment, STRENGTH[theStage]);
+    return slug === undefined ? undefined : ENTRIES[slug].strength?.[theStage]?.();
+  };
+  return (
+    theChanceOf(theAlignmentASideFightsUnder(theAlignment)) ??
+    theChanceOf(theAlignmentASideFightsUnder(THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS)) ??
+    0
+  );
 }
 
 /** A side's whole chance of zeal (both battles, before each side's roll): its creed's, and the share its realm's
@@ -912,13 +962,41 @@ export function theProvincesARealmsHostOnDefendRidesOutAcross(theAlignment: stri
   return theReaches.length === 0 ? null : Math.max(...theReaches);
 }
 
-/** The runner of "orderOutcome: a realm's alignment cuts a mercenary band's price" (resolveRecruitArmiesOrder, and the
- *  report's price, each before the discoveries' and under its own floor of 1g): the gold of the abilities the
- *  alignment holds, added (0 for none). */
-export function theGoldARealmsAlignmentCutsFromAMercenaryBandsPrice(theAlignment: string | null | undefined): number {
-  const theStage = "a realm's alignment cuts a mercenary band's price";
+/** The runner of "orderOutcome: a realm's alignment sets the share of a mercenary band's price it pays"
+ *  (resolveRecruitArmiesOrder, and the report's price, each before the discoveries' and under its own floor of 1g:
+ *  thePriceOfAMercenaryBand): the shares of the abilities the alignment holds, multiplied (1 for none). */
+export function theShareOfAMercenaryBandsPriceARealmsAlignmentPays(theAlignment: string | null | undefined): number {
+  const theStage = "a realm's alignment sets the share of a mercenary band's price it pays";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
-    (theGold, slug) => theGold + (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 0),
+    (theShare, slug) => theShare * (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 1),
+    1,
+  );
+}
+
+/** The runner of "turnStart: a realm's alignment draws the mercenary bands to its capital" (the turn's end, 7f: the
+ *  mercenaries' move; B-09k item 7, R-390): whether any ability the alignment holds draws them (false for none). */
+export function doesARealmsAlignmentDrawTheBandsToItsCapital(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment draws the mercenary bands to its capital";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_START[theStage]).some(
+    (slug) => ENTRIES[slug].turnStart?.[theStage]?.() ?? false,
+  );
+}
+
+/** The runner of "orderOutcome: a realm's alignment marks a band it hires" (resolveRecruitArmiesOrder, as the band
+ *  joins: B-09k item 6, R-393): whether any ability the alignment holds marks it (false for none). */
+export function doesARealmsAlignmentMarkABandItHires(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment marks a band it hires";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).some(
+    (slug) => ENTRIES[slug].orderOutcome?.[theStage]?.() ?? false,
+  );
+}
+
+/** The runner of "orderOutcome: a realm's alignment lifts a hired band's quality" (resolveRecruitArmiesOrder, as the
+ *  band joins): the tiers of the abilities the alignment holds, added (0 for none). */
+export function theTiersARealmsAlignmentLiftsAHiredBand(theAlignment: string | null | undefined): number {
+  const theStage = "a realm's alignment lifts a hired band's quality";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
+    (theTiers, slug) => theTiers + (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 0),
     0,
   );
 }
@@ -936,20 +1014,6 @@ export function theGradeARealmsAlignmentMustersARecruitAt(
     if (theGrade !== null) return theGrade;
   }
   return null;
-}
-
-/** The runner of "orderOutcome: a realm's alignment adds to research" (resolveResearchOrder, and the report's odds,
- *  after the Sage level's own points): the points of the abilities the scholar's realm's alignment holds, added (0
- *  for none). */
-export function whatARealmsAlignmentAddsToResearch(
-  theAlignment: string | null | undefined,
-  facts: AResearchARealmsAlignmentMayHelp,
-): number {
-  const theStage = "a realm's alignment adds to research";
-  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).reduce(
-    (thePoints, slug) => thePoints + (ENTRIES[slug].orderOutcome?.[theStage]?.(facts) ?? 0),
-    0,
-  );
 }
 
 /** The runner of "orderValidity: who may give an alignment order" (each alignment order's resolver, in
@@ -1040,6 +1104,15 @@ export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
  *  whether an ability the victor's realm's alignment holds lays its Terror there. */
 export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment lays terror after its victory";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
+    (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
+  );
+}
+
+/** The runner of "fate: a realm's alignment turns the beaten deserters mercenary" (both battles, the beaten side's
+ *  fates: B-09k item 8, R-386): whether an ability the victor's realm's alignment holds turns them (false for none). */
+export function doesARealmsAlignmentTurnTheBeatenDesertersMercenary(theAlignment: string | null | undefined): boolean {
+  const theStage = "a realm's alignment turns the beaten deserters mercenary";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
     (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
   );

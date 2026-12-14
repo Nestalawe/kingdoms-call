@@ -45,7 +45,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
     'resolveResearchOrder',
-    'P1-19av1, the Neutral scholars: their points a Sage level, from their row',
+    'P1-19av1, the Neutral scholars: their points a Sage level, from their row (the row went in B-09k)',
   ],
   [
     'src/engine/personal-combat/resolve-personal-combat.ts',
@@ -336,22 +336,22 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string])[] = [
   [
     'src/engine/bots/specialists.ts',
     'botSpecialistRoles',
-    "P1-19bb8, the bots' scholars: a realm whose alignment adds to research, by its row, wants the weights' scholars more",
+    "P1-19bb8, the bots' scholars: the same for every creed since B-09k (the Neutral scholars' row went)",
   ],
   [
     'src/engine/bots/specialists.ts',
     'botScholarOrders',
-    "P1-19bb8, the bots' scholar: researches from the weights' Sage level for a realm whose alignment adds to research",
+    "P1-19bb8, the bots' scholar: researches from the weights' Sage level, every creed's since B-09k",
   ],
   [
     'src/engine/bots/specialists.ts',
     'botRoleWork',
-    "P1-19bb8, the bots' scholar's work: from the weights' Sage level for a realm whose alignment adds to research",
+    "P1-19bb8, the bots' scholar's work: from the weights' Sage level, every creed's since B-09k",
   ],
   [
     'src/engine/bots/specialists.ts',
     'botRoleReady',
-    "P1-19bb8, the bots' scholar is ready: at the weights' Sage level for a realm whose alignment adds to research",
+    "P1-19bb8, the bots' scholar is ready: at the weights' Sage level, every creed's since B-09k",
   ],
   [
     'src/engine/bots/intel.ts',

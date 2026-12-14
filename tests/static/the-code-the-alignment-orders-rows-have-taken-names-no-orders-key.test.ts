@@ -123,10 +123,11 @@ test.for(TAKEN)("%s: %s names no alignment order's key (%s)", ([file, fn, , left
   expect(everyOrdersKeyIn(file, text, fn), `every string in ${fn} naming an alignment order's key`).toEqual(left);
 });
 
-test("the vocabulary holds the fourteen orders' keys, and no other word (a removed order's, call_to_arms or harvest_field, is none)", () => {
+test("the vocabulary holds the fifteen orders' keys, and no other word (a removed order's, call_to_arms or harvest_field, is none)", () => {
   expect([...ALIGNMENT_ORDER_VOCABULARY]).toEqual([
     'consecrate',
     'broker',
+    'embargo',
     'rite',
     'swear_vow',
     'lend_arm',

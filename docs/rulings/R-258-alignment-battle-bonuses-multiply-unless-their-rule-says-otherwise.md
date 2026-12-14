@@ -18,4 +18,8 @@ multiplies with that group (R-284).
 
 **Note:** B-09g: the dead fear nothing's ×1.5 on a skeletal company multiplies with the rest ([R-325](R-325-the-dead-fear-nothing-lifts-only-the-skeletal-companies-of-a-led-host.md)).
 
+**Note:** B-09k: a Neutral realm's Open ranks (×1.2 on each humanoid company, in place of its kin:
+[R-387](R-387-a-neutral-realms-heroes-lead-any-humanoid-race-at-full-strength-with-no-druid-needed.md)) multiplies with the rest, and so does Condottieri (×1.5, or ×1.75 against a side with a Creature or Monster company,
+on each company a Neutral realm hired from a band: [R-393](R-393-bands-hired-before-condottieri-went-live-carry-no-mark.md)).
+
 In the maintainer's words: "Yes, as recommended"

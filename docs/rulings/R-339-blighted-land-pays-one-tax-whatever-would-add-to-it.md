@@ -6,7 +6,7 @@
 - **Enforced by:** [`blighted-land-pays-one-tax-to-whoever-holds-it`](../../tests/unit/blighted-land-pays-one-tax-to-whoever-holds-it.test.ts)
 
 A blighted province pays its holder 1 tax a turn, whoever holds it, after every mark, discovery and Wonder that would
-add to or take from its tax. The realm's own bonuses on its whole income (Neutral trade, Taxation Records) still count
+add to or take from its tax. The realm's own bonuses on its whole income (Neutral's Markets, Taxation Records) still count
 that 1. The report's forecast and the computer realms' reckoning of their income count it the same way. Example: Varn
 retakes Varn's Ford, taxed 6, which Grimholt blighted: it pays Varn 1.
 
