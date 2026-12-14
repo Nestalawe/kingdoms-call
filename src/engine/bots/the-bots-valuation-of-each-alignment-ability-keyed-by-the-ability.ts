@@ -204,7 +204,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   // of that realm stands near his capital
   'the-rite-of-the-ley': {
     how: 'chosen by a pass of the plan',
-    thePass: 'theLeyABotsHeroTakes (missions.ts, through botSignaturePre): the usable ritual sites its view shows',
+    thePass:
+      'theLeyABotsHeroTakes (missions.ts; runBotMovement, movement.ts, asks it after botSignaturePre): the usable ritual sites its view shows',
   },
   // the realm's view shows it, and the bots read the view
   'the-ancestors-watch': THE_TURN_APPLIES_IT,
