@@ -65,5 +65,6 @@ export const WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = {
   'blight-the-land': theFirstOf(THE_ALIGNMENT_ORDERS['blight-the-land'], [ITS_CREED]),
   'hidden-paths': theFirstOf(THE_ALIGNMENT_ORDERS['hidden-paths'], [ITS_CREED, THE_KING]),
   'grow-the-wild': theFirstOf(THE_ALIGNMENT_ORDERS['grow-the-wild'], [ITS_CREED]),
+  'trade-pact': theFirstOf(THE_ALIGNMENT_ORDERS['trade-pact'], [ITS_CREED]),
   'call-the-mist': theFirstOf(THE_ALIGNMENT_ORDERS['call-the-mist'], [ITS_CREED, THE_KING]),
 } satisfies Record<keyof typeof THE_ALIGNMENT_ORDERS, TheChecks['who may give an alignment order']>;

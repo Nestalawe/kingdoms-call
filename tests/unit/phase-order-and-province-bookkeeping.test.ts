@@ -307,6 +307,8 @@ const THE_NAMES_THE_TURN_READS_AND_THEIR_KINDS_BEFORE_THE_ROWS: readonly (readon
   ['call to arms', 'call_to_arms'],
   ['broker', 'broker'],
   ['embargo', 'embargo'],
+  ['trade_pact', 'trade_pact'],
+  ['trade pact', 'trade_pact'],
   ['harvest_field', 'harvest_field'],
   ['harvest the field', 'harvest_field'],
   ['rite', 'rite'],

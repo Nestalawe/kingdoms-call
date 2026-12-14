@@ -259,6 +259,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
     ['embargo', 'THE_ALIGNMENT_ORDERS.embargo.name'],
+    ['trade_pact', "THE_ALIGNMENT_ORDERS['trade-pact'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
@@ -274,7 +275,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j); Neutral two (B-09k)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j); Neutral two (B-09k), and three (B-09l)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -282,7 +283,7 @@ test('neither table names a signature order with no row, and each creed has one 
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
   expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
     Divine: 3,
-    Neutral: 2,
+    Neutral: 3,
     Pagan: 2,
     Good: 2,
     Evil: 2,
@@ -316,6 +317,7 @@ test("the rows' numbers are the ones the books state today", () => {
     'Blight the Land': { thePrice: 3, theTaxOfBlightedLand: 1 },
     'Hidden Paths': {},
     'Grow the Wild': { thePrice: 5, theLeastDruid: 3 },
+    'Trade Pact': { thePriceOfAPointOfTaxOfUnclaimedLand: 2 },
     'Call the Mist': {},
   });
 });

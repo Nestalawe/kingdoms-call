@@ -218,6 +218,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('embargo'),
+  theNameTheFormWritesOfTheAlignmentOrder('trade-pact'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
@@ -292,7 +293,7 @@ export const masteryLvlP = (
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
+// (Broker, Embargo, Trade Pact, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
 // Spread Dread, Night Attack, Bind the Bones, Blight the Land, Hidden Paths, Grow the Wild, Call the Mist)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
@@ -302,6 +303,7 @@ export const ACTION_DISPLAY_ORDER = [
   // orders (each shown only to its own realm), by the names their rows give (plan P1-19ba1), in this order…
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('embargo'),
+  theNameTheFormWritesOfTheAlignmentOrder('trade-pact'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),

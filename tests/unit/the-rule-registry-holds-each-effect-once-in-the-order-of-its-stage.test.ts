@@ -725,6 +725,7 @@ const THE_ORDERS_KEYS = [
   'consecrate',
   'broker',
   'embargo',
+  'trade-pact',
   'perform-rite',
   'swear-a-vow',
   'lend-the-kings-arm',

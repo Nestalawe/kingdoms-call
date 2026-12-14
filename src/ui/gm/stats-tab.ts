@@ -96,6 +96,7 @@ export const STATS_ACTION_LABEL = {
   blight_land: THE_ALIGNMENT_ORDERS['blight-the-land'].name,
   hidden_paths: THE_ALIGNMENT_ORDERS['hidden-paths'].name,
   grow_wild: THE_ALIGNMENT_ORDERS['grow-the-wild'].name,
+  trade_pact: THE_ALIGNMENT_ORDERS['trade-pact'].name,
   call_mist: THE_ALIGNMENT_ORDERS['call-the-mist'].name,
 };
 export const STATS_COL = { crimson: '#7a1c1c', forest: '#2d4a1e', gold: '#c8922a', blue: '#2f5f8f', stone: '#6b5a42' };

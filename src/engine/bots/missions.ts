@@ -1,4 +1,5 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import { whyAHeroMayNotMakeATradePact } from '../rules-on-plain-values/trade-pact-its-checks.ts';
 import {
   whyAHeroMayNotSupplantARitualSite,
   whyAHeroMayNotWakeARitualSite,
@@ -756,6 +757,38 @@ function theGrowingABotsHeroGives(
   };
 }
 
+/** TRADE PACT (B-09l item 2, R-398): the order a bot's hero gives, or none: he buys the province he stands in when his
+ *  realm's view shows the turn's checks pass there (no realm holds it as the bots believe, its people humanoid, the
+ *  treasury beyond the wages), and no other hero of the realm buys it this turn. A bot's own simple judgement (R-329's
+ *  spirit): land for gold, with no battle, is always worth it when the wages are met. */
+function theTradePactABotsHeroMakes(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const sig = L.sig ?? {};
+  const theClaimed = (sig.bought ??= []);
+  const v = input.view().provinces[P.id];
+  if (!v || theClaimed.includes(P.id)) return null;
+  const theAnswer = whyAHeroMayNotMakeATradePact({
+    theOwner: botBelievedOwner(input, P) ?? null,
+    itIsSea: theLandOf(input, P) === 'sea',
+    theRace: typeof v.race === 'string' ? v.race : null,
+    theTax: Number(v.tax) || 0,
+    theTreasury: () => L.budget - L.upkeep,
+  });
+  if (theAnswer.refused !== null) return null;
+  theClaimed.push(P.id);
+  botSpend(L, theAnswer.thePrice, 0);
+  const theOrder = THE_ALIGNMENT_ORDERS['trade-pact'];
+  return {
+    action: theOrder.key,
+    target: '',
+    extra: '',
+    desc: `${theOrder.name} — ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+  };
+}
+
 /** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or
  *  none: he wakes the ritual site of the province he stands in, or takes it over when it is sacred to a realm not his
  *  ally, when his realm's view shows the turn's checks pass there (his realm's, the treasury beyond the wages), and no
@@ -1067,6 +1100,10 @@ export function botSignaturePre(
     return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
+    // TRADE PACT (B-09l item 2): any hero buys the unclaimed humanoid province he stands in, when the treasury pays
+    // its price beyond the wages
+    const thePact = theTradePactABotsHeroMakes(input, P, L);
+    if (thePact !== null) return thePact;
     // BROKER first, then EMBARGO (B-09k item 9): the king, once a turn each, on what the Broker leaves him
     const theBrokersOrder = theBrokerABotsKingGives(input, c, L, sig);
     if (theBrokersOrder !== null) return theBrokersOrder;

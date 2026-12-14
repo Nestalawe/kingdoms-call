@@ -226,6 +226,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     hidden?: boolean;
     /** Whether its king called the mist this turn (B-09j). */
     mist?: boolean;
+    /** The provinces a hero of the realm buys by a Trade Pact this turn (B-09l). */
+    bought?: number[];
     /** The provinces a hero of the realm grows the wild in this turn (B-09i). */
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */

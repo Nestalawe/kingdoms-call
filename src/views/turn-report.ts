@@ -2439,6 +2439,8 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         terrain: p.terrain,
         race: p.race,
         tax: p.tax,
+        // the realm that holds it, as the map shows it (Trade Pact's forecast, B-09l; Grow the Wild's reads it too)
+        owner: p.owner,
         isOwned,
         isVisited,
         isAdjacent,

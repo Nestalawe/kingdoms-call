@@ -116,6 +116,7 @@ export const THE_HERO_ORDERS = {
   call_to_arms: { key: 'call_to_arms', theNamesTheTurnReads: ['call_to_arms', 'call to arms'], tier: 0 },
   broker: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.broker),
   embargo: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.embargo),
+  trade_pact: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['trade-pact']),
   // Harvest the Field: a removed order (B-09g) whose names the turn still reads, refused in plain words
   harvest_field: { key: 'harvest_field', theNamesTheTurnReads: ['harvest_field', 'harvest the field'], tier: 0 },
   rite: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['perform-rite']),

@@ -3838,6 +3838,7 @@ export const THE_TURNS_REFUSALS_THE_ORDER_LIST_RESTATES: readonly string[] = [
   'only a Druidic realm grows the wild',
   'only a Pagan crown calls the mist',
   'only a Neutral crown lays an embargo',
+  'only a Neutral realm makes a trade pact',
 
   "only the king commands the realm's brokers",
   'only the king lends his arm',
@@ -4013,6 +4014,7 @@ export function theOrderListAgainstTheTurn(c: TheForecasts): AnOrderListComparis
           'Consecrate',
           'Broker',
           'Embargo',
+          'Trade Pact',
           'Perform Rite',
           'Swear a Vow',
           "Lend the King's Arm",

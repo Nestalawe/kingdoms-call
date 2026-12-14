@@ -1434,6 +1434,29 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Neutral realm's Trade Pact (B-09l items 2-3; R-398): any hero of a Neutral realm, the king too, buys the province
+  // he stands in, with no battle, for its price a point of its tax, paid at once: a province no realm holds whose people
+  // are humanoid (Human, Elven, Dwarven or Orcish). Its chieftain (the neutral guard) becomes a wandering hero there, and
+  // his companies (or its leaderless ones) mercenary bands there. No limit but gold and his one order a phase (R-398).
+  // Checks on plain values (rules-on-plain-values/trade-pact-its-checks.ts)
+  'trade-pact': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Neutral',
+    key: 'trade_pact',
+    name: 'Trade Pact',
+    theOtherNamesTheTurnReads: ['trade pact'],
+    theNumbers: {
+      thePriceOfAPointOfTaxOfUnclaimedLand: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N}g for each point of its tax',
+        inTheRulebooksOrdersTable: '{N}g a point of its tax',
+        inTheIntrosTable: '{N}g a point of tax',
+        inTheReportsSummary: 'for {N}g for each point of its tax',
+        inTheJoinForm: '{N}g a point of tax',
+      },
+    },
+  },
   'perform-rite': {
     howItIsUsed: "a hero's order",
     alignment: 'Pagan',
@@ -1886,6 +1909,7 @@ export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
   broker: ALIGNMENT_ABILITIES.broker,
   embargo: ALIGNMENT_ABILITIES.embargo,
+  'trade-pact': ALIGNMENT_ABILITIES['trade-pact'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],

@@ -24,6 +24,7 @@ const BLIGHT = THE_ALIGNMENT_ORDERS['blight-the-land'];
 const HIDDEN_PATHS = THE_ALIGNMENT_ORDERS['hidden-paths'];
 const CALL_THE_MIST = THE_ALIGNMENT_ORDERS['call-the-mist'];
 const GROW = THE_ALIGNMENT_ORDERS['grow-the-wild'];
+const PACT = THE_ALIGNMENT_ORDERS['trade-pact'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
 const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
@@ -195,6 +196,16 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g to grow the wild.`;
     case 'a hero grows the wild':
       return `🌿 ${GROW.name} — ${fact.heroName} grows the wild at ${fact.provinceName} for ${String(fact.cost)}g: it is ${fact.ground} now, for good.`;
+    case 'only a Neutral realm makes a trade pact':
+      return `${fact.heroName}: only the heroes of a ${PACT.alignment} realm make a ${PACT.name}.`;
+    case 'a trade pact buys only unclaimed land':
+      return `${fact.heroName}: ${fact.provinceName} is held by a realm — a ${PACT.name} buys only land no realm holds.`;
+    case 'a trade pact buys only humanoid land':
+      return `${fact.heroName}: the people of ${fact.provinceName} are not Human, Elven, Dwarven or Orcish, so no ${PACT.name} can buy it.`;
+    case 'the treasury cannot pay for a trade pact':
+      return `${fact.heroName}: the treasury cannot pay the ${String(fact.cost)}g a ${PACT.name} costs here.`;
+    case 'a hero makes a trade pact':
+      return `⚖ ${PACT.name} — ${fact.heroName} buys ${fact.provinceName} for ${String(fact.cost)}g, with no battle, and it passes to his realm.${fact.guardName ? ` Its chieftain, ${fact.guardName}, wanders there.` : ''}${fact.bands > 0 ? ` ${String(fact.bands)} of its compan${fact.bands === 1 ? 'y is a mercenary band' : 'ies are mercenary bands'} there, for hire.` : ''}`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

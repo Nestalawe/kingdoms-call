@@ -1029,6 +1029,18 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay to grow the wild',
     ],
   },
+  // B-09l items 2-3: each Trade Pact a hero of the realm makes, his realm
+  'trade-pact': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['trade-pact'].key,
+    takesEffectIn: [{ kind: 'a hero makes a trade pact' }],
+    isRefusedIn: [
+      'only a Neutral realm makes a trade pact',
+      'a trade pact buys only unclaimed land',
+      'a trade pact buys only humanoid land',
+      'the treasury cannot pay for a trade pact',
+    ],
+  },
   // B-09j item 10: each Call the Mist the king gives, his realm
   'call-the-mist': {
     by: 'an order that takes effect',

@@ -38,6 +38,7 @@ import { resolveSpreadDreadOrder } from './alignment/spread-dread-an-evil-heros-
 import { resolveNightAttackOrder } from './alignment/night-attack-an-evil-kings-order-to-march-his-host-into-a-neighbour-by-night.ts';
 import { resolveBindTheBonesOrder } from './alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts';
 import { resolveHiddenPathsOrder } from './alignment/hidden-paths-a-druidic-kings-order-to-hide-his-host-in-the-woods.ts';
+import { resolveTradePactOrder } from './alignment/trade-pact-a-neutral-heros-order-to-buy-the-province-he-stands-in.ts';
 import { resolveGrowTheWildOrder } from './alignment/grow-the-wild-a-druidic-heros-order-to-turn-plains-or-desert-into-forest-or-jungle.ts';
 import { resolveCallTheMistOrder } from './alignment/call-the-mist-a-pagan-kings-order-to-veil-the-ritual-sites-sacred-to-his-realm.ts';
 import { resolveBlightTheLandOrder } from './alignment/blight-the-land-an-undead-heros-order-to-blight-a-province-of-his-realm-for-good.ts';
@@ -214,6 +215,9 @@ export const THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS = {
   },
   grow_wild: ({ turnContext, c, target, prov, player }) => {
     resolveGrowTheWildOrder(turnContext, c, target, prov, player);
+  },
+  trade_pact: ({ turnContext, c, target, prov, player }) => {
+    resolveTradePactOrder(turnContext, c, target, prov, player);
   },
   call_mist: ({ turnContext, c, player }) => {
     resolveCallTheMistOrder(turnContext, c, player);
