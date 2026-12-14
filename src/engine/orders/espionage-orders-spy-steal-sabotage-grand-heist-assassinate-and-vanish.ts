@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { kcRng } from '../rng.ts';
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
@@ -737,7 +738,8 @@ export function resolveStealOrder(
       ch.alive &&
       ch.id === targetId &&
       ch.location === c.location &&
-      !isHiddenByInvisibilityFrom(turnContext, ch, c.player),
+      !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
+      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom, B-09l item 4)
   );
   if (!victim) {
     emit(turnContext, {
@@ -1281,7 +1283,8 @@ export function resolveAssassinateOrder(
       ch.id === parseInt(target) &&
       ch.location === c.location &&
       ch.player !== c.player &&
-      !isHiddenByInvisibilityFrom(turnContext, ch, c.player),
+      !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
+      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom, B-09l item 4)
   );
   if (!victim) {
     emit(turnContext, {

@@ -104,6 +104,15 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   readonly minorHeld?: readonly ({ readonly key?: unknown } | null | undefined)[] | null | undefined;
   /** The vow he swore (B-09b: Swear a Vow), as the report gives it (none: no vow). */
   readonly vow?: string | null | undefined;
+  /** Held captive (B-09l, Ransom), as the report gives it (none: free): the form offers him no order. */
+  readonly captive?: ACaptivityAsTheReportGivesIt | null | undefined;
+}
+/** A hero's captivity as the report gives it (B-09l, Ransom): the realm holding him, by its seat and name, and the turn
+ *  he was taken. */
+export interface ACaptivityAsTheReportGivesIt {
+  readonly realm: number;
+  readonly realmName: string;
+  readonly turn: number;
 }
 /** A hero as the order list reads him: the order form's hero, his id unread (a pre-order card's may be none). */
 type AHeroAsTheOrderListReadsHim = Omit<AHeroAsTheOrderFormReadsHim, 'id'>;
@@ -400,6 +409,7 @@ export function theOrdersTheFormOffersAHero(
     // engine enforce the real requirement at resolution.
     if (a === 'Research' && !skillsUnseenP(c) && rawSkillLvl(c, 'sage') < 1) return false; // Research: Sage 1+ only (discovery roll)
     if (a === 'Steal' && !skillsUnseenP(c) && effSkillP(c, 'thief') < 1) return false; // Steal: Thief 1+, his items counted (R-130)
+    if (c?.captive) return false; // a hero held captive gives no orders (Ransom, B-09l item 4): the turn sets any aside
     if (a === 'Release Hero' && c?.isKing) return false; // a king cannot release himself
     // a hero swears one vow, and keeps it until he dies (B-09b): a sworn hero is offered no other
     if (a === theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow') && c && theVowAHeroHolds(c) !== null) return false;

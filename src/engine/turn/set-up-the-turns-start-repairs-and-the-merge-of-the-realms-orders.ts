@@ -253,6 +253,10 @@ function encounterPlanAsAPlanHasIt(
   const victorsChoice = sent['victorsChoice'];
   if (isAVictorsChoice(victorsChoice)) kept.victorsChoice = victorsChoice;
   else if (victorsChoice !== undefined && victorsChoice !== null) anySetAside = true;
+  // a Neutral realm's hero's Take captives (B-09l item 4, R-400): kept only as true or false
+  const takeCaptives = sent['takeCaptives'];
+  if (typeof takeCaptives === 'boolean') kept.takeCaptives = takeCaptives;
+  else if (takeCaptives !== undefined && takeCaptives !== null) anySetAside = true;
   if (!theBotsMarksKept) return { plan: kept, anySetAside };
   for (const mark of THE_BOTS_MARKS_ON_A_PLAN) {
     const sentMark = sent[mark];

@@ -15,4 +15,6 @@ item he loses nothing. Battlefield Surgery is rolled first: if it saves him he l
 companions still carry him off. Example: Sir Aldric of a Good realm loses a duel before a battle, Dame Elin at his side;
 she carries him off with 1 HP, and his foe takes his Wolf-Tooth Blade.
 
+**Note:** the same fights take a captive (B-09l, [R-401](R-401-every-fight-between-two-heroes-can-take-a-captive-when-the-neutral-hero-strikes-the-other-down.md)): a hero struck down by a Neutral realm's hero set to take captives is taken alive, after Fellowship of the Table ([R-403](R-403-battlefield-surgery-and-fellowship-of-the-table-come-before-a-capture.md)); his captor takes one of his magic items the same way ([R-404](R-404-the-captor-takes-one-of-the-captives-magic-items-at-random.md)).
+
 In the maintainer's words: "Go, as recommended"

@@ -215,6 +215,9 @@ export const CharacterSchema = z.object({
       // (R-265). Optional, so an older save meets it
       victorsChoice: z.string().optional(),
       _botStance: z.boolean().optional(),
+      // a Neutral realm's hero's Take captives (B-09l item 4, R-400): false when his realm turned it off; none reads as
+      // on. Optional, so an older save meets it
+      takeCaptives: z.boolean().optional(),
       _botTactics: z.boolean().optional(),
     })
     .optional(),
@@ -363,6 +366,9 @@ export const CharacterSchema = z.object({
   // Fields a human realm's orders and the orders no bot gives save (P1-15b2)
   // the realm that released the hero into the wilds (Release Hero)
   _releasedBy: z.number().optional(),
+  // a hero held captive (B-09l, Ransom, R-400 to R-408): the realm and the hero holding him, and the turn he was taken.
+  // Cleared when he is ransomed, freed or released. Optional, so an older save meets it
+  captive: z.object({ realm: RealmIndexSchema, captor: CharacterIdSchema, turn: z.number() }).optional(),
 });
 export type Character = z.infer<typeof CharacterSchema>;
 

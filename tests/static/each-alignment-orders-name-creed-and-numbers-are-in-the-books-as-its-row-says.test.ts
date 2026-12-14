@@ -635,6 +635,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'the-league-hires-best': { theShareOfThePrice: 0.5, theTiersHigher: 1 },
     'deserters-turn-mercenary': {},
+    ransom: {},
     'the-bands-come-to-the-league': {},
     condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },

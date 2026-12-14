@@ -1,9 +1,9 @@
-// The bots' valuation of each alignment ability has one entry for each of the 105 (B-17p; BOT-V5): the table in
+// The bots' valuation of each alignment ability has one entry for each of the 106 (B-17p; BOT-V5): the table in
 // src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts holds every row of
 // ALIGNMENT_ABILITIES and no other, in the rows' order. The compiler refuses a missing key too (`satisfies
 // Record<AlignmentAbilitySlug, …>`); this test also turns red when a key is left out or added. Each entry asked of a
 // rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 14 asked of
-// a runner, 25 chosen by a pass of the plan, 46 with nothing to choose, 20 not valued yet.
+// a runner, 25 chosen by a pass of the plan, 47 with nothing to choose, 20 not valued yet.
 //
 // Level 1 (unit): the table and the registry read directly. Not lower: a static test reads the text, not which
 // function an entry holds.
@@ -26,9 +26,9 @@ import {
 const TABLE = THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY;
 
 describe("the bots' valuation of each alignment ability", () => {
-  test('one entry for each of the 105 rows, and no other, in the rows order', () => {
+  test('one entry for each of the 106 rows, and no other, in the rows order', () => {
     const theRows = Object.keys(ALIGNMENT_ABILITIES);
-    expect(theRows.length, 'the rows').toBe(105);
+    expect(theRows.length, 'the rows').toBe(106);
     expect(Object.keys(TABLE), `the table's keys: ${Object.keys(TABLE).join(', ')}`).toEqual(theRows);
   });
 
@@ -66,7 +66,7 @@ describe("the bots' valuation of each alignment ability", () => {
     expect(theCounts).toEqual({
       "asked of the rule's runner, weighed by its kind": 14,
       'chosen by a pass of the plan': 25,
-      'nothing to choose': 46,
+      'nothing to choose': 47,
       'not valued yet': 20,
     });
   });

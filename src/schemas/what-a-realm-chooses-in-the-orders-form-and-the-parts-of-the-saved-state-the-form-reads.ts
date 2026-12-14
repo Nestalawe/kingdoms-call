@@ -30,6 +30,7 @@ export interface HeroTheFormLists {
     notes?: string;
     duelStance?: string;
     victorsChoice?: string;
+    takeCaptives?: boolean;
   };
 }
 /** The parts of the saved state the form reads. */
@@ -52,6 +53,8 @@ export interface APlanSet {
   duelStance: string;
   /** A Good realm's hero's Victor's Choice (B-09b). */
   victorsChoice?: string;
+  /** A Neutral realm's hero's Take captives (B-09l item 4): false when the player turned it off. */
+  takeCaptives?: boolean;
 }
 /** What a realm chose in the form for one turn. */
 export interface WhatTheRealmChose {

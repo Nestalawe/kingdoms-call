@@ -319,6 +319,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes)`,
   },
+  // B-09l item 4: the turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
+  ransom: THE_TURN_APPLIES_IT,
   'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',

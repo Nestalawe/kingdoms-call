@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../engine/rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import {
   KC_ALIGNMENTS,
   KC_SKILLS as ABILITIES_P,
@@ -518,6 +519,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       name: c.name,
       isKing: c.isKing,
       vow: theVowAHeroHolds(c), // the vow he swore (B-09b: Swear a Vow), or null
+      // held captive (B-09l, Ransom): the realm holding him, by its seat and name, and the turn he was taken; or null
+      captive: c.captive
+        ? {
+            realm: c.captive.realm,
+            realmName: (view.realms[c.captive.realm]?.name ?? '') || 'Realm ' + String(c.captive.realm + 1),
+            turn: c.captive.turn,
+          }
+        : null,
       race: c.race,
       alignment: c.alignment,
       temper: c.temper,
@@ -1423,7 +1432,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   const _hwAccR = new Map(); // heroWage / heroWageCap discoveries (Granaries, Inspiring Leadership, creeds) — mirrors the collector
   let heroWageDisc = 0;
   let heroWages = playerCharsForWages
-    .filter((c) => !c.isKing)
+    .filter((c) => !c.isKing && !isAHeroHeldCaptive(c)) // a captive draws no wage (R-406)
     .reduce((s, h) => {
       const raw = h.pay || 0;
       const w = discHeroWage(player, h, raw, _hwAccR, _taxCapR);

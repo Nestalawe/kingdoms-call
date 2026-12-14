@@ -1043,6 +1043,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay for a trade pact',
     ],
   },
+  // B-09l item 4: each hero taken captive, the captor's realm
+  ransom: byAFact('a hero is taken captive', (fact) => [fact.captorRealm]),
   // B-09j item 10: each Call the Mist the king gives, his realm
   'call-the-mist': {
     by: 'an order that takes effect',

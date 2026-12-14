@@ -19,6 +19,7 @@
 // them at the turn's start, before the door: a later row). The bots' plan runs in each realm's seat; this reads only
 // what the plan wrote, so it needs no seat. A hero on the engine's auto plan keeps it outside the door, and so does
 // the duel stance the bots set on it in place (`botSetDuelStances`, with its `_botStance` mark).
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import type { TheOrdersAComputerRealmSubmits } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -82,6 +83,9 @@ function aPlanAsAComputerRealmSendsIt(plan: Character['encounterPlan']): APlanAC
       case 'victorsChoice':
         if (plan.victorsChoice !== undefined) sent.victorsChoice = plan.victorsChoice;
         break;
+      case 'takeCaptives':
+        if (plan.takeCaptives !== undefined) sent.takeCaptives = plan.takeCaptives;
+        break;
       case '_botStance':
         if (plan._botStance !== undefined) sent._botStance = plan._botStance;
         break;
@@ -110,7 +114,7 @@ export function aComputerRealmsPlannedTurnAsThePortalsPayload(
   // (the world's characters, where the code tests the list for a gap)
   const characters: readonly (Character | null | undefined)[] = G.characters;
   for (const c of characters) {
-    if (!c?.alive || c.player !== realmIndex) continue;
+    if (!c?.alive || c.player !== realmIndex || isAHeroHeldCaptive(c)) continue; // a captive gives no orders (Ransom)
     const id = String(c.id);
     const phases = turnOrders[id] ?? [];
     orders[id] = Array.from({ length: Math.max(THE_PHASES_OF_A_TURN, phases.length) }, (_, ph) =>

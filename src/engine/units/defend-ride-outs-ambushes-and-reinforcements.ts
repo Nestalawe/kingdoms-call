@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { KC_THE_CHANCE_A_LONE_DEFENDERS_AMBUSH_LANDS } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -858,6 +859,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       if (e._enteredProvThisPhase !== e.location) return false; // must have MARCHED IN this phase (a real incursion)
       if (e._encounteredThisPhase != null) return false;
       if (e._vanishTurn === G.turn) return false; // THIEF L9 Vanish: no ambush lands on a vanished quarry
+      if (isAHeroHeldCaptive(e)) return false; // a captive can't be hunted (Ransom, B-09l item 4)
       if (isHiddenByInvisibilityFrom(turnContext, e, c.player)) return false; // R-119: Invisibility passes him by
       if (e.isKing && !c.isKing) return false; // a crowned head is not waylaid by a lone hero — only a king may ambush a king
       if (isHiddenChar(turnContext, e)) return false; // Cloak of Many Faces & the like leave no trail

@@ -48,6 +48,11 @@ import {
   howARealmsAlignmentCarriesAHeroStruckDownOffTheField,
   theReturnARealmsAlignmentGivesItsFallen,
 } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  doesAHeroTakeHisFoeCaptive,
+  takeAHeroCaptive,
+  whereACaptureIsTold,
+} from './ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Character, Grave, Item } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -644,6 +649,26 @@ export function handleHeroDeath(
         phase: turnContext._logCtx.phase ?? turnContext._currentPhase ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       },
     );
+    return false;
+  }
+  // RANSOM (B-09l item 4, R-401, R-403): a hero struck down in a fight between two heroes by a hero of a realm that takes
+  // captives, set to take them, is taken alive instead (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts),
+  // after Battlefield Surgery and Fellowship of the Table. A duel before a battle keeps his host on the field for it.
+  if (
+    opts.aFightBetweenTwoHeroes === true &&
+    asItsGuardReadsIt(deadChar.alive) !== false &&
+    doesAHeroTakeHisFoeCaptive(turnContext, killerChar, deadChar)
+  ) {
+    const theLinesHandedBack = opts.lines;
+    // (sure: the check found the striker)
+    const theCaptor = killerChar ?? deadChar;
+    const fact = takeAHeroCaptive(turnContext, deadChar, theCaptor, {
+      hisHostStays: opts.keepArmies === true,
+      tellItInItsPlace: Array.isArray(theLinesHandedBack),
+    });
+    if (Array.isArray(theLinesHandedBack))
+      theLinesHandedBack.push({ type: 'combat', fact, place: whereACaptureIsTold(turnContext, deadChar) });
+    opts.outcome = 'taken captive';
     return false;
   }
   opts.outcome = 'died';

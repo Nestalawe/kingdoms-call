@@ -1473,6 +1473,19 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Ransom (B-09l items 4-5, R-400 to R-408): a hero of a Neutral realm set to take captives (his encounter plan's
+  // setting, on unless his realm turns it off) takes alive, instead of slaying, the hero of another realm he strikes down
+  // in any fight between two heroes (R-269's list, R-401), and the beaten commander of a battle his side wins under him
+  // when that commander lost half or more of the companies he led into it (R-402); never a king or a neutral guard, and
+  // only after Battlefield Surgery and Fellowship of the Table (R-403). The captive keeps 1 HP, loses one magic item to
+  // his captor (R-404), gives no orders, travels with his captor, can't be hunted, and draws no wage (R-406); his host
+  // falls back, leaderless, to his realm's province nearest him. "fate: a realm's alignment takes the foe its hero
+  // strikes down captive"
+  ransom: {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {},
+  },
   'perform-rite': {
     howItIsUsed: "a hero's order",
     alignment: 'Pagan',

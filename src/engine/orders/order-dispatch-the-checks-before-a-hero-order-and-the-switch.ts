@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import {
@@ -80,6 +81,8 @@ export function processOrder(
 ) {
   const { G, _botPlayerIdx } = turnContext;
   if (!c || !c.alive || !o) return;
+  // a hero held captive gives no orders (Ransom, B-09l item 4): the form offers him none, and any sent is set aside
+  if (isAHeroHeldCaptive(c)) return;
   // If this hero was unified into another's battle this phase, their own order is superseded
   if (o._unifiedWith != null) {
     const theLeadersId = o._unifiedWith;

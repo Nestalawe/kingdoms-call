@@ -18,6 +18,7 @@
 // input made as the plan begins gives what the bots would read at that moment.
 // It holds nothing else: no field gives the saved game, so the passes and the helpers below them read only these
 // (B-17ck; a static test refuses the saved game's type anywhere else in the bots).
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { type PlayerView, playerView } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import type { Character, GameState } from '../../schemas/saved-game-state.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
@@ -102,7 +103,10 @@ export function theInputAComputerRealmPlansFrom(G: GameState, seat: number): The
       (theViewMadeOnTheSpot ??= theViewOfAWorldNoTurnKeptMadeOnTheSpot(G, seat, playerView)),
     realm: () => (asItsGuardReadsIt(G.players) ?? [])[seat] ?? undefined,
     heroes: () =>
-      (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && c.alive && c.player === seat),
+      // (a hero held captive is no hero the bots plan for: Ransom, B-09l item 4)
+      (asItsGuardReadsIt(G.characters) ?? []).filter(
+        (c) => asItsGuardReadsIt(c) && c.alive && c.player === seat && !isAHeroHeldCaptive(c),
+      ),
     theFallenHeroes: () =>
       (asItsGuardReadsIt(G.characters) ?? []).filter((c) => asItsGuardReadsIt(c) && !c.alive && c.player === seat),
     howItStandsWith: (j) => theStateThePairsEntryHolds(asItsGuardReadsIt(G.relations), seat, j),

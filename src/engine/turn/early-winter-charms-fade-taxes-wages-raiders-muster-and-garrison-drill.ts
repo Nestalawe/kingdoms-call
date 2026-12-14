@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { kcRng } from '../rng.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
 import {
@@ -615,7 +616,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
     }
 
     // Hero wages
-    const heroes = playerChars.filter((c) => !c.isKing);
+    const heroes = playerChars.filter((c) => !c.isKing && !isAHeroHeldCaptive(c)); // a captive draws no wage (R-406)
     // heroWage / heroWageCap discoveries (sd17 Granaries, sd38 Inspiring Leadership, creeds) —
     // one shared helper, mirrored in buildTurnReport.
     const _hwAcc = new Map<unknown, number>();

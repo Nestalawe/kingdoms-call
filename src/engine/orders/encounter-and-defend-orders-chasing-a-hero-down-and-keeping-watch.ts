@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { defendSpentThisPhase } from '../turn/mercenary-ids-and-battle-records.ts';
 import { isHiddenByInvisibilityFrom, isHiddenChar } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { advancePursuit, theHoundsOfGodRunHimDown } from '../heroes/pursuits-and-the-catch-roll.ts';
@@ -37,7 +38,8 @@ export function resolveEncounterCharacterOrder(
   const targetId = parseInt(target);
   // R-119: a quarry whose Invisibility holds leaves this realm no trail at all (the same line as no quarry)
   const quarry = (G.characters || []).find(
-    (x) => x.alive && x.id === targetId && !isHiddenByInvisibilityFrom(turnContext, x, c.player),
+    (x) =>
+      x.alive && x.id === targetId && !isHiddenByInvisibilityFrom(turnContext, x, c.player) && !isAHeroHeldCaptive(x), // a captive can't be hunted (Ransom, B-09l item 4)
   );
   if (!quarry) {
     emit(turnContext, {

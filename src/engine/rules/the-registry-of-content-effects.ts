@@ -2400,6 +2400,10 @@ export interface TheStagesOfEachHookPoint {
     /** Whether an ability of a victor's realm's alignment turns the beaten companies that disband into mercenary bands
      *  where the battle was fought (both battles, the beaten side's fates: B-09k item 8, deserters turn mercenary). */
     readonly "a realm's alignment turns the beaten deserters mercenary": () => boolean;
+    /** Whether an ability of the alignment of the realm a hero serves takes alive the hero of another realm he strikes
+     *  down, instead of slaying him (handleHeroDeath after Battlefield Surgery and Fellowship of the Table, and a battle
+     *  his side wins under him: B-09l item 4, Ransom, R-401, R-402). */
+    readonly "a realm's alignment takes the foe its hero strikes down captive": () => boolean;
     /** A pursuit of the beaten by the winning force, or nothing (the rout of both battles, before the beaten units'
      *  death rolls). */
     readonly 'the winner runs the beaten down': (facts: AWinningForceOnItsGround) => APursuitOfTheBeaten | null;

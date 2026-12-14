@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { SPELL_DEFS_P } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
@@ -286,7 +287,8 @@ export function resolveCastSpellOrder(
     );
     // R-119: a mark whose Invisibility holds is found by no other realm's spell: refused before the roll, as a mark
     // gone from the province is, with a line that names no one (nor where he stands)
-    if (_t && isHiddenByInvisibilityFrom(turnContext, _t, c.player)) {
+    // (and a captive is no spell's mark: Ransom, B-09l item 4)
+    if (_t && (isHiddenByInvisibilityFrom(turnContext, _t, c.player) || isAHeroHeldCaptive(_t))) {
       o._castNotWorked = true; // costs no casting slot for the rest of the turn
       emit(turnContext, {
         type: 'system',

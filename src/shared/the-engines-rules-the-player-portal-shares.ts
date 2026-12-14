@@ -175,6 +175,13 @@ export {
   doesAnAlignmentMakeAVictorsChoice,
   theVictorsChoiceAHeroTakes,
 } from '../engine/rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
+export {
+  doesAnAlignmentTakeCaptives,
+  doesAHerosPlanTakeCaptives,
+  isAHeroHeldCaptive,
+  theTakeCaptivesTheFormSends,
+  THE_TAKE_CAPTIVES_OPTIONS,
+} from '../engine/rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 export { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 export { theAlignmentsOnlyOneRealmAGameMayHold } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 export { theLevelAHerosSkillCountsAt } from '../engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';

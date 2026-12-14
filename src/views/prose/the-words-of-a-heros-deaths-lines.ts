@@ -127,6 +127,14 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
             ? ` — his ${fact.itemNames.join(', ')} is lost.`
             : '.'
       }`;
+    case 'a hero is taken captive':
+      return `⛓ Ransom: ${fact.heroName} is struck down but not slain — ${fact.captorName} of ${fact.captorRealmName} takes him captive, to be ransomed${
+        fact.itemNames.length ? `, and takes his ${fact.itemNames.join(', ')}` : ''
+      }.`;
+    case "a captive's leaderless host falls back to his realm's province":
+      return `⛓ With ${fact.heroName} taken captive, ${theUnits(fact.unitCount)} of his host fall back, leaderless, to ${fact.provinceName}.`;
+    case "a captive's leaderless host scatters as mercenaries":
+      return `⛓ With ${fact.heroName} taken captive and none of his realm's land in reach, ${theUnits(fact.unitCount)} of his host scatter as mercenary bands in ${fact.provinceName}.`;
     case "a fallen commander's host fights on under its senior captain":
       return `⚑ ${fact.heroName} has fallen, but the battle for ${fact.provinceName} is not done — the senior captain takes up the banner and the host fights on.`;
     case "a fallen hero's possessions pass on":

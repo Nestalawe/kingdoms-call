@@ -12,6 +12,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
 import { disperseDeadCharArmies } from '../heroes/hero-death-and-leaderless-hosts.ts';
+import { theCaptivesSettleAtThePhasesEnd } from '../heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
 import {
   applyMoveInterlocks,
   orderPhaseActors,
@@ -404,6 +405,9 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
     delete dc._leaderlessHost;
     disperseDeadCharArmies(turnContext, dc);
   });
+
+  // Ransom (B-09l item 4): each captive's host left with him falls back, and he stands with his captor
+  theCaptivesSettleAtThePhasesEnd(turnContext);
 
   // province.characters is derived from character.location — rebuild it before anything reads it,
   // so a battle that moved someone on a copy cannot leave the map out of step.

@@ -46,6 +46,7 @@ import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
   A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY,
   A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY,
+  A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE,
   A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
@@ -516,6 +517,14 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'trade-pact': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['trade-pact'] },
   },
+  // Ransom (B-09l item 4, R-401, R-402): a hero struck down by a Neutral realm's hero set to take captives, or the
+  // commander beaten under one, is taken alive (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts)
+  ransom: {
+    fate: {
+      "a realm's alignment takes the foe its hero strikes down captive":
+        A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE.ransom,
+    },
+  },
   // Call the Mist (B-09j item 10): who may give it, as each order's; the mark is its resolver's, the mist the sight's
   'call-the-mist': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-the-mist'] },
@@ -634,6 +643,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment turns the beaten deserters mercenary": ['deserters-turn-mercenary'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
     "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
+    "a realm's alignment takes the foe its hero strikes down captive": ['ransom'],
     "a realm's alignment lays the dead of its holy ground to rest": ['the-last-rites'],
   },
   turnStart: {
@@ -1132,6 +1142,18 @@ export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: strin
  *  fates: B-09k item 8, R-386): whether an ability the victor's realm's alignment holds turns them (false for none). */
 export function doesARealmsAlignmentTurnTheBeatenDesertersMercenary(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment turns the beaten deserters mercenary";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
+    (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
+  );
+}
+
+/** The runner of "fate: a realm's alignment takes the foe its hero strikes down captive" (handleHeroDeath, after
+ *  Battlefield Surgery and Fellowship of the Table, and a battle won: B-09l item 4, Ransom): whether an ability of the
+ *  alignment of the realm the striking hero serves takes his foe alive (false for none). */
+export function doesARealmsAlignmentTakeTheFoeItsHeroStrikesDownCaptive(
+  theAlignment: string | null | undefined,
+): boolean {
+  const theStage = "a realm's alignment takes the foe its hero strikes down captive";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
     (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
   );

@@ -34,6 +34,8 @@ export const EncounterPlanSchema = z.object({
   duelStance: z.string(),
   evilMode: z.string().optional(),
   victorsChoice: z.string().optional(),
+  /** A Neutral realm's hero's Take captives (B-09l item 4, R-400): false to slay as before; none reads as on. */
+  takeCaptives: z.boolean().optional(),
 });
 export type EncounterPlan = z.infer<typeof EncounterPlanSchema>;
 
