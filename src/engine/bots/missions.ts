@@ -772,10 +772,76 @@ function theTradePactABotsHeroMakes(
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
 ) {
-  const sig = L.sig ?? {};
-  const theClaimed = (sig.bought ??= []);
+  const thePrice = thePriceOfATradePactAsItsViewShows(input, P, L);
+  if (thePrice === null) return null;
+  return theTradePactClaimedAndPaid(input, P, L, thePrice);
+}
+
+/** The Trade Pact's order for P, its price claimed from the ledger and P marked bought this turn. */
+function theTradePactClaimedAndPaid(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+  thePrice: number,
+) {
+  const sig = (L.sig ??= {});
+  (sig.bought ??= []).push(P.id);
+  botSpend(L, thePrice, 0);
+  const theOrder = THE_ALIGNMENT_ORDERS['trade-pact'];
+  return {
+    action: theOrder.key,
+    target: '',
+    extra: '',
+    desc: `${theOrder.name} — ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+  };
+}
+
+/** A STEP TO A TRADE PACT (B-09l): the two orders a Neutral bot's hero gives, or none: a hero who leads no companies,
+ *  not the king, steps into the neighbouring province no realm holds, as its view shows it, whose Trade Pact's checks
+ *  pass there (its people humanoid, no home province, the treasury beyond the wages), the richest first (the first on
+ *  a tie), and buys it in the next phase. He walks in with no battle, for he leads no companies. A bot's own simple
+ *  judgement (R-329's spirit): land for gold, with no battle, is the Neutral realm's strength. */
+export function theStepToATradePactABotsHeroTakes(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsLedger,
+) {
+  if (
+    !P ||
+    c.isKing ||
+    theUnitsWithGapsOf(c).length > 0 ||
+    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['trade-pact'], input.realm()?.alignment)
+  )
+    return null;
+  let best: { N: AProvinceTheBotsNameByItsIdAndPlace; d: number; thePrice: number; theTax: number } | null = null;
+  for (const d of [0, 1, 2, 3, 4, 5]) {
+    const N = botTheNeighbourOnTheMap(input, P, d);
+    if (!N) continue;
+    const theTax = Number(input.view().provinces[N.id]?.tax) || 0;
+    if (whetherTheProvinceIsItsOwnAsItsViewShows(input, N) || botBelievedOwner(input, N) != null) continue;
+    const thePrice = thePriceOfATradePactAsItsViewShows(input, N, L);
+    if (thePrice === null) continue;
+    if (!best || theTax > best.theTax) best = { N, d, thePrice, theTax };
+  }
+  if (!best) return null;
+  const thePlace = botTheNameOfAProvinceAsItsViewGivesIt(input, best.N.id) ?? '';
+  return [
+    botMoveOrder(best.d, `To ${thePlace}, to buy it`),
+    theTradePactClaimedAndPaid(input, best.N, L, best.thePrice),
+  ];
+}
+
+/** The price of a Trade Pact for P as its realm's view shows it, or null when the turn's checks would refuse it there,
+ *  another hero of the realm buys it this turn, or an ally holds it (a bot buys no ally's land, to keep the alliance
+ *  sweet). */
+function thePriceOfATradePactAsItsViewShows(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+): number | null {
   const v = input.view().provinces[P.id];
-  if (!v || theClaimed.includes(P.id)) return null;
+  if (!v || (L.sig?.bought ?? []).includes(P.id)) return null;
   const pi = input.seat;
   const theOwner = whetherTheProvinceIsItsOwnAsItsViewShows(input, P) ? pi : (botBelievedOwner(input, P) ?? null);
   if (theOwner !== null && botRelationRaw(input, pi, theOwner) === THE_STATES_TWO_REALMS_STAND_IN.allied) return null;
@@ -789,18 +855,11 @@ function theTradePactABotsHeroMakes(
     doTheHoldersCompaniesStandThere: () =>
       botTheCompaniesGarrisonedAsItsViewListsThem(input, P) > 0 ||
       input.heroes().some((h) => h.alive && h.player === theOwner && h.location === P.id),
-    theTreasury: () => L.budget - L.upkeep,
+    // the gold it may spend, less what the year's wages take beyond the year's income (the wages are a year's, the
+    // budget a chest: the chest less the whole year's wages read every realm as broke)
+    theTreasury: () => Math.min(L.budget, L.budget + L.income - L.upkeep),
   });
-  if (theAnswer.refused !== null) return null;
-  theClaimed.push(P.id);
-  botSpend(L, theAnswer.thePrice, 0);
-  const theOrder = THE_ALIGNMENT_ORDERS['trade-pact'];
-  return {
-    action: theOrder.key,
-    target: '',
-    extra: '',
-    desc: `${theOrder.name} — ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
-  };
+  return theAnswer.refused === null ? theAnswer.thePrice : null;
 }
 
 /** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or

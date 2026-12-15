@@ -317,7 +317,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'trade-pact': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes), and runBotMovement (movement.ts): a hero who leads no companies, not the king, steps into such a province beside him and buys it there (theStepToATradePactABotsHeroTakes)`,
   },
   // B-09l item 4: the turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
   ransom: THE_TURN_APPLIES_IT,

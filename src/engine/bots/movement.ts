@@ -90,6 +90,7 @@ import {
   botSignaturePre,
   botSpareBerths,
   theLeyABotsHeroTakes,
+  theStepToATradePactABotsHeroTakes,
 } from './missions.ts';
 import {
   botBeatableLairIn,
@@ -395,6 +396,14 @@ export function runBotMovement(
         const theLey = sig ? null : theLeyABotsHeroTakes(input, c, P, L, homeThreat != null);
         if (theLey) {
           input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, theLey], []));
+          assigned.add(c.id);
+          return;
+        }
+        // A STEP TO A TRADE PACT (B-09l): a Neutral hero who leads no companies and bought nothing where he stands
+        // steps into the richest unclaimed humanoid land beside him the treasury pays for, and buys it there
+        const theStep = sig ? null : theStepToATradePactABotsHeroTakes(input, c, P, L);
+        if (theStep) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...theStep], []));
           assigned.add(c.id);
           return;
         }
