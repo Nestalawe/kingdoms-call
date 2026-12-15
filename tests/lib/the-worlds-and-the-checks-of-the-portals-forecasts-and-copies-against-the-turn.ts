@@ -1109,6 +1109,13 @@ export function armyCardShortfallAgainstTheBattle(c: Copies, w: WorldSamples): D
     );
   });
 }
+/** What each Druid case is about and its Crown's aura, with no card read and no engine asked: what the cases reach. */
+export function whatTheDruidCasesAreAbout(w: WorldSamples): { on: ReturnType<typeof aboutTheUnit>; aura: number }[] {
+  return w.druid.map(({ world, hero, unit }) => ({
+    on: aboutTheUnit(world, hero, unit),
+    aura: auraIn(hero.report, 'druid'),
+  }));
+}
 /** The army card's Druid mastery line, read by its statements: its bonus in percent, against the turn's
  *  (druidMasteryGain). */
 export function armyCardMasteryAgainstTheTurn(c: Copies, w: WorldSamples): Comparison[] {

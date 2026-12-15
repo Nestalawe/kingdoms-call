@@ -371,7 +371,8 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
     ROOT,
     'tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/scripted-05-realm-0-turns-2-to-7-played-by-claude-with-the-skill-that-plays-a-realm.json',
   );
-  test('the committed recording ends on its hash; without one turn’s orders it ends elsewhere; a renamed hero is a misfit', () => {
+  // Three tests, one replay each: the three replays together ran past one test's time limit.
+  test('the committed recording ends on its hash', () => {
     const recording = theRecordingIn(file);
     expect(theRecordingAsText(recording)).toBe(fs.readFileSync(file, 'utf8'));
     const replayed = theRecordingReplayed(recording);
@@ -379,11 +380,19 @@ describe('a recorded game replays exactly (B-17ak2)', () => {
     expect(replayed.savedGameHash, 'npm run balance:update rewrites it when play changes').toBe(
       recording.savedGameHash,
     );
+  });
+  test('without one turn’s orders the recording ends elsewhere', () => {
+    const recording = theRecordingIn(file);
     const [one, two, three, ...rest] = recording.turns;
     if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');
     const sent = { ...(three.sent as Record<string, unknown>), orders: {} };
     const dropped = theRecordingReplayed({ ...recording, turns: [one, two, { ...three, sent }, ...rest] });
     expect(dropped.savedGameHash).not.toBe(recording.savedGameHash);
+  });
+  test('a renamed hero is a misfit', () => {
+    const recording = theRecordingIn(file);
+    const [one, two, three, ...rest] = recording.turns;
+    if (!one || !two || !three) throw new Error('the recording holds fewer than three turns');
     const [id, name] = Object.entries(two.chose.names)[0] ?? [];
     if (id === undefined || name === undefined) throw new Error('the recording’s turn 2 names no hero');
     const renamed = { ...two, chose: { ...two.chose, names: { ...two.chose.names, [id]: name + ' the Other' } } };
