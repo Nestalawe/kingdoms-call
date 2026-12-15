@@ -46,6 +46,7 @@ import {
   A_REALMS_ALIGNMENT_CLAIMS_GOLD_FOR_EACH_FOE_DESTROYED,
   A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY,
   A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY,
+  A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE,
   A_REALMS_ALIGNMENT_MULTIPLIES_A_RESTS_WHOLE_HEAL,
   A_REALMS_ALIGNMENT_RAISES_ITS_FALLEN_ON_HOLY_GROUND,
 } from './alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts';
@@ -53,7 +54,10 @@ import {
   A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD,
   A_REALMS_ALIGNMENT_LAYS_THE_DEAD_OF_ITS_HOLY_GROUND_TO_REST,
 } from './alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts';
-import { A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT } from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
+import {
+  A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES,
+  A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT,
+} from './alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts';
 import {
   A_REALMS_ALIGNMENT_FILLS_ITS_HERO_WITH_HOLY_WRATH_AGAINST_HIS_FOE,
   A_REALMS_ALIGNMENT_LETS_ITS_HERO_ALWAYS_CATCH_HIS_QUARRY,
@@ -295,6 +299,15 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['neutral-alignment-skill'],
     },
   },
+  // Guilds (B-09l, R-399): Spy and Thief a level higher, and their rises twice as likely
+  guilds: {
+    aHerosStanding: {
+      "a realm's alignment raises the level a hero's skill counts at":
+        A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT.guilds,
+      "a realm's alignment multiplies the chance a hero's skill rises":
+        A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES.guilds,
+    },
+  },
   // B-09k item 4 (R-387, R-388): read from its row in src/engine/rules-on-plain-values/ (the kin rule's file), which both
   // battles, the Druid check, the player portal's army card and the bots' estimate ask (no stage)
   'open-ranks': {},
@@ -500,6 +513,18 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'grow-the-wild': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['grow-the-wild'] },
   },
+  // Trade Pact (B-09l items 2-3): who may give it, as each order's; the land, its people and the price its resolver's
+  'trade-pact': {
+    orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['trade-pact'] },
+  },
+  // Ransom (B-09l item 4, R-401, R-402): a hero struck down by a Neutral realm's hero set to take captives, or the
+  // commander beaten under one, is taken alive (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts)
+  ransom: {
+    fate: {
+      "a realm's alignment takes the foe its hero strikes down captive":
+        A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE.ransom,
+    },
+  },
   // Call the Mist (B-09j item 10): who may give it, as each order's; the mark is its resolver's, the mist the sight's
   'call-the-mist': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-the-mist'] },
@@ -618,6 +643,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
     "a realm's alignment turns the beaten deserters mercenary": ['deserters-turn-mercenary'],
     "a realm's alignment gives its victor his choice after a battle": ['the-victors-choice'],
     "a realm's alignment carries a hero struck down off the field": ['fellowship-of-the-table'],
+    "a realm's alignment takes the foe its hero strikes down captive": ['ransom'],
     "a realm's alignment lays the dead of its holy ground to rest": ['the-last-rites'],
   },
   turnStart: {
@@ -632,6 +658,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'consecrate',
       'broker',
       'embargo',
+      'trade-pact',
       'perform-rite',
       'swear-a-vow',
       'lend-the-kings-arm',
@@ -671,12 +698,14 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES = {
       'druidic-alignment-skill',
       'pagan-alignment-skill',
       'neutral-alignment-skill',
+      'guilds',
       'barrows-strengthen-the-necromancers',
       'fellowship-of-the-table',
       'the-vow-of-the-quest',
       'the-vow-of-the-champion',
       'the-vow-of-the-lore',
     ],
+    "a realm's alignment multiplies the chance a hero's skill rises": ['guilds'],
     "a sworn hero's bond forbids him spells in a fight": ['the-vow-of-the-champion'],
     "a realm's alignment shields its heroes from Charm": ['loyal-hearts'],
     "a realm's alignment lets its hero always catch his quarry": ['hounds-of-god'],
@@ -1118,6 +1147,18 @@ export function doesARealmsAlignmentTurnTheBeatenDesertersMercenary(theAlignment
   );
 }
 
+/** The runner of "fate: a realm's alignment takes the foe its hero strikes down captive" (handleHeroDeath, after
+ *  Battlefield Surgery and Fellowship of the Table, and a battle won: B-09l item 4, Ransom): whether an ability of the
+ *  alignment of the realm the striking hero serves takes his foe alive (false for none). */
+export function doesARealmsAlignmentTakeTheFoeItsHeroStrikesDownCaptive(
+  theAlignment: string | null | undefined,
+): boolean {
+  const theStage = "a realm's alignment takes the foe its hero strikes down captive";
+  return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
+    (slug) => ENTRIES[slug].fate?.[theStage]?.() ?? false,
+  );
+}
+
 /** The runner of "aHerosStanding: a realm's alignment shields its heroes from Charm" (workCharm, and the bots' choice of
  *  a Charm's mark): whether an ability of the alignment of the realm the hero serves (R-260) shields him (B-09b: loyal
  *  hearts). A realm of none reads as its constant. */
@@ -1209,6 +1250,21 @@ export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
     theAlignmentARealmReadsAs(theAlignment),
     A_HEROS_STANDING[theStage],
   ).reduce((theLevels, slug) => theLevels + (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 0), 0);
+}
+
+/** The runner of "aHerosStanding: a realm's alignment multiplies the chance a hero's skill rises" (trySkillGain, within
+ *  its cap, and resolvePracticeSkillOrder; the player portal's practice note asks the same row through the shared rule):
+ *  the factors of the abilities of the alignment of the realm the hero serves (R-260), multiplied; 1 for none. A realm
+ *  of none reads as its constant, as the levels' runner reads it (B-09l, R-399). */
+export function theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(
+  theAlignment: string | null | undefined,
+  facts: { readonly theSkill: string },
+): number {
+  const theStage = "a realm's alignment multiplies the chance a hero's skill rises";
+  return theAbilitiesOfTheStageAnAlignmentHolds(
+    theAlignmentARealmReadsAs(theAlignment),
+    A_HEROS_STANDING[theStage],
+  ).reduce((theFactor, slug) => theFactor * (ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? 1), 1);
 }
 
 /** The runner of "aHerosStanding: a sworn hero's bond forbids him spells in a fight" (his combatant, as personal combat

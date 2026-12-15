@@ -35,6 +35,7 @@ export const THE_FIELDS_RESOLVE_TURN_ADDS = `tc._logCtx={charId:null,phase:null}
       tc.enteredThisPhase={}; tc._distCache=new Map();
       tc._tier0Open=false; tc._unitGainQueue=[]; tc._warFrontAtStart=new Map(); tc._warFrontProvs=new Set();
       tc.lightLandMoves={}; tc.lightSeaMoves={}; tc._maxHpPartsLastTold=new Map(); tc.diploDeclarations={}; tc.reckoningCalls=new Set();
+      tc.ransomsToPay=new Map();
       tc.staleOrderWarnings=[]; tc.safeStartRefused=[]; tc.discoveryChoicePicks={}; tc.playerMessages={};
       tc._botPlayerIdx=new Set(tc.freshPlayers.filter(isBotRow).map(p=>p.player_index));
       tc._botEncounteredAtStart={};`;

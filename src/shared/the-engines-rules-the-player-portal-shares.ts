@@ -49,6 +49,7 @@ export {
   whyAHeroMayNotGrowTheWild,
   THE_GROUNDS_THE_WILD_GROWS,
 } from '../engine/rules-on-plain-values/grow-the-wild-its-checks.ts';
+export { whyAHeroMayNotMakeATradePact } from '../engine/rules-on-plain-values/trade-pact-its-checks.ts';
 export { theCompaniesBindTheBonesRaises } from '../engine/rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
 export { dispFloor } from '../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
@@ -174,6 +175,13 @@ export {
   doesAnAlignmentMakeAVictorsChoice,
   theVictorsChoiceAHeroTakes,
 } from '../engine/rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
+export {
+  doesAnAlignmentTakeCaptives,
+  doesAHerosPlanTakeCaptives,
+  isAHeroHeldCaptive,
+  theTakeCaptivesTheFormSends,
+  THE_TAKE_CAPTIVES_OPTIONS,
+} from '../engine/rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 export { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 export { theAlignmentsOnlyOneRealmAGameMayHold } from '../engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 export { theLevelAHerosSkillCountsAt } from '../engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';

@@ -308,7 +308,7 @@ describe('the balance report', () => {
     ];
     const [lead, least] = theBotsStatisticsInBrief(games);
     expect(lead).toBe(
-      'In the 2 computer-played games, the bots used 2 of the 102 alignment abilities counted by their use; never ' +
+      'In the 2 computer-played games, the bots used 2 of the 105 alignment abilities counted by their use; never ' +
         'used: the league hires best (the Neutral realms, in none of the 1 bot games they played).',
     );
     expect(least).toBe("The least used of each alignment's: the Divine realms used consecrate in 1 of 2 games.");

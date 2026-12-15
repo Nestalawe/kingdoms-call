@@ -550,6 +550,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       ).length;
     },
   },
+  // B-09l item 1 (R-399): each rise of the turn in Spy or Thief of a hero of the realm, in the field or by a Practice not
+  // a mentor made certain (each was rolled at the doubled chance); the line's actor is his realm
+  guilds: {
+    by: 'the state',
+    uses: (turn, realm) => {
+      const theRow = ALIGNMENT_ABILITIES.guilds;
+      const isOneOfItsSkills = (theSkill: string): boolean => theRow.theSkillsItRaises.some((s) => s === theSkill);
+      return turn.lines.filter(
+        (line) =>
+          line.actor === realm &&
+          ((line.fact?.kind === "a hero's skill rises through experience" && isOneOfItsSkills(line.fact.skill)) ||
+            (line.fact?.kind === 'a hero practises a skill and improves' &&
+              !line.fact.mentored &&
+              isOneOfItsSkills(line.fact.skill))),
+      ).length;
+    },
+  },
   // R-315: each Early Winter's tribute the realm takes, the realm that takes it
   'tribute-of-fear': {
     by: "a line's kind",
@@ -1012,6 +1029,23 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay to grow the wild',
     ],
   },
+  // B-09l items 2-3: each Trade Pact a hero of the realm makes, his realm
+  'trade-pact': {
+    by: 'an order that takes effect',
+    order: THE_ALIGNMENT_ORDERS['trade-pact'].key,
+    takesEffectIn: [{ kind: 'a hero makes a trade pact' }],
+    isRefusedIn: [
+      'only a Neutral realm makes a trade pact',
+      'a trade pact buys no land of his own realm',
+      'a trade pact buys only humanoid land',
+      'a trade pact buys no realm’s home province',
+      'a trade pact buys no land its holder’s companies stand in',
+      'a trade pact buys no land where a battle is unresolved',
+      'the treasury cannot pay for a trade pact',
+    ],
+  },
+  // B-09l item 4: each hero taken captive, the captor's realm
+  ransom: byAFact('a hero is taken captive', (fact) => [fact.captorRealm]),
   // B-09j item 10: each Call the Mist the king gives, his realm
   'call-the-mist': {
     by: 'an order that takes effect',

@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { theSkillsAHeroCounts } from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 import { getNeighborsP, neighborInDir } from '../world/map-helpers.ts';
 import { whatAMarchsOrderNames } from '../rules-on-plain-values/what-a-marchs-order-names.ts';
@@ -123,6 +124,8 @@ export function actingThisPhase(turnContext: Pick<TurnContext, 'G'>, ph: number)
   const { G } = turnContext;
   return (asItsGuardReadsIt(G.characters) ?? []).filter((c: HeroInABattle) => {
     if (c.player === null || !c.alive) return false;
+    // a hero held captive does not act: no intent, no Defend, no watch (Ransom, B-09l review)
+    if (isAHeroHeldCaptive(c)) return false;
     if (c.hiredInPhase != null && c.hiredInPhase >= 0 && ph <= c.hiredInPhase) return false;
     // A charmed ENEMY hero is under your banner (c.player already swapped) but must not act on
     // your orders until the phase AFTER the cast — mirrors the hiredInPhase gate for a sworn

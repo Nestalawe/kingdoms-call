@@ -1,4 +1,5 @@
 import { theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy } from '../rules/the-registry-of-the-race-gifts.ts';
+import { theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy } from '../rules/the-registry-of-alignment-abilities.ts';
 import { kcRng } from '../rng.ts';
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import {
@@ -247,7 +248,12 @@ export function trySkillGain(
   // raise it through experience is ×0.8 (cumulative). Reset each turn with _sgLog.
   const _gainsThisTurn = (real._sgLog.turnGains?.[skill] ?? 0) || 0;
   const _diminish = Math.pow(0.8, _gainsThisTurn);
-  if (kcRng() < Math.min(1, chance * _humanLearn * _diminish * mult)) {
+  // Guilds (B-09l, R-399): the alignment of the realm he serves multiplies the chance of a rise in Spy or Thief, within
+  // the cap (never above certain); a wanderer serves none, so none multiplies his
+  const theGuilds = hisRealm
+    ? theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(hisRealm.alignment, { theSkill: skill })
+    : 1;
+  if (kcRng() < Math.min(1, chance * _humanLearn * _diminish * mult * theGuilds)) {
     if (turnContext._chieftainDuelGain) turnContext._chieftainDuelGain.used = true; // this duel's single advance is spent
     // (the foes of the duels by a hero's id, looked up by any hero's id: a fight's copy's is words, and finds none)
     const theDuelFoes: ReadonlyMap<unknown, string> | null = turnContext._duelFoes;

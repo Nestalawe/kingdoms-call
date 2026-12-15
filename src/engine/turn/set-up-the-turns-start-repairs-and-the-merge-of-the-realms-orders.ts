@@ -253,6 +253,10 @@ function encounterPlanAsAPlanHasIt(
   const victorsChoice = sent['victorsChoice'];
   if (isAVictorsChoice(victorsChoice)) kept.victorsChoice = victorsChoice;
   else if (victorsChoice !== undefined && victorsChoice !== null) anySetAside = true;
+  // a Neutral realm's hero's Take captives (B-09l item 4, R-400): kept only as true or false
+  const takeCaptives = sent['takeCaptives'];
+  if (typeof takeCaptives === 'boolean') kept.takeCaptives = takeCaptives;
+  else if (takeCaptives !== undefined && takeCaptives !== null) anySetAside = true;
   if (!theBotsMarksKept) return { plan: kept, anySetAside };
   for (const mark of THE_BOTS_MARKS_ON_A_PLAN) {
     const sentMark = sent[mark];
@@ -439,6 +443,13 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     if (forThisTurn && choicesSent && typeof choicesSent === 'object') picksAsSent[realmIndex] = choicesSent;
     if (forThisTurn && raw['callReckoning'] === true && !G.players[realmIndex]?.conceded)
       reckoningCalls.add(realmIndex);
+    // Pay the Ransom (B-09l, R-407): the captives' ids it pays for, settled at the turn's start
+    const ransomsSent = raw['payRansoms'];
+    if (forThisTurn && Array.isArray(ransomsSent))
+      turnContext.ransomsToPay.set(
+        realmIndex,
+        ransomsSent.map(Number).filter((id) => Number.isInteger(id)),
+      );
     const messagesSent = raw['messages'];
     if (forThisTurn && Array.isArray(messagesSent)) messagesAsSent[realmIndex] = messagesSent;
     // CONCEDE. A realm that concedes is out of the game for good — its characters do nothing but

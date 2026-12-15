@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
@@ -1538,7 +1539,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
     w += theWageOf(a, true);
   });
   itsHeroes.forEach((c) => {
-    if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing) w += c.pay || 0;
+    if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing && !isAHeroHeldCaptive(c)) w += c.pay || 0; // a captive draws none (R-406)
   }); // hero wages are real wages too
   return w;
 }

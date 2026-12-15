@@ -106,6 +106,8 @@ const theGrowTheWildOrder =
   await import('../../src/engine/orders/alignment/grow-the-wild-a-druidic-heros-order-to-turn-plains-or-desert-into-forest-or-jungle.ts');
 const theEmbargoOrder =
   await import('../../src/engine/orders/alignment/embargo-a-neutral-kings-order-against-a-realm-his-crown-has-met.ts');
+const theTradePactOrder =
+  await import('../../src/engine/orders/alignment/trade-pact-a-neutral-heros-order-to-buy-the-province-he-stands-in.ts');
 const theCallTheMistOrder =
   await import('../../src/engine/orders/alignment/call-the-mist-a-pagan-kings-order-to-veil-the-ritual-sites-sacred-to-his-realm.ts');
 const theSwearAVowOrder =
@@ -194,6 +196,7 @@ const HANDED: Record<string, [string, Arg[]]> = {
   call_to_arms: ['resolveRemovedCallToArmsOrder', ['c']],
   broker: ['resolveBrokerOrder', ['c', 'ph', 'target', 'player']],
   embargo: ['resolveEmbargoOrder', ['c', 'target', 'player']],
+  trade_pact: ['resolveTradePactOrder', ['c', 'target', 'prov', 'player']],
   awaken_wild: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   call_pit: ['resolveRemovedAwakenTheWildAndCallFromThePitOrders', ['c', 'action']],
   harvest_field: ['resolveRemovedHarvestTheFieldOrder', ['c']],
@@ -308,6 +311,8 @@ const THE_ORDERS_OWN_FUNCTIONS: Record<string, (record: (args: unknown[]) => voi
     recordInstead(vi.spyOn(theGrowTheWildOrder, 'resolveGrowTheWildOrder'), record),
   resolveCallTheMistOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theCallTheMistOrder, 'resolveCallTheMistOrder'), record),
+  resolveTradePactOrder: (record: (args: unknown[]) => void) =>
+    recordInstead(vi.spyOn(theTradePactOrder, 'resolveTradePactOrder'), record),
   resolveEmbargoOrder: (record: (args: unknown[]) => void) =>
     recordInstead(vi.spyOn(theEmbargoOrder, 'resolveEmbargoOrder'), record),
   resolveHireHeroOrder: (record: (args: unknown[]) => void) =>

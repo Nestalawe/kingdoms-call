@@ -24,6 +24,7 @@ const BLIGHT = THE_ALIGNMENT_ORDERS['blight-the-land'];
 const HIDDEN_PATHS = THE_ALIGNMENT_ORDERS['hidden-paths'];
 const CALL_THE_MIST = THE_ALIGNMENT_ORDERS['call-the-mist'];
 const GROW = THE_ALIGNMENT_ORDERS['grow-the-wild'];
+const PACT = THE_ALIGNMENT_ORDERS['trade-pact'];
 /** Proclaim Crusade's and End Crusade's names, as the books write them. */
 const PROCLAIM = THE_ALIGNMENT_ORDERS['proclaim-crusade'];
 const END_CRUSADE = THE_ALIGNMENT_ORDERS['end-crusade'];
@@ -195,6 +196,22 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: the treasury cannot pay ${String(fact.cost)}g to grow the wild.`;
     case 'a hero grows the wild':
       return `🌿 ${GROW.name} — ${fact.heroName} grows the wild at ${fact.provinceName} for ${String(fact.cost)}g: it is ${fact.ground} now, for good.`;
+    case 'only a Neutral realm makes a trade pact':
+      return `${fact.heroName}: only the heroes of a ${PACT.alignment} realm make a ${PACT.name}.`;
+    case 'a trade pact buys no land of his own realm':
+      return `${fact.heroName}: ${fact.provinceName} is your realm's already — a ${PACT.name} buys another's land.`;
+    case 'a trade pact buys no realm’s home province':
+      return `${fact.heroName}: ${fact.provinceName} is a realm's home province, and no ${PACT.name} can buy it.`;
+    case 'a trade pact buys no land its holder’s companies stand in':
+      return `${fact.heroName}: the companies of the realm that holds ${fact.provinceName} stand there, so no ${PACT.name} can buy it.`;
+    case 'a trade pact buys no land where a battle is unresolved':
+      return `${fact.heroName}: a battle in ${fact.provinceName} is not yet decided, so no ${PACT.name} can buy it.`;
+    case 'a trade pact buys only humanoid land':
+      return `${fact.heroName}: the people of ${fact.provinceName} are not Human, Elven, Dwarven or Orcish, so no ${PACT.name} can buy it.`;
+    case 'the treasury cannot pay for a trade pact':
+      return `${fact.heroName}: the treasury cannot pay the ${String(fact.cost)}g a ${PACT.name} costs here.`;
+    case 'a hero makes a trade pact':
+      return `⚖ ${PACT.name} — ${fact.heroName} buys ${fact.provinceName}${fact.sellerName ? ` from ${fact.sellerName}` : ''} for ${String(fact.cost)}g, with no battle, and it passes to ${fact.realmName}.${fact.sellerName && fact.sellersShare !== null ? ` ${fact.sellerName} is paid ${String(fact.sellersShare)}g.` : ''}${fact.guardName ? ` Its chieftain, ${fact.guardName}, wanders there.` : ''}${fact.bands > 0 ? ` ${String(fact.bands)} of its compan${fact.bands === 1 ? 'y is a mercenary band' : 'ies are mercenary bands'} there, for hire.` : ''}`;
     case 'only the king lends his arm':
       return `${fact.heroName}: only the king may give ${LEND.name}.`;
     case "a Lend the King's Arm order names no hero":

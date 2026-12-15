@@ -24,3 +24,5 @@ In the maintainer's words: "Yes, as recommended" (question 3); "2" (B-09a's ques
 
 **Note (B-09k):** a Neutral king's Embargo is a king's order too, given once a turn
 ([R-391](R-391-an-embargo-lasts-this-turns-early-winter-and-the-next-two-and-two-embargoes-dont-stack.md)).
+
+**Note (B-09l):** Pay the Ransom is a realm order, ticked on a captive's card, not a king's order: it is not counted here ([R-407](R-407-a-captives-realm-may-pay-his-ransom-in-the-three-turns-after-his-capture.md)).

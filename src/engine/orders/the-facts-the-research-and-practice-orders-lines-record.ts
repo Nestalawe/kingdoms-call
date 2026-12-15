@@ -48,6 +48,8 @@ interface APracticesChanceAndComrades {
   perseverance: number;
   /** A Human of a Human realm: Quick Learners. */
   quickLearner: boolean;
+  /** The factor his realm's Guilds multiply the chance by (B-09l, R-399), 1 for none. */
+  theGuilds: number;
   /** The chance is below certain (else no multiplier is shown). */
   belowCertain: boolean;
   pupils: APupilAsTheLineNamesHim[];

@@ -14,3 +14,7 @@ The question was: build what the test games played, or the document as written? 
 add these to the sheet".
 
 In the maintainer's words: "(1): build what was played … and add these lines to the sheet"
+
+**Note (B-09l):** with B-09l, every alignment's abilities on the owner's sheet are built, batch by batch (B-09a to
+B-09l), each by its own rulings and tests. No one test enforces this ruling as a whole, so it stays "Decided, not
+built" until a maintainer confirms it.

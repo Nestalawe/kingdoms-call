@@ -35,6 +35,7 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     consecrate: ['Divine'],
     broker: ['Neutral'],
     embargo: ['Neutral'],
+    'trade-pact': ['Neutral'],
     'perform-rite': ['Pagan'],
     'swear-a-vow': ['Good'],
     'lend-the-kings-arm': ['Good'],
@@ -52,13 +53,14 @@ test('a realm of the order’s creed alone may give it, and a realm of no known 
     expect(aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS[slug], undefined)).toBe(false);
 });
 
-test('the king alone gives the Broker, Embargo (B-09k), Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f), Bind the Bones (B-09g), Hidden Paths (B-09i) and Call the Mist (B-09j); any hero the other six, Consecrate among them (B-09d), Spread Dread (B-09f), Blight the Land (B-09h) and Grow the Wild (B-09i)', () => {
+test('the king alone gives the Broker, Embargo (B-09k), Lend the King’s Arm, Proclaim Crusade, End Crusade, Night Attack (B-09f), Bind the Bones (B-09g), Hidden Paths (B-09i) and Call the Mist (B-09j); any hero the other seven, Consecrate among them (B-09d), Spread Dread (B-09f), Blight the Land (B-09h), Grow the Wild (B-09i) and Trade Pact (B-09l)', () => {
   const whoMayGive = (isKing: boolean | null | undefined) =>
     slugs.filter((slug) => aHeroMayGiveTheAlignmentOrderAsKingOrNot(THE_ALIGNMENT_ORDERS[slug], isKing));
   expect(whoMayGive(true)).toEqual([
     'consecrate',
     'broker',
     'embargo',
+    'trade-pact',
     'perform-rite',
     'swear-a-vow',
     'lend-the-kings-arm',
@@ -76,6 +78,7 @@ test('the king alone gives the Broker, Embargo (B-09k), Lend the King’s Arm, P
   for (const isKing of [false, null, undefined])
     expect(whoMayGive(isKing)).toEqual([
       'consecrate',
+      'trade-pact',
       'perform-rite',
       'swear-a-vow',
       'spread-dread',
@@ -89,6 +92,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     'Consecrate',
     'Broker',
     'Embargo',
+    'Trade Pact',
     'Perform Rite',
     'Swear a Vow',
     "Lend the King's Arm",
@@ -114,6 +118,7 @@ test('the names the order form writes: each by its slug, and the orders by their
     ['Consecrate', 'consecrate', 'Divine', false],
     ['Broker', 'broker', 'Neutral', true],
     ['Embargo', 'embargo', 'Neutral', true],
+    ['Trade Pact', 'trade_pact', 'Neutral', false],
     ['Perform Rite', 'rite', 'Pagan', false],
     ['Swear a Vow', 'swear_vow', 'Good', false],
     ["Lend the King's Arm", 'lend_arm', 'Good', true],

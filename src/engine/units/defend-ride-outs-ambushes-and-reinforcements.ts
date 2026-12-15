@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { KC_THE_CHANCE_A_LONE_DEFENDERS_AMBUSH_LANDS } from '../../content/kingdoms-call-data.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -237,7 +238,7 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
   });
 
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: AHeroOnTheWatch) => {
-    if (!c.alive || c.player == null || !c._defend?.active) return;
+    if (!c.alive || c.player == null || !c._defend?.active || isAHeroHeldCaptive(c)) return; // a captive keeps no watch (Ransom)
     if ((asItsGuardReadsIt(c.armies) ?? []).length === 0) return; // only generals react
     if (c._defendReactedPhase === ph) return; // one reaction per phase
     if ((movePoints[c.id] ?? 0) <= 0 && (seaMovePoints[c.id] ?? 0) <= 0) return; // AK: reacting costs movement (land OR sea)
@@ -511,7 +512,7 @@ export function defendAnswerUnitGain(
   if (isVeiled(turnContext, raiser)) return riders; // a veiled host cannot be found to be fought
   const theOwner = prov.owner;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((d: Character | null | undefined) => {
-    if (!d?.alive || d.player == null || !d._defend?.active) return;
+    if (!d?.alive || d.player == null || !d._defend?.active || isAHeroHeldCaptive(d)) return;
     // his realm's province, or (for a Good realm) an ally's, against a realm at war with his (R-277)
     if (!doesAHostOnDefendRideOutToTheLandOf(turnContext, d.player, theOwner, raiser.player)) return;
     if ((asItsGuardReadsIt(d.armies) ?? []).length === 0) return; // only generals ride out
@@ -583,7 +584,7 @@ export function defendAnswerUnitGain(
 export function runDefendMaterializedReactions(turnContext: TurnContext, ph: number): void {
   const { G, movePoints, seaMovePoints, seaMoveActive, seaCap } = turnContext;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: HeroInABattle) => {
-    if (!c.alive || !aHeroOfAWatchingRealm(c) || !c._defend?.active) return;
+    if (!c.alive || !aHeroOfAWatchingRealm(c) || !c._defend?.active || isAHeroHeldCaptive(c)) return;
     if ((asItsGuardReadsIt(c.armies) ?? []).length === 0) return; // only generals ride out
     if (c._defendReactedPhase === ph) return; // one reaction per phase
     if ((movePoints[c.id] ?? 0) <= 0 && (seaMovePoints[c.id] ?? 0) <= 0) return;
@@ -835,7 +836,7 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
 export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
   const { G } = turnContext;
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
-    if (!c.alive || c.player == null || !c._defend?.active) return;
+    if (!c.alive || c.player == null || !c._defend?.active || isAHeroHeldCaptive(c)) return; // a captive keeps no watch (Ransom)
     if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) return; // ONLY lone characters ambush (armed ones ride out above)
     if (c._defendReactedPhase === ph) return; // one reaction per phase
     if (c._encounteredThisPhase != null) return; // already in a personal fight this phase
@@ -858,6 +859,7 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
       if (e._enteredProvThisPhase !== e.location) return false; // must have MARCHED IN this phase (a real incursion)
       if (e._encounteredThisPhase != null) return false;
       if (e._vanishTurn === G.turn) return false; // THIEF L9 Vanish: no ambush lands on a vanished quarry
+      if (isAHeroHeldCaptive(e)) return false; // a captive can't be hunted (Ransom, B-09l item 4)
       if (isHiddenByInvisibilityFrom(turnContext, e, c.player)) return false; // R-119: Invisibility passes him by
       if (e.isKing && !c.isKing) return false; // a crowned head is not waylaid by a lone hero — only a king may ambush a king
       if (isHiddenChar(turnContext, e)) return false; // Cloak of Many Faces & the like leave no trail
@@ -1082,7 +1084,7 @@ export function runReinforcementArrivals(turnContext: TurnContext, ph: number, i
   const invadedProvIds = new Set(invasions.map((i) => i.toId));
 
   [...intents.values()].forEach((it) => {
-    if (!asItsGuardReadsIt(it.c) || asItsGuardReadsIt(it.c.alive) === false) return; // 2026-09-21: `intents` is the STAGE-1 snapshot — never march a commander who has since fallen
+    if (!asItsGuardReadsIt(it.c) || asItsGuardReadsIt(it.c.alive) === false || isAHeroHeldCaptive(it.c)) return; // (a captive since: Ransom) 2026-09-21: `intents` is the STAGE-1 snapshot — never march a commander who has since fallen
     if (it.cancelled || it.action !== THE_HERO_ORDERS.move.key || !it.leadsArmy || !it.dest) return;
     const P = it.dest;
     if (!invadedProvIds.has(P.id)) return;

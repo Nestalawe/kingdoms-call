@@ -144,6 +144,44 @@ export type TheFactOfAHerosDeathsLine =
       itemNames: string[];
       strikerName: string | null;
     }
+  /** Ransom (B-09l item 4, R-401 to R-404): a hero struck down by a Neutral realm's hero set to take captives (or
+   *  beaten under one) is taken alive, by his realm's seat (`realm`) and his captor's (the count reads it); the items
+   *  his captor took from him, by name. */
+  | {
+      kind: 'a hero is taken captive';
+      heroName: string;
+      realm: number;
+      captorName: string;
+      captorRealm: number;
+      captorRealmName: string;
+      itemNames: string[];
+    }
+  /** Ransom: a captive's host falls back, leaderless, to his realm's province nearest him, or scatters with none. */
+  | {
+      kind: "a captive's leaderless host falls back to his realm's province";
+      heroName: string;
+      unitCount: number;
+      provinceName: string;
+    }
+  | {
+      kind: "a captive's leaderless host scatters as mercenaries";
+      heroName: string;
+      unitCount: number;
+      provinceName: string;
+    }
+  /** Ransom (B-09l item 5): a captive paid for, refused for want of gold, freed when his captor falls, or released. */
+  | {
+      kind: "a captive's ransom is paid";
+      heroName: string;
+      price: number;
+      realmName: string;
+      captorRealmName: string;
+      provinceName: string;
+    }
+  | { kind: "a realm cannot pay a captive's ransom"; heroName: string; price: number }
+  | { kind: 'a captive is freed when his captor falls'; heroName: string; provinceName: string }
+  | { kind: 'a captive whose realm fell is released'; heroName: string; provinceName: string }
+  | { kind: 'an unransomed captive is released'; heroName: string; provinceName: string }
   | { kind: "a fallen commander's host fights on under its senior captain"; heroName: string; provinceName: string }
   | { kind: "a fallen hero's possessions pass on"; heroName: string; itemNames: string[]; recipientName: string }
   | { kind: "a hero takes a fallen foe's possessions"; recipientName: string; heroName: string; itemNames: string[] }
@@ -198,6 +236,14 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   'the blow meant for a vanished hero passes through shadow': "its event's",
   'Battlefield Surgery saves a fallen hero': "its event's",
   "a hero's companions carry him off the field": "its event's",
+  'a hero is taken captive': "its event's",
+  "a captive's leaderless host falls back to his realm's province": "its event's",
+  "a captive's leaderless host scatters as mercenaries": "its event's",
+  "a captive's ransom is paid": "its event's",
+  "a realm cannot pay a captive's ransom": "its event's",
+  'a captive is freed when his captor falls': "its event's",
+  'a captive whose realm fell is released': "its event's",
+  'an unransomed captive is released': "its event's",
   "a fallen commander's host fights on under its senior captain": "its event's",
   "a fallen hero's possessions pass on": "its event's",
   "a hero takes a fallen foe's possessions": "its event's",
@@ -232,6 +278,14 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   'the blow meant for a vanished hero passes through shadow': 'k',
   'Battlefield Surgery saves a fallen hero': 'k',
   "a hero's companions carry him off the field": 'k',
+  'a hero is taken captive': 'k',
+  "a captive's leaderless host falls back to his realm's province": 'k',
+  "a captive's leaderless host scatters as mercenaries": 'k',
+  "a captive's ransom is paid": 'k',
+  "a realm cannot pay a captive's ransom": 'k',
+  'a captive is freed when his captor falls': 'k',
+  'a captive whose realm fell is released': 'k',
+  'an unransomed captive is released': 'k',
   "a fallen commander's host fights on under its senior captain": 'k',
   "a fallen hero's possessions pass on": 'k',
   "a hero takes a fallen foe's possessions": 'k',

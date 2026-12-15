@@ -18,6 +18,7 @@ const UNDEAD_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['undead-alignment-skill'];
 const DRUIDIC_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['druidic-alignment-skill'];
 const PAGAN_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['pagan-alignment-skill'];
 const NEUTRAL_ALIGNMENT_SKILL = ALIGNMENT_ABILITIES['neutral-alignment-skill'];
+const GUILDS = ALIGNMENT_ABILITIES.guilds;
 const BARROWS_STRENGTHEN_THE_NECROMANCERS = ALIGNMENT_ABILITIES['barrows-strengthen-the-necromancers'];
 const FELLOWSHIP_OF_THE_TABLE = ALIGNMENT_ABILITIES['fellowship-of-the-table'];
 const THE_VOW_OF_THE_QUEST = ALIGNMENT_ABILITIES['the-vow-of-the-quest'];
@@ -34,7 +35,8 @@ const aVowsBoonRaises = (
  *  levels to its skill (Tactical) once he has its least trained level, in any situation; Divine's (B-09d, R-280) the
  *  same to White Magic; Undead's (B-09g, R-330) to Necromancy, and its barrows a level each (B-09h, R-335); Druidic's
  *  (B-09i, R-356) to Druid, by the rule the masteries' Druid shares (theLevelsTheDruidicAlignmentSkillAdds); Pagan's
- *  (B-09j, R-385) to Explorer, as Undead's; Neutral's (B-09k) to Sage, the same; nothing otherwise. */
+ *  (B-09j, R-385) to Explorer, as Undead's; Neutral's (B-09k) to Sage, the same, and its Guilds (B-09l, R-399) to Spy
+ *  and Thief; nothing otherwise. */
 export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   'good-alignment-skill': (facts) =>
     facts.theSkill === GOOD_ALIGNMENT_SKILL.theSkillItRaises &&
@@ -64,6 +66,12 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
     facts.theSkill === NEUTRAL_ALIGNMENT_SKILL.theSkillItRaises &&
     facts.theTrainedLevel >= NEUTRAL_ALIGNMENT_SKILL.theNumbers.theLeastTrainedLevel.value
       ? NEUTRAL_ALIGNMENT_SKILL.theNumbers.theLevelsHigher.value
+      : 0,
+  // Guilds (B-09l, R-399): its row's levels to Spy and to Thief, as Neutral's alignment skill to Sage
+  guilds: (facts) =>
+    GUILDS.theSkillsItRaises.some((theSkill) => theSkill === facts.theSkill) &&
+    facts.theTrainedLevel >= GUILDS.theNumbers.theLeastTrainedLevel.value
+      ? GUILDS.theNumbers.theLevelsHigher.value
       : 0,
   // barrows strengthen the necromancers (B-09h, R-335): its row's levels for each barrow his realm holds
   'barrows-strengthen-the-necromancers': (facts) =>
@@ -113,5 +121,19 @@ export const A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT = {
   Record<
     AlignmentAbilitySlug,
     TheStagesOfEachHookPoint['aHerosStanding']["a realm's alignment raises the level a hero's skill counts at"]
+  >
+>;
+
+/** "aHerosStanding: a realm's alignment multiplies the chance a hero's skill rises": Guilds (B-09l, R-399), its row's
+ *  factor for a rise in Spy or Thief, in the field and by Practice; none (1) for any other skill. */
+export const A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES = {
+  guilds: (facts) =>
+    GUILDS.theSkillsItRaises.some((theSkill) => theSkill === facts.theSkill)
+      ? GUILDS.theNumbers.theFactorOfARise.value
+      : 1,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['aHerosStanding']["a realm's alignment multiplies the chance a hero's skill rises"]
   >
 >;

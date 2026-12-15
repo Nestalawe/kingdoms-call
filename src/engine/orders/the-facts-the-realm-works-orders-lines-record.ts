@@ -163,6 +163,31 @@ export type TheFactOfTheRealmWorksOrdersLine =
       ground: string;
       cost: number;
     }
+  // Trade Pact (B-09l items 2-3, R-398): its refusals, then the province bought
+  | { kind: 'only a Neutral realm makes a trade pact'; heroName: string }
+  | { kind: 'a trade pact buys no land of his own realm'; heroName: string; provinceName: string }
+  | { kind: 'a trade pact buys no realm’s home province'; heroName: string; provinceName: string }
+  | { kind: 'a trade pact buys no land its holder’s companies stand in'; heroName: string; provinceName: string }
+  | { kind: 'a trade pact buys no land where a battle is unresolved'; heroName: string; provinceName: string }
+  | { kind: 'a trade pact buys only humanoid land'; heroName: string; provinceName: string }
+  | { kind: 'the treasury cannot pay for a trade pact'; heroName: string; cost: number }
+  | {
+      kind: 'a hero makes a trade pact';
+      /** The hero's realm, by its seat (the count reads it). */
+      realm: number;
+      realmName: string;
+      heroName: string;
+      provinceName: string;
+      cost: number;
+      /** The chieftain who held it, now a wandering hero there, or null for none. */
+      guardName: string | null;
+      /** The companies that became mercenary bands there. */
+      bands: number;
+      /** The realm that held it, by its seat, its name and the share of the price it got (R-396), or null for none. */
+      seller: number | null;
+      sellerName: string | null;
+      sellersShare: number | null;
+    }
   | { kind: "a Lend the King's Arm order names no hero"; heroName: string }
   | { kind: 'the king cannot lend his arm to himself'; heroName: string }
   | {
@@ -344,6 +369,14 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a hero lacks the Druid to grow the wild': "its event's",
   'the treasury cannot pay to grow the wild': "its event's",
   'a hero grows the wild': "its event's",
+  'only a Neutral realm makes a trade pact': "its event's",
+  'a trade pact buys no land of his own realm': "its event's",
+  'a trade pact buys no realm’s home province': "its event's",
+  'a trade pact buys no land its holder’s companies stand in': "its event's",
+  'a trade pact buys no land where a battle is unresolved': "its event's",
+  'a trade pact buys only humanoid land': "its event's",
+  'the treasury cannot pay for a trade pact': "its event's",
+  'a hero makes a trade pact': "its event's",
   "a Lend the King's Arm order names no hero": "its event's",
   'the king cannot lend his arm to himself': "its event's",
   'the king lends his arm only to a hero of his realm': "its event's",

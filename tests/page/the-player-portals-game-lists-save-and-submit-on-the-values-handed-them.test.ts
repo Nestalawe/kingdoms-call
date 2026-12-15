@@ -656,7 +656,9 @@ describe('Save and Submit', () => {
       <input type="hidden" id="ep-tactics-h2" value="AR,ME">
       <input id="ep-notes-h2" value="hold the ford">
       <select id="ep-victors-choice-h2"><option value="mercy">Mercy</option></select>
-      <input type="hidden" id="ep-tactics-h3" value="DF">`);
+      <input type="hidden" id="ep-tactics-h3" value="DF">
+      <select id="ep-take-captives-h3"><option value="slay">Slay as before</option></select>
+      <input type="checkbox" id="ransom-pay-h3" checked>`);
     ordersWorld.games.splice(0, 1, { ...theGame(), turn: 4 });
     await call('doSaveOrders');
     const saved = theSaved('draft');
@@ -671,8 +673,9 @@ describe('Save and Submit', () => {
     expect(saved['encounterPlans']).toEqual({
       h1: { tactics: ['ME', 'CS:fire'], notes: '', duelStance: 'refuse' },
       h2: { tactics: ['AR', 'ME'], notes: 'hold the ford', duelStance: 'refuse', victorsChoice: 'mercy' },
-      h3: { tactics: ['DF'], notes: '', duelStance: 'refuse' },
+      h3: { tactics: ['DF'], notes: '', duelStance: 'refuse', takeCaptives: false },
     });
+    expect(saved['payRansoms'], 'Pay the Ransom, ticked').toEqual(['h3']);
     expect(saved['kingSkills']).toEqual({
       h2: { skills: { Melee: 2 }, pending: 0, name: '', temper: '', base: { Melee: 1 } },
       h3: { skills: {}, pending: 0, name: '', temper: '', base: {} },

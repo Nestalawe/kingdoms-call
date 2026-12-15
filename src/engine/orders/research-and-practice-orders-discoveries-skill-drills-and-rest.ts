@@ -31,7 +31,10 @@ import {
   whatARealmsDiscoveriesAddToPractice,
   whatARealmsDiscoveriesAddToResearch,
 } from '../rules/the-registry-of-discovery-effects.ts';
-import { theFactorARealmsAlignmentMultipliesARestsWholeHealBy } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  theFactorARealmsAlignmentMultipliesARestsWholeHealBy,
+  theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy,
+} from '../rules/the-registry-of-alignment-abilities.ts';
 import { theCompanionsOfAHeroAsTheTurnStands } from '../realms/relations-and-captures.ts';
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import {
@@ -445,7 +448,13 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
       theHerosRace: c.race,
     });
     const _prHuman = theShareAQuickLearnerPractisesAt(_prHumanOfAHumanRealm);
-    const soloChance = theChanceAHeroPractisingAloneRaisesHisSkill(current, astroBonus, _streak, _prHumanOfAHumanRealm); // this character's normal (solo) chance to improve
+    // Guilds (B-09l, R-399): the alignment of the realm he serves multiplies the chance of a rise in Spy or Thief (a
+    // wanderer serves none)
+    const theGuilds = hisRealm
+      ? theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(hisRealm.alignment, { theSkill: skill })
+      : 1;
+    const soloChance =
+      theChanceAHeroPractisingAloneRaisesHisSkill(current, astroBonus, _streak, _prHumanOfAHumanRealm) * theGuilds; // this character's normal (solo) chance to improve
     // Mentor rule: if any co-trainer had a HIGHER level in this skill AT PHASE START, they
     // teach the character — the improvement is automatic (guaranteed). Levels are read from the
     // start-of-phase snapshot, so a peer who trained up earlier this phase is NOT a mentor.
@@ -530,6 +539,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
           earlierFailures: _streak,
           perseverance: _persevere,
           quickLearner: _prHuman > 1,
+          theGuilds,
           belowCertain: successChance < 1,
           pupils: _pupils,
           maxHpRise: _prHp,
@@ -567,6 +577,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
           earlierFailures: _streak,
           perseverance: _persevere,
           quickLearner: _prHuman > 1,
+          theGuilds,
           belowCertain: successChance < 1,
           pupils: _pupils,
         },

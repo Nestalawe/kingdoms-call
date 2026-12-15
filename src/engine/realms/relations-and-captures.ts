@@ -195,6 +195,10 @@ export function setProvinceOwner(
   newOwner: number | null,
   byChar: TheConqueror | null | undefined,
   ph?: number | null,
+  how: {
+    /** The realm that held it reads a line of its own (a Trade Pact's): no capture's line to it (B-09l review). */
+    readonly theHolderIsToldByItsOwnLine?: boolean;
+  } = {},
 ) {
   const { G } = turnContext;
   if (!prov) return;
@@ -234,6 +238,7 @@ export function setProvinceOwner(
   if (prev == null || prev === newOwner || newOwner == null) return;
   const _ph = ph ?? turnContext._logCtx.phase ?? turnContext._currentPhase;
   aCrusadeConsecratesItsConquest(turnContext, prov, prev, newOwner, byChar, _ph);
+  if (how.theHolderIsToldByItsOwnLine === true) return;
   const n = byChar ? (byChar.armies ?? []).filter((a) => a && !a._died && !a._disbanded && !a._phantom).length : 0;
   // type 'system', NOT 'combat': the report re-files combat lines under the viewer's commander
   // who fought in that province that phase (battleCommanders), which would pull this out of Realm

@@ -99,6 +99,8 @@ describe('the catch roll (pursuitCatchChance)', () => {
           (spy, theirSpy, theirRealm) => {
             const b = fresh();
             const c = hero(b, { player: 0, at: b.X, skills: { spy } });
+            // creeds that raise no Spy (Guilds, R-399: a Neutral realm's spy counts a level higher)
+            b.G.players.forEach((p) => Object.assign(p, { alignment: 'Good' }));
             const q = hero(b, { player: theirRealm, at: b.X, skills: { spy: theirSpy } });
             // a skill counts to 5 (effStat)
             const want =

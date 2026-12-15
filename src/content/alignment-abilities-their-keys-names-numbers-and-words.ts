@@ -924,6 +924,41 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // Guilds (B-09l item 1, R-399): as the alignment skill, for Spy and Thief. Every hero serving a Neutral realm with at
+  // least one trained level of either counts it a level higher, as an item's bonus counts, in every reading of the skill,
+  // never past the level a skill counts at (5); his trained level stays, so the masteries read it (R-261). And the chance
+  // of each rise in either is multiplied by its factor, in the field (trySkillGain, within its cap) and by Practice.
+  // "aHerosStanding: a realm's alignment raises the level a hero's skill counts at" and "aHerosStanding: a realm's
+  // alignment multiplies the chance a hero's skill rises"
+  guilds: {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theSkillsItRaises: ['spy', 'thief'],
+    theNumbers: {
+      theLevelsHigher: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheIntrosTable: 'once trained, count {N} level higher',
+        inTheReportsSummary: "it counts {N} level higher, as an item's bonus does, up to 5",
+        inTheJoinForm: 'trained Spy and Thief count {N} level higher',
+      },
+      theLeastTrainedLevel: {
+        value: 1,
+        writtenAs: 'as a word',
+        inItsCreedsSection: 'for each hero of yours who has trained either to level {N} or more',
+        inTheReportsSummary: 'for each hero of yours who has trained either to level {N} or more',
+      },
+      theFactorOfARise: {
+        value: 2,
+        writtenAs: 'as a multiple',
+        inItsCreedsSection: 'the chance of each rise in either is {N}',
+        inTheIntrosTable: 'and rise at {N} the chance',
+        inTheReportsSummary: 'the chance of each rise in either is {N}',
+        inTheJoinForm: 'rise at {N} the chance',
+      },
+    },
+  },
   // a Neutral realm's Open ranks (B-09k item 4, R-387, R-388): each humanoid company of the realm, led by its king or a
   // hero or in a garrison with no hero, fights at the row's factor whatever its race and the king's, in place of the kin
   // rule's two factors and the rival kin's (theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt); and its commanders lead
@@ -1399,6 +1434,92 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
+  // a Neutral realm's Trade Pact (B-09l items 2-3; R-398): any hero of a Neutral realm, the king too, buys the province
+  // he stands in, with no battle, for its price a point of its tax, paid at once: a province no realm holds whose people
+  // are humanoid (Human, Elven, Dwarven or Orcish). Its chieftain (the neutral guard) becomes a wandering hero there, and
+  // his companies (or its leaderless ones) mercenary bands there. No limit but gold and his one order a phase (R-398).
+  // Checks on plain values (rules-on-plain-values/trade-pact-its-checks.ts)
+  'trade-pact': {
+    howItIsUsed: "a hero's order",
+    alignment: 'Neutral',
+    key: 'trade_pact',
+    name: 'Trade Pact',
+    theOtherNamesTheTurnReads: ['trade pact'],
+    theNumbers: {
+      thePriceOfAPointOfTaxOfUnclaimedLand: {
+        value: 2,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'for {N}g for each point of its tax',
+        inTheRulebooksOrdersTable: '{N}g a point of its tax',
+        inTheIntrosTable: '{N}g a point of tax',
+        inTheReportsSummary: 'for {N}g for each point of its tax',
+        inTheJoinForm: '{N}g a point of tax',
+      },
+      thePriceOfAPointOfTaxOfHeldLand: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'or {N}g a point if another realm holds it',
+        inTheRulebooksOrdersTable: '{N}g if another realm holds it',
+        inTheIntrosTable: '{N}g if another realm holds it',
+        inTheReportsSummary: 'or {N}g a point if another realm holds it',
+        inTheJoinForm: '{N}g if another realm holds it',
+      },
+      theShareTheHolderGets: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'that realm gets {N} the price',
+        inTheRulebooksOrdersTable: 'that realm gets {N}',
+        inTheIntrosTable: '({N} to that realm)',
+        inTheReportsSummary: 'that realm gets {N} the price',
+        inTheJoinForm: 'its holder gets {N}',
+      },
+    },
+  },
+  // Ransom (B-09l items 4-5, R-400 to R-408): a hero of a Neutral realm set to take captives (his encounter plan's
+  // setting, on unless his realm turns it off) takes alive, instead of slaying, the hero of another realm he strikes down
+  // in any fight between two heroes (R-269's list, R-401), and the beaten commander of a battle his side wins under him
+  // when that commander lost half or more of the companies he led into it (R-402); never a king or a neutral guard, and
+  // only after Battlefield Surgery and Fellowship of the Table (R-403). The captive keeps 1 HP, loses one magic item to
+  // his captor (R-404), gives no orders, travels with his captor, can't be hunted, and draws no wage (R-406); his host
+  // falls back, leaderless, to his realm's province nearest him. "fate: a realm's alignment takes the foe its hero
+  // strikes down captive". His realm may pay his ransom in the three turns after (R-407): 1g for each trained skill level he
+  // holds, to his captor's realm, settled at the turn's start; he stands in his realm's home province (R-408: its
+  // province nearest it over land when it lost it). Unpaid at the end of the third turn, he is released where he stands
+  // as a wanderer; if his captor falls he is freed home, and if his own realm falls he is released (R-405). A computer
+  // realm pays when its treasury keeps its last wage bill after the price.
+  ransom: {
+    howItIsUsed: 'always on',
+    alignment: 'Neutral',
+    theNumbers: {
+      theGoldForEachSkillLevel: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '{N}g for each level of the skills he has trained',
+        inTheReportsSummary: '{N}g for each level of his trained skills',
+      },
+      theTurnsToPay: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'in the {N} turns after his capture',
+        inTheReportsSummary: 'in the {N} turns after',
+        inTheJoinForm: 'in the {N} turns after',
+      },
+      // the share of the companies he led into a battle a beaten commander must lose to be taken (R-402: half or more)
+      theShareOfHisCompaniesABeatenCommanderLoses: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'lost {N} or more of the companies he led into it',
+        inTheReportsSummary: 'lost {N} or more of the companies he led into it',
+      },
+      // the hit points a captive keeps
+      theHitPointsACaptiveKeeps: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'The captive keeps {N} HP',
+        inTheReportsSummary: 'The captive keeps {N} HP',
+      },
+    },
+  },
   'perform-rite': {
     howItIsUsed: "a hero's order",
     alignment: 'Pagan',
@@ -1851,6 +1972,7 @@ export const THE_ALIGNMENT_ORDERS = {
   consecrate: ALIGNMENT_ABILITIES.consecrate,
   broker: ALIGNMENT_ABILITIES.broker,
   embargo: ALIGNMENT_ABILITIES.embargo,
+  'trade-pact': ALIGNMENT_ABILITIES['trade-pact'],
   'perform-rite': ALIGNMENT_ABILITIES['perform-rite'],
   'swear-a-vow': ALIGNMENT_ABILITIES['swear-a-vow'],
   'lend-the-kings-arm': ALIGNMENT_ABILITIES['lend-the-kings-arm'],

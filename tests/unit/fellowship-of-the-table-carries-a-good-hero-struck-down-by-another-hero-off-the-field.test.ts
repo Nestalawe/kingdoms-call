@@ -34,7 +34,8 @@ function aFall(
   } = {},
 ) {
   const G: World = aWorld(SEED);
-  G.players.forEach((realm, i) => (realm.alignment = i === 0 ? (opts.creed ?? 'Good') : 'Neutral'));
+  // (the striker's realm Druidic: a Neutral striker takes his foe captive since B-09l's Ransom, R-401)
+  G.players.forEach((realm, i) => (realm.alignment = i === 0 ? (opts.creed ?? 'Good') : 'Druidic'));
   G.relations['0-1'] = 'enemy';
   if (opts.relation !== undefined && opts.companionsRealm !== undefined)
     G.relations[`0-${String(opts.companionsRealm)}`] = opts.relation;

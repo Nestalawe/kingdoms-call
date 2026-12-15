@@ -220,29 +220,38 @@ export function skillBonusBreakdown(
       });
     }
   }
-  // the levels the rules of his realm's alignment add (the alignment abilities' registry, B-09b): never his trained level
-  out.rules = theLevelsARealmsAlignmentRaisesAHerosSkillBy(theAlignmentOfHisRealm, {
-    theSkill: stat,
-    theTrainedLevel: out.base,
-    theSituation,
-    theVowHeHolds: theVowAHeroHolds(c),
-    theTrainedLevelsOfHisCompanions:
-      hisCompanionsCount && theSituation === 'in a battle'
-        ? theCompanionsOfAHero(c, chars, theRelations).map((o) => theTrainedLevelAHeroCounts(o, stat))
-        : [],
-    // each companion's skill as it counts anywhere ('any' asks no companion again, so no loop); his realm's rules read by
-    // the alignment handed here when he serves the same realm, else by none: the realms' alignments aren't handed in,
-    // and no realm's rule raises Melee anywhere today (B-09c1 item 4)
-    theEffectiveLevelsOfHisCompanions:
-      hisCompanionsCount && theSituation === "against a lair's guardians"
-        ? theCompanionsOfAHero(c, chars, theRelations).map(
-            (o) =>
-              skillBonusBreakdown(o, stat, chars, o.player === c.player ? theAlignmentOfHisRealm : undefined, 'any')
-                .total ?? 0,
-          )
-        : [],
-    theBarrowsHisRealmHolds,
-  });
+  // the levels the rules of his realm's alignment add (the alignment abilities' registry, B-09b): never his trained level.
+  // A hero who serves no realm (a wanderer, a neutral guard) has none (R-260), though a realm of no creed reads as Neutral
+  out.rules =
+    c.player == null
+      ? 0
+      : theLevelsARealmsAlignmentRaisesAHerosSkillBy(theAlignmentOfHisRealm, {
+          theSkill: stat,
+          theTrainedLevel: out.base,
+          theSituation,
+          theVowHeHolds: theVowAHeroHolds(c),
+          theTrainedLevelsOfHisCompanions:
+            hisCompanionsCount && theSituation === 'in a battle'
+              ? theCompanionsOfAHero(c, chars, theRelations).map((o) => theTrainedLevelAHeroCounts(o, stat))
+              : [],
+          // each companion's skill as it counts anywhere ('any' asks no companion again, so no loop); his realm's rules read by
+          // the alignment handed here when he serves the same realm, else by none: the realms' alignments aren't handed in,
+          // and no realm's rule raises Melee anywhere today (B-09c1 item 4)
+          theEffectiveLevelsOfHisCompanions:
+            hisCompanionsCount && theSituation === "against a lair's guardians"
+              ? theCompanionsOfAHero(c, chars, theRelations).map(
+                  (o) =>
+                    skillBonusBreakdown(
+                      o,
+                      stat,
+                      chars,
+                      o.player === c.player ? theAlignmentOfHisRealm : undefined,
+                      'any',
+                    ).total ?? 0,
+                )
+              : [],
+          theBarrowsHisRealmHolds,
+        });
   if (out.rules)
     out.sources.push({
       label: `${theAlignmentARealmReadsAs(theAlignmentOfHisRealm)} alignment`,

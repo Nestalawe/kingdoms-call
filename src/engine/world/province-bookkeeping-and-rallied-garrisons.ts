@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { theTrainedLevelAHeroCounts } from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { homeProvinceIdFor } from '../grand-design.ts';
@@ -164,7 +165,9 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
       if (pv?.owner === pi) core.add(pv.id);
     });
     (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
-      if (c.player === pi && c.alive && asItsGuardReadsIt(c.location) != null) core.add(c.location);
+      // a hero held captive is not his realm's eyes (Ransom, B-09l review): his own card says where he is held
+      if (c.player === pi && c.alive && !isAHeroHeldCaptive(c) && asItsGuardReadsIt(c.location) != null)
+        core.add(c.location);
     });
     // Observed = core + their neighbours + anything spied this phase.
     const observed = new Set(core);
@@ -244,7 +247,8 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
       const sp = G.world.provinces[sc.location];
       if (sp?.owner !== pi || !areEnemies(turnContext, pi, sc.player)) return;
       let watchers = (asItsGuardReadsIt(G.characters) ?? []).filter(
-        (w: Character | null | undefined) => w && w.alive && w.player === pi && w.location === sp.id,
+        (w: Character | null | undefined) =>
+          w && w.alive && w.player === pi && !isAHeroHeldCaptive(w) && w.location === sp.id,
       );
       if (!watchers.length) {
         if (!spotEnemyInOwnedProvince(G, pi, sp, sc)) return;
@@ -254,7 +258,8 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
             .map((n) => n.id),
         );
         watchers = (asItsGuardReadsIt(G.characters) ?? []).filter(
-          (w: Character | null | undefined) => w && w.alive && w.player === pi && _nb.has(w.location),
+          (w: Character | null | undefined) =>
+            w && w.alive && w.player === pi && !isAHeroHeldCaptive(w) && _nb.has(w.location),
         );
       }
       if (!watchers.length) return;

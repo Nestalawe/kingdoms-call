@@ -116,6 +116,7 @@ import '../../engine/orders/alignment/night-attack-an-evil-kings-order-to-march-
 import '../../engine/orders/alignment/bind-the-bones-an-undead-kings-order-to-raise-the-skeletal-companies-with-him-a-tier.ts';
 import '../../engine/orders/alignment/hidden-paths-a-druidic-kings-order-to-hide-his-host-in-the-woods.ts';
 import '../../engine/orders/alignment/grow-the-wild-a-druidic-heros-order-to-turn-plains-or-desert-into-forest-or-jungle.ts';
+import '../../engine/orders/alignment/trade-pact-a-neutral-heros-order-to-buy-the-province-he-stands-in.ts';
 import '../../engine/orders/alignment/call-the-mist-a-pagan-kings-order-to-veil-the-ritual-sites-sacred-to-his-realm.ts';
 import '../../engine/orders/alignment/blight-the-land-an-undead-heros-order-to-blight-a-province-of-his-realm-for-good.ts';
 import '../../engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts';

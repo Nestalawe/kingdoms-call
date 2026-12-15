@@ -557,6 +557,38 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
+    name: 'Practice Skill: Guilds double a Neutral realm’s hero’s chance at Spy and at Thief (R-399), not at Melee',
+    stage(b) {
+      creed(b, 'Neutral', 0, 'Elven');
+      const h = elf(b, { spy: 3 });
+      const thief = elf(b, { thief: 3 });
+      const fighter = elf(b, { melee: 3 });
+      return {
+        hero: h,
+        other: thief,
+        orders: [
+          one(h, order('practice', 'spy')),
+          one(thief, order('practice', 'thief')),
+          one(fighter, order('practice', 'melee')),
+        ],
+      };
+    },
+    check(o, { hero: h, other, orders }) {
+      const thief = must(other, 'the thief');
+      const fighter = must(orders[2], 'the fighter')[0];
+      return {
+        got: {
+          spy: practiceChance(o, h, 'Spy'),
+          why: practised(o, h, 'Spy').includes('×2 (Guilds)'),
+          thief: practiceChance(o, thief, 'Thief'),
+          melee: practiceChance(o, fighter, 'Melee'),
+          meleeWhy: practised(o, fighter, 'Melee').includes('Guilds'),
+        },
+        want: { spy: 20, why: true, thief: 20, melee: 10, meleeWhy: false },
+      };
+    },
+  },
+  {
     name: 'Practice Skill: beside a comrade better at it, at the same drill that phase, the rise is certain, and the comrade’s line names his pupil',
     stage(b) {
       const h = elf(b, { spy: 1 });

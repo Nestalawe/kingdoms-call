@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
@@ -130,7 +131,13 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
   );
   const here = G.world.provinces[c.location];
   // R-119: a quarry whose Invisibility holds is beyond catching too, and the line names no one
-  if (!quarry || !quarry.alive || isHiddenByInvisibilityFrom(turnContext, quarry, c.player)) {
+  // (a quarry taken captive meanwhile can't be hunted either: Ransom, B-09l item 4)
+  if (
+    !quarry ||
+    !quarry.alive ||
+    isHiddenByInvisibilityFrom(turnContext, quarry, c.player) ||
+    isAHeroHeldCaptive(quarry)
+  ) {
     emit(turnContext, {
       type: 'move',
       fact: { kind: "a chaser's quarry is beyond catching", heroName: c.name },

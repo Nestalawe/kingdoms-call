@@ -18,7 +18,8 @@
 // creed, where its row says the place states it. Since P1-19av2 the alignments' ladder (THE_LADDER_OF_THE_ALIGNMENTS,
 // a table beside the rows) is held so too: its rungs are the seven alignments in the order both books list them, and
 // its numbers (the wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and
-// on hiring, and its entry on the Cowardly, in the words the table gives.
+// on hiring, and its entry on the Cowardly, in the words the table gives. Since the review of B-09l an order's numbers
+// are held in its row of the rulebook's orders table too, where its row says the table states them.
 // Level 0 (static): the content's rows imported (plain data), both books read as written in src/, the page's texts and
 // the GM's labels read by their syntax trees (tests/lib/source.ts); nothing runs.
 import fs from 'node:fs';
@@ -146,6 +147,12 @@ function whatARowBreaks(row: AnAlignmentAbilityGivenAsAnOrder, b: TheBooks): str
   else {
     if (!asAReaderSeesIt(cells[0] ?? '').endsWith(` ${row.alignment}`)) broken.push("the orders table's creed");
     if ((cells[1] ?? '').includes(KING) !== theKingAlone(row)) broken.push("the orders table's king mark");
+    // each number its row says the orders table states (B-09l review: the table's copy held too)
+    for (const [what, n] of Object.entries(row.theNumbers)) {
+      if (n.inTheRulebooksOrdersTable === undefined) continue;
+      const words = n.inTheRulebooksOrdersTable.replace('{N}', written(n));
+      if (!asAReaderSeesIt(cells.join(' ')).includes(words)) broken.push(`the orders table's ${what}: "${words}"`);
+    }
   }
   // the rulebook's creed section
   const entries = theEntriesOfItsCreedsSection(b, row.alignment).filter((e) => e.startsWith(row.name));
@@ -259,6 +266,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
     ['consecrate', 'THE_ALIGNMENT_ORDERS.consecrate.name'],
     ['broker', 'THE_ALIGNMENT_ORDERS.broker.name'],
     ['embargo', 'THE_ALIGNMENT_ORDERS.embargo.name'],
+    ['trade_pact', "THE_ALIGNMENT_ORDERS['trade-pact'].name"],
     ['rite', "THE_ALIGNMENT_ORDERS['perform-rite'].name"],
     ['swear_vow', "THE_ALIGNMENT_ORDERS['swear-a-vow'].name"],
     ['lend_arm', "THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].name"],
@@ -274,7 +282,7 @@ test("the GM's statistics label each creed order by its row's name (R-189)", () 
   ]);
 });
 
-test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j); Neutral two (B-09k)', () => {
+test('neither table names a signature order with no row, and each creed has one order at most but Good, two (B-09c1), and Divine, three (B-09d); Evil has two again (B-09f); Undead one again (B-09g), and two (B-09h); Druidic one again, and two (B-09i); Pagan two (B-09j); Neutral two (B-09k), and three (B-09l)', () => {
   const names = ROWS.map((row) => row.name);
   expect(theOrdersNamed(theOrdersTable(BOOKS), (cells) => cells[1])).toEqual(names);
   expect(theOrdersNamed(theIntrosTable(BOOKS), (cells) => cells.at(-1)).sort()).toEqual([...names].sort());
@@ -282,7 +290,7 @@ test('neither table names a signature order with no row, and each creed has one 
   for (const row of ROWS) theOrdersOfEachCreed.set(row.alignment, (theOrdersOfEachCreed.get(row.alignment) ?? 0) + 1);
   expect(Object.fromEntries(theOrdersOfEachCreed)).toEqual({
     Divine: 3,
-    Neutral: 2,
+    Neutral: 3,
     Pagan: 2,
     Good: 2,
     Evil: 2,
@@ -316,6 +324,11 @@ test("the rows' numbers are the ones the books state today", () => {
     'Blight the Land': { thePrice: 3, theTaxOfBlightedLand: 1 },
     'Hidden Paths': {},
     'Grow the Wild': { thePrice: 5, theLeastDruid: 3 },
+    'Trade Pact': {
+      thePriceOfAPointOfTaxOfUnclaimedLand: 2,
+      thePriceOfAPointOfTaxOfHeldLand: 3,
+      theShareTheHolderGets: 0.5,
+    },
     'Call the Mist': {},
   });
 });
@@ -590,6 +603,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'undead-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'pagan-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'neutral-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
+    guilds: { theLevelsHigher: 1, theLeastTrainedLevel: 1, theFactorOfARise: 2 },
     'open-ranks': { theStrengthOfAHumanoidCompany: 1.2 },
     'druidic-alignment-skill': { theLevelsHigher: 1, theLeastTrainedLevel: 1 },
     'beast-friend': { theMoreBeastsAHeroLeads: 2 },
@@ -628,6 +642,12 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'the-league-hires-best': { theShareOfThePrice: 0.5, theTiersHigher: 1 },
     'deserters-turn-mercenary': {},
+    ransom: {
+      theGoldForEachSkillLevel: 1,
+      theTurnsToPay: 3,
+      theShareOfHisCompaniesABeatenCommanderLoses: 0.5,
+      theHitPointsACaptiveKeeps: 1,
+    },
     'the-bands-come-to-the-league': {},
     condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },

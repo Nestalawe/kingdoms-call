@@ -1,3 +1,8 @@
+import {
+  isAHeroHeldCaptive,
+  theLastTurnARansomMayBePaidIn,
+  theRansomOfACaptive,
+} from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 // ── WHAT EACH REALM MAY SEE OF THE WORLD (plan P1-12b4: P1-12's Decision 11, part 1: the map and the provinces) ────
 // playerView(state, realm, itsLines) is what one realm may see of the world once the turn is over, worked out in one
 // place with the sight rules (src/engine/sight/) applied: the realm itself (me: whole, with its memory), the map's grid
@@ -173,6 +178,8 @@ export interface OtherHeroAsSeen {
   /** In the list of the heroes it sees, a hero of a realm: why he can't be encountered (encounterUntargetableReason),
    *  or null. */
   untargetable?: unknown;
+  /** Held captive (Ransom, B-09l review): no order names him (the order forms and the bots pass him by). */
+  heldCaptive?: boolean;
   /** Beside its own: charmed last turn, so closed to Charm this turn. */
   charmImmune?: boolean;
   /** Beside its own, an unarmed hero who serves no realm and isn't a king: his skills, hit points and pay (the Charm
@@ -413,6 +420,16 @@ export interface ProvinceAsSeen {
 
 /** What one realm may see of the world: the map and the provinces (P1-12b4), its heroes and the others it sees, the
  *  dead, the mercenaries, the realms, the titles and its books (P1-12b5). */
+/** A hero its own hold captive, as its report lists him (Ransom, B-09l review). */
+export interface TheCaptiveARealmHolds {
+  id: number;
+  name: string;
+  realm: number | null;
+  realmName: string;
+  captor: number;
+  price: number;
+  lastTurn: number;
+}
 export interface PlayerView {
   realm: number;
   turn: number;
@@ -446,6 +463,9 @@ export interface PlayerView {
   /** Of the heroes it has ever seen (its memory, and those beside its own now), the ids of those alive and serving a
    *  realm now (the Clairvoyance list keeps only those). */
   heroesItHasSeenAliveAndServingARealm: ReadonlySet<unknown>;
+  /** The heroes its own hold captive (Ransom, B-09l review), in the world's order: each by his id and name, his realm
+   *  by its seat and name, his captor by his id, his ransom and the last turn his realm may pay it in (R-407). */
+  captivesItHolds: TheCaptiveARealmHolds[];
   /** The fallen heroes it knows of, in the graveyard's order. */
   theDeadItKnowsOf: GraveAsKnown[];
   /** The mercenaries where it sees now (its own land, a hero of its own there, spied), in their order. */
@@ -567,7 +587,10 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       if (!visitedProvIds.has(nid) && !ownedProvIds.has(nid)) adjacentProvIds.add(nid);
     });
   });
-  const ownCharLocs = new Set<number>(characters.filter((c) => c.alive && c.player === realm).map((c) => c.location));
+  // (a hero held captive is not his realm's eyes: Ransom, B-09l review)
+  const ownCharLocs = new Set<number>(
+    characters.filter((c) => c.alive && c.player === realm && !isAHeroHeldCaptive(c)).map((c) => c.location),
+  );
   // and the provinces its ancestors watch (B-09j, R-384: a Pagan realm's, where each hero who served it lies, and
   // beside), which it sees as if a hero of its own stood in each: its map, its intelligence and the bots' sight
   const heroesOrAncestorsThere = new Set<number>([...ownCharLocs, ...theProvincesTheAncestorsWatch(state, realm)]);
@@ -701,6 +724,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       realmColor: realmOf?.color,
       leadsArmies: armies.length > 0,
       armyBand: armySizeBand(armies.length),
+      ...(isAHeroHeldCaptive(c) ? { heldCaptive: true } : {}),
       // the hero sightings: a hero who serves no realm (player null) and one who serves a realm (any other)
       ...(list === 'itSees' && h.player === null
         ? {
@@ -748,7 +772,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const heroesItHasSeenAliveAndServingARealm = new Set<unknown>(
     [...heroesItHasSeen].filter((id) => {
       const live = characters.find((ch) => ch.id === id);
-      return !!live && live.alive && live.player != null;
+      return !!live && live.alive && live.player != null && !isAHeroHeldCaptive(live);
     }),
   );
 
@@ -1152,6 +1176,21 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     heroesItSees,
     heroesBesideItsOwn,
     heroesItHasSeenAliveAndServingARealm,
+    captivesItHolds: characters.flatMap((c) =>
+      c.alive && c.captive?.realm === realm
+        ? [
+            {
+              id: c.id,
+              name: c.name,
+              realm: c.player,
+              realmName: c.player == null ? '' : (state.players[c.player]?.name ?? ''),
+              captor: c.captive.captor,
+              price: theRansomOfACaptive(c.skills),
+              lastTurn: theLastTurnARansomMayBePaidIn(c.captive.turn),
+            },
+          ]
+        : [],
+    ),
     theDeadItKnowsOf,
     mercenariesItSees,
     graveIntel: graveIntelFor(state, me),

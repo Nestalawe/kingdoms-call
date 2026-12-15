@@ -829,8 +829,10 @@ describe('a failed Charm brings the hero down on the caster (charmBacklash), cal
   const pair = (b: Board) => {
     const caster = at(b, { psychic: 2 });
     const t = rival(b);
-    caster['encounterPlan'] = { tactics: ['ME'], duelStance: 'accept' };
-    t['encounterPlan'] = { tactics: ['ME'], duelStance: 'accept' };
+    // both realms are Neutral (fresh): each plan slays rather than takes captives (Ransom, B-09l, R-400), so a fallen
+    // hero dies as these tests read it; a capture is tests/unit/ransom-a-neutral-hero-takes-the-hero-he-strikes-down-…
+    caster['encounterPlan'] = { tactics: ['ME'], duelStance: 'accept', takeCaptives: false };
+    t['encounterPlan'] = { tactics: ['ME'], duelStance: 'accept', takeCaptives: false };
     return { caster, t };
   };
   test('no roll at all when the hero has gone, or fallen', () => {

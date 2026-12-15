@@ -147,12 +147,16 @@ export function preBattleDuel(
     } = { keepArmies: true, aFightBetweenTwoHeroes: true, lines: [] }; // a duel is a fight between two heroes (R-269)
     const _duelDied = handleHeroDeath(turnContext, realLoser, realWinner, _dOpts);
     const _saved = _duelDied === false && (_dOpts.outcome === 'surgery' || _dOpts.outcome === 'carried off'); // Battlefield Surgery, or Fellowship of the Table (B-09c1)
-    narrate(
-      narrative,
-      _saved
-        ? { kind: "the duel's loser falls at death's door but is not slain", loserName: loser.name }
-        : { kind: "the duel's loser is slain", loserName: loser.name },
-    );
+    // Ransom (B-09l item 4, R-401): taken captive, he is led off the field; his host fights on leaderless, as a slain
+    // commander's does, and the phase's end sends it home (its line, the capture's, below)
+    const _taken = _duelDied === false && _dOpts.outcome === 'taken captive';
+    if (!_taken)
+      narrate(
+        narrative,
+        _saved
+          ? { kind: "the duel's loser falls at death's door but is not slain", loserName: loser.name }
+          : { kind: "the duel's loser is slain", loserName: loser.name },
+      );
     _dOpts.lines.forEach((l) => {
       if (l.priv != null)
         narrate(narrative, {
@@ -173,6 +177,12 @@ export function preBattleDuel(
         loser.killedThisTurn = false;
         loser.hp = realLoser.hp;
         loser.items = realLoser.items; // the item Fellowship of the Table cost him (B-09c1) gone from the copy too
+        loser.captive = realLoser.captive;
+      }
+      if (_taken) {
+        if (loser === atk) atkSlain = true;
+        else defSlain = true;
+        return { atkMorale, defMorale, atkSlain, defSlain };
       }
       return { atkMorale, defMorale };
     }

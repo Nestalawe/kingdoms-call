@@ -1,3 +1,4 @@
+import { theLevelAHerosSkillCountsAt } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import {
@@ -455,7 +456,7 @@ export function botSpecialistRoles(
     const ep: NonNullable<Character['encounterPlan']> = c.encounterPlan ?? {};
     if (
       c._botRole === 'thief' &&
-      (Number(theSkillsOf(c).thief) || 0) >= theWork.theThiefSkillFromWhichAThiefFightsByStealingAndFleeing
+      theSkillASpecialistCountsAt(input, c, 'thief') >= theWork.theThiefSkillFromWhichAThiefFightsByStealingAndFleeing
     ) {
       c.encounterPlan = { ...ep, tactics: ['ST', 'FL', 'FL', 'FL', 'FL', 'FL'], _botTactics: true };
     } else if (ep._botTactics) {
@@ -553,6 +554,27 @@ function theSageAScholarCountsAt(input: TheInputAComputerRealmPlansFrom, c: AHer
       theBarrowsHisRealmHolds: 0,
     })
   );
+}
+/** The Spy or Thief a spy or a thief counts when the bots choose his work: the level the rule counts it at
+ *  (theLevelAHerosSkillCountsAt: his trained level and the levels his realm's alignment adds, asked of the rule's
+ *  runner, B-09l: Guilds, a Spy 1 counting 2; never past 5, R-261), or his trained level where that is higher (the
+ *  masteries read it); never his items' (read as before). */
+function theSkillASpecialistCountsAt(
+  input: TheInputAComputerRealmPlansFrom,
+  c: AHeroOfSkills,
+  theSkill: 'spy' | 'thief',
+): number {
+  const theTrainedLevel = Number(theSkillsOf(c)[theSkill]) || 0;
+  const theLevelsGuildsAdd = THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY.guilds.theRunner(input.realm()?.alignment, {
+    theSkill,
+    theTrainedLevel,
+    theSituation: 'any',
+    theVowHeHolds: null,
+    theTrainedLevelsOfHisCompanions: [],
+    theEffectiveLevelsOfHisCompanions: [],
+    theBarrowsHisRealmHolds: 0,
+  });
+  return Math.max(theTrainedLevel, theLevelAHerosSkillCountsAt(theSkill, theTrainedLevel, 0, 0, 0, theLevelsGuildsAdd));
 }
 // SCHOLAR — Research at Sage 2+ as he counts it (every Sage level is 5%), else train Sage.
 export function botScholarOrders(
@@ -1050,7 +1072,7 @@ export function botThiefOrders(
   // Moderate 15 / Powerful 30 / Legendary 45) when that reads high enough — his encounter plan is Steal-then-flee
   // (set in botSpecialistRoles), so a failed steal ends in flight rather than a fight.
   {
-    const th = Math.min(5, Number(theSkillsOf(c).thief) || 0);
+    const th = Math.min(5, theSkillASpecialistCountsAt(input, c, 'thief'));
     if (th >= theTheft.theThiefSkillFromWhichAThiefRobsAGuardiansHoard) {
       const PEN: Readonly<Partial<Record<string, number>>> = { ...STEAL_TIER_PEN };
       const lair = botLairCandidates(input, c, theTheft.theProvincesAwayAThiefLooksForAHoardToRob)
@@ -1238,7 +1260,7 @@ export function botRoleWork(
       return botScoutOrders(input, c, pre);
     }
     case 'spy': {
-      const lvl = Number(theSkillsOf(c).spy) || 0;
+      const lvl = theSkillASpecialistCountsAt(input, c, 'spy');
       if (lvl < theRoles.theSpySkillFromWhichASpyHasWork) return null;
       if (lvl >= theRoles.theSpySkillFromWhichASpyAssassinates) {
         const P = theProvincesItsViewLists(input)[c.location];
@@ -1307,7 +1329,7 @@ export function botRoleWork(
       return botSpyOrders(input, c, pre);
     }
     case 'thief': {
-      const lvl = Number(theSkillsOf(c).thief) || 0;
+      const lvl = theSkillASpecialistCountsAt(input, c, 'thief');
       if (lvl < theRoles.theThiefSkillFromWhichAThiefHasWork) return null;
       return botThiefOrders(input, c, pre);
     }
@@ -1628,9 +1650,9 @@ export function botRoleReady(
     case 'scholar':
       return theSageAScholarCountsAt(input, c) >= theSageLevelFromWhichTheRealmsScholarResearches(input);
     case 'spy':
-      return (Number(s.spy) || 0) >= theRoles.theSpySkillFromWhichASpyHasWork;
+      return theSkillASpecialistCountsAt(input, c, 'spy') >= theRoles.theSpySkillFromWhichASpyHasWork;
     case 'thief':
-      return (Number(s.thief) || 0) >= theRoles.theThiefSkillFromWhichAThiefHasWork;
+      return theSkillASpecialistCountsAt(input, c, 'thief') >= theRoles.theThiefSkillFromWhichAThiefHasWork;
     case 'scout':
       return true;
     case 'mage': {

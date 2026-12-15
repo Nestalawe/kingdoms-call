@@ -89,6 +89,8 @@ interface TheChanceOfAPractice {
   readonly astro?: number | undefined;
   readonly discovery?: number | undefined;
   readonly bySkill?: Readonly<Partial<Record<string, number>>> | null | undefined;
+  /** The factor his realm's alignment multiplies a skill's chance by, where it isn't 1 (B-09l: Guilds, R-399). */
+  readonly factorBySkill?: Readonly<Partial<Record<string, number>>> | null | undefined;
 }
 /** A hero as the order list, the note, the ledger and the magic levels read him: the forecasts' hero, and the marks of a
  *  card whose sheet the player can't read, his chances as the report gives them, his race and his titles. */
@@ -102,6 +104,17 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   readonly minorHeld?: readonly ({ readonly key?: unknown } | null | undefined)[] | null | undefined;
   /** The vow he swore (B-09b: Swear a Vow), as the report gives it (none: no vow). */
   readonly vow?: string | null | undefined;
+  /** Held captive (B-09l, Ransom), as the report gives it (none: free): the form offers him no order. */
+  readonly captive?: ACaptivityAsTheReportGivesIt | null | undefined;
+}
+/** A hero's captivity as the report gives it (B-09l, Ransom): the realm holding him, by its seat and name, the turn he
+ *  was taken, his ransom and the last turn his realm may pay it in (a report from before item 5 has neither). */
+export interface ACaptivityAsTheReportGivesIt {
+  readonly realm: number;
+  readonly realmName: string;
+  readonly turn: number;
+  readonly price?: number | undefined;
+  readonly lastTurn?: number | undefined;
 }
 /** A hero as the order list reads him: the order form's hero, his id unread (a pre-order card's may be none). */
 type AHeroAsTheOrderListReadsHim = Omit<AHeroAsTheOrderFormReadsHim, 'id'>;
@@ -216,6 +229,7 @@ export const ACTIONS = [
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('embargo'),
+  theNameTheFormWritesOfTheAlignmentOrder('trade-pact'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
   theNameTheFormWritesOfTheAlignmentOrder('lend-the-kings-arm'),
   theNameTheFormWritesOfTheAlignmentOrder('proclaim-crusade'),
@@ -290,7 +304,7 @@ export const masteryLvlP = (
 export const skillsUnseenP = (c: AHeroAsTheOrderListReadsHim | null | undefined): boolean =>
   c ? Boolean(c._hiddenSkills) || Boolean(c._unknownSkills) : false;
 // dropdown display order — most-used orders near the top, and any alignment-signature order
-// (Broker, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
+// (Broker, Embargo, Trade Pact, Consecrate, Perform Rite, Swear a Vow, Lend the King's Arm, Proclaim and End Crusade,
 // Spread Dread, Night Attack, Bind the Bones, Blight the Land, Hidden Paths, Grow the Wild, Call the Mist)
 // pinned to the VERY TOP (each is only shown to its own realm, so this simply puts a realm's special order
 // first when it appears). Mastery (L7/L9) orders sink to the bottom as rare, situational picks.
@@ -300,6 +314,7 @@ export const ACTION_DISPLAY_ORDER = [
   // orders (each shown only to its own realm), by the names their rows give (plan P1-19ba1), in this order…
   theNameTheFormWritesOfTheAlignmentOrder('broker'),
   theNameTheFormWritesOfTheAlignmentOrder('embargo'),
+  theNameTheFormWritesOfTheAlignmentOrder('trade-pact'),
   theNameTheFormWritesOfTheAlignmentOrder('consecrate'),
   theNameTheFormWritesOfTheAlignmentOrder('perform-rite'),
   theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow'),
@@ -396,6 +411,7 @@ export function theOrdersTheFormOffersAHero(
     // engine enforce the real requirement at resolution.
     if (a === 'Research' && !skillsUnseenP(c) && rawSkillLvl(c, 'sage') < 1) return false; // Research: Sage 1+ only (discovery roll)
     if (a === 'Steal' && !skillsUnseenP(c) && effSkillP(c, 'thief') < 1) return false; // Steal: Thief 1+, his items counted (R-130)
+    if (c?.captive) return false; // a hero held captive gives no orders (Ransom, B-09l item 4): the turn sets any aside
     if (a === 'Release Hero' && c?.isKing) return false; // a king cannot release himself
     // a hero swears one vow, and keeps it until he dies (B-09b): a sworn hero is offered no other
     if (a === theNameTheFormWritesOfTheAlignmentOrder('swear-a-vow') && c && theVowAHeroHolds(c) !== null) return false;
@@ -850,9 +866,10 @@ export function theNoteUnderAnOrderThatQuotesItsChance(
       const discoveries =
         ((o.astro ?? 0) || 0) + ((o.discovery ?? 0) || 0) + (o.bySkill ? (o.bySkill[String(sel)] ?? 0) || 0 : 0); // + skill-scoped practice discoveries
       const quick = isAHeroAQuickLearnerByHisRaceAndHisRealms(c.race, report?.kingdom?.race); // Quick learners' row (B-06ak)
-      const chance = theChanceAHeroPractisingAloneRaisesHisSkill(lvl, discoveries / 100, 0, quick) * 100;
+      const guilds = (o.factorBySkill?.[String(sel)] ?? 1) || 1; // Guilds (R-399): the report's factor for his realm
+      const chance = theChanceAHeroPractisingAloneRaisesHisSkill(lvl, discoveries / 100, 0, quick) * guilds * 100;
       return chanceLine(
-        kcHtml`Improvement: ${pct(chance)} at ${label} ${lvl}.${quick ? ' A Human of a Human realm learns half as fast again (×1.5).' : ''} ${extra}`,
+        kcHtml`Improvement: ${pct(chance)} at ${label} ${lvl}.${quick ? ' A Human of a Human realm learns half as fast again (×1.5).' : ''}${guilds !== 1 ? ` Your guilds make it ×${String(guilds)}.` : ''} ${extra}`,
       );
     }
     default:

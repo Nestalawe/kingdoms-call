@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import { kcRng } from '../rng.ts';
 import { SEA_TYPES } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -119,14 +120,15 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
     });
     return;
   }
-  // R-119: a hero whose Invisibility holds is no foe another realm's champion can find
+  // R-119: a hero whose Invisibility holds is no foe another realm's champion can find; nor is a captive (Ransom)
   const foe = G.characters.find(
     (ch) =>
       ch.alive &&
       ch.id === parseInt(target) &&
       ch.location === c.location &&
       ch.player !== c.player &&
-      !isHiddenByInvisibilityFrom(turnContext, ch, c.player),
+      !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
+      !isAHeroHeldCaptive(ch),
   );
   if (!foe) {
     emit(turnContext, {
@@ -382,14 +384,15 @@ export function resolveSnipersMarkOrder(turnContext: TurnContext, c: Character, 
     });
     return;
   }
-  // R-119: a hero whose Invisibility holds is no mark for another realm's archer
+  // R-119: a hero whose Invisibility holds is no mark for another realm's archer; nor is a captive (Ransom)
   const foe = G.characters.find(
     (ch) =>
       ch.alive &&
       ch.id === parseInt(target) &&
       ch.location === c.location &&
       ch.player !== c.player &&
-      !isHiddenByInvisibilityFrom(turnContext, ch, c.player),
+      !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
+      !isAHeroHeldCaptive(ch),
   );
   if (!foe) {
     emit(turnContext, {

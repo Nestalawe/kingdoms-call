@@ -1,3 +1,8 @@
+import {
+  theCaptivesWhoseCaptorOrRealmFellAreFreed,
+  theRansomsArePaidAtTheTurnsStart,
+  theUnpaidCaptivesAreReleasedAtTheTurnsEnd,
+} from './heroes/ransom-a-captive-paid-for-freed-or-released.ts';
 import { anInvisibilityCastInTheTurnJustPlayedCarriedIntoTheReportsTurn } from './rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { kcRng, kcRngStream } from './rng.ts';
 import {
@@ -213,6 +218,9 @@ export function resolveTurn(
     everyComputerRealmsOrdersThroughThePlayerPortalsDoor(turnContext);
 
     missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart(turnContext);
+    // Ransom (B-09l, R-407): the ransoms sent are paid, before the first phase; a hero paid for stands at home, with no
+    // orders this turn
+    theRansomsArePaidAtTheTurnsStart(turnContext);
     for (let ph = 0; ph < 5; ph++) {
       turnContext._currentPhase = ph; // reliable phase for skill-rises earned outside processOrder
       const _phaseStartLoc: Partial<Record<number, number | null>> = {};
@@ -251,6 +259,11 @@ export function resolveTurn(
     diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings(turnContext);
 
     victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnContext);
+
+    // Ransom (B-09l, R-405, R-407): a captive whose captor or realm fell is freed or released; one left unpaid through the
+    // third turn after his capture is released where he stands
+    theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext);
+    theUnpaidCaptivesAreReleasedAtTheTurnsEnd(turnContext);
 
     newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns(turnContext);
 

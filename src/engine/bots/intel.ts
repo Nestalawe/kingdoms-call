@@ -226,6 +226,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     hidden?: boolean;
     /** Whether its king called the mist this turn (B-09j). */
     mist?: boolean;
+    /** The provinces a hero of the realm buys by a Trade Pact this turn (B-09l). */
+    bought?: number[];
     /** The provinces a hero of the realm grows the wild in this turn (B-09i). */
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
@@ -890,14 +892,20 @@ function itsListingNamesHisId(h: OtherHeroAsSeen): h is AHerosListingAsTheSaveCh
 export function botTheHeroesItSeesAsItsViewShowsThem(input: TheInputAComputerRealmPlansFrom, pi: number): Character[] {
   const view = theViewARealmShowsTheComputerRealm(input, pi);
   if (!view) return [];
-  return view.heroesItSees.filter(itsListingNamesHisId).map((h) => theHeroAsTheRealmSeesHim(input, pi, view, h));
+  // (a hero held captive is no hero to strike or fear: Ransom, B-09l review)
+  return view.heroesItSees
+    .filter(itsListingNamesHisId)
+    .filter((h) => h.heldCaptive !== true)
+    .map((h) => theHeroAsTheRealmSeesHim(input, pi, view, h));
 }
 /** B-17cg (R-043): rival hero `heroId` as the computer realm's view shows him (theHeroAsTheRealmSeesHim), or undefined
  *  where it doesn't see him. */
 export function botTheHeroAsItsViewShowsHim(input: TheInputAComputerRealmPlansFrom, heroId: number) {
   const view = input.view();
   const seen = view.heroesItSees.find((h) => h.id === heroId);
-  return seen && itsListingNamesHisId(seen) ? theHeroAsTheRealmSeesHim(input, input.seat, view, seen) : undefined;
+  return seen && itsListingNamesHisId(seen) && seen.heldCaptive !== true
+    ? theHeroAsTheRealmSeesHim(input, input.seat, view, seen)
+    : undefined;
 }
 /** Realm `pi`'s own living heroes: the input's, for the realm planning; another's as its view holds them. */
 function theOwnLivingHeroesOf(input: TheInputAComputerRealmPlansFrom, pi: number): readonly Character[] {

@@ -1,4 +1,9 @@
 import {
+  isAHeroHeldCaptive,
+  theLastTurnARansomMayBePaidIn,
+  theRansomOfACaptive,
+} from '../engine/rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
+import {
   KC_ALIGNMENTS,
   KC_SKILLS as ABILITIES_P,
   KC_UNIT_CLASS,
@@ -124,6 +129,7 @@ import {
 } from '../engine/rules/the-registry-of-discovery-effects.ts';
 import {
   doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround,
+  theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy,
   theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
   theTaxOfAProvinceOnConsecratedGround,
   theWageOfACompanyOnItsRealmsOwnGround,
@@ -517,6 +523,17 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       name: c.name,
       isKing: c.isKing,
       vow: theVowAHeroHolds(c), // the vow he swore (B-09b: Swear a Vow), or null
+      // held captive (B-09l, Ransom): the realm holding him, by its seat and name, and the turn he was taken; or null
+      captive: c.captive
+        ? {
+            realm: c.captive.realm,
+            realmName: (view.realms[c.captive.realm]?.name ?? '') || 'Realm ' + String(c.captive.realm + 1),
+            turn: c.captive.turn,
+            // his ransom, and the last turn his realm may pay it in (R-407)
+            price: theRansomOfACaptive(c.skills),
+            lastTurn: theLastTurnARansomMayBePaidIn(c.captive.turn),
+          }
+        : null,
       race: c.race,
       alignment: c.alignment,
       temper: c.temper,
@@ -675,6 +692,16 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             });
             return m;
           })(),
+          // the factor his realm's alignment multiplies each skill's practice chance by, where it isn't 1 (B-09l: Guilds,
+          // R-399), asked of the rule's runner as the order asks it
+          factorBySkill: Object.fromEntries(
+            ABILITIES_P.flatMap((theSkill) => {
+              const theFactor = theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(pl.alignment, {
+                theSkill,
+              });
+              return theFactor === 1 ? [] : [[theSkill, theFactor]];
+            }),
+          ),
         }; // sd26 is now a `practice` effect; skill-scoped practice discoveries itemised per skill (the discoveries'
         // registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to practice", as the order reads it)
         // BLOCKADE (Naval 7) — the blockade forms half the time.
@@ -752,33 +779,36 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // of their army (leadsArmies says whether there is one, for Charm and Telekinetic Storm). A wandering
   // hero's race, alignment and the rest stay public, as the Hire list shows them. (The view applies the rule:
   // heroesBesideItsOwn.)
-  const visibleChars = view.heroesBesideItsOwn.map((c) => ({
-    id: c.id,
-    name: c.name,
-    locationId: c.location,
-    locationName: (view.provinces[c.location]?.name ?? '') || '?',
-    isKing: c.isKing,
-    ...(c.player == null ? { race: c.race, alignment: c.alignment } : {}),
-    leadsArmies: c.leadsArmies,
-    armyBand: c.armyBand,
-    player: c.player,
-    isWandering: c.player === null,
-    // Wandering heroes are unowned and public (like a hireable hero), so it is safe to surface
-    // their full detail — the player portal needs it to build a Charm order card if this hero is
-    // charmed into their service. Owned enemy heroes get NONE of this (no intel leak).
-    // Charm-eligible heroes (unowned OR enemy) leading NO armies are surfaced in full so the player
-    // portal can build a Charm order card for them. They're standing unarmed in a province where
-    // you have a character — close enough for your hero to take their measure. A hero leading
-    // troops isn't charmable, so gets none of this (no intel leak on a fielded commander). A hero
-    // charmed last turn is closed to Charm for the whole of this one — surfaced so the order form
-    // can grey them out rather than let the player spend a cast on a mind that cannot be swayed.
-    charmImmune: c.charmImmune,
-    // an ENEMY hero's skills are never sent — a charmer must not learn them. A wandering hero's are
-    // public (the Hire list shows them), so they still travel.
-    ...(c.player == null && !c.isKing && !c.leadsArmies
-      ? { skills: { ...c.skills }, temper: (c.temper ?? '') || null, hp: c.hp, maxHp: c.maxHp, pay: c.pay }
-      : {}),
-  }));
+  // (a hero held captive is listed for no order: Ransom, B-09l review; the Encounter list names him and says why)
+  const visibleChars = view.heroesBesideItsOwn
+    .filter((c) => c.heldCaptive !== true)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      locationId: c.location,
+      locationName: (view.provinces[c.location]?.name ?? '') || '?',
+      isKing: c.isKing,
+      ...(c.player == null ? { race: c.race, alignment: c.alignment } : {}),
+      leadsArmies: c.leadsArmies,
+      armyBand: c.armyBand,
+      player: c.player,
+      isWandering: c.player === null,
+      // Wandering heroes are unowned and public (like a hireable hero), so it is safe to surface
+      // their full detail — the player portal needs it to build a Charm order card if this hero is
+      // charmed into their service. Owned enemy heroes get NONE of this (no intel leak).
+      // Charm-eligible heroes (unowned OR enemy) leading NO armies are surfaced in full so the player
+      // portal can build a Charm order card for them. They're standing unarmed in a province where
+      // you have a character — close enough for your hero to take their measure. A hero leading
+      // troops isn't charmable, so gets none of this (no intel leak on a fielded commander). A hero
+      // charmed last turn is closed to Charm for the whole of this one — surfaced so the order form
+      // can grey them out rather than let the player spend a cast on a mind that cannot be swayed.
+      charmImmune: c.charmImmune,
+      // an ENEMY hero's skills are never sent — a charmer must not learn them. A wandering hero's are
+      // public (the Hire list shows them), so they still travel.
+      ...(c.player == null && !c.isKing && !c.leadsArmies
+        ? { skills: { ...c.skills }, temper: (c.temper ?? '') || null, hp: c.hp, maxHp: c.maxHp, pay: c.pay }
+        : {}),
+    }));
 
   // ── Persistent "ever seen" character intel (Clairvoyance targeting) ── AK: Clairvoyance may
   // target "any character the player has seen at any point in the game". The engine records
@@ -1412,7 +1442,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   const _hwAccR = new Map(); // heroWage / heroWageCap discoveries (Granaries, Inspiring Leadership, creeds) — mirrors the collector
   let heroWageDisc = 0;
   let heroWages = playerCharsForWages
-    .filter((c) => !c.isKing)
+    .filter((c) => !c.isKing && !isAHeroHeldCaptive(c)) // a captive draws no wage (R-406)
     .reduce((s, h) => {
       const raw = h.pay || 0;
       const w = discHeroWage(player, h, raw, _hwAccR, _taxCapR);
@@ -1636,6 +1666,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     heroSightings,
     visibleChars,
     encounterTargets,
+    // the heroes its own hold captive (Ransom, B-09l review): each card of a captor lists his
+    captivesItHolds: view.captivesItHolds,
     everSeenChars,
     mercIntel,
     visibleDeadHeroes,
@@ -2428,6 +2460,10 @@ function provinceOrderDataOf(view: PlayerView, availableHeroesByProv: ReturnType
         terrain: p.terrain,
         race: p.race,
         tax: p.tax,
+        // the realm that holds it, as the map shows it (Trade Pact's forecast, B-09l; Grow the Wild's reads it too)
+        owner: p.owner,
+        // a realm's home province, whoever holds it: no Trade Pact buys it (B-09l, R-397)
+        ...(p.isAFoundingCapital ? { isAFoundingCapital: true } : {}),
         isOwned,
         isVisited,
         isAdjacent,

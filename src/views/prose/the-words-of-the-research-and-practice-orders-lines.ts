@@ -29,6 +29,7 @@ function theReasonForThePracticesChance(fact: {
   earlierFailures: number;
   perseverance: number;
   quickLearner: boolean;
+  theGuilds: number;
   belowCertain: boolean;
 }): string {
   const reason = fact.theChance;
@@ -46,6 +47,7 @@ function theReasonForThePracticesChance(fact: {
   if (fact.earlierFailures > 0 && fact.belowCertain)
     bonusReason += ` ×${fact.perseverance.toFixed(2)} for ${String(fact.earlierFailures)} earlier failed practice${fact.earlierFailures !== 1 ? 's' : ''} this turn`;
   if (fact.quickLearner && fact.belowCertain) bonusReason += ' ×1.5 (Human: Quick Learners)';
+  if (fact.theGuilds !== 1 && fact.belowCertain) bonusReason += ` ×${String(fact.theGuilds)} (Guilds)`;
   return bonusReason;
 }
 

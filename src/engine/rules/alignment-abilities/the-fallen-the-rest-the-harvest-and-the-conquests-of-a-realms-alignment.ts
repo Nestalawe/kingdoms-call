@@ -73,6 +73,17 @@ export const A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY = {
   >
 >;
 
+/** "fate: a realm's alignment takes the foe its hero strikes down captive": Ransom (B-09l item 4, R-401, R-402),
+ *  always. */
+export const A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE = {
+  ransom: () => true,
+} satisfies Partial<
+  Record<
+    AlignmentAbilitySlug,
+    TheStagesOfEachHookPoint['fate']["a realm's alignment takes the foe its hero strikes down captive"]
+  >
+>;
+
 export const A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY = {
   terror: () => true,
 } satisfies Partial<

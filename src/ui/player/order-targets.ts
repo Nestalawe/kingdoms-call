@@ -27,6 +27,7 @@ import {
   whyAHeroMayNotBlightAProvince,
   whyAHeroMayNotGrowTheWild,
   THE_GROUNDS_THE_WILD_GROWS,
+  whyAHeroMayNotMakeATradePact,
   theAlignmentARealmReadsAs,
   theCompaniesTheNamesOfAHandOverOrADisbandTake,
   theVowsStillFreeAmong,
@@ -159,7 +160,11 @@ interface AProvincesOrderDataAsTheTargetFieldsReadIt extends AProvincesOrderData
   readonly name?: string | undefined;
   readonly terrain?: string | null | undefined;
   readonly explored?: number | null | undefined;
+  readonly race?: string | null | undefined;
+  readonly tax?: number | null | undefined;
   readonly owner?: number | null | undefined;
+  /** Whether it is a realm's home province, whoever holds it (Trade Pact, R-397). */
+  readonly isAFoundingCapital?: boolean | undefined;
   /** The realm holds it. */
   readonly isOwned?: unknown;
   readonly canRecruit?: unknown;
@@ -232,6 +237,10 @@ interface ASavedOrder {
 }
 /** Whether the saved choice `saved` is the option's value `value`, as `saved == value` compares them (a saved id as words
  *  against a province's or a hero's number). */
+/** A share of a price in the books' words: a half as "half", any other as a percentage (a row's 'as a fraction'). */
+function aShareInWords(theShare: number): string {
+  return theShare === 0.5 ? 'half' : `${String(Math.round(theShare * 100))}%`;
+}
 function isTheSavedChoice(saved: unknown, value: unknown): boolean {
   return saved == value;
 }
@@ -1081,6 +1090,51 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">\u{1F32B} From this order to the turn's end, a mist lies over each woken ritual site sacred to your realm's gods, whoever holds it, and the provinces beside it. Every hero, host and garrison there is hidden from realms that are not your allies, even from a hero or a Spy of theirs there and from the sight their allies share, though Clairvoyance still sees through and each still sees its own land; and their Defend does not ride out there. Free; once a turn.</div>`;
     }
 
+    // ── NEUTRAL: TRADE PACT (B-09l; R-398) ── no target: the province he will stand in; the forecast is the turn's checks
+    // on the report's facts there, and the treasury as the turn begins (the form can't know what the phases before
+    // change: a forecast limit, R-134)
+    case 'Trade Pact': {
+      const theOrder = ALIGNMENT_ABILITIES['trade-pact'];
+      const theCreed = theAlignmentARealmReadsAs(report.kingdom?.alignment);
+      if (!aRealmOfThisCreedMayGiveTheAlignmentOrder(theOrder, theCreed))
+        return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="Only the heroes of a ${theOrder.alignment} realm make a ${theOrder.name}" disabled>`;
+      const loc = predictedLocation(c.id, ph);
+      const pdT = loc ? provOrderData[String(loc.id)] : null;
+      const theAnswer = pdT
+        ? whyAHeroMayNotMakeATradePact({
+            theOwner: pdT.owner ?? null,
+            hisRealm: report.playerIndex ?? -1,
+            itIsSea: pdT.terrain === 'sea',
+            theRace: pdT.race,
+            theTax: Number(pdT.tax) || 0,
+            isItAHomeProvince: () => !!pdT.isAFoundingCapital,
+            // the form can't see every company there: the turn checks it, and the words below say so
+            doTheHoldersCompaniesStandThere: () => false,
+            theTreasury: () => report.kingdom?.gold ?? Infinity,
+          })
+        : null;
+      const theName = loc?.name ?? 'his province';
+      const theForecast =
+        theAnswer === null
+          ? '⚠ Province unknown this phase.'
+          : theAnswer.refused === 'it is his own realm’s'
+            ? `⚠ ${theName} is yours already.`
+            : theAnswer.refused === 'its people are not humanoid'
+              ? `⚠ The people of ${theName} are not Human, Elven, Dwarven or Orcish.`
+              : theAnswer.refused === 'it is a home province'
+                ? `⚠ ${theName} is a realm's home province.`
+                : theAnswer.refused === 'a battle there is unresolved'
+                  ? `⚠ A battle in ${theName} is not yet decided.`
+                  : theAnswer.refused === 'its holder’s companies stand there'
+                    ? `⚠ The companies of the realm that holds ${theName} stand there.`
+                    : theAnswer.refused === 'the treasury cannot pay'
+                      ? `⚠ The treasury cannot pay ${String(theAnswer.thePrice)}g.`
+                      : `${theName} becomes yours for ${String(theAnswer.thePrice)}g, with no battle${theAnswer.theHoldersShare > 0 ? ` (its holder gets ${String(theAnswer.theHoldersShare)}g), unless that realm's companies stand there` : ''}.`;
+      return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="The province ${c.name} stands in" readonly>
+        <div style="font-size:.68rem;color:var(--forest);margin-top:2px">${theForecast}</div>
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax, or ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfHeldLand.value)}g if another realm holds it (that realm gets ${aShareInWords(theOrder.theNumbers.theShareTheHolderGets.value)}, and none of its companies may stand there; never a realm's home province; an ally's too, and no war starts). No battle: a chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;
+    }
+
     // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
     // the turn's checks on the report's facts where the hero will stand, and the treasury as the turn begins (the form
     // can't know what the phases before change: a forecast limit, R-134)
@@ -1242,9 +1296,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const reasonOf = (x: AHeroTheEncounterFieldLists) =>
         x.untargetable === 'faceless'
           ? 'no face anyone can remember — cannot be hunted'
-          : x.isKing && !c.isKing
-            ? 'only your king may hunt a king'
-            : null;
+          : x.untargetable === 'captive'
+            ? 'held captive — cannot be hunted'
+            : x.isKing && !c.isKing
+              ? 'only your king may hunt a king'
+              : null;
       const targets = allSeen.filter((x) => !reasonOf(x));
       if (allSeen.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No enemy characters in sight (own / occupied / spied provinces)" disabled>`;
