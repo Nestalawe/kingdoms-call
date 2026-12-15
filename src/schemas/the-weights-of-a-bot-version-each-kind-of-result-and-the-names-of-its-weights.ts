@@ -855,8 +855,6 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: z.number(),
   /** The share of his units who are of a race that rivals a general's own counts this many times against his worth. */
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
-  /** Read by nothing since B-09g (KD-719); it was the worth a king gained as a general for leading skeletons. */
-  theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: z.number(),
 });
 
 /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
@@ -1254,11 +1252,6 @@ const TheWeightsOfATuningOfAnAlignmentSchema = z.object({
    *  margin by this (below one: it attacks at a lower bar). */
   theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated:
     z.number(),
-  /** A realm that holds the ability that takes a share of the tax on capture multiplies the weight of a target's tax in
-   *  its score by this. */
-  theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: z.number(),
-  /** The same realm adds this to the bias towards a rival's province over neutral land. */
-  theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: z.number(),
   /** A realm that holds the ability that gains gold for each unit slain adds this to the bias towards a rival's
    *  province over neutral land. */
   theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: z.number(),

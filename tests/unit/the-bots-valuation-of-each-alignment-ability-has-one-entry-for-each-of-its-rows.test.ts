@@ -2,8 +2,8 @@
 // src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts holds every row of
 // ALIGNMENT_ABILITIES and no other, in the rows' order. The compiler refuses a missing key too (`satisfies
 // Record<AlignmentAbilitySlug, …>`); this test also turns red when a key is left out or added. Each entry asked of a
-// rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 14 asked of
-// a runner, 25 chosen by a pass of the plan, 47 with nothing to choose, 20 not valued yet.
+// rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 17 asked of
+// a runner, 25 chosen by a pass of the plan, 47 with nothing to choose, 17 not valued yet.
 //
 // Level 1 (unit): the table and the registry read directly. Not lower: a static test reads the text, not which
 // function an entry holds.
@@ -14,6 +14,8 @@ import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
+  theFactorARealmsAlignmentSmitesItsFoeBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
@@ -40,6 +42,9 @@ describe("the bots' valuation of each alignment ability", () => {
       'ground-of-the-old-gods': theStrengthsARealmsAlignmentGivesASidesWholeForce,
       'the-dead-fear-nothing': theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
       'shield-of-the-realm': theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+      'holy-defence': theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
+      'smite-the-unholy': theFactorARealmsAlignmentSmitesItsFoeBy,
+      'a-divine-realms-hosts-on-crusade': theFactorARealmsAlignmentSmitesItsFoeBy,
       'neutral-alignment-skill': theLevelsARealmsAlignmentRaisesAHerosSkillBy,
       guilds: theLevelsARealmsAlignmentRaisesAHerosSkillBy,
       'the-league-hires-best': theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
@@ -64,10 +69,10 @@ describe("the bots' valuation of each alignment ability", () => {
     const theCounts: Record<string, number> = {};
     for (const entry of Object.values(TABLE)) theCounts[entry.how] = (theCounts[entry.how] ?? 0) + 1;
     expect(theCounts).toEqual({
-      "asked of the rule's runner, weighed by its kind": 14,
+      "asked of the rule's runner, weighed by its kind": 17,
       'chosen by a pass of the plan': 25,
       'nothing to choose': 47,
-      'not valued yet': 20,
+      'not valued yet': 17,
     });
   });
 });

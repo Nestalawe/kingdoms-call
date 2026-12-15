@@ -131,6 +131,13 @@ type AProvinceOnTheMap = AProvinceTheBotsNameByItsIdAndPlace;
 function theLandOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): string {
   return theProvinceAsTheRealmSeesItNow(input, input.seat, P).terrain ?? '';
 }
+/** THE GOLD A CREED ORDER MAY SPEND: the gold the realm may spend this turn, less what the year's wages take
+ *  beyond the year's taxes. The ledger's wages are a whole year's and its budget a chest: the chest less the whole
+ *  year's wages reads every realm whose taxes pay its host as broke. One rule for every creed order that costs gold
+ *  (Bind the Bones, Grow the Wild, the Rites of Awakening and Supplanting, Blight the Land, Trade Pact). */
+export function theGoldACreedOrderMaySpend(L: Pick<ABotRealmsLedger, 'budget' | 'income' | 'upkeep'>): number {
+  return Math.min(L.budget, L.budget + L.income - L.upkeep);
+}
 /** A province's wealth as the realm sees it now (its view, else as last seen: B-17cj). */
 function theWealthOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): number {
   return theProvinceAsTheRealmSeesItNow(input, input.seat, P).tax;
@@ -184,7 +191,7 @@ import {
 } from './intel.ts';
 import { botAtWar, botHasMetPlayers, botHomeId } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theMapsColumnsAndRows } from './intel.ts';
+import { theMapsColumnsAndRows, theSmitingAsTheComputerRealmKnowsIt } from './intel.ts';
 import {
   botTheHeroAsItsViewShowsHim,
   botTheGarrisonAsItsViewListsIt,
@@ -671,7 +678,7 @@ function theBindingABotsKingGives(
   const theCompanies = [...theHosts.flatMap((h) => asItsGuardReadsIt(h.armies) ?? []), ...theGarrison].flatMap((a) =>
     a.quality ? [{ type: a.type, quality: a.quality, isItSkeletal: !!a._isSkeletal }] : [],
   );
-  const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, L.budget - L.upkeep);
+  const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, theGoldACreedOrderMaySpend(L));
   if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
   botSpend(L, theAnswer.thePrice, 0);
   return {
@@ -748,7 +755,7 @@ function theGrowingABotsHeroGives(
     itIsHisRealms: input.view().sight.owned.has(P.id),
     theGroundBeneath: () => theGroundNow,
     theDruidHeCounts: () => theDruidAMasteryReads(theTrainedLevelOfASkill(c.skills.druid), theAlignmentOfHisRealm),
-    theTreasury: () => L.budget - L.upkeep,
+    theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
   if (theAnswer.refused !== null) return null;
   theClaimed.push(P.id);
@@ -767,13 +774,18 @@ function theGrowingABotsHeroGives(
  *  province, no garrison of its holder in sight and no host of a hero of its holder there, as its view shows them: a
  *  lone hero of the holder stops nothing; the treasury beyond the wages), and
  *  no other hero of the realm buys it this turn. A bot's own simple judgement (R-329's spirit): land for gold, with no
- *  battle, is always worth it when the wages are met; but it buys no ally's land, to keep the alliance sweet. */
+ *  battle, is always worth it when the wages are met. An ally's land (R-395) it buys only when no unclaimed land beside
+ *  him can be bought, to keep the alliance sweet. */
 function theTradePactABotsHeroMakes(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
 ) {
-  const thePrice = thePriceOfATradePactAsItsViewShows(input, P, L);
+  const thePrice =
+    thePriceOfATradePactAsItsViewShows(input, P, L) ??
+    (theRichestLandBesideATradePactBuys(input, P, L, 'no realm') === null
+      ? thePriceOfATradePactAsItsViewShows(input, P, L, true)
+      : null);
   if (thePrice === null) return null;
   return theTradePactClaimedAndPaid(input, P, L, thePrice);
 }
@@ -800,8 +812,10 @@ function theTradePactClaimedAndPaid(
 /** A STEP TO A TRADE PACT (B-09l): the two orders a Neutral bot's hero gives, or none: a hero who leads no companies,
  *  not the king, steps into the neighbouring province no realm holds, as its view shows it, whose Trade Pact's checks
  *  pass there (its people humanoid, no home province, the treasury beyond the wages), the richest first (the first on
- *  a tie), and buys it in the next phase. He walks in with no battle, for he leads no companies. A bot's own simple
- *  judgement (R-329's spirit): land for gold, with no battle, is the Neutral realm's strength. */
+ *  a tie), and buys it in the next phase. He walks in with no battle, for he leads no companies. With no such province
+ *  beside him, he steps into the richest province an ally holds that the checks pass in (R-395: none of the ally's
+ *  companies there, as its view shows), and buys that. A bot's own simple judgement (R-329's spirit): land for gold,
+ *  with no battle, is the Neutral realm's strength; an ally's land comes last, to keep the alliance sweet. */
 export function theStepToATradePactABotsHeroTakes(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -815,16 +829,9 @@ export function theStepToATradePactABotsHeroTakes(
     !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['trade-pact'], input.realm()?.alignment)
   )
     return null;
-  let best: { N: AProvinceTheBotsNameByItsIdAndPlace; d: number; thePrice: number; theTax: number } | null = null;
-  for (const d of [0, 1, 2, 3, 4, 5]) {
-    const N = botTheNeighbourOnTheMap(input, P, d);
-    if (!N) continue;
-    const theTax = Number(input.view().provinces[N.id]?.tax) || 0;
-    if (whetherTheProvinceIsItsOwnAsItsViewShows(input, N) || botBelievedOwner(input, N) != null) continue;
-    const thePrice = thePriceOfATradePactAsItsViewShows(input, N, L);
-    if (thePrice === null) continue;
-    if (!best || theTax > best.theTax) best = { N, d, thePrice, theTax };
-  }
+  const best =
+    theRichestLandBesideATradePactBuys(input, P, L, 'no realm') ??
+    theRichestLandBesideATradePactBuys(input, P, L, 'an ally');
   if (!best) return null;
   const thePlace = botTheNameOfAProvinceAsItsViewGivesIt(input, best.N.id) ?? '';
   return [
@@ -833,19 +840,47 @@ export function theStepToATradePactABotsHeroTakes(
   ];
 }
 
+/** The richest province beside P a Trade Pact buys, as its realm's view shows them (the first on a tie), or null for
+ *  none: of the provinces no realm holds, or of those an ally of its realm holds. */
+function theRichestLandBesideATradePactBuys(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+  heldBy: 'no realm' | 'an ally',
+) {
+  let best: { N: AProvinceTheBotsNameByItsIdAndPlace; d: number; thePrice: number; theTax: number } | null = null;
+  for (const d of [0, 1, 2, 3, 4, 5]) {
+    const N = botTheNeighbourOnTheMap(input, P, d);
+    if (!N) continue;
+    const theTax = Number(input.view().provinces[N.id]?.tax) || 0;
+    const theHolder = botBelievedOwner(input, N) ?? null;
+    if (whetherTheProvinceIsItsOwnAsItsViewShows(input, N) || (heldBy === 'no realm') !== (theHolder === null))
+      continue;
+    // (an ally's land alone: the price of another holder's land is asked only where the hero stands)
+    const thePrice = thePriceOfATradePactAsItsViewShows(input, N, L, heldBy === 'an ally', heldBy === 'an ally');
+    if (thePrice === null) continue;
+    if (!best || theTax > best.theTax) best = { N, d, thePrice, theTax };
+  }
+  return best;
+}
+
 /** The price of a Trade Pact for P as its realm's view shows it, or null when the turn's checks would refuse it there,
- *  another hero of the realm buys it this turn, or an ally holds it (a bot buys no ally's land, to keep the alliance
- *  sweet). */
+ *  another hero of the realm buys it this turn, or an ally holds it and `anAllysLandToo` isn't asked (a bot buys an
+ *  ally's land last, to keep the alliance sweet); with `onlyAnAllysLand`, null too where no ally holds it. */
 function thePriceOfATradePactAsItsViewShows(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
+  anAllysLandToo = false,
+  onlyAnAllysLand = false,
 ): number | null {
   const v = input.view().provinces[P.id];
   if (!v || (L.sig?.bought ?? []).includes(P.id)) return null;
   const pi = input.seat;
   const theOwner = whetherTheProvinceIsItsOwnAsItsViewShows(input, P) ? pi : (botBelievedOwner(input, P) ?? null);
-  if (theOwner !== null && botRelationRaw(input, pi, theOwner) === THE_STATES_TWO_REALMS_STAND_IN.allied) return null;
+  const anAllyHoldsIt =
+    theOwner !== null && botRelationRaw(input, pi, theOwner) === THE_STATES_TWO_REALMS_STAND_IN.allied;
+  if (anAllyHoldsIt ? !anAllysLandToo : onlyAnAllysLand) return null;
   const theAnswer = whyAHeroMayNotMakeATradePact({
     theOwner,
     hisRealm: pi,
@@ -857,9 +892,7 @@ function thePriceOfATradePactAsItsViewShows(
       botTheCompaniesGarrisonedAsItsViewListsThem(input, P) > 0 ||
       // a host of the holder's its view shows there (a lone hero of his stops nothing, as in the turn)
       input.view().heroesItSees.some((h) => h.player === theOwner && h.location === P.id && h.leadsArmies),
-    // the gold it may spend, less what the year's wages take beyond the year's income (the wages are a year's, the
-    // budget a chest: the chest less the whole year's wages read every realm as broke)
-    theTreasury: () => Math.min(L.budget, L.budget + L.income - L.upkeep),
+    theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
   return theAnswer.refused === null ? theAnswer.thePrice : null;
 }
@@ -881,7 +914,7 @@ function theAwakeningABotsHeroGives(
   const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
   if (!theSite) return null;
   const itIsHisRealms = view.sight.owned.has(P.id);
-  const theTreasury = () => L.budget - L.upkeep;
+  const theTreasury = () => theGoldACreedOrderMaySpend(L);
   // a woken site sacred to another realm, not an ally, is supplanted (B-09j item 3, R-371); an unwoken one, woken
   const theAnswer =
     theSite.sacredTo != null
@@ -928,7 +961,7 @@ function theBlightABotsHeroGives(
         isItACapital: () => !!v.isAFoundingCapital,
         theRaceOfItsFolk: () => (typeof v.race === 'string' ? v.race : null),
         isItBlightedAlready: () => !!v.blighted,
-        theTreasury: () => L.budget - L.upkeep,
+        theTreasury: () => theGoldACreedOrderMaySpend(L),
       }).refused === null
     );
   };
@@ -2264,7 +2297,11 @@ export function botSeaStrike(
           ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
           ec.units + rem.units,
         );
-        if (tStr > 0 && strIn(terrain) < tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault)
+        if (
+          tStr > 0 &&
+          strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, bo) <
+            tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault
+        )
           return; // an amphibious assault asks a little more
         fight = tStr > 0;
         sc =
@@ -2381,7 +2418,7 @@ export function botAirStrike(
       ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
       ec.units + rem.units,
     );
-    if (tStr > 0 && strIn(terrain) < tStr * eff) return null;
+    if (tStr > 0 && strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, bo) < tStr * eff) return null;
     return { tStr, ec, bo };
   };
   const consider = (N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined, d: number) => {

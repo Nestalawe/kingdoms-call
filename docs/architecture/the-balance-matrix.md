@@ -167,10 +167,11 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     Required: held in Early Summer in every run, held on the catch in some run;
   - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (B-17e): a Neutral king stands where a
     band of Veteran Gilded Lances roams, his treasury holding exactly the League's half price, and hires
-    it in Spring; no die. At the full price he couldn't, so it shows the League hires best in every run;
+    it in Spring; no die;
   - `a-neutral-realms-hired-bands-fight-as-condottieri` (R-393): 2 hired bands attack; no die;
+  - `a-neutral-realm-wins-on-many-fronts-…` (R-386): 64 fights, 6 Green companies beaten in each; a deserter in every run;
   - `an-undead-king-fights-a-duel-before-a-battle` (B-17au): an Undead king who challenges marches
-    on an enemy hero who accepts; the duel's line precedes any die;
+    on an enemy hero who accepts; no die;
   - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (R-262): 30 fights, each
     a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…`,
     `an-orcish-evil-realm-…` and `an-orcish-neutral-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;

@@ -15,6 +15,8 @@ import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
+  theFactorARealmsAlignmentSmitesItsFoeBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
@@ -56,9 +58,24 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'neutral-trade': THE_TURN_APPLIES_IT,
   'consecrated-ground-tax': THE_TURN_APPLIES_IT,
   'blessed-levies': THE_TURN_APPLIES_IT,
-  'holy-defence': NOT_VALUED_YET,
-  'smite-the-unholy': NOT_VALUED_YET,
-  'a-divine-realms-hosts-on-crusade': NOT_VALUED_YET,
+  'holy-defence': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
+    whereTheBotsWeighIt:
+      'botBattleForce (intel.ts): a host or a garrison defending a province of its own realm its map shows consecrated',
+  },
+  'smite-the-unholy': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentSmitesItsFoeBy,
+    whereTheBotsWeighIt:
+      "theSmitingAsTheComputerRealmKnowsIt (intel.ts): botBattleForce, for a host or a garrison against the realm it fights; and the marches' and strikes' scans, for the host against a target's holder",
+  },
+  'a-divine-realms-hosts-on-crusade': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentSmitesItsFoeBy,
+    whereTheBotsWeighIt:
+      "theSmitingAsTheComputerRealmKnowsIt (intel.ts), with Smite the Unholy: its own realm's crusades only (its view names no other realm's)",
+  },
   'hounds-of-god': NOT_VALUED_YET,
   'the-last-rites': NOT_VALUED_YET,
   'holy-wrath': NOT_VALUED_YET,
@@ -317,7 +334,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'trade-pact': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes), and runBotMovement (movement.ts): a hero who leads no companies, not the king, steps into such a province beside him and buys it there (theStepToATradePactABotsHeroTakes)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds, or a realm not his ally holds, buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes), and runBotMovement (movement.ts): a hero who leads no companies, not the king, steps into the richest province no realm holds beside him and buys it there (theStepToATradePactABotsHeroTakes); an ally's land (R-395) either buys only when no province no realm holds beside him can be bought`,
   },
   // B-09l item 4: the turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
   ransom: THE_TURN_APPLIES_IT,

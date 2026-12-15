@@ -45,7 +45,8 @@ export type AScenarioThatShowsARareAbility =
   | 'an-evil-king-strikes-a-neighbour-by-night'
   | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
   | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds'
-  | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount';
+  | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount'
+  | 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary';
 
 /** The named scenarios a stand-in may name (tests/balance/scenarios/), each a required one: any of the above. None does
  *  today: the League's stand-in left in B-09k item 10, when the bots began to hire bands, for "shown by its scenario". */
@@ -128,6 +129,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   condottieri: {
     why: 'shown by its scenario',
     scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri',
+  },
+  // R-386 (B-09k item 8): a deserter turns mercenary only when a Neutral side beats a company already Green that then
+  // loses a step, and the bots seldom lead Green companies into a lost battle
+  'deserters-turn-mercenary': {
+    why: 'shown by its scenario',
+    scenario: 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary',
   },
   // R-262, R-351 (B-09i): a Druidic realm's own zeal is 0%, so only a zeal discovery (Thornwalls, in forest or jungle)
   // stirs it, and the bots seldom take one

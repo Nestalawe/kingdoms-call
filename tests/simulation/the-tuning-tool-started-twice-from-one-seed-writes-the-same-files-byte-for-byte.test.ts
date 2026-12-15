@@ -43,7 +43,7 @@ async function aSearchWritten(): Promise<string> {
     moves: theWeightsASearchMoves(
       [
         'missionsSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering',
-        'Good:tuningOfAnAlignment.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture',
+        'Good:tuningOfAnAlignment.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated',
       ],
       today,
     ),
@@ -84,8 +84,8 @@ test(
     for (const name of names)
       expect(fs.readFileSync(path.join(second, name)).equals(fs.readFileSync(path.join(first, name))), name).toBe(true);
     // the proposed file is a version's file the league reads, each named weight within its range (today's ± half:
-    // the Blood Offering's 6 units, a whole number, 3 to 9; the Good realms' factor, 1.5 from the version's own, 0.75
-    // to 2.25)
+    // the Blood Offering's 6 units, a whole number, 3 to 9; the Good realms' factor, 0.9 from the version's own, 0.45
+    // to 1.35)
     const proposed = JSON.parse(fs.readFileSync(path.join(first, 'proposed-weights.json'), 'utf8')) as {
       weights: { missionsSignatureOrders: Record<string, number> };
       overlays: { Good: { tuningOfAnAlignment?: Record<string, number> } };
@@ -93,12 +93,12 @@ test(
     const units = proposed.weights.missionsSignatureOrders['theUnitsAHostMustHoldToMakeABloodOffering'];
     const factor =
       proposed.overlays.Good.tuningOfAnAlignment?.[
-        'theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture'
+        'theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated'
       ];
     expect([Number.isInteger(units), (units ?? 0) >= 3 && (units ?? 0) <= 9]).toEqual([true, true]);
-    expect((factor ?? 0) >= 0.75 && (factor ?? 0) <= 2.25).toBe(true);
+    expect((factor ?? 0) >= 0.45 && (factor ?? 0) <= 1.35).toBe(true);
     expect(Object.keys(proposed.overlays.Good.tuningOfAnAlignment ?? {})).toEqual([
-      'theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture',
+      'theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated',
     ]);
   },
   // two searches, each two candidates' quick leagues and one full league of the deal's two games, cut at turn four

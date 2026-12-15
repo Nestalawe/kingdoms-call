@@ -487,7 +487,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theFlatBonusAHostOfThatSizeGivesItsGeneral: 8,
     theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: 4,
     theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: 6,
-    theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: 10,
   },
   /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
   strategyRoles: {
@@ -704,8 +703,6 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
    *  ability does is its row's, asked through the rules. */
   tuningOfAnAlignment: {
     theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated: 0.9,
-    theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 1.5,
-    theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 3,
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: 3,
   },
   /** When a hero's idle phases are spent on a muster and how a practice is paired with a comrade's (runBotEconomy and runBotOrderHygiene: the

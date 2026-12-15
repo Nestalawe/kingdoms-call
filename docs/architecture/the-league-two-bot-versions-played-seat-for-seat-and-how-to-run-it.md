@@ -157,7 +157,7 @@ The tuning tool (B-17ah; BOT-W4, A9) searches the weights a run names, from a fi
 weights file it finds, with its league's report. It runs locally only, like the league.
 
 ```sh
-npm run tune -- --weights missionsSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering,tuningOfAnAlignment.theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture --alignment Evil --seed 1 --candidates 8 --out /tmp/tuned
+npm run tune -- --weights missionsSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering,tuningOfAnAlignment.theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated --alignment Evil --seed 1 --candidates 8 --out /tmp/tuned
 ```
 
 - **The weights:** `--weights` takes a comma-separated list. `kind.name` is a weight of the version's own file;

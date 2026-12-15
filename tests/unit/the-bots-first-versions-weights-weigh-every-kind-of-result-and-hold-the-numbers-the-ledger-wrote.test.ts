@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(568);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(565);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -599,7 +599,6 @@ test("strategyGeneralship's weights are the numbers bots/strategy.ts wrote inlin
     theFlatBonusAHostOfThatSizeGivesItsGeneral: 8,
     theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: 4,
     theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: 6,
-    theWorthAKingOfNecromancyLeadingSkeletonsGainsAsAGeneral: 10,
   });
 });
 
@@ -853,8 +852,6 @@ test("springPassSafeStepAndSecondFront's weights are the numbers bots/phase-one.
 test("tuningOfAnAlignment's weights are the numbers botTuning wrote inline before B-17ab, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.tuningOfAnAlignment).toEqual({
     theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated: 0.9,
-    theFactorTheTaxScoreWeightIsTakenByWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 1.5,
-    theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatTakesAShareOfTheTaxOnCapture: 3,
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: 3,
   });
 });

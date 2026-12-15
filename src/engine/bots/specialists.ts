@@ -121,7 +121,7 @@ import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows 
 import { doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand } from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
 import { botAtWar, botHasMetPlayers } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theMapsColumnsAndRows } from './intel.ts';
+import { theMapsColumnsAndRows, theSmitingAsTheComputerRealmKnowsIt } from './intel.ts';
 /** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly (ProvinceAsSeen | Province)[] {
   return input.view().provinces;
@@ -2044,7 +2044,9 @@ export function botScanTargets(
     targetStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
     let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
     effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units); // 1.5–2× against a general
-    if (targetStr > 0 && strIn(terrain) < targetStr * effMargin) continue;
+    // (its own host smites the holder, where its realm's creed does: B-09d, R-290)
+    if (targetStr > 0 && strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, owner) < targetStr * effMargin)
+      continue;
     const terrainEdge =
       plainStr > 0
         ? (strIn(terrain) / (plainStr * k) - 1) * theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
@@ -2227,7 +2229,8 @@ export function botDistantStrike(
           tStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
           let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
           effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units);
-          if (tStr > 0 && strIn(theLand) < tStr * effMargin) continue;
+          if (tStr > 0 && strIn(theLand) * theSmitingAsTheComputerRealmKnowsIt(input, pi, theHolder) < tStr * effMargin)
+            continue;
           const terrainEdge =
             plainStr > 0
               ? (strIn(theLand) / (plainStr * k) - 1) *

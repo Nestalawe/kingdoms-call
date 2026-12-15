@@ -1229,6 +1229,7 @@ export function botGuessDefence(
           theOwnerOfTheProvinceItDefends: b.owner,
           theProvinceItDefends: prov.id,
           viewerPi: pi,
+          theRealmItFights: pi,
         }) * BOT_DEF_BONUS
       );
   }
@@ -1836,11 +1837,47 @@ export function botBattleForce(
           theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theOwner),
         ) ?? 1)
       : 1;
+  // Holy defence (B-09d, R-284): a host or a garrison defending a province of its own realm that the computer realm's
+  // map shows consecrated, at the rule's factor for the realm's creed
+  const theHolyGround =
+    defendingItsOwnProvince &&
+    opts.theProvinceItDefends != null &&
+    input.view().provinces[opts.theProvinceItDefends]?.consecrated
+      ? (THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['holy-defence'].theRunner(
+          theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theDefendingRealm),
+        ) ?? 1)
+      : 1;
   return (
     battleLineTotal(rows, width, flank, { terrain, tac: Number(csk.tactical) || 0 }) *
     botFervourMult(input, c, armies, defendingItsOwnProvince, theDefendingRealm, terrain, opts.theProvinceItDefends) *
     theAllysGround *
-    theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights)
+    theJustWarAsTheComputerRealmKnowsIt(input, c?.player, opts.theRealmItFights) *
+    theSmitingAsTheComputerRealmKnowsIt(input, theDefendingRealm, opts.theRealmItFights) *
+    theHolyGround
+  );
+}
+/** Smite the Unholy and a crusade (B-09d, R-285, R-290): the factor a host or a garrison of realm `theRealm` fights at
+ *  against realm `theFoe`, as the computer realm knows it: the rule's best factor for the two realms' creeds, and for
+ *  its own realm's crusade against a realm it is at war with. Another realm's crusades its view doesn't name, so it
+ *  counts none. 1 for none. */
+export function theSmitingAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  theRealm: number | null | undefined,
+  theFoe: number | null | undefined,
+): number {
+  if (theRealm == null || theFoe == null || theRealm === theFoe) return 1;
+  const isItAFoeTheRealmCrusadesAgainst =
+    theRealm === input.seat &&
+    (input.realm()?.crusades ?? []).some((x) => x.against === theFoe) &&
+    botRelationRaw(input, theRealm, theFoe) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+  return (
+    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['smite-the-unholy'].theRunner(
+      theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theRealm),
+      {
+        theFoesAlignment: theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, theFoe),
+        isItAFoeTheRealmCrusadesAgainst,
+      },
+    )?.theFactor ?? 1
   );
 }
 /** R-279 (B-09c2 item 13): the factor a hero's host of realm `theRealm` fights at against realm `theFoe` in a just war,
@@ -1994,6 +2031,7 @@ export function botTargetDefence(
       theOwnerOfTheProvinceItDefends: holder,
       theProvinceItDefends: N.id,
       viewerPi: pi,
+      theRealmItFights: pi,
     });
   }
   return s * BOT_DEF_BONUS;

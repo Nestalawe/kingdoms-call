@@ -275,7 +275,7 @@ export function botGeneralship(c: Character) {
   const RIV: Partial<Record<string, string>> = { ...KC_RIVAL_RACE };
   const grudge = n ? a.filter((x) => asItsGuardReadsIt(x) && RIV[x.race] === c.race).length / n : 0;
   // (The dead fear nothing lifts an Undead host's skeletal companies alike under the king or any hero since B-09g, so a
-  // king gains no worth as a general for leading them: the weight that gave it is read by nothing, KD-719.)
+  // king gains no worth as a general for leading them.)
   return (
     (Number(s.tactical) || 0) * theGeneralship.whatEachLevelOfTacticalIsWorthInAGeneral +
     (Number(s.march) || 0) * theGeneralship.whatEachLevelOfMarchIsWorthInAGeneral +
