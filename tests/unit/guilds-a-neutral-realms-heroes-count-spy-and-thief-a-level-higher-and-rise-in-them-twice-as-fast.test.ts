@@ -45,6 +45,16 @@ describe('effStat: the level the turn counts a Neutral hero’s Spy and Thief at
     const hero = aHero({ [skill]: trained });
     expect(effStat(aTurnOf(theRealms, hero), hero, skill)).toBe(counted);
   });
+  // R-260: a hero who serves no realm (a wanderer, a neutral guard) is no Neutral hero: no creed raises his skills,
+  // Guilds' Spy and Thief or the Neutral Sage, though a realm of no creed reads as Neutral
+  test.for([
+    ['a wanderer’s Spy 2 counts 2', 'spy'],
+    ['a wanderer’s Thief 2 counts 2', 'thief'],
+    ['a wanderer’s Sage 2 counts 2', 'sage'],
+  ] as const)('%s', ([, skill]) => {
+    const wanderer = { ...aHero({ [skill]: 2 }), player: null };
+    expect(effStat(aTurnOf('Neutral', aHero({})), wanderer, skill)).toBe(2);
+  });
   test('it never raises his trained level', () => {
     const hero = aHero({ spy: 3, thief: 2 });
     effStat(aTurnOf('Neutral', hero), hero, 'spy');

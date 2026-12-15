@@ -12,3 +12,6 @@ Divine creed and serves Lady Wren's Good realm. His Tactical 2 counts as 3. When
 as 2.
 
 In the maintainer's words: "Yes build with your recommended answers"
+
+**Note (B-09l):** the same holds for every creed: a hero who serves no realm (a wanderer, a neutral guard) counts no
+creed's raise to his skills, though a realm of no creed reads as Neutral. A wanderer's Spy 2 counts 2, not Guilds' 3.
