@@ -21,7 +21,7 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   and its paragraph on gold, the intro's table, the report's summary, the join form). An effect reads its numbers from
   its row, and keeps the code's sum (`income / (100 / 20)`, as `income / 5`; `income * 0.2` would drift by a gold).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
-  discovery's name). The fifteen alignment orders (`ALIGNMENT_ORDER_KEYS` names them) are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
+  discovery's name). The sixteen alignment orders (`ALIGNMENT_ORDER_KEYS` names them) are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
   one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
   in the order of `ALIGNMENT_ORDER_KEYS` (one left out, or a row not given as an order, fails to compile), so the
@@ -102,7 +102,7 @@ of the registry: each alignment order's checks of the hero's king and creed are 
 
 | Stage (`orderValidity`) | Its abilities | Where it is asked, and what it gives |
 |---|---|---|
-| **who may give an alignment order** | the fifteen orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Embargo, Lend the King's Arm, the crusade's two, Night Attack, Bind the Bones, Hidden Paths and Call the Mist the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
+| **who may give an alignment order** | the sixteen orders | each order's resolver, first; the first check that refuses the hero, in the order's own order (Broker, Embargo, Lend the King's Arm, the crusade's two, Night Attack, Bind the Bones, Hidden Paths and Call the Mist the creed, then the king; the others the creed alone), or null. The resolver writes the line, and keeps its other refusals |
 | **a sworn hero's bond forbids an order** | Swear a Vow | `processOrder`, before a sworn hero's order: the vow whose bond (`THE_BONDS_OF_THE_VOWS`) forbids it, or null; then the order comes to nothing, with a line |
 
 The runner is handed the order's row (`THE_ALIGNMENT_ORDERS.consecrate`), so the resolvers name no order's key. A hero
@@ -123,6 +123,7 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 | `fate`: **a realm's alignment carries a hero struck down off the field** | Fellowship of the Table (1 HP, one magic item lost) | `handleHeroDeath`, after Battlefield Surgery's roll fails, handed whether the caller names a fight between two heroes (`aFightBetweenTwoHeroes`, R-269) and his companions' count |
 | `fate`: **a realm's alignment lays the dead of its holy ground to rest** | Divine's Last Rites | each battle's set-up (`theLastRitesOfABattleAsItBegins`); `recordBattleGraves` leaves no grave; true or false |
 | `fate`: **a realm's alignment turns the beaten deserters mercenary** | Deserters turn mercenary (R-386) | both battles' beaten side; true or false |
+| `fate`: **a realm's alignment takes the foe its hero strikes down captive** | Neutral's Ransom (R-400 to R-404) | `handleHeroDeath`, after Battlefield Surgery and Fellowship of the Table (R-403), in a fight between two heroes (R-401), and each battle a League commander wins, for the beaten commander (R-402); true or false. The capture: `heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts`; the payment and the release: `heroes/ransom-a-captive-paid-for-freed-or-released.ts` |
 
 **The graves and the undead** (P1-19ax2, `alignment-abilities/the-graves-and-the-undead-of-a-realms-alignment.ts`):
 
@@ -242,8 +243,8 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
-  valuation as the bots make it today, of four kinds: asked of the registry's runner (13: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (24), nothing to choose (46) and not valued yet (20: the bots'
+  valuation as the bots make it today, of four kinds: asked of the registry's runner (14: the places that ask it read the
+  runner from the table), chosen by a pass of the plan (25), nothing to choose (47) and not valued yet (20: the bots'
   gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
@@ -252,7 +253,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   over without, attacking): once a host. `botBattleForce` weighs each skeletal company a commander leads at the dead
   fear nothing's factor. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); a scholar's Sage
-  is as his realm's skill counts it (`theSageAScholarCountsAt`). The hire's price and tier are its runners'.
+  is as his realm's skill counts it (`theSageAScholarCountsAt`), and a spy's or a thief's Spy and Thief too (`theSkillASpecialistCountsAt`, Guilds). The hire's price and tier are its runners'.
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court
   wants, and the Sage level from which a realm's scholar researches (the same for every realm since B-09k). A point of strength is a point: the factors are the rules' own, with no weight.
 - **The bot's own conditions stay**, each a `KD-` row: the court's "capped at 3g" (KD-464); the estimate leaves out
@@ -261,7 +262,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 ## The tests
 
 - `tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts`: each effect once in its
-  stage's order; each row's alignment one, its key no discovery's name or slug, and the fifteen orders' keys rows given
+  stage's order; each row's alignment one, its key no discovery's name or slug, and the sixteen orders' keys rows given
   as an order, each with its `orderValidity` stages; the runners' sums
   (the trade's against `neutralTradeGold` and the consecrated tax's, over 301 values; zeal's chance by creed, the
   doubling, the fervours, the other battle factors', the prices'; who may give
