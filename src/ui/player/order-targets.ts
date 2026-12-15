@@ -1290,9 +1290,11 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const reasonOf = (x: AHeroTheEncounterFieldLists) =>
         x.untargetable === 'faceless'
           ? 'no face anyone can remember — cannot be hunted'
-          : x.isKing && !c.isKing
-            ? 'only your king may hunt a king'
-            : null;
+          : x.untargetable === 'captive'
+            ? 'held captive — cannot be hunted'
+            : x.isKing && !c.isKing
+              ? 'only your king may hunt a king'
+              : null;
       const targets = allSeen.filter((x) => !reasonOf(x));
       if (allSeen.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No enemy characters in sight (own / occupied / spied provinces)" disabled>`;

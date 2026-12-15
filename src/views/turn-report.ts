@@ -779,33 +779,36 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // of their army (leadsArmies says whether there is one, for Charm and Telekinetic Storm). A wandering
   // hero's race, alignment and the rest stay public, as the Hire list shows them. (The view applies the rule:
   // heroesBesideItsOwn.)
-  const visibleChars = view.heroesBesideItsOwn.map((c) => ({
-    id: c.id,
-    name: c.name,
-    locationId: c.location,
-    locationName: (view.provinces[c.location]?.name ?? '') || '?',
-    isKing: c.isKing,
-    ...(c.player == null ? { race: c.race, alignment: c.alignment } : {}),
-    leadsArmies: c.leadsArmies,
-    armyBand: c.armyBand,
-    player: c.player,
-    isWandering: c.player === null,
-    // Wandering heroes are unowned and public (like a hireable hero), so it is safe to surface
-    // their full detail — the player portal needs it to build a Charm order card if this hero is
-    // charmed into their service. Owned enemy heroes get NONE of this (no intel leak).
-    // Charm-eligible heroes (unowned OR enemy) leading NO armies are surfaced in full so the player
-    // portal can build a Charm order card for them. They're standing unarmed in a province where
-    // you have a character — close enough for your hero to take their measure. A hero leading
-    // troops isn't charmable, so gets none of this (no intel leak on a fielded commander). A hero
-    // charmed last turn is closed to Charm for the whole of this one — surfaced so the order form
-    // can grey them out rather than let the player spend a cast on a mind that cannot be swayed.
-    charmImmune: c.charmImmune,
-    // an ENEMY hero's skills are never sent — a charmer must not learn them. A wandering hero's are
-    // public (the Hire list shows them), so they still travel.
-    ...(c.player == null && !c.isKing && !c.leadsArmies
-      ? { skills: { ...c.skills }, temper: (c.temper ?? '') || null, hp: c.hp, maxHp: c.maxHp, pay: c.pay }
-      : {}),
-  }));
+  // (a hero held captive is listed for no order: Ransom, B-09l review; the Encounter list names him and says why)
+  const visibleChars = view.heroesBesideItsOwn
+    .filter((c) => c.heldCaptive !== true)
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      locationId: c.location,
+      locationName: (view.provinces[c.location]?.name ?? '') || '?',
+      isKing: c.isKing,
+      ...(c.player == null ? { race: c.race, alignment: c.alignment } : {}),
+      leadsArmies: c.leadsArmies,
+      armyBand: c.armyBand,
+      player: c.player,
+      isWandering: c.player === null,
+      // Wandering heroes are unowned and public (like a hireable hero), so it is safe to surface
+      // their full detail — the player portal needs it to build a Charm order card if this hero is
+      // charmed into their service. Owned enemy heroes get NONE of this (no intel leak).
+      // Charm-eligible heroes (unowned OR enemy) leading NO armies are surfaced in full so the player
+      // portal can build a Charm order card for them. They're standing unarmed in a province where
+      // you have a character — close enough for your hero to take their measure. A hero leading
+      // troops isn't charmable, so gets none of this (no intel leak on a fielded commander). A hero
+      // charmed last turn is closed to Charm for the whole of this one — surfaced so the order form
+      // can grey them out rather than let the player spend a cast on a mind that cannot be swayed.
+      charmImmune: c.charmImmune,
+      // an ENEMY hero's skills are never sent — a charmer must not learn them. A wandering hero's are
+      // public (the Hire list shows them), so they still travel.
+      ...(c.player == null && !c.isKing && !c.leadsArmies
+        ? { skills: { ...c.skills }, temper: (c.temper ?? '') || null, hp: c.hp, maxHp: c.maxHp, pay: c.pay }
+        : {}),
+    }));
 
   // ── Persistent "ever seen" character intel (Clairvoyance targeting) ── AK: Clairvoyance may
   // target "any character the player has seen at any point in the game". The engine records
@@ -1663,6 +1666,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     heroSightings,
     visibleChars,
     encounterTargets,
+    // the heroes its own hold captive (Ransom, B-09l review): each card of a captor lists his
+    captivesItHolds: view.captivesItHolds,
     everSeenChars,
     mercIntel,
     visibleDeadHeroes,

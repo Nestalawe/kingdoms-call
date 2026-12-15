@@ -9,4 +9,6 @@ A hero set to take captives takes his foe alive instead of slaying him in every 
 
 Example: a Brackmoor hero Encounters a Hollowmere hero and strikes him down: the Hollowmere hero is taken captive, not slain.
 
+**Note (B-09l review):** a captive is no free hero while he is held: he gives no order, not even the Defend a hero with no orders keeps; he keeps no watch and lays no ambush; he gives his realm no sight and meets no realm through what he sees; he is no one's companion and has none. The other realms see him held, and no order names him. Taken at sea, his companies are dispersed as a fallen hero's are at sea; they never march ashore.
+
 In the maintainer's words: "Go, as recommended, otherwise with these choices: 344: 3, 345: 2, 350: 2, 351: 2, 353: 2"

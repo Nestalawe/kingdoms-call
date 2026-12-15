@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import { SAFE_START_TURN } from '../army-tables.ts';
@@ -555,9 +556,9 @@ export function missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheS
   const { G, _tel, diploDeclarations, reckoningCalls, expectedTurnToRun } = turnContext;
   // (each hero's phases as the merge wrote them: a realm's list of anything, or five empty phases)
   const turnOrders: Partial<Record<string, readonly unknown[]>> = G.turnOrders;
-  // 3. Default any missing orders to Defend
+  // 3. Default any missing orders to Defend (a hero held captive gives none, not even a Defend: Ransom, B-09l review)
   (asItsGuardReadsIt(G.characters) ?? [])
-    .filter((c) => c.player !== null && c.alive)
+    .filter((c) => c.player !== null && c.alive && !isAHeroHeldCaptive(c))
     .forEach((c) => {
       const herosId = c.id;
       turnOrders[herosId] ??= [null, null, null, null, null];

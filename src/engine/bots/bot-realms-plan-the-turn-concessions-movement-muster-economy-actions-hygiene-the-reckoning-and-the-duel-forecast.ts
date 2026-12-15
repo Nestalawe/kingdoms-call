@@ -2,7 +2,12 @@ import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { runBotConcessions } from './missions.ts';
 import { runBotMovement } from './movement.ts';
-import { runBotEconomy, runBotOrderHygiene, theBotsRecordOpensForThePageThatAsks } from './economy.ts';
+import {
+  runBotEconomy,
+  theRansomsAComputerRealmPaysAsItsViewShows,
+  runBotOrderHygiene,
+  theBotsRecordOpensForThePageThatAsks,
+} from './economy.ts';
 import { runBotActions } from './spellcraft.ts';
 import { runBotPhaseOne } from './phase-one.ts';
 import { botTheWorldWithTheRelationsTheRealmKnows } from './intel.ts';
@@ -36,7 +41,7 @@ import {
 // without orders is set to Defend. The passes, in this order (each a top-level function in src/engine/bots/): a bot
 // with no province left concedes; movement (with the duel forecast for its hunters, and each company's strength on
 // each terrain); the muster (hosts in contact take the war chest first, outmatched ones withdraw); the economy; the
-// idle heroes' actions; the Spring orders; the order hygiene; and a dominant bot king's call of the Reckoning, added
+// idle heroes' actions; the Spring orders; the order hygiene; the ransoms each pays; and a dominant bot king's call of the Reckoning, added
 // to the realms' calls (turnContext.reckoningCalls) that victory reads after the phases.
 // The duel forecast fights copies of the hunter and his quarry (ids -1 and -2) `n` times (a default count when none is given) with the
 // engine's own personal combat and gives the share won and the share in which the hunter fell; while it runs no skill
@@ -210,6 +215,12 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(theInputs);
+  // Phase 3f — RANSOM (B-09l, R-407): the captives each realm pays for, chosen from its view, into the turn's ransoms
+  // to pay; the door carries them as a player's Pay the Ransom
+  for (const [seat, input] of theInputs) {
+    const theRansoms = theRansomsAComputerRealmPaysAsItsViewShows(input);
+    if (theRansoms.length) turnContext.ransomsToPay.set(seat, theRansoms);
+  }
 
   // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
   // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the

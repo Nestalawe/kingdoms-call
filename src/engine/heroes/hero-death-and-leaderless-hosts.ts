@@ -665,6 +665,7 @@ export function handleHeroDeath(
     const fact = takeAHeroCaptive(turnContext, deadChar, theCaptor, {
       hisHostStays: opts.keepArmies === true,
       tellItInItsPlace: Array.isArray(theLinesHandedBack),
+      theWayAFallenHerosHostIsDispersed: disperseDeadCharArmies,
     });
     if (Array.isArray(theLinesHandedBack))
       theLinesHandedBack.push({ type: 'combat', fact, place: whereACaptureIsTold(turnContext, deadChar) });

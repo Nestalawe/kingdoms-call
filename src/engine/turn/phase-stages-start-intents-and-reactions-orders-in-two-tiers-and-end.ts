@@ -409,7 +409,7 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
 
   // Ransom (B-09l item 4): each captive's host left with him falls back, and he stands with his captor
   theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext); // R-405: a captor fallen this phase frees his captive
-  theCaptivesSettleAtThePhasesEnd(turnContext);
+  theCaptivesSettleAtThePhasesEnd(turnContext, disperseDeadCharArmies);
 
   // province.characters is derived from character.location — rebuild it before anything reads it,
   // so a battle that moved someone on a copy cannot leave the map out of step.

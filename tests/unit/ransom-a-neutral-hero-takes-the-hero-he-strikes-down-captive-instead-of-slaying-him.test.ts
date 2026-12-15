@@ -7,7 +7,10 @@
 // or in a fight of another kind (an assassin's blade, a lair). After a battle his side wins, he takes the beaten
 // commander who lost half or more of the companies he led into it (R-402). A captive can't be hunted by an Encounter,
 // gives no orders and stands where his captor stands at the phase’s end (his wage, R-406: item 5's scenario); the save’s
-// strict check holds both new fields.
+// strict check holds both new fields. The review of B-09l: a captive is not free. No order is made for him (no Defend
+// in place of a missing order, no intent in a phase), a watch he kept lays no ambush, he is not his realm's eyes, his
+// captor's realm sees him held (its Encounter list says why, no other order lists him, its report lists him with his
+// ransom) and its bots pass him by; taken at sea, his host is dispersed as a fallen hero's is at sea.
 // Level 1 (unit): handleHeroDeath, the Encounter's resolver, the order dispatch and the capture's helpers called directly
 // on a world the engine makes from a fixed seed, the dice fixed where a roll is read. Not lower: the capture writes the
 // world (the hero, his host, his items, the province's garrison), which a static test can't run; the province nearest
@@ -17,10 +20,18 @@
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
-import { handleHeroDeath } from '../../src/engine/heroes/hero-death-and-leaderless-hosts.ts';
+import { disperseDeadCharArmies, handleHeroDeath } from '../../src/engine/heroes/hero-death-and-leaderless-hosts.ts';
 import { resolveEncounterCharacterOrder } from '../../src/engine/orders/encounter-and-defend-orders-chasing-a-hero-down-and-keeping-watch.ts';
 import { processOrder } from '../../src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts';
 import { CharacterSchema } from '../../src/schemas/saved-game-state.ts';
+import { missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart } from '../../src/engine/turn/before-the-first-phase-war-without-warning-research-choices-messages-move-pools-and-default-defend.ts';
+import { actingThisPhase } from '../../src/engine/turn/phase-intents-and-dependency-ordering.ts';
+import { runDefendAmbush } from '../../src/engine/units/defend-ride-outs-ambushes-and-reinforcements.ts';
+import { updateProvinceMemory } from '../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { buildTurnReport } from '../../src/views/turn-report.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { botVisibleCharsIn } from '../../src/engine/bots/intel.ts';
 import { aWorld, own, place, theTurnsContext, type Character, type World } from '../lib/a-battle-called-directly.ts';
 
 const SEED = 1;
@@ -217,7 +228,7 @@ describe('a captive', () => {
     const elsewhere = S.G.world.provinces.find((p) => p.terrain !== 'sea' && p.id !== S.ashvale.id);
     if (!elsewhere || !theCapture) throw new Error('no other land, or the capture is not written');
     place(S.G, S.hale, elsewhere);
-    theCapture.theCaptivesSettleAtThePhasesEnd(S.tc as never);
+    theCapture.theCaptivesSettleAtThePhasesEnd(S.tc as never, disperseDeadCharArmies);
     expect(S.aldric.location).toBe(elsewhere.id);
   });
   test('the save’s strict check holds his captivity and a plan’s Take captives', () => {
@@ -263,5 +274,78 @@ describe('the rules on plain values', () => {
       true,
       false,
     ]);
+  });
+});
+
+describe('a captive is not free (B-09l review): no order, no watch, no sight, and others see him held', () => {
+  const taken = () => {
+    const S = aFall();
+    strike(S);
+    return S;
+  };
+  test('no order is made for him: a missing order becomes no Defend, and he has no intent in a phase', () => {
+    const S = taken();
+    const turnOrders: Record<string, unknown[]> = {};
+    Object.assign(S.G, { turnOrders });
+    missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart(S.tc as never);
+    const hisOrders = (turnOrders[String(S.aldric.id)] ?? []).filter(Boolean);
+    expect(hisOrders).toEqual([]);
+    expect(actingThisPhase(S.tc as never, 1).map((c) => c.id)).not.toContain(S.aldric.id);
+  });
+  test('a watch he kept before is no ambush: a foe marching in is not waylaid by him', () => {
+    const S = taken();
+    Object.assign(S.aldric, { _defend: { centre: S.ashvale.id, active: true, setPhase: 1 } });
+    Object.assign(S.hale, { _enteredProvThisPhase: S.ashvale.id });
+    const before = S.tc.turnLog.length;
+    runDefendAmbush(S.tc as never, 1);
+    const told = S.tc.turnLog.slice(before).map((l) => (l['fact'] as { kind: string }).kind);
+    expect(told).not.toContain("the odds of a lone defender's ambush");
+  });
+  test('he is not his realm’s eyes: Hollowmere neither sees nor records the hero beside him', () => {
+    const S = taken();
+    expect(playerView(S.G as never, 0).sight.heroThere.has(S.ashvale.id)).toBe(false);
+    const seenCharIntel: Record<string, unknown> = {};
+    Object.assign(S.G.players[0] ?? {}, { seenCharIntel });
+    updateProvinceMemory(S.tc as never, 1);
+    expect(Object.keys(seenCharIntel)).not.toContain(String(S.hale.id));
+  });
+  test('his captor’s realm sees him held: no Encounter, no other order names him, and its report lists him', () => {
+    const S = taken();
+    const report = buildTurnReport(playerView(S.G as never, 1)) as unknown as {
+      encounterTargets: { id: number; untargetable?: string | null }[];
+      visibleChars: { id: number }[];
+      captivesItHolds?: { id: number; name: string; realm: number; captor: number; price: number; lastTurn: number }[];
+    };
+    expect(report.encounterTargets.find((x) => x.id === S.aldric.id)?.untargetable).toBe('captive');
+    expect(report.visibleChars.map((x) => x.id)).not.toContain(S.aldric.id);
+    expect(report.captivesItHolds).toEqual([
+      {
+        id: S.aldric.id,
+        name: 'Sir Aldric',
+        realm: 0,
+        realmName: 'Hollowmere',
+        captor: S.hale.id,
+        price: thePlainRules?.theRansomOfACaptive(S.aldric.skills) ?? -1,
+        lastTurn: S.G.turn + 3,
+      },
+    ]);
+  });
+  test('the bots of his captor’s realm don’t see him as a hero to strike', () => {
+    const S = taken();
+    const input = theInputAComputerRealmPlansFrom(S.G as never, 1);
+    expect(botVisibleCharsIn(input, 1, S.ashvale as never).map((c) => c.id)).not.toContain(S.aldric.id);
+  });
+  test('taken at sea, his host is dispersed as a fallen hero’s at sea is, never marched ashore', () => {
+    const S = aFall();
+    const theSea = S.G.world.provinces.find((p) => p.terrain === 'sea' && p.owner === null);
+    if (!theSea) throw new Error('no open sea');
+    Object.assign(theSea, { neutralDefenders: [], garrisonArmies: [] });
+    place(S.G, S.aldric, theSea);
+    place(S.G, S.hale, theSea);
+    expect(strike(S).outcome).toBe('taken captive');
+    const told = S.tc.turnLog.map((l) => (l['fact'] as { kind: string }).kind);
+    expect(told).not.toContain("a captive's leaderless host falls back to his realm's province");
+    expect(told).toContain("a fallen hero's armies hold the open sea and claim it for his realm");
+    expect((theSea.garrisonArmies ?? []).map((a) => a.unitName)).toEqual(['Aldric’s Spears', 'Aldric’s Bows']);
   });
 });

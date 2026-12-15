@@ -40,6 +40,10 @@ import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { TurnContext } from '../turn/context.ts';
 
+/** How a fallen hero's host is dispersed (disperseDeadCharArmies, heroes/hero-death-and-leaderless-hosts.ts, which
+ *  imports this file: its callers hand it in), for a captive's host taken at sea. */
+export type TheWayAFallenHerosHostIsDispersed = (turnContext: TurnContext, hero: Character) => void;
+
 /** The line of a capture, as handleHeroDeath hands it back to a caller that tells it in its place. */
 export type TheLineOfACapture = Extract<TheFactOfAHerosDeathsLine, { kind: 'a hero is taken captive' }>;
 
@@ -73,7 +77,12 @@ export function takeAHeroCaptive(
   turnContext: TurnContext,
   foe: Character,
   captor: Character,
-  how: { readonly hisHostStays?: boolean; readonly tellItInItsPlace?: boolean } = {},
+  how: {
+    readonly hisHostStays?: boolean;
+    readonly tellItInItsPlace?: boolean;
+    /** How a fallen hero's host is dispersed, for his host taken at sea (needed unless his host stays). */
+    readonly theWayAFallenHerosHostIsDispersed?: TheWayAFallenHerosHostIsDispersed;
+  } = {},
 ): TheLineOfACapture {
   const { G } = turnContext;
   const realCaptor = theRealHero(turnContext, captor);
@@ -117,7 +126,9 @@ export function takeAHeroCaptive(
   };
   if (!how.tellItInItsPlace) emit(turnContext, { type: 'combat', fact, ...whereACaptureIsTold(turnContext, foe) });
   if (!how.hisHostStays) {
-    aCaptivesHostFallsBack(turnContext, foe);
+    // (sure: every caller whose host doesn't stay hands it; for none, a TypeError)
+    if (!how.theWayAFallenHerosHostIsDispersed) throw new TypeError("a captive's host with no way to disperse it");
+    aCaptivesHostFallsBack(turnContext, foe, how.theWayAFallenHerosHostIsDispersed);
     foe.location = realCaptor.location;
   }
   return fact;
@@ -138,14 +149,24 @@ export function whereACaptureIsTold(turnContext: TurnContext, foe: Character): E
 }
 
 /** A captive's host falls back, leaderless, to his realm's province nearest him over land, into its garrison; with none
- *  in reach, it scatters as mercenary bands where he stands. A summoned company's binding fails and a skeletal company
+ *  in reach, it scatters as mercenary bands where he stands; taken at sea, it is dispersed as a fallen hero's is. A summoned company's binding fails and a skeletal company
  *  crumbles (R-326), as when a commander falls. */
-export function aCaptivesHostFallsBack(turnContext: TurnContext, captive: Character): void {
+export function aCaptivesHostFallsBack(
+  turnContext: TurnContext,
+  captive: Character,
+  disperseDeadCharArmies: TheWayAFallenHerosHostIsDispersed,
+): void {
   const { G } = turnContext;
+  const here = G.world.provinces[captive.location];
+  // taken at sea, his host is dispersed as a fallen hero's host at sea is (its own waters, the open sea, else a
+  // neighbour of his realm's or bands): it never falls back over land from the sea (B-09l review)
+  if (here?.terrain === 'sea') {
+    disperseDeadCharArmies(turnContext, captive);
+    return;
+  }
   const hisHost: readonly ArmyInABattle[] = asItsGuardReadsIt(captive.armies) ?? [];
   const companies = hisHost.filter((a) => !a._isSkeletal && !a._temporary);
   captive.armies = [];
-  const here = G.world.provinces[captive.location];
   if (companies.length === 0 || !here || captive.player == null) return;
   const realm = captive.player;
   const theNearest = theProvinceOfARealmNearestOverLand(
@@ -231,11 +252,17 @@ export function theBeatenCommanderIsTakenAfterABattle(
 
 /** At each phase's end, once the fighting is over: each captive's host left with him (taken in a battle's duel or
  *  after a battle) falls back, and he stands where his captor stands (he travels with him). */
-export function theCaptivesSettleAtThePhasesEnd(turnContext: TurnContext): void {
+export function theCaptivesSettleAtThePhasesEnd(
+  turnContext: TurnContext,
+  disperseDeadCharArmies: TheWayAFallenHerosHostIsDispersed,
+): void {
   const { G } = turnContext;
   for (const c of asItsGuardReadsIt(G.characters) ?? []) {
     if (!c.alive || !isAHeroHeldCaptive(c)) continue;
-    if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) aCaptivesHostFallsBack(turnContext, c);
+    // he keeps no watch and chases no one while held, whatever he was set to before
+    delete c._defend;
+    delete c._pursuit;
+    if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) aCaptivesHostFallsBack(turnContext, c, disperseDeadCharArmies);
     const captor = G.characters.find((x) => x.id === c.captive?.captor);
     if (captor?.alive) c.location = captor.location;
   }

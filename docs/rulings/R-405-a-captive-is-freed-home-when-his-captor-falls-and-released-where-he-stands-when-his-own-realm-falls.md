@@ -9,4 +9,6 @@ If the captor dies, is himself taken captive, or his realm falls, the captive is
 
 Example: the Brackmoor hero holding a Hollowmere captive is slain in a battle; the captive is freed and stands in Hollowmere's capital.
 
+**Note (B-09l review):** a realm falls when it is out of the game, not when it holds no land for a while. A captor who leaves his realm for good (released, or gone for want of his wage) frees his captive; a captor charmed for a turn has not left it.
+
 In the maintainer's words: "Go, as recommended, otherwise with these choices: 344: 3, 345: 2, 350: 2, 351: 2, 353: 2"

@@ -13,18 +13,14 @@
 // - each living hero's plan as the bots wrote it, its fields in their order, but a plan that is the engine's own auto
 //   plan (marked `_auto`), which it doesn't send: the hero keeps it, as a player's hero with no plan sent keeps his;
 // - the king's declarations (none when the realm declared nothing), and his Reckoning call;
+// - the ransoms its plan chose to pay (Ransom: the plan chooses them from its view; the door only carries them);
 // - the turn the orders are for.
 // It sends no order of heroes and no heir's choices (a computer realm's heir is crowned with none to wait for: R-208),
 // no concession (the bots concede in their plan, a conceded realm sends nothing) and no research picks (the bots pick
 // them at the turn's start, before the door: a later row). The bots' plan runs in each realm's seat; this reads only
 // what the plan wrote, so it needs no seat. A hero on the engine's auto plan keeps it outside the door, and so does
 // the duel stance the bots set on it in place (`botSetDuelStances`, with its `_botStance` mark).
-import {
-  doesAComputerRealmPayARansom,
-  isAHeroHeldCaptive,
-  mayACaptivesRealmPayHisRansomInTheTurn,
-  theRansomOfACaptive,
-} from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import type { TheOrdersAComputerRealmSubmits } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
@@ -104,37 +100,14 @@ function aPlanAsAComputerRealmSendsIt(plan: Character['encounterPlan']): APlanAC
   return sent;
 }
 
-/** The captives a computer realm pays for this turn (Ransom, R-407), by id: each it may pay for now, cheapest first,
- *  while its treasury keeps its last wage bill after the price. */
-function theRansomsAComputerRealmPays(G: TurnContext['G'], realmIndex: number): string[] {
-  const realm = G.players[realmIndex];
-  if (!realm) return [];
-  const wages = realm._lastWages;
-  const theLastWageBill = wages ? wages.armyWages + wages.heroWages : 0;
-  const characters: readonly (Character | null | undefined)[] = G.characters;
-  const itsCaptives = characters
-    .filter((c): c is Character => c?.alive === true && c.player === realmIndex && c.captive != null)
-    .filter((c) => c.captive != null && mayACaptivesRealmPayHisRansomInTheTurn(c.captive.turn, G.turn))
-    .map((c) => ({ id: c.id, price: theRansomOfACaptive(c.skills) }))
-    .sort((a, b) => a.price - b.price || a.id - b.id);
-  let gold = realm.gold || 0;
-  const paid: string[] = [];
-  for (const { id, price } of itsCaptives) {
-    if (!doesAComputerRealmPayARansom(gold, price, theLastWageBill)) continue;
-    gold -= price;
-    paid.push(String(id));
-  }
-  return paid;
-}
-
 /** A computer realm's planned turn as the player portal sends a player's orders, with the bots' extension: each of its
  *  living heroes' five phases and his plan (none for the engine's auto plan), its declarations (none when it declared
  *  nothing) and Reckoning call, and the turn they are for. */
 export function aComputerRealmsPlannedTurnAsThePortalsPayload(
-  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | 'reckoningCalls' | 'expectedTurnToRun'>,
+  turnContext: Pick<TurnContext, 'G' | 'diploDeclarations' | 'reckoningCalls' | 'expectedTurnToRun' | 'ransomsToPay'>,
   realmIndex: number,
 ): TheOrdersAComputerRealmSubmits {
-  const { G, diploDeclarations, reckoningCalls, expectedTurnToRun } = turnContext;
+  const { G, diploDeclarations, reckoningCalls, expectedTurnToRun, ransomsToPay } = turnContext;
   // (each hero's phases as the bots wrote them: a list of anything, or none)
   const turnOrders: Partial<Record<string, readonly unknown[]>> = G.turnOrders;
   const orders: TheOrdersAComputerRealmSubmits['orders'] = {};
@@ -155,8 +128,9 @@ export function aComputerRealmsPlannedTurnAsThePortalsPayload(
   const declarations = diploDeclarations[realmIndex];
   if (declarations) payload.diplomacy = { ...declarations };
   if (reckoningCalls.has(realmIndex)) payload.callReckoning = true;
-  const ransoms = theRansomsAComputerRealmPays(G, realmIndex);
-  if (ransoms.length) payload.payRansoms = ransoms;
+  // the ransoms its plan chose (bots/economy.ts, from its view: BOT-V1), carried as a player's Pay the Ransom
+  const ransoms = ransomsToPay.get(realmIndex) ?? [];
+  if (ransoms.length) payload.payRansoms = ransoms.map(String);
   return payload;
 }
 
@@ -173,6 +147,7 @@ export function everyComputerRealmsOrdersThroughThePlayerPortalsDoor(turnContext
     // (what the bots wrote straight into the collectors comes back through the merge)
     Reflect.deleteProperty(diploDeclarations, realmIndex);
     reckoningCalls.delete(realmIndex);
+    turnContext.ransomsToPay.delete(realmIndex);
     mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPlans(turnContext, realmIndex, payload);
   }
   theLinesTheOrderMergeHeldLogged(turnContext, staleOrderWarnings.slice(heldBefore));

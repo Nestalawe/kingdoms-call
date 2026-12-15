@@ -17,12 +17,15 @@ export interface AHeroAsACompanionIsSought {
   /** A copy of a hero a forecast fights with (Hunting Rumours' odds: simulateLairOdds) carries the id of the hero it
    *  stands for, who is never its companion. */
   readonly _theHeroItStandsFor?: number | string | null | undefined;
+  /** Held captive (Ransom): no one's companion, and he has none. */
+  readonly captive?: unknown;
 }
 
 /** A hero's companions (R-268): the other living heroes standing in his province who serve his realm or a realm allied
  *  to it, in the order the heroes stand. Never himself (the same object, a copy of him by his id, or a forecast's copy
  *  that stands for him); never a hero of
- *  a realm at peace or at war with his, nor a wanderer of no realm. A wanderer, and a hero standing nowhere, has none.
+ *  a realm at peace or at war with his, nor a wanderer of no realm, nor a hero held captive (Ransom, B-09l review). A
+ *  wanderer, a hero standing nowhere and a hero held captive have none.
  *  His own life is not asked: a hero struck down still has those who stood beside him. */
 export function theCompanionsOfAHero<THero extends AHeroAsACompanionIsSought>(
   hero: AHeroAsACompanionIsSought | null | undefined,
@@ -31,10 +34,11 @@ export function theCompanionsOfAHero<THero extends AHeroAsACompanionIsSought>(
 ): THero[] {
   const realm = hero?.player;
   const where = hero?.location;
-  if (hero == null || realm == null || where == null || !heroes) return [];
+  if (hero == null || realm == null || where == null || !heroes || hero.captive != null) return [];
   const theCompanions: THero[] = [];
   for (const other of heroes) {
-    if (!other?.alive || other === hero || other.location !== where || other.player == null) continue;
+    if (!other?.alive || other === hero || other.location !== where || other.player == null || other.captive != null)
+      continue;
     if (hero.id != null && other.id === hero.id) continue;
     if (hero._theHeroItStandsFor != null && other.id === hero._theHeroItStandsFor) continue;
     if (

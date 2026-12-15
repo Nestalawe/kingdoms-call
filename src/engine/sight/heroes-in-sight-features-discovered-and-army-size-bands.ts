@@ -1,3 +1,4 @@
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 // ── THE SIGHT RULES (plan P1-12b1: moved from src/views/visibility.ts) ────
 // Who sees another realm's hero where he stands, the provinces next to a spied one, a host's size at a glance, why a
 // seen hero can't be encountered, and which realm knows a province's feature. Pure: the engine asks them as it resolves
@@ -227,6 +228,8 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
 }
 // Why a VISIBLE character still cannot be the target of an Encounter Character order (null = can).
 export function encounterUntargetableReason(c: Character | null | undefined) {
+  // a hero held captive can't be hunted (Ransom, B-09l review): the order forms say why
+  if (isAHeroHeldCaptive(c)) return 'captive';
   // the items' registry (plan P1-19am)
   if (c && theHerosItemsHideHisFace(activeItems(c))) return 'faceless';
   return null;

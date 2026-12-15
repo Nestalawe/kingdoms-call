@@ -28,6 +28,11 @@ import {
   botPracticeSkill,
 } from '../orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { BOT_SCHOOLS } from './schools.ts';
+import {
+  doesAComputerRealmPayARansom,
+  mayACaptivesRealmPayHisRansomInTheTurn,
+  theRansomOfACaptive,
+} from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { botOrderLocs, botPickupOrder } from './missions.ts';
 import { botPracticeFallback } from './spellcraft.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
@@ -152,6 +157,31 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // province spends the treasury on reinforcements. Tax income is PASSIVE in this engine (applied
 // automatically each turn ~line 11672), so there is no "tax" order — expanding already grows a
 // bot's income.
+
+/** RANSOM (B-09l, R-407): the captives of its own a computer realm pays for this turn, by id, as its view shows them:
+ *  each it may pay for now (one of the three turns after his capture), cheapest first, while its treasury, as its view
+ *  shows it, still holds its last wage bill after the price (none recorded: whenever it can afford it). The plan writes
+ *  the choice into the turn's ransoms to pay; the door only carries it (BOT-V1). */
+export function theRansomsAComputerRealmPaysAsItsViewShows(input: TheInputAComputerRealmPlansFrom): number[] {
+  const view = input.view();
+  const wages = view.me._lastWages;
+  const theLastWageBill = wages ? wages.armyWages + wages.heroWages : 0;
+  const itsCaptives = view.ownHeroes
+    .flatMap((c) =>
+      c.alive && c.captive != null && mayACaptivesRealmPayHisRansomInTheTurn(c.captive.turn, input.turn)
+        ? [{ id: c.id, price: theRansomOfACaptive(c.skills) }]
+        : [],
+    )
+    .sort((a, b) => a.price - b.price || a.id - b.id);
+  let gold = view.me.gold || 0;
+  const paid: number[] = [];
+  for (const { id, price } of itsCaptives) {
+    if (!doesAComputerRealmPayARansom(gold, price, theLastWageBill)) continue;
+    gold -= price;
+    paid.push(id);
+  }
+  return paid;
+}
 //
 // SOLVENCY BY CONSTRUCTION: the chest pays a recruit's price (the Recruit Armies order's, which the realm's discoveries
 // and a Druid 6 recruiter's half for a beast can cut), and the upkeep ceiling counts its wage before its cuts (as

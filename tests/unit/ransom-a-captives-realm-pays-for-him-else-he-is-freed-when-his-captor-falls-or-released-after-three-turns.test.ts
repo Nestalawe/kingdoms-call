@@ -5,7 +5,9 @@
 // late, short of gold, or sent by another realm, nothing is paid. Unpaid at the end of the third turn, he is released
 // where he stands as a wanderer anyone may hire. If his captor dies, is taken himself or his realm falls, he is freed
 // home unpaid; if his own realm falls, he is released where he stands (R-405). A computer realm pays when its treasury
-// keeps its last wage bill after the price.
+// keeps its last wage bill after the price. The review of B-09l: a realm falls when it is out of the game, not when it
+// holds no land; a captor charmed for the turn keeps his captive, one released frees him; a captive released at sea is
+// set ashore on the nearest land; a computer realm's ransom is its plan's choice from its view, which the door carries.
 // Level 1 (unit): the settling steps called directly on a world the engine makes from a fixed seed. Not lower: each step
 // writes the world (the treasuries, the hero, his realm's list), which a static test can't run; the price, the turns and
 // the bots' choice are checked on plain values too. Not higher: the order's way from the form through the merge, and the
@@ -16,6 +18,9 @@ import { describe, expect, test } from 'vitest';
 import { homeProvinceIdFor } from '../../src/engine/grand-design.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import type { TurnContext as TheEnginesTurnContext } from '../../src/engine/turn/context.ts';
+import { aComputerRealmsPlannedTurnAsThePortalsPayload } from '../../src/engine/bots/the-computer-realms-orders-through-the-player-portals-door.ts';
+import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import * as theBotsEconomy from '../../src/engine/bots/economy.ts';
 import { aWorld, own, place, theTurnsContext, type World } from '../lib/a-battle-called-directly.ts';
 
 const SEED = 1;
@@ -206,5 +211,70 @@ describe('the rules on plain values', () => {
   test('a computer realm pays when its treasury keeps its last wage bill after the price', () => {
     expect(rules().doesAComputerRealmPayARansom(20, 5, 15)).toBe(true);
     expect(rules().doesAComputerRealmPayARansom(19, 5, 15)).toBe(false);
+  });
+});
+
+describe('the review of B-09l: a realm falls when it is out of the game, a charmed captor keeps his captive, and the sea', () => {
+  const frees = (S: ACaptive) => {
+    steps().theCaptivesWhoseCaptorOrRealmFellAreFreed(S.tc);
+  };
+  test('his captor’s realm holding no land, but still in the game, has not fallen: he stays held', () => {
+    const S = aCaptive(5);
+    Object.assign(S.G.players[1] ?? {}, { provinces: [] });
+    frees(S);
+    expect(S.aldric['captive']).toBeDefined();
+  });
+  test('his own realm holding no land, but still in the game, has not fallen: he stays held', () => {
+    const S = aCaptive(5);
+    Object.assign(S.G.players[0] ?? {}, { provinces: [] });
+    frees(S);
+    expect([S.aldric['captive'] != null, S.aldric.player]).toEqual([true, 0]);
+  });
+  test('a captor charmed for the turn has not left his realm: he keeps his captive', () => {
+    const S = aCaptive(5);
+    Object.assign(S.hale, { player: 0, _charmTempControl: true, _charmOriginalPlayer: 1 });
+    frees(S);
+    expect(S.aldric['captive']).toBeDefined();
+  });
+  test('a captor who leaves his realm for good (released, a wanderer) frees his captive', () => {
+    const S = aCaptive(5);
+    Object.assign(S.hale, { player: null });
+    frees(S);
+    expect([S.aldric['captive'], S.aldric.location]).toEqual([undefined, S.home]);
+  });
+  test('released while his captor stands at sea, he is set ashore on the nearest land, the lowest id on a tie', () => {
+    const S = aCaptive(7);
+    const beside = (p: unknown): readonly { id: number; terrain: string }[] =>
+      getNeighborsP(p as never, S.G.world.cols, S.G.world.rows, S.G.world.provinces as never);
+    const theSea = S.G.world.provinces.find((p) => p.terrain === 'sea' && beside(p).some((n) => n.terrain !== 'sea'));
+    if (!theSea) throw new Error('no sea beside land');
+    const theShore = beside(theSea);
+    place(S.G, S.hale, theSea);
+    place(S.G, S.aldric, theSea);
+    steps().theUnpaidCaptivesAreReleasedAtTheTurnsEnd(S.tc);
+    expect([S.aldric['captive'], S.aldric.player]).toEqual([undefined, null]);
+    expect(S.aldric.location).toBe(Math.min(...theShore.filter((n) => n.terrain !== 'sea').map((n) => n.id)));
+  });
+});
+
+describe('a computer realm’s ransom is chosen in its plan, from its view; the door only carries it (BOT-V1)', () => {
+  test('the door sends no ransom its plan did not choose', () => {
+    const S = aCaptive(5);
+    expect(aComputerRealmsPlannedTurnAsThePortalsPayload(S.tc, 0).payRansoms).toBeUndefined();
+  });
+  test('the door carries the ransom its plan chose', () => {
+    const S = aCaptive(5);
+    S.tc.ransomsToPay.set(0, [S.aldric.id]);
+    expect(aComputerRealmsPlannedTurnAsThePortalsPayload(S.tc, 0).payRansoms).toEqual([String(S.aldric.id)]);
+  });
+  test('its plan pays for its captive, as its view shows him and its treasury', () => {
+    const S = aCaptive(5);
+    const theBots = theBotsEconomy as Record<string, unknown>;
+    const thePlansChoice = theBots['theRansomsAComputerRealmPaysAsItsViewShows'];
+    if (typeof thePlansChoice !== 'function') throw new Error('the plan chooses no ransom');
+    const input = theInputAComputerRealmPlansFrom(S.G as never, 0);
+    expect(Reflect.apply(thePlansChoice, undefined, [input])).toEqual([S.aldric.id]);
+    Object.assign(S.G.players[0] ?? {}, { gold: 4 });
+    expect(Reflect.apply(thePlansChoice, undefined, [theInputAComputerRealmPlansFrom(S.G as never, 0)])).toEqual([]);
   });
 });

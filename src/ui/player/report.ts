@@ -241,6 +241,18 @@ export interface TheReportAsTheReportScreenReadsIt extends TheReportTheFormHolds
   readonly kingdom?: TheRealmAsTheRealmCardReadsIt | null | undefined;
   readonly ownedProvinces?: readonly AProvinceAsTheProvinceListReadsIt[] | null | undefined;
   readonly heroSightings?: readonly AHeroSightedAsTheListsReadHim[] | null | undefined;
+  /** The heroes its own hold captive (Ransom, B-09l review), each by his captor's id. */
+  readonly captivesItHolds?:
+    | readonly {
+        readonly id: number;
+        readonly name: string;
+        readonly realmName: string;
+        readonly captor: number;
+        readonly price: number;
+        readonly lastTurn: number;
+      }[]
+    | null
+    | undefined;
   readonly knownFeatures?: readonly ALairKnownAsTheCardReadsIt[] | null | undefined;
   readonly mercIntel?: readonly AMercenaryBandAsTheListReadsIt[] | null | undefined;
   readonly visibleDeadHeroes?: readonly AFallenHeroAsTheListReadsHim[] | null | undefined;
@@ -748,6 +760,15 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
             c.captive
               ? kcHtml`<span style="flex-basis:100%;width:100%;color:#701010">⛓ <strong>Held captive</strong> by ${c.captive.realmName} since turn ${c.captive.turn}: he gives no orders and draws no wage.${c.captive.price === undefined || c.captive.lastTurn === undefined ? '' : kcHtml` His ransom is ${c.captive.price}g, payable on your orders until turn ${c.captive.lastTurn}; unpaid, he is released then.`}</span>`
               : ''
+          }
+          ${
+            // the heroes he holds captive (B-09l review, Ransom): each one's realm, ransom and the last turn to pay it
+            (report.captivesItHolds ?? [])
+              .filter((x) => x.captor === c.id)
+              .map(
+                (x) =>
+                  kcHtml`<span style="flex-basis:100%;width:100%;color:#701010">⛓ <strong>Holds captive</strong> ${x.name} of ${x.realmName}: his ransom is ${x.price}g, his realm may pay it until turn ${x.lastTurn}; unpaid, he is released then.</span>`,
+              )
           }
           ${skillRow}
           ${itemsForDisplayP(c).map((iHeld) => {

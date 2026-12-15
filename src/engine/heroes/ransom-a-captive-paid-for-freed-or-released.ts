@@ -26,10 +26,17 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-/** Whether a realm has fallen: out of the game, or holding no land. */
+/** Whether a realm has fallen (R-405): out of the game (eliminated), not a realm left with no land for a phase. */
 function hasTheRealmFallen(turnContext: TurnContext, realm: number): boolean {
   const it = turnContext.G.players[realm];
-  return !it || it._eliminated === true || (asItsGuardReadsIt(it.provinces) ?? []).length === 0;
+  return !it || it._eliminated === true;
+}
+
+/** The realm a captor serves for good: his own, while a charm holds him for the turn (it lends him, he hasn't left). */
+function theRealmACaptorServesForGood(captor: Character): number | null {
+  return captor._charmTempControl === true && captor._charmOriginalPlayer != null
+    ? captor._charmOriginalPlayer
+    : captor.player;
 }
 
 /** The province a freed or ransomed hero goes to: his realm's home province, or, when it no longer holds it, its
@@ -62,10 +69,34 @@ function aCaptiveGoesHome(turnContext: TurnContext, captive: Character, there: n
   if (hisOrders) hisOrders.fill(null);
 }
 
-/** A captive released where he stands, a wandering hero anyone may hire (Release Hero's way): he leaves his realm's
- *  service and its list, his wage is a wanderer's. */
+/** Where a captive is released (R-405, R-407): where he stands; with his captor at sea, ashore on the land nearest him
+ *  over the sea (the map's neighbours, the nearest ring, ties to the lowest id). */
+function whereACaptiveIsReleased(turnContext: TurnContext, captive: Character): number {
+  const { G } = turnContext;
+  const here = G.world.provinces[captive.location];
+  if (here?.terrain !== 'sea') return captive.location;
+  const theShore = theProvinceOfARealmNearestOverLand(
+    here.id,
+    (id) => (G.world.provinces[id]?.terrain ?? 'sea') !== 'sea',
+    (id) => {
+      const p = G.world.provinces[id];
+      return p?.terrain === 'sea'
+        ? getNeighborsP(p, G.world.cols, G.world.rows, G.world.provinces).map((n) => n.id)
+        : [];
+    },
+  );
+  return theShore ?? captive.location;
+}
+
+/** A captive released where he stands (ashore when at sea), a wandering hero anyone may hire (Release Hero's way): he
+ *  leaves his realm's service and its list, his wage is a wanderer's. */
 function aCaptiveIsReleasedWhereHeStands(turnContext: TurnContext, captive: Character): void {
   const { G } = turnContext;
+  const there = G.world.provinces[whereACaptiveIsReleased(turnContext, captive)];
+  if (there) {
+    captive.location = there.id;
+    captive.locationName = there.name;
+  }
   const hisRealm = captive.player;
   const itsRecord = hisRealm == null ? undefined : G.players[hisRealm];
   if (itsRecord) itsRecord.heroes = (asItsGuardReadsIt(itsRecord.heroes) ?? []).filter((id) => id !== captive.id);
@@ -149,7 +180,7 @@ export function theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext: TurnConte
         fact: {
           kind: 'a captive whose realm fell is released',
           heroName: c.name,
-          provinceName: G.world.provinces[c.location]?.name ?? '',
+          provinceName: G.world.provinces[whereACaptiveIsReleased(turnContext, c)]?.name ?? '',
         },
         audience: { actor: held.realm, realms: [held.realm] },
         hero: c.id,
@@ -159,7 +190,9 @@ export function theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext: TurnConte
       continue;
     }
     const captor = G.characters.find((x) => x.id === held.captor);
-    const theCaptorFell = !captor?.alive || isAHeroHeldCaptive(captor) || captor.player !== held.realm;
+    // he left his realm for good (released, deserted unpaid): a charm that holds him for the turn is no leaving
+    const theCaptorFell =
+      !captor?.alive || isAHeroHeldCaptive(captor) || theRealmACaptorServesForGood(captor) !== held.realm;
     if (!theCaptorFell && !hasTheRealmFallen(turnContext, held.realm)) continue;
     const there = whereAFreedCaptiveGoes(turnContext, c.player);
     if (there == null) continue;
@@ -190,12 +223,12 @@ export function theUnpaidCaptivesAreReleasedAtTheTurnsEnd(turnContext: TurnConte
       fact: {
         kind: 'an unransomed captive is released',
         heroName: c.name,
-        provinceName: G.world.provinces[c.location]?.name ?? '',
+        provinceName: G.world.provinces[whereACaptiveIsReleased(turnContext, c)]?.name ?? '',
       },
       audience: bothRealms(c),
       hero: c.id,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-      province: c.location,
+      province: whereACaptiveIsReleased(turnContext, c),
     });
     aCaptiveIsReleasedWhereHeStands(turnContext, c);
   }
