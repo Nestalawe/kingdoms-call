@@ -6,6 +6,33 @@
 // asks the registry's runner ("fate: a realm's alignment takes the foe its hero strikes down captive").
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
+const THE_RANSOMS_NUMBERS = ALIGNMENT_ABILITIES.ransom.theNumbers;
+
+/** A captive's ransom: 1g for each level of the skills he has trained (R-407). */
+export function theRansomOfACaptive(skills: Readonly<Record<string, number | undefined>> | null | undefined): number {
+  const levels = Object.values(skills ?? {}).reduce<number>((sum, level) => sum + Math.max(0, level ?? 0), 0);
+  return levels * THE_RANSOMS_NUMBERS.theGoldForEachSkillLevel.value;
+}
+
+/** Whether a captive's realm may pay his ransom in the turn: one of the three after the turn he was taken (R-407). */
+export function mayACaptivesRealmPayHisRansomInTheTurn(theTurnHeWasTaken: number, turn: number): boolean {
+  return turn > theTurnHeWasTaken && turn <= theTurnHeWasTaken + THE_RANSOMS_NUMBERS.theTurnsToPay.value;
+}
+
+/** The last turn a captive's realm may pay his ransom in. */
+export const theLastTurnARansomMayBePaidIn = (theTurnHeWasTaken: number): number =>
+  theTurnHeWasTaken + THE_RANSOMS_NUMBERS.theTurnsToPay.value;
+
+/** Whether a captive unpaid at the end of the turn is released: the third turn after his capture is over (R-407). */
+export function wasACaptiveLeftUnpaidTooLong(theTurnHeWasTaken: number, turn: number): boolean {
+  return turn >= theLastTurnARansomMayBePaidIn(theTurnHeWasTaken);
+}
+
+/** Whether a computer realm pays a ransom: its treasury keeps its last wage bill after the price. */
+export function doesAComputerRealmPayARansom(gold: number, price: number, theLastWageBill: number): boolean {
+  return gold - price >= theLastWageBill;
+}
+
 /** Whether the heroes of a realm of the alignment take captives (the order form's Take captives field; the bots). */
 export const doesAnAlignmentTakeCaptives = (theAlignment: unknown): boolean =>
   ALIGNMENT_ABILITIES.ransom.alignment === theAlignment;

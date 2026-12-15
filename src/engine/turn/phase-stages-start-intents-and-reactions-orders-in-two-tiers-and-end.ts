@@ -13,6 +13,7 @@ import {
 } from './events-and-their-audiences.ts';
 import { disperseDeadCharArmies } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import { theCaptivesSettleAtThePhasesEnd } from '../heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
+import { theCaptivesWhoseCaptorOrRealmFellAreFreed } from '../heroes/ransom-a-captive-paid-for-freed-or-released.ts';
 import {
   applyMoveInterlocks,
   orderPhaseActors,
@@ -407,6 +408,7 @@ export function endPhaseSkillRisesFallenCommandersAndProvinceMemory(
   });
 
   // Ransom (B-09l item 4): each captive's host left with him falls back, and he stands with his captor
+  theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext); // R-405: a captor fallen this phase frees his captive
   theCaptivesSettleAtThePhasesEnd(turnContext);
 
   // province.characters is derived from character.location — rebuild it before anything reads it,

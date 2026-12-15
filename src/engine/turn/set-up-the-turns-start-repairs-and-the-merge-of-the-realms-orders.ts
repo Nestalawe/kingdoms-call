@@ -443,6 +443,13 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     if (forThisTurn && choicesSent && typeof choicesSent === 'object') picksAsSent[realmIndex] = choicesSent;
     if (forThisTurn && raw['callReckoning'] === true && !G.players[realmIndex]?.conceded)
       reckoningCalls.add(realmIndex);
+    // Pay the Ransom (B-09l, R-407): the captives' ids it pays for, settled at the turn's start
+    const ransomsSent = raw['payRansoms'];
+    if (forThisTurn && Array.isArray(ransomsSent))
+      turnContext.ransomsToPay.set(
+        realmIndex,
+        ransomsSent.map(Number).filter((id) => Number.isInteger(id)),
+      );
     const messagesSent = raw['messages'];
     if (forThisTurn && Array.isArray(messagesSent)) messagesAsSent[realmIndex] = messagesSent;
     // CONCEDE. A realm that concedes is out of the game for good — its characters do nothing but

@@ -408,6 +408,9 @@ export function buildOrdersForm(
   const savedOrders = thisOrThat(theDraftsField(rawSaved, 'orders'), rawSaved); // unwrap {orders:{...}, encounterPlans:{...}}
   _draftOrdersSnapshot = itOrAnEmptyRecord(savedOrders); // lets target defaults see companions' saved orders on first paint
   const savedEncounterPlans = itOrAnEmptyRecord(theDraftsField(rawSaved, 'encounterPlans'));
+  // the captives this turn's draft pays for (Pay the Ransom), by id
+  const theRansomsDrafted = theDraftsField(rawSaved, 'payRansoms');
+  const theRansomsSaved: string[] = Array.isArray(theRansomsDrafted) ? theRansomsDrafted.map(String) : [];
   // Restore any diplomacy declarations saved in this turn's draft so they survive a re-render.
   const theDiplomacySaved = theDraftsField(rawSaved, 'diplomacy');
   if (theDiplomacySaved && typeof theDiplomacySaved === 'object') diploChoices = { ...theDiplomacySaved };
@@ -522,6 +525,13 @@ export function buildOrdersForm(
           return kcHtml`<div style="flex-basis:100%;width:100%;color:var(--item-ink);font-weight:600">${itemAcquiredTagP(it)}🔮 ${itemLoreTip(it, it.name)}${itemTierTagP(it)}${itemBoundTag(it, c)}${itemUsableBy(it, c) ? itemSlotTag(it, c) : ''}${it.desc ? kcHtml` <span style="color:var(--item-desc);font-weight:400">(${it.desc})</span>` : ''}</div>`;
         })}
       </div>
+      ${
+        // Pay the Ransom (B-09l, R-407): a captive of this realm's, while his realm may pay (the orders' turn is his last at
+        // most); ticked, the ransom is paid as the turn starts
+        c.captive?.price !== undefined && c.captive.lastTurn !== undefined && (report.turn ?? 0) <= c.captive.lastTurn
+          ? kcHtml`<label style="display:block;margin:4px 0 6px;font-size:.8rem;color:#701010"><input type="checkbox" id="ransom-pay-${c.id}"${theRansomsSaved.includes(String(c.id)) ? ' checked' : ''}> ⛓ <strong>Pay the Ransom</strong>: ${c.captive.price}g to ${c.captive.realmName}, as this turn starts (payable until turn ${c.captive.lastTurn}). He then stands in your home province, and gives orders again the turn after.</label>`
+          : ''
+      }
       <div class="orders-char-body">
         ${SEASONS.map((season, ph) => {
           // Lock phases where hero wasn't yet hired

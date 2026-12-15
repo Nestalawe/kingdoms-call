@@ -1480,11 +1480,29 @@ export const ALIGNMENT_ABILITIES = {
   // only after Battlefield Surgery and Fellowship of the Table (R-403). The captive keeps 1 HP, loses one magic item to
   // his captor (R-404), gives no orders, travels with his captor, can't be hunted, and draws no wage (R-406); his host
   // falls back, leaderless, to his realm's province nearest him. "fate: a realm's alignment takes the foe its hero
-  // strikes down captive"
+  // strikes down captive". His realm may pay his ransom in the three turns after (R-407): 1g for each trained skill level he
+  // holds, to his captor's realm, settled at the turn's start; he stands in his realm's home province (R-408: its
+  // province nearest it over land when it lost it). Unpaid at the end of the third turn, he is released where he stands
+  // as a wanderer; if his captor falls he is freed home, and if his own realm falls he is released (R-405). A computer
+  // realm pays when its treasury keeps its last wage bill after the price.
   ransom: {
     howItIsUsed: 'always on',
     alignment: 'Neutral',
-    theNumbers: {},
+    theNumbers: {
+      theGoldForEachSkillLevel: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: '{N}g for each level of the skills he has trained',
+        inTheReportsSummary: '{N}g for each level of his trained skills',
+      },
+      theTurnsToPay: {
+        value: 3,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'in the {N} turns after his capture',
+        inTheReportsSummary: 'in the {N} turns after',
+        inTheJoinForm: 'in the {N} turns after',
+      },
+    },
   },
   'perform-rite': {
     howItIsUsed: "a hero's order",

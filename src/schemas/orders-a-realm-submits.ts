@@ -72,6 +72,8 @@ export const OrdersARealmSubmitsSchema = z.object({
   discoveryChoices: z.record(z.string(), z.string()).optional(),
   /** The realm calls the Reckoning. */
   callReckoning: z.boolean().optional(),
+  /** Pay the Ransom (B-09l, R-407): the realm's captives it pays for, by id. */
+  payRansoms: z.array(z.string()).optional(),
   /** The realm concedes the game. */
   concede: z.boolean().optional(),
   /** Dispatches to other realms. */

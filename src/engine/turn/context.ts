@@ -153,6 +153,7 @@ export function createTurnContext<TheState>(
     // the merge's records of what each realm sent (mergeTheRealmsSubmittedOrders…), empty until it runs
     diploDeclarations: {},
     reckoningCalls: new Set(),
+    ransomsToPay: new Map(),
     staleOrderWarnings: [],
     safeStartRefused: [],
     discoveryChoicePicks: {},
@@ -317,6 +318,8 @@ export interface TurnContext {
   diploDeclarations: Record<number, Record<string, string>>;
   /** The realms that called the Reckoning this turn. */
   reckoningCalls: Set<number>;
+  /** The ransoms each realm sent with its orders this turn (Pay the Ransom: its captives' ids), by realm (Ransom, R-407). */
+  ransomsToPay: Map<number, number[]>;
   /** Lines held until the turn's log is ready: stale orders refused, a realm's concession. */
   staleOrderWarnings: string[];
   /** The realms whose declarations the Safe Start refused this turn. */

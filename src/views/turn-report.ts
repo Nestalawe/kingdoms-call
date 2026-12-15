@@ -1,4 +1,8 @@
-import { isAHeroHeldCaptive } from '../engine/rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
+import {
+  isAHeroHeldCaptive,
+  theLastTurnARansomMayBePaidIn,
+  theRansomOfACaptive,
+} from '../engine/rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import {
   KC_ALIGNMENTS,
   KC_SKILLS as ABILITIES_P,
@@ -525,6 +529,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             realm: c.captive.realm,
             realmName: (view.realms[c.captive.realm]?.name ?? '') || 'Realm ' + String(c.captive.realm + 1),
             turn: c.captive.turn,
+            // his ransom, and the last turn his realm may pay it in (R-407)
+            price: theRansomOfACaptive(c.skills),
+            lastTurn: theLastTurnARansomMayBePaidIn(c.captive.turn),
           }
         : null,
       race: c.race,

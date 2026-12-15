@@ -135,6 +135,16 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
       return `⛓ With ${fact.heroName} taken captive, ${theUnits(fact.unitCount)} of his host fall back, leaderless, to ${fact.provinceName}.`;
     case "a captive's leaderless host scatters as mercenaries":
       return `⛓ With ${fact.heroName} taken captive and none of his realm's land in reach, ${theUnits(fact.unitCount)} of his host scatter as mercenary bands in ${fact.provinceName}.`;
+    case "a captive's ransom is paid":
+      return `⛓ Ransom: ${fact.realmName} pays ${String(fact.price)}g to ${fact.captorRealmName} for ${fact.heroName}, who is free and stands in ${fact.provinceName}; he gives orders again next turn.`;
+    case "a realm cannot pay a captive's ransom":
+      return `⛓ Ransom: the treasury is short of the ${String(fact.price)}g ransom for ${fact.heroName}; nothing is paid, and he stays a captive.`;
+    case 'a captive is freed when his captor falls':
+      return `⛓ Ransom: with his captor fallen, ${fact.heroName} is free, unransomed, and makes his way home to ${fact.provinceName}.`;
+    case 'a captive whose realm fell is released':
+      return `⛓ Ransom: with his realm fallen, no one will pay for ${fact.heroName}: he is released in ${fact.provinceName}, a wandering hero.`;
+    case 'an unransomed captive is released':
+      return `⛓ Ransom: no ransom came for ${fact.heroName}; he is released in ${fact.provinceName}, a wandering hero anyone may hire.`;
     case "a fallen commander's host fights on under its senior captain":
       return `⚑ ${fact.heroName} has fallen, but the battle for ${fact.provinceName} is not done — the senior captain takes up the banner and the host fights on.`;
     case "a fallen hero's possessions pass on":

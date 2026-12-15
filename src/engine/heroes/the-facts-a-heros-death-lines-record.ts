@@ -169,6 +169,19 @@ export type TheFactOfAHerosDeathsLine =
       unitCount: number;
       provinceName: string;
     }
+  /** Ransom (B-09l item 5): a captive paid for, refused for want of gold, freed when his captor falls, or released. */
+  | {
+      kind: "a captive's ransom is paid";
+      heroName: string;
+      price: number;
+      realmName: string;
+      captorRealmName: string;
+      provinceName: string;
+    }
+  | { kind: "a realm cannot pay a captive's ransom"; heroName: string; price: number }
+  | { kind: 'a captive is freed when his captor falls'; heroName: string; provinceName: string }
+  | { kind: 'a captive whose realm fell is released'; heroName: string; provinceName: string }
+  | { kind: 'an unransomed captive is released'; heroName: string; provinceName: string }
   | { kind: "a fallen commander's host fights on under its senior captain"; heroName: string; provinceName: string }
   | { kind: "a fallen hero's possessions pass on"; heroName: string; itemNames: string[]; recipientName: string }
   | { kind: "a hero takes a fallen foe's possessions"; recipientName: string; heroName: string; itemNames: string[] }
@@ -226,6 +239,11 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   'a hero is taken captive': "its event's",
   "a captive's leaderless host falls back to his realm's province": "its event's",
   "a captive's leaderless host scatters as mercenaries": "its event's",
+  "a captive's ransom is paid": "its event's",
+  "a realm cannot pay a captive's ransom": "its event's",
+  'a captive is freed when his captor falls': "its event's",
+  'a captive whose realm fell is released': "its event's",
+  'an unransomed captive is released': "its event's",
   "a fallen commander's host fights on under its senior captain": "its event's",
   "a fallen hero's possessions pass on": "its event's",
   "a hero takes a fallen foe's possessions": "its event's",
@@ -263,6 +281,11 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   'a hero is taken captive': 'k',
   "a captive's leaderless host falls back to his realm's province": 'k',
   "a captive's leaderless host scatters as mercenaries": 'k',
+  "a captive's ransom is paid": 'k',
+  "a realm cannot pay a captive's ransom": 'k',
+  'a captive is freed when his captor falls': 'k',
+  'a captive whose realm fell is released': 'k',
+  'an unransomed captive is released': 'k',
   "a fallen commander's host fights on under its senior captain": 'k',
   "a fallen hero's possessions pass on": 'k',
   "a hero takes a fallen foe's possessions": 'k',

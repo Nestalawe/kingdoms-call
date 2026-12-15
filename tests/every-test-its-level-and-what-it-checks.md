@@ -609,6 +609,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/trade-pact-a-neutral-hero-buys-the-unclaimed-humanoid-province-he-stands-in.test.ts` (unit): B-09l item 2, R-398: a Neutral hero buys unclaimed humanoid land at 2g a tax point; the guard wanders, his companies become bands; the refusals
 - `tests/unit/trade-pact-a-neutral-hero-buys-another-realms-humanoid-province-none-of-its-companies-hold.test.ts` (unit): B-09l item 3, R-395..R-397: a pact on another realm's land, an ally's too, at 3g a tax point, half to the holder; refused for a home, its companies there, own land
 - `tests/unit/ransom-a-neutral-hero-takes-the-hero-he-strikes-down-captive-instead-of-slaying-him.test.ts` (unit): B-09l item 4, R-400 to R-404: a Neutral hero takes the foe he strikes down captive; never a king; the beaten commander; no orders, no hunt
+- `tests/unit/ransom-a-captives-realm-pays-for-him-else-he-is-freed-when-his-captor-falls-or-released-after-three-turns.test.ts` (unit): B-09l item 5, R-405, R-407, R-408: a ransom paid, refused, freed, released
 - `tests/unit/open-ranks-a-neutral-realms-humanoid-companies-fight-at-one-point-two-whatever-their-race.test.ts` (unit): R-387, R-388: a Neutral realm's humanoid companies fight ×1.2, led or in a garrison, in place of kin; no Druid shortfall; the report's line and the army card
 - `tests/unit/condottieri-a-company-a-neutral-realm-hires-fights-at-one-point-five-for-the-rest-of-the-game.test.ts` (unit): B-09k 6, R-393: a band a Neutral realm hired fights ×1.5 (×1.75 against beasts) in both battles by its mark; the bots' estimate
 - `tests/unit/the-bands-come-to-the-league-a-band-steps-toward-the-nearest-neutral-capital-and-waits-there.test.ts` (unit): B-09k 7: a land band steps along the shortest way over land to the nearest held Neutral capital and waits there; ties, sea, no way
@@ -637,6 +638,7 @@ CI's `db` job, not by `npm test`.
 
 ## Scenario (level 2)
 
+- `tests/scenario/ransom-a-captive-paid-for-goes-home-and-one-left-unpaid-is-released-after-three-turns.test.ts` (scenario): B-09l item 5, R-406, R-407: paid, he goes home; unpaid, no wage, released after three turns
 - `tests/scenario/a-computer-realm-plans-from-a-copy-of-the-world-kept-before-the-turns-start-acts.test.ts` (scenario): B-17bh, R-043: after the turn's start acts (a war without warning, spies and Clairvoyance reset), a bot realm's view is the one of the world as the turn loaded it
 - `tests/scenario/a-discovery-pursued-from-last-turns-two-leads-is-named-when-it-raises-a-heros-maximum-hp.test.ts` (scenario): R-249: Barkskin, pursued from last turn's two leads as the turn begins, is named in the 💪 line of the maximum HP it raises, beside an item's part …
 - `tests/scenario/a-defend-order-is-done-once-it-has-brought-its-general-to-battle.test.ts` (scenario): A Defend order is done once its general has fought: no later ride-out without a fresh order, and the battle season's order doesn't set the watch again; a fresh order for a later season does

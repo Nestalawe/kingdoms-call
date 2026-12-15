@@ -1,6 +1,7 @@
 // Ransom on the orders form (B-09l item 4, R-400): every hero of a Neutral realm has a "Ransom" select, Take captives
 // or Slay as before, which opens on Take captives unless his plan says false (a hero with no setting takes captives). A
-// hero of another creed's realm has none. A hero held captive is offered no order: each phase's list holds none. What
+// hero of another creed's realm has none. A hero held captive is offered no order: each phase's list holds none; his
+// card offers Pay the Ransom instead, naming his price (item 5, R-407). What
 // the turn does with the setting is
 // tests/unit/ransom-a-neutral-hero-takes-the-hero-he-strikes-down-captive-instead-of-slaying-him.test.ts; that the form
 // sends it with the hero's plan is tests/page/the-player-portals-game-lists-save-and-submit-on-the-values-handed-them.test.ts.
@@ -64,7 +65,7 @@ function theFormFor(alignment: string): Document {
       characters: [
         hero('h1', 'Aldric', { isKing: true }),
         hero('h2', 'Brannoc', { encounterPlan: { tactics: ['ME'], takeCaptives: false } }),
-        hero('h3', 'Cadoc', { hp: 1, captive: { realm: 1, realmName: 'Hollowmere', turn: 2 } }),
+        hero('h3', 'Cadoc', { hp: 1, captive: { realm: 1, realmName: 'Hollowmere', turn: 2, price: 5, lastTurn: 5 } }),
       ],
       kingdom: { gold: 100, alignment },
       worldMeta: { provinces: [{ id: 11, name: 'Ashford' }] },
@@ -108,5 +109,15 @@ test('a hero held captive is offered no order; a free hero is', () => {
   const doc = theFormFor('Good');
   expect(theOrdersOffered(doc, 'h2').length).toBeGreaterThan(0);
   expect(theOrdersOffered(doc, 'h3')).toEqual([]);
+  expect(errs, 'no page error').toEqual([]);
+});
+
+test('a hero held captive has a Pay the Ransom tick box, naming his price; a free hero has none (B-09l item 5)', () => {
+  const doc = theFormFor('Good');
+  const box = doc.querySelector<HTMLInputElement>('input[id="ransom-pay-h3"]');
+  expect(box?.type).toBe('checkbox');
+  expect(box?.checked).toBe(false);
+  expect(box?.parentElement?.textContent).toContain('5g to Hollowmere');
+  expect(doc.querySelector('input[id="ransom-pay-h2"]')).toBeNull();
   expect(errs, 'no page error').toEqual([]);
 });

@@ -107,12 +107,14 @@ export interface AHeroAsTheOrderFormReadsHim extends AHeroAsTheFormsForecastsRea
   /** Held captive (B-09l, Ransom), as the report gives it (none: free): the form offers him no order. */
   readonly captive?: ACaptivityAsTheReportGivesIt | null | undefined;
 }
-/** A hero's captivity as the report gives it (B-09l, Ransom): the realm holding him, by its seat and name, and the turn
- *  he was taken. */
+/** A hero's captivity as the report gives it (B-09l, Ransom): the realm holding him, by its seat and name, the turn he
+ *  was taken, his ransom and the last turn his realm may pay it in (a report from before item 5 has neither). */
 export interface ACaptivityAsTheReportGivesIt {
   readonly realm: number;
   readonly realmName: string;
   readonly turn: number;
+  readonly price?: number | undefined;
+  readonly lastTurn?: number | undefined;
 }
 /** A hero as the order list reads him: the order form's hero, his id unread (a pre-order card's may be none). */
 type AHeroAsTheOrderListReadsHim = Omit<AHeroAsTheOrderFormReadsHim, 'id'>;
