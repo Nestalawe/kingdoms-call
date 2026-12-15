@@ -2394,7 +2394,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
           }),
       ]),
     ).toBe(
-      '[null,[{"action":"recruit","target":"Strange Garrison|1,to:garrison","extra":"","desc":"Garrison undefined (1)"},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire "},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
+      '[null,[{"action":"recruit","target":"Strange Garrison|2,to:garrison","extra":"","desc":"Garrison undefined (2)"},{"budget":36,"upkeep":4,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Garrison":1}}}],{"id":1,"location":0},{"action":"recruit","target":"Shieldwall Levies|,Archers","extra":"","desc":"Recruit 2 units"},{"action":"recruit","target":"Shieldwall Levies|2,to:4","extra":"","desc":"Recruit 2 units"},[["Galleon Fleet|1","Strange Levies|3","Shieldwall Levies|3"],{"budget":25,"upkeep":15,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Strange Levies":1,"Shieldwall Levies":1}}}],[["Galleon Fleet|1","Shieldwall Levies|1"],{"budget":35,"upkeep":5,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1,"Shieldwall Levies":1}},"diag":{"calls":1,"tokens":1}}],[["Eagle Riders|1","Shieldwall Levies|1"],{"budget":34,"upkeep":6,"upkeepCap":40,"recruitedByProv":{"0":{"Eagle Riders":1,"Shieldwall Levies":1}}}],[[],{"budget":0,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}}],[[],{"budget":40,"upkeep":0,"upkeepCap":0,"recruitedByProv":{"0":{}}}],[["Galleon Fleet|1"],{"budget":37,"upkeep":3,"upkeepCap":40,"recruitedByProv":{"0":{"Galleon Fleet":1}}}],[],[{"action":"hire","target":"2","extra":"","desc":"Hire "},{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{},"hired":{}}],[],["Mountain Guns","Strange Levies"],["Shieldwall Levies"],["Shieldwall Levies"],null,{"action":"practice","target":"druid","extra":"","desc":"Practice Druid (lead the host cleanly)"}]',
     );
   });
   // A bot's recruit costs it the price the Recruit Armies order charges (its realm's discoveries, and a Druid 6
@@ -5066,7 +5066,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
     Array.from({ length: n }, () => ({ type: 'Militia', quality: 'Average', race: 'Human' }));
 
   /** The economy on one hero of the bot realm 0 and his plan, each province named holding a garrison of four (its
-   *  surplus three at the capital, four beyond). */
+   *  surplus two at the capital, three beyond). */
   const theEconomysPlan = (plan: readonly unknown[], more: Record<string, unknown> = {}, lands = [0]) => {
     const G = aWorld({
       characters: [hero(more)],
@@ -5084,7 +5084,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
   ] as const)(
     "the economy's spare phase: %s leaves a hero the first phase to take up a garrison's surplus",
     ([, o]) => {
-      expect(theEconomysPlan([o, o, null, null, null])[0], 'the first phase').toBe('pickup_army|g:0,g:1,g:2');
+      expect(theEconomysPlan([o, o, null, null, null])[0], 'the first phase').toBe('pickup_army|g:0,g:1');
     },
   );
   test("the economy's spare phase: a Rest and a teaching Practice are not spare", () => {
@@ -5092,11 +5092,11 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
     const teach = order(THE_HERO_ORDERS.practice.key, 'melee', 'Practice Melee (teach Oswin)');
     expect(theEconomysPlan([rest, null, null, null, null]).slice(0, 2), 'a Rest').toEqual([
       'rest|',
-      'pickup_army|g:0,g:1,g:2',
+      'pickup_army|g:0,g:1',
     ]);
     expect(theEconomysPlan([teach, null, null, null, null]).slice(0, 2), 'a teaching Practice').toEqual([
       'practice|melee',
-      'pickup_army|g:0,g:1,g:2',
+      'pickup_army|g:0,g:1',
     ]);
   });
   test("the economy's spare phase: a march carries the hero to the garrison, a Pick Up Army already written ends it", () => {
@@ -5104,7 +5104,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
     const hold = order(THE_HERO_ORDERS.defend.key);
     expect(theEconomysPlan([march, hold, null, null, null], {}, [1]).slice(0, 2), 'a march east').toEqual([
       'move|dir:E',
-      'pickup_army|g:0,g:1,g:2,g:3',
+      'pickup_army|g:0,g:1,g:2',
     ]);
     const pickup = order(THE_HERO_ORDERS.pickup_army.key, 'g:0');
     expect(theEconomysPlan([pickup, hold, null, null, null]).slice(0, 2), 'a Pick Up Army first').toEqual([

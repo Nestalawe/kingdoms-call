@@ -299,14 +299,19 @@ export function runBotMovement(
     const all = input.heroes().filter((c): c is Character => c.alive && c.player === pi && !c._isHeir);
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
-    botPlanAssaults(input, chars, assigned); // concentrated assaults (gang up on strong provinces)
+    const homeThreat = botHomeThreat(input);
+    // concentrated assaults (gang up on strong provinces); not the king's host while the capital is threatened (B-50a)
+    botPlanAssaults(
+      input,
+      chars.filter((c) => !(c.isKing && homeThreat)),
+      assigned,
+    );
     // 2026-09-28: the ADMIRAL and the FLYING GENERAL plan first, so their hulls / flyers are bought before the
     // land general's muster spends the year's gold (the study found them at port with no money 2 years in 3).
     const _rolePri = (c: Character) => (c._botRole === 'admiral' || c._botRole === 'skygeneral' ? 0 : 1);
     const leaders = all.filter((c) => roles.leaders.includes(c.id)).sort((a, b) => _rolePri(a) - _rolePri(b));
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
     const homeId = botHomeId(input);
-    const homeThreat = botHomeThreat(input);
     const heroClaimed = new Set<number>(); // one seeker per wandering hero
     // ── COMPANIONS: every general leading a host gets an unarmed hero at his side —
     // ideally a mage, who casts offensive / supporting / defensive spells for him in the early phases
@@ -536,11 +541,20 @@ export function runBotMovement(
           }
         }
       }
-      // ── MUSTER before marching: a leader raises field troops where it stands; anyone leaves a
-      // single-unit garrison behind (only when the march still keeps enough hops). ──
+      // ── MUSTER before marching: anyone leaves the province its garrison (only when the march still keeps enough
+      // hops), before the gold goes on the field (B-50a); then a leader raises field troops where it stands. ──
       let recruitTypes: string[] = [];
       // its own land from its view where the turn kept the world (B-17bo), here and in the steps below
       if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P)) {
+        if (
+          THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
+            theSplits.theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded &&
+          Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(input, c)) >=
+            theSplits.theLeastReachFromWhichAGarrisonOrderIsAdded
+        ) {
+          const go = botGarrisonOrder(input, P, L);
+          if (go) pre.push(go);
+        }
         if (isLeader) {
           const toks = botFieldRecruitTokens(input, c, P, L);
           const ro = botRecruitOrder(toks, null);
@@ -559,15 +573,6 @@ export function runBotMovement(
         unitName: '',
       }));
       const reach = Math.min(theColumns.theMostHopsAnyHeroIsPlannedToMarchInASeason, botLandReach(input, c, recruits));
-      if (
-        whetherTheProvinceIsItsOwnAsItsViewShows(input, P) &&
-        THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - 1 >=
-          theSplits.theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded &&
-        reach >= theSplits.theLeastReachFromWhichAGarrisonOrderIsAdded
-      ) {
-        const go = botGarrisonOrder(input, P, L);
-        if (go) pre.push(go);
-      }
       const maxHops = Math.max(0, Math.min(reach, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length));
       // 2026-09-28: the hops a SEA-GOING column may sail — its ships set the pace, not the foot they carry.
       const seaHops =
@@ -1088,12 +1093,17 @@ export function runBotMovement(
           return;
         } // hold, drill, watch
       }
-      // HOME THREAT: the PRIMARY host answers a human host massing within 2 hops of the capital —
-      // marches on it if it can win, otherwise falls back to stand on the capital. Only when the
-      // capital would actually fall as it stands.
-      if (c.id === roles.primaryId && homeThreat && homeId != null && !(best?.dirIdx === threatDir && maxThreat > 0)) {
+      // HOME THREAT: the king's host and the PRIMARY host answer a human host massing within 2 hops of the capital —
+      // march on it if they can win, otherwise fall back to stand on the capital. The king for any such host
+      // (B-50a), another primary host only when the capital would actually fall as it stands.
+      if (
+        (c.isKing || c.id === roles.primaryId) &&
+        homeThreat &&
+        homeId != null &&
+        !(best?.dirIdx === threatDir && maxThreat > 0)
+      ) {
         const H = theProvincesItsViewLists(input)[homeId];
-        if (homeThreat.force > botEnemyDefence(input, H, pi, pi) - (c.location === homeId ? myStr : 0)) {
+        if (c.isKing || homeThreat.force > botEnemyDefence(input, H, pi, pi) - (c.location === homeId ? myStr : 0)) {
           const margin = c.isKing ? T.kingAttackMargin : T.heroAttackMargin;
           if (myStr >= homeThreat.force * margin) {
             // Path to a province adjacent to the threat, then strike.

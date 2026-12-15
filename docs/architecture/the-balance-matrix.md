@@ -225,7 +225,7 @@ each realm's orders, drops, idle phases, unused casts and gold), then four table
 alignment's realms; the results, below; the other figures by alignment; by race), each column with its games. Their change against the
 base is judged where any slice's is, in "The slices that moved". Its limits:
 - a slice never reaches the overall answer, and none of these is a headline figure;
-- hundreds of slices are judged at the usual bar, so a few look like a change by chance;
+- hundreds of slices are judged at the usual bar, so a few move by chance;
 - a figure with under 20 cases in either run is "too few to tell";
 - each alignment's figures rest on its own games, about 30 of the 48 bot games.
 

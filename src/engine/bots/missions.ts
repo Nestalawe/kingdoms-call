@@ -2715,10 +2715,10 @@ export function botSetVictorsChoices(input: TheInputAComputerRealmPlansFrom) {
   });
 }
 // ══ GARRISON SWEEP (Sept 2026, review II A2 — corrected: the engine's Pick Up Army order does it) ════
-// Garrisons fill past the two-per-province rule from engine deliveries the recruit cap never sees (Call to
+// Garrisons fill past what the province is meant to hold (botGarrisonTarget) from engine deliveries the recruit cap never sees (Call to
 // Arms, Elven Homeward Flight, a dispersed column). A character standing in such a province takes the
 // surplus into his column with `pickup_army` target "g:<i>,g:<j>" — the best units for HIM (strength ×
-// kinship/grudge), leaving the two weakest behind as the tripwire. One sweep per province per turn.
+// kinship/grudge), leaving the weakest behind as the garrison. One sweep per province per turn.
 export function botPickupOrder(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -2729,7 +2729,7 @@ export function botPickupOrder(
   // its own land from its view (B-17bs); its land, garrison and name as its view gives them (B-17cj)
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov) || theLandOf(input, prov) === 'sea') return null;
   const garr = botTheGarrisonAsItsViewListsIt(input, prov);
-  const keep = Math.min(2, botGarrisonTarget(input, prov));
+  const keep = botGarrisonTarget(input, prov);
   if (garr.length <= keep) return null; // 2026-09-26 (Toby): only the garrison the province is meant to hold stays behind (was always 2) — a fallen commander's host garrisoned here is taken up whole
   const cache = botTurnCache(input);
   const swept = cache.swept ?? new Set();
@@ -2786,7 +2786,7 @@ export function botOrphanHostOrders(
     // its own land from its view (B-17bs); its land and garrison as its view gives them (B-17cj)
     if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, X) || theLandOf(input, X) === 'sea' || orphan.has(X.id))
       continue;
-    const n = botTheGarrisonAsItsViewListsIt(input, X).length - Math.min(2, botGarrisonTarget(input, X));
+    const n = botTheGarrisonAsItsViewListsIt(input, X).length - botGarrisonTarget(input, X);
     if (n < theOrphanedHost.theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost) continue;
     const d = X.id === P.id ? 0 : botPathLen(input, pi, P, X.id, true);
     if (d == null || d > theOrphanedHost.theMostStepsAHeroWalksToTakeUpALeaderlessHost) continue;

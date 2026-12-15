@@ -903,10 +903,10 @@ const TheWeightsOfStrategyRecruitingSchema = z.object({
   theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: z.number(),
   /** The home province is garrisoned with this many units in peace, when a war could come before next turn. */
   theUnitsTheHomeProvinceGarrisonsInPeace: z.number(),
-  /** A province, other than the home province, with at least this tax is garrisoned while an enemy host is near. */
-  theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear: z.number(),
-  /** A rich province is garrisoned with this many units while an enemy host is near. */
-  theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear: z.number(),
+  /** A province the realm has consecrated, other than the home province, is garrisoned with this many units. */
+  theUnitsHolyGroundGarrisons: z.number(),
+  /** Each other land province the realm holds is garrisoned with this many units. */
+  theUnitsEachOtherLandProvinceGarrisons: z.number(),
   /** No more than this many garrison units are recruited in a province in one season. */
   theMostGarrisonUnitsRecruitedInAProvinceInOneSeason: z.number(),
   /** A realm with this much room under its wage ceiling or more buys the most units of one kind in a province. */

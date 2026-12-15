@@ -27,6 +27,7 @@ import {
 import { aRealmsDiscoveriesLetABeastFollowWithoutItsDruid } from '../rules/the-registry-of-discovery-effects.ts';
 import { druIdPenaltyMult } from '../world/tables.ts';
 import { hexDistP } from '../world/map-helpers.ts';
+import { isConsecrated } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } from '../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
 import { effSkillOf } from '../heroes/skills-and-hp.ts';
 import { skillLevel } from '../titles/perks.ts';
@@ -634,8 +635,8 @@ function botRecruitPriceAndWage(
   };
 }
 // GARRISONS: a cheap garrison per province — enough to make an enemy stop and fight, never meant to
-// hold. Only once a player is actually on our doorstep (in or beside our land) do valuable
-// provinces get more and the capital more still.
+// hold; the capital and holy ground get more, and the capital more still once a player is on our
+// doorstep (in or beside our land).
 export function botUnderAttack(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   // an enemy host counts only once the realm can see it (in our own land, or in ground we have eyes
@@ -666,23 +667,20 @@ export function botGarrisonTarget(
   if (!whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)) return 0;
   const now = theProvinceAsTheRealmSeesItNow(input, input.seat, prov);
   if (now.terrain === 'sea') return 0;
-  // Sept 2026 (Toby): garrisons only in Prosperous/Rich land (the capital always), never
-  // more than a few per province. Defence proper is the DEFENDER heroes (botRoles / botDefenderOrders).
-  // 2026-09-26 (Toby): FEWER GARRISONS, BIGGER FIELD HOST. Only the capital is garrisoned in peace (a minimal garrison);
-  // once an enemy host is on the doorstep the capital takes more and a Rich province one. Everything
-  // else is held by the defenders and the field army — every levy not sunk into a garrison marches with the general.
+  // B-50a (a maintainer's answer of 16 December 2026): GARRISON WHAT IT HOLDS. Every land province is held, the capital
+  // and holy ground by more, so a rival has to fight for land instead of walking into it (the garrisons were the
+  // capital's alone in peace until then, and the land taken was lost unguarded). Defence proper is the DEFENDER
+  // heroes (botRoles / botDefenderOrders).
   const home = prov.id === botHomeId(input);
-  const attacked = botUnderAttack(input);
   if (home)
-    return attacked
+    return botUnderAttack(input)
       ? theRecruiting.theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear
       : botSafeWindow({ safeStart: input.theSafeStart, turn: input.turn })
         ? 0
         : theRecruiting.theUnitsTheHomeProvinceGarrisonsInPeace; // Safe Start: no peace garrison while no war can come before next turn
-  return attacked &&
-    (now.tax || 0) >= theRecruiting.theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear
-    ? theRecruiting.theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear
-    : 0;
+  return isConsecrated(input.realm(), prov.id)
+    ? theRecruiting.theUnitsHolyGroundGarrisons
+    : theRecruiting.theUnitsEachOtherLandProvinceGarrisons;
 }
 /** Whether a living company is raised in a province, as the computer realm's view shows it: never on blighted land
  *  (B-09h, R-338), as the Recruit Armies order refuses it. */

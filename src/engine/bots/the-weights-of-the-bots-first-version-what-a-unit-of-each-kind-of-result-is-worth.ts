@@ -511,10 +511,11 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   },
   /** How many units a province's garrison and a field levy hold, how many hulls a realm builds and how many heroes a court wants (botGarrisonTarget, botGarrisonOrder, botFieldRecruitTokens, botHeroCap, botIsFighter, botHireBias, bots/strategy.ts). */
   strategyRecruiting: {
-    theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 2,
-    theUnitsTheHomeProvinceGarrisonsInPeace: 1,
-    theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear: 7,
-    theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear: 1,
+    // the four garrisons: B-50a (a maintainer's answer of 16 December 2026)
+    theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 3,
+    theUnitsTheHomeProvinceGarrisonsInPeace: 2,
+    theUnitsHolyGroundGarrisons: 2,
+    theUnitsEachOtherLandProvinceGarrisons: 1,
     theMostGarrisonUnitsRecruitedInAProvinceInOneSeason: 2,
     theWageCeilingRoomFromWhichAProvinceBuysTheMostOfAKind: 12,
     theMostUnitsOfAKindAProvinceBuysInOneSeason: 3,
@@ -596,7 +597,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theNumberOfPartsAHostIsDividedIntoWhenItSplits: 2,
     theLeastUnitsAHostGivesAwayWhenItSplits: 3,
     theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: 2,
-    theLeastReachFromWhichAGarrisonOrderIsAdded: 2,
+    theLeastReachFromWhichAGarrisonOrderIsAdded: 1, // B-50a: a host that marches one province a turn garrisons too
     theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn: 4,
     theMostHopsAGeneralSearchesForAProvinceToRaiseAHostIn: 6,
     theWorthLostForEachHopToAProvinceToMusterIn: 2,

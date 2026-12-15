@@ -627,10 +627,10 @@ test("strategyRoles' weights are the numbers bots/strategy.ts wrote inline befor
 
 test("strategyRecruiting's weights are the numbers bots/strategy.ts wrote inline before B-17x, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRecruiting).toEqual({
-    theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 2,
-    theUnitsTheHomeProvinceGarrisonsInPeace: 1,
-    theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear: 7,
-    theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear: 1,
+    theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 3,
+    theUnitsTheHomeProvinceGarrisonsInPeace: 2,
+    theUnitsHolyGroundGarrisons: 2,
+    theUnitsEachOtherLandProvinceGarrisons: 1,
     theMostGarrisonUnitsRecruitedInAProvinceInOneSeason: 2,
     theWageCeilingRoomFromWhichAProvinceBuysTheMostOfAKind: 12,
     theMostUnitsOfAKindAProvinceBuysInOneSeason: 3,
@@ -726,7 +726,7 @@ test("movementSplitsAndMusters's weights are the numbers bots/movement.ts wrote 
     theNumberOfPartsAHostIsDividedIntoWhenItSplits: 2,
     theLeastUnitsAHostGivesAwayWhenItSplits: 3,
     theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: 2,
-    theLeastReachFromWhichAGarrisonOrderIsAdded: 2,
+    theLeastReachFromWhichAGarrisonOrderIsAdded: 1,
     theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn: 4,
     theMostHopsAGeneralSearchesForAProvinceToRaiseAHostIn: 6,
     theWorthLostForEachHopToAProvinceToMusterIn: 2,

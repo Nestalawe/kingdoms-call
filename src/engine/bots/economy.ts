@@ -238,13 +238,13 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         .heroes()
         .find((l) => l.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location);
       const dest = ld && ld.id !== c.id ? ld.id : null;
+      // the garrison each province is meant to hold (botGarrisonTarget) comes before the field army's recruits
+      // (B-50a): cheap tripwires, never a substitute for it.
+      const go = botGarrisonOrder(input, prov, L);
+      if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
       const toks = botFieldRecruitTokens(input, c, prov, L);
       const ro = botRecruitOrder(toks, dest);
       if (ro && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = ro;
-      // keep a single-unit garrison in every province (2/3 for valuable land / the capital once a
-      // player is on our doorstep) — cheap tripwires, never a substitute for the field army.
-      const go = botGarrisonOrder(input, prov, L);
-      if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
       {
         const prev = input.door.theOrdersOf(c.id) ?? [];
         const tp = THE_PHASES_OF_A_SEASON.filter((p) => botIsTeach(prev[p])); // 2026-09-28: teaching phases stay where the slayer school put them
