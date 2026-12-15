@@ -104,9 +104,6 @@ c; d to f; g and h; i to l; m to r.
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-50a | A1: a computer realm garrisons what it holds, more in the capital and on holy ground; its king comes home when an enemy host is near | Players: land taken from a computer realm has to be fought for | Phase 1 | Medium | – | 🟦 | | Land lost unguarded was the commonest fault |
-| B-50b | A2: it declares war only with the gold, a host in reach, and no other war it can fight | Players: fewer wars in name only | Phase 1 | Medium | – | 🟦 | | With B-50a |
-| B-50c | A3: it keeps its wages under its taxes: fewer idle heroes, never an empty treasury by choice | Players: its hosts no longer melt away unpaid | Phase 1 | Medium | – | 🟦 | | Pays for B-50a's garrisons |
 | B-50d | N1: a Neutral realm's heroes with no host buy the cheapest land in reach first. After B-50c | Players: Neutral realms grow by gold | Phase 1 | Medium | – | ⬜ | | Neutral's own, the best tested by play |
 | B-50e | N2: it hires the bands just freed at its capital before its home recruits | Players: the mercenaries' ability shows | Phase 1 | Small | – | ⬜ | | With B-50d |
 | B-50f | N3: it covers the land it buys with a host, and makes no pact it can't guard | Players: bought land isn't free to take | Phase 1 | Medium | – | ⬜ | | With B-50d |

@@ -114,3 +114,6 @@ B-17's rows from B-17au on; its first rows are in
 - B-09j: #1075 Batch 2026-12-14: B-09j, Pagan: ritual sites, Favour and the five rites
 - B-09k: #1077 Batch 2026-12-14: B-09k, Neutral: Condottieri, Open ranks, the mercenaries, Markets, Embargo and the Sage skill
 - B-09l: #1078 Batch 2026-12-15: B-09l, Neutral part 2: the Trade Pacts, Guilds and Ransom
+- B-50a: #1085 Batch 2026-12-16: computer realms garrison their land, declare war only with the means, and keep their wages under their taxes
+- B-50b: #1085 Batch 2026-12-16: computer realms garrison their land, declare war only with the means, and keep their wages under their taxes
+- B-50c: #1085 Batch 2026-12-16: computer realms garrison their land, declare war only with the means, and keep their wages under their taxes
