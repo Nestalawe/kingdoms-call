@@ -22,6 +22,7 @@ import {
   doesAHerosPlanTakeCaptives,
   isAHeroHeldCaptive,
   mayAHeroTakeHisFoeCaptive,
+  THE_HIT_POINTS_A_CAPTIVE_KEEPS,
   theProvinceOfARealmNearestOverLand,
 } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { doesARealmsAlignmentTakeTheFoeItsHeroStrikesDownCaptive } from '../rules/the-registry-of-alignment-abilities.ts';
@@ -89,7 +90,7 @@ export function takeAHeroCaptive(
   const captorsRealm = realCaptor.player;
   // (sure: the checks found both serving a realm; for none, a TypeError)
   if (captorsRealm == null) throw new TypeError('a captor serves no realm');
-  foe.hp = 1;
+  foe.hp = THE_HIT_POINTS_A_CAPTIVE_KEEPS;
   foe.alive = true;
   foe.killedThisTurn = false;
   foe.captive = { realm: captorsRealm, captor: realCaptor.id, turn: G.turn };

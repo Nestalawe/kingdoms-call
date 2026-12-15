@@ -2,7 +2,7 @@
 // player portal's alignment rules). Each place where the player portal or the turn's lines write an alignment's rule
 // in prose no longer holds the creed's name or the number as written text: it reads the alignment's row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts) or a phrase built from it. The places:
-// Bless Province's hint, consecrated ground in the Consecrate order's hint, the map's tooltip and a consecration's
+// Bless Province's hint, the Trade Pact hint's holder's share (B-09l review), consecrated ground in the Consecrate order's hint, the map's tooltip and a consecration's
 // line, the Diplomacy card's war without warning (its broken alliance's war went in B-09f), the join form's kings' first skills and its one
 // Divine and one Undead realm a game, the battle lines' Undead king and savage fury, and the realm works' Divine crowns.
 // A number the words write as a word ("twice"), an article ("an Evil") and a skill's name
@@ -35,6 +35,13 @@ const THE_PLACES: readonly (readonly [place: string, file: string, theTextGone: 
     // the Divine blessing went in B-09d: the hint states no creed's yield, and reads no row for one
     ['+80% for Divine realms', 'the Divine KING casts it', 'the-divine-blessing'],
     [],
+  ],
+  [
+    // the holder's share of a Trade Pact's price (B-09l review): read from its row
+    'the Trade Pact hint',
+    'src/ui/player/order-targets.ts',
+    ['that realm gets half'],
+    ['theShareTheHolderGets'],
   ],
   [
     'the Consecrate hint',

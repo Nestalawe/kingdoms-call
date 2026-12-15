@@ -28,6 +28,9 @@ export function wasACaptiveLeftUnpaidTooLong(theTurnHeWasTaken: number, turn: nu
   return turn >= theLastTurnARansomMayBePaidIn(theTurnHeWasTaken);
 }
 
+/** The hit points a captive keeps (the row's). */
+export const THE_HIT_POINTS_A_CAPTIVE_KEEPS = THE_RANSOMS_NUMBERS.theHitPointsACaptiveKeeps.value;
+
 /** Whether a computer realm pays a ransom: its treasury keeps its last wage bill after the price. */
 export function doesAComputerRealmPayARansom(gold: number, price: number, theLastWageBill: number): boolean {
   return gold - price >= theLastWageBill;
@@ -74,10 +77,13 @@ export function mayAHeroTakeHisFoeCaptive(captor: AHeroAsACaptureReadsHim, foe: 
   );
 }
 
-/** Whether a commander beaten in a battle lost enough of his companies to be taken (R-402): half or more of those he
- *  led into it (none led, none lost: not taken). */
+/** Whether a commander beaten in a battle lost enough of his companies to be taken (R-402): the row's share (half) or
+ *  more of those he led into it (none led, none lost: not taken). */
 export function didABeatenCommanderLoseEnoughToBeTaken(theCompaniesHeLedIn: number, theCompaniesHeLost: number) {
-  return theCompaniesHeLedIn > 0 && theCompaniesHeLost * 2 >= theCompaniesHeLedIn;
+  return (
+    theCompaniesHeLedIn > 0 &&
+    theCompaniesHeLost >= theCompaniesHeLedIn * THE_RANSOMS_NUMBERS.theShareOfHisCompaniesABeatenCommanderLoses.value
+  );
 }
 
 /** The province of a realm nearest a province, over land (a breadth-first walk through land provinces, any realm's;

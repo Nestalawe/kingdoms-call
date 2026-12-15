@@ -1468,6 +1468,8 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection: 'that realm gets {N} the price',
+        inTheRulebooksOrdersTable: 'that realm gets {N}',
+        inTheIntrosTable: '({N} to that realm)',
         inTheReportsSummary: 'that realm gets {N} the price',
         inTheJoinForm: 'its holder gets {N}',
       },
@@ -1501,6 +1503,20 @@ export const ALIGNMENT_ABILITIES = {
         inItsCreedsSection: 'in the {N} turns after his capture',
         inTheReportsSummary: 'in the {N} turns after',
         inTheJoinForm: 'in the {N} turns after',
+      },
+      // the share of the companies he led into a battle a beaten commander must lose to be taken (R-402: half or more)
+      theShareOfHisCompaniesABeatenCommanderLoses: {
+        value: 0.5,
+        writtenAs: 'as a fraction',
+        inItsCreedsSection: 'lost {N} or more of the companies he led into it',
+        inTheReportsSummary: 'lost {N} or more of the companies he led into it',
+      },
+      // the hit points a captive keeps
+      theHitPointsACaptiveKeeps: {
+        value: 1,
+        writtenAs: 'as it is',
+        inItsCreedsSection: 'The captive keeps {N} HP',
+        inTheReportsSummary: 'The captive keeps {N} HP',
       },
     },
   },

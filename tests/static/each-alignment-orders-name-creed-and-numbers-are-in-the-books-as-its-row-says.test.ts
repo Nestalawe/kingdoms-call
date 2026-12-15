@@ -18,7 +18,8 @@
 // creed, where its row says the place states it. Since P1-19av2 the alignments' ladder (THE_LADDER_OF_THE_ALIGNMENTS,
 // a table beside the rows) is held so too: its rungs are the seven alignments in the order both books list them, and
 // its numbers (the wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and
-// on hiring, and its entry on the Cowardly, in the words the table gives.
+// on hiring, and its entry on the Cowardly, in the words the table gives. Since the review of B-09l an order's numbers
+// are held in its row of the rulebook's orders table too, where its row says the table states them.
 // Level 0 (static): the content's rows imported (plain data), both books read as written in src/, the page's texts and
 // the GM's labels read by their syntax trees (tests/lib/source.ts); nothing runs.
 import fs from 'node:fs';
@@ -146,6 +147,12 @@ function whatARowBreaks(row: AnAlignmentAbilityGivenAsAnOrder, b: TheBooks): str
   else {
     if (!asAReaderSeesIt(cells[0] ?? '').endsWith(` ${row.alignment}`)) broken.push("the orders table's creed");
     if ((cells[1] ?? '').includes(KING) !== theKingAlone(row)) broken.push("the orders table's king mark");
+    // each number its row says the orders table states (B-09l review: the table's copy held too)
+    for (const [what, n] of Object.entries(row.theNumbers)) {
+      if (n.inTheRulebooksOrdersTable === undefined) continue;
+      const words = n.inTheRulebooksOrdersTable.replace('{N}', written(n));
+      if (!asAReaderSeesIt(cells.join(' ')).includes(words)) broken.push(`the orders table's ${what}: "${words}"`);
+    }
   }
   // the rulebook's creed section
   const entries = theEntriesOfItsCreedsSection(b, row.alignment).filter((e) => e.startsWith(row.name));
@@ -635,7 +642,12 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'the-league-hires-best': { theShareOfThePrice: 0.5, theTiersHigher: 1 },
     'deserters-turn-mercenary': {},
-    ransom: { theGoldForEachSkillLevel: 1, theTurnsToPay: 3 },
+    ransom: {
+      theGoldForEachSkillLevel: 1,
+      theTurnsToPay: 3,
+      theShareOfHisCompaniesABeatenCommanderLoses: 0.5,
+      theHitPointsACaptiveKeeps: 1,
+    },
     'the-bands-come-to-the-league': {},
     condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
     'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },

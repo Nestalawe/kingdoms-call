@@ -237,6 +237,10 @@ interface ASavedOrder {
 }
 /** Whether the saved choice `saved` is the option's value `value`, as `saved == value` compares them (a saved id as words
  *  against a province's or a hero's number). */
+/** A share of a price in the books' words: a half as "half", any other as a percentage (a row's 'as a fraction'). */
+function aShareInWords(theShare: number): string {
+  return theShare === 0.5 ? 'half' : `${String(Math.round(theShare * 100))}%`;
+}
 function isTheSavedChoice(saved: unknown, value: unknown): boolean {
   return saved == value;
 }
@@ -1128,7 +1132,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
                       : `${theName} becomes yours for ${String(theAnswer.thePrice)}g, with no battle${theAnswer.theHoldersShare > 0 ? ` (its holder gets ${String(theAnswer.theHoldersShare)}g), unless that realm's companies stand there` : ''}.`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="The province ${c.name} stands in" readonly>
         <div style="font-size:.68rem;color:var(--forest);margin-top:2px">${theForecast}</div>
-        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax, or ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfHeldLand.value)}g if another realm holds it (that realm gets half, and none of its companies may stand there; never a realm's home province; an ally's too, and no war starts). No battle: a chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;
+        <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax, or ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfHeldLand.value)}g if another realm holds it (that realm gets ${aShareInWords(theOrder.theNumbers.theShareTheHolderGets.value)}, and none of its companies may stand there; never a realm's home province; an ally's too, and no war starts). No battle: a chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;
     }
 
     // ── DRUIDIC: GROW THE WILD (B-09i; R-363, R-364) ── the player picks forest or jungle (the target); the forecast is
