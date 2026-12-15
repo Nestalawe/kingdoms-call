@@ -1119,11 +1119,13 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
               ? `⚠ The people of ${theName} are not Human, Elven, Dwarven or Orcish.`
               : theAnswer.refused === 'it is a home province'
                 ? `⚠ ${theName} is a realm's home province.`
-                : theAnswer.refused === 'its holder’s companies stand there'
-                  ? `⚠ The companies of the realm that holds ${theName} stand there.`
-                  : theAnswer.refused === 'the treasury cannot pay'
-                    ? `⚠ The treasury cannot pay ${String(theAnswer.thePrice)}g.`
-                    : `${theName} becomes yours for ${String(theAnswer.thePrice)}g, with no battle${theAnswer.theHoldersShare > 0 ? ` (its holder gets ${String(theAnswer.theHoldersShare)}g), unless that realm's companies stand there` : ''}.`;
+                : theAnswer.refused === 'a battle there is unresolved'
+                  ? `⚠ A battle in ${theName} is not yet decided.`
+                  : theAnswer.refused === 'its holder’s companies stand there'
+                    ? `⚠ The companies of the realm that holds ${theName} stand there.`
+                    : theAnswer.refused === 'the treasury cannot pay'
+                      ? `⚠ The treasury cannot pay ${String(theAnswer.thePrice)}g.`
+                      : `${theName} becomes yours for ${String(theAnswer.thePrice)}g, with no battle${theAnswer.theHoldersShare > 0 ? ` (its holder gets ${String(theAnswer.theHoldersShare)}g), unless that realm's companies stand there` : ''}.`;
       return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="The province ${c.name} stands in" readonly>
         <div style="font-size:.68rem;color:var(--forest);margin-top:2px">${theForecast}</div>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">⚖ ${c.name} buys the province he stands in, if its people are Human, Elven, Dwarven or Orcish, for ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfUnclaimedLand.value)}g for each point of its tax, or ${String(theOrder.theNumbers.thePriceOfAPointOfTaxOfHeldLand.value)}g if another realm holds it (that realm gets half, and none of its companies may stand there; never a realm's home province; an ally's too, and no war starts). No battle: a chieftain wanders there, and his companies become mercenary bands there. Any hero of yours, the king too.</div>`;

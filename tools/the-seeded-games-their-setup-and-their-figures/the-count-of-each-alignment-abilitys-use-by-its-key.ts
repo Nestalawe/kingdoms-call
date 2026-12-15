@@ -1040,6 +1040,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a trade pact buys only humanoid land',
       'a trade pact buys no realm’s home province',
       'a trade pact buys no land its holder’s companies stand in',
+      'a trade pact buys no land where a battle is unresolved',
       'the treasury cannot pay for a trade pact',
     ],
   },

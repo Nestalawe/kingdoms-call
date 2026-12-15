@@ -764,7 +764,8 @@ function theGrowingABotsHeroGives(
 
 /** TRADE PACT (B-09l items 2-3, R-395..R-398): the order a bot's hero gives, or none: he buys the province he stands in
  *  when his realm's view shows the turn's checks pass there (not his realm's, its people humanoid, no realm's home
- *  province, no garrison of its holder in sight and no hero of its holder there, the treasury beyond the wages), and
+ *  province, no garrison of its holder in sight and no host of a hero of its holder there, as its view shows them: a
+ *  lone hero of the holder stops nothing; the treasury beyond the wages), and
  *  no other hero of the realm buys it this turn. A bot's own simple judgement (R-329's spirit): land for gold, with no
  *  battle, is always worth it when the wages are met; but it buys no ally's land, to keep the alliance sweet. */
 function theTradePactABotsHeroMakes(
@@ -854,7 +855,8 @@ function thePriceOfATradePactAsItsViewShows(
     isItAHomeProvince: () => !!v.isAFoundingCapital,
     doTheHoldersCompaniesStandThere: () =>
       botTheCompaniesGarrisonedAsItsViewListsThem(input, P) > 0 ||
-      input.heroes().some((h) => h.alive && h.player === theOwner && h.location === P.id),
+      // a host of the holder's its view shows there (a lone hero of his stops nothing, as in the turn)
+      input.view().heroesItSees.some((h) => h.player === theOwner && h.location === P.id && h.leadsArmies),
     // the gold it may spend, less what the year's wages take beyond the year's income (the wages are a year's, the
     // budget a chest: the chest less the whole year's wages read every realm as broke)
     theTreasury: () => Math.min(L.budget, L.budget + L.income - L.upkeep),

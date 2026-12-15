@@ -4,7 +4,9 @@
 // realm that held it gets half, rounded down (R-396), and both realms read a line; the province is captured as a march
 // takes it (setProvinceOwner). No war starts and no alliance breaks (R-395). Never a realm's home province (R-397).
 // Refused with a line, the world and both treasuries as they were: a garrison there, a host of the holder's there, a
-// home province, his own realm's province, a treasury short of the price.
+// home province, his own realm's province, a treasury short of the price. The review of B-09l: the seller reads the
+// pact's line alone (no capture's line), the pact meets the two realms (R-046), and a province where a battle is
+// unresolved is refused.
 // Level 1 (unit): the resolver called directly on a world the engine makes from a fixed seed
 // (tests/lib/a-battle-called-directly.ts). Not lower: the order writes the world and two treasuries. No dice. Every
 // realm's alignment is staged (KD-691).
@@ -78,6 +80,9 @@ const theRelation = (r: Brackmoor) => JSON.stringify(r.G.relations);
 describe('a Neutral hero buys another realm’s humanoid province none of its companies hold, at 3g a point of tax', () => {
   test('Envoy Hale buys Wyncote (tax 5) for 15g: Hollowmere gets 7g (half, rounded down), and both realms read a line', () => {
     const r = brackmoor();
+    // the two realms have not met: the pact meets them (R-046: its line names no unmet realm)
+    Object.assign(r.realm, { _encountered: [] });
+    Object.assign(r.hollowmere, { _encountered: [] });
     const relationsBefore = theRelation(r);
     const lines = pact(r, r.wyncote);
     const thePact = lines.find((l) => l.fact.kind === 'a hero makes a trade pact');
@@ -92,7 +97,17 @@ describe('a Neutral hero buys another realm’s humanoid province none of its co
       owner: r.wyncote.owner,
       lists: [r.realm.provinces.includes(r.wyncote.id), r.hollowmere.provinces.includes(r.wyncote.id)],
       relations: theRelation(r) === relationsBefore,
-    }).toEqual({ fact: [15, 1, 7], told: true, gold: [15, 17], owner: 0, lists: [true, false], relations: true });
+      met: [r.realm['_encountered'], r.hollowmere['_encountered']],
+    }).toEqual({
+      fact: [15, 1, 7],
+      // the seller reads the pact's line alone, not also a capture's (B-09l review)
+      told: false,
+      gold: [15, 17],
+      owner: 0,
+      lists: [true, false],
+      relations: true,
+      met: [[1], [0]],
+    });
   });
   test('an ally’s province too (R-395): the alliance stands', () => {
     const r = brackmoor();
@@ -131,6 +146,14 @@ describe('refused with a line, the world and both treasuries as they were', () =
       'Hollowmere’s home province (R-397)',
       'a trade pact buys no realm’s home province',
       (r: Brackmoor) => r.hollowmeresHome,
+    ],
+    [
+      'a battle there unresolved (B-09l review)',
+      'a trade pact buys no land where a battle is unresolved',
+      (r: Brackmoor) => {
+        r.wyncote['_battleUnresolved'] = true;
+        return r.wyncote;
+      },
     ],
     ['his own realm’s province', 'a trade pact buys no land of his own realm', (r: Brackmoor) => r.brackmoorsOwn],
     [

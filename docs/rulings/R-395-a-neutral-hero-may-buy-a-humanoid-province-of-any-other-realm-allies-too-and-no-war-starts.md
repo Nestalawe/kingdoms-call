@@ -9,4 +9,6 @@ A hero of a Neutral realm may make a Trade Pact for a humanoid province held by 
 
 Example: Brackmoor (Neutral) is allied to Hollowmere. A Brackmoor hero standing in an ungarrisoned Hollowmere province of tax 4 buys it for 12g; the two realms stay allies.
 
+**Note (B-09l review):** the pact meets the two realms, and the realm that sold reads the pact's line alone, not a capture's. No pact is made where a battle is still undecided.
+
 In the maintainer's words: "Go, as recommended, otherwise with these choices: 344: 3, 345: 2, 350: 2, 351: 2, 353: 2"

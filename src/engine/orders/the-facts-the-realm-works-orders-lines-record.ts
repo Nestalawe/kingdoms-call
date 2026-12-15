@@ -168,6 +168,7 @@ export type TheFactOfTheRealmWorksOrdersLine =
   | { kind: 'a trade pact buys no land of his own realm'; heroName: string; provinceName: string }
   | { kind: 'a trade pact buys no realm’s home province'; heroName: string; provinceName: string }
   | { kind: 'a trade pact buys no land its holder’s companies stand in'; heroName: string; provinceName: string }
+  | { kind: 'a trade pact buys no land where a battle is unresolved'; heroName: string; provinceName: string }
   | { kind: 'a trade pact buys only humanoid land'; heroName: string; provinceName: string }
   | { kind: 'the treasury cannot pay for a trade pact'; heroName: string; cost: number }
   | {
@@ -372,6 +373,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_REALM_WORKS_ORDERS_LINE: Readonly<
   'a trade pact buys no land of his own realm': "its event's",
   'a trade pact buys no realm’s home province': "its event's",
   'a trade pact buys no land its holder’s companies stand in': "its event's",
+  'a trade pact buys no land where a battle is unresolved': "its event's",
   'a trade pact buys only humanoid land': "its event's",
   'the treasury cannot pay for a trade pact': "its event's",
   'a hero makes a trade pact': "its event's",

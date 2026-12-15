@@ -204,6 +204,8 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName}: ${fact.provinceName} is a realm's home province, and no ${PACT.name} can buy it.`;
     case 'a trade pact buys no land its holder’s companies stand in':
       return `${fact.heroName}: the companies of the realm that holds ${fact.provinceName} stand there, so no ${PACT.name} can buy it.`;
+    case 'a trade pact buys no land where a battle is unresolved':
+      return `${fact.heroName}: a battle in ${fact.provinceName} is not yet decided, so no ${PACT.name} can buy it.`;
     case 'a trade pact buys only humanoid land':
       return `${fact.heroName}: the people of ${fact.provinceName} are not Human, Elven, Dwarven or Orcish, so no ${PACT.name} can buy it.`;
     case 'the treasury cannot pay for a trade pact':

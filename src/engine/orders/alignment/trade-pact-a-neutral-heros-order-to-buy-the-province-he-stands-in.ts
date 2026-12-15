@@ -5,7 +5,7 @@
 // home province (R-397), none of its holder's companies there, the treasury holds the row's gold for each point of its
 // tax (more for land a realm holds). Any realm's land, an ally's too; no war starts and no alliance breaks (R-395). The
 // holder gets its share of the price, rounded down; the League pays it all (R-396). The province is his realm's as a
-// capture makes it (setProvinceOwner: its Terror lifted, its holiness broken, the holder told). Its chieftain (the neutral guard) becomes a wandering hero there, and his companies (or the province's
+// capture makes it (setProvinceOwner: its Terror lifted, its holiness broken), and the holder reads the pact's line alone; the pact meets the two realms (R-046). Its chieftain (the neutral guard) becomes a wandering hero there, and his companies (or the province's
 // leaderless ones) mercenary bands there, of their own quality, for any realm to hire; a skeletal company never becomes
 // one (R-215). No limit but gold and his one order a phase (R-398). It draws no die and wins no merit.
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
@@ -63,6 +63,7 @@ export function resolveTradePactOrder(
     theRace: prov.race,
     theTax: prov.tax || 0,
     isItAHomeProvince: () => G.players.some((_, pi) => homeProvinceIdFor(G, pi) === prov.id),
+    isABattleUnresolvedThere: () => prov._battleUnresolved === true,
     doTheHoldersCompaniesStandThere: () =>
       prov.garrisonArmies.length > 0 ||
       G.characters.some((h) => h.alive && h.player === prov.owner && h.location === prov.id && h.armies.length > 0),
@@ -78,6 +79,10 @@ export function resolveTradePactOrder(
   }
   if (theAnswer.refused === 'it is a home province') {
     tell({ kind: 'a trade pact buys no realm’s home province', heroName: c.name, provinceName: prov.name });
+    return;
+  }
+  if (theAnswer.refused === 'a battle there is unresolved') {
+    tell({ kind: 'a trade pact buys no land where a battle is unresolved', heroName: c.name, provinceName: prov.name });
     return;
   }
   if (theAnswer.refused === 'its holder’s companies stand there') {
@@ -129,7 +134,17 @@ export function resolveTradePactOrder(
   prov.neutralDefenders = [];
   prov.npcArmies = 0;
   delete prov._leaderlessDefenders;
-  setProvinceOwner(turnContext, prov, c.player, c, turnContext._currentPhase);
+  // the seller reads the pact's line alone, not also a capture's (B-09l review); and the pact meets the two realms, so
+  // its line names no realm unmet (R-046)
+  setProvinceOwner(turnContext, prov, c.player, c, turnContext._currentPhase, { theHolderIsToldByItsOwnLine: true });
+  if (theSellersRealm && theSeller !== null) {
+    for (const [it, theOther] of [
+      [player, theSeller],
+      [theSellersRealm, c.player],
+    ] as const) {
+      if (!it._encountered.includes(theOther)) it._encountered.push(theOther);
+    }
+  }
   if (!player.provinces.includes(prov.id)) player.provinces.push(prov.id);
   emit(turnContext, {
     type: 'system',
