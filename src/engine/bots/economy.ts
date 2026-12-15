@@ -17,6 +17,7 @@ import {
   botFieldRecruitTokens,
   botGarrisonOrder,
   botHireOrder,
+  botInContact,
   botIsTeach,
   botLedger,
   botNearbyThreat,
@@ -34,7 +35,10 @@ import {
   theRansomOfACaptive,
 } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { botOrderLocs, botPickupOrder } from './missions.ts';
-import { botPracticeFallback } from './spellcraft.ts';
+import { botFillOrders, botPracticeFallback } from './spellcraft.ts';
+import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
+import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
+import { aCompanyDrawsNoWage } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
@@ -191,6 +195,56 @@ export function theRansomsAComputerRealmPaysAsItsViewShows(input: TheInputACompu
 // The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
 // helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
 // the rules' (B-17ct).
+/** B-50c: DISBAND BY CHOICE. Where this winter's wages would take more than the chest and the year's taxes hold, its
+ *  heroes send home the realm's weakest companies, as few as cover the shortfall, in a phase to spare; unpaid, the
+ *  realm would lose them by lot, its best among them. Not those of a hero in contact with an enemy, nor a ship (it may
+ *  carry others), nor the risen dead, whom no order sends home. */
+function theRealmDisbandsByChoiceWhereItsWagesWouldFallShort(
+  input: TheInputAComputerRealmPlansFrom,
+  L: ABotRealmsLedger,
+) {
+  let left = L.theGoldTheWagesLeave ?? 0;
+  if (left >= 0) return;
+  const theWeakestFirst = input
+    .heroes()
+    .filter((c) => c.alive && c.player === input.seat && !c._isHeir && !botInContact(input, c))
+    .flatMap((c) =>
+      theUnitsWithGapsOf(c).flatMap((a) =>
+        a && !aCompanyDrawsNoWage(a) && !a._isSkeletal && !BOT_SEA_ALL.has(a.type)
+          ? [{ c, a, strength: unitBaseStrength(a), wage: theWageOfACompany(a) }]
+          : [],
+      ),
+    )
+    .sort((x, y) => x.strength - y.strength);
+  const goes = new Map<Character, string[]>();
+  for (const { c, a, wage } of theWeakestFirst) {
+    if (left >= 0) break;
+    if (wage <= 0) continue;
+    const named = goes.get(c);
+    if (!named && thePhaseToSpareIn(input.door.theOrdersOf(c.id)) < 0) continue;
+    goes.set(c, [...(named ?? []), a.unitName || a.type]);
+    left += wage;
+  }
+  for (const [c, names] of goes) {
+    const order = {
+      action: THE_HERO_ORDERS.disband_army.key,
+      target: names.join(','),
+      extra: '',
+      desc: `Disband ${String(names.length)} (the wages would fall short)`,
+    };
+    const plan = input.door.theOrdersOf(c.id);
+    if (plan?.some((o) => o)) plan[thePhaseToSpareIn(plan)] = order;
+    else input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [order], []));
+  }
+  L.theGoldTheWagesLeave = left;
+}
+/** The last phase of a plan with no order, or one that gives way to another (a teaching phase doesn't); -1 for none. */
+function thePhaseToSpareIn(plan: readonly AnOrderAsThePassesReadIt[] | null | undefined): number {
+  if (!plan?.length) return 0;
+  return plan.findLastIndex(
+    (o) => !o || (theOrdersThatLeaveABotHeroAPhaseToSpare.includes(o.action) && !botIsTeach(o)),
+  );
+}
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   if (!theInputs.size) return;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
@@ -198,6 +252,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     if (!player || player.conceded) return; // conceded realms spend nothing
     const L = botLedger(input),
       roles = botRoles(input);
+    theRealmDisbandsByChoiceWhereItsWagesWouldFallShort(input, L);
     // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
     const itHolds = (P: ProvinceAsSeen | null | undefined): P is ProvinceAsSeen =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, P);

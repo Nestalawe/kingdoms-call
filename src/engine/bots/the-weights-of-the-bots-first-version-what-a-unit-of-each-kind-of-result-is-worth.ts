@@ -527,9 +527,9 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHullsAnAdmiralsRealmWantsBeforeItsLandGrowsIt: 3,
     theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant: 3,
     theHullsARealmWithoutAnAdmiralWants: 3,
-    theHeroesACourtWantsBeforeItsLandAddsToThem: 4,
-    theGoldFromWhichAFatChestHiresMoreHeroes: 30,
-    theHeroesMoreACourtWantsWithAFatChest: 2,
+    theHeroesACourtWantsBeforeItsCompaniesAddToThem: 4, // this and the next: B-50c (a maintainer's answer of 16 December 2026)
+    theCompaniesForEachHeroMoreACourtWants: 3,
+    theGoldARealmKeepsOnceItsWagesArePaid: 1, // B-50c: the treasury never reaches 0
     theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter: 2,
     theWorthOfAFightingWandererToARealmWithNoFightingSlayer: 2,
     theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads: 1,

@@ -167,6 +167,8 @@ export interface ABotRealmsSpending {
   budget: number;
   upkeep: number;
   upkeepCap: number;
+  /** B-50c: the gold this winter's wages would leave in the chest, its taxes in, after what is bought so far. */
+  theGoldTheWagesLeave?: number | undefined;
 }
 /** The wage ceiling of the admiral's or the flying general's own column (botLedger). */
 export interface ABotsWagePool {

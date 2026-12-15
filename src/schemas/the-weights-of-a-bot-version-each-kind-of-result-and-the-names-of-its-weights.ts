@@ -929,12 +929,12 @@ const TheWeightsOfStrategyRecruitingSchema = z.object({
   theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant: z.number(),
   /** A realm without an admiral wants no more than this many hulls. */
   theHullsARealmWithoutAnAdmiralWants: z.number(),
-  /** A court wants this many heroes before its land provinces and its gold add to the number. */
-  theHeroesACourtWantsBeforeItsLandAddsToThem: z.number(),
-  /** A realm with more than this much gold wants the extra heroes of the weight after this one. */
-  theGoldFromWhichAFatChestHiresMoreHeroes: z.number(),
-  /** A realm with a fat chest wants this many heroes more. */
-  theHeroesMoreACourtWantsWithAFatChest: z.number(),
+  /** A court wants this many heroes, its king not counted, before the companies they lead add to the number. */
+  theHeroesACourtWantsBeforeItsCompaniesAddToThem: z.number(),
+  /** A court wants one hero more for every this many companies its heroes lead. */
+  theCompaniesForEachHeroMoreACourtWants: z.number(),
+  /** A realm buys nothing that would leave less gold than this in its chest once this winter's wages are paid. */
+  theGoldARealmKeepsOnceItsWagesArePaid: z.number(),
   /** A hero with Melee or Archery at this level or more counts as a fighter. */
   theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter: z.number(),
   /** A realm with no fighting slayer counts a wandering fighter as worth this many hops more than any other wanderer. */

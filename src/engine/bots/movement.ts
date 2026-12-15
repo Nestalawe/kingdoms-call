@@ -131,7 +131,7 @@ import {
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
-import { botAtWar } from './strategy.ts';
+import { botAtWar, whetherAPurchaseLeavesTheWagesPaid } from './strategy.ts';
 /** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly ProvinceAsSeen[] {
   return input.view().provinces;
@@ -606,6 +606,8 @@ export function runBotMovement(
             // his wage as the list of the heroes it sees names it (R-043)
             if (h.wage == null) continue;
             if (h.location === c.location || heroClaimed.has(h.id)) continue;
+            // the gold for him, now and in his first winter (B-50c)
+            if (L.budget < h.wage || !whetherAPurchaseLeavesTheWagesPaid(L, h.wage, h.wage)) continue;
             // seekers walk through neutral country too (an unarmed character is never engaged by a
             // guard), up to the whole of an unarmed character's reach.
             const d = botPathLenAny(input, P, h.location, theUnarmed.theMostHopsAnUnarmedHeroSearchesForAWanderer);
@@ -619,8 +621,12 @@ export function runBotMovement(
           if (path?.length === bestH.d) {
             heroClaimed.add(wanderer.id);
             const mv = path.map((d) => aMoveOrderOnThePath(d, 'Seek ' + wanderer.name));
-            if (pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
+            if (pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
               mv.push({ action: 'hire', target: String(wanderer.id), extra: '', desc: 'Hire ' + wanderer.name });
+              if (wanderer.wage != null) botSpend(L, wanderer.wage);
+              L.hired ??= new Set();
+              L.hired.add(wanderer.id);
+            }
             input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, mv));
             return;
           }
@@ -1441,7 +1447,12 @@ export function runBotMovement(
           const wanderer = bestH.h;
           const wage = wanderer.wage;
           const path = botPathDirs(input, pi, P, wanderer.location, maxHops - 1, false) ?? [];
-          if (path.length === bestH.d && wage != null && L.budget >= wage) {
+          if (
+            path.length === bestH.d &&
+            wage != null &&
+            L.budget >= wage &&
+            whetherAPurchaseLeavesTheWagesPaid(L, wage, wage)
+          ) {
             heroClaimed.add(wanderer.id);
             botSpend(L, wage);
             L.hired ??= new Set();

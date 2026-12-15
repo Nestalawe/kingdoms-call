@@ -498,7 +498,18 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
         ),
       )
     : T.goldReserve; // Sept 2026 (R9): at war, a share of the wages stays in the chest so a lost battle does not disband the army
-  const budget = (playersGold || 0) - reserve;
+  // B-50c (a maintainer's answer of 16 December 2026): KEEP THE WAGES UNDER THE TAXES. What the chest holds once the
+  // year's taxes are in and its wages are paid, the discoveries' tax gold counted; nothing is bought with the last coin
+  // of it, so the treasury never ends a year empty by the realm's own choice (botCanAfford, botSpend).
+  const theGoldTheWagesLeave =
+    (playersGold || 0) +
+    income +
+    (view.books.discoveryTaxGoldOfEachOfItsProvinces.reduce<number>((sum, g) => sum + (g ?? 0), 0) || 0) -
+    theWagesARealmOwesThisYear(input);
+  const budget = Math.min(
+    (playersGold || 0) - reserve,
+    theGoldTheWagesLeave - theRecruiting.theGoldARealmKeepsOnceItsWagesArePaid,
+  );
   // "As much as they can afford": wages are paid from the treasury, not just income, so a chest can
   // carry a deficit. The cap is the income share PLUS a third of the free treasury — a host the
   // realm can pay for four turns while the conquests it makes pay it back.
@@ -514,6 +525,7 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
     ),
     upkeep: botUpkeep(input),
     budget,
+    theGoldTheWagesLeave,
     recruitedByProv: {},
   };
   // The slayers, the hosts in contact and the defenders below read its heroes as they stand: the roles are set this turn
@@ -615,11 +627,26 @@ export const BOT_NAV_CAP_FRAC = (): number =>
 // A recruit's price comes out of the chest and its wage onto the upkeep (the price the Recruit Armies order
 // charges, thePriceTheRecruitOrderChargesForACompany, can be less than the wage; a hero's hire is one sum for both).
 export function botCanAfford(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
-  return L.budget >= thePrice && L.upkeep + theWage <= L.upkeepCap;
+  return (
+    L.budget >= thePrice &&
+    L.upkeep + theWage <= L.upkeepCap &&
+    whetherAPurchaseLeavesTheWagesPaid(L, thePrice, theWage)
+  );
+}
+/** B-50c: whether a purchase at a price, and the wage it draws this winter, still leaves a coin once the wages are
+ *  paid. A ledger that doesn't say what the wages leave sets no bound. */
+export function whetherAPurchaseLeavesTheWagesPaid(L: ABotRealmsSpending, thePrice: number, theWage: number) {
+  return (
+    L.theGoldTheWagesLeave === undefined ||
+    L.theGoldTheWagesLeave - thePrice - theWage >= theRecruiting.theGoldARealmKeepsOnceItsWagesArePaid
+  );
 }
 export function botSpend(L: ABotRealmsSpending, thePrice: number, theWage: number = thePrice) {
   L.budget -= thePrice;
   L.upkeep += theWage;
+  if (L.theGoldTheWagesLeave === undefined) return;
+  L.theGoldTheWagesLeave -= thePrice + theWage;
+  L.budget = Math.min(L.budget, L.theGoldTheWagesLeave - theRecruiting.theGoldARealmKeepsOnceItsWagesArePaid);
 }
 /** What a bot's recruit of a type costs it: the price the Recruit Armies order charges (the realm's discoveries, and
  *  a Druid 6 recruiter's half for a beast), and the wage the company then draws before its cuts (as botUpkeep counts
@@ -1043,8 +1070,14 @@ function doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(alignment: s
     Math.max(...ALIGNMENTS_P.map((theWanderers) => heroHireWage(theRealms, theWanderers) ?? 0));
   return theDearestWandererOf(alignment) <= Math.min(...ALIGNMENTS_P.map(theDearestWandererOf));
 }
+// B-50c (a maintainer's answer of 16 December 2026): HEROES FOR THE COMPANIES THERE ARE TO LEAD. The first heroes are
+// hired freely, then one more for every few companies its heroes lead (its king's among them, its garrisons not): an
+// idle hero's wage is better spent on a company. Until then each land province and a fat chest wanted more of them.
 export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
-  const land = botLandCount(input); // its own land provinces as its view lists them (B-17cg)
+  const companies = input
+    .view()
+    .ownHeroes.filter((c) => c.alive)
+    .reduce((n, c) => n + (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom).length, 0);
   const pl = input.realm();
   // a realm whose wanderers ask the narrowest wages wants the widest court (P1-19bb8: the bots' weight)
   const theWidestCourtWantsMore = doesARealmOfThisAlignmentHireItsDearestWandererForTheLeast(pl?.alignment)
@@ -1052,14 +1085,11 @@ export function botHeroCap(input: TheInputAComputerRealmPlansFrom) {
         .theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants
     : 0;
   return (
-    theRecruiting.theHeroesACourtWantsBeforeItsLandAddsToThem +
-    land +
-    theWidestCourtWantsMore +
-    ((Number(pl?.gold) || 0) > theRecruiting.theGoldFromWhichAFatChestHiresMoreHeroes
-      ? theRecruiting.theHeroesMoreACourtWantsWithAFatChest
-      : 0)
+    theRecruiting.theHeroesACourtWantsBeforeItsCompaniesAddToThem +
+    Math.floor(companies / theRecruiting.theCompaniesForEachHeroMoreACourtWants) +
+    theWidestCourtWantsMore
   );
-} // Sept 2026 (Toby): hire as much as possible   // §94: a fat chest hires more   // Neutral: wages capped, so the widest court   // more heroes = more actions
+}
 // 2026-09-28 (Toby, option 1): a SLAYER must be a fighter — Melee or Archery at a set level. While the realm has no fighting
 // slayer, a wandering fighter is worth more hops than any other wanderer (seek / broker choices).
 // BOT_SLAYER_FIGHTERS_ONLY (option 1, strict): true = only a fighter may hold the slayer role at all. Tested
@@ -1122,7 +1152,8 @@ export function botHireOrder(input: TheInputAComputerRealmPlansFrom, c: Characte
   const wage = hh.wage;
   // a hero's wage (1–3g) is paid from the chest and no longer competes with troops for the upkeep
   // cap — bots try to hire at least one wanderer every turn they can reach one.
-  if (wage == null || L.budget < wage) return null;
+  // (B-50c: and his first winter's wage with it)
+  if (wage == null || L.budget < wage || !whetherAPurchaseLeavesTheWagesPaid(L, wage, wage)) return null;
   botSpend(L, wage);
   hired.add(hh.id);
   return { action: 'hire', target: String(hh.id), extra: '', desc: 'Hire ' + hh.name };
@@ -1540,6 +1571,13 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing && !isAHeroHeldCaptive(c)) w += c.pay || 0; // a captive draws none (R-406)
   }); // hero wages are real wages too
   return w;
+}
+/** B-50c: the wages the realm expects to owe this year: its own sum (botUpkeep), or the bill its last Early Winter
+ *  charged it where that is less, for the bill has every cut its sum leaves out (KD-432). */
+export function theWagesARealmOwesThisYear(input: TheInputAComputerRealmPlansFrom) {
+  const theLastBill = input.view().me._lastWages;
+  const itsSum = botUpkeep(input);
+  return theLastBill ? Math.min(itsSum, theLastBill.armyWages + theLastBill.heroWages) : itsSum;
 }
 // ── ECONOMY helpers for the 2026-08 batch ────
 // is this bot AT WAR (any at-war relation with a realm not yet beaten)? At-war bots spend their treasury

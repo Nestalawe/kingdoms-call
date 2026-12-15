@@ -46,7 +46,7 @@ import {
   botIsValuable,
   botLandReach,
   botSeaReach,
-  botUpkeep,
+  theWagesARealmOwesThisYear,
 } from './strategy.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
@@ -396,7 +396,8 @@ function whetherAHostReachesOneOf(
 function whetherItHasTheMeansForAWarOn(input: TheInputAComputerRealmPlansFrom, j: number) {
   const pi = input.seat;
   const view = input.view();
-  if (view.me.gold < botUpkeep(input) * theBarAndPrize.theTurnsOfWagesInTheChestARealmDeclaresWarWith) return false;
+  if (view.me.gold < theWagesARealmOwesThisYear(input) * theBarAndPrize.theTurnsOfWagesInTheChestARealmDeclaresWarWith)
+    return false;
   const hosts = itsOwnHeroesAlive(input)
     .filter((c) => (asItsGuardReadsIt(c.armies) ?? []).length)
     .map((c) => {

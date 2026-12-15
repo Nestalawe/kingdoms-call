@@ -189,7 +189,7 @@ import {
   botTurnCache,
   whetherTheProvinceIsItsOwnAsItsViewShows,
 } from './intel.ts';
-import { botAtWar, botHasMetPlayers, botHomeId } from './strategy.ts';
+import { botAtWar, botHasMetPlayers, botHomeId, whetherAPurchaseLeavesTheWagesPaid } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows, theSmitingAsTheComputerRealmKnowsIt } from './intel.ts';
 import {
@@ -1243,7 +1243,7 @@ function theBrokerABotsKingGives(
     let best: { readonly h: AWandererOnTheBrokersList; readonly w: number; readonly v: number } | null = null;
     for (const { h, w, shown } of theWanderersTheBrokerMayChooseFrom(input, c)) {
       if (hired.has(h.id)) continue;
-      if (w == null || L.budget < w) continue;
+      if (w == null || L.budget < w || !whetherAPurchaseLeavesTheWagesPaid(L, w, w)) continue;
       const v = shown - w + botHireBias(input, h) * theSignatureOrders.theWorthOfEachPointOfHireBiasToABrokersHire;
       if (!best || v > best.v) best = { h, w, v };
     }
@@ -1263,7 +1263,7 @@ function theBrokerABotsKingGives(
   if (L.budget >= thePriceOfWord) {
     const t = botSpyTarget(input, c, 99);
     if (t && botKnows(input, t.X.id)) {
-      L.budget -= thePriceOfWord;
+      botSpend(L, thePriceOfWord, 0);
       sig.broker = 1;
       const memo = pl._botSpyMemo ?? {};
       pl._botSpyMemo = memo;
@@ -1343,7 +1343,7 @@ export function botRitePre(
     : [];
   const theSource = theSources.find((s) => L.budget >= wildHuntPrice(s.theBeast));
   if (theSource) {
-    L.budget -= wildHuntPrice(theSource.theBeast);
+    botSpend(L, wildHuntPrice(theSource.theBeast), 0);
     return {
       action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
       target: `wild hunt:${String(theSource.id)}`,
@@ -1851,7 +1851,8 @@ export function botRumourAffordable(input: TheInputAComputerRealmPlansFrom, L: A
 export function botSpendRumour(L: ABotRealmsLedger, price: number) {
   const f = Math.min(Number(L.rumourFund) || 0, price);
   L.rumourFund = (Number(L.rumourFund) || 0) - f;
-  L.budget -= price - f;
+  if (L.theGoldTheWagesLeave !== undefined) L.theGoldTheWagesLeave -= f; // the fund is the chest's gold too (B-50c)
+  botSpend(L, price - f, 0);
 }
 // ══ THE SLAYER'S LADDER (2026-09-28, Toby) ════
 // Each of the ladder's numbers is named, with what it weighs, in the schema's `lair` kind

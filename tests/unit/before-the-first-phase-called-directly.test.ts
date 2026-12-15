@@ -955,6 +955,13 @@ describe('Where resolveTurn calls them', () => {
       ...NOTHING,
       stage: (bb) => {
         creed(bb, 1, 'Evil');
+        // the means a computer realm declares war with (B-50b): the wages in the chest, and a host beside its rival's land
+        must(bb.G.players[1], 'realm 1')['gold'] = 500;
+        const theRivals = must(
+          bb.G.world.provinces.find((p) => p.owner === 2),
+          "realm 2's land",
+        );
+        host(bb, 1, theRivals, 3);
         return { bots: [1] };
       },
     });

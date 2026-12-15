@@ -349,9 +349,9 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
 });
 
 describe('botHeroCap: one hero more for the realm whose dearest wanderer asks the least', () => {
-  test('a realm of one land province and 10g wants 5 heroes; a Neutral realm 6; a realm of none 5', () => {
+  test('a realm whose heroes lead no company wants 4 heroes; a Neutral realm 5; a realm of none 4 (B-50c)', () => {
     expect(byCreed((creed) => String(botHeroCap(theInputAComputerRealmPlansFrom(aRealm(creed), 0))))).toBe(
-      'Divine: 5; Good: 5; Druidic: 5; Neutral: 6; Pagan: 5; Evil: 5; Undead: 5; none: 5',
+      'Divine: 4; Good: 4; Druidic: 4; Neutral: 5; Pagan: 4; Evil: 4; Undead: 4; none: 4',
     );
   });
 });
