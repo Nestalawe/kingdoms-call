@@ -405,17 +405,24 @@ describe('the scholars: as many for every creed, and the Sage level they researc
 describe("Smite the Unholy, a crusade and Holy defence in the bots' estimates (B-09d: R-284, R-285, R-290)", () => {
   /** Realm 0 of the creed given, at war with realm 1 of the foe's creed; realm 0's host fighting realm 1 over its
    *  strength against a realm not named, as realm 0 weighs it. With `crusade`, realm 0 crusades against realm 1. */
+  // One board for every case (making a board is the slow part): each case sets the two realms' creeds, the war and
+  // the crusade afresh, and plans from the state as it then stands.
+  type ABoard = ReturnType<typeof aBotBoard>;
+  let theBoard: { b: ABoard; host: ReturnType<ABoard['hero']> } | undefined;
   const theShareSmitingAdds = (alignment: string, theFoesCreed: string, opts: { crusade?: boolean; war?: boolean }) => {
-    const b = aBotBoard(SEED);
+    if (!theBoard) {
+      const made = aBotBoard(SEED);
+      theBoard = { b: made, host: made.hero({ player: 0, at: made.must(made.ring1[0], 'neighbour'), troops: 3 }) };
+    }
+    const { b, host } = theBoard;
     b.G.relations = { ...b.G.relations, '0-1': opts.war === false ? 'neutral' : 'enemy' };
     Object.assign(b.must(b.G.players[0], 'realm 0'), {
       alignment,
       race: 'Human',
       _encountered: [1, 2],
-      ...(opts.crusade ? { crusades: [{ against: 1, since: 1 }] } : {}),
+      crusades: opts.crusade ? [{ against: 1, since: 1 }] : [],
     });
     Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment: theFoesCreed, race: 'Human', _encountered: [0, 2] });
-    const host = b.hero({ player: 0, at: b.must(b.ring1[0], 'neighbour'), troops: 3 });
     const G = b.state();
     const weighed = (theRealmItFights: number | undefined) =>
       botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', { viewerPi: 0, theRealmItFights });
@@ -439,12 +446,19 @@ describe("Smite the Unholy, a crusade and Holy defence in the bots' estimates (B
 
   /** Realm 1 of the creed given holds a province beside realm 0's, consecrated or not, its host standing there; the
    *  host's strength defending it over its strength defending ground not named, as realm 0 weighs it. */
+  // One board for both cases, as above: each sets the ground holy or not afresh.
+  let theHolyBoard: { b: ABoard; host: ReturnType<ABoard['hero']> } | undefined;
   const theShareHolyGroundAdds = (alignment: string, consecrated: boolean) => {
-    const b = aBotBoard(SEED);
-    b.G.relations = { ...b.G.relations, '0-1': 'enemy' };
+    if (!theHolyBoard) {
+      const made = aBotBoard(SEED);
+      made.G.relations = { ...made.G.relations, '0-1': 'enemy' };
+      made.own(made.X, 0);
+      made.own(made.must(made.ring1[0], 'neighbour'), 1);
+      made.hero({ player: 0, at: made.X, troops: 1 });
+      theHolyBoard = { b: made, host: made.hero({ player: 1, at: made.must(made.ring1[0], 'neighbour'), troops: 3 }) };
+    }
+    const { b, host } = theHolyBoard;
     const theirs = b.must(b.ring1[0], 'neighbour');
-    b.own(b.X, 0);
-    b.own(theirs, 1);
     Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: 'Neutral', race: 'Human', _encountered: [1] });
     Object.assign(b.must(b.G.players[1], 'realm 1'), {
       alignment,
@@ -452,8 +466,6 @@ describe("Smite the Unholy, a crusade and Holy defence in the bots' estimates (B
       _encountered: [0],
       consecratedProvIds: consecrated ? [theirs.id] : [],
     });
-    b.hero({ player: 0, at: b.X, troops: 1 });
-    const host = b.hero({ player: 1, at: theirs, troops: 3 });
     const G = b.state();
     const weighed = (theProvinceItDefends: number | undefined) =>
       botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', {
