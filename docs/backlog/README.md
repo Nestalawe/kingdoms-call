@@ -98,7 +98,7 @@ B-50: each suggestion of section 6 of
 [the exploration](../explorations/what-the-computer-realms-should-learn-from-seven-games-a-person-played-against-them.md),
 all accepted by a maintainer. Each is a choice a computer realm makes, never a rule of the game, and no change to the
 Neutral alignment's abilities. Five batches, one pull request each, the next opened once the last is merged: B-50a to
-c; d to f; g and h; i to l; m to r.
+c; d to f; g, h and s; i to l; m to r. B-50s came from building B-50c, not from the exploration.
 
 **Why here** (a maintainer's answer of 16 December): it comes before every other row, in the exploration's order.
 
@@ -109,6 +109,7 @@ c; d to f; g and h; i to l; m to r.
 | B-50f | N3: it covers the land it buys with a host, and makes no pact it can't guard | Players: bought land isn't free to take | Phase 1 | Medium | – | ⬜ | | With B-50d |
 | B-50g | A4: it reads its last battle: no attack at worse than even odds on a host that just beat it; a halved host goes home. After B-50f | Players: fewer hopeless attacks | Phase 1 | Medium | – | ⬜ | | Every alignment's, after the first wars are sound |
 | B-50h | A5: a hero alone always has a job | Players: busier rival heroes | Phase 1 | Medium | – | ⬜ | | With B-50g |
+| B-50s | [R-409](../rulings/R-409-a-computer-realm-releases-a-hero-it-cannot-pay-only-as-a-very-last-resort.md): it releases a hero it can't pay, only as a very last resort, its companies sent home first | Players: a beaten realm keeps its heroes as long as it can | Phase 1 | Small | – | ⬜ | | With B-50g: every alignment's |
 | B-50i | A6: a second host once the king leads six companies. After B-50h | Players: attacks on two fronts | Phase 1 | Medium | – | ⬜ | | Needs B-50c's gold |
 | B-50j | A7: a king's fight plan suits his Melee | Players: strong kings stand and fight | Phase 1 | Small | – | ⬜ | | With B-50i |
 | B-50k | N4: a Neutral realm spies before it attacks a king | Players: its spies matter | Phase 1 | Small | – | ⬜ | | With B-50i |
