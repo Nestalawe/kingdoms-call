@@ -214,6 +214,10 @@ describe("the check's list", () => {
         scenario: 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm',
       },
       { key: 'the-league-hires-best', scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount' },
+      {
+        key: 'deserters-turn-mercenary',
+        scenario: 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary',
+      },
       { key: 'condottieri', scenario: 'a-neutral-realms-hired-bands-fight-as-condottieri' },
       {
         key: 'an-undead-hero-is-undead-in-personal-combat',
