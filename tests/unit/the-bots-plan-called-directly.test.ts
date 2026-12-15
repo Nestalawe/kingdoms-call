@@ -5459,8 +5459,17 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       location: 0,
       armies: [{ type: 'Militia', quality: 'Average', race: 'Human' }],
     };
+    // the means of a war (B-50b): gold for the wages, and the rival's land beside the host
     const G = (s: string | null) =>
-      aWorld(s, { characters: [myHost], world: { provinces: [aProvince({ characters: [1] })] } });
+      aWorld(s, {
+        players: [{ gold: 20 }, {}, {}],
+        characters: [myHost],
+        world: {
+          cols: 2,
+          rows: 1,
+          provinces: [aProvince({ characters: [1] }), aProvince({ id: 1, col: 1, name: 'Elmford', owner: 1 })],
+        },
+      });
     expect(byState((s) => (fn('botWarAssess')(theInputOf(G(s), 0), 1, null) as Raw)['decision'])).toEqual([
       'enemy: null',
       'allied: null',

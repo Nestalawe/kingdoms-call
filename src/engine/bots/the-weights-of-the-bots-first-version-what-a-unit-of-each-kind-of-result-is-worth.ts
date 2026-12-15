@@ -659,6 +659,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
     theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: 3,
     theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: 2,
+    theTurnsOfWagesInTheChestARealmDeclaresWarWith: 1, // this and the next: B-50b (a maintainer's answer of 16 December 2026)
+    theTurnsOfMarchWithinWhichAHostReachesARealm: 2,
     theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: 2,
     theMixOfARealmsPlaceInItsFixedLeanTowardsWar: 37,
     theMixOfTheLengthOfARealmsNameInItsFixedLeanTowardsWar: 11,

@@ -1170,6 +1170,10 @@ const TheWeightsOfWarBarAndPrizeSchema = z.object({
   theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: z.number(),
   /** A rival's host placed far from its capital at most this many turns ago counts as an opportunity against it. */
   theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: z.number(),
+  /** A realm declares war only with this many turns of its wages in the chest. */
+  theTurnsOfWagesInTheChestARealmDeclaresWarWith: z.number(),
+  /** A host reaches a realm whose land it can march to within this many turns. */
+  theTurnsOfMarchWithinWhichAHostReachesARealm: z.number(),
   /** Each step of alignment distance beyond this many steps takes the farStep off the bar for war. */
   theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: z.number(),
   /** A realm's number in the turn order is multiplied by this in the sum that fixes its lean on the bar. */

@@ -1,6 +1,8 @@
 import { theTaxOfAProvinceOnBlightedLand } from '../rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
+import { hexDistP } from '../world/map-helpers.ts';
+import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { doesAnAlignmentDeclareWarWithoutWarning } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
 import {
@@ -31,12 +33,21 @@ import {
   botTheProvinceOnTheMap,
   botTheProvincesOnTheMap,
   botTheGarrisonAsItsViewListsIt,
+  theMapsColumnsAndRows,
   theProvinceAsTheRealmSeesItNow,
 } from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
 import { THE_WEIGHTS_OF_THE_SEAT_IN_PLAY } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
-import { botDefenceNeed, botEnemyIntel, botIsValuable } from './strategy.ts';
+import {
+  botDefenceNeed,
+  botEnemyIntel,
+  botFleetOnly,
+  botIsValuable,
+  botLandReach,
+  botSeaReach,
+  botUpkeep,
+} from './strategy.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   THE_TURNS_THE_WORLD_KEEPS_THE_NEWS_OF_A_BATTLE_BETWEEN_TWO_REALMS,
@@ -86,6 +97,8 @@ function theTargetedProvince(input: TheInputAComputerRealmPlansFrom, id: number)
 //   5 EXPAND FIRST — while free neutral land still borders ours (and we are not stalled on it), the
 //     bar rises: conquest of a rival waits until the easy land is gone.
 //   6 NO DOGPILE — no new war while an existing one is going badly (we are weaker than that foe).
+//   THE MEANS (B-50b) — a turn's wages in the chest, a host in reach of the rival's land, and no other war
+//     it or its foe can march to (whetherItHasTheMeansForAWarOn).
 //   7 SUE FOR PEACE — at war for minWarTurns+ and badly outmatched, or losing the battles against
 //     them, the bot offers peace; it accepts a peace the rival offered last turn (an overture its
 //     realm's report lists) only when it is not winning.
@@ -347,6 +360,74 @@ export function botStillExpanding(input: TheInputAComputerRealmPlansFrom) {
     return false;
   });
 }
+/** B-50b: the land provinces realm `holder` holds, as the computer realm's map shows them, seen now or as last seen. */
+function theLandOfARealmAsItsMapShows(input: TheInputAComputerRealmPlansFrom, holder: number) {
+  const theMap = botMapAsKnown(input, input.seat);
+  return botTheProvincesOnTheMap(input).filter((X) => {
+    const theLand = theMap[X.id]?.terrain;
+    if (theLand == null || theLand === 'sea') return false;
+    return holder === input.seat
+      ? whetherTheProvinceIsItsOwnAsItsViewShows(input, X)
+      : botKnows(input, X.id) && botBelievedOwner(input, X) === holder;
+  });
+}
+/** B-50b: whether a host at `from` comes to one of `lands` within the turns of march that count as in reach: over land
+ *  `land` provinces a turn, and, where it flies or sails, `over` a turn as the crow flies. */
+function whetherAHostReachesOneOf(
+  input: TheInputAComputerRealmPlansFrom,
+  from: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  lands: readonly AProvinceTheBotsNameByItsIdAndPlace[],
+  pace: { readonly land: number; readonly over: number },
+) {
+  if (!from) return false;
+  const turns = theBarAndPrize.theTurnsOfMarchWithinWhichAHostReachesARealm;
+  const { cols } = theMapsColumnsAndRows(input);
+  return lands.some((X) => {
+    const d = hexDistP(from, X, cols);
+    if (d <= pace.over * turns) return true;
+    return d <= pace.land * turns && botPathLenAny(input, from, X.id, pace.land * turns) != null;
+  });
+}
+/** B-50b (a maintainer's answer of 16 December 2026): NO WAR WITHOUT THE MEANS. Whether the realm may declare war on
+ *  realm `j`: a turn's wages in its chest, a host of its own that reaches j's land, and no other war standing in which
+ *  its hosts reach that foe's land, or that foe's hosts its own. A foe's hosts are those its own notes place (R-043),
+ *  taken to march as fast as its own fastest, for no report tells a rival's pace. The aggressive setting and a Reckoning
+ *  claim declare their wars before this is asked. */
+function whetherItHasTheMeansForAWarOn(input: TheInputAComputerRealmPlansFrom, j: number) {
+  const pi = input.seat;
+  const view = input.view();
+  if (view.me.gold < botUpkeep(input) * theBarAndPrize.theTurnsOfWagesInTheChestARealmDeclaresWarWith) return false;
+  const hosts = itsOwnHeroesAlive(input)
+    .filter((c) => (asItsGuardReadsIt(c.armies) ?? []).length)
+    .map((c) => {
+      const land = botLandReach(input, c);
+      const itSails = c.armies.some((a) => BOT_CARRIER_TYPES.has(a.type)) && !botFleetOnly(c.armies);
+      return {
+        from: botTheProvinceOnTheMap(input, c.location),
+        pace: { land, over: Math.max(getFlyCapability(c.armies) ? land : 0, itSails ? botSeaReach(input, c) : 0) },
+      };
+    });
+  const ourHostsReach = (k: number) => {
+    const theirs = theLandOfARealmAsItsMapShows(input, k);
+    return hosts.some((h) => whetherAHostReachesOneOf(input, h.from, theirs, h.pace));
+  };
+  if (!ourHostsReach(j)) return false;
+  const ours = theLandOfARealmAsItsMapShows(input, pi);
+  const pace = { land: Math.max(0, ...hosts.map((h) => h.pace.land)), over: 0 };
+  const theirHostsReach = (k: number) =>
+    Object.values(theSightingsIn(botEnemyIntel(input).generals)).some(
+      (r) =>
+        r?.player === k &&
+        r.provId != null &&
+        whetherAHostReachesOneOf(input, botTheProvinceOnTheMap(input, r.provId), ours, pace),
+    );
+  for (const k of view.realms.keys()) {
+    if (k === pi || k === j || view.realms[k]?.conceded || view.realms[k]?.eliminated) continue;
+    if (botRelationRaw(input, pi, k) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;
+    if (ourHostsReach(k) || theirHostsReach(k)) return false;
+  }
+  return true;
+}
 export function botWarAssess(
   input: TheInputAComputerRealmPlansFrom,
   j: number,
@@ -476,7 +557,13 @@ export function botWarAssess(
     }
   } else if (rel === THE_STATES_TWO_REALMS_STAND_IN.neutral) {
     const cooling = book.peaceAt != null && turn - book.peaceAt < BOT_WAR.peaceCooldown;
-    if (!cooling && !losingElsewhere && (prize || ratio >= thr * BOT_WAR.noPrizeMult) && ratio >= thr) {
+    if (
+      !cooling &&
+      !losingElsewhere &&
+      (prize || ratio >= thr * BOT_WAR.noPrizeMult) &&
+      ratio >= thr &&
+      whetherItHasTheMeansForAWarOn(input, j)
+    ) {
       decision = 'war';
       why = opp.length ? opp.join(', ') : 'stronger';
     }
