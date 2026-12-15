@@ -1,7 +1,7 @@
 // The naval retreat split (2026-09-27, item 3; ruling R-058), staged and fuzzed on the engine: a beaten force with ships
 // on a coastal shore sails what its hulls can carry to friendly water, and the rest falls back overland to the realm's
 // own ground, holds the province, or scatters on a hostile shore; with no friendly water the hero and the troops march
-// inland and the ships stay. 4,000 fuzzed coastal retreats: no crash, no malformed line, and every unit ends up
+// inland and the ships stay, out of the column of the hero the beaten copy was made from. 4,000 fuzzed coastal retreats: no crash, no malformed line, and every unit ends up
 // somewhere. Since P1-12d32 the beaten side is handed as a record (ASideOfABattle), and each line of the split, the sea
 // trap's and the hulls' hold name it, led or leaderless; the hold names its claimant (a realm, a side, or none). No game
 // reaches the units the fleet can't carry nor the bound units left on the shore.
@@ -447,6 +447,40 @@ describe.each(SIDES)('the beaten side each line names (%s)', (_, side, label) =>
       "the ground is not the hunter's while it is there, and the fight resumes next phase.",
     ]);
   });
+});
+
+// A battle fights on a copy of the beaten hero's column. The ships the copy left behind stayed in the hero's own, so he
+// marched off with ships that also held the shore, their mark still on them, and the save's check refused every later
+// turn (a balance game of B-50d to B-50f stopped on it).
+test('the ships a beaten host leaves behind are in its hero’s column no more', () => {
+  const ships = unit('Galleon Fleet');
+  const foot = unit('Shieldwall Levies');
+  const ch = reset({ siteOwned: true, friendlySea: false, friendlyLand: true, armies: [ships, foot] });
+  const theCopyThatFights = { ...ch, armies: [ships, foot] };
+  expect(navalSplitRetreat(tc, theCopyThatFights, site, theCopyThatFights.armies, [], SIDES[0][1])).toBe('stay');
+  expect(site.garrisonArmies).toEqual([ships]);
+  expect(ch.armies).toEqual([foot]);
+});
+
+// The mark names the realm whose ships still hold the ground: one naming no realm reads as no mark, and is never cleared.
+test('the ships of a hero of no realm, left on ground no realm holds, carry no mark into the save', () => {
+  const ch = reset({ siteOwned: false, friendlySea: false, friendlyLand: true, armies: [unit('Galleon Fleet')] });
+  ch['player'] = null;
+  neigh(site).forEach((n) => (n.owner = PI)); // no water and no land of his own: the ships stay
+  theSeaLift._navalLeaveBehind(
+    ...([
+      tc,
+      ch,
+      site,
+      ch.armies,
+      'no friendly water lies alongside for the ships to sail to',
+      [],
+      SIDES[0][1],
+    ] as unknown as Parameters<typeof theSeaLift._navalLeaveBehind>),
+  );
+  const left = (site.garrisonArmies ?? []) as Unit[];
+  expect(left.map((u) => [u.type, '_navalHold' in u])).toEqual([['Galleon Fleet', false]]);
+  expect(site._battleUnresolved).toBe(true);
 });
 
 test('fuzz: 4,000 coastal retreats, no crash, no malformed line, every unit ends up somewhere', () => {

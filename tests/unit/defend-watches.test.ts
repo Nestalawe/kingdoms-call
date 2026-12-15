@@ -34,7 +34,7 @@
 // it had before (every die pinned): a general held by an unresolved battle told of the province threatened, the lines
 // of a phase filed in it, a hero with no crossing recorded going by land in all four passes, the column hurried in
 // (a realm listed once, a commander fallen since never marched), a host in the watch commanded by its better captain
-// and routing together, ground a host has just taken won back unless a leaderless host of it stands there, and an
+// and routing together, a beaten general's ships left on his own ground and their mark cleared, ground a host has just taken won back unless a leaderless host of it stands there, and an
 // ambusher with no plan fighting with his sword.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
@@ -1548,6 +1548,19 @@ describe('a host standing in the watch: who commands it, its rout, the ground wo
       previousCommanderName: quarry.name,
       phase: PH,
     });
+  });
+  test('the ships a beaten general leaves on his own ground are no longer his, and carry no mark into the save', () => {
+    const { b, d } = stageAHost();
+    const ships = { type: 'Galleon Fleet', quality: 'Elite', race: 'Human', unitName: 'the Grey Hulls' };
+    d.armies = [...d.armies.slice(0, 3), ships]; // the plain round him holds no water: the ships can't follow him
+    hero(b, { player: 1, at: b.X, troops: 12 });
+    allDice(0.5, () => {
+      runDefendMaterializedReactions(b.tc, PH);
+    });
+    expect(d.location).not.toBe(b.X.id);
+    expect(d.armies).not.toContain(ships);
+    expect(b.X['garrisonArmies']).toEqual([ships]);
+    expect('_navalHold' in ships).toBe(false);
   });
   test('the beaten companions rout with the host: they leave the province', () => {
     const { b, B, C } = stageAHost();
