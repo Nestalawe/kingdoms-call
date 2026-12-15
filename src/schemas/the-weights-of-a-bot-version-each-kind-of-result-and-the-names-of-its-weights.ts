@@ -1111,6 +1111,10 @@ const TheWeightsOfMovementLandBoughtSchema = z.object({
   theTurnFromWhichLandIsBoughtFirst: z.number(),
   /** A hero walks this many provinces at most to land he buys. */
   theMostProvincesAHeroWalksToBuyLand: z.number(),
+  /** A rival's host this near a province bars buying it, unless a host of the realm's own can reach it this turn. */
+  theProvincesWithinWhichARivalHostThreatensLandToBuy: z.number(),
+  /** A rival king's host this near its land sets one host of the realm on Defend there. */
+  theProvincesWithinWhichARivalKingSetsAHostOnGuard: z.number(),
 });
 
 /** How far an unarmed hero looks for a wanderer, a quarry, a raid or a capital, and the health and skill each of his roles needs (the unarmed pass of runBotMovement, bots/movement.ts). */

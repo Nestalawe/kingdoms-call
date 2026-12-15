@@ -647,6 +647,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   movementLandBought: {
     theTurnFromWhichLandIsBoughtFirst: 2,
     theMostProvincesAHeroWalksToBuyLand: 4,
+    theProvincesWithinWhichARivalHostThreatensLandToBuy: 1, // B-50f
+    theProvincesWithinWhichARivalKingSetsAHostOnGuard: 2, // B-50f
   },
   /** What a realm's power is rated at, its own and a rival's (botOwnPower and botRivalPower, bots/war.ts). */
   warPowers: {

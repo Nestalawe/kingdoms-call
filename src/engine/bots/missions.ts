@@ -47,6 +47,7 @@ import {
   isARealmUnderAnEmbargo,
   THE_PRICE_OF_AN_EMBARGO,
 } from '../rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
+import { isItLandItCouldNotCover } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -861,7 +862,8 @@ function theRichestLandBesideATradePactBuys(
 }
 
 /** The price of a Trade Pact for P as its realm's view shows it, or null when the turn's checks would refuse it there,
- *  another hero of the realm buys it this turn, or an ally holds it and `anAllysLandToo` isn't asked (a bot buys an
+ *  another hero of the realm buys it this turn, a rival's host stands beside it and no host of its own can reach it
+ *  (B-50f), or an ally holds it and `anAllysLandToo` isn't asked (a bot buys an
  *  ally's land last, to keep the alliance sweet); with `onlyAnAllysLand`, null too where no ally holds it. */
 export function thePriceOfATradePactAsItsViewShows(
   input: TheInputAComputerRealmPlansFrom,
@@ -890,7 +892,8 @@ export function thePriceOfATradePactAsItsViewShows(
       input.view().heroesItSees.some((h) => h.player === theOwner && h.location === P.id && h.leadsArmies),
     theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
-  return theAnswer.refused === null ? theAnswer.thePrice : null;
+  // beside a rival's host it buys only what a host of its own can reach this turn (B-50f)
+  return theAnswer.refused === null && !isItLandItCouldNotCover(input, P) ? theAnswer.thePrice : null;
 }
 
 /** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or

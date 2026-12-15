@@ -96,6 +96,7 @@ import {
   theHeroWhoHiresTheBands,
   theOrderThatHiresTheBands,
 } from './the-hero-who-hires-the-bands-waiting-at-his-realms-capital.ts';
+import { theHostThatGuardsItsLand } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import {
   doesLandComeFirstThisTurn,
   isAHeroSentToBuyLand,
@@ -310,10 +311,19 @@ export function runBotMovement(
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
     const homeThreat = botHomeThreat(input);
-    // concentrated assaults (gang up on strong provinces); not the king's host while the capital is threatened (B-50a)
+    const theHosts = chars.filter((c) => !(c.isKing && homeThreat)); // the king's goes home while it is threatened (B-50a)
+    // THE GUARD (B-50f): a realm that buys its land sets one host on Defend by the richest of it near a rival king's host
+    const theGuard = mayItsHeroesBuyLand(input)
+      ? theHostThatGuardsItsLand(
+          input,
+          theHosts.filter((c) => c._botRole !== 'admiral' && c._botRole !== 'skygeneral'),
+        )
+      : null;
+    if (theGuard) assigned.add(theGuard.c.id); // his orders below, once the land and the bands are paid for
+    // concentrated assaults (gang up on strong provinces)
     botPlanAssaults(
       input,
-      chars.filter((c) => !(c.isKing && homeThreat)),
+      theHosts.filter((c) => !assigned.has(c.id)),
       assigned,
     );
     // 2026-09-28: the ADMIRAL and the FLYING GENERAL plan first, so their hulls / flyers are bought before the
@@ -405,6 +415,11 @@ export function runBotMovement(
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...way, theBandsOrder], []));
         assigned.add(c.id);
       } else theLandIsBoughtBy([c]);
+    }
+    if (theGuard) {
+      const theOrders = botDefenderOrders(input, theGuard.c, [], { X: theGuard.X, d: theGuard.d }, L);
+      if (theOrders) input.door.writeTheOrdersOf(theGuard.c.id, theOrders);
+      else assigned.delete(theGuard.c.id);
     }
     const ordered = [...leaders, ...all.filter((c) => !roles.leaders.includes(c.id))];
     ordered.forEach((c) => {
