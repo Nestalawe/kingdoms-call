@@ -186,15 +186,6 @@ export function theRansomsAComputerRealmPaysAsItsViewShows(input: TheInputACompu
   }
   return paid;
 }
-//
-// SOLVENCY BY CONSTRUCTION: the chest pays a recruit's price (the Recruit Armies order's, which the realm's discoveries
-// and a Druid 6 recruiter's half for a beast can cut), and the upkeep ceiling counts its wage before its cuts (as
-// botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
-// cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
-// bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it.
-// The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
-// helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
-// the rules' (B-17ct).
 /** B-50c: DISBAND BY CHOICE. Where this winter's wages would take more than the chest and the year's taxes hold, its
  *  heroes send home the realm's weakest companies, as few as cover the shortfall, in a phase to spare; unpaid, the
  *  realm would lose them by lot, its best among them. Not those of a hero in contact with an enemy, nor a ship (it may
@@ -245,6 +236,16 @@ function thePhaseToSpareIn(plan: readonly AnOrderAsThePassesReadIt[] | null | un
     (o) => !o || (theOrdersThatLeaveABotHeroAPhaseToSpare.includes(o.action) && !botIsTeach(o)),
   );
 }
+//
+// SOLVENCY BY CONSTRUCTION: the chest pays a recruit's price (the Recruit Armies order's, which the realm's discoveries
+// and a Druid 6 recruiter's half for a beast can cut), and the upkeep ceiling counts its wage before its cuts (as
+// botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
+// cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
+// bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it. And nothing is bought that
+// would leave this winter's wages unpaid (B-50c: whetherAPurchaseLeavesTheWagesPaid).
+// The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
+// helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
+// the rules' (B-17ct).
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   if (!theInputs.size) return;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {

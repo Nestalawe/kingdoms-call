@@ -115,7 +115,8 @@ makes of that gold from its version's weights file.
   skeletal company's 1g, else its type's price or 2g), as the ledger's own column wages do, and adds each hero's pay.
   It leaves out what Early Winter's wages add (the Druid's half, the war spoils, the upkeep discoveries, the
   Host-Leader's cut: KD-432), and the bots' tax income (`botTaxIncome`) is the provinces' bare tax (KD-433): no
-  stage agrees with either, so each keeps its own code until its fix.
+  stage agrees with either, so each keeps its own code until its fix. The wages the ledger expects to owe
+  (`theWagesARealmOwesThisYear`) are that sum, or the realm's last bill where it is less.
 - **What the bot says:** the weights file, `THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION`
   (`src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts`), keyed by
   the kind of result, never by the effect. Its `gold` holds the ledger's numbers, each named for what it weighs: the

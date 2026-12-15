@@ -2716,8 +2716,8 @@ export function botSetVictorsChoices(input: TheInputAComputerRealmPlansFrom) {
   });
 }
 // ══ GARRISON SWEEP (Sept 2026, review II A2 — corrected: the engine's Pick Up Army order does it) ════
-// Garrisons fill past what the province is meant to hold (botGarrisonTarget) from engine deliveries the recruit cap never sees (Call to
-// Arms, Elven Homeward Flight, a dispersed column). A character standing in such a province takes the
+// Garrisons fill past what the province is meant to hold (botGarrisonTarget) from engine deliveries the recruit cap
+// never sees (Call to Arms, Elven Homeward Flight, a dispersed column). A character standing in such a province takes the
 // surplus into his column with `pickup_army` target "g:<i>,g:<j>" — the best units for HIM (strength ×
 // kinship/grudge), leaving the weakest behind as the garrison. One sweep per province per turn.
 export function botPickupOrder(

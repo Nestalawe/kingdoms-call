@@ -104,3 +104,16 @@ battle's fallen on holy ground. (A slain commander's skeletal companies leave no
 Throne wins at Ashvale; under (1) the fallen still rise to join its host.
 
 *Touches:* R-303, R-326, R-254
+
+## 358. Does a computer realm send away heroes it can no longer pay?
+
+Found on 16 December 2026 (B-50c). *Unlocks:* the last of a computer realm's empty treasuries. A hero's wage rises with
+his skill, so a beaten realm of four heroes and no companies can owe more than its taxes; its heroes then desert by lot.
+
+1. **No (as built).** Only companies are sent home by choice; heroes may desert.
+2. **Those who lead nobody and cost most beyond what it can pay, never the king.** Other realms may hire them.
+
+*Assessment:* (2): it then keeps the heroes it chooses. *Example:* Orla's realm takes 22 gold and owes four idle heroes
+24: under (1) its companies go unpaid each winter, under (2) it releases Sir Aldo and keeps a garrison.
+
+*Touches:* R-406
