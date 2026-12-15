@@ -67,8 +67,8 @@ engine in ways imports don't show. Its header gives the times, and the files it 
 hook runs the quick check alone; the tests run before a push (`npm test`) and in CI.
 ESLint leaves out what git ignores (`.gitignore` and the clone's `.git/info/exclude`: the private plan's folder, the
 test reports). The edit hook, the check and `npm run lint:cached` share one cache (`node_modules/.cache/kc/eslint`,
-keyed on each file's text): about 2 s for the whole tree once warm. It can keep a type-aware finding stale when a type
-in another file changes (KD-288), so the run before a push, `npm run lint`, and CI's lint run without it.
+keyed on each file's text): about 2 s for the whole tree once warm. The check deletes it when any TypeScript has changed
+since; `npm run lint:cached` can still replay a stale finding (KD-288), so `npm run lint` and CI lint without it.
 
 **The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`) lets the harness only get stronger. It counts what weakens
 the harness, or what a step of the backlog is still taking out: switched-off checks, allowlist entries, JavaScript

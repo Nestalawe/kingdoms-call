@@ -1,7 +1,8 @@
 // npm run check: the check an agent runs while it works. It looks at what this branch changes (against main, plus
-// anything not yet committed) and runs, side by side: the type check (incremental), ESLint (cached) and Prettier on the
-// changed files, the import rules over all of src/ (npm run lint:arch, under a second) and the ratchet
-// (tools/the-ratchet/ratchet.ts): the quick check, a few seconds, which the Stop hook runs (tools/hooks/). Then the
+// anything not yet committed) and runs, side by side: the type check (incremental), ESLint (cached: the cache is thrown
+// away when any TypeScript has changed since it was written) and Prettier on the changed files, the import rules over
+// all of src/ (npm run lint:arch, under a second) and the ratchet (tools/the-ratchet/ratchet.ts): the quick check,
+// which the Stop hook runs (tools/hooks/). Then the
 // tests. The full suite, page level included, runs before a push (npm test) and in CI.
 //
 // Which tests: `vitest related` finds the Vitest tests that import a changed TypeScript file of tests/ or tools/. A
@@ -15,6 +16,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, measure, readBaseline } from '../the-ratchet/ratchet.ts';
 import { type Command, npm, packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
+import {
+  keepTheLintCacheOnlyWhileNoTypeScriptHasChanged,
+  reachesTheTypes,
+  theMarkOfTheTypeScript,
+} from './the-lint-cache-is-kept-only-while-no-typescript-has-changed.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // Git-ignored (inside node_modules/): the type check's and ESLint's caches, the Stop hook's counts.
@@ -102,6 +108,13 @@ export const lint = (files: string[]) =>
   step('lint', async () => {
     const ts = files.filter(linted);
     if (!ts.length) return { ok: true, out: 'nothing ESLint lints changed' };
+    // A cached result is a file's own; the rules that read types depend on the files it imports too. So the cache is
+    // thrown away when any TypeScript in the repository (committed or not) has changed since it was written.
+    const all = await git('ls-files', '--cached', '--others', '--exclude-standard');
+    keepTheLintCacheOnlyWhileNoTypeScriptHasChanged(
+      path.join(CACHE, 'eslint'),
+      theMarkOfTheTypeScript(ROOT, all.filter(reachesTheTypes)),
+    );
     const r = await run(
       program('eslint', 'eslint', [
         '--cache',
