@@ -6,7 +6,8 @@
 // Neutral hero's other skills rise as before. Every realm's alignment is staged here (KD-691).
 // Level 1 (unit): the engine's functions called on a staged state, the dice staged with kcRng.use. Not lower: the rule
 // is the registry's runner handed the realm's alignment by its callers (effStat, trySkillGain), which no static check
-// can run. Not higher: a turn adds nothing the rule reads.
+// can run. Not higher: a turn adds nothing the rule reads. The review of B-09l: the bots read the level as the rule
+// counts it (botRoleWork called directly on a bot board): never above 5, so a Spy 6 never reaches the mastery of 7.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
@@ -14,6 +15,12 @@ import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-her
 import { SKILLGAIN_STD, trySkillGain } from '../../src/engine/heroes/experience-skill-rises-and-earned-hp.ts';
 import { theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
 import { aWorld, theTurnsContext } from '../lib/a-battle-called-directly.ts';
+import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
+import { botRoleWork } from '../../src/engine/bots/specialists.ts';
+import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
+import { playerView } from '../../src/engine/sight/what-each-realm-may-see-of-the-world.ts';
+import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
+import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 /** A made-up hero of realm 0 (Brackmoor), with his own creed and his trained skills. */
 const aHero = (skills: Readonly<Record<string, number>>, alignment = 'Neutral') => ({
@@ -102,5 +109,32 @@ describe('trySkillGain: a rise in the field is twice as likely in Spy and Thief 
     ['Good, Spy: 20% does not', 'Good', 'spy', false],
   ] as const)('%s', ([, theAlignment, skill, rises]) => {
     expect(doesHeRise(theAlignment, skill)).toBe(rises);
+  });
+});
+
+describe("the bots read Guilds' level as the rule counts it, never above (B-09l review, R-261)", () => {
+  /** Realm 0 (Neutral, at war with realm 1, which holds a province beside realm 0's) and its spy of the trained Spy
+   *  given: the work its bots give him. */
+  function theSpysWork(theTrainedSpy: number) {
+    const b = aBotBoard(1);
+    b.G.turn = 12;
+    b.own(b.X, 0);
+    b.own(b.must(b.ring1[0], 'a neighbour'), 1);
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: 'Neutral', homeProvinceId: b.X.id, gold: 400 });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment: 'Good' });
+    const spy = b.hero({ player: 0, at: b.X, skills: { spy: theTrainedSpy, melee: 1 } });
+    const G = b.state();
+    upgradeGameState(G);
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    G.turnOrders = {};
+    const input = b.must(theInputsOfTheComputerRealms(G, new Set([0])).get(0), 'the input of realm 0');
+    const theOrders = (botRoleWork(input, spy as never, [], 'spy', null) ?? []) as { action?: string }[];
+    return theOrders.map((o) => o.action);
+  }
+  test('a Spy 7 sabotages (the mastery reads his trained level)', () => {
+    expect(theSpysWork(7)).toContain('sabotage');
+  });
+  test('a Spy 6 does not: Guilds lifts no level above what the rule counts (5), so never to the mastery of 7', () => {
+    expect(theSpysWork(6)).not.toContain('sabotage');
   });
 });

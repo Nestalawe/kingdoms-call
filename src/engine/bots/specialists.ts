@@ -1,3 +1,4 @@
+import { theLevelAHerosSkillCountsAt } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import {
@@ -554,27 +555,26 @@ function theSageAScholarCountsAt(input: TheInputAComputerRealmPlansFrom, c: AHer
     })
   );
 }
-/** The Spy or Thief a spy or a thief counts when the bots choose his work: his trained level and the levels his realm's
- *  alignment adds to it, asked of the rule's runner (B-09l: Guilds, a Spy 1 counting 2); never his items' (read as
- *  before). */
+/** The Spy or Thief a spy or a thief counts when the bots choose his work: the level the rule counts it at
+ *  (theLevelAHerosSkillCountsAt: his trained level and the levels his realm's alignment adds, asked of the rule's
+ *  runner, B-09l: Guilds, a Spy 1 counting 2; never past 5, R-261), or his trained level where that is higher (the
+ *  masteries read it); never his items' (read as before). */
 function theSkillASpecialistCountsAt(
   input: TheInputAComputerRealmPlansFrom,
   c: AHeroOfSkills,
   theSkill: 'spy' | 'thief',
 ): number {
   const theTrainedLevel = Number(theSkillsOf(c)[theSkill]) || 0;
-  return (
-    theTrainedLevel +
-    THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY.guilds.theRunner(input.realm()?.alignment, {
-      theSkill,
-      theTrainedLevel,
-      theSituation: 'any',
-      theVowHeHolds: null,
-      theTrainedLevelsOfHisCompanions: [],
-      theEffectiveLevelsOfHisCompanions: [],
-      theBarrowsHisRealmHolds: 0,
-    })
-  );
+  const theLevelsGuildsAdd = THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY.guilds.theRunner(input.realm()?.alignment, {
+    theSkill,
+    theTrainedLevel,
+    theSituation: 'any',
+    theVowHeHolds: null,
+    theTrainedLevelsOfHisCompanions: [],
+    theEffectiveLevelsOfHisCompanions: [],
+    theBarrowsHisRealmHolds: 0,
+  });
+  return Math.max(theTrainedLevel, theLevelAHerosSkillCountsAt(theSkill, theTrainedLevel, 0, 0, 0, theLevelsGuildsAdd));
 }
 // SCHOLAR — Research at Sage 2+ as he counts it (every Sage level is 5%), else train Sage.
 export function botScholarOrders(
