@@ -155,13 +155,16 @@ describe('the committed baselines', () => {
     expect(theScriptedCasesThatNeverHappened(totalCases(A))).toEqual([]);
   });
 
-  test('set A against set B pair game by game, bots with bots and scripted with scripted, every statistic compared', () => {
-    // Whether the noise rule calls unrelated games with the same rules "no meaningful change" is checked on made-up
-    // games with a known difference (balance-paired.test.ts): asked of these games, the answer hung on luck.
-    const pick = (games: KeptGame[], group: string) => games.filter((g) => g.id.startsWith(group)).map((g) => g.stats);
-    for (const group of ['bots', 'scripted'])
-      expect(compareRuns(pick(A, group), pick(B, group)).length, group).toBeGreaterThan(50);
-  });
+  // A test a group: the two comparisons together ran past one test's time limit on a busy computer.
+  test.each(['bots', 'scripted'])(
+    'set A against set B pair game by game, %s with their like, every statistic compared',
+    (group) => {
+      // Whether the noise rule calls unrelated games with the same rules "no meaningful change" is checked on made-up
+      // games with a known difference (balance-paired.test.ts): asked of these games, the answer hung on luck.
+      const pick = (games: KeptGame[]) => games.filter((g) => g.id.startsWith(group)).map((g) => g.stats);
+      expect(compareRuns(pick(A), pick(B)).length, group).toBeGreaterThan(50);
+    },
+  );
 });
 
 describe("every realm's report (reports.json)", () => {

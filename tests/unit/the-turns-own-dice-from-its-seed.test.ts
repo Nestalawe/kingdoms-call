@@ -413,32 +413,39 @@ describe('Properties of the turn’s dice', () => {
     two = await engineOn(202);
     three = await engineOn(303);
   });
-  test('for any seed and any dice in use, the turn is the seed’s, and the dice in use carry on as if it had not run', () => {
-    fc.assert(
-      fc.property(
-        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
-        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
-        fc.integer({ min: 0, max: 2 ** 32 - 1 }),
-        (seed, inUseOne, inUseTwo) => {
-          pin(one, inUseOne);
-          pin(two, inUseTwo);
-          const page = streamOf(one, inUseOne);
-          const a = resolve(one, seed);
-          expect(draw(one), 'after the turn').toBe(page());
-          const b = resolve(two, seed);
-          afterTheSave(one, a);
-          expect(draw(one), 'after the stealth and the reports').toBe(page());
-          afterTheSave(two, b);
-          pin(three, seed);
-          const c = resolve(three);
-          afterTheSave(three, c);
-          expect(a.state === b.state, 'the same world').toBe(true);
-          expect(JSON.stringify(a.log) === JSON.stringify(b.log), 'the same log').toBe(true);
-          expect(a.state === c.state, "the world on the seed's dice").toBe(true);
-          expect(JSON.stringify(a.log) === JSON.stringify(c.log), "the log on the seed's dice").toBe(true);
-        },
-      ),
-      { seed: SEED, numRuns: 20 },
-    );
-  });
+  // Two tests of ten cases each, on seeds of their own: the twenty cases together ran past one test's time limit.
+  test.each([
+    ['the first ten cases', SEED],
+    ['ten more', (SEED + 1) >>> 0],
+  ])(
+    'for any seed and any dice in use, the turn is the seed’s, and the dice in use carry on as if it had not run: %s',
+    (_which, theCasesSeed) => {
+      fc.assert(
+        fc.property(
+          fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+          fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+          fc.integer({ min: 0, max: 2 ** 32 - 1 }),
+          (seed, inUseOne, inUseTwo) => {
+            pin(one, inUseOne);
+            pin(two, inUseTwo);
+            const page = streamOf(one, inUseOne);
+            const a = resolve(one, seed);
+            expect(draw(one), 'after the turn').toBe(page());
+            const b = resolve(two, seed);
+            afterTheSave(one, a);
+            expect(draw(one), 'after the stealth and the reports').toBe(page());
+            afterTheSave(two, b);
+            pin(three, seed);
+            const c = resolve(three);
+            afterTheSave(three, c);
+            expect(a.state === b.state, 'the same world').toBe(true);
+            expect(JSON.stringify(a.log) === JSON.stringify(b.log), 'the same log').toBe(true);
+            expect(a.state === c.state, "the world on the seed's dice").toBe(true);
+            expect(JSON.stringify(a.log) === JSON.stringify(c.log), "the log on the seed's dice").toBe(true);
+          },
+        ),
+        { seed: theCasesSeed, numRuns: 10 },
+      );
+    },
+  );
 });

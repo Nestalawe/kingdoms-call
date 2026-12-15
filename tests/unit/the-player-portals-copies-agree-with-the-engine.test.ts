@@ -166,6 +166,7 @@ import {
   theArmyCardsUpkeepAgainstTheTurn,
   aStagedHeroLeading,
   armyCardShortfallAgainstTheBattle,
+  whatTheDruidCasesAreAbout,
   castingLimitAgainstTheOrder,
   effMagicLvlOnStagedHeroes,
   COPY_FUNCTIONS,
@@ -557,7 +558,16 @@ function lazily<T>(make: () => T): () => T {
   let kept: { value: T } | null = null;
   return () => (kept ??= { value: make() }).value;
 }
-const armyCardShortfall = lazily(() => armyCardShortfallAgainstTheBattle(copies, worldValues));
+// The Druid cases in two halves, each compared once by the first test that reads it: the whole list at once ran past
+// one test's time limit.
+const theHalvesOfTheDruidCases = [0, 1].map((half) =>
+  lazily(() => {
+    const middle = Math.ceil(worldValues.druid.length / 2);
+    const druid = half === 0 ? worldValues.druid.slice(0, middle) : worldValues.druid.slice(middle);
+    return armyCardShortfallAgainstTheBattle(copies, { ...worldValues, druid });
+  }),
+);
+const armyCardShortfall = lazily(() => theHalvesOfTheDruidCases.flatMap((half) => half()));
 const armyCardMastery = lazily(() => armyCardMasteryAgainstTheTurn(copies, worldValues));
 const exploreForecast = lazily(() => exploreForecastAgainstTheOrder(copies, worldValues));
 const seaNote = lazily(() => armyCardSeaNoteAgainstTheEngine(copies, values));
@@ -624,9 +634,11 @@ describe('a copy that stays (it reads the report’s shape)', () => {
 });
 
 describe('the copies that read the realm, the report’s shape or the world (P1-11b1)', () => {
-  test('the values reach every Druid level and class of unit, under each realm and hero, and a Loremaster, a Trailblazer and a Naval 8 hero', () => {
+  // Three tests, one list of values each (each list is made once, by the first test that reads it): together they
+  // ran past one test's time limit. The first reads what the Druid cases are about, with no card or engine asked.
+  test('the values reach every Druid level and class of unit, under each realm and hero', () => {
     const about = (x: { on: unknown }) => x.on as { unit: unknown[]; hero: unknown[]; realm: [unknown, unknown[]] };
-    const need = armyCardShortfall();
+    const need = whatTheDruidCasesAreAbout(worldValues);
     const types = new Set(need.map((x) => about(x).unit[0]));
     expect(oneUnitTypePerDruidLevelAndClass().filter((t) => !types.has(t))).toEqual([]);
     const realms = new Set(need.map((x) => JSON.stringify(about(x).realm)));
@@ -635,19 +647,32 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
     const heroes = new Set(need.map((x) => JSON.stringify(about(x).hero)));
     expect(heroes.size).toBeGreaterThanOrEqual(4 * 7 * 6);
     expect(need.filter((x) => x.aura > 0).length).toBeGreaterThan(1000);
+  });
+
+  test('the values reach a Loremaster and a Trailblazer', () => {
     expect(exploreForecast().filter((x) => x.loremaster).length).toBeGreaterThan(0);
     expect(
       worldValues.explore.filter((x) => objectsOf(x.hero.report['minorHeld']).some((t) => t['key'] === 'trailblazer'))
         .length,
     ).toBeGreaterThan(0);
+  });
+
+  test('the values reach a Naval 8 hero', () => {
     expect(seaNote().filter((x) => x.naval >= 8).length).toBeGreaterThan(0);
   });
 
-  test("the army card's Druid shortfall: the strength it shows is the battle's, beside a Crown of Command too (R-120)", () => {
-    const list = armyCardShortfall();
-    expect(list.filter((x) => x.aura !== 0).length).toBeGreaterThan(0);
-    expect(differences(list)).toEqual([]);
-  });
+  test.each([
+    ['the first half of the cases', 0],
+    ['the second half', 1],
+  ])(
+    "the army card's Druid shortfall: the strength it shows is the battle's, beside a Crown of Command too (R-120): %s",
+    (_which, half) => {
+      const list = theHalvesOfTheDruidCases[half]?.() ?? [];
+      expect(list.length).toBeGreaterThan(0);
+      expect(list.filter((x) => x.aura !== 0).length).toBeGreaterThan(0);
+      expect(differences(list)).toEqual([]);
+    },
+  );
 
   test("the army card's Druid mastery bonus is the turn's (druidMasteryGain), beside a Crown of Command too", () => {
     expect(differences(armyCardMastery())).toEqual([]);
