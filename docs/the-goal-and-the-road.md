@@ -183,8 +183,8 @@ The maintainers talk about starting sooner if any of these becomes a real, repea
 
 **The new alignment abilities** arrive as one batch an alignment, the larger alignments in two parts, after one batch
 of the changes every realm shares (maintainers' answers). Each batch's pull request says what it changes. They are
-backlog rows, B-09a to B-09l, in [the backlog's top](backlog/README.md#the-top-in-order); each is built in a chat of
-its own. Two rulings set how they reach the game: each reaches every running game as it goes live
+backlog rows, B-09a to B-09l, one chat each, all built and in
+[the finished list](backlog/finished-steps-the-new-items-b-nn-part-2.md). Two rulings set how they reach the game: each reaches every running game as it goes live
 ([R-177](rulings/R-177-rule-changes-reach-running-games.md)), and they are built as the test games played them
 ([R-178](rulings/R-178-the-new-alignment-abilities-are-built-as-the-test-games-played-them.md)). The questions still
 open are in [the questions file](questions-for-the-maintainers.md). Each batch follows four rules (the maintainers'

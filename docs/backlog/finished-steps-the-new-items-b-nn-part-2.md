@@ -112,3 +112,5 @@ B-17's rows from B-17au on; its first rows are in
 - B-09h: #1073 Batch 2026-12-13: B-09h, Undead part 2: barrows, the standing dead, Blight the Land, Grave Goods, Lichdom, the soul taken, Desecrate and graves at the world's making
 - B-09i: #1074 Batch 2026-12-14: B-09i, Druidic: Home of the Wild, the beasts are yours, Beast mastery, Beast-friend, the Wood Provides, Healers' fees, Green healing, Hidden Paths and Grow the Wild
 - B-09j: #1075 Batch 2026-12-14: B-09j, Pagan: ritual sites, Favour and the five rites
+- B-09k: #1077 Batch 2026-12-14: B-09k, Neutral: Condottieri, Open ranks, the mercenaries, Markets, Embargo and the Sage skill
+- B-09l: #1078 Batch 2026-12-15: B-09l, Neutral part 2: the Trade Pacts, Guilds and Ransom
