@@ -626,6 +626,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/a-computer-realms-estimate-of-a-fight-counts-smite-the-unholy-its-own-crusade-and-holy-defence.test.ts` (unit): a bot's estimate of a fight asks the rules for Smite the Unholy, its own crusade at war, and Holy defence on ground its map shows consecrated
 - `tests/unit/a-computer-realms-creed-orders-weigh-their-price-against-the-gold-the-years-wages-leave-beyond-the-years-taxes.test.ts` (unit): a bot's creed orders that cost gold weigh the gold it may spend less the year's wages beyond the year's taxes
 - `tests/unit/a-neutral-computer-realms-lone-hero-steps-next-door-to-buy-unclaimed-land-by-trade-pact.test.ts` (unit): B-09l: a Neutral bot's lone hero buys the richest unclaimed humanoid land beside him; the taxes count against its wages; never the king; a holder's host bars it; an ally's land last
+- `tests/unit/a-neutral-computer-realm-buys-unclaimed-land-before-it-raises-companies-the-richest-in-reach-first.test.ts` (unit): B-50d: from turn 2 lone heroes buy the richest unclaimed land in reach, the nearer on a tie, again with orders left, before a host raises companies; after it while an enemy host is near; never the king
 - `tests/page/the-orders-forms-embargo-offers-a-neutral-king-the-realms-his-crown-has-met.test.ts` (page): B-09k 9: Embargo is offered to a Neutral king alone; its field lists the realms his crown has met, none fallen, with its price and terms
 
 ## Access layer (level db, `npm run test:db`)

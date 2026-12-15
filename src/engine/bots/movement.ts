@@ -90,8 +90,14 @@ import {
   botSignaturePre,
   botSpareBerths,
   theLeyABotsHeroTakes,
-  theStepToATradePactABotsHeroTakes,
+  theStepToAnAllysLandABotsHeroTakes,
 } from './missions.ts';
+import {
+  doesLandComeFirstThisTurn,
+  isAHeroSentToBuyLand,
+  mayItsHeroesBuyLand,
+  theLandTheseHeroesBuy,
+} from './the-land-a-realm-buys-by-trade-pact-before-it-raises-companies.ts';
 import {
   botBeatableLairIn,
   botCastPlan,
@@ -369,6 +375,20 @@ export function runBotMovement(
     // Feeders and unarmed characters are planned after the leaders so a leader's muster claims the
     // province's recruit slots first.
     botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
+    // LAND FIRST (B-50d): before a host raises a company, the lone heroes buy land; one who finds a wanderer where he
+    // stands hires him before he sets out, with the gold the land leaves
+    if (doesLandComeFirstThisTurn(input))
+      theLandTheseHeroesBuy(
+        input,
+        all.filter((c) => !assigned.has(c.id)),
+        L,
+      ).forEach((theOrders, id) => {
+        const c = all.find((h) => h.id === id);
+        if (!c) return;
+        const hire = theOrders.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON ? botHireOrder(input, c, L) : null;
+        input.door.writeTheOrdersOf(id, botFillOrders(input, c, hire ? [hire, ...theOrders] : theOrders, []));
+        assigned.add(id);
+      });
     const ordered = [...leaders, ...all.filter((c) => !roles.leaders.includes(c.id))];
     ordered.forEach((c) => {
       if (assigned.has(c.id)) return;
@@ -392,6 +412,21 @@ export function runBotMovement(
           return;
         }
       }
+      // LAND AFTER THE HOSTS (B-50d): while an enemy host is near, and on the first turn, a lone hero buys land only now,
+      // the hosts' companies raised, and a garrison first where he stands
+      if (isAHeroSentToBuyLand(c) && mayItsHeroesBuyLand(input) && !doesLandComeFirstThisTurn(input)) {
+        const theGarrison =
+          botUnderAttack(input) && whetherTheProvinceIsItsOwnAsItsViewShows(input, P)
+            ? botGarrisonOrder(input, P, L)
+            : null;
+        if (theGarrison) pre.push(theGarrison);
+        const theOrders = theLandTheseHeroesBuy(input, [c], L, pre.length).get(c.id);
+        if (theOrders) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...theOrders], []));
+          assigned.add(c.id);
+          return;
+        }
+      }
       // Sept 2026 (review R2): the alignment's signature order, where it applies here and now.
       {
         const sig = botSignaturePre(input, c, P, L);
@@ -404,9 +439,9 @@ export function runBotMovement(
           assigned.add(c.id);
           return;
         }
-        // A STEP TO A TRADE PACT (B-09l): a Neutral hero who leads no companies and bought nothing where he stands
-        // steps into the richest unclaimed humanoid land beside him the treasury pays for, and buys it there
-        const theStep = sig ? null : theStepToATradePactABotsHeroTakes(input, c, P, L);
+        // A STEP TO AN ALLY'S LAND (B-09l, R-395): a Neutral hero who leads no companies and found no unclaimed land to
+        // buy steps into his ally's richest ungarrisoned land beside him the treasury pays for, and buys it there
+        const theStep = sig ? null : theStepToAnAllysLandABotsHeroTakes(input, c, P, L);
         if (theStep) {
           input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...theStep], []));
           assigned.add(c.id);

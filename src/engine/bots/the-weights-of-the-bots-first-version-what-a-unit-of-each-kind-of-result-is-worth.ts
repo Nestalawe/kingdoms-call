@@ -643,6 +643,11 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theShareOfHisMostHitPointsFromWhichAnUnarmedFighterRaidsALair: 0.7,
     theShareOfHisMostHitPointsFromWhichASpecialistTakesHisOrders: 0.6,
   },
+  /** When a realm whose heroes may buy land buys it first, and how far they walk for it (B-50d). */
+  movementLandBought: {
+    theTurnFromWhichLandIsBoughtFirst: 2,
+    theMostProvincesAHeroWalksToBuyLand: 4,
+  },
   /** What a realm's power is rated at, its own and a rival's (botOwnPower and botRivalPower, bots/war.ts). */
   warPowers: {
     theWorthOfAPointOfGarrisonStrengthInARealmsOwnPower: 0.5,

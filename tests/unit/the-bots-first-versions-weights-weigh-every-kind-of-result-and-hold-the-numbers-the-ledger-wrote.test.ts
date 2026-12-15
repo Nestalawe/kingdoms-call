@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(567);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(569);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -777,6 +777,13 @@ test("movementWanderersAndWarRoles's weights are the numbers bots/movement.ts wr
     theMostOddsOfBeingFelledAtWhichAFighterRunsDownAnUnarmedRival: 0.1,
     theShareOfHisMostHitPointsFromWhichAnUnarmedFighterRaidsALair: 0.7,
     theShareOfHisMostHitPointsFromWhichASpecialistTakesHisOrders: 0.6,
+  });
+});
+
+test("movementLandBought's weights are the maintainer's answers of 16 December 2026 (B-50d)", () => {
+  expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.movementLandBought).toEqual({
+    theTurnFromWhichLandIsBoughtFirst: 2,
+    theMostProvincesAHeroWalksToBuyLand: 4,
   });
 });
 

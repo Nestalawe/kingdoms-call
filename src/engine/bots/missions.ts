@@ -791,7 +791,7 @@ function theTradePactABotsHeroMakes(
 }
 
 /** The Trade Pact's order for P, its price claimed from the ledger and P marked bought this turn. */
-function theTradePactClaimedAndPaid(
+export function theTradePactClaimedAndPaid(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
@@ -809,14 +809,12 @@ function theTradePactClaimedAndPaid(
   };
 }
 
-/** A STEP TO A TRADE PACT (B-09l): the two orders a Neutral bot's hero gives, or none: a hero who leads no companies,
- *  not the king, steps into the neighbouring province no realm holds, as its view shows it, whose Trade Pact's checks
- *  pass there (its people humanoid, no home province, the treasury beyond the wages), the richest first (the first on
- *  a tie), and buys it in the next phase. He walks in with no battle, for he leads no companies. With no such province
- *  beside him, he steps into the richest province an ally holds that the checks pass in (R-395: none of the ally's
- *  companies there, as its view shows), and buys that. A bot's own simple judgement (R-329's spirit): land for gold,
- *  with no battle, is the Neutral realm's strength; an ally's land comes last, to keep the alliance sweet. */
-export function theStepToATradePactABotsHeroTakes(
+/** A STEP TO AN ALLY'S LAND (B-09l, R-395): the two orders a Neutral bot's hero gives, or none: a hero who leads no
+ *  companies, not the king, and who found no land no realm holds to buy (theLandTheseHeroesBuy, B-50d), steps into the
+ *  richest neighbouring province an ally holds whose Trade Pact's checks pass there (none of the ally's companies
+ *  there, as its view shows; the first on a tie), and buys it in the next phase. An ally's land comes last, to keep
+ *  the alliance sweet. */
+export function theStepToAnAllysLandABotsHeroTakes(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
@@ -829,9 +827,7 @@ export function theStepToATradePactABotsHeroTakes(
     !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['trade-pact'], input.realm()?.alignment)
   )
     return null;
-  const best =
-    theRichestLandBesideATradePactBuys(input, P, L, 'no realm') ??
-    theRichestLandBesideATradePactBuys(input, P, L, 'an ally');
+  const best = theRichestLandBesideATradePactBuys(input, P, L, 'an ally');
   if (!best) return null;
   const thePlace = botTheNameOfAProvinceAsItsViewGivesIt(input, best.N.id) ?? '';
   return [
@@ -867,7 +863,7 @@ function theRichestLandBesideATradePactBuys(
 /** The price of a Trade Pact for P as its realm's view shows it, or null when the turn's checks would refuse it there,
  *  another hero of the realm buys it this turn, or an ally holds it and `anAllysLandToo` isn't asked (a bot buys an
  *  ally's land last, to keep the alliance sweet); with `onlyAnAllysLand`, null too where no ally holds it. */
-function thePriceOfATradePactAsItsViewShows(
+export function thePriceOfATradePactAsItsViewShows(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
