@@ -191,7 +191,7 @@ import {
 } from './intel.ts';
 import { botAtWar, botHasMetPlayers, botHomeId } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theMapsColumnsAndRows } from './intel.ts';
+import { theMapsColumnsAndRows, theSmitingAsTheComputerRealmKnowsIt } from './intel.ts';
 import {
   botTheHeroAsItsViewShowsHim,
   botTheGarrisonAsItsViewListsIt,
@@ -2269,7 +2269,11 @@ export function botSeaStrike(
           ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
           ec.units + rem.units,
         );
-        if (tStr > 0 && strIn(terrain) < tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault)
+        if (
+          tStr > 0 &&
+          strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, bo) <
+            tStr * eff * theStrikes.theMarginAnAmphibiousAssaultAsksBeyondALandAssault
+        )
           return; // an amphibious assault asks a little more
         fight = tStr > 0;
         sc =
@@ -2386,7 +2390,7 @@ export function botAirStrike(
       ec.hasKing ? margin * theStrikes.theShareOfAMarginAHostAsksWhenItsFoeHoldsAKing : margin,
       ec.units + rem.units,
     );
-    if (tStr > 0 && strIn(terrain) < tStr * eff) return null;
+    if (tStr > 0 && strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, bo) < tStr * eff) return null;
     return { tStr, ec, bo };
   };
   const consider = (N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined, d: number) => {

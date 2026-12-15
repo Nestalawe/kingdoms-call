@@ -401,3 +401,73 @@ describe('the scholars: as many for every creed, and the Sage level they researc
     );
   });
 });
+
+describe("Smite the Unholy, a crusade and Holy defence in the bots' estimates (B-09d: R-284, R-285, R-290)", () => {
+  /** Realm 0 of the creed given, at war with realm 1 of the foe's creed; realm 0's host fighting realm 1 over its
+   *  strength against a realm not named, as realm 0 weighs it. With `crusade`, realm 0 crusades against realm 1. */
+  const theShareSmitingAdds = (alignment: string, theFoesCreed: string, opts: { crusade?: boolean; war?: boolean }) => {
+    const b = aBotBoard(SEED);
+    b.G.relations = { ...b.G.relations, '0-1': opts.war === false ? 'neutral' : 'enemy' };
+    Object.assign(b.must(b.G.players[0], 'realm 0'), {
+      alignment,
+      race: 'Human',
+      _encountered: [1, 2],
+      ...(opts.crusade ? { crusades: [{ against: 1, since: 1 }] } : {}),
+    });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment: theFoesCreed, race: 'Human', _encountered: [0, 2] });
+    const host = b.hero({ player: 0, at: b.must(b.ring1[0], 'neighbour'), troops: 3 });
+    const G = b.state();
+    const weighed = (theRealmItFights: number | undefined) =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', { viewerPi: 0, theRealmItFights });
+    return (weighed(1) / weighed(undefined)).toFixed(2);
+  };
+  test("a Divine realm's host counts the rule's factor against an Evil and an Undead realm; nothing against a Neutral one, nor a Good realm's host", () => {
+    expect({
+      againstEvil: theShareSmitingAdds('Divine', 'Evil', {}),
+      againstUndead: theShareSmitingAdds('Divine', 'Undead', {}),
+      againstNeutral: theShareSmitingAdds('Divine', 'Neutral', {}),
+      aGoodRealms: theShareSmitingAdds('Good', 'Evil', {}),
+    }).toEqual({ againstEvil: '1.50', againstUndead: '1.75', againstNeutral: '1.00', aGoodRealms: '1.00' });
+  });
+  test('its own crusade: the factor against the realm it crusades against while at war, the better of the two against the unholy, nothing at peace', () => {
+    expect({
+      againstNeutral: theShareSmitingAdds('Divine', 'Neutral', { crusade: true }),
+      againstUndead: theShareSmitingAdds('Divine', 'Undead', { crusade: true }),
+      atPeace: theShareSmitingAdds('Divine', 'Neutral', { crusade: true, war: false }),
+    }).toEqual({ againstNeutral: '1.50', againstUndead: '1.75', atPeace: '1.00' });
+  });
+
+  /** Realm 1 of the creed given holds a province beside realm 0's, consecrated or not, its host standing there; the
+   *  host's strength defending it over its strength defending ground not named, as realm 0 weighs it. */
+  const theShareHolyGroundAdds = (alignment: string, consecrated: boolean) => {
+    const b = aBotBoard(SEED);
+    b.G.relations = { ...b.G.relations, '0-1': 'enemy' };
+    const theirs = b.must(b.ring1[0], 'neighbour');
+    b.own(b.X, 0);
+    b.own(theirs, 1);
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: 'Neutral', race: 'Human', _encountered: [1] });
+    Object.assign(b.must(b.G.players[1], 'realm 1'), {
+      alignment,
+      race: 'Human',
+      _encountered: [0],
+      consecratedProvIds: consecrated ? [theirs.id] : [],
+    });
+    b.hero({ player: 0, at: b.X, troops: 1 });
+    const host = b.hero({ player: 1, at: theirs, troops: 3 });
+    const G = b.state();
+    const weighed = (theProvinceItDefends: number | undefined) =>
+      botBattleForce(theInputAComputerRealmPlansFrom(G, 0), host, null, 'plain', {
+        defending: true,
+        viewerPi: 0,
+        theOwnerOfTheProvinceItDefends: 1,
+        theProvinceItDefends,
+      });
+    return (weighed(theirs.id) / weighed(undefined)).toFixed(2);
+  };
+  test("a Divine realm's host defending its consecrated province counts the rule's ×1.5, as the viewer's map shows the holy ground; not on ground never consecrated", () => {
+    expect({
+      holy: theShareHolyGroundAdds('Divine', true),
+      plain: theShareHolyGroundAdds('Divine', false),
+    }).toEqual({ holy: '1.50', plain: '1.00' });
+  });
+});

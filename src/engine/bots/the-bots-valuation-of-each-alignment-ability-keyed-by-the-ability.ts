@@ -15,6 +15,8 @@ import {
   doesARealmsAlignmentShieldItsHeroesFromCharm,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy,
+  theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
+  theFactorARealmsAlignmentSmitesItsFoeBy,
   theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy,
   theFactorARealmsAlignmentStrengthensACompanyItsCommanderLeadsBy,
   theStrengthsARealmsAlignmentGivesASidesWholeForce,
@@ -56,9 +58,24 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'neutral-trade': THE_TURN_APPLIES_IT,
   'consecrated-ground-tax': THE_TURN_APPLIES_IT,
   'blessed-levies': THE_TURN_APPLIES_IT,
-  'holy-defence': NOT_VALUED_YET,
-  'smite-the-unholy': NOT_VALUED_YET,
-  'a-divine-realms-hosts-on-crusade': NOT_VALUED_YET,
+  'holy-defence': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy,
+    whereTheBotsWeighIt:
+      'botBattleForce (intel.ts): a host or a garrison defending a province of its own realm its map shows consecrated',
+  },
+  'smite-the-unholy': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentSmitesItsFoeBy,
+    whereTheBotsWeighIt:
+      "theSmitingAsTheComputerRealmKnowsIt (intel.ts): botBattleForce, for a host or a garrison against the realm it fights; and the marches' and strikes' scans, for the host against a target's holder",
+  },
+  'a-divine-realms-hosts-on-crusade': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theFactorARealmsAlignmentSmitesItsFoeBy,
+    whereTheBotsWeighIt:
+      "theSmitingAsTheComputerRealmKnowsIt (intel.ts), with Smite the Unholy: its own realm's crusades only (its view names no other realm's)",
+  },
   'hounds-of-god': NOT_VALUED_YET,
   'the-last-rites': NOT_VALUED_YET,
   'holy-wrath': NOT_VALUED_YET,

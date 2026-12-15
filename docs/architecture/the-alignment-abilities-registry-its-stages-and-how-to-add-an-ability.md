@@ -243,15 +243,15 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
 
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
-  valuation as the bots make it today, of four kinds: asked of the registry's runner (14: the places that ask it read the
-  runner from the table), chosen by a pass of the plan (25), nothing to choose (47) and not valued yet (20: the bots'
-  gaps). It ends `satisfies Record<AlignmentAbilitySlug, …>`, so a new ability with no entry doesn't compile.
+  valuation today, of four kinds: asked of the registry's runner (17, read from the table), chosen by a pass of the plan (25), nothing to choose (47) and not valued yet (17, the bots' gaps).
+  A new ability with no entry doesn't compile.
 - **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
   `botRecruitableTypes`) takes the fury the unit adds to its commander's host (Savage Fury's runner with the unit
-  over without, attacking): once a host. `botBattleForce` weighs each skeletal company a commander leads at the dead
-  fear nothing's factor. The court's size (`botHeroCap`) asks the
+  over without): once a host. `botBattleForce` weighs each skeletal company a commander leads at the dead
+  fear nothing's factor, a force against its foe at Smite the Unholy's or its own crusade's
+  (`theSmitingAsTheComputerRealmKnowsIt`; the scans ask it too), and Holy defence's on consecrated ground. The court's size (`botHeroCap`) asks the
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); a scholar's Sage
   is as his realm's skill counts it (`theSageAScholarCountsAt`), a spy's Spy and Thief by `theSkillASpecialistCountsAt`. The hire's price and tier are its runners'.
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court
