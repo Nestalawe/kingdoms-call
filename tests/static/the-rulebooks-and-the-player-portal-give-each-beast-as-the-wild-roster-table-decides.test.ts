@@ -194,6 +194,12 @@ test('the Druid ladder names each live beast at its level, and no Evil realm lea
   ).toBe(false);
 });
 
+test('the Druid paragraph gives a Druidic realm no leave to lead Creatures with no Druid (R-351)', () => {
+  expect(norm(rules), 'the rulebook still says Druidic realms lead all Creatures freely').not.toMatch(
+    /Druidic realms? leads? (all|every) Creatures?/i,
+  );
+});
+
 describe('the two crowns', () => {
   const section = (h: string) => {
     const i = rules.indexOf(h);
