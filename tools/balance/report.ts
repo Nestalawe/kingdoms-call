@@ -66,6 +66,7 @@ import {
   PHASES_WITH_NOTHING_ELSE_TO_DO,
   THE_ABILITY_KEYS,
   THE_BOTS_STATISTICS,
+  isOfTheBotsWarsOrTreasuries,
   isOneOfTheBotsResults,
   THE_HYGIENES_DROPS,
   theBaseOfAnAbilitysFigure,
@@ -125,12 +126,13 @@ const BESIDE_THE_STATE_WORDS: Readonly<Record<BesideTheState, string>> = {
   report: "the scripted realm's report",
 };
 
-/** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), and the
- *  bots' other statistics (B-17d). */
-// The second leaves the results out, so a base with no bots' figures at all counts each result once, not twice.
+/** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), their wars and
+ *  empty treasuries (B-50), and the bots' other statistics (B-17d). */
+// The last leaves the others out, so a base with no bots' figures at all counts each result once, not twice.
 const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean)[] = [
   (k) => isOneOfTheBotsResults(k),
-  (k) => k.startsWith(THE_BOTS_STATISTICS) && !isOneOfTheBotsResults(k),
+  (k) => isOfTheBotsWarsOrTreasuries(k),
+  (k) => k.startsWith(THE_BOTS_STATISTICS) && !isOneOfTheBotsResults(k) && !isOfTheBotsWarsOrTreasuries(k),
 ];
 
 /** The statistics of group `inIt` some game of `games` has, each with its slice. */
@@ -984,6 +986,9 @@ function theAbilities(games: readonly { stats: Stats }[]) {
 /** A share in whole percents, or '–' for none. */
 const aShare = (v: number): string => (Number.isFinite(v) ? `${(100 * v).toFixed(0)}%` : '–');
 
+/** How a base's figure is written: a share in percents, any other as a number. */
+const inItsForm = (base: string) => (isShare(base) ? aShare : aFigure);
+
 /** The bots' results (B-17ax) in a line: each alignment's win share over its bot realms, beside the games no one won. */
 function theBotsResultsInBrief(bots: readonly { stats: Stats }[]): string[] {
   if (!bots.some((g) => Object.keys(g.stats).some((k) => k.startsWith(WON_THE_GAME)))) return [];
@@ -1118,7 +1123,7 @@ export function theBotsStatisticsSection(head: readonly { id: string; stats: Sta
     `|---|---|${values.map(() => '---|').join('')}`,
     ...bases.map(
       (b) =>
-        `| ${label(b)} | ${aFigure(overAll(bots, b))} | ${values.map((v) => aFigure(pooled(bots, `${b} | by ${by}: ${v}`).mean)).join(' | ')} |`,
+        `| ${label(b)} | ${inItsForm(b)(overAll(bots, b))} | ${values.map((v) => inItsForm(b)(pooled(bots, `${b} | by ${by}: ${v}`).mean)).join(' | ')} |`,
     ),
   ];
   const details = (summary: string, rows: string[]) => [

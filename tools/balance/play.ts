@@ -57,6 +57,7 @@ import {
   theBotRealmsOfAGame,
   theBotsResultsOfAGame,
   theBotsStatisticsOfThePageHalf,
+  theBotsWarsAndEmptyTreasuriesOfAGame,
 } from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import type { TheBotsRecordOfARealmsTurn } from '../../src/engine/bots/the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 
@@ -211,6 +212,7 @@ export async function playGame(
     const me = DB.game_players.find((p) => p['player_index'] === SCRIPTED_REALM);
     const turns: string[] = [];
     const unresolved: number[] = [];
+    const relations: Readonly<Record<string, string>>[] = [];
     const gmLog: LogEntry[] = [];
     const sections = new Map<string, string[]>();
     const cases: Cases = { encounter: 0, battleChase: 0 };
@@ -262,6 +264,7 @@ export async function playGame(
       turns.push(turnHashes({ state, gmLog: log, telemetry, report, writes: calls.splice(0) }));
       gmLog.push(...log);
       lastLog = log;
+      relations.push((state as { relations?: Record<string, string> }).relations ?? {});
       unresolved.push(state.world.provinces.filter((p) => p._battleUnresolved).length);
       if (report) {
         // Each section's hashes turn by turn; '-' for a turn without it.
@@ -303,6 +306,8 @@ export async function playGame(
         ...theBotsStatisticsOfThePageHalf(theBotRealmsOfAGame(spec), telemetry, botChoices),
         // each bot realm's win, score and land (B-17ax), from the game's end and the telemetry
         ...theBotsResultsOfAGame(theBotRealmsOfAGame(spec), telemetry, final.gameOver ?? null),
+        // each bot realm's wars, those with no battle, and its turns ended with no gold (B-50)
+        ...theBotsWarsAndEmptyTreasuriesOfAGame(theBotRealmsOfAGame(spec), telemetry, relations),
       },
       botChoices,
       ms: Math.round(performance.now() - t0),
