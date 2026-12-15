@@ -618,7 +618,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/the-computer-realms-hire-a-mercenary-band-where-their-hero-stands-at-their-realms-price.test.ts` (unit): B-09k 10: a bot's muster hires a band where its hero stands, first, at its realm's price (a Neutral realm's half); not one elsewhere, nor one its ledger can't pay
 - `tests/unit/a-computer-realm-counts-smite-the-unholy-when-it-picks-a-target-and-when-it-weighs-a-divine-garrison.test.ts` (unit): a Divine bot's host counts Smite against a target's holder; a Divine garrison is weighed with it
 - `tests/unit/a-computer-realms-creed-orders-weigh-their-price-against-the-gold-the-years-wages-leave-beyond-the-years-taxes.test.ts` (unit): a bot's creed orders that cost gold weigh the gold it may spend less the year's wages beyond the year's taxes
-- `tests/unit/a-neutral-computer-realms-lone-hero-steps-next-door-to-buy-unclaimed-land-by-trade-pact.test.ts` (unit): B-09l: a Neutral bot's lone hero buys the richest unclaimed humanoid land beside him; the year's taxes count against its wages; never the king; a holder's host bars it
+- `tests/unit/a-neutral-computer-realms-lone-hero-steps-next-door-to-buy-unclaimed-land-by-trade-pact.test.ts` (unit): B-09l: a Neutral bot's lone hero buys the richest unclaimed humanoid land beside him; the taxes count against its wages; never the king; a holder's host bars it; an ally's land last
 - `tests/page/the-orders-forms-embargo-offers-a-neutral-king-the-realms-his-crown-has-met.test.ts` (page): B-09k 9: Embargo is offered to a Neutral king alone; its field lists the realms his crown has met, none fallen, with its price and terms
 
 ## Access layer (level db, `npm run test:db`)
