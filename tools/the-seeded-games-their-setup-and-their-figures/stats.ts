@@ -286,7 +286,10 @@ export const ABILITY_USED_AT_ALL = 'bots: ability used at all: ';
  *  with no gold (B-50). */
 export const WARS_WITH_NO_BATTLE = 'bots: wars with no battle';
 export const THE_TREASURY_ENDED_A_TURN_EMPTY = 'bots: the treasury ended a turn empty';
+/** Of the provinces a realm bought with a Trade Pact, those it had lost again soon after (B-50). */
+export const BOUGHT_LAND_SOON_LOST = 'bots: bought land lost within three turns';
 export const THE_BOTS_SHARES: readonly string[] = [
+  BOUGHT_LAND_SOON_LOST,
   WARS_WITH_NO_BATTLE,
   THE_TREASURY_ENDED_A_TURN_EMPTY,
   WON_THE_GAME,

@@ -10,6 +10,9 @@ import {
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
   STILL_IN_THE_GAME_AT_TURN,
+  BANDS_HIRED,
+  BOUGHT_LAND_SOON_LOST,
+  LAND_AT_TURN,
   THE_RECKONINGS_SCORE,
   WON_THE_GAME,
   CASTS_LEFT_UNUSED,
@@ -112,6 +115,11 @@ function theBotsBaseLabel(base: string): string | undefined {
     return "Room under its heroes' cast limits, summed over each hero's schools, per realm a game";
   if (base === WARS) return 'Wars a realm was in, per realm a game';
   if (base === WARS_WITH_NO_BATTLE) return 'Wars in which the two realms never met in battle';
+  if (base === BANDS_HIRED) return 'Mercenary bands hired, per realm a game';
+  if (base === BOUGHT_LAND_SOON_LOST) return 'Provinces bought with a Trade Pact and lost within three turns';
+  const howMuchLandAt = after(LAND_AT_TURN);
+  if (howMuchLandAt)
+    return `Provinces not sea a realm holds at turn ${howMuchLandAt} (or the game's last turn, if sooner), per realm`;
   if (base === THE_TREASURY_ENDED_A_TURN_EMPTY) return 'Turns a realm holding land ended with no gold';
   if (base === GOLD_UNSPENT) return "Gold unspent at a turn's end, per realm a turn";
   return undefined;
