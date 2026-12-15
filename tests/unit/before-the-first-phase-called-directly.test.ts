@@ -48,6 +48,7 @@ import {
   choices,
   creed,
   host,
+  theMeansForWar,
   outcomeOf,
   prepare,
   pursuit,
@@ -955,6 +956,7 @@ describe('Where resolveTurn calls them', () => {
       ...NOTHING,
       stage: (bb) => {
         creed(bb, 1, 'Evil');
+        theMeansForWar(bb, 1, 2);
         return { bots: [1] };
       },
     });

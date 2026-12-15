@@ -199,6 +199,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 (a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form under a base of its
 own starting `bots: `:
 - from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
+  with the saves' relations, its wars, those with no battle and its turns ended with no gold;
 - from the bots' record (B-17b): the orders the order hygiene dropped, in all and by reason (its changes, such as a
   hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
@@ -224,8 +225,8 @@ each realm's orders, drops, idle phases, unused casts and gold), then four table
 alignment's realms; the results, below; the other figures by alignment; by race), each column with its games. Their change against the
 base is judged where any slice's is, in "The slices that moved". Its limits:
 - a slice never reaches the overall answer, and none of these is a headline figure;
-- hundreds of slices are judged at the usual bar, so a few look like a change by chance: read a single one as a hint;
-- a figure with under 20 cases in either run is "too few to tell" (a rare ability's: try a scenario);
+- hundreds of slices are judged at the usual bar, so a few move by chance;
+- a figure with under 20 cases in either run is "too few to tell";
 - each alignment's figures rest on its own games, about 30 of the 48 bot games.
 
 **The ability check** (`the-check-that-every-alignment-ability-is-used-in-some-game.ts`, B-17e,

@@ -20,11 +20,14 @@
 //   at all. These are sliced by alignment in each mode too (normal or hostile bots). The page's telemetry rows give the
 //   realms' ends of turn; a game played in the vm has no such rows, so theRowsOfAStateAsTheResultsReadThem builds them
 //   from each turn's saved state, and the game's end is its last state's `gameOver`.
+// - the relations each turn's save keeps, and the battles between two realms in the telemetry (B-50,
+//   theBotsWarsAndEmptyTreasuriesOfAGame): each realm's wars, those with no battle, and its turns ended with no gold.
 // It only reads: no game plays differently for it (BOT-S5), and it reads no words players read (BOT-S6).
 import {
   ALIGNMENT_ABILITIES,
   type AlignmentAbilitySlug,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_HERO_ORDERS } from '../../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import {
   THE_KINDS_OF_PADDING_ORDER,
@@ -34,9 +37,13 @@ import { setupsOf } from '../../tests/lib/matrix-game.ts';
 import type { GameSpec } from './matrix.ts';
 import {
   ABILITY_USED_AT_ALL,
+  baseOf,
   HOLDS_LAND_AT_TURN,
   STILL_IN_THE_GAME_AT_TURN,
+  THE_TREASURY_ENDED_A_TURN_EMPTY,
+  WARS_WITH_NO_BATTLE,
   WON_THE_GAME,
+  type Battle,
   type GameOver,
   type Stats,
   type TelemetryRow,
@@ -53,6 +60,9 @@ export const ROOM_UNDER_THE_CAST_LIMITS = 'bots: room under the cast limits';
 export const GOLD_UNSPENT = "bots: gold unspent at a turn's end";
 export const ABILITY_USED = 'bots: ability used: ';
 export const ABILITY_STAND_IN = "bots: an ability's stand-in: ";
+/** The wars a realm was in, a count (B-50). */
+export const WARS = 'bots: wars';
+export { THE_TREASURY_ENDED_A_TURN_EMPTY, WARS_WITH_NO_BATTLE };
 export { ABILITY_USED_AT_ALL, HOLDS_LAND_AT_TURN, STILL_IN_THE_GAME_AT_TURN, WON_THE_GAME };
 export const THE_RECKONINGS_SCORE = "bots: the Reckoning's score";
 /** The turns at which a realm's place in the game and its land are read (a game over sooner: at its last turn). */
@@ -234,6 +244,71 @@ export function theBotsResultsOfAGame(
   }
   return s;
 }
+
+/** A turn as the wars' and the treasury's figures read it: each realm's gold and land at its end, and its battles. */
+export type ARowAsTheWarsAndTreasuriesReadIt = Pick<TelemetryRow, 'turn' | 'player_index'> & {
+  post: Pick<TelemetryRow['post'], 'gold' | 'land'>;
+  outcomes: { battles: { list: readonly Pick<Battle, 'atkPi' | 'defPi'>[] } };
+};
+
+/** Each bot realm's wars and empty treasuries (B-50), by alignment, race and mode:
+ *  - WARS: the wars it was in, a count a realm. A war is a run of turns two realms end at war, whoever declared it;
+ *  - WARS_WITH_NO_BATTLE [those in which the two never met in battle, its wars], to the peace or the game's end;
+ *  - THE_TREASURY_ENDED_A_TURN_EMPTY [its turns that ended with no gold, its turns], while it holds land.
+ *  `relations`: each turn's relations as the save keeps them once it is played ('0-1': 'enemy'), turn 1 first. */
+export function theBotsWarsAndEmptyTreasuriesOfAGame(
+  realms: readonly ABotRealm[],
+  telemetry: readonly ARowAsTheWarsAndTreasuriesReadIt[],
+  relations: readonly Readonly<Record<string, string>>[],
+): Stats {
+  const thePairOf = (a: number, b: number) => `${String(Math.min(a, b))}-${String(Math.max(a, b))}`;
+  const theirBattles = new Map<number, Set<string>>();
+  for (const row of telemetry) {
+    const met = theirBattles.get(row.turn) ?? new Set<string>();
+    theirBattles.set(row.turn, met);
+    for (const b of row.outcomes.battles.list)
+      if (b.atkPi != null && b.defPi != null) met.add(thePairOf(b.atkPi, b.defPi));
+  }
+  const wars = new Map<number, [number, number]>(realms.map((r) => [r.realm, [0, 0]]));
+  const pairs = new Set(relations.flatMap((r) => Object.keys(r)));
+  for (const pair of pairs) {
+    let theyMet: boolean | null = null; // null: not at war
+    const over = () => {
+      if (theyMet === null) return;
+      for (const realm of pair.split('-').map(Number)) {
+        const v = wars.get(realm);
+        if (!v) continue;
+        if (!theyMet) v[0] += 1;
+        v[1] += 1;
+      }
+      theyMet = null;
+    };
+    relations.forEach((ofTheTurn, i) => {
+      if (ofTheTurn[pair] !== THE_STATES_TWO_REALMS_STAND_IN.atWar) {
+        over();
+        return;
+      }
+      theyMet = (theyMet ?? false) || (theirBattles.get(i + 1)?.has(pair) ?? false);
+    });
+    over();
+  }
+  const empty: PerRealm = new Map(realms.map((r) => [r.realm, [0, 0]]));
+  for (const row of telemetry) {
+    const v = empty.get(row.player_index);
+    if (!v || (row.post.land ?? 0) <= 0) continue;
+    if (row.post.gold <= 0) v[0] += 1;
+    v[1] += 1;
+  }
+  const s: Stats = {};
+  slicedWithTheMode(s, WARS, new Map([...wars].map(([r, [, n]]) => [r, [n, 1]])), realms);
+  slicedWithTheMode(s, WARS_WITH_NO_BATTLE, wars, realms);
+  slicedWithTheMode(s, THE_TREASURY_ENDED_A_TURN_EMPTY, empty, realms);
+  return s;
+}
+
+/** One of the figures of the wars and the empty treasuries (B-50): a group of its own, as the results are. */
+export const isOfTheBotsWarsOrTreasuries = (key: string): boolean =>
+  [WARS, WARS_WITH_NO_BATTLE, THE_TREASURY_ENDED_A_TURN_EMPTY].includes(baseOf(key));
 
 /** The page half's figures of a game: the orders given, the gold unspent and the bots' record, by alignment and race. */
 export function theBotsStatisticsOfThePageHalf(

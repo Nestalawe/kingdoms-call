@@ -903,10 +903,10 @@ const TheWeightsOfStrategyRecruitingSchema = z.object({
   theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: z.number(),
   /** The home province is garrisoned with this many units in peace, when a war could come before next turn. */
   theUnitsTheHomeProvinceGarrisonsInPeace: z.number(),
-  /** A province, other than the home province, with at least this tax is garrisoned while an enemy host is near. */
-  theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear: z.number(),
-  /** A rich province is garrisoned with this many units while an enemy host is near. */
-  theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear: z.number(),
+  /** A province the realm has consecrated, other than the home province, is garrisoned with this many units. */
+  theUnitsHolyGroundGarrisons: z.number(),
+  /** Each other land province the realm holds is garrisoned with this many units. */
+  theUnitsEachOtherLandProvinceGarrisons: z.number(),
   /** No more than this many garrison units are recruited in a province in one season. */
   theMostGarrisonUnitsRecruitedInAProvinceInOneSeason: z.number(),
   /** A realm with this much room under its wage ceiling or more buys the most units of one kind in a province. */
@@ -929,12 +929,12 @@ const TheWeightsOfStrategyRecruitingSchema = z.object({
   theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant: z.number(),
   /** A realm without an admiral wants no more than this many hulls. */
   theHullsARealmWithoutAnAdmiralWants: z.number(),
-  /** A court wants this many heroes before its land provinces and its gold add to the number. */
-  theHeroesACourtWantsBeforeItsLandAddsToThem: z.number(),
-  /** A realm with more than this much gold wants the extra heroes of the weight after this one. */
-  theGoldFromWhichAFatChestHiresMoreHeroes: z.number(),
-  /** A realm with a fat chest wants this many heroes more. */
-  theHeroesMoreACourtWantsWithAFatChest: z.number(),
+  /** A court wants this many heroes, its king not counted, before the companies they lead add to the number. */
+  theHeroesACourtWantsBeforeItsCompaniesAddToThem: z.number(),
+  /** A court wants one hero more for every this many companies its heroes lead. */
+  theCompaniesForEachHeroMoreACourtWants: z.number(),
+  /** A realm buys nothing that would leave less gold than this in its chest once this winter's wages are paid. */
+  theGoldARealmKeepsOnceItsWagesArePaid: z.number(),
   /** A hero with Melee or Archery at this level or more counts as a fighter. */
   theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter: z.number(),
   /** A realm with no fighting slayer counts a wandering fighter as worth this many hops more than any other wanderer. */
@@ -1170,6 +1170,10 @@ const TheWeightsOfWarBarAndPrizeSchema = z.object({
   theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: z.number(),
   /** A rival's host placed far from its capital at most this many turns ago counts as an opportunity against it. */
   theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: z.number(),
+  /** A realm declares war only with this many turns of its wages in the chest. */
+  theTurnsOfWagesInTheChestARealmDeclaresWarWith: z.number(),
+  /** A host reaches a realm whose land it can march to within this many turns. */
+  theTurnsOfMarchWithinWhichAHostReachesARealm: z.number(),
   /** Each step of alignment distance beyond this many steps takes the farStep off the bar for war. */
   theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: z.number(),
   /** A realm's number in the turn order is multiplied by this in the sum that fixes its lean on the bar. */

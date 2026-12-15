@@ -19,6 +19,9 @@ import {
   ORDERS_THE_HYGIENE_DROPPED,
   PHASES_WITH_NOTHING_ELSE_TO_DO,
   THE_HYGIENES_DROPS,
+  THE_TREASURY_ENDED_A_TURN_EMPTY,
+  WARS,
+  WARS_WITH_NO_BATTLE,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 
 /** The label of each base, and whether a figure is per battle, per game, a share…: "Lair fights per game". */
@@ -107,6 +110,9 @@ function theBotsBaseLabel(base: string): string | undefined {
     return 'Casts its heroes could still have made in their phases with nothing else to do, per realm a game';
   if (base === ROOM_UNDER_THE_CAST_LIMITS)
     return "Room under its heroes' cast limits, summed over each hero's schools, per realm a game";
+  if (base === WARS) return 'Wars a realm was in, per realm a game';
+  if (base === WARS_WITH_NO_BATTLE) return 'Wars in which the two realms never met in battle';
+  if (base === THE_TREASURY_ENDED_A_TURN_EMPTY) return 'Turns a realm holding land ended with no gold';
   if (base === GOLD_UNSPENT) return "Gold unspent at a turn's end, per realm a turn";
   return undefined;
 }

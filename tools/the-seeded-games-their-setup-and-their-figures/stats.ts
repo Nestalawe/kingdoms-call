@@ -282,7 +282,13 @@ export const WON_THE_GAME = 'bots: won the game';
 export const HOLDS_LAND_AT_TURN = 'bots: holds land at turn ';
 export const STILL_IN_THE_GAME_AT_TURN = 'bots: still in the game at turn ';
 export const ABILITY_USED_AT_ALL = 'bots: ability used at all: ';
+/** Of a realm's wars, those in which the two never met in battle; of its turns holding land, those its treasury ended
+ *  with no gold (B-50). */
+export const WARS_WITH_NO_BATTLE = 'bots: wars with no battle';
+export const THE_TREASURY_ENDED_A_TURN_EMPTY = 'bots: the treasury ended a turn empty';
 export const THE_BOTS_SHARES: readonly string[] = [
+  WARS_WITH_NO_BATTLE,
+  THE_TREASURY_ENDED_A_TURN_EMPTY,
   WON_THE_GAME,
   STILL_IN_THE_GAME_AT_TURN,
   HOLDS_LAND_AT_TURN,

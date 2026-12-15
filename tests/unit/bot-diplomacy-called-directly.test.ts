@@ -529,9 +529,16 @@ describe('What a whole turn can’t stage', () => {
       return { bots: [1] };
     });
     (b.G.players as unknown[])[2] = null;
-    botDiplomacy(tc);
     // the view made on the spot fills the seat realm 2's heroes and land name with a realm, as a save always holds one
-    // (F-5); its card shows no creed, so realm 1 weighs it as a rival of none: war
+    // (F-5); its card shows no creed, so realm 1 weighs it as a rival of none (the means of a war are another test's,
+    // B-50b: the judgement stands in): war
+    standIn(
+      ['botWarAssess'],
+      () => {
+        botDiplomacy(tc);
+      },
+      { botWarAssess: () => ({ decision: 'war' }) },
+    );
     expect(declarations(tc)['1']).toEqual({ 0: 'treat', 2: 'enemy' });
   });
   test('a bot whose rivals are missing from the context declares nothing', () => {
@@ -550,9 +557,16 @@ describe('What a whole turn can’t stage', () => {
       return { bots: [1] };
     });
     realm(b, 1)['_encountered'] = [];
-    botDiplomacy(tc);
     // its view, made on the spot from the record as it stands (F-5), shows no card for either: no creed it courts, so
-    // war on both rather than a Treat (R-043); the declarations still go to the rivals the context names
+    // it judges a war on each rather than a Treat (R-043; the judgement stands in, for the means are another test's,
+    // B-50b); the declarations still go to the rivals the context names
+    standIn(
+      ['botWarAssess'],
+      () => {
+        botDiplomacy(tc);
+      },
+      { botWarAssess: () => ({ decision: 'war' }) },
+    );
     expect(declarations(tc)['1']).toEqual({ 0: 'enemy', 2: 'enemy' });
   });
   test('realms of no creed: a bot allied to a claimant keeps no faith with him (a creed must be named to be shared)', () => {

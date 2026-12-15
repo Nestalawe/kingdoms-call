@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(565);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(567);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -627,10 +627,10 @@ test("strategyRoles' weights are the numbers bots/strategy.ts wrote inline befor
 
 test("strategyRecruiting's weights are the numbers bots/strategy.ts wrote inline before B-17x, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRecruiting).toEqual({
-    theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 2,
-    theUnitsTheHomeProvinceGarrisonsInPeace: 1,
-    theTaxFromWhichAProvinceCountsAsRichForAGarrisonWhileAnEnemyHostIsNear: 7,
-    theUnitsARichProvinceGarrisonsWhileAnEnemyHostIsNear: 1,
+    theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 3,
+    theUnitsTheHomeProvinceGarrisonsInPeace: 2,
+    theUnitsHolyGroundGarrisons: 2,
+    theUnitsEachOtherLandProvinceGarrisons: 1,
     theMostGarrisonUnitsRecruitedInAProvinceInOneSeason: 2,
     theWageCeilingRoomFromWhichAProvinceBuysTheMostOfAKind: 12,
     theMostUnitsOfAKindAProvinceBuysInOneSeason: 3,
@@ -642,9 +642,9 @@ test("strategyRecruiting's weights are the numbers bots/strategy.ts wrote inline
     theHullsAnAdmiralsRealmWantsBeforeItsLandGrowsIt: 3,
     theLandProvincesForEachHullAnAdmiralsRealmAddsToItsWant: 3,
     theHullsARealmWithoutAnAdmiralWants: 3,
-    theHeroesACourtWantsBeforeItsLandAddsToThem: 4,
-    theGoldFromWhichAFatChestHiresMoreHeroes: 30,
-    theHeroesMoreACourtWantsWithAFatChest: 2,
+    theHeroesACourtWantsBeforeItsCompaniesAddToThem: 4,
+    theCompaniesForEachHeroMoreACourtWants: 3,
+    theGoldARealmKeepsOnceItsWagesArePaid: 1,
     theMeleeOrArcheryLevelFromWhichAHeroCountsAsAFighter: 2,
     theWorthOfAFightingWandererToARealmWithNoFightingSlayer: 2,
     theSpareHullsAnAdmiralRaisesBeyondOneForEachLiftableUnitHeLeads: 1,
@@ -726,7 +726,7 @@ test("movementSplitsAndMusters's weights are the numbers bots/movement.ts wrote 
     theNumberOfPartsAHostIsDividedIntoWhenItSplits: 2,
     theLeastUnitsAHostGivesAwayWhenItSplits: 3,
     theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: 2,
-    theLeastReachFromWhichAGarrisonOrderIsAdded: 2,
+    theLeastReachFromWhichAGarrisonOrderIsAdded: 1,
     theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn: 4,
     theMostHopsAGeneralSearchesForAProvinceToRaiseAHostIn: 6,
     theWorthLostForEachHopToAProvinceToMusterIn: 2,
@@ -798,6 +798,8 @@ test("warBarAndPrize's weights are the numbers bots/war.ts wrote inline before B
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
     theMostTurnsAgoABattleLostByARivalCountsAsAnOpportunity: 3,
     theMostTurnsAgoAHostOfARivalWasPlacedFarFromHomeForItToCountAsAnOpportunity: 2,
+    theTurnsOfWagesInTheChestARealmDeclaresWarWith: 1,
+    theTurnsOfMarchWithinWhichAHostReachesARealm: 2,
     theAlignmentDistanceBeyondWhichEachStepTakesOffTheBar: 2,
     theMixOfARealmsPlaceInItsFixedLeanTowardsWar: 37,
     theMixOfTheLengthOfARealmsNameInItsFixedLeanTowardsWar: 11,
