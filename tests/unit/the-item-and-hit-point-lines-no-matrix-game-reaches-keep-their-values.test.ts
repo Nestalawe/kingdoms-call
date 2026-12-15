@@ -386,16 +386,16 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     const hero = (more: Obj = {}) => ({ id: 1, name: 'Ana', player: 0, skills: { spy: 2 }, items: [], ...more });
     expect(skillBonusBreakdown(hero(), 'spy', [bearer({ location: undefined })], undefined).aura).toBe(0); // he stands nowhere
     expect(skillBonusBreakdown(hero({ location: 5 }), 'spy', {} as never, undefined).aura).toBe(0);
-    const beside = skillBonusBreakdown(hero({ location: 5 }), 'spy', [null, bearer({ location: 5 })], undefined);
+    const beside = skillBonusBreakdown(hero({ location: 5 }), 'spy', [null, bearer({ location: 5 })], 'Good'); // a creed that raises no Spy (Guilds, R-399)
     expect(beside.aura).toBe(1);
     expect(beside.total).toBe(3);
     expect(beside.sources).toEqual([{ label: 'Crown of Command (Bea)', delta: 1, kind: 'aura' }]);
     const self = hero({ location: 5, alive: true, items: [theCrown()] });
-    expect(skillBonusBreakdown(self, 'spy', [self], undefined).sources).toEqual([
+    expect(skillBonusBreakdown(self, 'spy', [self], 'Good').sources).toEqual([
       { label: 'Crown of Command', delta: 1, kind: 'aura' },
     ]);
     expect(
-      skillBonusBreakdown(hero({ location: 5 }), 'spy', [bearer({ location: 5, name: undefined })], undefined).sources,
+      skillBonusBreakdown(hero({ location: 5 }), 'spy', [bearer({ location: 5, name: undefined })], 'Good').sources,
     ).toEqual([{ label: 'Crown of Command (undefined)', delta: 1, kind: 'aura' }]);
   });
 

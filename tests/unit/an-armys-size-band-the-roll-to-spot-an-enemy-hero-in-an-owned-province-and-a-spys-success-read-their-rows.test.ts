@@ -167,7 +167,7 @@ describe("a spy's success", () => {
         homeProvinceId: onAHome ? 2 : 7,
         discoveries: [{ id: secret?.id, name: secret?.name, category: secret?.category, desc: '', turnDiscovered: 1 }],
       },
-      { name: 'Varn', homeProvinceId: 5, discoveries: [] },
+      { name: 'Varn', alignment: 'Good', homeProvinceId: 5, discoveries: [] }, // a creed that raises no Spy (Guilds, R-399)
     ];
     const G = { turn: 4, players, characters: [], world: { provinces: [] } };
     const tc = aTurn(G);
