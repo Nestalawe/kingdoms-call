@@ -292,6 +292,14 @@ export const host = (b: Board, pi: number, p: Province, n = 2) => {
   h.armies = companies(n, 'Men-at-Arms', 'Average', 'Host ' + String(h.id));
   return h;
 };
+/** The means a computer realm declares war with (B-50b): realm `pi` has the wages in its chest, and a host beside realm
+ *  `foe`, in its land. */
+export const theMeansForWar = (b: Board, pi: number, foe: number) => {
+  realm(b, pi)['gold'] = 500;
+  const theirs = b.G.world.provinces.find((p) => p.owner === foe);
+  if (!theirs) throw new Error(`realm ${String(foe)} holds no land`);
+  host(b, pi, theirs, 3);
+};
 /** Sage discovery `id` as the data file has it. */
 export const disc = (b: Board, id: string) =>
   JSON.parse(JSON.stringify((b.theEnginesFunctionOrTable('DISC_BY_ID') as Record<string, unknown>)[id] ?? null)) as {
@@ -857,6 +865,7 @@ export const WAR_CASES: BeforeCase[] = [
     wholeTurnOnly: true,
     stage: (b) => {
       creed(b, 1, 'Evil');
+      theMeansForWar(b, 1, 2);
       return { bots: [1], board: b };
     },
     check: (o, s) => ({
