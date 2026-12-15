@@ -93,6 +93,10 @@ import {
   theStepToAnAllysLandABotsHeroTakes,
 } from './missions.ts';
 import {
+  theHeroWhoHiresTheBands,
+  theOrderThatHiresTheBands,
+} from './the-hero-who-hires-the-bands-waiting-at-his-realms-capital.ts';
+import {
   doesLandComeFirstThisTurn,
   isAHeroSentToBuyLand,
   mayItsHeroesBuyLand,
@@ -377,18 +381,31 @@ export function runBotMovement(
     botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
     // LAND FIRST (B-50d): before a host raises a company, the lone heroes buy land; one who finds a wanderer where he
     // stands hires him before he sets out, with the gold the land leaves
-    if (doesLandComeFirstThisTurn(input))
-      theLandTheseHeroesBuy(
-        input,
-        all.filter((c) => !assigned.has(c.id)),
-        L,
-      ).forEach((theOrders, id) => {
+    const theLandIsBoughtBy = (theHeroes: readonly Character[]) => {
+      if (!doesLandComeFirstThisTurn(input)) return;
+      theLandTheseHeroesBuy(input, theHeroes, L).forEach((theOrders, id) => {
         const c = all.find((h) => h.id === id);
         if (!c) return;
         const hire = theOrders.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON ? botHireOrder(input, c, L) : null;
         input.door.writeTheOrdersOf(id, botFillOrders(input, c, hire ? [hire, ...theOrders] : theOrders, []));
         assigned.add(id);
       });
+    };
+    // THE BANDS NEXT (B-50e): one hero is kept back for the bands waiting at the capital, and hires them once the land is
+    // bought, before any company is raised. A host's leader goes on to plan his march; a lone hero ends his turn there,
+    // and where the realm can pay no band he buys land too
+    const free = all.filter((c) => !assigned.has(c.id));
+    const theHirer = theHeroWhoHiresTheBands(input, free, L);
+    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c));
+    const theBandsOrder = theHirer ? theOrderThatHiresTheBands(input, L) : null;
+    const theHirerLeadsAHost = theHirer !== null && theUnitsWithGapsOf(theHirer.c).length > 0;
+    if (theHirer && !theHirerLeadsAHost) {
+      const { c, way } = theHirer;
+      if (theBandsOrder) {
+        input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...way, theBandsOrder], []));
+        assigned.add(c.id);
+      } else theLandIsBoughtBy([c]);
+    }
     const ordered = [...leaders, ...all.filter((c) => !roles.leaders.includes(c.id))];
     ordered.forEach((c) => {
       if (assigned.has(c.id)) return;
@@ -397,6 +414,7 @@ export function runBotMovement(
       const isLeader = roles.leaders.includes(c.id);
       const armed = theUnitsWithGapsOf(c).length > 0;
       const pre = [];
+      if (theHirerLeadsAHost && c === theHirer.c && theBandsOrder) pre.push(theBandsOrder);
       const hire = botHireOrder(input, c, L);
       if (hire) pre.push(hire);
       // Sept 2026 (review R10): a king in poor health with no host on the doorstep rests the year out.

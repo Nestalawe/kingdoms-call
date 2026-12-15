@@ -209,6 +209,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
   nav?: ABotsWagePool | null;
   air?: ABotsWagePool | null;
   hired?: Set<number>;
+  /** The mercenary bands its heroes are set to hire this turn, by their ids, so no two pay for one (B-50e). */
+  bandsHired?: Set<string>;
   /** The realm's signature orders written this turn (botSignaturePre, bots/missions.ts): a Broker's, the vows its
    *  heroes swore (B-09b), whether its king lent his arm (B-09c1), and the provinces its heroes are set to consecrate
    *  (B-09d: botSignaturePre's, and the walks of bots/movement.ts). */

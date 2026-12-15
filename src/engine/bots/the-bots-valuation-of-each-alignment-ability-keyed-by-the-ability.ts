@@ -263,7 +263,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
     whereTheBotsWeighIt:
-      'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts, through botFieldRecruitTokens): the gold a band costs his realm, against the best levy of the province',
+      'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts, through botFieldRecruitTokens): the gold a band costs his realm, against the best levy of the province; theBandsARealmHiresAtItsCapital (strategy.ts, B-50e): every band at its capital it can pay, whatever its worth',
   },
   // B-09k item 7: the turn walks the bands to the League's capitals by itself
   'the-bands-come-to-the-league': THE_TURN_APPLIES_IT,
