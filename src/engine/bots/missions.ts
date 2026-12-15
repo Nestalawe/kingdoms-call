@@ -131,6 +131,13 @@ type AProvinceOnTheMap = AProvinceTheBotsNameByItsIdAndPlace;
 function theLandOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): string {
   return theProvinceAsTheRealmSeesItNow(input, input.seat, P).terrain ?? '';
 }
+/** THE GOLD A CREED ORDER MAY SPEND: the gold the realm may spend this turn, less what the year's wages take
+ *  beyond the year's taxes. The ledger's wages are a whole year's and its budget a chest: the chest less the whole
+ *  year's wages reads every realm whose taxes pay its host as broke. One rule for every creed order that costs gold
+ *  (Bind the Bones, Grow the Wild, the Rites of Awakening and Supplanting, Blight the Land, Trade Pact). */
+export function theGoldACreedOrderMaySpend(L: Pick<ABotRealmsLedger, 'budget' | 'income' | 'upkeep'>): number {
+  return Math.min(L.budget, L.budget + L.income - L.upkeep);
+}
 /** A province's wealth as the realm sees it now (its view, else as last seen: B-17cj). */
 function theWealthOf(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsId): number {
   return theProvinceAsTheRealmSeesItNow(input, input.seat, P).tax;
@@ -671,7 +678,7 @@ function theBindingABotsKingGives(
   const theCompanies = [...theHosts.flatMap((h) => asItsGuardReadsIt(h.armies) ?? []), ...theGarrison].flatMap((a) =>
     a.quality ? [{ type: a.type, quality: a.quality, isItSkeletal: !!a._isSkeletal }] : [],
   );
-  const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, L.budget - L.upkeep);
+  const theAnswer = theCompaniesBindTheBonesRaises(theCompanies, theGoldACreedOrderMaySpend(L));
   if (theAnswer.thoseThatMayRise === 0 || theAnswer.theRising.length < theAnswer.thoseThatMayRise) return null;
   botSpend(L, theAnswer.thePrice, 0);
   return {
@@ -748,7 +755,7 @@ function theGrowingABotsHeroGives(
     itIsHisRealms: input.view().sight.owned.has(P.id),
     theGroundBeneath: () => theGroundNow,
     theDruidHeCounts: () => theDruidAMasteryReads(theTrainedLevelOfASkill(c.skills.druid), theAlignmentOfHisRealm),
-    theTreasury: () => L.budget - L.upkeep,
+    theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
   if (theAnswer.refused !== null) return null;
   theClaimed.push(P.id);
@@ -857,9 +864,7 @@ function thePriceOfATradePactAsItsViewShows(
       botTheCompaniesGarrisonedAsItsViewListsThem(input, P) > 0 ||
       // a host of the holder's its view shows there (a lone hero of his stops nothing, as in the turn)
       input.view().heroesItSees.some((h) => h.player === theOwner && h.location === P.id && h.leadsArmies),
-    // the gold it may spend, less what the year's wages take beyond the year's income (the wages are a year's, the
-    // budget a chest: the chest less the whole year's wages read every realm as broke)
-    theTreasury: () => Math.min(L.budget, L.budget + L.income - L.upkeep),
+    theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
   return theAnswer.refused === null ? theAnswer.thePrice : null;
 }
@@ -881,7 +886,7 @@ function theAwakeningABotsHeroGives(
   const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
   if (!theSite) return null;
   const itIsHisRealms = view.sight.owned.has(P.id);
-  const theTreasury = () => L.budget - L.upkeep;
+  const theTreasury = () => theGoldACreedOrderMaySpend(L);
   // a woken site sacred to another realm, not an ally, is supplanted (B-09j item 3, R-371); an unwoken one, woken
   const theAnswer =
     theSite.sacredTo != null
@@ -928,7 +933,7 @@ function theBlightABotsHeroGives(
         isItACapital: () => !!v.isAFoundingCapital,
         theRaceOfItsFolk: () => (typeof v.race === 'string' ? v.race : null),
         isItBlightedAlready: () => !!v.blighted,
-        theTreasury: () => L.budget - L.upkeep,
+        theTreasury: () => theGoldACreedOrderMaySpend(L),
       }).refused === null
     );
   };
