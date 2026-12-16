@@ -14,7 +14,8 @@ From then on every new company goes to the smaller of the two hosts, so the seco
 and the two grow together after that. A hero who brings companies brings them to the smaller too.
 
 The king raises companies as before while his capital is threatened, while an enemy's host is beside his, and while no
-hero is free to command. A host that grew too large splits as before.
+hero is free to command or the one who is can reach no land that raises companies. A host that grew too large splits as
+before.
 
 Example: King Oswin leads six companies at the Ford. Lady Wren walks to the Muster Field and raises two. Oswin raises
 none until she leads as many as he does.
