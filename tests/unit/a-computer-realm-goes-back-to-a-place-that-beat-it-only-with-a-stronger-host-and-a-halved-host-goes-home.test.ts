@@ -79,7 +79,7 @@ function theInputsOf(b: BotBoard) {
 function theMarch(b: BotBoard, id: number): Orders {
   const { G, inputs } = theInputsOf(b);
   runBotMovement(inputs, {});
-  return (G.turnOrders[String(id)] ?? []);
+  return G.turnOrders[String(id)] ?? [];
 }
 const theDirections = (b: Stage, from: BotBoard['X'], to: BotBoard['X']) => BOT_HEX_DIRS[b.nbrs(from).indexOf(to)];
 
