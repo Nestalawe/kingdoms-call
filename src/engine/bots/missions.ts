@@ -47,7 +47,10 @@ import {
   isARealmUnderAnEmbargo,
   THE_PRICE_OF_AN_EMBARGO,
 } from '../rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
-import { isItLandItCouldNotCover } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
+import {
+  isItLandItCouldNotCover,
+  isItsLandSafe,
+} from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -1034,7 +1037,8 @@ export function theCrusadeOrderABotsKingGives(
 /** Embargo as a bot's king lays it (B-09k item 9; R-391, R-392): when the gold he may spend pays its price, on a realm
  *  at war with his that his crown has met, not fallen, and that no Embargo holds at this turn's Early Winter: one of a
  *  creed whose rows field beasts first (the beasts are yours, Beast-masters: its Creature and Monster companies cost it
- *  double), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+ *  double), else the one its map shows holding the most provinces (the first on a tie). Else none; and none until his
+ *  land is safe (isItsLandSafe, B-50l). */
 export function theEmbargoABotsKingLays(
   input: TheInputAComputerRealmPlansFrom,
   king: Pick<Character, 'isKing'>,
@@ -1060,7 +1064,7 @@ export function theEmbargoABotsKingLays(
   const theRival =
     theRivals.find((r) => theCreedsOfBeasts.includes(theRealms[r]?.alignment ?? '')) ??
     theRivals.reduce<number | null>((best, r) => (best === null || theLandOf(r) > theLandOf(best) ? r : best), null);
-  if (theRival === null) return null;
+  if (theRival === null || !isItsLandSafe(input)) return null; // its gold goes to its companies first (R-412)
   const theEmbargo = THE_ALIGNMENT_ORDERS.embargo;
   return {
     action: theEmbargo.key,

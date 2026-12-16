@@ -1,6 +1,6 @@
 // THE LAND A RIVAL'S HOST THREATENS (B-50f, a maintainer's answers of 16 December 2026): which hosts a computer realm
-// that buys its land counts as a threat to it, whether a host of its own can stand in a province this turn, and the
-// one host it sets on Defend by its richest land while a rival king's host is near. A rival's host threatens while its
+// that buys its land counts as a threat to it, whether its land is safe from them (B-50l), whether a host of its own can
+// stand in a province this turn, and the one host it sets on Defend by its richest land while a rival king's host is near. A rival's host threatens while its
 // realm is at war with this one, or may strike this very turn (its creed wars without warning, and no alliance holds
 // it). All of it as the realm's view shows it (R-043).
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
@@ -33,6 +33,20 @@ function theHostsThatMayStrikeIt(input: TheInputAComputerRealmPlansFrom): Charac
       theyStandAs === THE_STATES_TWO_REALMS_STAND_IN.atWar ||
       doesADeclarationOfWarStandFromTheFirstPhase(botAlignOf(input, e.player), theyStandAs)
     );
+  });
+}
+
+/** Whether no rival's host that may strike stands near any land of the realm's own (R-412). */
+export function isItsLandSafe(input: TheInputAComputerRealmPlansFrom): boolean {
+  const near =
+    THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.missionsSignatureOrders.theProvincesWithinWhichARivalHostPutsOffAnEmbargo;
+  const cols = theMapsColumnsAndRows(input).cols;
+  const theLand = input
+    .view()
+    .provinces.filter((P) => P.terrain !== 'sea' && whetherTheProvinceIsItsOwnAsItsViewShows(input, P));
+  return !theHostsThatMayStrikeIt(input).some((e) => {
+    const at = botTheProvinceOnTheMap(input, e.location);
+    return at !== undefined && theLand.some((P) => hexDistP(at, P, cols) <= near);
   });
 }
 

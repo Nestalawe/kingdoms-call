@@ -361,10 +361,11 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfEachPointOfTaxToAConsecrationTarget: 2,
     whatEachStepAwayTakesOffAConsecrationTarget: 3,
   },
-  /** What a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
+  /** What a Broker's hire weighs, when a host makes a Blood Offering and when a king lays an Embargo (botSignaturePre, botRitePre, bots/missions.ts). */
   missionsSignatureOrders: {
     theWorthOfEachPointOfHireBiasToABrokersHire: 3,
     theUnitsAHostMustHoldToMakeABloodOffering: 6,
+    theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2, // B-50l, R-412
   },
   /** What makes a discovery worth picking and what moves kit between the court's heroes (botResearchPick, botItemPre, bots/missions.ts). */
   missionsResearchAndKit: {

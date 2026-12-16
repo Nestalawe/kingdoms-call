@@ -621,12 +621,14 @@ const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
   whatEachStepAwayTakesOffAConsecrationTarget: z.number(),
 });
 
-/** What a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
+/** What a Broker's hire weighs, when a host makes a Blood Offering and when a king lays an Embargo (botSignaturePre, botRitePre, bots/missions.ts). */
 const TheWeightsOfTheSignatureOrdersSchema = z.object({
   /** Each point of the realm's liking for a wanderer adds this to his worth as a hire through a Broker. */
   theWorthOfEachPointOfHireBiasToABrokersHire: z.number(),
   /** A host that cannot hunt makes a Blood Offering when it holds this many units or more that are not summoned. */
   theUnitsAHostMustHoldToMakeABloodOffering: z.number(),
+  /** A king lays no Embargo while a rival's host that may strike stands this many provinces or fewer from land of his. */
+  theProvincesWithinWhichARivalHostPutsOffAnEmbargo: z.number(),
 });
 
 /** What makes a discovery worth picking and what moves kit between the court's heroes (botResearchPick, botItemPre, bots/missions.ts). */
