@@ -233,6 +233,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     mist?: boolean;
     /** The provinces a hero of the realm buys by a Trade Pact this turn (B-09l). */
     bought?: number[];
+    /** The province its king's brokers are paid to buy word from this turn: a rival king's host stands there (B-50k). */
+    wordOf?: number;
     /** The provinces a hero of the realm grows the wild in this turn (B-09i). */
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
@@ -252,6 +254,8 @@ interface TheBotsTurnCache {
   met?: Partial<Record<number, boolean>>;
   /** Each realm's Flood pins this year (botPins, bots/phase-one.ts): a province's id, then its caster's. */
   pins?: Partial<Record<number, Map<number, number>>>;
+  /** The provinces no host of each realm attacks this turn: word of the rival king there is on its way (B-50k). */
+  waitsForWordOf?: Partial<Record<number, ReadonlySet<number>>>;
   /** Each realm's titles to chase this year (botTargetTitles, bots/spellcraft.ts), by the realm's index. */
   titles?: Partial<Record<number, string[]>>;
   /** The provinces whose surplus garrison a hero has taken up this turn, and those an orphaned host is claimed in
@@ -2280,4 +2284,9 @@ export function theMapsColumnsAndRows(
  *  computer realm can't see (no plan asks for one). */
 export function theViewARealmShowsTheComputerRealm(input: TheInputAComputerRealmPlansFrom, pi: number) {
   return pi === input.seat ? input.view() : null;
+}
+/** Whether no host of the realm attacks the province this turn: a rival king's host stands there, and word of it is on
+ *  its way (howItGetsWordOfTheKingsItsHostsCouldReach, B-50k). */
+export function doesItWaitForWordOfTheKingIn(input: TheInputAComputerRealmPlansFrom, provId: number): boolean {
+  return botTurnCache(input).waitsForWordOf?.[input.seat]?.has(provId) ?? false;
 }

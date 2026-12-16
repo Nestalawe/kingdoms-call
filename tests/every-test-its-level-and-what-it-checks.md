@@ -631,6 +631,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/a-neutral-computer-realm-buys-unclaimed-land-before-it-raises-companies-the-richest-in-reach-first.test.ts` (unit): B-50d: lone heroes buy the richest unclaimed land in reach, before a host raises companies; after it while an enemy host is near; never the king
 - `tests/unit/a-neutral-computer-realm-hires-every-band-waiting-at-its-capital-that-it-can-pay.test.ts` (unit): B-50e: every band at its capital it can pay, by the hero there or the nearest lone hero, before it raises a company; never the king or a hero sworn to lead none
 - `tests/unit/a-neutral-computer-realm-buys-no-land-beside-a-rivals-host-it-cannot-cover-and-guards-its-richest-land-from-a-rival-king.test.ts` (unit): B-50f: no pact beside a rival's host unless its own can come this turn; one host Defends its richest land near a rival king
+- `tests/unit/a-neutral-computer-realm-has-word-of-a-rival-king-before-its-host-attacks-him.test.ts` (unit): B-50k: no word, no attack: its Broker or a lone hero spies and the host waits; with word it attacks if stronger, else Defends at home
 - `tests/page/the-orders-forms-embargo-offers-a-neutral-king-the-realms-his-crown-has-met.test.ts` (page): B-09k 9: Embargo is offered to a Neutral king alone; its field lists the realms his crown has met, none fallen, with its price and terms
 
 ## Access layer (level db, `npm run test:db`)

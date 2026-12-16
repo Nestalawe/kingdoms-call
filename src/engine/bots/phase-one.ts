@@ -26,6 +26,7 @@ import {
   theCompaniesOfAHostAsTheRealmSeesThem,
   botTheHolderAsItsMapShows,
   botTheWealthItKnowsOf,
+  doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import {
@@ -987,6 +988,7 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               !N ||
               theLandOf(input, N) === 'sea' ||
               N.id === t1.id ||
+              doesItWaitForWordOfTheKingIn(input, N.id) || // a rival king, and no word of his host yet (B-50k)
               botTheHolderAsItsMapShows(input, N) !== foe.e.player || // his realm's, as its map shows (B-17cb)
               pins.has(N.id) ||
               entered.has(N.id)
@@ -1102,7 +1104,8 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
               holder === pi ||
               taken.has(N.id) ||
               pins.has(N.id) ||
-              N.id === t1?.id
+              N.id === t1?.id ||
+              doesItWaitForWordOfTheKingIn(input, N.id) // a rival king, and no word of his host yet (B-50k)
             )
               continue;
             if (holder != null && botRelationRaw(input, pi, holder) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) continue;

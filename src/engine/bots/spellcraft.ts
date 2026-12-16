@@ -1265,11 +1265,12 @@ export function runBotActions(theInputs: TheInputsOfTheComputerRealmsBySeat) {
 // ══ SHARED BY THE BOTS' PASSES: a spy's target and a character's five phases ════
 // Kept here, below every pass that calls them: war, missions, economy, specialists and movement.
 // SPY — a rival's province the realm has seen, within reach; prefer capitals, wealth, war enemies and
-// ground not spied lately. Memo of spied provinces lives on the player record (p._botSpyMemo).
+// ground not spied lately. `mayItBeSpied` leaves out a province the order can't reach. Memo of spied provinces lives on the player record (p._botSpyMemo).
 export function botSpyTarget(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   maxD: number,
+  mayItBeSpied: (provId: number) => boolean = () => true,
 ): { X: AProvinceATargetNames; d: number; sc: number } | null {
   const pi = input.seat;
   // each province as its view lists it (B-17ci)
@@ -1279,6 +1280,7 @@ export function botSpyTarget(
   let best: { X: AProvinceTheBotsNameByItsIdAndPlace; d: number; sc: number } | null = null;
   botTheProvincesOnTheMap(input).forEach((X) => {
     if (theProvinceAsTheRealmSeesItNow(input, pi, X).terrain === 'sea' || !botKnows(input, X.id)) return;
+    if (!mayItBeSpied(X.id)) return;
     const bo = botBelievedOwner(input, X);
     if (bo == null || bo === pi || botRelationRaw(input, pi, bo) === THE_STATES_TWO_REALMS_STAND_IN.allied) return;
     const d = X.id === from.id ? 0 : botPathLenAny(input, from, X.id, maxD);
