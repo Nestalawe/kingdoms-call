@@ -629,8 +629,6 @@ export const RealmSchema = z.object({
       heroWageDisc: z.number(),
       orcSpoilsG: z.number(),
       discUpkeepG: z.number(),
-      // B-50s: the treasury could not pay this bill in full
-      fellShort: z.boolean().optional(),
     })
     .optional(),
   _overturesIn: z.array(z.object({ from: z.number(), kind: z.string() })).optional(),

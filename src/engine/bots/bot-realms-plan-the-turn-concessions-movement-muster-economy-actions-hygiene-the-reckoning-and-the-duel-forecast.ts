@@ -1,7 +1,6 @@
 import { COMBAT_ONLY_TACTICS } from '../army-tables.ts';
 import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { runBotConcessions } from './missions.ts';
-import { theHeroesItCannotPayAreReleased } from './the-heroes-a-realm-releases-when-it-cannot-pay-them.ts';
 import { theHeroesAloneAreGivenAJob } from './the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
 import { runBotMovement } from './movement.ts';
 import {
@@ -216,8 +215,6 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   runBotPhaseOne(theInputs, 'order');
   // A JOB FOR EACH HERO ALONE (B-50h): the phases their plans still have to spare get work.
   theHeroesAloneAreGivenAJob(theInputs);
-  // RELEASE AS A VERY LAST RESORT (B-50s, R-409): the heroes a realm with no company left cannot pay a second winter.
-  theHeroesItCannotPayAreReleased(theInputs);
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(theInputs);
