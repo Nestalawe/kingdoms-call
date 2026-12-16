@@ -54,7 +54,9 @@ import {
 import { recordTheWritesAtTheDbsCalls } from './writes.ts';
 import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
 import {
+  type ATurnAsTheBandsAndLandReadIt,
   theBotRealmsOfAGame,
+  theBotsBandsAndBoughtLandOfAGame,
   theBotsResultsOfAGame,
   theBotsStatisticsOfThePageHalf,
   theBotsWarsAndEmptyTreasuriesOfAGame,
@@ -214,6 +216,7 @@ export async function playGame(
     const unresolved: number[] = [];
     const relations: Readonly<Record<string, string>>[] = [];
     const gmLog: LogEntry[] = [];
+    const theTurnsLogsAndHolders: ATurnAsTheBandsAndLandReadIt[] = [];
     const sections = new Map<string, string[]>();
     const cases: Cases = { encounter: 0, battleChase: 0 };
     let lastLog: LogEntry[] = [];
@@ -264,6 +267,7 @@ export async function playGame(
       turns.push(turnHashes({ state, gmLog: log, telemetry, report, writes: calls.splice(0) }));
       gmLog.push(...log);
       lastLog = log;
+      theTurnsLogsAndHolders.push({ log, holders: new Map(state.world.provinces.map((p) => [p.id, p.owner ?? null])) });
       relations.push((state as { relations?: Record<string, string> }).relations ?? {});
       unresolved.push(state.world.provinces.filter((p) => p._battleUnresolved).length);
       if (report) {
@@ -308,6 +312,8 @@ export async function playGame(
         ...theBotsResultsOfAGame(theBotRealmsOfAGame(spec), telemetry, final.gameOver ?? null),
         // each bot realm's wars, those with no battle, and its turns ended with no gold (B-50)
         ...theBotsWarsAndEmptyTreasuriesOfAGame(theBotRealmsOfAGame(spec), telemetry, relations),
+        // each bot realm's bands hired, its bought land soon lost and its land at turn 10 (B-50)
+        ...theBotsBandsAndBoughtLandOfAGame(theBotRealmsOfAGame(spec), telemetry, theTurnsLogsAndHolders),
       },
       botChoices,
       ms: Math.round(performance.now() - t0),

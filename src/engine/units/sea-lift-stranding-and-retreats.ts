@@ -433,6 +433,7 @@ export function _navalLeaveBehind(
       why: whyTheyAreLeftBehind,
     });
   if (!real.length) return false;
+  takeTheseOffEveryOtherHerosColumn(turnContext, real, ch);
   if (prov.owner === owner) {
     // 2026-09-27 (Toby): TAG THE HULLS LEFT ASHORE. These units are now sitting in the province's
     // garrison array, but they are NOT the standing garrison — they are a beaten force's ships,
@@ -442,7 +443,8 @@ export function _navalLeaveBehind(
     // CHARACTERS — would claim the province out from under them. navalHeldIn() reads this tag;
     // the battle caller clears it once the outcome is settled, so it never reaches saved state.
     real.forEach((a) => {
-      a._navalHold = owner;
+      // (a hero of no realm on ground no realm holds leaves no tag: one naming no realm reads as none, and is never cleared)
+      if (owner != null) a._navalHold = owner;
       delete a._fromGarrison;
       delete a._fromLeaderless;
       delete a._garrisonOf;
@@ -495,6 +497,15 @@ export function _navalLeaveBehind(
     why: whyTheyAreLeftBehind,
   });
   return false;
+}
+/** A battle fights on a pooled COPY of the beaten side's column (`ch`), so the heroes it was pooled from still lead the
+ *  companies it leaves behind: they come off every hero's column, or they would be in two places at once. */
+function takeTheseOffEveryOtherHerosColumn(turnContext: TurnContext, gone: readonly Army[], ch: object): void {
+  (asItsGuardReadsIt(turnContext.G.characters) ?? []).forEach((h: Character | null | undefined) => {
+    if (!h || !Array.isArray(h.armies) || !h.armies.some((a) => gone.includes(a))) return;
+    h.armies = h.armies.filter((a) => !gone.includes(a));
+    if (h !== ch) refreshMovePool(turnContext, h);
+  });
 }
 // ── HULLS LEFT ASHORE, AFTER THE BATTLE (2026-09-27, Toby) ───────────────────────────────────
 // Units _navalLeaveBehind stranded in a province, still flying their own realm's colours. They
@@ -621,11 +632,7 @@ export function navalSplitRetreat(
             delete a._garrisonOf;
           });
           wipeABattlesMarksFromItsUnits(real); // they leave the battle before its end, which wipes the rest's
-          (asItsGuardReadsIt(G.characters) ?? []).forEach((h: Character | null | undefined) => {
-            if (!h || !Array.isArray(h.armies) || !h.armies.some((a) => real.includes(a))) return;
-            h.armies = h.armies.filter((a) => !real.includes(a));
-            if (h !== ch) refreshMovePool(turnContext, h);
-          });
+          takeTheseOffEveryOtherHerosColumn(turnContext, real, ch);
           shore.garrisonArmies = (asItsGuardReadsIt(shore.garrisonArmies) ?? []).concat(real);
           narrate(narrative, {
             kind: 'units the fleet cannot carry fall back overland and join a garrison',

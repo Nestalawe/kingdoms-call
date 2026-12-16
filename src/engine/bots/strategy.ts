@@ -801,19 +801,9 @@ function theProvinceAsTheMusterReadsIt(
     armyTypes,
   };
 }
-/** B-09k item 10: the mercenary bands a bot's hero hires where he stands, each a token of the Recruit order
- *  (`merc:<id>`). It weighs each land band its view shows in his province as the battle weighs it, at the quality it
- *  joins at (a Neutral realm's tier higher) and with Condottieri's ×1.5 for a band a Neutral realm marks, for the gold
- *  his realm pays for it (its alignment's share, its discoveries' cut), against the best company the province raises
- *  for his realm by the same reckoning (none where it raises none). A band at least as good for its gold, which the
- *  ledger can pay and keep, is hired, the best first. */
-export function theMercenaryBandsABotsHeroHiresWhereHeStands(
-  input: TheInputAComputerRealmPlansFrom,
-  c: Character,
-  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
-  L: ABotRealmsLedger,
-): string[] {
-  if (prov?.id !== c.location) return [];
+/** The land bands the realm's view shows in a province and no hero of it is set to hire yet: each at the price its realm
+ *  pays and the wage it draws, with its worth for a gold at the quality it joins at, best first. */
+export function theBandsForHireIn(input: TheInputAComputerRealmPlansFrom, provId: number, L: ABotRealmsLedger) {
   const theRealm = input.realm();
   const theAlignment = theRealm?.alignment;
   const theMark = doesARealmsAlignmentMarkABandItHires(theAlignment)
@@ -829,6 +819,60 @@ export function theMercenaryBandsABotsHeroHiresWhereHeStands(
     const theWorth = botForceStrength([{ type: b.type, quality: theQuality }]) * theMark;
     return { thePrice, theWage: theWageOfACompany({ type: b.type }), perGold: theWorth / Math.max(1, thePrice) };
   };
+  return input
+    .view()
+    .mercenariesItSees.flatMap((m) =>
+      m.location === provId && !m.isSea && m.id && m.type && m.quality && !L.bandsHired?.has(m.id)
+        ? [{ id: m.id, ...theWorthPerGoldOfABand({ type: m.type, quality: m.quality }) }]
+        : [],
+    )
+    .sort((a, b) => b.perGold - a.perGold);
+}
+/** The tokens of the Recruit order that hires these bands, as many as `canItPay` lets the realm, each paid for. */
+function theBandsHired(
+  L: ABotRealmsLedger,
+  theBands: readonly { readonly id: string; readonly thePrice: number; readonly theWage: number }[],
+  canItPay: (thePrice: number, theWage: number) => boolean,
+): string[] {
+  const tokens: string[] = [];
+  for (const b of theBands) {
+    if (!canItPay(b.thePrice, b.theWage)) continue;
+    botSpend(L, b.thePrice, b.theWage);
+    (L.bandsHired ??= new Set()).add(b.id);
+    tokens.push(`merc:${b.id}`);
+  }
+  return tokens;
+}
+/** B-50e (a maintainer's answer of 16 December 2026): every band waiting at a realm's capital that it can pay, whatever
+ *  the levies there are worth: its price from the treasury, with a coin left once the winter's wages are paid, and all
+ *  its wages within its taxes (or the ceiling its ledger sets, where that is higher). */
+export function theBandsARealmHiresAtItsCapital(
+  input: TheInputAComputerRealmPlansFrom,
+  theCapital: number,
+  L: ABotRealmsLedger,
+): string[] {
+  return theBandsHired(
+    L,
+    theBandsForHireIn(input, theCapital, L),
+    (thePrice, theWage) =>
+      L.budget >= thePrice &&
+      L.upkeep + theWage <= Math.max(L.upkeepCap, L.income) &&
+      whetherAPurchaseLeavesTheWagesPaid(L, thePrice, theWage),
+  );
+}
+/** B-09k item 10: the mercenary bands a bot's hero hires where he stands, each a token of the Recruit order
+ *  (`merc:<id>`). It weighs each land band its view shows in his province as the battle weighs it, at the quality it
+ *  joins at (a Neutral realm's tier higher) and with Condottieri's ×1.5 for a band a Neutral realm marks, for the gold
+ *  his realm pays for it (its alignment's share, its discoveries' cut), against the best company the province raises
+ *  for his realm by the same reckoning (none where it raises none). A band at least as good for its gold, which the
+ *  ledger can pay and keep, is hired, the best first. */
+export function theMercenaryBandsABotsHeroHiresWhereHeStands(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  prov: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsLedger,
+): string[] {
+  if (prov?.id !== c.location) return [];
   const theMuster = whetherTheProvinceIsItsOwnAsItsViewShows(input, prov)
     ? theProvinceAsTheMusterReadsIt(input, prov)
     : null;
@@ -841,22 +885,11 @@ export function theMercenaryBandsABotsHeroHiresWhereHeStands(
         }),
       )
     : 0;
-  const theBands = input
-    .view()
-    .mercenariesItSees.flatMap((m) =>
-      m.location === prov.id && !m.isSea && m.id && m.type && m.quality
-        ? [{ id: m.id, ...theWorthPerGoldOfABand({ type: m.type, quality: m.quality }) }]
-        : [],
-    )
-    .filter((b) => b.perGold >= theBestLevy)
-    .sort((a, b) => b.perGold - a.perGold);
-  const tokens: string[] = [];
-  for (const b of theBands) {
-    if (!botCanAfford(L, b.thePrice, b.theWage)) continue;
-    botSpend(L, b.thePrice, b.theWage);
-    tokens.push(`merc:${b.id}`);
-  }
-  return tokens;
+  return theBandsHired(
+    L,
+    theBandsForHireIn(input, prov.id, L).filter((b) => b.perGold >= theBestLevy),
+    (thePrice, theWage) => botCanAfford(L, thePrice, theWage),
+  );
 }
 export function botFieldRecruitTokens(
   input: TheInputAComputerRealmPlansFrom,

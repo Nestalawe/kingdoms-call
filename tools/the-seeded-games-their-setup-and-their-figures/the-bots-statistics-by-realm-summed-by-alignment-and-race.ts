@@ -22,6 +22,8 @@
 //   from each turn's saved state, and the game's end is its last state's `gameOver`.
 // - the relations each turn's save keeps, and the battles between two realms in the telemetry (B-50,
 //   theBotsWarsAndEmptyTreasuriesOfAGame): each realm's wars, those with no battle, and its turns ended with no gold.
+// - the GM log's lines of bands hired and pacts made, and who holds each province after each turn (B-50,
+//   theBotsBandsAndBoughtLandOfAGame): each realm's bands hired, its bought land soon lost, its land at turn 10.
 // It only reads: no game plays differently for it (BOT-S5), and it reads no words players read (BOT-S6).
 import {
   ALIGNMENT_ABILITIES,
@@ -37,7 +39,9 @@ import { setupsOf } from '../../tests/lib/matrix-game.ts';
 import type { GameSpec } from './matrix.ts';
 import {
   ABILITY_USED_AT_ALL,
+  aStoredLineOfOneOfTheKinds,
   baseOf,
+  BOUGHT_LAND_SOON_LOST,
   HOLDS_LAND_AT_TURN,
   STILL_IN_THE_GAME_AT_TURN,
   THE_TREASURY_ENDED_A_TURN_EMPTY,
@@ -47,6 +51,7 @@ import {
   type GameOver,
   type Stats,
   type TelemetryRow,
+  type TheKindOfAStoredLine,
 } from './stats.ts';
 import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
@@ -63,6 +68,10 @@ export const ABILITY_STAND_IN = "bots: an ability's stand-in: ";
 /** The wars a realm was in, a count (B-50). */
 export const WARS = 'bots: wars';
 export { THE_TREASURY_ENDED_A_TURN_EMPTY, WARS_WITH_NO_BATTLE };
+/** The mercenary bands a realm hired, and the land it holds, counts (B-50). */
+export const BANDS_HIRED = 'bots: mercenary bands hired';
+export const LAND_AT_TURN = 'bots: land held at turn ';
+export { BOUGHT_LAND_SOON_LOST };
 export { ABILITY_USED_AT_ALL, HOLDS_LAND_AT_TURN, STILL_IN_THE_GAME_AT_TURN, WON_THE_GAME };
 export const THE_RECKONINGS_SCORE = "bots: the Reckoning's score";
 /** The turns at which a realm's place in the game and its land are read (a game over sooner: at its last turn). */
@@ -423,6 +432,59 @@ export function withTheAbilitiesJoined<TheGame extends { id: string; stats: Stat
     return { ...g, stats: { ...g.stats, ...theBotsStatisticsOfTheAbilities(theBotRealmsOfAGame(theSpec), theUses) } };
   });
 }
+
+/** The turn a realm's land is counted at, and the turns within which land bought counts as soon lost. */
+export const THE_TURN_LAND_IS_COUNTED_AT = 10;
+export const THE_TURNS_WITHIN_WHICH_BOUGHT_LAND_IS_SOON_LOST = 3;
+const A_BAND_HIRED: ReadonlySet<TheKindOfAStoredLine> = new Set<TheKindOfAStoredLine>([
+  'a hero hires a mercenary band',
+]);
+const A_PACT_MADE: ReadonlySet<TheKindOfAStoredLine> = new Set<TheKindOfAStoredLine>(['a hero makes a trade pact']);
+
+/** A turn as the bands' and the bought land's figures read it: its GM log's lines, and each province's holder after it. */
+export interface ATurnAsTheBandsAndLandReadIt {
+  log: readonly { kind?: unknown; actor?: unknown; provinceId?: unknown }[];
+  holders: ReadonlyMap<number, number | null>;
+}
+
+/** Each bot realm's bands and bought land (B-50), by alignment, race and mode:
+ *  - BANDS_HIRED: the mercenary bands its heroes hired, a count a realm;
+ *  - BOUGHT_LAND_SOON_LOST [the provinces a Trade Pact bought it that another, or nobody, held after one of the next
+ *    three turns, the provinces it bought]; land lost the very turn it was bought counts too;
+ *  - LAND_AT_TURN: the provinces not sea it holds at turn 10 (a game over sooner: at its last turn).
+ *  `turns`: the game's turns as played, turn 1 first. */
+export function theBotsBandsAndBoughtLandOfAGame(
+  realms: readonly ABotRealm[],
+  telemetry: readonly (Pick<TelemetryRow, 'turn' | 'player_index'> & { post: Pick<TelemetryRow['post'], 'land'> })[],
+  turns: readonly ATurnAsTheBandsAndLandReadIt[],
+): Stats {
+  const bands: PerRealm = new Map(realms.map((r) => [r.realm, [0, 1]]));
+  const bought: PerRealm = new Map(realms.map((r) => [r.realm, [0, 0]]));
+  turns.forEach((turn, i) => {
+    for (const line of turn.log) {
+      const realm = Number(line.actor ?? Number.NaN);
+      const itsBands = bands.get(realm);
+      if (itsBands && aStoredLineOfOneOfTheKinds(line, A_BAND_HIRED)) itsBands[0] += 1;
+      const pacts = bought.get(realm);
+      if (!pacts || !aStoredLineOfOneOfTheKinds(line, A_PACT_MADE)) continue;
+      const after = turns.slice(i, i + 1 + THE_TURNS_WITHIN_WHICH_BOUGHT_LAND_IS_SOON_LOST);
+      if (after.some((t) => t.holders.get(Number(line.provinceId)) !== realm)) pacts[0] += 1;
+      pacts[1] += 1;
+    }
+  });
+  const at = Math.min(THE_TURN_LAND_IS_COUNTED_AT, turns.length);
+  const land: PerRealm = new Map(realms.map((r) => [r.realm, [0, 1]]));
+  for (const row of telemetry) if (row.turn === at) land.set(row.player_index, [row.post.land ?? 0, 1]);
+  const s: Stats = {};
+  slicedWithTheMode(s, BANDS_HIRED, bands, realms);
+  slicedWithTheMode(s, BOUGHT_LAND_SOON_LOST, bought, realms);
+  slicedWithTheMode(s, LAND_AT_TURN + String(THE_TURN_LAND_IS_COUNTED_AT), land, realms);
+  return s;
+}
+
+/** One of the figures of the bands and the bought land (B-50): a group of its own, as the wars are. */
+export const isOfTheBotsBandsOrBoughtLand = (key: string): boolean =>
+  [BANDS_HIRED, BOUGHT_LAND_SOON_LOST].includes(baseOf(key)) || key.startsWith(LAND_AT_TURN);
 
 /** A statistic of the abilities (the vm half's): left out of a comparison when the vm half isn't played. */
 export const isAnAbilitysFigure = (key: string): boolean =>

@@ -90,8 +90,19 @@ import {
   botSignaturePre,
   botSpareBerths,
   theLeyABotsHeroTakes,
-  theStepToATradePactABotsHeroTakes,
+  theStepToAnAllysLandABotsHeroTakes,
 } from './missions.ts';
+import {
+  theHeroWhoHiresTheBands,
+  theOrderThatHiresTheBands,
+} from './the-hero-who-hires-the-bands-waiting-at-his-realms-capital.ts';
+import { theHostThatGuardsItsLand } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
+import {
+  doesLandComeFirstThisTurn,
+  isAHeroSentToBuyLand,
+  mayItsHeroesBuyLand,
+  theLandTheseHeroesBuy,
+} from './the-land-a-realm-buys-by-trade-pact-before-it-raises-companies.ts';
 import {
   botBeatableLairIn,
   botCastPlan,
@@ -300,10 +311,19 @@ export function runBotMovement(
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
     const homeThreat = botHomeThreat(input);
-    // concentrated assaults (gang up on strong provinces); not the king's host while the capital is threatened (B-50a)
+    const theHosts = chars.filter((c) => !(c.isKing && homeThreat)); // the king's goes home while it is threatened (B-50a)
+    // THE GUARD (B-50f): a realm that buys its land sets one host on Defend by the richest of it near a rival king's host
+    const theGuard = mayItsHeroesBuyLand(input)
+      ? theHostThatGuardsItsLand(
+          input,
+          theHosts.filter((c) => c._botRole !== 'admiral' && c._botRole !== 'skygeneral'),
+        )
+      : null;
+    if (theGuard) assigned.add(theGuard.c.id); // his orders below, once the land and the bands are paid for
+    // concentrated assaults (gang up on strong provinces)
     botPlanAssaults(
       input,
-      chars.filter((c) => !(c.isKing && homeThreat)),
+      theHosts.filter((c) => !assigned.has(c.id)),
       assigned,
     );
     // 2026-09-28: the ADMIRAL and the FLYING GENERAL plan first, so their hulls / flyers are bought before the
@@ -369,6 +389,38 @@ export function runBotMovement(
     // Feeders and unarmed characters are planned after the leaders so a leader's muster claims the
     // province's recruit slots first.
     botResurrectErrands(input, all, roles, assigned); // 2026-09-28 (Toby): white mages raise the realm's fallen first
+    // LAND FIRST (B-50d): before a host raises a company, the lone heroes buy land; one who finds a wanderer where he
+    // stands hires him before he sets out, with the gold the land leaves
+    const theLandIsBoughtBy = (theHeroes: readonly Character[]) => {
+      if (!doesLandComeFirstThisTurn(input)) return;
+      theLandTheseHeroesBuy(input, theHeroes, L).forEach((theOrders, id) => {
+        const c = all.find((h) => h.id === id);
+        if (!c) return;
+        const hire = theOrders.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON ? botHireOrder(input, c, L) : null;
+        input.door.writeTheOrdersOf(id, botFillOrders(input, c, hire ? [hire, ...theOrders] : theOrders, []));
+        assigned.add(id);
+      });
+    };
+    // THE BANDS NEXT (B-50e): one hero is kept back for the bands waiting at the capital, and hires them once the land is
+    // bought, before any company is raised. A host's leader goes on to plan his march; a lone hero ends his turn there,
+    // and where the realm can pay no band he buys land too
+    const free = all.filter((c) => !assigned.has(c.id));
+    const theHirer = theHeroWhoHiresTheBands(input, free, L);
+    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c));
+    const theBandsOrder = theHirer ? theOrderThatHiresTheBands(input, L) : null;
+    const theHirerLeadsAHost = theHirer !== null && theUnitsWithGapsOf(theHirer.c).length > 0;
+    if (theHirer && !theHirerLeadsAHost) {
+      const { c, way } = theHirer;
+      if (theBandsOrder) {
+        input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...way, theBandsOrder], []));
+        assigned.add(c.id);
+      } else theLandIsBoughtBy([c]);
+    }
+    if (theGuard) {
+      const theOrders = botDefenderOrders(input, theGuard.c, [], { X: theGuard.X, d: theGuard.d }, L);
+      if (theOrders) input.door.writeTheOrdersOf(theGuard.c.id, theOrders);
+      else assigned.delete(theGuard.c.id);
+    }
     const ordered = [...leaders, ...all.filter((c) => !roles.leaders.includes(c.id))];
     ordered.forEach((c) => {
       if (assigned.has(c.id)) return;
@@ -377,6 +429,7 @@ export function runBotMovement(
       const isLeader = roles.leaders.includes(c.id);
       const armed = theUnitsWithGapsOf(c).length > 0;
       const pre = [];
+      if (theHirerLeadsAHost && c === theHirer.c && theBandsOrder) pre.push(theBandsOrder);
       const hire = botHireOrder(input, c, L);
       if (hire) pre.push(hire);
       // Sept 2026 (review R10): a king in poor health with no host on the doorstep rests the year out.
@@ -388,6 +441,21 @@ export function runBotMovement(
           while (o.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON)
             o.push({ action: 'rest', target: '', extra: '', desc: 'Rest & heal (the crown)' });
           input.door.writeTheOrdersOf(c.id, o);
+          assigned.add(c.id);
+          return;
+        }
+      }
+      // LAND AFTER THE HOSTS (B-50d): while an enemy host is near, and on the first turn, a lone hero buys land only now,
+      // the hosts' companies raised, and a garrison first where he stands
+      if (isAHeroSentToBuyLand(c) && mayItsHeroesBuyLand(input) && !doesLandComeFirstThisTurn(input)) {
+        const theGarrison =
+          botUnderAttack(input) && whetherTheProvinceIsItsOwnAsItsViewShows(input, P)
+            ? botGarrisonOrder(input, P, L)
+            : null;
+        if (theGarrison) pre.push(theGarrison);
+        const theOrders = theLandTheseHeroesBuy(input, [c], L, pre.length).get(c.id);
+        if (theOrders) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...theOrders], []));
           assigned.add(c.id);
           return;
         }
@@ -404,9 +472,9 @@ export function runBotMovement(
           assigned.add(c.id);
           return;
         }
-        // A STEP TO A TRADE PACT (B-09l): a Neutral hero who leads no companies and bought nothing where he stands
-        // steps into the richest unclaimed humanoid land beside him the treasury pays for, and buys it there
-        const theStep = sig ? null : theStepToATradePactABotsHeroTakes(input, c, P, L);
+        // A STEP TO AN ALLY'S LAND (B-09l, R-395): a Neutral hero who leads no companies and found no unclaimed land to
+        // buy steps into his ally's richest ungarrisoned land beside him the treasury pays for, and buys it there
+        const theStep = sig ? null : theStepToAnAllysLandABotsHeroTakes(input, c, P, L);
         if (theStep) {
           input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...theStep], []));
           assigned.add(c.id);

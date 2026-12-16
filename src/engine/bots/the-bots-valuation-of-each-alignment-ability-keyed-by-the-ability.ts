@@ -263,7 +263,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: "asked of the rule's runner, weighed by its kind",
     theRunner: theShareOfAMercenaryBandsPriceARealmsAlignmentPays,
     whereTheBotsWeighIt:
-      'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts, through botFieldRecruitTokens): the gold a band costs his realm, against the best levy of the province',
+      'theMercenaryBandsABotsHeroHiresWhereHeStands (strategy.ts, through botFieldRecruitTokens): the gold a band costs his realm, against the best levy of the province; theBandsARealmHiresAtItsCapital (strategy.ts, B-50e): every band at its capital it can pay, whatever its worth',
   },
   // B-09k item 7: the turn walks the bands to the League's capitals by itself
   'the-bands-come-to-the-league': THE_TURN_APPLIES_IT,
@@ -334,7 +334,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'trade-pact': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds, or a realm not his ally holds, buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes), and runBotMovement (movement.ts): a hero who leads no companies, not the king, steps into the richest province no realm holds beside him and buys it there (theStepToATradePactABotsHeroTakes); an ally's land (R-395) either buys only when no province no realm holds beside him can be bought`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero standing in a humanoid province no realm holds, or a realm not his ally holds, buys it when the treasury pays the price beyond the wages (theTradePactABotsHeroMakes), and runBotMovement (movement.ts): a hero who leads no companies, not the king, walks to the richest province no realm holds within four he can reach and buy this turn, and buys again with the orders left, before the hosts raise companies unless an enemy host is near (theLandTheseHeroesBuy, B-50d); none of them buys beside a rival's host that may strike unless a host of his realm can reach it this turn (isItLandItCouldNotCover, B-50f); an ally's land (R-395) either buys only when no province no realm holds can be bought (theStepToAnAllysLandABotsHeroTakes)`,
   },
   // B-09l item 4: the turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
   ransom: THE_TURN_APPLIES_IT,

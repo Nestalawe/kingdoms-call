@@ -196,14 +196,15 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 ## The bots' statistics, by alignment and race
 
 `the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` (B-17d) gives each game, for each bot realm
-(a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form under a base of its
-own starting `bots: `:
+(a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form,
+its base starting `bots: `:
 - from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
   with the saves' relations, its wars, those with no battle and its turns ended with no gold;
+  bands hired, bought land soon lost, land at turn 10;
 - from the bots' record (B-17b): the orders the order hygiene dropped, in all and by reason (its changes, such as a
   hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
-  summed over his schools, but no more than his phases padded or left empty (the casts he could really have made);
+  summed over his schools, but no more than his phases padded or left empty;
   and beside it that room alone (`bots: room under the cast limits`);
 - from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), a stand-in's figure under
   `bots: an ability's stand-in: `, and nothing for one not countable yet.

@@ -40,6 +40,10 @@ function theOrdersOfTheHero(opts: { gold: number; king?: boolean; wages?: boolea
   b.own(b.X, 0);
   b.X['race'] = 'Human';
   b.X['armyTypes'] = [];
+  // no pact buys the land further off, which he could walk to as well (B-50d)
+  b.G.world.provinces.forEach((p) => {
+    if (p.owner === null) Object.assign(p, { race: 'Primal:beast', armyTypes: [] });
+  });
   b.ring1.forEach((p) => {
     Object.assign(p, { race: 'Primal:beast', tax: 4, armyTypes: [] });
   });

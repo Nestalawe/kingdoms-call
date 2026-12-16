@@ -29,6 +29,7 @@ import {
   isVeiled,
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { canStepBetween } from './movement-pools.ts';
+import { clearNavalHold } from './sea-lift-stranding-and-retreats.ts';
 import { armyTotalStr, commandHandoverLine, pickBattleCommander, syncLeaderCopy } from '../battle/best-commander.ts';
 import {
   SKILLGAIN_COMMON,
@@ -821,6 +822,7 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
         });
       }
     }
+    clearNavalHold(prov); // within-phase marker only: see navalHeldIn
     turnContext._combatSkillProv = null; // this reaction's battle series is closed
   });
 }

@@ -66,6 +66,7 @@ import {
   PHASES_WITH_NOTHING_ELSE_TO_DO,
   THE_ABILITY_KEYS,
   THE_BOTS_STATISTICS,
+  isOfTheBotsBandsOrBoughtLand,
   isOfTheBotsWarsOrTreasuries,
   isOneOfTheBotsResults,
   THE_HYGIENES_DROPS,
@@ -127,12 +128,17 @@ const BESIDE_THE_STATE_WORDS: Readonly<Record<BesideTheState, string>> = {
 };
 
 /** The groups a statistic only one side has is counted in, each as a whole: the bots' results (B-17ax), their wars and
- *  empty treasuries (B-50), and the bots' other statistics (B-17d). */
+ *  empty treasuries, their bands and bought land (B-50), and the bots' other statistics (B-17d). */
 // The last leaves the others out, so a base with no bots' figures at all counts each result once, not twice.
 const THE_GROUPS_ADDED_OR_RETIRED_AS_A_WHOLE: readonly ((key: string) => boolean)[] = [
   (k) => isOneOfTheBotsResults(k),
   (k) => isOfTheBotsWarsOrTreasuries(k),
-  (k) => k.startsWith(THE_BOTS_STATISTICS) && !isOneOfTheBotsResults(k) && !isOfTheBotsWarsOrTreasuries(k),
+  (k) => isOfTheBotsBandsOrBoughtLand(k),
+  (k) =>
+    k.startsWith(THE_BOTS_STATISTICS) &&
+    !isOneOfTheBotsResults(k) &&
+    !isOfTheBotsWarsOrTreasuries(k) &&
+    !isOfTheBotsBandsOrBoughtLand(k),
 ];
 
 /** The statistics of group `inIt` some game of `games` has, each with its slice. */

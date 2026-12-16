@@ -1104,6 +1104,19 @@ const TheWeightsOfMovementReachAndStrengthSchema = z.object({
   theShareOfAHostsStrengthItKeepsAfterAPlannedFight: z.number(),
 });
 
+/** When a realm whose heroes may buy land by Trade Pact buys it before anything else, and how far they walk for it
+ *  (bots/the-land-…ts, B-50d). */
+const TheWeightsOfMovementLandBoughtSchema = z.object({
+  /** From this turn on, its heroes who lead no companies buy land before a company is raised or a sea is claimed. */
+  theTurnFromWhichLandIsBoughtFirst: z.number(),
+  /** A hero walks this many provinces at most to land he buys. */
+  theMostProvincesAHeroWalksToBuyLand: z.number(),
+  /** A rival's host this near a province bars buying it, unless a host of the realm's own can reach it this turn. */
+  theProvincesWithinWhichARivalHostThreatensLandToBuy: z.number(),
+  /** A rival king's host this near its land sets one host of the realm on Defend there. */
+  theProvincesWithinWhichARivalKingSetsAHostOnGuard: z.number(),
+});
+
 /** How far an unarmed hero looks for a wanderer, a quarry, a raid or a capital, and the health and skill each of his roles needs (the unarmed pass of runBotMovement, bots/movement.ts). */
 const TheWeightsOfMovementWanderersAndWarRolesSchema = z.object({
   /** The most hops an unarmed hero searches across, and walks, to reach a wandering hero to hire. */
@@ -1460,6 +1473,7 @@ export const TheWeightsOfABotVersionSchema = z.object({
   movementPreparations: TheWeightsOfMovementPreparationsSchema,
   movementReachAndStrength: TheWeightsOfMovementReachAndStrengthSchema,
   movementWanderersAndWarRoles: TheWeightsOfMovementWanderersAndWarRolesSchema,
+  movementLandBought: TheWeightsOfMovementLandBoughtSchema,
   warPowers: TheWeightsOfWarPowersSchema,
   warBarAndPrize: TheWeightsOfWarBarAndPrizeSchema,
   warAssaults: TheWeightsOfWarAssaultsSchema,
