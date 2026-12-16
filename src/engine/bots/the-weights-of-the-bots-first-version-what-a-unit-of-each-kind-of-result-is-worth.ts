@@ -493,6 +493,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
   strategyRoles: {
     theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: 3,
+    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // B-50i, R-414
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,

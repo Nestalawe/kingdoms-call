@@ -159,6 +159,9 @@ interface TheBotsWeights {
 export interface ABotRealmsRoles {
   readonly leaders: number[];
   readonly defenders: number[];
+  /** The hero who commands the second host, or raises it, once the king leads enough companies (B-50i); none
+   *  named before then. */
+  readonly theSecondId?: number;
   readonly primaryId: number | null;
   readonly reach: number;
   readonly want: number;

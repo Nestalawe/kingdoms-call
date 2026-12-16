@@ -865,6 +865,8 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */
   theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: z.number(),
+  /** Once the king leads this many units or more, the best free commander raises a second host. */
+  theUnitsAKingLeadsFromWhichASecondHostIsRaised: z.number(),
   /** A realm with this many heroes or more, whose best general is its king, wants a second general. */
   theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: z.number(),
   /** The least number of generals a realm wants once it wants a hero general beside its king. */

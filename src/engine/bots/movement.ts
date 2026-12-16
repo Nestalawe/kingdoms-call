@@ -103,6 +103,10 @@ import {
   hasItWordOfAKingIn,
   howItGetsWordOfTheKingsItsHostsCouldReach,
 } from './a-realm-with-brokers-has-word-of-a-rival-king-before-its-hosts-attack-him.ts';
+import {
+  doesHisHostWaitForTheOther,
+  theWayToRaiseTheSecondHost,
+} from './the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts';
 import { theOrdersOfAHalvedHost } from './the-way-home-of-a-host-that-lost-half-its-companies.ts';
 import { theHostThatGuardsItsLand } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import {
@@ -447,7 +451,7 @@ export function runBotMovement(
     // and where the realm can pay no band he buys land too
     const free = all.filter((c) => !assigned.has(c.id));
     const theHirer = theHeroWhoHiresTheBands(input, free, L);
-    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c));
+    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c && c.id !== roles.theSecondId)); // he raises a host (B-50i)
     const theBandsOrder = theHirer ? theOrderThatHiresTheBands(input, L) : null;
     const theHirerLeadsAHost = theHirer !== null && theUnitsWithGapsOf(theHirer.c).length > 0;
     if (theHirer && !theHirerLeadsAHost) {
@@ -565,7 +569,7 @@ export function runBotMovement(
       // ── FEEDER standing with a leader: hand the whole column over, then drill/hold. ──
       if (!isLeader && armed) {
         const ld = leaderAt(c.location);
-        if (ld) {
+        if (ld && !doesHisHostWaitForTheOther(input, ld)) {
           input.door.writeTheOrdersOf(
             c.id,
             botFillOrders(
@@ -665,11 +669,18 @@ export function runBotMovement(
           if (go) pre.push(go);
         }
         if (isLeader) {
-          const toks = botFieldRecruitTokens(input, c, P, L);
-          const ro = botRecruitOrder(toks, null);
+          // the larger of the king's host and the second raises none, but for the other where the two stand together (B-50i)
+          const itWaits = doesHisHostWaitForTheOther(input, c);
+          const theOther = itWaits
+            ? leaders.find(
+                (l) => l.id !== c.id && l.location === c.location && (l.isKing || l.id === roles.theSecondId),
+              )
+            : undefined;
+          const toks = itWaits && !theOther ? [] : botFieldRecruitTokens(input, c, P, L);
+          const ro = botRecruitOrder(toks, theOther?.id ?? null);
           if (ro) {
             pre.push(ro);
-            recruitTypes = toks.map((t) => t.split('|')[0] ?? '');
+            if (!theOther) recruitTypes = toks.map((t) => t.split('|')[0] ?? '');
           }
         }
       }
@@ -700,6 +711,13 @@ export function runBotMovement(
       // home to
       // raise a host; a feeder with nothing to do here walks to a free muster province. ──
       if (!armed) {
+        // A SECOND HOST (B-50i): its commander goes to the nearest land that raises companies before any other errand
+        const theWay = theWayToRaiseTheSecondHost(input, c, maxHops);
+        if (theWay) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, theWay));
+          assigned.add(c.id);
+          return;
+        }
         const hp = theHitPointsOf(c),
           mhp = c.maxHp;
         // ── SEEK A WANDERER first — a new hero outranks a
@@ -1164,7 +1182,8 @@ export function runBotMovement(
       // ── FEEDER with a column: march it to the nearest field army (defenders were handled above). ──
       if (!isLeader && !roles.defenders.includes(c.id)) {
         let bestL: { l: Character; d: number } | null = null;
-        for (const l of leaders) {
+        const theSmallerHosts = leaders.filter((l) => !doesHisHostWaitForTheOther(input, l)); // B-50i
+        for (const l of theSmallerHosts) {
           const d = botPathLen(input, pi, P, l.location, false);
           if (d != null && (!bestL || d < bestL.d)) bestL = { l, d };
         }

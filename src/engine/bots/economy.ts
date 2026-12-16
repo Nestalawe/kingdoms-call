@@ -10,6 +10,7 @@ import {
   botTheNeighbourOnTheMap,
   botTheProvinceOnTheMap,
 } from './intel.ts';
+import { doesHisHostWaitForTheOther } from './the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
 import {
   BOT_SPECIALIST_ROLES,
@@ -290,15 +291,24 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       // Field troops muster to a co-located LEADER's banner when one stands here; else to the
       // holder
       // (a feeder, who then carries them to the nearest host next turn).
+      // (B-50i: not to the larger of the king's host and the second, while the other is the smaller)
       const ld = input
         .heroes()
-        .find((l) => l.alive && l.player === pi && roles.leaders.includes(l.id) && l.location === c.location);
+        .find(
+          (l) =>
+            l.alive &&
+            l.player === pi &&
+            roles.leaders.includes(l.id) &&
+            l.location === c.location &&
+            !doesHisHostWaitForTheOther(input, l),
+        );
       const dest = ld && ld.id !== c.id ? ld.id : null;
       // the garrison each province is meant to hold (botGarrisonTarget) comes before the field army's recruits
       // (B-50a): cheap tripwires, never a substitute for it.
       const go = botGarrisonOrder(input, prov, L);
       if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
-      const toks = botFieldRecruitTokens(input, c, prov, L);
+      const toks =
+        dest === null && doesHisHostWaitForTheOther(input, c) ? [] : botFieldRecruitTokens(input, c, prov, L);
       const ro = botRecruitOrder(toks, dest);
       if (ro && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = ro;
       {
@@ -373,7 +383,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       if (c._isHeir) return;
       const o = input.door.theOrdersOf(c.id);
       if (!o?.some((x) => x?.action === THE_HERO_ORDERS.move.key)) return;
-      if (!roles.leaders.includes(c.id)) return;
+      if (!roles.leaders.includes(c.id) || doesHisHostWaitForTheOther(input, c)) return;
       let cur = theProvincesItsViewLists(input)[c.location];
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {

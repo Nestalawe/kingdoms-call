@@ -1,3 +1,4 @@
+import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
@@ -292,6 +293,21 @@ export function botGeneralship(c: Character) {
     )
   );
 } // a sticky bonus: handing a host to a marginally better general cost a turn of conquest every time a hero was hired
+/** The hero who commands a realm's second host once its king leads enough companies, or raises it (B-50i, R-414): of
+ *  those free to command, the one who leads the most companies, the best general of two who lead as many. The admiral,
+ *  the flying general, a defender and a hero whose vow forbids him companies are not free. None before then. */
+function theCommanderOfTheSecondHost(all: readonly Character[]): Character | null {
+  const howManyHeLeads = (c: Character) => (asItsGuardReadsIt(c.armies) ?? []).length;
+  if (!all.some((c) => c.isKing && howManyHeLeads(c) >= theRoles.theUnitsAKingLeadsFromWhichASecondHostIsRaised))
+    return null;
+  const free = all.filter(
+    (c) =>
+      !c.isKing &&
+      !['admiral', 'skygeneral', 'defender'].includes(c._botRole ?? '') &&
+      theVowWhoseBondForbidsAHeroToLeadCompanies(c) === null,
+  );
+  return free.sort((a, b) => howManyHeLeads(b) - howManyHeLeads(a) || botGeneralship(b) - botGeneralship(a))[0] ?? null;
+}
 // ROLES — field-army LEADERS (best generals; one per desired field army) vs FEEDERS (everyone
 // else). Desired field armies = 1 + floor(empire diameter / primary reach): once the realm is wider
 // than the main host can cross in a turn, a second host is raised, and so on.
@@ -328,6 +344,8 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
       : 1,
   ); // Sept 2026 (Toby): a HERO general beside a king who leads, once the court has enough heroes
   const leaders = ranked.slice(0, want).map((c) => c.id);
+  const theSecond = theCommanderOfTheSecondHost(all);
+  if (theSecond && !leaders.includes(theSecond.id)) leaders.push(theSecond.id);
   // ── ROLE PRIORITY (2026-09-26, Toby item 2/3): General > Slayer > Sage > Explorer > Admiral > Flying
   // General > Defender > Spy > Thief. The first three specialists are filled by botSpecialistRoles from
   // whoever is left; the admiral and the flying general are therefore only wanted once the court has
@@ -459,7 +477,14 @@ export function botRoles(input: TheInputAComputerRealmPlansFrom): ABotRealmsRole
       delete c._botPost;
     }
   });
-  const r = { leaders, defenders: defIds, primaryId: primary ? primary.id : null, reach, want };
+  const r = {
+    leaders,
+    defenders: defIds,
+    primaryId: primary ? primary.id : null,
+    reach,
+    want,
+    ...(theSecond ? { theSecondId: theSecond.id } : {}),
+  };
   cache.roles[pi] = r;
   return r;
 }

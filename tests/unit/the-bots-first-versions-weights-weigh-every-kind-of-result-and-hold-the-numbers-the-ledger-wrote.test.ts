@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(574);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(575);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -607,6 +607,7 @@ test("strategyGeneralship's weights are the numbers bots/strategy.ts wrote inlin
 test("strategyRoles' weights are the numbers bots/strategy.ts wrote inline before B-17x, each in its place", () => {
   expect(THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.strategyRoles).toEqual({
     theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: 3,
+    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // B-50i
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,
