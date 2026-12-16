@@ -21,7 +21,7 @@ the turn reads it.
   guardian's brute strength is given its kind's words (P1-11e1, R-137); a perk already in them is left untouched.
 - **After the check, the four turn-start repairs** (P1-15f2; until then the turn ran them before the merge of the
   realms' orders): a hero of no realm wearing a beast's race given a people's race by his id, a stranded neutral guard
-  made a wanderer (`normaliseStrandedGuards`), no garrison company keeping a stranded hull's marker (`_navalHold`), and
+  made a wanderer (`normaliseStrandedGuards`), no company, in a garrison or a hero's column, keeping a stranded hull's marker (`_navalHold`), and
   a crowned hero's " (wandering)" tag taken off (`normaliseOwnedNames`). After the check, so it still names a leaked
   marker as loaded. The set-up keeps the tags' count on the save where the repair wrote it (`_nameRepairs`, so every
   save still holds `_nameRepairs: 0`), and the turn's end tells the GM.
@@ -110,7 +110,7 @@ the turn reads it.
   saved game holds 1 thing this build of Kingdoms Call doesn't know, so the turn did not run." and names each place (at
   most ten, then a count; `src/views/prose/what-the-saves-check-found-in-words.ts`). The known list
   (`THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON`) holds the known leaks of a battle's marks (a garrison company's
-  `_tempStrReduction`, `_archeryRed`, `_died` and `_fromGarrison`; a hero's `_slainBy`), each naming its known defect
+  `_tempStrReduction`, `_archeryRed`, `_died` and `_fromGarrison`; a hero's `_slainBy`; the `_navalHold` of ships left ashore, in a garrison or a hero's column), each naming its known defect
   or, once fixed, the older saves that may still hold it; each leak's fix removes its entry or names the older saves. On
   a known place the turn runs, and, as before the stop, its end tells the GM in one line of the GM's log, which no realm
   reads (`[Save check] The saved game holds 1 thing …, and the turn ran on it as it was. …`); `resolveTurn` returns the
