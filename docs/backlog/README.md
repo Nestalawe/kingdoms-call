@@ -104,9 +104,6 @@ c; d to f; g, h and s; i to l; m to r. B-50s came from building B-50c, not from 
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-50d | N1: a Neutral realm's heroes with no host buy the cheapest land in reach first. After B-50c | Players: Neutral realms grow by gold | Phase 1 | Medium | – | ⬜ | | Neutral's own, the best tested by play |
-| B-50e | N2: it hires the bands just freed at its capital before its home recruits | Players: the mercenaries' ability shows | Phase 1 | Small | – | ⬜ | | With B-50d |
-| B-50f | N3: it covers the land it buys with a host, and makes no pact it can't guard | Players: bought land isn't free to take | Phase 1 | Medium | – | ⬜ | | With B-50d |
 | B-50g | A4: it reads its last battle: no attack at worse than even odds on a host that just beat it; a halved host goes home. After B-50f | Players: fewer hopeless attacks | Phase 1 | Medium | – | ⬜ | | Every alignment's, after the first wars are sound |
 | B-50h | A5: a hero alone always has a job | Players: busier rival heroes | Phase 1 | Medium | – | ⬜ | | With B-50g |
 | B-50s | [R-409](../rulings/R-409-a-computer-realm-releases-a-hero-it-cannot-pay-only-as-a-very-last-resort.md): it releases a hero it can't pay, only as a very last resort, its companies sent home first | Players: a beaten realm keeps its heroes as long as it can | Phase 1 | Small | – | ⬜ | | With B-50g: every alignment's |

@@ -200,7 +200,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 its base starting `bots: `:
 - from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
   with the saves' relations, its wars, those with no battle and its turns ended with no gold;
-  its bands hired, bought land soon lost, land at turn 10;
+  bands hired, bought land soon lost, land at turn 10;
 - from the bots' record (B-17b): the orders the order hygiene dropped, in all and by reason (its changes, such as a
   hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,

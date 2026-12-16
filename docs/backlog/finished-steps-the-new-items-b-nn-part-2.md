@@ -117,3 +117,6 @@ B-17's rows from B-17au on; its first rows are in
 - B-50a: #1085 Batch 2026-12-16: computer realms garrison their land, declare war only with the means, and keep their wages under their taxes
 - B-50b: #1085 Batch 2026-12-16: computer realms garrison their land, declare war only with the means, and keep their wages under their taxes
 - B-50c: #1085 Batch 2026-12-16: computer realms garrison their land, declare war only with the means, and keep their wages under their taxes
+- B-50d: #1086 Batch 2026-12-16: Neutral computer realms buy land first, hire the bands at their capital, and guard the land they buy
+- B-50e: #1086 Batch 2026-12-16: Neutral computer realms buy land first, hire the bands at their capital, and guard the land they buy
+- B-50f: #1086 Batch 2026-12-16: Neutral computer realms buy land first, hire the bands at their capital, and guard the land they buy
