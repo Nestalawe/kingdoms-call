@@ -685,6 +685,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       });
     } else {
       // Can't pay in full — armies disband first (cheapest first), then heroes desert
+      p._lastWages.fellShort = true; // a computer realm that falls short two winters running may release a hero (B-50s)
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'a realm cannot pay its wages', realmName: p.name, wages: totalWages, available: p.gold || 0 },

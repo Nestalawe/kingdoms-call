@@ -1465,6 +1465,24 @@ UNPAID_CASES.push(
     },
   },
   {
+    name: "a winter whose wages the treasury can't pay is kept as one that fell short, and one it pays is not (B-50s)",
+    stage(b) {
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 4);
+      gold(b, 1, 500);
+      const h = paid(b, 5);
+      return { hero: h, orders: [] };
+    },
+    check(o) {
+      return {
+        got: Object.fromEntries(
+          [0, 1].map((r) => [r, (realmOf(o, r)['_lastWages'] as { fellShort?: boolean }).fellShort]),
+        ),
+        want: { 0: true, 1: undefined },
+      };
+    },
+  },
+  {
     name: 'an unpaid hero deserts on a die just over 0.4',
     dice: { roll: 1, die: 0.41 },
     stage(b) {
