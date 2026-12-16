@@ -6,7 +6,8 @@
 - **Enforced by:** [`the-rite-of-awakening-wakes-a-ritual-site-sacred-to-its-realm-which-pays-it-every-turn`](../../tests/unit/the-rite-of-awakening-wakes-a-ritual-site-sacred-to-its-realm-which-pays-it-every-turn.test.ts)
 
 A realm that knows a ritual site (it found it, or holds its province) sees on its map and province card whether the
-site is woken, and the realm it is sacred to. A realm that doesn't know the site sees nothing of it.
+site is woken, and the realm it is sacred to ("an unknown realm" until it has met that realm:
+[R-046](R-046-unmet-realms-are-nameless.md)). A realm that doesn't know the site sees nothing of it.
 
 Example: Brackmoor found the Blood Altar at Elder Howe. Its map reads "woken, sacred to Hollowmere's gods". Brackmoor
 never found the Grey Ring's site, so it sees nothing there.
