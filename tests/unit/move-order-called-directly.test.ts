@@ -28,6 +28,7 @@
 // province loses his watch, and his realm is told.
 // Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
 // and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
+// Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
 import { describe, expect, test, vi } from 'vitest';
 import {
   board,

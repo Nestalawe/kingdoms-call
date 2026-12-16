@@ -1,4 +1,4 @@
-// B-50s (R-409 and R-410, the maintainer's answers of 17 December 2026): a computer realm releases heroes only as a very
+// B-50s (R-409): a computer realm releases heroes only as a very
 // last resort: it has no company left, in the field or in a garrison; its gold and its taxes don't cover this winter's
 // wages; last winter's fell short too; and the release covers the whole shortfall. As few go as cover it and, among those
 // choices, the least skilled; never the king, an heir, a captive or a hero under a charm. A Good realm releases none: its
