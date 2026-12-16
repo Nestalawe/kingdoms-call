@@ -3,6 +3,7 @@ import { theInputsOfTheComputerRealms } from './the-input-a-computer-realm-plans
 import { runBotConcessions } from './missions.ts';
 import { theHeroesAloneAreGivenAJob } from './the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
 import { runBotMovement } from './movement.ts';
+import { theKingsFightPlansAreWritten } from './the-fight-plan-of-a-king-of-some-melee-who-stands-and-fights.ts';
 import {
   runBotEconomy,
   theRansomsAComputerRealmPaysAsItsViewShows,
@@ -21,6 +22,7 @@ import { computeStandings, runBotReckoning } from '../titles/reckoning.ts';
 import { TITLES_PUBLIC_FROM_TURN } from '../titles/perks.ts';
 import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
 import { seaPenalty, terrainMod } from '../battle/terrain-and-unit-strength.ts';
+import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { autoEncounterPlan, pcCharCombatant } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolvePersonalCombat } from '../personal-combat/resolve-personal-combat.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -202,6 +204,11 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   runBotMovement(theInputs, {
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
     terrainMult: (t, tr) => terrainMod(t, tr) * seaPenalty(t, tr),
+  });
+  // A KING'S FIGHT PLAN (B-50j): after the march, whose roles pass clears last turn's plans the bots wrote.
+  theKingsFightPlansAreWritten(theInputs, {
+    melee: (c) => effStat(turnContext, c, 'melee'),
+    theGamesOwnPlan: (c) => autoEncounterPlan(turnContext, c),
   });
   // Phase 3b — economy: holders (characters not moving) in owned provinces spend the treasury on
   // sustainable reinforcements (and opportunistic hires). Must run AFTER movement so movers are

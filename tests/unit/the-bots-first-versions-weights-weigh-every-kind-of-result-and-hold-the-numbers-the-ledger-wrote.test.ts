@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(573);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(574);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -564,6 +564,7 @@ test("missionsDuels's weights are the numbers bots/missions.ts wrote inline befo
     theRatingAHeroMustHaveOverAFoeToCountAsStrongerWithNoForecast: 1.3,
     theChanceToWinCountedWithNoForecastForOneRatedStronger: 0.7,
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
+    theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j
   });
 });
 

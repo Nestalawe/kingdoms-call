@@ -803,6 +803,8 @@ const TheWeightsOfAMasteryChallengeAndADuelStanceSchema = z.object({
   theChanceToWinCountedWithNoForecastForOneRatedStronger: z.number(),
   /** With no forecast, the chance to win counted for any other hero. */
   theChanceToWinCountedWithNoForecastForAnyOther: z.number(),
+  /** A king whose Melee counts at this level or more has no Flee in his fight plan. */
+  theMeleeFromWhichAKingsPlanHoldsNoFlee: z.number(),
 });
 
 /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */

@@ -275,7 +275,8 @@ export const THE_BOTS_MARKS_ON_AN_ORDER = [
   '_botIfRumourLow',
   '_botIfRumourLowHp',
 ] as const;
-/** The bots' marks on a plan (B-17o2): the duel stance is the bots' own; the tactics are a thief's steal-and-flee. */
+/** The bots' marks on a plan (B-17o2): the duel stance is the bots' own; the tactics are a thief's steal-and-flee,
+ *  or a king's plan with no Flee (B-50j). */
 export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics'] as const;
 /** A phase's order without the bots' marks (itself when it carries none). */
 function anOrderWithoutTheBotsMarks(o: unknown): unknown {
