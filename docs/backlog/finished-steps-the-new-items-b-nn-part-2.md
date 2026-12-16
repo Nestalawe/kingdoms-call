@@ -120,3 +120,6 @@ B-17's rows from B-17au on; its first rows are in
 - B-50d: #1086 Batch 2026-12-16: Neutral computer realms buy land first, hire the bands at their capital, and guard the land they buy
 - B-50e: #1086 Batch 2026-12-16: Neutral computer realms buy land first, hire the bands at their capital, and guard the land they buy
 - B-50f: #1086 Batch 2026-12-16: Neutral computer realms buy land first, hire the bands at their capital, and guard the land they buy
+- B-50g: #1088 Batch 2026-12-17: computer realms learn from a lost battle, and their heroes without companies stay busy
+- B-50h: #1088 Batch 2026-12-17: computer realms learn from a lost battle, and their heroes without companies stay busy
+- B-50s: #1088 dropped, built and taken out again: a computer realm never releases a hero (R-410)

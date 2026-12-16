@@ -798,6 +798,9 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         return { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' };
       if (botDrillUseful(c, 'naval'))
         return { action: 'practice', target: 'naval', extra: '', desc: 'Practice Naval (drill the fleet)' };
+      // a hero alone with nothing left to practise researches, when he knows enough to (B-50h)
+      if (!theUnitsWithGapsOf(c).length && lv(c, 'sage') >= 1)
+        return { action: 'research', target: '', extra: '', desc: 'Research' };
       return aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });
     };
     dead.forEach(([c, p]) => {

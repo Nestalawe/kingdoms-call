@@ -262,6 +262,7 @@ export interface FeatureAsKnown {
   /** A woken ritual site (R-370): the realm it is sacred to, and its name, for every realm that knows the site; none:
    *  not woken. */
   sacredTo?: number;
+  /** Its name, or "an unknown realm" until this realm has met it (R-046). */
   sacredToRealmName?: string;
   /** A barrow (R-333): a site with no guardian its province's holder always knows. */
   barrow: AsItIs<boolean>;
@@ -563,6 +564,9 @@ export const doesARealmOfTheAlignmentReadThePart = (
     (theCreed) => theCreed === theAlignment,
   );
 
+/** What a realm reads where a realm it has not met would be named (R-046). */
+const AN_UNMET_REALM = 'an unknown realm';
+
 /** What realm `realm` may see of `state`, the world after the turn; `itsLines`, what its lines of the turn show
  *  (absent for a report built with no turn: Turn 0, the tests' staged worlds). */
 export function playerView(state: GameState, realm: number, itsLines?: WhatItsLinesShow): PlayerView {
@@ -859,6 +863,18 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   });
 
   // ── The titles, worked out from the whole world as the report always has (P1-12b5) ──
+  // A province as it remembers it names the realm a woken ritual site was sacred to (R-370); one it hasn't met is
+  // "an unknown realm" there too (R-046).
+  const theNamesOfRealmsNotMet = new Set(realmsAsSaved.flatMap((p, i) => (realms[i]?.met || !p?.name ? [] : [p.name])));
+  const withNoUnmetRealmNamed = (memory: ProvinceAsSeen['remembered']): ProvinceAsSeen['remembered'] =>
+    memory && asSaved(memory).features?.some((f) => theNamesOfRealmsNotMet.has(f.sacredToRealmName ?? ''))
+      ? {
+          ...memory,
+          features: memory.features.map((f) =>
+            theNamesOfRealmsNotMet.has(f.sacredToRealmName ?? '') ? { ...f, sacredToRealmName: AN_UNMET_REALM } : f,
+          ),
+        }
+      : memory;
   const titlesPublic = (state.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!world.gameOver;
   const standingsNow = computeStandings(state); // worked out whether public or not, as the Titles card always has
   const minorNow: Partial<Record<string, MinorTitleHolder>> = titlesPublic ? computeMinorTitles(state) : {};
@@ -979,7 +995,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         cleared: g.cleared,
         ritualSite: g.ritualSite,
         ...(g.sacredTo != null
-          ? { sacredTo: g.sacredTo, sacredToRealmName: state.players[g.sacredTo]?.name ?? '' }
+          ? { sacredTo: g.sacredTo, sacredToRealmName: realms[g.sacredTo]?.name ?? AN_UNMET_REALM }
           : {}),
         barrow: g.barrow,
         monsterName: g.monster?.name,
@@ -1069,7 +1085,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       col: p.col,
       neighbours,
       seen,
-      remembered: mem[String(p.id)] ?? null,
+      remembered: withNoUnmetRealmNamed(mem[String(p.id)] ?? null),
       explored: q.exploredBy?.[String(realm)],
       ownArmyHere: characters.some(
         (c) => c.alive && c.player === realm && c.location === p.id && (asSaved(c).armies ?? []).length > 0,

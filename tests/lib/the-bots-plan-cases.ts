@@ -808,6 +808,41 @@ export const OUTCOME_CASES: BotsPlanCase[] = [
     },
   },
   {
+    name: 'a bot realm with no company, whose gold and taxes do not cover its wages, releases none of its heroes (R-410)',
+    stage: (b) => {
+      taxes(b, 20, 0, 20);
+      Object.assign(realm(b, 1), {
+        alignment: 'Evil',
+        gold: 0,
+        _lastWages: {
+          turn: 11,
+          armyWages: 0,
+          heroWages: 50,
+          hostLeaderG: 0,
+          heroWageDisc: 0,
+          orcSpoilsG: 0,
+          discUpkeepG: 0,
+        },
+      });
+      Object.assign(kingOf(b, 1), { pay: 9 });
+      for (const melee of [1, 4]) Object.assign(fighter(b, 1, { melee }), { pay: 5 });
+      return { bots: [1], board: b };
+    },
+    check: (o, s) => {
+      const b = must(s.board, 'board');
+      const heroes = heroesOf(b, 1);
+      const inAll = (of: (c: Character) => number) => heroes.reduce((sum, c) => sum + of(c), 0);
+      return {
+        got: {
+          companies: inAll((c) => c.armies.length),
+          owed: inAll((c) => Number(c['pay'])),
+          released: heroes.filter((c) => actionsOf(o, c).includes('release')).length,
+        },
+        want: { companies: 0, owed: 19, released: 0 },
+      };
+    },
+  },
+  {
     name: 'on turn 10 a bot king whose realm holds the bar alone calls the Reckoning: the call is counted, the claim told',
     stage: (b) => {
       turnIs(b, 10);

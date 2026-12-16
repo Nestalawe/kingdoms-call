@@ -96,6 +96,7 @@ import {
   theHeroWhoHiresTheBands,
   theOrderThatHiresTheBands,
 } from './the-hero-who-hires-the-bands-waiting-at-his-realms-capital.ts';
+import { theOrdersOfAHalvedHost } from './the-way-home-of-a-host-that-lost-half-its-companies.ts';
 import { theHostThatGuardsItsLand } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import {
   doesLandComeFirstThisTurn,
@@ -320,6 +321,16 @@ export function runBotMovement(
         )
       : null;
     if (theGuard) assigned.add(theGuard.c.id); // his orders below, once the land and the bands are paid for
+    // THE WAY HOME (B-50g): a host that lost half its companies goes home to raise more, before any march is planned; not
+    // the king's, nor the primary host's, while the capital is threatened
+    for (const c of theHosts) {
+      if (assigned.has(c.id) || c._botRole === 'admiral' || c._botRole === 'skygeneral') continue;
+      if (homeThreat && (c.isKing || c.id === roles.primaryId)) continue;
+      const theOrders = theOrdersOfAHalvedHost(input, c, L);
+      if (!theOrders) continue;
+      input.door.writeTheOrdersOf(c.id, theOrders);
+      assigned.add(c.id);
+    }
     // concentrated assaults (gang up on strong provinces)
     botPlanAssaults(
       input,

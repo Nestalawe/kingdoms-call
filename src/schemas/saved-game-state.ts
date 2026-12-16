@@ -286,6 +286,8 @@ export const CharacterSchema = z.object({
   _gravesSensedTurn: z.number().optional(),
   _gravesSensedIds: z.array(z.number()).optional(),
   _botPost: z.number().optional(),
+  // B-50g: a computer realm's host that lost half its companies is on its way home to raise more
+  _botGoesHomeToRaiseCompanies: z.boolean().optional(),
   _defendReactedPhase: z.number().optional(),
   _charmedTurn: z.number().optional(),
   _charmImmuneTurn: z.number().optional(),
@@ -648,6 +650,23 @@ export const RealmSchema = z.object({
   _embargoedUntil: z.number().optional(),
   _botStall: z.number().optional(),
   _botWar: z.record(z.string(), z.object({ since: z.number().optional(), peaceAt: z.number().optional() })).optional(),
+  // B-50g: the battles this realm's heroes led in the turn just played, as its report told them (ABattleAHeroLed, in
+  // src/engine/world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts)
+  _theBattlesItsHeroesLed: z
+    .array(
+      z.object({
+        t: z.number(),
+        p: z.number(),
+        o: z.number().nullable(),
+        h: z.number(),
+        a: z.number(),
+        w: z.number(),
+        n: z.number(),
+        l: z.number(),
+        s: z.number(),
+      }),
+    )
+    .optional(),
   // the battles between two realms this realm fought, as its report told them, kept as the world keeps their news (R-242)
   _botBattlesItFought: z
     .array(

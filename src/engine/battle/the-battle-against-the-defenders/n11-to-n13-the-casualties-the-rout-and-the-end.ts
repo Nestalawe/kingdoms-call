@@ -848,6 +848,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     summaryText,
     atkLost: _telAtkLost,
     defLost: _telDefLost,
+    // the attackers as they marched in (`armies` still holds the fallen) and what is left of them, for the note their
+    // commander's realm keeps (B-50g)
+    theAttackersSide: {
+      companies: armies.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom).length,
+      left: (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom).length,
+      strength: Math.round(atkBaseStr),
+    },
     theBeatenDefendersHeldAShieldFort: won && _npcSFDef,
     theBeatenDefendersAsTheyFought: won ? defenders : [],
   };

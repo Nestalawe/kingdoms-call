@@ -78,5 +78,18 @@ export function combatVsChar(
   // of the companies he led into it
   if (theBattle.won) theBeatenCommanderIsTakenAfterABattle(turnContext, atk, def, theDefendersLedIn, theBattle.defLost);
   else theBeatenCommanderIsTakenAfterABattle(turnContext, def, atk, theAttackersLedIn, theBattle.atkLost);
-  return theBattle;
+  // each side as it marched in and what is left of it, for the note its commander's realm keeps (B-50g)
+  return {
+    ...theBattle,
+    theAttackersSide: {
+      companies: theAttackersLedIn,
+      left: theCompaniesLedIn(atk),
+      strength: theBattle.theAttackersStrength,
+    },
+    theDefendersSide: {
+      companies: theDefendersLedIn,
+      left: theCompaniesLedIn(def),
+      strength: theBattle.theDefendersStrength,
+    },
+  };
 }

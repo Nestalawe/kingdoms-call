@@ -596,6 +596,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theRankOfADefenderAmongTheHeroesWhoMayTakeASplitHostsWeakerHalf: -100,
     theNumberOfPartsAHostIsDividedIntoWhenItSplits: 2,
     theLeastUnitsAHostGivesAwayWhenItSplits: 3,
+    theShareOfItsCompaniesAHostLosesInATurnToGoHome: 0.5,
     theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: 2,
     theLeastReachFromWhichAGarrisonOrderIsAdded: 1, // B-50a: a host that marches one province a turn garrisons too
     theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn: 4,

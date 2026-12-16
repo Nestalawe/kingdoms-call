@@ -2,7 +2,8 @@
 // one rite a province a turn covers them all (R-366). A hero of a Pagan realm, in a province his realm holds, wakes its
 // ritual site for 5g, found or not (R-367); the site is then sacred to his realm, and it is woken once (R-368). Each
 // woken site pays 3g every turn, with the taxes, to the realm it is sacred to, whoever holds its province (R-369), and
-// every realm that knows the site sees whether it is woken and to whom it is sacred (R-370). The rules on plain values
+// every realm that knows the site sees whether it is woken and to whom it is sacred (R-370), "an unknown realm" until it
+// has met that realm (R-046). The rules on plain values
 // count a realm's own woken sites (wherever they are), the sites it may use (its own and an allied Pagan realm's) and
 // the ritual-site provinces it holds.
 // Level 1 (unit): the resolver called directly on a world the engine makes from a fixed seed
@@ -169,10 +170,26 @@ describe('who sees it (R-370), and the report', () => {
     const r = hollowmere();
     Object.assign(theSiteOf(r.elderHowe) ?? {}, { sacredTo: 0, discoveredBy: [0, 1] });
     Object.assign(theSiteOf(r.greyRing) ?? {}, { sacredTo: 0 });
+    Object.assign(r.G.players[1] ?? {}, { _encountered: [0] }); // they have met (R-046)
     const view = playerView(r.G as unknown as GameState, 1);
     const seen = (id: number) =>
       view.provinces[id]?.features.map((f) => [f.name, f.sacredTo, f.sacredToRealmName]) ?? [];
     expect([seen(r.elderHowe.id), seen(r.greyRing.id)]).toEqual([[['Blood Altar', 0, 'Hollowmere']], []]);
+  });
+  test('until Brackmoor meets Hollowmere, it reads "an unknown realm", on its map of land it remembers too (R-046)', () => {
+    const theNames = (met: boolean) => {
+      const r = hollowmere();
+      Object.assign(theSiteOf(r.elderHowe) ?? {}, { sacredTo: 0, discoveredBy: [1] });
+      const theMemory = { features: [{ name: 'Blood Altar', ritualSite: true, sacredToRealmName: 'Hollowmere' }] };
+      Object.assign(r.G.players[1] ?? {}, {
+        _encountered: met ? [0] : [],
+        _provMemory: { [r.elderHowe.id]: theMemory },
+      });
+      const itSees = playerView(r.G as unknown as GameState, 1).provinces[r.elderHowe.id];
+      return [itSees?.features[0]?.sacredToRealmName, itSees?.remembered?.features[0]?.sacredToRealmName];
+    };
+    expect(theNames(false)).toEqual(['an unknown realm', 'an unknown realm']);
+    expect(theNames(true)).toEqual(['Hollowmere', 'Hollowmere']);
   });
   test("Hollowmere's report counts next turn's 3g a woken site in its tax income, a line of its own", () => {
     const income = (woken: boolean) => {

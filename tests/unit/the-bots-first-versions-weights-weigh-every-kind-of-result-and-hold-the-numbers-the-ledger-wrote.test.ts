@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(571);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(572);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -725,6 +725,7 @@ test("movementSplitsAndMusters's weights are the numbers bots/movement.ts wrote 
     theRankOfADefenderAmongTheHeroesWhoMayTakeASplitHostsWeakerHalf: -100,
     theNumberOfPartsAHostIsDividedIntoWhenItSplits: 2,
     theLeastUnitsAHostGivesAwayWhenItSplits: 3,
+    theShareOfItsCompaniesAHostLosesInATurnToGoHome: 0.5,
     theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: 2,
     theLeastReachFromWhichAGarrisonOrderIsAdded: 1,
     theMostHopsAnUnarmedHeroSearchesForAProvinceToMusterIn: 4,
