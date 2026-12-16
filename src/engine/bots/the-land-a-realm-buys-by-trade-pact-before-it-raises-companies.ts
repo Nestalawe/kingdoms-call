@@ -8,6 +8,7 @@
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
@@ -30,7 +31,7 @@ export const mayItsHeroesBuyLand = (input: TheInputAComputerRealmPlansFrom): boo
   aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['trade-pact'], input.realm()?.alignment);
 
 /** Whether a hero is one the realm sends to buy land: he leads no companies, and isn't the king. */
-export const isAHeroSentToBuyLand = (c: Character): boolean => !c.isKing && !c.armies.length;
+export const isAHeroSentToBuyLand = (c: Character): boolean => !c.isKing && !asItsGuardReadsIt(c.armies)?.length;
 
 /** Whether the realm buys land before it raises a company or claims a sea this turn. */
 export function doesLandComeFirstThisTurn(input: TheInputAComputerRealmPlansFrom): boolean {

@@ -5,6 +5,7 @@
 // it). All of it as the realm's view shows it (R-043).
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { doesADeclarationOfWarStandFromTheFirstPhase } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import type { Army, Character } from '../../schemas/saved-game-state.ts';
 import {
@@ -36,7 +37,7 @@ function theHostsThatMayStrikeIt(input: TheInputAComputerRealmPlansFrom): Charac
 }
 
 /** The companies a hero of its own leads. */
-const hisCompanies = (c: Character): Army[] => c.armies.filter((a) => !a._phantom);
+const hisCompanies = (c: Character): Army[] => (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom);
 
 /** How many provinces off a host of its own stands from P, or null when it can't march there this turn. */
 function theMarchThisTurn(
