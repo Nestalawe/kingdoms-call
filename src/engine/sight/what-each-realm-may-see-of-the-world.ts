@@ -867,7 +867,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   // "an unknown realm" there too (R-046).
   const theNamesOfRealmsNotMet = new Set(realmsAsSaved.flatMap((p, i) => (realms[i]?.met || !p?.name ? [] : [p.name])));
   const withNoUnmetRealmNamed = (memory: ProvinceAsSeen['remembered']): ProvinceAsSeen['remembered'] =>
-    memory?.features.some((f) => theNamesOfRealmsNotMet.has(f.sacredToRealmName ?? ''))
+    memory && asSaved(memory).features?.some((f) => theNamesOfRealmsNotMet.has(f.sacredToRealmName ?? ''))
       ? {
           ...memory,
           features: memory.features.map((f) =>
