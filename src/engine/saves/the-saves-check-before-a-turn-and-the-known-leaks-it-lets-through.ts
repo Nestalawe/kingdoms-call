@@ -8,7 +8,7 @@
 // The known list holds the Parked leaks of a battle's marks, each a field a turn of today's build can still save (none
 // reported live): a garrison company's dead mark; a hero slain with no host and raised the same turn. And the marks a
 // save written before their fix may hold: a garrison company's strength cuts, which the save's next turn wipes; a
-// garrison company's rally tag, which a march that slipped in or came veiled left, and which nothing reads.
+// garrison company's rally tag, which a march that slipped in or came veiled left, and which nothing reads; the mark of ships a beaten host left ashore, which the upgrade takes off.
 // Each entry names its Parked entry or the older saves, and each leak's fix removes its entry or names the older
 // saves. Not the balance matrix's list (tools/balance/a-game-fails-on-the-save-check.ts), which lets no leak through.
 // Its dice: the upgrade renames an old world's lairs from the dice (a world without _lairNamesV3); on the copy it draws
@@ -31,6 +31,9 @@ const A_GARRISON_COMPANYS = String.raw`^world\.provinces\.\d+\.garrisonArmies\.\
 const AN_OLDER_SAVES_STRENGTH_CUTS =
   "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
 
+const AN_OLDER_SAVES_SHIPS_LEFT_ASHORE =
+  'A save written before the ships a beaten host leaves ashore came off his column may hold their mark: the next turn takes it off';
+
 /** The known places: a turn runs on a save holding one, and the GM is told. Each fix removes its entry, or names the
  *  older saves that may hold it. */
 export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCheckFinds[] = [
@@ -47,6 +50,11 @@ export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCh
     place: new RegExp(A_GARRISON_COMPANYS + '_fromGarrison$'),
     parked:
       'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
+  },
+  { place: new RegExp(A_GARRISON_COMPANYS + '_navalHold$'), parked: AN_OLDER_SAVES_SHIPS_LEFT_ASHORE },
+  {
+    place: /^characters\.\d+\.armies\.\d+: a field this build doesn't know, _navalHold$/,
+    parked: AN_OLDER_SAVES_SHIPS_LEFT_ASHORE,
   },
   {
     place: /^characters\.\d+: a field this build doesn't know, _slainBy$/,

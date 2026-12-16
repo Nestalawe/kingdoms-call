@@ -234,9 +234,11 @@ const heroOf = (s: Save, id: unknown) =>
     s.characters.find((c) => c.id === id),
     'staged hero',
   );
-/** Every garrison company of the world holding a stranded hull's marker. */
+/** Every company of the world, in a garrison or a hero's column, holding a stranded hull's marker. */
 const heldHulls = (s: Save) =>
-  s.world.provinces.flatMap((p) => p.garrisonArmies).filter((u) => Reflect.get(u, '_navalHold') != null);
+  [...s.world.provinces.flatMap((p) => p.garrisonArmies), ...s.characters.flatMap((c) => c.armies)].filter(
+    (u) => '_navalHold' in u,
+  );
 const aCompany = (s: Save) => must(s.characters.flatMap((c) => c.armies).find(Boolean), 'company led by a hero');
 /** Two features of the world no realm has discovered (neither holds a list of who has). */
 const undiscovered = (s: Save) => {
@@ -550,8 +552,8 @@ const OLD_SHAPES: OldShape[] = [
     },
   },
   {
-    name: "no garrison company keeps a stranded hull's marker; the company is kept",
-    pass: 'noGarrisonCompanyCarriesAStrandedHullsMarker',
+    name: "no company keeps a stranded hull's marker, in a garrison or a hero's column; the company is kept",
+    pass: 'noCompanyCarriesAStrandedHullsMarker',
     stage(s) {
       const home = homeOf(s, 0);
       home.garrisonArmies.push(
@@ -561,10 +563,14 @@ const OLD_SHAPES: OldShape[] = [
           _navalHold: 0,
         } as never,
       );
-      return home.garrisonArmies.length;
+      // the same ships in their hero's column, and a mark that names no realm
+      must(realmsHeroes(s)[0], 'a realm hero').armies.push({ ...copy(aCompany(s)), _navalHold: 2 } as never);
+      home.garrisonArmies.push({ ...copy(aCompany(s)), _navalHold: null } as never);
+      return [home.garrisonArmies.length, must(realmsHeroes(s)[0], 'a realm hero').armies.length];
     },
-    mended(s, length) {
-      return { got: [heldHulls(s), homeOf(s, 0).garrisonArmies.length], want: [[], length] };
+    mended(s, lengths) {
+      const led = must(realmsHeroes(s)[0], 'a realm hero').armies.length;
+      return { got: [heldHulls(s), [homeOf(s, 0).garrisonArmies.length, led]], want: [[], lengths] };
     },
   },
   {

@@ -10,6 +10,7 @@
 //   never its value; the copy leaves the loaded save as it was; resolveTurn itself still runs and tells (the matrix
 //   fails a game on it), the GM's log holding one line, which no realm's report holds;
 // - with a known leak (a battle's cut left on a garrison company) the turn runs and is told;
+// - the mark of ships left ashore (`_navalHold`), in a garrison and a hero's column: the turn runs and takes it off;
 // - the known list: each entry anchored and naming its Parked entry or the older saves, each letting exactly its place
 //   through;
 // - the check on a copy draws none of the page's dice, an old world's lairs' renaming included;
@@ -205,6 +206,24 @@ describe('the stop: a place not on the known list stops the turn, before anythin
     ]);
   });
 
+  test('a save that already holds the mark of ships left ashore, in the garrison and in the hero’s column: the turn runs, and takes it off', async () => {
+    const save = aCopyOfTheFixture();
+    const provinces = listIn(must(save['world'] as Obj | undefined, 'world'), 'provinces');
+    must(listIn(must(provinces[12], 'province 12'), 'garrisonArmies')[0], 'garrison company')['_navalHold'] = 0;
+    must(listIn(must(listIn(save, 'characters')[0], 'hero'), 'armies')[2], 'third company')['_navalHold'] = 0;
+    expect(whatTheSavesCheckFindsBeforeTheTurn(JSON.stringify(save))).toEqual({
+      placesThatStopTheTurn: [],
+      knownPlacesTheTurnRunsOn: [
+        "world.provinces.12.garrisonArmies.0: a field this build doesn't know, _navalHold",
+        "characters.0.armies.2: a field this build doesn't know, _navalHold",
+      ],
+    });
+    const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+    const played = sc.play(JSON.stringify(save), botRows(save));
+    expect(played.S2.turn, 'the turn ran').toBe(5);
+    expect(JSON.stringify(played.S2)).not.toContain('_navalHold');
+  });
+
   test("a special's range that deals damage with no weight (version 2's step leaves it) stops the turn", () => {
     const save = aCopyOfTheFixture();
     const lair = listIn(must(save['world'] as Obj | undefined, 'world'), 'provinces')
@@ -292,8 +311,12 @@ describe('the known list', () => {
       '_archeryRed',
       '_died',
       '_fromGarrison',
+      '_navalHold',
+      '_navalHold',
       '_slainBy',
     ]);
+    const theShips =
+      'A save written before the ships a beaten host leaves ashore came off his column may hold their mark: the next turn takes it off';
     const cuts =
       "A save written before the new turn wiped a garrison's battle marks may hold them: its next turn wipes them";
     expect(THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON.map((k) => k.parked)).toEqual([
@@ -301,6 +324,8 @@ describe('the known list', () => {
       cuts,
       'A garrison company can keep `_died` in the save',
       'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
+      theShips,
+      theShips,
       'A hero slain and raised in the same turn keeps who slew him in the save',
     ]);
     for (const k of THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON) {
@@ -309,10 +334,11 @@ describe('the known list', () => {
   });
 
   test('each entry lets exactly its place through, and no other', () => {
-    for (const field of ['_tempStrReduction', '_archeryRed', '_died', '_fromGarrison'])
+    for (const field of ['_tempStrReduction', '_archeryRed', '_died', '_fromGarrison', '_navalHold'])
       expect(onTheList(`world.provinces.53.garrisonArmies.0: a field this build doesn't know, ${field}`), field).toBe(
         true,
       );
+    expect(onTheList("characters.17.armies.3: a field this build doesn't know, _navalHold")).toBe(true);
     expect(onTheList("characters.17: a field this build doesn't know, _slainBy")).toBe(true);
     for (const other of [
       "characters.0.armies.2: a field this build doesn't know, _tempStrReduction", // a hero's company: not the leak

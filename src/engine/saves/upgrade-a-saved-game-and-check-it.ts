@@ -53,7 +53,8 @@
 // is still named). They also mend what today's code may leave:
 //   11. a hero of no realm wearing a beast's race (Monster, Creature) given a people's race, by his id;
 //   12. a neutral guard who leads no companies, or stands in a realm's land, made a wanderer (normaliseStrandedGuards);
-//   13. no garrison company carries a stranded hull's marker (_navalHold, a within-phase flag) into the turn;
+//   13. no company, in a garrison or a hero's column, carries a stranded hull's marker (_navalHold, a within-phase
+//       flag) into the turn;
 //   14. a hero in a realm's service loses his " (wandering)" tag (normaliseOwnedNames): how many, it returns, and the
 //       turn keeps the count on the save where it did (_nameRepairs), for the turn's end to tell.
 // Then, after the check too (so it still names an old field), three reads that wrote an older save's missing field
@@ -273,8 +274,13 @@ function everyNeutralHeroWearingABeastsRaceGivenAPeoplesRace(save: {
 
 /** THE STRANDED-HULL MARKER (2026-09-27, Toby) is a within-phase flag (see navalHeldIn). Every path that sets it clears
  *  it again, but a save written by an older build, or any future path that forgets, must not carry it into a fresh
- *  turn, where it would quietly hold units out of their own province's defence. One sweep, before the turn. */
-function noGarrisonCompanyCarriesAStrandedHullsMarker(save: {
+ *  turn, where it would quietly hold units out of their own province's defence. One sweep, before the turn, of every
+ *  garrison and every hero's column (an older build could leave the same marked ships in both). */
+function noCompanyCarriesAStrandedHullsMarker(save: {
+  readonly characters?:
+    | readonly ({ readonly armies?: readonly (object | null | undefined)[] | null | undefined } | null | undefined)[]
+    | null
+    | undefined;
   readonly world?:
     | {
         readonly provinces?:
@@ -291,11 +297,13 @@ function noGarrisonCompanyCarriesAStrandedHullsMarker(save: {
     | null
     | undefined;
 }): void {
-  (save.world?.provinces ?? []).forEach((p) => {
-    (p?.garrisonArmies ?? []).forEach((a) => {
-      // a field the saved state's schema doesn't hold, read and taken off as it was loaded
-      if (a && Reflect.get(a, '_navalHold') != null) Reflect.deleteProperty(a, '_navalHold');
-    });
+  const theCompanies = [
+    ...(save.world?.provinces ?? []).flatMap((p) => p?.garrisonArmies ?? []),
+    ...(save.characters ?? []).flatMap((c) => c?.armies ?? []),
+  ];
+  theCompanies.forEach((a) => {
+    // a field the saved state's schema doesn't hold, read and taken off as it was loaded
+    if (a && '_navalHold' in a) Reflect.deleteProperty(a, '_navalHold');
   });
 }
 
@@ -515,7 +523,7 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   // any guard stranded troopless or inside a realm's province is the wanderer he really is, so the turn's move-in,
   // hire and sightings treat him so (this also heals saves carrying the pre-fix case)
   normaliseStrandedGuards(save);
-  noGarrisonCompanyCarriesAStrandedHullsMarker(save);
+  noCompanyCarriesAStrandedHullsMarker(save);
   // the ' (wandering)' tag off anyone who now serves a crown: heals live games whose heroes were charmed or
   // resurrected into service before those paths were fixed
   const heroesInARealmsServiceWhoseWanderingTagWasTakenOff = normaliseOwnedNames(save);
