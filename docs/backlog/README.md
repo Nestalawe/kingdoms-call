@@ -104,9 +104,6 @@ c; d to f; g, h and s; i to l; m to r. B-50s came from building B-50c, not from 
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-50g | A4: it reads its last battle: no attack at worse than even odds on a host that just beat it; a halved host goes home. After B-50f | Players: fewer hopeless attacks | Phase 1 | Medium | – | ⬜ | | Every alignment's, after the first wars are sound |
-| B-50h | A5: a hero alone always has a job | Players: busier rival heroes | Phase 1 | Medium | – | ⬜ | | With B-50g |
-| B-50s | [R-409](../rulings/R-409-a-computer-realm-releases-a-hero-it-cannot-pay-only-as-a-very-last-resort.md): it releases a hero it can't pay, only as a very last resort, its companies sent home first | Players: a beaten realm keeps its heroes as long as it can | Phase 1 | Small | – | ⬜ | | With B-50g: every alignment's |
 | B-50i | A6: a second host once the king leads six companies. After B-50h | Players: attacks on two fronts | Phase 1 | Medium | – | ⬜ | | Needs B-50c's gold |
 | B-50j | A7: a king's fight plan suits his Melee | Players: strong kings stand and fight | Phase 1 | Small | – | ⬜ | | With B-50i |
 | B-50k | N4: a Neutral realm spies before it attacks a king | Players: its spies matter | Phase 1 | Small | – | ⬜ | | With B-50i |
