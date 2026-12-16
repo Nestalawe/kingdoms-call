@@ -9,8 +9,9 @@ A computer realm never gives the Release order, however little gold it has. When
 lot at Early Winter, as any realm's do; a Good realm's stay. It replaces [R-409](R-409-a-computer-realm-releases-a-hero-it-cannot-pay-only-as-a-very-last-resort.md). The order
 itself is unchanged: a player's realm may still release a hero.
 
-Why: a realm often takes more gold than it can foresee, so a release sends away a hero it could have paid. In those games
-realms with no company left lost 143 heroes over 209 winters when they released some, and 87 when they released none.
+Why: a realm often takes more gold than it can foresee, so a release sends away a hero it could have paid. In 48 seeded
+games, over the winters that realms with no company left began (Good realms not counted), they lost 143 heroes in 209
+winters when they released some, and 133 in 277 when they released none.
 
 Example: Orla's realm has no companies, owes 40 gold and expects 37. She keeps Sir Aldo and takes the chance that the gold comes in.
 
