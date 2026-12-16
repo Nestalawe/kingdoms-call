@@ -1054,6 +1054,8 @@ const TheWeightsOfMovementSplitsAndMustersSchema = z.object({
   theNumberOfPartsAHostIsDividedIntoWhenItSplits: z.number(),
   /** A host splits only when the part to give away holds at least this many units. */
   theLeastUnitsAHostGivesAwayWhenItSplits: z.number(),
+  /** A host that lost at least this share of its companies in the turn just played goes home to raise more. */
+  theShareOfItsCompaniesAHostLosesInATurnToGoHome: z.number(),
   /** A garrison order is added only while at least this many phases of the season are left once it is. */
   theLeastPhasesLeftAfterAGarrisonOrderForOneToBeAdded: z.number(),
   /** A garrison order is added only when the column's reach, in hops, is at least this. */

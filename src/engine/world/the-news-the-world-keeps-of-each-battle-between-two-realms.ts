@@ -58,6 +58,38 @@ function theBattlesARealmFought(
   const theRealms: readonly (GameState['players'][number] | null | undefined)[] = G.players;
   return theRealms[pi] ?? undefined;
 }
+/** A battle a realm's hero commanded, as his realm's report told it: the turn, the province and the realm that held it as
+ *  the battle began (none for nobody's land), the hero, whether he attacked and whether he won, the companies on his side
+ *  as it began (those who fought beside him too), how many of them are no longer with it, and that side's strength as it fought. */
+export interface ABattleAHeroLed {
+  readonly t: number;
+  readonly p: number;
+  readonly o: number | null;
+  readonly h: number;
+  readonly a: number;
+  readonly w: number;
+  readonly n: number;
+  readonly l: number;
+  readonly s: number;
+}
+/** B-50g: the battle joins those the hero's realm keeps of this turn, for a computer realm to plan its next turn from;
+ *  the turns before this one are dropped. */
+export function noteTheBattleAHeroLed(G: GameState, theRealm: number, theBattle: ABattleAHeroLed) {
+  const theRealms: readonly (GameState['players'][number] | null | undefined)[] = G.players;
+  const realm = theRealms[theRealm];
+  if (!realm) return;
+  realm._theBattlesItsHeroesLed = [
+    ...(realm._theBattlesItsHeroesLed ?? []).filter((x) => x.t === theBattle.t),
+    { ...theBattle },
+  ];
+}
+/** The battles realm `realm`'s heroes led in turn `turn`. */
+export function theBattlesItsHeroesLedIn(
+  realm: { readonly _theBattlesItsHeroesLed?: readonly ABattleAHeroLed[] | undefined } | null | undefined,
+  turn: number,
+): readonly ABattleAHeroLed[] {
+  return (realm?._theBattlesItsHeroesLed ?? []).filter((x) => x.t === turn);
+}
 /** The battles realm `realm` (a computer realm's own record) fought, as its reports told them and it keeps them
  *  (R-242). */
 export function theBattlesTheRealmFought(

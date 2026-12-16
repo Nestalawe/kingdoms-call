@@ -1,4 +1,7 @@
-import { noteRealmBattle } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
+import {
+  noteRealmBattle,
+  noteTheBattleAHeroLed,
+} from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { TM, creditBeastUnit } from './perks.ts';
 import { theDeedsABattlesMeritIsCreditedTo } from '../rules-on-plain-values/the-merit-a-hero-or-the-figure-a-realm-holds-an-imperial-title-by-as-its-row-measures-it.ts';
 import type { Character, MajorTitleKey, MinorTitleKey, Province } from '../../schemas/saved-game-state.ts';
@@ -8,6 +11,12 @@ import type { TurnContext } from '../turn/context.ts';
 // Who holds a Title or a minor title this turn (G._titleHolders and G._minorHolders, worked out once at the start of
 // the turn: see "LIVE TITLE PERKS" in resolveTurn), and the merit a battle earns. Each takes the turn's context first
 // (src/engine/turn/context.ts).
+/** A side of a battle fought: the companies that marched in, those left after it, and its strength as it fought. */
+interface ASideOfTheBattleFought {
+  readonly companies: number;
+  readonly left: number;
+  readonly strength: number;
+}
 // ── TITLE MERIT: battles ── Grand Marshal (land) / Sea Lord (sea): the winner gains +1 per enemy
 // unit destroyed; the loser loses 1 per own unit lost. Counted from the pooled battle copies,
 // which still carry _died flags at the call site. 2026-09-16: credited for EVERY battle — a rival
@@ -22,7 +31,16 @@ export function creditBattle(
   turnContext: TurnContext,
   atkChar: Character | null | undefined,
   defChar: Character | null | undefined,
-  battle: { won?: boolean | undefined; atkLost?: number | undefined; defLost?: number | undefined } | null | undefined,
+  battle:
+    | {
+        won?: boolean | undefined;
+        atkLost?: number | undefined;
+        defLost?: number | undefined;
+        theAttackersSide?: ASideOfTheBattleFought | undefined;
+        theDefendersSide?: ASideOfTheBattleFought | undefined;
+      }
+    | null
+    | undefined,
   prov: Province | null | undefined,
 ) {
   const { G } = turnContext;
@@ -33,6 +51,24 @@ export function creditBattle(
     if (_dp != null && _dp !== atkChar.player)
       noteRealmBattle(G, prov ? prov.id : null, atkChar.player, _dp, !!battle.won, battle.atkLost, battle.defLost);
   }
+  // B-50g: each commander's realm keeps the battle he led for its next turn (a computer realm learns from it)
+  if (prov)
+    for (const { c, side, won, attacks } of [
+      { c: atkChar, side: battle.theAttackersSide, won: !!battle.won, attacks: 1 },
+      { c: defChar, side: battle.theDefendersSide, won: !battle.won, attacks: 0 },
+    ])
+      if (c?.player != null && side)
+        noteTheBattleAHeroLed(G, c.player, {
+          t: G.turn,
+          p: prov.id,
+          o: prov.owner,
+          h: c.id,
+          a: attacks,
+          w: won ? 1 : 0,
+          n: side.companies,
+          l: Math.max(0, side.companies - side.left),
+          s: side.strength,
+        });
   // 2026-09-21: a commander killed in this battle's pre-battle duel earns nothing from it.
   // handleHeroDeath docks 25% of accumulated Title merit AT the moment of death, so anything
   // credited afterwards escapes that penalty entirely and can swing a Title race.

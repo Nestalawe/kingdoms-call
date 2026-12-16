@@ -61,6 +61,7 @@ import type { AUnitAnEstimateWeighs } from '../battle/lines.ts';
 import type { ArmyAsSeen, OtherHeroAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
+import { theBattlesItsHeroesLedIn } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
   type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
@@ -1993,6 +1994,34 @@ export const BOT_DEF_BONUS = KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A
 // the border — or only remembers — it gets botGuessDefence's wealth-band estimate instead of the
 // true order of battle, which is all a human has to go on there.
 export function botTargetDefence(
+  input: TheInputAComputerRealmPlansFrom,
+  N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+) {
+  return Math.max(theDefenceItReckonsWith(input, N), N ? theForceThatWasBeatenThereLastTurn(input, N) : 0);
+}
+/** B-50g (a maintainer's answers of 17 December 2026): the strongest of the realm's hosts that attacked the province last
+ *  turn and lost, weighed on its ground as the realm weighs a host that attacks; 0 for none, or once the land has changed
+ *  hands. Its defenders count as at least that strong this turn, so a host comes back only stronger than the one they
+ *  beat. The host is weighed as its leader's companies now, as many as marched with him then; where he leads none any
+ *  more, or is dead, as the strength it fought with. */
+export function theForceThatWasBeatenThereLastTurn(
+  input: TheInputAComputerRealmPlansFrom,
+  N: AProvinceTheBotsNameByItsIdAndPlace,
+): number {
+  const theLand = theProvinceAsTheRealmSeesItNow(input, input.seat, N).terrain ?? '';
+  return theBattlesItsHeroesLedIn(input.realm(), input.turn - 1)
+    .filter((x) => x.a && !x.w && x.p === N.id && x.o === (botBelievedOwner(input, N) ?? null))
+    .reduce((most, x) => {
+      const c = input.heroes().find((h) => h.id === x.h && h.alive && h.player === input.seat);
+      const left = asItsGuardReadsIt(c?.armies) ?? [];
+      const asItMarched = left.length
+        ? Array.from({ length: Math.max(x.n, left.length) }, (_, i) => left[i % left.length]).filter((a) => a != null)
+        : [];
+      const itsForce = c && asItMarched.length ? botBattleForce(input, c, asItMarched, theLand, undefined) : x.s;
+      return Math.max(most, itsForce);
+    }, 0);
+}
+function theDefenceItReckonsWith(
   input: TheInputAComputerRealmPlansFrom,
   N: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
 ) {

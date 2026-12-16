@@ -831,5 +831,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   } catch {
     // the statistics never stop a battle
   }
-  return { won, narrative, summaryText, atkLost: theBattlesState._mAtkLost, defLost: theBattlesState._mDefLost };
+  return {
+    won,
+    narrative,
+    summaryText,
+    atkLost: theBattlesState._mAtkLost,
+    defLost: theBattlesState._mDefLost,
+    // each side's strength as it fought, for the note its commander's realm keeps (B-50g)
+    theAttackersStrength: Math.round(atkBaseStr),
+    theDefendersStrength: Math.round(defBaseStr),
+  };
 }

@@ -40,6 +40,7 @@ import {
   whetherAHeroItSeesLeadsCompanies,
   botTheRaceOfAProvinceAsItsMapShows,
   botTheNeighbourOnTheMap,
+  theForceThatWasBeatenThereLastTurn,
   theProvinceAsTheRealmSeesItNow,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
@@ -2044,6 +2045,7 @@ export function botScanTargets(
     targetStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
     let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
     effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units); // 1.5–2× against a general
+    if (theForceThatWasBeatenThereLastTurn(input, N) > 0) effMargin = Math.max(effMargin, 1); // even odds at the least (B-50g)
     // (its own host smites the holder, where its realm's creed does: B-09d, R-290)
     if (targetStr > 0 && strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, owner) < targetStr * effMargin)
       continue;

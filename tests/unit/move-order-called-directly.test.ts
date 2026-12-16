@@ -777,3 +777,26 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
     );
   });
 });
+
+// B-50g: what a computer realm plans its next turn from. The realms of both commanders keep the battle as it began.
+describe('a battle fought on arrival is kept by each commander’s realm', () => {
+  test.each([
+    ['another realm’s host', 1],
+    ['a province’s guard', null],
+  ])('against %s', (_, theFoesRealm) => {
+    const b = board(engine, world, 0);
+    const to = ring1(b, 0);
+    b.own(to, theFoesRealm);
+    const attacker = column(b, 0, b.X);
+    const defender = hero(b, { player: theFoesRealm, at: to, troops: 3, quality: 'Green' });
+    if (theFoesRealm === null) defender._isNeutralGuard = true;
+    startTheTurn(b);
+    move(b, attacker, to.id);
+    const kept = (pi: number) => must(b.G.players[pi], 'a realm')['_theBattlesItsHeroesLed'] ?? [];
+    const theBattle = { t: b.G.turn, p: to.id, o: theFoesRealm };
+    expect(kept(0)).toMatchObject([{ ...theBattle, h: attacker.id, a: 1, w: 1, n: 8, l: 8 - attacker.armies.length }]);
+    expect(kept(1)).toMatchObject(
+      theFoesRealm === null ? [] : [{ ...theBattle, h: defender.id, a: 0, w: 0, n: 3, l: 3 - defender.armies.length }],
+    );
+  });
+});
