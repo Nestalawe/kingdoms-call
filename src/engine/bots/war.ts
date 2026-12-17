@@ -35,6 +35,7 @@ import {
   botTheGarrisonAsItsViewListsIt,
   theMapsColumnsAndRows,
   theProvinceAsTheRealmSeesItNow,
+  doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
 import type { AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import { botCanBeatGuardian, botFillOrders, botPathLenAny } from './spellcraft.ts';
@@ -640,6 +641,7 @@ export function botPlanAssaults(
       const N = botTheNeighbourOnTheMap(input, P, i);
       // its land or sea as the realm's map shows it (B-17cg)
       if (!N || botMapAsKnown(input, pi)[N.id]?.terrain === 'sea') continue;
+      if (doesItWaitForWordOfTheKingIn(input, N.id)) continue; // a rival king, and no word of his host yet (B-50k)
       // the neighbour's holder as the realm's map shows it: seen now, else as last seen (B-17cb, R-043)
       const holder = botTheHolderAsItsMapShows(input, N);
       if (holder == null || holder === pi) continue;

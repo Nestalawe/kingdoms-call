@@ -361,10 +361,11 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfEachPointOfTaxToAConsecrationTarget: 2,
     whatEachStepAwayTakesOffAConsecrationTarget: 3,
   },
-  /** What a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
+  /** What a Broker's hire weighs, when a host makes a Blood Offering and when a king lays an Embargo (botSignaturePre, botRitePre, bots/missions.ts). */
   missionsSignatureOrders: {
     theWorthOfEachPointOfHireBiasToABrokersHire: 3,
     theUnitsAHostMustHoldToMakeABloodOffering: 6,
+    theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2, // B-50l, R-412
   },
   /** What makes a discovery worth picking and what moves kit between the court's heroes (botResearchPick, botItemPre, bots/missions.ts). */
   missionsResearchAndKit: {
@@ -457,6 +458,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theRatingAHeroMustHaveOverAFoeToCountAsStrongerWithNoForecast: 1.3,
     theChanceToWinCountedWithNoForecastForOneRatedStronger: 0.7,
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
+    theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j, R-413
   },
   /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
   missionsOrphanedHost: {
@@ -491,6 +493,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
   strategyRoles: {
     theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: 3,
+    theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // B-50i, R-414
     theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: 3,
     theGeneralsWantedWhenAHeroGeneralIsWantedBesideAKingWhoLeads: 2,
     theReachCountedForARealmWithNoGeneralToRankFirst: 3,

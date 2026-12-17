@@ -327,10 +327,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK: any hero whose White counts enough, B-09d), and runBotMovement (movement.ts): such a hero walks to the province botConsecrateTarget picks`,
   },
-  broker: { how: 'chosen by a pass of the plan', thePass: THE_SIGNATURE_ORDER },
+  broker: {
+    how: 'chosen by a pass of the plan',
+    thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn: first word of a rival king a host of his could reach (theWordOfAKingABotsKingBuys, B-50k), else a wanderer's hire or word of other land (theBrokerABotsKingGives)`,
+  },
   embargo: {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can spare its price, lays an Embargo on a realm at war with his that his crown has met and no Embargo holds, one that fields Creature or Monster companies first (theEmbargoABotsKingLays)`,
+    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can spare its price, lays an Embargo on a realm at war with his that his crown has met and no Embargo holds, one that fields Creature or Monster companies first, while no rival's host that may strike is within two provinces of his land (theEmbargoABotsKingLays, isItsLandSafe, B-50l)`,
   },
   'trade-pact': {
     how: 'chosen by a pass of the plan',

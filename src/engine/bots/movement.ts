@@ -22,9 +22,11 @@ import {
   botVisibleCharsIn,
   botTheCapitalOfAsItsMapShows,
   botTheHolderAsItsMapShows,
+  doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
+import { botPutSpring } from './phase-one.ts';
 import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
@@ -89,6 +91,7 @@ import {
   botSetVictorsChoices,
   botSignaturePre,
   botSpareBerths,
+  theWordOfAKingABotsKingBuys,
   theLeyABotsHeroTakes,
   theStepToAnAllysLandABotsHeroTakes,
 } from './missions.ts';
@@ -96,6 +99,14 @@ import {
   theHeroWhoHiresTheBands,
   theOrderThatHiresTheBands,
 } from './the-hero-who-hires-the-bands-waiting-at-his-realms-capital.ts';
+import {
+  hasItWordOfAKingIn,
+  howItGetsWordOfTheKingsItsHostsCouldReach,
+} from './a-realm-with-brokers-has-word-of-a-rival-king-before-its-hosts-attack-him.ts';
+import {
+  doesHisHostWaitForTheOther,
+  theWayToRaiseTheSecondHost,
+} from './the-second-host-a-realm-raises-once-its-king-leads-six-companies.ts';
 import { theOrdersOfAHalvedHost } from './the-way-home-of-a-host-that-lost-half-its-companies.ts';
 import { theHostThatGuardsItsLand } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import {
@@ -291,6 +302,18 @@ export function botResurrectErrands(
     D.push({ pi, grave: g.id, monarch: !!g._monarch, mage: c.id, hops: best.path.length });
   });
 }
+/** Whether the best target beside the hero's host is a rival king its realm has word of, whom the host can beat (B-50k):
+ *  it isn't kept back to guard the realm's land. */
+function mayItAttackAKingItHasWordOf(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  T: ReturnType<typeof botTuning>,
+): boolean {
+  const P = theProvincesItsViewLists(input)[c.location];
+  if (!P) return false;
+  const { best } = botScanTargets(input, c, P, botBattleForce(input, c, null, 'plain', undefined), T, new Set([P.id]));
+  return best !== null && hasItWordOfAKingIn(input, best.N.id);
+}
 export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
@@ -312,12 +335,23 @@ export function runBotMovement(
     const chars = all.filter((c) => theUnitsWithGapsOf(c).length > 0);
     const assigned = new Set<number>();
     const homeThreat = botHomeThreat(input);
+    // WORD OF A KING (B-50k): its brokers' price is set aside, or a lone hero sent to spy, before any attack is planned
+    howItGetsWordOfTheKingsItsHostsCouldReach(
+      input,
+      all.filter((c) => !roles.leaders.includes(c.id)),
+      L,
+    ).forEach((theOrders, id) => {
+      input.door.writeTheOrdersOf(id, theOrders);
+      assigned.add(id);
+    });
     const theHosts = chars.filter((c) => !(c.isKing && homeThreat)); // the king's goes home while it is threatened (B-50a)
     // THE GUARD (B-50f): a realm that buys its land sets one host on Defend by the richest of it near a rival king's host
     const theGuard = mayItsHeroesBuyLand(input)
       ? theHostThatGuardsItsLand(
           input,
-          theHosts.filter((c) => c._botRole !== 'admiral' && c._botRole !== 'skygeneral'),
+          theHosts.filter(
+            (c) => c._botRole !== 'admiral' && c._botRole !== 'skygeneral' && !mayItAttackAKingItHasWordOf(input, c, T),
+          ),
         )
       : null;
     if (theGuard) assigned.add(theGuard.c.id); // his orders below, once the land and the bands are paid for
@@ -417,7 +451,7 @@ export function runBotMovement(
     // and where the realm can pay no band he buys land too
     const free = all.filter((c) => !assigned.has(c.id));
     const theHirer = theHeroWhoHiresTheBands(input, free, L);
-    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c));
+    theLandIsBoughtBy(free.filter((c) => c !== theHirer?.c && c.id !== roles.theSecondId)); // he raises a host (B-50i)
     const theBandsOrder = theHirer ? theOrderThatHiresTheBands(input, L) : null;
     const theHirerLeadsAHost = theHirer !== null && theUnitsWithGapsOf(theHirer.c).length > 0;
     if (theHirer && !theHirerLeadsAHost) {
@@ -535,7 +569,7 @@ export function runBotMovement(
       // ── FEEDER standing with a leader: hand the whole column over, then drill/hold. ──
       if (!isLeader && armed) {
         const ld = leaderAt(c.location);
-        if (ld) {
+        if (ld && !doesHisHostWaitForTheOther(input, ld)) {
           input.door.writeTheOrdersOf(
             c.id,
             botFillOrders(
@@ -635,11 +669,18 @@ export function runBotMovement(
           if (go) pre.push(go);
         }
         if (isLeader) {
-          const toks = botFieldRecruitTokens(input, c, P, L);
-          const ro = botRecruitOrder(toks, null);
+          // the larger of the king's host and the second raises none, but for the other where the two stand together (B-50i)
+          const itWaits = doesHisHostWaitForTheOther(input, c);
+          const theOther = itWaits
+            ? leaders.find(
+                (l) => l.id !== c.id && l.location === c.location && (l.isKing || l.id === roles.theSecondId),
+              )
+            : undefined;
+          const toks = itWaits && !theOther ? [] : botFieldRecruitTokens(input, c, P, L);
+          const ro = botRecruitOrder(toks, theOther?.id ?? null);
           if (ro) {
             pre.push(ro);
-            recruitTypes = toks.map((t) => t.split('|')[0] ?? '');
+            if (!theOther) recruitTypes = toks.map((t) => t.split('|')[0] ?? '');
           }
         }
       }
@@ -670,6 +711,13 @@ export function runBotMovement(
       // home to
       // raise a host; a feeder with nothing to do here walks to a free muster province. ──
       if (!armed) {
+        // A SECOND HOST (B-50i): its commander goes to the nearest land that raises companies before any other errand
+        const theWay = theWayToRaiseTheSecondHost(input, c, maxHops);
+        if (theWay) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, theWay));
+          assigned.add(c.id);
+          return;
+        }
         const hp = theHitPointsOf(c),
           mhp = c.maxHp;
         // ── SEEK A WANDERER first — a new hero outranks a
@@ -1134,7 +1182,8 @@ export function runBotMovement(
       // ── FEEDER with a column: march it to the nearest field army (defenders were handled above). ──
       if (!isLeader && !roles.defenders.includes(c.id)) {
         let bestL: { l: Character; d: number } | null = null;
-        for (const l of leaders) {
+        const theSmallerHosts = leaders.filter((l) => !doesHisHostWaitForTheOther(input, l)); // B-50i
+        for (const l of theSmallerHosts) {
           const d = botPathLen(input, pi, P, l.location, false);
           if (d != null && (!bestL || d < bestL.d)) bestL = { l, d };
         }
@@ -1159,7 +1208,7 @@ export function runBotMovement(
       // ── LEADER (or stranded feeder): threat / hold / reinforce / attack / expand. ──
       const visited = new Set([P.id]);
       const scan = botScanTargets(input, c, P, myStr, T, visited);
-      const { best, reinforce, maxThreat, threatDir } = scan;
+      const { best, reinforce, maxThreat, threatDir, itWaitsForWordOfAKing, theKingIsStronger } = scan;
       // DEFENCE: don't abandon a threatened capital or Rich province if it would fall the moment we leave
       // and our move isn't the counter-attack that destroys that very force.
       if (whetherTheProvinceIsItsOwnAsItsViewShows(input, P) && botIsValuable(input, P) && maxThreat > 0) {
@@ -1190,7 +1239,7 @@ export function runBotMovement(
         const H = theProvincesItsViewLists(input)[homeId];
         if (c.isKing || homeThreat.force > botEnemyDefence(input, H, pi, pi) - (c.location === homeId ? myStr : 0)) {
           const margin = c.isKing ? T.kingAttackMargin : T.heroAttackMargin;
-          if (myStr >= homeThreat.force * margin) {
+          if (myStr >= homeThreat.force * margin && !doesItWaitForWordOfTheKingIn(input, homeThreat.provId)) {
             // Path to a province adjacent to the threat, then strike.
             const TP = theProvinceOfTheThreat(input, homeThreat.provId);
             let bestAdj = null;
@@ -1238,6 +1287,26 @@ export function runBotMovement(
       // available).
       if (reinforce && !(best?.dirIdx === threatDir && maxThreat > 0)) {
         input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, [botMoveOrder(reinforce.dirIdx, 'Reinforce')]));
+        return;
+      }
+      // WORD OF A KING (B-50k): the host that would attack a king it has no word of Defends where it stands until it has;
+      // told he is stronger, it Defends here on its own land, else on the nearest of it
+      if (itWaitsForWordOfAKing || theKingIsStronger) {
+        const theOwnLand =
+          theKingIsStronger && !whetherTheProvinceIsItsOwnAsItsViewShows(input, P)
+            ? botNearestOf(
+                input,
+                c,
+                theProvincesItsViewLists(input).filter(
+                  (X) => X.terrain !== 'sea' && whetherTheProvinceIsItsOwnAsItsViewShows(input, X),
+                ),
+                false,
+              )
+            : null;
+        input.door.writeTheOrdersOf(
+          c.id,
+          (theOwnLand && botDefenderOrders(input, c, pre, theOwnLand, L)) ?? botFillOrders(input, c, pre, []),
+        );
         return;
       }
       if (maxHops <= 0 && seaHops <= 0) {
@@ -1676,6 +1745,14 @@ export function runBotMovement(
       // At the edge with nothing winnable: hold, watch and drill (muster orders still apply).
       input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, []));
     });
+    // the Broker's word of a king, where his king's turn was planned before his signature orders were asked (B-50k)
+    const theKing = all.find((c) => c.isKing);
+    const theWord = theKing && theWordOfAKingABotsKingBuys(input, theKing, (L.sig ??= {}));
+    if (theWord) {
+      const orders = [...(input.door.theOrdersOf(theKing.id) ?? [])];
+      if (!botPutSpring(orders, theWord)) orders.splice(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1, 1, theWord);
+      input.door.writeTheOrdersOf(theKing.id, orders);
+    }
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
   });
 }

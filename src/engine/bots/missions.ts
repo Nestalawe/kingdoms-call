@@ -47,7 +47,10 @@ import {
   isARealmUnderAnEmbargo,
   THE_PRICE_OF_AN_EMBARGO,
 } from '../rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
-import { isItLandItCouldNotCover } from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
+import {
+  isItLandItCouldNotCover,
+  isItsLandSafe,
+} from './the-land-a-rivals-host-threatens-and-the-host-that-guards-it.ts';
 import { getNeighborsP, hexDistP } from '../world/map-helpers.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { getFlyCapability } from '../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
@@ -82,6 +85,7 @@ import {
   botTheSeaShowsBeastsOnItsMap,
   botTheWealthItKnowsOf,
   whetherAHeroItSeesLeadsCompanies,
+  doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
 import { getSeaCapability } from '../units/movement-pools.ts';
 import {
@@ -108,6 +112,7 @@ import {
 } from './strategy.ts';
 import { aHerosRatingAgainstALairAsTheHuntingRumoursSaveIt } from '../rules-on-plain-values/a-heros-rating-against-a-lair-the-hunting-rumours-save-beside-the-odds-he-was-told.ts';
 import { BOT_SCHOOLS } from './schools.ts';
+import { doItsBrokersReach } from './a-realm-with-brokers-has-word-of-a-rival-king-before-its-hosts-attack-him.ts';
 import { botDuelRating, botFillOrders, botPathAny, botPathLenAny, botSpyTarget } from './spellcraft.ts';
 import { isCharmedNow } from '../heroes/charms-and-neutrals.ts';
 import { DISC_BY_ID, discMayBeOffered } from '../discoveries.ts';
@@ -1032,7 +1037,8 @@ export function theCrusadeOrderABotsKingGives(
 /** Embargo as a bot's king lays it (B-09k item 9; R-391, R-392): when the gold he may spend pays its price, on a realm
  *  at war with his that his crown has met, not fallen, and that no Embargo holds at this turn's Early Winter: one of a
  *  creed whose rows field beasts first (the beasts are yours, Beast-masters: its Creature and Monster companies cost it
- *  double), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+ *  double), else the one its map shows holding the most provinces (the first on a tie). Else none; and none until his
+ *  land is safe (isItsLandSafe, B-50l). */
 export function theEmbargoABotsKingLays(
   input: TheInputAComputerRealmPlansFrom,
   king: Pick<Character, 'isKing'>,
@@ -1058,7 +1064,7 @@ export function theEmbargoABotsKingLays(
   const theRival =
     theRivals.find((r) => theCreedsOfBeasts.includes(theRealms[r]?.alignment ?? '')) ??
     theRivals.reduce<number | null>((best, r) => (best === null || theLandOf(r) > theLandOf(best) ? r : best), null);
-  if (theRival === null) return null;
+  if (theRival === null || !isItsLandSafe(input)) return null; // its gold goes to its companies first (R-412)
   const theEmbargo = THE_ALIGNMENT_ORDERS.embargo;
   return {
     action: theEmbargo.key,
@@ -1207,6 +1213,9 @@ export function botSignaturePre(
     return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
+    // WORD OF A RIVAL KING (B-50k): the king's brokers first of all, the price paid as the march began
+    const theWord = theWordOfAKingABotsKingBuys(input, c, sig);
+    if (theWord !== null) return theWord;
     // TRADE PACT (B-09l items 2-3): any hero buys the humanoid province he stands in, unclaimed or another realm's not
     // his ally's, when the treasury pays its price beyond the wages
     const thePact = theTradePactABotsHeroMakes(input, P, L);
@@ -1222,6 +1231,32 @@ export function botSignaturePre(
     return theEmbargo;
   }
   return null;
+}
+/** BROKER, bought from a rival king's province before a host attacks him there (B-50k): the king's once a turn, its price
+ *  already paid (howItGetsWordOfTheKingsItsHostsCouldReach); none when there is no such king, or once it is given. */
+export function theWordOfAKingABotsKingBuys(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Pick<Character, 'isKing'>,
+  sig: NonNullable<ABotRealmsLedger['sig']>,
+) {
+  if (!c.isKing || sig.broker || sig.wordOf === undefined) return null;
+  return theBrokersWordFrom(input, sig.wordOf, sig);
+}
+/** The Broker order that buys word from a province, noted as given this turn and as the province last spied. */
+function theBrokersWordFrom(
+  input: TheInputAComputerRealmPlansFrom,
+  provId: number,
+  sig: NonNullable<ABotRealmsLedger['sig']>,
+) {
+  sig.broker = 1;
+  const pl = input.realm();
+  if (pl) (pl._botSpyMemo ??= {})[provId] = input.turn;
+  return {
+    action: THE_ALIGNMENT_ORDERS.broker.key,
+    target: `spy:${String(provId)}`,
+    extra: '',
+    desc: 'Broker — buy word from ' + (botTheNameOfAProvinceAsItsViewGivesIt(input, provId) ?? ''),
+  };
 }
 /** BROKER as a bot's king gives it: hire a seen wanderer from afar, else buy a Spy report (2g); none if he isn't the
  *  king, gave it this turn, or finds nothing worth it. */
@@ -1260,19 +1295,10 @@ function theBrokerABotsKingGives(
   }
   const thePriceOfWord = THE_ALIGNMENT_ORDERS.broker.theNumbers.thePriceOfWordFromAProvince.value;
   if (L.budget >= thePriceOfWord) {
-    const t = botSpyTarget(input, c, 99);
-    if (t && botKnows(input, t.X.id)) {
+    const t = botSpyTarget(input, c, 99, (provId) => doItsBrokersReach(input, provId));
+    if (t) {
       botSpend(L, thePriceOfWord, 0);
-      sig.broker = 1;
-      const memo = pl._botSpyMemo ?? {};
-      pl._botSpyMemo = memo;
-      memo[t.X.id] = input.turn;
-      return {
-        action: THE_ALIGNMENT_ORDERS.broker.key,
-        target: `spy:${String(t.X.id)}`,
-        extra: '',
-        desc: 'Broker — buy word from ' + t.X.name,
-      };
+      return theBrokersWordFrom(input, t.X.id, sig);
     }
   }
   return null;
@@ -2287,6 +2313,7 @@ export function botSeaStrike(
       } else {
         if (botFleetOnly(c.armies)) return; // 2026-09-28: bare hulls cannot land — they claim and clear water
         if (bo != null && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar) return;
+        if (doesItWaitForWordOfTheKingIn(input, N.id)) return; // a rival king, and no word of his host yet (B-50k)
         // the coast's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv); its wealth as the
         // realm's picture of it holds it, seen now or as last seen (B-17cb)
         const ec = botEnemyChars(input, N);
@@ -2409,6 +2436,7 @@ export function botAirStrike(
     const bo = theMap[N.id]?.owner;
     if (bo === pi || (bo != null && botRelationRaw(input, pi, bo) !== THE_STATES_TWO_REALMS_STAND_IN.atWar))
       return null;
+    if (doesItWaitForWordOfTheKingIn(input, N.id)) return null; // a rival king, and no word of his host yet (B-50k)
     // the target's defenders, seen and remembered, as the report showed them (B-17bu, B-17bv)
     const ec = botEnemyChars(input, N);
     let tStr = botTargetDefence(input, N) + (bo == null ? ec.force * BOT_DEF_BONUS : 0);

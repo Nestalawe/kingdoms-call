@@ -170,9 +170,15 @@ describe('the price the Recruit Armies order charges', () => {
 
 describe('the bots', () => {
   /** A bot world (realm 0 at war with realm 1, allied with realm 2, all met), realm 0 Neutral: what its king lays. */
-  function theKingsEmbargo(opts: { gold: number; underOneUntil?: number; rivalsCreed?: string }) {
+  function theKingsEmbargo(opts: {
+    gold: number;
+    underOneUntil?: number;
+    rivalsCreed?: string;
+    staged?: (b: ReturnType<typeof aBotBoard>) => void;
+  }) {
     const b = aBotBoard(SEED);
     Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: 'Neutral' });
+    opts.staged?.(b);
     Object.assign(b.must(b.G.players[1], 'realm 1'), {
       alignment: opts.rivalsCreed ?? 'Good',
       _embargoedUntil: opts.underOneUntil,
@@ -187,5 +193,32 @@ describe('the bots', () => {
   test('not on a realm an Embargo already holds at this turn’s Early Winter', () => {
     const b = aBotBoard(SEED);
     expect(theKingsEmbargo({ gold: 50, underOneUntil: b.G.turn + 1 })).toBe(null);
+  });
+  /** The realm holds the middle province alone; a hero of realm `of` stands `off` provinces from it, leading `troops`
+   *  companies, with a hero of realm 0 in sight of him. */
+  const withAHostNear = (of: number, off: 2 | 3, troops: number) =>
+    theKingsEmbargo({
+      gold: 50,
+      staged: (b) => {
+        b.G.world.provinces.forEach((p) => {
+          if (p.owner === 0) b.own(p, null);
+        });
+        b.own(b.X, 0);
+        const two = b.must(b.ring2[0], 'a province two off');
+        const within = new Set([b.X, ...b.ring1, ...b.ring2]);
+        const three = b.must(
+          b.ring2.flatMap((p) => b.nbrs(p)).find((p) => !within.has(p)),
+          'a province three off',
+        );
+        const at = off === 2 ? two : three;
+        b.hero({ player: of, at, troops });
+        b.hero({ player: 0, at });
+      },
+    });
+  test('not until its land is safe: no host of a realm at war with it within two provinces of any (B-50l)', () => {
+    expect(withAHostNear(1, 2, 3), 'a host two provinces off').toBe(null);
+    expect(withAHostNear(1, 3, 3), 'a host three off').toBe('1');
+    expect(withAHostNear(1, 2, 0), 'a lone hero two off').toBe('1');
+    expect(withAHostNear(2, 2, 3), "an ally's host two off").toBe('1');
   });
 });

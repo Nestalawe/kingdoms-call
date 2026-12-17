@@ -42,6 +42,7 @@ import {
   botTheNeighbourOnTheMap,
   theForceThatWasBeatenThereLastTurn,
   theProvinceAsTheRealmSeesItNow,
+  doesItWaitForWordOfTheKingIn,
 } from './intel.ts';
 import { botIsLoadedFleet } from './war.ts';
 import { BOT_SPECIALIST_SKILLS } from './specialist-skills.ts';
@@ -104,6 +105,7 @@ import {
   botTargetTitles,
 } from './spellcraft.ts';
 import { botPins } from './phase-one.ts';
+import { hasItWordOfAKingIn } from './a-realm-with-brokers-has-word-of-a-rival-king-before-its-hosts-attack-him.ts';
 import { THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
@@ -1979,7 +1981,9 @@ export function botScanTargets(
   let best: AScansBest | null = null,
     reinforce: { readonly dirIdx: number; readonly need: number } | null = null,
     maxThreat = 0,
-    threatDir = -1;
+    threatDir = -1,
+    theWaitsScore: number | null = null, // the best target it waits for word of (B-50k)
+    theKingIsStronger = false; // word told it of a king beside it whom this host can't beat (B-50k)
   const _pins = botPins(input);
   const theMap = botMapAsKnown(input, pi);
   for (let i = 0; i < 6; i++) {
@@ -2047,8 +2051,13 @@ export function botScanTargets(
     effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units); // 1.5–2× against a general
     if (theForceThatWasBeatenThereLastTurn(input, N) > 0) effMargin = Math.max(effMargin, 1); // even odds at the least (B-50g)
     // (its own host smites the holder, where its realm's creed does: B-09d, R-290)
-    if (targetStr > 0 && strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, owner) < targetStr * effMargin)
+    if (
+      targetStr > 0 &&
+      strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, owner) < targetStr * effMargin
+    ) {
+      theKingIsStronger ||= hasItWordOfAKingIn(input, N.id);
       continue;
+    }
     const terrainEdge =
       plainStr > 0
         ? (strIn(terrain) / (plainStr * k) - 1) * theMarch.theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce
@@ -2102,9 +2111,12 @@ export function botScanTargets(
           }
         }
     }
-    if (!best || score > best.score) best = { dirIdx: i, score, N, terrain, targetStr };
+    if (doesItWaitForWordOfTheKingIn(input, N.id)) theWaitsScore = Math.max(theWaitsScore ?? score, score);
+    else if (!best || score > best.score) best = { dirIdx: i, score, N, terrain, targetStr };
   }
-  return { best, reinforce, maxThreat, threatDir };
+  /** Whether the target it would choose is a king it waits for word of. */
+  const itWaitsForWordOfAKing = theWaitsScore !== null && (!best || theWaitsScore > best.score);
+  return { best, reinforce, maxThreat, threatDir, itWaitsForWordOfAKing, theKingIsStronger };
 }
 // CHAINED HOPS — continue a march from a predicted position: attack the next winnable neighbour,
 // else walk toward the frontier. Strength is discounted for each fight fought (losses) and each
@@ -2209,7 +2221,7 @@ export function botDistantStrike(
           const X = botTheNeighbourOnTheMap(input, N, j);
           // a staging province may be an ALLY's, whose far side is two hops past our own border and
           // may never have been seen. Unmapped ground is not a target.
-          if (!X || !botKnows(input, X.id)) continue;
+          if (!X || !botKnows(input, X.id) || doesItWaitForWordOfTheKingIn(input, X.id)) continue;
           const theLand = theMap[X.id]?.terrain ?? null,
             theHolder = theMap[X.id]?.owner ?? null;
           if (theLand == null || theLand === 'sea' || theHolder === pi) continue;

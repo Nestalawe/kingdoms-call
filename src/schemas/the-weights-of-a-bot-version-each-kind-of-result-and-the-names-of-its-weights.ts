@@ -621,12 +621,14 @@ const TheWeightsOfAnInfiltrationAndAConsecrationSchema = z.object({
   whatEachStepAwayTakesOffAConsecrationTarget: z.number(),
 });
 
-/** What a Broker's hire weighs and when a host makes a Blood Offering (botSignaturePre, botRitePre, bots/missions.ts). */
+/** What a Broker's hire weighs, when a host makes a Blood Offering and when a king lays an Embargo (botSignaturePre, botRitePre, bots/missions.ts). */
 const TheWeightsOfTheSignatureOrdersSchema = z.object({
   /** Each point of the realm's liking for a wanderer adds this to his worth as a hire through a Broker. */
   theWorthOfEachPointOfHireBiasToABrokersHire: z.number(),
   /** A host that cannot hunt makes a Blood Offering when it holds this many units or more that are not summoned. */
   theUnitsAHostMustHoldToMakeABloodOffering: z.number(),
+  /** A king lays no Embargo while a rival's host that may strike stands this many provinces or fewer from land of his. */
+  theProvincesWithinWhichARivalHostPutsOffAnEmbargo: z.number(),
 });
 
 /** What makes a discovery worth picking and what moves kit between the court's heroes (botResearchPick, botItemPre, bots/missions.ts). */
@@ -801,6 +803,8 @@ const TheWeightsOfAMasteryChallengeAndADuelStanceSchema = z.object({
   theChanceToWinCountedWithNoForecastForOneRatedStronger: z.number(),
   /** With no forecast, the chance to win counted for any other hero. */
   theChanceToWinCountedWithNoForecastForAnyOther: z.number(),
+  /** A king whose Melee counts at this level or more has no Flee in his fight plan. */
+  theMeleeFromWhichAKingsPlanHoldsNoFlee: z.number(),
 });
 
 /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
@@ -861,6 +865,8 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */
   theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: z.number(),
+  /** Once the king leads this many units or more, the best free commander raises a second host. */
+  theUnitsAKingLeadsFromWhichASecondHostIsRaised: z.number(),
   /** A realm with this many heroes or more, whose best general is its king, wants a second general. */
   theHeroesBesideTheKingFromWhichAHeroGeneralIsWantedBesideAKingWhoLeads: z.number(),
   /** The least number of generals a realm wants once it wants a hero general beside its king. */

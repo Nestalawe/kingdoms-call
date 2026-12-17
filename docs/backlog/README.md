@@ -104,10 +104,6 @@ c; d to f; g, h and s; i to l; m to r. B-50s came from building B-50c, not from 
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-50i | A6: a second host once the king leads six companies. After B-50h | Players: attacks on two fronts | Phase 1 | Medium | – | ⬜ | | Needs B-50c's gold |
-| B-50j | A7: a king's fight plan suits his Melee | Players: strong kings stand and fight | Phase 1 | Small | – | ⬜ | | With B-50i |
-| B-50k | N4: a Neutral realm spies before it attacks a king | Players: its spies matter | Phase 1 | Small | – | ⬜ | | With B-50i |
-| B-50l | N5: it leaves Embargo, Ransom and Guilds until its land is safe | Players: steadier Neutral realms | Phase 1 | Small | – | ⬜ | | With B-50i |
 | B-50m | U1: Undead realms blight only poor land, and raise the dead where they lie. After B-50l | Players: larger Undead hosts | Phase 1 | Medium | – | ⬜ | | Each alignment's own come last |
 | B-50n | D1: Divine realms consecrate fresh conquests, recruit on holy ground, and time the crusade | Players: the crusade bites | Phase 1 | Medium | – | ⬜ | | With B-50m |
 | B-50o | G1: Good realms spend their hoard on garrisons and a second column | Players: Good realms press harder | Phase 1 | Small | – | ⬜ | | With B-50m |
