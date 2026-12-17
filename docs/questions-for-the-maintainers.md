@@ -104,17 +104,3 @@ battle's fallen on holy ground. (A slain commander's skeletal companies leave no
 Throne wins at Ashvale; under (1) the fallen still rise to join its host.
 
 *Touches:* R-303, R-326, R-254
-
-## 376. How often may a computer Pagan realm's lone heroes call the Wild Hunt?
-
-Found on 17 December 2026 (B-50q). *Unlocks:* a Pagan realm as strong as the maintainers want. In 120 test games Pagan
-realms win 45% and 42% of theirs, from 21% and 24%; with no lone Hunts, 32% and 29%. Wins vary a lot at this size.
-
-1. **Each lone hero, when he and the beasts can win land (as built).** Pagan realms spread fastest of all.
-2. **One lone hero a realm a turn.** The Hunt stays, and fewer provinces fall to it at once.
-3. **None.** Only heroes who lead companies call it, as before B-50q.
-
-*Assessment:* (2): it keeps the Hunt in play and slows the spread. *Example:* Huntsmen Odo and Wen both stand at woken
-sites; under (1) both hunt and take a province each, under (2) only Odo does.
-
-*Touches:* R-424
