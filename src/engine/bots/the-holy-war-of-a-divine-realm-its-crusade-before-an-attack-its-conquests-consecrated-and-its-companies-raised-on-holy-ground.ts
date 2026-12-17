@@ -4,18 +4,11 @@
 // or holy ground is consecrated in a later phase of the same turn. A host with no fight ahead raises its companies on
 // holy ground one or two provinces off, where the levies muster as Veterans.
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
-import {
-  botBelievedOwner,
-  botRelationRaw,
-  botTheNameOfAProvinceAsItsViewGivesIt,
-  botTheNeighbourOnTheMap,
-  botTheProvinceOnTheMap,
-} from './intel.ts';
+import { botTheNameOfAProvinceAsItsViewGivesIt, botTheNeighbourOnTheMap, botTheProvinceOnTheMap } from './intel.ts';
 import type { ABotRealmsLedger, AProvinceTheBotsNameByItsIdAndPlace } from './intel.ts';
 import {
   botConsecrateOK,
@@ -30,6 +23,7 @@ import {
   isAMove,
   leadsNoCompanies,
   theHeroesItOrders,
+  theLandItsHostsMarchInto,
   thePlanOfAHero,
   writeThePlanOfAHero,
   type APhase,
@@ -40,30 +34,6 @@ import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-rea
 const CONSECRATE = THE_ALIGNMENT_ORDERS.consecrate;
 const isItDivine = (input: TheInputAComputerRealmPlansFrom): boolean =>
   aRealmOfThisCreedMayGiveTheAlignmentOrder(CONSECRATE, input.realm()?.alignment);
-
-/** A march into land another holds, or nobody: who marches, in which phase, the land, and the realm that holds it. */
-interface AMarchIntoLand {
-  readonly c: Character;
-  readonly p: number;
-  readonly at: number;
-  readonly from: number | null;
-}
-/** The land its hosts march into this turn, as their plans stand: none's, or a realm's it is at war with. */
-function theLandItsHostsMarchInto(input: TheInputAComputerRealmPlansFrom): AMarchIntoLand[] {
-  return theHeroesItOrders(input)
-    .filter((c) => !leadsNoCompanies(c))
-    .flatMap((c) => {
-      const places = botOrderLocs(input, c);
-      return places.flatMap((at, i) => {
-        const was = places[i - 1];
-        const land = at == null || was == null || was === at ? null : botTheProvinceOnTheMap(input, at);
-        if (!land || input.view().sight.owned.has(land.id)) return [];
-        const from = botBelievedOwner(input, land) ?? null;
-        const taken = from === null || botRelationRaw(input, input.seat, from) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
-        return taken && from !== input.seat ? [{ c, p: i - 1, at: land.id, from }] : [];
-      });
-    });
-}
 
 /** Keeps back, before any host raises a company, the price of a crusade, while land its map shows a foe of his holds lies
  *  beside his realm's or beside a host, and the price of one consecration, while a hero of the realm may give it. */

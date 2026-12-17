@@ -15,6 +15,7 @@
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and which creed each answers for is what they hand on.
 import { describe, expect, test, vi } from 'vitest';
+import { theRitesOnceTheMarchIsPlanned } from '../../src/engine/bots/the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts';
 import { botConsecrateOK, botRitePre, botSignaturePre } from '../../src/engine/bots/missions.ts';
 import { runBotOrderHygiene } from '../../src/engine/bots/economy.ts';
 import { botCastPlan } from '../../src/engine/bots/spellcraft.ts';
@@ -248,13 +249,11 @@ describe('botSignaturePre: a Druidic king takes the hidden paths when he leads c
   });
 });
 
-describe('botSignaturePre: a Pagan king calls the mist when a host of his stands at or beside a site sacred to his realm next to a realm at war (B-09j, R-382)', () => {
+describe('theRitesOnceTheMarchIsPlanned: a Pagan king calls the mist for a host that attacks a realm at war from beside a site sacred to his realm (B-09j, R-382; B-50q, R-425)', () => {
   /** King Aldric of a realm of the creed given, leading companies (or none), in Ashford, whose ritual site is woken for
-   *  his realm (or not); every other province Esterhold's (realm 1), at war with his realm (or at peace). */
-  const theOrderOf = (
-    creed: string,
-    { led = true, woken = true, atWar = true, king = true, calledAlready = false } = {},
-  ): string => {
+   *  his realm (or not), his march on Barrow planned (or none); every other province Esterhold's (realm 1), at war with
+   *  his realm (or at peace). The orders he then has. */
+  const hisOrders = (creed: string, { led = true, woken = true, atWar = true, king = true, attacks = true } = {}) => {
     const { G, king: aldric, ashford } = aKingdom(creed);
     Object.assign(ashford, {
       features: [{ name: 'the Grey Ring', ritualSite: true, discovered: true, ...(woken ? { sacredTo: 0 } : {}) }],
@@ -263,24 +262,21 @@ describe('botSignaturePre: a Pagan king calls the mist when a host of his stands
     Object.assign(aldric, { isKing: king });
     for (const p of G.world.provinces.slice(1)) Object.assign(p, { owner: 1 });
     G.players.push({ alignment: 'Neutral', gold: 0 } as unknown as GameState['players'][number]);
-    (G as unknown as { relations: Record<string, string> }).relations = { '0-1': atWar ? 'enemy' : 'neutral' };
-    const L = { ...aLedger(), ...(calledAlready ? { sig: { mist: true } } : {}) };
-    const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), aldric, G.world.provinces[0], L);
-    return order?.action ?? 'none';
+    const anOrder = (action: string, target: string) => ({ action, target, extra: '', desc: '' });
+    const turnOrders: Record<string, ({ action: string } | null)[]> = { 1: attacks ? [anOrder('move', '1')] : [] };
+    Object.assign(G, { relations: { '0-1': atWar ? 'enemy' : 'neutral' }, turnOrders });
+    theRitesOnceTheMarchIsPlanned(theInputAComputerRealmPlansFrom(G, 0), aLedger());
+    return (turnOrders['1'] ?? []).map((o) => o?.action ?? 'none');
   };
-  test('his host at the Grey Ring, woken for his realm, beside Esterhold at war: Call the Mist, and only for a Pagan king', () => {
-    expect(theOrderOf('Pagan')).toBe('call_mist');
-    expect(CREEDS.filter((creed) => theOrderOf(creed) === 'call_mist')).toEqual(['Pagan']);
+  test('from the Grey Ring, woken for his realm: Call the Mist before the march, and only for a Pagan king', () => {
+    expect(hisOrders('Pagan').slice(0, 2)).toEqual(['call_mist', 'move']);
+    expect(CREEDS.filter((creed) => hisOrders(creed).includes('call_mist'))).toEqual(['Pagan']);
   });
-  test('not with no companies, not at a site not woken, not beside a realm at peace, not a hero not the king, not twice in a turn', () => {
+  test('not with no companies, not at a site not woken, not on a realm at peace, not a hero not the king, not with no attack', () => {
     expect(
-      [
-        theOrderOf('Pagan', { led: false }),
-        theOrderOf('Pagan', { woken: false }),
-        theOrderOf('Pagan', { atWar: false }),
-        theOrderOf('Pagan', { king: false }),
-        theOrderOf('Pagan', { calledAlready: true }),
-      ].map((o) => o === 'call_mist'),
+      [{ led: false }, { woken: false }, { atWar: false }, { king: false }, { attacks: false }].map((but) =>
+        hisOrders('Pagan', but).includes('call_mist'),
+      ),
     ).toEqual([false, false, false, false, false]);
   });
 });

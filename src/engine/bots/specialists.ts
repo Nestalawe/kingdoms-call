@@ -158,7 +158,7 @@ function whetherItsRealmHasVisited(input: TheInputAComputerRealmPlansFrom, provI
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
 /** The weights a march reads (the bot's temper): its margins, and what a province's tax and a rival are worth. */
-type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[2] & {
+export type TheWeightsAMarchReads = Parameters<typeof botMarginFor>[2] & {
   readonly taxScoreWeight: number;
   readonly rivalBias: number;
 };

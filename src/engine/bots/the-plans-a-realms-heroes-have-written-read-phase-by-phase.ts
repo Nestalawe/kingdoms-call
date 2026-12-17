@@ -2,12 +2,14 @@
 // to a job, where a hero stands in each, and which heroes alone have nothing to do. The march (bots/movement.ts), the job
 // of a hero alone and each alignment's own orders ask here, so "to spare" means one thing.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
-import { botTheProvinceOnTheMap } from './intel.ts';
+import { botBelievedOwner, botRelationRaw, botTheProvinceOnTheMap } from './intel.ts';
+import { botOrderLocs } from './missions.ts';
 import { botIsTeach, botMoveOrder, botPathDirs, botRoles } from './strategy.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
@@ -50,6 +52,32 @@ export function writeThePlanOfAHero(
 /** The realm's living heroes who may be given orders: no heir, no captive. */
 export const theHeroesItOrders = (input: TheInputAComputerRealmPlansFrom): Character[] =>
   input.heroes().filter((c) => c.alive && c.player === input.seat && !c._isHeir && !isAHeroHeldCaptive(c));
+
+/** A march into land another holds, or nobody: who marches, in which phase, from where, the land, and the realm
+ *  that holds it. */
+interface AMarchIntoLand {
+  readonly c: Character;
+  readonly p: number;
+  readonly was: number;
+  readonly at: number;
+  readonly from: number | null;
+}
+/** The land its hosts march into this turn, as their plans stand: none's, or a realm's it is at war with. */
+export function theLandItsHostsMarchInto(input: TheInputAComputerRealmPlansFrom): AMarchIntoLand[] {
+  return theHeroesItOrders(input)
+    .filter((c) => !leadsNoCompanies(c))
+    .flatMap((c) => {
+      const places = botOrderLocs(input, c);
+      return places.flatMap((at, i) => {
+        const was = places[i - 1];
+        const land = at == null || was === at ? null : botTheProvinceOnTheMap(input, at);
+        if (!land || was == null || input.view().sight.owned.has(land.id)) return [];
+        const from = botBelievedOwner(input, land) ?? null;
+        const taken = from === null || botRelationRaw(input, input.seat, from) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+        return taken && from !== input.seat ? [{ c, p: i - 1, was, at: land.id, from }] : [];
+      });
+    });
+}
 
 /** The realm's heroes with no companies and nothing to do this turn: not the king, nor a defender, nor one about to be
  *  handed companies, nor a spy or a thief, each phase of his plan giving way to an order of his realm's alignment. */

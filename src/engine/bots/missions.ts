@@ -22,6 +22,7 @@ import {
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
+  THE_RACE_OF_THE_WILD,
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
@@ -40,7 +41,7 @@ import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-val
 import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
-import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
+import { WILD_HUNT_UNITS, wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import {
@@ -727,25 +728,20 @@ function theHiddenPathsABotsKingTakes(
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
 
-/** CALL THE MIST (B-09j, R-382): the order a bot's king gives, or none: when a hero of his realm who leads companies
- *  stands where the mist would lie (a woken ritual site his realm's view shows sacred to it, or a province beside one),
- *  next to a province it believes a realm at war with it holds. A bot's own simple judgement (R-329's spirit). */
-function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
+/** CALL THE MIST (B-09j, R-382): the order a bot's king gives, or none: when one of the provinces given, those his hosts
+ *  attack this turn and those they attack from (B-50q, R-425), lies where the mist would lie: one with a woken ritual
+ *  site his realm's view shows sacred to it, or beside one. */
+export function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom, whereItsHostsAttack: readonly number[]) {
   const view = input.view();
   const isSacredToIt = (Q: AProvinceTheBotsNameByItsIdAndPlace | null | undefined) =>
-    (Q ? (view.provinces[Q.id]?.features ?? []) : []).some((f) => !!f.ritualSite && f.sacredTo === pi);
-  const theNeighbours = (Q: AProvinceTheBotsNameByItsIdAndPlace) =>
-    [0, 1, 2, 3, 4, 5].map((i) => botTheNeighbourOnTheMap(input, Q, i));
-  const isAtWarWith = (other: number | null | undefined) =>
-    other != null && other !== pi && botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
-  const aHostStandsThere = input.heroes().some((h) => {
-    if (!h.alive || h.player !== pi || (asItsGuardReadsIt(h.armies) ?? []).length === 0) return false;
-    const Q = botTheProvinceOnTheMap(input, h.location);
-    if (!Q || !(isSacredToIt(Q) || theNeighbours(Q).some(isSacredToIt))) return false;
-    return theNeighbours(Q).some((N) => !!N && isAtWarWith(botBelievedOwner(input, N)));
+    (Q ? (view.provinces[Q.id]?.features ?? []) : []).some((f) => !!f.ritualSite && f.sacredTo === input.seat);
+  const doesTheMistLieThere = whereItsHostsAttack.some((id) => {
+    const Q = botTheProvinceOnTheMap(input, id);
+    return (
+      !!Q && (isSacredToIt(Q) || [0, 1, 2, 3, 4, 5].some((i) => isSacredToIt(botTheNeighbourOnTheMap(input, Q, i))))
+    );
   });
-  if (!aHostStandsThere) return null;
+  if (!doesTheMistLieThere) return null;
   const theOrder = THE_ALIGNMENT_ORDERS['call-the-mist'];
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
@@ -941,24 +937,23 @@ export function thePriceOfATradePactAsItsViewShows(
   return theAnswer.refused === null && !isItLandItCouldNotCover(input, P) ? theAnswer.thePrice : null;
 }
 
-/** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or
- *  none: he wakes the ritual site of the province he stands in, or takes it over when it is sacred to a realm not his
- *  ally, when his realm's view shows the turn's checks pass there (his realm's, the treasury beyond the wages), and no
- *  other hero of the realm performs a rite there this turn. A bot's own simple
- *  judgement (R-329's spirit): a woken site pays its price back in two turns. */
-function theAwakeningABotsHeroGives(
+/** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a hero standing in the
+ *  province gives, with its price, or none: he wakes its ritual site, or takes it over when it is sacred to a realm not
+ *  his ally, when his realm's view shows the turn's checks pass there (his realm's, the price in the purse given), and no
+ *  other hero of the realm performs a rite there this turn. The caller pays the price. */
+export function theWakingOfASite(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
-) {
-  const sig = L.sig ?? {};
-  const theClaimed = (sig.woken ??= []);
+  thePurse: number,
+): { readonly order: PhaseOrder; readonly thePrice: number } | null {
+  const theClaimed = ((L.sig ??= {}).woken ??= []);
   if (theClaimed.includes(P.id)) return null;
   const view = input.view();
   const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
   if (!theSite) return null;
   const itIsHisRealms = view.sight.owned.has(P.id);
-  const theTreasury = () => theGoldACreedOrderMaySpend(L);
+  const theTreasury = () => thePurse;
   // a woken site sacred to another realm, not an ally, is supplanted (B-09j item 3, R-371); an unwoken one, woken
   const theAnswer =
     theSite.sacredTo != null
@@ -972,15 +967,33 @@ function theAwakeningABotsHeroGives(
       : whyAHeroMayNotWakeARitualSite({ itIsHisRealms, theSite, theTreasury });
   if (theAnswer.refused !== null) return null;
   theClaimed.push(P.id);
-  botSpend(L, theAnswer.thePrice, 0);
   const theOrder = THE_ALIGNMENT_ORDERS['perform-rite'];
   const theRite = theSite.sacredTo != null ? 'Supplanting' : 'Awakening';
   return {
-    action: theOrder.key,
-    target: theRite,
-    extra: '',
-    desc: `${theOrder.name} — the Rite of ${theRite} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+    thePrice: theAnswer.thePrice,
+    order: {
+      action: theOrder.key,
+      target: theRite,
+      extra: '',
+      desc: `${theOrder.name} — the Rite of ${theRite} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+    },
   };
+}
+/** The waking a bot's hero gives where he stands: the one paid for before the march (B-50q, R-423), else one the treasury
+ *  pays beyond the wages; or none. */
+function theAwakeningABotsHeroGives(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const thePaid = L.sig?.theRitesPaidFor?.get(P.id);
+  if (thePaid) {
+    L.sig?.theRitesPaidFor?.delete(P.id);
+    return thePaid.order;
+  }
+  const theWaking = theWakingOfASite(input, P, L, theGoldACreedOrderMaySpend(L));
+  if (theWaking) botSpend(L, theWaking.thePrice, 0);
+  return theWaking?.order ?? null;
 }
 
 /** BLIGHT THE LAND (B-09h, R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
@@ -1216,18 +1229,6 @@ export function botSignaturePre(
     return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl.alignment)) {
-    // CALL THE MIST (B-09j, R-382): the king, once a turn, when a host of his realm stands where the mist would lie next
-    // to a realm at war with it
-    const theMist =
-      c.isKing &&
-      !sig.mist &&
-      aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-the-mist'], pl.alignment)
-        ? theMistABotsKingCalls(input)
-        : null;
-    if (theMist !== null) {
-      sig.mist = true;
-      return theMist;
-    }
     // THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-371): a hero wakes the ritual site of his
     // realm's province he stands in, or takes it from a realm not his ally, when the treasury pays beyond the wages
     return theAwakeningABotsHeroGives(input, P, L);
@@ -1358,33 +1359,16 @@ function theBrokerABotsKingGives(
   }
   return null;
 }
-// PERFORM RITE (Pagan): only for an armed host standing at a ritual site with a fight ahead. The Wild
-// Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a large enough host that
-// cannot hunt makes a Blood Offering — its two weakest for two tiers on its two strongest.
-export function botRitePre(
-  input: TheInputAComputerRealmPlansFrom,
-  c: Character,
-  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
-  L: ABotRealmsSpending,
-  fightAhead: unknown,
-) {
+/** Whether the rites a bot's hero may perform at the ritual site he stands at are open to him there, by each rite's
+ *  checks as his realm's view shows them; null where there is no site. */
+function theRitesHeMayPerformIn(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
-  const pl = input.realm();
-  // a realm of Perform Rite's creed (its row, P1-19bb7)
-  if (
-    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl?.alignment) ||
-    !P ||
-    !fightAhead
-  )
-    return null;
   // a ritual site as its view lists the features where he stands (R-043): one it discovered, or on its own ground
   const itsOwn = whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
   const site = (botTheProvinceAsItsViewListsIt(input, P.id)?.features ?? []).find(
     (f) => !!f.ritualSite && (f.discovered || itsOwn),
   );
   if (!site) return null;
-  const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
-  const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
   // the Wild Hunt only at a ritual site it may use, as its view shows (B-09j, R-376 to R-378): its realm's rites open,
   // the site woken for it or an ally, the province held, no company there of a realm neither its own nor allied; it binds from the site's
   // own province if wild, else from a wild one beside it (R-379), the first it can pay for
@@ -1407,7 +1391,17 @@ export function botRitePre(
             e.player != null && !isItsOwnOrAllied(e.player) && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
         ),
     }).refused === null;
-  const mayHuntHere = mayPerform('the Wild Hunt');
+  return mayPerform;
+}
+/** The Wild Hunt a hero standing in the province may call (B-09j, R-376 to R-379), with its price and the beasts it binds;
+ *  null where he may not, or the realm can't pay. The caller pays the price. */
+export function theWildHuntHeMayCall(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsSpending,
+): { readonly order: PhaseOrder; readonly thePrice: number; readonly theBeasts: readonly Army[] } | null {
+  const pi = input.seat;
+  const mayHuntHere = theRitesHeMayPerformIn(input, P)?.('the Wild Hunt');
   const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
     id: Q.id,
     armyTypes: theProvinceAsTheRealmSeesItNow(input, pi, Q).armyTypes, // its levies, as it sees them
@@ -1422,17 +1416,55 @@ export function botRitePre(
       )
     : [];
   const theSource = theSources.find((s) => L.budget >= wildHuntPrice(s.theBeast));
-  if (theSource) {
-    botSpend(L, wildHuntPrice(theSource.theBeast), 0);
-    return {
+  if (!theSource) return null;
+  const theGrade = THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.theWildHuntsGrade.value;
+  return {
+    thePrice: wildHuntPrice(theSource.theBeast),
+    theBeasts: Array.from({ length: WILD_HUNT_UNITS }, () => ({
+      type: theSource.theBeast,
+      quality: theGrade,
+      race: THE_RACE_OF_THE_WILD,
+      unitName: '',
+      _wildHuntUntilTurn: input.turn || 0,
+    })),
+    order: {
       action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
       target: `wild hunt:${String(theSource.id)}`,
       extra: '',
       desc: 'Perform Rite — the Wild Hunt',
-    };
+    },
+  };
+}
+// PERFORM RITE (Pagan): only for an armed host standing at a ritual site with a fight ahead. The Wild
+// Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a large enough host that
+// cannot hunt makes a Blood Offering — its two weakest for two tiers on its two strongest.
+export function botRitePre(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsSpending,
+  fightAhead: unknown,
+) {
+  const pl = input.realm();
+  // a realm of Perform Rite's creed (its row, P1-19bb7)
+  if (
+    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl?.alignment) ||
+    !P ||
+    !fightAhead
+  )
+    return null;
+  const theHunt = theWildHuntHeMayCall(input, P, L);
+  if (theHunt) {
+    botSpend(L, theHunt.thePrice, 0);
+    return theHunt.order;
   }
+  const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
+  const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
   // the Rite of Blood at a usable site too (B-09j, R-376 to R-378)
-  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering && mayPerform('the Rite of Blood')) {
+  if (
+    army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering &&
+    theRitesHeMayPerformIn(input, P)?.('the Rite of Blood')
+  ) {
     const idx = theUnitsWithGapsOf(c)
       .map((a, i) => ({ a, i }))
       .filter((x): x is { a: Army; i: number } => Boolean(x.a && army.includes(x.a)))
@@ -1453,7 +1485,7 @@ export function botRitePre(
 /** THE RITE OF THE LEY (B-09j item 9, R-380, R-381): the order a bot's hero gives, or none. A hero leading companies,
  *  at a ritual site his realm's view shows usable (the checks of every rite there), steps along the ley: home, to the
  *  site in his capital or the nearest beside it, when `homeIsThreatened` (a host of a realm at war near his capital);
- *  else to a site beside a province it believes a realm at war with it holds. Never to a site in the land of a realm it
+ *  else to a site from which he has a fight he can win (`hasHeAFightFrom`: B-50q, R-425). Never to a site in the land of a realm it
  *  is merely neutral with (the march would turn him back), and one rite a province a turn among its heroes. A bot's own
  *  simple judgement (R-329's spirit). */
 export function theLeyABotsHeroTakes(
@@ -1462,6 +1494,7 @@ export function theLeyABotsHeroTakes(
   P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsLedger,
   homeIsThreatened: boolean,
+  hasHeAFightFrom: (E: AProvinceTheBotsNameByItsIdAndPlace) => boolean,
 ) {
   const pi = input.seat;
   if (
@@ -1503,12 +1536,7 @@ export function theLeyABotsHeroTakes(
     ? theEnds
         .filter((E) => hexDistP(E, theHome, cols) <= 1)
         .sort((a, b) => hexDistP(a, theHome, cols) - hexDistP(b, theHome, cols))[0]
-    : theEnds.find((E) =>
-        [0, 1, 2, 3, 4, 5].some((i) => {
-          const N = botTheNeighbourOnTheMap(input, E, i);
-          return !!N && isAtWarWith(botBelievedOwner(input, N));
-        }),
-      );
+    : theEnds.find(hasHeAFightFrom);
   if (!theEnd) return null;
   theClaimed.push(P.id);
   return {

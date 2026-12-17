@@ -470,6 +470,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTurnFromWhichADruidicRealmGrowsTheWild: 6,
     theCompaniesOfAHostWorthGrowingTheWildFor: 3,
     theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: 2,
+    theProvincesAwayALoneHeroGoesToWakeASite: 3,
   },
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,

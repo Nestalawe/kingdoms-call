@@ -96,7 +96,7 @@ test("the schema's strict version refuses, in every kind, each name missing, eac
     expect(theIssues(withOneMoreName), `${kind} with one more name`).toEqual([`${kind}: unrecognized_keys`]);
   }
   // six fewer since B-09b: Call to Arms' five, the Banner's one
-  expect(theNamesChecked, 'the names checked, every kind').toBe(583);
+  expect(theNamesChecked, 'the names checked, every kind').toBe(584);
 });
 
 test("a gold's weights are the numbers botLedger wrote before T7 and the fleets' caps before B-17s, each in its place", () => {
@@ -578,6 +578,7 @@ test("each alignment's own orders' weights are the numbers the maintainer's answ
     theTurnFromWhichADruidicRealmGrowsTheWild: 6,
     theCompaniesOfAHostWorthGrowingTheWildFor: 3,
     theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: 2,
+    theProvincesAwayALoneHeroGoesToWakeASite: 3,
   });
 });
 

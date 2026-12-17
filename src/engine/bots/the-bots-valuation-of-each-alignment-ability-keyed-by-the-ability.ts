@@ -227,7 +227,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-rite-of-awakening': {
     how: 'chosen by a pass of the plan',
     thePass:
-      "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held, unwoken ritual sites",
+      "itsSitesAreWokenFirst (movement.ts asks it before any host raises a company): each held, unwoken ritual site, by the hero there or the nearest one alone (R-423); theAwakeningABotsHeroGives (missions.ts, through botSignaturePre) gives it",
   },
   // B-09j item 3: a computer Pagan hero takes over a held site sacred to a realm not its ally when the treasury pays it
   'the-rite-of-supplanting': {
@@ -235,8 +235,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     thePass:
       "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held sites another's gods hold",
   },
-  // B-09j item 9: a computer Pagan hero at a usable site steps to one beside a realm at war with it, or home when a host
-  // of that realm stands near his capital
+  // B-09j item 9: a computer Pagan hero at a usable site steps to one with a fight he can win beside it, or home when he
+  // and his capital can beat the host that threatens it (R-425)
   'the-rite-of-the-ley': {
     how: 'chosen by a pass of the plan',
     thePass:
@@ -341,7 +341,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   // B-09l item 4: the turn takes the captives by itself (a bot's heroes keep the setting on: R-400)
   ransom: THE_TURN_APPLIES_IT,
-  'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },
+  'perform-rite': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      'botRitePre (missions.ts), and for a hero with no host theHuntOfAHeroWithNoHost (movement.ts asks it): the Wild Hunt only where he and the beasts can win land (R-424)',
+  },
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill), the king the Banner, which no other hero takes while he has no vow (R-420)`,
@@ -382,7 +386,8 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'call-the-mist': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: the king, once a turn, when a host of his realm stands where the mist would lie, next to a province of a realm at war with it (theMistABotsKingCalls)`,
+    thePass:
+      'theRitesOnceTheMarchIsPlanned (movement.ts asks it last): the king, once a turn, when a host of his realm attacks one at war with it from or into land the mist would lie over (theMistABotsKingCalls, R-425)',
   },
   // the vows' boons and bonds act by themselves once sworn (the choice of a vow is Swear a Vow's, above)
   'the-vow-of-the-quest': {

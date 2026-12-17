@@ -880,6 +880,8 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theCompaniesOfAHostWorthGrowingTheWildFor: z.number(),
   /** A Druidic realm grows the wild only with land of a realm at war with it within this many provinces. */
   theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: z.number(),
+  /** The most provinces a Pagan realm's hero alone walks to wake a ritual site the realm holds. */
+  theProvincesAwayALoneHeroGoesToWakeASite: z.number(),
 });
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */

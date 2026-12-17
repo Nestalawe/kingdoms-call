@@ -27,6 +27,12 @@ import {
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
 import { botPutSpring } from './phase-one.ts';
+import {
+  itsSitesAreWokenFirst,
+  leadsAWildHuntAlone,
+  theHuntOfAHeroWithNoHost,
+  theRitesOnceTheMarchIsPlanned,
+} from './the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts';
 import { itsLoneHeroesGarrisonItsEmptyLand } from './the-empty-land-a-good-realm-sends-its-lone-heroes-to-garrison.ts';
 import {
   theHolyWarOnceTheMarchIsPlanned,
@@ -158,6 +164,7 @@ import {
   aPaddingOrder,
 } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import {
+  botBelievedOwner,
   botRelationRaw,
   botTheGarrisonAsItsViewListsIt,
   botTheNeighbourOnTheMap,
@@ -336,6 +343,24 @@ function hasHeAFightAhead(
   const theScan = botScanTargets(input, c, P, myStr, T, new Set([P.id]));
   return theScan.best !== null || botDistantStrike(input, c, P, myStr, T, botLandReach(input, c)) !== null;
 }
+/** Whether a host could win land of a realm at war with it beside a province (B-50q). */
+function hasHeAFightAtWarFrom(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  E: AProvinceTheBotsNameByItsIdAndPlace,
+  T: ReturnType<typeof botTuning>,
+): boolean {
+  const myStr = botBattleForce(input, c, null, 'plain', undefined);
+  const { best } = botScanTargets(input, c, E, myStr, T, new Set([E.id]));
+  const theirs = best ? botBelievedOwner(input, best.N) : null;
+  return theirs != null && botRelationRaw(input, input.seat, theirs) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+}
+/** Whether a host and the garrison of its realm's capital together match a force near it (B-50q). */
+function canHeAndItsCapitalMeet(input: TheInputAComputerRealmPlansFrom, c: Character, force: number): boolean {
+  const homeId = botHomeId(input);
+  const theGarrison = homeId == null ? [] : botTheGarrisonAsItsViewListsIt(input, { id: homeId });
+  return botForceStrength(theUnitsWithGapsOf(c)) + botForceStrength(theGarrison) >= force;
+}
 export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
@@ -401,6 +426,11 @@ export function runBotMovement(
     const homeId = botHomeId(input);
     theWagesOfTheDeadAreKeptBack(input, L); // before a host raises a company (B-50m)
     thePricesOfTheHolyWarAreKeptBack(input, L); // a Divine realm's (B-50n)
+    itsSitesAreWokenFirst(input, L, roles, assigned).forEach((theOrders, id) => {
+      const c = all.find((x) => x.id === id); // a Pagan realm's ritual sites (B-50q)
+      if (c) input.door.writeTheOrdersOf(id, botFillOrders(input, c, theOrders, []));
+      assigned.add(id);
+    });
     const heroClaimed = new Set<number>(); // one seeker per wandering hero
     // ── COMPANIONS: every general leading a host gets an unarmed hero at his side —
     // ideally a mage, who casts offensive / supporting / defensive spells for him in the early phases
@@ -495,7 +525,8 @@ export function runBotMovement(
       if (assigned.has(c.id)) return;
       const P = theProvincesItsViewLists(input)[c.location];
       if (!P) return;
-      const isLeader = roles.leaders.includes(c.id);
+      // the Wild Hunt's beasts serve one more turn: he who leads them alone marches as a host of his own (B-50q)
+      const isLeader = roles.leaders.includes(c.id) || leadsAWildHuntAlone(c);
       const armed = theUnitsWithGapsOf(c).length > 0;
       const pre = [];
       if (theHirerLeadsAHost && c === theHirer.c && theBandsOrder) pre.push(theBandsOrder);
@@ -536,10 +567,32 @@ export function runBotMovement(
         const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
         // THE RITE OF THE LEY (B-09j item 9, R-380, R-381): a Pagan hero with no signature order steps along the ley,
-        // home when a host threatens his capital, else beside an enemy; he marches no further this turn
-        const theLey = sig ? null : theLeyABotsHeroTakes(input, c, P, L, homeThreat != null);
+        // home when a host threatens his capital and the two can beat it, else to a fight he can win where none is ahead
+        // (B-50q, R-425); he marches no further this turn
+        const theLey =
+          sig ||
+          !isLeader || // a hero who only brings his companies to a commander fights nothing next turn (B-50q)
+          (armed && !homeThreat && hasHeAFightAhead(input, c, P, T))
+            ? null
+            : theLeyABotsHeroTakes(
+                input,
+                c,
+                P,
+                L,
+                homeThreat != null && canHeAndItsCapitalMeet(input, c, homeThreat.force),
+                (E) => !homeThreat && hasHeAFightAtWarFrom(input, c, E, T),
+              );
         if (theLey) {
           input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, theLey], []));
+          assigned.add(c.id);
+          return;
+        }
+        // THE WILD HUNT OF A HERO WITH NO HOST (B-50q, R-424): when he and the beasts can win land
+        const theHunt = sig
+          ? null
+          : theHuntOfAHeroWithNoHost(input, c, P, T, L, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length);
+        if (theHunt) {
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [...pre, ...theHunt], []));
           assigned.add(c.id);
           return;
         }
@@ -1793,6 +1846,7 @@ export function runBotMovement(
       input.door.writeTheOrdersOf(theKing.id, orders);
     }
     theHolyWarOnceTheMarchIsPlanned(input, L); // B-50n: a Divine realm's crusade and its conquests' consecrations
+    theRitesOnceTheMarchIsPlanned(input, L); // B-50q: a Pagan realm's rites paid for, and its king's mist
     itsLoneHeroesGarrisonItsEmptyLand(input, L); // B-50o: a Good realm's
     theNecromancersRaiseTheDead(input, L); // B-50m: an Undead realm's, in the phases their plans have to spare
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
