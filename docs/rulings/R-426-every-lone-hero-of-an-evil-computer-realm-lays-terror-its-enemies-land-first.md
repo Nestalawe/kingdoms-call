@@ -6,8 +6,8 @@
 - **Enforced by:** [`a-computer-evil-realms-lone-heroes-lay-terror-on-its-enemies-land-first-then-on-any-realms-not-its-ally`](../../tests/unit/a-computer-evil-realms-lone-heroes-lay-terror-on-its-enemies-land-first-then-on-any-realms-not-its-ally.test.ts), [`the-bots-creed-orders-hand-overs-and-bless-ask-the-alignment-abilities-rows-for-the-realms-creed`](../../tests/unit/the-bots-creed-orders-hand-overs-and-bless-ask-the-alignment-abilities-rows-for-the-realms-creed.test.ts)
 
 Every hero of a computer Evil realm who leads no companies and has no other job goes to lay Terror. Other jobs are such as
-hiring, buying a band, casting for a host about to fight, joining a general or keeping watch. He walks up to four
-provinces to the nearest land of a realm at war with his that has no Terror on it; where there is none, to that of any realm
+hiring, buying a band, casting for a host about to fight, joining a general or keeping watch. A Bless on his own realm's land is not one. He walks up to four
+provinces, across any realm's land, to the nearest land of a realm at war with his that has no Terror on it; where there is none, to that of any realm
 not its ally. He lays it there and goes on to the next while he has phases left. No two heroes choose the same province in a
 turn, and none walks into one where his realm sees a hero or a host of another's. This adds to
 [R-312](R-312-the-computer-realms-spread-dread-simply-and-never-attack-by-night.md): the king still never goes, and no
