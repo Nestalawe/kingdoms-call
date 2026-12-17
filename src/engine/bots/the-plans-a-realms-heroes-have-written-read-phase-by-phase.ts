@@ -67,7 +67,8 @@ export function theLandItsHostsMarchInto(input: TheInputAComputerRealmPlansFrom)
   return theHeroesItOrders(input)
     .filter((c) => !leadsNoCompanies(c))
     .flatMap((c) => {
-      const places = botOrderLocs(input, c);
+      // where the last phase leaves him too: he may march in it
+      const places = botOrderLocs(input, c, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON + 1);
       return places.flatMap((at, i) => {
         const was = places[i - 1];
         const land = at == null || was === at ? null : botTheProvinceOnTheMap(input, at);
@@ -77,6 +78,31 @@ export function theLandItsHostsMarchInto(input: TheInputAComputerRealmPlansFrom)
         return taken && from !== input.seat ? [{ c, p: i - 1, was, at: land.id, from }] : [];
       });
     });
+}
+
+/** The plans of a hero and of all who march with him, each a phase later: those who enter the land he enters, in the same
+ *  phase (hosts that attack together, which the turn joins only in one phase) or the next (his companion). The last phase
+ *  of each comes first, or is left out of his own where it is a step. Null where a plan has no phase that gives way. */
+export function theirPlansAPhaseLater(
+  input: TheInputAComputerRealmPlansFrom,
+  he: Character,
+): { readonly c: Character; readonly was: APhase[]; readonly later: APhase[] }[] | null {
+  const theLandEntered = (c: Character): (readonly [number, number])[] => {
+    const places = botOrderLocs(input, c, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON + 1);
+    return places.flatMap((at, i) => (i > 0 && at !== null && at !== places[i - 1] ? [[at, i] as const] : []));
+  };
+  const his = new Map(theLandEntered(he));
+  const isWithHim = (c: Character) =>
+    theLandEntered(c).some(([at, i]) => [i, i - 1].includes(his.get(at) ?? Number.NaN));
+  const theMarch = [he, ...theHeroesItOrders(input).filter((c) => c.id !== he.id && isWithHim(c))];
+  const thePlans = theMarch.flatMap((c) => {
+    const was = thePlanOfAHero(input, c);
+    const theLast = was.at(-1);
+    const itIsHisStep = c === he && isAMove(theLast);
+    if (!givesWayToHisRealmsOwnOrder(theLast) && !itIsHisStep) return [];
+    return [{ c, was, later: [itIsHisStep ? null : theLast, ...was.slice(0, -1)] }];
+  });
+  return thePlans.length === theMarch.length ? thePlans : null;
 }
 
 /** The realm's heroes with no companies and nothing to do this turn: not the king, nor a defender, nor one about to be

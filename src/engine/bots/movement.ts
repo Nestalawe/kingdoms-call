@@ -91,7 +91,9 @@ import {
 } from './specialists.ts';
 import {
   botAirStrike,
+  aConsecrationIsPaidFor,
   botConsecrateTarget,
+  canItPayForAConsecration,
   botInfiltrateOrders,
   botInfiltrateSchool,
   botItemPre,
@@ -1727,10 +1729,9 @@ export function runBotMovement(
       // A hero of a Divine realm with holy ground still to claim walks to the richest consecratable province (review
       // §2; any hero whose White counts enough since B-09d: the province beside the capital or beside holy ground),
       // one consecration a hero a turn, none another hero is set to consecrate, at its price from the ledger.
-      const theConsecrationsPrice = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
       if (
         maxHops >= 1 &&
-        L.budget >= theConsecrationsPrice &&
+        canItPayForAConsecration(L) &&
         !pre.some((planned) => planned.action === THE_ALIGNMENT_ORDERS.consecrate.key)
       ) {
         L.sig ??= {};
@@ -1739,7 +1740,7 @@ export function runBotMovement(
         if (ct && ct.d > 0) {
           const path = botPathDirs(input, pi, P, ct.X.id, maxHops - 1, false) ?? [];
           if (path.length === ct.d) {
-            botSpend(L, theConsecrationsPrice, 0);
+            aConsecrationIsPaidFor(L);
             theClaimed.push(ct.X.id);
             input.door.writeTheOrdersOf(
               c.id,

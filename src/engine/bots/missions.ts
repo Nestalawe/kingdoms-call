@@ -937,6 +937,17 @@ export function thePriceOfATradePactAsItsViewShows(
   return theAnswer.refused === null && !isItLandItCouldNotCover(input, P) ? theAnswer.thePrice : null;
 }
 
+const thePriceOfAConsecration = (): number => THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
+/** Whether the realm can pay for a consecration now, beyond what it keeps back or with it (B-50n). */
+export const canItPayForAConsecration = (L: ABotRealmsLedger): boolean =>
+  L.budget >= thePriceOfAConsecration() || (L.sig?.keptForTheHolyWar?.theConsecrations ?? 0) > 0;
+/** Pays for a consecration the realm can pay for: from its budget, else with the gold kept back for a conquest's. */
+export function aConsecrationIsPaidFor(L: ABotRealmsLedger): void {
+  const kept = L.sig?.keptForTheHolyWar;
+  if (L.budget >= thePriceOfAConsecration() || !kept || !L.sig) botSpend(L, thePriceOfAConsecration(), 0);
+  else L.sig.keptForTheHolyWar = { ...kept, theConsecrations: 0 };
+}
+
 /** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a hero standing in the
  *  province gives, with its price, or none: he wakes its ritual site, or takes it over when it is sacred to a realm not
  *  his ally, when his realm's view shows the turn's checks pass there (his realm's, the price in the purse given), and no
@@ -1159,10 +1170,9 @@ export function botSignaturePre(
     }
     // CONSECRATE the ground the hero stands on (B-09d: any hero whose White counts enough), at its price from the
     // ledger, unless another hero of the realm is set to consecrate it this turn
-    const thePrice = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
     const theClaimed = (sig.consecrated ??= []);
-    if (L.budget >= thePrice && !theClaimed.includes(P.id) && botConsecrateOK(input, c, P)) {
-      botSpend(L, thePrice, 0);
+    if (canItPayForAConsecration(L) && !theClaimed.includes(P.id) && botConsecrateOK(input, c, P)) {
+      aConsecrationIsPaidFor(L);
       theClaimed.push(P.id);
       return {
         action: THE_ALIGNMENT_ORDERS.consecrate.key,
@@ -2993,11 +3003,16 @@ export function botSlayerSkillPri(S: string, sk: Character['skills']) {
     return theSlayerSchool.theRankOfEachOtherBattleSchoolAmongTheSkillsASlayerIsTaught;
   return theSlayerSchool.theRankOfEveryOtherSkillAmongTheSkillsASlayerIsTaught;
 }
-export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Character) {
+/** Where a hero stands before each phase of his plan; with one place more asked for, where the last leaves him. */
+export function botOrderLocs(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  thePlaces: number = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+) {
   const o = input.door.theOrdersOf(c.id) ?? [];
   const out: (number | null)[] = [];
   let cur: AProvinceOnTheMap | null | undefined = botTheProvinceOnTheMap(input, c.location);
-  for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
+  for (let p = 0; p < thePlaces; p++) {
     out.push(cur ? cur.id : null);
     const x = o[p];
     if (x?.action === THE_HERO_ORDERS.move.key && cur) {

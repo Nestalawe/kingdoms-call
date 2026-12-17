@@ -7,11 +7,20 @@
 // Level 1 (unit): the march (runBotMovement) called on the middle of a bot world (tests/lib/a-computer-realm-of-a-creed-…).
 // Not lower: the phase each order takes, before or after an attack, shows only in the plans the march writes.
 import { describe, expect, test } from 'vitest';
+import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import {
+  theHolyWarOnceTheMarchIsPlanned,
+  thePricesOfTheHolyWarAreKeptBack,
+} from '../../src/engine/bots/the-holy-war-of-a-divine-realm-its-crusade-before-an-attack-its-conquests-consecrated-and-its-companies-raised-on-holy-ground.ts';
+import { botSignaturePre } from '../../src/engine/bots/missions.ts';
+import { botLedger } from '../../src/engine/bots/strategy.ts';
+import type { TheInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import {
   aRealmOf,
   inWords,
   theOrders,
   theStep,
+  type Orders,
 } from '../lib/a-computer-realm-of-a-creed-on-the-middle-of-a-bot-world-and-what-its-passes-order.ts';
 
 const CRUSADE = 'proclaim_crusade 1';
@@ -47,7 +56,7 @@ describe('a crusade is proclaimed for an attack', () => {
     const { s, king } = atWarWithTheRingBeyond(true);
     const plan = inWords(theOrders(s)(king));
     expect(plan).toContain(CRUSADE);
-    expect(Math.max(...theAttacksOf(s, plan))).toBeGreaterThan(plan.indexOf(CRUSADE));
+    expect(Math.min(...theAttacksOf(s, plan))).toBeGreaterThan(plan.indexOf(CRUSADE));
   });
   test('not when none of its hosts attacks that foe', () => {
     const { s, king } = atWarWithTheRingBeyond(false);
@@ -104,4 +113,73 @@ describe('a host raises its companies on holy ground', () => {
     };
     expect(holyGround(1, theThreat)).toBe('elsewhere');
   });
+});
+
+describe('once the march is planned', () => {
+  const PRACTICE = { action: 'practice', target: 'melee', extra: '' };
+  const theHolyWar = (input: TheInputAComputerRealmPlansFrom) => {
+    theHolyWarOnceTheMarchIsPlanned(input, botLedger(input));
+  };
+  /** The king's plan and Aldo's, the phase of each one's march into the foe's land given. */
+  const thePlans = (theKingsPhase: number, aldosPhase = theKingsPhase) => {
+    const { s, king } = atWarWithTheRingBeyond(true);
+    const { b, ring } = s;
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { consecratedProvIds: b.ring1.map((p) => p.id) });
+    const aldo = b.hero({ player: 0, at: ring(0), troops: 4 });
+    const theLand = b.must(
+      b.nbrs(ring(0)).find((p) => b.ring2.includes(p)),
+      'land beyond the realm',
+    );
+    const planned = (theMarchesPhase: number): Orders =>
+      Array.from({ length: 5 }, (_, p) =>
+        p === theMarchesPhase ? { action: 'move', target: String(theLand.id), extra: '', desc: 'Assault' } : PRACTICE,
+      );
+    const orders = theOrders(s, [theHolyWar], {
+      [king.id]: planned(theKingsPhase),
+      [aldo.id]: planned(aldosPhase),
+    });
+    return [king, aldo].map((c) => inWords(orders(c)).map((o) => (o.startsWith('move ') ? 'march' : o)));
+  };
+  test('hosts that attack together wait a phase together for the crusade', () => {
+    const [theKings = [], aldos = []] = thePlans(0);
+    expect(theKings[0]).toBe(CRUSADE);
+    expect([theKings.indexOf('march'), aldos.indexOf('march')]).toEqual([1, 1]);
+  });
+  test('a crusade is proclaimed for an attack in the last phase', () => {
+    expect(thePlans(4)[0]).toContain(CRUSADE);
+  });
+  test('land taken in the crusade just proclaimed is holy at once, so nobody pays to consecrate it', () => {
+    const [theKings = []] = thePlans(1);
+    expect(theKings.indexOf(CRUSADE)).toBe(0);
+    expect(theKings).not.toContain(CONSECRATE);
+    // nor land Aldo takes in the very phase of the crusade: the turn proclaims it before he marches
+    expect(thePlans(1, 0)[0]).not.toContain(CONSECRATE);
+  });
+});
+
+test('the gold kept for a conquest pays for the land a hero stands on, when the realm has no more', () => {
+  const s = aRealmOf('Divine');
+  const { b, ring } = s;
+  b.hero({ player: 0, at: b.X, king: true });
+  const hero = b.hero({ player: 0, at: ring(0), skills: { white: 3 } });
+  let theOrder: string | undefined;
+  theOrders(s, [
+    (input) => {
+      const L = botLedger(input);
+      L.budget = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
+      thePricesOfTheHolyWarAreKeptBack(input, L);
+      theOrder = botSignaturePre(
+        input,
+        b.must(
+          input.heroes().find((c) => c.id === hero.id),
+          'him',
+        ),
+        ring(0),
+        L,
+      )?.action;
+      theHolyWarOnceTheMarchIsPlanned(input, L);
+      expect(L.budget).toBe(0); // paid for once
+    },
+  ]);
+  expect(theOrder).toBe(CONSECRATE);
 });

@@ -23,6 +23,7 @@ import {
   isAMove,
   leadsNoCompanies,
   theHeroesItOrders,
+  theirPlansAPhaseLater,
   theLandItsHostsMarchInto,
   thePlanOfAHero,
   writeThePlanOfAHero,
@@ -78,44 +79,64 @@ export function theHolyWarOnceTheMarchIsPlanned(input: TheInputAComputerRealmPla
   const kept = sig.keptForTheHolyWar;
   if (kept) botSpend(L, -(kept.theCrusades + kept.theConsecrations), 0);
   sig.keptForTheHolyWar = undefined;
-  theKingProclaimsACrusadeBeforeAnAttack(input, L);
-  theLandTakenIsConsecrated(input, L);
+  theLandTakenIsConsecrated(input, L, theKingProclaimsACrusadeBeforeAnAttack(input, L));
 }
 
-function theKingProclaimsACrusadeBeforeAnAttack(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger): void {
+/** A crusade the king proclaims this turn: against whom, and in which phase. */
+interface ACrusadeProclaimed {
+  readonly against: number;
+  readonly p: number;
+}
+function theKingProclaimsACrusadeBeforeAnAttack(
+  input: TheInputAComputerRealmPlansFrom,
+  L: ABotRealmsLedger,
+): ACrusadeProclaimed | null {
   const king = theHeroesItOrders(input).find((c) => c.isKing);
-  if (!king || L.sig?.crusade) return;
+  if (!king || L.sig?.crusade) return null;
   /** The foes attacked in a phase after the one given. */
   const theFoesAttackedAfter = (p: number): Set<number> =>
     new Set(theLandItsHostsMarchInto(input).flatMap((m) => (m.from !== null && m.p > p ? [m.from] : [])));
-  const asWritten = thePlanOfAHero(input, king);
-  const giveIt = (p: number): boolean => {
+  const giveIt = (p: number): ACrusadeProclaimed | null => {
     const theCrusade = theCrusadeOrderABotsKingGives(input, king, L.budget, theFoesAttackedAfter(p));
-    if (theCrusade?.action !== THE_ALIGNMENT_ORDERS['proclaim-crusade'].key) return false;
+    if (theCrusade?.action !== THE_ALIGNMENT_ORDERS['proclaim-crusade'].key) return null;
     const plan = thePlanOfAHero(input, king);
     plan[p] = theCrusade;
     writeThePlanOfAHero(input, king, plan);
     botSpend(L, thePriceOfACrusadeTheBotsKingPays(input), 0);
     (L.sig ??= {}).crusade = true;
-    return true;
+    return { against: Number(theCrusade.target), p };
   };
+  const asWritten = thePlanOfAHero(input, king);
   const toSpare = asWritten.findIndex(givesWayToHisRealmsOwnOrder);
-  if (toSpare >= 0 && giveIt(toSpare)) return;
-  // no phase to spare before the attack: his plan waits a phase, its last step left out
-  const theLast = asWritten.at(-1);
-  if (!asWritten.some(isAMove) || !(givesWayToHisRealmsOwnOrder(theLast) || isAMove(theLast))) return;
-  writeThePlanOfAHero(input, king, [null, ...asWritten]);
-  if (!giveIt(0)) writeThePlanOfAHero(input, king, asWritten);
+  const given = toSpare >= 0 ? giveIt(toSpare) : null;
+  if (given || !asWritten.some(isAMove)) return given;
+  // no phase to spare before the attack: his plan waits a phase, and those who march with him wait too
+  const thePlans = theirPlansAPhaseLater(input, king) ?? [];
+  thePlans.forEach(({ c, later }) => {
+    writeThePlanOfAHero(input, c, later);
+  });
+  const givenFirst = thePlans.length ? giveIt(0) : null;
+  if (!givenFirst)
+    thePlans.forEach(({ c, was }) => {
+      writeThePlanOfAHero(input, c, was);
+    });
+  return givenFirst;
 }
 
-function theLandTakenIsConsecrated(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger): void {
+function theLandTakenIsConsecrated(
+  input: TheInputAComputerRealmPlansFrom,
+  L: ABotRealmsLedger,
+  theNew: ACrusadeProclaimed | null,
+): void {
   const thePrice = CONSECRATE.theNumbers.thePrice.value;
   const theClaimed = ((L.sig ??= {}).consecrated ??= []);
   const theCrusades = new Set((input.realm()?.crusades ?? []).map((x) => x.against));
   for (const land of theLandItsHostsMarchInto(input)) {
     if (L.budget < thePrice) return;
     // what a crusade takes from its foe is holy at once, and free (B-09d)
-    if (theClaimed.includes(land.at) || (land.from !== null && theCrusades.has(land.from))) continue;
+    const isItTakenInACrusade =
+      land.from !== null && (theCrusades.has(land.from) || (theNew?.against === land.from && theNew.p <= land.p));
+    if (theClaimed.includes(land.at) || isItTakenInACrusade) continue;
     const X = botTheProvinceOnTheMap(input, land.at);
     const theWhites = theHeroesItOrders(input).filter((c) => X && botConsecrateOK(input, c, X, 'as though it held it'));
     const given = theWhites.some((c) => {

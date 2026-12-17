@@ -7,7 +7,7 @@
 
 The king of a computer Divine realm proclaims a crusade only against a realm at war with his that a host of his realm
 attacks in a later phase of the same turn. Where his hosts attack several, an Evil or Undead realm comes first. His own
-march waits a phase for it when he has no phase to spare. The price is kept back before his hosts raise companies, and
+march waits a phase for it when he has no phase to spare, and so does every hero who marches with him. The price is kept back before his hosts raise companies, and
 spent as usual when no attack is planned. When he ends a crusade is as it was: when his realm can't pay for it again.
 
 Example: King Oswin's host will enter the Iron March's land in its second phase. He proclaims the crusade in the first.
