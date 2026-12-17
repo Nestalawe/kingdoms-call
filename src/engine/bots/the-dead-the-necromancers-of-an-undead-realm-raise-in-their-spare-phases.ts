@@ -66,21 +66,21 @@ function theDeadHeWalksTo(input: TheInputAComputerRealmPlansFrom, c: Character, 
 }
 
 /** The way of a mage of an Undead realm to the dead, a barrow first (B-50m), while the realm can pay a risen company's
- *  wage: null where none lies within his walk, or he stands there. The march writes his casts once it is planned
+ *  wage: no step when he stands there, null where none lies within his walk. The march writes his casts once it is planned
  *  (theNecromancersRaiseTheDead). */
 export function theWayOfAMageToTheDead(input: TheInputAComputerRealmPlansFrom, c: Character, L: ABotRealmsLedger) {
   if (!theNecromancers(input).some((x) => x.id === c.id)) return null;
   if (!L.sig?.keptForTheDead && !botCanAfford(L, 0, theWageOfTheRisen(1))) return null;
   const to = theDeadHeWalksTo(input, c, theGravesOnItsLand(input));
-  const way = to === null ? null : theWayOfAHeroAlone(input, c.location, to, 'To the dead');
-  return way?.length ? way : null;
+  return to === null ? null : theWayOfAHeroAlone(input, c.location, to, 'To the dead');
 }
 
 /** Keeps back, before any host raises a company, the wages of the dead its necromancers could raise with one cast each:
  *  one who stands at graves, or who leads no companies and has some within his walk. */
 export function theWagesOfTheDeadAreKeptBack(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger): void {
   const graves = theGravesOnItsLand(input);
-  let kept = 0;
+  const theGoldBefore = L.budget;
+  let theWages = 0;
   for (const c of graves.size ? theNecromancers(input) : []) {
     const at = (graves.get(c.location) ?? 0) > 0 ? c.location : null;
     const where = at ?? (leadsNoCompanies(c) && !c.isKing ? theDeadHeWalksTo(input, c, graves) : null);
@@ -89,18 +89,21 @@ export function theWagesOfTheDeadAreKeptBack(input: TheInputAComputerRealmPlansF
     if (!botCanAfford(L, 0, theWageOfTheRisen(rise))) continue;
     botSpend(L, 0, theWageOfTheRisen(rise));
     graves.set(where, (graves.get(where) ?? 0) - rise);
-    kept += theWageOfTheRisen(rise);
+    theWages += theWageOfTheRisen(rise);
   }
-  (L.sig ??= {}).keptForTheDead = kept;
+  (L.sig ??= {}).keptForTheDead = theWages ? { theWages, theGold: theGoldBefore - L.budget } : undefined;
 }
 
 /** Writes the necromancers' casts once the march is planned, and gives back the wages kept for dead nobody raises. */
 export function theNecromancersRaiseTheDead(input: TheInputAComputerRealmPlansFrom, L: ABotRealmsLedger): void {
   const theNecromancersNow = theNecromancers(input);
   if (!theNecromancersNow.length) return;
-  const kept = L.sig?.keptForTheDead ?? 0;
-  if (kept) botSpend(L, 0, -kept);
-  (L.sig ??= {}).keptForTheDead = 0;
+  const kept = L.sig?.keptForTheDead;
+  if (kept) {
+    L.budget += kept.theGold; // botSpend holds it to what the wages leave
+    botSpend(L, 0, -kept.theWages);
+  }
+  (L.sig ??= {}).keptForTheDead = undefined;
   const graves = theGravesOnItsLand(input);
   const theSpell = theNameOfTheSpell('skeletal-armies');
   /** Casts in the phases of the plan that give way, where he stands at graves; whether he casts at all. */

@@ -7,6 +7,12 @@
 // Level 1 (unit): the march and the economy (runBotMovement, runBotEconomy) called on the middle of a bot world
 // (tests/lib/a-computer-realm-of-a-creed-…). Not lower: which phase each order takes shows only in the plans two passes write.
 import { describe, expect, test } from 'vitest';
+import { botLedger } from '../../src/engine/bots/strategy.ts';
+import {
+  theNecromancersRaiseTheDead,
+  theWagesOfTheDeadAreKeptBack,
+  theWayOfAMageToTheDead,
+} from '../../src/engine/bots/the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import {
   aCompany,
   aRealmOf,
@@ -91,6 +97,50 @@ describe('the necromancers raise the dead', () => {
     expect(theWays.map((p) => `${theStep(s, from, p)} ${theStep(s, p, barrow)}`)).toContain(
       `${String(plan[0])} ${String(plan[1])}`,
     );
+  });
+  test('a mage who stands at a barrow stays there', () => {
+    const s = aRealmOf('Undead');
+    Object.assign(s.ring(0), aBarrow);
+    s.b.hero({ player: 0, at: s.b.X, king: true });
+    const mage = s.b.hero({ player: 0, at: s.ring(0), skills: { necromancy: 2 } });
+    let theWay: unknown = null;
+    theOrders(s, [
+      (input) => {
+        theWay = theWayOfAMageToTheDead(
+          input,
+          s.b.must(
+            input.heroes().find((c) => c.id === mage.id),
+            'him',
+          ),
+          botLedger(input),
+        );
+      },
+    ]);
+    expect(theWay).toEqual([]); // no step: not null, which sends him to a battlefield
+  });
+  test('the gold kept for their wages comes back whole when nobody casts', () => {
+    const s = aRealmOf('Undead');
+    Object.assign(s.b.X, aBarrow);
+    const king = s.b.hero({ player: 0, at: s.b.X, king: true, skills: { necromancy: 3 } });
+    const busy = Array.from({ length: 5 }, () => ({ action: 'search', target: '0' }));
+    const theGold: number[] = [];
+    theOrders(
+      s,
+      [
+        (input) => {
+          const L = botLedger(input);
+          L.theGoldTheWagesLeave = L.budget + 1; // the wages, not the chest, hold what it may spend
+          theGold.push(L.budget);
+          theWagesOfTheDeadAreKeptBack(input, L);
+          theGold.push(L.budget);
+          theNecromancersRaiseTheDead(input, L);
+          theGold.push(L.budget);
+        },
+      ],
+      { [king.id]: busy },
+    );
+    expect(theGold[1]).toBeLessThan(theGold[0] ?? 0);
+    expect(theGold[2]).toBe(theGold[0]);
   });
   test('none when the realm can pay no more wages', () => {
     const s = aRealmOf('Undead', 0);

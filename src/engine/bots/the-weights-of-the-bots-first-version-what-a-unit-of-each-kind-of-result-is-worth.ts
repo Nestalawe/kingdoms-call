@@ -460,7 +460,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
     theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j, R-413
   },
-  /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
+  /** What each alignment's own orders weigh (batch 5, B-50m to B-50r). */
   creedOrders: {
     theMostTaxOfLandAnUndeadRealmBlights: 5,
     theProvincesAwayANecromancerGoesToTheDead: 2,
@@ -473,6 +473,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theProvincesAwayALoneHeroGoesToWakeASite: 3,
     theProvincesAwayALoneHeroGoesToLayTerror: 4,
   },
+  /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,
     theMostStepsAHeroWalksToTakeUpALeaderlessHost: 5,

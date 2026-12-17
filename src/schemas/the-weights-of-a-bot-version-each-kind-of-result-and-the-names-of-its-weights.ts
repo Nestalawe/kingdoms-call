@@ -861,7 +861,6 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
 });
 
-/** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
 /** When a computer realm gives its alignment's own orders (B-50m to B-50r). */
 const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   /** An Undead realm blights land of this tax or less, never richer land. */
@@ -885,6 +884,8 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   /** The most provinces an Evil realm's hero alone walks to lay Terror on another realm's land. */
   theProvincesAwayALoneHeroGoesToLayTerror: z.number(),
 });
+
+/** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */
   theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: z.number(),

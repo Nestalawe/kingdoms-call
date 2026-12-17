@@ -246,8 +246,9 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     /** The ritual sites whose waking is paid for before its hosts raise companies, each with its order, until the hero
      *  who stands there gives it (B-50q). */
     theRitesPaidFor?: Map<number, { readonly order: PhaseOrder; readonly thePrice: number }>;
-    /** The wages kept back, before its hosts raise companies, for the dead its necromancers may raise (B-50m). */
-    keptForTheDead?: number;
+    /** The wages kept back, before its hosts raise companies, for the dead its necromancers may raise, and how much less
+     *  gold that left it to spend (B-50m). */
+    keptForTheDead?: { readonly theWages: number; readonly theGold: number } | undefined;
     /** The gold kept back, before its hosts raise companies, for a crusade and a conquest's consecration (B-50n). */
     keptForTheHolyWar?: { readonly theCrusades: number; readonly theConsecrations: number } | undefined;
     /** The provinces where a hero of the realm performs a rite this turn (B-09j): wakes or supplants a ritual site, or
