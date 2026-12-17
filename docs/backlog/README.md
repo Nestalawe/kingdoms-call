@@ -104,12 +104,6 @@ c; d to f; g, h and s; i to l; m to r. B-50s came from building B-50c, not from 
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| B-50m | U1: Undead realms blight only poor land, and raise the dead where they lie. After B-50l | Players: larger Undead hosts | Phase 1 | Medium | – | ⬜ | | Each alignment's own come last |
-| B-50n | D1: Divine realms consecrate fresh conquests, recruit on holy ground, and time the crusade | Players: the crusade bites | Phase 1 | Medium | – | ⬜ | | With B-50m |
-| B-50o | G1: Good realms spend their hoard on garrisons and a second column | Players: Good realms press harder | Phase 1 | Small | – | ⬜ | | With B-50m |
-| B-50p | W1: Druidic realms grow the Wild only where beasts will stand, later in the game | Players: the Wild where it matters | Phase 1 | Small | – | ⬜ | | With B-50m |
-| B-50q | P1: Pagan realms hold the Rite of Awakening first, and spend Favour to win a fight | Players: stronger Pagan openings | Phase 1 | Small | – | ⬜ | | With B-50m |
-| B-50r | E1: Evil realms' lone heroes lay Terror on rivals' land | Players: Evil is felt from afar | Phase 1 | Small | – | ⬜ | | With B-50m |
 
 ### 4. The bots' topic file
 
