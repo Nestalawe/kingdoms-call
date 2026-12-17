@@ -7,7 +7,8 @@
 
 A computer Evil realm's hero with nothing better to do spreads dread: one who is not the king and leads no companies,
 standing in a province his realm doesn't hold where his realm sees no Terror. Two of its heroes never pick the same
-province in a turn. The computer realms never give Night Attack. Example: a computer Grimholt's idle hero in
+province in a turn. How far its heroes go to do it, and where first:
+[R-426](R-426-every-lone-hero-of-an-evil-computer-realm-lays-terror-its-enemies-land-first.md). The computer realms never give Night Attack. Example: a computer Grimholt's idle hero in
 Esterhold's Brackmoor, free of Terror, spreads dread there.
 
 In the maintainer's words: "yes"

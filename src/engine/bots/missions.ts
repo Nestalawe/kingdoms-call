@@ -1235,13 +1235,16 @@ export function botSignaturePre(
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
     // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province
-    // his realm doesn't hold, where its view shows no Terror, spreads dread there; two heroes never the same province
+    // neither his realm nor its ally holds (R-426), where its view shows no Terror, spreads dread there; two heroes never
+    // the same province
     const theDreaded = (sig.dreaded ??= []);
     const theTerrorThere = input.view().provinces[P.id]?.terror?._terrorStacks ?? 0;
+    const theHolder = botBelievedOwner(input, P);
     if (
       c.isKing ||
       (asItsGuardReadsIt(c.armies) ?? []).length > 0 ||
       input.view().sight.owned.has(P.id) || // his realm's own ground, as its view shows it
+      (theHolder != null && botRelationRaw(input, pi, theHolder) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
       theTerrorThere > 0 ||
       theDreaded.includes(P.id)
     )

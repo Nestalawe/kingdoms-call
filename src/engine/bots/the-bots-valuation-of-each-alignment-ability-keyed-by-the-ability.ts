@@ -227,7 +227,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-rite-of-awakening': {
     how: 'chosen by a pass of the plan',
     thePass:
-      "itsSitesAreWokenFirst (movement.ts asks it before any host raises a company): each held, unwoken ritual site, by the hero there or the nearest one alone (R-423); theAwakeningABotsHeroGives (missions.ts, through botSignaturePre) gives it",
+      'itsSitesAreWokenFirst (movement.ts asks it before any host raises a company): each held, unwoken ritual site, by the hero there or the nearest one alone (R-423); theAwakeningABotsHeroGives (missions.ts, through botSignaturePre) gives it',
   },
   // B-09j item 3: a computer Pagan hero takes over a held site sacred to a realm not its ally when the treasury pays it
   'the-rite-of-supplanting': {
@@ -364,7 +364,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'spread-dread': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero who is not the king and leads no companies, in a province his realm doesn't hold where its view shows no Terror, spreads dread there (R-312)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero who is not the king and leads no companies, in a province neither his realm nor its ally holds where its view shows no Terror, spreads dread there (R-312); theRoundOfTerrorOfAHeroAlone (the lone heroes' pass asks it): every such hero with no other job walks to the land of a realm at war first, then of any not an ally (R-426)`,
   },
   // never given by the bots (R-312): the choice of a night's strike is harder, for later
   'night-attack': NOT_VALUED_YET,

@@ -30,7 +30,7 @@ export const givesWayToHisRealmsOwnOrder = (o: APhase): boolean =>
 export const isAMove = (o: APhase): boolean => o?.action === THE_HERO_ORDERS.move.key;
 
 /** A step of a hero alone to land that raises companies, with nothing to do there but wait (the march's last resort). */
-const isAWalkToMuster = (o: APhase): boolean => isAMove(o) && /^March to muster at /.test(o?.desc || '');
+export const isAWalkToMuster = (o: APhase): boolean => isAMove(o) && (o?.desc ?? '').startsWith('March to muster at ');
 /** The rest of a hero's plan once he stays where he stands: no step of it left. */
 export const withNoStep = (plan: readonly APhase[]): APhase[] => plan.map((o) => (isAMove(o) ? null : o));
 
