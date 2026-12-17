@@ -177,15 +177,15 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     `an-orcish-evil-realm-…` and `an-orcish-neutral-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;
   - `a-pagan-realm-supplants-…` (R-371): a Supplanting; no die;
   - `a-pagan-hero-steps-along-the-ley-…` (R-380): a step along the ley; no die;
-  - `a-good-realm-refuses-an-evil-realms-alliance` (R-275): a Good and an Evil realm allied; it
-    ends in peace, and their two Treats are refused; no die;
-  - `a-good-general-on-defend-rides-out-…` (R-277): he rides to his ally's land and fights harder there; no die;
+  - `a-good-realm-refuses-an-evil-realms-alliance` (R-275): their alliance
+    ends in peace, their Treats refused; no die;
+  - `a-good-general-on-defend-rides-out-…` (R-277): to his ally's land; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (B-09d): a crusading Divine realm holds
     holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
     abilities its header names;
   - `an-evil-king-strikes-a-neighbour-by-night` (B-09f): Night Attack, which bots never give; no die;
-  - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (B-09h): the standing dead, which bots
-    never leave in a barrow; 2 skeletal companies garrison a barrow their Undead realm holds; no die;
+  - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (B-09h): 2 skeletal
+    companies garrison a barrow, which bots never do; no die;
   - `an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds` (R-342): an Undead king at
     0 HP, his realm holding a barrow, accepts a duel and falls; he rises there; no die decides it;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
