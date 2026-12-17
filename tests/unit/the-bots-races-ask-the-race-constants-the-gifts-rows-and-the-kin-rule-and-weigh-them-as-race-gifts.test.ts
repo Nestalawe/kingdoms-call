@@ -2,7 +2,7 @@
 // the rules pulled out: the races' family), each with the bot's own figures as they were: botTuning's race overlay
 // (the Bulwark's: both attack margins +0.1; the War-spoils': both −0.05 and the wage cap +0.05, never above the whole),
 // by the gift the realm's race holds, from the first version's raceGift weights: a gift set aside gives no overlay
-// (R-431: the Bulwark is, so a Dwarven realm's margins are any realm's); a company's strength after its kin,
+// (R-431: the Bulwark and the War-spoils are, so a Dwarven and an Orcish realm's weights are any realm's); a company's strength after its kin,
 // the ground and its race gifts as the bots weigh it, against armStr's over every race, ground, side and a few
 // companies, and botBattleForce's figure for a Dwarven king's Guard (they replace a case that pinned the bots' unrounded
 // product); a recruit's province of no race read as content's race
@@ -39,7 +39,7 @@ const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish', '', undefined, 'Primal', '
 const four = (n: number) => String(Math.round(n * 10000) / 10000);
 
 describe("botTuning: a race's overlay, by the gift its row gives", () => {
-  test("an Orcish realm's margins fall by 0.05 and its wages may take the whole income; no other race's move (the Bulwark is set aside, R-431: a Dwarven realm's are any realm's)", () => {
+  test("no race's weights move: the Bulwark and the War-spoils are set aside (R-431), so a Dwarven and an Orcish realm's margins and wage room are any realm's", () => {
     const theWeights = RACES.map((race) => {
       // `as`: a realm made of the few fields botTuning reads, as it reads them (a Neutral realm: no creed's overlay)
       const G = { botDifficulty: 'hard', players: [{ alignment: 'Neutral', race }] } as unknown as GameState;
@@ -47,7 +47,7 @@ describe("botTuning: a race's overlay, by the gift its row gives", () => {
       return `${race ?? 'none'}: ${[T.kingAttackMargin, T.heroAttackMargin, T.upkeepCapFrac].map(four).join(' ')}`;
     });
     expect(theWeights.join('; ')).toBe(
-      'Human: 1.242 1.104 0.97; Elven: 1.242 1.104 0.97; Dwarven: 1.242 1.104 0.97; Orcish: 1.192 1.054 1; : 1.242 1.104 0.97; ' +
+      'Human: 1.242 1.104 0.97; Elven: 1.242 1.104 0.97; Dwarven: 1.242 1.104 0.97; Orcish: 1.242 1.104 0.97; : 1.242 1.104 0.97; ' +
         'none: 1.242 1.104 0.97; Primal: 1.242 1.104 0.97; Primal:Wolf: 1.242 1.104 0.97; Monster: 1.242 1.104 0.97; ' +
         'human: 1.242 1.104 0.97',
     );

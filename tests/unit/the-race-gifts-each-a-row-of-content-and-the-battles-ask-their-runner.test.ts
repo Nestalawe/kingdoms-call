@@ -2,13 +2,13 @@
 // numbers.ts) and the battles ask the race gifts' runners (src/engine/rules/the-registry-of-the-race-gifts.ts):
 // - the runners give, for every pair of a realm's race and a company's or a province's race (the four peoples, the
 //   wild's, none), every ground and every side, what the engine's own tests gave before B-06ae: Raiders' Muster's flag
-//   for an Orcish realm's win in an Orcish province, the War-spoils for an Orcish company of an Orcish realm;
+//   for an Orcish realm's win in an Orcish province;
+// - the War-spoils are set aside (R-431): their effect still names an Orcish company, but the runners answer no for
+//   every realm, and markOrcAttackWin stamps no company and tells no plunder;
 // - Woodland Mastery and the Bulwark are set aside (R-431): their effects still give ×1.5 (an Elven company in forest
 //   or jungle, a Dwarven company defending), but the runner gives no step for any realm, and armStr's figure for a
 //   company of either is its figure with no gift (an Elven realm's Stag Riders in the woods 15, a Dwarven realm's
 //   Ironhoof Rams defending the plain 14), with no reason of a gift on the ladder;
-// - markOrcAttackWin stamps an Orcish realm's Orcish companies (not a phantom, not another race's), tells the field's
-//   plunder by their count, and stamps nothing for a realm of another race.
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played; none draws a die. Each
 // figure is the one the file gave before B-06ae (the battle's own tests, inline). The races are written out here, as
 // the old code wrote them: the test holds the rows to them.
@@ -22,7 +22,10 @@ import {
   doesTheWinnersRaceFlagTheProvinceItWonABattleIn,
   theStepsTheGiftsOfItsRealmsRaceMakeOnACompany,
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
-import { A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM } from '../../src/engine/rules/race-gifts/the-race-gifts-in-a-battle.ts';
+import {
+  A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING,
+  A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-in-a-battle.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 import type { Army, GameState } from '../../src/schemas/saved-game-state.ts';
@@ -73,16 +76,22 @@ describe("the runners give what the engine's own tests gave", () => {
         ).toBe(province === 'Orcish' && winner === 'Orcish');
   });
 
-  test('the War-spoils: an Orcish company of an Orcish realm', () => {
+  test("the War-spoils' effect: an Orcish company", () => {
+    for (const company of RACES)
+      expect(
+        A_RACES_GIFT_GIVES_A_COMPANY_THE_SPOILS_OF_A_BATTLE_WON_ATTACKING['war-spoils']({ theCompanysRace: company }),
+        `a ${String(company)} company`,
+      ).toBe(company === 'Orcish');
+  });
+
+  test('the War-spoils are set aside (R-431): no realm takes them, and no company of any realm', () => {
     for (const realm of RACES) {
-      expect(doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking(realm), `a ${String(realm)} realm`).toBe(
-        realm === 'Orcish',
-      );
+      expect(doesARealmsRaceTakeTheSpoilsOfABattleWonAttacking(realm), `a ${String(realm)} realm`).toBe(false);
       for (const company of RACES)
         expect(
           doesACompanyTakeItsRealmsSpoilsOfABattleWonAttacking(realm, { theCompanysRace: company }),
           `a ${String(company)} company of a ${String(realm)} realm`,
-        ).toBe(realm === 'Orcish' && company === 'Orcish');
+        ).toBe(false);
     }
   });
 });
@@ -125,7 +134,7 @@ describe("armStr's figure for a company of a gift set aside (R-431): its figure 
   );
 });
 
-describe("markOrcAttackWin: the War-spoils' stamp", () => {
+describe("markOrcAttackWin: the War-spoils' stamp, set aside (R-431)", () => {
   const company = (name: string, race: string, extra: Partial<Army> = {}): Army => ({
     type: 'Orc Berserkers',
     quality: 'Average',
@@ -134,7 +143,7 @@ describe("markOrcAttackWin: the War-spoils' stamp", () => {
     ...extra,
   });
 
-  test("an Orcish realm's Orcish companies are stamped with the turn, and the field's plunder is told by their count", () => {
+  test("an Orcish realm's Orcish companies are not stamped, and no plunder is told", () => {
     const companies = [
       company('Gutrend', 'Orcish'),
       company('Lowfield Levy', 'Human'),
@@ -149,11 +158,9 @@ describe("markOrcAttackWin: the War-spoils' stamp", () => {
         { players, turn: 7 } as unknown as Pick<GameState, 'players' | 'turn'>,
         battle,
       ),
-    ).toBe(2);
-    expect(companies.map((c) => c._orcAtkWinTurn)).toEqual([7, undefined, undefined, 7]);
-    expect(battle.narrative).toEqual([
-      { kind: 'Orcish units plunder the field of a battle won attacking', heroName: 'Warlord Grosh', units: 2 },
-    ]);
+    ).toBe(0);
+    expect(companies.map((c) => c._orcAtkWinTurn)).toEqual([undefined, undefined, undefined, undefined]);
+    expect(battle.narrative).toEqual([]);
   });
 
   test("a realm of another race's Orcish companies are not stamped", () => {

@@ -881,10 +881,11 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: "Orcish war-spoils: an Orcish realm's Orcish companies that won attacking this turn pay half, the halves carried so the host pays half in all, 1 at the least",
+    name: "the Orcish war-spoils are set aside (R-431): an Orcish realm's Orcish companies that won attacking this turn pay their whole wage",
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
       realm(b, 0)['race'] = 'Orcish';
+      realm(b, 0)['gold'] = 30;
       const won = { _orcAtkWinTurn: b.G.turn };
       king(b, [
         unit('W1', 'Warg Riders', 'Average', 'Orcish', won),
@@ -903,8 +904,8 @@ export const WAGE_CASES: EarlyWinterCase[] = [
       return {
         got: { accounts: accounts(o), spoils: (realmOf(o)['_lastWages'] as { orcSpoilsG?: number }).orcSpoilsG },
         want: {
-          accounts: [has(n, 20), owes(n, 15, 15, 0, ['−8g Orcish war-spoils']), pays(n, 15, 5)],
-          spoils: 8,
+          accounts: [has(n, 30), owes(n, 23, 23, 0), pays(n, 23, 7)],
+          spoils: 0,
         },
       };
     },

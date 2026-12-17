@@ -405,7 +405,7 @@ const lastWages = (b: Board) => realm(b)['_lastWages'] as { armyWages: number; o
 
 describe('Early Winter: properties', () => {
   test(
-    'Orcish war-spoils: a host pays half its 2g-and-up wages (rounded down) and 1 for each 1g company',
+    'the Orcish war-spoils are set aside (R-431): a host that won attacking pays every wage whole, and no spoils are counted',
     A_LIMIT_FOR_THE_PROPERTIES,
     () => {
       fc.assert(
@@ -421,9 +421,7 @@ describe('Early Winter: properties', () => {
           );
           settle(b);
           const full = wages.reduce((s, [, w]) => s + w, 0);
-          const ones = wages.filter(([, w]) => w === 1).length;
-          const half = Math.floor((full - ones) / 2) + ones;
-          expect([lastWages(b).armyWages, lastWages(b).orcSpoilsG]).toEqual([half, full - half]);
+          expect([lastWages(b).armyWages, lastWages(b).orcSpoilsG]).toEqual([full, 0]);
         }),
         { seed: SEED, numRuns: RUNS },
       );
