@@ -93,7 +93,14 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     // the spells' rows, read by any battle spell's name
     const spellDefs: Readonly<Partial<Record<string, { readonly school: string }>>> = SPELL_DEFS_P;
     // First: honour an explicit school ('CS:') or spell ('CA:') choice from the plan
-    const defPick = pickBattleSpell(turnContext, defTactics, defHero, atkCmdrSlain ? null : c, armies);
+    const defPick = pickBattleSpell(
+      turnContext,
+      defTactics,
+      defHero,
+      atkCmdrSlain ? null : c,
+      armies,
+      prov.terrain === 'sea',
+    );
     if (defPick) defSpellName = defPick.spellName;
     // Otherwise: auto-pick a battle spell the guard has the school skill for — preferring one
     // that actually has a valid target/effect on this field, so the cast is not wasted.
@@ -103,7 +110,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
         if (
           sdef &&
           effStat(turnContext, defHero, sdef.school) > 0 &&
-          battleSpellUseful(turnContext, sname, atkCmdrSlain ? null : c, armies)
+          battleSpellUseful(turnContext, sname, atkCmdrSlain ? null : c, armies, prov.terrain === 'sea')
         ) {
           defSpellName = sname;
           break;
@@ -257,10 +264,14 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
               const pick = done.theUndead[Math.floor(kcRng() * done.theUndead.length)];
               const [unit] = armies.splice(Number(pick), 1);
               if (!unit) throw new TypeError("an undead unit drawn among the attacker's is not there");
+              // it fights in the defenders' line, which the battle's end makes the guard's host again (KD-002); the
+              // guard and the world's own (a battle's copy of him apart) gain it once each, where their host is another
+              // list
+              defenders.push(unit);
               defHero.armies = asItsGuardReadsIt(defHero.armies) ?? [];
-              defHero.armies.push(unit);
+              if (defHero.armies !== defenders) defHero.armies.push(unit);
               const rc = G.characters[defHero.id];
-              if (rc && rc !== defHero) {
+              if (rc && rc.armies !== defHero.armies && rc.armies !== defenders) {
                 rc.armies = asItsGuardReadsIt(rc.armies) ?? [];
                 rc.armies.push(unit);
               }

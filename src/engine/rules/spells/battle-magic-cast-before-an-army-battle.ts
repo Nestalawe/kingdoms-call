@@ -237,9 +237,10 @@ export const A_BATTLE_SPELL_HAS_SOMETHING_TO_STRIKE = {
   // Fireball and Lightning Bolt need only an enemy unit on the field.
   fireball: theFieldHoldsAnEnemyUnit,
   'lightning-bolt': theFieldHoldsAnEnemyUnit,
-  // Telekinetic Storm needs an enemy commander with Tactical, not halved already this battle.
-  'telekinetic-storm': ({ theEnemyCommander }) =>
-    theEnemyCommander !== null && !theEnemyCommander.hisTacticalIsHalved && theEnemyCommander.tactical > 0,
+  // Telekinetic Storm needs an enemy commander with Tactical, not halved already this battle, and land: at sea it cuts
+  // nothing (R-126, KD-010).
+  'telekinetic-storm': ({ theEnemyCommander, atSea }) =>
+    !atSea && theEnemyCommander !== null && !theEnemyCommander.hisTacticalIsHalved && theEnemyCommander.tactical > 0,
   // Psychic Blast needs an enemy commander with Druid, not negated already this battle.
   'psychic-blast': ({ theEnemyCommander }) =>
     theEnemyCommander !== null && !theEnemyCommander.hisDruidIsNegated && theEnemyCommander.druid > 0,

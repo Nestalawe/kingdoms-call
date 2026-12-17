@@ -81,7 +81,7 @@ describe('in battle, both spells count the same companies as undead', () => {
 
 test('the choice of a battle spell finds the same undead for both: each company alone', () => {
   for (const [place, company] of THE_FIELD.entries()) {
-    const field = { theEnemyCommander: null, theEnemysUnits: [company] };
+    const field = { theEnemyCommander: null, theEnemysUnits: [company], atSea: false };
     const counted = THE_UNDEAD.includes(place);
     expect(
       [
