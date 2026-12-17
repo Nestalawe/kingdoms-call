@@ -460,6 +460,19 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
     theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j, R-413
   },
+  /** What each alignment's own orders weigh (batch 5, B-50m to B-50r). */
+  creedOrders: {
+    theMostTaxOfLandAnUndeadRealmBlights: 5,
+    theProvincesAwayANecromancerGoesToTheDead: 2,
+    theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
+    theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: 2,
+    theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: 20,
+    theTurnFromWhichADruidicRealmGrowsTheWild: 6,
+    theCompaniesOfAHostWorthGrowingTheWildFor: 3,
+    theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: 2,
+    theProvincesAwayALoneHeroGoesToWakeASite: 3,
+    theProvincesAwayALoneHeroGoesToLayTerror: 4,
+  },
   /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,

@@ -10,8 +10,8 @@ the garrison of his province if his realm holds it, and his realm's other heroes
 turn raises, R-327) and his treasury can pay for every one of them and still meet the
 next wages.
 
-The builder's simple rule, for a maintainer to confirm: the king binds only when he can pay for all of them; with gold
-for only some, he waits.
+The king binds only when he can pay for all of them; with gold for only some, he waits (the builder's simple rule,
+confirmed by a maintainer on 17 December 2026 with B-50m's plan).
 
 Example: a computer Grimholt's King Morth, at home with three Average skeletal companies and 20g to spare, binds them
 for 6g.

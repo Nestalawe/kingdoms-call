@@ -861,6 +861,30 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
   theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: z.number(),
 });
 
+/** When a computer realm gives its alignment's own orders (B-50m to B-50r). */
+const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
+  /** An Undead realm blights land of this tax or less, never richer land. */
+  theMostTaxOfLandAnUndeadRealmBlights: z.number(),
+  /** The most provinces a necromancer of an Undead realm with nothing to do walks to raise the dead. */
+  theProvincesAwayANecromancerGoesToTheDead: z.number(),
+  /** The most provinces a Divine realm's host with no fight ahead marches to raise its companies on holy ground. */
+  theProvincesAwayAHostGoesToRecruitOnHolyGround: z.number(),
+  /** The most provinces a Good realm's hero with nothing to do walks to garrison empty land. */
+  theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: z.number(),
+  /** The gold in the chest from which a Good realm garrisons the wild's land. */
+  theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: z.number(),
+  /** A Druidic realm grows the wild from this turn on. */
+  theTurnFromWhichADruidicRealmGrowsTheWild: z.number(),
+  /** A Druidic realm grows the wild only where a host of this many companies or more stands. */
+  theCompaniesOfAHostWorthGrowingTheWildFor: z.number(),
+  /** A Druidic realm grows the wild only with land of a realm at war with it within this many provinces. */
+  theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: z.number(),
+  /** The most provinces a Pagan realm's hero alone walks to wake a ritual site the realm holds. */
+  theProvincesAwayALoneHeroGoesToWakeASite: z.number(),
+  /** The most provinces an Evil realm's hero alone walks to lay Terror on another realm's land. */
+  theProvincesAwayALoneHeroGoesToLayTerror: z.number(),
+});
+
 /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */
@@ -1466,6 +1490,7 @@ export const TheWeightsOfABotVersionSchema = z.object({
   missionsLairPlan: TheWeightsOfALairPlanAndTheHuntingGateSchema,
   missionsStrikes: TheWeightsOfASeaStrikeAndAnAirStrikeSchema,
   missionsDuels: TheWeightsOfAMasteryChallengeAndADuelStanceSchema,
+  creedOrders: TheWeightsOfEachAlignmentsOwnOrdersSchema,
   missionsOrphanedHost: TheWeightsOfALeaderlessHostAHeroTakesUpSchema,
   missionsSlayerSchool: TheWeightsOfASlayersLessonsSchema,
   strategyGeneralship: TheWeightsOfStrategyGeneralshipSchema,

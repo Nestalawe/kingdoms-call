@@ -778,6 +778,29 @@ export function botGarrisonOrder(
     desc: `Garrison ${String(botTheNameOfAProvinceAsItsViewGivesIt(input, prov.id))} (${String(q)})`,
   };
 }
+/** The cheapest company a land province of the realm raises, put in its garrison and paid for (B-50o): for the wild's land,
+ *  which raises no garrison of its own. Null when it raises none or the realm can't pay. */
+export function theCheapestCompanyRaisedInto(
+  input: TheInputAComputerRealmPlansFrom,
+  prov: AProvinceTheBotsNameByItsId,
+  L: ABotRealmsLedger,
+) {
+  if (!whetherALivingCompanyIsRaisedThereAsItsViewShows(input, prov.id)) return null;
+  const theCompanies = (asItsGuardReadsIt(theProvinceAsTheRealmSeesItNow(input, input.seat, prov).armyTypes) ?? [])
+    .filter((type) => type && !BOT_NAVAL_TYPES.has(type))
+    .map((type) => ({ type, ...botRecruitPriceAndWage(input, null, type) }))
+    .sort((a, b) => a.thePrice - b.thePrice);
+  const [theCheapest] = theCompanies;
+  if (!theCheapest || !botCanAfford(L, theCheapest.thePrice, theCheapest.theWage)) return null;
+  botSpend(L, theCheapest.thePrice, theCheapest.theWage);
+  (L.recruitedByProv[prov.id] ??= {})[theCheapest.type] = 1;
+  return {
+    action: 'recruit',
+    target: `${theCheapest.type}|1,to:garrison`,
+    extra: '',
+    desc: `Garrison ${String(botTheNameOfAProvinceAsItsViewGivesIt(input, prov.id))} (1)`,
+  };
+}
 // FIELD RECRUITMENT — one Recruit order packing the strongest affordable, sustainable field units
 // this province offers (more of a type where the tax allows). Navy first when there is a naval reason
 // here.

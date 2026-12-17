@@ -1,5 +1,6 @@
 import { theFavourOfTheOldGods } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { theBlightedProvincesARealmHolds } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
+import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theLevelTheBotsReadAHerosFameAs } from '../rules-on-plain-values/skills-in-order-and-a-heros-fame-in-words.ts';
 import { theMiddleOfTheGarrisonBand } from '../rules-on-plain-values/the-garrison-band-a-neutral-provinces-tax-deals-its-defenders-in.ts';
@@ -242,6 +243,14 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
+    /** The ritual sites whose waking is paid for before its hosts raise companies, each with its order, until the hero
+     *  who stands there gives it (B-50q). */
+    theRitesPaidFor?: Map<number, { readonly order: PhaseOrder; readonly thePrice: number }>;
+    /** The wages kept back, before its hosts raise companies, for the dead its necromancers may raise, and how much less
+     *  gold that left it to spend (B-50m). */
+    keptForTheDead?: { readonly theWages: number; readonly theGold: number } | undefined;
+    /** The gold kept back, before its hosts raise companies, for a crusade and a conquest's consecration (B-50n). */
+    keptForTheHolyWar?: { readonly theCrusades: number; readonly theConsecrations: number } | undefined;
     /** The provinces where a hero of the realm performs a rite this turn (B-09j): wakes or supplants a ritual site, or
      *  steps along the ley; one rite a province a turn, so a second hero looks elsewhere. */
     woken?: number[];

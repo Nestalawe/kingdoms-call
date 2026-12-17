@@ -1,7 +1,8 @@
 // A JOB FOR A HERO ALONE (B-50h, the maintainer's answers of 17 December 2026). A computer realm's heroes who lead no
 // companies already buy or claim land, hunt an enemy's lone hero and clear a lair sure to be won, each where the march
 // (bots/movement.ts) finds the work. This pass, the last before the order check, gives work to those with phases still to
-// spare, in this order: cast for a host beside him that is about to fight; leave a rival's land he has no order in;
+// spare, in this order: cast for a host beside him that is about to fight; an Evil realm's, lay Terror on its enemies'
+// land (B-50r); leave a rival's land he has no order in;
 // walk to practise beside a better hero of his realm, when he can arrive with a phase left; then practise, explore or
 // research where he stands. It writes over an order only where it is padding or practice. It leaves alone the king, a
 // hero posted to defend (he keeps his watch), one who is handed companies this turn, and a spy or a thief at his wait; and
@@ -18,33 +19,30 @@ import type { Character } from '../../schemas/saved-game-state.ts';
 import { botRelationRaw, botTheProvinceOnTheMap, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { BOT_SPECIALIST_ROLES, botMoveOrder, botNearbyThreat, botPathDirs, botPathLen, botRoles } from './strategy.ts';
 import { botNearestOf } from './missions.ts';
-import { botIsTeach } from './strategy.ts';
 import { botCastPlan, botFillOrders, botPlannedAttackTarget, botPracticeFallback } from './spellcraft.ts';
+import { theRoundOfTerrorOfAHeroAlone } from './the-terror-an-evil-realms-lone-heroes-go-to-lay-on-its-enemies-land-first.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import {
+  isADefend,
+  isAMove,
+  isAWait,
+  isToSpare,
+  leadsNoCompanies,
+  type APhase,
+} from './the-plans-a-realms-heroes-have-written-read-phase-by-phase.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
-type APhase = PhaseOrder | null | undefined;
-
 const theLevelIn = (c: Character, skill: string): number => {
   const skills: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
   return Number(skills[skill]) || 0;
 };
-const leadsNoCompanies = (c: Character) => (asItsGuardReadsIt(c.armies) ?? []).length === 0;
-const isADefend = (o: APhase) => !o || o.action === THE_HERO_ORDERS.defend.key;
-/** A wait that is itself the job: a watch, or lying in wait. */
-const isAWait = (o: APhase) => o?.action === THE_HERO_ORDERS.defend.key && /^(Watch|Lie )/.test(o.desc || '');
-const isAPractice = (o: APhase) => o?.action === THE_HERO_ORDERS.practice.key;
-/** A phase that gives way to a job: none, a plain Defend, or a practice that teaches nobody. */
-const isToSpare = (o: APhase) => (isADefend(o) && !isAWait(o)) || (isAPractice(o) && !botIsTeach(o));
-const isAMove = (o: APhase) => o?.action === THE_HERO_ORDERS.move.key;
-
 /** CAST FOR A HOST ABOUT TO FIGHT: the host of his realm beside him that attacks this turn, with nobody casting for it
  *  yet; his casts go in the phases to spare no later than the one it sets out in, as a general's companion's do. */
 function heCastsForAHostAboutToFight(input: TheInputAComputerRealmPlansFrom, c: Character, plan: APhase[]): void {
@@ -178,7 +176,9 @@ export function theHeroesAloneAreGivenAJob(theInputs: TheInputsOfTheComputerReal
       const orders = input.door.theOrdersOf(c.id) ?? [];
       let plan: APhase[] = Array.from({ length: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON }, (_, p) => orders[p]);
       heCastsForAHostAboutToFight(input, c, plan);
-      if (plan.every(isToSpare)) {
+      const theRound = theRoundOfTerrorOfAHeroAlone(input, c, plan); // an Evil realm's (B-50r, R-426)
+      if (theRound.length) plan = botFillOrders(input, c, theRound, []);
+      else if (plan.every(isToSpare)) {
         const out = theWayOutOfARivalsLand(input, c);
         // a specialist trains on his own ladder, and an admiral or a flying general at his mustering ground
         const itsOwnSchool =

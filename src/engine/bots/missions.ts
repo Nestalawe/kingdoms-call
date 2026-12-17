@@ -22,6 +22,7 @@ import {
   KC_MAGIC_SCHOOLS,
   KC_SKILLS,
   KC_THE_POOR_SEAS_BEASTS_DEALT_TURN_ABOUT_WITH_THEIR_RACE_TAGS,
+  THE_RACE_OF_THE_WILD,
 } from '../../content/kingdoms-call-data.ts';
 import { isTheRaceOneOfTheWildsSubRaces } from '../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import {
@@ -40,7 +41,7 @@ import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-val
 import { doesAnAlignmentMakeAVictorsChoice } from '../rules-on-plain-values/the-victors-choice-a-hero-takes-and-the-creed-whose-heroes-make-one.ts';
 import { SKILL_LABELS } from '../army-tables.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
-import { wildHuntPrice } from '../items/tiers-and-hoards.ts';
+import { WILD_HUNT_UNITS, wildHuntPrice } from '../items/tiers-and-hoards.ts';
 import { whyAHeroMayNotConsecrateAProvince } from '../rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-offerings-companies-and-a-consecrations-checks.ts';
 import { thePriceOfACrusadeForARealm } from '../realms/the-price-of-a-crusade-for-a-realm.ts';
 import {
@@ -98,6 +99,7 @@ import {
   botEnemyIntel,
   botFleetOnly,
   botGarrisonTarget,
+  botGarrisonType,
   botHeroCap,
   botHireBias,
   botIsLeader,
@@ -503,6 +505,7 @@ export function botConsecrateOK(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   X: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  asThoughItHeldIt: 'as though it held it' | null = null, // land a host of its takes this turn (B-50n)
 ) {
   const pl = input.realm();
   // a realm of Consecrate's creed (its row, P1-19bb7); any hero of it (B-09d)
@@ -518,7 +521,7 @@ export function botConsecrateOK(
   return (
     whyAHeroMayNotConsecrateAProvince({
       theProvinceId: X.id,
-      itIsHisRealms: whetherTheProvinceIsItsOwnAsItsViewShows(input, X), // his realm's ground from its view (B-17br)
+      itIsHisRealms: asThoughItHeldIt !== null || whetherTheProvinceIsItsOwnAsItsViewShows(input, X), // his realm's ground from its view (B-17br)
       theCapital: () => {
         // its founding capital as its view gives it, as the turn reads it (B-17cj), while its view shows it its own
         const theHomeId = input.view().homeProvinceId;
@@ -531,11 +534,19 @@ export function botConsecrateOK(
       theConsecrated: () => consecratedIds(pl),
       theProvincesBesideIt: () => theProvincesBeside(X),
       // his White as the turn counts it: his items, his realm's heroes' auras and its alignment skill (R-280)
-      hisWhiteAsItCounts: () => Number(effSkillOf(c, 'white', [...input.heroes()], pl?.alignment)) || 0,
+      hisWhiteAsItCounts: () => hisWhiteAsTheTurnCountsIt(input, c),
       theTreasury: () => Number(pl?.gold) || 0,
     }).refused === null
   );
 }
+const hisWhiteAsTheTurnCountsIt = (input: TheInputAComputerRealmPlansFrom, c: Character): number =>
+  Number(effSkillOf(c, 'white', [...input.heroes()], input.realm()?.alignment)) || 0;
+/** Whether a hero's White Magic counts enough for him to consecrate. */
+export const isHisWhiteEnoughToConsecrate = (input: TheInputAComputerRealmPlansFrom, c: Character): boolean =>
+  hisWhiteAsTheTurnCountsIt(input, c) >= THE_ALIGNMENT_ORDERS.consecrate.theNumbers.theLeastWhiteMagic.value;
+/** What a crusade costs the realm this turn (R-287). */
+export const thePriceOfACrusadeTheBotsKingPays = (input: TheInputAComputerRealmPlansFrom): number =>
+  thePriceOfACrusadeForARealm(input.realm()?._goldCollectedAtTheLastEarlyWinter);
 // The richest consecratable owned province within `maxD` hops of the hero through his realm's land, or the sea province
 // he stands in (a land column can't march into the sea, so a sea province is a target only where he is), and none
 // another hero of the realm is set to consecrate this turn (`theClaimed`). {X,d} or null.
@@ -717,33 +728,58 @@ function theHiddenPathsABotsKingTakes(
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
 
-/** CALL THE MIST (B-09j, R-382): the order a bot's king gives, or none: when a hero of his realm who leads companies
- *  stands where the mist would lie (a woken ritual site his realm's view shows sacred to it, or a province beside one),
- *  next to a province it believes a realm at war with it holds. A bot's own simple judgement (R-329's spirit). */
-function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom) {
-  const pi = input.seat;
+/** CALL THE MIST (B-09j, R-382): the order a bot's king gives, or none: when one of the provinces given, those his hosts
+ *  attack this turn and those they attack from (B-50q, R-425), lies where the mist would lie: one with a woken ritual
+ *  site his realm's view shows sacred to it, or beside one. */
+export function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom, whereItsHostsAttack: readonly number[]) {
   const view = input.view();
   const isSacredToIt = (Q: AProvinceTheBotsNameByItsIdAndPlace | null | undefined) =>
-    (Q ? (view.provinces[Q.id]?.features ?? []) : []).some((f) => !!f.ritualSite && f.sacredTo === pi);
-  const theNeighbours = (Q: AProvinceTheBotsNameByItsIdAndPlace) =>
-    [0, 1, 2, 3, 4, 5].map((i) => botTheNeighbourOnTheMap(input, Q, i));
-  const isAtWarWith = (other: number | null | undefined) =>
-    other != null && other !== pi && botRelationRaw(input, pi, other) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
-  const aHostStandsThere = input.heroes().some((h) => {
-    if (!h.alive || h.player !== pi || (asItsGuardReadsIt(h.armies) ?? []).length === 0) return false;
-    const Q = botTheProvinceOnTheMap(input, h.location);
-    if (!Q || !(isSacredToIt(Q) || theNeighbours(Q).some(isSacredToIt))) return false;
-    return theNeighbours(Q).some((N) => !!N && isAtWarWith(botBelievedOwner(input, N)));
+    (Q ? (view.provinces[Q.id]?.features ?? []) : []).some((f) => !!f.ritualSite && f.sacredTo === input.seat);
+  const doesTheMistLieThere = whereItsHostsAttack.some((id) => {
+    const Q = botTheProvinceOnTheMap(input, id);
+    return (
+      !!Q && (isSacredToIt(Q) || [0, 1, 2, 3, 4, 5].some((i) => isSacredToIt(botTheNeighbourOnTheMap(input, Q, i))))
+    );
   });
-  if (!aHostStandsThere) return null;
+  if (!doesTheMistLieThere) return null;
   const theOrder = THE_ALIGNMENT_ORDERS['call-the-mist'];
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
 
+/** Whether a host of the realm large enough stands in a province with land of a realm at war with it near, from the turn
+ *  the maintainer named (B-50p, R-422): then the forest or jungle grown there serves a battle. */
+function isAHostThereToFightInTheWild(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+): boolean {
+  const W = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.creedOrders;
+  if ((input.turn || 0) < W.theTurnFromWhichADruidicRealmGrowsTheWild) return false;
+  const aHostStandsThere = input
+    .heroes()
+    .some(
+      (h) =>
+        h.alive &&
+        h.player === input.seat &&
+        h.location === P.id &&
+        theUnitsWithGapsOf(h).length >= W.theCompaniesOfAHostWorthGrowingTheWildFor,
+    );
+  if (!aHostStandsThere) return false;
+  const { cols } = theMapsColumnsAndRows(input);
+  return botTheProvincesOnTheMap(input).some((X) => {
+    if (hexDistP(P, X, cols) > W.theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing) return false;
+    const theirs = botBelievedOwner(input, X);
+    return (
+      theirs != null &&
+      theirs !== input.seat &&
+      botRelationRaw(input, input.seat, theirs) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+    );
+  });
+}
+
 /** GROW THE WILD (B-09i, R-363, R-364): the order a bot's hero gives, or none: he grows the province he stands in when
  *  his realm's view shows the turn's checks pass there (his realm's, plains or desert, his Druid as it counts, the
- *  treasury beyond the wages), and no other hero of the realm grows it this turn. Plains grow forest, desert jungle. A
- *  bot's own simple judgement (R-329's spirit). */
+ *  treasury beyond the wages), a host of the realm stands there with an enemy's land near (B-50p, R-422), and no other
+ *  hero of the realm grows it this turn. Plains grow forest, desert jungle. */
 function theGrowingABotsHeroGives(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -763,7 +799,7 @@ function theGrowingABotsHeroGives(
     theDruidHeCounts: () => theDruidAMasteryReads(theTrainedLevelOfASkill(c.skills.druid), theAlignmentOfHisRealm),
     theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
-  if (theAnswer.refused !== null) return null;
+  if (theAnswer.refused !== null || !isAHostThereToFightInTheWild(input, P)) return null;
   theClaimed.push(P.id);
   botSpend(L, theAnswer.thePrice, 0);
   const theOrder = THE_ALIGNMENT_ORDERS['grow-the-wild'];
@@ -901,24 +937,34 @@ export function thePriceOfATradePactAsItsViewShows(
   return theAnswer.refused === null && !isItLandItCouldNotCover(input, P) ? theAnswer.thePrice : null;
 }
 
-/** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a bot's hero gives, or
- *  none: he wakes the ritual site of the province he stands in, or takes it over when it is sacred to a realm not his
- *  ally, when his realm's view shows the turn's checks pass there (his realm's, the treasury beyond the wages), and no
- *  other hero of the realm performs a rite there this turn. A bot's own simple
- *  judgement (R-329's spirit): a woken site pays its price back in two turns. */
-function theAwakeningABotsHeroGives(
+const thePriceOfAConsecration = (): number => THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
+/** Whether the realm can pay for a consecration now, beyond what it keeps back or with it (B-50n). */
+export const canItPayForAConsecration = (L: ABotRealmsLedger): boolean =>
+  L.budget >= thePriceOfAConsecration() || (L.sig?.keptForTheHolyWar?.theConsecrations ?? 0) > 0;
+/** Pays for a consecration the realm can pay for: from its budget, else with the gold kept back for a conquest's. */
+export function aConsecrationIsPaidFor(L: ABotRealmsLedger): void {
+  const kept = L.sig?.keptForTheHolyWar;
+  if (L.budget >= thePriceOfAConsecration() || !kept || !L.sig) botSpend(L, thePriceOfAConsecration(), 0);
+  else L.sig.keptForTheHolyWar = { ...kept, theConsecrations: 0 };
+}
+
+/** THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-368, R-371): the order a hero standing in the
+ *  province gives, with its price, or none: he wakes its ritual site, or takes it over when it is sacred to a realm not
+ *  his ally, when his realm's view shows the turn's checks pass there (his realm's, the price in the purse given), and no
+ *  other hero of the realm performs a rite there this turn. The caller pays the price. */
+export function theWakingOfASite(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
   L: ABotRealmsLedger,
-) {
-  const sig = L.sig ?? {};
-  const theClaimed = (sig.woken ??= []);
+  thePurse: number,
+): { readonly order: PhaseOrder; readonly thePrice: number } | null {
+  const theClaimed = ((L.sig ??= {}).woken ??= []);
   if (theClaimed.includes(P.id)) return null;
   const view = input.view();
   const theSite = (view.provinces[P.id]?.features ?? []).find((f) => !!f.ritualSite);
   if (!theSite) return null;
   const itIsHisRealms = view.sight.owned.has(P.id);
-  const theTreasury = () => theGoldACreedOrderMaySpend(L);
+  const theTreasury = () => thePurse;
   // a woken site sacred to another realm, not an ally, is supplanted (B-09j item 3, R-371); an unwoken one, woken
   const theAnswer =
     theSite.sacredTo != null
@@ -932,21 +978,39 @@ function theAwakeningABotsHeroGives(
       : whyAHeroMayNotWakeARitualSite({ itIsHisRealms, theSite, theTreasury });
   if (theAnswer.refused !== null) return null;
   theClaimed.push(P.id);
-  botSpend(L, theAnswer.thePrice, 0);
   const theOrder = THE_ALIGNMENT_ORDERS['perform-rite'];
   const theRite = theSite.sacredTo != null ? 'Supplanting' : 'Awakening';
   return {
-    action: theOrder.key,
-    target: theRite,
-    extra: '',
-    desc: `${theOrder.name} — the Rite of ${theRite} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+    thePrice: theAnswer.thePrice,
+    order: {
+      action: theOrder.key,
+      target: theRite,
+      extra: '',
+      desc: `${theOrder.name} — the Rite of ${theRite} in ${botTheNameOfAProvinceAsItsViewGivesIt(input, P.id) ?? ''}`,
+    },
   };
+}
+/** The waking a bot's hero gives where he stands: the one paid for before the march (B-50q, R-423), else one the treasury
+ *  pays beyond the wages; or none. */
+function theAwakeningABotsHeroGives(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsLedger,
+) {
+  const thePaid = L.sig?.theRitesPaidFor?.get(P.id);
+  if (thePaid) {
+    L.sig?.theRitesPaidFor?.delete(P.id);
+    return thePaid.order;
+  }
+  const theWaking = theWakingOfASite(input, P, L, theGoldACreedOrderMaySpend(L));
+  if (theWaking) botSpend(L, theWaking.thePrice, 0);
+  return theWaking?.order ?? null;
 }
 
 /** BLIGHT THE LAND (B-09h, R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
- *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), its tax is the
- *  lowest of the provinces of his realm the checks would pass in, no other hero of the realm blights it this turn, and
- *  the treasury pays the price beyond the wages. */
+ *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), it is taxed no more
+ *  than blighting makes up for (B-50m, R-415), it holds a garrison, has one ordered this turn or raises none, no other
+ *  hero of the realm blights it this turn, and the treasury pays the price beyond the wages. */
 function theBlightABotsHeroGives(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
@@ -955,23 +1019,29 @@ function theBlightABotsHeroGives(
   const sig = L.sig ?? {};
   const theClaimed = (sig.blighted ??= []);
   const view = input.view();
-  const mayBlight = (id: number) => {
-    const v = view.provinces[id];
-    return (
-      !!v &&
-      !theClaimed.includes(id) &&
-      whyAHeroMayNotBlightAProvince({
-        itIsHisRealms: view.sight.owned.has(id),
-        isItACapital: () => !!v.isAFoundingCapital,
-        theRaceOfItsFolk: () => (typeof v.race === 'string' ? v.race : null),
-        isItBlightedAlready: () => !!v.blighted,
-        theTreasury: () => theGoldACreedOrderMaySpend(L),
-      }).refused === null
-    );
-  };
-  if (!mayBlight(P.id)) return null;
-  const theTaxOf = (id: number) => Number(view.provinces[id]?.tax) || 0;
-  if ([...view.sight.owned].some((id) => mayBlight(id) && theTaxOf(id) < theTaxOf(P.id))) return null;
+  const here = view.provinces[P.id];
+  if (
+    !here ||
+    theClaimed.includes(P.id) ||
+    whyAHeroMayNotBlightAProvince({
+      itIsHisRealms: view.sight.owned.has(P.id),
+      isItACapital: () => !!here.isAFoundingCapital,
+      theRaceOfItsFolk: () => (typeof here.race === 'string' ? here.race : null),
+      isItBlightedAlready: () => !!here.blighted,
+      theTreasury: () => theGoldACreedOrderMaySpend(L),
+    }).refused !== null
+  )
+    return null;
+  if ((Number(here.tax) || 0) > THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.creedOrders.theMostTaxOfLandAnUndeadRealmBlights)
+    return null;
+  // blighted land raises no living company: its garrison first (B-50m)
+  const theGarrisonItRaises = botGarrisonType(here);
+  if (
+    theGarrisonItRaises !== null &&
+    !L.recruitedByProv[P.id]?.[theGarrisonItRaises] &&
+    botTheCompaniesGarrisonedAsItsViewListsThem(input, P) === 0
+  )
+    return null;
   theClaimed.push(P.id);
   botSpend(L, THE_ALIGNMENT_ORDERS['blight-the-land'].theNumbers.thePrice.value, 0);
   return {
@@ -987,12 +1057,14 @@ function theBlightABotsHeroGives(
 
 /** Proclaim Crusade and End Crusade as a bot's king gives them (B-09d; R-285 to R-287): a king ends the realm's first
  *  crusade when the gold he may spend can't pay all its crusades' price again; else he proclaims one, when he can pay
- *  it, against a foe at war with his realm he doesn't crusade against yet: an Evil or Undead realm first (the first such
- *  in the realms' order), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+ *  it, against a foe at war with his realm he doesn't crusade against yet, of those named (the foes a host of his attacks
+ *  this turn: B-50n, R-418): an Evil or Undead realm first (the first such in the realms' order), else the one its map
+ *  shows holding the most provinces (the first on a tie). Else none. */
 export function theCrusadeOrderABotsKingGives(
   input: TheInputAComputerRealmPlansFrom,
   king: Pick<Character, 'isKing'>,
   theGoldHeMaySpend: number,
+  theFoesAttacked: ReadonlySet<number>,
 ): { action: string; target: string; extra: string; desc: string } | null {
   const pl = input.realm();
   if (!king.isKing || !pl) return null;
@@ -1015,6 +1087,7 @@ export function theCrusadeOrderABotsKingGives(
   const theFoes = theRealms.flatMap((r, i) =>
     i !== pi &&
     !r.eliminated &&
+    theFoesAttacked.has(i) &&
     botRelationRaw(input, pi, i) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
     !theCrusades.some((x) => x.against === i)
       ? [i]
@@ -1087,20 +1160,19 @@ export function botSignaturePre(
   L.sig = sig;
   // each creed's order, by its row: a realm of the row's creed gives it (P1-19bb7; each `if` was a `case` of its creed)
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl.alignment)) {
-    // PROCLAIM or END a CRUSADE (B-09d): the king, once a turn
-    const theCrusadeOrder = sig.crusade ? null : theCrusadeOrderABotsKingGives(input, c, L.budget);
-    if (theCrusadeOrder !== null) {
+    // END a CRUSADE (B-09d): the king, once a turn; he proclaims one once the march is planned (B-50n)
+    const kept = sig.keptForTheHolyWar;
+    const theGoldHeMaySpend = L.budget + (kept ? kept.theCrusades + kept.theConsecrations : 0);
+    const theEnd = sig.crusade ? null : theCrusadeOrderABotsKingGives(input, c, theGoldHeMaySpend, new Set());
+    if (theEnd !== null) {
       sig.crusade = true;
-      if (theCrusadeOrder.action === THE_ALIGNMENT_ORDERS['proclaim-crusade'].key)
-        botSpend(L, thePriceOfACrusadeForARealm(pl._goldCollectedAtTheLastEarlyWinter), 0);
-      return theCrusadeOrder;
+      return theEnd;
     }
     // CONSECRATE the ground the hero stands on (B-09d: any hero whose White counts enough), at its price from the
     // ledger, unless another hero of the realm is set to consecrate it this turn
-    const thePrice = THE_ALIGNMENT_ORDERS.consecrate.theNumbers.thePrice.value;
     const theClaimed = (sig.consecrated ??= []);
-    if (L.budget >= thePrice && !theClaimed.includes(P.id) && botConsecrateOK(input, c, P)) {
-      botSpend(L, thePrice, 0);
+    if (canItPayForAConsecration(L) && !theClaimed.includes(P.id) && botConsecrateOK(input, c, P)) {
+      aConsecrationIsPaidFor(L);
       theClaimed.push(P.id);
       return {
         action: THE_ALIGNMENT_ORDERS.consecrate.key,
@@ -1113,7 +1185,7 @@ export function botSignaturePre(
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['swear-a-vow'], pl.alignment)) {
     // SWEAR A VOW (B-09b): a hero of no vow, standing on his realm's own ground, swears the free vow his best skill
-    // suits; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
+    // suits, the king the Banner; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
     // hosts) nor a hero who leads companies (the turn would refuse it) one whose bond forbids companies
     // LEND THE KING'S ARM (B-09c1): a king already sworn, once a turn
     const theLend =
@@ -1138,7 +1210,13 @@ export function botSignaturePre(
         !swornThisTurn.includes(v) &&
         !(heLeadsOrMayLeadTheHosts && theVowWhoseBondForbidsAHeroToLeadCompanies({ vow: v }) !== null),
     );
-    const theVow = theVowABotSwearsByHisBestSkill(sk, free);
+    // THE BANNER IS THE KING'S (B-50o, R-420): he swears it first, and no other hero takes it while he has no vow
+    const isItLeftToTheKing =
+      !c.isKing && input.heroes().some((h) => h.alive && h.player === pi && h.isKing && theVowAHeroHolds(h) === null);
+    const theVow =
+      c.isKing && free.includes(BANNER)
+        ? BANNER
+        : theVowABotSwearsByHisBestSkill(sk, isItLeftToTheKing ? free.filter((v) => v !== BANNER) : free);
     if (theVow === null) return null;
     swornThisTurn.push(theVow);
     return {
@@ -1161,31 +1239,22 @@ export function botSignaturePre(
     return theGrowingABotsHeroGives(input, c, P, L, pl.alignment);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl.alignment)) {
-    // CALL THE MIST (B-09j, R-382): the king, once a turn, when a host of his realm stands where the mist would lie next
-    // to a realm at war with it
-    const theMist =
-      c.isKing &&
-      !sig.mist &&
-      aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['call-the-mist'], pl.alignment)
-        ? theMistABotsKingCalls(input)
-        : null;
-    if (theMist !== null) {
-      sig.mist = true;
-      return theMist;
-    }
     // THE RITES OF AWAKENING AND SUPPLANTING (B-09j items 2 and 3, R-367, R-371): a hero wakes the ritual site of his
     // realm's province he stands in, or takes it from a realm not his ally, when the treasury pays beyond the wages
     return theAwakeningABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['spread-dread'], pl.alignment)) {
     // SPREAD DREAD (B-09f, R-312): a hero with nothing better to do (not the king, leading no companies) in a province
-    // his realm doesn't hold, where its view shows no Terror, spreads dread there; two heroes never the same province
+    // neither his realm nor its ally holds (R-426), where its view shows no Terror, spreads dread there; two heroes never
+    // the same province
     const theDreaded = (sig.dreaded ??= []);
     const theTerrorThere = input.view().provinces[P.id]?.terror?._terrorStacks ?? 0;
+    const theHolder = botBelievedOwner(input, P);
     if (
       c.isKing ||
       (asItsGuardReadsIt(c.armies) ?? []).length > 0 ||
       input.view().sight.owned.has(P.id) || // his realm's own ground, as its view shows it
+      (theHolder != null && botRelationRaw(input, pi, theHolder) === THE_STATES_TWO_REALMS_STAND_IN.allied) ||
       theTerrorThere > 0 ||
       theDreaded.includes(P.id)
     )
@@ -1208,8 +1277,8 @@ export function botSignaturePre(
       sig.bound = true;
       return theBinding;
     }
-    // BLIGHT THE LAND (B-09h, R-338): a hero blights the humanoid province of his realm he stands in, not a capital,
-    // of the lowest tax of those his view shows he could blight, when the treasury pays its price beyond the wages
+    // BLIGHT THE LAND (B-09h, R-338; B-50m, R-415): a hero blights the poor humanoid province of his realm he stands in,
+    // not a capital, once it is garrisoned, when the treasury pays its price beyond the wages
     return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {
@@ -1303,33 +1372,16 @@ function theBrokerABotsKingGives(
   }
   return null;
 }
-// PERFORM RITE (Pagan): only for an armed host standing at a ritual site with a fight ahead. The Wild
-// Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a large enough host that
-// cannot hunt makes a Blood Offering — its two weakest for two tiers on its two strongest.
-export function botRitePre(
-  input: TheInputAComputerRealmPlansFrom,
-  c: Character,
-  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
-  L: ABotRealmsSpending,
-  fightAhead: unknown,
-) {
+/** Whether the rites a bot's hero may perform at the ritual site he stands at are open to him there, by each rite's
+ *  checks as his realm's view shows them; null where there is no site. */
+function theRitesHeMayPerformIn(input: TheInputAComputerRealmPlansFrom, P: AProvinceTheBotsNameByItsIdAndPlace) {
   const pi = input.seat;
-  const pl = input.realm();
-  // a realm of Perform Rite's creed (its row, P1-19bb7)
-  if (
-    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl?.alignment) ||
-    !P ||
-    !fightAhead
-  )
-    return null;
   // a ritual site as its view lists the features where he stands (R-043): one it discovered, or on its own ground
   const itsOwn = whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
   const site = (botTheProvinceAsItsViewListsIt(input, P.id)?.features ?? []).find(
     (f) => !!f.ritualSite && (f.discovered || itsOwn),
   );
   if (!site) return null;
-  const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
-  const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
   // the Wild Hunt only at a ritual site it may use, as its view shows (B-09j, R-376 to R-378): its realm's rites open,
   // the site woken for it or an ally, the province held, no company there of a realm neither its own nor allied; it binds from the site's
   // own province if wild, else from a wild one beside it (R-379), the first it can pay for
@@ -1352,7 +1404,17 @@ export function botRitePre(
             e.player != null && !isItsOwnOrAllied(e.player) && theUnitsWithGapsOf(e).length > 0 && !e._justDefeated,
         ),
     }).refused === null;
-  const mayHuntHere = mayPerform('the Wild Hunt');
+  return mayPerform;
+}
+/** The Wild Hunt a hero standing in the province may call (B-09j, R-376 to R-379), with its price and the beasts it binds;
+ *  null where he may not, or the realm can't pay. The caller pays the price. */
+export function theWildHuntHeMayCall(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  L: ABotRealmsSpending,
+): { readonly order: PhaseOrder; readonly thePrice: number; readonly theBeasts: readonly Army[] } | null {
+  const pi = input.seat;
+  const mayHuntHere = theRitesHeMayPerformIn(input, P)?.('the Wild Hunt');
   const levies = (Q: AProvinceTheBotsNameByItsIdAndPlace) => ({
     id: Q.id,
     armyTypes: theProvinceAsTheRealmSeesItNow(input, pi, Q).armyTypes, // its levies, as it sees them
@@ -1367,17 +1429,55 @@ export function botRitePre(
       )
     : [];
   const theSource = theSources.find((s) => L.budget >= wildHuntPrice(s.theBeast));
-  if (theSource) {
-    botSpend(L, wildHuntPrice(theSource.theBeast), 0);
-    return {
+  if (!theSource) return null;
+  const theGrade = THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.theWildHuntsGrade.value;
+  return {
+    thePrice: wildHuntPrice(theSource.theBeast),
+    theBeasts: Array.from({ length: WILD_HUNT_UNITS }, () => ({
+      type: theSource.theBeast,
+      quality: theGrade,
+      race: THE_RACE_OF_THE_WILD,
+      unitName: '',
+      _wildHuntUntilTurn: input.turn || 0,
+    })),
+    order: {
       action: THE_ALIGNMENT_ORDERS['perform-rite'].key,
       target: `wild hunt:${String(theSource.id)}`,
       extra: '',
       desc: 'Perform Rite — the Wild Hunt',
-    };
+    },
+  };
+}
+// PERFORM RITE (Pagan): only for an armed host standing at a ritual site with a fight ahead. The Wild
+// Hunt binds two wage-free Veterans of the province's wild kind for the price of one; a large enough host that
+// cannot hunt makes a Blood Offering — its two weakest for two tiers on its two strongest.
+export function botRitePre(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  L: ABotRealmsSpending,
+  fightAhead: unknown,
+) {
+  const pl = input.realm();
+  // a realm of Perform Rite's creed (its row, P1-19bb7)
+  if (
+    !aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['perform-rite'], pl?.alignment) ||
+    !P ||
+    !fightAhead
+  )
+    return null;
+  const theHunt = theWildHuntHeMayCall(input, P, L);
+  if (theHunt) {
+    botSpend(L, theHunt.thePrice, 0);
+    return theHunt.order;
   }
+  const units: readonly (AUnitWithItsTurnsMarks | null | undefined)[] = theUnitsWithGapsOf(c);
+  const army = units.filter((a) => a && !a._temporary && a._wildHuntUntilTurn == null && !a._isSkeletal);
   // the Rite of Blood at a usable site too (B-09j, R-376 to R-378)
-  if (army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering && mayPerform('the Rite of Blood')) {
+  if (
+    army.length >= theSignatureOrders.theUnitsAHostMustHoldToMakeABloodOffering &&
+    theRitesHeMayPerformIn(input, P)?.('the Rite of Blood')
+  ) {
     const idx = theUnitsWithGapsOf(c)
       .map((a, i) => ({ a, i }))
       .filter((x): x is { a: Army; i: number } => Boolean(x.a && army.includes(x.a)))
@@ -1398,7 +1498,7 @@ export function botRitePre(
 /** THE RITE OF THE LEY (B-09j item 9, R-380, R-381): the order a bot's hero gives, or none. A hero leading companies,
  *  at a ritual site his realm's view shows usable (the checks of every rite there), steps along the ley: home, to the
  *  site in his capital or the nearest beside it, when `homeIsThreatened` (a host of a realm at war near his capital);
- *  else to a site beside a province it believes a realm at war with it holds. Never to a site in the land of a realm it
+ *  else to a site from which he has a fight he can win (`hasHeAFightFrom`: B-50q, R-425). Never to a site in the land of a realm it
  *  is merely neutral with (the march would turn him back), and one rite a province a turn among its heroes. A bot's own
  *  simple judgement (R-329's spirit). */
 export function theLeyABotsHeroTakes(
@@ -1407,6 +1507,7 @@ export function theLeyABotsHeroTakes(
   P: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
   L: ABotRealmsLedger,
   homeIsThreatened: boolean,
+  hasHeAFightFrom: (E: AProvinceTheBotsNameByItsIdAndPlace) => boolean,
 ) {
   const pi = input.seat;
   if (
@@ -1448,12 +1549,7 @@ export function theLeyABotsHeroTakes(
     ? theEnds
         .filter((E) => hexDistP(E, theHome, cols) <= 1)
         .sort((a, b) => hexDistP(a, theHome, cols) - hexDistP(b, theHome, cols))[0]
-    : theEnds.find((E) =>
-        [0, 1, 2, 3, 4, 5].some((i) => {
-          const N = botTheNeighbourOnTheMap(input, E, i);
-          return !!N && isAtWarWith(botBelievedOwner(input, N));
-        }),
-      );
+    : theEnds.find(hasHeAFightFrom);
   if (!theEnd) return null;
   theClaimed.push(P.id);
   return {
@@ -2907,11 +3003,16 @@ export function botSlayerSkillPri(S: string, sk: Character['skills']) {
     return theSlayerSchool.theRankOfEachOtherBattleSchoolAmongTheSkillsASlayerIsTaught;
   return theSlayerSchool.theRankOfEveryOtherSkillAmongTheSkillsASlayerIsTaught;
 }
-export function botOrderLocs(input: TheInputAComputerRealmPlansFrom, c: Character) {
+/** Where a hero stands before each phase of his plan; with one place more asked for, where the last leaves him. */
+export function botOrderLocs(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  thePlaces: number = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON,
+) {
   const o = input.door.theOrdersOf(c.id) ?? [];
   const out: (number | null)[] = [];
   let cur: AProvinceOnTheMap | null | undefined = botTheProvinceOnTheMap(input, c.location);
-  for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
+  for (let p = 0; p < thePlaces; p++) {
     out.push(cur ? cur.id : null);
     const x = o[p];
     if (x?.action === THE_HERO_ORDERS.move.key && cur) {
