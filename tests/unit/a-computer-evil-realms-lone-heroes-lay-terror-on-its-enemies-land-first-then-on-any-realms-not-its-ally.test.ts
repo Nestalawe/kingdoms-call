@@ -34,7 +34,8 @@ const aStage = (
   const beyond = b.ring2.flatMap(b.nbrs).filter((p) => !near.includes(p));
   beyond.forEach((p) => {
     b.own(p, 1);
-    Object.assign(p, { terrain: 'plain', exploredBy: { 0: 100 } });
+    // a hero of his realm has been there: a realm sends nobody to land it has never seen
+    Object.assign(p, { terrain: 'plain', exploredBy: { 0: 100 }, visitedBy: [0] });
   });
   b.G.relations = relations;
   Object.assign(b.must(b.G.players[0], 'realm 0'), { _encountered: [1, 2] });
