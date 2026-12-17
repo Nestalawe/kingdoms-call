@@ -131,3 +131,49 @@ test('a lone lurker who wins the spotting roll is neither warned of nor sighted;
   ).toBe(true);
   expect(asked, '…the spotting roll asked of the lurker by the report').toContain(lurker.id);
 });
+
+// The Spy lesson for spotting him (KD-367): a hero in a province beside the lurker's may learn Spy when his people spot
+// the lurker, on the same roll as the warnings and the report, never on one of its own. The bookkeeping is called as the
+// turn calls it at a phase's end (updateProvinceMemory), and the lesson read by its mark on the hero (`_spySpotted`).
+test.for([
+  ["the report's roll finds him: a hero next door has his Spy lesson", true],
+  ["the report's roll misses him: no one learns from a lurker no one is shown", false],
+] as const)('%s', async ([, theReportsRollFindsHim]) => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
+  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
+  const { createTurnContext } = await import('../../src/engine/turn/context.ts');
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const { updateProvinceMemory } = await import('../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts');
+  const spotting = await import('../../src/engine/heroes/fame-and-consecration.ts');
+  const { S } = sc.world({ realms: 3 });
+  const G = S as unknown as World;
+  const P = G.world.provinces;
+  const home = P[G.players[0]?.homeProvinceId ?? -1];
+  const away =
+    home && getNeighborsP<Province>(home as never, G.world.cols, G.world.rows, P).find((p) => p.terrain !== 'sea');
+  const lurker = G.characters.filter((c) => c.alive && c.player === 1)[1];
+  if (!home || !away || !lurker) throw new Error('could not stage: a capital, land beside it and a lurker');
+  G.relations = { ...G.relations, '0-1': 'enemy' };
+  const moveTo = (c: Character, p: Province) => {
+    for (const q of P) q.characters = q.characters.filter((id) => id !== c.id);
+    p.characters.push(c.id);
+    c.location = p.id;
+  };
+  (away as Province & { owner: number }).owner = 0;
+  const watchers = G.characters.filter((c) => c.alive && c.player === 0);
+  watchers.forEach((c) => {
+    moveTo(c, away);
+  });
+  moveTo(lurker, home);
+  Object.assign(lurker, { armies: [], skills: { spy: 1 } });
+  // the roll for the report's turn (the turn to come) as the case says, and every other turn's the other way
+  vi.spyOn(spotting, 'spotEnemyInOwnedProvince').mockImplementation(
+    (...[, , , , turn]: Parameters<typeof spotting.spotEnemyInOwnedProvince>) =>
+      (turn ?? G.turn) === G.turn + 1 ? theReportsRollFindsHim : !theReportsRollFindsHim,
+  );
+  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  updateProvinceMemory(tc as never, 0);
+  const taught = watchers.flatMap((w) => (w as { _spySpotted?: { ids: number[] } })._spySpotted?.ids ?? []);
+  expect(taught).toEqual(theReportsRollFindsHim ? [lurker.id] : []);
+});

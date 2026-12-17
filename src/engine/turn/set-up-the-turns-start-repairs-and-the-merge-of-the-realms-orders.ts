@@ -146,6 +146,11 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   theCharactersOf(G).forEach((ch) => {
     if (ch?.alive && ch.player != null) noteServedRealm(ch, ch.player);
   }); // service history (Resurrect)
+  // the dead each realm saw fall, or whose bodies it came on, last turn: its report has shown them (KD-053;
+  // knownDeadHeroIds, every body it ever knew of, is kept)
+  G.players.forEach((p) => {
+    p.seenDeadHeroIds = [];
+  });
   G._pendingCharmOrders = [];
   G._pendingHireOrders = []; // 2026-09-21: hire pre-orders are held, not written straight to the real hero
   G._pendingSynthPlans = []; // 2026-09-21: encounter plans from hire/resurrect/charm pre-order cards

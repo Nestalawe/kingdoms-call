@@ -1653,20 +1653,6 @@ export const CLEAN_UP_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'each realm’s list of the dead it saw fall this turn is cleared at its end',
-    stage(b) {
-      realm(b, 0)['seenDeadHeroIds'] = [4242];
-      realm(b, 1)['seenDeadHeroIds'] = [4243];
-      return nothing();
-    },
-    check(o) {
-      return {
-        got: { seen: o.world.players.map((p) => p['seenDeadHeroIds']) },
-        want: { seen: [[], [], []] },
-      };
-    },
-  },
-  {
     name: 'the turn’s orders are cleared from the save, and its scratch lists of resurrections, charms, hires and plans with them',
     stage(b) {
       const h = standing(b, 0, b.X);

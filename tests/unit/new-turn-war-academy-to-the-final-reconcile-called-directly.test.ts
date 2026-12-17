@@ -116,6 +116,8 @@ const theConsecratedGround = await import('../../src/engine/heroes/fame-and-cons
 const theMarksOnAProvince =
   await import('../../src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts');
 const theProvinceBookkeeping = await import('../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts');
+const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+const { buildTurnReport } = await import('../../src/views/turn-report.ts');
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 const tc = (b: Board) => b.tc as unknown as Raw & Board['tc'];
@@ -1143,5 +1145,26 @@ describe('The new turn’s second part: properties', () => {
       ),
       { seed: SEED, numRuns: 100 },
     );
+  });
+});
+
+describe('the fallen a realm saw this turn (KD-053)', () => {
+  test("a fall its hero saw before he marched away stands in the turn's report, and in no other realm's", () => {
+    const b = fresh();
+    // land no realm holds, with no one standing there
+    const fell = must(
+      b.G.world.provinces.find((p) => p.terrain !== 'sea' && p.owner == null && p.characters.length === 0),
+      'empty land',
+    );
+    const d = fallenHero(b, 1, fell, { killedOnTurn: b.G.turn });
+    // realm 0's hero saw him fall, then left: the realm has no eyes there now (as handleHeroDeath notes it)
+    realm(b, 0)['seenDeadHeroIds'] = [d.id];
+    realm(b, 0)['knownDeadHeroIds'] = [d.id];
+    after(b);
+    const bodiesTheReportShows = (pi: number) =>
+      (buildTurnReport(playerView(b.G as never, pi)) as { visibleDeadHeroes: { id: number }[] }).visibleDeadHeroes.map(
+        (g) => g.id,
+      );
+    expect([bodiesTheReportShows(0), bodiesTheReportShows(2)]).toEqual([[d.id], []]);
   });
 });
