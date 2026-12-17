@@ -8,7 +8,7 @@
 A hero of a computer Good realm who leads no companies and has nothing else to do walks up to two provinces to land of his
 realm with no garrison, raises one company there, and goes on to the next while his phases last. He goes to people's land
 first. The wild's land comes after, with the cheapest company it raises, and only while the realm's chest holds 20 gold
-or more. With 20 gold or more, the hoard also pays a garrison when the realm's hosts already draw the most wages it plans
+or more: the gold it opens the turn with, less what these garrisons cost. With 20 gold or more, the hoard also pays a garrison when the realm's hosts already draw the most wages it plans
 for. Two heroes never go to the same province, and the realm raises no company whose wages it can't pay that year.
 
 Example: Fenwick and the wild Stoneback Hills both stand empty. Sir Aldo garrisons Fenwick, then the Hills with
