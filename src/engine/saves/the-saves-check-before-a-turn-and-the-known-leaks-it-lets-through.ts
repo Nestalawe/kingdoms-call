@@ -6,9 +6,10 @@
 // the `[Save check]` line, and the message says it too). resolveTurn still checks and tells (the balance matrix fails a
 // game on any place), so the tests' staged worlds, which aren't whole saves, still play.
 // The known list holds the Parked leaks of a battle's marks, each a field a turn of today's build can still save (none
-// reported live): a garrison company's dead mark; a hero slain with no host and raised the same turn. And the marks a
-// save written before their fix may hold: a garrison company's strength cuts, which the save's next turn wipes; a
-// garrison company's rally tag, which a march that slipped in or came veiled left, and which nothing reads; the mark of ships a beaten host left ashore, which the upgrade takes off.
+// reported live): a garrison company's dead mark. And the marks a save written before their fix may hold: a garrison
+// company's strength cuts, which the save's next turn wipes; a garrison company's rally tag, which a march that slipped
+// in or came veiled left, and which nothing reads; the mark of ships a beaten host left ashore, which the upgrade takes
+// off; who slew a hero raised the turn he fell, which the save's next turn wipes.
 // Each entry names its Parked entry or the older saves, and each leak's fix removes its entry or names the older
 // saves. Not the balance matrix's list (tools/balance/a-game-fails-on-the-save-check.ts), which lets no leak through.
 // Its dice: the upgrade renames an old world's lairs from the dice (a world without _lairNamesV3); on the copy it draws
@@ -58,7 +59,8 @@ export const THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON: readonly AKnownPlaceTheSaveCh
   },
   {
     place: /^characters\.\d+: a field this build doesn't know, _slainBy$/,
-    parked: 'A hero slain and raised in the same turn keeps who slew him in the save',
+    parked:
+      'A save written before a hero raised the turn he fell lost the note of who slew him may hold it: the next turn takes it off',
   },
 ];
 

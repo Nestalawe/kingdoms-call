@@ -368,14 +368,11 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // whatever survived garrisons, retreats or scatters. This also bounds the state — no army can
   // stay attached to a corpse across a turn boundary, whatever happened during the turn.
   (asItsGuardReadsIt(G.characters) ?? []).forEach((dc) => {
-    if (dc.alive) {
-      delete dc._leaderlessHost;
-      return;
-    }
     delete dc._leaderlessHost;
-    if ((asItsGuardReadsIt(dc.armies) ?? []).length > 0) disperseDeadCharArmies(turnContext, dc);
+    if (!dc.alive && (asItsGuardReadsIt(dc.armies) ?? []).length > 0) disperseDeadCharArmies(turnContext, dc);
+    // no note of his killer reaches the saved state: a commander who fell with no host, or one raised since (KD-038)
     const heAsHisDeathMarkedHim: AHeroAsHisDeathMarksHim = dc;
-    delete heAsHisDeathMarkedHim._slainBy; // a commander who fell with no host keeps no note of the killer in the saved state
+    delete heAsHisDeathMarkedHim._slainBy;
   });
 
   // Intel collapse: emit one consolidated intrusion line per (target, hero, province) now that all

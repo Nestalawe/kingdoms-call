@@ -1037,6 +1037,21 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
     },
   },
   {
+    name: 'a company a battle disbanded leaves no mark on a province’s list of neutral defenders that still holds it (KD-021)',
+    stage(b) {
+      const p = ring2(b, 4);
+      p.neutralDefenders = [{ ...unit('Deserters', 'Men-at-Arms'), ...markedWith(['_disbanded']) }];
+      p.npcArmies = 1;
+      return { there: p, orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: { marks: province(o, there(s)).neutralDefenders.map((u) => marks(u, ['_disbanded'])) },
+        want: { marks: [[]] },
+      };
+    },
+  },
+  {
     name: 'a garrison recovers from every battle mark between turns, as a province’s neutral defenders do',
     stage(b) {
       holdsOnly(b, 0, [seatOf(b, 0), 10], [b.X, 0]);
