@@ -179,6 +179,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   - `a-pagan-hero-steps-along-the-ley-…` (R-380): a step along the ley; no die;
   - `a-good-realm-refuses-an-evil-realms-alliance` (R-275): a Good and an Evil realm allied; it
     ends in peace, and their two Treats are refused; no die;
+  - `a-good-general-on-defend-rides-out-…` (R-277): he rides to his ally's land and fights harder there; no die;
   - `a-divine-realm-on-crusade-holds-its-holy-ground` (B-09d): a crusading Divine realm holds
     holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
     abilities its header names;

@@ -41,6 +41,7 @@ export type AScenarioThatShowsARareAbility =
   | 'a-pagan-realm-supplants-another-pagan-realms-ritual-site'
   | 'a-pagan-hero-steps-along-the-ley-to-another-ritual-site-of-his-realm'
   | 'a-good-realm-refuses-an-evil-realms-alliance'
+  | 'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there'
   | 'a-divine-realm-on-crusade-holds-its-holy-ground'
   | 'an-evil-king-strikes-a-neighbour-by-night'
   | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
@@ -165,6 +166,16 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'a-good-realm-allies-with-no-evil-or-undead-realm': {
     why: 'shown by its scenario',
     scenario: 'a-good-realm-refuses-an-evil-realms-alliance',
+  },
+  // R-277 (B-09c2 items 10 and 11): they need a Good general on Defend beside his ally's land as a realm at war with both
+  // marches into it, which the games seldom deal
+  'a-good-realm-and-its-ally-defend-each-others-land': {
+    why: 'shown by its scenario',
+    scenario: 'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there',
+  },
+  'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
+    why: 'shown by its scenario',
+    scenario: 'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there',
   },
   // B-09d: the bots crusade first against an Evil or Undead realm, where Smite the Unholy's better factor counts alone
   // (R-285), and end a crusade only when they can't pay it; Holy defence needs a fight on holy ground, the Hounds of God

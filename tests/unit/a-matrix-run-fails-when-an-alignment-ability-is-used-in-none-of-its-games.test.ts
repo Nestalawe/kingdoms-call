@@ -230,6 +230,14 @@ describe("the check's list", () => {
         key: 'a-good-realm-allies-with-no-evil-or-undead-realm',
         scenario: 'a-good-realm-refuses-an-evil-realms-alliance',
       },
+      {
+        key: 'a-good-realm-and-its-ally-defend-each-others-land',
+        scenario: 'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there',
+      },
+      {
+        key: 'a-good-realm-and-its-ally-fight-harder-defending-each-others-land',
+        scenario: 'a-good-general-on-defend-rides-out-to-his-allys-province-and-fights-there',
+      },
     ]);
   });
 
