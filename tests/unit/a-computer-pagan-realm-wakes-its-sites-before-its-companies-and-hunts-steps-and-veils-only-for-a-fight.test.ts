@@ -7,6 +7,8 @@
 // Level 1 (unit): the march (runBotMovement) called on the middle of a bot world (tests/lib/a-computer-realm-of-a-creed-…).
 // Not lower: what is paid for first, and which fight a rite serves, show only in the plans the march writes together.
 import { describe, expect, test } from 'vitest';
+import { botLedger } from '../../src/engine/bots/strategy.ts';
+import { theRitesOnceTheMarchIsPlanned } from '../../src/engine/bots/the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts';
 import {
   aCompany,
   aRealmOf,
@@ -128,6 +130,35 @@ describe('the king calls the mist', () => {
     const plan = hisPlan(10, 1);
     expect(plan[0]).toBe('call_mist');
     expect(plan.some((o) => o.startsWith('move '))).toBe(true);
+  });
+  test('and the host that attacks with his waits a phase with him', () => {
+    const s = aPaganRealm();
+    const { b, ring } = s;
+    s.nowhereToMarch();
+    s.atWar();
+    Object.assign(ring(0), aSite(0));
+    const theLand = b.must(
+      b.nbrs(ring(0)).find((p) => b.ring2.includes(p)),
+      'land beyond the realm',
+    );
+    const plan = Array.from({ length: 5 }, (_, p) =>
+      p === 0
+        ? { action: 'move', target: String(theLand.id), extra: '', desc: 'Assault' }
+        : { action: 'practice', target: 'melee', extra: '' },
+    );
+    const two = [true, false].map((king) => b.hero({ player: 0, at: ring(0), king, troops: 5 }));
+    const orders = theOrders(
+      s,
+      [
+        (input) => {
+          theRitesOnceTheMarchIsPlanned(input, botLedger(input));
+        },
+      ],
+      Object.fromEntries(two.map((c) => [c.id, plan.slice()])),
+    );
+    const [theKings = [], theOthers = []] = two.map((c) => inWords(orders(c)));
+    expect(theKings[0]).toBe('call_mist');
+    expect([theKings, theOthers].map((p) => p.findIndex((o) => o.startsWith('move ')))).toEqual([1, 1]);
   });
   test('not for a host that only stands there', () => {
     expect(hisPlan(1, 12)).not.toContain('call_mist');

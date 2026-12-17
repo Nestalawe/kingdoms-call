@@ -5,7 +5,6 @@
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { aRealmOfThisCreedMayGiveTheAlignmentOrder } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
-import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
 import type { Army, Character } from '../../schemas/saved-game-state.ts';
 import { botBattleForce, botRelationRaw, botTheProvinceOnTheMap } from './intel.ts';
@@ -19,6 +18,7 @@ import {
   isAMove,
   leadsNoCompanies,
   theHeroesItOrders,
+  theirPlansAPhaseLater,
   theLandItsHostsMarchInto,
   thePlanOfAHero,
   theWayOfAHeroAlone,
@@ -154,7 +154,16 @@ export function theRitesOnceTheMarchIsPlanned(input: TheInputAComputerRealmPlans
     theAttacks.flatMap((m) => [m.was, m.at]),
   );
   if (!theMist) return;
-  const orders = [...(input.door.theOrdersOf(king.id) ?? [])];
-  while (orders.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders.push(null);
-  if (botPutSpring(orders, theMist)) input.door.writeTheOrdersOf(king.id, orders);
+  const orders = thePlanOfAHero(input, king);
+  const theFirstStep = orders.findIndex(isAMove);
+  if (!botPutSpring(orders, theMist)) return;
+  if (theFirstStep >= 0 && orders.findIndex(isAMove) !== theFirstStep) {
+    // his march waits a phase for it, and those who march with him wait too
+    const thePlans = theirPlansAPhaseLater(input, king);
+    if (!thePlans) return;
+    thePlans.forEach(({ c, later }) => {
+      writeThePlanOfAHero(input, c, later);
+    });
+  }
+  writeThePlanOfAHero(input, king, orders);
 }

@@ -233,7 +233,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-rite-of-supplanting': {
     how: 'chosen by a pass of the plan',
     thePass:
-      "theAwakeningABotsHeroGives (missions.ts, through botSignaturePre): the realm's held sites another's gods hold",
+      "itsSitesAreWokenFirst (movement.ts asks it before any host raises a company): the realm's held sites another's gods hold, by the hero there or the nearest one alone (R-423); theAwakeningABotsHeroGives (missions.ts, through botSignaturePre) gives it",
   },
   // B-09j item 9: a computer Pagan hero at a usable site steps to one with a fight he can win beside it, or home when he
   // and his capital can beat the host that threatens it (R-425)

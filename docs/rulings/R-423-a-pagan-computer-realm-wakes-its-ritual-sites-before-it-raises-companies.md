@@ -7,7 +7,8 @@
 
 A computer Pagan realm pays to wake each ritual site it holds before it raises a company, as long as it can still pay the
 year's wages. A hero who stands there gives the rite. Where none does, the nearest hero with no companies, up to three
-provinces off, walks there and gives it. Never the king, a hero who leads or is to lead a host, nor one posted to defend.
+provinces off, walks there and gives it. The same goes for a site on its land that is sacred to a realm not its ally,
+which he takes over. Never the king, a hero who leads or is to lead a host, nor one posted to defend.
 
 Example: Hollowmere holds the Grey Ring, not woken, and has 9 gold. Huntsman Odo, alone two provinces off, walks there
 and wakes it for 5 gold. King Brannoc raises fewer companies that year.
