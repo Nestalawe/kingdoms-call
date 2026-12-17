@@ -822,7 +822,7 @@ export const LOOSE_ENDS_CASES: AfterThePhasesCase[] = [
     },
   },
   {
-    name: 'a hero slain with no host and raised the same turn keeps no note of who slew him (KD-038)',
+    name: 'a hero slain with no host and raised the same turn keeps no note of who slew him',
     stage(b) {
       const h = at(b);
       Object.assign(h, { _slainBy: { killerName: 'Some Rival' } });

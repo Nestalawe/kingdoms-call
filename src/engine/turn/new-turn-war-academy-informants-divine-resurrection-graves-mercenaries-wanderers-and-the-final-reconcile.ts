@@ -584,7 +584,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   });
   // (the dead each realm saw this turn, seenDeadHeroIds, stay on the save: the Hierophant and the report read them after
-  // this; the next turn's start forgets them, KD-053)
+  // this; the next turn's start forgets them, R-430)
   (asItsGuardReadsIt(G.characters) ?? [])
     .filter((c) => c.player === null && c.alive && !c._isNeutralGuard)
     .forEach((c) => {

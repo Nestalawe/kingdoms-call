@@ -438,7 +438,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       if (a._laNoTerrain) delete a._laNoTerrain;
       if (a._flakTargeted) delete a._flakTargeted;
       // a company a battle disbanded, which this list still holds (a caller put it back after the battle, or the
-      // company had turned to a hero's side): its mark must not reach the save, which would stop the next turn (KD-021)
+      // company had turned to a hero's side): its mark must not reach the save, which would stop the next turn
       delete a._disbanded;
     });
     // Hidden features persist until they fade (10%/turn).

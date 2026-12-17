@@ -307,7 +307,7 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
             if (!unit) throw new TypeError('an undead unit drawn among the defenders is not there');
             armies.push(unit);
             // the hero of the world gains it too, where his host is another list than the one the battle fights with (a
-            // battle's copy of him holds its own), never twice (KD-011)
+            // battle's copy of him holds its own), never twice
             const rc = G.characters[c.id];
             if (rc && rc.armies !== armies) {
               rc.armies = asItsGuardReadsIt(rc.armies) ?? [];

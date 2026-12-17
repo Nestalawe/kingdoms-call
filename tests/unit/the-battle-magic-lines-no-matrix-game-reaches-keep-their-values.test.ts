@@ -9,7 +9,7 @@
 // other die is a seeded stream's. What the spell did is read when Flak Screen first runs (applyFlakScreen, stood in
 // likewise), after the battle magic and the units' strikes, before the volley.
 // Control Undead against guards adds the unit drawn to the hero's host once, the battle's hero the world's own (it was
-// twice until KD-011's fix).
+// twice before that was mended).
 // Since P1-19v it plays a hero's units' strike against guards too, which no game reaches with a totem carried: his
 // Totem of the Thunderhead adds its 25 to his Stone Giants' chance, and nothing once he is slain before the battle (his
 // host fights on, leaderless), the strike's roll fed so that the miss's line gives the chance.
@@ -18,7 +18,7 @@
 // or at a commander with no Tactical, marks him, cuts nothing and says it finds no command to disrupt.
 // Since P1-10b24 it plays their commander's Control Undead as a battle's copy of himself, which no game reaches: the
 // world's own commander gains the hero's undead company once, and it stands in the line of the province's defenders, so
-// the battle's end keeps it (it stood in neither's line until KD-002's fix, and the guard lost it).
+// the battle's end keeps it (it stood in neither's line before, and the guard lost it).
 // The battles and the spell choice keep their names and signatures, so this passes on the code before the registry
 // took battle magic (P1-19u's base) and the strikes (P1-19v's), as after; R-126's cases fail before it.
 // Level 1 (unit): the engine's modules called directly (plan P1-14a), with the dice that decide fed in order; no turn
@@ -289,7 +289,7 @@ function aBattle(
 }
 
 describe("a hero's battle magic against neutral guards, in the lines no game reaches", () => {
-  test('Control Undead: the second undead drawn of two leaves the guards and joins his host, once (KD-011)', () => {
+  test('Control Undead: the second undead drawn of two leaves the guards and joins his host, once', () => {
     const shown = aBattle(
       'against the guards',
       'Control Undead',
@@ -423,12 +423,12 @@ describe('battle magic against neutral guards follows the rule between heroes, i
 
   // Their commander's Control Undead (Necromancy 5) at the hero, who casts nothing: the first die fed is its cast roll,
   // the second the undead drawn. Led by a battle's copy of himself (a shallow one, sharing his list of companies), the
-  // world's own commander gains the unit too, once, and the defenders' line holds it (KD-002).
+  // world's own commander gains the unit too, once, and the defenders' line holds it.
   test.for([
     ['as himself', false],
     ["as a battle's copy", true],
   ] as const)(
-    "their commander's Control Undead, %s, turns the hero's undead company to his side, and to the world's commander once (KD-002)",
+    "their commander's Control Undead, %s, turns the hero's undead company to his side, and to the world's commander once",
     ([, asABattlesCopy]) => {
       const shown = aBattle(
         'against the guards',

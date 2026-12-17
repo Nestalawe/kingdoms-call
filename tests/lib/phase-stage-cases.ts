@@ -5,7 +5,8 @@
 // cleared; a hero a save carries as hired this season is told he waits. Intents and reactions: a column still in a
 // battle left unresolved can't march away, nor one that has fought again this season; a general whose province is
 // invaded before he leaves is held; a Defend given this season keeps watch from its start; a column ordered home to
-// meet an invader arrives first, and marches no further. The orders in two tiers: what doesn't move resolves before the
+// meet an invader arrives first, and marches no further; a Forced March is met, held and pinned as a Move is (R-429).
+// The orders in two tiers: what doesn't move resolves before the
 // Defend step, the Defend step before any march, and a host raised in a watch is settled there; a hero on a chase does
 // nothing else; a coward who begged for mercy does nothing more; a fallen hero's orders go unanswered, told once. The
 // end of the phase: a Move next season ends a watch; a fallen commander's host is dispersed once its battle is over,
@@ -585,7 +586,7 @@ export const INTENTS_AND_REACTIONS_CASES: PhaseStageCase[] = [
   },
 ];
 
-// ── A Forced March is a Move in every way (KD-065, R-429) ────────────────────────────────────────────────────────
+// ── A Forced March is a Move in every way (R-429) ────────────────────────────────────────────────────────
 /** Whether the hero's mastery of a Forced March is spent this turn. */
 const marchSpent = (o: Outcome, c: Character) =>
   (char(o, c)['_masteryOrderUsed'] as Record<string, number> | undefined)?.['forced_march'] === o.turn;

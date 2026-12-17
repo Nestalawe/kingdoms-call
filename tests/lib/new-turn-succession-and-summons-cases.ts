@@ -1037,7 +1037,7 @@ export const SPELLS_END_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'a company a battle disbanded leaves no mark on a province’s list of neutral defenders that still holds it (KD-021)',
+    name: 'a company a battle disbanded leaves no mark on a province’s list of neutral defenders that still holds it',
     stage(b) {
       const p = ring2(b, 4);
       p.neutralDefenders = [{ ...unit('Deserters', 'Men-at-Arms'), ...markedWith(['_disbanded']) }];

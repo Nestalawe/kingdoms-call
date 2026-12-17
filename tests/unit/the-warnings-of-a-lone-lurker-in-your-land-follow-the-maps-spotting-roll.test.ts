@@ -132,7 +132,7 @@ test('a lone lurker who wins the spotting roll is neither warned of nor sighted;
   expect(asked, '…the spotting roll asked of the lurker by the report').toContain(lurker.id);
 });
 
-// The Spy lesson for spotting him (KD-367): a hero in a province beside the lurker's may learn Spy when his people spot
+// The Spy lesson for spotting him (R-428): a hero in a province beside the lurker's may learn Spy when his people spot
 // the lurker, on the same roll as the warnings and the report, never on one of its own. The bookkeeping is called as the
 // turn calls it at a phase's end (updateProvinceMemory), and the lesson read by its mark on the hero (`_spySpotted`).
 test.for([

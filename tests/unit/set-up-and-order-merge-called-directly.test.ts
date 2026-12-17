@@ -494,7 +494,7 @@ describe('The set-up: what only a direct call can stage', () => {
     expect(os[String(a.id)] === os[String(c.id)]).toBe(false);
   });
 
-  test('the dead each realm saw fall last turn are forgotten as the turn starts, once the report has shown them (KD-053)', () => {
+  test('the dead each realm saw fall last turn are forgotten as the turn starts, once the report has shown them (R-430)', () => {
     const b = fresh();
     b.G.players.forEach((p, i) => {
       (p as unknown as Raw)['seenDeadHeroIds'] = [4242 + i];

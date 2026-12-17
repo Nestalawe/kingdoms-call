@@ -370,7 +370,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   (asItsGuardReadsIt(G.characters) ?? []).forEach((dc) => {
     delete dc._leaderlessHost;
     if (!dc.alive && (asItsGuardReadsIt(dc.armies) ?? []).length > 0) disperseDeadCharArmies(turnContext, dc);
-    // no note of his killer reaches the saved state: a commander who fell with no host, or one raised since (KD-038)
+    // no note of his killer reaches the saved state: a commander who fell with no host, or one raised since
     const heAsHisDeathMarkedHim: AHeroAsHisDeathMarksHim = dc;
     delete heAsHisDeathMarkedHim._slainBy;
   });

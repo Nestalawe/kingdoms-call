@@ -1148,7 +1148,7 @@ describe('The new turn’s second part: properties', () => {
   });
 });
 
-describe('the fallen a realm saw this turn (KD-053)', () => {
+describe('the fallen a realm saw this turn (R-430)', () => {
   test("a fall its hero saw before he marched away stands in the turn's report, and in no other realm's", () => {
     const b = fresh();
     // land no realm holds, with no one standing there

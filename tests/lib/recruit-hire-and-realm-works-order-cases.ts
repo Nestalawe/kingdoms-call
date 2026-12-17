@@ -1285,7 +1285,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           serves: [w.player, w['pay'], w.location],
-          alignmentPart: w['_hireAlignWage'], // kept for his skill's rises (KD-444)
+          alignmentPart: w['_hireAlignWage'], // kept for his skill's rises (R-427)
           heroes: (realmOf(o, 0)['heroes'] as number[]).includes(w.id),
           told: says(
             o,

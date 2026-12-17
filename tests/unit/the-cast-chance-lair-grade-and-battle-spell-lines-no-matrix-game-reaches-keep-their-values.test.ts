@@ -209,7 +209,7 @@ describe('the battle spell’s use and choice', () => {
       battleSpellUseful(tc, 'Holy Symbol', null, [{ type: 'Swordsmen', race: 'Human' }], false),
     ]).toEqual([true, true, false]);
   });
-  test('a Telekinetic Storm is of use on land alone: at sea a psychic school choice never spends the cast on it (R-126, KD-010)', () => {
+  test('a Telekinetic Storm is of use on land alone: at sea a psychic school choice never spends the cast on it (R-126)', () => {
     const tactician = aHero({ tactical: 3 });
     const caster = aHero({ psychic: 3 });
     const foes = [{ type: 'Longships' }];

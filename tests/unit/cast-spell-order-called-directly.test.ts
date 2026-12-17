@@ -793,7 +793,7 @@ describe('Resurrect and Charm, called directly', () => {
     expect([w.player, w['hiredInPhase'], w['_charmedTurn']]).toEqual([0, 0, b.G.turn]);
   });
 
-  test("Charm: an enemy hero seized drops his lord's orders after the cast: he acts on the caster's, and Defends where the caster wrote none (R-014, KD-373)", () => {
+  test("Charm: an enemy hero seized drops his lord's orders after the cast: he acts on the caster's, and Defends where the caster wrote none (R-014)", () => {
     const b = fresh();
     const m = rival(b);
     const h = at(b, { psychic: 2 });

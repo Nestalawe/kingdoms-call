@@ -146,7 +146,7 @@ export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: 
   theCharactersOf(G).forEach((ch) => {
     if (ch?.alive && ch.player != null) noteServedRealm(ch, ch.player);
   }); // service history (Resurrect)
-  // the dead each realm saw fall, or whose bodies it came on, last turn: its report has shown them (KD-053;
+  // the dead each realm saw fall, or whose bodies it came on, last turn: its report has shown them (R-430;
   // knownDeadHeroIds, every body it ever knew of, is kept)
   G.players.forEach((p) => {
     p.seenDeadHeroIds = [];

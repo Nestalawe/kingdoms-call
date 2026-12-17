@@ -221,7 +221,7 @@ describe('a friend marching on the same province in the same season may join the
       });
     }
   });
-  // KD-065 (R-429): a Forced March he may give is a Move, so he may join on it; one the turn refuses is no march
+  // R-429: a Forced March he may give is a Move, so he may join on it; one the turn refuses is no march
   test.each(['a neutral guard', 'an enemy hero'])(
     'against %s, a friend on a Forced March joins as one on a Move does, if he has the mastery',
     (holder) => {

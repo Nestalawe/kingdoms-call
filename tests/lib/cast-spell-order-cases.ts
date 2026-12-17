@@ -1417,7 +1417,7 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
           king: true,
           where: b0(s).id,
           heirKing: false,
-          heirsWage: 3, // 9 levels of skill: a hero's wage from now on (KD-445)
+          heirsWage: 3, // 9 levels of skill: a hero's wage from now on (R-427)
           slot: null,
         },
       };
@@ -2278,7 +2278,7 @@ export const CHARM_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: 'Charm: a swayed wanderer is paid as the hire desk would pay him, the alignment part of his wage kept for his rises (KD-444)',
+    name: 'Charm: a swayed wanderer is paid as the hire desk would pay him, the alignment part of his wage kept for his rises (R-427)',
     stage(b) {
       realm(b)['alignment'] = 'Divine';
       const w = wanderer(b, { melee: 5, tactical: 5 });

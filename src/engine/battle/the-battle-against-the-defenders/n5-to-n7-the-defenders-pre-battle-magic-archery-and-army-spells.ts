@@ -264,7 +264,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
               const pick = done.theUndead[Math.floor(kcRng() * done.theUndead.length)];
               const [unit] = armies.splice(Number(pick), 1);
               if (!unit) throw new TypeError("an undead unit drawn among the attacker's is not there");
-              // it fights in the defenders' line, which the battle's end makes the guard's host again (KD-002); the
+              // it fights in the defenders' line, which the battle's end makes the guard's host again; the
               // guard and the world's own (a battle's copy of him apart) gain it once each, where their host is another
               // list
               defenders.push(unit);

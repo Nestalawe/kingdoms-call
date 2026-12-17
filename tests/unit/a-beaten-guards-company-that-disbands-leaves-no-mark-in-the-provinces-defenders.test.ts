@@ -1,4 +1,4 @@
-// A beaten guard's company that disbands leaves no mark in the province's defenders (KD-021, met by set B's
+// A beaten guard's company that disbands leaves no mark in the province's defenders (met by set B's
 // `scripted-07` once P1-23ao, #907, moved the dice). A guard-led battle is fought on a copy of the guard's companies;
 // the battle's caller then puts back the province's own list of defenders, which holds the very same companies.
 // When the guard is beaten, erodeGuardSurvivors may wear a Green company below Green: it disbands, and the guard's
@@ -25,7 +25,7 @@ import { ArmySchema } from '../../src/schemas/saved-game-state.ts';
 import type { Army } from '../../src/schemas/saved-game-state.ts';
 import { strictIssues } from '../lib/strict-schema.ts';
 
-describe("a beaten guard's company that disbands (KD-021)", () => {
+describe("a beaten guard's company that disbands", () => {
   test("leaves no mark on the province's list of defenders, which holds the same companies", () => {
     const green: Army = { type: 'Warg Riders', quality: 'Green', race: 'Orcish', unitName: 'the Iron-Fang Mounted' };
     const average: Army = { type: 'Warg Riders', quality: 'Average', race: 'Orcish', unitName: 'the Cruel Cavalry' };
