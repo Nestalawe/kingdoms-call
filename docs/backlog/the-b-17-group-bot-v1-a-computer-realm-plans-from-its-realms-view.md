@@ -17,5 +17,4 @@ the saved game's one new field is each realm's log, on its own record, of the ba
 realm reads as its memory
 ([R-242](../rulings/R-242-a-computer-realm-remembers-the-battles-it-fought-on-its-own-record.md)).
 
-After the new alignment abilities comes [the bots' topic file, B-32e](README.md#4-the-bots-topic-file): the next fixes to the bots start
-from a guide to their code.
+The next fixes to the bots start from [the guide to their code](../architecture/the-bots-how-a-computer-realm-plans-its-turn-its-weights-and-how-a-change-to-them-is-judged.md) (B-32e).

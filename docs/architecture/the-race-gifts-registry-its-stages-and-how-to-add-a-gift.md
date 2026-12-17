@@ -49,7 +49,7 @@ Home of the Wild, Woodland Mastery's Druidic cousin, is an alignment ability, a 
 ## The bots' worth of a race's gift
 
 The rule says what, the bot says how much, as for
-[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold-a-bot-versions-weights-by-kind-of-result)
+[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
 and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md#the-bots-worth-of-an-alignment-ability)
 (B-06ah). The bots name no race: they ask the rows and content's race constants.
 

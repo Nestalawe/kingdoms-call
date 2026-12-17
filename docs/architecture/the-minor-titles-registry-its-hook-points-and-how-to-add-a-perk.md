@@ -84,7 +84,7 @@ the rulebook's tables of the bar to it: change a number in the row and the book'
 ## The bots' worth of a title
 
 The rule says what, the bot says how much, as for
-[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold-a-bot-versions-weights-by-kind-of-result)
+[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
 (B-06r). The bots read the titles by their rows, never by name (`src/engine/bots/spellcraft.ts`):
 
 - **What the rows say:** what each Imperial Title measures (`howTheHolderIsFound`). The bots' first version reads it

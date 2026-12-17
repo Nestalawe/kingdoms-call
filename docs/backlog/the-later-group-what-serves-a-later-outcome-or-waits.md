@@ -27,7 +27,7 @@ The assessment of 5 December gathered the known defects a maintainer banded as w
 the maintainers notice, under five rows; each gathered row stays in its row's files, its Why here naming the row. A
 row is built as one pull request or a few, each deleting the defect rows it fixes. B-32, the docs sweep, is a group
 ([its heading](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep)): its lettered rows sit here in the order
-of work, except B-32e, [the top's group 4](README.md#4-the-bots-topic-file).
+of work (B-32e is done).
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
