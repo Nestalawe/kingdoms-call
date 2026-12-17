@@ -5,7 +5,10 @@
 import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../../rules/the-registry-of-the-race-gifts.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { heroHireWage } from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import {
+  heroHireWage,
+  theAlignmentPartOfAHireWage,
+} from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { grantMithrilTo } from '../../personal-combat/helpers.ts';
 import { doARealmsDiscoveriesWaiveTheHiringBan } from '../../rules/the-registry-of-discovery-effects.ts';
 import {
@@ -120,6 +123,7 @@ export function resolveBrokerOrder(
       return;
     }
     bh.pay = bWage;
+    bh._hireAlignWage = theAlignmentPartOfAHireWage(bWage, bh); // kept for his skill's rises, as Hire Hero's (R-427)
     player.gold -= bWage;
     bh.player = c.player;
     bh.name = bh.name.replace(' (wandering)', '');

@@ -47,6 +47,12 @@ export function heroSkillWage(ch: HeroOfSkills | null | undefined): number {
 export function theWageOfAHeroInService(theAllegianceHeWasBargainedAt: number, hero: HeroOfSkills): number {
   return Math.max(KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage, theAllegianceHeWasBargainedAt + heroSkillWage(hero));
 }
+/** The alignment part of a wandering hero's hire wage: the wage he was taken on at less his skill premium, never below
+ *  1g. He keeps it for life, however he joined (hired, brokered or charmed into service: R-427), so recalcHeroPay adds
+ *  his skill premium to it at each rise. */
+export function theAlignmentPartOfAHireWage(theHireWage: number, hero: HeroOfSkills): number {
+  return Math.max(KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage, theHireWage - heroSkillWage(hero));
+}
 export function heroHireWage(
   kingdomAlign: string,
   heroAlign: string,
