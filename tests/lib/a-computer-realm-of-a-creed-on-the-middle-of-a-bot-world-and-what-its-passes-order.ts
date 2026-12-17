@@ -1,7 +1,8 @@
 // A computer realm of one alignment on the middle of a bot world (tests/lib/the-middle-of-a-bot-world-on-the-engines-
 // modules.ts), and the orders its passes write: the stage the tests of batch 5's alignment orders (B-50m to B-50r) share.
 // Realm 0 holds the middle province, its capital, and the six about it, each garrisoned and fully explored, with gold;
-// beyond them no realm holds the land. Realm 1 has met it, and the two are at war only where a test says so.
+// beyond them no realm holds the land. Realm 1 has met it, and the two are at war only where a test says so. What the seed
+// deals that a plan could turn on (its race, the capitals, the land its founding showed it) is set here, not left to it.
 import { aBotBoard, type Character, type Province } from './the-middle-of-a-bot-world-on-the-engines-modules.ts';
 import { BOT_HEX_DIRS } from '../../src/engine/bots/intel.ts';
 import { theBlightsComeAfterTheCompaniesRaisedThere } from '../../src/engine/bots/the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
@@ -41,9 +42,10 @@ export function aRealmOf(alignment: string, gold = 60) {
     .forEach((p) => {
       b.own(p, null);
     });
-  // no guard stands beyond the realm, and it has explored all the land about it
+  // no guard stands beyond the realm, and it has explored all the land about it; but none of its heroes has been there, or
+  // it would know the garrisons (the seed may have founded a realm on that land)
   [b.X, ...b.ring1, ...b.ring2].forEach((p) => {
-    Object.assign(p, { race: 'Human', tax: 8, armyTypes: [], exploredBy: { 0: 100 } });
+    Object.assign(p, { race: 'Human', tax: 8, armyTypes: [], exploredBy: { 0: 100 }, visitedBy: [] });
   });
   [b.X, ...b.ring1].forEach((p) => {
     b.own(p, 0);
@@ -52,9 +54,19 @@ export function aRealmOf(alignment: string, gold = 60) {
   b.X.garrisonArmies = [aCompany('Garrison'), aCompany('Garrison')];
   Object.assign(b.must(b.G.players[0], 'realm 0'), {
     alignment,
+    // a Human realm's king would spend the gold on knights at his capital before any order a case asks for
+    race: 'Elven',
     homeProvinceId: b.X.id,
     gold,
     _encountered: [1],
+  });
+  // the other two realms' capitals stand four rows off: never on the land a case lays out
+  [1, 2].forEach((seat) => {
+    const home = b.must(
+      b.G.world.provinces.find((p) => p.row === 0 && p.col === (seat === 1 ? 0 : 5)),
+      'a province four rows off',
+    );
+    Object.assign(b.must(b.G.players[seat], 'another realm'), { homeProvinceId: home.id });
   });
   /** The province of the ring round the capital at the place given. */
   const ring = (i: number): Province => b.must(b.ring1[i], 'a neighbour');
