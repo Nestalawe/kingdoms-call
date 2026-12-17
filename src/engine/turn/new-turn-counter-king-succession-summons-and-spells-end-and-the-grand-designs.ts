@@ -44,6 +44,7 @@ type ACompanyAsTheNewTurnClearsIt = Army & {
   _archeryRed?: unknown;
   _laNoTerrain?: unknown;
   _flakTargeted?: unknown;
+  _disbanded?: unknown;
 };
 /** A hero as the new turn clears the turn's spell marks off him (the saved state's schema lacks them: each is
  *  deleted, never read). */
@@ -436,6 +437,9 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       if (a._drumUp) delete a._drumUp;
       if (a._laNoTerrain) delete a._laNoTerrain;
       if (a._flakTargeted) delete a._flakTargeted;
+      // a company a battle disbanded, which this list still holds (a caller put it back after the battle, or the
+      // company had turned to a hero's side): its mark must not reach the save, which would stop the next turn
+      delete a._disbanded;
     });
     // Hidden features persist until they fade (10%/turn).
     (asItsGuardReadsIt(p.features) ?? []).forEach((f) => {

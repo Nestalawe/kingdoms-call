@@ -249,7 +249,8 @@ export function processOrder(
   // contest pins BOTH sides until resolveStalledBattles settles it at the top of the next phase.
   // The pin only bites while an armed hostile force is actually standing here — a stale flag left
   // by an enemy who died or withdrew never traps anyone. (A Pursue is an Encounter by its kind: no kind is Pursue's.)
-  // The orders it pins are their rows' (pinnedByTheBattleLock): a Move and an Encounter.
+  // The orders it pins are their rows' (pinnedByTheBattleLock): a Move, a Forced March (above its once-a-turn charge, so a march held here
+  // spends no mastery: R-429) and an Encounter.
   if (
     theOrdersRow.pinnedByTheBattleLock === true &&
     prov &&

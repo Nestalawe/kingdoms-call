@@ -1068,6 +1068,8 @@ export interface AnEnemyCommanderAsTheSpellChoiceReadsHim {
 export interface AFieldABattleSpellMayBeCastOn {
   readonly theEnemyCommander: AnEnemyCommanderAsTheSpellChoiceReadsHim | null;
   readonly theEnemysUnits: readonly AnEnemyUnitAsTheSpellChoiceReadsIt[];
+  /** Whether the battle is fought at sea. */
+  readonly atSea: boolean;
 }
 
 /** What a hero's item changes in his battle spell: how many of the strongest enemy units his Fireball strikes. */

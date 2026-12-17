@@ -8,9 +8,8 @@
 // which calls the real one) the dice are fed in order (kcRng.use): the cast roll, then Control Undead's draw; every
 // other die is a seeded stream's. What the spell did is read when Flak Screen first runs (applyFlakScreen, stood in
 // likewise), after the battle magic and the units' strikes, before the volley.
-// Control Undead against guards adds the unit drawn to the hero's host twice when the battle's hero is the world's own
-// (KD-011): this pins today's count, so its fix
-// changes this test with it.
+// Control Undead against guards adds the unit drawn to the hero's host once, the battle's hero the world's own (it was
+// twice before that was mended).
 // Since P1-19v it plays a hero's units' strike against guards too, which no game reaches with a totem carried: his
 // Totem of the Thunderhead adds its 25 to his Stone Giants' chance, and nothing once he is slain before the battle (his
 // host fights on, leaderless), the strike's roll fed so that the miss's line gives the chance.
@@ -18,7 +17,8 @@
 // game reaches: their commander's Lightning Bolt past 5 strikes 5 companies, and a Telekinetic Storm either way, at sea
 // or at a commander with no Tactical, marks him, cuts nothing and says it finds no command to disrupt.
 // Since P1-10b24 it plays their commander's Control Undead as a battle's copy of himself, which no game reaches: the
-// world's own commander gains the hero's undead company (twice, as the hero's own does: Parked).
+// world's own commander gains the hero's undead company once, and it stands in the line of the province's defenders, so
+// the battle's end keeps it (it stood in neither's line before, and the guard lost it).
 // The battles and the spell choice keep their names and signatures, so this passes on the code before the registry
 // took battle magic (P1-19u's base) and the strikes (P1-19v's), as after; R-126's cases fail before it.
 // Level 1 (unit): the engine's modules called directly (plan P1-14a), with the dice that decide fed in order; no turn
@@ -116,7 +116,12 @@ interface WhatTheBattleShows {
    *  battle: the hero's, and realm 1's king's (the guards' commander, or the other host's). */
   readonly theTacticalLeft: Readonly<Record<'ofTheHero' | 'ofTheirCommander', readonly [unknown, unknown]>>;
   /** The companies the world's realm 1's king holds after the battle (the guards' commander, or the other host's). */
-  readonly theirCommandersHostInTheWorld: readonly string[];
+  readonly theDefendersOnceTheirCommanderHasCast: readonly string[] | null;
+  readonly theirCommandersHostInTheWorldOnceHeHasCast: readonly string[] | null;
+  /** Whether the attacker won, and the doubles (the illusions of Phantasmal Armies) left once the battle is over in the
+   *  guards' list on the province, and in their commander's host. */
+  readonly theHeroWon: boolean | null;
+  readonly theDoublesTheGuardsKeep: readonly string[];
 }
 
 /** The guards' commander (realm 1's king, made a warlord of no realm, at the head of the guards): his skills (every
@@ -196,10 +201,17 @@ function aBattle(
     return realPick(...args);
   });
   const seen: { at: Pick<WhatTheBattleShows, 'theAttackers' | 'theDefenders'> | null } = { at: null };
+  /** The defenders' line, and their commander's host in the world, once he has cast. */
+  const theirs: { line: string[] | null; host: string[] | null } = { line: null, host: null };
   const lost = (units: Parameters<typeof strength.applyFlakScreen>[0]) =>
     (units ?? []).map((u) => [u?.unitName ?? '', u?._tempStrReduction ?? 0] as const);
   const realFlakScreen = strength.applyFlakScreen;
   vi.spyOn(strength, 'applyFlakScreen').mockImplementation((...args) => {
+    if (seen.at) {
+      // the second side's Flak Screen: the defenders', once their own commander has cast
+      theirs.line ??= (args[0] ?? []).map((u) => u?.unitName ?? '');
+      theirs.host ??= def.armies.map((a) => a.unitName);
+    }
     seen.at ??= { theAttackers: lost(args[0]), theDefenders: lost(args[1]) };
     realFlakScreen(...args);
   });
@@ -207,6 +219,7 @@ function aBattle(
     fed.count !== null && fed.count < dice.length ? (dice[fed.count++] ?? stream()) : stream(),
   );
   let narrative: NarrativeLine[];
+  let theHeroWon: boolean | null = null;
   try {
     if (battle === 'between two hosts') {
       moveTo(def);
@@ -220,10 +233,12 @@ function aBattle(
     } else {
       field.owner = null;
       field.neutralDefenders = [...defenders];
-      const theirs = theGuards.theirCommander;
-      if (theirs) {
+      const theirCommander = theGuards.theirCommander;
+      if (theirCommander) {
         moveTo(def);
-        const theirItem = theirs.item ? ALL_MAGIC_ITEMS_P.find((it) => it.name === theirs.item) : undefined;
+        const theirItem = theirCommander.item
+          ? ALL_MAGIC_ITEMS_P.find((it) => it.name === theirCommander.item)
+          : undefined;
         Object.assign(def, {
           player: null,
           armies: [],
@@ -232,22 +247,22 @@ function aBattle(
         def.skills = {
           ...def.skills,
           ...Object.fromEntries(KC_MAGIC_SCHOOLS.map((school) => [school, 0])),
-          ...theirs.skills,
+          ...theirCommander.skills,
         };
         def.encounterPlan = {
-          tactics: [theirs.spell ? `CA:${theirs.spell}` : 'ME', 'ME', 'ME', 'ME', 'ME'],
+          tactics: [theirCommander.spell ? `CA:${theirCommander.spell}` : 'ME', 'ME', 'ME', 'ME', 'ME'],
           duelStance: 'refuse',
         };
       }
-      narrative = (
-        combatVsNPC(
-          ...([tc, atk, field, theirs ? (theGuards.asABattlesCopy ? { ...def } : def) : null] as unknown as Parameters<
-            typeof combatVsNPC
-          >),
-        ) as {
-          narrative: NarrativeLine[];
-        }
-      ).narrative;
+      const theBattle = combatVsNPC(
+        ...([
+          tc,
+          atk,
+          field,
+          theirCommander ? (theGuards.asABattlesCopy ? { ...def } : def) : null,
+        ] as unknown as Parameters<typeof combatVsNPC>),
+      ) as { narrative: NarrativeLine[]; won: boolean };
+      ({ narrative, won: theHeroWon } = theBattle);
     }
   } finally {
     kcRng.use(was);
@@ -269,13 +284,18 @@ function aBattle(
     theStrikes,
     theCasts,
     ...seen.at,
+    theHeroWon,
+    theDoublesTheGuardsKeep: [...(field.neutralDefenders ?? []), ...def.armies]
+      .filter((a) => a._phantom)
+      .map((a) => a.unitName),
     theTacticalLeft: { ofTheHero: theTacticalLeft(atk), ofTheirCommander: theTacticalLeft(def) },
-    theirCommandersHostInTheWorld: def.armies.map((a) => a.unitName),
+    theDefendersOnceTheirCommanderHasCast: theirs.line,
+    theirCommandersHostInTheWorldOnceHeHasCast: theirs.host,
   };
 }
 
 describe("a hero's battle magic against neutral guards, in the lines no game reaches", () => {
-  test('Control Undead: the second undead drawn of two leaves the guards and joins his host (twice: Parked)', () => {
+  test('Control Undead: the second undead drawn of two leaves the guards and joins his host, once', () => {
     const shown = aBattle(
       'against the guards',
       'Control Undead',
@@ -292,7 +312,7 @@ describe("a hero's battle magic against neutral guards, in the lines no game rea
       turnedUnitName: 'the Grey Watch',
     });
     expect(shown.theDefenders.map(([name]) => name)).toEqual(['the Mill Watch', 'the Bone Watch']);
-    expect(shown.theAttackers.map(([name]) => name)).toEqual(['the First Shields', 'the Grey Watch', 'the Grey Watch']);
+    expect(shown.theAttackers.map(([name]) => name)).toEqual(['the First Shields', 'the Grey Watch']);
   });
 
   test('Holy Symbol: each undead guard loses a quarter of its base strength, rounded up; the living nothing', () => {
@@ -409,54 +429,72 @@ describe('battle magic against neutral guards follows the rule between heroes, i
 
   // Their commander's Control Undead (Necromancy 5) at the hero, who casts nothing: the first die fed is its cast roll,
   // the second the undead drawn. Led by a battle's copy of himself (a shallow one, sharing his list of companies), the
-  // world's own commander gains the unit too, twice, as the hero's own does (Parked; no game reaches it: a game's guard is
-  // the world's own; plan P1-10b24).
-  test("their commander's Control Undead, as a battle's copy, turns the hero's undead company to the world's commander (twice: Parked)", () => {
-    const shown = aBattle(
-      'against the guards',
-      '',
-      theGuards,
-      [0, 0],
-      undefined,
-      {
-        host: [
-          aCompany('Average', 'the First Shields'),
-          aCompany('Average', 'the Bone Shields', { _isSkeletal: true }),
-        ],
-      },
-      { theirCommander: { skills: { necromancy: 5 }, spell: 'Control Undead' }, asABattlesCopy: true },
-    );
-    expect(shown.lines).toEqual([
-      {
-        kind: "control undead turns an enemy undead unit to the caster's side",
-        turnedUnitName: 'the Bone Shields',
-        casterName: expect.any(String) as unknown,
-      },
-    ]);
-    expect(shown.theirCommandersHostInTheWorld).toEqual(['the Bone Shields', 'the Bone Shields']);
-  });
-
-  // The hero's Telekinetic Storm at their commander (Psychic 5): it halves a Tactical he has, on land; a commander with
-  // none, or at sea, is only marked, and the line says the storm finds no command to disrupt.
+  // world's own commander gains the unit too, once, and the defenders' line holds it.
   test.for([
-    ['with Tactical 3, on land: cut to half', 3, false, SCATTERS, 0.5],
-    ['with no Tactical, on land: marked, nothing cut', 0, false, FINDS_NONE, 1],
-    ['with Tactical 3, at sea: marked, nothing cut', 3, true, FINDS_NONE, 1],
-  ] as const)("the hero's storm at their commander %s", ([, tactical, atSea, line, left]) => {
-    const shown = aBattle(
-      'against the guards',
-      'Telekinetic Storm',
-      theGuards,
-      [0],
-      undefined,
-      {
-        skills: { psychic: 5 },
-      },
-      { theirCommander: { skills: { tactical }, spell: '' }, atSea },
-    );
-    expect(shown.lines).toEqual([aStormLine(line)]);
-    expect(shown.theTacticalLeft.ofTheirCommander).toEqual([true, left]);
-  });
+    ['as himself', false],
+    ["as a battle's copy", true],
+  ] as const)(
+    "their commander's Control Undead, %s, turns the hero's undead company to his side, and to the world's commander once",
+    ([, asABattlesCopy]) => {
+      const shown = aBattle(
+        'against the guards',
+        '',
+        theGuards,
+        [0, 0],
+        undefined,
+        {
+          host: [
+            aCompany('Average', 'the First Shields'),
+            aCompany('Average', 'the Bone Shields', { _isSkeletal: true }),
+          ],
+        },
+        { theirCommander: { skills: { necromancy: 5 }, spell: 'Control Undead' }, asABattlesCopy },
+      );
+      expect(shown.lines).toEqual([
+        {
+          kind: "control undead turns an enemy undead unit to the caster's side",
+          turnedUnitName: 'the Bone Shields',
+          casterName: expect.any(String) as unknown,
+        },
+      ]);
+      expect(shown.theDefendersOnceTheirCommanderHasCast).toEqual(['the Mill Watch', 'the Bone Shields']);
+      expect(shown.theirCommandersHostInTheWorldOnceHeHasCast).toEqual(['the Bone Shields']);
+    },
+  );
+
+  // The undead company he draws is an illusion, a double of Phantasmal Armies: it stands in his line for this battle,
+  // and fades with it. Kept, it would be saved among the province's defenders, and the next turn would not run.
+  test.for([
+    ['the hero wins', 5, 1, true],
+    ['the guards win', 0, 8, false],
+  ] as const)(
+    "their commander's Control Undead turns a double to his side for the battle alone: %s",
+    ([, shields, guards, won]) => {
+      const many = (n: number, name: string) =>
+        Array.from({ length: n }, (_, i) => aCompany('Elite', `${name} ${String(i)}`));
+      const shown = aBattle(
+        'against the guards',
+        '',
+        many(guards, 'the Mill Watch'),
+        [0, 0],
+        undefined,
+        {
+          host: [
+            ...many(shields, 'the First Shields'),
+            aCompany('Average', 'the Bone Shields (spectral double)', {
+              _isSkeletal: true,
+              _phantom: true,
+              _phantomOf: 'ph1',
+            }),
+            aCompany('Average', 'the Second Shields'),
+          ],
+        },
+        { theirCommander: { skills: { necromancy: 5 }, spell: 'Control Undead' } },
+      );
+      expect(shown.theDefendersOnceTheirCommanderHasCast).toContain('the Bone Shields (spectral double)');
+      expect({ won: shown.theHeroWon, doubles: shown.theDoublesTheGuardsKeep }).toEqual({ won, doubles: [] });
+    },
+  );
 
   // Their commander's Telekinetic Storm (Psychic 5) at the hero, who casts nothing: the first die fed is its cast roll.
   test.for([

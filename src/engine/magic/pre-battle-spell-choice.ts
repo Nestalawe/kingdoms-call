@@ -34,12 +34,13 @@ export const BATTLE_MAGIC_SPELL_SET = new Set(BATTLE_MAGIC_SPELL_NAMES);
 // A battle spell is only worth choosing if the field offers it a valid target/effect: the spells' registry says what
 // each needs (src/engine/rules/spells/battle-magic-cast-before-an-army-battle.ts, plan P1-19u). Handed here: the enemy
 // commander's figures (whether halved or negated this battle already, his Tactical, Druid and Naval) and each enemy
-// unit's type, its race, whether it is risen dead, and whether it is a missile unit.
+// unit's type, its race, whether it is risen dead, and whether it is a missile unit; and whether the battle is at sea.
 export function battleSpellUseful(
   turnContext: TurnContext,
   spellName: string,
   enemyCmdr: AnEnemyCommanderAsTheSpellChoiceReadsHim | null | undefined,
   enemyArmies: TheEnemysUnitsAsTheSpellChoiceReadsThem,
+  atSea: boolean,
 ) {
   const armies = enemyArmies ?? [];
   return aBattleSpellHasSomethingToStrike(spellName, {
@@ -58,6 +59,7 @@ export function battleSpellUseful(
       isSkeletal: a._isSkeletal ?? false,
       isAMissileUnit: MISSILE_ARMIES_MASTER.has(a.type), // MASTER set — the similarly named MISSILE_ARMIES is combatVsNPC-local (scope trap)
     })),
+    atSea,
   });
 }
 export function pickBattleSpell(
@@ -66,6 +68,7 @@ export function pickBattleSpell(
   heroChar: Character,
   enemyCmdr: AnEnemyCommanderAsTheSpellChoiceReadsHim | null | undefined,
   enemyArmies: TheEnemysUnitsAsTheSpellChoiceReadsThem,
+  atSea: boolean,
 ) {
   tactics = tactics ?? [];
   // the battle spells by any school a plan names
@@ -78,7 +81,7 @@ export function pickBattleSpell(
     if (tactic.toUpperCase().startsWith('CS:')) {
       const school = tactic.slice(3).toLowerCase().trim();
       const pool = (spellsBySchool[school] ?? []).filter((sp) =>
-        battleSpellUseful(turnContext, sp, enemyCmdr, enemyArmies),
+        battleSpellUseful(turnContext, sp, enemyCmdr, enemyArmies, atSea),
       );
       if (pool.length && effStat(turnContext, heroChar, school) >= 1) {
         return { spellName: pool[Math.floor(kcRng() * pool.length)], school };

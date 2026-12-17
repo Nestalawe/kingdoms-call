@@ -59,7 +59,7 @@ Search a name to find its file. In order:
 makes the checks that come before any order. In order:
 - a hero carried into another's battle this phase is superseded;
 - a bot's Practice on a skill already at 5 switches skill, and a bot's Search that can't go ahead becomes a Rest;
-- a Move or an Encounter out of an unresolved battle is refused;
+- a Move, a Forced March or an Encounter out of an unresolved battle is refused;
 - a charmed enemy hero won't disband, perform the rites or spend a mastery;
 - a mastery is charged once a turn;
 - a Forced March becomes a Move that may slip past a battle;

@@ -308,7 +308,7 @@ export const MASTERY_UNLOCKS = {
   },
   march: {
     6: 'Each army you lead adds +2% exploration to every province you move into.',
-    7: 'New order — Forced March: march to an adjacent province with a 50% chance to slip past a battle this phase (once per turn).',
+    7: 'New order — Forced March: march to an adjacent province as a Move does, with a 50% chance to slip past a battle this phase (once per turn).',
     8: 'All terrain combat bonuses for the units you lead are doubled, and they suffer no terrain penalties.',
     9: 'New order — Lightning Advance: a foe you attack this turn fights with no terrain bonus, no pre-battle magic and no pre-battle archery.',
   },

@@ -294,13 +294,13 @@ describe('a battle spell has something to strike', () => {
     aBattleSpellHasSomethingToStrike(spell, field);
   test('Fireball, Lightning Bolt and a spell with no entry: any enemy unit', () => {
     for (const spell of ['Fireball', 'Lightning Bolt', 'Bless Province']) {
-      expect(strikes(spell, { theEnemyCommander: null, theEnemysUnits: [living] }), spell).toBe(true);
-      expect(strikes(spell, { theEnemyCommander: null, theEnemysUnits: [] }), spell).toBe(false);
+      expect(strikes(spell, { theEnemyCommander: null, theEnemysUnits: [living], atSea: false }), spell).toBe(true);
+      expect(strikes(spell, { theEnemyCommander: null, theEnemysUnits: [], atSea: false }), spell).toBe(false);
     }
   });
   test('Telekinetic Storm and Psychic Blast: his skill, not cut already; Curse: any of three', () => {
     const on = (spell: string, more: Parameters<typeof commander>[0]) =>
-      strikes(spell, { theEnemyCommander: commander(more), theEnemysUnits: [] });
+      strikes(spell, { theEnemyCommander: commander(more), theEnemysUnits: [], atSea: false });
     expect([
       on('Telekinetic Storm', { tactical: 1 }),
       on('Telekinetic Storm', { tactical: 1, hisTacticalIsHalved: true }),
@@ -317,24 +317,28 @@ describe('a battle spell has something to strike', () => {
       on('Curse', { tactical: 1 }),
       on('Curse', {}),
     ]).toEqual([true, true, true, false]);
-    expect(strikes('Curse', { theEnemyCommander: null, theEnemysUnits: [living] })).toBe(false);
+    expect(strikes('Curse', { theEnemyCommander: null, theEnemysUnits: [living], atSea: false })).toBe(false);
   });
   test('Control Undead and Holy Symbol: risen dead, or "Undead" in a type; Spiritwrack: a missile unit', () => {
     for (const spell of ['Control Undead', 'Holy Symbol']) {
       expect(
-        strikes(spell, { theEnemyCommander: null, theEnemysUnits: [{ ...living, isSkeletal: true }] }),
+        strikes(spell, { theEnemyCommander: null, theEnemysUnits: [{ ...living, isSkeletal: true }], atSea: false }),
         spell,
       ).toBe(true);
       expect(
-        strikes(spell, { theEnemyCommander: null, theEnemysUnits: [{ ...living, type: 'Undead Host' }] }),
+        strikes(spell, { theEnemyCommander: null, theEnemysUnits: [{ ...living, type: 'Undead Host' }], atSea: false }),
         spell,
       ).toBe(true);
-      expect(strikes(spell, { theEnemyCommander: null, theEnemysUnits: [living] }), spell).toBe(false);
+      expect(strikes(spell, { theEnemyCommander: null, theEnemysUnits: [living], atSea: false }), spell).toBe(false);
     }
     expect(
-      strikes('Spiritwrack', { theEnemyCommander: null, theEnemysUnits: [{ ...living, isAMissileUnit: true }] }),
+      strikes('Spiritwrack', {
+        theEnemyCommander: null,
+        theEnemysUnits: [{ ...living, isAMissileUnit: true }],
+        atSea: false,
+      }),
     ).toBe(true);
-    expect(strikes('Spiritwrack', { theEnemyCommander: null, theEnemysUnits: [living] })).toBe(false);
+    expect(strikes('Spiritwrack', { theEnemyCommander: null, theEnemysUnits: [living], atSea: false })).toBe(false);
   });
 });
 

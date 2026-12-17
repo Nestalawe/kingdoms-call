@@ -326,7 +326,7 @@ describe('the known list', () => {
       'A save written before a march that fought no battle stopped tagging the garrison may hold the tag: nothing reads it',
       theShips,
       theShips,
-      'A hero slain and raised in the same turn keeps who slew him in the save',
+      'A save written before a hero raised the turn he fell lost the note of who slew him may hold it: the next turn takes it off',
     ]);
     for (const k of THE_KNOWN_LEAKS_A_TURN_STILL_RUNS_ON) {
       expect(k.place.source.startsWith('^') && k.place.source.endsWith('$'), k.place.source).toBe(true);

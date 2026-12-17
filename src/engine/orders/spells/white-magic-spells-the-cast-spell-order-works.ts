@@ -21,7 +21,7 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
-import { effStat } from '../../heroes/effective-skills-and-hidden-heroes.ts';
+import { effStat, recalcHeroPay } from '../../heroes/effective-skills-and-hidden-heroes.ts';
 import { blessWardNegates } from '../../magic/plague-and-bless-ward.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { Grave } from '../../../schemas/saved-game-state.ts';
@@ -196,6 +196,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
       curMonarch.isKing = false;
       curMonarch._isHeir = false;
       curMonarch._pendingSkillAllocation = 0;
+      recalcHeroPay(curMonarch); // he serves as a hero, and draws a hero's wage (R-427)
       emit(turnContext, {
         type: 'system',
         fact: {

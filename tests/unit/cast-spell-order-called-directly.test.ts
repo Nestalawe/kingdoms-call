@@ -793,6 +793,27 @@ describe('Resurrect and Charm, called directly', () => {
     expect([w.player, w['hiredInPhase'], w['_charmedTurn']]).toEqual([0, 0, b.G.turn]);
   });
 
+  test("Charm: an enemy hero seized drops his lord's orders after the cast: he acts on the caster's, and Defends where the caster wrote none (R-014)", () => {
+    const b = fresh();
+    const m = rival(b);
+    const h = at(b, { psychic: 2 });
+    b.G.turnOrders[m.id] = [o('rest'), o('explore'), o('practice'), o('move'), o('explore')];
+    G_(b)['_pendingCharmOrders'] = [
+      {
+        heroId: m.id,
+        casterId: h.id,
+        castPhase: 1,
+        player: 0,
+        orders: [null, null, o('rest'), o('defend'), null],
+      },
+    ];
+    rolls([1], () => casts(b, h, 'Charm', m.id, 1));
+    const defends = { action: 'defend', target: '', extra: '', desc: 'Defend' };
+    expect(m.player).toBe(0);
+    // his lord's stand up to the cast's season
+    expect(b.G.turnOrders[m.id]).toEqual([o('rest'), o('explore'), o('rest'), defends, defends]);
+  });
+
   test('Charm: an enemy hero seized is marked as charmed by the realm, from the phase of the cast, his own lord remembered', () => {
     const b = fresh();
     const m = rival(b);

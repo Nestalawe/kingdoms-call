@@ -583,10 +583,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (seeProv.has(g.location) && !theKnownDead.includes(g.id)) theKnownDead.push(g.id);
     });
   });
-  // Clear per-turn seen-dead-heroes tracking (knownDeadHeroIds persists across turns)
-  G.players.forEach((p) => {
-    p.seenDeadHeroIds = [];
-  });
+  // (the dead each realm saw this turn, seenDeadHeroIds, stay on the save: the Hierophant and the report read them after
+  // this; the next turn's start forgets them, R-430)
   (asItsGuardReadsIt(G.characters) ?? [])
     .filter((c) => c.player === null && c.alive && !c._isNeutralGuard)
     .forEach((c) => {

@@ -9,7 +9,10 @@ import { kcRng } from '../../rng.ts';
 import { doesARealmsAlignmentShieldItsHeroesFromCharm } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../../heroes/skills-and-hp.ts';
 import { COMBAT_ONLY_TACTICS, demoteOrDisband } from '../../army-tables.ts';
-import { heroHireWage } from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import {
+  heroHireWage,
+  theAlignmentPartOfAHireWage,
+} from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { ABILITIES_P, shuffleP } from '../../battle/fortune.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../../names.ts';
 import { claimWandererName } from '../../heroes/fame-and-consecration.ts';
@@ -389,7 +392,8 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     const pend = (G._pendingCharmOrders ?? []).find(
       (x) => x.heroId === hero.id && x.casterId === c.id && x.player === c.player,
     );
-    const slots = G.turnOrders[hero.id] ?? [null, null, null, null, null];
+    // his slots after the cast are the caster's alone: an enemy hero seized drops his own lord's orders (R-014)
+    const slots = (G.turnOrders[hero.id] ?? [null, null, null, null, null]).map((o, pz) => (pz > ph ? null : o));
     let applied = 0;
     if (pend && Array.isArray(pend.orders)) {
       pend.orders.forEach((o, pi2) => {
@@ -444,6 +448,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
       return false;
     }
     t.pay = _chWage;
+    t._hireAlignWage = theAlignmentPartOfAHireWage(_chWage, t); // kept for his skill's rises, as Hire Hero's (R-427)
     t.player = c.player;
     t.hiredInPhase = ph; // hiredInPhase gates acting to ph+1 (permanent join)
     claimWandererName(t); // they serve a crown now — drop the ' (wandering)' tag

@@ -65,19 +65,11 @@ describe('a hero’s initiative', () => {
 });
 
 describe('the tier an order acts in, and which of two heroes acts first', () => {
-  test('an order that stays put acts in tier 0, Move and Encounter (and Pursue) in 1, Defend in 2', () => {
-    for (const kind of [
-      'cast_spell',
-      'give_item',
-      'leave_army',
-      'pickup_army',
-      'recruit',
-      'search',
-      'forced_march',
-      '',
-    ])
+  test('an order that stays put acts in tier 0, Move, Forced March (R-429) and Encounter (and Pursue) in 1, Defend in 2', () => {
+    for (const kind of ['cast_spell', 'give_item', 'leave_army', 'pickup_army', 'recruit', 'search', ''])
       expect(theTierAnOrderActsIn(kind), kind).toBe(0);
-    for (const kind of ['move', 'encounter', 'pursue']) expect(theTierAnOrderActsIn(kind), kind).toBe(1);
+    for (const kind of ['move', 'forced_march', 'encounter', 'pursue'])
+      expect(theTierAnOrderActsIn(kind), kind).toBe(1);
     expect(theTierAnOrderActsIn('defend')).toBe(2);
   });
 
@@ -89,12 +81,11 @@ describe('the tier an order acts in, and which of two heroes acts first', () => 
   });
 
   // The hero orders' rows (content) write each kind's tier, and Pursue's (B-06al); theTierAnOrderActsIn reads them by
-  // the row's key (B-06am). A Forced March stays at 0 (answer 133); the case above holds each kind's answer itself.
+  // the row's key (B-06am). The case above holds each kind's answer itself.
   test("theTierAnOrderActsIn gives each hero order's key the tier its row writes", () => {
     const rows = Object.values(THE_HERO_ORDERS);
     expect(rows.length, "the hero orders' rows").toBe(62); // B-09k item 9 added Embargo, B-09l Trade Pact
     for (const row of rows) expect(row.tier, `${row.key}'s tier`).toBe(theTierAnOrderActsIn(row.key));
-    expect(THE_HERO_ORDERS.forced_march.tier, "a Forced March's tier").toBe(0);
   });
 
   const hero = (id: number, action: string, melee: number) => ({ id, action, skills: { melee } });

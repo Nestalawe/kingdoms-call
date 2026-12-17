@@ -1374,7 +1374,7 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: 'Resurrect: a monarch borne home rises for his own realm and takes back the throne; the heir steps down',
+    name: 'Resurrect: a monarch borne home rises for his own realm and takes back the throne; the heir steps down, and draws a hero’s wage',
     stage(b) {
       // as the turn leaves a fallen king: his crown passed to the heir, his body borne home (his grave here), he
       // himself where he fell
@@ -1388,6 +1388,8 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
       realm(b)['_resurrectableMonarchId'] = d.id;
       const heir = at(b, {}, { at: ring1(b, 0), king: true });
       heir['_isHeir'] = true;
+      heir['pay'] = 0;
+      heir.skills = { tactical: 5, melee: 4 };
       return { ...priest(b, 3, 'Resurrect', d.id), mark: d, other: heir };
     },
     check(o, s) {
@@ -1405,6 +1407,7 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
           king: char(o, d).isKing,
           where: char(o, d).location,
           heirKing: char(o, heir).isKing,
+          heirsWage: char(o, heir)['pay'],
           slot: must(o.world.players[0], 'realm 0')['_resurrectableMonarchId'],
         },
         want: {
@@ -1414,6 +1417,7 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
           king: true,
           where: b0(s).id,
           heirKing: false,
+          heirsWage: 3, // 9 levels of skill: a hero's wage from now on (R-427)
           slot: null,
         },
       };
@@ -2274,7 +2278,7 @@ export const CHARM_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: 'Charm: a swayed wanderer is paid as the hire desk would pay him',
+    name: 'Charm: a swayed wanderer is paid as the hire desk would pay him, the alignment part of his wage kept for his rises (R-427)',
     stage(b) {
       realm(b)['alignment'] = 'Divine';
       const w = wanderer(b, { melee: 5, tactical: 5 });
@@ -2282,7 +2286,9 @@ export const CHARM_CASES: CastSpellOrderCase[] = [
       return { ...psychic(b, 2, 'Charm', w.id), mark: w };
     },
     check(o, s) {
-      return { got: { pay: char(o, mark(s))['pay'] }, want: { pay: 5 } };
+      const w = char(o, mark(s));
+      // 5g: his skill's 2g (10 levels: 3g, less the 1g a fresh hero is paid) and the 3g of his alignment
+      return { got: { pay: w['pay'], alignment: w['_hireAlignWage'] }, want: { pay: 5, alignment: 3 } };
     },
   },
   {

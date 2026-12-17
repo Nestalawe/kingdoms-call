@@ -251,7 +251,9 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
           w && w.alive && w.player === pi && !isAHeroHeldCaptive(w) && w.location === sp.id,
       );
       if (!watchers.length) {
-        if (!spotEnemyInOwnedProvince(G, pi, sp, sc)) return;
+        // on the report's own roll (built once the counter has moved on), as the warnings ask it: no one learns from a
+        // lurker his realm isn't shown (R-428)
+        if (!spotEnemyInOwnedProvince(G, pi, sp, sc, G.turn + 1)) return;
         const _nb = new Set(
           getNeighborsP(sp, cols, rows, G.world.provinces)
             .filter((n: Province | null | undefined) => n?.owner === pi)

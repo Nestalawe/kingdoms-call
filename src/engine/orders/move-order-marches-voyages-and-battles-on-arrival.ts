@@ -1,5 +1,4 @@
 import { KC_UNIT_CLASS } from '../../content/kingdoms-call-data.ts';
-import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 import { kcRng } from '../rng.ts';
 import { carrierBerths } from '../rules-on-plain-values/ships-and-flyers-that-carry-a-column-across-the-sea.ts';
@@ -64,8 +63,7 @@ import { emitBattle } from '../battle/battle-report-lines-and-force-markers.ts';
 import { landingPartyFlags } from '../battle/raid-the-coast-and-landing-parties.ts';
 import { combatVsNPC } from '../battle/battles-against-province-defenders.ts';
 import { combatVsChar } from '../battle/battles-between-heroes.ts';
-import { intendedDestination } from '../turn/phase-intents-and-dependency-ordering.ts';
-import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
+import { hisOrderIsAMove, intendedDestination } from '../turn/phase-intents-and-dependency-ordering.ts';
 import { provDistance, stepTowardPreferSafe } from '../world/routes-and-distances.ts';
 import { noteEntered } from '../world/province-bookkeeping-and-rallied-garrisons.ts';
 import { erodeGuardSurvivors, theCommanderPicked } from '../battle/hosts-gained-in-a-province.ts';
@@ -873,7 +871,7 @@ export function resolveMoveOrder(
       // Same normalisation trap as the casting limit: the player portal saves "Move" with a
       // "prov:<id>" target, the bots save "move" with a bare id. The raw comparison matched
       // only the bots, so allied contingents of a HUMAN realm never unified.
-      if (!allyOrder || normaliseAction(allyOrder) !== THE_HERO_ORDERS.move.key) return;
+      if (!allyOrder || !hisOrderIsAMove(turnContext, ally, allyOrder)) return;
       const allyDest = intendedDestination(turnContext, ally, allyOrder);
       if (allyDest?.id !== toProv.id) return;
       // Roll contingent unify chance based on March skill and distance
@@ -1281,7 +1279,7 @@ export function resolveMoveOrder(
         if (!ally.alive || ally.id === c.id || ally.player !== c.player) return;
         if ((asItsGuardReadsIt(ally.armies) ?? []).length === 0) return;
         const allyOrder = asItsGuardReadsIt(G.turnOrders)?.[ally.id]?.[ph];
-        if (!allyOrder || normaliseAction(allyOrder) !== THE_HERO_ORDERS.move.key) return; // see the note on the NPC-side unify above
+        if (!allyOrder || !hisOrderIsAMove(turnContext, ally, allyOrder)) return; // see the note on the NPC-side unify above
         {
           const _aDest = intendedDestination(turnContext, ally, allyOrder);
           if (_aDest?.id !== toProv.id) return;

@@ -25,7 +25,7 @@ import {
   alignDistP,
   doesAnAlignmentStandAtTheHolyEndOfTheGulf,
   heroHireWage,
-  heroSkillWage,
+  theAlignmentPartOfAHireWage,
 } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { grantMithrilTo } from '../personal-combat/helpers.ts';
 import { armyUnitName } from '../dice-and-army-names.ts';
@@ -706,7 +706,7 @@ export function resolveHireHeroOrder(
   // rebuilds the wage from skills whenever the hero improves in service, and without this the
   // alignment premium a Divine crown paid for an Undead sword would vanish on their first
   // skill rise.
-  h._hireAlignWage = Math.max(1, hireWage - heroSkillWage(h));
+  h._hireAlignWage = theAlignmentPartOfAHireWage(hireWage, h);
   player.gold -= hireWage;
   h.player = c.player;
   h.name = h.name.replace(' (wandering)', '');

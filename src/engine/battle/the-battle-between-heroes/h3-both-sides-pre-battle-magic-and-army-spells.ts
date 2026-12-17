@@ -77,7 +77,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
     theNightHalvesTheEnemysTactical: boolean, // R-319: the attacker's spell on a defender struck by night
   ) {
     const tactics = caster.encounterPlan?.tactics ?? [];
-    const pick = pickBattleSpell(turnContext, tactics, caster, enemyCmdr, targets);
+    const pick = pickBattleSpell(turnContext, tactics, caster, enemyCmdr, targets, isPvPSea);
     if (!pick || targets.length === 0) return;
     const spellName = pick.spellName;
     // (a spell picked from a school's useful spells is one of them: the pick falls in a list just found not empty)

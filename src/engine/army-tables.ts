@@ -173,7 +173,7 @@ export function demoteOrDisband(a: ArmyInABattle | null | undefined): boolean {
 }
 
 /** A disbanded unit's mark wiped, once the force that held it has dropped it: a copy of the force (a province's own
- *  list of its guard's companies) may still hold the unit, and the mark must not reach the save (KD-021). */
+ *  list of its guard's companies) may still hold the unit, and the mark must not reach the save. */
 export function theMarkOfADroppedDisbandedUnitWiped(a: ArmyInABattle): void {
   delete a._disbanded;
 }

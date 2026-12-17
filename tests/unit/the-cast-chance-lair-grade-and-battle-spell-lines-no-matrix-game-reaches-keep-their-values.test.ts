@@ -190,11 +190,11 @@ const tc = { G: { characters: [] } } as unknown as TurnContext;
 
 describe('the battle spell’s use and choice', () => {
   test('no enemy units: no spell that needs them is of use', () => {
-    expect(battleSpellUseful(tc, 'Fireball', null, null)).toBe(false);
+    expect(battleSpellUseful(tc, 'Fireball', null, null, false)).toBe(false);
   });
   test('a unit of no undead mark, or of no type, is not undead; one marked risen is', () => {
     const undeadHere = (unit: { type: string; _isSkeletal?: boolean }) =>
-      battleSpellUseful(tc, 'Control Undead', null, [unit]);
+      battleSpellUseful(tc, 'Control Undead', null, [unit], false);
     expect([
       undeadHere({ type: 'Swordsmen' }),
       undeadHere({ type: '' }),
@@ -204,18 +204,37 @@ describe('the battle spell’s use and choice', () => {
   test('a company of the Undead race, not marked risen, is undead to both spells: the choice hands its race (R-197)', () => {
     const company = { type: 'Swordsmen', race: 'Undead' };
     expect([
-      battleSpellUseful(tc, 'Holy Symbol', null, [company]),
-      battleSpellUseful(tc, 'Control Undead', null, [company]),
-      battleSpellUseful(tc, 'Holy Symbol', null, [{ type: 'Swordsmen', race: 'Human' }]),
+      battleSpellUseful(tc, 'Holy Symbol', null, [company], false),
+      battleSpellUseful(tc, 'Control Undead', null, [company], false),
+      battleSpellUseful(tc, 'Holy Symbol', null, [{ type: 'Swordsmen', race: 'Human' }], false),
     ]).toEqual([true, true, false]);
+  });
+  test('a Telekinetic Storm is of use on land alone: at sea a psychic school choice never spends the cast on it (R-126)', () => {
+    const tactician = aHero({ tactical: 3 });
+    const caster = aHero({ psychic: 3 });
+    const foes = [{ type: 'Longships' }];
+    expect([
+      battleSpellUseful(tc, 'Telekinetic Storm', tactician, foes, false),
+      battleSpellUseful(tc, 'Telekinetic Storm', tactician, foes, true),
+    ]).toEqual([true, false]);
+    expect(pickBattleSpell(tc, ['CS:psychic'], caster, tactician, foes, false)).toEqual({
+      spellName: 'Telekinetic Storm',
+      school: 'psychic',
+    });
+    expect(pickBattleSpell(tc, ['CS:psychic'], caster, tactician, foes, true)).toBe(null);
+    // a storm the plan names by its name is still cast, as any spell named is
+    expect(pickBattleSpell(tc, ['CA:Telekinetic Storm'], caster, tactician, foes, true)).toEqual({
+      spellName: 'Telekinetic Storm',
+      school: 'psychic',
+    });
   });
   test('no tactics, a gap among them, or a school with no battle spells: no spell', () => {
     const caster = aHero({ elemental: 3, druid: 3 });
     const foes = [{ type: 'Swordsmen' }];
-    expect(pickBattleSpell(tc, null, caster, null, foes)).toBe(null);
-    expect(pickBattleSpell(tc, [null, undefined], caster, null, foes)).toBe(null);
-    expect(pickBattleSpell(tc, ['CS:druid'], caster, null, foes)).toBe(null);
-    expect(pickBattleSpell(tc, ['CA:Fireball'], caster, null, foes)).toEqual({
+    expect(pickBattleSpell(tc, null, caster, null, foes, false)).toBe(null);
+    expect(pickBattleSpell(tc, [null, undefined], caster, null, foes, false)).toBe(null);
+    expect(pickBattleSpell(tc, ['CS:druid'], caster, null, foes, false)).toBe(null);
+    expect(pickBattleSpell(tc, ['CA:Fireball'], caster, null, foes, false)).toEqual({
       spellName: 'Fireball',
       school: 'elemental',
     });

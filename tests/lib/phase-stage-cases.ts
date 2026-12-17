@@ -5,7 +5,8 @@
 // cleared; a hero a save carries as hired this season is told he waits. Intents and reactions: a column still in a
 // battle left unresolved can't march away, nor one that has fought again this season; a general whose province is
 // invaded before he leaves is held; a Defend given this season keeps watch from its start; a column ordered home to
-// meet an invader arrives first, and marches no further. The orders in two tiers: what doesn't move resolves before the
+// meet an invader arrives first, and marches no further; a Forced March is met, held and pinned as a Move is (R-429).
+// The orders in two tiers: what doesn't move resolves before the
 // Defend step, the Defend step before any march, and a host raised in a watch is settled there; a hero on a chase does
 // nothing else; a coward who begged for mercy does nothing more; a fallen hero's orders go unanswered, told once. The
 // end of the phase: a Move next season ends a watch; a fallen commander's host is dispersed once its battle is over,
@@ -585,6 +586,137 @@ export const INTENTS_AND_REACTIONS_CASES: PhaseStageCase[] = [
   },
 ];
 
+// ── A Forced March is a Move in every way (R-429) ────────────────────────────────────────────────────────
+/** Whether the hero's mastery of a Forced March is spent this turn. */
+const marchSpent = (o: Outcome, c: Character) =>
+  (char(o, c)['_masteryOrderUsed'] as Record<string, number> | undefined)?.['forced_march'] === o.turn;
+/** A host of realm 0 on watch in the middle, and a column of realm 1 (of March `march`) two provinces away, ordered to
+ *  force-march into the province of realm 0's between them. */
+const watchAndForcedMarch = (b: Board, march: number): Staged => {
+  const next = ring1(b, 0);
+  const from = must(
+    b.ring2.find((p) => b.nbrs(p).includes(next)),
+    'a province two away beside the neighbour',
+  );
+  b.own(b.X, 0);
+  b.own(next, 0);
+  b.own(from, 1); // a beaten foe falls back home, so the battle ends
+  const h = leads(at(b), companies(4));
+  const foe = leads(rival(b, { at: from }, { march }), companies(1));
+  return {
+    hero: h,
+    mark: foe,
+    there: b.X,
+    places: [next],
+    orders: [one(h, defend(), defend(), defend()), one(foe, order('forced_march', next.id))],
+  };
+};
+const ridesOutTo = (s: Staged) =>
+  `🛡 ${s.hero.name} is standing watch — word reaches them that ${mark(s).name} is crossing into ${place(s, 0).name}.`;
+const slipsInto = (s: Staged) =>
+  `⚡ ${mark(s).name}'s Forced March filters into ${place(s, 0).name} without giving battle this phase`;
+export const FORCED_MARCH_AS_A_MOVE_CASES: PhaseStageCase[] = [
+  {
+    name: 'a Forced March out of an unresolved battle is held, as a Move is: told, he stays, and his mastery is not spent',
+    stage(b) {
+      const { h, e } = lockedIn(b);
+      h.skills['march'] = 7;
+      e.skills['march'] = 9;
+      return {
+        hero: h,
+        other: e,
+        there: b.X,
+        orders: [one(h, defend(), order('forced_march', ring1(b, 3).id)), one(e, order('move', b.X.id))],
+      };
+    },
+    check(o, s) {
+      return {
+        got: {
+          told: told(o, stillLocked(s.hero, there(s))),
+          where: char(o, s.hero).location,
+          spent: marchSpent(o, s.hero),
+        },
+        want: {
+          told: { type: 'combat', targets: [0], provinceId: there(s).id, public: false, phase: 1 },
+          where: there(s).id,
+          spent: false,
+        },
+      };
+    },
+  },
+  {
+    name: 'a general ordered on a Forced March, his province invaded by a quicker column before he leaves, is held there as on a Move, his mastery not spent',
+    stage(b) {
+      const { h, e } = lockedIn(b);
+      h.skills['march'] = 7;
+      e.skills['march'] = 9;
+      return {
+        hero: h,
+        other: e,
+        there: b.X,
+        places: [ring1(b, 3)],
+        orders: [one(h, order('forced_march', ring1(b, 3).id)), one(e, order('move', b.X.id))],
+      };
+    },
+    check(o, s) {
+      return {
+        got: {
+          pinned: told(o, pinned(s.hero, ring1Name(s), there(s))),
+          where: char(o, s.hero).location,
+          fought: anySays(o, `moves into ${there(s).name}, held by`),
+          spent: marchSpent(o, s.hero),
+        },
+        want: {
+          pinned: { type: 'move', targets: [0], provinceId: there(s).id, public: false, phase: 0 },
+          where: there(s).id,
+          fought: true,
+          spent: false,
+        },
+      };
+    },
+  },
+  {
+    name: 'a host on Defend rides out to meet a Forced March, as it does a Move, and gives it battle when it does not slip by',
+    dice: EVEN,
+    stage: (b) => watchAndForcedMarch(b, 7),
+    check(o, s) {
+      return {
+        got: {
+          rodeOut: phasesSaying(o, ridesOutTo(s)),
+          slipped: anySays(o, slipsInto(s)),
+          battle: anySays(o, `Battle for ${place(s, 0).name}`),
+        },
+        want: { rodeOut: [0], slipped: false, battle: true },
+      };
+    },
+  },
+  {
+    name: 'a Forced March slips by the host that rode out to meet it, on a low die: no battle that season',
+    dice: { roll: 1, die: 0 },
+    stage: (b) => watchAndForcedMarch(b, 7),
+    check(o, s) {
+      return {
+        got: { rodeOut: phasesSaying(o, ridesOutTo(s)), slipped: phasesSaying(o, slipsInto(s)) },
+        want: { rodeOut: [0], slipped: [0] },
+      };
+    },
+  },
+  {
+    name: 'a Forced March the turn will refuse (no March 7) is no march: no host rides out to meet it',
+    dice: EVEN,
+    stage: (b) => watchAndForcedMarch(b, 6),
+    check(o, s) {
+      return {
+        got: {
+          rodeOut: phasesSaying(o, ridesOutTo(s)),
+          refused: anySays(o, `${mark(s).name} lacks the March mastery (7) for a Forced March.`),
+        },
+        want: { rodeOut: [], refused: true },
+      };
+    },
+  },
+];
+
 // ── The orders in two tiers ──────────────────────────────────────────────────────────────────────────────────────
 /** A mercenary band of Free Lances (Veteran) roaming `where`, for a Recruit to hire (`merc:merc_test`). */
 const band = (b: Board, where: Province) => {
@@ -909,6 +1041,7 @@ export const stageCase = (b: Board, c: PhaseStageCase): Staged => {
 export const PHASE_STAGE_CASES: [string, PhaseStageCase[]][] = [
   ['The start of the phase', PHASE_START_CASES],
   ['Intents and reactions', INTENTS_AND_REACTIONS_CASES],
+  ['A Forced March is a Move in every way', FORCED_MARCH_AS_A_MOVE_CASES],
   ['The orders in two tiers', ORDERS_IN_TWO_TIERS_CASES],
   ['The end of the phase', PHASE_END_CASES],
 ];

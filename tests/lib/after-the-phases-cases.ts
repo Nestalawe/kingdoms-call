@@ -822,6 +822,20 @@ export const LOOSE_ENDS_CASES: AfterThePhasesCase[] = [
     },
   },
   {
+    name: 'a hero slain with no host and raised the same turn keeps no note of who slew him',
+    stage(b) {
+      const h = at(b);
+      Object.assign(h, { _slainBy: { killerName: 'Some Rival' } });
+      return { hero: h, orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: { alive: char(o, hero(s)).alive, slainBy: '_slainBy' in char(o, hero(s)) },
+        want: { alive: true, slainBy: false },
+      };
+    },
+  },
+  {
     name: 'a commander who fell with no host keeps no note of his killer, nor a leaderless-host mark',
     stage(b) {
       const h = at(b);

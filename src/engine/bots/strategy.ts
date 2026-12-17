@@ -1417,7 +1417,7 @@ export function botCastLimit(input: TheInputAComputerRealmPlansFrom, c: Characte
 /** What the bots count as a march, where the Spring pass's block of orders before a march ends (B-06as: the orders'
  *  rows' keys, the bots' own set): a Move, a Pursue, an Encounter, a Forced March and a Lightning Advance. The rule
  *  has a Lightning Advance stay put (a flag on the hero's attacks this turn), so the bots' set differs from it there
- *  (KD-468); a Forced March acts with the orders that stay put too (answer 133). */
+ *  (KD-468). */
 const whatTheBotsCountAsAMarch: ReadonlySet<string> = new Set([
   THE_HERO_ORDERS.move.key,
   THE_HERO_ORDERS.pursue.key,

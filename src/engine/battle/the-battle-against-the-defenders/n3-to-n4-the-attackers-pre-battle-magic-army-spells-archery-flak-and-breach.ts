@@ -148,7 +148,7 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
   applyWraithTouch(defenders, armies, narrative); // Wraith's Touch
   if (theAttackerAsTheGuardsReadHim) ensureEncounterPlan(turnContext, c); // bots/NPCs get an auto battle-magic plan so they cast when attacking
   const heroTactics = c.encounterPlan?.tactics ?? [];
-  const heroPick = pickBattleSpell(turnContext, heroTactics, c, defHero, defenders);
+  const heroPick = pickBattleSpell(turnContext, heroTactics, c, defHero, defenders, prov.terrain === 'sea');
   if (heroPick && !atkCmdrSlain) {
     const spellName = heroPick.spellName;
     // (a spell picked from a school's useful spells is one of them: the pick falls in a list just found not empty)
@@ -306,8 +306,10 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
             const [unit] = defenders.splice(Number(pick), 1);
             if (!unit) throw new TypeError('an undead unit drawn among the defenders is not there');
             armies.push(unit);
+            // the hero of the world gains it too, where his host is another list than the one the battle fights with (a
+            // battle's copy of him holds its own), never twice
             const rc = G.characters[c.id];
-            if (rc) {
+            if (rc && rc.armies !== armies) {
               rc.armies = asItsGuardReadsIt(rc.armies) ?? [];
               rc.armies.push(unit);
             }

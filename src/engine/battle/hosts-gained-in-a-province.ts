@@ -905,7 +905,7 @@ export function erodeGuardSurvivors(
       }
       const _q0 = a.quality;
       if (demoteOrDisband(a)) {
-        // dropped here (it is not kept), so its mark goes: the province's list may hold it still (KD-021)
+        // dropped here (it is not kept), so its mark goes: the province's list may hold it still
         theMarkOfADroppedDisbandedUnitWiped(a);
         tellASurvivingUnitsFate({
           kind: "a beaten guard's surviving unit's fate",
