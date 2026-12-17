@@ -1,0 +1,86 @@
+// THE PLANS A COMPUTER REALM'S HEROES HAVE WRITTEN, read phase by phase (batch 5, B-50m to B-50r): which phases give way
+// to a job, where a hero stands in each, and which heroes alone have nothing to do. The march (bots/movement.ts), the job
+// of a hero alone and each alignment's own orders ask here, so "to spare" means one thing.
+import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
+import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
+import type { PhaseOrder } from '../../schemas/orders-a-realm-submits.ts';
+import type { Character } from '../../schemas/saved-game-state.ts';
+import { botTheProvinceOnTheMap } from './intel.ts';
+import { botIsTeach, botMoveOrder, botPathDirs, botRoles } from './strategy.ts';
+import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+
+/** A phase of a plan: an order, or a gap. */
+export type APhase = PhaseOrder | null | undefined;
+
+export const leadsNoCompanies = (c: Character): boolean => (asItsGuardReadsIt(c.armies) ?? []).length === 0;
+export const isADefend = (o: APhase): boolean => !o || o.action === THE_HERO_ORDERS.defend.key;
+/** A wait that is itself the job: a watch, or lying in wait. */
+export const isAWait = (o: APhase): boolean =>
+  o?.action === THE_HERO_ORDERS.defend.key && /^(Watch|Lie )/.test(o.desc || '');
+const isAPractice = (o: APhase): boolean => o?.action === THE_HERO_ORDERS.practice.key;
+/** A phase that gives way to a job: none, a plain Defend, or a practice that teaches nobody. */
+export const isToSpare = (o: APhase): boolean => (isADefend(o) && !isAWait(o)) || (isAPractice(o) && !botIsTeach(o));
+/** A phase that gives way to an order of his realm's alignment: one to spare, or an exploring or a researching. */
+export const givesWayToHisRealmsOwnOrder = (o: APhase): boolean =>
+  isToSpare(o) || o?.action === THE_HERO_ORDERS.explore.key || o?.action === THE_HERO_ORDERS.research.key;
+export const isAMove = (o: APhase): boolean => o?.action === THE_HERO_ORDERS.move.key;
+
+/** A hero's plan as it stands, a gap in each phase not written. */
+export function thePlanOfAHero(input: TheInputAComputerRealmPlansFrom, c: Character): APhase[] {
+  const orders: readonly APhase[] = input.door.theOrdersOf(c.id) ?? [];
+  return Array.from({ length: THE_ORDERS_A_HERO_GIVES_IN_A_SEASON }, (_, p) => orders[p]);
+}
+export function writeThePlanOfAHero(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  plan: readonly APhase[],
+): void {
+  input.door.writeTheOrdersOf(
+    c.id,
+    plan.slice(0, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON).map((o) => o ?? null),
+  );
+}
+/** The realm's living heroes who may be given orders: no heir, no captive. */
+export const theHeroesItOrders = (input: TheInputAComputerRealmPlansFrom): Character[] =>
+  input.heroes().filter((c) => c.alive && c.player === input.seat && !c._isHeir && !isAHeroHeldCaptive(c));
+
+/** The realm's heroes with no companies and nothing to do this turn: not the king, nor a defender, nor one about to be
+ *  handed companies, nor a spy or a thief, each phase of his plan giving way to an order of his realm's alignment. */
+export function theHeroesAloneWithNothingToDo(input: TheInputAComputerRealmPlansFrom): Character[] {
+  const theHeroes = theHeroesItOrders(input);
+  const { defenders, leaders } = botRoles(input);
+  const handedCompanies = new Set(
+    theHeroes.flatMap((x) =>
+      thePlanOfAHero(input, x).flatMap((o) => (o?.action === THE_HERO_ORDERS.leave_army.key ? [o.extra] : [])),
+    ),
+  );
+  return theHeroes.filter(
+    (c) =>
+      !c.isKing &&
+      leadsNoCompanies(c) &&
+      !defenders.includes(c.id) &&
+      !leaders.includes(c.id) &&
+      !handedCompanies.has(String(c.id)) &&
+      c._botRole !== 'spy' &&
+      c._botRole !== 'thief' &&
+      thePlanOfAHero(input, c).every(givesWayToHisRealmsOwnOrder),
+  );
+}
+
+/** The steps of a hero alone to a province, none when he stands there, or null when he can't reach it with a phase
+ *  left to act in. */
+export function theWayOfAHeroAlone(
+  input: TheInputAComputerRealmPlansFrom,
+  from: number,
+  to: number,
+  desc: string,
+): PhaseOrder[] | null {
+  if (from === to) return [];
+  const start = botTheProvinceOnTheMap(input, from);
+  if (!start) return null;
+  const path = botPathDirs(input, input.seat, start, to, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1, true) ?? [];
+  const steps = path.flatMap((d) => (d === undefined ? [] : [botMoveOrder(d, desc)]));
+  return steps.length ? steps : null;
+}

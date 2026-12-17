@@ -461,6 +461,10 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j, R-413
   },
   /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
+  creedOrders: {
+    theMostTaxOfLandAnUndeadRealmBlights: 5,
+    theProvincesAwayANecromancerGoesToTheDead: 2,
+  },
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,
     theMostStepsAHeroWalksToTakeUpALeaderlessHost: 5,

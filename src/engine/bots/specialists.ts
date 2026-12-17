@@ -6,6 +6,7 @@ import {
   theProvincesAHostOnDefendRidesOutAcross,
 } from '../units/defend-ride-outs-ambushes-and-reinforcements.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theWayOfAMageToTheDead } from './the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { GUARDIAN_POWER_RANK, SKILL_LABELS, STEAL_TIER_PEN } from '../army-tables.ts';
 import { GRAND_HEIST_RICH_TAX } from '../items/tiers-and-hoards.ts';
@@ -122,7 +123,7 @@ import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/th
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand } from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
-import { botAtWar, botHasMetPlayers } from './strategy.ts';
+import { botAtWar, botHasMetPlayers, botLedger } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
 import { theMapsColumnsAndRows, theSmitingAsTheComputerRealmKnowsIt } from './intel.ts';
 /** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
@@ -1497,6 +1498,12 @@ export function botMageOrders(
   }
   // idea 9: a NECROMANCER walks to the nearest known battlefield graves in our own or unowned ground (in reach)
   // and raises them — Skeletal Armies needs him standing on the dead.
+  const theWay = theWayOfAMageToTheDead(input, c, botLedger(input)); // an Undead realm's: a barrow first (B-50m)
+  if (theWay && pre.length + theWay.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) {
+    const out = [...pre, ...theWay];
+    while (out.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) out.push({ ...prac });
+    return out;
+  }
   if ((Number(sk.necromancy) || 0) >= 1) {
     let bestX: { readonly X: ProvinceAsSeen | Province; readonly d: number } | null = null;
     for (const X of theProvincesItsViewListsWithGaps(input)) {

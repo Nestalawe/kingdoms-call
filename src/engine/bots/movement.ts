@@ -27,6 +27,11 @@ import {
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
 import { botPutSpring } from './phase-one.ts';
+import { theGarrisonRaisedBeforeABlight } from './the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
+import {
+  theNecromancersRaiseTheDead,
+  theWagesOfTheDeadAreKeptBack,
+} from './the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts';
 import {
   BOT_FLYING_TYPES,
   BOT_NAVAL_TYPES,
@@ -377,6 +382,7 @@ export function runBotMovement(
     const leaders = all.filter((c) => roles.leaders.includes(c.id)).sort((a, b) => _rolePri(a) - _rolePri(b));
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
     const homeId = botHomeId(input);
+    theWagesOfTheDeadAreKeptBack(input, L); // before a host raises a company (B-50m)
     const heroClaimed = new Set<number>(); // one seeker per wandering hero
     // ── COMPANIONS: every general leading a host gets an unarmed hero at his side —
     // ideally a mage, who casts offensive / supporting / defensive spells for him in the early phases
@@ -507,6 +513,8 @@ export function runBotMovement(
       }
       // Sept 2026 (review R2): the alignment's signature order, where it applies here and now.
       {
+        const theGarrison = theGarrisonRaisedBeforeABlight(input, P, L); // blighted land raises none (B-50m)
+        if (theGarrison) pre.push(theGarrison);
         const sig = botSignaturePre(input, c, P, L);
         if (sig) pre.push(sig);
         // THE RITE OF THE LEY (B-09j item 9, R-380, R-381): a Pagan hero with no signature order steps along the ley,
@@ -1753,6 +1761,7 @@ export function runBotMovement(
       if (!botPutSpring(orders, theWord)) orders.splice(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1, 1, theWord);
       input.door.writeTheOrdersOf(theKing.id, orders);
     }
+    theNecromancersRaiseTheDead(input, L); // B-50m: an Undead realm's, in the phases their plans have to spare
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
   });
 }

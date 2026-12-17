@@ -98,6 +98,7 @@ import {
   botEnemyIntel,
   botFleetOnly,
   botGarrisonTarget,
+  botGarrisonType,
   botHeroCap,
   botHireBias,
   botIsLeader,
@@ -944,9 +945,9 @@ function theAwakeningABotsHeroGives(
 }
 
 /** BLIGHT THE LAND (B-09h, R-338): the order a bot's hero gives, or none: he blights the province he stands in when his
- *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), its tax is the
- *  lowest of the provinces of his realm the checks would pass in, no other hero of the realm blights it this turn, and
- *  the treasury pays the price beyond the wages. */
+ *  view shows the turn's checks pass there (his realm's, no capital, a people's land, not blighted), it is taxed no more
+ *  than blighting makes up for (B-50m, R-415), it holds a garrison, has one ordered this turn or raises none, no other
+ *  hero of the realm blights it this turn, and the treasury pays the price beyond the wages. */
 function theBlightABotsHeroGives(
   input: TheInputAComputerRealmPlansFrom,
   P: AProvinceTheBotsNameByItsIdAndPlace,
@@ -955,23 +956,29 @@ function theBlightABotsHeroGives(
   const sig = L.sig ?? {};
   const theClaimed = (sig.blighted ??= []);
   const view = input.view();
-  const mayBlight = (id: number) => {
-    const v = view.provinces[id];
-    return (
-      !!v &&
-      !theClaimed.includes(id) &&
-      whyAHeroMayNotBlightAProvince({
-        itIsHisRealms: view.sight.owned.has(id),
-        isItACapital: () => !!v.isAFoundingCapital,
-        theRaceOfItsFolk: () => (typeof v.race === 'string' ? v.race : null),
-        isItBlightedAlready: () => !!v.blighted,
-        theTreasury: () => theGoldACreedOrderMaySpend(L),
-      }).refused === null
-    );
-  };
-  if (!mayBlight(P.id)) return null;
-  const theTaxOf = (id: number) => Number(view.provinces[id]?.tax) || 0;
-  if ([...view.sight.owned].some((id) => mayBlight(id) && theTaxOf(id) < theTaxOf(P.id))) return null;
+  const here = view.provinces[P.id];
+  if (
+    !here ||
+    theClaimed.includes(P.id) ||
+    whyAHeroMayNotBlightAProvince({
+      itIsHisRealms: view.sight.owned.has(P.id),
+      isItACapital: () => !!here.isAFoundingCapital,
+      theRaceOfItsFolk: () => (typeof here.race === 'string' ? here.race : null),
+      isItBlightedAlready: () => !!here.blighted,
+      theTreasury: () => theGoldACreedOrderMaySpend(L),
+    }).refused !== null
+  )
+    return null;
+  if ((Number(here.tax) || 0) > THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.creedOrders.theMostTaxOfLandAnUndeadRealmBlights)
+    return null;
+  // blighted land raises no living company: its garrison first (B-50m)
+  const theGarrisonItRaises = botGarrisonType(here);
+  if (
+    theGarrisonItRaises !== null &&
+    !L.recruitedByProv[P.id]?.[theGarrisonItRaises] &&
+    botTheCompaniesGarrisonedAsItsViewListsThem(input, P) === 0
+  )
+    return null;
   theClaimed.push(P.id);
   botSpend(L, THE_ALIGNMENT_ORDERS['blight-the-land'].theNumbers.thePrice.value, 0);
   return {
@@ -1208,8 +1215,8 @@ export function botSignaturePre(
       sig.bound = true;
       return theBinding;
     }
-    // BLIGHT THE LAND (B-09h, R-338): a hero blights the humanoid province of his realm he stands in, not a capital,
-    // of the lowest tax of those his view shows he could blight, when the treasury pays its price beyond the wages
+    // BLIGHT THE LAND (B-09h, R-338; B-50m, R-415): a hero blights the poor humanoid province of his realm he stands in,
+    // not a capital, once it is garrisoned, when the treasury pays its price beyond the wages
     return theBlightABotsHeroGives(input, P, L);
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.broker, pl.alignment)) {

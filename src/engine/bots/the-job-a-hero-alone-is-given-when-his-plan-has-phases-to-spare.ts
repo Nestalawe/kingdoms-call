@@ -18,33 +18,29 @@ import type { Character } from '../../schemas/saved-game-state.ts';
 import { botRelationRaw, botTheProvinceOnTheMap, whetherTheProvinceIsItsOwnAsItsViewShows } from './intel.ts';
 import { BOT_SPECIALIST_ROLES, botMoveOrder, botNearbyThreat, botPathDirs, botPathLen, botRoles } from './strategy.ts';
 import { botNearestOf } from './missions.ts';
-import { botIsTeach } from './strategy.ts';
 import { botCastPlan, botFillOrders, botPlannedAttackTarget, botPracticeFallback } from './spellcraft.ts';
 import { theNameOfTheSpell } from './the-name-of-a-spell-by-its-slug.ts';
 import {
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY,
   eachComputerRealmPlansFromItsInputInItsSeat,
 } from './the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import {
+  isADefend,
+  isAMove,
+  isAWait,
+  isToSpare,
+  leadsNoCompanies,
+  type APhase,
+} from './the-plans-a-realms-heroes-have-written-read-phase-by-phase.ts';
 import type {
   TheInputAComputerRealmPlansFrom,
   TheInputsOfTheComputerRealmsBySeat,
 } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
-type APhase = PhaseOrder | null | undefined;
-
 const theLevelIn = (c: Character, skill: string): number => {
   const skills: Readonly<Partial<Record<string, number>>> = asItsGuardReadsIt(c.skills) ?? {};
   return Number(skills[skill]) || 0;
 };
-const leadsNoCompanies = (c: Character) => (asItsGuardReadsIt(c.armies) ?? []).length === 0;
-const isADefend = (o: APhase) => !o || o.action === THE_HERO_ORDERS.defend.key;
-/** A wait that is itself the job: a watch, or lying in wait. */
-const isAWait = (o: APhase) => o?.action === THE_HERO_ORDERS.defend.key && /^(Watch|Lie )/.test(o.desc || '');
-const isAPractice = (o: APhase) => o?.action === THE_HERO_ORDERS.practice.key;
-/** A phase that gives way to a job: none, a plain Defend, or a practice that teaches nobody. */
-const isToSpare = (o: APhase) => (isADefend(o) && !isAWait(o)) || (isAPractice(o) && !botIsTeach(o));
-const isAMove = (o: APhase) => o?.action === THE_HERO_ORDERS.move.key;
-
 /** CAST FOR A HOST ABOUT TO FIGHT: the host of his realm beside him that attacks this turn, with nobody casting for it
  *  yet; his casts go in the phases to spare no later than the one it sets out in, as a general's companion's do. */
 function heCastsForAHostAboutToFight(input: TheInputAComputerRealmPlansFrom, c: Character, plan: APhase[]): void {

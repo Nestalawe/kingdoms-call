@@ -862,6 +862,13 @@ const TheWeightsOfStrategyGeneralshipSchema = z.object({
 });
 
 /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
+/** When a computer realm gives its alignment's own orders (B-50m to B-50r). */
+const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
+  /** An Undead realm blights land of this tax or less, never richer land. */
+  theMostTaxOfLandAnUndeadRealmBlights: z.number(),
+  /** The most provinces a necromancer of an Undead realm with nothing to do walks to raise the dead. */
+  theProvincesAwayANecromancerGoesToTheDead: z.number(),
+});
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */
   theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: z.number(),
@@ -1466,6 +1473,7 @@ export const TheWeightsOfABotVersionSchema = z.object({
   missionsLairPlan: TheWeightsOfALairPlanAndTheHuntingGateSchema,
   missionsStrikes: TheWeightsOfASeaStrikeAndAnAirStrikeSchema,
   missionsDuels: TheWeightsOfAMasteryChallengeAndADuelStanceSchema,
+  creedOrders: TheWeightsOfEachAlignmentsOwnOrdersSchema,
   missionsOrphanedHost: TheWeightsOfALeaderlessHostAHeroTakesUpSchema,
   missionsSlayerSchool: TheWeightsOfASlayersLessonsSchema,
   strategyGeneralship: TheWeightsOfStrategyGeneralshipSchema,

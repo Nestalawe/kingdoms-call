@@ -242,6 +242,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     grown?: number[];
     /** The provinces a hero of the realm blights this turn (B-09h). */
     blighted?: number[];
+    /** The wages kept back, before its hosts raise companies, for the dead its necromancers may raise (B-50m). */
+    keptForTheDead?: number;
     /** The provinces where a hero of the realm performs a rite this turn (B-09j): wakes or supplants a ritual site, or
      *  steps along the ley; one rite a province a turn, so a second hero looks elsewhere. */
     woken?: number[];

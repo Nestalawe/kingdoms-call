@@ -370,7 +370,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'blight-the-land': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero blights the humanoid province of his realm he stands in, not a capital, of the lowest tax of those he could, when the treasury pays the price beyond the wages (R-338)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero blights the garrisoned humanoid province of his realm he stands in, not a capital, taxed 5 or less, when the treasury pays the price beyond the wages (R-338, R-415), after every company raised there this turn (theBlightsComeAfterTheCompaniesRaisedThere)`,
   },
   'hidden-paths': {
     how: 'chosen by a pass of the plan',

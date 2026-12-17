@@ -9,8 +9,9 @@ Blight the Land is a hero's order of an Undead realm, for 3g: the hero blights t
 must be a province of a people (never the wild's) that his realm holds, never a capital, and not blighted already.
 Blighted land raises no living company for anyone: a Recruit Armies order there is refused with a line (its
 mercenaries are hired as anywhere; skeletons may still rise there). **Builder's readings:** "a capital" is any realm's
-founding capital; a computer realm's hero blights the province he stands in when his view shows it is the lowest-taxed
-of those his realm could blight and the treasury pays 3g beyond the wages. Example: Captain Vesk of Grimholt blights
-Varn's Ford for 3g.
+founding capital; which land a computer realm's hero blights is
+[R-415](R-415-an-undead-computer-realm-blights-any-land-taxed-five-or-less.md), and when is
+[R-416](R-416-a-computer-realm-garrisons-poor-land-before-it-blights-it-and-consecrates-a-conquest-the-turn-it-falls.md).
+Example: Captain Vesk of Grimholt blights Varn's Ford for 3g.
 
 In the maintainer's words: "Go, as recommended"
