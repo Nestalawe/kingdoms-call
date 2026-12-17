@@ -8,6 +8,7 @@
 // side). No effect draws a die. How to add one: docs/architecture/the-race-gifts-registry-its-stages-and-how-to-add-a-gift.md.
 import {
   RACE_GIFTS,
+  THE_RACE_GIFTS_IN_PLAY,
   type ARaceGift,
   type RaceGiftSlug,
 } from '../../content/the-race-gifts-their-keys-races-and-numbers.ts';
@@ -125,11 +126,15 @@ const FATE = THE_ORDER_OF_EACH_STAGE_OF_THE_RACE_GIFTS.fate;
 const EXPERIENCE = THE_ORDER_OF_EACH_STAGE_OF_THE_RACE_GIFTS.experience;
 const STANDING = THE_ORDER_OF_EACH_STAGE_OF_THE_RACE_GIFTS.aHerosStanding;
 
-/** The gifts of a stage's order a realm of the race holds, in the order. */
+/** The gifts in play, as any slug may be asked of them. */
+const IN_PLAY: readonly RaceGiftSlug[] = THE_RACE_GIFTS_IN_PLAY;
+
+/** The gifts of a stage's order a realm of the race holds, in the order: those in play alone (R-431: a gift set aside
+ *  acts for no race). */
 const theGiftsOfTheStageARaceHolds = <S extends RaceGiftSlug>(
   theRealmsRace: string | null | undefined,
   theOrder: readonly S[],
-): readonly S[] => theOrder.filter((slug) => ROWS[slug].race === theRealmsRace);
+): readonly S[] => theOrder.filter((slug) => IN_PLAY.includes(slug) && ROWS[slug].race === theRealmsRace);
 
 /** The gifts that strengthen a company (the stage's slugs: armStr's ladder names each by its own reason). */
 export type ARaceGiftThatStrengthensACompany =
