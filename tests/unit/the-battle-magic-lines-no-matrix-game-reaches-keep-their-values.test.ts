@@ -118,6 +118,10 @@ interface WhatTheBattleShows {
   /** The companies the world's realm 1's king holds after the battle (the guards' commander, or the other host's). */
   readonly theDefendersOnceTheirCommanderHasCast: readonly string[] | null;
   readonly theirCommandersHostInTheWorldOnceHeHasCast: readonly string[] | null;
+  /** Whether the attacker won, and the doubles (the illusions of Phantasmal Armies) left once the battle is over in the
+   *  guards' list on the province, and in their commander's host. */
+  readonly theHeroWon: boolean | null;
+  readonly theDoublesTheGuardsKeep: readonly string[];
 }
 
 /** The guards' commander (realm 1's king, made a warlord of no realm, at the head of the guards): his skills (every
@@ -215,6 +219,7 @@ function aBattle(
     fed.count !== null && fed.count < dice.length ? (dice[fed.count++] ?? stream()) : stream(),
   );
   let narrative: NarrativeLine[];
+  let theHeroWon: boolean | null = null;
   try {
     if (battle === 'between two hosts') {
       moveTo(def);
@@ -249,18 +254,15 @@ function aBattle(
           duelStance: 'refuse',
         };
       }
-      narrative = (
-        combatVsNPC(
-          ...([
-            tc,
-            atk,
-            field,
-            theirCommander ? (theGuards.asABattlesCopy ? { ...def } : def) : null,
-          ] as unknown as Parameters<typeof combatVsNPC>),
-        ) as {
-          narrative: NarrativeLine[];
-        }
-      ).narrative;
+      const theBattle = combatVsNPC(
+        ...([
+          tc,
+          atk,
+          field,
+          theirCommander ? (theGuards.asABattlesCopy ? { ...def } : def) : null,
+        ] as unknown as Parameters<typeof combatVsNPC>),
+      ) as { narrative: NarrativeLine[]; won: boolean };
+      ({ narrative, won: theHeroWon } = theBattle);
     }
   } finally {
     kcRng.use(was);
@@ -282,6 +284,10 @@ function aBattle(
     theStrikes,
     theCasts,
     ...seen.at,
+    theHeroWon,
+    theDoublesTheGuardsKeep: [...(field.neutralDefenders ?? []), ...def.armies]
+      .filter((a) => a._phantom)
+      .map((a) => a.unitName),
     theTacticalLeft: { ofTheHero: theTacticalLeft(atk), ofTheirCommander: theTacticalLeft(def) },
     theDefendersOnceTheirCommanderHasCast: theirs.line,
     theirCommandersHostInTheWorldOnceHeHasCast: theirs.host,
@@ -453,6 +459,40 @@ describe('battle magic against neutral guards follows the rule between heroes, i
       ]);
       expect(shown.theDefendersOnceTheirCommanderHasCast).toEqual(['the Mill Watch', 'the Bone Shields']);
       expect(shown.theirCommandersHostInTheWorldOnceHeHasCast).toEqual(['the Bone Shields']);
+    },
+  );
+
+  // The undead company he draws is an illusion, a double of Phantasmal Armies: it stands in his line for this battle,
+  // and fades with it. Kept, it would be saved among the province's defenders, and the next turn would not run.
+  test.for([
+    ['the hero wins', 5, 1, true],
+    ['the guards win', 0, 8, false],
+  ] as const)(
+    "their commander's Control Undead turns a double to his side for the battle alone: %s",
+    ([, shields, guards, won]) => {
+      const many = (n: number, name: string) =>
+        Array.from({ length: n }, (_, i) => aCompany('Elite', `${name} ${String(i)}`));
+      const shown = aBattle(
+        'against the guards',
+        '',
+        many(guards, 'the Mill Watch'),
+        [0, 0],
+        undefined,
+        {
+          host: [
+            ...many(shields, 'the First Shields'),
+            aCompany('Average', 'the Bone Shields (spectral double)', {
+              _isSkeletal: true,
+              _phantom: true,
+              _phantomOf: 'ph1',
+            }),
+            aCompany('Average', 'the Second Shields'),
+          ],
+        },
+        { theirCommander: { skills: { necromancy: 5 }, spell: 'Control Undead' } },
+      );
+      expect(shown.theDefendersOnceTheirCommanderHasCast).toContain('the Bone Shields (spectral double)');
+      expect({ won: shown.theHeroWon, doubles: shown.theDoublesTheGuardsKeep }).toEqual({ won, doubles: [] });
     },
   );
 

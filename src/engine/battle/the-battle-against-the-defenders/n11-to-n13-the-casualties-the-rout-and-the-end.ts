@@ -423,7 +423,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen, null, theSetUp.theLastRites);
     bloodHarvest(turnContext, c, _defFallen.length, narrative, c.armies); // c.armies: his host still standing
     ironThroneRaise(turnContext, c, _defFallen, narrative); // GRAND DESIGN — Evil
-    const _defLeft = defenders.filter((a) => !a._died && !a._disbanded);
+    // (a double their commander's Control Undead turned is an illusion, and fades with the battle)
+    const _defLeft = defenders.filter((a) => !a._died && !a._disbanded && !a._phantom);
     // (No "all other defenders hold their ground" line here: the CALLER runs erodeGuardSurvivors
     // immediately after this returns, and that decides each survivor's fate individually — rally,
     // demote, disband or flee as mercenaries. Announcing that they held the ground first flatly
@@ -536,7 +537,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         kind: "a side's other forces survive the engagement",
         someUnitsFateIsToldAbove: theCompaniesThatRose.size > 0 || defenders.some((a) => a._defDied),
       });
-    const defSurv = defenders.filter((a) => !a._defDied);
+    const defSurv = defenders.filter((a) => !a._defDied && !a._phantom); // (a turned double fades with the battle)
     const defLost = defenders.filter((a) => a._defDied);
     theBattlesState._npcDefWinLost = defLost.filter(
       (a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom,
