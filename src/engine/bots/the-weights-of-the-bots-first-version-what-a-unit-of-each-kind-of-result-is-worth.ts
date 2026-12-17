@@ -467,6 +467,9 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
     theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: 2,
     theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: 20,
+    theTurnFromWhichADruidicRealmGrowsTheWild: 6,
+    theCompaniesOfAHostWorthGrowingTheWildFor: 3,
+    theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: 2,
   },
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,

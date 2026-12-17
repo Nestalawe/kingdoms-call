@@ -750,10 +750,40 @@ function theMistABotsKingCalls(input: TheInputAComputerRealmPlansFrom) {
   return { action: theOrder.key, target: '', extra: '', desc: theOrder.name };
 }
 
+/** Whether a host of the realm large enough stands in a province with land of a realm at war with it near, from the turn
+ *  the maintainer named (B-50p, R-422): then the forest or jungle grown there serves a battle. */
+function isAHostThereToFightInTheWild(
+  input: TheInputAComputerRealmPlansFrom,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+): boolean {
+  const W = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.creedOrders;
+  if ((input.turn || 0) < W.theTurnFromWhichADruidicRealmGrowsTheWild) return false;
+  const aHostStandsThere = input
+    .heroes()
+    .some(
+      (h) =>
+        h.alive &&
+        h.player === input.seat &&
+        h.location === P.id &&
+        theUnitsWithGapsOf(h).length >= W.theCompaniesOfAHostWorthGrowingTheWildFor,
+    );
+  if (!aHostStandsThere) return false;
+  const { cols } = theMapsColumnsAndRows(input);
+  return botTheProvincesOnTheMap(input).some((X) => {
+    if (hexDistP(P, X, cols) > W.theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing) return false;
+    const theirs = botBelievedOwner(input, X);
+    return (
+      theirs != null &&
+      theirs !== input.seat &&
+      botRelationRaw(input, input.seat, theirs) === THE_STATES_TWO_REALMS_STAND_IN.atWar
+    );
+  });
+}
+
 /** GROW THE WILD (B-09i, R-363, R-364): the order a bot's hero gives, or none: he grows the province he stands in when
  *  his realm's view shows the turn's checks pass there (his realm's, plains or desert, his Druid as it counts, the
- *  treasury beyond the wages), and no other hero of the realm grows it this turn. Plains grow forest, desert jungle. A
- *  bot's own simple judgement (R-329's spirit). */
+ *  treasury beyond the wages), a host of the realm stands there with an enemy's land near (B-50p, R-422), and no other
+ *  hero of the realm grows it this turn. Plains grow forest, desert jungle. */
 function theGrowingABotsHeroGives(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
@@ -773,7 +803,7 @@ function theGrowingABotsHeroGives(
     theDruidHeCounts: () => theDruidAMasteryReads(theTrainedLevelOfASkill(c.skills.druid), theAlignmentOfHisRealm),
     theTreasury: () => theGoldACreedOrderMaySpend(L),
   });
-  if (theAnswer.refused !== null) return null;
+  if (theAnswer.refused !== null || !isAHostThereToFightInTheWild(input, P)) return null;
   theClaimed.push(P.id);
   botSpend(L, theAnswer.thePrice, 0);
   const theOrder = THE_ALIGNMENT_ORDERS['grow-the-wild'];

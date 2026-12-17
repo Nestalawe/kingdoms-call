@@ -874,6 +874,12 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: z.number(),
   /** The gold in the chest from which a Good realm garrisons the wild's land. */
   theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: z.number(),
+  /** A Druidic realm grows the wild from this turn on. */
+  theTurnFromWhichADruidicRealmGrowsTheWild: z.number(),
+  /** A Druidic realm grows the wild only where a host of this many companies or more stands. */
+  theCompaniesOfAHostWorthGrowingTheWildFor: z.number(),
+  /** A Druidic realm grows the wild only with land of a realm at war with it within this many provinces. */
+  theProvincesWithinWhichAnEnemysLandMakesTheWildWorthGrowing: z.number(),
 });
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */

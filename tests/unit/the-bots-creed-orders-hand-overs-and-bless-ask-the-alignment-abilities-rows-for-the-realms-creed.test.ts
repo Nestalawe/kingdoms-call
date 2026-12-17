@@ -287,11 +287,24 @@ describe('botSignaturePre: a Pagan king calls the mist when a host of his stands
 
 describe('botSignaturePre: a Druidic hero grows the plains or desert of his realm he stands in (B-09i, R-363, R-364)', () => {
   /** King Aldric (trained Druid 2, or the level given) of a realm of the creed given, in Ashford (the realm's, or
-   *  Esterhold's) of the ground given, with the gold given to spend: the order and its target. */
-  const theOrderOf = (creed: string, { ground = 'plain', druid = 2, budget = 50, hisRealms = true } = {}): string => {
+   *  Esterhold's) of the ground given, with the gold given to spend: the order and its target. From turn 6 he leads three
+   *  companies there, and Esterhold, at war with his realm, holds Coldwater beside it, but as the test says (B-50p). */
+  const theOrderOf = (
+    creed: string,
+    { ground = 'plain', druid = 2, budget = 50, hisRealms = true, turn = 6, companies = 3, atWar = true } = {},
+  ): string => {
     const { G, king, ashford } = aKingdom(creed);
+    Object.assign(G, { turn, relations: atWar ? { '0-1': 'enemy' } : {} });
     Object.assign(ashford, { terrain: ground, owner: hisRealms ? 0 : 1 });
-    Object.assign(king, { skills: { ...king.skills, druid } });
+    Object.assign(G.world.provinces[3] ?? {}, { owner: 1 });
+    Object.assign(king, {
+      skills: { ...king.skills, druid },
+      armies: Array.from({ length: companies }, () => ({
+        type: 'Shieldwall Levies',
+        quality: 'Average',
+        race: 'Human',
+      })),
+    });
     G.players.push({ alignment: 'Neutral', gold: 0 } as unknown as GameState['players'][number]);
     const order = botSignaturePre(theInputAComputerRealmPlansFrom(G, 0), king, G.world.provinces[0], {
       ...aLedger(),
@@ -305,6 +318,13 @@ describe('botSignaturePre: a Druidic hero grows the plains or desert of his real
       'grow_wild jungle',
     ]);
     expect(CREEDS.filter((creed) => theOrderOf(creed).startsWith('grow_wild'))).toEqual(['Druidic']);
+  });
+  test('only for a host of three or more with land of a realm at war within two provinces, from turn 6 (B-50p, R-422)', () => {
+    expect([
+      theOrderOf('Druidic', { turn: 5 }),
+      theOrderOf('Druidic', { companies: 2 }),
+      theOrderOf('Druidic', { atWar: false }),
+    ]).toEqual(['none', 'none', 'none']);
   });
   test('not on hills, not at trained Druid 1 (counts 2), not with 4g to spend, not on land another realm holds', () => {
     expect([

@@ -46,7 +46,8 @@ function theOrderOfTheHero(opts: { alignment: string; gold: number; wages: boole
   Object.assign(theField, { race: 'Human', tax: 3, terrain: 'plain', armyTypes: [], features: [] });
   const realm = b.must(b.G.players[0], 'realm 0');
   Object.assign(realm, { alignment: opts.alignment, homeProvinceId: b.X.id, gold: opts.gold });
-  const hero = b.hero({ player: 0, at: theField, ...(opts.skills ? { skills: opts.skills } : {}) });
+  // a host of three and an enemy's land two steps off: where a Druidic hero grows the wild (B-50p, R-422)
+  const hero = b.hero({ player: 0, at: theField, troops: 3, ...(opts.skills ? { skills: opts.skills } : {}) });
   if (opts.wages) {
     b.ring2.slice(0, 6).forEach((p) => {
       b.own(p, 0);
@@ -54,6 +55,14 @@ function theOrderOfTheHero(opts: { alignment: string; gold: number; wages: boole
     });
     b.hero({ player: 0, at: b.must(b.ring2[0], 'a province two steps off'), troops: 12 });
   }
+  b.G.relations = { '0-1': 'enemy' };
+  b.own(
+    b.must(
+      b.nbrs(theField).find((p) => b.ring2.includes(p)),
+      "a province beside the hero's",
+    ),
+    1,
+  );
   const G = b.state();
   upgradeGameState(G);
   keepTheWorldTheComputerRealmsPlanFrom(G, playerView);

@@ -378,7 +378,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'grow-the-wild': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero whose Druid counts enough grows the plains (forest) or desert (jungle) of his realm he stands in, when the treasury pays the price beyond the wages (theGrowingABotsHeroGives)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero whose Druid counts enough grows the plains (forest) or desert (jungle) of his realm he stands in, from turn 6, where a host of his realm of three companies or more stands with land of a realm at war with it within two provinces, when the treasury pays the price beyond the wages (theGrowingABotsHeroGives, R-422)`,
   },
   'call-the-mist': {
     how: 'chosen by a pass of the plan',
