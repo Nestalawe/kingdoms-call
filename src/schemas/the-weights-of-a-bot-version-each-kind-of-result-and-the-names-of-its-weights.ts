@@ -868,6 +868,8 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theMostTaxOfLandAnUndeadRealmBlights: z.number(),
   /** The most provinces a necromancer of an Undead realm with nothing to do walks to raise the dead. */
   theProvincesAwayANecromancerGoesToTheDead: z.number(),
+  /** The most provinces a Divine realm's host with no fight ahead marches to raise its companies on holy ground. */
+  theProvincesAwayAHostGoesToRecruitOnHolyGround: z.number(),
 });
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */

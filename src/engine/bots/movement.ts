@@ -27,6 +27,11 @@ import {
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
 import { botPutSpring } from './phase-one.ts';
+import {
+  theHolyWarOnceTheMarchIsPlanned,
+  thePricesOfTheHolyWarAreKeptBack,
+  theWayToRecruitOnHolyGround,
+} from './the-holy-war-of-a-divine-realm-its-crusade-before-an-attack-its-conquests-consecrated-and-its-companies-raised-on-holy-ground.ts';
 import { theGarrisonRaisedBeforeABlight } from './the-blight-a-realm-lays-only-after-the-companies-raised-there.ts';
 import {
   theNecromancersRaiseTheDead,
@@ -319,6 +324,17 @@ function mayItAttackAKingItHasWordOf(
   const { best } = botScanTargets(input, c, P, botBattleForce(input, c, null, 'plain', undefined), T, new Set([P.id]));
   return best !== null && hasItWordOfAKingIn(input, best.N.id);
 }
+/** Whether a host sees land it may win from where it stands, or by a march this turn. */
+function hasHeAFightAhead(
+  input: TheInputAComputerRealmPlansFrom,
+  c: Character,
+  P: AProvinceTheBotsNameByItsIdAndPlace,
+  T: ReturnType<typeof botTuning>,
+): boolean {
+  const myStr = botBattleForce(input, c, null, 'plain', undefined);
+  const theScan = botScanTargets(input, c, P, myStr, T, new Set([P.id]));
+  return theScan.best !== null || botDistantStrike(input, c, P, myStr, T, botLandReach(input, c)) !== null;
+}
 export function runBotMovement(
   theInputs: TheInputsOfTheComputerRealmsBySeat,
   hooksHanded: TheMarchsHooks | null | undefined,
@@ -383,6 +399,7 @@ export function runBotMovement(
     const leaderAt = (provId: number) => leaders.find((l) => l.location === provId) ?? null;
     const homeId = botHomeId(input);
     theWagesOfTheDeadAreKeptBack(input, L); // before a host raises a company (B-50m)
+    thePricesOfTheHolyWarAreKeptBack(input, L); // a Divine realm's (B-50n)
     const heroClaimed = new Set<number>(); // one seeker per wandering hero
     // ── COMPANIONS: every general leading a host gets an unarmed hero at his side —
     // ideally a mage, who casts offensive / supporting / defensive spells for him in the early phases
@@ -675,6 +692,19 @@ export function runBotMovement(
         ) {
           const go = botGarrisonOrder(input, P, L);
           if (go) pre.push(go);
+        }
+        // ON HOLY GROUND (B-50n): a Divine realm's host with no fight ahead raises its companies there
+        const theWay =
+          isLeader && armed && !homeThreat && !doesHisHostWaitForTheOther(input, c) && !hasHeAFightAhead(input, c, P, T)
+            ? theWayToRecruitOnHolyGround(input, c, P, L, THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length)
+            : null;
+        if (theWay) {
+          const left = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - pre.length - theWay.steps.length - 1;
+          const myStr = botBattleForce(input, c, null, 'plain', undefined);
+          const visited = new Set([P.id, theWay.at.id]);
+          const on = botChainHops(input, c, theWay.at, myStr, T, left, visited, 0);
+          input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, pre, [...theWay.steps, theWay.recruit, ...on]));
+          return;
         }
         if (isLeader) {
           // the larger of the king's host and the second raises none, but for the other where the two stand together (B-50i)
@@ -1761,6 +1791,7 @@ export function runBotMovement(
       if (!botPutSpring(orders, theWord)) orders.splice(THE_ORDERS_A_HERO_GIVES_IN_A_SEASON - 1, 1, theWord);
       input.door.writeTheOrdersOf(theKing.id, orders);
     }
+    theHolyWarOnceTheMarchIsPlanned(input, L); // B-50n: a Divine realm's crusade and its conquests' consecrations
     theNecromancersRaiseTheDead(input, L); // B-50m: an Undead realm's, in the phases their plans have to spare
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
   });

@@ -244,6 +244,8 @@ export interface ABotRealmsLedger extends ABotRealmsSpending {
     blighted?: number[];
     /** The wages kept back, before its hosts raise companies, for the dead its necromancers may raise (B-50m). */
     keptForTheDead?: number;
+    /** The gold kept back, before its hosts raise companies, for a crusade and a conquest's consecration (B-50n). */
+    keptForTheHolyWar?: { readonly theCrusades: number; readonly theConsecrations: number } | undefined;
     /** The provinces where a hero of the realm performs a rite this turn (B-09j): wakes or supplants a ritual site, or
      *  steps along the ley; one rite a province a turn, so a second hero looks elsewhere. */
     woken?: number[];

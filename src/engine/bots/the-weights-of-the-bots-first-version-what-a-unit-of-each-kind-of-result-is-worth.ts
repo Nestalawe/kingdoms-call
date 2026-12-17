@@ -464,6 +464,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
   creedOrders: {
     theMostTaxOfLandAnUndeadRealmBlights: 5,
     theProvincesAwayANecromancerGoesToTheDead: 2,
+    theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
   },
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,

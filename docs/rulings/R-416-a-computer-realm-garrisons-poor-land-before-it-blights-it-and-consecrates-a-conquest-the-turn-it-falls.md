@@ -3,7 +3,7 @@
 - **Decided:** 2026-12-17, a maintainer
 - **Status:** Confirmed
 - **Source:** Question 367 (B-50m and B-50n, 17 December 2026): When is newly taken land blighted or consecrated? Answer: option 2, Consecrate the same turn the land falls; Blight the next spring, after the garrison is raised.
-- **Enforced by:** [`a-computer-undead-realm-blights-its-poor-land-and-raises-its-dead-at-barrows-and-battlefields`](../../tests/unit/a-computer-undead-realm-blights-its-poor-land-and-raises-its-dead-at-barrows-and-battlefields.test.ts)
+- **Enforced by:** [`a-computer-undead-realm-blights-its-poor-land-and-raises-its-dead-at-barrows-and-battlefields`](../../tests/unit/a-computer-undead-realm-blights-its-poor-land-and-raises-its-dead-at-barrows-and-battlefields.test.ts), [`a-computer-divine-realm-crusades-only-where-it-attacks-consecrates-a-conquest-at-once-and-recruits-on-holy-ground`](../../tests/unit/a-computer-divine-realm-crusades-only-where-it-attacks-consecrates-a-conquest-at-once-and-recruits-on-holy-ground.test.ts)
 
 Blighted land raises no living company. So a computer Undead realm raises the land's garrison first, and no hero of it
 blights land before the last company any of its heroes raises there that turn. Consecrated land holds better at once, so

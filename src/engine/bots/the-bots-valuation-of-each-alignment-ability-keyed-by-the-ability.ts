@@ -325,7 +325,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   consecrate: {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK: any hero whose White counts enough, B-09d), and runBotMovement (movement.ts): such a hero walks to the province botConsecrateTarget picks`,
+    thePass: `${THE_SIGNATURE_ORDER} (botConsecrateOK: any hero whose White counts enough, B-09d), and runBotMovement (movement.ts): such a hero walks to the province botConsecrateTarget picks, and land a host takes is consecrated in a later phase of the same turn (theHolyWarOnceTheMarchIsPlanned, R-416)`,
   },
   broker: {
     how: 'chosen by a pass of the plan',
@@ -352,7 +352,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   },
   'proclaim-crusade': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: the king, when he can pay it, proclaims a crusade against a foe at war his realm doesn't crusade against yet, an Evil or Undead realm first, else the one his map shows holding the most provinces (theCrusadeOrderABotsKingGives)`,
+    thePass: `runBotMovement (movement.ts), once the march is planned: the king, when he can pay it, proclaims a crusade against a foe a host of his attacks in a later phase and his realm doesn't crusade against yet (theHolyWarOnceTheMarchIsPlanned, R-418), an Evil or Undead realm first, else the one his map shows holding the most provinces (theCrusadeOrderABotsKingGives)`,
   },
   'end-crusade': {
     how: 'chosen by a pass of the plan',

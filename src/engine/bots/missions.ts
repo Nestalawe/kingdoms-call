@@ -504,6 +504,7 @@ export function botConsecrateOK(
   input: TheInputAComputerRealmPlansFrom,
   c: Character,
   X: AProvinceTheBotsNameByItsIdAndPlace | null | undefined,
+  asThoughItHeldIt: 'as though it held it' | null = null, // land a host of its takes this turn (B-50n)
 ) {
   const pl = input.realm();
   // a realm of Consecrate's creed (its row, P1-19bb7); any hero of it (B-09d)
@@ -519,7 +520,7 @@ export function botConsecrateOK(
   return (
     whyAHeroMayNotConsecrateAProvince({
       theProvinceId: X.id,
-      itIsHisRealms: whetherTheProvinceIsItsOwnAsItsViewShows(input, X), // his realm's ground from its view (B-17br)
+      itIsHisRealms: asThoughItHeldIt !== null || whetherTheProvinceIsItsOwnAsItsViewShows(input, X), // his realm's ground from its view (B-17br)
       theCapital: () => {
         // its founding capital as its view gives it, as the turn reads it (B-17cj), while its view shows it its own
         const theHomeId = input.view().homeProvinceId;
@@ -532,11 +533,19 @@ export function botConsecrateOK(
       theConsecrated: () => consecratedIds(pl),
       theProvincesBesideIt: () => theProvincesBeside(X),
       // his White as the turn counts it: his items, his realm's heroes' auras and its alignment skill (R-280)
-      hisWhiteAsItCounts: () => Number(effSkillOf(c, 'white', [...input.heroes()], pl?.alignment)) || 0,
+      hisWhiteAsItCounts: () => hisWhiteAsTheTurnCountsIt(input, c),
       theTreasury: () => Number(pl?.gold) || 0,
     }).refused === null
   );
 }
+const hisWhiteAsTheTurnCountsIt = (input: TheInputAComputerRealmPlansFrom, c: Character): number =>
+  Number(effSkillOf(c, 'white', [...input.heroes()], input.realm()?.alignment)) || 0;
+/** Whether a hero's White Magic counts enough for him to consecrate. */
+export const isHisWhiteEnoughToConsecrate = (input: TheInputAComputerRealmPlansFrom, c: Character): boolean =>
+  hisWhiteAsTheTurnCountsIt(input, c) >= THE_ALIGNMENT_ORDERS.consecrate.theNumbers.theLeastWhiteMagic.value;
+/** What a crusade costs the realm this turn (R-287). */
+export const thePriceOfACrusadeTheBotsKingPays = (input: TheInputAComputerRealmPlansFrom): number =>
+  thePriceOfACrusadeForARealm(input.realm()?._goldCollectedAtTheLastEarlyWinter);
 // The richest consecratable owned province within `maxD` hops of the hero through his realm's land, or the sea province
 // he stands in (a land column can't march into the sea, so a sea province is a target only where he is), and none
 // another hero of the realm is set to consecrate this turn (`theClaimed`). {X,d} or null.
@@ -994,12 +1003,14 @@ function theBlightABotsHeroGives(
 
 /** Proclaim Crusade and End Crusade as a bot's king gives them (B-09d; R-285 to R-287): a king ends the realm's first
  *  crusade when the gold he may spend can't pay all its crusades' price again; else he proclaims one, when he can pay
- *  it, against a foe at war with his realm he doesn't crusade against yet: an Evil or Undead realm first (the first such
- *  in the realms' order), else the one its map shows holding the most provinces (the first on a tie). Else none. */
+ *  it, against a foe at war with his realm he doesn't crusade against yet, of those named (the foes a host of his attacks
+ *  this turn: B-50n, R-418): an Evil or Undead realm first (the first such in the realms' order), else the one its map
+ *  shows holding the most provinces (the first on a tie). Else none. */
 export function theCrusadeOrderABotsKingGives(
   input: TheInputAComputerRealmPlansFrom,
   king: Pick<Character, 'isKing'>,
   theGoldHeMaySpend: number,
+  theFoesAttacked: ReadonlySet<number>,
 ): { action: string; target: string; extra: string; desc: string } | null {
   const pl = input.realm();
   if (!king.isKing || !pl) return null;
@@ -1022,6 +1033,7 @@ export function theCrusadeOrderABotsKingGives(
   const theFoes = theRealms.flatMap((r, i) =>
     i !== pi &&
     !r.eliminated &&
+    theFoesAttacked.has(i) &&
     botRelationRaw(input, pi, i) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
     !theCrusades.some((x) => x.against === i)
       ? [i]
@@ -1094,13 +1106,13 @@ export function botSignaturePre(
   L.sig = sig;
   // each creed's order, by its row: a realm of the row's creed gives it (P1-19bb7; each `if` was a `case` of its creed)
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS.consecrate, pl.alignment)) {
-    // PROCLAIM or END a CRUSADE (B-09d): the king, once a turn
-    const theCrusadeOrder = sig.crusade ? null : theCrusadeOrderABotsKingGives(input, c, L.budget);
-    if (theCrusadeOrder !== null) {
+    // END a CRUSADE (B-09d): the king, once a turn; he proclaims one once the march is planned (B-50n)
+    const kept = sig.keptForTheHolyWar;
+    const theGoldHeMaySpend = L.budget + (kept ? kept.theCrusades + kept.theConsecrations : 0);
+    const theEnd = sig.crusade ? null : theCrusadeOrderABotsKingGives(input, c, theGoldHeMaySpend, new Set());
+    if (theEnd !== null) {
       sig.crusade = true;
-      if (theCrusadeOrder.action === THE_ALIGNMENT_ORDERS['proclaim-crusade'].key)
-        botSpend(L, thePriceOfACrusadeForARealm(pl._goldCollectedAtTheLastEarlyWinter), 0);
-      return theCrusadeOrder;
+      return theEnd;
     }
     // CONSECRATE the ground the hero stands on (B-09d: any hero whose White counts enough), at its price from the
     // ledger, unless another hero of the realm is set to consecrate it this turn
