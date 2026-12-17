@@ -2,7 +2,7 @@
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
 This file is its part for the economy: the rules of a realm's gold (B-06, T7, the rules pulled out: its economy
-family, from B-06c), and the bots' worth of gold (B-06h, [below](#the-bots-worth-of-gold-a-bot-versions-weights-by-kind-of-result)).
+family, from B-06c), and the bots' worth of gold (B-06h, [below](#the-bots-worth-of-gold)).
 
 ## What a rule of the economy is
 
@@ -105,7 +105,7 @@ read). A Sage 6's 5g for each new discovery is content's value, read at the Rese
 loot has no number of its own: a coastal raid takes the province's whole tax (an Evil conquest's plunder went in B-09f). The spies' gold and the duel purse stay with espionage
 and the duels.
 
-## The bots' worth of gold: a bot version's weights, by kind of result
+## The bots' worth of gold
 
 The rule says what, the bot says how much ([the decision](../decisions/README.md#the-decisions-on-how-the-work-runs)).
 The bots' ledger (`botLedger`, `src/engine/bots/strategy.ts`) asks the rules what its gold comes to, and reads what it
@@ -117,57 +117,11 @@ makes of that gold from its version's weights file.
   Host-Leader's cut: KD-432), and the bots' tax income (`botTaxIncome`) is the provinces' bare tax (KD-433): no
   stage agrees with either, so each keeps its own code until its fix. The wages the ledger expects to owe
   (`theWagesARealmOwesThisYear`) are that sum, or the realm's last bill where it is less.
-- **What the bot says:** the weights file, `THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION`
-  (`src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts`), keyed by
-  the kind of result, never by the effect. Its `gold` holds the ledger's numbers, each named for what it weighs: the
-  enemy host that puts a realm on a war footing, the share of the income its wages may take then and the chest it
-  keeps then, the size of a small realm and the share of its free treasury its wages may lean on, and the defenders'
-  full strength and the share of the wage ceiling held back for them. Its shape is a Zod schema,
-  `src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts`: each kind an object
-  of its names, each name with what it weighs. The kinds (`AKindOfResultABotWeighs`, `src/engine/bots/intel.ts`) are
-  its keys, and the file ends `satisfies TheWeightsOfABotVersion` (the schema's type), so a kind with no weights, or a
-  name misspelt, missing or more, fails to compile. Content holds no bot number.
-- **A later bot version** is a weights file of its own beside this one, of the same kinds and names, for the bots
-  to read in its place (after T7, the old bot played against the new). A new kind joins the kinds, and every version's
-  file gives it its weights: a title is the second kind
-  ([the bots' worth of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md#the-bots-worth-of-a-title)),
-  an alignment ability the third
-  ([the bots' worth of an alignment ability](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md#the-bots-worth-of-an-alignment-ability)),
-  a race's gift the fourth
-  ([the bots' worth of a race's gift](the-race-gifts-registry-its-stages-and-how-to-add-a-gift.md#the-bots-worth-of-a-races-gift)),
-  a temper the fifth
-  ([the bots' worth of a temper](adding-or-changing-content-units-orders-and-discoveries.md#the-bots-worth-of-a-temper)),
-  a point of a host's strength the sixth
-  ([the bots' estimate of a battle](where-a-change-goes-from-an-item-in-game-terms-to-the-files.md#a-battles-or-a-fights-rule)),
-  a war the seventh (the bar for war and the peace a realm sues for: `BOT_WAR`, `src/engine/bots/war.ts`, reads each
-  by name, and whom a realm courts and, at the set-up, which alignments the bots' realms are given, friendly or
-  hostile to the players: `BOT_ALLY_ALIGN_DIST`), a lair's guardian the eighth (the slayer's ladder: the
-  `BOT_LAIR_*` names, `src/engine/bots/missions.ts` and `strategy.ts`, and the slayers' rumour fund), a realm's tuning
-  the ninth (its attack margins, its targets' scores and its wages before its alignment's and race's overlays:
-  `BOT_TUNING` and `BOT_DIFFICULTY`, `src/engine/bots/intel.ts`, and a march's chained fights: `BOT_MAX_FIGHTS`), a
-  duel the tenth (when a general accepts or challenges: `BOT_DUEL`, `missions.ts`), the Spring pass the eleventh (a
-  host in contact holding, falling back or fleeing, the levy, the war chest and the pins: `BOT_P1`, `strategy.ts`, and
-  `BOT_PIN_EDGE`, `phase-one.ts`) and the skills assumed of a rival's hero the twelfth (`BOT_ASSUMED_SKILLS`, `intel.ts`). The
-  gold's names hold the fleets' caps too (`BOT_NAV_CAP_*`, `BOT_AIR_CAP_*`). Every named table of the bots now reads
-  the file, but for the hex grid's offsets (`BOT_OFF_EVEN`, `BOT_OFF_ODD`: a rule's values), a lair's grades
-  (`BOT_LAIR_GRADE`: their order) and the unread first entries of `BOT_LAIR_STRONG_ITEMS` and `BOT_LAIR_STRONG_SKILL`
-  (placeholders).
-- **Weights by alignment** (B-17ac, BOT-W3): `THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS`, in the
-  same file, holds an overlay for each alignment: for any kind, any of its names, a number that takes the version's
-  place for a realm of that alignment (its shape the schema's `TheOverlayOfAnAlignmentOnABotVersionsWeightsSchema`).
-  Every overlay is empty, so every alignment reads the version's numbers. An alignment's own number is a change of
-  the bots' play (the balance matrix).
-- **The weights a realm's seat plays** (B-17ad1, BOT-L1): a bot never reads the weights file itself. It reads
-  `THE_WEIGHTS_OF_THE_SEAT_IN_PLAY` (each kind a live view: `const theX = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind` stays
-  live) or, with a realm at hand, `theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(kind, alignment)`, from
-  `src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts`. Each pass's loop
-  over the bot realms is `eachBotRealmPlansInItsSeat(realms, plan)` (one realm's call: `whileThisRealmsSeatPlays`), so
-  each realm reads its seat's weights; a read outside a realm's plan, or with no seat set, reads the newest weights.
-  A new weight is read where it is used, never into a module-level constant (a named number is a function, a named
-  table a getter): a copy taken at load keeps the newest weights whatever the seat, and
-  `tests/static/the-bots-read-their-weights-only-through-the-seat-in-play-never-a-copy-taken-at-load.test.ts` fails on
-  one. The seats are set only around a turn, from `resolveTurn`'s seats, which only the league's set-up hands it
-  ([the balance matrix](the-balance-matrix.md#a-weights-file-a-seat-b-17ad2)); a live game sets none.
+- **What the bot says:** the `gold` kind of [the bots' weights](the-bots-how-a-computer-realm-plans-its-turn-its-weights-and-how-a-change-to-them-is-judged.md#the-weights-what-a-computer-realm-makes-of-each-kind-of-result)
+  holds the ledger's numbers, each named for what it weighs: the enemy host that puts a realm on a war footing, the
+  share of the income its wages may take then and the chest it keeps then, the size of a small realm and the share of
+  its free treasury its wages may lean on, the defenders' full strength and the share of the wage ceiling held back for
+  them, and the fleets' caps (`BOT_NAV_CAP_*`, `BOT_AIR_CAP_*`).
 
 ## The tests
 

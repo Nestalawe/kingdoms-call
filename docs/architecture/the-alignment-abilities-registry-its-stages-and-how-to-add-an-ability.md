@@ -237,7 +237,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
 ## The bots' worth of an alignment ability
 
 The rule says what, the bot says how much, as for
-[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold-a-bot-versions-weights-by-kind-of-result)
+[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
 and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md#the-bots-worth-of-a-title)
 (P1-19bb8). The bots ask the rules what a realm's alignment gives, never its name:
 

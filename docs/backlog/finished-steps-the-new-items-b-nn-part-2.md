@@ -133,3 +133,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-50q: #1090 Batch 2026-12-17: each alignment's own orders, for the computer realms
 - B-50r: #1090 Batch 2026-12-17: each alignment's own orders, for the computer realms
 - B-50s: #1088 dropped, built and taken out again: a computer realm never releases a hero (R-410)
+- B-32e: #PRNUM The bots' guide: how a computer realm plans its turn, its weights, and how a change to them is judged

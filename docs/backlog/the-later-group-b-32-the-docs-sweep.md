@@ -12,8 +12,8 @@ lettered row that fixes it.
 What it delivers: the docs and the comments in the code say what the code does, so that an agent or a maintainer who
 reads them is told what is true. It has seven lettered rows, from the docs assessment of 6 December: B-32a, B-32b and
 B-32c (the wrong facts in the guides and the topic files), B-32d (the present tense and headings in the topic files),
-B-32e (the bots' topic file, [the top's group 4](README.md#4-the-bots-topic-file)), B-32f (the rulings' index and
-notes) and B-32g (the comments in the code). All but B-32e are in
+B-32e (the bots' topic file, [done](finished-steps-the-new-items-b-nn-part-2.md)), B-32f (the rulings' index and
+notes) and B-32g (the comments in the code). The others are in
 [Later's words batch and sweeps](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps).
 
 ## The known defects it gathers
