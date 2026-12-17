@@ -8,7 +8,11 @@ import { theBlightsComeAfterTheCompaniesRaisedThere } from '../../src/engine/bot
 import { runBotEconomy } from '../../src/engine/bots/economy.ts';
 import { runBotMovement } from '../../src/engine/bots/movement.ts';
 import { theHeroesAloneAreGivenAJob } from '../../src/engine/bots/the-job-a-hero-alone-is-given-when-his-plan-has-phases-to-spare.ts';
-import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import {
+  theInputsOfTheComputerRealms,
+  type TheInputAComputerRealmPlansFrom,
+} from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
+import { eachComputerRealmPlansFromItsInputInItsSeat } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../src/content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-and-check-it.ts';
@@ -61,10 +65,14 @@ export function aRealmOf(alignment: string, gold = 60) {
 }
 export type ARealm = ReturnType<typeof aRealmOf>;
 
-/** What the passes given order each hero, in turn; before them, the orders already written. */
+/** What the passes given (a pass of the plan, or one realm's function) order each hero, in turn; before them, the orders already written. */
 export function theOrders(
   { b }: Pick<ARealm, 'b'>,
-  passes: readonly ('march' | 'economy' | 'heroes alone')[] = ['march', 'economy', 'heroes alone'],
+  passes: readonly ('march' | 'economy' | 'heroes alone' | ((input: TheInputAComputerRealmPlansFrom) => void))[] = [
+    'march',
+    'economy',
+    'heroes alone',
+  ],
   written: Record<number, Orders> = {},
 ) {
   const G = b.state();
@@ -75,7 +83,8 @@ export function theOrders(
   kcRng.seed(SEED);
   const inputs = theInputsOfTheComputerRealms(G, new Set([0]));
   for (const pass of passes) {
-    if (pass === 'march') runBotMovement(inputs, {});
+    if (typeof pass === 'function') eachComputerRealmPlansFromItsInputInItsSeat(inputs, pass);
+    else if (pass === 'march') runBotMovement(inputs, {});
     else if (pass === 'economy') runBotEconomy(inputs);
     else theHeroesAloneAreGivenAJob(inputs);
   }

@@ -27,6 +27,7 @@ import {
 import { whetherTheRealmHasConceded } from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { botLairDir, botPlanAssaults } from './war.ts';
 import { botPutSpring } from './phase-one.ts';
+import { itsLoneHeroesGarrisonItsEmptyLand } from './the-empty-land-a-good-realm-sends-its-lone-heroes-to-garrison.ts';
 import {
   theHolyWarOnceTheMarchIsPlanned,
   thePricesOfTheHolyWarAreKeptBack,
@@ -1792,6 +1793,7 @@ export function runBotMovement(
       input.door.writeTheOrdersOf(theKing.id, orders);
     }
     theHolyWarOnceTheMarchIsPlanned(input, L); // B-50n: a Divine realm's crusade and its conquests' consecrations
+    itsLoneHeroesGarrisonItsEmptyLand(input, L); // B-50o: a Good realm's
     theNecromancersRaiseTheDead(input, L); // B-50m: an Undead realm's, in the phases their plans have to spare
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
   });

@@ -870,6 +870,10 @@ const TheWeightsOfEachAlignmentsOwnOrdersSchema = z.object({
   theProvincesAwayANecromancerGoesToTheDead: z.number(),
   /** The most provinces a Divine realm's host with no fight ahead marches to raise its companies on holy ground. */
   theProvincesAwayAHostGoesToRecruitOnHolyGround: z.number(),
+  /** The most provinces a Good realm's hero with nothing to do walks to garrison empty land. */
+  theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: z.number(),
+  /** The gold in the chest from which a Good realm garrisons the wild's land. */
+  theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: z.number(),
 });
 const TheWeightsOfStrategyRolesSchema = z.object({
   /** A column of this many units or more counts as a host (one number for both uses): the realm wants at least one general for each hero who holds one, and a hero holding one gains the flat bonus of strategyGeneralship's flat-bonus weight as a general. */

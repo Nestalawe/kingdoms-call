@@ -133,7 +133,7 @@ function theKingProclaimsACrusadeBeforeAnAttack(input: TheInputAComputerRealmPla
   if (toSpare >= 0 && giveIt(toSpare)) return;
   // no phase to spare before the attack: his plan waits a phase, its last step left out
   const theLast = asWritten.at(-1);
-  if (!givesWayToHisRealmsOwnOrder(theLast) && !isAMove(theLast)) return;
+  if (!asWritten.some(isAMove) || !(givesWayToHisRealmsOwnOrder(theLast) || isAMove(theLast))) return;
   writeThePlanOfAHero(input, king, [null, ...asWritten]);
   if (!giveIt(0)) writeThePlanOfAHero(input, king, asWritten);
 }

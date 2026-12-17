@@ -344,7 +344,7 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'perform-rite': { how: 'chosen by a pass of the plan', thePass: 'botRitePre (missions.ts)' },
   'swear-a-vow': {
     how: 'chosen by a pass of the plan',
-    thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill)`,
+    thePass: `${THE_SIGNATURE_ORDER}: a hero of no vow on his realm's ground swears the free vow his best skill suits (theVowABotSwearsByHisBestSkill), the king the Banner, which no other hero takes while he has no vow (R-420)`,
   },
   'lend-the-kings-arm': {
     how: 'chosen by a pass of the plan',

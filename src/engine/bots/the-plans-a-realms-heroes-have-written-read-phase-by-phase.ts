@@ -27,6 +27,11 @@ export const givesWayToHisRealmsOwnOrder = (o: APhase): boolean =>
   isToSpare(o) || o?.action === THE_HERO_ORDERS.explore.key || o?.action === THE_HERO_ORDERS.research.key;
 export const isAMove = (o: APhase): boolean => o?.action === THE_HERO_ORDERS.move.key;
 
+/** A step of a hero alone to land that raises companies, with nothing to do there but wait (the march's last resort). */
+const isAWalkToMuster = (o: APhase): boolean => isAMove(o) && /^March to muster at /.test(o?.desc || '');
+/** The rest of a hero's plan once he stays where he stands: no step of it left. */
+export const withNoStep = (plan: readonly APhase[]): APhase[] => plan.map((o) => (isAMove(o) ? null : o));
+
 /** A hero's plan as it stands, a gap in each phase not written. */
 export function thePlanOfAHero(input: TheInputAComputerRealmPlansFrom, c: Character): APhase[] {
   const orders: readonly APhase[] = input.door.theOrdersOf(c.id) ?? [];
@@ -65,7 +70,7 @@ export function theHeroesAloneWithNothingToDo(input: TheInputAComputerRealmPlans
       !handedCompanies.has(String(c.id)) &&
       c._botRole !== 'spy' &&
       c._botRole !== 'thief' &&
-      thePlanOfAHero(input, c).every(givesWayToHisRealmsOwnOrder),
+      thePlanOfAHero(input, c).every((o) => givesWayToHisRealmsOwnOrder(o) || isAWalkToMuster(o)),
   );
 }
 

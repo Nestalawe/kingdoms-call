@@ -1132,7 +1132,7 @@ export function botSignaturePre(
   }
   if (aRealmOfThisCreedMayGiveTheAlignmentOrder(THE_ALIGNMENT_ORDERS['swear-a-vow'], pl.alignment)) {
     // SWEAR A VOW (B-09b): a hero of no vow, standing on his realm's own ground, swears the free vow his best skill
-    // suits; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
+    // suits, the king the Banner; two heroes of the realm never pick the same one in a turn, and neither the king (who leads the realm's
     // hosts) nor a hero who leads companies (the turn would refuse it) one whose bond forbids companies
     // LEND THE KING'S ARM (B-09c1): a king already sworn, once a turn
     const theLend =
@@ -1157,7 +1157,13 @@ export function botSignaturePre(
         !swornThisTurn.includes(v) &&
         !(heLeadsOrMayLeadTheHosts && theVowWhoseBondForbidsAHeroToLeadCompanies({ vow: v }) !== null),
     );
-    const theVow = theVowABotSwearsByHisBestSkill(sk, free);
+    // THE BANNER IS THE KING'S (B-50o, R-420): he swears it first, and no other hero takes it while he has no vow
+    const isItLeftToTheKing =
+      !c.isKing && input.heroes().some((h) => h.alive && h.player === pi && h.isKing && theVowAHeroHolds(h) === null);
+    const theVow =
+      c.isKing && free.includes(BANNER)
+        ? BANNER
+        : theVowABotSwearsByHisBestSkill(sk, isItLeftToTheKing ? free.filter((v) => v !== BANNER) : free);
     if (theVow === null) return null;
     swornThisTurn.push(theVow);
     return {

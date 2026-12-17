@@ -23,6 +23,7 @@ import {
   theHeroesItOrders,
   thePlanOfAHero,
   theWayOfAHeroAlone,
+  withNoStep,
   writeThePlanOfAHero,
   type APhase,
 } from './the-plans-a-realms-heroes-have-written-read-phase-by-phase.ts';
@@ -127,10 +128,10 @@ export function theNecromancersRaiseTheDead(input: TheInputAComputerRealmPlansFr
     const plan = thePlanOfAHero(input, c);
     const places = botOrderLocs(input, c);
     const to = alone.has(c.id) ? theDeadHeWalksTo(input, c, graves) : null;
-    const way = to === null || to === c.location ? [] : theWayOfAHeroAlone(input, c.location, to, 'To the dead');
-    if (to !== null && way?.length) {
-      // he walks, and is there in every phase after it
-      plan.splice(0, plan.length, ...way, ...plan.slice(way.length));
+    const way = to === null ? null : theWayOfAHeroAlone(input, c.location, to, 'To the dead');
+    if (to !== null && way) {
+      // he walks, when they lie elsewhere, and is there in every phase after it
+      plan.splice(0, plan.length, ...way, ...withNoStep(plan.slice(way.length)));
       places.splice(0, places.length, ...plan.map((_, p) => (p < way.length ? null : to)));
       if (heCasts(c, plan, places)) writeThePlanOfAHero(input, c, plan);
     } else if (heCasts(c, plan, places)) writeThePlanOfAHero(input, c, plan);

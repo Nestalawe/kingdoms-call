@@ -465,6 +465,8 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostTaxOfLandAnUndeadRealmBlights: 5,
     theProvincesAwayANecromancerGoesToTheDead: 2,
     theProvincesAwayAHostGoesToRecruitOnHolyGround: 2,
+    theProvincesAwayALoneHeroGoesToGarrisonEmptyLand: 2,
+    theGoldFromWhichAGoodRealmGarrisonsTheWildsLand: 20,
   },
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,
