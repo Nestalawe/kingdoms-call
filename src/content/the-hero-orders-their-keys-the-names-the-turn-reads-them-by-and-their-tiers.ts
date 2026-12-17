@@ -9,9 +9,9 @@
 // rows (THE_MASTERY_ORDERS, src/content/mastery-orders-their-keys-names-skills-and-levels.ts) join these by key: each
 // mastery's row here reads its key there, and the engine checks each of theirs is a kind of order (MASTERY_ORDER_KEYS,
 // src/engine/army-tables.ts).
-// The tier: 0 an order that stays put, which settles first, while every hero is where the phase found him; 1 a Move
-// or an Encounter (a chase), and the battles they start; 2 a Defend, last. A Forced March acts at 0, with the orders
-// that stay put (answer 133: its fix comes with KD-065's after T7). theTierAnOrderActsIn reads each row's tier
+// The tier: 0 an order that stays put, which settles first, while every hero is where the phase found him; 1 a Move,
+// a Forced March (a Move in every way: R-429) or an Encounter (a chase), and the battles they start; 2 a Defend, last.
+// theTierAnOrderActsIn reads each row's tier
 // (src/engine/rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts), and the phase's
 // stages read it through that file (src/engine/turn/phase-stages-…).
 // The checks before an order runs read a row's fields (B-06an: processOrder, src/engine/orders/order-dispatch-…): a
@@ -26,7 +26,7 @@ export interface AHeroOrder {
   readonly key: string;
   /** Every name the turn reads the order by, in lower case, in the order the turn's names for the orders hold them. */
   readonly theNamesTheTurnReads: readonly string[];
-  /** The tier it acts in within a phase: 0 it stays put, 1 a Move or an Encounter, 2 a Defend. */
+  /** The tier it acts in within a phase: 0 it stays put, 1 a Move, a Forced March or an Encounter, 2 a Defend. */
   readonly tier: 0 | 1 | 2;
   /** The kind a saved name reads as, where it is no kind of its own (Pursue's row only). */
   readonly readsAs?: string;
@@ -39,8 +39,8 @@ export interface AHeroOrder {
   /** What a hero seized by a charm from an enemy refuses besides a mastery (aMasteryOrder, and a cast of a mastery
    *  spell): Disband Army and a creed's order. */
   readonly aSeizedHeroRefusesIt?: true;
-  /** Pinned by the battle lock: a Move or an Encounter out of a province whose battle is unresolved, while an armed
-   *  foe stands there (a Pursue reads as an Encounter first; a Forced March becomes a Move only after the lock). */
+  /** Pinned by the battle lock: a Move, a Forced March or an Encounter out of a province whose battle is unresolved,
+   *  while an armed foe stands there (a Pursue reads as an Encounter first). */
   readonly pinnedByTheBattleLock?: true;
 }
 
@@ -58,8 +58,8 @@ function theRowOfACreedOrder<const Key extends string>(order: {
   } as const;
 }
 
-/** A mastery order's row, joined to its mastery row by key: the names the turn reads it by; it stays put (tier 0, a
- *  Forced March too: answer 133), and it is a mastery order. */
+/** A mastery order's row, joined to its mastery row by key: the names the turn reads it by; it stays put (tier 0; a
+ *  Forced March's row writes the Moves' tier over it), and it is a mastery order. */
 function theRowOfAMasteryOrder<const Key extends string, const Names extends readonly string[]>(
   order: { readonly key: Key },
   theNamesTheTurnReads: Names,
@@ -157,8 +157,12 @@ export const THE_HERO_ORDERS = {
   pursue: { key: 'pursue', theNamesTheTurnReads: ['pursue', 'pursue character'], tier: 1, readsAs: 'encounter' },
   // the mastery orders: each row's key is its mastery row's (THE_MASTERY_ORDERS: its name, skill and level)
   sabotage: theRowOfAMasteryOrder(THE_MASTERY_ORDERS.sabotage, ['sabotage']),
-  // a Forced March acts at tier 0, with the orders that stay put, though it marches (answer 133)
-  forced_march: theRowOfAMasteryOrder(THE_MASTERY_ORDERS.forced_march, ['forced march', 'forced_march']),
+  // a Forced March is a Move in every way, plus its chance to slip by a battle on arrival (R-429)
+  forced_march: {
+    ...theRowOfAMasteryOrder(THE_MASTERY_ORDERS.forced_march, ['forced march', 'forced_march']),
+    tier: 1,
+    pinnedByTheBattleLock: true,
+  },
   grand_heist: theRowOfAMasteryOrder(THE_MASTERY_ORDERS.grand_heist, ['grand heist', 'grand_heist']),
   awaken_grove: theRowOfAMasteryOrder(THE_MASTERY_ORDERS.awaken_grove, ['awaken grove', 'awaken_grove']),
   chart_unknown: theRowOfAMasteryOrder(THE_MASTERY_ORDERS.chart_unknown, ['chart the unknown', 'chart_unknown']),

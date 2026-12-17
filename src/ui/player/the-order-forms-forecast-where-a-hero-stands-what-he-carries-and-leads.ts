@@ -1115,12 +1115,11 @@ function theHeroesInTheOrderTheTurnHasThemActInAPhase(
     if (id === undefined) throw new TypeError(`no plain id for the hero ${String(x.id)}`);
     return id;
   };
-  const heroes = acting.map((x) => ({
-    id: thePlainIdOf(x),
-    action: normaliseAction({ action: field('action', x) }),
-    skills: x.skills,
-    hero: x,
-  }));
+  const heroes = acting.map((x) => {
+    const kind = normaliseAction({ action: field('action', x) });
+    // a Forced March is a Move in every way, as the turn reads it (R-429; the form offers it from March 7)
+    return { id: thePlainIdOf(x), action: kind === 'forced_march' ? 'move' : kind, skills: x.skills, hero: x };
+  });
   const intents = new Map(
     heroes.map(
       (

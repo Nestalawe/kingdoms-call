@@ -971,10 +971,10 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
   const plans = (b: Board) => b.G.turnOrders as unknown as Record<number, Raw[]>;
   const actions = (b: Board, id: number) =>
     must(plans(b)[id], 'his orders').map((o) => `${String(o['action'])}|${String(o['target'])}|${String(o['desc'])}`);
-  test("what the bots count as a march: Move, Pursue, Encounter, Forced March and Lightning Advance, by the rows' keys; two of them stay put by the rule (KD-468, answer 133)", () => {
+  test("what the bots count as a march: Move, Pursue, Encounter, Forced March and Lightning Advance, by the rows' keys; only Lightning Advance stays put by the rule (KD-468)", () => {
     expect([...BOT_P1.reloc]).toEqual(['move', 'pursue', 'encounter', 'forced_march', 'lightning_advance']);
     const rows: Readonly<Record<string, { readonly tier: number }>> = THE_HERO_ORDERS;
-    expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual(['forced_march', 'lightning_advance']);
+    expect([...BOT_P1.reloc].filter((k) => rows[k]?.tier !== 1)).toEqual(['lightning_advance']);
   });
   test("a filler: a Defend but a Watch, a Practice, an Explore and a Research that teach no one, by the rows' keys", () => {
     expect(

@@ -169,6 +169,7 @@ describe('a friend marching on the same province in the same season may join the
     die: number,
     discoveries: readonly { readonly id: string }[] = [],
     alignment?: string,
+    friendsMarch: { readonly action: string; readonly march: number } = { action: 'move', march: 0 },
   ) => {
     const b = board(engine, world, 0);
     must(b.G.players[0], 'realm 0')['discoveries'] = discoveries.map((d) => ({ ...d }));
@@ -188,7 +189,8 @@ describe('a friend marching on the same province in the same season may join the
       'a neighbour of both',
     );
     const friend = hero(b, { player: 0, at, troops: 2 });
-    b.G.turnOrders[friend.id] = [{ action: 'move', target: String(to.id) }, null, null, null, null];
+    friend.skills['march'] = friendsMarch.march;
+    b.G.turnOrders[friend.id] = [{ action: friendsMarch.action, target: String(to.id) }, null, null, null, null];
     startTheTurn(b);
     // every die the same: the march's own skill rolls come before the friend's
     withDice(engine, [die], () => {
@@ -219,6 +221,17 @@ describe('a friend marching on the same province in the same season may join the
       });
     }
   });
+  // KD-065 (R-429): a Forced March he may give is a Move, so he may join on it; one the turn refuses is no march
+  test.each(['a neutral guard', 'an enemy hero'])(
+    'against %s, a friend on a Forced March joins as one on a Move does, if he has the mastery',
+    (holder) => {
+      const joined = (march: number) => {
+        const { A, friendsOrder } = aFriendMarchesOn(holder, 0, [], undefined, { action: 'forced_march', march });
+        return friendsOrder._unifiedWith === A.id;
+      };
+      expect([joined(7), joined(6)]).toEqual([true, false]);
+    },
+  );
   // P1-19af: Signal Fires (sd04) add 75 points, through the discoveries' registry, to both rolls
   test.each(['a neutral guard', 'an enemy hero'])(
     'against %s, Signal Fires: a roll of 91 joins (100%), and misses without (60%)',

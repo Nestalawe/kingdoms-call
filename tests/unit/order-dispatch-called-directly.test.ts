@@ -711,8 +711,9 @@ describe('the battle lock: a Move or an Encounter out of a province whose battle
   );
 
   // B-06an: the orders the lock pins are their rows' (pinnedByTheBattleLock)
-  test('every other order the game knows is not held: only a Move, a Night Attack (a Move by night, R-314) and an Encounter (a Pursue reads as one)', () => {
-    const notHeld = Object.keys(HANDED).filter((a) => a !== 'move' && a !== 'night_attack' && a !== 'encounter');
+  test('every other order the game knows is not held: only a Move, a Forced March (R-429), a Night Attack (a Move by night, R-314) and an Encounter (a Pursue reads as one)', () => {
+    const theMarches = ['move', 'forced_march', 'night_attack', 'encounter'];
+    const notHeld = Object.keys(HANDED).filter((a) => !theMarches.includes(a));
     const held = notHeld.filter((action) => {
       const b = fresh();
       const c = standing(b);
@@ -722,7 +723,7 @@ describe('the battle lock: a Move or an Encounter out of a province whose battle
       });
       return textOf(b, c).includes(locked(c, b.X));
     });
-    expect(held, 'the orders held by the battle lock, besides a Move, a Night Attack and an Encounter').toEqual([]);
+    expect(held, 'the orders held by the battle lock, besides the marches').toEqual([]);
   });
 
   test('the foes are read from the world, a save missing their companies or the heroes included', () => {
@@ -957,7 +958,7 @@ describe("the checks before an order read its hero order's row (B-06an)", () => 
       masteries: new Set(MASTERIES),
       refusedBesidesAMastery: ['disband_army', ...RITES],
       castOfAMasterySpell: ['cast_spell'],
-      battleLock: ['move', 'night_attack', 'encounter'],
+      battleLock: ['move', 'night_attack', 'encounter', 'forced_march'],
     });
   });
 });

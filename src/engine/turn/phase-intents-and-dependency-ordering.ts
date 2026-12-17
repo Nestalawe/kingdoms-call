@@ -19,8 +19,14 @@ import {
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
+import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
+import { theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
-import { theCheckAnAlignmentOrderRefusesAHeroOn } from '../rules/the-registry-of-alignment-abilities.ts';
+import {
+  theCheckAnAlignmentOrderRefusesAHeroOn,
+  theVowWhoseBondForbidsTheOrder,
+} from '../rules/the-registry-of-alignment-abilities.ts';
 import { aKingsOrderOfThisKindWasGivenThisTurn } from '../rules-on-plain-values/the-alignment-orders-the-names-the-form-writes-and-who-may-give-each.ts';
 import type { HeroInABattle } from '../army-tables.ts';
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
@@ -135,6 +141,46 @@ export function actingThisPhase(turnContext: Pick<TurnContext, 'G'>, ph: number)
   });
 }
 
+/** Whether a hero may give the Forced March he is given this phase, as the dispatch will ask (its checks of a mastery
+ *  order, order-dispatch-…): not seized by a charm, nor new to the realm this turn, no vow's bond against it, the
+ *  mastery not yet used this turn, and March 7 trained. */
+function aForcedMarchHeMayGive(
+  turnContext: Pick<TurnContext, 'G'>,
+  c: Character,
+  order: Pick<TurnOrder, 'target' | 'extra'> | null | undefined,
+): boolean {
+  const { key } = THE_HERO_ORDERS.forced_march;
+  const hisVow = theVowAHeroHolds(c);
+  const theMasteriesUsed: Partial<Record<string, number>> = c._masteryOrderUsed ?? {};
+  return (
+    !c._charmTempControl &&
+    !(c.hiredInPhase != null && c.hiredInPhase >= 0) &&
+    (hisVow === null ||
+      theVowWhoseBondForbidsTheOrder({
+        theVow: hisVow,
+        theOrdersKind: key,
+        theTarget: order?.target ?? '',
+        theExtra: order?.extra ?? '',
+      }) === null) &&
+    theMasteriesUsed[key] !== turnContext.G.turn &&
+    theTrainedLevelAMasteryReads(c, 'march') >= THE_MASTERY_ORDERS.forced_march.level
+  );
+}
+
+/** Whether a hero's order this phase marches him as a Move: a Move, or a Forced March he may give (a Move in every way,
+ *  with its chance to slip by a battle on arrival: R-429). */
+export function hisOrderIsAMove(
+  turnContext: Pick<TurnContext, 'G'>,
+  c: Character,
+  order: TurnOrder | null | undefined,
+): boolean {
+  const kind = normaliseAction(order);
+  return (
+    kind === THE_HERO_ORDERS.move.key ||
+    (kind === THE_HERO_ORDERS.forced_march.key && aForcedMarchHeMayGive(turnContext, c, order))
+  );
+}
+
 export function buildPhaseIntents(turnContext: TurnContext, ph: number): Map<number, APhaseIntent> {
   const { G } = turnContext;
   const intents = new Map<number, APhaseIntent>();
@@ -144,7 +190,8 @@ export function buildPhaseIntents(turnContext: TurnContext, ph: number): Map<num
     // a Night Attack the king may give is a Move by night (R-314): the phase reads it as a Move, marked by night
     const byNight =
       normaliseAction(order) === THE_HERO_ORDERS.night_attack.key && aNightAttackHeMayGive(turnContext, c, order);
-    const action = byNight ? THE_HERO_ORDERS.move.key : normaliseAction(order);
+    const action =
+      byNight || hisOrderIsAMove(turnContext, c, order) ? THE_HERO_ORDERS.move.key : normaliseAction(order);
     const leadsArmy = (asItsGuardReadsIt(c.armies) ?? []).length > 0;
     const dest = action === THE_HERO_ORDERS.move.key ? intendedDestination(turnContext, c, order) : null;
     intents.set(c.id, {

@@ -70,12 +70,13 @@ export function theInitiativeAHeroActsBy(c: AHeroAsHisInitiativeReadsHim): numbe
 const THE_TIER_EACH_KIND_OF_ORDER_ACTS_IN: ReadonlyMap<string, number> = new Map(
   Object.values(THE_HERO_ORDERS).map((row): [key: string, tier: number] => [row.key, row.tier]),
 );
-/** The tier an order's kind acts in, as its row writes it: 0 an order that stays put, 1 Move and Encounter (a chase,
- *  so it tiers with Move), 2 Defend. A name no row writes stays put (0). A Forced March's row writes 0 (answer 133). */
+/** The tier an order's kind acts in, as its row writes it: 0 an order that stays put, 1 Move, Forced March (a
+ *  Move in every way: R-429) and Encounter (a chase, so it tiers with Move), 2 Defend. A name no row writes stays put
+ *  (0). */
 export function theTierAnOrderActsIn(d: string): number {
   return THE_TIER_EACH_KIND_OF_ORDER_ACTS_IN.get(d) ?? 0;
 }
-/** Whether an order's kind acts in the Moves' tier (1): a Move or an Encounter, and Pursue's saved name. */
+/** Whether an order's kind acts in the Moves' tier (1): a Move, a Forced March or an Encounter, and Pursue's saved name. */
 export function anOrderActsInTheMovesTier(d: string): boolean {
   return theTierAnOrderActsIn(d) === 1;
 }

@@ -2197,6 +2197,7 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'Mithril Armour sent with "all"',
   // (P1-11e20, R-129: each phase's items handed over in the turn's order of its heroes, a comrade marching in first)
   'an item handed to a comrade marching in',
+  'an item handed to a comrade marching in by a Forced March', // (a Move in every way: R-429)
   'a chain of hand-overs in one phase',
   'items handed to one comrade by two heroes, the quicker first',
   'an item handed to a comrade beside him who marches away that season',
@@ -2234,6 +2235,7 @@ interface AnOrderOfWhatAHeroHolds {
     | 'Send Item'
     | 'Use Item'
     | 'Move'
+    | 'Forced March'
     | 'Recruit Armies'
     | 'Leave/Transfer Army'
     | 'Pick Up Army'
@@ -2555,6 +2557,20 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       {
         [id(giver)]: [send('0', comrade)],
         [id(comrade)]: [{ action: 'Move', target: `prov:${id(meeting['id'])}` }],
+      },
+    );
+  }
+  {
+    const giver = at(meeting, { items: [anItem(items[4])] });
+    const comrade = at(nextDoor, { skills: { march: 7 } });
+    stage(
+      'an item handed to a comrade marching in by a Forced March',
+      'items',
+      null,
+      { giver, comrade },
+      {
+        [id(giver)]: [send('0', comrade)],
+        [id(comrade)]: [{ action: 'Forced March', target: `prov:${id(meeting['id'])}` }],
       },
     );
   }
