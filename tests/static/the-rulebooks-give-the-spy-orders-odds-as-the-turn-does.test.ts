@@ -44,7 +44,9 @@ function theTurnsFigures(line: RegExp): [string, string] {
 const [onAProvinceBase, onAProvinceRise] = theTurnsFigures(
   /\((0\.\d+) \+ effStat\(turnContext, c, 'spy'\) \* (0\.\d+) \+ spyBonus - cipherPenalty\) \* 100/,
 );
-const [onAHeroBase, onAHeroRise] = theTurnsFigures(/\((0\.\d+) \+ (0\.\d+) \* theSpyLevel \+ whatHisRealmsDiscoveriesAddToASpysChance \+/);
+const [onAHeroBase, onAHeroRise] = theTurnsFigures(
+  /\((0\.\d+) \+ (0\.\d+) \* theSpyLevel \+ whatHisRealmsDiscoveriesAddToASpysChance \+/,
+);
 
 test("the turn's figures as this test reads them", () => {
   expect([onAProvinceBase, onAProvinceRise, onAHeroBase, onAHeroRise]).toEqual(['20', '20', '25', '10']);
