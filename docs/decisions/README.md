@@ -86,6 +86,8 @@ A maintainer answered D-01 to D-07 on 2026-09-29, and D-08 to D-13 on 2026-10-11
   Asked on 9 December, the maintainers declined building batches side by side, leaving the tests to CI alone,
   skipping the fail-first proof, and merging docs-only pull requests automatically. What is done instead:
   [speeding up the work safely](../ways-of-working/speeding-up-the-work-safely-where-the-time-goes-and-what-to-change.md).
+- **Every database change is tried on staging first** (2026-12-18): each migration, whatever its risk, before it
+  merges ([how](../../supabase/README.md#how-a-migration-goes-live)).
 - **A maintainer merges; agents never** (2026-11-14): [CLAUDE.md](../../CLAUDE.md#rules), "Never" 1.
 - **Break-glass, the one exception** (kept 2026-11-14): when the live site is broken and the pipeline is too slow, the owner
   may run a pull request's rollback himself ([break-glass](../../supabase/README.md#break-glass-the-one-exception)).

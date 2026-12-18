@@ -13,3 +13,5 @@ Example: Brother Cael hunts a Hollow Crown spy, who Vanishes that turn; Cael cat
 Invisibility, Cael would lose him.
 
 In the maintainers' words: "Go, as recommended"
+
+**Note:** A quarry caught after his Vanish can die in that fight: [R-434](R-434-a-quarry-the-hounds-of-god-catch-after-his-vanish-can-die-in-that-fight.md).

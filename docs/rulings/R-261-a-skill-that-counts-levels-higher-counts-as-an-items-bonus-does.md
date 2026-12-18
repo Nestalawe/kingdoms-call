@@ -16,3 +16,5 @@ Tactical 5 hero for any mastery.
 In the maintainer's words: "Yes build with your recommended answers"
 
 **Note:** Druid is the one exception since B-09i: a Druidic realm's creed level counts for Druid's masteries too ([R-356](R-356-a-druidic-realms-heroes-count-their-druid-one-level-higher-in-every-reading-their-masteries-too.md)); items still give none.
+
+**Note:** Holy wrath's Melee +2 is an exception: [R-433](R-433-holy-wraths-melee-plus-2-is-always-2-higher-up-to-9.md).

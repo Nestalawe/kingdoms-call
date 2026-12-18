@@ -118,13 +118,22 @@ realm plans from its own view, so the guide describes the code as it stands.
 
 ### 5. The first rulings and known defects
 
-After the bots' topic file, the rulings and the known defects come by the default order:
-[Later's first group](the-later-group-what-serves-a-later-outcome-or-waits.md#the-rulings-and-the-known-defects-after-the-rebuild)
-in its order, then [the known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
-(a turn that stops first), then [the rulings to build](the-rulings-decided-not-built.md), then the words batch and the
-sweeps ([Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps)). The rows on
-what a realm sees (KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, B-45, and the defects marked ✓) wait for a
-maintainer's day: the next rows are the known defects that change a turn's result.
+The order, as a maintainer agreed it on 18 December, in few large batches, one pull request each:
+
+1. [The known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
+   (a turn that stops first).
+2. [The rulings to build](the-rulings-decided-not-built.md).
+3. What a realm sees: KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, B-45 and the defects marked ✓. They
+   wait for a maintainer's day.
+4. The order form's and the report's forecasts.
+5. The words (B-34, and the defects of the words players read), then the rulebooks' footers (P1-23ab).
+6. The computer realms' weaknesses, KD-597's study first. They are not tuned again for
+   [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).
+7. The sweeps of [Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps): the
+   tests and the tools (B-31), the docs (B-32), the other maintainers-only defects (B-33), the dead code (B-30).
+8. Phase 1's later rows, then the later phases.
+
+A batch of docs only, or of tests only, may run beside an engine batch.
 
 ## Not yet assessed
 

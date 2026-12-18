@@ -6,3 +6,5 @@
 - **Enforced by:** no test yet
 
 A Sage at level 8 raises the tax of the province he stands in by 1 (at most 10) for each new discovery.
+
+**Note:** Only a province his own realm holds: [R-432](R-432-a-sage-of-level-8-raises-the-tax-only-of-a-province-his-realm-holds.md).
