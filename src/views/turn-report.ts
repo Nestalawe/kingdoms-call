@@ -1791,7 +1791,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               byName: _realmNm(rk.by),
               calledTurn: rk.calledTurn,
               resolveAtTurn: rk.resolveAtTurn,
-              mine: rk.by === playerIndex || (rk.bloc ?? []).includes(playerIndex),
+              // its own claim: the claimant's, or a realm's recorded in the claim's bloc and still his ally, which is
+              // the bloc the turn counts (KD-439, KD-446)
+              mine:
+                rk.by === playerIndex ||
+                ((rk.bloc ?? []).includes(playerIndex) &&
+                  view.realms.find((r) => r.index === rk.by)?.relation === THE_STATES_TWO_REALMS_STAND_IN.allied),
             }
           : null,
         gameOver: over

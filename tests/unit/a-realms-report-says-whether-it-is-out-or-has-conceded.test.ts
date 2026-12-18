@@ -43,3 +43,36 @@ test("each realm's report says whether it is extinguished, has conceded, or neit
     conceded: true,
   });
 });
+
+// KD-439 (with KD-446): a realm's report says a standing claim to the throne is its own when it is the claimant, or
+// when it is in the bloc recorded with the claim and still the claimant's ally: the bloc the turn counts. The turn's
+// check strikes a recorded ally who has left from the record; a record not yet struck (a game saved in the grace
+// before that check was built) must not read as the realm's claim either.
+test("a realm's report calls a standing claim its own only when it is the claimant, or recorded in its bloc and still his ally", async () => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+  const { buildTurnReport } = await import('../../src/views/turn-report.ts');
+  const mine = (bloc: number[], relations: Record<string, string>) => {
+    const { S } = sc.world({ realms: 3 });
+    const G = S as unknown as World & { reckoning?: unknown; relations: Record<string, string> };
+    G.relations = relations;
+    // every realm has met the others (a realm reads its relation with a realm it has met; an ally is always met)
+    G.players.forEach((realm, pi) => {
+      realm['_encountered'] = [0, 1, 2].filter((other) => other !== pi);
+    });
+    G.reckoning = { by: 0, bloc, calledTurn: G.turn, resolveAtTurn: G.turn + 2, thrPct: 50 };
+    return [0, 1, 2].map((pi) => {
+      const { titles } = buildTurnReport(playerView(S as never, pi)) as {
+        titles: { reckoning: { mine: boolean } | null };
+      };
+      return titles.reckoning?.mine;
+    });
+  };
+  expect(mine([0, 2], { '0-2': 'allied' }), 'the claimant, and the ally recorded with the claim').toEqual([
+    true,
+    false,
+    true,
+  ]);
+  expect(mine([0, 2], {}), 'a recorded ally who is no longer his ally').toEqual([true, false, false]);
+  expect(mine([0], { '0-1': 'allied' }), 'a realm allied with him since the claim').toEqual([true, false, false]);
+});
