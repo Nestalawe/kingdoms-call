@@ -27,10 +27,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { theVowWhoseBondForbidsASkillToRise } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import type { AHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import type { TheFactOfAHerosExperienceLine } from './the-facts-a-heros-experience-lines-record.ts';
-import type {
-  EventButItsWordsForOneRealmAlone,
-  NarrativeLine,
-} from '../turn/events-and-their-audiences.ts';
+import type { EventButItsWordsForOneRealmAlone, NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 

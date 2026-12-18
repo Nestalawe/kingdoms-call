@@ -93,7 +93,10 @@ export const meets = (b: Board, pi: number, ...others: number[]) => {
 /** Two realms at war have met (R-142): a case that keeps a pair of realms unmet takes away the board's war between
  * them, which the turn's end would otherwise turn into a meeting. */
 export const noWarBetweenRealmsThatHaveNotMet = (b: Board) => {
-  const metOf = (x: number): number[] => b.G.players[x]?._encountered ?? [];
+  const metOf = (x: number): unknown[] => {
+    const met = realm(b, x)['_encountered'];
+    return Array.isArray(met) ? met : [];
+  };
   b.G.relations = Object.fromEntries(
     Object.entries(b.G.relations).filter(([key, state]) => {
       const [x = -1, y = -1] = key.split('-').map(Number);
