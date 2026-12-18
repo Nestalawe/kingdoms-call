@@ -2,8 +2,10 @@
 // keys-races-and-numbers.ts) and the engine asks the race gifts' runners (src/engine/rules/the-registry-of-the-race-
 // gifts.ts):
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
-//   none) and every ground, what the engine's own tests gave before B-06af: Iron constitution's 18 and 5 for an Orcish hero
-//   of an Orcish realm, Mithril Armour for a Dwarven hero of a Dwarven realm;
+//   none) and every ground, what the engine's own tests gave before B-06af: Mithril Armour for a Dwarven hero of a Dwarven realm;
+// - Iron constitution is set aside (R-431): its effect still gives an Orcish hero 18 at the start and bands 5 higher,
+//   but the runner gives no hero either, so every hero starts at 15 on any hero's bands; the gift set aside is named
+//   for an Orcish hero of an Orcish realm alone (the cause the save's upgrade notes);
 // - Drillmasters are set aside (R-431): their effect still gives a Human company ×2, but the runner and humanXPMult
 //   give every company ×1;
 // - Quick learners are set aside (R-431): their effect still gives a Human hero ×1.5, but the runner gives every hero
@@ -28,11 +30,13 @@ import {
   theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy,
   theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany,
   theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
+  theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints,
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
 import {
   A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
   A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL,
   A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
+  A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS,
 } from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { humanXPMult } from '../../src/engine/units/drill-and-spoils.ts';
 import { hpGainBand, hpStartOf, maxHpIsOrc } from '../../src/engine/heroes/skills-and-hp.ts';
@@ -96,23 +100,30 @@ describe("the runners give what the engine's own tests gave", () => {
     expect(humanXPMult(null, 0, { players: [{ race: 'Human' }] }), 'no company').toBe(1);
   });
 
-  test('Iron constitution: an Orcish hero of an Orcish realm starts at 18, each band of his hardening 5 higher', () => {
+  test("Iron constitution's effect: an Orcish hero starts at 18, each band of his hardening 5 higher", () => {
+    for (const hero of RACES)
+      expect(
+        A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS['iron-constitution']({ theHerosRace: hero }),
+        `a ${named(hero)} hero`,
+      ).toEqual(hero === 'Orcish' ? { theHitPointsAtTheStart: 18, theShiftOfTheHardeningsBands: 5 } : null);
+  });
+
+  test('Iron constitution is set aside (R-431): every hero of every realm starts at 15, on any hero’s bands, and the gift set aside is named for an Orcish hero of an Orcish realm alone', () => {
     for (const realm of RACES)
       for (const hero of RACES) {
-        const was = hero === 'Orcish' && realm === 'Orcish';
         const what = `a ${named(hero)} hero of a ${named(realm)} realm`;
-        expect(theHitPointsTheGiftsOfHisRealmsRaceGiveAHero(realm, { theHerosRace: hero }), what).toEqual(
-          was ? { theHitPointsAtTheStart: 18, theShiftOfTheHardeningsBands: 5 } : null,
+        expect(theHitPointsTheGiftsOfHisRealmsRaceGiveAHero(realm, { theHerosRace: hero }), what).toBeNull();
+        expect(theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints(realm, { theHerosRace: hero }), what).toBe(
+          hero === 'Orcish' && realm === 'Orcish' ? 'Iron constitution' : null,
         );
         const players = [{ race: 'Human' }, { race: realm ?? undefined }];
         const him = { race: hero ?? undefined, player: 1 };
-        expect(maxHpIsOrc(him, players), what).toBe(was);
-        expect(hpStartOf(him, players), what).toBe(was ? 18 : 15);
-        // the old curve: 1–3 under 40, 1–2 under 50, then 1 (+5 on each band for the Orcish edge), on the earned base
+        expect(maxHpIsOrc(him, players), what).toBe(false);
+        expect(hpStartOf(him, players), what).toBe(15);
+        // any hero's curve: 1–3 under 40, 1–2 under 50, then 1, on the earned base
         for (const hpEarned of [0, 21, 22, 24, 25, 26, 27, 31, 32, 34, 35, 36, 37, 40]) {
-          const base = (was ? 18 : 15) + hpEarned;
-          const shift = was ? 5 : 0;
-          const before = base < 40 + shift ? { lo: 1, hi: 3 } : base < 50 + shift ? { lo: 1, hi: 2 } : { lo: 1, hi: 1 };
+          const base = 15 + hpEarned;
+          const before = base < 40 ? { lo: 1, hi: 3 } : base < 50 ? { lo: 1, hi: 2 } : { lo: 1, hi: 1 };
           expect(hpGainBand({ ...him, hpEarned }, players), `${what}, ${String(hpEarned)} earned`).toEqual(before);
         }
       }

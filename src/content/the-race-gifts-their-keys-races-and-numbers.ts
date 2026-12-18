@@ -83,8 +83,4 @@ export type RaceGiftSlug = keyof typeof RACE_GIFTS;
 /** The gifts in play: the registry's runners ask only these, so a gift not named here acts nowhere, for any race
  *  (R-431: the races' gifts are set aside while the new alignment abilities are playtested, until the new racial
  *  abilities; a gift's row and effect stay, tested as they are). To put a gift back in play, name it here. */
-export const THE_RACE_GIFTS_IN_PLAY: readonly RaceGiftSlug[] = [
-  'raiders-muster',
-  'iron-constitution',
-  'mithril-armour',
-];
+export const THE_RACE_GIFTS_IN_PLAY: readonly RaceGiftSlug[] = ['raiders-muster', 'mithril-armour'];

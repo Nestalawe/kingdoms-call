@@ -133,6 +133,15 @@ export type TheFactOfALineAfterThePhases =
       newMaxHp: number;
     }
   | {
+      /** R-431: his realm's gift, set aside, no longer sets his hit points (the save's upgrade found him). */
+      kind: "a hero's maximum hit points fall with a gift of his race set aside";
+      heroName: string;
+      by: number;
+      maxHp: number;
+      /** The gift's name, as the books write it. */
+      theGift: string;
+    }
+  | {
       kind: 'a coward spared on the field makes his way home';
       heroName: string;
       /** The province he reaches (null where it has no name: the prose writes "safety"). */
@@ -157,5 +166,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_LINE_AFTER_THE_PHASES: Readonly<
   "a sworn hero's vow lifts the Terror and the plague from his province": "its event's",
   'Green healing mends a hero in the wood': "its event's",
   "a hero's maximum hit points are now earned in battle": "its event's",
+  "a hero's maximum hit points fall with a gift of his race set aside": "its event's",
   'a coward spared on the field makes his way home': "its event's",
 };

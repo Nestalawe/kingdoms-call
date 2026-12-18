@@ -1,4 +1,7 @@
-import { theHitPointsTheGiftsOfHisRealmsRaceGiveAHero } from '../rules/the-registry-of-the-race-gifts.ts';
+import {
+  theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
+  theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints,
+} from '../rules/the-registry-of-the-race-gifts.ts';
 import { MONSTERS_P } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import {
@@ -139,6 +142,15 @@ interface AHeroCarriedOverAsTheMaxHpPassNotesHim {
   readonly old: number;
   readonly nu: number | null | undefined;
 }
+/** A hero whose maximum HP fell when his realm's gift was set aside (R-431), as the max-HP pass notes him for his
+ *  realm: by how much, his maximum now, and the gift's name. */
+interface AHeroWhoseMaximumAGiftSetAsideCutAsTheMaxHpPassNotesHim {
+  readonly charId: number | undefined;
+  readonly player: number;
+  readonly by: number;
+  readonly nu: number | null | undefined;
+  readonly theGift: string;
+}
 /** The state as the max-HP pass reads and marks it. */
 interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsIt {
   readonly players?: TheRealmsAsTheMaxHpReadsThem;
@@ -146,6 +158,7 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
   _maxHpV2?: boolean | undefined;
   _maxHpV3?: boolean | undefined;
   _maxHpMigration?: AHeroCarriedOverAsTheMaxHpPassNotesHim[] | undefined;
+  _maxHpAGiftSetAsideCut?: AHeroWhoseMaximumAGiftSetAsideCutAsTheMaxHpPassNotesHim[] | undefined;
 }
 
 // ── EFFECTIVE SKILL ────
@@ -506,7 +519,21 @@ export function migrateMaxHpV2(gs: TheStateAsTheMaxHpPassReadsIt | null | undefi
         gs._maxHpMigration ??= [];
         gs._maxHpMigration.push({ charId: ch.id, player: ch.player, old, nu: ch.maxHp });
       }
-    } else syncMaxHp(ch, gs.players);
+    } else {
+      // in step with the rules as they stand: a maximum that falls here fell with a rule, not in play. Where a gift
+      // of his realm's race, set aside, would set his hit points, he is noted for his realm to be told (R-431)
+      const d = syncMaxHp(ch, gs.players);
+      const theGift =
+        d < 0 && ch.player != null
+          ? theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints(maxHpPlayers.players?.[ch.player]?.race, {
+              theHerosRace: ch.race,
+            })
+          : null;
+      if (theGift !== null && ch.player != null) {
+        gs._maxHpAGiftSetAsideCut ??= [];
+        gs._maxHpAGiftSetAsideCut.push({ charId: ch.id, player: ch.player, by: -d, nu: ch.maxHp, theGift });
+      }
+    }
   });
   gs._maxHpV2 = true;
   gs._maxHpV3 = true;

@@ -248,6 +248,21 @@ export function theHitPointsTheGiftsOfHisRealmsRaceGiveAHero(
   return null;
 }
 
+/** The gift set aside that would set a hero's hit points if it were in play (R-431): the first gift of his realm's
+ *  race, of the stage "a race's gift sets a hero's hit points", that isn't in play and whose effect names him; its
+ *  name, as the books write it, or nothing. The save's upgrade asks it, to name the cause of a maximum that fell. */
+export function theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints(
+  theRealmsRace: string | null | undefined,
+  facts: AHeroAsARaceGiftWeighsHim,
+): string | null {
+  const theStage = "a race's gift sets a hero's hit points";
+  for (const slug of STANDING[theStage]) {
+    if (IN_PLAY.includes(slug) || ROWS[slug].race !== theRealmsRace) continue;
+    if ((ENTRIES[slug].aHerosStanding?.[theStage]?.(facts) ?? null) !== null) return ROWS[slug].name;
+  }
+  return null;
+}
+
 /** The runner of "aHerosStanding: a race's gift suits a hero of its realm in mithril" (mithrilQualifies; a hire's and
  *  the Broker's grant): whether a gift the hero's realm's race holds suits him in mithril. */
 export function doesAGiftOfHisRealmsRaceSuitAHeroInMithril(
