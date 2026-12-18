@@ -15,7 +15,9 @@
 //   the order is the comparator's.
 // - isHostileInvasion and applyMoveInterlocks: an invasion is an armed Move against a realm at war with the mover;
 //   only a column on a Move, leading troops and not on Defend is pinned, and only by an enemy column due to arrive
-//   before it marches out, each told so in one line. A head-on swap pins the slower column, staged.
+//   before it marches out, each told so in one line. A head-on swap pins the slower column, staged. R-219 (KD-043): a
+//   column that is itself pinned pins no other, in any order of the heroes (its three-column example in all six
+//   orders, and a property: pinned exactly when an invasion not itself pinned gets there first).
 // - reconcileProvinceCharacters: each province lists exactly the characters standing in it, the fallen included.
 // - settleRalliedGarrisons: no company is made or lost; each rallied company goes home to its garrison when its hero
 //   won and holds the province, waits while the province is still contested, and otherwise stays with its hero.
@@ -648,6 +650,86 @@ describe('the phase pipeline on any phase', () => {
     expect(told.length).toBe(1);
     expect(told[0]).toContain("but Hero 1's banners are already cresting the hills");
     expect(told[0]).toContain('Hero 2 turns their column about and stands to defend.');
+  });
+
+  // R-219 (KD-043): Bresk's column (realm 0, the quickest) marches into Fenwatch (province 1) and pins Sir Aldric's
+  // (realm 1), which was marching from Fenwatch into Highmoor (province 2). Lady Wren's column (realm 0, the slowest)
+  // in Highmoor, marching out, is not pinned by Sir Aldric: he never arrives. In any order of the heroes in the save.
+  test.each([
+    ['Bresk, Aldric, Wren', ['bresk', 'aldric', 'wren']],
+    ['Bresk, Wren, Aldric', ['bresk', 'wren', 'aldric']],
+    ['Aldric, Bresk, Wren', ['aldric', 'bresk', 'wren']],
+    ['Aldric, Wren, Bresk', ['aldric', 'wren', 'bresk']],
+    ['Wren, Bresk, Aldric', ['wren', 'bresk', 'aldric']],
+    ['Wren, Aldric, Bresk', ['wren', 'aldric', 'bresk']],
+  ] as const)('R-219: a column that is itself pinned pins no other, the heroes in the order %s', (_, order) => {
+    const hero = {
+      troops: 1,
+      alive: true,
+      hiredInPhase: undefined,
+      defend: false,
+      action: 'Move',
+      toHero: 0,
+      absolute: true,
+    };
+    const THE_THREE = {
+      bresk: { ...hero, player: 0 as const, location: 0, skills: { march: 6, melee: 0, tactical: 0 }, toProv: 1 },
+      aldric: { ...hero, player: 1 as const, location: 1, skills: { march: 3, melee: 0, tactical: 0 }, toProv: 2 },
+      wren: { ...hero, player: 0 as const, location: 2, skills: { march: 0, melee: 0, tactical: 0 }, toProv: 3 },
+    };
+    const { tc } = stage({ heroes: order.map((who) => THE_THREE[who]), owner: [0, 1, 0, null], ph: 2 });
+    const intents = buildPhaseIntents(tc, 2);
+    // (the case stages what it means to: Aldric acts after Bresk and before Wren, and his march is an invasion)
+    const cmp = phaseInitCompare(tc, 2);
+    const the = (who: (typeof order)[number]) => {
+      const it = [...intents.values()].find((x) => x.fromId === THE_THREE[who].location);
+      if (!it) throw new Error(`no intent for ${who}`);
+      return it;
+    };
+    expect([
+      cmp(the('bresk').c, the('aldric').c) < 0,
+      cmp(the('aldric').c, the('wren').c) < 0,
+      isHostileInvasion(tc, the('aldric')),
+    ]).toEqual([true, true, true]);
+    applyMoveInterlocks(tc, 2, intents);
+    expect({
+      bresk: the('bresk').cancelled,
+      aldric: [the('aldric').cancelled, the('aldric').cancelReason],
+      wren: the('wren').cancelled,
+      told: lines(tc).map((l) => [l.targets, l.provinceId]),
+    }).toEqual({ bresk: false, aldric: [true, 'pinned'], wren: false, told: [[[1], 1]] });
+  });
+
+  test('R-219: a column is pinned exactly when an invasion that is not itself pinned gets there first, told in the list’s order', () => {
+    let seen = 0;
+    fc.assert(
+      fc.property(warPhaseArb, (p) => {
+        const { tc } = stage(p);
+        const intents = buildPhaseIntents(tc, p.ph);
+        const list = [...intents.values()];
+        const hostile = list.filter((it) => isHostileInvasion(tc, it));
+        const mayBePinned = list.filter(
+          (d) => !d.cancelled && d.action === 'move' && d.leadsArmy && d.toId != null && !d.c._defend?.active,
+        );
+        const cmp = phaseInitCompare(tc, p.ph);
+        applyMoveInterlocks(tc, p.ph, intents);
+        const aStandingInvasionBeatsHim = (d: Intent) =>
+          hostile.some(
+            (inv) =>
+              inv !== d && !inv.cancelled && inv.player !== d.player && inv.toId === d.fromId && cmp(inv.c, d.c) < 0,
+          );
+        expect(mayBePinned.map((d) => d.cancelled)).toEqual(mayBePinned.map(aStandingInvasionBeatsHim));
+        const pinned = list.filter((it) => it.cancelled);
+        expect(
+          lines(tc)
+            .filter((l) => l.type === 'move')
+            .map((l) => [l.targets, l.provinceId]),
+        ).toEqual(pinned.map((d) => [[d.player], d.fromId]));
+        if (hostile.some((inv) => inv.cancelled)) seen++;
+      }),
+      { numRuns: 1000 },
+    );
+    expect(seen).toBeGreaterThan(0);
   });
 });
 

@@ -323,6 +323,10 @@ export function orderPhaseActors(
 // head-on swap is just the most visible case of the general rule, so both are handled here: a
 // defender is pinned whenever an armed enemy is due to arrive in his province BEFORE he leaves.
 // "Before he leaves" is decided by initiative, so a fast general still gets clear in time.
+//
+// R-219 (KD-043): a column that is itself pinned never arrives, so it pins no other. The pins are therefore decided in
+// the order the columns act (a pinner always acts before the column it pins, so each pinner's own fate is settled
+// before it is asked about), never in the order of the heroes in the save; the lines are then told in the list's order.
 export function applyMoveInterlocks(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {
   const { G } = turnContext;
   const list = [...intents.values()];
@@ -330,24 +334,35 @@ export function applyMoveInterlocks(turnContext: TurnContext, ph: number, intent
   if (!invasions.length) return;
   const cmp = phaseInitCompare(turnContext, ph);
 
-  list.forEach((def) => {
-    if (def.cancelled || def.action !== THE_HERO_ORDERS.move.key || !def.leadsArmy || !def.dest) return;
-    // Which hostile forces are arriving in the province this general is standing in?
-    const incoming = invasions.filter(
-      (inv) => inv.id !== def.id && inv.player !== def.player && inv.toId === def.fromId && !inv.cancelled,
-    );
-    if (!incoming.length) return;
-    // Does at least one of them get there before this general marches out?
-    const beatsHim = incoming.some((inv) => cmp(inv.c, def.c) < 0);
-    if (!beatsHim) return;
-    // Exception: a general under Defend orders may still be redirected to an adjacent province.
-    if (def.c._defend?.active) return;
+  /** Each column pinned, and the column it swaps provinces with head-on (if one does), as decided below. */
+  const thePinned = new Map<(typeof list)[number], (typeof list)[number] | undefined>();
+  [...list]
+    .sort((a, b) => cmp(a.c, b.c))
+    .forEach((def) => {
+      if (def.cancelled || def.action !== THE_HERO_ORDERS.move.key || !def.leadsArmy || !def.dest) return;
+      // Which hostile forces are arriving in the province this general is standing in?
+      const incoming = invasions.filter(
+        (inv) => inv.id !== def.id && inv.player !== def.player && inv.toId === def.fromId && !inv.cancelled,
+      );
+      if (!incoming.length) return;
+      // Does at least one of them get there before this general marches out?
+      const beatsHim = incoming.some((inv) => cmp(inv.c, def.c) < 0);
+      if (!beatsHim) return;
+      // Exception: a general under Defend orders may still be redirected to an adjacent province.
+      if (def.c._defend?.active) return;
+      def.cancelled = true;
+      def.cancelReason = 'pinned';
+      thePinned.set(
+        def,
+        incoming.find((inv) => inv.fromId === def.toId),
+      );
+    });
 
-    def.cancelled = true;
-    def.cancelReason = 'pinned';
+  list.forEach((def) => {
+    if (!thePinned.has(def) || !def.dest) return;
+    const swapPartner = thePinned.get(def);
     const home = G.world.provinces[def.fromId];
     const dest = def.dest;
-    const swapPartner = incoming.find((inv) => inv.fromId === def.toId);
     if (swapPartner) {
       // Head-on: both were marching into each other's territory. The slower column is caught
       // still forming up and has to turn and fight on its own ground.
