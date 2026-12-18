@@ -53,6 +53,12 @@ export { whyAHeroMayNotMakeATradePact } from '../engine/rules-on-plain-values/tr
 export { theCompaniesBindTheBonesRaises } from '../engine/rules-on-plain-values/bind-the-bones-the-skeletal-companies-with-the-king-that-rise-strongest-first.ts';
 export { gameMetaOf } from '../engine/rules-on-plain-values/a-games-settings-read-from-its-row.ts';
 export { dispFloor } from '../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
+// a Spy on a hero's chance and the shares the realm's discoveries add where he spies, on the coast too (R-167)
+export {
+  theChanceASpyReadsAHeroBesideHim,
+  theSharesARealmsDiscoveriesAddToASpyOnAHero,
+} from '../engine/rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts';
+export { isAProvinceOnTheCoast } from '../engine/rules-on-plain-values/whether-a-province-is-on-the-coast.ts';
 export {
   THE_KIND_A_FORCES_ROW_CARRIES,
   aColourOfSixHexDigitsOrNone,

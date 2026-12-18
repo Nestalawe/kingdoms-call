@@ -34,6 +34,9 @@ import {
   theVowWhoseBondForbidsAHeroToLeadCompanies,
   theVowWhoseBondForbidsASkillToRise,
   theWildHuntSourceAnOrderBindsFrom,
+  isAProvinceOnTheCoast,
+  theChanceASpyReadsAHeroBesideHim,
+  theSharesARealmsDiscoveriesAddToASpyOnAHero,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -1230,7 +1233,18 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         (x) => x.id !== c.id && x.locationId === hereId && (x.player === null || x.player !== c.player),
       );
       const spyLvl = effSkillP(c, 'spy');
-      const charPct = Math.max(5, Math.min(95, 25 + 10 * spyLvl));
+      // R-167: the turn's figure, with the realm's spying discoveries that reach the province where he will spy (its
+      // ground and its coast, as the report's map shows them; no spying discovery is scoped to a home)
+      const wmSpy = report.worldMeta?.provinces ?? [];
+      const whereHeSpies = wmSpy.find((p) => p.id === hereId);
+      const theGroundsBesideIt = (whereHeSpies?.neighbors ?? []).map((id) => wmSpy.find((p) => p.id === id)?.terrain);
+      const theShares = theSharesARealmsDiscoveriesAddToASpyOnAHero(report.discoveries, {
+        theGround: whereHeSpies?.terrain,
+        isItCoastal: () => isAProvinceOnTheCoast(whereHeSpies?.terrain, theGroundsBesideIt),
+        isItTheRealmsHome: () => false,
+      });
+      const charPct = theChanceASpyReadsAHeroBesideHim(spyLvl, theShares.toASpysChance, theShares.toSpyingOnAHero);
+      const theDiscoveriesAdd = theShares.toASpysChance + theShares.toSpyingOnAHero > 0;
       // 2026-09-24 (Toby): item 8 covered the Spy NOTE but not these option labels, which quote
       // 25% +10% per Spy level — so a hired hero's card read "~25%" and gave away that he has no Spy
       // training. Drop the figure until he has joined; the note below carries the formula.
@@ -1246,7 +1260,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           _spHide
             ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">Success: 25% +10% per Spy level — ${unseenSuffixP(c)}.</div>`
             : inWords(itOrElse(target, '')).startsWith('char:')
-              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: <strong>${charPct}%</strong> (25% +10% per Spy level)`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
+              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: <strong>${charPct}%</strong> (25% +10% per Spy level${theDiscoveriesAdd ? `, and your realm's spying discoveries here` : ''})`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
               : orderChanceNote(c, 'Spy', ph)
         }`;
     }

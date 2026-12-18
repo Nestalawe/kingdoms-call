@@ -10,7 +10,8 @@
 // realm holds its discoveries by id, and every number is read from that row, so an old save's discoveries work as
 // content says today. No text states a number of these rows: the rulebook keeps the discoveries secret by design, and
 // a discovery's `desc` states its own numbers (tests/static/each-discoverys-numbers-are-in-its-text.test.ts). The
-// player page doesn't import this file.
+// player page reads only the kinds of the two spying rows, through the order form's Spy on a hero (R-167: rules-on-
+// plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts).
 
 /** One effect of a discovery (its row's `effect` or `effect2`, SAGE_DISCOVERIES_P): its `kind`, then every field a
  *  row may set, each read by the effect of its kind. The compiler checks every row against it where the registry's

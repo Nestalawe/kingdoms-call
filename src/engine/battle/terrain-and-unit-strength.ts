@@ -21,6 +21,7 @@ import {
   theSeasPenaltyIsWaivedForALandUnit,
 } from '../rules/the-registry-of-content-effects.ts';
 import { UNIT_BASE_STR, UNIT_Q_MULT, unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
+import { isAProvinceOnTheCoast } from '../rules-on-plain-values/whether-a-province-is-on-the-coast.ts';
 import {
   isACompanysRaceHumanoid,
   type ARealmAsOpenRanksReadIt,
@@ -330,7 +331,10 @@ export function condottieriNarrative(
 // Might). Module-level so every battle path and the bot model can share it.
 export function provIsCoastal(G: TheStateAsProvIsCoastalReadsIt | null | undefined, prov: Province | null | undefined) {
   if (!G?.world || !prov || prov.terrain === 'sea') return false;
-  return getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).some((n) => n.terrain === 'sea');
+  return isAProvinceOnTheCoast(
+    prov.terrain,
+    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces).map((n) => n.terrain),
+  ); // on plain values, which the order form shares (R-167)
 }
 export function seaPenalty(armyType: string, terrain: string | null | undefined) {
   if (terrain !== 'sea') return 1.0;

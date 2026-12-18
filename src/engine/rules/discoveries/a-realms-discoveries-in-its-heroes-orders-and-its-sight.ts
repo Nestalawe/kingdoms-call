@@ -16,19 +16,14 @@ import type {
   TheStagesOfEachHookPoint,
   WhereASpyActsAsARealmsDiscoveriesReadIt,
 } from '../the-registry-of-content-effects.ts';
+import { doesASpysDiscoveryReachWhereHeActs } from '../../rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts';
 
 type TheOrdersStages = TheStagesOfEachHookPoint['orderOutcome'];
 type TheSightsStages = TheStagesOfEachHookPoint['visibility'];
 
-/** Whether an effect for spies reaches where the spy acts: the ground, the coast and the home its row names, asked in
- *  that order (resolveSpyOrder's scope, moved as it was). */
-function doesItReachWhereTheSpyActs(e: TheEffectOfADiscovery, facts: WhereASpyActsAsARealmsDiscoveriesReadIt): boolean {
-  return (
-    (!e.terrains || (facts.theGround != null && e.terrains.includes(facts.theGround))) &&
-    (!e.coastal || facts.isItCoastal()) &&
-    (!e.home || facts.isItTheRealmsHome())
-  );
-}
+/** Whether an effect for spies reaches where the spy acts: the ground, the coast and the home its row names (on plain
+ *  values since R-167, so the order form counts a Spy on a hero's discoveries by the same rule). */
+const doesItReachWhereTheSpyActs = doesASpysDiscoveryReachWhereHeActs;
 
 /** Whether an effect reaches the ground: every ground, or the ground its row lists. */
 function doesItReachTheGround(e: TheEffectOfADiscovery, theGround: string): boolean {
