@@ -97,8 +97,6 @@ const THE_DISCOVERIES_CLASSES =
 
 /** The gaps each check finds today, by the check's number above: each has its backlog row. */
 const THE_GAPS_KNOWN_TODAY: Readonly<Partial<Record<number, readonly string[]>>> = {
-  // KD-407: two Human units have no race in the table the recruiting price and quality discoveries read.
-  9: ['Noble Griffons', 'Galleon Fleet'],
   // KD-408: the rulebook never names the five elementals a mage summons.
   10: ['Air Elemental', 'Fire Elemental', 'Earth Elemental', 'Water Elemental', 'Darkness Elemental'],
 };

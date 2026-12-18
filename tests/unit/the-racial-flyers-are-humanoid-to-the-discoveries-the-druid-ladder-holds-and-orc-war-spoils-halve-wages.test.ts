@@ -103,6 +103,10 @@ describe('item 1: the racial flyers count as humanoid; beasts and fleets still d
   test('an Elven humanoid creed reaches Eagle Riders', () => {
     expect(discUnitMatch({ cls: 'humanoid', race: 'Elven' }, { type: 'Eagle Riders', race: 'Elven' })).toBe(true);
   });
+  // R-220 (KD-407): asked by the unit's type alone, as a recruit's price and grade ask it.
+  test.each(['Noble Griffons', 'Galleon Fleet'])('a Human discovery that asks a type its race reaches %s', (type) => {
+    expect(discUnitMatch({ race: 'Human' }, type, true)).toBe(true);
+  });
 });
 
 // 2026-10-11 (the maintainer): the three winged riders moved from Druid 3 to Druid 1, with the other racial troops; the
