@@ -444,6 +444,27 @@ export const ENCOUNTER_ORDER_CASES: WarOrderCase[] = [
     },
   },
   {
+    name: 'Hounds of God (R-434): a quarry run down after his Vanish can die in the fight that follows; his Vanish stays for the rest of the turn',
+    stage(b) {
+      onCrusade(b);
+      const q = rival(b);
+      q['_vanishTurn'] = b.G.turn;
+      q.hp = 1;
+      return hunter(b, q, { melee: 9 });
+    },
+    check(o, s) {
+      return {
+        got: {
+          cornered: anySays(o, corners(s, there(s))),
+          alive: char(o, mark(s)).alive,
+          throughShadow: anySays(o, 'passes through shadow'),
+          stillVanished: char(o, mark(s))['_vanishTurn'] === o.turn,
+        },
+        want: { cornered: true, alive: false, throughShadow: false, stillVanished: true },
+      };
+    },
+  },
+  {
     name: 'Hounds of God (R-300): the quarry Vanishes in the first phase, the hound sets out in the second and runs him down',
     wholeTurnOnly: true,
     stage(b) {

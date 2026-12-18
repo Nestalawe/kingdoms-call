@@ -92,7 +92,8 @@ The Hounds of God are `aHerosStanding`'s "a realm's alignment lets its hero alwa
 the hunter's realm crusades against the quarry's: `theHoundsOfGodRunHimDown` (`heroes/pursuits-and-the-catch-roll.ts`)
 asks it for `pursuitCatchChance` (100; the die is still drawn) and both Vanish checks, the chase's and the Encounter
 order's ([R-300](../rulings/R-300-the-hounds-of-god-overrule-only-the-catch-roll-and-the-quarrys-vanish.md)); the
-catch writes "the Hounds of God run a quarry down". Holy wrath is the stage "a realm's alignment fills its hero with
+catch writes "the Hounds of God run a quarry down". `advancePursuit` lifts the Vanish of a quarry they run down for
+that step and its fight, so he can die in it ([R-434](../rulings/R-434-a-quarry-the-hounds-of-god-catch-after-his-vanish-can-die-in-that-fight.md)). Holy wrath is the stage "a realm's alignment fills its hero with
 holy wrath against his foe", asked as every fight between two heroes opens (`eachHeroTakesUpHisHolyWrath`, from
 `resolvePersonalCombat`, [R-301](../rulings/R-301-holy-wrath-counts-in-every-fight-between-two-heroes.md)): the fighter's
 Melee rises within 9 and `pcMeleeDamage` multiplies his blow, rounded up, before the half cap
