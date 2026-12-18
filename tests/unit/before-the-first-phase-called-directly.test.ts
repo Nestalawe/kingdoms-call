@@ -477,6 +477,29 @@ describe('War without warning, the titles, the lines and the messages: what the 
     expect(b.G.relations['1-2']).toBe('enemy');
   });
 
+  test('a realm an Evil realm makes war on without warning has met it at once, as it would by an overture (R-142)', () => {
+    const { b, tc } = fresh((bb) => {
+      creed(bb, 2, 'Evil');
+      relate(bb, { '0-1': 'enemy' });
+      unmet(bb, 1, 2);
+      return { sends: { 2: { diplomacy: { 1: 'enemy' } } } };
+    });
+    run(tc, [WAR_AND_MESSAGES]);
+    expect(b.G.relations['1-2']).toBe('enemy');
+    expect(realm(b, 1)['_encountered']).toContain(2);
+  });
+
+  test('a realm an Undead realm declares on again, already at war with it, has met it at once (R-142)', () => {
+    const { b, tc } = fresh((bb) => {
+      creed(bb, 2, 'Undead');
+      relate(bb, { '0-1': 'enemy', '1-2': 'enemy' });
+      unmet(bb, 1, 2);
+      return { sends: { 2: { diplomacy: { 1: 'enemy' } } } };
+    });
+    run(tc, [WAR_AND_MESSAGES]);
+    expect(realm(b, 1)['_encountered']).toContain(2);
+  });
+
   test('a realm with no name is named by its number in the war’s line, on both sides', () => {
     const { b, tc } = fresh((bb) => {
       creed(bb, 2, 'Undead');
