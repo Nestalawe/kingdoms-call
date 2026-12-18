@@ -1,7 +1,8 @@
 // The hero orders (B-06, T7, the rules pulled out: Run 3b's hero orders): one row a kind of order a hero is given,
 // keyed by the kind the turn reads his order as, in the order the turn's names for the orders run: its key, the names
 // the turn reads it by (an order's action in lower case, as the order form or a bot writes it) and the tier it acts in
-// within a phase. One more row, Pursue, is a name a saved order holds that reads as another kind (Encounter). The
+// within a phase; an order of its own (not a creed's, a mastery's or a removed one) has its name too, as the order
+// form writes it, which the GM's Statistics tab labels it by (R-447). One more row, Pursue, is a name a saved order holds that reads as another kind (Encounter). The
 // engine's kinds of order (OrderKind) are these rows' keys, Pursue's aside, and the turn's names for the orders
 // (PHASE_ACTION_MAP) and its reading of a blank or unknown order (normaliseAction) are built from them
 // (src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts). The creed orders' rows
@@ -24,6 +25,9 @@ import { THE_MASTERY_ORDERS } from './mastery-orders-their-keys-names-skills-and
 export interface AHeroOrder {
   /** The kind the turn reads the order as (an order's action, as the bots write it). */
   readonly key: string;
+  /** The order's name, as the order form writes it and the GM's Statistics tab labels it (R-447): on each order of its
+   *  own that is neither a creed's (its alignment row's name) nor a mastery's (its mastery row's), nor removed. */
+  readonly name?: string;
   /** Every name the turn reads the order by, in lower case, in the order the turn's names for the orders hold them. */
   readonly theNamesTheTurnReads: readonly string[];
   /** The tier it acts in within a phase: 0 it stays put, 1 a Move, a Forced March or an Encounter, 2 a Defend. */
@@ -69,48 +73,73 @@ function theRowOfAMasteryOrder<const Key extends string, const Names extends rea
 
 /** The hero orders, by kind, in the order the turn's names for the orders run. */
 export const THE_HERO_ORDERS = {
-  move: { key: 'move', theNamesTheTurnReads: ['move'], tier: 1, pinnedByTheBattleLock: true },
-  explore: { key: 'explore', theNamesTheTurnReads: ['explore', 'explore province'], tier: 0 },
+  move: { key: 'move', name: 'Move', theNamesTheTurnReads: ['move'], tier: 1, pinnedByTheBattleLock: true },
+  explore: { key: 'explore', name: 'Explore', theNamesTheTurnReads: ['explore', 'explore province'], tier: 0 },
   // 'search feature': the name orders written before the Lair's rename hold
-  search: { key: 'search', theNamesTheTurnReads: ['search', 'search lair', 'search feature'], tier: 0 },
+  search: {
+    key: 'search',
+    name: 'Search Lair',
+    theNamesTheTurnReads: ['search', 'search lair', 'search feature'],
+    tier: 0,
+  },
   // 'hunt_rumours': the key, read since 2026-09-17
   hunt_rumours: {
     key: 'hunt_rumours',
+    name: 'Hunting Rumours',
     theNamesTheTurnReads: ['hunting rumours', 'hunt rumours', 'hunt_rumours'],
     tier: 0,
   },
-  recruit: { key: 'recruit', theNamesTheTurnReads: ['recruit', 'recruit armies'], tier: 0 },
-  hire: { key: 'hire', theNamesTheTurnReads: ['hire', 'hire hero'], tier: 0 },
-  release: { key: 'release', theNamesTheTurnReads: ['release', 'release hero', 'dismiss hero'], tier: 0 },
+  recruit: { key: 'recruit', name: 'Recruit Armies', theNamesTheTurnReads: ['recruit', 'recruit armies'], tier: 0 },
+  hire: { key: 'hire', name: 'Hire Hero', theNamesTheTurnReads: ['hire', 'hire hero'], tier: 0 },
+  release: {
+    key: 'release',
+    name: 'Release Hero',
+    theNamesTheTurnReads: ['release', 'release hero', 'dismiss hero'],
+    tier: 0,
+  },
   leave_army: {
     key: 'leave_army',
+    name: 'Leave/Transfer Army',
     theNamesTheTurnReads: ['leave_army', 'leave/transfer army', 'leave army', 'transfer army'],
     tier: 0,
   },
   disband_army: {
     key: 'disband_army',
+    name: 'Disband Army',
     theNamesTheTurnReads: ['disband_army', 'disband army', 'disband'],
     tier: 0,
     aSeizedHeroRefusesIt: true,
   },
-  pickup_army: { key: 'pickup_army', theNamesTheTurnReads: ['pickup_army', 'pick up army', 'pick_up_army'], tier: 0 },
+  pickup_army: {
+    key: 'pickup_army',
+    name: 'Pick Up Army',
+    theNamesTheTurnReads: ['pickup_army', 'pick up army', 'pick_up_army'],
+    tier: 0,
+  },
   // Give Item is renamed Send Item: the old names stay read
   give_item: {
     key: 'give_item',
+    name: 'Send Item',
     theNamesTheTurnReads: ['give_item', 'give item', 'give magic item', 'send_item', 'send item', 'send magic item'],
     tier: 0,
   },
   cast_spell: {
     key: 'cast_spell',
+    name: 'Cast Spell',
     theNamesTheTurnReads: ['cast_spell', 'cast spell'],
     tier: 0,
     aCastOfAMasterySpellIsAMastery: true,
   },
-  spy: { key: 'spy', theNamesTheTurnReads: ['spy'], tier: 0 },
-  practice: { key: 'practice', theNamesTheTurnReads: ['practice', 'practice skill', 'practice ability'], tier: 0 },
-  research: { key: 'research', theNamesTheTurnReads: ['research', 'research discovery'], tier: 0 },
-  defend: { key: 'defend', theNamesTheTurnReads: ['defend'], tier: 2 },
-  rest: { key: 'rest', theNamesTheTurnReads: ['rest', 'rest & heal', 'rest and heal'], tier: 0 },
+  spy: { key: 'spy', name: 'Spy', theNamesTheTurnReads: ['spy'], tier: 0 },
+  practice: {
+    key: 'practice',
+    name: 'Practice Skill',
+    theNamesTheTurnReads: ['practice', 'practice skill', 'practice ability'],
+    tier: 0,
+  },
+  research: { key: 'research', name: 'Research', theNamesTheTurnReads: ['research', 'research discovery'], tier: 0 },
+  defend: { key: 'defend', name: 'Defend', theNamesTheTurnReads: ['defend'], tier: 2 },
+  rest: { key: 'rest', name: 'Rest', theNamesTheTurnReads: ['rest', 'rest & heal', 'rest and heal'], tier: 0 },
   consecrate: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.consecrate),
   // Call to Arms: a removed order (B-09b) whose names the turn still reads, refused in plain words
   call_to_arms: { key: 'call_to_arms', theNamesTheTurnReads: ['call_to_arms', 'call to arms'], tier: 0 },
@@ -141,14 +170,26 @@ export const THE_HERO_ORDERS = {
   call_pit: { key: 'call_pit', theNamesTheTurnReads: ['call from the pit', 'call_pit'], tier: 0 },
   encounter: {
     key: 'encounter',
+    name: 'Encounter Character',
     theNamesTheTurnReads: ['encounter', 'encounter character'],
     tier: 1,
     pinnedByTheBattleLock: true,
   },
-  steal: { key: 'steal', theNamesTheTurnReads: ['steal', 'steal item', 'steal from character'], tier: 0 },
-  use_item: { key: 'use_item', theNamesTheTurnReads: ['use_item', 'use item', 'use magic item'], tier: 0 },
+  steal: {
+    key: 'steal',
+    name: 'Steal',
+    theNamesTheTurnReads: ['steal', 'steal item', 'steal from character'],
+    tier: 0,
+  },
+  use_item: {
+    key: 'use_item',
+    name: 'Use Item',
+    theNamesTheTurnReads: ['use_item', 'use item', 'use magic item'],
+    tier: 0,
+  },
   equip_items: {
     key: 'equip_items',
+    name: 'Equip Items',
     theNamesTheTurnReads: ['equip_items', 'equip items', 'equip', 'equip item'],
     tier: 0,
   },
