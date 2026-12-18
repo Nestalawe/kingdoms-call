@@ -587,7 +587,8 @@ export function aRealmAsTheComputerRealmKnowsItsDiscoveries(
 // SIGHT owned · occupied by one of its characters · spied last turn · a common enemy's garrison its ally sees (R-276)
 // → live truth: enemy characters (through enemyCharVisibleTo, so Invisibility, cloaks
 // and the Spy contest all still apply), garrisons, neutral defenders, graves.
-// BORDER adjacent to a SIGHT province
+// BORDER the map's bordering provinces: next to land it owns, or next to a province it spied (R-237), and the
+//        province of the rival its Clairvoyance watched
 // → terrain, owner, tax band, recruitable army types. NO characters, NO force counts —
 // exactly what the report's 'border' tier sends. A defender count here is a GUESS.
 // REMEMBERED in _provMemory, or ever visited
@@ -631,16 +632,13 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
   // the spied set too (B-17cm): the provinces its spies saw last turn, which its last report lists
   const spied = new Set(view?.sight.spied ?? []);
   const sight = theProvincesInSightNow({ owned, heroesThere: occupied, spied });
-  // its border from its view too (B-17cd): each province beside one in sight, by the neighbours its map draws, and the
-  // province where the rival its Clairvoyance watched last turn stands, which its map shows as it is now
+  // its border from its view too (B-17cd): the provinces its map draws as bordering (R-237: next to land it owns, or
+  // next to a province it spied; not those beside a hero of its own beyond its land), in the map's order, but those in
+  // sight; and the province where the rival its Clairvoyance watched last turn stands, which its map shows as it is now
   const border = new Set<number>();
   if (view) {
-    sight.forEach((id) => {
-      const seen = view.provinces[id];
-      if (seen?.id !== id) return;
-      seen.neighbours.forEach((n) => {
-        if (!sight.has(n)) border.add(n);
-      });
+    view.provinces.forEach((p) => {
+      if ((p.seen.nextToOwned || p.seen.nextToSpied) && !sight.has(p.id)) border.add(p.id);
     });
     const watchedAt = view.watchedByClairvoyance?.location;
     if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
