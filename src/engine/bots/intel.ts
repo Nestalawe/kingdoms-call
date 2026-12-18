@@ -748,8 +748,8 @@ function whereTheViewShowsTheRivalHeroes(view: TheViewARealmPlansFrom): Readonly
 // One rule for "can this realm see that character", shared with the human report, read as the realm's last report
 // read it (R-043). Its own heroes always; another's, from its view where the turn kept the world (B-17cn): seen only
 // where the view shows him standing, by the map's sight rule the report's sightings ask, on the world as the last turn
-// ended. The view holds no Spy-stealth stamp, nor does the saved game (KD-624, a known defect a maintainer's answer of 4
-// December keeps): both answer alike, so no read stays for it. The rule asks the true land, never a land an illusion
+// ended. The view holds no Spy-stealth stamp, nor does the saved game (R-448: a
+// maintainer's answer keeps it so): both answer alike, so no read stays for it. The rule asks the true land, never a land an illusion
 // shows, so P1-23i leaves nothing here. A rival its Clairvoyance watched last turn is seen wherever the view draws him,
 // through any cloak, as its report drew him, though the turn's start has cleared the watch in the saved game (B-17cd).
 // Its own war of this turn is laid over its view (B-17cd), so a rival of a realm it broke with this turn is

@@ -81,7 +81,7 @@ holds to it by what it hands the bots.
   the GM's settings, the map's size, and **the door**: its own heroes' five phases, to read and to write. Every pass
   that chooses a hero's orders takes this input. Only the few files that make or feed it may name the saved game:
   `tests/static/the-bots-read-the-saved-game-only-where-a-computer-realms-input-is-made.test.ts` fails on a file that
-  names it elsewhere. The known gaps are [KD-624 and KD-637](../backlog/known-defects-the-bots.md).
+  names it elsewhere. The known gap is [KD-637](../backlog/known-defects-the-bots.md); a wanderer's slip past a realm's watch is not kept for its computer realm, by [R-448](../rulings/R-448-a-wanderers-slip-past-a-realms-watch-is-not-kept-for-its-computer-realm.md).
 - **The view is of the turn before.** The turn keeps a copy of the world before it changes anything, and the view is
   worked out from that copy. So a realm doesn't see in it what this turn's start did to others. Its own record, heroes
   and relations are read as they stand now. A test that stages a world no turn kept gets a view made on the spot.
