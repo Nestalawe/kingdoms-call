@@ -69,7 +69,7 @@ B-17's rows from B-17au on; its first rows are in
 - B-17cp: #1019 BOT-V1: an ally's host counted by its reported size, as a rival's is
 - B-17cq: #1019 BOT-V1: an unseen company has one value, 6, the defence weight's
 - B-17ce: #1019 BOT-V1: a rival's race counts only where the report reveals it
-- B-17cc: #1019 BOT-V1: a realm knows of a battle only if it fought in it, as its report tells it (KD-637 left: a wanderer fight on its land it wasn't told of)
+- B-17cc: #1019 BOT-V1: a realm knows of a battle only if it fought in it, as its report tells it (a wanderer fight on its land it wasn't told of is left out since the batch of 21 December 2026)
 - B-17cs: #1020 BOT-V1: a computer realm's new king is crowned free to act, his 4 points unspent (R-208)
 - B-17cd: #1019, #1020 BOT-V1: the bots take in everything their view holds (visited land as it is now, lairs exploring revealed, a visited rival's garrison, the land beside, the sight sets)
 - B-17ct: #1020 BOT-V1: the rules the engine asks of the bots' files (the bare tax, a realm's earned skills of a hero, a concession, the purple swords, the battle news, a computer realm's next Practice, the realms' colours, the light foot) move out of `src/engine/bots/`
@@ -142,3 +142,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-55: #1100 The Iron Throne raises none of a battle's fallen on holy ground (R-435)
 - B-22: #1100 The GM's Statistics tab names each order as the order form does, from its row (R-447)
 - B-27: #1100 The books, four title cards and the Wonders say what the turn does, and a Pagan home's ritual site "where the map allows" (R-227)
+- B-45: Batch 2026-12-21, what a realm sees: the rulebook's bordering provinces and the computer realms' edge are the map's: next to land held, or next to a province spied (R-237)
