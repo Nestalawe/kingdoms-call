@@ -1,7 +1,9 @@
 // Two wild provinces of a kind never touch (R-253): a new world's Creature provinces never border each other, nor its
 // Monster provinces (a Creature beside a Monster may). The province pass (S3) places its wild country so; the stages
 // that make a province wild later (the creed's neighbour, S9; the wild country near the two crowns, S10) ask, before
-// they choose a cell, whether a province of the kind there would touch one of its own.
+// they choose a cell, whether a province of the kind there would touch one of its own. One exception to the choosing
+// (KD-720): where every free cell beside a Druidic or an Evil home would, the home takes one all the same and the
+// province it would touch is made a people's, so the two still never touch.
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
 import { isTheRaceTheWildsOrOneOfItsSubRaces } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 

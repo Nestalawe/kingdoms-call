@@ -10,7 +10,11 @@
 //   - a map staged so it can't allow it (the province pass, S3, called directly): of a world's fifteen land provinces
 //     four are to be wild (23.5%, rounded), but only three, side by side, are free of a home's Poor or Prosperous
 //     neighbours; whatever the dice, two of them are made wild, one Creature and one Monster, and the third, which
-//     would touch one of its own kind either way, is an ordinary province of a people.
+//     would touch one of its own kind either way, is an ordinary province of a people;
+//   - the home's wild neighbour wins (KD-720, the homes' pass, S9, called directly after S0, S3 and S4): one Evil
+//     realm on a 7×5 map of plain land, every cell beside home touching a Monster province two steps out; whatever
+//     the dice, the home has its Monster neighbour, and each Monster province that neighbour would touch is an
+//     ordinary province of a people.
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played; and the province pass called
 // directly on the set-up's (S0's) tables, with every cell's terrain and tailoring staged and the dice fixed
@@ -24,6 +28,8 @@ import { KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_PROVINCE_POOLS_AND_THEIR_CHANCES } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { theSetUpTheMapsGridAndTheProvincesNames } from '../../src/engine/world/the-worlds-making/s00-the-set-up-the-maps-grid-and-the-provinces-names.ts';
 import { everyProvinceMadeItsTerrainTaxArmiesAndLairs } from '../../src/engine/world/the-worlds-making/s03-every-province-made-its-terrain-tax-armies-and-lairs.ts';
+import { theRacesDealtToTheirHeartlandsInEqualShares } from '../../src/engine/world/the-worlds-making/s04-the-races-dealt-to-their-heartlands-in-equal-shares.ts';
+import { eachHomeTailoredAndItsKingAndHeroesMade } from '../../src/engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts';
 import type { ACellsTailoring } from '../../src/engine/world/the-worlds-making/what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -280,6 +286,102 @@ describe('how much of the land is wild: the province pass called directly on an 
       }
       expect(setUp.provinces).toHaveLength(40);
       expect(setUp.provinces.filter((p) => kindOf(p))).toHaveLength(Math.round(share * 40));
+    },
+  );
+});
+
+describe("the home's wild neighbour wins: the homes' pass called directly on a staged map (KD-720)", () => {
+  // R-104 with R-253, by a maintainer's answer of 18 December: a Druidic or an Evil home gets its wild neighbour
+  // wherever its ring has a free cell, and a wild province of that kind outside the ring that the neighbour would touch
+  // gives way: it becomes an ordinary province of a people (R-253's own remedy, applied to the other one). A 7×5 world
+  // of plain land, one Evil realm at its centre; of the twelve cells two steps from home every other one is a Monster
+  // province, so no two of them touch, and each of the six cells beside home touches at least one.
+  const COLS = 7;
+  const ROWS = 5;
+  const HOME = { r: 2, c: 3, id: 2 * COLS + 3 };
+
+  function theStagedWorld(die: number) {
+    const setupPlayers = [
+      { id: 0, name: 'Highmere', kingName: 'Varn the Grim', race: 'Human', alignment: 'Evil', temper: 'Brave' },
+    ];
+    const setUp = theSetUpTheMapsGridAndTheProvincesNames({
+      setupPlayers,
+      sz: { cols: COLS, rows: ROWS },
+      genOpts: null,
+    });
+    const beside = (id: number) => setUp.neighbourCells(Math.floor(id / COLS), id % COLS).map((n) => n.id);
+    const ring = beside(HOME.id);
+    // the cells two steps from home, walked as the ring they form: each next one touches the one before
+    const twoSteps = new Set(ring.flatMap(beside).filter((id) => id !== HOME.id && !ring.includes(id)));
+    const walked = [Math.min(...twoSteps)];
+    for (;;) {
+      const next = beside(walked[walked.length - 1] ?? -1).find((id) => twoSteps.has(id) && !walked.includes(id));
+      if (next === undefined) break;
+      walked.push(next);
+    }
+    const theMonsters = walked.filter((_, i) => i % 2 === 0);
+    const constraint: Partial<Record<number, ACellsTailoring>> = {};
+    for (let id = 0; id < COLS * ROWS; id++) constraint[id] = { terrain: 'plain', taxBand: 'poor' };
+    constraint[HOME.id] = { terrain: 'plain', taxBand: null, isHome: true };
+    const theDiceBefore = kcRng.use(() => die);
+    try {
+      everyProvinceMadeItsTerrainTaxArmiesAndLairs({
+        ...setUp,
+        seaTarget: 0,
+        hasPaganPlayer: false,
+        pickLand: () => 'plain',
+        constraint,
+        SEA_BASE_RATE: 0,
+        SEA_CLUSTER_RATE: 0,
+      });
+      theRacesDealtToTheirHeartlandsInEqualShares(setUp);
+      for (const id of theMonsters) {
+        const p = setUp.provinces[id];
+        if (!p) throw new Error(`no province ${String(id)}`);
+        p.race = 'Primal:Troll';
+        p.armyTypes = ['Cave Trolls'];
+        setUp.theWildBeastsOnTheMap.set('Cave Trolls', (setUp.theWildBeastsOnTheMap.get('Cave Trolls') ?? 0) + 1);
+      }
+      eachHomeTailoredAndItsKingAndHeroesMade({ ...setUp, setupPlayers, homeCells: [HOME] });
+    } finally {
+      kcRng.use(theDiceBefore);
+    }
+    return { provinces: setUp.provinces, beside, ring, walked, theMonsters };
+  }
+
+  test('the map as staged: twelve cells two steps from home, six of them Monster provinces, none touching another', () => {
+    const { beside, ring, walked, theMonsters } = theStagedWorld(0.5);
+    expect(ring).toHaveLength(6);
+    expect(walked).toHaveLength(12);
+    expect(theMonsters).toHaveLength(6);
+    for (const id of theMonsters) expect(beside(id).filter((n) => theMonsters.includes(n))).toEqual([]);
+    for (const id of ring) expect(beside(id).filter((n) => theMonsters.includes(n)).length).toBeGreaterThan(0);
+  });
+
+  test.each([0, 0.5, 0.999])(
+    'on the die %s: the Evil home has its Monster neighbour, and each Monster province it would touch is an ordinary province',
+    (die) => {
+      const { provinces, beside, ring, theMonsters } = theStagedWorld(die);
+      const theNeighbour = ring.map((id) => provinces[id]).filter((p) => p && kindOf(p) === 'Monster');
+      expect(theNeighbour, 'the Monster provinces beside home').toHaveLength(1);
+      const touched = beside(theNeighbour[0]?.id ?? -1).filter((id) => theMonsters.includes(id));
+      expect(touched.length, 'the staged Monster provinces the neighbour touches').toBeGreaterThan(0);
+      for (const id of touched) {
+        const gaveWay = provinces[id];
+        expect(gaveWay?.race ?? '', 'a people of the world').not.toMatch(/^Primal/);
+        expect(gaveWay?.armyTypes.length ?? 0, 'it offers its people’s units').toBeGreaterThan(1);
+      }
+      // the others keep their Monsters, and no two Monster provinces touch
+      const isAMonsterProvince = (id: number) => {
+        const p = provinces[id];
+        return p !== undefined && kindOf(p) === 'Monster';
+      };
+      const theOthers = theMonsters.filter((id) => !touched.includes(id));
+      expect(theOthers.filter(isAMonsterProvince)).toEqual(theOthers);
+      expect(
+        provinces.filter((p) => isAMonsterProvince(p.id) && beside(p.id).some(isAMonsterProvince)).map((p) => p.id),
+        'the Monster provinces that touch another',
+      ).toEqual([]);
     },
   );
 });
