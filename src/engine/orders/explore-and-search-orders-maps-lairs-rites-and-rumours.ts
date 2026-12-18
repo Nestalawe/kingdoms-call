@@ -13,7 +13,10 @@ import {
 } from '../world/tables.ts';
 import { guardianCanUseItem, itemLore } from '../items/tiers-and-hoards.ts';
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
-import { theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+import {
+  theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor,
+  theShareOfAProvinceExploredAtWhichAFeatureShows,
+} from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { recordDeadHeroSighting } from '../graves.ts';
 import { noteItemFound, rollMagicItemFor } from '../items/lair-items.ts';
 import { discoverFeat, featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
@@ -312,7 +315,7 @@ export function resolveHuntingRumoursOrder(
     .filter((x): x is { f: ALairWithAGuardian; i: number } => {
       const { f, i } = x;
       if (!f || f.cleared || f.ritualSite || !f.monster) return false;
-      const thr = _total > 0 ? Math.ceil(100 / _total) * (i + 1) : 100; // the order form's own visibility rule
+      const thr = theShareOfAProvinceExploredAtWhichAFeatureShows(i, _total); // the map's own rule (the view asks it too)
       return featDiscovered(f, c.player) || _explHere >= thr;
     });
   if (!_feats.length) {

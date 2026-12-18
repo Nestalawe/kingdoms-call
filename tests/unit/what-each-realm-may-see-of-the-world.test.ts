@@ -415,6 +415,28 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     ]);
   });
 
+  // KD-638: the features show spread evenly, feature n of N at ceil(100 × n / N) percent; the old sum, ceil(100 / N) × n,
+  // asked 102% for the third of three
+  test('a province explored to 100% shows every one of its three features; at 99%, the first two', () => {
+    const shown = (explored: number) => {
+      const { state } = world();
+      const p = (state as unknown as { world: { provinces: Record<string, unknown>[] } }).world.provinces[3];
+      Object.assign(p ?? {}, {
+        exploredBy: { '0': explored },
+        features: [lair('Old Barrow'), lair('Fox Earth'), lair('Deep Cave')],
+      });
+      return province(playerView(state, 0, itsLines), 3).features.map((f) => f.name);
+    };
+    expect([shown(100), shown(99), shown(67), shown(66), shown(34), shown(33)]).toEqual([
+      ['Old Barrow', 'Fox Earth', 'Deep Cave'],
+      ['Old Barrow', 'Fox Earth'],
+      ['Old Barrow', 'Fox Earth'],
+      ['Old Barrow'],
+      ['Old Barrow'],
+      [],
+    ]);
+  });
+
   test('what its lines of the turn show: the heroes where it spied by them, the battles it witnessed, where its province events were', () => {
     const spiedByLines = province(view, 14);
     expect(spiedByLines.seen.spiedByItsLines).toBe(true);
