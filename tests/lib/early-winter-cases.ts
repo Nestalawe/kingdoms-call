@@ -1141,7 +1141,7 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: "the Host-Leader's company of 1g (a skeleton) pays nothing: his cut holds no company to a least wage (R-172 not built, B-06m)",
+    name: "the Host-Leader's company of 1g (a skeleton) still pays 1g: his cut takes no company below 1g (R-172)",
     stage(b) {
       titlesHeld(b);
       holdsOnly(b, 0, [b.X, 0]);
@@ -1153,7 +1153,8 @@ export const WAGE_CASES: EarlyWinterCase[] = [
       const n = realmOf(o).name;
       return {
         got: { accounts: accounts(o), led: (realmOf(o)['_lastWages'] as { hostLeaderG?: number }).hostLeaderG },
-        want: { accounts: [has(n, 20), owes(n, 3, 2, 1, ['−2g the Host-Leader']), pays(n, 3, 17)], led: 2 },
+        // the skeleton 1g and the Men-at-Arms 3g less his 1g: 3g of companies and the king's 1g
+        want: { accounts: [has(n, 20), owes(n, 4, 3, 1, ['−1g the Host-Leader']), pays(n, 4, 16)], led: 1 },
       };
     },
   },

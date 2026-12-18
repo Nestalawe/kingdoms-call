@@ -150,7 +150,7 @@ export const MINOR_TITLES = [
     key: 'widowmaker',
     name: 'The Widowmaker',
     perk: '+1 melee & +1 archery in combat',
-    req: 'Most enemy characters slain in personal combat.',
+    req: 'Most heroes of other realms slain, in any way he is named their killer.',
     howTheHolderIsFound: { theMeasure: 'the heroes of other realms he has killed' },
   },
   {

@@ -65,6 +65,7 @@ import type { TheEffectOfADiscovery } from '../../content/discovery-effects-thei
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { AUnitAsTheDiscoveriesReadIt } from '../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { AUnitARealmsDiscoveriesMayStrengthen } from '../rules-on-plain-values/the-factor-a-realms-unit-strength-discoveries-strengthen-a-unit-by.ts';
+import type { WhereASpyActsAsARealmsDiscoveriesReadIt } from '../rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts';
 import type {
   AStepOfTheCommandersItems,
   AUnitLedByACommander,
@@ -1607,17 +1608,9 @@ export interface ASkillARealmsDiscoveriesMayRaise {
   readonly theSkill: string;
 }
 
-/** The province a spy spies in or on, as a realm's discoveries that help or hinder him read it (resolveSpyOrder, and
- *  the report's odds: plan P1-19ad). Each question is asked only by an effect that needs it. */
-export interface WhereASpyActsAsARealmsDiscoveriesReadIt {
-  /** The province's ground, or none (the report's odds name no province). */
-  readonly theGround: string | null | undefined;
-  /** Whether the province touches the sea. */
-  readonly isItCoastal: () => boolean;
-  /** Whether it is the home of the realm whose discoveries these are (until P1-15f3 asking could fix a realm's home;
-   *  the save's upgrade does now). */
-  readonly isItTheRealmsHome: () => boolean;
-}
+/** The province a spy spies in or on, as a realm's discoveries that help or hinder him read it: on plain values since
+ *  R-167, which the order form shares. */
+export type { WhereASpyActsAsARealmsDiscoveriesReadIt };
 
 /** The province an explorer maps, or a lair is cleared in, as a realm's discoveries read its ground (plan P1-19ad). */
 export interface TheGroundAHeroWorks {
@@ -1818,12 +1811,12 @@ export interface ACompanysWageAndTheLeaderItMarchesUnder {
   readonly itIsABeastADruidHalves: boolean;
 }
 
-/** A realm's company wages (after each company's cuts) and how many of the companies its Host-Leader leads he saves
- *  on, as Early Winter's wages and the report's forecast hand them, only when the realm has a Host-Leader (the
- *  economy's registry, B-06d). */
+/** A realm's company wages (after each company's cuts) and the wage each company its Host-Leader leads that draws one
+ *  pays after its other cuts, as Early Winter's wages and the report's forecast hand them, only when the realm has a
+ *  Host-Leader (the economy's registry, B-06d; each company's wage since R-172: he cuts none below 1g). */
 export interface TheCompanyWagesUnderTheHostLeader {
   readonly theCompanyWages: number;
-  readonly theCompaniesHeSavesOn: number;
+  readonly theWagesOfTheCompaniesHeSavesOn: readonly number[];
 }
 
 /** A company of a realm that can't pay its wages, as its place in the line to disband reads it, as Early Winter hands

@@ -378,13 +378,66 @@ describe('the cards', () => {
     st.renderStats();
     const words = theWordsOfTheBody();
     // by both sides' count, most first; a side that never gave an order counts it 0
-    expect(words).toContain('Humans (3 character-phases) Awaken Wild 0% Move 67% odd order 0% Recruit 33%');
-    expect(words).toContain('Bots (5) Awaken Wild 60% Move 0% odd order 40% Recruit 0%');
+    expect(words).toContain('Humans (3 character-phases) Awaken Wild 0% Move 67% odd order 0% Recruit Armies 33%');
+    expect(words).toContain('Bots (5) Awaken Wild 60% Move 0% odd order 40% Recruit Armies 0%');
     expect(words).toContain('Elven Bowmen 0 ordered · 2 unit-turns led');
     expect(words).toContain('Men-at-Arms 3 ordered · 0 unit-turns led');
     // the bar of a unit never recruited is empty
     expect(theBody()).toMatch(/title="Elven Bowmen">Elven Bowmen<\/div>\s*<div[^>]*><div style="width:0%/);
     expect(words.indexOf('Men-at-Arms 3')).toBeLessThan(words.indexOf('Elven Bowmen 0'));
+  });
+  test("orders: each order of its own is labelled by its row's name, as the order form writes it (R-447)", () => {
+    // the fourteen whose words the tab once wrote otherwise, then the seven it wrote alike
+    expect({
+      search: st.STATS_ACTION_LABEL.search,
+      hunt_rumours: st.STATS_ACTION_LABEL.hunt_rumours,
+      recruit: st.STATS_ACTION_LABEL.recruit,
+      hire: st.STATS_ACTION_LABEL.hire,
+      release: st.STATS_ACTION_LABEL.release,
+      leave_army: st.STATS_ACTION_LABEL.leave_army,
+      pickup_army: st.STATS_ACTION_LABEL.pickup_army,
+      disband_army: st.STATS_ACTION_LABEL.disband_army,
+      practice: st.STATS_ACTION_LABEL.practice,
+      cast_spell: st.STATS_ACTION_LABEL.cast_spell,
+      use_item: st.STATS_ACTION_LABEL.use_item,
+      equip_items: st.STATS_ACTION_LABEL.equip_items,
+      give_item: st.STATS_ACTION_LABEL.give_item,
+      encounter: st.STATS_ACTION_LABEL.encounter,
+      move: st.STATS_ACTION_LABEL.move,
+      defend: st.STATS_ACTION_LABEL.defend,
+      explore: st.STATS_ACTION_LABEL.explore,
+      rest: st.STATS_ACTION_LABEL.rest,
+      research: st.STATS_ACTION_LABEL.research,
+      spy: st.STATS_ACTION_LABEL.spy,
+      steal: st.STATS_ACTION_LABEL.steal,
+    }).toEqual({
+      search: 'Search Lair',
+      hunt_rumours: 'Hunting Rumours',
+      recruit: 'Recruit Armies',
+      hire: 'Hire Hero',
+      release: 'Release Hero',
+      leave_army: 'Leave/Transfer Army',
+      pickup_army: 'Pick Up Army',
+      disband_army: 'Disband Army',
+      practice: 'Practice Skill',
+      cast_spell: 'Cast Spell',
+      use_item: 'Use Item',
+      equip_items: 'Equip Items',
+      give_item: 'Send Item',
+      encounter: 'Encounter Character',
+      move: 'Move',
+      defend: 'Defend',
+      explore: 'Explore',
+      rest: 'Rest',
+      research: 'Research',
+      spy: 'Spy',
+      steal: 'Steal',
+    });
+    const ph = (...a: string[]) => ({ chars: { c1: { ph: a.map((x) => ({ a: x })) } } });
+    theTabHolding([aTurn('g-1', 1, 0, { orders: ph('give_item', 'hunt_rumours') })]);
+    st.renderStats();
+    expect(theWordsOfTheBody()).toContain('Humans (2 character-phases) Send Item 50% Hunting Rumours 50%');
+    expect(theBody()).toContain('title="Send Item">Send Item</div>');
   });
   test("orders: Proclaim Crusade and Perform Rite are labelled by their rows' names, their hover text the same (R-189)", () => {
     expect(st.STATS_ACTION_LABEL.proclaim_crusade).toBe('Proclaim Crusade');

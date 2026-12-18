@@ -2,7 +2,7 @@ import {
   theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
   theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints,
 } from '../rules/the-registry-of-the-race-gifts.ts';
-import { MONSTERS_P } from '../../content/kingdoms-call-data.ts';
+import { KC_GRAND_DESIGNS, MONSTERS_P } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
 import {
   dedupeItemsByName,
@@ -88,10 +88,16 @@ interface ADiscoveryAsItIsHeld {
   category?: string | undefined;
   desc?: string | undefined;
 }
-/** A realm as the retirement reads it: its discoveries, tested with `Array.isArray` and written back. */
+/** A realm as the retirement reads it: its discoveries, tested with `Array.isArray` and written back, and the name of
+ *  the Wonder it raised, if any. */
 interface ARealmAsTheRetirementReadsIt {
   discoveries?: (string | ADiscoveryAsItIsHeld | null | undefined)[] | null | undefined;
+  readonly gdName?: string | null | undefined;
 }
+/** The Wonders' words by their names (KC_GRAND_DESIGNS's rows). */
+const THE_WONDERS_WORDS_BY_NAME: ReadonlyMap<string, string> = new Map(
+  Object.values(KC_GRAND_DESIGNS).map((w) => [w.name, w.desc]),
+);
 /** A guardian of the table as the guardians' pass reads it: a row may lack its specials, perks or weakness. */
 interface AGuardiansRow {
   readonly name: string;
@@ -491,6 +497,10 @@ export function retireDiscoveries(
         d.category = m.category;
         d.desc = m.desc;
       }
+      // B-27: a built Wonder (its entry 'gd') reads its table's words now, by the name the realm raised it under; a name
+      // the table no longer holds keeps the words it was raised with
+      const theWondersWords = d.id === 'gd' && pl.gdName != null ? THE_WONDERS_WORDS_BY_NAME.get(pl.gdName) : undefined;
+      if (theWondersWords !== undefined) d.desc = theWondersWords;
     });
   });
   if (gs) gs._retiredDiscoveries = (Number(gs._retiredDiscoveries) || 0) + n;

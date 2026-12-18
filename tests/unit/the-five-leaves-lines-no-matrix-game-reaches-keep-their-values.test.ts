@@ -517,10 +517,14 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       const narrative: NarrativeLine[] = [];
       for (const winner of [null, undefined, {}, { player: null, id: 1 }]) {
         bloodHarvest({ G } as never, winner, 3, narrative, []);
-        ironThroneRaise({ G } as never, winner, [{ type: 'Shieldwall Levies' }] as never, narrative);
+        ironThroneRaise({ G } as never, winner, [{ type: 'Shieldwall Levies' }] as never, narrative, {
+          areSaid: false,
+        });
       }
       withDice(0, () => {
-        ironThroneRaise({ G } as never, { player: 0 }, [{ type: 'Shieldwall Levies' }] as never, narrative);
+        ironThroneRaise({ G } as never, { player: 0 }, [{ type: 'Shieldwall Levies' }] as never, narrative, {
+          areSaid: false,
+        });
       });
       expect(narrative).toEqual([]);
       expect(G['_pendingRises']).toBeUndefined();
@@ -535,7 +539,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
         { type: 'Shieldwall Levies', quality: 'Green', unitName: 'Bones', _isSkeletal: true },
       ];
       withDice(0, () => {
-        ironThroneRaise({ G } as never, { player: 0, id: 4 }, dead, narrative);
+        ironThroneRaise({ G } as never, { player: 0, id: 4 }, dead, narrative, { areSaid: false });
       });
       const rises = G['_pendingRises'] as { charId: number; unit: Obj }[];
       expect(rises.map((r) => [r.charId, r.unit['quality'], r.unit['race'], r.unit['_isSkeletal']])).toEqual([

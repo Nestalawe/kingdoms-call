@@ -61,6 +61,8 @@ P1-23's rows from P1-23g on; its first rows, and the ids dropped, are in [part 1
 - P1-23bn: #919 The Admiralty discovery's text says the old Corsair companies get its upkeep discount too, as the turn gives it (R-147); nothing changes in play
 - P1-23bo: #920 A hero always has a maximum of hit points (R-194): the save refuses a hero or a grave with none, or 0, and the bots' and the engine's fallbacks go; nothing changes in play (a personal combat's shapes: KD-563)
 - P1-23at: #989 The Spy order's odds are written as the turn gives them (R-167, in part); the rest is P1-23bp
+- P1-23ay: #1100 A company the Host-Leader leads still pays at least 1 gold (R-172)
+- P1-23bp: #1100 The order form gives a Spy on a hero the turn's figure, with the realm's spying discoveries where he spies (R-167's rest)
 
 ## P1-22
 

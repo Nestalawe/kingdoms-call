@@ -1,0 +1,22 @@
+# R-446: Where a copy of a rule differs from the turn, the turn is the rule
+
+- **Decided:** 2026-11-22 or before, a maintainer
+- **Status:** Confirmed
+- **Source:** Answers 96 and 97 of the maintainers, recorded only as the defects of 22 November 2026 cite them (#730):
+  answer 96, "the engine is the rule"; answer 97, "the engine follows the book". The
+  questions' own text and the maintainer's own words are not in this repository.
+- **Enforced by:** no test yet
+
+When a copy of a rule (the order form, the army card, the titles card, the report's forecasts, any view a realm reads)
+gives another figure than the turn, the turn is right and the copy is the defect: the copy is made to read what the turn
+reads (answer 96). The rulebooks follow the turn too ([R-134](R-134-the-gold-ledger-and-the-practice-note-follow-the-turn.md)
+for the ledger, [R-167](R-167-the-spy-orders-odds-are-written-as-the-turn-gives-them.md) for the Spy's odds).
+
+The exception is answer 97's: where the turn broke a rule the books give a player in plain words, the turn was changed
+to follow the book. The cases it covered are built: a hero keeps the alignment part of his wage
+([R-427](R-427-a-hero-keeps-the-alignment-part-of-his-wage-however-he-joined.md)), and the Reckoning's bloc is
+fixed when the claim is made ([R-444](R-444-the-reckonings-bloc-is-fixed-when-the-claim-is-made.md)). Any new difference
+between the turn and the books goes to the maintainers as a question; this ruling decides only the copies.
+
+Example: the report forecasts 0g from the Cutpurse for Lady Wren's heir, and Early Winter pays him 2g. The forecast is
+wrong, and is made to read the holders the turn pays.

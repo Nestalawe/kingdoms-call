@@ -230,7 +230,7 @@ export function backfillHomeRosters(gs: TheStateAsTheBackfillReadsIt | null | un
   });
 }
 // ── WORLD-GEN TUNING ── Share of LAND provinces that are Primal (wild Creature / Monster country).
-// The remainder is split exactly equally between the four humanoid races.
+// The remainder is shared as evenly as the map allows between the four humanoid races (R-018).
 export const PRIMAL_LAND_CHANCE = THE_PROVINCE_POOLS_AND_THEIR_CHANCES.theShareOfLandThatIsWild;
 // Share of coastal HUMANOID provinces that also offer their race's naval unit, on top of their 2-3
 // land types and their garrison. Primal and raceless coasts never offer one.

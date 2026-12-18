@@ -813,6 +813,44 @@ describe('order-targets.ts: a Spy on a hero, its odds as the turn gives them (R-
     expect(spy2).toContain('Success: 45%');
     expect(spy2).not.toContain('certain');
   });
+  // The realm's spying discoveries, counted on the ground and coast of the province where he will spy, as the turn
+  // counts them (R-167): Silent Scouts (re05) adds 50% to a spy's chance and 50% to spying on a hero, in forest or
+  // jungle only; Shadow Couriers (sd62) adds 50% to spying on a hero anywhere; Silver Tongues (an07), on the coast.
+  const aSpyOnTheRivalIn = (theGround: string, theGroundBeside: string, discoveries: readonly { id: string }[]) => {
+    const spy = hero({ skills: { spy: 1 }, orderChance: { spy: { level: 1, chance: 40 } } });
+    g['currentReport'] = {
+      characters: [spy],
+      visibleChars: [spy, rival],
+      kingdom: {},
+      discoveries,
+      worldMeta: {
+        cols: 2,
+        rows: 1,
+        provinces: [
+          { id: 7, row: 0, col: 0, name: 'Ashmere', terrain: theGround, neighbors: [8] },
+          { id: 8, row: 0, col: 1, name: 'Brackfen', terrain: theGroundBeside, neighbors: [7] },
+        ],
+      },
+    };
+    stage('');
+    return words(T.buildTargetField(spy, 0, { action: 'Spy', target: 'char:h9' }));
+  };
+  test("a Spy 1 hero is given his realm's spying discoveries where they reach, and the plain figure elsewhere", () => {
+    const silentScouts = [{ id: 're05' }];
+    // in forest: 25% + 10% + 50% + 50%, held at 95%
+    const inTheForest = aSpyOnTheRivalIn('forest', 'plain', silentScouts);
+    expect(inTheForest).toContain('~95% to learn their skills, items and army');
+    expect(inTheForest).toContain("Success: 95% (25% +10% per Spy level, and your realm's spying discoveries here)");
+    // on the plain the discovery doesn't reach: 25% + 10%
+    const onThePlain = aSpyOnTheRivalIn('plain', 'forest', silentScouts);
+    expect(onThePlain).toContain('~35% to learn their skills, items and army');
+    expect(onThePlain).toContain('Success: 35% (25% +10% per Spy level)');
+    // Shadow Couriers counts anywhere: R-167's example, 85%
+    expect(aSpyOnTheRivalIn('plain', 'plain', [{ id: 'sd62' }])).toContain('Success: 85%');
+    // Silver Tongues counts on the coast (a sea beside him) and nowhere else
+    expect(aSpyOnTheRivalIn('plain', 'sea', [{ id: 'an07' }])).toContain('Success: 95%');
+    expect(aSpyOnTheRivalIn('plain', 'mountain', [{ id: 'an07' }])).toContain('Success: 35%');
+  });
 });
 
 describe("order-targets.ts: a draft's order read before the form exists (P1-16h1)", () => {

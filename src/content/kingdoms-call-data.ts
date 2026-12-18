@@ -12078,7 +12078,7 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     key: 'marshal',
     name: 'The Grand Marshal',
     prize: 10,
-    req: "Hold the highest Tactical skill, plus land-battle merit \u2014 winning (+1 per enemy unit destroyed) more than losing (\u22121 per own unit lost). Battles against a neutral province's chieftain and his guard count the same as a war with a rival realm.",
+    req: "Hold the highest Tactical skill, plus land-battle merit \u2014 the winning commander gains +1 for every unit the loser lost, and the losing commander is docked \u22121 for each of them; the winner's own losses cost him nothing. Battles against a neutral province's chieftain and his guard count the same as a war with a rival realm.",
     perk: "Each turn you are told the province holding each rival's strongest land army.",
     // 2026-09-16: the Grand Marshal carries Tactical as its standing, as the Sea Lord carries Naval, so the title is held
     // from turn one: with battle merit alone, every hero sat at 0 until the realms fought on land (the merit moves down
@@ -12120,8 +12120,8 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     key: 'lore',
     name: 'The Loremaster',
     prize: 10,
-    req: 'Hold the highest Sage skill, plus one point per Sage discovery made.',
-    perk: 'Each turn you are shown every discovery each rival realm holds \u2014 and copy one you lack, for free.',
+    req: 'Hold the highest Sage skill, plus one point per discovery he makes himself, one he steals from a rival included.',
+    perk: 'Each turn you are shown every discovery each rival realm holds \u2014 and your scholars copy one you lack, for free, drawn at random from those a rival you have met made that turn.',
     // The Loremaster was Explorer, Spy and Sage, with every map feature found at double weight: it swallowed espionage
     // and exploration. Explorer is the Cartographer's now and Spy the Spymaster's; the Loremaster is the scholar's own
     // skill and his discoveries, one merit each.
@@ -12136,7 +12136,7 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     key: 'arch',
     name: 'The Archmage',
     prize: 10,
-    req: 'Hold the most total magic-school levels (all five schools) plus legendary spell-casting items.',
+    req: 'Hold the most total magic-school levels (all five schools), plus one point for every item in use that raises a magic school, of any tier.',
     perk: 'Each turn you are told the strongest mage of each magic school outside your own realm.',
     howTheHolderIsFound: {
       theHolder: 'a hero',
@@ -16269,17 +16269,20 @@ export const KC_HEX_DIRS = ['NW', 'NE', 'W', 'E', 'SW', 'SE'];
 export const KC_GRAND_DESIGNS = {
   Divine: {
     name: 'Grand Cathedral',
-    desc: 'Bless costs you no casting slot, and its ward lies permanently over your capital.',
+    desc: 'Bless costs you no casting slot, and its ward lies over the province where the Cathedral stands, for as long as you hold it.',
   },
   Good: { name: 'Free City Charter', desc: 'Every province you hold that keeps a garrison yields +2 tax.' },
-  Neutral: { name: 'Grand Library', desc: 'Your scholars make one guaranteed Sage discovery every turn.' },
+  Neutral: {
+    name: 'Grand Library',
+    desc: 'Your scholars make one guaranteed Sage discovery every turn, drawn at random from those you lack, while any is left.',
+  },
   Pagan: {
     name: 'Standing Stones',
     desc: 'Your armies fight at +25% strength when defending forest, jungle or mountain provinces.',
   },
   Evil: {
     name: 'Iron Throne of Skulls',
-    desc: 'Enemy units slain in battles you win may rise as your skeletons (never a summoned or rite-bound one).',
+    desc: 'Enemy units slain in battles you win may rise as your skeletons (never a summoned or rite-bound one, and none from a battle on holy ground).',
   },
   Undead: {
     name: 'Deathless Legion',
@@ -16287,7 +16290,7 @@ export const KC_GRAND_DESIGNS = {
   },
   Druidic: {
     name: 'World-Tree Grove',
-    desc: 'Your monsters and creatures cost half their wages and muster as Veterans.',
+    desc: 'The monsters and creatures in your heroes\u2019 hosts cost half their wages (a garrison pays in full), and every one you recruit musters as a Veteran.',
   },
 };
 // The Reckoning's numbers (B-06q), in whole percentage points where they are shares of the world's tax base: the bar a

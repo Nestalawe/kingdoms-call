@@ -37,6 +37,7 @@ import {
   theStatShownAsALineTellsIt,
 } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { provIsCoastal } from '../battle/terrain-and-unit-strength.ts';
+import { theChanceASpyReadsAHeroBesideHim } from '../rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts';
 import {
   SKILLGAIN_COMMON,
   SKILLGAIN_STD,
@@ -357,16 +358,12 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
       _tgSpy = effStat(turnContext, _tgt, 'spy');
     const _masterSpy = perkTier(c, 'spy') > 0;
     const _auto = hasCrystalOrb || _masterSpy;
-    const _chance = Math.max(
-      5,
-      Math.min(
-        95,
-        dispFloor(
-          (0.25 + 0.1 * _mySpy + spyBonus + whatARealmsDiscoveriesAddToSpyingOnAHero(hisRealm(), _whereHeSpies(null))) *
-            100,
-        ),
-      ),
-    ); // + spyChar discoveries (optionally scoped to where it happens)
+    // + spyChar discoveries (optionally scoped to where it happens); on plain values, which the order form shares (R-167)
+    const _chance = theChanceASpyReadsAHeroBesideHim(
+      _mySpy,
+      spyBonus,
+      whatARealmsDiscoveriesAddToSpyingOnAHero(hisRealm(), _whereHeSpies(null)),
+    );
     const _roll = d100();
     const _ok = _auto || _roll <= _chance;
     emit(turnContext, {

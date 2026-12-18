@@ -25,10 +25,14 @@ const book = (name: string) => stripTags(readPage(name)).replace(/\s+/g, ' ');
 const FULL = book('kingdoms-call-rules.html');
 const INTRO = book('kingdoms-call-rules-intro.html');
 
-const THE_SPY_ORDER = fs.readFileSync(
-  path.join(ROOT, 'src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts'),
-  'utf8',
-);
+// the Spy order, and the chance of a Spy on a hero, which it asks on plain values since R-167's rest (the order form
+// asks it too)
+const THE_SPY_ORDER = [
+  'src/engine/orders/espionage-orders-spy-steal-sabotage-grand-heist-assassinate-and-vanish.ts',
+  'src/engine/rules-on-plain-values/a-spy-on-a-hero-his-chance-and-the-shares-his-realms-discoveries-add-where-he-spies.ts',
+]
+  .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'))
+  .join('\n');
 /** A share of one written in the engine ("0.25") as the percent a book gives ("25"). */
 const percent = (share: string | undefined) => String(Math.round(Number(share) * 100));
 /** The turn's base and rise a Spy level, in percent, from the line of resolveSpyOrder that rolls it. */
@@ -40,7 +44,9 @@ function theTurnsFigures(line: RegExp): [string, string] {
 const [onAProvinceBase, onAProvinceRise] = theTurnsFigures(
   /\((0\.\d+) \+ effStat\(turnContext, c, 'spy'\) \* (0\.\d+) \+ spyBonus - cipherPenalty\) \* 100/,
 );
-const [onAHeroBase, onAHeroRise] = theTurnsFigures(/\((0\.\d+) \+ (0\.\d+) \* _mySpy \+ spyBonus \+/);
+const [onAHeroBase, onAHeroRise] = theTurnsFigures(
+  /\((0\.\d+) \+ (0\.\d+) \* theSpyLevel \+ whatHisRealmsDiscoveriesAddToASpysChance \+/,
+);
 
 test("the turn's figures as this test reads them", () => {
   expect([onAProvinceBase, onAProvinceRise, onAHeroBase, onAHeroRise]).toEqual(['20', '20', '25', '10']);

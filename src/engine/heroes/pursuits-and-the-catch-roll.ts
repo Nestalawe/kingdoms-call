@@ -123,6 +123,40 @@ export function endPursuit(c: Pick<Character, '_pursuit'>): void {
 }
 
 export function advancePursuit(turnContext: TurnContext, c: Character, ph: number): void {
+  const { G } = turnContext;
+  const p = c._pursuit;
+  const quarry = p?.active
+    ? (asItsGuardReadsIt(G.characters) ?? []).find((x: Character | null | undefined) => x?.id === p.targetId)
+    : undefined;
+  // a quarry the Hounds of God run down after his Vanish has lost it in full for this chase's step and the fight that
+  // follows: he can be slain as any other quarry (R-434). His Vanish holds again once the step is done, for the rest of
+  // the turn (only that fight overrules it).
+  const theTurnHeVanished = quarry?._vanishTurn;
+  if (
+    quarry &&
+    theTurnHeVanished === G.turn &&
+    quarry.player !== c.player &&
+    theHoundsOfGodRunHimDown(turnContext, c, quarry)
+  ) {
+    delete quarry._vanishTurn;
+    try {
+      theChaseGoesOnAStep(turnContext, c, ph, true);
+    } finally {
+      quarry._vanishTurn = theTurnHeVanished;
+    }
+    return;
+  }
+  theChaseGoesOnAStep(turnContext, c, ph, false);
+}
+
+/** A step of the chase (advancePursuit): `theHoundsTookHisVanish` when the Hounds of God run down a quarry who
+ *  Vanished this turn, whose Vanish advancePursuit has lifted for the step (R-434). */
+function theChaseGoesOnAStep(
+  turnContext: TurnContext,
+  c: Character,
+  ph: number,
+  theHoundsTookHisVanish: boolean,
+): void {
   const { G, fieldBattlePhase, seaMovePoints, movePoints } = turnContext;
   const p = c._pursuit;
   if (!p?.active) return;
@@ -423,7 +457,7 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
         kind: 'the Hounds of God run a quarry down',
         heroName: c.name,
         quarryName: quarry.name,
-        hadHeVanished: quarry._vanishTurn === G.turn,
+        hadHeVanished: theHoundsTookHisVanish,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

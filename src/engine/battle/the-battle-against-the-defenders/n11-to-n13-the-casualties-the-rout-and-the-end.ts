@@ -422,7 +422,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     const _defFallen = defenders.filter((a) => a._died);
     if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen, null, theSetUp.theLastRites);
     bloodHarvest(turnContext, c, _defFallen.length, narrative, c.armies); // c.armies: his host still standing
-    ironThroneRaise(turnContext, c, _defFallen, narrative); // GRAND DESIGN — Evil
+    ironThroneRaise(turnContext, c, _defFallen, narrative, theSetUp.theLastRites); // GRAND DESIGN — Evil (none on holy ground: R-435)
     // (a double their commander's Control Undead turned is an illusion, and fades with the battle)
     const _defLeft = defenders.filter((a) => !a._died && !a._disbanded && !a._phantom);
     // (No "all other defenders hold their ground" line here: the CALLER runs erodeGuardSurvivors

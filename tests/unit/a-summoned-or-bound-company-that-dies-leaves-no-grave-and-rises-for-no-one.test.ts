@@ -102,6 +102,7 @@ describe('a battle leaves no grave for a summoned or bound company', () => {
         { player: 0, id: 4 },
         [anElemental(), aGrove(), aWildHuntsBeast(), aLevy(), recruitedEnts()],
         narrative,
+        { areSaid: false },
       );
     });
     const rises = G['_pendingRises'] as { unit: { unitName: string } }[];

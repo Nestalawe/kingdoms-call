@@ -3,7 +3,7 @@
 // 5% at level 4, none past 5; plus the realm's discoveries; ×1.2 for each practice failed this turn; ×1.5 for a Human of
 // a Human realm); a Druid 6 recruiter's half price for a beast (rounded down); and Early Winter's wage cuts that read no
 // registry (no wage for a summons or a Wild Hunt beast; a beast's half wage, at least 1g, under a Druid 6 leader or a
-// Druidic Wonder; the Host-Leader's 1g a company he leads, the wages never below 0).
+// Druidic Wonder; the Host-Leader's 1g a company he leads, none of them below 1g (R-172), the wages never below 0).
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-
 // price-and-wage-a-druid-or-a-host-leader-cuts.ts on made-up levels, prices and companies. A lower level can't run a
@@ -18,12 +18,12 @@ import {
   aSkillAtThisLevelIsPractisedNoFurther,
   theBaseChanceAPracticeAloneRaisesASkill,
   theChanceAHeroPractisingAloneRaisesHisSkill,
-  theCompaniesTheHostLeaderSavesOn,
   theHostLeadersCut,
   thePerseveranceOfAHeroWhoFailedPracticesThisTurn,
   thePriceADruidPaysForABeast,
   theShareAQuickLearnerPractisesAt,
   theWageABeastPaysUnderADruid,
+  theWagesOfTheCompaniesTheHostLeaderSavesOn,
 } from '../../src/engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 
 describe('the chance a practice alone raises a skill', () => {
@@ -100,22 +100,29 @@ describe("the wages' cuts that read no registry", () => {
     expect(aCompanyDrawsNoWage({ _wildHuntUntilTurn: 12 })).toBe(true);
     expect(aCompanyDrawsNoWage({ _wildHuntUntilTurn: null })).toBe(false);
   });
-  test('the Host-Leader saves on the companies he leads that draw a wage', () => {
-    expect(theCompaniesTheHostLeaderSavesOn([])).toBe(0);
+  test('the Host-Leader saves on the companies he leads that draw a wage, each at the wage it pays', () => {
+    const theWageOf = (a: { readonly wage: number }) => a.wage;
+    expect(theWagesOfTheCompaniesTheHostLeaderSavesOn([], theWageOf)).toEqual([]);
     expect(
-      theCompaniesTheHostLeaderSavesOn([
-        {},
-        { _temporary: true },
-        { _wildHuntUntilTurn: 9 },
-        { _wildHuntUntilTurn: null },
-        { _temporary: false },
-      ]),
-    ).toBe(3);
+      theWagesOfTheCompaniesTheHostLeaderSavesOn(
+        [
+          { wage: 3 },
+          { wage: 4, _temporary: true },
+          { wage: 5, _wildHuntUntilTurn: 9 },
+          { wage: 1, _wildHuntUntilTurn: null },
+          { wage: 2, _temporary: false },
+        ],
+        theWageOf,
+      ),
+    ).toEqual([3, 1, 2]);
   });
-  test("the Host-Leader's cut: 1g a company, no more than the wages, the wages never below 0", () => {
-    expect(theHostLeadersCut(10, 3)).toEqual({ theGoldSaved: 3, theWagesLeft: 7 });
-    expect(theHostLeadersCut(4, 4)).toEqual({ theGoldSaved: 4, theWagesLeft: 0 });
-    expect(theHostLeadersCut(2, 5)).toEqual({ theGoldSaved: 2, theWagesLeft: 0 });
-    expect(theHostLeadersCut(0, 0)).toEqual({ theGoldSaved: 0, theWagesLeft: 0 });
+  test("the Host-Leader's cut: 1g a company, none of them below 1g (R-172), no more than the wages", () => {
+    expect(theHostLeadersCut(10, [3, 3, 4])).toEqual({ theGoldSaved: 3, theWagesLeft: 7 });
+    expect(theHostLeadersCut(8, [2, 2, 2, 2])).toEqual({ theGoldSaved: 4, theWagesLeft: 4 });
+    expect(theHostLeadersCut(0, [])).toEqual({ theGoldSaved: 0, theWagesLeft: 0 });
+    // R-172: a company of 1g (a skeleton) still pays 1g: he saves nothing on it
+    expect(theHostLeadersCut(1, [1])).toEqual({ theGoldSaved: 0, theWagesLeft: 1 });
+    expect(theHostLeadersCut(4, [1, 3])).toEqual({ theGoldSaved: 1, theWagesLeft: 3 });
+    expect(theHostLeadersCut(3, [1, 1, 1])).toEqual({ theGoldSaved: 0, theWagesLeft: 3 });
   });
 });

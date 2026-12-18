@@ -16,6 +16,7 @@ import { narrate } from '../turn/events-and-their-audiences.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { Army } from '../../schemas/saved-game-state.ts';
+import type { TheLastRitesOfABattle } from '../graves.ts';
 
 // Its types (plan P1-10b9): each parameter typed as wide as the body's guards (plan P1-10b's Decision 3), so each guard
 // stays. A unit's type is any string, as the schema holds it (armyUnitName takes any, since plan P1-10b's later rows).
@@ -92,16 +93,20 @@ export function bloodHarvest(
 // GRAND DESIGN — Evil (Iron Throne of Skulls): enemy units that fall in a battle you WIN have a
 // 20% chance to rise as your skeletons. Copies are pushed into the winner's WORKING array before
 // its survivor-filter, so they carry through to the surviving force. Already-skeletal dead are
-// left be, and so are a summoned elemental, a Grove's Ents and a Wild Hunt's beast (R-254).
+// left be, and so are a summoned elemental, a Grove's Ents and a Wild Hunt's beast (R-254). None rises from a battle
+// whose Last Rites are said (`theLastRites`, the battle's own: its field was holy ground as it began, R-303), and no
+// die is drawn (R-435).
 export function ironThroneRaise(
   turnContext: Pick<TurnContext, 'G'>,
   winnerChar: AVictor | null | undefined,
   // not readonly: Array.isArray narrows a readonly list to any[]
   deadUnits: (AFallenUnit | null | undefined)[] | null | undefined,
   narrative: NarrativeLine[] | null | undefined,
+  theLastRites: Pick<TheLastRitesOfABattle, 'areSaid'>,
 ) {
   const { G } = turnContext;
   if (winnerChar?.player == null || winnerChar.id == null || !Array.isArray(deadUnits)) return;
+  if (theLastRites.areSaid) return;
   const _pl = G.players[winnerChar.player];
   if (!theWonderServesTheRealm(turnContext, winnerChar.player, 'iron-throne-of-skulls')) return;
   // Combat runs on shallow COPIES whose sync-back keeps only armies already on the real

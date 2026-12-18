@@ -244,8 +244,10 @@ keep its resolver as a plain refusal, so an order a save still holds is answered
 Each kind of order a hero is given is one row of `THE_HERO_ORDERS`
 (`src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts`, B-06al): its key (the
 kind), every name the turn reads it by (in lower case, as the form or a bot writes it) and its tier in a phase (0 it
-stays put, 1 a Move or an Encounter, 2 a Defend; a Forced March 0). One more row, Pursue, is an old name that reads as
-an Encounter. `OrderKind` is the rows' keys, and the turn's names for the orders (`PHASE_ACTION_MAP`) and a blank or
+stays put, 1 a Move or an Encounter, 2 a Defend; a Forced March 0). An order of its own (neither a creed's, a
+mastery's nor a removed one) also has its `name`, as the order form writes it; the GM's Statistics tab labels it by
+that name (R-447, `tests/static/the-gms-statistics-tab-names-each-order-by-its-rows-name.test.ts`). One more row,
+Pursue, is an old name that reads as an Encounter. `OrderKind` is the rows' keys, and the turn's names for the orders (`PHASE_ACTION_MAP`) and a blank or
 unknown order's Defend (`normaliseAction`) are built from them
 (`src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts`). The creed orders' rows are
 built from their alignment rows; the mastery orders' rows join theirs (below) by key. A new row with no resolver in

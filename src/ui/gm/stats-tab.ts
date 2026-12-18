@@ -7,6 +7,7 @@ import { _kcOverlord, show } from './sign-in.ts';
 import { fortuneWinChance } from '../../engine/rules-on-plain-values/the-fortune-of-a-battle-its-curve-and-the-win-chance-it-gives.ts';
 import { KC_TEL_V } from './startup.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import {
   isAList,
@@ -56,27 +57,28 @@ export interface TheStatisticsTheTabHolds {
 }
 export const _stats: TheStatisticsTheTabHolds = { rows: null, results: null, games: null, loadedAt: 0 };
 export const STATS_ACTION_LABEL = {
-  move: 'Move',
-  defend: 'Defend',
-  explore: 'Explore',
-  search: 'Search lair',
-  hunt_rumours: 'Hunt rumours',
-  recruit: 'Recruit',
-  hire: 'Hire hero',
-  release: 'Release hero',
-  leave_army: 'Leave army',
-  pickup_army: 'Pick up army',
-  disband_army: 'Disband',
-  practice: 'Practice',
-  rest: 'Rest',
-  research: 'Research',
-  spy: 'Spy',
-  steal: 'Steal',
-  cast_spell: 'Cast spell',
-  use_item: 'Use item',
-  equip_items: 'Equip',
-  give_item: 'Give item',
-  encounter: 'Encounter',
+  // each order of its own by its row's name, as the order form writes it (R-447)
+  move: THE_HERO_ORDERS.move.name,
+  defend: THE_HERO_ORDERS.defend.name,
+  explore: THE_HERO_ORDERS.explore.name,
+  search: THE_HERO_ORDERS.search.name,
+  hunt_rumours: THE_HERO_ORDERS.hunt_rumours.name,
+  recruit: THE_HERO_ORDERS.recruit.name,
+  hire: THE_HERO_ORDERS.hire.name,
+  release: THE_HERO_ORDERS.release.name,
+  leave_army: THE_HERO_ORDERS.leave_army.name,
+  pickup_army: THE_HERO_ORDERS.pickup_army.name,
+  disband_army: THE_HERO_ORDERS.disband_army.name,
+  practice: THE_HERO_ORDERS.practice.name,
+  rest: THE_HERO_ORDERS.rest.name,
+  research: THE_HERO_ORDERS.research.name,
+  spy: THE_HERO_ORDERS.spy.name,
+  steal: THE_HERO_ORDERS.steal.name,
+  cast_spell: THE_HERO_ORDERS.cast_spell.name,
+  use_item: THE_HERO_ORDERS.use_item.name,
+  equip_items: THE_HERO_ORDERS.equip_items.name,
+  give_item: THE_HERO_ORDERS.give_item.name,
+  encounter: THE_HERO_ORDERS.encounter.name,
   // the fourteen creed orders by their rows' names (R-189); the four removed orders have no row, so keep their words
   consecrate: THE_ALIGNMENT_ORDERS.consecrate.name,
   call_to_arms: 'Call to Arms',

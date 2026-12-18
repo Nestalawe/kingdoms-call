@@ -136,3 +136,9 @@ B-17's rows from B-17au on; its first rows are in
 - B-32e: #1092 [B-32e] The bots' guide: how a computer realm plans its turn, its weights, and how a change to them is judged
 - B-51: #1094 Batch 2026-12-18: the races' own abilities set aside until the new racial abilities
 - B-49: #1095 A maintainer's answers of 18 December: rulings R-432 to R-437, R-178 confirmed, and the backlog's order
+- B-40: #1100 Answers 96 and 97 become R-446 (where a copy of a rule differs from the turn, the turn is the rule), answer 134 becomes R-447
+- B-53: #1100 Holy wrath's Melee +2 counts for a hero trained past 5 too, up to 9 (R-433)
+- B-54: #1100 A quarry the Hounds of God run down after his Vanish can die in the fight that follows (R-434)
+- B-55: #1100 The Iron Throne raises none of a battle's fallen on holy ground (R-435)
+- B-22: #1100 The GM's Statistics tab names each order as the order form does, from its row (R-447)
+- B-27: #1100 The books, four title cards and the Wonders say what the turn does, and a Pagan home's ritual site "where the map allows" (R-227)
