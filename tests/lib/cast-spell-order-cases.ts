@@ -1764,6 +1764,34 @@ export const BLESS_PROVINCE_CASES: CastSpellOrderCase[] = [
     },
   },
   {
+    // R-218 (KD-547): an empty mark read as province 0, the map's first, two or more provinces from the middle
+    name: 'Bless Province: with no province named, the province he stands in is blessed, not the first of the map (R-218)',
+    stage: (b) => priest(b, 1, 'Bless Province'),
+    check(o, s) {
+      return {
+        got: {
+          here: province(o, b0(s))['_blessedTurn'],
+          first: must(o.world.world.provinces[0], 'province 0')['_blessedTurn'],
+          far: says(o, `${s.hero.name}: Bless Province can only target a province you are in or adjacent to.`),
+        },
+        want: { here: o.turn, first: undefined, far: false },
+      };
+    },
+  },
+  {
+    name: 'Bless Province: a mark of 0 still names the first province of the map, out of reach from the middle (R-218)',
+    stage: (b) => priest(b, 1, 'Bless Province', 0),
+    check(o, s) {
+      return {
+        got: {
+          here: province(o, b0(s))['_blessedTurn'],
+          far: says(o, `${s.hero.name}: Bless Province can only target a province you are in or adjacent to.`),
+        },
+        want: { here: undefined, far: true },
+      };
+    },
+  },
+  {
     name: 'Bless Province: blessings do not stack; a second this turn has no further effect',
     stage(b) {
       const s = priest(b, 1, 'Bless Province', b.X.id);
