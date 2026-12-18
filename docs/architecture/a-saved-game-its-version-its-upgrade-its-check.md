@@ -28,7 +28,8 @@ the turn reads it.
 - **It writes no line, and draws no dice but an old world's lairs' renaming** (the names, from the turn's dice: no save
   that has played a turn since that flag came lacks it). What it finds for the GM's log it returns
   (`WhatTheSavesUpgradeFound`: how many retired Sage discoveries it took, the heroes of a save from before the
-  earned-HP pool it carried over, the lairs it renamed, the guardians it cut, the tags it took off). `resolveTurn`
+  earned-HP pool it carried over, the heroes whose maximum HP fell with a gift of their realm's race set aside
+  ([R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md)), the lairs it renamed, the guardians it cut, the tags it took off). `resolveTurn`
   keeps that on the turn's context (`whatTheSavesUpgradeFound`), and the stages tell it where they did before (the
   lairs and the guardians before the bots plan, the rest at the turn's end). The save keeps none of it but the tags'
   count, as before.

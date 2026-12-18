@@ -14,6 +14,7 @@
 // the old code wrote them: the test holds the rows to them.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
+import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-gifts-their-keys-races-and-numbers.ts';
 import { armStr } from '../../src/engine/battle/terrain-and-unit-strength.ts';
 import { markOrcAttackWin } from '../../src/engine/units/drill-and-spoils.ts';
 import {
@@ -93,6 +94,25 @@ describe("the runners give what the engine's own tests gave", () => {
           `a ${String(company)} company of a ${String(realm)} realm`,
         ).toBe(false);
     }
+  });
+});
+
+describe('the gifts in play (R-431)', () => {
+  test("Raiders' Muster alone: every other gift's row stays, and acts nowhere", () => {
+    expect(THE_RACE_GIFTS_IN_PLAY).toEqual(['raiders-muster']);
+    expect(Object.keys(RACE_GIFTS).sort()).toEqual(
+      [
+        'bulwark',
+        'drillmasters',
+        'homeward-flight',
+        'iron-constitution',
+        'mithril-armour',
+        'quick-learners',
+        'raiders-muster',
+        'war-spoils',
+        'woodland-mastery',
+      ].sort(),
+    );
   });
 });
 

@@ -61,7 +61,8 @@ discoveries' registry). Once every company's wage is added: **a realm's company 
 the heroes' wages.
 
 - **A company's wage this turn** (Early Winter alone; the forecast leaves it out, as the stamped wages cover it): the
-  Orcish war-spoils, half the wage of an Orcish company of an Orcish realm that won attacking this turn, rounded down.
+  Orcish war-spoils, half the wage of an Orcish company of an Orcish realm that won attacking this turn, rounded down (no company is
+  stamped while the War-spoils are set aside, [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md)).
   The half golds are carried in one carry a realm, handed to each company in turn (the heroes' companies in their
   order, then the garrisons in the provinces' order), and paid once a whole gold builds up (within 1e-9). A company
   whose half falls below 1g pays 1g, and neither banks a half gold nor spends one.
