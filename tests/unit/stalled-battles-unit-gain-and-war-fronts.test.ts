@@ -42,6 +42,8 @@
 //   slain before the battle, a stalled retreat's ground, the guard's count and intel, merit and an Evil conquest, a
 //   naval split's lines and their phase, a war front's realms, its second column and its one province (pass on
 //   P1-10b25's base, as after).
+// - Since KD-018, a province claimed with no defender left is contested no longer, though the battle had pinned the
+//   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
 // - Since P1-21h, a war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';
@@ -329,10 +331,9 @@ describe('a battle left unresolved is fought again (resolveStalledBattles)', () 
       `⚔ The unfinished battle for ${b.X.name} resumes — ${c.name} presses the attack on Ulric.`,
     );
     expect([c._foughtStalledBattlePhase, points(b, c).land]).toEqual([PH, 0]);
-    // the guard's survivors may hold on (the dice): then the province is still contested; otherwise it is his. (Once
-    // his, it can still be flagged contested for the rest of the phase, when the battle had pinned the guard: found in
-    // P1-08i3, parked.)
-    expect(b.X.owner === 0 || flagged(b.X)).toBe(true);
+    // the guard's survivors may hold on (the dice): then the province is still contested; otherwise it is his, and
+    // contested no longer (KD-018)
+    expect(b.X.owner === 0).toBe(!flagged(b.X));
     expect(b.X.owner === 0).toBe(
       allText(b).includes(`${c.name} finally overcomes the defenders and claims ${b.X.name}!`),
     );
@@ -1170,6 +1171,22 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       notHoly: { graves: 2, rites: 0 },
     });
   });
+  // KD-018: as the stalled battle's (below), for a host gained in the province.
+  test('a leaderless garrison beaten whose pinned survivors then all flee: the province is his, and contested no longer (KD-018)', () => {
+    const b = fresh();
+    b.X._leaderlessDefenders = true;
+    b.X.neutralDefenders = units('Shieldwall Levies', 'Green', ['Levy L1', 'Levy L2']);
+    b.X.npcArmies = 2;
+    b.X['_battleBegunBy'] = 0;
+    const c = hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite' });
+    let fought = 0;
+    aBattle(true, () => {
+      fought++;
+      b.X._battleUnresolved = true;
+    });
+    withDice(engine, [0], () => resolveUnitGainInProvince(b.tc, c, b.X, PH));
+    expect([fought, b.X.owner, flagged(b.X), b.X['_battleBegunBy']]).toEqual([1, 0, false, undefined]);
+  });
   test('a leaderless garrison gone though the raiser was thrown back is leaderless no longer', () => {
     const b = fresh();
     b.X._leaderlessDefenders = true;
@@ -1246,6 +1263,34 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       resolveStalledBattles(b.tc, PH);
       expect([b.X.owner, realm['merits'], c['merits']]).toEqual([0, 3, fell ? 0 : 3]);
     }
+  });
+  // KD-018: the battle pins the guard's survivors ("nowhere to retreat") and flags the province; then the last of them
+  // flee, and the province is his. It is contested no longer, and nobody's battle is begun there.
+  test('a guard beaten whose pinned survivors then all flee: the province is his, and contested no longer (KD-018)', () => {
+    const { b } = aGuardPressedAgain();
+    b.X['_battleBegunBy'] = 0;
+    let fought = 0;
+    aBattle(true, () => {
+      fought++;
+      b.X._battleUnresolved = true;
+    });
+    // every survivor flees (a die under 35%)
+    withDice(engine, [0], () => {
+      resolveStalledBattles(b.tc, PH);
+    });
+    expect([fought, b.X.owner, flagged(b.X), b.X['_battleBegunBy']]).toEqual([1, 0, false, undefined]);
+  });
+  test('…but a host of a realm at war with him still standing there keeps the province contested (KD-018)', () => {
+    const { b } = aGuardPressedAgain();
+    b.X['_battleBegunBy'] = 0;
+    hero(b, { player: 1, at: b.X, troops: 1 });
+    aBattle(true, () => {
+      b.X._battleUnresolved = true;
+    });
+    withDice(engine, [0], () => {
+      resolveStalledBattles(b.tc, PH);
+    });
+    expect([b.X.owner, flagged(b.X)]).toEqual([0, true]);
   });
   test("thrown back, the lines a naval split writes are told to his realm in the battle's phase", () => {
     const { b, c } = aGuardPressedAgain();

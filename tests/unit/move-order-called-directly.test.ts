@@ -28,6 +28,7 @@
 // province loses his watch, and his realm is told.
 // Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
 // and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
+// Since KD-018, a province the march claims with no defender left is contested no longer, though it was flagged.
 // Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
 import { describe, expect, test, vi } from 'vitest';
 import {
@@ -719,6 +720,45 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
       told: true,
     });
   });
+  // KD-018: the battle pins the beaten defenders' survivors ("nowhere to retreat") and flags the province; then the last
+  // of them flee and the march claims it. It is contested no longer, and nobody's battle is begun there.
+  test.each(['a neutral guard', 'a leaderless neutral garrison', "an enemy realm's garrison"])(
+    '%s beaten, the province flagged as contested, with none left to hold it: the province is his, and contested no longer (KD-018)',
+    (holder) => {
+      const b = board(engine, world, 0);
+      const to = ring1(b, 0);
+      if (holder === 'a neutral guard')
+        hero(b, { player: null, at: to, troops: 2, quality: 'Green' })._isNeutralGuard = true;
+      else if (holder === 'a leaderless neutral garrison') {
+        to.neutralDefenders = units(2, 'Men-at-Arms', 'Green');
+        to.npcArmies = 2;
+        to._leaderlessDefenders = true;
+      } else {
+        // (a column of his realm slipped in past the garrison earlier in the phase, which flagged the province)
+        b.own(to, 1);
+        b.own(beyond(b, to), 1);
+        to.garrisonArmies = units(1, 'Men-at-Arms', 'Green');
+      }
+      const A = column(b, 0, b.X);
+      startTheTurn(b);
+      let fought = 0;
+      aBattle(true, () => {
+        fought++;
+        to._battleUnresolved = true;
+        if (holder === "an enemy realm's garrison") to.neutralDefenders = []; // the garrison dies to a company
+      });
+      // every die 0: every survivor flees (a die under 35%)
+      withDice(engine, [0], () => {
+        move(b, A, to.id);
+      });
+      expect({ fought, owner: to.owner, contested: !!to._battleUnresolved, begunBy: to['_battleBegunBy'] }).toEqual({
+        fought: 1,
+        owner: 0,
+        contested: false,
+        begunBy: undefined,
+      });
+    },
+  );
   test.each([
     ['the friend falls and the column’s hero lives', true],
     ['the column’s hero falls and the friend lives', false],

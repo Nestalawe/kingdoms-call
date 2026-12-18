@@ -22,6 +22,7 @@ import {
   areEnemies,
   doesAHostJoinTheDefenceOfTheProvince,
   setProvinceOwner,
+  theContestForAProvinceEndsAsItIsClaimed,
   theNeutralRealmWhoseHostStandsInTheWay,
 } from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
@@ -240,6 +241,7 @@ export function resolveUnitGainInProvince(
       }
     });
     setProvinceOwner(turnContext, prov, c.player, c, ph);
+    theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, c.player); // KD-018
     prov.neutralDefenders = [];
     prov.npcArmies = 0;
     delete prov._leaderlessDefenders;

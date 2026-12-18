@@ -46,6 +46,7 @@ import {
   doesAHostJoinTheDefenceOfTheProvince,
   relationBetween,
   setProvinceOwner,
+  theContestForAProvinceEndsAsItIsClaimed,
   theNeutralRealmWhoseHostStandsInTheWay,
 } from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
@@ -1176,6 +1177,7 @@ export function resolveMoveOrder(
       // Province is claimed when all defenders are eliminated (no survivors to rally)
       if (defSurvivors.length === 0) {
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
+        theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
         toProv.neutralDefenders = [];
         player.merits += toProv.tax;
         if (asItsGuardReadsIt(c.alive) !== false) c.merits = (c.merits || 0) + toProv.tax; // 2026-09-21: a commander slain in the pre-battle duel earns no personal merit
@@ -1716,6 +1718,7 @@ export function resolveMoveOrder(
             }
           });
           setProvinceOwner(turnContext, toProv, c.player, c, ph);
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
           if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
           emit(turnContext, {
             type: 'combat',
@@ -1901,6 +1904,7 @@ export function resolveMoveOrder(
                 }
               });
               setProvinceOwner(turnContext, toProv, c.player, c, ph);
+              theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
               if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
               emit(turnContext, {
                 type: 'combat',
@@ -1942,6 +1946,7 @@ export function resolveMoveOrder(
               }
             });
             setProvinceOwner(turnContext, toProv, c.player, c, ph);
+            theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
             if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
             emit(turnContext, {
               type: 'combat',
@@ -1994,6 +1999,7 @@ export function resolveMoveOrder(
           }
         });
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
+        theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
         if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
         // 2026-10-08 (Toby item 6): no battle, so no second point — the step in was the cost.
         emit(turnContext, {
@@ -2095,6 +2101,7 @@ export function resolveMoveOrder(
           });
         } else {
           setProvinceOwner(turnContext, toProv, c.player, c, ph);
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
           delete toProv._leaderlessDefenders;
           player.merits += toProv.tax;
           c.merits = (c.merits || 0) + toProv.tax;
@@ -2138,6 +2145,7 @@ export function resolveMoveOrder(
       // Only armies can claim a province — a hero without troops cannot conquer
       if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) {
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
+        theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player); // KD-018
         toProv.neutralDefenders = [];
         toProv.npcArmies = 0;
         delete toProv._leaderlessDefenders; // clear any stale intel now it's ours

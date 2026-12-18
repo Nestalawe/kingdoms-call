@@ -1,6 +1,11 @@
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
-import { areAllied, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import {
+  areAllied,
+  areEnemies,
+  setProvinceOwner,
+  theContestForAProvinceEndsAsItIsClaimed,
+} from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
@@ -262,6 +267,7 @@ export function resolveStalledBattles(
             if (!guard.name.includes('(wandering)')) guard.name = guard.name + ' (wandering)';
           }
           setProvinceOwner(turnContext, prov, attacker.player, attacker, ph);
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, attacker.player); // KD-018
           prov.neutralDefenders = [];
           prov.npcArmies = 0;
           delete prov._leaderlessDefenders;

@@ -430,6 +430,22 @@ export function theOtherRealmsWhoseCompaniesStandInAProvince(
   });
   return realms;
 }
+/** KD-018: a province a realm claims with no defender left is contested no longer. The battle that beat its defenders
+ *  may have flagged it (survivors pinned with nowhere to retreat) before the last of them fled or disbanded; the flag
+ *  and the record of who began the battle go as it is claimed, so nothing there reads it as contested for the rest of
+ *  the phase. A host of a realm at war with the claimant still standing there keeps the contest: that fight is not over. */
+export function theContestForAProvinceEndsAsItIsClaimed(
+  turnContext: Pick<TurnContext, 'G'>,
+  prov: Pick<Province, 'id' | '_battleUnresolved' | '_battleBegunBy'>,
+  claimant: number | null | undefined,
+): void {
+  const anEnemyHostStandsThere = theOtherRealmsWhoseCompaniesStandInAProvince(turnContext, claimant, prov.id).some(
+    (realm) => areEnemies(turnContext, claimant, realm),
+  );
+  if (anEnemyHostStandsThere) return;
+  delete prov._battleUnresolved;
+  delete prov._battleBegunBy;
+}
 /** The realm whose host stands in a hero's way in a province (R-250: aNeutralRealmsHostStandsInTheWay, on the turn's
  *  relations), the first such in the state's order, or null where none does: a realm his own is merely neutral with
  *  holds companies there, and the province is neither his realm's ground nor an ally's. */
