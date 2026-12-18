@@ -978,10 +978,11 @@ export function theProvinceAsTheRealmSeesItNow(
   const seen = theProvinceInTheRealmsView(input, pi, prov.id);
   if (!seen) return { terrain: null, owner: undefined, tax: 0, armyTypes: [] };
   const lastSeen = seen.remembered;
-  // its land as its order forms give it, else as it looks on its map, else as its memory last saw it (B-17cg, R-043:
-  // where the view gives only the land as it looks, that is the land it knows)
+  // its land as it looks to the realm, as its map, report and order forms give it (R-141: an Illusory Terrain another
+  // realm cast shows its false land; its own land as it is, as its map shows it), else as its memory last saw it
+  // (B-17cg, R-043)
   return {
-    terrain: seen.terrain ?? seen.terrainAsItLooks ?? lastSeen?.terrain ?? null,
+    terrain: (seen.seen.owned ? seen.terrain : seen.terrainAsItLooks) ?? seen.terrain ?? lastSeen?.terrain ?? null,
     owner: seen.owner !== undefined ? seen.owner : lastSeen?.owner,
     tax: seen.tax ?? lastSeen?.tax ?? 0,
     armyTypes: asItsGuardReadsIt(seen.armyTypes ?? lastSeen?.armyTypes) ?? [],
@@ -1048,7 +1049,7 @@ export function botBelief(
 // province it remembers beside land it holds or has visited, its land as its order forms give it and its holder as
 // last seen (B-17cd). Never seen: `terrain` null and `owner` undefined, a blank
 // the routes don't cross. Built once a realm a turn, as botIntel is.
-// The land is the true one: Illusory Terrain fools only the map's "now" tiers today (R-141; the bots follow in P1-23i).
+// The land is as it looks to the realm: an Illusory Terrain another realm cast shows its false land (R-141).
 export interface AProvinceOnTheRealmsMap {
   readonly terrain: string | null;
   /** The holder as the map shows it: null for land no one holds, undefined where never seen. */

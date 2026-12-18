@@ -14690,7 +14690,7 @@ export const SPELL_DEFS_P = {
     target: 'province',
     encounter: false,
     phase: true,
-    desc: 'Action: a province you are in or adjacent to shows enemies a false, ever-shifting terrain on their maps. Any enemy who fights there is disoriented — each of their units fights as if caught in the worst terrain for its kind, always at least a 15% strength reduction. An enemy hero who enters dispels it at the end of that turn; otherwise 20% chance to fade each turn.',
+    desc: 'Action: a province you are in or adjacent to shows enemies a false, ever-shifting terrain on their maps, Intelligence reports and order forms. Any enemy who fights there is disoriented — each of their units fights as if caught in the worst terrain for its kind, always at least a 15% strength reduction. An enemy hero who enters dispels it at the end of that turn; otherwise 20% chance to fade each turn.',
     fn: 'illusory_terrain',
   },
   'Phantasmal Armies': {

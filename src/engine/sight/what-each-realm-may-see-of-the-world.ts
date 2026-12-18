@@ -358,10 +358,12 @@ export interface ProvinceAsSeen {
   /** Its name: when the realm sees the province now, it is in its order forms, it spied it, a line it reads happened
    *  here, or it sees a hero here. */
   name?: AsItIs<string>;
-  /** Its land as it is (Illusory Terrain fools only the map): its own, visited, next to either, or a hero of its own
-   *  there (the order forms). */
+  /** Its land as it is: its own, visited, next to either, or a hero of its own there (the order forms). Read only where
+   *  the turn's own reckoning is mirrored (wages, fees, the yield of an Explore); every word and move forecast reads the
+   *  land as it looks (R-141). */
   terrain?: AsItIs<string>;
-  /** Its land as it looks to this realm (an Illusory Terrain cast by another realm shows its false land): on the map. */
+  /** Its land as it looks to this realm (an Illusory Terrain cast by another realm shows its false land, R-141): on the
+   *  map, in the Intelligence report and in the order forms, wherever its land is given. */
   terrainAsItLooks?: AsItIs<string>;
   /** Race, tax and the units it raises: on the map now, or in the order forms. */
   race?: AsItIs<string>;
@@ -1096,7 +1098,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       wanderersItCouldHire,
       ...(named ? { name: q.name } : {}),
       ...(inItsOrderForms ? { terrain: q.terrain } : {}),
-      ...(onTheMapNow
+      ...(onTheMapNow || inItsOrderForms
         ? {
             terrainAsItLooks:
               q._illusoryTerrain && q._illusoryTerrain.caster !== realm ? q._illusoryTerrain.fake : q.terrain,

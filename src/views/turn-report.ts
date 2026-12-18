@@ -2025,9 +2025,10 @@ function linesOfTheProvincesIntelligence(view: PlayerView) {
     .filter((p) => p.seen.visited && !p.seen.owned)
     .forEach((p) => {
       if (p.owner !== null && p.owner !== playerIndex)
-        // The realm that holds it is named once this realm has met it (R-046).
+        // The realm that holds it is named once this realm has met it (R-046); its land as it looks to this realm (an
+        // Illusory Terrain cast by another realm shows its false land, R-141)
         intel.push(
-          `${String(p.name)} (${String(p.terrain)}): controlled by ${(p.theOwnersNameOnceItHasMetThem ?? '') || 'an unknown realm'}.`,
+          `${String(p.name)} (${String(p.terrainAsItLooks)}): controlled by ${(p.theOwnersNameOnceItHasMetThem ?? '') || 'an unknown realm'}.`,
         );
       const guardNPC = whatTheViewHandsWhereItSeesIt(p.neutralGuard, 'neutral guard').leader;
       const guardArmyCount = whatTheViewHandsWhereItSeesIt(p.neutralGuard, 'neutral guard').armyCount;
