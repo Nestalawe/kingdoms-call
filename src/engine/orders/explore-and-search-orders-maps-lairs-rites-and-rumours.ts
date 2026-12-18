@@ -13,7 +13,10 @@ import {
 } from '../world/tables.ts';
 import { guardianCanUseItem, itemLore } from '../items/tiers-and-hoards.ts';
 import { isLegendaryItem } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
-import { theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+import {
+  theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor,
+  theShareOfAProvinceExploredAtWhichAFeatureShows,
+} from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { recordDeadHeroSighting } from '../graves.ts';
 import { noteItemFound, rollMagicItemFor } from '../items/lair-items.ts';
 import { discoverFeat, featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
@@ -21,7 +24,6 @@ import { activeItems, settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { anItemIsTheMithrilSuit, theExplorersItemsRevealALair } from '../rules/the-registry-of-magic-item-effects.ts';
 import { RUMOUR_COST_BY_POWER, applyItemMaxHp, noteLairRumour, pcLearnWeakness } from '../personal-combat/helpers.ts';
 import { d100, rng } from '../dice-and-army-names.ts';
-import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
 import { TM, creditMapped, perkTier, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
@@ -312,7 +314,7 @@ export function resolveHuntingRumoursOrder(
     .filter((x): x is { f: ALairWithAGuardian; i: number } => {
       const { f, i } = x;
       if (!f || f.cleared || f.ritualSite || !f.monster) return false;
-      const thr = _total > 0 ? Math.ceil(100 / _total) * (i + 1) : 100; // the order form's own visibility rule
+      const thr = theShareOfAProvinceExploredAtWhichAFeatureShows(i, _total); // the map's own rule (the view asks it too)
       return featDiscovered(f, c.player) || _explHere >= thr;
     });
   if (!_feats.length) {
@@ -1009,9 +1011,9 @@ export function resolveSearchLairOrder(
         province: prov.id,
       });
   } else if (!encounter.fled) {
-    const theWound = aHitAfterTheHalfCap(encounter.damageToHero || rng(2, 7), c.maxHp); // a hit, held to half (R-248)
-    const dmg = theWound.theHarm;
-    c.hp = Math.max(1, c.hp - dmg);
+    // A retreat deals no parting blow: the fight has written his HP (resolveEncounter), and he leaves on it,
+    // never below 1.
+    c.hp = Math.max(1, c.hp);
     emit(turnContext, {
       type: 'combat',
       fact: {
@@ -1020,7 +1022,7 @@ export function resolveSearchLairOrder(
         siteName: f.name,
         hp: c.hp,
         maxHp: c.maxHp,
-        theHitWasHeldBack: theWound.theCapHeldItBack,
+        theFightWoundedHim: encounter.damageToHero > 0,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

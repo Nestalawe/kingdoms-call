@@ -71,7 +71,11 @@ import {
   theBeastDealtLeastSoFar,
   theBeastTakenOffTheMap,
 } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
-import { type AKindOfTheWild, wouldItTouchItsOwnKind } from './two-wild-provinces-of-a-kind-never-touch.ts';
+import {
+  type AKindOfTheWild,
+  theKindOfAWildLandProvince,
+  wouldItTouchItsOwnKind,
+} from './two-wild-provinces-of-a-kind-never-touch.ts';
 
 // ══ REALM COLOURS — COLOUR-BLIND SAFE ════
 // (B-17ct: the world's making deals them, here; they were in src/engine/bots/intel.ts.)
@@ -348,7 +352,59 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
           }
         } else {
           // Druidic or Evil
-          cand = _pick(_freeNbrs.filter((n) => !_touchesItsOwnKind(n, _besideCreatures ? 'creature' : 'monster')))[0];
+          const kind: AKindOfTheWild = _besideCreatures ? 'creature' : 'monster';
+          cand = _pick(_freeNbrs.filter((n) => !_touchesItsOwnKind(n, kind)))[0];
+          if (!cand) {
+            // The home's neighbour wins (R-104 with R-253, a maintainer's answer of 18 December 2026): every
+            // free cell of the ring would touch a wild province of the kind outside the ring, so the home takes a
+            // free cell all the same, and each such province gives way: it becomes an ordinary province of a people
+            // (R-253's own remedy, applied to the other one). A province never gives way when it is beside an earlier
+            // home (that home's own neighbour, or its ring's one wild province), or when it is another crown's only
+            // wild country of the kind within two provinces of home (S10's rule): a cell that would need one is left,
+            // and where every free cell needs one, the home goes without (R-104's "where the map allows").
+            // The dice: drawn only here, where the pass found no neighbour before.
+            const _homeCellIds = new Set(homeCells.map((c) => c.id)); // a later home made wild by the province pass is no wild province: its own tailoring makes it a home
+            const _besideAnEarlierHome = new Set(
+              playerStarts.flatMap((h) => getNeighborsP(h, cols, rows, provinces).map((n) => n.id)),
+            );
+            const _anotherCrownsOnly = new Set<number>();
+            setupPlayers.forEach((other, oi) => {
+              const othersHome = provinces[homeCells[oi]?.id ?? -1];
+              const othersKind: AKindOfTheWild | null = doesACapitalOfTheAlignmentOpenBesideCreatures(other.alignment)
+                ? 'creature'
+                : doesACapitalOfTheAlignmentOpenBesideMonsters(other.alignment)
+                  ? 'monster'
+                  : null;
+              if (oi === pi || !othersHome || othersKind !== kind) return;
+              const itsWildCountry = new Set<number>();
+              getNeighborsP(othersHome, cols, rows, provinces).forEach((n) => {
+                [n, ...getNeighborsP(n, cols, rows, provinces)].forEach((q) => {
+                  if (!_homeCellIds.has(q.id) && theKindOfAWildLandProvince(q) === kind) itsWildCountry.add(q.id);
+                });
+              });
+              if (itsWildCountry.size === 1) itsWildCountry.forEach((id) => _anotherCrownsOnly.add(id));
+            });
+            const _thoseThatWouldGiveWay = (n: AProvinceAsTheWorldIsMadeIt) =>
+              getNeighborsP(n, cols, rows, provinces).filter(
+                (q) => !_thisRing.has(q.id) && !_homeCellIds.has(q.id) && theKindOfAWildLandProvince(q) === kind,
+              );
+            // of the cells whose every such province may give way, the one with the fewest (the first of them, as listed)
+            cand = _pick(
+              _freeNbrs.filter((n) =>
+                _thoseThatWouldGiveWay(n).every(
+                  (q) => !_besideAnEarlierHome.has(q.id) && !_anotherCrownsOnly.has(q.id),
+                ),
+              ),
+            ).reduce<AProvinceAsTheWorldIsMadeIt | undefined>(
+              (least, n) =>
+                least && _thoseThatWouldGiveWay(least).length <= _thoseThatWouldGiveWay(n).length ? least : n,
+              undefined,
+            );
+            if (cand)
+              _thoseThatWouldGiveWay(cand).forEach((q) => {
+                _reRaceProvince(q, theOneMadeSure(KC_HUMANOID_RACES[Math.floor(kcRng() * KC_HUMANOID_RACES.length)]));
+              });
+          }
         }
         if (cand) {
           const creatureOnly = _besideCreatures,

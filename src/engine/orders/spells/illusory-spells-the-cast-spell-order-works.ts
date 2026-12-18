@@ -3,6 +3,7 @@
 // as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts), a `return;` made `return false;` ("the
 // cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
 // spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+import { THE_TERRAINS_A_LAND_PROVINCE_IS_DEALT_IN_THE_ORDER_THE_DIE_READS_THEM } from '../../../content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
 import { kcRng } from '../../rng.ts';
 import { theHerosInvisibilityHidesHimNow } from '../../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import {
@@ -44,15 +45,19 @@ export function workIllusoryTerrain({ turnContext, G, c, targetProv }: TheNamesA
     });
     return false;
   }
-  // Sea → 50% looks like random land; land → 50% looks like sea (else a different random land).
-  const LANDS = ['plain', 'forest', 'mountain', 'desert'];
+  // Sea → 50% looks like random land; land → 50% looks like sea (else a different random land). The lands are the five
+  // a province is dealt (content's list, the jungle with them), in the order the die reads them; over land, the land
+  // it truly is is left out, and the die picks among the rest.
+  const theLandsItMaySeem = THE_TERRAINS_A_LAND_PROVINCE_IS_DEALT_IN_THE_ORDER_THE_DIE_READS_THEM.filter(
+    (t) => t !== targetProv.terrain,
+  );
   let fake;
   if (targetProv.terrain === 'sea') {
-    fake = kcRng() < 0.5 ? LANDS[Math.floor(kcRng() * LANDS.length)] : 'sea';
+    fake = kcRng() < 0.5 ? theLandsItMaySeem[Math.floor(kcRng() * theLandsItMaySeem.length)] : 'sea';
   } else {
-    fake = kcRng() < 0.5 ? 'sea' : LANDS.filter((t) => t !== targetProv.terrain)[Math.floor(kcRng() * 3)];
+    fake = kcRng() < 0.5 ? 'sea' : theLandsItMaySeem[Math.floor(kcRng() * theLandsItMaySeem.length)];
   }
-  fake = theOneThePickFell(fake); // three or four lands to pick from, so one is picked
+  fake = theOneThePickFell(fake); // four or five lands to pick from, so one is picked
   targetProv._illusoryTerrain = { caster: c.player, fake, appliedTurn: G.turn };
   emit(turnContext, {
     type: 'explore',

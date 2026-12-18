@@ -3,7 +3,7 @@
 // lingering harm (pcRoundStart), a shield that lashes back (pcMeleeStrike). When the cap holds a hit back the fight
 // writes one line, in words with no figures, so a rival never learns the target's most HP; a tighter cap the target
 // carries (a Legendary guardian's 20%) applies first, and then no such line. The orders' hits outside a fight
-// (Challenge, Rampage, Sniper's Mark, Divine Judgment, a lair retreat) are pinned in their orders' own unit files.
+// (Challenge, Rampage, Sniper's Mark, Divine Judgment) are pinned in their orders' own unit files.
 //
 // Level 1 (unit): the rule called on plain numbers, and the engine's personal-combat functions called directly on
 // staged fighters (tests/lib/personal-combat.ts), the dice pinned. Not lower: the line and its words are written inside

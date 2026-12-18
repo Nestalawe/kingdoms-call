@@ -46,6 +46,7 @@ import {
   doesAHostJoinTheDefenceOfTheProvince,
   relationBetween,
   setProvinceOwner,
+  theContestForAProvinceEndsAsItIsClaimed,
   theNeutralRealmWhoseHostStandsInTheWay,
 } from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
@@ -131,6 +132,29 @@ function theOwnerAsItIsNow(prov: Pick<Province, 'owner'>): Province['owner'] {
 /** The name of a hero who joins a side's host: pickBattleCommander hands back the heroes it was handed but the one it
  *  picks (the march hands it the contingents it found, none missing), so there is one; for none, the TypeError the
  *  read of his name threw. */
+/** Whether a friend has already stepped into a province or fought a battle this phase: his own march has
+ *  resolved (the mark it leaves, wiped as each phase begins), he has joined another assault, or he has fought an
+ *  ordinary, a stalled or a chase battle in it. Such a friend joins no assault: that would be a second step or battle. */
+function hasAlreadySteppedOrFoughtThisPhase(
+  turnContext: Pick<TurnContext, 'fieldBattlePhase'>,
+  friend: Pick<Character, 'id' | '_enteredProvThisPhase' | '_foughtStalledBattlePhase'>,
+  ph: number,
+): boolean {
+  return (
+    friend._enteredProvThisPhase != null ||
+    friend._foughtStalledBattlePhase === ph ||
+    turnContext.fieldBattlePhase[friend.id] === ph
+  );
+}
+/** A friend who joins an assault has marched this phase: the marks a march leaves on its hero (the province he
+ *  stepped into, and the ground he came from), set before he is moved. */
+function markAFriendWhoJoinsAsHavingMarched(
+  friend: Pick<Character, 'location' | '_enteredProvThisPhase' | '_attackedFrom'>,
+  into: Pick<Province, 'id'>,
+): void {
+  friend._attackedFrom = friend.location;
+  friend._enteredProvThisPhase = into.id;
+}
 function theNameOfAHeroWhoJoins(h: { readonly name: string } | null | undefined): string {
   if (!h) throw new TypeError("Cannot read properties of undefined (reading 'name')");
   return h.name;
@@ -874,6 +898,7 @@ export function resolveMoveOrder(
       if (!allyOrder || !hisOrderIsAMove(turnContext, ally, allyOrder)) return;
       const allyDest = intendedDestination(turnContext, ally, allyOrder);
       if (allyDest?.id !== toProv.id) return;
+      if (hasAlreadySteppedOrFoughtThisPhase(turnContext, ally, ph)) return; // Before the roll
       // Roll contingent unify chance based on March skill and distance
       const marchLvl = effStat(turnContext, c, 'march');
       // AK [4.1.2]: the unify chance depends on how far apart the two contingents started — 0
@@ -904,6 +929,7 @@ export function resolveMoveOrder(
           province: toProv.id,
         });
         // Move ally into province and mark as having used their move this phase
+        markAFriendWhoJoinsAsHavingMarched(ally, toProv);
         prov.characters = (asItsGuardReadsIt(prov.characters) ?? []).filter((id) => id !== ally.id);
         toProv.characters = asItsGuardReadsIt(toProv.characters) ?? [];
         if (!toProv.characters.includes(ally.id)) toProv.characters.push(ally.id);
@@ -1176,6 +1202,7 @@ export function resolveMoveOrder(
       // Province is claimed when all defenders are eliminated (no survivors to rally)
       if (defSurvivors.length === 0) {
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
+        theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
         toProv.neutralDefenders = [];
         player.merits += toProv.tax;
         if (asItsGuardReadsIt(c.alive) !== false) c.merits = (c.merits || 0) + toProv.tax; // 2026-09-21: a commander slain in the pre-battle duel earns no personal merit
@@ -1284,6 +1311,7 @@ export function resolveMoveOrder(
           const _aDest = intendedDestination(turnContext, ally, allyOrder);
           if (_aDest?.id !== toProv.id) return;
         }
+        if (hasAlreadySteppedOrFoughtThisPhase(turnContext, ally, ph)) return; // Before the roll
         const marchLvl = effStat(turnContext, c, 'march');
         const unifyDist = Math.min(2, Number(provDistance(turnContext, ally.location, prov.id)));
         const unifyPct = Math.min(
@@ -1309,6 +1337,7 @@ export function resolveMoveOrder(
             phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
             province: toProv.id,
           });
+          markAFriendWhoJoinsAsHavingMarched(ally, toProv);
           prov.characters = (asItsGuardReadsIt(prov.characters) ?? []).filter((id) => id !== ally.id);
           if (!toProv.characters.includes(ally.id)) toProv.characters.push(ally.id);
           ally.location = toProv.id;
@@ -1558,8 +1587,15 @@ export function resolveMoveOrder(
           if (ch.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, ch);
         });
       }
-      const _garrisonSurv = _garrisonHere.filter((a) => !a._died && !a._disbanded && !_leftElsewhere.includes(a));
-      _garrisonSurv.forEach((a) => {
+      // A garrison company the attackers' Control Undead turned stands in their host now: the garrison, rebuilt
+      // from the list copied before the battle, takes back only the companies still on the defenders' side.
+      const _garrisonTurned = _garrisonHere.filter((a) =>
+        [c, ...pvpReinforcements].some((ch) => (asItsGuardReadsIt(ch.armies) ?? []).includes(a)),
+      );
+      const _garrisonSurv = _garrisonHere.filter(
+        (a) => !a._died && !a._disbanded && !_leftElsewhere.includes(a) && !_garrisonTurned.includes(a),
+      );
+      [..._garrisonSurv, ..._garrisonTurned].forEach((a) => {
         delete a._fromGarrison;
       });
       // A leaderless host that has now taken casualties: strip the dead and, if it is wiped
@@ -1716,6 +1752,7 @@ export function resolveMoveOrder(
             }
           });
           setProvinceOwner(turnContext, toProv, c.player, c, ph);
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
           if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
           emit(turnContext, {
             type: 'combat',
@@ -1901,6 +1938,7 @@ export function resolveMoveOrder(
                 }
               });
               setProvinceOwner(turnContext, toProv, c.player, c, ph);
+              theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
               if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
               emit(turnContext, {
                 type: 'combat',
@@ -1942,6 +1980,7 @@ export function resolveMoveOrder(
               }
             });
             setProvinceOwner(turnContext, toProv, c.player, c, ph);
+            theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
             if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
             emit(turnContext, {
               type: 'combat',
@@ -1994,6 +2033,7 @@ export function resolveMoveOrder(
           }
         });
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
+        theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
         if (!player.provinces.includes(toProv.id)) player.provinces.push(toProv.id);
         // 2026-10-08 (Toby item 6): no battle, so no second point — the step in was the cost.
         emit(turnContext, {
@@ -2095,6 +2135,7 @@ export function resolveMoveOrder(
           });
         } else {
           setProvinceOwner(turnContext, toProv, c.player, c, ph);
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
           delete toProv._leaderlessDefenders;
           player.merits += toProv.tax;
           c.merits = (c.merits || 0) + toProv.tax;
@@ -2138,6 +2179,7 @@ export function resolveMoveOrder(
       // Only armies can claim a province — a hero without troops cannot conquer
       if ((asItsGuardReadsIt(c.armies) ?? []).length > 0) {
         setProvinceOwner(turnContext, toProv, c.player, c, ph);
+        theContestForAProvinceEndsAsItIsClaimed(turnContext, toProv, c.player);
         toProv.neutralDefenders = [];
         toProv.npcArmies = 0;
         delete toProv._leaderlessDefenders; // clear any stale intel now it's ours

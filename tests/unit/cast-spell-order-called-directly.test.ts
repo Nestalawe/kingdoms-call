@@ -608,10 +608,15 @@ describe("Cast Spell, called directly: the spells' marks before the turn's end",
   test.each([
     ['plain', [0.4], 'sea'],
     ['plain', [0.6, 0], 'forest'],
-    ['plain', [0.6, 0.5], 'mountain'],
+    ['plain', [0.6, 0.5], 'desert'],
+    ['plain', [0.6, 0.99999], 'jungle'],
     ['forest', [0.6, 0], 'plain'],
+    ['jungle', [0.6, 0], 'plain'],
+    ['jungle', [0.6, 0.5], 'mountain'],
+    ['jungle', [0.6, 0.99999], 'desert'],
     ['sea', [0.4, 0.3], 'forest'],
-    ['sea', [0.4, 0.8], 'desert'],
+    ['sea', [0.4, 0.7], 'desert'],
+    ['sea', [0.4, 0.8], 'jungle'],
     ['sea', [0.6], 'sea'],
   ])('Illusory Terrain: %s ground, dice %j, seems %s', (terrain, dice, fake) => {
     const b = fresh();

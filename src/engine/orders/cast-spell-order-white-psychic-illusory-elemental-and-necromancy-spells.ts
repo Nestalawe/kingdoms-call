@@ -60,7 +60,8 @@ import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-c
 // reads, in the order processOrder declares them.
 /** The id of the hero a spell's mark names: the hero a pre-order reference names (a hero hired, raised or
  *  charmed this turn; -1 for one nobody knows), else the id the mark spells out; -1 for a mark that names no hero (an
- *  empty one), so a spell that reads no mark as the caster himself lands on him, never on the game's first hero (id 0). */
+ *  empty one), so a spell that reads no mark as the caster himself lands on him, never on the game's first hero (id 0).
+ *  A spell aimed at a province reads its province's id the same way: none named is the caster's own (R-218). */
 function theIdOfTheHeroASpellsMarkNames(G: TheStateAsTheCastReadsIt, extra: string | null | undefined): number {
   if (isPreOrderRef(extra)) return (orderCharRef(G, extra) ?? { id: -1 }).id;
   const theIdItSpellsOut = parseInt(String(extra));
@@ -395,11 +396,13 @@ export function resolveCastSpellOrder(
   if (school === 'necromancy') TM(c).darkCasts = (TM(c).darkCasts || 0) + 1; // TITLE MERIT: Deathpriest
   // Resolve spell effect
   const fn = spellDef.fn;
-  // the province a spell's mark names; a mark that names none still finds province 0 (KD-547)
-  const theProvincesId = isPreOrderRef(extra) ? extraId : parseInt(String(extra)) || 0;
-  const targetProv =
-    theProvincesId >= 0 && G.world.provinces[theProvincesId] ? G.world.provinces[theProvincesId] : prov;
-  const targetChar = G.characters.find((ch) => ch.alive && ch.id === extraId);
+  // the province a spell's mark names, read as the hero's id is: a mark that names none (an empty one, a pre-order
+  // reference to nobody) finds the province its caster stands in (R-218); a mark of 0 names province 0
+  const targetProv = extraId >= 0 && G.world.provinces[extraId] ? G.world.provinces[extraId] : prov;
+  // the living hero the mark names, for a spell aimed at a hero only: a spell aimed at a province (or at nothing) names
+  // no hero, though a hero's id is the same number as its province's
+  const targetChar =
+    spellDef.target === 'character' ? G.characters.find((ch) => ch.alive && ch.id === extraId) : undefined;
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest
   // of the turn.
   if (targetChar && targetChar.player !== c.player && isVanished(turnContext, targetChar)) {

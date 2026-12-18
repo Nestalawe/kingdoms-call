@@ -11,7 +11,8 @@
 //   suspends it; a lone host secures unowned or enemy ground but never an ally's; an enemy garrison still to be beaten;
 //   two warring hosts fight once each, the invader spending a point; a neutral guard pressed again, and an attacker
 //   repelled by it who retreats or is pinned. On a third realm's land the winner, either side, leaves it to its owner,
-//   unless he is at war with it (R-165, the battle stood in).
+//   unless he is at war with it (R-165, the battle stood in), and then not while its garrison still stands: it stays
+//   contested, and the next phase's sweep has him storm the garrison.
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a host of a Good realm standing in its ally's province joins
@@ -42,6 +43,9 @@
 //   slain before the battle, a stalled retreat's ground, the guard's count and intel, merit and an Evil conquest, a
 //   naval split's lines and their phase, a war front's realms, its second column and its one province (pass on
 //   P1-10b25's base, as after).
+// - Since the fix of 19 December 2026, a province claimed with no defender left is contested no longer, though the battle had pinned the
+//   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
+// - Since the fix of 19 December 2026, a garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
 // - Since P1-21h, a war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';
@@ -329,10 +333,9 @@ describe('a battle left unresolved is fought again (resolveStalledBattles)', () 
       `⚔ The unfinished battle for ${b.X.name} resumes — ${c.name} presses the attack on Ulric.`,
     );
     expect([c._foughtStalledBattlePhase, points(b, c).land]).toEqual([PH, 0]);
-    // the guard's survivors may hold on (the dice): then the province is still contested; otherwise it is his. (Once
-    // his, it can still be flagged contested for the rest of the phase, when the battle had pinned the guard: found in
-    // P1-08i3, parked.)
-    expect(b.X.owner === 0 || flagged(b.X)).toBe(true);
+    // the guard's survivors may hold on (the dice): then the province is still contested; otherwise it is his, and
+    // contested no longer
+    expect(b.X.owner === 0).toBe(!flagged(b.X));
     expect(b.X.owner === 0).toBe(
       allText(b).includes(`${c.name} finally overcomes the defenders and claims ${b.X.name}!`),
     );
@@ -1109,6 +1112,33 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       `🛡 The standing troops of ${b.X.name} fall in with ${d.name} and fight on at their side as the battle continues.`,
     );
   });
+  // The garrison rallies to the defender and fights in his pooled line; the raiser's Control Undead turns one of
+  // its companies (the battle stood in: it moves the company to his host, as the spell does). The garrison takes back
+  // only the companies still on the defenders' side.
+  test('a garrison company the raiser turns in the battle marches with him, and stands in the garrison no longer', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const watch = units('Skeleton Warriors', 'Green', ['the Barrow Wardens', 'the Gate Watch']);
+    b.X.garrisonArmies = [...watch];
+    const d = hero(b, { player: 1, at: b.X, troops: 2 });
+    const c = hero(b, { player: 0, at: b.X, troops: 2 });
+    const [wardens, gateWatch] = [must(watch[0], 'the wardens'), must(watch[1], 'the watch')];
+    let fought = 0;
+    aBattle(false, (...a: unknown[]) => {
+      fought++;
+      const [, attacker, defender] = a as [unknown, Character, Character];
+      defender.armies.splice(defender.armies.indexOf(wardens), 1);
+      attacker.armies.push(wardens);
+    });
+    resolveUnitGainInProvince(b.tc, c, b.X, PH);
+    expect({
+      fought,
+      inHisHost: c.armies.includes(wardens),
+      inTheDefendersHost: d.armies.includes(wardens),
+      theGarrison: b.X.garrisonArmies,
+      marked: watch.filter((u) => '_fromGarrison' in u),
+    }).toEqual({ fought: 1, inHisHost: true, inTheDefendersHost: false, theGarrison: [gateWatch], marked: [] });
+  });
   test('a guard slain before the battle leaves his troops as a leaderless garrison: thrown back, or beaten and holding', () => {
     for (const won of [false, true]) {
       const b = fresh();
@@ -1169,6 +1199,22 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       holy: { graves: 0, rites: 1 },
       notHoly: { graves: 2, rites: 0 },
     });
+  });
+  // As the stalled battle's (below), for a host gained in the province.
+  test('a leaderless garrison beaten whose pinned survivors then all flee: the province is his, and contested no longer', () => {
+    const b = fresh();
+    b.X._leaderlessDefenders = true;
+    b.X.neutralDefenders = units('Shieldwall Levies', 'Green', ['Levy L1', 'Levy L2']);
+    b.X.npcArmies = 2;
+    b.X['_battleBegunBy'] = 0;
+    const c = hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite' });
+    let fought = 0;
+    aBattle(true, () => {
+      fought++;
+      b.X._battleUnresolved = true;
+    });
+    withDice(engine, [0], () => resolveUnitGainInProvince(b.tc, c, b.X, PH));
+    expect([fought, b.X.owner, flagged(b.X), b.X['_battleBegunBy']]).toEqual([1, 0, false, undefined]);
   });
   test('a leaderless garrison gone though the raiser was thrown back is leaderless no longer', () => {
     const b = fresh();
@@ -1246,6 +1292,34 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       resolveStalledBattles(b.tc, PH);
       expect([b.X.owner, realm['merits'], c['merits']]).toEqual([0, 3, fell ? 0 : 3]);
     }
+  });
+  // The battle pins the guard's survivors ("nowhere to retreat") and flags the province; then the last of them
+  // flee, and the province is his. It is contested no longer, and nobody's battle is begun there.
+  test('a guard beaten whose pinned survivors then all flee: the province is his, and contested no longer', () => {
+    const { b } = aGuardPressedAgain();
+    b.X['_battleBegunBy'] = 0;
+    let fought = 0;
+    aBattle(true, () => {
+      fought++;
+      b.X._battleUnresolved = true;
+    });
+    // every survivor flees (a die under 35%)
+    withDice(engine, [0], () => {
+      resolveStalledBattles(b.tc, PH);
+    });
+    expect([fought, b.X.owner, flagged(b.X), b.X['_battleBegunBy']]).toEqual([1, 0, false, undefined]);
+  });
+  test('…but a host of a realm at war with him still standing there keeps the province contested', () => {
+    const { b } = aGuardPressedAgain();
+    b.X['_battleBegunBy'] = 0;
+    hero(b, { player: 1, at: b.X, troops: 1 });
+    aBattle(true, () => {
+      b.X._battleUnresolved = true;
+    });
+    withDice(engine, [0], () => {
+      resolveStalledBattles(b.tc, PH);
+    });
+    expect([b.X.owner, flagged(b.X)]).toEqual([0, true]);
   });
   test("thrown back, the lines a naval split writes are told to his realm in the battle's phase", () => {
     const { b, c } = aGuardPressedAgain();
@@ -1357,6 +1431,66 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       wren.armies.length,
       allText(b).includes(`secures ${b.X.name}`),
     ]).toEqual([1, false, true, 0, true]);
+  });
+  // …but not while Highmere's own garrison still stands. Varn has won the stand-off; the Gate Watch never
+  // fought, so Highmere stays Isolde's and contested, and the next phase's sweep finds Varn alone there and storms it.
+  test("on a third realm's land at war with the winner, its garrison still standing: the winner doesn't take it, and storms the garrison the next phase", () => {
+    const b = fresh();
+    b.G.relations['1-2'] = 'enemy';
+    b.own(b.X, 2);
+    b.X.garrisonArmies = units('Shieldwall Levies', 'Green', ['the Gate Watch']);
+    hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite', land: 2 });
+    const varn = hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green', land: 2 });
+    b.X._battleUnresolved = true;
+    const fought: string[] = [];
+    // Wren's is the stronger host, so she attacks, and loses; then Varn's battle against the garrison is won
+    aBattle(false, (...a: unknown[]) => {
+      fought.push('the stand-off');
+      (a[1] as Character).armies = [];
+    });
+    resolveStalledBattles(b.tc, PH);
+    expect([
+      fought,
+      b.X.owner,
+      b.G.players[2]?.provinces.includes(b.X.id),
+      b.G.players[1]?.provinces.includes(b.X.id),
+      flagged(b.X),
+      b.X.garrisonArmies.map((a) => a.unitName),
+      allText(b).includes(`secures ${b.X.name}`),
+    ]).toEqual([['the stand-off'], 2, true, false, true, ['the Gate Watch'], false]);
+    expect(allText(b)).toContain(
+      `⚔ ${varn.name} has the better of the fighting in ${b.X.name}, but its garrison still mans the walls — the province is not yet taken.`,
+    );
+    aBattle(true, (...a: unknown[]) => {
+      fought.push(a[1] === varn && a[2] === b.X ? 'Varn against the garrison' : 'another battle');
+      b.X.neutralDefenders = [];
+    });
+    resolveStalledBattles(b.tc, PH + 1);
+    expect([fought, b.X.owner, b.X.garrisonArmies, flagged(b.X)]).toEqual([
+      ['the stand-off', 'Varn against the garrison'],
+      1,
+      [],
+      false,
+    ]);
+  });
+  // a garrison that is dead, disbanded or only hulls stranded ashore is no garrison standing: he takes it (the hulls
+  // hold it by their own rule)
+  test('…a garrison whose every company is dead or disbanded holds nothing: the winner takes it', () => {
+    const b = fresh();
+    b.G.relations['1-2'] = 'enemy';
+    b.own(b.X, 2);
+    b.X.garrisonArmies = [
+      { ...must(units('Shieldwall Levies', 'Green', ['the Gate Watch'])[0], 'a company'), _died: true },
+      { ...must(units('Shieldwall Levies', 'Green', ['the Night Watch'])[0], 'a company'), _disbanded: true },
+    ];
+    hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite', land: 2 });
+    hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green', land: 2 });
+    b.X._battleUnresolved = true;
+    aBattle(false, (...a: unknown[]) => {
+      (a[1] as Character).armies = [];
+    });
+    resolveStalledBattles(b.tc, PH);
+    expect([b.X.owner, allText(b).includes(`secures ${b.X.name}`)]).toEqual([1, true]);
   });
 });
 

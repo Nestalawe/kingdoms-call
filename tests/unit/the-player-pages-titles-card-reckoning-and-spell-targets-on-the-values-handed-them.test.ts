@@ -216,7 +216,7 @@ describe('titles.ts: the race line and the Titles card', () => {
   test("the grace a claim stands before it is judged: the card's three phrases of it", () => {
     g['reckoningCall'] = false;
     renderTitles({ titles: { public: true, threshold: 0.4 } });
-    expect(text('report-titles')).toContain('begins a 2-turn grace period. The bar is fixed');
+    expect(text('report-titles')).toContain('begins a 2-turn grace period. The bar and your bloc are fixed');
     g['reckoningCall'] = true;
     renderTitles({ titles: { public: true, threshold: 0.4, canCallReckoning: true } });
     expect(text('report-titles')).toContain('the endgame begins (a 2-turn grace, then the world is judged).');

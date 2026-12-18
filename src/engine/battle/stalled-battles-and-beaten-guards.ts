@@ -1,6 +1,11 @@
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
 import { theNameOfAPlayersRealm } from '../turn/log-line-helpers.ts';
-import { areAllied, areEnemies, setProvinceOwner } from '../realms/relations-and-captures.ts';
+import {
+  areAllied,
+  areEnemies,
+  setProvinceOwner,
+  theContestForAProvinceEndsAsItIsClaimed,
+} from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
 import { isVeiled } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import {
@@ -20,7 +25,7 @@ import { erodeGuardSurvivors, resolveUnitGainInProvince } from './hosts-gained-i
 import { emit } from '../turn/events-and-their-audiences.ts';
 import { aHeroOfARealm, theSeasonOfThePhase } from './hosts-gained-in-a-province.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
+import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
 import type { Army, Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { AFactNotForOneRealmAlone } from '../turn/events-and-their-audiences.ts';
@@ -262,6 +267,7 @@ export function resolveStalledBattles(
             if (!guard.name.includes('(wandering)')) guard.name = guard.name + ' (wandering)';
           }
           setProvinceOwner(turnContext, prov, attacker.player, attacker, ph);
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, attacker.player);
           prov.neutralDefenders = [];
           prov.npcArmies = 0;
           delete prov._leaderlessDefenders;
@@ -540,6 +546,36 @@ export function resolveStalledBattles(
             _navalBlockSB,
             ((winner.player === null ? undefined : G.players[winner.player])?.name ?? '') || theSideOfAForce(winner),
           ),
+          audience: { actor: winner.player, realms: [], seen: 'battle' },
+          hero: _ctxCharId,
+          phase: ph,
+          province: prov.id,
+        });
+      } else if (
+        !enemyStillHere &&
+        prov.owner != null &&
+        prov.owner !== winner.player &&
+        aHostLeftAloneThereMayTakeTheProvince(turnContext, winner.player, prov) &&
+        (asItsGuardReadsIt(prov.garrisonArmies) ?? []).some(
+          (a: ArmyInABattle & { readonly _navalHold?: number | null }) =>
+            !a._died && !a._disbanded && a._navalHold == null,
+        )
+      ) {
+        // An enemy realm's province whose own garrison still stands is not the winner's yet, as after a chase
+        // battle (advancePursuit). It stays contested: the next phase's sweep finds him alone there, and he storms the
+        // garrison as any lone host on an enemy's ground must (below).
+        prov._battleUnresolved = true;
+        emit(turnContext, {
+          type: 'combat',
+          fact: {
+            kind: 'a contest for a province is decided',
+            contest: 'a stalled battle between two hosts',
+            whatBecomesOfTheProvince: 'still held',
+            heldBy: 'its garrison',
+            theHost: theSideOfAForce(winner),
+            provName: prov.name,
+            atSea: prov.terrain === 'sea',
+          },
           audience: { actor: winner.player, realms: [], seen: 'battle' },
           hero: _ctxCharId,
           phase: ph,

@@ -563,6 +563,25 @@ export const HUNT_RUMOURS_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
+    // The third of three shows at 100% (ceil(100 × 3 / 3)); the old sum asked 102%, which no map reaches
+    name: 'Hunting Rumours: in a province mapped to 100%, the last of its three lairs counts as known too',
+    stage(b) {
+      withFeatures(b.X, lair('Drowned Mill', 'Weak'), lair('Old Sluice', 'Moderate'), lair('Sunken Weir', 'Weak'));
+      b.X['exploredBy'] = { 0: 100 };
+      must(b.G.players[0], 'realm 0')['gold'] = 40;
+      return { hero: at(b), here: b.X, orders: plan(order('hunt_rumours', '0,1,2')) };
+    },
+    check(o) {
+      return {
+        got: {
+          hunts: says(o, 'hunting rumours of 3 lairs.'),
+          third: says(o, 'buys the talk of the Sunken Weir'),
+        },
+        want: { hunts: true, third: true },
+      };
+    },
+  },
+  {
     name: 'Hunting Rumours: a ritual site and a cleared lair have no rumours to buy',
     stage(b) {
       withFeatures(

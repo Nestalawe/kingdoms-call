@@ -807,6 +807,30 @@ export const CASTING_CASES: CastSpellOrderCase[] = [
     },
   },
   {
+    // A hero's id and a province's id may be the same number; a spell aimed at a province names no hero
+    name: "a spell aimed at a province is worked though a rival hero whose id is the province's number has Vanished",
+    stage(b) {
+      const m = rival(b, {}, { thief: 9, melee: 1 });
+      // the rival takes the middle province's number as his id (no hero of the world has it)
+      must(b.G.characters.every((x) => x.id !== b.X.id) ? m : undefined, 'an id no hero of the world has');
+      b.X.characters = b.X.characters.map((id) => (id === m.id ? b.X.id : id));
+      realm(b, 1)['heroes'] = (realm(b, 1)['heroes'] as number[]).map((id) => (id === m.id ? b.X.id : id));
+      m.id = b.X.id;
+      const s = mage(b, { white: 1 }, order('rest'), cast('Bless Province', b.X.id));
+      return { ...s, mark: m, orders: [...s.orders, one(m, order('vanish'))] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          vanished: char(o, must(s.mark, 'the mark'))['_vanishTurn'],
+          shadow: says(o, 'gropes after'),
+          blessed: province(o, b0(s))['_blessedTurn'],
+        },
+        want: { vanished: o.turn, shadow: false, blessed: o.turn },
+      };
+    },
+  },
+  {
     name: 'a hero under a Veil cannot be reached by a hostile spell in that phase or the next',
     stage(b) {
       const m = rival(b, {}, { illusory: 9, melee: 1 });
@@ -1760,6 +1784,34 @@ export const BLESS_PROVINCE_CASES: CastSpellOrderCase[] = [
           far: says(o, `${s.hero.name}: Bless Province can only target a province you are in or adjacent to.`),
         },
         want: { near: o.turn, far: true },
+      };
+    },
+  },
+  {
+    // R-218: an empty mark read as province 0, the map's first, two or more provinces from the middle
+    name: 'Bless Province: with no province named, the province he stands in is blessed, not the first of the map (R-218)',
+    stage: (b) => priest(b, 1, 'Bless Province'),
+    check(o, s) {
+      return {
+        got: {
+          here: province(o, b0(s))['_blessedTurn'],
+          first: must(o.world.world.provinces[0], 'province 0')['_blessedTurn'],
+          far: says(o, `${s.hero.name}: Bless Province can only target a province you are in or adjacent to.`),
+        },
+        want: { here: o.turn, first: undefined, far: false },
+      };
+    },
+  },
+  {
+    name: 'Bless Province: a mark of 0 still names the first province of the map, out of reach from the middle (R-218)',
+    stage: (b) => priest(b, 1, 'Bless Province', 0),
+    check(o, s) {
+      return {
+        got: {
+          here: province(o, b0(s))['_blessedTurn'],
+          far: says(o, `${s.hero.name}: Bless Province can only target a province you are in or adjacent to.`),
+        },
+        want: { here: undefined, far: true },
       };
     },
   },
@@ -2892,13 +2944,28 @@ const illusion = (o: Outcome, s: Staged) =>
   province(o, b0(s))['_illusoryTerrain'] as { caster: number; fake: string; appliedTurn: number } | undefined;
 export const ILLUSORY_TERRAIN_CASES: CastSpellOrderCase[] = [
   {
-    name: 'Illusory Terrain: the ground he stands on is cloaked for his realm (dry land seems another land at a high die)',
-    stage: (b) => illusionist(b, 1, 'Illusory Terrain', b.X.id),
+    // The lands are the five a province is dealt, the jungle with them; at the highest die a plain seems the
+    // last of the other four, a jungle (a desert, while the jungle was left out)
+    name: 'Illusory Terrain: the ground he stands on is cloaked for his realm (a plain seems a jungle at the highest die)',
+    stage(b) {
+      b.X.terrain = 'plain';
+      return illusionist(b, 1, 'Illusory Terrain', b.X.id);
+    },
     check(o, s) {
       return {
         got: { told: cloaked(o, s), illusion: illusion(o, s) },
-        want: { told: true, illusion: { caster: 0, fake: 'desert', appliedTurn: o.turn } },
+        want: { told: true, illusion: { caster: 0, fake: 'jungle', appliedTurn: o.turn } },
       };
+    },
+  },
+  {
+    name: 'Illusory Terrain: a jungle seems a desert at the highest die, the last of the other four lands',
+    stage(b) {
+      b.X.terrain = 'jungle';
+      return illusionist(b, 1, 'Illusory Terrain', b.X.id);
+    },
+    check(o, s) {
+      return { got: { told: cloaked(o, s), fake: illusion(o, s)?.fake }, want: { told: true, fake: 'desert' } };
     },
   },
   {

@@ -449,7 +449,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // realm's discoveries add to a march", handed the report's unit as the speeds read it)
       let _road = 0;
       if (base <= 2 && _repPl) {
-        _road = whatARealmsDiscoveriesAddToAMarch(_repPl, { theUnit: a });
+        // (the rule reads a skeletal company by the engine's mark, `_isSkeletal`; the report's own unit carries
+        // `skeletal`: handed over as the rule reads it, so Tireless March counts for the skeletal dead)
+        _road = whatARealmsDiscoveriesAddToAMarch(_repPl, { theUnit: { ...a, _isSkeletal: a.skeletal } });
       }
       return base + Number(marchSpeedBonus(marchLvl)) + _road;
     }
@@ -1791,7 +1793,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               byName: _realmNm(rk.by),
               calledTurn: rk.calledTurn,
               resolveAtTurn: rk.resolveAtTurn,
-              mine: rk.by === playerIndex || (rk.bloc ?? []).includes(playerIndex),
+              // its own claim: the claimant's, or a realm's recorded in the claim's bloc and still his ally, which is
+              // the bloc the turn counts
+              mine:
+                rk.by === playerIndex ||
+                ((rk.bloc ?? []).includes(playerIndex) &&
+                  view.realms.find((r) => r.index === rk.by)?.relation === THE_STATES_TWO_REALMS_STAND_IN.allied),
             }
           : null,
         gameOver: over

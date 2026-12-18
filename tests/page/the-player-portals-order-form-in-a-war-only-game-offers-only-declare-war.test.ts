@@ -46,11 +46,13 @@ afterAll(() => {
 });
 
 const aHero = { id: 1, name: 'Ser Aldric', alive: true, skills: { melee: 2 }, armies: [], items: [], locationId: 3 };
-/** The realms met, as the report's Diplomacy card lists them: one Neutral, one at war, one conceded. */
+/** The realms met, as the report's Diplomacy card lists them: one Neutral, one at war, one conceded, one extinguished
+ *  (war may be declared on the conceded one, so the form lists it; before, it did not). */
 const KNOWN = [
   { index: 1, name: 'Fernholt', color: '#900', alignment: 'Good', relation: 'neutral' },
   { index: 2, name: 'Duskmarch', color: '#090', alignment: 'Evil', relation: 'enemy' },
   { index: 3, name: 'Greywater', color: '#009', alignment: 'Neutral', relation: 'neutral', conceded: true },
+  { index: 4, name: 'Ashmere', color: '#099', alignment: 'Neutral', relation: 'neutral', eliminated: true },
 ];
 /** The form built for turn 7 from a report whose Diplomacy card is `diplomacy`, with the draft `draft`; what the
  *  realm's block reads, the declarations its buttons offer, and the choices left pending. */
@@ -88,8 +90,8 @@ describe('a game begun with three realms or fewer: the form offers only "Declare
       reckoning: true,
       concede: true,
       reckoningAndConcede: [true, true],
-      buttons: ['setDiploChoice(1,"enemy")'],
-      named: ['Fernholt'],
+      buttons: ['setDiploChoice(1,"enemy")', 'setDiploChoice(3,"enemy")'],
+      named: ['Fernholt', 'Greywater'],
       peace: false,
     });
     expect(errs).toEqual([]);
@@ -104,8 +106,8 @@ describe('a game begun with three realms or fewer: the form offers only "Declare
       says: true,
     });
   });
-  test('with every realm met at war or out of the game, it says there is no realm left to declare war on', async () => {
-    const f = await theFormFor({ alliancesAllowed: false, warOnly: true, known: KNOWN.slice(1) });
+  test('with every realm met at war or extinguished, it says there is no realm left to declare war on', async () => {
+    const f = await theFormFor({ alliancesAllowed: false, warOnly: true, known: [KNOWN[1], KNOWN[3]] });
     expect({ buttons: f.buttons, says: f.text.includes('there is no realm left to declare war on') }).toEqual({
       buttons: [],
       says: true,
@@ -118,14 +120,14 @@ describe('a game begun with three realms or fewer: the form offers only "Declare
 });
 
 describe('a game whose report does not say it may only declare war keeps its diplomacy section', () => {
-  test('a game of three begun before R-255: peace offered to the realm at war, war to the Neutral one', async () => {
+  test('a game of three begun before R-255: peace offered to the realm at war, war to the Neutral one and to the one that conceded', async () => {
     const f = await theFormFor({ alliancesAllowed: false, warOnly: false, known: KNOWN });
     expect({
       diplomacySection: f.text.includes('Diplomacy — declarations this turn'),
       buttons: f.buttons,
     }).toEqual({
       diplomacySection: true,
-      buttons: ['setDiploChoice(1,"enemy")', 'setDiploChoice(2,"treat")'],
+      buttons: ['setDiploChoice(1,"enemy")', 'setDiploChoice(2,"treat")', 'setDiploChoice(3,"enemy")'],
     });
   });
 });

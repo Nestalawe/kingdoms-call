@@ -4,7 +4,8 @@
 // (no games, a game with no realms, a deadline, a pause, another tab's lease, a run that fails, the open game kept up to
 // date), its timer and the sign-in; the shell's refusals (no game, no realms, the load's words), the watcher's
 // message, a whole turn whose reports or statistics fail; and Turn 0's settings, the players' setups, the roster, the
-// map made larger, and a world made, saved and reported (or not).
+// map made larger, the free seats the computer realms take (an empty one refused), and a world made, saved and
+// reported (or not).
 // Level 1 (unit): the three files import in Node once the page's config, the `supabase` global and a Db handed in are
 // stood in (as the game list's unit test does); a page test would boot the whole page and sign in to reach each.
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -937,6 +938,35 @@ describe('Turn 0', () => {
     expect(words('detail-msg')).toBe(
       '✅ Turn 0 complete! Map generated for 1 human + 1 bot. Players can now log in and see their realms.',
     );
+  });
+  // A realm removed before Turn 0 leaves its seat free (players at seats 0 and 2).
+  test('a free seat below the players: the computer realm takes it, the lowest free seat first', async () => {
+    G['currentGame'] = aGameInSetUp({ mapSize: 'p3', botCount: 1 });
+    answers['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(2)], error: null };
+    await tz.runTurn0();
+    answers['theTurnZeroAsTheGameMasterRunsIt.makeThisBotsRealm'] = (realm) => ({
+      data: { ...aRealm(1), ...(realm as object), id: 'G1gp1' },
+      error: null,
+    });
+    await tz.commitTurn0();
+    expect(
+      callsTo('theTurnZeroAsTheGameMasterRunsIt.makeThisBotsRealm').map(
+        ([realm]) => (realm as Record<string, unknown>)['player_index'],
+      ),
+    ).toEqual([1]);
+    expect(words('detail-msg')).toBe(
+      '✅ Turn 0 complete! Map generated for 2 humans + 1 bot. Players can now log in and see their realms.',
+    );
+  });
+  test('a free seat no computer realm fills: Turn 0 is refused, the seat named, and nothing written', async () => {
+    G['currentGame'] = aGameInSetUp({ mapSize: 'p3' });
+    answers['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(2)], error: null };
+    await tz.runTurn0();
+    expect(words('detail-msg')).toBe(
+      "Turn 0 can't start: seat 2 of 3 is empty. A realm left the game, and no computer realm fills its seat.",
+    );
+    expect(G['_pendingTurn0']).toBe(null);
+    expect(calls.map(([name]) => name)).toEqual(['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame']);
   });
   test('the game read again with no realms: the open game holds none', async () => {
     answers['theTurnZeroAsTheGameMasterRunsIt.thisGameWithItsRealms'] = {

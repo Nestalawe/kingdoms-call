@@ -10,3 +10,5 @@ The Evil king starts with Druid +1, as the Druidic king does, and, where the map
 **Open:** Deep Roots (Druidic discovery) lost its first half with Awaken the Wild and now reads only "Creatures 10% less likely to die defending". Does it want a new first half?
 
 **Note:** B-09f (2026-12-11) removed Reign of Fear, and an Evil realm's Monsters need their Druid as anyone's ([R-304](R-304-every-hero-needs-his-druid-to-lead-monsters-evil-included.md)); the Evil king's Druid +1 and his Monster neighbour stay.
+
+**Note:** The home's wild neighbour wins over a wild province of its kind further out: [R-441](R-441-a-druidic-or-evil-homes-wild-neighbour-wins-over-a-wild-province-of-its-kind-further-out.md).

@@ -226,6 +226,18 @@ export function nextHeroName(alignment: string) {
   _usedHeroNames.add(nm);
   return nm;
 }
+/** A name kept back, so no hero named after is given it: the whole name, its first word and the rest (a name of one
+ *  word: the whole and the first). It draws no die. */
+export function keepAHerosNameBack(name: string) {
+  _usedHeroNames.add(name);
+  const sp = name.indexOf(' ');
+  if (sp > 0) {
+    _usedHeroFirsts.add(name.slice(0, sp));
+    _usedHeroEpithets.add(name.slice(sp + 1));
+  } else _usedHeroFirsts.add(name);
+}
+/** The wanderer's name (the GM's secret neutral guard): kept back before any hero or king is named. */
+export const THE_WANDERERS_NAME = 'Garreth the Independent';
 export function seedUsedHeroNames(gameState: {
   readonly characters?: readonly ({ readonly name?: string | undefined } | null | undefined)[] | null | undefined;
 }) {
@@ -234,12 +246,7 @@ export function seedUsedHeroNames(gameState: {
   _usedHeroEpithets.clear();
   (gameState.characters ?? []).forEach((c) => {
     if (!c?.name) return;
-    _usedHeroNames.add(c.name);
-    const sp = c.name.indexOf(' ');
-    if (sp > 0) {
-      _usedHeroFirsts.add(c.name.slice(0, sp));
-      _usedHeroEpithets.add(c.name.slice(sp + 1));
-    } else _usedHeroFirsts.add(c.name);
+    keepAHerosNameBack(c.name);
   });
 }
 // every guardian special's castChance raised +20 (was 30–55%, now 50–75%). The share of a fighter's most HP no single

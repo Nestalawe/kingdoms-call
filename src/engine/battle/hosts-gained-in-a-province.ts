@@ -22,6 +22,7 @@ import {
   areEnemies,
   doesAHostJoinTheDefenceOfTheProvince,
   setProvinceOwner,
+  theContestForAProvinceEndsAsItIsClaimed,
   theNeutralRealmWhoseHostStandsInTheWay,
 } from '../realms/relations-and-captures.ts';
 import { creditBattle } from '../titles/title-holders-and-battle-merit.ts';
@@ -240,6 +241,7 @@ export function resolveUnitGainInProvince(
       }
     });
     setProvinceOwner(turnContext, prov, c.player, c, ph);
+    theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, c.player);
     prov.neutralDefenders = [];
     prov.npcArmies = 0;
     delete prov._leaderlessDefenders;
@@ -429,8 +431,13 @@ export function resolveUnitGainInProvince(
         if (d.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, d);
       });
     }
-    const _garSurv = _garHere.filter((a) => !a._died && !a._disbanded && !_leftElsewhereUG.includes(a));
-    _garSurv.forEach((a) => {
+    // A garrison company the raiser's Control Undead turned stands in his host now: the garrison, rebuilt from
+    // the list copied before the battle, takes back only the companies still on the defenders' side.
+    const _garTurned = _garHere.filter((a) => (asItsGuardReadsIt(c.armies) ?? []).includes(a));
+    const _garSurv = _garHere.filter(
+      (a) => !a._died && !a._disbanded && !_leftElsewhereUG.includes(a) && !_garTurned.includes(a),
+    );
+    [..._garSurv, ..._garTurned].forEach((a) => {
       delete a._fromGarrison;
     });
     if (_garHere.length > 0) prov.garrisonArmies = _navalHeldUG.concat(_garSurv);

@@ -71,6 +71,14 @@ export type TheFactOfAHerosDeathsLine =
       units: AUnitAsDescribeArmyNamesIt[];
     }
   | {
+      /** The Wild Hunt's beasts go back to the wild at once when the hero who bound them falls, or flees the
+       *  field spared (`heFled`); they are handed to no one. */
+      kind: "the Wild Hunt's beasts of a hero who fell or fled return to the wild";
+      heroName: string;
+      heFled: boolean;
+      beasts: AUnitAsDescribeArmyNamesIt[];
+    }
+  | {
       kind: "a fallen hero's armies scatter as mercenaries";
       heroName: string;
       /** Who slew him, as the death recorded it (a killer's name, or a lair's guardian); null: not known. */
@@ -224,6 +232,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   'the surgeons reach a fallen hero too late': "its event's",
   'a hero is slain outside a battle': "its event's",
   "the binding of a fallen hero's summoned units fails": "its event's",
+  "the Wild Hunt's beasts of a hero who fell or fled return to the wild": "its event's",
   "a fallen hero's armies scatter as mercenaries": "its event's",
   "a fallen hero's armies garrison his realm's province": "its event's",
   "a fallen hero's armies hold the open sea and claim it for his realm": "its event's",
@@ -266,6 +275,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
   'the surgeons reach a fallen hero too late': 'k',
   'a hero is slain outside a battle': 'k',
   "the binding of a fallen hero's summoned units fails": 'k',
+  "the Wild Hunt's beasts of a hero who fell or fled return to the wild": 'k',
   "a fallen hero's armies scatter as mercenaries": 'k',
   "a fallen hero's armies garrison his realm's province": 'k',
   "a fallen hero's armies hold the open sea and claim it for his realm": 'k',

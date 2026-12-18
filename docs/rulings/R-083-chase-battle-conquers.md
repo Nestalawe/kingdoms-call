@@ -6,3 +6,5 @@
 - **Enforced by:** [`pursuit-one-battle`](../../tests/scenario/pursuit-one-battle.test.ts)
 
 A battle won at the end of a chase conquers the province as any won battle does. One battle per phase binds a chase already under way.
+
+**Note:** The quarry's ordinary battle that phase holds a chase too (built on 19 December 2026).
