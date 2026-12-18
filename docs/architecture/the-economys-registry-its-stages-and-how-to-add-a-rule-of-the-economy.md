@@ -68,8 +68,8 @@ the heroes' wages.
   whose half falls below 1g pays 1g, and neither banks a half gold nor spends one.
 - **A company's wage under its leader**: the Druid's half, for a beast a Druid 6 leads or any under the Druidic Wonder
   (the caller asks which), rounded down, 1g at the least. The same row gives the half price a Druid 6 recruiter pays.
-- **A realm's company wages under its Host-Leader**: 1g less for each company he leads that draws a wage, the wages
-  never below nothing (the caller asks who holds the title).
+- **A realm's company wages under its Host-Leader**: 1g less for each company he leads that draws a wage, none of them
+  below 1g (R-172: the caller hands the wage each pays after its other cuts, and asks who holds the title).
 
 Three stages of `turnEnd` for a realm that can't pay its wages, in the order Early Winter reaches them (B-06e,
 `the-economy/a-realm-that-cannot-pay-its-wages-disbands-its-companies-and-its-heroes-desert.ts`). The dice are Early

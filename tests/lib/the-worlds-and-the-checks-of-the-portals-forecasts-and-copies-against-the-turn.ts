@@ -4986,12 +4986,15 @@ export function theLedgerAgainstTheTurn(c: TheForecasts): ALedgerComparison[] {
     },
   );
   {
+    // (a Neutral realm, whose creed cuts no wage: a Good realm's company on its own ground pays 1g, and the Host-Leader
+    // cuts no company below 1g (R-172), so his cut, and the ledger's limit, would not show)
     const hostLeader = at(take('Men-at-Arms'));
     stage(
       "a company raised into the Host-Leader's column, on a report that doesn't name him (the titles not yet public)",
       hostLeader,
       [recruit('Men-at-Arms|1')],
       (G) => {
+        realmZeroIn(G)['alignment'] = 'Neutral';
         G['_minorHolders'] = { hostleader: { charId: hostLeader['id'] } };
       },
     );

@@ -13,7 +13,7 @@ import {
   aCompanyIsABeastADruidHalves,
   aLeadersBeastsPayHalfWages,
   doesTheWoodProvideForACompany,
-  theCompaniesTheHostLeaderSavesOn,
+  theWagesOfTheCompaniesTheHostLeaderSavesOn,
 } from '../rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 import { neutralTradeGold } from '../grand-design.ts';
 import {
@@ -559,12 +559,17 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
     // The halving is the economy's registry's since B-06d ("turnEnd: a company's wage this turn"): the realm's carry
     // is handed to each company in turn, the heroes' companies first, then the garrisons, and back.
     let _orcFrac = 0;
+    // the wage each company pays after its cuts, which the Host-Leader's cut reads (R-172: he cuts none below 1g)
+    const _theWageEachPays = new Map<ArmyInABattle, number>();
     let armyWages = allKingdomArmies.reduce((s, a: ArmyInABattle) => {
       // Wild Hunt: the bound beasts answer the old gods, not a paymaster. They draw NO wage for
       // the two turns they serve, and are never disbanded for non-payment (see the loop below).
       // (A summons draws none either: both are aCompanyDrawsNoWage.)
       if (aCompanyDrawsNoWage(a)) return s;
-      if (a._isSkeletal) return s + theWageOfACompany(a);
+      if (a._isSkeletal) {
+        _theWageEachPays.set(a, theWageOfACompany(a));
+        return s + theWageOfACompany(a);
+      }
       let w = thePriceOfACompanyOfAType(a.type);
       {
         const _w0 = w;
@@ -596,10 +601,11 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         w = discUpkeepWage(p, a, w, _upkAcc, _taxCap);
         _discUpkeepG += _w0 - w;
       } // `upkeep` discoveries
+      _theWageEachPays.set(a, w);
       return s + w;
     }, 0);
     // MINOR TITLE — The Host-Leader: this realm's greatest general pays 1g less per unit he
-    // leads (min 1/unit).
+    // leads (min 1/unit, R-172), after each company's other cuts.
     // (which title cuts them: the minor titles' registry's since B-06m, "turnEnd: a hero's titles cut his realm's company
     // wages"; whether he holds it, as before)
     let _hostLeaderG = 0;
@@ -608,8 +614,11 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         aHerosTitlesCutHisRealmsCompanyWages((theTitle) => charMinor(turnContext, c, theTitle)),
       );
       if (hl) {
-        const led = theCompaniesTheHostLeaderSavesOn(hl.armies ?? []);
-        const theCut = theCompanyWagesUnderTheHostLeader({ theCompanyWages: armyWages, theCompaniesHeSavesOn: led });
+        const led = theWagesOfTheCompaniesTheHostLeaderSavesOn(hl.armies ?? [], (a) => _theWageEachPays.get(a) ?? 0);
+        const theCut = theCompanyWagesUnderTheHostLeader({
+          theCompanyWages: armyWages,
+          theWagesOfTheCompaniesHeSavesOn: led,
+        });
         _hostLeaderG = theCut.theGoldSaved;
         armyWages = theCut.theWagesLeft;
       }

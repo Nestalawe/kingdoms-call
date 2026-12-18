@@ -343,8 +343,9 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
     // The ledger leaves out the Host-Leader's 1g a company he leads where the report doesn't name him (the titles not
     // yet public: a forecast limit, R-134; since P1-11e29 it counts it where the report names him, as it does a
     // Druid 6 leader's half price and half wage for a beast; since P1-11e30 it shares the upkeep and hero-wage
-    // discoveries' savings under their caps, as the turn does). Since B-09b the staged realm 0 (Good) pays half for its
-    // company on its own ground, in the ledger as in the turn: 1g of 3, and the turn's Host-Leader cuts that 1g.
+    // discoveries' savings under their caps, as the turn does). The staged realm is Neutral here, its creed cutting no
+    // wage: the company's 3g, and the turn's Host-Leader cuts 1g of it (a Good realm's company on its own ground pays
+    // 1g, which he cuts no lower: R-172).
     const list = ledgers();
     expect(
       list.map((x) => x.kind).filter((k) => !(THE_LEDGERS_THE_TURN_AGREES_WITH as readonly string[]).includes(k)),
@@ -359,8 +360,8 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
         "a company raised into the Host-Leader's column, on a report that doesn't name him (the titles not yet public)",
       ),
     ).toEqual([
-      { spend: 3, 'new wages': 1 },
-      { spend: 3, 'new wages': 0 },
+      { spend: 3, 'new wages': 3 },
+      { spend: 3, 'new wages': 2 },
     ]);
   });
 

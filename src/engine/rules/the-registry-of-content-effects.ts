@@ -1818,12 +1818,12 @@ export interface ACompanysWageAndTheLeaderItMarchesUnder {
   readonly itIsABeastADruidHalves: boolean;
 }
 
-/** A realm's company wages (after each company's cuts) and how many of the companies its Host-Leader leads he saves
- *  on, as Early Winter's wages and the report's forecast hand them, only when the realm has a Host-Leader (the
- *  economy's registry, B-06d). */
+/** A realm's company wages (after each company's cuts) and the wage each company its Host-Leader leads that draws one
+ *  pays after its other cuts, as Early Winter's wages and the report's forecast hand them, only when the realm has a
+ *  Host-Leader (the economy's registry, B-06d; each company's wage since R-172: he cuts none below 1g). */
 export interface TheCompanyWagesUnderTheHostLeader {
   readonly theCompanyWages: number;
-  readonly theCompaniesHeSavesOn: number;
+  readonly theWagesOfTheCompaniesHeSavesOn: readonly number[];
 }
 
 /** A company of a realm that can't pay its wages, as its place in the line to disband reads it, as Early Winter hands
