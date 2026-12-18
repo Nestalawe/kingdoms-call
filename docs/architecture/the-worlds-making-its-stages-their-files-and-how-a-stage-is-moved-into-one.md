@@ -26,7 +26,9 @@ counts' list read their stages from the list's text. This file is the shape ever
   of the beasts on the map, which S0 makes and `generateNewGame` hands to each stage that reads it (never saved), and
   a stage that takes a beast off the map gives it back.
 - **Two wild provinces of a kind never touch** (R-253): S3 places its wild cells so; the stages that make a
-  province wild later (S9, S10) ask `two-wild-provinces-of-a-kind-never-touch.ts` before they choose a cell.
+  province wild later (S9, S10) ask `two-wild-provinces-of-a-kind-never-touch.ts` before they choose a cell. Two
+  exceptions (R-441): S9 gives a home its wild neighbour and turns the same-kind province it would touch into a
+  people's; S10, where nothing else qualifies, changes the kind of the ring's one wild province.
 - **A stage's file never imports `generate.ts`**: that would be an import cycle, which `npm run lint:arch` refuses. So
   a helper of `generate.ts`'s top level that a stage calls moves to a file of its own beside the stages, and
   `generate.ts` re-exports it for its other callers (the sea share the GM picks, `normSeaPct`, which S0 reads).
