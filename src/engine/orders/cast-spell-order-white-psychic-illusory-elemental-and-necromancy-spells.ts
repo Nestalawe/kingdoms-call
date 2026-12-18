@@ -399,7 +399,10 @@ export function resolveCastSpellOrder(
   // the province a spell's mark names, read as the hero's id is: a mark that names none (an empty one, a pre-order
   // reference to nobody) finds the province its caster stands in (R-218); a mark of 0 names province 0
   const targetProv = extraId >= 0 && G.world.provinces[extraId] ? G.world.provinces[extraId] : prov;
-  const targetChar = G.characters.find((ch) => ch.alive && ch.id === extraId);
+  // the living hero the mark names, for a spell aimed at a hero only: a spell aimed at a province (or at nothing) names
+  // no hero, though a hero's id is the same number as its province's (KD-370)
+  const targetChar =
+    spellDef.target === 'character' ? G.characters.find((ch) => ch.alive && ch.id === extraId) : undefined;
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest
   // of the turn.
   if (targetChar && targetChar.player !== c.player && isVanished(turnContext, targetChar)) {

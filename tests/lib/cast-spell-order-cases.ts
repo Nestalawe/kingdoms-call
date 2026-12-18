@@ -807,6 +807,30 @@ export const CASTING_CASES: CastSpellOrderCase[] = [
     },
   },
   {
+    // KD-370: a hero's id and a province's id may be the same number; a spell aimed at a province names no hero
+    name: "a spell aimed at a province is worked though a rival hero whose id is the province's number has Vanished",
+    stage(b) {
+      const m = rival(b, {}, { thief: 9, melee: 1 });
+      // the rival takes the middle province's number as his id (no hero of the world has it)
+      must(b.G.characters.every((x) => x.id !== b.X.id) ? m : undefined, 'an id no hero of the world has');
+      b.X.characters = b.X.characters.map((id) => (id === m.id ? b.X.id : id));
+      realm(b, 1)['heroes'] = (realm(b, 1)['heroes'] as number[]).map((id) => (id === m.id ? b.X.id : id));
+      m.id = b.X.id;
+      const s = mage(b, { white: 1 }, order('rest'), cast('Bless Province', b.X.id));
+      return { ...s, mark: m, orders: [...s.orders, one(m, order('vanish'))] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          vanished: char(o, must(s.mark, 'the mark'))['_vanishTurn'],
+          shadow: says(o, 'gropes after'),
+          blessed: province(o, b0(s))['_blessedTurn'],
+        },
+        want: { vanished: o.turn, shadow: false, blessed: o.turn },
+      };
+    },
+  },
+  {
     name: 'a hero under a Veil cannot be reached by a hostile spell in that phase or the next',
     stage(b) {
       const m = rival(b, {}, { illusory: 9, melee: 1 });
