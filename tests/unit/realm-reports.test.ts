@@ -77,7 +77,12 @@ const playerEvents = playerEventsAsItsModuleExportsIt as unknown as (
   events: Entry[],
   state: TurnContext['G'],
   realm: number,
-  sight: { presenceByPhase: unknown; battleCommanders: unknown; clairWatch: unknown },
+  sight: {
+    presenceByPhase: unknown;
+    battleCommanders: unknown;
+    clairWatch: unknown;
+    hiddenByInvisibilityByPhase: unknown;
+  },
   theKindOfEachLine: (string | null)[],
   theAudienceOfEachLine: LineAudience[],
   theNamesOfEachLine?: (ANameALineRecords[] | null)[],
@@ -91,6 +96,7 @@ const sight = {
   presenceByPhase: tc['presenceByPhase'],
   battleCommanders: tc['battleCommanders'],
   clairWatch: tc['clairWatch'],
+  hiddenByInvisibilityByPhase: tc['hiddenByInvisibilityByPhase'],
 };
 /** Each staged line's kind, beside the log as the words pass hands it: none (null), as a line with no fact. */
 const noKinds = (log: readonly Entry[]) => log.map(() => null);

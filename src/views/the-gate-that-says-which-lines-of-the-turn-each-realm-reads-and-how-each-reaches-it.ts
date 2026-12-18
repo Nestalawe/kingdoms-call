@@ -25,7 +25,8 @@
 // realm reads it by its sight. Through perception:
 //   a spy's lingering sight  in a province it spied, from the next phase on: what another realm's heroes do there (a
 //                            line with a deed) or anyone there could see (a line seen by the world, there or in the
-//                            battle), but not a line that excepts it (R-118)
+//                            battle), but not a line that excepts it (R-118), nor one of a hero Invisibility hid as its
+//                            phase began (R-155)
 //   Clairvoyance             every line about the hero it watches (his, or among its heroes), from the phase the watch
 //                            began
 // A line reaches a realm by the first of these that holds. It reads each line's audience, never the stored keys emit
@@ -38,7 +39,10 @@ import type { TurnContext } from '../engine/turn/context.ts';
 import type { LineAudience, LogLine } from '../engine/turn/events-and-their-audiences.ts';
 
 /** The turn's sight, as resolveTurn recorded it (whatTheReportsRead, src/engine/run-turn.ts). */
-export type TheTurnsSight = Pick<TurnContext, 'presenceByPhase' | 'battleCommanders' | 'clairWatch'>;
+export type TheTurnsSight = Pick<
+  TurnContext,
+  'presenceByPhase' | 'battleCommanders' | 'clairWatch' | 'hiddenByInvisibilityByPhase'
+>;
 
 /** A line of the turn as the gate reads it: an onlooker's summary flag too, which no line carries today (the
  *  onlookers' question, plan P1-12's Decision 3: battle-report-lines-and-force-markers.ts). */
@@ -109,7 +113,8 @@ function letThrough(
 /** Each line of the turn the realm `pi` reads, and how it reaches it (above).
  *    turnLog  the turn's lines, as the GM's log stores them: each with its words (theTurnsLinesInWords)
  *    G        the world after the turn (the realm's provinces and heroes)
- *    sight    { presenceByPhase, battleCommanders, clairWatch }: the turn's sight facts (whatTheReportsRead)
+ *    sight    { presenceByPhase, battleCommanders, clairWatch, hiddenByInvisibilityByPhase }: the turn's sight facts
+ *             (whatTheReportsRead)
  *    theAudienceOfEachLine  each line's whole audience, in turnLog's order (theTurnsLinesInWords'
  *                           theAudienceOfEachStoredLine) */
 export function theLinesOfTheTurnTheRealmReads(
@@ -119,7 +124,7 @@ export function theLinesOfTheTurnTheRealmReads(
   sight: TheTurnsSight,
   theAudienceOfEachLine: readonly (LineAudience | null)[],
 ): TheLinesOfTheTurnTheRealmReads {
-  const { presenceByPhase, clairWatch } = sight;
+  const { presenceByPhase, clairWatch, hiddenByInvisibilityByPhase } = sight;
   const audienceOf = (at: number) => theAudienceOfTheLine(theAudienceOfEachLine[at], at);
   const excepts = (a: LineAudience) => Array.isArray(a.except) && a.except.includes(pi);
   const playerOwnedProvs = new Set(G.players[pi]?.provinces ?? []);
@@ -225,6 +230,9 @@ export function theLinesOfTheTurnTheRealmReads(
   // (a line told to a realm with no deed: a hit-point rise, a curse felt, the plague's toll), nor a line that excepts
   // this realm (its audience's except).
   // A line of its own realm's deed reads in its chronicle (its actor), whoever the hero serves by the turn's end.
+  // R-155: nor what a hero does in a phase that Invisibility hid him as it began, so from the phase after he vanished:
+  // a curse he casts later in the phase he vanished reads, nothing of the next.
+  const hiddenAsItsPhaseBegan = (hero: number, ph: number) => hiddenByInvisibilityByPhase[ph]?.has(hero) === true;
   const aSpyThereSees = (a: LineAudience) => (a.actor != null || a.seen !== undefined) && a.actor !== pi && !excepts(a);
   const spysLingeringSight: TheLinesOfTheTurnTheRealmReads['spysLingeringSight'] = [];
   Object.keys(spyPhaseByProv).forEach((pidStr) => {
@@ -235,6 +243,7 @@ export function theLinesOfTheTurnTheRealmReads(
       if (e.provinceId !== pid) return;
       if (e.phase == null || e.phase <= afterPh) return;
       if (e.charId == null || ownCharIds.has(e.charId)) return;
+      if (hiddenAsItsPhaseBegan(e.charId, e.phase)) return;
       if (!aSpyThereSees(audienceOf(at))) return;
       lines.push({ ...letThrough(e, at, "a spy's lingering sight"), phase: e.phase });
     });

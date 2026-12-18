@@ -485,6 +485,22 @@ describe('who stands where, and every skill, as the phase opens', () => {
     ]);
   });
 
+  test('R-155: the heroes Invisibility hides as the phase opens; not one who leads armies (R-158), nor a stale cast', () => {
+    const b = fresh();
+    const turn = b.G.turn;
+    const hidden = at(b);
+    hidden['_invisTurn'] = turn;
+    const leading = at(b, {}, { player: 1 });
+    leading['_invisTurn'] = turn;
+    (leading as unknown as { armies: unknown[] }).armies = [{}];
+    const stale = at(b, {}, { player: 2 });
+    stale['_invisTurn'] = turn - 1;
+    at(b);
+    startOnly(b, 2);
+    const hiddenNow = (tc(b)['hiddenByInvisibilityByPhase'] as Set<number>[])[2];
+    expect([...must(hiddenNow, "the phase's snapshot")]).toEqual([hidden.id]);
+  });
+
   test("each phase's presence is its own: an earlier phase's is kept", () => {
     const b = fresh();
     const h = at(b);

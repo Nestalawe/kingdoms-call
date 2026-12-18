@@ -380,6 +380,8 @@ export interface Perception {
   battleCommanders: TheTurnsSight['battleCommanders'];
   /** Each realm's Clairvoyance watch, by realm: the hero, and the phase it began. */
   clairvoyance: TheTurnsSight['clairWatch'];
+  /** The heroes Invisibility hid as each phase began (R-155). */
+  hiddenByInvisibility: { phase: number; heroes: number[] }[];
 }
 
 /** What perception read besides the world, from what the turn hands over for the reports (whatTheReportsRead): each
@@ -414,7 +416,16 @@ export function perceptionOfTheTurn(
   const presence = sight.presenceByPhase.flatMap((byProvince, phase) =>
     [...byProvince].map(([province, who]) => ({ phase, province, realms: [...who] })),
   );
-  return { events, presence, battleCommanders: sight.battleCommanders, clairvoyance: sight.clairWatch };
+  const hiddenByInvisibility = sight.hiddenByInvisibilityByPhase.flatMap((heroes, phase) => [
+    { phase, heroes: [...heroes] },
+  ]);
+  return {
+    events,
+    presence,
+    battleCommanders: sight.battleCommanders,
+    clairvoyance: sight.clairWatch,
+    hiddenByInvisibility,
+  };
 }
 
 /** The turn's sight, as the gate reads it, from perception's (its presence back into a map for each phase). */
@@ -425,7 +436,14 @@ function theSightOf(p: Perception): TheTurnsSight {
     byProvince.set(province, new Set(realms));
     presenceByPhase[phase] = byProvince;
   }
-  return { presenceByPhase, battleCommanders: p.battleCommanders, clairWatch: p.clairvoyance };
+  const hiddenByInvisibilityByPhase: Set<number>[] = [];
+  for (const { phase, heroes } of p.hiddenByInvisibility) hiddenByInvisibilityByPhase[phase] = new Set(heroes);
+  return {
+    presenceByPhase,
+    battleCommanders: p.battleCommanders,
+    clairWatch: p.clairvoyance,
+    hiddenByInvisibilityByPhase,
+  };
 }
 
 /** A realm's name, made nameless as a reader who hasn't met it reads it, in a line it is no party to (R-046). */

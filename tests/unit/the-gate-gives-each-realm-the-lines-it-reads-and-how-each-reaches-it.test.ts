@@ -17,7 +17,7 @@
 //   the compiler refuses such an event (R-188);
 // - a spy's lingering sight: in a province it spied, from the next phase on, a rival hero's deed, a public line or a
 //   battle's line, not a line told with no deed, one that excepts it, one with no hero or one of its own hero; the
-//   first phase it spied;
+//   first phase it spied; not a hero Invisibility hid as the line's phase began (R-155);
 // - Clairvoyance: every line about the watched hero (his, or among its heroes) from the phase the watch began; none
 //   with no watch;
 // - only the gate makes a line it lets through (the compiler refuses one made elsewhere).
@@ -83,6 +83,7 @@ function aWorld(): GameState {
 function aSight(
   presence: { phase: number; province: number; realms: number[] }[] = [],
   clairWatch: TheTurnsSight['clairWatch'] = {},
+  hidden: { phase: number; heroes: number[] }[] = [],
 ): TheTurnsSight {
   const presenceByPhase: Map<number, Set<number>>[] = [];
   for (const { phase, province, realms } of presence) {
@@ -90,7 +91,9 @@ function aSight(
     byProvince.set(province, new Set(realms));
     presenceByPhase[phase] = byProvince;
   }
-  return { presenceByPhase, battleCommanders: {}, clairWatch };
+  const hiddenByInvisibilityByPhase: Set<number>[] = [];
+  for (const { phase, heroes } of hidden) hiddenByInvisibilityByPhase[phase] = new Set(heroes);
+  return { presenceByPhase, battleCommanders: {}, clairWatch, hiddenByInvisibilityByPhase };
 }
 
 /** A line to file: its words (a hired hero's name stands for them), its audience and its province (a sight there or
@@ -535,6 +538,29 @@ describe("a spy's lingering sight", () => {
     expect(read.chronicle.map((l) => [nameOf(l), l.reachesItBy])).toEqual([['The spy', 'its deed']]);
     expect(read.spysLingeringSight.map(({ lines }) => lines.map((l) => [nameOf(l), l.reachesItBy, l.phase]))).toEqual([
       [['Its battle', "a spy's lingering sight", 2]],
+    ]);
+  });
+
+  test('R-155: not what a hero does from the phase after he vanished, by Invisibility hiding him as that phase began', () => {
+    // Corrith spied province 6 in phase 1. Dame Wenna vanishes in phase 2 and acts again later that phase: Invisibility
+    // hides her as phase 3 begins, so the spy reads her phase-2 deed and nothing of phase 3. Sir Odran, never hidden, is
+    // read in phase 3.
+    const log = filed([
+      { words: 'The spy', audience: { actor: CORRITH }, province: 6, phase: 1, spy: true, hero: TAVETH },
+      { words: 'She vanishes', audience: { actor: BRENVALE }, province: 6, phase: 2, hero: WENNA },
+      { words: 'Her curse', audience: { actor: BRENVALE }, province: 6, phase: 2, hero: WENNA },
+      { words: 'Her later deed', audience: { actor: BRENVALE }, province: 6, phase: 3, hero: WENNA },
+      { words: 'Seen there hidden', audience: { seen: 'there' }, province: 6, phase: 3, hero: WENNA },
+      { words: 'His deed', audience: { actor: ALDMOOR }, province: 6, phase: 3, hero: ODRAN },
+    ]);
+    const sight = aSight([], {}, [{ phase: 3, heroes: [WENNA] }]);
+    const read = theGatesReading(log, CORRITH, sight);
+    expect(read.spysLingeringSight.map(({ lines }) => lines.map((l) => [nameOf(l), l.phase]))).toEqual([
+      [
+        ['She vanishes', 2],
+        ['Her curse', 2],
+        ['His deed', 3],
+      ],
     ]);
   });
 });

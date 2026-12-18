@@ -455,6 +455,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // to decide who may see battle reports they didn't participate in (line-of-sight).
   const presenceByPhase: TurnContext['presenceByPhase'] = [];
   turnContext.presenceByPhase = presenceByPhase;
+  // and which heroes Invisibility hides at the start of each phase (R-155): a spy who stays doesn't read them.
+  turnContext.hiddenByInvisibilityByPhase = [];
 
   // Provinces a player's characters ENTERED during the current phase, even if they did not stay. A
   // commander who marches in, fights, and is thrown back still saw the place; the map should

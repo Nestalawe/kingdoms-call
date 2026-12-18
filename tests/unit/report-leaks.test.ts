@@ -539,6 +539,7 @@ function perceived(edit: (t: Turn, r: RealmReport[], p: Perception) => void = ()
     ],
     battleCommanders: {},
     clairvoyance: { 1: { charId: 13, fromPhase: 2 } },
+    hiddenByInvisibility: [],
   };
   const reports: RealmReport[] = [
     {
