@@ -12,3 +12,5 @@ consecrated valley and loses three companies; the defenders lose two; no grave i
 Necromancer can raise them later.
 
 In the maintainers' words: "Go, as recommended"
+
+**Note:** The Iron Throne raises none of them either: [R-435](R-435-the-last-rites-stop-the-iron-throne-too.md).

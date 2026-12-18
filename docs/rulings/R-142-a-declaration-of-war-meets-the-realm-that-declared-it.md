@@ -15,3 +15,5 @@ The question was: the war line named Varn, but she still hadn't met Varn. Option
 realm that declared it too, as an overture does".
 
 In the maintainer's words: "(1)"
+
+**Note:** The backlog's row KD-739 was the same fault, seen from the realm declared on; a maintainer answered on 18 December 2026 that a declaration makes the two realms meet. It is built with this ruling (row P1-23j).

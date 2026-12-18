@@ -10,9 +10,7 @@ in one line of the pull request "Staging: needed / not needed, because …". A m
 ## When a change needs staging
 
 Staging is needed when the change involves any of these:
-1. **A migration** whose effect on existing rows, or on what a page can read, isn't fully covered by the
-   access-rule tests and the access layer's tests (`tests/db/`): a new rule over data already there, a
-   contract step.
+1. **A migration:** every one, whatever its risk ([the decision](decisions/README.md#the-decisions-on-how-the-work-runs)).
 2. **Sign-in or account flows:** sign-up, the Overlord, Game Master offers, suspension.
 3. **What only a real browser shows:** layout, the map, printing, reload and caching after a deploy.
 4. **Several accounts acting together:** a GM and players, invitations, dispatches, two GM tabs.
