@@ -297,7 +297,7 @@ at once.
 | [R-224](R-224-the-order-form-shows-a-dash-for-a-hero-hired-this-turns-maximum-hp.md) | The order form shows a dash for the maximum HP of a hero hired this turn | 2026-12-05 | Decided, not built | no test yet |
 | [R-225](R-225-a-companys-quality-changes-its-experience-not-its-chance-to-die.md) | A company's quality changes its experience, not its chance to die | 2026-12-05 | Decided, not built | no test yet |
 | [R-226](R-226-research-breakthrough-may-land-a-discovery-of-the-hidden-fields.md) | Research Breakthrough may land a discovery of the hidden fields | 2026-12-05 | Decided, not built | no test yet |
-| [R-227](R-227-a-pagan-home-borders-a-ritual-site-where-the-map-allows.md) | A Pagan home borders a ritual site where the map allows | 2026-12-05 | Decided, not built | no test yet |
+| [R-227](R-227-a-pagan-home-borders-a-ritual-site-where-the-map-allows.md) | A Pagan home borders a ritual site where the map allows | 2026-12-05 | Confirmed | [`the-title-cards-the-wonders-and-the-rulebook-say-what-the-turn-does`](../../tests/unit/the-title-cards-the-wonders-and-the-rulebook-say-what-the-turn-does.test.ts) |
 | [R-228](R-228-naval-lifts-a-commanders-fleets-with-no-cap.md) | Naval lifts a commander's fleets with no cap | 2026-12-05 | Decided, not built | no test yet |
 | [R-229](R-229-a-psychic-blast-takes-the-commanders-druid-from-his-beasts-strikes-no-more.md) | A Psychic Blast takes the commander's Druid from his beasts' strikes, no more | 2026-12-05 | Decided, not built | no test yet |
 | [R-230](R-230-a-druidic-realm-or-a-druidic-commander-in-any-realm-leads-creatures-with-no-druid.md) | A Druidic realm, or a Druidic commander in any realm, leads Creatures with no Druid | 2026-12-05 | Superseded | no test yet |
