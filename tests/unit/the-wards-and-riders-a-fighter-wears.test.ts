@@ -576,13 +576,13 @@ describe('the Mithril suit and a max-HP item', () => {
     expect(transferableItems([null, suit, { name: 'Made-up Pebble' }])).toEqual([null, { name: 'Made-up Pebble' }]);
   });
 
-  test('who qualifies: no hero, no state, no realms, his realm not there', () => {
+  test('who qualifies: no hero, no state, no realms, his realm not there; nor a Dwarf of a Dwarven realm, Mithril Armour being set aside (R-431)', () => {
     const dwarf = { race: 'Dwarven', player: 1 };
     expect(mithrilQualifies(null, { players: [] })).toBe(false);
     expect(mithrilQualifies(dwarf, null)).toBe(false);
     expect(mithrilQualifies(dwarf, {})).toBe(false);
     expect(mithrilQualifies(dwarf, { players: [{ race: 'Dwarven' }] })).toBe(false);
-    expect(mithrilQualifies(dwarf, { players: [{ race: 'Dwarven' }, { race: 'Dwarven' }] })).toBe(true);
+    expect(mithrilQualifies(dwarf, { players: [{ race: 'Dwarven' }, { race: 'Dwarven' }] })).toBe(false);
   });
 
   test('a suit granted: no hero, a hero of no items, an item of no effect, a state of no next id', () => {

@@ -13180,6 +13180,9 @@ export const SAGE_DISCOVERIES_P = [
     race: 'Dwarven',
     desc: 'Every suit of Mithril Armour in your realm turns aside 4 damage from each melee blow or arrow instead of 2.',
     effect: { kind: 'mithril', extra: 2 },
+    // out of the draw while Mithril Armour is set aside (R-431): no realm has a suit for it to strengthen. A realm
+    // that holds it keeps it
+    retired: true,
   },
   {
     id: 'rd09',

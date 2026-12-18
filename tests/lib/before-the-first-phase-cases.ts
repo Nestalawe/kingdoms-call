@@ -1566,17 +1566,39 @@ const featuresIn = (o: Outcome, p: Province) =>
   ((must(o.first.world.provinces[p.id], 'province')['features'] as Raw[] | undefined) ?? []).map(
     (f) => f['monster'] as Raw | undefined,
   );
+/** The line a realm reads when a suit of mithril is withdrawn from its hero `c`, its gift being set aside (R-431). */
+export const suitWithdrawn = (c: Character) =>
+  `⚖ ${c.name}'s suit of Mithril Armour is withdrawn: Mithril Armour, his people's racial ability, is set aside for now.`;
 export const SWEEP_CASES: BeforeCase[] = [
   {
-    name: 'a Dwarf serving a Dwarven realm is suited in mithril before any battle',
+    name: 'Mithril Armour is set aside (R-431): a Dwarf serving a Dwarven realm is given no suit of mithril, and nothing is told',
     stage: (b) => {
       realm(b, 1)['race'] = 'Dwarven';
       return { hero: realmHero(b, 1, { race: 'Dwarven' }) };
     },
-    check: (o, s) => ({ got: { mithril: mithril(o, hero(s)) }, want: { mithril: 1 } }),
+    check: (o, s) => ({
+      got: { mithril: mithril(o, hero(s)), told: told(o, suitWithdrawn(hero(s))) },
+      want: { mithril: 0, told: [] },
+    }),
   },
   {
-    name: 'a Dwarf of a realm of men, and a man of a Dwarven realm, are not; a mithril suit the Dwarf carried is taken',
+    name: 'Mithril Armour is set aside (R-431): the suit a Dwarf serving a Dwarven realm wore is withdrawn before any battle, and his realm alone is told why',
+    stage: (b) => {
+      realm(b, 1)['race'] = 'Dwarven';
+      const d = realmHero(b, 1, { race: 'Dwarven' });
+      d.items = [{ name: 'Mithril Armour', effect: { stat: 'mithrilArmour', val: 3 }, id: 77 }];
+      return { hero: d };
+    },
+    check: (o, s) => ({
+      got: {
+        mithril: mithril(o, hero(s)),
+        told: told(o, suitWithdrawn(hero(s))).map((l) => [l.type, l.actor, l.targets, l.public, l.charId]),
+      },
+      want: { mithril: 0, told: [['system', null, [1], false, hero(s).id]] },
+    }),
+  },
+  {
+    name: 'a Dwarf of a realm of men, and a man of a Dwarven realm, are not suited; a mithril suit the Dwarf carried is taken, with no line (no gift of his realm, in play or set aside, would suit him)',
     stage: (b) => {
       realm(b, 1)['race'] = 'Dwarven';
       const d = realmHero(b, 0, { race: 'Dwarven' });
@@ -1584,8 +1606,8 @@ export const SWEEP_CASES: BeforeCase[] = [
       return { hero: d, others: [realmHero(b, 1, { race: 'Human' })] };
     },
     check: (o, s) => ({
-      got: { dwarf: mithril(o, hero(s)), man: mithril(o, other(s, 0)) },
-      want: { dwarf: 0, man: 0 },
+      got: { dwarf: mithril(o, hero(s)), man: mithril(o, other(s, 0)), told: told(o, suitWithdrawn(hero(s))) },
+      want: { dwarf: 0, man: 0, told: [] },
     }),
   },
   {

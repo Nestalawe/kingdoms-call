@@ -4,7 +4,7 @@ import { kcRng } from '../rng.ts';
 import { SAFE_START_TURN } from '../army-tables.ts';
 import { homeProvinceIdFor } from '../grand-design.ts';
 import { RETIRED_DISCOVERY_IDS } from '../heroes/skills-and-hp.ts';
-import { grantMithrilToDwarves } from '../personal-combat/helpers.ts';
+import { grantMithrilToDwarves, theHeroesWhoseMithrilAGiftSetAsideWithdraws } from '../personal-combat/helpers.ts';
 import { botResearchPick } from '../bots/missions.ts';
 import {
   theInputAComputerRealmPlansFrom,
@@ -496,6 +496,21 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // ── MITHRIL SWEEP ── Before any battle this turn, ensure every Dwarven character serving a
   // Dwarven realm is suited in mithril — a self-healing catch-all covering heroes hired last turn,
   // resurrected dwarves, charm-reverts, and any path the inline grants miss.
+  // A suit the sweep withdraws because the gift that suited its wearer is set aside (R-431) is told to his own realm
+  // alone, with the gift's name; found before the sweep, which takes it.
+  theHeroesWhoseMithrilAGiftSetAsideWithdraws(G).forEach(({ theHero, hisRealm, theGift }) => {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a hero's suit of mithril is withdrawn with a gift of his race set aside",
+        heroName: theHero.name,
+        theGift,
+      },
+      audience: { realms: [hisRealm] },
+      hero: theHero.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+  });
   grantMithrilToDwarves(G);
 
   // The lairs renamed and the guardians re-measured on an old world (once each, behind their flags) are the upgrade's

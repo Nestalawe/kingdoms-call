@@ -1,4 +1,7 @@
-import { doesAGiftOfHisRealmsRaceSuitAHeroInMithril } from '../rules/the-registry-of-the-race-gifts.ts';
+import {
+  doesAGiftOfHisRealmsRaceSuitAHeroInMithril,
+  theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril,
+} from '../rules/the-registry-of-the-race-gifts.ts';
 import {
   KC_A_WEAKNESS_THE_DAMAGE_FLOOR_AND_THE_LINGERING_HARMS_IN_PERSONAL_COMBAT,
   KC_RUMOUR_COST_BY_POWER,
@@ -603,6 +606,32 @@ export function mithrilQualifies(
   if (!ch || ch.alive === false || ch.player == null) return false;
   const pl = gs?.players?.[ch.player]; // his realm, read once
   return doesAGiftOfHisRealmsRaceSuitAHeroInMithril(pl?.race, { theHerosRace: ch.race }); // Mithril Armour's row (B-06af)
+}
+/** The living heroes of a realm who wear a suit of mithril that the sweep is about to withdraw because the gift that
+ *  suited them is set aside (R-431): each with the gift's name, for his realm to be told. A suit taken for any other
+ *  reason (a second suit, hands no gift of the realm's would suit) is none of these: the sweep takes it without a line,
+ *  as before. Asked before the sweep (grantMithrilToDwarves). */
+export function theHeroesWhoseMithrilAGiftSetAsideWithdraws<
+  AHero extends AHeroAsMithrilQualifiesHim & { readonly items?: readonly AnItemAsTheseReadIt[] | null | undefined },
+>(
+  gs:
+    | {
+        readonly characters?: readonly (AHero | null | undefined)[] | null | undefined;
+        readonly players?: TheStateAsTheMithrilPassesReadIt['players'];
+      }
+    | null
+    | undefined,
+): { theHero: AHero; hisRealm: number; theGift: string }[] {
+  const found: { theHero: AHero; hisRealm: number; theGift: string }[] = [];
+  for (const ch of gs?.characters ?? []) {
+    if (!ch || ch.alive === false || ch.player == null) continue;
+    if (!(ch.items ?? []).some((it) => isMithril(it))) continue;
+    const theGift = theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril(gs?.players?.[ch.player]?.race, {
+      theHerosRace: ch.race,
+    });
+    if (theGift !== null) found.push({ theHero: ch, hisRealm: ch.player, theGift });
+  }
+  return found;
 }
 export function grantMithrilToDwarves(gs: TheStateAsTheMithrilPassesReadIt | null | undefined) {
   if (!gs?.characters || !gs.players) return;

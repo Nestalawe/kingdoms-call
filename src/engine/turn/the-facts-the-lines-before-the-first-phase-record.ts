@@ -84,6 +84,13 @@ export type TheFactOfALineBeforeTheFirstPhase =
   | {
       kind: "the world's guardians are re-measured five hit points frailer";
       guardians: number;
+    }
+  | {
+      /** R-431: the gift that suited him is set aside, so the turn's sweep takes his suit. */
+      kind: "a hero's suit of mithril is withdrawn with a gift of his race set aside";
+      heroName: string;
+      /** The gift's name, as the books write it. */
+      theGift: string;
     };
 
 /** Each kind's audience: its event's (each is filed on its own). */
@@ -100,4 +107,5 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_LINE_BEFORE_THE_FIRST_PHASE: Readonl
   'a realm keeps a copy of the dispatch it sent': "its event's",
   'the chronicles record the lairs under fitting names': "its event's",
   "the world's guardians are re-measured five hit points frailer": "its event's",
+  "a hero's suit of mithril is withdrawn with a gift of his race set aside": "its event's",
 };

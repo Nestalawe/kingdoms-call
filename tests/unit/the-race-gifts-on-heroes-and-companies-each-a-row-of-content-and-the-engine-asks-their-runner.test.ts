@@ -2,7 +2,11 @@
 // keys-races-and-numbers.ts) and the engine asks the race gifts' runners (src/engine/rules/the-registry-of-the-race-
 // gifts.ts):
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
-//   none) and every ground, what the engine's own tests gave before B-06af: Mithril Armour for a Dwarven hero of a Dwarven realm;
+//   none) and every ground, what the engine's own tests gave before B-06af: every gift of these stages is set aside
+//   (R-431), so each runner gives what a realm with no gift is given, and each effect, called directly, its old answer;
+// - Mithril Armour is set aside (R-431): its effect still names a Dwarven hero, but the runner and mithrilQualifies
+//   suit no hero; the gift set aside is named for a Dwarven hero of a Dwarven realm alone (the cause the turn's start
+//   tells when it withdraws a suit);
 // - Iron constitution is set aside (R-431): its effect still gives an Orcish hero 18 at the start and bands 5 higher,
 //   but the runner gives no hero either, so every hero starts at 15 on any hero's bands; the gift set aside is named
 //   for an Orcish hero of an Orcish realm alone (the cause the save's upgrade notes);
@@ -31,12 +35,14 @@ import {
   theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany,
   theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
   theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints,
+  theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril,
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
 import {
   A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
   A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL,
   A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
   A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS,
+  A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL,
 } from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { humanXPMult } from '../../src/engine/units/drill-and-spoils.ts';
 import { hpGainBand, hpStartOf, maxHpIsOrc } from '../../src/engine/heroes/skills-and-hp.ts';
@@ -132,12 +138,23 @@ describe("the runners give what the engine's own tests gave", () => {
     expect(hpStartOf(null, [{ race: 'Orcish' }]), 'no hero').toBe(15);
   });
 
-  test('Mithril Armour: a Dwarven hero of a Dwarven realm, alive, in the runner and in mithrilQualifies', () => {
+  test("Mithril Armour's effect: a Dwarven hero", () => {
+    for (const hero of RACES)
+      expect(
+        A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour']({ theHerosRace: hero }),
+        `a ${named(hero)} hero`,
+      ).toBe(hero === 'Dwarven');
+  });
+
+  test('Mithril Armour is set aside (R-431): no hero of any realm is suited, in the runner and in mithrilQualifies, and the gift set aside is named for a Dwarven hero of a Dwarven realm alone', () => {
     for (const realm of RACES)
       for (const hero of RACES) {
-        const was = hero === 'Dwarven' && realm === 'Dwarven';
+        const was = false;
         const what = `a ${named(hero)} hero of a ${named(realm)} realm`;
         expect(doesAGiftOfHisRealmsRaceSuitAHeroInMithril(realm, { theHerosRace: hero }), what).toBe(was);
+        expect(theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril(realm, { theHerosRace: hero }), what).toBe(
+          hero === 'Dwarven' && realm === 'Dwarven' ? 'Mithril Armour' : null,
+        );
         const players = [{ race: 'Human' }, { race: realm ?? undefined }];
         const him = { race: hero ?? undefined, player: 1 };
         expect(mithrilQualifies(him, { players }), what).toBe(was);

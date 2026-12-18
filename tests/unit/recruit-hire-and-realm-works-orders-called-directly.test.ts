@@ -604,9 +604,10 @@ describe('Hire Hero, called directly', () => {
     expect(textOf(b, h)).toContain('none matching that description');
   });
 
-  // B-06af: Mithril Armour's row of the race gifts (its runner asked on the hire)
+  // B-06af: Mithril Armour's row of the race gifts (its runner asked on the hire); the gift is set aside (R-431), so
+  // no hire is suited
   test.for([
-    ['Dwarven', 'Dwarven', ['Mithril Armour']],
+    ['Dwarven', 'Dwarven', []],
     ['Human', 'Dwarven', []],
     ['Dwarven', 'Human', []],
   ] as const)('Mithril Armour: a %s wanderer hired by a %s realm wears %j', ([heroRace, realmRace, suits]) => {
@@ -662,9 +663,10 @@ describe('Broker, called directly', () => {
     expect((b.G.turnOrders[w.id] ?? [])[2]?.action).toBe('explore');
   });
 
-  // B-06af: Mithril Armour's row of the race gifts (its runner asked on the Broker's hire)
+  // B-06af: Mithril Armour's row of the race gifts (its runner asked on the Broker's hire); the gift is set aside
+  // (R-431), so no hire is suited
   test.for([
-    ['Dwarven', 'Dwarven', ['Mithril Armour']],
+    ['Dwarven', 'Dwarven', []],
     ['Human', 'Dwarven', []],
     ['Dwarven', 'Human', []],
   ] as const)('Mithril Armour: a %s wanderer brokered by a %s realm wears %j', ([heroRace, realmRace, suits]) => {
