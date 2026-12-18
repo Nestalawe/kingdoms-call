@@ -26,7 +26,13 @@ import {
 } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { HUMANOID_RACES_GEN } from '../tables.ts';
 import { doTheRitualStonesStandWithARealmOf } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
-import { _usedHeroEpithets, _usedHeroFirsts, _usedHeroNames } from '../../names.ts';
+import {
+  THE_WANDERERS_NAME,
+  _usedHeroEpithets,
+  _usedHeroFirsts,
+  _usedHeroNames,
+  keepAHerosNameBack,
+} from '../../names.ts';
 import { _usedArmyUnitNames } from '../../dice-and-army-names.ts';
 import { FEATURE_POOLS_P } from '../../items/tiers-and-hoards.ts';
 import { noWildBeastOnTheMapYet } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
@@ -62,9 +68,13 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
   // SECRET Easter egg: reserve 'Garreth the Independent' BEFORE any hero is named, so no king or
   // starting/neutral hero can grab that given name or descriptor (item: unique names). A neutral
   // LAND province is chosen for him in the neutral-hero pass below.
-  _usedHeroFirsts.add('Garreth');
-  _usedHeroEpithets.add('the Independent');
-  _usedHeroNames.add('Garreth the Independent');
+  keepAHerosNameBack(THE_WANDERERS_NAME);
+  // Every realm's king is named already (the players' choice, the bots' set-up): his name is kept back too, as S9
+  // reads it, so no starting or neutral hero is given a king's name, first name or epithet (KD-430).
+  setupPlayers.forEach((sp) => {
+    const kingsName = (sp.kingName ?? '') || sp.name;
+    if (kingsName) keepAHerosNameBack(kingsName);
+  });
 
   // Ritual sites (the old faith's standing stones) are only usable by a Pagan realm's Perform Rite.
   // With no Pagan player in the game they are dead weight — nobody can ever use them — so we
