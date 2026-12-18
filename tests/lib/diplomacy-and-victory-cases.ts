@@ -1150,6 +1150,63 @@ export const CLAIM_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
+    // KD-446 (a maintainer's decision of 18 December): the bloc is fixed when the claim is made. Realm 2, allied
+    // since, held 30% that counted toward the claim (70%); the claimant alone holds 40% against a bar of 50%.
+    name: 'a realm that allies with the claimant after the claim adds nothing to it: the claim collapses on the share of the bloc recorded',
+    stage(b) {
+      turnIs(b, 13);
+      relate(b, { '0-1': 'enemy', '0-2': 'allied' });
+      taxes(b, 40, 30, 30);
+      king(b, 0);
+      claim(b, 0, [0], 14, 50);
+      return sending();
+    },
+    check(o) {
+      const t = collapses(nm(o, 0), 40, 50);
+      return {
+        got: { said: said(o), claim: claimAfter(o), over: result(o) },
+        want: { said: [[[], t]], claim: null, over: null },
+      };
+    },
+  },
+  {
+    // KD-446: the recorded ally who has left is struck from the claim's record, so allying again within the grace
+    // counts for nothing (the case above); here the claimant's own 70% still clears the bar of 60%
+    name: 'an ally recorded in the claim who is no longer allied is struck from its bloc for good, and his share no longer counts',
+    stage(b) {
+      turnIs(b, 13);
+      relate(b, { '0-1': 'enemy' });
+      taxes(b, 70, 10, 20);
+      king(b, 0);
+      claim(b, 0, [0, 2], 14, 60);
+      return sending();
+    },
+    check(o) {
+      return {
+        got: { said: said(o), claim: claimAfter(o) },
+        want: { said: [], claim: { by: 0, bloc: [0], calledTurn: 12, resolveAtTurn: 14, thrPct: 60 } },
+      };
+    },
+  },
+  {
+    // KD-446: with the ally gone, the claimant's 55% is all the claim counts (65% with him), below the bar of 60%
+    name: 'a claim whose recorded ally has left collapses when the claimant alone is below its bar',
+    stage(b) {
+      turnIs(b, 13);
+      relate(b, { '0-1': 'enemy' });
+      taxes(b, 55, 35, 10);
+      king(b, 0);
+      claim(b, 0, [0, 2], 14, 60);
+      return sending();
+    },
+    check(o) {
+      return {
+        got: { said: said(o), claim: claimAfter(o) },
+        want: { said: [[[], collapses(nm(o, 0), 55, 60)]], claim: null },
+      };
+    },
+  },
+  {
     name: 'a claim whose claimant has fallen below half its bar collapses, though the allies still hold it',
     stage(b) {
       turnIs(b, 13);

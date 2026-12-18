@@ -11,7 +11,8 @@ import {
 } from '../titles/perks.ts';
 import {
   alliedBloc,
-  reckoningBlocShare,
+  reckoningShareOfTheseRealms,
+  theBlocAClaimStillCounts,
   reckoningCallEligibility,
   reckoningOwnShare,
   reckoningWinner,
@@ -440,11 +441,11 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
         const share = _el.blocShare;
         if (_el.ok) {
           const bloc = alliedBloc(G, pi);
-          // the bar is FIXED at the moment the claim is lodged (`thrPct`), while the share is
-          // recomputed live. Without this a claimant could break off a small alliance mid-claim to
-          // drop their own bar by reckoningAllyStepPct and save a failing claim. The price of the
-          // throne is set when you reach for it; desert an ally now and you lose their tax base
-          // without getting the bar back.
+          // the bar and the bloc are FIXED at the moment the claim is lodged (`thrPct`, `bloc`); the share is
+          // counted each turn over the realms of that bloc still allied to the claimant. Without the fixed bar a
+          // claimant could break off a small alliance mid-claim to drop their own bar by reckoningAllyStepPct and
+          // save a failing claim. The price of the throne is set when you reach for it; desert an ally now and you
+          // lose their tax base without getting the bar back, and an ally sealed after the claim adds nothing.
           G.reckoning = {
             by: pi,
             bloc,
@@ -509,7 +510,11 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     if (G.reckoning) {
       // the bar recorded when the claim was lodged.
       const thr = G.reckoning.thrPct / 100;
-      const share = reckoningBlocShare(G, G.reckoning.by);
+      // The bloc is the one recorded when the claim was lodged (KD-446): a realm that has allied with the claimant
+      // since adds nothing, and a recorded ally who is no longer his ally is struck from the record here, for good:
+      // allying again within the grace does not count him again.
+      G.reckoning.bloc = theBlocAClaimStillCounts(G, G.reckoning);
+      const share = reckoningShareOfTheseRealms(G, G.reckoning.bloc);
       const theClaimantsSeat = G.reckoning.by;
       const claimantAlive =
         (G.players[G.reckoning.by]?.provinces ?? []).length > 0 ||
