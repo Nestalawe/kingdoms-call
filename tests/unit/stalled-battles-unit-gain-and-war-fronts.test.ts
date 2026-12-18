@@ -11,7 +11,8 @@
 //   suspends it; a lone host secures unowned or enemy ground but never an ally's; an enemy garrison still to be beaten;
 //   two warring hosts fight once each, the invader spending a point; a neutral guard pressed again, and an attacker
 //   repelled by it who retreats or is pinned. On a third realm's land the winner, either side, leaves it to its owner,
-//   unless he is at war with it (R-165, the battle stood in).
+//   unless he is at war with it (R-165, the battle stood in), and then not while its garrison still stands: it stays
+//   contested, and the next phase's sweep has him storm the garrison (KD-558).
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a host of a Good realm standing in its ally's province joins
@@ -1402,6 +1403,66 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       wren.armies.length,
       allText(b).includes(`secures ${b.X.name}`),
     ]).toEqual([1, false, true, 0, true]);
+  });
+  // KD-558: …but not while Highmere's own garrison still stands. Varn has won the stand-off; the Gate Watch never
+  // fought, so Highmere stays Isolde's and contested, and the next phase's sweep finds Varn alone there and storms it.
+  test("on a third realm's land at war with the winner, its garrison still standing: the winner doesn't take it, and storms the garrison the next phase (KD-558)", () => {
+    const b = fresh();
+    b.G.relations['1-2'] = 'enemy';
+    b.own(b.X, 2);
+    b.X.garrisonArmies = units('Shieldwall Levies', 'Green', ['the Gate Watch']);
+    hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite', land: 2 });
+    const varn = hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green', land: 2 });
+    b.X._battleUnresolved = true;
+    const fought: string[] = [];
+    // Wren's is the stronger host, so she attacks, and loses; then Varn's battle against the garrison is won
+    aBattle(false, (...a: unknown[]) => {
+      fought.push('the stand-off');
+      (a[1] as Character).armies = [];
+    });
+    resolveStalledBattles(b.tc, PH);
+    expect([
+      fought,
+      b.X.owner,
+      b.G.players[2]?.provinces.includes(b.X.id),
+      b.G.players[1]?.provinces.includes(b.X.id),
+      flagged(b.X),
+      b.X.garrisonArmies.map((a) => a.unitName),
+      allText(b).includes(`secures ${b.X.name}`),
+    ]).toEqual([['the stand-off'], 2, true, false, true, ['the Gate Watch'], false]);
+    expect(allText(b)).toContain(
+      `⚔ ${varn.name} has the better of the fighting in ${b.X.name}, but its garrison still mans the walls — the province is not yet taken.`,
+    );
+    aBattle(true, (...a: unknown[]) => {
+      fought.push(a[1] === varn && a[2] === b.X ? 'Varn against the garrison' : 'another battle');
+      b.X.neutralDefenders = [];
+    });
+    resolveStalledBattles(b.tc, PH + 1);
+    expect([fought, b.X.owner, b.X.garrisonArmies, flagged(b.X)]).toEqual([
+      ['the stand-off', 'Varn against the garrison'],
+      1,
+      [],
+      false,
+    ]);
+  });
+  // a garrison that is dead, disbanded or only hulls stranded ashore is no garrison standing: he takes it (the hulls
+  // hold it by their own rule)
+  test('…a garrison whose every company is dead or disbanded holds nothing: the winner takes it (KD-558)', () => {
+    const b = fresh();
+    b.G.relations['1-2'] = 'enemy';
+    b.own(b.X, 2);
+    b.X.garrisonArmies = [
+      { ...must(units('Shieldwall Levies', 'Green', ['the Gate Watch'])[0], 'a company'), _died: true },
+      { ...must(units('Shieldwall Levies', 'Green', ['the Night Watch'])[0], 'a company'), _disbanded: true },
+    ];
+    hero(b, { player: 0, at: b.X, troops: 6, quality: 'Elite', land: 2 });
+    hero(b, { player: 1, at: b.X, troops: 1, quality: 'Green', land: 2 });
+    b.X._battleUnresolved = true;
+    aBattle(false, (...a: unknown[]) => {
+      (a[1] as Character).armies = [];
+    });
+    resolveStalledBattles(b.tc, PH);
+    expect([b.X.owner, allText(b).includes(`secures ${b.X.name}`)]).toEqual([1, true]);
   });
 });
 
