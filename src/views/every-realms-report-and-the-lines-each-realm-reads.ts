@@ -309,7 +309,8 @@ export function playerEvents(
         const kind = theKindOfEachLine[at];
         const theRollLines: ReadonlySet<LineFact['kind'] | null | undefined> = THE_KINDS_OF_A_ROLL_LINE;
         if (kind === THE_KIND_OF_A_FORCE_DRAWN_UP_FOR_BATTLE || theRollLines.has(kind)) return;
-        const t = e.text ?? '';
+        // named as the chronicle's lines are (_maskText, R-046): a realm the watcher hasn't met is "an unknown realm"
+        const t = _maskText(e) ?? '';
         const key = `${String(phase)}|${t}`;
         if (_seenKeys.has(key)) return; // already visible to this player
         _seenKeys.add(key);
@@ -340,10 +341,11 @@ export function playerEvents(
       }
     }
   }
+  // A province's own events, named as the chronicle's lines are (_maskText, R-046).
   const provinceEvents = _filteredLog
     .filter(({ line: e }) => e.env)
     .map(({ line: e }) => ({
-      text: e.text,
+      text: _maskText(e),
       phase: e.phase ?? null,
       provinceId: e.provinceId ?? null,
     }));
