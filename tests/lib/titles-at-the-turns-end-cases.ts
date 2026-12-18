@@ -90,6 +90,17 @@ export const firstPublic = (b: Board) => {
 export const meets = (b: Board, pi: number, ...others: number[]) => {
   realm(b, pi)['_encountered'] = others;
 };
+/** Two realms at war have met (R-142): a case that keeps a pair of realms unmet takes away the board's war between
+ * them, which the turn's end would otherwise turn into a meeting. */
+export const noWarBetweenRealmsThatHaveNotMet = (b: Board) => {
+  const metOf = (x: number): number[] => b.G.players[x]?._encountered ?? [];
+  b.G.relations = Object.fromEntries(
+    Object.entries(b.G.relations).filter(([key, state]) => {
+      const [x = -1, y = -1] = key.split('-').map(Number);
+      return state !== 'enemy' || metOf(x).includes(y) || metOf(y).includes(x);
+    }),
+  );
+};
 /** Every realm has met every other. */
 export const allMet = (b: Board) => {
   b.G.players.forEach((_, pi) => {
@@ -350,6 +361,7 @@ export const GATE_CASES: TitleCase[] = [
     name: 'from turn 5 each title held tells its holder, in the titles’ order: here the Throne and the Vaultkeeper, held by the first of three equal realms',
     stage(b) {
       firstPublic(b);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -426,6 +438,7 @@ export const THRONE_CASES: TitleCase[] = [
       firstPublic(b);
       taxes(b, 10, 5, 2);
       meets(b, 0, 2);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -464,6 +477,7 @@ export const THRONE_CASES: TitleCase[] = [
       firstPublic(b);
       concededBefore(b, 1);
       meets(b, 0, 2);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -481,6 +495,7 @@ export const THRONE_CASES: TitleCase[] = [
     stage(b) {
       firstPublic(b);
       realm(b, 2)['eliminated'] = true;
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -692,6 +707,7 @@ export const MARSHAL_CASES: TitleCase[] = [
       firstPublic(b);
       titled(b, 0, seatOf(b, 0), { tactical: 1 });
       titled(b, 1, seatOf(b, 1), { tactical: 2 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -713,6 +729,7 @@ export const MARSHAL_CASES: TitleCase[] = [
       meets(b, 0, 2);
       titled(b, 0, seatOf(b, 0), { tactical: 1 });
       titled(b, 1, seatOf(b, 1), {}, MAA(3, 'Foe'));
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -944,6 +961,7 @@ export const LOREMASTER_CASES: TitleCase[] = [
       meets(b, 0, 2);
       sage(b);
       realm(b, 1)['discoveries'] = [found(b, 'sd05', 4)];
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -1083,6 +1101,7 @@ export const HIEROPHANT_CASES: TitleCase[] = [
       holdsOnly(b, 0, [seatOf(b, 0), 10], [ring1(b, 0), 0]);
       titled(b, 0, seatOf(b, 0), { white: 1 });
       const stranger = remembers(b, fallenHero(b, 1, ring1(b, 0), { killedOnTurn: t }), { melee: 2 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return { hero: stranger, orders: [] };
     },
     check(o, s) {
@@ -1306,6 +1325,7 @@ export const CARTOGRAPHER_CASES: TitleCase[] = [
       firstPublic(b);
       titled(b, 0, seatOf(b, 0), { explorer: 1 });
       atlasOf(b, 0, 0);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -1361,6 +1381,7 @@ export const BEASTLORD_CASES: TitleCase[] = [
       firstPublic(b);
       rich(b, 0);
       deeds(titled(b, 0, seatOf(b, 0), {}, companies(1, 'Great Bears')), { monsterHost: 1 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -1438,6 +1459,7 @@ export const WILDWARDEN_CASES: TitleCase[] = [
       firstPublic(b);
       rich(b, 0);
       deeds(titled(b, 0, seatOf(b, 0), {}, companies(1, 'Cave Trolls')), { wildHost: 1 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
