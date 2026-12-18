@@ -1411,7 +1411,7 @@ describe('The titles at the turn’s end: properties', () => {
     );
   });
 
-  test('the Archmage names, for each school, the living mage of the highest level outside its realm, of a realm it has met or of none, the most skilled of equals, the first of those; or no mage', () => {
+  test('the Archmage names, for each school, the living mage of the highest level outside its realm, of a realm it has met (a wandering hero is no realm’s mage: R-048), the most skilled of equals, the first of those; or no mage', () => {
     fc.assert(
       fc.property(
         fc.array(
@@ -1444,16 +1444,15 @@ describe('The titles at the turn’s end: properties', () => {
             let bl = -1;
             let bt = -1;
             for (const [m, h] of placed) {
-              if (!m.alive || m.realm === 0 || (m.realm !== null && !met[m.realm])) continue;
+              if (!m.alive || m.realm === 0 || m.realm === null || !met[m.realm]) continue;
               const l = m.school === k ? m.level : 0;
               const tot = m.melee + m.level;
               if (l > bl || (l === bl && tot > bt)) [best, bl, bt] = [h, l, tot];
             }
             if (best === null || bl <= 0) return `[The Archmage] ${lab}: no mage of note outside your own realm.`;
             const c: Character = best;
-            return c.player == null
-              ? `[The Archmage] ${lab}: ${c.name} (Level ${String(bl)}), an independent hero guarding ${b.X.name}.`
-              : `[The Archmage] ${lab}: ${c.name} (Level ${String(bl)}) of ${nameOf(b, c.player)} in ${seatOf(b, c.player).name}.`;
+            const realmOfIt = must(c.player, 'the mage’s realm');
+            return `[The Archmage] ${lab}: ${c.name} (Level ${String(bl)}) of ${nameOf(b, realmOfIt)} in ${seatOf(b, realmOfIt).name}.`;
           });
           expect(
             intel(o, 'The Archmage')

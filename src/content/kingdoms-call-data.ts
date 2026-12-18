@@ -12137,7 +12137,7 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     name: 'The Archmage',
     prize: 10,
     req: 'Hold the most total magic-school levels (all five schools), plus one point for every item in use that raises a magic school, of any tier.',
-    perk: 'Each turn you are told the strongest mage of each magic school outside your own realm.',
+    perk: 'Each turn you are told the strongest mage of each magic school among the realms you have met, outside your own.',
     howTheHolderIsFound: {
       theHolder: 'a hero',
       theMeasure: 'his levels in the magic schools and the items he uses that raise one',

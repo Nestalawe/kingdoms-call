@@ -114,7 +114,7 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
     case "the Archmage's holder learns a school's foremost mage outside his realm": {
       const mage = `${fact.heroName} (Level ${String(fact.level)})`;
       const where = theProvincesName(fact.provinceName);
-      return `[The Archmage] ${THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS[fact.school]}: ${fact.realm ? `${mage} of ${theRealmsName(fact.realm)} in ${where}` : `${mage}, an independent hero guarding ${where}`}.`;
+      return `[The Archmage] ${THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS[fact.school]}: ${mage} of ${theRealmsName(fact.realm)} in ${where}.`;
     }
     case "the Archmage's holder learns of no mage of a school outside his realm":
       return `[The Archmage] ${THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS[fact.school]}: no mage of note outside your own realm.`;

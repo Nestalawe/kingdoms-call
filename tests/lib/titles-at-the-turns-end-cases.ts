@@ -965,7 +965,7 @@ export const LOREMASTER_CASES: TitleCase[] = [
 // ── The Archmage ─────────────────────────────────────────────────────────────────────────────────────────────────
 export const ARCHMAGE_CASES: TitleCase[] = [
   {
-    name: 'the Archmage names the foremost mage of each school outside the holder’s realm, of the realms it has met or of none, with his level and where he stands',
+    name: 'the Archmage names the foremost mage of each school outside the holder’s realm, of the realms it has met, with his level and where he stands; a wandering hero is no realm’s mage (R-048)',
     stage(b) {
       firstPublic(b);
       meets(b, 0, 1);
@@ -978,14 +978,14 @@ export const ARCHMAGE_CASES: TitleCase[] = [
       return { others: [r, w], orders: [] };
     },
     check(o, s) {
-      const [r, w] = [other(s, 0), other(s, 1)];
+      const r = other(s, 0);
       return {
         got: intel(o, 'The Archmage'),
         want: [
           [[0], `[The Archmage] White: ${r.name} (Level 3) of ${nm(o, 1)} in ${seatOf(board(s), 1).name}.`],
           [[0], '[The Archmage] Psychic: no mage of note outside your own realm.'],
           [[0], '[The Archmage] Illusory: no mage of note outside your own realm.'],
-          [[0], `[The Archmage] Elemental: ${w.name} (Level 1), an independent hero guarding ${board(s).X.name}.`],
+          [[0], '[The Archmage] Elemental: no mage of note outside your own realm.'],
           [[0], '[The Archmage] Necromancy: no mage of note outside your own realm.'],
           [[0], unmetLine('The Archmage', 1)],
         ],
@@ -1007,6 +1007,23 @@ export const ARCHMAGE_CASES: TitleCase[] = [
       return {
         got: intel(o, 'The Archmage')[1],
         want: [[0], `[The Archmage] Psychic: ${hero(s).name} (Level 2) of ${nm(o, 1)} in ${seatOf(board(s), 1).name}.`],
+      };
+    },
+  },
+  {
+    name: 'a wandering mage who out-levels every realm’s is not named: the board gives the foremost of the realms met (R-048)',
+    stage(b) {
+      firstPublic(b);
+      allMet(b);
+      titled(b, 0, seatOf(b, 0), { psychic: 9 });
+      const m = titled(b, 1, seatOf(b, 1), { white: 2 });
+      leads(wanderer(b, { ...NO_TITLE_SKILLS, white: 6 }), []);
+      return { hero: m, orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: intel(o, 'The Archmage')[0],
+        want: [[0], `[The Archmage] White: ${hero(s).name} (Level 2) of ${nm(o, 1)} in ${seatOf(board(s), 1).name}.`],
       };
     },
   },

@@ -7,7 +7,7 @@
 // - "turnEnd: the board a hero's Imperial Title shows of each realm's heroes and lore": the Grand Marshal (each realm's
 //   strongest land army), the Sea Lord (its strongest fleet), the Monster-Bane (its champion of monster-blood), the
 //   Loremaster (its discoveries, and the fresh ones his scholars may copy) and the Archmage (each school's foremost mage
-//   outside the holder's realm).
+//   of the realms the holder has met, outside his own).
 // - "turnEnd: the board a hero's Imperial Title shows of the fallen and of the spies in his lands": the Hierophant (what
 //   each fallen hero the realm can see knew), the Deathpriest (each province's crack and elite dead, which its
 //   Grave-sight files under Graveyards Known) and the Spymaster (the turn's espionage against the realm's lands).
@@ -113,8 +113,8 @@ export type TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies =
       school: ASchoolTheArchmageReads;
       heroName: string;
       level: number;
-      /** Null: a hero who serves no realm (the prose says he guards his province). */
-      realm: ARealmATitlesLineNames | null;
+      /** His realm, one the holder has met (a hero who serves no realm is no realm's mage: R-048). */
+      realm: ARealmATitlesLineNames;
       provinceName: string | null;
     }
   | { kind: "the Archmage's holder learns of no mage of a school outside his realm"; school: ASchoolTheArchmageReads }
@@ -353,7 +353,8 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
   },
   // THE ARCHMAGE — 2026-09-17: the foremost mage of each school OUTSIDE the holder's own realm.
   // Naming the holder's own archmage back to them was the one line in the whole title system that
-  // told a player something they already knew; this is a rivals' board.
+  // told a player something they already knew; this is a rivals' board: of the realms the holder has met, and no
+  // wandering hero, whose levels are hidden until he joins (R-048).
   arch: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs, heHasMet: met }) => {
     const theLines: TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies[] = [];
     const tot = (c: AHeroAsAnImperialTitlesBoardReadsHim) => {
@@ -365,7 +366,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
         bl = -1,
         bt = -1;
       for (const c of (asItsGuardReadsIt(G.characters) ?? []).filter(
-        (c) => c.alive && c.player !== pi && (c.player == null || met(pi, c.player)),
+        (c) => c.alive && c.player != null && c.player !== pi && met(pi, c.player),
       )) {
         const l = Number(asItsGuardReadsIt(c.skills)?.[sk]) || 0;
         if (l > bl || (l === bl && tot(c) > bt)) {
@@ -374,14 +375,13 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
           best = c;
         }
       }
-      if (best && bl > 0)
+      if (best?.player != null && bl > 0)
         theLines.push({
           kind: "the Archmage's holder learns a school's foremost mage outside his realm",
           school: sk,
           heroName: best.name,
           level: bl,
-          realm:
-            best.player != null ? { realmName: (G.players[best.player]?.name ?? '') || null, seat: best.player } : null,
+          realm: { realmName: (G.players[best.player]?.name ?? '') || null, seat: best.player },
           provinceName: (provs[best.location]?.name ?? '') || null,
         });
       else theLines.push({ kind: "the Archmage's holder learns of no mage of a school outside his realm", school: sk });
