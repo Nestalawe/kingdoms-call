@@ -415,6 +415,28 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     ]);
   });
 
+  // The features show spread evenly, feature n of N at ceil(100 × n / N) percent; the old sum, ceil(100 / N) × n,
+  // asked 102% for the third of three
+  test('a province explored to 100% shows every one of its three features; at 99%, the first two', () => {
+    const shown = (explored: number) => {
+      const { state } = world();
+      const p = (state as unknown as { world: { provinces: Record<string, unknown>[] } }).world.provinces[3];
+      Object.assign(p ?? {}, {
+        exploredBy: { '0': explored },
+        features: [lair('Old Barrow'), lair('Fox Earth'), lair('Deep Cave')],
+      });
+      return province(playerView(state, 0, itsLines), 3).features.map((f) => f.name);
+    };
+    expect([shown(100), shown(99), shown(67), shown(66), shown(34), shown(33)]).toEqual([
+      ['Old Barrow', 'Fox Earth', 'Deep Cave'],
+      ['Old Barrow', 'Fox Earth'],
+      ['Old Barrow', 'Fox Earth'],
+      ['Old Barrow'],
+      ['Old Barrow'],
+      [],
+    ]);
+  });
+
   test('what its lines of the turn show: the heroes where it spied by them, the battles it witnessed, where its province events were', () => {
     const spiedByLines = province(view, 14);
     expect(spiedByLines.seen.spiedByItsLines).toBe(true);
@@ -875,11 +897,11 @@ describe("how fast realm 0's units march, by its discoveries (P1-19af: the repor
     ]);
   });
 
-  test("Tireless March speeds its skeletal garrison, but its report doesn't show it for the king's column", () => {
-    // as the report shows it today: its unit carries `skeletal`, not `_isSkeletal` (Parked: the report's march speed
-    // leaves out a march discovery for the skeletal dead), while the king's move pool counts it
+  test("Tireless March speeds its skeletal dead a point, in the report of the king's column as in the garrison's view", () => {
+    // The report's own unit carries `skeletal`, the rule reads `_isSkeletal`: the report hands the rule a unit
+    // that carries it, so the king's column shows the 3 his move pool marches at (it showed 2)
     expect([rates(['az04'], true), rates(['az04']), rates([], true)]).toEqual([
-      [2, 3],
+      [3, 3],
       [2, 2],
       [2, 2],
     ]);

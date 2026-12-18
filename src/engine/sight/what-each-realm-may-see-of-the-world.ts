@@ -26,6 +26,7 @@ import {
 //
 // It writes nothing and draws no dice (tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts).
 // The cases of each sight rule: tests/unit/what-each-realm-may-see-of-the-world.test.ts.
+import { theShareOfAProvinceExploredAtWhichAFeatureShows } from '../rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '../discoveries.ts';
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
@@ -984,7 +985,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     const explored = q.exploredBy?.[String(realm)] ?? 0;
     const features: FeatureAsKnown[] = [];
     (q.features ?? []).forEach((f, idx) => {
-      const threshold = total > 0 ? Math.ceil(100 / total) * (idx + 1) : 100;
+      const threshold = theShareOfAProvinceExploredAtWhichAFeatureShows(idx, total);
       const discovered = featDiscovered(f, realm);
       const revealedByExploring = explored >= threshold;
       if (!(discovered || revealedByExploring || (owned && isASiteWithNoGuardian(f)))) return;

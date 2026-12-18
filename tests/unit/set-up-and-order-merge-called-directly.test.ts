@@ -357,7 +357,9 @@ describe('The set-up: what it calls', () => {
 
   test('resolveTurn’s later stages read what the merge collected from the context it handed it (a war declared is made, a concession told)', () => {
     const b = fresh();
-    const s: Staged = { sends: { 1: { diplomacy: { 2: 'enemy' }, concede: true } } };
+    // (a realm that concedes declares nothing, so the war is another realm's: on the realm that concedes, which
+    // stands)
+    const s: Staged = { sends: { 1: { diplomacy: { 2: 'enemy' } }, 2: { concede: true } } };
     const resolveTurn = engine.resolveTurn as (
       s: string,
       r: unknown,
@@ -374,7 +376,7 @@ describe('The set-up: what it calls', () => {
     const r = { ...played, log: theTurnsLinesInWords(played.log).gmLog };
     const after = JSON.parse(r.state) as Board['G'];
     expect(after.relations['1-2']).toBe('enemy');
-    expect(r.log.filter((l) => l.text === conceded(realm(b, 1).name)).length).toBe(1);
+    expect(r.log.filter((l) => l.text === conceded(realm(b, 2).name)).length).toBe(1);
   });
 });
 

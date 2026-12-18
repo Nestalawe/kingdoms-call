@@ -530,7 +530,7 @@ export type ABattleIsDecided = { kind: 'a battle is decided' } & (
 /** A contest for a province is decided, as a line filed on its own tells it: which contest (a hero's newly gathered
  *  host in the province, a stalled battle against its defenders, a stalled battle between two hosts), and what becomes
  *  of the province: taken with no one to defend it (on a war front, or with fresh troops), still held (by its guard, by
- *  leaderless defenders, by enemy forces, by its garrison), claimed, the attacker breaking off and retreating, secured
+ *  leaderless defenders, by enemy forces, by its garrison: a host gathered there, or a stand-off's winner), claimed, the attacker breaking off and retreating, secured
  *  by the winner, secured unopposed. Its audience: its event's. */
 export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is decided' } & (
   | {
@@ -605,6 +605,15 @@ export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is
       whatBecomesOfTheProvince: 'the attacker breaks off and retreats';
       theHost: ASideOfABattle;
       retreatToName: AValueInALinesWords;
+    }
+  | {
+      // (the winner of the stand-off, on an enemy realm's province whose garrison still stands)
+      contest: 'a stalled battle between two hosts';
+      whatBecomesOfTheProvince: 'still held';
+      heldBy: 'its garrison';
+      theHost: ASideOfABattle;
+      provName: AValueInALinesWords;
+      atSea: boolean;
     }
   | {
       contest: 'a stalled battle between two hosts';

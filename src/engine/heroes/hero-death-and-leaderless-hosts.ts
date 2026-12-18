@@ -117,6 +117,10 @@ function theMeritByAnyName(merit: NonNullable<Character['tm']>): Partial<Record<
 // ── Dispersal of a dead character's armies ── Extracted from handleHeroDeath so battle code can
 // defer it: a commander slain in a PRE-BATTLE DUEL keeps their army on the field (a junior
 // officer takes over) and the survivors are dispersed only AFTER the battle resolves.
+/** Whether a company is a beast the Wild Hunt bound (its mark: the last turn it serves), and no summoned one. */
+function isABeastOfTheWildHunt(a: Pick<ArmyInABattle, '_temporary' | '_wildHuntUntilTurn'>): boolean {
+  return !a._temporary && a._wildHuntUntilTurn != null;
+}
 export function disperseDeadCharArmies(
   turnContext: TurnContext,
   deadChar: AFallenHeroAsHisHostIsDispersed | null | undefined,
@@ -146,7 +150,30 @@ export function disperseDeadCharArmies(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   }
-  const deadArmies = (deadChar.armies ?? []).filter((a) => !a._isSkeletal && !a._temporary);
+  // The fix (R-254's reading): the Wild Hunt's beasts are bound to the hero who bound them too. When he dies they return
+  // to the wild at once: neither garrisoned, nor fallen back with the host, nor made mercenaries.
+  const theHuntsBeasts = (deadChar.armies ?? []).filter(isABeastOfTheWildHunt);
+  if (theHuntsBeasts.length > 0) {
+    emit(turnContext, {
+      type: 'explore',
+      fact: {
+        kind: "the Wild Hunt's beasts of a hero who fell or fled return to the wild",
+        heroName: deadChar.name,
+        heFled: false,
+        beasts: theUnitsAsTheLineNamesThem(theHuntsBeasts),
+      },
+      ...seenThereInItsProvinceElseByTheWorld(
+        { actor: deadChar.player, realms: deadChar.player != null ? [deadChar.player] : [] },
+        'there',
+        prov?.id,
+      ),
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+  }
+  const deadArmies = (deadChar.armies ?? []).filter(
+    (a) => !a._isSkeletal && !a._temporary && !isABeastOfTheWildHunt(a),
+  );
   // Who slew the commander (handleHeroDeath stamps it; 2026-10-12, Toby): the host's line says so.
   const _by = deadChar._slainBy ?? null;
   // Skeletal armies crumble with no necromancer to hold them, and leave no grave (R-326): they are dropped here
@@ -283,11 +310,28 @@ export function abandonHostOnFlight(
   const prov = G.world.provinces[c.location];
   const all = (asItsGuardReadsIt(c.armies) ?? []).filter((a): a is ArmyInABattle => Boolean(a));
   if (!prov || all.length === 0) return 0;
+  // The Wild Hunt's beasts neither leave with him nor stay with the host: they return to the wild at once, as
+  // a fallen hero's do (disperseDeadCharArmies), and are no part of the count left behind.
   const bound = all.filter((a) => a._temporary),
-    left = all.filter((a) => !a._temporary);
+    theHuntsBeasts = all.filter(isABeastOfTheWildHunt),
+    left = all.filter((a) => !a._temporary && !isABeastOfTheWildHunt(a));
   c.armies = bound;
-  if (left.length === 0) return 0;
   const _who = c.name.replace(' (wandering)', '');
+  if (theHuntsBeasts.length > 0)
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "the Wild Hunt's beasts of a hero who fell or fled return to the wild",
+        heroName: _who,
+        heFled: true,
+        beasts: theUnitsAsTheLineNamesThem(theHuntsBeasts),
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+  if (left.length === 0) return 0;
   const theComradesBySkill = (asItsGuardReadsIt(G.characters) ?? [])
     .filter(
       (o: Character | null | undefined) =>

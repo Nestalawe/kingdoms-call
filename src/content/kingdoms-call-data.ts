@@ -16215,7 +16215,6 @@ export const THE_RACE_OF_THE_WILD = 'Primal';
 // The race of each unit type of the four races (B-06ag, moved from the engine as it was): a discovery that reaches a
 // race's units asks it of a unit type named alone (a recruit's price and grade). The engine reads it as
 // ARMY_RACE_OF_TYPE (src/engine/rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts).
-// The Noble Griffons and the Galleon Fleet aren't in it (KD-407).
 export const THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES = {
   'Shieldwall Levies': 'Human',
   'Free Lances': 'Human',
@@ -16223,6 +16222,8 @@ export const THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES = {
   'Gilded Lances': 'Human',
   'Human Garrison': 'Human',
   'Men-at-Arms': 'Human',
+  'Noble Griffons': 'Human',
+  'Galleon Fleet': 'Human',
   'Elven Bowmen': 'Elven',
   'Forest Wardens': 'Elven',
   'Shadow Archers': 'Elven',

@@ -309,6 +309,9 @@ export function resolveRecruitArmiesOrder(
   };
   const _mercTokens = new Set<string>();
   let mHired = false;
+  // R-216: a band named and not hired for a reason the report gives (a full column can't take the beast, the treasury
+  // can't pay) leaves no default levy to be raised in its place
+  let aBandNamedWasNotHiredAndTheReportSaysWhy = false;
   if (mercsHere.length > 0 && _rawSel.length > 0) {
     for (const merc of mercsHere) {
       const tok = _rawSel.find(
@@ -346,6 +349,7 @@ export function resolveRecruitArmiesOrder(
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: prov.id,
         });
+        aBandNamedWasNotHiredAndTheReportSaysWhy = true;
         continue;
       }
       const baseMercCost = thePriceOfACompanyOfAType(merc.type);
@@ -374,6 +378,7 @@ export function resolveRecruitArmiesOrder(
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         });
+        aBandNamedWasNotHiredAndTheReportSaysWhy = true;
         continue;
       }
       player.gold -= mCost;
@@ -427,12 +432,14 @@ export function resolveRecruitArmiesOrder(
   const _nativeSel = (
     _extraClean ||
     _rawSel.filter((t) => !_mercTokens.has(t) && !t.startsWith('merc:')).join(',') ||
-    (mHired ? '' : 'Shieldwall Levies|1')
+    // the default company, for an order that names nothing it can read (a band gone before the order ran too); never
+    // in place of a band hired, or of one the report has just said was not hired (R-216)
+    (mHired || aBandNamedWasNotHiredAndTheReportSaysWhy ? '' : 'Shieldwall Levies|1')
   )
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-  if (_nativeSel.length === 0) return; // mercenaries only — nothing further to raise
+  if (_nativeSel.length === 0) return; // mercenaries only (hired, or not hired and the report says why) — nothing further to raise
   // Native army recruitment requires CONTROL of the province — you cannot raise local troops
   // in land you merely scouted or passed through. (Mercenaries, handled above, can be hired
   // wherever they roam.) Conquering a province this turn sets prov.owner, so that counts.

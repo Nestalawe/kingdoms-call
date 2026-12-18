@@ -8,7 +8,7 @@ import { kcRng } from '../rng.ts';
 import { RACES_P, TEMPERS_P } from '../world/tables.ts';
 import { ALIGNMENTS_P, alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { theAlignmentsOnlyOneRealmAGameMayHold } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
-import { _toRoman, nextHeroName } from '../names.ts';
+import { THE_WANDERERS_NAME, _toRoman, keepAHerosNameBack, nextHeroName } from '../names.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { BOT_ALLY_ALIGN_DIST } from './intel.ts';
 import { gameMetaOf } from '../rules-on-plain-values/a-games-settings-read-from-its-row.ts';
@@ -214,6 +214,9 @@ export function generateBotSetups(
   const friends = humanAligns.map(() => 0),
     foes = humanAligns.map(() => 0);
   const bots: ABotRealmsSetup[] = [];
+  // The kings are named before the world's making keeps the wanderer's name back (S0): kept back here too, so no
+  // computer king takes his first name or his epithet.
+  keepAHerosNameBack(THE_WANDERERS_NAME);
   for (let i = 0; i < count; i++) {
     const alignment = pickBotAlignmentBalanced(takenCounts, humanAligns, friends, foes);
     humanAligns.forEach((ha, h) => {

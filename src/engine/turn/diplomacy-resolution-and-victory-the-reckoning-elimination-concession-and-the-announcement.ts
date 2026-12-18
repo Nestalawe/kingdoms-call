@@ -1,4 +1,8 @@
 import {
+  mayADeclarationStandThoughARealmIsOut,
+  whetherTheRealmHasConceded,
+} from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
+import {
   RECKONING_CALLER_MIN_FRAC,
   RECKONING_DECAY_FROM_TURN,
   RECKONING_DECAY_STEP_PCT,
@@ -11,7 +15,8 @@ import {
 } from '../titles/perks.ts';
 import {
   alliedBloc,
-  reckoningBlocShare,
+  reckoningShareOfTheseRealms,
+  theBlocAClaimStillCounts,
   reckoningCallEligibility,
   reckoningOwnShare,
   reckoningWinner,
@@ -84,6 +89,18 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
       const d = diploDeclarations[from]?.[to];
       if (d !== THE_TREAT_DECLARATION && d !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) return null;
       if (!realmHasMet(turnContext, from, to)) return null; // must have met them
+      // War may be declared on a realm that has conceded (a concession sent with this turn's orders counts),
+      // to take its land; no Treat with it, nothing from it, and nothing from or at a realm that is extinguished
+      if (
+        !mayADeclarationStandThoughARealmIsOut({
+          itIsOfWar: d === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs,
+          itsSenderIsExtinguished: !!G.players[from]?._eliminated,
+          itsSenderHasConceded: whetherTheRealmHasConceded(G.players[from]),
+          theRealmItNamesIsExtinguished: !!G.players[to]?._eliminated,
+          theRealmItNamesHasConceded: whetherTheRealmHasConceded(G.players[to]),
+        })
+      )
+        return null;
       // R-255: a game begun with three realms or fewer may only declare war: every Treat is refused, whoever sent it
       // (a computer realm, an old draft), so a pair at war stays at war and nobody is courted
       if (d === THE_TREAT_DECLARATION && G.diplomacyWarOnly === true) return null;
@@ -440,11 +457,11 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
         const share = _el.blocShare;
         if (_el.ok) {
           const bloc = alliedBloc(G, pi);
-          // the bar is FIXED at the moment the claim is lodged (`thrPct`), while the share is
-          // recomputed live. Without this a claimant could break off a small alliance mid-claim to
-          // drop their own bar by reckoningAllyStepPct and save a failing claim. The price of the
-          // throne is set when you reach for it; desert an ally now and you lose their tax base
-          // without getting the bar back.
+          // the bar and the bloc are FIXED at the moment the claim is lodged (`thrPct`, `bloc`); the share is
+          // counted each turn over the realms of that bloc still allied to the claimant. Without the fixed bar a
+          // claimant could break off a small alliance mid-claim to drop their own bar by reckoningAllyStepPct and
+          // save a failing claim. The price of the throne is set when you reach for it; desert an ally now and you
+          // lose their tax base without getting the bar back, and an ally sealed after the claim adds nothing.
           G.reckoning = {
             by: pi,
             bloc,
@@ -509,7 +526,11 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     if (G.reckoning) {
       // the bar recorded when the claim was lodged.
       const thr = G.reckoning.thrPct / 100;
-      const share = reckoningBlocShare(G, G.reckoning.by);
+      // The bloc is the one recorded when the claim was lodged: a realm that has allied with the claimant
+      // since adds nothing, and a recorded ally who is no longer his ally is struck from the record here, for good:
+      // allying again within the grace does not count him again.
+      G.reckoning.bloc = theBlocAClaimStillCounts(G, G.reckoning);
+      const share = reckoningShareOfTheseRealms(G, G.reckoning.bloc);
       const theClaimantsSeat = G.reckoning.by;
       const claimantAlive =
         (G.players[G.reckoning.by]?.provinces ?? []).length > 0 ||

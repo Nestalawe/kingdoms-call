@@ -166,6 +166,7 @@ export {
 } from '../engine/rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
 export { thePriceOfACompanyOfAType } from '../engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 export { theWageACompanyPaysUnderTheShieldOfTheRealm } from '../engine/rules-on-plain-values/the-wage-a-company-pays-on-its-realms-own-ground-under-the-shield-of-the-realm.ts';
+export { mayADeclarationStandThoughARealmIsOut } from '../engine/rules-on-plain-values/whether-a-realm-has-conceded.ts';
 export {
   doesADeclarationOfWarStandFromTheFirstPhase,
   doesAnAlignmentDeclareWarWithoutWarning,

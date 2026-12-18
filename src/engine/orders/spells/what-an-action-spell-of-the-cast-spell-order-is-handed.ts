@@ -58,6 +58,8 @@ export interface ASpellAsTheCastReadsIt {
   readonly school: string;
   readonly phase: boolean;
   readonly fn: string;
+  /** What it is aimed at: 'character' (a hero), 'province' or 'none'. */
+  readonly target: string;
   readonly reqLevel?: number;
 }
 /** Whether a hero serves a realm. */
@@ -102,7 +104,7 @@ export type TheCasterWhoServesARealm = AHeroAsTheCastMarksHim & { readonly playe
  *  context; the state; the caster, his order, the phase, the spell's target text, the province he casts in, his
  *  realm; the realms watching by Clairvoyance; the spell's school and the levels it counts (the caster's, and capped
  *  at 5 for its effects); the target text as a number, the province it names (or the caster's) and the living hero
- *  it names. */
+ *  it names (for a spell aimed at a hero; none for any other). */
 export interface TheNamesAnActionSpellIsHanded {
   readonly turnContext: TurnContext;
   readonly G: TheStateAsTheCastReadsIt;

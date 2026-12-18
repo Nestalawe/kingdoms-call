@@ -28,6 +28,10 @@
 // province loses his watch, and his realm is told.
 // Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
 // and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
+// Since the fix of 19 December 2026, a province the march claims with no defender left is contested no longer, though it was flagged.
+// Since the fix of 19 December 2026, a garrison company the column's Control Undead turns (the battle stood in) stands in its host alone.
+// Since the fix of 19 December 2026, a friend who has already stepped or fought this phase joins no assault (no roll is made for him), and
+// one who joins carries the marks a march leaves (the province he stepped into, the ground he came from).
 // Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
 import { describe, expect, test, vi } from 'vitest';
 import {
@@ -170,6 +174,8 @@ describe('a friend marching on the same province in the same season may join the
     discoveries: readonly { readonly id: string }[] = [],
     alignment?: string,
     friendsMarch: { readonly action: string; readonly march: number } = { action: 'move', march: 0 },
+    /** What the friend has already done this phase, staged on him before the column marches. */
+    already: (b: Board, friend: Character) => void = () => undefined,
   ) => {
     const b = board(engine, world, 0);
     must(b.G.players[0], 'realm 0')['discoveries'] = discoveries.map((d) => ({ ...d }));
@@ -192,6 +198,7 @@ describe('a friend marching on the same province in the same season may join the
     friend.skills['march'] = friendsMarch.march;
     b.G.turnOrders[friend.id] = [{ action: friendsMarch.action, target: String(to.id) }, null, null, null, null];
     startTheTurn(b);
+    already(b, friend);
     // every die the same: the march's own skill rolls come before the friend's
     withDice(engine, [die], () => {
       move(b, A, to.id);
@@ -220,6 +227,53 @@ describe('a friend marching on the same province in the same season may join the
         friendsOrderSpent: joined ? A.id : undefined,
       });
     }
+  });
+  // A friend who has already stepped or fought this phase doesn't join (no roll is made for him, so no line
+  // of joining or missing); one who joins has marched, and carries the marks a march leaves.
+  const ALREADY: [string, (b: Board, friend: Character) => void][] = [
+    [
+      'stepped into a province',
+      (_b, friend) => {
+        friend['_enteredProvThisPhase'] = friend.location;
+      },
+    ],
+    [
+      'fought a battle',
+      (b, friend) => {
+        (b.tc['fieldBattlePhase'] as Record<number, number>)[friend.id] = 0;
+      },
+    ],
+    [
+      'fought a stalled battle',
+      (_b, friend) => {
+        friend._foughtStalledBattlePhase = 0;
+      },
+    ],
+  ];
+  describe.each([
+    ['a neutral guard', 'Contingent unify: ', 'cannot link up with'],
+    ['an enemy hero', ' unifies with ', 'misses the timing'],
+  ])('against %s', (holder, joins, misses) => {
+    test.each(ALREADY)('a friend who has already %s this phase does not join, and no roll is made', (_, already) => {
+      const { t, at, friend, friendsOrder } = aFriendMarchesOn(holder, 0, [], undefined, undefined, already);
+      expect({
+        joins: t.includes(joins),
+        misses: t.includes(misses),
+        friendAt: friend.location,
+        friendsOrderSpent: friendsOrder._unifiedWith,
+      }).toEqual({ joins: false, misses: false, friendAt: at.id, friendsOrderSpent: undefined });
+    });
+    test('a battle of an earlier phase bars no one; a friend who joins has marched in, from where he stood', () => {
+      const { A, to, at, friend, friendsOrder } = aFriendMarchesOn(holder, 0, [], undefined, undefined, (b, f) => {
+        (b.tc['fieldBattlePhase'] as Record<number, number>)[f.id] = -1;
+        f._foughtStalledBattlePhase = -1;
+      });
+      expect([friendsOrder._unifiedWith, friend['_enteredProvThisPhase'], friend['_attackedFrom']]).toEqual([
+        A.id,
+        to.id,
+        at.id,
+      ]);
+    });
   });
   // R-429: a Forced March he may give is a Move, so he may join on it; one the turn refuses is no march
   test.each(['a neutral guard', 'an enemy hero'])(
@@ -719,6 +773,76 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
       told: true,
     });
   });
+  // The garrison rallies to the defender and fights in his pooled line; the column's Control Undead turns one of
+  // its companies (the battle stood in: it moves the company to the column's host, the copy's and the hero's, as the
+  // spell does). The garrison takes back only the companies still on the defenders' side.
+  test('a garrison company the column turns in the battle marches with it, and stands in the garrison no longer', () => {
+    const b = board(engine, world, 0);
+    const to = ring1(b, 0);
+    b.own(to, 1);
+    b.own(beyond(b, to), 1);
+    const watch = units(2, 'Skeleton Warriors', 'Green');
+    to.garrisonArmies = [...watch];
+    const D = hero(b, { player: 1, at: to, troops: 1, quality: 'Green' });
+    const A = column(b, 0, b.X);
+    startTheTurn(b);
+    const [wardens, gateWatch] = [must(watch[0], 'the wardens'), must(watch[1], 'the watch')];
+    let fought = 0;
+    aBattle(false, (...a: unknown[]) => {
+      fought++;
+      const [, attacker, defender] = a as [unknown, Character, Character];
+      defender.armies.splice(defender.armies.indexOf(wardens), 1);
+      attacker.armies.push(wardens);
+      if (!A.armies.includes(wardens)) A.armies.push(wardens);
+    });
+    move(b, A, to.id);
+    expect({
+      fought,
+      inItsHost: A.armies.includes(wardens),
+      inTheDefendersHost: D.armies.includes(wardens),
+      theGarrison: to.garrisonArmies,
+      marked: watch.filter(marked),
+    }).toEqual({ fought: 1, inItsHost: true, inTheDefendersHost: false, theGarrison: [gateWatch], marked: [] });
+  });
+  // The battle pins the beaten defenders' survivors ("nowhere to retreat") and flags the province; then the last
+  // of them flee and the march claims it. It is contested no longer, and nobody's battle is begun there.
+  test.each(['a neutral guard', 'a leaderless neutral garrison', "an enemy realm's garrison"])(
+    '%s beaten, the province flagged as contested, with none left to hold it: the province is his, and contested no longer',
+    (holder) => {
+      const b = board(engine, world, 0);
+      const to = ring1(b, 0);
+      if (holder === 'a neutral guard')
+        hero(b, { player: null, at: to, troops: 2, quality: 'Green' })._isNeutralGuard = true;
+      else if (holder === 'a leaderless neutral garrison') {
+        to.neutralDefenders = units(2, 'Men-at-Arms', 'Green');
+        to.npcArmies = 2;
+        to._leaderlessDefenders = true;
+      } else {
+        // (a column of his realm slipped in past the garrison earlier in the phase, which flagged the province)
+        b.own(to, 1);
+        b.own(beyond(b, to), 1);
+        to.garrisonArmies = units(1, 'Men-at-Arms', 'Green');
+      }
+      const A = column(b, 0, b.X);
+      startTheTurn(b);
+      let fought = 0;
+      aBattle(true, () => {
+        fought++;
+        to._battleUnresolved = true;
+        if (holder === "an enemy realm's garrison") to.neutralDefenders = []; // the garrison dies to a company
+      });
+      // every die 0: every survivor flees (a die under 35%)
+      withDice(engine, [0], () => {
+        move(b, A, to.id);
+      });
+      expect({ fought, owner: to.owner, contested: !!to._battleUnresolved, begunBy: to['_battleBegunBy'] }).toEqual({
+        fought: 1,
+        owner: 0,
+        contested: false,
+        begunBy: undefined,
+      });
+    },
+  );
   test.each([
     ['the friend falls and the column’s hero lives', true],
     ['the column’s hero falls and the friend lives', false],

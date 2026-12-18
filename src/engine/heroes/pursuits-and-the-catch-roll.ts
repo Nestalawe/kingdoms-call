@@ -475,7 +475,8 @@ export function advancePursuit(turnContext: TurnContext, c: Character, ph: numbe
   if (meArmed && themArmed) {
     // 2026-09-29: nor may the chase force a battle on a quarry who has already fought this phase,
     // or in a province whose own battle is still being fought — the pursuit carries on next phase.
-    if (quarry._foughtStalledBattlePhase === ph || prov._battleUnresolved) {
+    // An ordinary battle of this phase counts too (`fieldBattlePhase`), as it does for the hunter above.
+    if (quarry._foughtStalledBattlePhase === ph || fieldBattlePhase[quarry.id] === ph || prov._battleUnresolved) {
       emit(turnContext, {
         type: 'move',
         fact: {

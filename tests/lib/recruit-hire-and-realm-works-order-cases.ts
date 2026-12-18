@@ -597,6 +597,48 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
+    // R-216: on ground the realm holds, the order fell to the default, a company of Shieldwall Levies (2g)
+    name: 'Recruit Armies: naming only a band the treasury cannot pay raises nothing on ground the realm holds, and spends no gold (R-216)',
+    stage(b) {
+      holds(b, b.X);
+      realm(b)['gold'] = 2;
+      band(b, b.X);
+      return { hero: at(b), here: b.X, orders: plan(order('recruit', 'merc:merc_test')) };
+    },
+    check(o, { hero: h, here }) {
+      return {
+        got: {
+          led: led(o, h),
+          garrison: garrison(o, here),
+          told: says(o, `${h.name}: cannot afford Test Company mercenaries (3g).`),
+          raised: says(o, 'Shieldwall Levies'),
+          // (a Recruit that raises a company ends on the treasury's line; the turn's taxes move the gold itself)
+          paid: says(o, 'Treasury:'),
+        },
+        want: { led: [], garrison: [], told: true, raised: false, paid: false },
+      };
+    },
+  },
+  {
+    // R-216: the order fell to the default levy, which was then refused on ground the realm does not hold
+    name: 'Recruit Armies: naming only a mercenary beast a full column cannot take asks for no levy in its place (R-216)',
+    stage(b) {
+      settled(b.X);
+      band(b, b.X, 'Great Bears');
+      return { hero: at(b), here: b.X, orders: plan(order('recruit', 'merc:merc_test')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          led: led(o, h),
+          told: says(o, 'the Test Company mercenaries are not hired.'),
+          levyRefused: says(o, `${h.name} cannot recruit in`),
+        },
+        want: { led: [], told: true, levyRefused: false },
+      };
+    },
+  },
+  {
     name: 'Recruit Armies: a mercenary beast is not hired into a column already leading all the beasts it may',
     stage(b) {
       settled(b.X);

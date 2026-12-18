@@ -188,10 +188,26 @@ export async function runTurn0() {
     return;
   }
 
-  // Bots take the indices immediately AFTER the humans, kept contiguous so generateNewGame's
-  // array-position player id == game_players.player_index (reports route by index).
-  const startIndex = humanSetups.length;
-  const botSetups = plannedBots > 0 ? generateBotSetups(humanSetups, plannedBots, startIndex) : [];
+  // The computer realms take the lowest free seats: a player removed before Turn 0 leaves his seat free, and
+  // the seats must run 0, 1, 2… with none empty, so generateNewGame's array-position player id ==
+  // game_players.player_index (reports route by index).
+  const theSeatsTaken = new Set(humanSetups.map((sp) => sp.id));
+  const theFreeSeats: number[] = [];
+  for (let seat = 0; theFreeSeats.length < plannedBots; seat++) if (!theSeatsTaken.has(seat)) theFreeSeats.push(seat);
+  const botSetups = (plannedBots > 0 ? generateBotSetups(humanSetups, plannedBots, humanSetups.length) : []).map(
+    (bot, i) => ({ ...bot, id: theFreeSeats[i] ?? bot.id }),
+  );
+  // A seat still empty below the highest one (no computer realm fills it): refused, before anything is written.
+  botSetups.forEach((bot) => theSeatsTaken.add(bot.id));
+  const theHighestSeat = Math.max(...theSeatsTaken);
+  for (let seat = 0; seat < theHighestSeat; seat++) {
+    if (theSeatsTaken.has(seat)) continue;
+    _pendingTurn0 = null;
+    theElementFound(msg).innerHTML = String(
+      kcHtml`<div class="msg-error">Turn 0 can't start: seat ${seat + 1} of ${theHighestSeat + 1} is empty. A realm left the game, and no computer realm fills its seat.</div>`,
+    );
+    return;
+  }
 
   // 2026-09-21: the map rung is chosen for the realm count at game creation, but humans + bots can
   // exceed it (extra joins, bots added). Each rung is the smallest grid that reliably keeps >=3

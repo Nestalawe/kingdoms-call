@@ -7,7 +7,25 @@
 // loaded.
 // Level 1 (unit): a function of a ground, a level, a title and a factor.
 import { expect, test } from 'vitest';
-import { theShareOfAProvinceAnExploreOrderMaps as share } from '../../src/engine/rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+import {
+  theShareOfAProvinceAnExploreOrderMaps as share,
+  theShareOfAProvinceExploredAtWhichAFeatureShows as showsAt,
+} from '../../src/engine/rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
+
+// The share explored at which each feature of a province shows on a realm's map (the view and the Hunting
+// Rumours order ask it): spread evenly, the last at 100 whatever the count. The old sum, ceil(100 / N) × n, asked more
+// than 100 of the last of three (102), six (102) and seven (105).
+test('feature n of N shows at ceil(100 × n / N) percent explored: the last always at 100', () => {
+  const each = (theFeaturesThere: number) =>
+    Array.from({ length: theFeaturesThere }, (_, itsPlace) => showsAt(itsPlace, theFeaturesThere));
+  expect(each(1)).toEqual([100]);
+  expect(each(2)).toEqual([50, 100]);
+  expect(each(3)).toEqual([34, 67, 100]);
+  expect(each(6)).toEqual([17, 34, 50, 67, 84, 100]);
+  expect(each(7)).toEqual([15, 29, 43, 58, 72, 86, 100]);
+  // (a province with no features has none to show; asked all the same, the whole of it)
+  expect(showsAt(0, 0)).toBe(100);
+});
 
 test("each ground's share at Explorer 0, and 15 for a ground the table doesn't name or none", () => {
   const atExplorer0 = (ground: string | null | undefined) => share(ground, 0, false, 1);

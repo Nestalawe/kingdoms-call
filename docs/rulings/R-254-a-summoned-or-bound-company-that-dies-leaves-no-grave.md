@@ -14,3 +14,5 @@ its plane."
 ([R-303](R-303-every-company-killed-in-a-battle-on-holy-ground-leaves-no-grave-either-side.md)).
 
 **Note (B-09g):** Harvest the Field is no more ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md)); the rest still raise nothing from these companies.
+
+**Note:** When the hero who bound them falls or flees, the Wild Hunt's beasts return to the wild: [R-440](R-440-the-wild-hunts-beasts-return-to-the-wild-when-the-hero-who-bound-them-falls-or-flees.md).

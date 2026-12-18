@@ -15,3 +15,5 @@ games keep their worlds. Example: on a two-realm map, a third Monster province t
 becomes an ordinary Human province.
 
 **Note:** Adds to [R-018](R-018-world-generation-guarantees.md).
+
+**Note:** Two exceptions near a Druidic or an Evil home: [R-441](R-441-a-druidic-or-evil-homes-wild-neighbour-wins-over-a-wild-province-of-its-kind-further-out.md).
