@@ -10,6 +10,7 @@ import {
   type TheSightOfAnAllyItShares,
 } from './heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
+import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
 /** A realm's three sources of the sight rule, as the copy that asks hands them in. */
@@ -57,6 +58,25 @@ export function theSightContextOfARealm(
       ? { theAlliesSight: theAlliesItSharesSightWith.map((a) => theSightOfAnAlly(state, a)) }
       : {}),
   };
+}
+
+/** A realm's sight as the turn runs, at a phase's end (R-182: the warnings of heroes in its land, and the record of the
+ *  heroes it has seen and so of the realms it has met, follow the map's sight rule): from the land it holds, where its
+ *  heroes stand (not one held captive: he is not his realm's eyes), and the provinces it has spied this turn so far. The
+ *  spotting roll is made for the report's turn, the turn to come (R-428), as the report makes it. */
+export function theSightContextOfARealmAsTheTurnRuns(state: GameState, realm: number): TheSightContextOfARealm {
+  const theRealm = state.players[realm];
+  const heroesThere = new Set<number>();
+  (asItsGuardReadsIt(state.characters) ?? []).forEach((c) => {
+    if (c.alive && c.player === realm && !isAHeroHeldCaptive(c) && asItsGuardReadsIt(c.location) != null)
+      heroesThere.add(c.location);
+  });
+  const sources = {
+    owned: new Set<number>(theRealm?.provinces ?? []),
+    heroesThere,
+    spied: new Set<number>(theRealm?._spiedProvincesThisTurn ?? []),
+  };
+  return { ...theSightContextOfARealm(state, sources), theTurnTheSpottingRollIsFor: state.turn + 1 };
 }
 
 /** An ally's sight as the rule reads it (R-276): its own context, its watch-fires', and the realms it shows. */

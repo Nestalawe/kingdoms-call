@@ -177,3 +177,183 @@ test.for([
   const taught = watchers.flatMap((w) => (w as { _spySpotted?: { ids: number[] } })._spySpotted?.ids ?? []);
   expect(taught).toEqual(theReportsRollFindsHim ? [lurker.id] : []);
 });
+
+// R-182: the warnings follow the map's sight rule (enemyCharVisibleTo), on each phase's positions and the provinces
+// spied so far (`_spiedProvincesThisTurn`). A lurker beside a province spied this turn is seen as if a hero stood there,
+// so he is warned of even when the roll misses him; a hero beside your hero inside a rival Pagan realm's mist is hidden,
+// so he isn't.
+/** The warnings realm 0 is given, in words, after the phases are called as the turn calls them. */
+async function theWarningsRealm0IsGiven(G: World) {
+  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
+  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
+  const { createTurnContext } = await import('../../src/engine/turn/context.ts');
+  const { generateIntrusionNotifications, flushIntrusionNotifications } =
+    await import('../../src/engine/turn/intrusion-warnings.ts');
+  const { theWordsOf } = await import('../../src/views/prose/the-words-of-each-line.ts');
+  vi.spyOn(console, 'log').mockImplementation(() => undefined); // emit echoes each line's kind
+  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  for (let ph = 0; ph < 5; ph++) {
+    tc._currentPhase = ph;
+    generateIntrusionNotifications(tc as never, ph);
+  }
+  tc._currentPhase = null;
+  tc._afterPhases = true;
+  flushIntrusionNotifications(tc as never);
+  return (tc.turnLog as { targets?: number[]; fact?: unknown }[])
+    .filter((e) => (e.targets ?? []).includes(0) && e.fact)
+    .map((e) => theWordsOf(e.fact as never))
+    .filter((t) => t.startsWith('[Intelligence]'));
+}
+
+test('R-182: a lone lurker beside a province spied this turn is warned of, though the roll misses him', async () => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const spotting = await import('../../src/engine/heroes/fame-and-consecration.ts');
+  const { S } = sc.world({ realms: 3 });
+  const G = S as unknown as World;
+  const P = G.world.provinces;
+  const home = P[G.players[0]?.homeProvinceId ?? -1];
+  const away =
+    home && getNeighborsP<Province>(home as never, G.world.cols, G.world.rows, P).find((p) => p.terrain !== 'sea');
+  const lurker = G.characters.filter((c) => c.alive && c.player === 1)[1];
+  if (!home || !away || !lurker) throw new Error('could not stage: a capital, land beside it and a lurker');
+  G.relations = { ...G.relations, '0-1': 'enemy' };
+  const moveTo = (c: Character, p: Province) => {
+    for (const q of P) q.characters = q.characters.filter((id) => id !== c.id);
+    p.characters.push(c.id);
+    c.location = p.id;
+  };
+  // realm 0's heroes leave for the province beside the capital, which it spied this turn; the lurker hides in the capital
+  G.characters.filter((c) => c.alive && c.player === 0).forEach((c) => moveTo(c, away));
+  moveTo(lurker, home);
+  lurker.name = 'Lurka Testshade';
+  lurker.armies = [];
+  vi.spyOn(spotting, 'spotEnemyInOwnedProvince').mockReturnValue(false); // the roll misses him, whenever asked
+  const spiedNowhere = await theWarningsRealm0IsGiven(structuredClone(G));
+  (G.players[0] as { _spiedProvincesThisTurn?: number[] })._spiedProvincesThisTurn = [away.id];
+  const spiedBeside = await theWarningsRealm0IsGiven(G);
+  expect([spiedNowhere, spiedBeside].map((alerts) => alerts.some((t) => t.includes(lurker.name)))).toEqual([
+    false,
+    true,
+  ]);
+});
+
+test("R-182: a hero beside your hero inside a rival Pagan realm's mist is not warned of", async () => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const { THE_ALIGNMENT_ORDERS } =
+    await import('../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts');
+  const { S } = sc.world({ realms: 3 });
+  const G = S as unknown as World;
+  const P = G.world.provinces;
+  const home = P[G.players[0]?.homeProvinceId ?? -1];
+  const wild =
+    home && getNeighborsP<Province>(home as never, G.world.cols, G.world.rows, P).find((p) => p.terrain !== 'sea');
+  const scout = G.characters.find((c) => c.alive && c.player === 0);
+  const mystic = G.characters.filter((c) => c.alive && c.player === 1)[1];
+  if (!wild || !scout || !mystic) throw new Error('could not stage: land beside the capital and a hero of each realm');
+  const moveTo = (c: Character, p: Province) => {
+    for (const q of P) q.characters = q.characters.filter((id) => id !== c.id);
+    p.characters.push(c.id);
+    c.location = p.id;
+  };
+  // the wild province beside realm 0's capital is no one's; realm 0's scout and realm 1's mystic both stand there
+  Object.assign(wild, { owner: null });
+  moveTo(scout, wild);
+  moveTo(mystic, wild);
+  mystic.name = 'Mysta Testfog';
+  const warnedOfTheMystic = async () =>
+    (await theWarningsRealm0IsGiven(structuredClone(G))).some((t) => t.includes(mystic.name));
+  const before = await warnedOfTheMystic();
+  // realm 1 is Pagan, has a woken ritual site sacred to it in the wild province, and calls the mist
+  Object.assign(G.players[1] ?? {}, {
+    alignment: THE_ALIGNMENT_ORDERS['call-the-mist'].alignment,
+    _mistThisTurn: true,
+  });
+  Object.assign(wild, {
+    features: [
+      {
+        name: 'the Grey Ring',
+        ritualSite: true,
+        monster: null,
+        discovered: true,
+        cleared: false,
+        treasure: 0,
+        sacredTo: 1,
+      },
+    ],
+  });
+  expect([before, await warnedOfTheMystic()]).toEqual([true, false]);
+});
+
+// R-182: the record of heroes a realm has seen (its Clairvoyance list) and the realms it has met follow the map's sight
+// rule too: updateProvinceMemory, called as the turn calls it at a phase's end, records a hero of another realm in
+// the realm's land only when the map shows him, on the report's roll (the turn to come: R-428). Realm 1 holds no land
+// here, so realm 0 meets it only through its heroes.
+test.for([
+  ['an invisible hero is not recorded, and his realm is not met', 'invisible', false],
+  ['a lurker the roll misses is not recorded, and his realm is not met', 'missed', false],
+  ['a lurker the roll finds is recorded, and his realm is met', 'found', true],
+] as const)('R-182: %s', async ([, how, recorded]) => {
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { KC_SEASONS } = await import('../../src/content/kingdoms-call-data.ts');
+  const { isBotRow } = await import('../../src/engine/bots/setup.ts');
+  const { createTurnContext } = await import('../../src/engine/turn/context.ts');
+  const { getNeighborsP } = await import('../../src/engine/world/map-helpers.ts');
+  const { updateProvinceMemory } = await import('../../src/engine/world/province-bookkeeping-and-rallied-garrisons.ts');
+  const spotting = await import('../../src/engine/heroes/fame-and-consecration.ts');
+  const { S } = sc.world({ realms: 3 });
+  const G = S as unknown as World & {
+    players: {
+      homeProvinceId: number;
+      provinces?: number[];
+      seenCharIntel?: Record<string, unknown>;
+      _encountered?: number[];
+    }[];
+  };
+  const P = G.world.provinces;
+  const home = P[G.players[0]?.homeProvinceId ?? -1];
+  const theirHome = P[G.players[1]?.homeProvinceId ?? -1];
+  const away =
+    home && getNeighborsP<Province>(home as never, G.world.cols, G.world.rows, P).find((p) => p.terrain !== 'sea');
+  const hisHeroes = G.characters.filter((c) => c.alive && c.player === 1);
+  const lurker = hisHeroes[1];
+  if (!home || !theirHome || !away || !lurker)
+    throw new Error('could not stage: two capitals, land beside one and a lurker');
+  G.relations = { ...G.relations, '0-1': 'enemy' };
+  const moveTo = (c: Character, p: Province) => {
+    for (const q of P) q.characters = q.characters.filter((id) => id !== c.id);
+    p.characters.push(c.id);
+    c.location = p.id;
+  };
+  // realm 1 holds no land; its heroes wait in its old capital, but for the lurker, alone in realm 0's capital
+  for (const p of P) if ((p as Province & { owner?: number | null }).owner === 1) Object.assign(p, { owner: null });
+  const realm1 = G.players[1];
+  if (realm1) realm1.provinces = [];
+  hisHeroes.forEach((c) => moveTo(c, theirHome));
+  G.characters.filter((c) => c.alive && c.player === 0).forEach((c) => moveTo(c, away));
+  if (
+    [home.id, away.id].includes(theirHome.id) ||
+    getNeighborsP<Province>(away as never, G.world.cols, G.world.rows, P).some((p) => p.id === theirHome.id)
+  )
+    throw new Error("could not stage: realm 1's old capital out of realm 0's sight");
+  moveTo(lurker, home);
+  Object.assign(lurker, { armies: [], skills: { spy: 1 } });
+  if (how === 'invisible') Object.assign(lurker, { _invisTurn: G.turn });
+  const realm0 = G.players[0];
+  if (!realm0) throw new Error('could not stage: realm 0');
+  realm0.seenCharIntel = {};
+  realm0._encountered = [];
+  // the roll for the report's turn (the turn to come) finds him only in the case that says so; any other turn's, the
+  // other way
+  vi.spyOn(spotting, 'spotEnemyInOwnedProvince').mockImplementation(
+    (...[, , , , turn]: Parameters<typeof spotting.spotEnemyInOwnedProvince>) =>
+      (turn ?? G.turn) === G.turn + 1 ? how === 'found' : how !== 'found',
+  );
+  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], 3), { KC_SEASONS, isBotRow });
+  updateProvinceMemory(tc as never, 0);
+  expect([Object.keys(realm0.seenCharIntel).includes(String(lurker.id)), realm0._encountered.includes(1)]).toEqual([
+    recorded,
+    recorded,
+  ]);
+});
