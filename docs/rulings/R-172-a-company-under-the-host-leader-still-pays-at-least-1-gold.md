@@ -14,4 +14,8 @@ pays 1g. The report's forecast and the order form's ledger follow the turn
 The question was: the perk's words and the turn disagree. Option 2: "the game follows the words: each company still
 pays at least 1g" (not the recommendation).
 
+**Note:** Confirmed on 2026-12-19, in PR #1100: his cut stays the last of a company's wage cuts. Example: Supply
+Depots cut a 2g company of Shieldwall Levies to 1g first, so he saves nothing on it, and the depots' room is spent
+there. In the maintainer's words: "Keep him last".
+
 In the maintainer's words: "(2)"
