@@ -113,7 +113,7 @@ describe('a running game (a save of version 3) is upgraded to version 4', () => 
     const two = structuredClone(one);
     upgradeGameState(one);
     upgradeGameState(two);
-    expect(one.schemaVersion).toBe(4);
+    expect(one.schemaVersion).toBe(5); // then version 5's step, which finds nothing here
     const placed = theBarrowProvinces(one).map((p) => p.id);
     expect(placed.length).toBe(Math.round(theLand(one).length * THE_BARROWS.theShareOfTheLandProvinces));
     expect(theBarrowProvinces(two).map((p) => p.id)).toEqual(placed);
@@ -136,6 +136,6 @@ describe('a running game (a save of version 3) is upgraded to version 4', () => 
     const before = kcRng();
     kcRng.seed(7);
     upgradeGameState(G);
-    expect([G.schemaVersion, theBarrowProvinces(G).length, kcRng()]).toEqual([4, 0, before]);
+    expect([G.schemaVersion, theBarrowProvinces(G).length, kcRng()]).toEqual([5, 0, before]);
   });
 });
