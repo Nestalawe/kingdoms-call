@@ -12181,7 +12181,7 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     name: 'The Spymaster',
     prize: 10,
     req: 'Hold the highest Spy skill, plus one point per successful act of espionage \u2014 spying out a province, reading a rival character, sabotage, and an assassination that finds its mark.',
-    perk: 'Each turn you are handed the counter-intelligence ledger: every HERO who spied on, sabotaged or robbed your lands this turn, what they did, whose crown they serve and the province they did it in.',
+    perk: 'Each turn you are handed the counter-intelligence ledger: every HERO who spied on, sabotaged or robbed your lands this turn, what they did, whose crown they serve (where you have met it) and the province they did it in.',
     // `tm.spyActions` counts successes only (the spy, sabotage and assassination sites): a failed infiltration earns
     // nothing.
     howTheHolderIsFound: {

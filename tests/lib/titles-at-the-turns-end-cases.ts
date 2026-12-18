@@ -1028,6 +1028,7 @@ export const HIEROPHANT_CASES: TitleCase[] = [
     name: 'the Hierophant reads every fallen hero its realm can see: its own dead anywhere, and the dead in its land or where its heroes stand, each with the skills he carried, highest first',
     stage(b) {
       firstPublic(b);
+      meets(b, 0, 1);
       const t = b.G.turn;
       holdsOnly(b, 0, [seatOf(b, 0), 10], [ring1(b, 0), 0]);
       const watch = titled(b, 0, b.X, { white: 1 });
@@ -1052,6 +1053,30 @@ export const HIEROPHANT_CASES: TitleCase[] = [
             `[The Hierophant] The dead speak: ${inLand.name} of ${nm(o, 1)} lying in ${ring1(B, 0).name} — no skills the grave remembers.`,
           ],
           [[0], `[The Hierophant] The dead speak: ${wild.name} lying in ${B.X.name} — ${String(label(s, 'druid'))} 1.`],
+        ],
+      };
+    },
+  },
+  {
+    name: 'a fallen hero of a realm the holder hasn’t met is read, his realm unnamed: “of an unknown realm” (R-046)',
+    stage(b) {
+      firstPublic(b);
+      meets(b, 0, 2);
+      const t = b.G.turn;
+      holdsOnly(b, 0, [seatOf(b, 0), 10], [ring1(b, 0), 0]);
+      titled(b, 0, seatOf(b, 0), { white: 1 });
+      const stranger = remembers(b, fallenHero(b, 1, ring1(b, 0), { killedOnTurn: t }), { melee: 2 });
+      return { hero: stranger, orders: [] };
+    },
+    check(o, s) {
+      const B = board(s);
+      return {
+        got: intel(o, 'The Hierophant'),
+        want: [
+          [
+            [0],
+            `[The Hierophant] The dead speak: ${hero(s).name} of an unknown realm lying in ${ring1(B, 0).name} — ${String(label(s, 'melee'))} 2.`,
+          ],
         ],
       };
     },
