@@ -37,6 +37,17 @@ import type { Character, SavedState, Turn } from './invariants.ts';
  *  marked `inASpysFeedToo` are checked: news, not a deed. */
 export const PRIVATE_LINES: readonly { name: string; line: RegExp; inASpysFeedToo?: true }[] = [
   { name: 'a hit-point rise', line: /💪 (?<hero>.+?) is hardened by the (?:wounds|victory)/, inASpysFeedToo: true },
+  // R-179: his maximum HP falling outside a fight ("Without <its causes>, <hero>'s …": the name follows the last comma)
+  {
+    name: 'a maximum-HP fall',
+    line: /(?<hero>[^, ][^,]*?)'s maximum HP falls by \d+ to \d+/,
+    inASpysFeedToo: true,
+  },
+  {
+    name: 'a new reckoning of vigour',
+    line: /📜 A new reckoning of vigour: (?<hero>.+?)'s maximum HP is now earned in battle/,
+    inASpysFeedToo: true,
+  },
   { name: 'Invisibility', line: /✨ (?<hero>.+?) weaves Invisibility about themself/ },
   { name: 'moving unseen', line: /\[Intelligence\] 🕶 (?<hero>.+?) moved unseen this turn/ },
   { name: 'Call to Arms', line: /📯 Call to Arms!/ },

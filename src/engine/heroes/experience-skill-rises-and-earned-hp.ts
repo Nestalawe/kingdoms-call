@@ -21,7 +21,6 @@ import {
   writeDeferredSkillLines,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-  seenThereInItsProvinceElseByTheWorld,
 } from '../turn/events-and-their-audiences.ts';
 import { aHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
@@ -29,7 +28,6 @@ import { theVowWhoseBondForbidsASkillToRise } from '../rules-on-plain-values/the
 import type { AHitPointRiseAsTheLineTellsIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 import type { TheFactOfAHerosExperienceLine } from './the-facts-a-heros-experience-lines-record.ts';
 import type {
-  EventButItsWords,
   EventButItsWordsForOneRealmAlone,
   NarrativeLine,
 } from '../turn/events-and-their-audiences.ts';
@@ -613,7 +611,7 @@ export function awardHpRoll(
 // discovery, a title…) the current HP rises by the same amount at once — syncMaxHp already heals
 // into new headroom, so the rule is: resync everyone after EVERY phase, not just at turn end.
 // A rise is his own realm's news alone (R-117, as a rise in a fight is, R-101): told to it, with no deed and no sight,
-// in a province or in none, and its fact names that realm. A fall keeps its audience until Toby rules on it.
+// in a province or in none, and its fact names that realm. A fall is his own realm's alone too, as a rise is (R-179).
 // R-249: the line names its cause, the discoveries and items that add more or less than when a line last told his
 // maximum (turnContext._maxHpPartsLastTold: every hero's as the turn began, then as each line told it). An item
 // granted or lost has already been synced where it changed hands (applyItemMaxHp), so the change told is the parts',
@@ -634,21 +632,21 @@ export function syncAllMaxHp(turnContext: TurnContext) {
     if (change.by === 0 && d !== 0) change = { by: d, gained: [], lost: [] };
     if (change.by === 0) return;
     const prov = asItsGuardReadsIt(ch.location) != null ? G.world.provinces[ch.location] : null;
-    // A rise is a kind for one realm alone: emit takes it only told to his realm (B-19), so it is filed apart.
+    // A rise and a fall are kinds for one realm alone: emit takes them only told to his realm (B-19).
+    const toHisRealmAlone: EventButItsWordsForOneRealmAlone =
+      ch.player == null
+        ? {
+            audience: { actor: -1, realms: [] },
+            hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+          }
+        : {
+            audience: { realms: [ch.player] },
+            hero: ch.id,
+            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+            province: prov ? prov.id : undefined,
+          };
     if (change.by > 0) {
-      const toHisRealmAlone: EventButItsWordsForOneRealmAlone =
-        ch.player == null
-          ? {
-              audience: { actor: -1, realms: [] },
-              hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-              phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-            }
-          : {
-              audience: { realms: [ch.player] },
-              hero: ch.id,
-              phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-              province: prov ? prov.id : undefined,
-            };
       emit(turnContext, {
         type: 'system',
         fact: {
@@ -665,33 +663,18 @@ export function syncAllMaxHp(turnContext: TurnContext) {
       });
       return;
     }
-    const tgt: EventButItsWords =
-      ch.player == null
-        ? {
-            audience: { actor: -1, realms: [] },
-            hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          }
-        : {
-            ...seenThereInItsProvinceElseByTheWorld(
-              { actor: ch.player, realms: [ch.player] },
-              'there',
-              prov ? prov.id : undefined,
-            ),
-            hero: ch.id,
-            phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          };
     emit(turnContext, {
       type: 'system',
       fact: {
         kind: "a hero's maximum hit points fall as the phase ends",
+        realm: ch.player,
         heroName: ch.name,
         by: -change.by,
         maxHp: ch.maxHp,
         gained: theCausesIfAny(change.gained),
         lost: theCausesIfAny(change.lost),
       },
-      ...tgt,
+      ...toHisRealmAlone,
     });
   });
 }

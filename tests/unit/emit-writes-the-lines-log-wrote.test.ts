@@ -531,7 +531,7 @@ interface ForItsEventsAudience {
 /** The fact of `Kind`. */
 type Of<Kind extends LineFact['kind']> = Extract<LineFact, { kind: Kind }>;
 
-/** For each of the four kinds for one realm alone, whether emit takes exactly what ForOneRealmAlone says; and, for a
+/** For each of the five kinds for one realm alone, whether emit takes exactly what ForOneRealmAlone says; and, for a
  *  kind filed with its event's audience, every form. */
 interface TheFormsEmitTakesAreRight {
   "a hero's hit points rise in a fight, for his realm alone": TheSame<
@@ -552,6 +552,10 @@ interface TheFormsEmitTakesAreRight {
   >;
   "a hero's maximum hit points fall as the phase ends": TheSame<
     TheAudiencesEmitTakes<Of<"a hero's maximum hit points fall as the phase ends">>,
+    ForOneRealmAlone
+  >;
+  "a hero's maximum hit points are now earned in battle": TheSame<
+    TheAudiencesEmitTakes<Of<"a hero's maximum hit points are now earned in battle">>,
     ForItsEventsAudience
   >;
 }
@@ -565,7 +569,8 @@ describe('the kind decides its audience (B-19)', () => {
       'a hero is hardened after a fight': true,
       "a hero's maximum hit points rise as the phase ends": true,
       "a hero's maximum hit points fall as the phase ends": true,
+      "a hero's maximum hit points are now earned in battle": true,
     };
-    expect(Object.values(theFormsEmitTakesAreRight)).toEqual([true, true, true, true, true]);
+    expect(Object.values(theFormsEmitTakesAreRight)).toEqual([true, true, true, true, true, true]);
   });
 });
