@@ -2,6 +2,9 @@
 // handleHeroDeath stamps the killer, and disperseDeadCharArmies says it when the host garrisons or scatters, then
 // clears it; with no killer known the old wording stands. Since P1-12d11 the killer is a record (TheOneWhoSlewAHero): a
 // killer's name, or a lair's guardian and its province.
+// Since KD-682, the Wild Hunt's beasts of a hero who falls (disperseDeadCharArmies) or flees spared
+// (abandonHostOnFlight) return to the wild at once, with a line to his realm, on foreign ground and on his own: they
+// are neither garrisoned nor made mercenaries.
 // Level 1 (unit): disperseDeadCharArmies and handleHeroDeath called directly on the engine's modules (since P1-14m;
 // the bare vm before), on a world the engine makes there, with the provinces staged. Plan P1-08f: this was the last
 // part of tests/battle-faced-turn.test.js, which took both from the "  // 4. Run all 5 phases" hook after a turn on the
@@ -235,3 +238,80 @@ test.for([
   );
   expect(ch).not.toHaveProperty('_slainBy');
 });
+
+// KD-682 (R-254's reading, a maintainer's decision of 18 December): the Wild Hunt's beasts are bound to the hero who
+// bound them. When he dies they go back to the wild at once, with a line to his realm: they are not handed to a
+// garrison, do not fall back with the host, and are not made mercenaries. On foreign ground and on his own.
+const abandonHostOnFlight = theHeroesDeath.abandonHostOnFlight as unknown as (t: unknown, c: unknown) => number;
+const hisHostWithTheHuntsBeasts = () => [
+  ...named('Shieldwall Levies', 'Average', ['Levy T1']),
+  ...named('Dire Wolves', 'Veteran', ['the Grey Pack', 'the Red Pack']).map((a) => ({ ...a, _wildHuntUntilTurn: 9 })),
+];
+/** The lines written while fn runs: each one's words and the realms it is told to. */
+const toldOf = (fn: () => unknown) => {
+  const n0 = tc.turnLog.length;
+  fn();
+  return tc.turnLog.slice(n0).map((e) => ({
+    words: e['fact'] === undefined ? String(e['text']) : theWordsOf(e['fact']),
+    realms: (e['audience'] as { realms?: unknown } | undefined)?.realms,
+  }));
+};
+const names = (units: unknown[] | undefined) => (units ?? []).map((u) => (u as { unitName: string }).unitName);
+
+test.each([
+  ['on foreign ground: his levy scatters as mercenaries', () => enemyProv],
+  ['on his own ground: his levy garrisons it', () => homeProv],
+])("a fallen hero's Wild Hunt beasts return to the wild at once, %s, the beasts with neither (KD-682)", (_, where) => {
+  const prov = where();
+  G.mercenaries = [];
+  prov.garrisonArmies = [];
+  const d = dead(prov, { armies: hisHostWithTheHuntsBeasts() });
+  const told = toldOf(() => disperseDeadCharArmies(tc, d));
+  expect(told).toContainEqual({
+    words:
+      "\u{1F43E} With Tamsin fallen, the Wild Hunt's binding breaks: the Grey Pack (Dire Wolves), the Red Pack (Dire Wolves) slip back into the wild.",
+    realms: [0],
+  });
+  expect({
+    his: d.armies,
+    garrison: names(prov.garrisonArmies),
+    mercenaries: names(G.mercenaries),
+  }).toEqual({
+    his: [],
+    garrison: prov === homeProv ? ['Levy T1'] : [],
+    mercenaries: prov === homeProv ? [] : ['Levy T1'],
+  });
+});
+
+test.each([
+  ['on foreign ground: his levy scatters as mercenaries', () => enemyProv],
+  ['on his own ground: his levy garrisons it', () => homeProv],
+])(
+  "a spared coward's Wild Hunt beasts return to the wild as he flees, %s, the beasts with neither (KD-682)",
+  (_, where) => {
+    const prov = where();
+    G.mercenaries = [];
+    prov.garrisonArmies = [];
+    const coward = { ...dead(prov, { armies: hisHostWithTheHuntsBeasts() }), alive: true };
+    let left = -1;
+    const told = toldOf(() => {
+      left = abandonHostOnFlight(tc, coward);
+    });
+    expect(told).toContainEqual({
+      words:
+        "\u{1F43E} With Tamsin fled, the Wild Hunt's binding breaks: the Grey Pack (Dire Wolves), the Red Pack (Dire Wolves) slip back into the wild.",
+      realms: [0],
+    });
+    expect({
+      left,
+      his: coward.armies,
+      garrison: names(prov.garrisonArmies),
+      mercenaries: names(G.mercenaries),
+    }).toEqual({
+      left: 1,
+      his: [],
+      garrison: prov === homeProv ? ['Levy T1'] : [],
+      mercenaries: prov === homeProv ? [] : ['Levy T1'],
+    });
+  },
+);

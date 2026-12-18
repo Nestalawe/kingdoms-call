@@ -89,6 +89,8 @@ export function theWordsOfAHerosDeathsLine(fact: TheFactOfAHerosDeathsLine): str
       const one = fact.units.length === 1;
       return `✨ With ${fact.heroName} fallen, the binding fails and ${theSummonedUnits(fact.units)} ${one ? 'dissolves' : 'dissolve'} back into the ${one ? 'realm that' : 'realms that'} spawned ${one ? 'it' : 'them'}.`;
     }
+    case "the Wild Hunt's beasts of a hero who fell or fled return to the wild":
+      return `\u{1F43E} With ${fact.heroName} ${fact.heFled ? 'fled' : 'fallen'}, the Wild Hunt's binding breaks: ${theSummonedUnits(fact.beasts)} ${fact.beasts.length === 1 ? 'slips' : 'slip'} back into the wild.`;
     case "a fallen hero's armies scatter as mercenaries": {
       const by = whoSlewHim(fact.slainBy);
       return by
