@@ -89,5 +89,4 @@ export const THE_RACE_GIFTS_IN_PLAY: readonly RaceGiftSlug[] = [
   'drillmasters',
   'iron-constitution',
   'mithril-armour',
-  'homeward-flight',
 ];

@@ -13031,8 +13031,8 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Homeward Song',
     category: 'Elven Heritage',
     race: 'Elven',
-    desc: 'Your elven units that would die in battle are 40% more likely to slip away and make for home (Homeward Flight).',
-    effect: { kind: 'elvenEscape', pct: 40 },
+    desc: 'Your elven units that would die in battle have a 40% chance to slip away and make for home.',
+    effect: { kind: 'elvenEscape', pct: 40, race: 'Elven' },
   },
   {
     id: 're11',

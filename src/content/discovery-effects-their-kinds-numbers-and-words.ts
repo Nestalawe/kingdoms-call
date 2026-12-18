@@ -129,7 +129,8 @@ export const DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS = {
   },
   // what a unit's chance of promotion after a battle gains (P1-19ab)
   promotion: { kind: 'promo' },
-  // Homeward Song (re10): what an Elven unit's chance to slip away home gains (P1-19ab)
+  // Homeward Song (re10): what an Elven unit's chance to slip away home gains (P1-19ab); with Homeward Flight set
+  // aside (R-431), the whole of its chance
   'homeward-flight': { kind: 'elvenEscape' },
   // Battlefield Surgery (sd36): a slain hero's chance to be dragged from the field alive (P1-19ab)
   'battlefield-surgery': { kind: 'nearDeathSurvival' },

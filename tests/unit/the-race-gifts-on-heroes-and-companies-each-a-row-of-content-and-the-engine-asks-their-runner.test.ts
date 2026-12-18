@@ -4,14 +4,15 @@
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
 //   none) and every ground, what the engine's own tests gave before B-06af: Quick learners' ×1.5 for a Human hero of a
 //   Human realm, Drillmasters' ×2 for a Human company of a Human realm, Iron constitution's 18 and 5 for an Orcish hero
-//   of an Orcish realm, Mithril Armour for a Dwarven hero of a Dwarven realm, Homeward Flight's 30 in desert or mountain,
-//   60 in forest or jungle and 45 elsewhere for an Elven company of an Elven realm;
+//   of an Orcish realm, Mithril Armour for a Dwarven hero of a Dwarven realm;
+// - Homeward Flight is set aside (R-431): its effect still gives an Elven company 30 in desert or mountain, 60 in forest
+//   or jungle and 45 elsewhere, but the runner gives no realm's company a flight home;
 // - the functions that ask them give the old figures: humanXPMult, maxHpIsOrc, hpStartOf, hpGainBand on each side of
 //   each band, mithrilQualifies (a fallen hero, a wanderer, a realm missing), and the practice's quick learners' share;
-// - recordBattleGraves, its one die fed: an Elven realm's fallen Elven company flees home on a roll under its ground's
-//   chance and leaves a grave on the roll at it, and no die is drawn for another race's company, another realm's, a
-//   realm of none, a company raised for the turn or one already fled (and a Wild Hunt's beast leaves no grave at all,
-//   R-254).
+// - recordBattleGraves: an Elven realm's fallen Elven company leaves its grave on every ground, and no die is drawn
+//   for it, nor for another race's company, another realm's, a realm of none, a company raised for the turn or one
+//   already fled (and a Wild Hunt's beast leaves no grave at all, R-254). The Homeward Song's own chance is in
+//   the-discovery-effects-no-matrix-game-meets-keep-their-values.
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played; only recordBattleGraves
 // draws a die, and it is fed. Each figure is the one the file gave before B-06af (the old tests, inline). The races are
 // written out here, as the old code wrote them: the test holds the rows to them.
@@ -25,6 +26,7 @@ import {
   theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany,
   theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
+import { A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME } from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { humanXPMult } from '../../src/engine/units/drill-and-spoils.ts';
 import { hpGainBand, hpStartOf, maxHpIsOrc } from '../../src/engine/heroes/skills-and-hp.ts';
 import { mithrilQualifies } from '../../src/engine/personal-combat/helpers.ts';
@@ -113,7 +115,19 @@ describe("the runners give what the engine's own tests gave", () => {
       }
   });
 
-  test("Homeward Flight: an Elven company of an Elven realm, at its ground's chance, as the Elves", () => {
+  test("Homeward Flight's effect: an Elven company, at its ground's chance", () => {
+    for (const company of RACES)
+      for (const terrain of TERRAINS)
+        expect(
+          A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME['homeward-flight']({
+            theCompanysRace: company,
+            theTerrain: terrain,
+          }),
+          `a ${named(company)} company, fallen on ${String(terrain)}`,
+        ).toBe(company === 'Elven' ? theOldChanceToFleeHome(terrain) : null);
+  });
+
+  test('Homeward Flight is set aside (R-431): the runner gives no company of any realm a flight home', () => {
     for (const realm of RACES)
       for (const company of RACES)
         for (const terrain of TERRAINS)
@@ -123,15 +137,11 @@ describe("the runners give what the engine's own tests gave", () => {
               theTerrain: terrain,
             }),
             `a ${named(company)} company of a ${named(realm)} realm, fallen on ${String(terrain)}`,
-          ).toEqual(
-            company === 'Elven' && realm === 'Elven'
-              ? { thePercent: theOldChanceToFleeHome(terrain), theRace: 'Elven' }
-              : null,
-          );
+          ).toBeNull();
   });
 });
 
-describe("recordBattleGraves: Homeward Flight's die, fed", () => {
+describe('recordBattleGraves: Homeward Flight set aside (R-431), no die is drawn', () => {
   /** The graves and the flights home a battle leaves for one fallen `company`, on `terrain`, of the realm at `owner`
    *  (the realms: a Human one, then one of `realm`), its dice `dice`. */
   const theFallOf = (
@@ -157,24 +167,14 @@ describe("recordBattleGraves: Homeward Flight's die, fed", () => {
       home: queue.map((e) => `${String(e.player)}: ${e.unit.race} ${e.unit.type}`),
     };
   };
-  const FLED = { graves: [], home: ['1: Elven Wood Elf Archers'] };
   const STAYED = { graves: ['Elven Wood Elf Archers'], home: [] };
 
-  test.for([
-    ['desert', 0.29, FLED],
-    ['desert', 0.3, STAYED],
-    ['mountain', 0.29, FLED],
-    ['mountain', 0.3, STAYED],
-    ['forest', 0.59, FLED],
-    ['forest', 0.6, STAYED],
-    ['jungle', 0.59, FLED],
-    ['jungle', 0.6, STAYED],
-    ['plain', 0.44, FLED],
-    ['plain', 0.45, STAYED],
-    ['hills', 0.45, STAYED],
-  ] as const)("an Elven realm's Elven company fallen on %s, the die %d", ([terrain, die, left]) => {
-    expect(theFallOf({}, terrain, 'Elven', 1, [die])).toEqual(left);
-  });
+  test.for(['desert', 'mountain', 'forest', 'jungle', 'plain', 'hills'] as const)(
+    "an Elven realm's Elven company fallen on %s leaves its grave, with no die drawn",
+    (terrain) => {
+      expect(theFallOf({}, terrain, 'Elven', 1, [])).toEqual(STAYED);
+    },
+  );
 
   test("no die is drawn for another race's company, another realm's, a realm of none, a company raised for the turn or one already fled", () => {
     const stayed = (race: string) => ({ graves: [`${race} Wood Elf Archers`], home: [] });

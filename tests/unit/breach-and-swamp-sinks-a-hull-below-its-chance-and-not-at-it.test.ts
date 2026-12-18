@@ -15,8 +15,9 @@
 //   the province swept into, with no one left to stand (plan P1-10b24: no matrix game sinks a defender's last hull);
 //   the attacker's hull sunk leaves his host, graved once, and is counted among his losses. Between two hosts (plan P1-10b25: no
 //   matrix game sinks a hull there), the hull sunk leaves the host before the battle: it is graved once, where it sank,
-//   not again among the battle's dead; and its grave is its own realm's, so an Elven realm's sunk galley flees home
-//   (the Homeward Song, its die under 45% at sea) rather than leave a grave.
+//   not again among the battle's dead; and its grave is its own realm's, so the sunk galley of an Elven realm that
+//   holds the Homeward Song flees home (its die under the Song's 40%; Homeward Flight is set aside, R-431) rather than
+//   leave a grave.
 // - Flak Screen: a Gyrocopter harries one enemy flyer (here a winged rider), which loses 30% of its base strength (at least 1), as both
 //   books write it; no two gyrocopters harry the same flyer, nor one harried already this battle, and one die is drawn
 //   for each gyrocopter while a flyer is left (applyFlakScreen called directly; since P1-12d31 it is handed the side's
@@ -87,7 +88,7 @@ interface Province {
 }
 interface World {
   relations: Record<string, string>;
-  players: { race: string }[];
+  players: { race: string; discoveries?: { id: string }[] }[];
   characters: Character[];
   world: { provinces: Province[] };
 }
@@ -171,7 +172,10 @@ function aBattleAtSea(
     [1, 'the defender'],
   ] as const) {
     const theRealm = G.players[realm];
-    if (theRealm && elven === side) theRealm.race = 'Elven';
+    if (theRealm && elven === side) {
+      theRealm.race = 'Elven';
+      theRealm.discoveries = [{ id: 're10' }]; // the Homeward Song
+    }
   }
   atk.armies = attackers.map((type) => (elven === 'the attacker' ? anElvenRealmsCompany : aCompany)(type));
 
@@ -405,9 +409,9 @@ describe('Breach and Swamp between two hosts: the hull sunk leaves the host befo
     ['the defender', ['Whale Cohort'], ['Elven Galleys'], 1],
     ['the attacker', ['Elven Galleys'], ['Whale Cohort'], 0],
   ] as const)(
-    "%s's realm is Elven: its sunk galley flees home, its realm's, and leaves no grave",
+    "%s's realm is Elven and holds the Homeward Song: its sunk galley flees home, its realm's, and leaves no grave",
     (side, atk, def, realm) => {
-      // the cohort's die under its chance, the hull's, then the Homeward Song's under its 45% at sea
+      // the cohort's die under its chance, the hull's, then the Homeward Song's under its 40%
       const shown = aBattleAtSea('between two hosts', atk, def, [JUST_UNDER, 0, 0], side);
       const [sunk] = shown.sunk;
       if (sunk === undefined) throw new Error('no hull sunk');

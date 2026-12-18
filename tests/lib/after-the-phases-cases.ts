@@ -739,10 +739,12 @@ export const nowhereHome = (n: number, realmName: string) =>
   `🍃 ${String(n)} Elven unit${n !== 1 ? 's' : ''} broke free of battle and made for home — but ${realmName} holds no land left to return to, and they scatter into the wild, lost.`;
 const elves = (n: number, label = 'Elves') =>
   companies(n, 'Elven Archers', 'Average', label).map((u) => ({ ...u, race: 'Elven' }));
-/** Realm 0 is Elven, its host in the middle facing realm 1's at war there from the turn's start: the war front at the
- *  end of Spring, at the lowest die, leaves neither side a company, and every Elven company slips away. */
+/** Realm 0 is Elven and holds the Homeward Song (re10; Homeward Flight is set aside, R-431), its host in the middle
+ *  facing realm 1's at war there from the turn's start: the war front at the end of Spring, at the lowest die, leaves
+ *  neither side a company, and every Elven company slips away. */
 const elvenBattle = (b: Board) => {
   realm(b, 0)['race'] = 'Elven';
+  realm(b, 0)['discoveries'] = [{ id: 're10' }];
   const h = leads(at(b), elves(2));
   const foe = rival(b, { troops: 2 });
   return { h, foe };

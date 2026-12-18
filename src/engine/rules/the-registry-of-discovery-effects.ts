@@ -678,14 +678,15 @@ export function whatARealmsDiscoveriesAddToAUnitsPromotion(
 }
 
 /** The runner of "fate: a realm's discoveries carry a fallen unit home" (recordBattleGraves, before it rolls): the
- *  points the realm's effects add to a fallen Elven unit's chance of slipping away home, added. */
+ *  points the realm's effects that reach the fallen unit add to its chance of slipping away home, added. */
 export function whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  facts: AUnitARealmsDiscoveriesMayPromote,
 ): number {
   let s = 0;
   const theStage = FATE["a realm's discoveries carry a fallen unit home"];
   for (const [slug, e] of theEffectsOfTheStageARealmHolds(theRealm, theStage)) {
-    s += ENTRIES[slug].fate?.["a realm's discoveries carry a fallen unit home"]?.(e) ?? 0;
+    s += ENTRIES[slug].fate?.["a realm's discoveries carry a fallen unit home"]?.(e, facts) ?? 0;
   }
   return s;
 }
