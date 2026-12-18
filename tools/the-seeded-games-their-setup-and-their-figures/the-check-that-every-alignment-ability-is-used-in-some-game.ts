@@ -46,6 +46,7 @@ export type AScenarioThatShowsARareAbility =
   | 'an-evil-king-strikes-a-neighbour-by-night'
   | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
   | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds'
+  | 'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul'
   | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount'
   | 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary';
 
@@ -203,6 +204,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   lichdom: {
     why: 'shown by its scenario',
     scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds',
+  },
+  // B-51 (R-344): it needs an Undead realm's hero to slay a Divine realm's hero, which set B's games, as R-431's
+  // play moved them, show in none
+  'the-soul-is-taken': {
+    why: 'shown by its scenario',
+    scenario: 'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul',
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',

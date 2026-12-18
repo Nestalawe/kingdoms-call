@@ -188,6 +188,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     companies garrison a barrow, which bots never do; no die;
   - `an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds` (R-342): an Undead king at
     0 HP, his realm holding a barrow, accepts a duel and falls; he rises there; no die decides it;
+  - `an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul` (R-344): a Divine hero at 0 HP accepts an
+    Undead hero's duel and falls; his soul is taken; no die decides it;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;

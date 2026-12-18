@@ -187,7 +187,8 @@ describe("the check's list", () => {
     // (R-312, B-09f); and the standing dead, which the bots never leave to garrison a barrow (R-341, B-09h); and a
     // Druidic realm's zeal, which R-262 left to a zeal discovery alone (R-351, B-09i), and a Pagan realm's (B-09j), and a
     // Neutral realm's (B-09k), and Condottieri, which needs a band a Neutral realm hired (B-09k); and Lichdom (R-342), which needs
-    // an Undead king slain while his realm holds a barrow, and B-09i's games show in none
+    // an Undead king slain while his realm holds a barrow, and B-09i's games show in none; and the soul taken (R-344),
+    // which needs an Undead hero to slay a Divine hero, and B-51's games show in none of set B
     expect(THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY).toEqual([
       { key: 'holy-defence', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
       { key: 'a-divine-realms-hosts-on-crusade', scenario: 'a-divine-realm-on-crusade-holds-its-holy-ground' },
@@ -207,6 +208,7 @@ describe("the check's list", () => {
       },
       { key: 'zeal-of-an-evil-realm', scenario: 'an-orcish-evil-realm-with-war-chants-attacks-on-many-fronts' },
       { key: 'lichdom', scenario: 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds' },
+      { key: 'the-soul-is-taken', scenario: 'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul' },
       { key: 'the-standing-dead', scenario: 'an-undead-realms-skeletons-garrison-a-barrow-it-holds' },
       { key: 'the-rite-of-supplanting', scenario: 'a-pagan-realm-supplants-another-pagan-realms-ritual-site' },
       {
