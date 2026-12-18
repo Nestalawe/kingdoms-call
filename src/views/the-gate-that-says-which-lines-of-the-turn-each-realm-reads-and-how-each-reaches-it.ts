@@ -16,9 +16,9 @@
 //   the world     seen by the world (which names no province: R-188): the whole world is told
 //   eyes there    seen there, whatever its type, in a province where the realm has eyes at its phase: its own ground, a
 //                 hero of its own standing there that phase, or a spy on it that phase or earlier (R-186)
-//   the battle    an onlooker's one-line summary of a battle (a line seen in the battle marked summary, which no
-//                 line is today: R-138), read with a hero of its own standing there at its phase (eyes there, with
-//                 no phase)
+//   the battle    an onlooker's one-line summary of a battle (a line seen in the battle of the summary's tier, 's',
+//                 as emitBattle files it: R-138), read with a hero of its own standing there at its phase (eyes there,
+//                 with no phase), whoever fought it (two realms, or a realm and a province's own defenders)
 // and a line its audience excepts some realms from never reaches them. A line seen in a battle, whatever its type,
 // reaches only those who fought in it (told, its deed, its hero): seeing it there grants no one else (R-185). A sight
 // there or in a battle names its province (R-187: the event's type refuses one with none); handed one anyway, no
@@ -31,7 +31,7 @@
 //                            began
 // A line reaches a realm by the first of these that holds. It reads each line's audience, never the stored keys emit
 // derives from it (public, targets, actor, notFor), and never its type; of the stored line it reads its province,
-// phase, heroes, spy and summary flags.
+// phase, heroes, spy flag and battle tier.
 import { asItsGuardReadsIt } from '../engine/rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theWayALineReachesARealmWhereverItStands } from '../engine/rules-on-plain-values/a-line-told-to-a-realm-or-of-its-own-deed-reaches-it-wherever-it-stands.ts';
 import type { GameState } from '../schemas/saved-game-state.ts';
@@ -44,9 +44,9 @@ export type TheTurnsSight = Pick<
   'presenceByPhase' | 'battleCommanders' | 'clairWatch' | 'hiddenByInvisibilityByPhase'
 >;
 
-/** A line of the turn as the gate reads it: an onlooker's summary flag too, which no line carries today (the
- *  onlookers' question, plan P1-12's Decision 3: battle-report-lines-and-force-markers.ts). */
-export type ALineAsTheGateReadsIt = LogLine & { readonly summary?: unknown };
+/** A line of the turn as the gate reads it: as the GM's log stores it (a battle's line with its tier, bTier: an
+ *  onlooker reads only the summary's, 's': R-138). */
+export type ALineAsTheGateReadsIt = LogLine;
 
 /** How a line reaches the realm that reads it (above). */
 type TheWayALineReachesTheRealm =
@@ -172,10 +172,10 @@ export function theLinesOfTheTurnTheRealmReads(
   /** A line seen in a province, read by whoever has eyes there at its phase. */
   const eyesThere = (e: ALineAsTheGateReadsIt): TheWayALineReachesTheRealm | null =>
     canSeeProvinceNow(e.provinceId, e.phase) ? 'eyes there' : null;
-  /** A battle's line, read by an onlooker only as its one-line summary (a line marked summary, which no line is today:
-   *  R-138): with a hero of its own standing there at its phase, or with eyes there for a line with no phase. */
+  /** A battle's line, read by an onlooker only as its one-line summary (the summary's tier, 's', as emitBattle files
+   *  it: R-138): with a hero of its own standing there at its phase, or with eyes there for a line with no phase. */
   const theBattlesSummaryOrNothing = (e: ALineAsTheGateReadsIt): TheWayALineReachesTheRealm | null => {
-    if (!e.summary) return null;
+    if (e.bTier !== 's') return null;
     if (e.phase != null) return charPresentAt(e.provinceId, e.phase) ? 'the battle' : null;
     return canSeeProvinceNow(e.provinceId, e.phase) ? 'the battle' : null;
   };
@@ -212,7 +212,7 @@ export function theLinesOfTheTurnTheRealmReads(
         return eyesThere(e);
       case 'battle':
         // A battle the realm did NOT fight in: its blow-by-blow is for those who fought alone (told, its deed, its
-        // hero, above), whatever its type (R-185); an onlooker would read only its one-line summary (R-138, not built).
+        // hero, above), whatever its type (R-185); an onlooker with a hero there reads only its summary (R-138).
         return theBattlesSummaryOrNothing(e);
     }
   };

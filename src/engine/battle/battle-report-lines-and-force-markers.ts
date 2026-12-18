@@ -145,10 +145,9 @@ export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName
 // ── BATTLE-REPORT AUDIENCE ────
 // Full blow-by-blow goes ONLY to the battle's participants (the player(s) whose commanders
 // fought): emitBattle files every line with the fight's audience (told to the participants, seen
-// 'battle'). The one-line result summary (tier 's') was meant for onlookers too — players who had
-// a (non-fighting) character in the province — but the line never carried the summary flag the
-// report filter looks for, so today it reaches the participants alone, like the rest (plan P1-12,
-// Decision 3: kept as it is until Toby answers the onlookers' question).
+// 'battle'). The one-line result summary (tier 's') reaches onlookers too: a realm with a
+// (non-fighting) hero in the province at the battle's phase reads it, and nothing else of the
+// battle, whoever fought it (R-138; the gate reads the tier).
 // Druid shortfall for one side — ONE line naming every under-led unit (2026-09-23d; was one line a
 // unit). Same test both paths used: a unit short of its Druid requirement whose penalty actually
 // bites (skeletal / exempt / tamed units return 1.0 and are left out). Inside runTurn because
