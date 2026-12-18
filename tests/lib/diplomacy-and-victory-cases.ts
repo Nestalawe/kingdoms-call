@@ -139,6 +139,10 @@ export const eroded = (b: Board, n: number) => {
 export const concededBefore = (b: Board, pi: number) => {
   Object.assign(realm(b, pi), { conceded: true, concededTurn: b.G.turn - 1 });
 };
+/** Realm `pi`'s dynasty was extinguished on an earlier turn (its king fallen, no land: the turn's mark). */
+export const extinguishedBefore = (b: Board, pi: number) => {
+  Object.assign(realm(b, pi), { _eliminated: true, _eliminatedTurn: b.G.turn - 1 });
+};
 /** A game decided on an earlier turn (announced, or not yet: an older save), with its standings. */
 export const decidedBefore = (b: Board, result: Raw) => {
   raw(b)['gameOver'] = { turn: b.G.turn - 1, ...result };
@@ -446,6 +450,85 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
       return {
         got: { war: relation(o, 1, 2), peace: relation(o, 0, 1), said: said(o), overtures: overturesIn(o, 1) },
         want: { war: 'neutral', peace: 'enemy', said: [], overtures: [] },
+      };
+    },
+  },
+  // ── KD-368 (a maintainer's decision of 19 December): war may be declared on a realm that has conceded, to take its
+  // land; nothing else is declared with a realm that is out, and a realm that is out declares nothing ──
+  {
+    name: 'war declared on a realm that has conceded stands: the two are at war, to take its land',
+    stage(b) {
+      concededBefore(b, 2);
+      return sending({ 1: { diplomacy: { 2: 'enemy' } } });
+    },
+    check(o) {
+      return { got: { war: relation(o, 1, 2) }, want: { war: 'enemy' } };
+    },
+  },
+  {
+    name: 'a Treat with a realm that has conceded is dropped, whichever of the two sends it: no peace, no overture, nobody told',
+    stage(b) {
+      concededBefore(b, 1);
+      return sending({ 0: { diplomacy: { 1: 'treat' } }, 1: { diplomacy: { 0: 'treat', 2: 'treat' } } });
+    },
+    check(o) {
+      return {
+        got: {
+          peace: relation(o, 0, 1),
+          alliance: relation(o, 1, 2),
+          overtures: [overturesIn(o, 0), overturesIn(o, 1), overturesIn(o, 2)],
+          courted: said(o).filter(([, text]) => text.startsWith('🕊')),
+        },
+        want: { peace: 'enemy', alliance: 'neutral', overtures: [[], [], []], courted: [] },
+      };
+    },
+  },
+  {
+    name: 'a realm that has conceded declares nothing: its war on a realm at peace with it is dropped',
+    stage(b) {
+      concededBefore(b, 2);
+      return sending({ 2: { diplomacy: { 1: 'enemy' } } });
+    },
+    check(o) {
+      return { got: { war: relation(o, 1, 2) }, want: { war: 'neutral' } };
+    },
+  },
+  {
+    name: 'a realm that is extinguished is closed to every declaration: war on it, a Treat with it and its own are dropped',
+    stage(b) {
+      extinguishedBefore(b, 2);
+      relate(b, { '0-1': 'enemy', '0-2': 'enemy' });
+      return sending({
+        0: { diplomacy: { 2: 'treat' } },
+        1: { diplomacy: { 2: 'enemy' } },
+        2: { diplomacy: { 0: 'treat', 1: 'enemy' } },
+      });
+    },
+    check(o) {
+      return {
+        got: {
+          war: relation(o, 1, 2),
+          peace: relation(o, 0, 2),
+          overtures: [overturesIn(o, 0), overturesIn(o, 2)],
+        },
+        want: { war: 'neutral', peace: 'enemy', overtures: [[], []] },
+      };
+    },
+  },
+  {
+    name: 'a realm that concedes this very turn counts as conceded: war on it stands, and no peace is made with it',
+    stage(b) {
+      relate(b, { '0-1': 'enemy', '1-2': 'enemy' });
+      return sending({
+        0: { diplomacy: { 2: 'enemy' } },
+        2: { concede: true, diplomacy: { 1: 'treat' } },
+        1: { diplomacy: { 2: 'treat' } },
+      });
+    },
+    check(o) {
+      return {
+        got: { war: relation(o, 0, 2), peace: relation(o, 1, 2), overtures: [overturesIn(o, 1), overturesIn(o, 2)] },
+        want: { war: 'enemy', peace: 'enemy', overtures: [[], []] },
       };
     },
   },
@@ -1734,7 +1817,9 @@ export const ORDER_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: "a peace made this turn doesn't save the last realm: the game ends by concession the same turn",
+    // KD-368 (the rule changed): no Treat stands with a realm that concedes this turn, so no peace is made with it. The
+    // case asked for the peace to be told first, then the game's end; the game still ends by concession the same turn.
+    name: 'no peace is made with a realm that concedes this turn: its Treats are dropped, and the game ends by concession the same turn',
     stage(b) {
       relate(b, { '0-1': 'enemy' });
       concededBefore(b, 2);
@@ -1742,9 +1827,10 @@ export const ORDER_CASES: DiplomacyAndVictoryCase[] = [
     },
     check(o) {
       return {
-        got: { said: said(o).slice(0, 3), over: result(o) },
+        got: { said: said(o).slice(0, 1), peace: relation(o, 0, 1), over: result(o) },
         want: {
-          said: [...toEach(0, 1, peace(nm(o, 0), nm(o, 1))), [[], byConcession(2, true)]],
+          said: [[[], byConcession(2, true)]],
+          peace: 'enemy',
           over: { winner: 0, byConcession: true, byReckoning: true, turn: 1, _announced: true },
         },
       };

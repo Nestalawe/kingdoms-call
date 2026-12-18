@@ -1,3 +1,7 @@
+import {
+  mayADeclarationStandThoughARealmIsOut,
+  whetherTheRealmHasConceded,
+} from '../rules-on-plain-values/whether-a-realm-has-conceded.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { KC_SEASONS } from '../../content/kingdoms-call-data.ts';
 import { kcRng } from '../rng.ts';
@@ -227,6 +231,18 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
       for (let b = 0; b < _npW; b++) {
         if (b === a || decl[b] !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) continue;
         if (!(asItsGuardReadsIt(pa._encountered) ?? []).includes(b)) continue;
+        // KD-368: a realm that is out declares no war, and none is declared on one that is extinguished; war on a
+        // realm that has conceded stands (the rule the turn's end asks too)
+        if (
+          !mayADeclarationStandThoughARealmIsOut({
+            itIsOfWar: true,
+            itsSenderIsExtinguished: !!pa._eliminated,
+            itsSenderHasConceded: whetherTheRealmHasConceded(pa),
+            theRealmItNamesIsExtinguished: !!G.players[b]?._eliminated,
+            theRealmItNamesHasConceded: whetherTheRealmHasConceded(G.players[b]),
+          })
+        )
+          continue;
         const key = relKeyOf(a, b);
         if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
           // R-279: a war the other declared without warning this turn: both count

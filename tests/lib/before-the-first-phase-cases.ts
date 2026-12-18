@@ -34,7 +34,7 @@ import { at, realm, wanderer } from './cast-spell-order-cases.ts';
 import { LANDS } from './war-order-cases.ts';
 import { companies } from './item-and-army-order-cases.ts';
 import { kingOf } from './new-turn-succession-and-summons-cases.ts';
-import { relate, seatOf, turnIs, unmet } from './diplomacy-and-victory-cases.ts';
+import { concededBefore, extinguishedBefore, relate, seatOf, turnIs, unmet } from './diplomacy-and-victory-cases.ts';
 import {
   SAFE_START_LINE,
   conceded,
@@ -766,6 +766,53 @@ export const WAR_CASES: BeforeCase[] = [
     check: (o) => ({
       got: { relation: relationAt(o, 0, 1), lines: starting(o, '⚔ ').filter((t) => t.includes('without warning')) },
       want: { relation: 'enemy', lines: [] },
+    }),
+  },
+  // ── KD-368: war may be declared on a realm that has conceded; a realm that is out declares nothing, and an
+  // extinguished realm is closed to every declaration ──
+  {
+    name: 'an Evil realm’s war on a realm that has conceded stands from the first phase',
+    stage: (b) => {
+      creed(b, 1, 'Evil');
+      concededBefore(b, 2);
+      return sending({ 1: { diplomacy: { 2: 'enemy' } } });
+    },
+    check: (o) => ({ got: { relation: relationAt(o, 1, 2) }, want: { relation: 'enemy' } }),
+  },
+  {
+    name: 'an Evil realm’s war on an extinguished realm is dropped: nothing at the first phase',
+    stage: (b) => {
+      creed(b, 1, 'Evil');
+      extinguishedBefore(b, 2);
+      return sending({ 1: { diplomacy: { 2: 'enemy' } } });
+    },
+    check: (o) => ({
+      got: { relation: relationAt(o, 1, 2), lines: starting(o, '⚔ ').filter((t) => t.includes('without warning')) },
+      want: { relation: 'neutral', lines: [] },
+    }),
+  },
+  {
+    name: 'an Evil realm that has conceded declares no war without warning',
+    stage: (b) => {
+      creed(b, 1, 'Evil');
+      concededBefore(b, 1);
+      return sending({ 1: { diplomacy: { 2: 'enemy' } } });
+    },
+    check: (o) => ({
+      got: { relation: relationAt(o, 1, 2), lines: starting(o, '⚔ ').filter((t) => t.includes('without warning')) },
+      want: { relation: 'neutral', lines: [] },
+    }),
+  },
+  {
+    name: 'an Undead realm that is extinguished declares no war without warning',
+    stage: (b) => {
+      creed(b, 2, 'Undead');
+      extinguishedBefore(b, 2);
+      return sending({ 2: { diplomacy: { 1: 'enemy' } } });
+    },
+    check: (o) => ({
+      got: { relation: relationAt(o, 1, 2), lines: starting(o, '⚔ ').filter((t) => t.includes('without warning')) },
+      want: { relation: 'neutral', lines: [] },
     }),
   },
   {
