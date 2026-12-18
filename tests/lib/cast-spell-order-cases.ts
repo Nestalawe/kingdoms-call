@@ -2944,13 +2944,28 @@ const illusion = (o: Outcome, s: Staged) =>
   province(o, b0(s))['_illusoryTerrain'] as { caster: number; fake: string; appliedTurn: number } | undefined;
 export const ILLUSORY_TERRAIN_CASES: CastSpellOrderCase[] = [
   {
-    name: 'Illusory Terrain: the ground he stands on is cloaked for his realm (dry land seems another land at a high die)',
-    stage: (b) => illusionist(b, 1, 'Illusory Terrain', b.X.id),
+    // KD-031: the lands are the five a province is dealt, the jungle with them; at the highest die a plain seems the
+    // last of the other four, a jungle (a desert, while the jungle was left out)
+    name: 'Illusory Terrain: the ground he stands on is cloaked for his realm (a plain seems a jungle at the highest die)',
+    stage(b) {
+      b.X.terrain = 'plain';
+      return illusionist(b, 1, 'Illusory Terrain', b.X.id);
+    },
     check(o, s) {
       return {
         got: { told: cloaked(o, s), illusion: illusion(o, s) },
-        want: { told: true, illusion: { caster: 0, fake: 'desert', appliedTurn: o.turn } },
+        want: { told: true, illusion: { caster: 0, fake: 'jungle', appliedTurn: o.turn } },
       };
+    },
+  },
+  {
+    name: 'Illusory Terrain: a jungle seems a desert at the highest die, the last of the other four lands (KD-031)',
+    stage(b) {
+      b.X.terrain = 'jungle';
+      return illusionist(b, 1, 'Illusory Terrain', b.X.id);
+    },
+    check(o, s) {
+      return { got: { told: cloaked(o, s), fake: illusion(o, s)?.fake }, want: { told: true, fake: 'desert' } };
     },
   },
   {
