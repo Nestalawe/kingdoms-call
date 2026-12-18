@@ -224,7 +224,7 @@ function theScoutsReport(
 
 /** The words that say a hit was held back by the half cap (R-248), with no figure, so a rival never learns the
  *  target's most HP, as the lines of the orders whose hit it held back end (Challenge, Rampage, Sniper's Mark, Divine
- *  Judgment, a lair retreat). A fight's own line names the target. */
+ *  Judgment). A fight's own line names the target. */
 export const THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK =
   "The hit is held back: no single hit can take more than half a fighter's strength.";
 
