@@ -18,6 +18,8 @@ import { describe, expect, test, vi } from 'vitest';
 import type * as TheWeightsModule from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';
 import { noteRealmBattle } from '../../src/engine/world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
+import { creditBattle } from '../../src/engine/titles/title-holders-and-battle-merit.ts';
+import type { TurnContext } from '../../src/engine/turn/context.ts';
 import { skillsKnownTo } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
@@ -152,6 +154,45 @@ describe('a rival’s lost battle is news to a realm only if it fought in it (B-
     expect(botWarAssess(theInputAComputerRealmPlansFrom(aBattleRealm1LostIn0sSight(0), 0), 1, null).opp).toContain(
       'lost a battle',
     );
+  });
+});
+
+describe('the battle news names as defender only a realm whose report tells the battle', () => {
+  /** Realm 0's hero Varn wins a battle in Brae Hills, realm 1's province, against defender (none: its garrison). */
+  const aBattleInBraeHills = (defender: { id: number; player: number | null } | null) => {
+    const G = aStateOn(10, {
+      players: [
+        { alignment: 'Neutral', name: '' },
+        { alignment: 'Neutral', name: '' },
+      ],
+    });
+    const varn = { id: 1, name: 'Varn', player: 0, alive: true, armies: [] };
+    const braeHills = { id: 4, name: 'Brae Hills', owner: 1, terrain: 'hills' };
+    const theDefender = defender && { ...defender, name: 'Lady Wren', alive: true, armies: [] };
+    const turnContext: unknown = { G };
+    creditBattle(
+      turnContext as TurnContext,
+      varn as unknown as Parameters<typeof creditBattle>[1],
+      theDefender as unknown as Parameters<typeof creditBattle>[2],
+      { won: true, atkLost: 0, defLost: 2 },
+      braeHills as unknown as Parameters<typeof creditBattle>[4],
+    );
+    return {
+      news: Reflect.get(G, '_battleNews') as unknown,
+      theHolder: G.players[1]?._botBattlesItFought,
+    };
+  };
+  test('a wandering hero beaten on a realm’s province: no realm is named, and the holder keeps no battle it never read of', () => {
+    expect(aBattleInBraeHills({ id: 2, player: null })).toEqual({ news: undefined, theHolder: undefined });
+  });
+  test('the realm’s own garrison beaten there: the holder is named, and keeps the battle', () => {
+    const theBattle = { t: 10, p: 4, a: 0, d: 1, w: 1, al: 0, dl: 2 };
+    expect(aBattleInBraeHills(null)).toEqual({ news: [theBattle], theHolder: [theBattle] });
+  });
+  test('a hero of the holder beaten there: the holder is named', () => {
+    expect(aBattleInBraeHills({ id: 2, player: 1 }).theHolder).toEqual([
+      { t: 10, p: 4, a: 0, d: 1, w: 1, al: 0, dl: 2 },
+    ]);
   });
 });
 
