@@ -4,7 +4,10 @@
 //   - whole worlds, from 2 realms to the largest size, 4 worlds a size (12 under KC_FULL), the dice seeded from
 //     KC_SEED, one realm Pagan and the others Druidic or Evil, so the creed's neighbour (S9) and the wild country near
 //     the two crowns (S10) add wild provinces too: no two wild land provinces of a kind border each other, on any world
-//     (a "never": it holds by construction, whatever the dice). It prints, for each size, the wild provinces a world
+//     (a "never": it holds by construction, whatever the dice, but in one corner, KD-060: a crown with no other way
+//     to wild country of its kind within two provinces has its ring's one wild province change kind, even beside
+//     another of that kind. No world swept when it was built held one; a world the nightly finds there is read from
+//     its seed). It prints, for each size, the wild provinces a world
 //     holds (and their share of the land), and how far a wild province is from its nearest other (the mean and the
 //     least, in steps), a figure of the spread, not a check;
 //   - a map staged so it can't allow it (the province pass, S3, called directly): of a world's fifteen land provinces

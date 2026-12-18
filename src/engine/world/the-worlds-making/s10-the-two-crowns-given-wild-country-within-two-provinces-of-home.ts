@@ -71,7 +71,8 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
   // its one-primal cap), then a free cell in this home's own ring if that ring holds no primal yet.
   // It never touches a home, any king's poor/prosperous pair, or a primal cell that is another
   // crown's only qualifying province. Wrong-family primal cells are preferred over humanoid ones (the
-  // wild country only changes sides), then cells not of the king's own race.
+  // wild country only changes sides), then cells not of the king's own race. Where none of these is to be had, the
+  // ring's one wild province changes sides (KD-060).
   {
     const _nb = (p: AProvinceAsTheWorldIsMadeIt) => getNeighborsP(p, cols, rows, provinces).filter(Boolean);
     const _within2 = (h: AProvinceAsTheWorldIsMadeIt) => {
@@ -154,7 +155,15 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
         ),
       );
       const ring = ringHasPrimal ? [] : rank(shuffleP(_nb(cr.home).filter(ok)));
-      const cand = far[0] ?? ring[0] ?? null;
+      // Always (a maintainer's rule, item 12, and answer of 18 December 2026, KD-060): where nothing else qualifies
+      // and the ring holds a wild province, that province changes sides: its beast goes back, and it is dealt one of
+      // the family wanted, even where it then touches one of its own kind (R-253 gives way here). Never one that is
+      // another crown's only wild country within two provinces: that crown, or this one, would go without, and this
+      // one does. The dice it draws are drawn only where the pass gave up before.
+      const theRingsWildProvince = _nb(cr.home).find(
+        (n) => n.terrain !== 'sea' && n.owner == null && isTheRaceTheWildsOrOneOfItsSubRaces(n.race) && !soleFor(n.id),
+      );
+      const cand = far[0] ?? ring[0] ?? theRingsWildProvince ?? null;
       if (!cand) return;
       const bank = (cr.want === 'creature' ? creaturesByTerrain : monstersByTerrain)[cand.terrain] ?? [
         cr.want === 'creature' ? 'Stone Giants' : 'Cave Trolls',

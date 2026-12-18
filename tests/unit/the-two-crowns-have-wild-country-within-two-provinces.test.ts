@@ -8,15 +8,19 @@
 //     guarantee is an engine defect, repeatable from its seed: never a seed that passes instead;
 //   no free neighbour: the alignment pass is made to find no free neighbour (the case its comment allows: "may be
 //     empty"), in a planted copy of src/ whose `_freeNbrs` is declared empty, found by its syntax tree
-//     (tests/lib/source.ts). Before item 12 these worlds left crowns with no wild country of their own near home. On
-//     the fixed worlds of seed 1 only: on other seeds the wild-country pass can still give up (about 1 crown in 10,000,
-//     an engine gap parked for its fix, whose pull request moves this case to KC_SEED).
+//     (tests/lib/source.ts). Before item 12 these worlds left crowns with no wild country of their own near home. The
+//     dice seeded from KC_SEED too, since KD-060's fix (until then on the fixed worlds of seed 1 only: on other seeds
+//     the wild-country pass could give up, about 1 crown in 10,000);
+//   a coast where nothing else qualifies (KD-060): the wild-country pass (S10) called directly on a staged map, the
+//     dice fixed: an Evil home on a small island, one Creature province beside it and every cell two steps away sea.
+//     The pass turns the ring's one wild province into a Monster province.
 // Since plan P1-21i (the mutation session of 2026-11-05), on both sets: every wild land province's guards are of its
 // own kind (its race); and on the planted worlds, the wild-country pass (the one that turns a cell wild for a crown
 // with none near home) ranks the king's own people last among cells alike, read by a recorder planted around its
 // ranking.
 //
-// Level 1 (unit): generateNewGame called directly on the engine's modules (plan P1-14a), no turn played. The books'
+// Level 1 (unit): generateNewGame called directly on the engine's modules (plan P1-14a), no turn played; and the
+// wild-country pass called directly on the set-up's (S0's) tables and the province pass's (S3's) provinces. The books'
 // promise is tests/static/the-books-promise-the-two-crowns-wild-country-near-home.test.ts. Until plan P1-14a this was
 // tests/crown-wild-near.test.js, a simulation-level script whose worlds were made in the engine's vm, on seed 1 only.
 import path from 'node:path';
@@ -24,6 +28,16 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { initializersOf, plantedSrc, replaceInitializer } from '../lib/source.ts';
 import { importTheWholeEngineFrom } from '../lib/the-whole-engine.ts';
 import { timeLimitForPropertyRuns, timeLimitForTheWork } from '../lib/time-limits.ts';
+import { kcRng } from '../../src/engine/rng.ts';
+import { KC_UNIT_CLASS } from '../../src/content/kingdoms-call-data.ts';
+import {
+  THE_WILD_CREATURES_BY_TERRAIN,
+  THE_WILD_MONSTERS_BY_TERRAIN,
+} from '../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
+import { theSetUpTheMapsGridAndTheProvincesNames } from '../../src/engine/world/the-worlds-making/s00-the-set-up-the-maps-grid-and-the-provinces-names.ts';
+import { everyProvinceMadeItsTerrainTaxArmiesAndLairs } from '../../src/engine/world/the-worlds-making/s03-every-province-made-its-terrain-tax-armies-and-lairs.ts';
+import { theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome } from '../../src/engine/world/the-worlds-making/s10-the-two-crowns-given-wild-country-within-two-provinces-of-home.ts';
+import type { ACellsTailoring } from '../../src/engine/world/the-worlds-making/what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const WORLDS_A_SIZE = process.env['KC_FULL'] === '1' ? 12 : 4;
@@ -196,7 +210,7 @@ interface AListTheWildCountryPassRanked {
 const THE_RECORDER = '__kcTheListsTheWildCountryPassRanked';
 const ranked: AListTheWildCountryPassRanked[] = [];
 
-describe('no free neighbour beside a home (a planted copy of src/), on the worlds of seed 1', () => {
+describe('no free neighbour beside a home (a planted copy of src/), from KC_SEED', () => {
   let engine: TheEngine | undefined, made: ReturnType<typeof worldsOf> | undefined;
   let empty: ReturnType<typeof plantedSrc> | undefined;
   afterAll(() => {
@@ -236,7 +250,7 @@ describe('no free neighbour beside a home (a planted copy of src/), on the world
   );
   beforeAll(() => {
     if (!engine) throw new Error("the planted copy's engine was not imported");
-    made = worldsOf(engine, 1);
+    made = worldsOf(engine, SEED);
   }, A_LIMIT_FOR_THE_WORLDS);
   theGuarantees(() => {
     if (!made) throw new Error('the worlds were not made');
@@ -258,4 +272,89 @@ describe('no free neighbour beside a home (a planted copy of src/), on the world
     expect(both, "lists that hold the king's people and others alike").toBeGreaterThan(0);
     expect(ahead).toEqual([]);
   });
+});
+
+describe('a coast where nothing else qualifies: the wild-country pass called directly on a staged map (KD-060)', () => {
+  // By a maintainer's rule (item 12, 2026-10-13: always) and answer of 18 December 2026: a 7×5 world, an Evil home at
+  // its centre on a small island. Of the six cells beside home three are land (the home's Poor and Prosperous pair, and
+  // one province of Stone Giants, a Creature province) and three are sea, and every cell two steps away is sea. No
+  // cell two steps away can be turned, and the ring holds a wild province already, so the pass gave up; now it turns
+  // the ring's one wild province into a Monster province.
+  const COLS = 7;
+  const ROWS = 5;
+  const HOME = 2 * COLS + 3;
+
+  function theStagedCoast(die: number) {
+    const setUp = theSetUpTheMapsGridAndTheProvincesNames({
+      setupPlayers: [{ id: 0, name: 'Highmere', kingName: 'Varn the Grim', race: 'Human', alignment: 'Evil' }],
+      sz: { cols: COLS, rows: ROWS },
+      genOpts: null,
+    });
+    const ring = setUp.neighbourCells(Math.floor(HOME / COLS), HOME % COLS).map((n) => n.id);
+    const [thePoor, theProsperous, theGiants] = ring;
+    if (thePoor === undefined || theProsperous === undefined || theGiants === undefined) throw new Error('no ring');
+    const land = new Set([HOME, thePoor, theProsperous, theGiants]);
+    const constraint: Partial<Record<number, ACellsTailoring>> = {};
+    for (let id = 0; id < COLS * ROWS; id++)
+      constraint[id] = land.has(id) ? { terrain: 'plain', taxBand: 'poor' } : { terrain: 'sea', taxBand: null };
+    const theDiceBefore = kcRng.use(() => die);
+    try {
+      everyProvinceMadeItsTerrainTaxArmiesAndLairs({
+        ...setUp,
+        seaTarget: 0,
+        hasPaganPlayer: false,
+        pickLand: () => 'plain',
+        constraint,
+        SEA_BASE_RATE: 0,
+        SEA_CLUSTER_RATE: 0,
+      });
+      const province = (id: number) => {
+        const p = setUp.provinces[id];
+        if (!p) throw new Error(`no province ${String(id)}`);
+        return p;
+      };
+      for (const id of land) {
+        province(id).race = 'Human';
+        province(id).armyTypes = ['Shieldwall Levies', 'Human Garrison'];
+      }
+      setUp.theWildBeastsOnTheMap.clear();
+      const home = province(HOME);
+      home.owner = 0;
+      home._homePairIds = [thePoor, theProsperous];
+      const giants = province(theGiants);
+      giants.race = 'Primal:Giant';
+      giants.armyTypes = ['Stone Giants'];
+      setUp.theWildBeastsOnTheMap.set('Stone Giants', 1);
+      theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
+        ...setUp,
+        playerStarts: [home],
+        players: [{ homeProvinceId: HOME, race: 'Human', alignment: 'Evil' }],
+        creaturesByTerrain: THE_WILD_CREATURES_BY_TERRAIN,
+        monstersByTerrain: THE_WILD_MONSTERS_BY_TERRAIN,
+      });
+    } finally {
+      kcRng.use(theDiceBefore);
+    }
+    return { provinces: setUp.provinces, ring, theGiants, theBeasts: setUp.theWildBeastsOnTheMap };
+  }
+
+  test.each([0, 0.5, 0.999])(
+    "on the die %s: the ring's Creature province is a Monster province, its guards its own, the Stone Giants off the map",
+    (die) => {
+      const { provinces, ring, theGiants, theBeasts } = theStagedCoast(die);
+      expect(
+        provinces
+          .filter((p) => p.terrain !== 'sea')
+          .map((p) => p.id)
+          .sort((a, b) => a - b),
+      ).toEqual([HOME, ...ring.slice(0, 3)].sort((a, b) => a - b));
+      const turned = provinces[theGiants];
+      const beast = turned?.armyTypes[0] ?? '';
+      expect(KC_UNIT_CLASS.monster as readonly string[], `its beast, ${beast}`).toContain(beast);
+      expect(turned?.race ?? '').toMatch(/^Primal/);
+      expect(turned?.neutralDefenders.length ?? 0).toBeGreaterThan(0);
+      expect(turned?.neutralDefenders.every((d) => d.type === beast && d.race === turned.race)).toBe(true);
+      expect([theBeasts.get('Stone Giants'), theBeasts.get(beast)]).toEqual([0, 1]);
+    },
+  );
 });
