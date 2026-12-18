@@ -526,19 +526,19 @@ describe('Practice Skill, called directly', () => {
     expect([rise(10), rise(11)]).toEqual([4, 3]);
   });
 
-  test('a Human wanderer is no quick learner, whatever the folk of the first realm', () => {
+  test('Quick learners are set aside (R-431): neither a Human of a Human realm nor a Human wanderer is a quick learner', () => {
     const rise = (player: number | null) => {
       const b = fresh();
       realm(b)['race'] = 'Human';
       const h = at(b, { player, skills: skilled({ spy: 2 }) });
-      // 15% alone at level 2, and 22% for a Human of a Human realm: a roll of 16 is between
+      // 15% alone at level 2, and 22% for a quick learner: a roll of 16 is between
       rolls([16], () => {
         b.tc._logCtx = { charId: h.id, phase: 0 };
         fn('resolvePracticeSkillOrder')(b.tc, h, 0, 'spy');
       });
       return h.skills['spy'];
     };
-    expect([rise(0), rise(null)]).toEqual([3, 2]);
+    expect([rise(0), rise(null)]).toEqual([2, 2]);
   });
 
   test('Perseverance: each failure this turn ×1.2, cumulatively, for any skill; a rise resets it', () => {

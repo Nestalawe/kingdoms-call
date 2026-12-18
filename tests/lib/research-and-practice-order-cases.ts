@@ -489,7 +489,8 @@ const practised = (o: Outcome, c: Character, label: string) => lineOf(o, c, new 
 /** The chance `c`'s practice line quotes, or NaN. */
 const practiceChance = (o: Outcome, c: Character, label: string) =>
   Number((/(\d+)% \[roll/.exec(practised(o, c, label)) ?? [])[1]);
-/** An Elven hero of realm 0 in the middle: a Human of a Human realm learns half as fast again (Quick Learners). */
+/** An Elven hero of realm 0 in the middle (as the cases were staged while a Human of a Human realm learned half as
+ *  fast again: Quick learners, set aside by R-431). */
 const elf = (b: Board, skills: Record<string, number>, extra: Parameters<typeof at>[1] = {}) =>
   at(b, { race: 'Elven', skills: skilled(skills), ...extra });
 
@@ -526,7 +527,7 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   })),
   {
-    name: 'Practice Skill: a Human of a Human realm practises half as fast again; an Elf of the same realm doesn’t',
+    name: 'Practice Skill: Quick learners are set aside (R-431): a Human of a Human realm practises as an Elf of the same realm does',
     stage(b) {
       const h = at(b, { skills: skilled({ spy: 3 }) });
       const e = elf(b, { spy: 3 }, { at: must(b.ring1[0], 'a neighbour') });
@@ -541,7 +542,7 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
           elf: practiceChance(o, ee, 'Spy'),
           elfWhy: practised(o, ee, 'Spy').includes('Quick Learners'),
         },
-        want: { human: 15, why: true, elf: 10, elfWhy: false },
+        want: { human: 10, why: false, elf: 10, elfWhy: false },
       };
     },
   },

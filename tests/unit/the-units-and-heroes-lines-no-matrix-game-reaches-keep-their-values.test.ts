@@ -307,13 +307,13 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
   });
 
   // B-06af: Quick learners' row of the race gifts, asked by trySkillGain through the runner (a die of 0.25 at level 0:
-  // 20% for any hero, 30% for a Human of a Human realm)
+  // 20% for any hero, 30% for a quick learner); the gift is set aside (R-431), so no hero is one
   test.for([
-    ['Human', 'Human', ['melee']],
+    ['Human', 'Human', []],
     ['Elven', 'Human', []],
     ['Human', 'Elven', []],
   ] as const)(
-    'Quick learners: a hero (%s) of a realm (%s) rises on a die of 0.25 at level 0: %j',
+    'Quick learners, set aside: a hero (%s) of a realm (%s) rises on a die of 0.25 at level 0: %j',
     ([heroRace, realmRace, rises]) => {
       const G = JSON.parse(THE_WORLD) as World;
       const theRealms = G.players as unknown as Record<string, unknown>[];

@@ -2,9 +2,10 @@
 // keys-races-and-numbers.ts) and the engine asks the race gifts' runners (src/engine/rules/the-registry-of-the-race-
 // gifts.ts):
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
-//   none) and every ground, what the engine's own tests gave before B-06af: Quick learners' ×1.5 for a Human hero of a
-//   Human realm, Drillmasters' ×2 for a Human company of a Human realm, Iron constitution's 18 and 5 for an Orcish hero
+//   none) and every ground, what the engine's own tests gave before B-06af: Drillmasters' ×2 for a Human company of a Human realm, Iron constitution's 18 and 5 for an Orcish hero
 //   of an Orcish realm, Mithril Armour for a Dwarven hero of a Dwarven realm;
+// - Quick learners are set aside (R-431): their effect still gives a Human hero ×1.5, but the runner gives every hero
+//   ×1 and calls none a quick learner;
 // - Homeward Flight is set aside (R-431): its effect still gives an Elven company 30 in desert or mountain, 60 in forest
 //   or jungle and 45 elsewhere, but the runner gives no realm's company a flight home;
 // - the functions that ask them give the old figures: humanXPMult, maxHpIsOrc, hpStartOf, hpGainBand on each side of
@@ -26,7 +27,10 @@ import {
   theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany,
   theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
-import { A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME } from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
+import {
+  A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
+  A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { humanXPMult } from '../../src/engine/units/drill-and-spoils.ts';
 import { hpGainBand, hpStartOf, maxHpIsOrc } from '../../src/engine/heroes/skills-and-hp.ts';
 import { mithrilQualifies } from '../../src/engine/personal-combat/helpers.ts';
@@ -45,15 +49,21 @@ const theOldChanceToFleeHome = (terrain: string | null | undefined) =>
   terrain === 'desert' || terrain === 'mountain' ? 30 : terrain === 'forest' || terrain === 'jungle' ? 60 : 45;
 
 describe("the runners give what the engine's own tests gave", () => {
-  test("Quick learners: a Human hero of a Human realm learns at ×1.5, and the practice's share is the row's", () => {
+  test("Quick learners' effect: a Human hero learns at ×1.5, and the practice's share is the row's", () => {
+    for (const hero of RACES)
+      expect(
+        A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING['quick-learners']({ theHerosRace: hero }),
+        `a ${named(hero)} hero`,
+      ).toBe(hero === 'Human' ? 1.5 : null);
+    expect([theShareAQuickLearnerPractisesAt(true), theShareAQuickLearnerPractisesAt(false)]).toEqual([1.5, 1]);
+  });
+
+  test('Quick learners are set aside (R-431): the runner quickens no hero of any realm', () => {
     for (const realm of RACES)
       for (const hero of RACES) {
-        const was = hero === 'Human' && realm === 'Human';
         const what = `a ${named(hero)} hero of a ${named(realm)} realm`;
-        expect(theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy(realm, { theHerosRace: hero }), what).toBe(
-          was ? 1.5 : 1,
-        );
-        expect(doesAGiftOfHisRealmsRaceQuickenAHerosLearning(realm, { theHerosRace: hero }), what).toBe(was);
+        expect(theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy(realm, { theHerosRace: hero }), what).toBe(1);
+        expect(doesAGiftOfHisRealmsRaceQuickenAHerosLearning(realm, { theHerosRace: hero }), what).toBe(false);
       }
     expect([theShareAQuickLearnerPractisesAt(true), theShareAQuickLearnerPractisesAt(false)]).toEqual([1.5, 1]);
   });

@@ -85,7 +85,6 @@ export type RaceGiftSlug = keyof typeof RACE_GIFTS;
  *  abilities; a gift's row and effect stay, tested as they are). To put a gift back in play, name it here. */
 export const THE_RACE_GIFTS_IN_PLAY: readonly RaceGiftSlug[] = [
   'raiders-muster',
-  'quick-learners',
   'drillmasters',
   'iron-constitution',
   'mithril-armour',
