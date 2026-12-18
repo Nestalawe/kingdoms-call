@@ -224,7 +224,11 @@ test('R-182: a lone lurker beside a province spied this turn is warned of, thoug
     c.location = p.id;
   };
   // realm 0's heroes leave for the province beside the capital, which it spied this turn; the lurker hides in the capital
-  G.characters.filter((c) => c.alive && c.player === 0).forEach((c) => moveTo(c, away));
+  G.characters
+    .filter((c) => c.alive && c.player === 0)
+    .forEach((c) => {
+      moveTo(c, away);
+    });
   moveTo(lurker, home);
   lurker.name = 'Lurka Testshade';
   lurker.armies = [];
@@ -330,8 +334,14 @@ test.for([
   for (const p of P) if ((p as Province & { owner?: number | null }).owner === 1) Object.assign(p, { owner: null });
   const realm1 = G.players[1];
   if (realm1) realm1.provinces = [];
-  hisHeroes.forEach((c) => moveTo(c, theirHome));
-  G.characters.filter((c) => c.alive && c.player === 0).forEach((c) => moveTo(c, away));
+  hisHeroes.forEach((c) => {
+    moveTo(c, theirHome);
+  });
+  G.characters
+    .filter((c) => c.alive && c.player === 0)
+    .forEach((c) => {
+      moveTo(c, away);
+    });
   if (
     [home.id, away.id].includes(theirHome.id) ||
     getNeighborsP<Province>(away as never, G.world.cols, G.world.rows, P).some((p) => p.id === theirHome.id)

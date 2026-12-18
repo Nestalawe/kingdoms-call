@@ -263,7 +263,7 @@
       "count": 2
     },
     "@typescript-eslint/prefer-optional-chain": {
-      "count": 7
+      "count": 6
     }
   },
   "src/engine/turn/diplomacy-resolution-and-victory-the-reckoning-elimination-concession-and-the-announcement.ts": {
