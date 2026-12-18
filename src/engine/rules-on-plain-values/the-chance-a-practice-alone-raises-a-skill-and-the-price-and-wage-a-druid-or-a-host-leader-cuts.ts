@@ -12,7 +12,7 @@
 // (src/content/the-economys-rules-their-keys-names-and-numbers.ts), and Early Winter and the forecast ask these through
 // the economy's registry; the order form's ledger and the army card ask them here.
 import { THE_ECONOMYS_RULES } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
-import { RACE_GIFTS } from '../../content/the-race-gifts-their-keys-races-and-numbers.ts';
+import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../content/the-race-gifts-their-keys-races-and-numbers.ts';
 import { CREATURE_ARMIES, MONSTER_ARMIES } from './units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { ALIGNMENT_ABILITIES } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
@@ -52,13 +52,15 @@ export function theShareAQuickLearnerPractisesAt(isHeAHumanOfAHumanRealm: boolea
  *  (doesAGiftOfHisRealmsRaceQuickenAHerosLearning, src/engine/rules/the-registry-of-the-race-gifts.ts), which reads
  *  the same row. This is a second reader of that row, because the player portal may not import src/engine/rules/; a
  *  unit test holds the two to the same answer over every pair of races. It reads Quick learners' row alone, not the
- *  stage's order of gifts: if a second gift that quickens a hero's learning ever joins, this must ask it too. */
+ *  stage's order of gifts: if a second gift that quickens a hero's learning ever joins, this must ask it too. A gift
+ *  that isn't in play makes no hero a quick learner, as the runner has it (R-431). */
 export function isAHeroAQuickLearnerByHisRaceAndHisRealms(
   theHerosRace: string | null | undefined,
   theRealmsRace: string | null | undefined,
 ): boolean {
   const theGift = RACE_GIFTS['quick-learners'];
-  return theHerosRace === theGift.race && theRealmsRace === theGift.race;
+  const inPlay: readonly string[] = THE_RACE_GIFTS_IN_PLAY;
+  return inPlay.includes('quick-learners') && theHerosRace === theGift.race && theRealmsRace === theGift.race;
 }
 
 /** The chance (0 to 1) a hero practising alone raises his skill: the base by the level he holds, plus what his realm's

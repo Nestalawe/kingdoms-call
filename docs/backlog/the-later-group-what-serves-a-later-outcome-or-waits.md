@@ -85,6 +85,7 @@ D-02, D-04, D-10 and D-13: [the decisions](../decisions/README.md#the-sites-deci
 |---|---|---|---|---|---|---|---|---|
 | B-07 | The instruments, in `tools/` only: the design matrix and its scorecard (the cost of a game measured first), the tool that reads players' games as totals only, and the page that shows the game as it is. The tool that reads players' games has its database pull request first | The maintainers: each option of a rule scored before it lands | The ground for the redesign | Large | ✓ | ⬜ | | |
 | B-08 | A long-lived playtest site, with its own database, where players try a rule's options; its running cost checked first. A step still to plan, with a database part | Players and the maintainers: options tried in play before one is chosen | The ground for the redesign | Large | ✓ 🔑 | ⬜ | | |
+| B-52 | The new racial abilities: each race's own abilities, designed anew once the alignments' new abilities are playtested, built in place of the eight set aside by [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md), with the books' and the join screen's words. KD-098 and KD-687 are judged again then. Waits for the owner's design | Players: each race plays in its own way again | The ground for the redesign | Large | – | ⏸ | | |
 
 B-17, the bots' improvement machinery, is a group: BOT-V1 is done
 ([its file](the-b-17-group-bot-v1-a-computer-realm-plans-from-its-realms-view.md)). Its rows still to come after it (B-17ad3, B-17o3, B-17o4 and B-17an) are

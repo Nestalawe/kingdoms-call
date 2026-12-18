@@ -367,10 +367,26 @@ export function recordBattleGraves(
     if (whereACompanyThatLeavesNoGraveReturns(a) !== null) return;
     // (no unit at all threw above, so each test below reads one)
     // (a realm of none holds no gift: its fallen leave their graves)
-    const theFlightHome = theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany(theOwnersRace, {
+    const theGiftsFlightHome = theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany(theOwnersRace, {
       theCompanysRace: a.race,
       theTerrain: prov.terrain,
     });
+    // what its realm's discoveries add for this company (Homeward Song: an Elven one's 40)
+    const whatItsRealmsDiscoveriesAdd =
+      ownerPlayer != null
+        ? whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(G.players[ownerPlayer], { theUnit: a })
+        : 0;
+    // its chance and the race it flees home as: the gift's with the discoveries' on top, or, where no gift gives it
+    // one (R-431: Homeward Flight is set aside), the discoveries' alone; no chance, no die
+    const theFlightHome =
+      theGiftsFlightHome !== null
+        ? {
+            thePercent: theGiftsFlightHome.thePercent + whatItsRealmsDiscoveriesAdd,
+            theRace: theGiftsFlightHome.theRace,
+          }
+        : whatItsRealmsDiscoveriesAdd > 0
+          ? { thePercent: whatItsRealmsDiscoveriesAdd, theRace: a.race }
+          : null;
     if (
       ownerPlayer != null &&
       theFlightHome !== null &&
@@ -378,11 +394,7 @@ export function recordBattleGraves(
       a._wildHuntUntilTurn == null &&
       !a._elvenEscaped
     ) {
-      if (
-        kcRng() * 100 <
-        theFlightHome.thePercent + whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(G.players[ownerPlayer])
-      ) {
-        // Homeward Song
+      if (kcRng() * 100 < theFlightHome.thePercent) {
         a._elvenEscaped = true;
         _elvenEscapeQueue.push({
           player: ownerPlayer,

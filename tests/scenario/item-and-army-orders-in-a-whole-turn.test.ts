@@ -46,7 +46,7 @@ quietEngineLog(engine);
 const world = botWorld(engine, 3, { cols: 10, rows: 8 });
 
 describe.each(ITEM_AND_ARMY_ORDER_CASES)('the %s order, in a whole turn', (_, cases) => {
-  test.each(cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
+  test.each(cases.filter((c) => !c.calledDirectlyOnly).map((c) => [c.name, c] as const))('%s', (_name, c) => {
     const b = board(engine, world, 0);
     const s = stageCase(b, c);
     const { after, lines } = playTurn(b, Object.fromEntries(s.orders.map(([h, os]) => [h.id, os])));

@@ -410,8 +410,8 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
     // again) against the chance processOrder's line gives and whether it counts him a quick learner, each hero
     // practising alone: an Elven hero of a Human realm at each level a practice can raise, a Human hero of an Elven
     // realm, and a realm with Astronomical Tables (+3), Blooded Retinues (Melee +10) and Tradecraft Manuals (Spy and
-    // Thief: none for Melee). Since P1-11e28 (R-134): a Human hero of a Human realm (x1.5, the turn's
-    // quick learner, on the base and the realm's discoveries both: (25 + 3) x 1.5 = 42 with Astronomical Tables), and
+    // Thief: none for Melee). Since P1-11e28 (R-134): a Human hero of a Human realm (no quick
+    // learner, the gift being set aside, R-431: 15 at Melee 2, and 25 + 3 = 28 with Astronomical Tables), and
     // an Elven hero at Melee 5 (the note says no roll is made; the turn makes none).
     const list = practiceNotes().filter((x) =>
       (THE_PRACTICE_NOTES_THE_TURN_AGREES_WITH as readonly string[]).includes(x.kind),
@@ -428,8 +428,8 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
       28,
       30,
       20,
-      22,
-      42,
+      15,
+      28,
       '(no roll: drilled as far as practice can take it)',
     ]);
     expect(list.map((x) => (x.copy as Record<string, unknown>)['a quick learner'])).toEqual([
@@ -442,8 +442,8 @@ describe('gold and practice: what the treasury ledger and the Practice Skill not
       false,
       false,
       false,
-      true,
-      true,
+      false,
+      false,
       undefined,
     ]);
   });

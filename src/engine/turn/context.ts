@@ -173,6 +173,7 @@ function nothingTheSavesUpgradeFound(): WhatTheSavesUpgradeFound {
   return {
     retiredSageDiscoveriesRemoved: 0,
     heroesCarriedOverToTheEarnedHpPool: [],
+    heroesWhoseMaximumHpAGiftSetAsideCut: [],
     whereTheSaveDiffersFromThisBuildsSchema: [],
     lairsRenamed: 0,
     guardiansCut: 0,

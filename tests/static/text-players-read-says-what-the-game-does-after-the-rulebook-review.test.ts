@@ -214,10 +214,10 @@ describe('the rulebooks after the review: each sentence says what the game does'
     expect(RW).not.toContain('Eagle Riders always fly clear');
   });
 
-  test('Mithril is a gift to the dwarves of a dwarven realm, not a relic', () => {
+  test('Mithril is no relic, and no gift either while the races’ gifts are set aside (R-431): neither book names it', () => {
     expect(RW).not.toContain('A few relics are never found in lairs');
-    expect(RW).toContain('every dwarven character of a dwarven realm bears a suit of mithril');
-    expect(IW, "the intro's Dwarven row").toContain('every character of their own race wears mithril');
+    expect(RW).not.toMatch(/mithril/i);
+    expect(IW, "the intro's Dwarven row").not.toMatch(/mithril/i);
   });
 
   test('Druid for fleets: not every fleet needs it', () => {

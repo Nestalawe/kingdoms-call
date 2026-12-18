@@ -97,20 +97,21 @@ export function updateRaceDesc() {
   const sel = document.getElementById('join-race');
   const desc = document.getElementById('join-race-desc');
   if (!(sel instanceof HTMLSelectElement) || !desc) return;
-  // Race decides which troops your home province can raise, and carries one signature strength.
+  // Race decides which troops your home province can raise. Each people's own racial abilities are set aside for now
+  // (R-431), and each box says so (R-062: the boxes change with the rule).
   // Two rules apply to everybody: a commander leading troops of their OWN race fights at +20% and
   // needs no Druid skill for them, and the two ancient feuds (Human↔Orc, Elf↔Dwarf) cost a
   // commander 20% when leading the rival kin's troops.
   // Each description is words, none empty: `?? ''` gives what `|| ''` gave.
   const DESCS: Readonly<Partial<Record<string, string>>> = {
     Human:
-      '🛡 **Human:** The all-rounders — the widest choice of troops (Levies and sturdy Men-at-Arms, Longbows, the best horse in the game) and the strongest navy (the Galleons). Their units also **learn twice as fast**, so a Human army improves quickly with drilling and battle. No terrain is closed to them. Feud with Orcs. The easiest race to play.',
+      "🛡 **Human:** The all-rounders — the widest choice of troops (Levies and sturdy Men-at-Arms, Longbows, the best horse in the game) and the strongest navy (the Galleons). No terrain is closed to them. Feud with Orcs. The easiest race to play. The peoples' own racial abilities are set aside for now; new ones are coming.",
     Elven:
-      '🏹 **Elven:** Archers and woodsmen. Elven troops fight at **×1.5 in forest and jungle**, and an Elven unit that would be destroyed often slips away home instead of dying. Swift Eagle Riders scout and strike, and Stag Riders are at home among the trees and take a flank there. Weakest in the open. Feud with Dwarves.',
+      "🏹 **Elven:** Archers and woodsmen. Swift Eagle Riders scout and strike, and Stag Riders are at home among the trees and take a flank there. Weakest in the open. Feud with Dwarves. The peoples' own racial abilities are set aside for now; new ones are coming.",
     Dwarven:
-      '⛏ **Dwarven:** The anvil. Dwarven troops fight at **×1.5 whenever they defend**, and every Dwarven character of a Dwarven realm wears **Mithril Armour** — 2 less damage from every blow and arrow they take. Mountain Guns and armoured Ironclads hit very hard, and Ironhoof Rams are the one cavalry sure-footed in the mountains. Slow to march. Feud with Elves.',
+      "⛏ **Dwarven:** The anvil. Mountain Guns and armoured Ironclads hit very hard, and Ironhoof Rams are the one cavalry sure-footed in the mountains. Slow to march. Feud with Elves. The peoples' own racial abilities are set aside for now; new ones are coming.",
     Orcish:
-      '⚔ **Orcish:** The horde. Cheap, fast troops you can afford in numbers — Goblin Hordes (two a turn), Black Arrows, Warg Riders, Berserkers and flying Wyvern Riders. Orcish characters start with **18 HP instead of 15** and harden faster. Quality is poor; you win by numbers and speed. Feud with Humans.',
+      "⚔ **Orcish:** The horde. Cheap, fast troops you can afford in numbers — Goblin Hordes (two a turn), Black Arrows, Warg Riders, Berserkers and flying Wyvern Riders. Quality is poor; you win by numbers and speed. Feud with Humans. The peoples' own racial abilities are set aside for now; new ones are coming.",
   };
   desc.innerHTML = String(bulletizeDesc(DESCS[sel.value] ?? ''));
 }

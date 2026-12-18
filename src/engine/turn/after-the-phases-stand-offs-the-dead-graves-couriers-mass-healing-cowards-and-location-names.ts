@@ -540,6 +540,25 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   });
+  turnContext.whatTheSavesUpgradeFound.heroesWhoseMaximumHpAGiftSetAsideCut.forEach((r) => {
+    // R-431: a hero whose maximum fell with his realm's gift set aside (the save's upgrade found him): his own realm
+    // alone is told, once, with the gift's name
+    const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
+    if (!ch) return;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "a hero's maximum hit points fall with a gift of his race set aside",
+        heroName: ch.name,
+        by: r.by,
+        maxHp: r.nu,
+        theGift: r.theGift,
+      },
+      audience: { realms: [r.player] },
+      hero: ch.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+  });
   syncAllMaxHp(turnContext); // end-of-turn pass (also run after every phase — see the phase loop)
 
   // ── Spared cowards slink home ── A Cowardly commander who begged for mercy this turn abandons

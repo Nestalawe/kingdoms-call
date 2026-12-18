@@ -6,7 +6,8 @@
 //   type and none;
 // - the order form's practice note asks whether a hero is a quick learner (isAHeroAQuickLearnerByHisRaceAndHisRealms,
 //   src/engine/rules-on-plain-values/), which gives the race gifts' runner's answer
-//   (doesAGiftOfHisRealmsRaceQuickenAHerosLearning) and the note's old test's over every pair of races;
+//   (doesAGiftOfHisRealmsRaceQuickenAHerosLearning) over every pair of races: no hero, Quick learners being set
+//   aside (R-431);
 // - a fallen hero of no temper on the report (src/views/turn-report.ts) shows the temper a hero of no temper fights
 //   with, Brave (THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH); one of a temper keeps his.
 // The old table, the old functions and the old test are written here as they were, so each case holds the new code to
@@ -132,20 +133,18 @@ describe("the beasts' classes as players read them", () => {
 });
 
 describe('a quick learner, as the practice note asks it', () => {
-  test("the shared test gives the race gifts' runner's answer and the note's old test's, over every pair of races", () => {
+  test("the shared test gives the race gifts' runner's answer over every pair of races: no hero, Quick learners being set aside (R-431)", () => {
     const races = [...KC_HUMANOID_RACES, 'Primal', 'Primal:Wolf', 'Elf', '', null, undefined];
     const differ = races.flatMap((hero) =>
       races.flatMap((realm) => {
         const now = isAHeroAQuickLearnerByHisRaceAndHisRealms(hero, realm);
         const theRunners = doesAGiftOfHisRealmsRaceQuickenAHerosLearning(realm, { theHerosRace: hero });
-        const theOld = hero === 'Human' && realm === 'Human';
-        return now === theRunners && now === theOld
+        return now === theRunners && !now
           ? []
           : [`a ${String(hero)} hero of a ${String(realm)} realm: ${String(now)}, the runner ${String(theRunners)}`];
       }),
     );
-    expect(differ, 'each pair the three answers differ on').toEqual([]);
-    expect(isAHeroAQuickLearnerByHisRaceAndHisRealms('Human', 'Human')).toBe(true);
+    expect(differ, 'each pair the two answers differ on, or either says yes').toEqual([]);
   });
 });
 

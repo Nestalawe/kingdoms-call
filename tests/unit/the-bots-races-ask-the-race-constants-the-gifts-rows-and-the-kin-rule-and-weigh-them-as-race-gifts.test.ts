@@ -1,7 +1,8 @@
 // The bots' races ask the race constants, the gifts' rows and the kin rule, and weigh them as race gifts (B-06ah, T7,
 // the rules pulled out: the races' family), each with the bot's own figures as they were: botTuning's race overlay
 // (the Bulwark's: both attack margins +0.1; the War-spoils': both −0.05 and the wage cap +0.05, never above the whole),
-// by the gift the realm's race holds, from the first version's raceGift weights; a company's strength after its kin,
+// by the gift the realm's race holds, from the first version's raceGift weights: a gift set aside gives no overlay
+// (R-431: the Bulwark and the War-spoils are, so a Dwarven and an Orcish realm's weights are any realm's); a company's strength after its kin,
 // the ground and its race gifts as the bots weigh it, against armStr's over every race, ground, side and a few
 // companies, and botBattleForce's figure for a Dwarven king's Guard (they replace a case that pinned the bots' unrounded
 // product); a recruit's province of no race read as content's race
@@ -38,7 +39,7 @@ const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish', '', undefined, 'Primal', '
 const four = (n: number) => String(Math.round(n * 10000) / 10000);
 
 describe("botTuning: a race's overlay, by the gift its row gives", () => {
-  test("a Dwarven realm's margins rise by 0.1, an Orcish realm's fall by 0.05 and its wages may take the whole income; no other race's move", () => {
+  test("no race's weights move: the Bulwark and the War-spoils are set aside (R-431), so a Dwarven and an Orcish realm's margins and wage room are any realm's", () => {
     const theWeights = RACES.map((race) => {
       // `as`: a realm made of the few fields botTuning reads, as it reads them (a Neutral realm: no creed's overlay)
       const G = { botDifficulty: 'hard', players: [{ alignment: 'Neutral', race }] } as unknown as GameState;
@@ -46,7 +47,7 @@ describe("botTuning: a race's overlay, by the gift its row gives", () => {
       return `${race ?? 'none'}: ${[T.kingAttackMargin, T.heroAttackMargin, T.upkeepCapFrac].map(four).join(' ')}`;
     });
     expect(theWeights.join('; ')).toBe(
-      'Human: 1.242 1.104 0.97; Elven: 1.242 1.104 0.97; Dwarven: 1.342 1.204 0.97; Orcish: 1.192 1.054 1; : 1.242 1.104 0.97; ' +
+      'Human: 1.242 1.104 0.97; Elven: 1.242 1.104 0.97; Dwarven: 1.242 1.104 0.97; Orcish: 1.242 1.104 0.97; : 1.242 1.104 0.97; ' +
         'none: 1.242 1.104 0.97; Primal: 1.242 1.104 0.97; Primal:Wolf: 1.242 1.104 0.97; Monster: 1.242 1.104 0.97; ' +
         'human: 1.242 1.104 0.97',
     );
@@ -131,7 +132,7 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
                 }
     expect(differ, `the figures that differ of ${String(compared)}`).toEqual([]);
   });
-  test("botBattleForce: a Dwarven Guard of strength 6 led by its Dwarven king, defending the plain, is 11, as the battle has it (kin 7 then 8, the ground's 7, the Bulwark's 11), not 11.664", () => {
+  test("botBattleForce: a Dwarven Guard of strength 6 led by its Dwarven king, defending the plain, is 7, as the battle has it (kin 7 then 8, the ground's 7; the Bulwark is set aside, R-431), not 7.776", () => {
     const theKing = { id: 1, player: 0, race: 'Dwarven', isKing: true, skills: {}, items: [] };
     const company = { type: 'Dwarven Guard', quality: 'Green', race: 'Dwarven' };
     expect(
@@ -145,7 +146,7 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
           defending: true,
         },
       ),
-    ).toBe(11);
+    ).toBe(7);
   });
 });
 

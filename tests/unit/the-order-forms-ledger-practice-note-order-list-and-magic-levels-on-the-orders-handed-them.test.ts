@@ -252,10 +252,10 @@ describe('the note under an order that quotes its chance', () => {
         ] as unknown as Parameters<typeof theNoteUnderAnOrderThatQuotesItsChance>),
       ),
     );
-  test('the Practice Skill note: the chance at his level, half again for a Human of a Human realm; no roll at 5', () => {
-    // the turn's 15% at level 2 (the report's table is the note's words), +10% of the realm's discoveries, ×1.5: 37%
-    expect(note(practising, 'Practice Skill', 'sage')).toContain('Improvement: <strong>37%</strong> at Sage 2.');
-    expect(note(practising, 'Practice Skill', 'sage')).toContain('A Human of a Human realm learns half as fast again');
+  test('the Practice Skill note: the chance at his level, the same for a Human of a Human realm (Quick learners are set aside, R-431); no roll at 5', () => {
+    // the turn's 15% at level 2 (the report's table is the note's words), +10% of the realm's discoveries: 25%
+    expect(note(practising, 'Practice Skill', 'sage')).toContain('Improvement: <strong>25%</strong> at Sage 2.');
+    expect(note(practising, 'Practice Skill', 'sage')).not.toContain('half as fast again');
     const elsewhere = aReport();
     elsewhere.kingdom.race = 'Elf';
     expect(note(practising, 'Practice Skill', 'sage', elsewhere)).toContain(
@@ -405,7 +405,7 @@ describe('the page’s side: its old names on its own snapshot', () => {
     };
     expect(at(at(projectedMagicLevels(card, 2), 'trained'), 'white')).toBe(2);
     expect(String(orderChanceNote(card, 'Practice Skill', 2))).toContain(
-      'Improvement: <strong>30%</strong> at Sage 1.',
+      'Improvement: <strong>20%</strong> at Sage 1.',
     );
   });
 });

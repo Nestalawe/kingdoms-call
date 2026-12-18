@@ -6,8 +6,8 @@
 //   changes;
 // - a new world sets it to the world's realms (generateNewGame), and a turn's save upgrade to the turn's
 //   (migrateMaxHpV2);
-// - the helpers read it when they are given no realms: an Orc of an Orcish realm starts at 18 HP, another hero at 15,
-//   and so does that Orc while it holds no realms.
+// - the helpers read it when they are given no realms: a hero of a realm that holds Thick Hides (+2 maximum HP) has
+//   17 HP, and 15 while it holds no realms. (Before R-431 set Iron constitution aside, an Orc's 18 showed it.)
 // (The stage after the phases sets it too: tests/unit/after-the-phases-called-directly.test.ts.) Each check fails on a
 // planted fault: world generation not setting the field, the save upgrade not setting it, a helper not reading it.
 // Level 1 (unit): the engine alone, on its modules (since P1-14m; the bare vm before), fresh for this file.
@@ -20,6 +20,7 @@ import {
 
 interface Realm {
   race?: string;
+  discoveries?: { id: string }[];
 }
 
 const engine = await loadTheEngineOnItsModules({ seed: 1 });
@@ -50,11 +51,16 @@ describe('maxHpPlayers, the realms the max-HP helpers fall back on', () => {
   test('the helpers read it when they are given no realms', () => {
     const computeMaxHp = theHpModule.computeMaxHp as unknown as (ch: unknown, players?: unknown) => number;
     const orc = { race: 'Orcish', player: 0, hpEarned: 0, items: [] };
-    const elf = { race: 'Elven', player: 0, hpEarned: 0, items: [] };
-    first.players = [{ race: 'Orcish' }];
-    expect([computeMaxHp(orc), computeMaxHp(elf)]).toEqual([18, 15]);
+    const elf = { race: 'Elven', player: 1, hpEarned: 0, items: [] };
+    /** Realm 0 holds Thick Hides (ro08: +2 maximum HP for every hero in its service); realm 1 holds nothing. */
+    const theRealms = [
+      { race: 'Orcish', discoveries: [{ id: 'ro08' }] },
+      { race: 'Elven', discoveries: [] },
+    ];
+    first.players = theRealms;
+    expect([computeMaxHp(orc), computeMaxHp(elf)]).toEqual([17, 15]);
     first.players = null;
     expect(computeMaxHp(orc)).toBe(15);
-    expect(computeMaxHp(orc, [{ race: 'Orcish' }]), 'given the realms, it reads those').toBe(18);
+    expect(computeMaxHp(orc, theRealms), 'given the realms, it reads those').toBe(17);
   });
 });

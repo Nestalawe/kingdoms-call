@@ -150,12 +150,14 @@ type TheCounts = Omit<WhatTheSavesUpgradeFound, 'whereTheSaveDiffersFromThisBuil
 const countsOf = ({
   retiredSageDiscoveriesRemoved,
   heroesCarriedOverToTheEarnedHpPool,
+  heroesWhoseMaximumHpAGiftSetAsideCut,
   lairsRenamed,
   guardiansCut,
   heroesInARealmsServiceWhoseWanderingTagWasTakenOff,
 }: WhatTheSavesUpgradeFound): TheCounts => ({
   retiredSageDiscoveriesRemoved,
   heroesCarriedOverToTheEarnedHpPool,
+  heroesWhoseMaximumHpAGiftSetAsideCut,
   lairsRenamed,
   guardiansCut,
   heroesInARealmsServiceWhoseWanderingTagWasTakenOff,
@@ -163,6 +165,7 @@ const countsOf = ({
 const NOTHING_FOUND: TheCounts = {
   retiredSageDiscoveriesRemoved: 0,
   heroesCarriedOverToTheEarnedHpPool: [],
+  heroesWhoseMaximumHpAGiftSetAsideCut: [],
   lairsRenamed: 0,
   guardiansCut: 0,
   heroesInARealmsServiceWhoseWanderingTagWasTakenOff: 0,
@@ -306,6 +309,41 @@ const OLD_SHAPES: OldShape[] = [
         want: {
           hp: [60, 60, true],
           found: { ...NOTHING_FOUND, heroesCarriedOverToTheEarnedHpPool: [{ charId: id, player: 0, old: 80, nu: 60 }] },
+          kept: false,
+        },
+      };
+    },
+  },
+  {
+    // R-431: Iron constitution is set aside, so an Orcish hero of an Orcish realm, saved with its 3 HP, falls to what
+    // he earned from any hero's start; the upgrade notes him once, with the gift's name, for the turn's end to tell
+    name: "a save from before its realm's gift was set aside: an Orcish hero of an Orcish realm falls by the gift's 3 HP, and the upgrade returns him to be told, with the gift's name",
+    pass: 'migrateMaxHpV2',
+    stage(s) {
+      const hero = aKingWithNothingToAdd(s);
+      must(s.players[0], 'realm 0').race = 'Orcish';
+      hero.race = 'Orcish';
+      const plain = hero.maxHp;
+      hero.maxHp = plain + 3;
+      hero.hp = plain + 3;
+      return { id: hero.id, plain };
+    },
+    mended(s, staged, found) {
+      const { id, plain } = staged as { id: number; plain: number };
+      const hero = must(
+        s.characters.find((c) => c.id === id),
+        'staged hero',
+      );
+      return {
+        got: { hp: [hero.maxHp, hero.hp], found, kept: '_maxHpAGiftSetAsideCut' in s },
+        want: {
+          hp: [plain, plain],
+          found: {
+            ...NOTHING_FOUND,
+            heroesWhoseMaximumHpAGiftSetAsideCut: [
+              { charId: id, player: 0, by: 3, nu: plain, theGift: 'Iron constitution' },
+            ],
+          },
           kept: false,
         },
       };

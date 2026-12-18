@@ -51,6 +51,9 @@ export interface ItemAndArmyOrderCase {
    *  an enchantment), the turn's end tells it (a courier's parcel arriving), or the turn's start re-stamps an item
    *  first (an old Philosopher's Stone). */
   wholeTurnOnly?: boolean;
+  /** Plays only called directly: a whole turn's start undoes what the case stages (a suit of mithril, which the
+   *  turn's sweep withdraws while Mithril Armour is set aside, R-431). */
+  calledDirectlyOnly?: boolean;
   stage(b: Board): Staged;
   /** What the case found after the orders, and what it should have found: the same keys. */
   check(o: Outcome, s: Staged): { got: Record<string, unknown>; want: Record<string, unknown> };
@@ -819,6 +822,7 @@ export const SEND_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
   },
   {
     name: 'Send Item: Mithril Armour stays with its wearer and the rest is sent',
+    calledDirectlyOnly: true,
     stage(b) {
       const { h, r } = dwarfAndTaker(b, ['Ring of the Explorer']);
       return { hero: h, orders: [send(h, 'all', r)], other: r };
@@ -836,6 +840,7 @@ export const SEND_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
   },
   {
     name: 'Send Item: Mithril Armour alone is nothing sent',
+    calledDirectlyOnly: true,
     stage(b) {
       const { h, r } = dwarfAndTaker(b, []);
       return { hero: h, orders: [send(h, '0', r)], other: r };

@@ -3,9 +3,10 @@
 // now). Its row in the discoveries' table is marked `retired`; every way a realm gains a discovery (Research and a
 // Research Breakthrough through discAvailableFor, the Grand Library, a spy's theft) asks discEligible, which refuses a
 // retired row. Here:
-// - its row is the one retired, and no realm of any race or creed the table names is eligible for it;
+// - its row is retired, with Mithril Craft's alone (R-431: out of the draw while Mithril Armour, which it strengthens,
+//   is set aside), and no realm of any race or creed the table names is eligible for either;
 // - for every such realm knowing nothing yet, the pool Research and a Breakthrough draw from holds every other
-//   discovery open to it, and not Messenger Birds;
+//   discovery open to it, and neither of the two;
 // - a bot choosing between a pair that offers it keeps the other (botResearchPick asks discMayBeOffered);
 // - a running game's save: a realm that holds it, with a pair from last turn's Research offering it, keeps it through
 //   the save's upgrade (retireDiscoveries strikes only the ids removed from the table), and the pair is left as found:
@@ -22,6 +23,7 @@ import { botResearchPick } from '../../src/engine/bots/missions.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const MESSENGER_BIRDS = SAGE_DISCOVERIES_P.find((d) => d.name === 'Messenger Birds');
+const MITHRIL_CRAFT = SAGE_DISCOVERIES_P.find((d) => d.name === 'Mithril Craft');
 
 /** A realm of every race and creed the table names a discovery for, and one of none. */
 const realms: { race?: string; alignment?: string }[] = [
@@ -33,19 +35,22 @@ const realms: { race?: string; alignment?: string }[] = [
 ];
 
 describe('Messenger Birds is retired (R-140)', () => {
-  test('its row is the one retired, and no realm of any race or creed is eligible for it', () => {
+  test("its row and Mithril Craft's (R-431) are the ones retired, and no realm of any race or creed is eligible for either", () => {
     expect(SAGE_DISCOVERIES_P.filter((d) => 'retired' in d && d.retired).map((d) => d.name)).toEqual([
       'Messenger Birds',
+      'Mithril Craft',
     ]);
     expect(realms.filter((r) => discEligible(MESSENGER_BIRDS, r))).toEqual([]);
+    expect(realms.filter((r) => discEligible(MITHRIL_CRAFT, r))).toEqual([]);
   });
 
-  test('the pool Research and a Breakthrough draw from holds every other discovery a realm may study, and not it', () => {
+  test('the pool Research and a Breakthrough draw from holds every other discovery a realm may study, and neither retired one', () => {
     realms.forEach((realm) => {
       const pool = discAvailableFor({ G: { players: [realm] } } as never, 0, new Set()).map((d) => d.name);
       const open = SAGE_DISCOVERIES_P.filter(
         (d) =>
           d.name !== 'Messenger Birds' &&
+          d.name !== 'Mithril Craft' &&
           (!d.race || d.race === realm.race) &&
           (!d.alignment || d.alignment === realm.alignment),
       ).map((d) => d.name);

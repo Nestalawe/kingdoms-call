@@ -309,7 +309,7 @@ describe("the army's effects on rows the content doesn't write", () => {
   });
 });
 
-/** Homeward Song (Elven Heritage: +40 to an Elven unit's chance of slipping away home), and Battlefield Surgery (15%). */
+/** Homeward Song (Elven Heritage: an Elven unit's 40% chance of slipping away home), and Battlefield Surgery (15%). */
 const HOMEWARD_SONG = { id: 're10' };
 const BATTLEFIELD_SURGERY = { id: 'sd36' };
 
@@ -339,21 +339,30 @@ function anElvenCompanyFalls(
   throw new Error('the company both fled and left a grave, or neither');
 }
 
-describe('Homeward Song, as a fallen Elven company rolls to slip away home (recordBattleGraves)', () => {
+describe('Homeward Song, as a fallen Elven company rolls to slip away home (recordBattleGraves): its 40% alone, Homeward Flight set aside (R-431)', () => {
   test.for([
-    ['the song, on the plain: 80 is below 45 + 40', [HOMEWARD_SONG], 'plain', 0.8, 'it slips away home'],
-    ['no song, on the plain: 80 is not below 45', [], 'plain', 0.8, 'it leaves a grave'],
-    ['the song, on the plain: 86 is not below 45 + 40', [HOMEWARD_SONG], 'plain', 0.86, 'it leaves a grave'],
-    ['the song, in the forest: 99 is below 60 + 40', [HOMEWARD_SONG], 'forest', 0.99, 'it slips away home'],
-    ['no song, in the forest: 99 is not below 60', [], 'forest', 0.99, 'it leaves a grave'],
+    ['the song, on the plain: 39 is below 40', [HOMEWARD_SONG], 'plain', 0.39, 'it slips away home'],
+    ['the song, on the plain: 40 is not below 40', [HOMEWARD_SONG], 'plain', 0.4, 'it leaves a grave'],
+    ['no song, on the plain: no chance, whatever the die', [], 'plain', 0, 'it leaves a grave'],
+    [
+      'the song, in the forest: 39 is below 40, as on any ground',
+      [HOMEWARD_SONG],
+      'forest',
+      0.39,
+      'it slips away home',
+    ],
+    ['the song, in the forest: 59 is not below 40', [HOMEWARD_SONG], 'forest', 0.59, 'it leaves a grave'],
   ] as const)('%s', ([, discoveries, terrain, theDie, what]) => {
     expect(anElvenCompanyFalls(discoveries, terrain, theDie)).toBe(what);
   });
 
-  test("the runner: the song's 40 points, none for a realm without it or no realm", () => {
-    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome({ discoveries: [HOMEWARD_SONG] })).toBe(40);
-    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome({ discoveries: [] })).toBe(0);
-    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(undefined)).toBe(0);
+  test("the runner: the song's 40 points for an Elven unit, none for another race's, a realm without it or no realm", () => {
+    const anElvenUnit = { theUnit: { type: 'Elven Archers', race: 'Elven' } };
+    const aHumanUnit = { theUnit: { type: 'Shieldwall Levies', race: 'Human' } };
+    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome({ discoveries: [HOMEWARD_SONG] }, anElvenUnit)).toBe(40);
+    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome({ discoveries: [HOMEWARD_SONG] }, aHumanUnit)).toBe(0);
+    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome({ discoveries: [] }, anElvenUnit)).toBe(0);
+    expect(whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(undefined, anElvenUnit)).toBe(0);
   });
 });
 
@@ -401,7 +410,7 @@ describe("the lines' and the fates' effects on rows the content doesn't write", 
         saw: { kind: 'nearDeathSurvival', pct: 0.3 },
       },
       (realm) => [
-        whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(realm),
+        whatARealmsDiscoveriesAddToAFallenUnitsFlightHome(realm, { theUnit: { type: 'Elven Archers', race: 'Elven' } }),
         theChanceARealmsDiscoveriesDragAHeroFromTheField(realm),
       ],
     );

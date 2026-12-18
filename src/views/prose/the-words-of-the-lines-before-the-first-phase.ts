@@ -45,6 +45,8 @@ export function theWordsOfALineBeforeTheFirstPhase(fact: TheFactOfALineBeforeThe
       return `\u{1F5FA} The chronicles are corrected: ${String(fact.lairs)} lair${fact.lairs !== 1 ? 's are' : ' is'} now recorded under a name befitting what dwells there.`;
     case "the world's guardians are re-measured five hit points frailer":
       return `\u{1F489} The world's guardians are re-measured: ${String(fact.guardians)} lair-keeper${fact.guardians !== 1 ? 's are' : ' is'} 5 hit points frailer than before.`;
+    case "a hero's suit of mithril is withdrawn with a gift of his race set aside":
+      return `⚖ ${fact.heroName}'s suit of Mithril Armour is withdrawn: ${fact.theGift}, his people's racial ability, is set aside for now.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`the lines before the first phase have no words for ${JSON.stringify(aKindWithNoWords)}`);

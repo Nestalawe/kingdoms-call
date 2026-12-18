@@ -2,16 +2,26 @@
 // keys-races-and-numbers.ts) and the engine asks the race gifts' runners (src/engine/rules/the-registry-of-the-race-
 // gifts.ts):
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
-//   none) and every ground, what the engine's own tests gave before B-06af: Quick learners' ×1.5 for a Human hero of a
-//   Human realm, Drillmasters' ×2 for a Human company of a Human realm, Iron constitution's 18 and 5 for an Orcish hero
-//   of an Orcish realm, Mithril Armour for a Dwarven hero of a Dwarven realm, Homeward Flight's 30 in desert or mountain,
-//   60 in forest or jungle and 45 elsewhere for an Elven company of an Elven realm;
+//   none) and every ground, what the engine's own tests gave before B-06af: every gift of these stages is set aside
+//   (R-431), so each runner gives what a realm with no gift is given, and each effect, called directly, its old answer;
+// - Mithril Armour is set aside (R-431): its effect still names a Dwarven hero, but the runner and mithrilQualifies
+//   suit no hero; the gift set aside is named for a Dwarven hero of a Dwarven realm alone (the cause the turn's start
+//   tells when it withdraws a suit);
+// - Iron constitution is set aside (R-431): its effect still gives an Orcish hero 18 at the start and bands 5 higher,
+//   but the runner gives no hero either, so every hero starts at 15 on any hero's bands; the gift set aside is named
+//   for an Orcish hero of an Orcish realm alone (the cause the save's upgrade notes);
+// - Drillmasters are set aside (R-431): their effect still gives a Human company ×2, but the runner and humanXPMult
+//   give every company ×1;
+// - Quick learners are set aside (R-431): their effect still gives a Human hero ×1.5, but the runner gives every hero
+//   ×1 and calls none a quick learner;
+// - Homeward Flight is set aside (R-431): its effect still gives an Elven company 30 in desert or mountain, 60 in forest
+//   or jungle and 45 elsewhere, but the runner gives no realm's company a flight home;
 // - the functions that ask them give the old figures: humanXPMult, maxHpIsOrc, hpStartOf, hpGainBand on each side of
 //   each band, mithrilQualifies (a fallen hero, a wanderer, a realm missing), and the practice's quick learners' share;
-// - recordBattleGraves, its one die fed: an Elven realm's fallen Elven company flees home on a roll under its ground's
-//   chance and leaves a grave on the roll at it, and no die is drawn for another race's company, another realm's, a
-//   realm of none, a company raised for the turn or one already fled (and a Wild Hunt's beast leaves no grave at all,
-//   R-254).
+// - recordBattleGraves: an Elven realm's fallen Elven company leaves its grave on every ground, and no die is drawn
+//   for it, nor for another race's company, another realm's, a realm of none, a company raised for the turn or one
+//   already fled (and a Wild Hunt's beast leaves no grave at all, R-254). The Homeward Song's own chance is in
+//   the-discovery-effects-no-matrix-game-meets-keep-their-values.
 // Level 1 (unit): pure functions called directly on the engine's modules, with no turn played; only recordBattleGraves
 // draws a die, and it is fed. Each figure is the one the file gave before B-06af (the old tests, inline). The races are
 // written out here, as the old code wrote them: the test holds the rows to them.
@@ -24,7 +34,16 @@ import {
   theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy,
   theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany,
   theHitPointsTheGiftsOfHisRealmsRaceGiveAHero,
+  theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints,
+  theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril,
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
+import {
+  A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
+  A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL,
+  A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
+  A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS,
+  A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL,
+} from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { humanXPMult } from '../../src/engine/units/drill-and-spoils.ts';
 import { hpGainBand, hpStartOf, maxHpIsOrc } from '../../src/engine/heroes/skills-and-hp.ts';
 import { mithrilQualifies } from '../../src/engine/personal-combat/helpers.ts';
@@ -43,23 +62,37 @@ const theOldChanceToFleeHome = (terrain: string | null | undefined) =>
   terrain === 'desert' || terrain === 'mountain' ? 30 : terrain === 'forest' || terrain === 'jungle' ? 60 : 45;
 
 describe("the runners give what the engine's own tests gave", () => {
-  test("Quick learners: a Human hero of a Human realm learns at ×1.5, and the practice's share is the row's", () => {
+  test("Quick learners' effect: a Human hero learns at ×1.5, and the practice's share is the row's", () => {
+    for (const hero of RACES)
+      expect(
+        A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING['quick-learners']({ theHerosRace: hero }),
+        `a ${named(hero)} hero`,
+      ).toBe(hero === 'Human' ? 1.5 : null);
+    expect([theShareAQuickLearnerPractisesAt(true), theShareAQuickLearnerPractisesAt(false)]).toEqual([1.5, 1]);
+  });
+
+  test('Quick learners are set aside (R-431): the runner quickens no hero of any realm', () => {
     for (const realm of RACES)
       for (const hero of RACES) {
-        const was = hero === 'Human' && realm === 'Human';
         const what = `a ${named(hero)} hero of a ${named(realm)} realm`;
-        expect(theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy(realm, { theHerosRace: hero }), what).toBe(
-          was ? 1.5 : 1,
-        );
-        expect(doesAGiftOfHisRealmsRaceQuickenAHerosLearning(realm, { theHerosRace: hero }), what).toBe(was);
+        expect(theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy(realm, { theHerosRace: hero }), what).toBe(1);
+        expect(doesAGiftOfHisRealmsRaceQuickenAHerosLearning(realm, { theHerosRace: hero }), what).toBe(false);
       }
     expect([theShareAQuickLearnerPractisesAt(true), theShareAQuickLearnerPractisesAt(false)]).toEqual([1.5, 1]);
   });
 
-  test('Drillmasters: a Human company of a Human realm drills at ×2, in the runner and in humanXPMult', () => {
+  test("Drillmasters' effect: a Human company drills at ×2", () => {
+    for (const company of RACES)
+      expect(
+        A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL.drillmasters({ theCompanysRace: company }),
+        `a ${named(company)} company`,
+      ).toBe(company === 'Human' ? 2 : null);
+  });
+
+  test('Drillmasters are set aside (R-431): every company drills at ×1, in the runner and in humanXPMult', () => {
     for (const realm of RACES)
       for (const company of RACES) {
-        const was = company === 'Human' && realm === 'Human' ? 2 : 1;
+        const was = 1;
         const what = `a ${named(company)} company of a ${named(realm)} realm`;
         expect(theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy(realm, { theCompanysRace: company }), what).toBe(
           was,
@@ -73,23 +106,30 @@ describe("the runners give what the engine's own tests gave", () => {
     expect(humanXPMult(null, 0, { players: [{ race: 'Human' }] }), 'no company').toBe(1);
   });
 
-  test('Iron constitution: an Orcish hero of an Orcish realm starts at 18, each band of his hardening 5 higher', () => {
+  test("Iron constitution's effect: an Orcish hero starts at 18, each band of his hardening 5 higher", () => {
+    for (const hero of RACES)
+      expect(
+        A_RACES_GIFT_SETS_A_HEROS_HIT_POINTS['iron-constitution']({ theHerosRace: hero }),
+        `a ${named(hero)} hero`,
+      ).toEqual(hero === 'Orcish' ? { theHitPointsAtTheStart: 18, theShiftOfTheHardeningsBands: 5 } : null);
+  });
+
+  test('Iron constitution is set aside (R-431): every hero of every realm starts at 15, on any hero’s bands, and the gift set aside is named for an Orcish hero of an Orcish realm alone', () => {
     for (const realm of RACES)
       for (const hero of RACES) {
-        const was = hero === 'Orcish' && realm === 'Orcish';
         const what = `a ${named(hero)} hero of a ${named(realm)} realm`;
-        expect(theHitPointsTheGiftsOfHisRealmsRaceGiveAHero(realm, { theHerosRace: hero }), what).toEqual(
-          was ? { theHitPointsAtTheStart: 18, theShiftOfTheHardeningsBands: 5 } : null,
+        expect(theHitPointsTheGiftsOfHisRealmsRaceGiveAHero(realm, { theHerosRace: hero }), what).toBeNull();
+        expect(theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints(realm, { theHerosRace: hero }), what).toBe(
+          hero === 'Orcish' && realm === 'Orcish' ? 'Iron constitution' : null,
         );
         const players = [{ race: 'Human' }, { race: realm ?? undefined }];
         const him = { race: hero ?? undefined, player: 1 };
-        expect(maxHpIsOrc(him, players), what).toBe(was);
-        expect(hpStartOf(him, players), what).toBe(was ? 18 : 15);
-        // the old curve: 1–3 under 40, 1–2 under 50, then 1 (+5 on each band for the Orcish edge), on the earned base
+        expect(maxHpIsOrc(him, players), what).toBe(false);
+        expect(hpStartOf(him, players), what).toBe(15);
+        // any hero's curve: 1–3 under 40, 1–2 under 50, then 1, on the earned base
         for (const hpEarned of [0, 21, 22, 24, 25, 26, 27, 31, 32, 34, 35, 36, 37, 40]) {
-          const base = (was ? 18 : 15) + hpEarned;
-          const shift = was ? 5 : 0;
-          const before = base < 40 + shift ? { lo: 1, hi: 3 } : base < 50 + shift ? { lo: 1, hi: 2 } : { lo: 1, hi: 1 };
+          const base = 15 + hpEarned;
+          const before = base < 40 ? { lo: 1, hi: 3 } : base < 50 ? { lo: 1, hi: 2 } : { lo: 1, hi: 1 };
           expect(hpGainBand({ ...him, hpEarned }, players), `${what}, ${String(hpEarned)} earned`).toEqual(before);
         }
       }
@@ -98,12 +138,23 @@ describe("the runners give what the engine's own tests gave", () => {
     expect(hpStartOf(null, [{ race: 'Orcish' }]), 'no hero').toBe(15);
   });
 
-  test('Mithril Armour: a Dwarven hero of a Dwarven realm, alive, in the runner and in mithrilQualifies', () => {
+  test("Mithril Armour's effect: a Dwarven hero", () => {
+    for (const hero of RACES)
+      expect(
+        A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour']({ theHerosRace: hero }),
+        `a ${named(hero)} hero`,
+      ).toBe(hero === 'Dwarven');
+  });
+
+  test('Mithril Armour is set aside (R-431): no hero of any realm is suited, in the runner and in mithrilQualifies, and the gift set aside is named for a Dwarven hero of a Dwarven realm alone', () => {
     for (const realm of RACES)
       for (const hero of RACES) {
-        const was = hero === 'Dwarven' && realm === 'Dwarven';
+        const was = false;
         const what = `a ${named(hero)} hero of a ${named(realm)} realm`;
         expect(doesAGiftOfHisRealmsRaceSuitAHeroInMithril(realm, { theHerosRace: hero }), what).toBe(was);
+        expect(theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril(realm, { theHerosRace: hero }), what).toBe(
+          hero === 'Dwarven' && realm === 'Dwarven' ? 'Mithril Armour' : null,
+        );
         const players = [{ race: 'Human' }, { race: realm ?? undefined }];
         const him = { race: hero ?? undefined, player: 1 };
         expect(mithrilQualifies(him, { players }), what).toBe(was);
@@ -113,7 +164,19 @@ describe("the runners give what the engine's own tests gave", () => {
       }
   });
 
-  test("Homeward Flight: an Elven company of an Elven realm, at its ground's chance, as the Elves", () => {
+  test("Homeward Flight's effect: an Elven company, at its ground's chance", () => {
+    for (const company of RACES)
+      for (const terrain of TERRAINS)
+        expect(
+          A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME['homeward-flight']({
+            theCompanysRace: company,
+            theTerrain: terrain,
+          }),
+          `a ${named(company)} company, fallen on ${String(terrain)}`,
+        ).toBe(company === 'Elven' ? theOldChanceToFleeHome(terrain) : null);
+  });
+
+  test('Homeward Flight is set aside (R-431): the runner gives no company of any realm a flight home', () => {
     for (const realm of RACES)
       for (const company of RACES)
         for (const terrain of TERRAINS)
@@ -123,15 +186,11 @@ describe("the runners give what the engine's own tests gave", () => {
               theTerrain: terrain,
             }),
             `a ${named(company)} company of a ${named(realm)} realm, fallen on ${String(terrain)}`,
-          ).toEqual(
-            company === 'Elven' && realm === 'Elven'
-              ? { thePercent: theOldChanceToFleeHome(terrain), theRace: 'Elven' }
-              : null,
-          );
+          ).toBeNull();
   });
 });
 
-describe("recordBattleGraves: Homeward Flight's die, fed", () => {
+describe('recordBattleGraves: Homeward Flight set aside (R-431), no die is drawn', () => {
   /** The graves and the flights home a battle leaves for one fallen `company`, on `terrain`, of the realm at `owner`
    *  (the realms: a Human one, then one of `realm`), its dice `dice`. */
   const theFallOf = (
@@ -157,24 +216,14 @@ describe("recordBattleGraves: Homeward Flight's die, fed", () => {
       home: queue.map((e) => `${String(e.player)}: ${e.unit.race} ${e.unit.type}`),
     };
   };
-  const FLED = { graves: [], home: ['1: Elven Wood Elf Archers'] };
   const STAYED = { graves: ['Elven Wood Elf Archers'], home: [] };
 
-  test.for([
-    ['desert', 0.29, FLED],
-    ['desert', 0.3, STAYED],
-    ['mountain', 0.29, FLED],
-    ['mountain', 0.3, STAYED],
-    ['forest', 0.59, FLED],
-    ['forest', 0.6, STAYED],
-    ['jungle', 0.59, FLED],
-    ['jungle', 0.6, STAYED],
-    ['plain', 0.44, FLED],
-    ['plain', 0.45, STAYED],
-    ['hills', 0.45, STAYED],
-  ] as const)("an Elven realm's Elven company fallen on %s, the die %d", ([terrain, die, left]) => {
-    expect(theFallOf({}, terrain, 'Elven', 1, [die])).toEqual(left);
-  });
+  test.for(['desert', 'mountain', 'forest', 'jungle', 'plain', 'hills'] as const)(
+    "an Elven realm's Elven company fallen on %s leaves its grave, with no die drawn",
+    (terrain) => {
+      expect(theFallOf({}, terrain, 'Elven', 1, [])).toEqual(STAYED);
+    },
+  );
 
   test("no die is drawn for another race's company, another realm's, a realm of none, a company raised for the turn or one already fled", () => {
     const stayed = (race: string) => ({ graves: [`${race} Wood Elf Archers`], home: [] });

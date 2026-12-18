@@ -2438,9 +2438,12 @@ export interface TheStagesOfEachHookPoint {
       theEffect: TheEffectOfADiscovery,
       facts: AUnitARealmsDiscoveriesMayPromote,
     ) => number | null;
-    /** The points a discovery an Elven realm holds adds to a fallen Elven unit's chance of slipping away home; the
-     *  runner adds them (recordBattleGraves, which rolls). */
-    readonly "a realm's discoveries carry a fallen unit home": (theEffect: TheEffectOfADiscovery) => number;
+    /** The points a discovery a realm holds adds to a fallen unit's chance of slipping away home, if it reaches the
+     *  unit (Homeward Song: an Elven one); the runner adds them (recordBattleGraves, which rolls). */
+    readonly "a realm's discoveries carry a fallen unit home": (
+      theEffect: TheEffectOfADiscovery,
+      facts: AUnitARealmsDiscoveriesMayPromote,
+    ) => number | null;
     /** The chance a discovery a slain hero's realm holds gives him of being dragged from the field alive, as its row
      *  writes it (a share); the runner gives the first effect's, or nothing if the realm holds none
      *  (handleHeroDeath, which rolls). */

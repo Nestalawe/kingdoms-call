@@ -946,7 +946,7 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    name: 'Hire Hero: a dwarf sworn to a Dwarven crown is given mithril',
+    name: 'Hire Hero: Mithril Armour is set aside (R-431), so a dwarf sworn to a Dwarven crown is given no mithril',
     stage(b) {
       realm(b)['race'] = 'Dwarven';
       const other = wanderer(b, b.X, { race: 'Dwarven' });
@@ -956,7 +956,7 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       const w = char(o, must(other, 'the dwarf'));
       return {
         got: { player: w.player, mithril: w.items.some((i) => /mithril/i.test(String(i['name']))) },
-        want: { player: 0, mithril: true },
+        want: { player: 0, mithril: false },
       };
     },
   },

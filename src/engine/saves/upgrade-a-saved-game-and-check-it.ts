@@ -94,12 +94,25 @@ export interface AHeroCarriedOverToTheEarnedHpPool {
   nu: number;
 }
 
+/** A hero whose maximum HP fell when his realm's gift was set aside (R-431): his own realm is told at the turn's end.
+ *  His id and his realm's index; `by`, how far it fell; `nu`, his maximum now; `theGift`, the gift's name. */
+export interface AHeroWhoseMaximumHpAGiftSetAsideCut {
+  charId: number;
+  player: number;
+  by: number;
+  nu: number;
+  theGift: string;
+}
+
 /** What the upgrade found, for the GM's log at the turn's end. */
 export interface WhatTheSavesUpgradeFound {
   /** How many retired Sage discoveries it took from the realms (retireDiscoveries). */
   retiredSageDiscoveriesRemoved: number;
   /** The heroes it carried over to the earned-HP pool (migrateMaxHpV2, on a save from before the pool only). */
   heroesCarriedOverToTheEarnedHpPool: AHeroCarriedOverToTheEarnedHpPool[];
+  /** The heroes whose maximum HP fell with a gift of their realm's race that was set aside (migrateMaxHpV2, the first
+   *  turn after the gift left play only). */
+  heroesWhoseMaximumHpAGiftSetAsideCut: AHeroWhoseMaximumHpAGiftSetAsideCut[];
   /** Where the save, upgraded, differs from the saved state's schema made strict (the check): one line each, its path
    *  and its kind, never a value (`characters.17.armies.2: a field this build doesn't know, _flakTargeted`); none if
    *  it matches. The turn's end tells the GM (views/prose/what-the-saves-check-found-in-words.ts). */
@@ -424,6 +437,7 @@ function everyFeatureAnOlderSaveDiscoveredKnownToEveryRealm(save: {
 type TheSaveWithThePassesCounts = GameState & {
   _retiredDiscoveries?: number | undefined;
   _maxHpMigration?: AHeroCarriedOverToTheEarnedHpPool[] | undefined;
+  _maxHpAGiftSetAsideCut?: AHeroWhoseMaximumHpAGiftSetAsideCut[] | undefined;
 };
 
 /** A numbered step of the upgrade: it mends a save below its version into that version's shape, once. Each stays safe
@@ -511,6 +525,8 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   const heroesCarriedOverToTheEarnedHpPool = save._maxHpMigration ?? [];
   delete save._retiredDiscoveries;
   delete save._maxHpMigration;
+  const heroesWhoseMaximumHpAGiftSetAsideCut = save._maxHpAGiftSetAsideCut ?? [];
+  delete save._maxHpAGiftSetAsideCut;
   for (const step of THE_NUMBERED_STEPS_OF_THE_UPGRADE) {
     if (theVersionOf(save) >= step.version) continue;
     step.upgrade(save);
@@ -534,6 +550,7 @@ export function upgradeGameState(save: TheSaveWithThePassesCounts): WhatTheSaves
   return {
     retiredSageDiscoveriesRemoved,
     heroesCarriedOverToTheEarnedHpPool,
+    heroesWhoseMaximumHpAGiftSetAsideCut,
     whereTheSaveDiffersFromThisBuildsSchema,
     lairsRenamed,
     guardiansCut,

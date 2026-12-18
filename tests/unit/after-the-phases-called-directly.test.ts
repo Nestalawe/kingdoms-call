@@ -540,6 +540,25 @@ describe('After the phases: what only a direct call can stage', () => {
     expect('_maxHpMigration' in b.G).toBe(false);
   });
 
+  test("a hero whose maximum HP a gift set aside cut (R-431): his own realm alone is told, with the gift's name; one no longer in the world is skipped", () => {
+    const b = fresh();
+    const h = at(b);
+    found(b).heroesWhoseMaximumHpAGiftSetAsideCut = [
+      { charId: 8999, player: 0, by: 3, nu: 20, theGift: 'Iron constitution' },
+      { charId: h.id, player: 0, by: 3, nu: 20, theGift: 'Iron constitution' },
+    ];
+    after(b);
+    const told = b.lines().filter((l) => l.text.includes('is set aside'));
+    expect(told.map((l) => [l.text, l.actor, l.targets, l['public']])).toEqual([
+      [
+        `⚖ ${h.name}'s maximum HP falls by 3, to 20: Iron constitution, his people's racial ability, is set aside for now.`,
+        null,
+        [0],
+        false,
+      ],
+    ]);
+  });
+
   test('Mass Healing reads an unknown HP as whole, and heals a hero up to his maximum of 20', () => {
     const b = fresh();
     const healer = at(b, { white: 6 });

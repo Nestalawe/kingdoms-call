@@ -24,6 +24,25 @@ row in `src/content/the-race-gifts-their-keys-races-and-numbers.ts` and one entr
   in the stage's order, the effects of the gifts that race holds. Each effect checks the rest: its company's, its
   hero's or its province's race, its ground, its side. No effect draws a die, and none changes what it is handed.
 
+## The gifts in play
+
+One list in the content file, `THE_RACE_GIFTS_IN_PLAY`, names the gifts in play, and the registry's one filter
+(`theGiftsOfTheStageARaceHolds`) lets a runner ask only those: a gift not named there acts nowhere, for any race. Today
+it names Raiders' Muster alone ([R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md):
+the races' own abilities are set aside until the new racial abilities). The other eight keep their rows and effects,
+and the tables below say what each does when it is in play.
+
+- **To put a gift back in play:** name its slug in the list, and its words go back into both rulebooks and the join
+  screen's race box ([a rule written twice](../traps.md#a-rule-written-twice-must-change-twice)).
+- **A reader of a row past the registry asks the list too:** `isAHeroAQuickLearnerByHisRaceAndHisRealms` (the order
+  form's practice note, which may not import `src/engine/rules/`).
+- **A gift set aside is named to the realm it leaves:** `theNameOfTheGiftSetAsideThatWouldSetAHerosHitPoints` (the
+  save's upgrade notes a hero whose maximum HP fell; the turn's end tells his realm) and
+  `theNameOfTheGiftSetAsideThatWouldSuitAHeroInMithril` (the turn's start tells a realm whose hero's suit its sweep
+  withdraws).
+- **Homeward Song** (a discovery) gives a fallen company of its row's race its chance alone while no gift gives one;
+  with Homeward Flight in play it adds to the gift's.
+
 ## The stages written so far
 
 **The battles** (B-06ae, `race-gifts/the-race-gifts-in-a-battle.ts`):
@@ -67,15 +86,15 @@ and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-ho
 
 ## The tests
 
-- `tests/unit/the-race-gifts-each-a-row-of-content-and-the-battles-ask-their-runner.test.ts`: each runner against the
-  engine's old tests over every pair of races, ground and side; `armStr`'s figure for a company of each gift;
-  `markOrcAttackWin`'s stamp.
+- `tests/unit/the-race-gifts-each-a-row-of-content-and-the-battles-ask-their-runner.test.ts`: the list of the gifts
+  in play; each effect set aside called directly, and its runner giving nothing, over every pair of races, ground and
+  side; `armStr`'s figure for a company of a gift set aside; `markOrcAttackWin` stamping none.
 - `tests/unit/battles-between-heroes.test.ts`: Raiders' Muster's flag between heroes, a property with two fixed
   examples whose winner is known.
 - `tests/unit/the-race-gifts-on-heroes-and-companies-each-a-row-of-content-and-the-engine-asks-their-runner.test.ts`:
-  each runner against the old tests over every pair of races and ground; `humanXPMult`, the hit points and
-  `mithrilQualifies`; `recordBattleGraves` with its die fed. Mithril Armour on a hire and on the Broker's:
-  `tests/unit/recruit-hire-and-realm-works-orders-called-directly.test.ts`.
+  each effect called directly and its runner giving nothing, over every pair of races and ground; `humanXPMult`, the
+  hit points and `mithrilQualifies`; `recordBattleGraves` drawing no die; the gift set aside named. No suit on a hire
+  or on the Broker's: `tests/unit/recruit-hire-and-realm-works-orders-called-directly.test.ts`.
 - The two registry tests (each effect once in its stage's order, each row's race a humanoid one; a row with no entry,
   and an entry with no row, fail to compile), and `tests/static/the-code-the-race-rows-have-taken-names-no-race.test.ts`
   with the ratchet's `raceChecksInEngine`.
@@ -84,7 +103,8 @@ and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-ho
 
 ## How to add a gift
 
-1. **Its row**, in the content file: its slug, its name, its race and what the turn reads for it.
+1. **Its row**, in the content file: its slug, its name, its race and what the turn reads for it; and its slug in
+   `THE_RACE_GIFTS_IN_PLAY`, or it acts nowhere.
 2. **Its effect** at a stage, in the stage's file under `src/engine/rules/race-gifts/`, reading its row; **its entry** in
    the registry, and its slug in the stage's order.
 3. **A new stage**: its signature goes into `TheStagesOfEachHookPoint`, its runner into the registry, and the rule's

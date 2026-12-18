@@ -59,6 +59,8 @@ export function theWordsOfALineAfterThePhases(fact: TheFactOfALineAfterThePhases
       return `🌿 Green healing: the wood mends ${fact.heroName} (+${String(fact.hpGained)} HP → ${String(fact.hp)}/${String(fact.maxHp)}).`;
     case "a hero's maximum hit points are now earned in battle":
       return `📜 A new reckoning of vigour: ${fact.heroName}'s maximum HP is now earned in battle rather than set by skill — ${String(fact.oldMaxHp)} becomes ${String(fact.newMaxHp)}. Victories over lair guardians and enemy commanders will raise it from here.`;
+    case "a hero's maximum hit points fall with a gift of his race set aside":
+      return `⚖ ${fact.heroName}'s maximum HP falls by ${String(fact.by)}, to ${String(fact.maxHp)}: ${fact.theGift}, his people's racial ability, is set aside for now.`;
     case 'a coward spared on the field makes his way home':
       return `🏳 ${fact.heroName}, spared on the field, makes their way back to ${fact.provinceName ?? 'safety'}.`;
     default: {

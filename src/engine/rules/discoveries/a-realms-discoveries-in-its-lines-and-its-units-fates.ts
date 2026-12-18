@@ -38,9 +38,9 @@ export const A_REALMS_DISCOVERIES_PROMOTE_A_UNIT = {
 } satisfies Partial<Record<DiscoveryEffectSlug, TheFateStages["a realm's discoveries promote a unit"]>>;
 
 /** "fate: a realm's discoveries carry a fallen unit home" (Homeward Song, `elvenEscape`): its `pct`, in points of the
- *  chance. */
+ *  chance, if it reaches the unit (discUnitMatch: its row's race). */
 export const A_REALMS_DISCOVERIES_CARRY_A_FALLEN_UNIT_HOME = {
-  'homeward-flight': (e) => e.pct ?? 0,
+  'homeward-flight': (e, facts) => (discUnitMatch(e, facts.theUnit) ? (e.pct ?? 0) : null),
 } satisfies Partial<Record<DiscoveryEffectSlug, TheFateStages["a realm's discoveries carry a fallen unit home"]>>;
 
 /** "fate: a realm's discoveries drag a hero from the field" (Battlefield Surgery, `nearDeathSurvival`): its `pct`, or

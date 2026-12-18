@@ -12807,7 +12807,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Drill Fields',
     category: 'Human Heritage',
     race: 'Human',
-    desc: 'Human units of your realm are 75% more likely to be promoted after a battle. (On top of the Drillmasters gift.)',
+    desc: 'Human units of your realm are 75% more likely to be promoted after a battle.',
     effect: { kind: 'promo', pct: 0.75, race: 'Human' },
   },
   {
@@ -12823,7 +12823,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Schools of the Sword',
     category: 'Human Heritage',
     race: 'Human',
-    desc: 'Every character in your service learns every skill 5% faster, by every means. (Stacks with the Quick Learners gift.)',
+    desc: 'Every character in your service learns every skill 5% faster, by every means.',
     effect: { kind: 'skillGain', pct: 0.05 },
   },
   {
@@ -12979,7 +12979,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Wardens of the Glade',
     category: 'Elven Heritage',
     race: 'Elven',
-    desc: 'Elven units of your realm fight at +30% strength when defending in forest or jungle. Also: Elven units of your realm cost 2g less to recruit (minimum 1g). (On top of Woodland Mastery.)',
+    desc: 'Elven units of your realm fight at +30% strength when defending in forest or jungle. Also: Elven units of your realm cost 2g less to recruit (minimum 1g).',
     effect: { kind: 'unitStr', pct: 0.3, race: 'Elven', terrain: ['forest', 'jungle'], side: 'def' },
     effect2: { kind: 'recruitCost', delta: -2, race: 'Elven' },
   },
@@ -13031,8 +13031,8 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Homeward Song',
     category: 'Elven Heritage',
     race: 'Elven',
-    desc: 'Your elven units that would die in battle are 40% more likely to slip away and make for home (Homeward Flight).',
-    effect: { kind: 'elvenEscape', pct: 40 },
+    desc: 'Your elven units that would die in battle have a 40% chance to slip away and make for home.',
+    effect: { kind: 'elvenEscape', pct: 40, race: 'Elven' },
   },
   {
     id: 're11',
@@ -13153,7 +13153,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Hold-Fast',
     category: 'Dwarven Heritage',
     race: 'Dwarven',
-    desc: 'Dwarven units of your realm fight at +30% strength when defending. (On top of the Bulwark gift.)',
+    desc: 'Dwarven units of your realm fight at +30% strength when defending.',
     effect: { kind: 'unitStr', pct: 0.3, race: 'Dwarven', side: 'def' },
   },
   {
@@ -13180,6 +13180,9 @@ export const SAGE_DISCOVERIES_P = [
     race: 'Dwarven',
     desc: 'Every suit of Mithril Armour in your realm turns aside 4 damage from each melee blow or arrow instead of 2.',
     effect: { kind: 'mithril', extra: 2 },
+    // out of the draw while Mithril Armour is set aside (R-431): no realm has a suit for it to strengthen. A realm
+    // that holds it keeps it
+    retired: true,
   },
   {
     id: 'rd09',
@@ -13344,7 +13347,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Thick Hides',
     category: 'Orcish Heritage',
     race: 'Orcish',
-    desc: 'Every character in your service has +2 maximum HP. (On top of the Iron Constitution gift.)',
+    desc: 'Every character in your service has +2 maximum HP.',
     effect: { kind: 'maxHp', hp: 2 },
   },
   {
