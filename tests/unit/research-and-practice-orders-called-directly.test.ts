@@ -651,8 +651,9 @@ describe('Practice Skill, called directly', () => {
     expect(h.skills['spy']).toBe(2);
   });
 
-  // the drills: a die for each company, at its grade's chance × the skill × 2 for Human folk of a Human realm
-  test('Tactical drills: a Green Human company of a Human realm at 5% × level × 2; an Elven one at half that', () => {
+  // the drills: a die for each company, at its grade's chance × the skill (Drillmasters, ×2 for Human folk of a Human
+  // realm, are set aside: R-431)
+  test('Tactical drills: a Green company at 5% × level, a Human one of a Human realm as an Elven one', () => {
     const drill = (race: string, die: number) => {
       const b = fresh();
       const h = elf(b, { tactical: 2 });
@@ -662,7 +663,7 @@ describe('Practice Skill, called directly', () => {
       });
       return { grade: h.armies.map((a) => a.quality)[0], told: textOf(b, h).includes('advances to **Average**') };
     };
-    expect([drill('Human', 0.19), drill('Human', 0.2), drill('Elven', 0.09), drill('Elven', 0.1)]).toEqual([
+    expect([drill('Human', 0.09), drill('Human', 0.1), drill('Elven', 0.09), drill('Elven', 0.1)]).toEqual([
       { grade: 'Average', told: true },
       { grade: 'Green', told: false },
       { grade: 'Average', told: true },
@@ -674,8 +675,8 @@ describe('Practice Skill, called directly', () => {
     const b = fresh();
     const h = elf(b, { tactical: 2 });
     h.armies = companies(1, 'Men-at-Arms', 'Green');
-    // the practice roll lands (Tactical 3), then 0.25: under 5% × 3 × 2, over 5% × 2 × 2
-    withDice(engine, [0, 0.25], () => {
+    // the practice roll lands (Tactical 3), then 0.12: under 5% × 3, over 5% × 2
+    withDice(engine, [0, 0.12], () => {
       play(b, h, o('practice', 'tactical'));
     });
     expect({ tactical: h.skills['tactical'], grade: h.armies[0]?.quality }).toEqual({ tactical: 3, grade: 'Average' });

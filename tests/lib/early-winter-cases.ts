@@ -1640,8 +1640,9 @@ export const MUSTER_CASES: EarlyWinterCase[] = [
 // ── Garrison drill ───────────────────────────────────────────────────────────────────────────────────────────────
 export const DRILL_CASES: EarlyWinterCase[] = [
   {
-    name: "garrison drill: each unled company of a realm's garrison may rise a grade at the drill's chance, a Human company of a Human realm twice as readily; one line a province",
-    dice: { roll: 1, die: 0.06 },
+    name: "garrison drill: each unled company of a realm's garrison may rise a grade at the drill's chance, a Human company of a Human realm no more readily than another (Drillmasters are set aside, R-431); one line a province",
+    // under a Green company's 5% and an Average one's 4%, over a Veteran's 3%
+    dice: { roll: 1, die: 0.035 },
     stage(b) {
       const a = ring1(b, 0);
       holdsOnly(b, 0, [b.X, 10], [a, 0]);
@@ -1671,6 +1672,7 @@ export const DRILL_CASES: EarlyWinterCase[] = [
             drills(
               there(s),
               'Raw (Human Garrison) Green → **Average**',
+              'Elves (Elven Garrison) Green → **Average**',
               'a Human Garrison Green → **Average**',
               'Steady (Human Garrison) Average → **Veteran**',
             ),
@@ -1678,7 +1680,7 @@ export const DRILL_CASES: EarlyWinterCase[] = [
           told: { type: 'hire', targets: [0], provinceId: there(s).id, public: false, phase: 4 },
           garrison: [
             'Raw (Average)',
-            'Elves (Green)',
+            'Elves (Average)',
             ' (Average)',
             'Steady (Veteran)',
             'Old Hands (Veteran)',

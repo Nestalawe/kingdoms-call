@@ -2,8 +2,10 @@
 // keys-races-and-numbers.ts) and the engine asks the race gifts' runners (src/engine/rules/the-registry-of-the-race-
 // gifts.ts):
 // - the runners give, for every pair of a realm's race and a hero's or a company's race (the four peoples, the wild's,
-//   none) and every ground, what the engine's own tests gave before B-06af: Drillmasters' ×2 for a Human company of a Human realm, Iron constitution's 18 and 5 for an Orcish hero
+//   none) and every ground, what the engine's own tests gave before B-06af: Iron constitution's 18 and 5 for an Orcish hero
 //   of an Orcish realm, Mithril Armour for a Dwarven hero of a Dwarven realm;
+// - Drillmasters are set aside (R-431): their effect still gives a Human company ×2, but the runner and humanXPMult
+//   give every company ×1;
 // - Quick learners are set aside (R-431): their effect still gives a Human hero ×1.5, but the runner gives every hero
 //   ×1 and calls none a quick learner;
 // - Homeward Flight is set aside (R-431): its effect still gives an Elven company 30 in desert or mountain, 60 in forest
@@ -29,6 +31,7 @@ import {
 } from '../../src/engine/rules/the-registry-of-the-race-gifts.ts';
 import {
   A_RACES_GIFT_GIVES_A_FALLEN_COMPANY_ITS_CHANCE_TO_FLEE_HOME,
+  A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL,
   A_RACES_GIFT_QUICKENS_A_HEROS_LEARNING,
 } from '../../src/engine/rules/race-gifts/the-race-gifts-on-heroes-and-companies.ts';
 import { humanXPMult } from '../../src/engine/units/drill-and-spoils.ts';
@@ -68,10 +71,18 @@ describe("the runners give what the engine's own tests gave", () => {
     expect([theShareAQuickLearnerPractisesAt(true), theShareAQuickLearnerPractisesAt(false)]).toEqual([1.5, 1]);
   });
 
-  test('Drillmasters: a Human company of a Human realm drills at ×2, in the runner and in humanXPMult', () => {
+  test("Drillmasters' effect: a Human company drills at ×2", () => {
+    for (const company of RACES)
+      expect(
+        A_RACES_GIFT_QUICKENS_A_COMPANYS_DRILL.drillmasters({ theCompanysRace: company }),
+        `a ${named(company)} company`,
+      ).toBe(company === 'Human' ? 2 : null);
+  });
+
+  test('Drillmasters are set aside (R-431): every company drills at ×1, in the runner and in humanXPMult', () => {
     for (const realm of RACES)
       for (const company of RACES) {
-        const was = company === 'Human' && realm === 'Human' ? 2 : 1;
+        const was = 1;
         const what = `a ${named(company)} company of a ${named(realm)} realm`;
         expect(theFactorTheGiftsOfItsRealmsRaceQuickenACompanysDrillBy(realm, { theCompanysRace: company }), what).toBe(
           was,
