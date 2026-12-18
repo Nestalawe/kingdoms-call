@@ -121,7 +121,7 @@ realm plans from its own view, so the guide describes the code as it stands.
 The order, as a maintainer agreed it on 18 December, in few large batches, one pull request each:
 
 1. [The known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
-   (a turn that stops first): none is open. KD-514 follows, in a pull request of its own that needs staging.
+   (a turn that stops first): none is open.
 2. [The rulings to build](the-rulings-decided-not-built.md).
 3. What a realm sees: KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, B-45 and the defects marked ✓. They
    wait for a maintainer's day.
