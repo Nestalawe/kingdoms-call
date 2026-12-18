@@ -14,6 +14,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-keys-names-and-numbers.ts';
+import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-gifts-their-keys-races-and-numbers.ts';
 import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
@@ -441,18 +442,18 @@ test("a ritual site's creed is read from Perform Rite's row, in the report's lai
   expect(ALIGNMENT_ABILITIES['perform-rite'].alignment).toBe('Pagan');
 });
 
-test("Woodland Mastery lifts an Elven realm's Elven companies, not every company it leads", () => {
+test('Woodland Mastery lifts an Elven company, not every company; set aside (R-431), neither book names it', () => {
   // the gift's own check, asked of an Elven and a Human company of an Elven realm in a forest
   const woodland = A_RACES_GIFT_STRENGTHENS_A_COMPANY_OF_ITS_REALM['woodland-mastery'];
   expect(woodland({ theCompanysRace: 'Elven', theTerrain: 'forest', itsSide: null })).toBe(1.5);
   expect(woodland({ theCompanysRace: 'Human', theTerrain: 'forest', itsSide: null })).toBeNull();
   expect(FULL).not.toMatch(/an elven realm's own troops/i);
-  expect(FULL).toContain("Woodland mastery — an Elven realm's Elven companies fight at +50% in forest and jungle");
-  expect(FULL).toContain("an Elven realm's Elven companies fight ×1.5 in forest and jungle (Woodland Mastery)");
-  expect(FULL).toContain("Woodland Mastery (an Elven realm's Elven companies ×1.5 in forest/jungle)");
+  expect(FULL).not.toMatch(/woodland mastery/i);
+  expect(INTRO).not.toMatch(/woodland mastery/i);
+  expect(FULL).toContain('every company of a Druidic realm fights ×1.5 in forest and jungle (Home of the Wild)');
 });
 
-test("the short rulebook's race table: each gift is for the units or characters of their own race", () => {
+test('each gift is for the units or characters of its own race; set aside (R-431), both books say so and name none of them', () => {
   // each gift's own check, asked of its race and of another: the other gets nothing
   const aCompany = (race: string) => ({ theCompanysRace: race, theTerrain: 'forest', itsSide: 'defending' as const });
   const aHero = (race: string) => ({ theHerosRace: race });
@@ -499,18 +500,20 @@ test("the short rulebook's race table: each gift is for the units or characters 
   }
   expect(A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour'](aHero('Dwarven'))).toBe(true);
   expect(A_RACES_GIFT_SUITS_A_HERO_OF_ITS_REALM_IN_MITHRIL['mithril-armour'](aHero('Human'))).toBe(false);
-  expect(INTRO).toContain(
-    'Heroes of their own race learn skills 50% faster; units of their own race promote twice as readily. Best cavalry.',
-  );
-  expect(INTRO).toContain(
-    'Units of their own race fight +50% in forest and jungle, and when slain may slip away home. Best archers.',
-  );
-  expect(INTRO).toContain(
-    'Units of their own race fight ×1.5 when defending; every character of their own race wears mithril (−2 to every blow). Heaviest foot.',
-  );
-  expect(INTRO).toContain(
-    'Half wages for units of their own race that win as attackers; characters of their own race start at 18 HP. Cheap, numerous troops.',
-  );
+  // R-431: the gifts are set aside. Each book says so, and names no gift but one in play (Raiders' Muster, which the
+  // books write as the Orc Garrison's ability)
+  const theNote =
+    "Each people's own racial abilities are set aside for now, while the alignments' new abilities are playtested: no race has one, in any game. New racial abilities will follow.";
+  expect(INTRO).toContain(theNote);
+  expect(FULL).toContain(theNote);
+  const inPlay: readonly string[] = THE_RACE_GIFTS_IN_PLAY;
+  for (const [slug, gift] of Object.entries(RACE_GIFTS)) {
+    if (inPlay.includes(slug)) continue;
+    expect(FULL.toLowerCase(), `the full rulebook names ${gift.name}`).not.toContain(gift.name.toLowerCase());
+    expect(INTRO.toLowerCase(), `the short rulebook names ${gift.name}`).not.toContain(gift.name.toLowerCase());
+  }
+  for (const old of ['learn skills 50% faster', 'promote twice as readily', 'slip away home', 'start at 18 HP'])
+    expect(INTRO, old).not.toContain(old);
 });
 
 test("Raiders' Muster: the province must still be an orc realm's at the turn's end", () => {
