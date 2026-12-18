@@ -506,9 +506,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     // COLUMN still moves at its slowest unit (and a lifted column at its flyers' pace) — that figure
     // is the header's "Land: N/turn".
     {
-      const _mh = view.titles.lastTurnsMinorHoldersOfItsHeroes;
-      const _swift = _mh['swift']?.charId === c.id,
-        _seawolf = _mh['seawolf']?.charId === c.id;
+      // (the holders the turn reads: this turn's, R-446)
+      const _swift = _minT['swift']?.charId === c.id,
+        _seawolf = _minT['seawolf']?.charId === c.id;
       armies.forEach((a) => {
         const _sea = SEA_UNIT_TYPES.has(a.type);
         a.moveRate = repSpd(a) + (_sea ? (_seawolf ? 1 : 0) : _swift ? 1 : 0);
@@ -662,9 +662,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             rawLevel: raw('sage'),
             chance:
               Number(eff('sage')) * per +
-              ((_minT['loreseeker'] ?? view.titles.lastTurnsMinorHoldersOfItsHeroes['loreseeker'])?.charId === c.id
-                ? per
-                : 0) +
+              (_minT['loreseeker']?.charId === c.id ? per : 0) +
               whatARealmsDiscoveriesAddToResearch(pl, THE_REPORTS_RESEARCH_NAMES_NO_FIELD), // (the registry's, P1-19ad)
           };
         }
@@ -717,8 +715,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // bites. Single source: extraSkillBonuses at module level. This replaces the old hand-rolled
       // list, which knew only the four personal-combat titles and so left The Strategist's +1
       // Tactical, The Swift, The Sea-Wolf and The Loreseeker invisible.
-      // Prefer this report's freshly-computed holders; fall back to the set the last turn
-      // resolved with, so a character sees their own perk even before titles become public (the view works them out).
+      // This turn's holders, as the turn reads them (R-446): none before the titles are public (the view works them
+      // out).
       skillExtra: view.extraSkillBonusesOfItsHeroes[c.id],
       // Kept as-is for any cached older player portal: the personal-combat subset only, same shape.
       combatSkillBonus: (() => {

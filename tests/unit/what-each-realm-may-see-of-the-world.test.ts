@@ -640,11 +640,11 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
     expect(viewOf(0, { gameOver: true }).titles.public).toBe(true);
   });
 
-  test('last turn’s minor titles: its own heroes’ only, and the bonus each gives them before the titles are public', () => {
-    expect(view.titles.lastTurnsMinorHoldersOfItsHeroes).toEqual({ swift: { charId: 1, playerIndex: 0 } });
-    expect(view.extraSkillBonusesOfItsHeroes['1']).toEqual({
-      march: [expect.objectContaining({ label: 'The Swift' })],
-    });
+  // R-446: the view reads the minor titles' holders the turn reads, this turn's, and none before the titles are
+  // public; last turn's Swift gives his hero nothing
+  test('last turn’s minor titles give no bonus: before the titles are public no hero holds one', () => {
+    expect(view.titles).not.toHaveProperty('lastTurnsMinorHoldersOfItsHeroes');
+    expect(view.extraSkillBonusesOfItsHeroes['1']).toEqual({});
     expect(view.extraSkillBonusesOfItsHeroes['0']).toEqual({});
   });
 

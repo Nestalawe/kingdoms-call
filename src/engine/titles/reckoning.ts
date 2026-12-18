@@ -497,8 +497,8 @@ export const SKILL_EXTRA_SCOPE_NOTE = {
   move: 'movement points only',
   order: 'this skill’s own order roll only',
 };
-// `minorHolders` is the freshly-computed map where one is to hand; the last resolved turn's map is
-// the fallback, so a character still sees their own perk before Titles go public.
+// `minorHolders` is the map of the holders the turn reads (the view hands this turn's, none before Titles go public:
+// R-446); with none handed, the turn's own map (`_minorHolders`).
 // (A hero's id is only compared: a test's stand-in holds it as words. The holders' map is the turn's, or the view's.)
 export function extraSkillBonuses(
   c: { readonly id: unknown; readonly player: number | null } | null | undefined,

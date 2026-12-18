@@ -871,6 +871,52 @@ describe("one realm's report on a world staged for it", () => {
     expect(theGoldBeyondTheTax({}, 0, false, atThief([9]))[3]).toBe(5);
   });
 
+  // R-446: the report reads the minor titles' holders the turn reads (this turn's), never last turn's for a title now
+  // vacant, as the turn gives a vacant title's perk to no one
+  test("last turn's Swift, Sea-Wolf and Loreseeker, their titles now held by no one: no +1 pace, no extra skill and no research bonus (R-446)", () => {
+    const S = world();
+    const theWorld = S as unknown as { turn: number; _minorHolders?: Record<string, unknown> };
+    theWorld.turn = Math.max(theWorld.turn, TITLES_PUBLIC_FROM_TURN);
+    const king = kingOf(S, 0);
+    king.armies = [{ type: 'Shieldwall Levies', quality: 'Average' }];
+    // no hero has any March, Naval or Sage: the three titles are held by no one
+    S.characters.forEach((c) => {
+      const h = c as Hero & { skills?: Record<string, number> };
+      h.skills = { ...h.skills, march: 0, naval: 0, sage: 0 };
+    });
+    const view = () => playerView(S, 0) as View & { titles: { minor: Record<string, { charId: number }> | null } };
+    const now = view().titles.minor ?? {};
+    expect(
+      ['swift', 'seawolf', 'loreseeker'].map((k) => now[k] == null),
+      'the three are held by no one this turn (staging)',
+    ).toEqual([true, true, true]);
+    const his = () => {
+      const c = buildTurnReport(view()).characters.find((x) => x.id === king.id) as
+        | (Report['characters'][number] & {
+            effectiveSpeed: number;
+            effectiveSeaSpeed: number;
+            skillExtra: unknown;
+            orderChance: { research?: { chance: number } };
+            armies: { moveRate?: number }[];
+          })
+        | undefined;
+      if (!c) throw new Error('no king in the report');
+      return {
+        land: c.effectiveSpeed,
+        sea: c.effectiveSeaSpeed,
+        extra: c.skillExtra,
+        research: c.orderChance.research?.chance,
+        rates: c.armies.map((a) => a.moveRate),
+      };
+    };
+    const without = his();
+    expect(without.land, 'he marches (staging)').toBeGreaterThan(0);
+    theWorld._minorHolders = Object.fromEntries(
+      ['swift', 'seawolf', 'loreseeker'].map((k) => [k, { charId: king.id, playerIndex: 0 }]),
+    );
+    expect(his()).toEqual(without);
+  });
+
   // B-06d: the forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach
   test('the Host-Leader in the forecast: a gold less for each company he leads that draws a wage, none below 1g (R-172), once titles are public', () => {
     const theWages = (heLeads: Hero['armies'], heHoldsIt: boolean) => {
