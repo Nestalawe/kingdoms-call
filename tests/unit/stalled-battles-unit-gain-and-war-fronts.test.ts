@@ -45,6 +45,7 @@
 //   P1-10b25's base, as after).
 // - Since KD-018, a province claimed with no defender left is contested no longer, though the battle had pinned the
 //   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
+// - Since KD-675, a garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
 // - Since P1-21h, a war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';
@@ -1110,6 +1111,33 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
     expect(allText(b)).toContain(
       `🛡 The standing troops of ${b.X.name} fall in with ${d.name} and fight on at their side as the battle continues.`,
     );
+  });
+  // KD-675: the garrison rallies to the defender and fights in his pooled line; the raiser's Control Undead turns one of
+  // its companies (the battle stood in: it moves the company to his host, as the spell does). The garrison takes back
+  // only the companies still on the defenders' side.
+  test('a garrison company the raiser turns in the battle marches with him, and stands in the garrison no longer (KD-675)', () => {
+    const b = fresh();
+    b.own(b.X, 1);
+    const watch = units('Skeleton Warriors', 'Green', ['the Barrow Wardens', 'the Gate Watch']);
+    b.X.garrisonArmies = [...watch];
+    const d = hero(b, { player: 1, at: b.X, troops: 2 });
+    const c = hero(b, { player: 0, at: b.X, troops: 2 });
+    const [wardens, gateWatch] = [must(watch[0], 'the wardens'), must(watch[1], 'the watch')];
+    let fought = 0;
+    aBattle(false, (...a: unknown[]) => {
+      fought++;
+      const [, attacker, defender] = a as [unknown, Character, Character];
+      defender.armies.splice(defender.armies.indexOf(wardens), 1);
+      attacker.armies.push(wardens);
+    });
+    resolveUnitGainInProvince(b.tc, c, b.X, PH);
+    expect({
+      fought,
+      inHisHost: c.armies.includes(wardens),
+      inTheDefendersHost: d.armies.includes(wardens),
+      theGarrison: b.X.garrisonArmies,
+      marked: watch.filter((u) => '_fromGarrison' in u),
+    }).toEqual({ fought: 1, inHisHost: true, inTheDefendersHost: false, theGarrison: [gateWatch], marked: [] });
   });
   test('a guard slain before the battle leaves his troops as a leaderless garrison: thrown back, or beaten and holding', () => {
     for (const won of [false, true]) {

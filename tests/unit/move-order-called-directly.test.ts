@@ -29,6 +29,7 @@
 // Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
 // and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
 // Since KD-018, a province the march claims with no defender left is contested no longer, though it was flagged.
+// Since KD-675, a garrison company the column's Control Undead turns (the battle stood in) stands in its host alone.
 // Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
 import { describe, expect, test, vi } from 'vitest';
 import {
@@ -719,6 +720,37 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
       merit: claimed ? [3, 3] : [0, 0],
       told: true,
     });
+  });
+  // KD-675: the garrison rallies to the defender and fights in his pooled line; the column's Control Undead turns one of
+  // its companies (the battle stood in: it moves the company to the column's host, the copy's and the hero's, as the
+  // spell does). The garrison takes back only the companies still on the defenders' side.
+  test('a garrison company the column turns in the battle marches with it, and stands in the garrison no longer (KD-675)', () => {
+    const b = board(engine, world, 0);
+    const to = ring1(b, 0);
+    b.own(to, 1);
+    b.own(beyond(b, to), 1);
+    const watch = units(2, 'Skeleton Warriors', 'Green');
+    to.garrisonArmies = [...watch];
+    const D = hero(b, { player: 1, at: to, troops: 1, quality: 'Green' });
+    const A = column(b, 0, b.X);
+    startTheTurn(b);
+    const [wardens, gateWatch] = [must(watch[0], 'the wardens'), must(watch[1], 'the watch')];
+    let fought = 0;
+    aBattle(false, (...a: unknown[]) => {
+      fought++;
+      const [, attacker, defender] = a as [unknown, Character, Character];
+      defender.armies.splice(defender.armies.indexOf(wardens), 1);
+      attacker.armies.push(wardens);
+      if (!A.armies.includes(wardens)) A.armies.push(wardens);
+    });
+    move(b, A, to.id);
+    expect({
+      fought,
+      inItsHost: A.armies.includes(wardens),
+      inTheDefendersHost: D.armies.includes(wardens),
+      theGarrison: to.garrisonArmies,
+      marked: watch.filter(marked),
+    }).toEqual({ fought: 1, inItsHost: true, inTheDefendersHost: false, theGarrison: [gateWatch], marked: [] });
   });
   // KD-018: the battle pins the beaten defenders' survivors ("nowhere to retreat") and flags the province; then the last
   // of them flee and the march claims it. It is contested no longer, and nobody's battle is begun there.

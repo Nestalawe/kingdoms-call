@@ -1560,8 +1560,15 @@ export function resolveMoveOrder(
           if (ch.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, ch);
         });
       }
-      const _garrisonSurv = _garrisonHere.filter((a) => !a._died && !a._disbanded && !_leftElsewhere.includes(a));
-      _garrisonSurv.forEach((a) => {
+      // KD-675: a garrison company the attackers' Control Undead turned stands in their host now: the garrison, rebuilt
+      // from the list copied before the battle, takes back only the companies still on the defenders' side.
+      const _garrisonTurned = _garrisonHere.filter((a) =>
+        [c, ...pvpReinforcements].some((ch) => (asItsGuardReadsIt(ch.armies) ?? []).includes(a)),
+      );
+      const _garrisonSurv = _garrisonHere.filter(
+        (a) => !a._died && !a._disbanded && !_leftElsewhere.includes(a) && !_garrisonTurned.includes(a),
+      );
+      [..._garrisonSurv, ..._garrisonTurned].forEach((a) => {
         delete a._fromGarrison;
       });
       // A leaderless host that has now taken casualties: strip the dead and, if it is wiped
