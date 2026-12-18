@@ -926,7 +926,7 @@ export function deadHeroRealmTagP(
 export function theGameMayOnlyDeclareWar(report: TheReportAsTheMapsPopupsReadIt | null | undefined): boolean {
   return report?.diplomacy?.warOnly === true;
 }
-/** Whether war may be declared on a realm the card lists, as far as its being out of the game decides it (KD-368): on a
+/** Whether war may be declared on a realm the card lists, as far as its being out of the game decides it: on a
  *  realm that has conceded, yes; on one that is extinguished, never. The turn's own rule, asked of the reader's realm
  *  as one still in the game (a realm that is out sends no declaration). */
 function warMayBeDeclaredOnARealmThatIsOutOrIn(k: ARealmTheDiplomacyShows): boolean {
@@ -951,7 +951,7 @@ export function _renderDiplomacyInto(
   const alliancesAllowed = report?.diplomacy?.alliancesAllowed !== false;
   // R-255: a game begun with three realms or fewer may only declare war. A Treat pending from an older draft is dropped,
   // and the order form lists only the realms war may still be declared on (met, not extinguished, not at war already;
-  // a realm that has conceded is one of them: KD-368).
+  // a realm that has conceded is one of them).
   const warOnly = theGameMayOnlyDeclareWar(report);
   if (warOnly)
     for (const [k, v] of Object.entries(theDiplomaticChoices()))
@@ -1010,7 +1010,7 @@ export function _renderDiplomacyInto(
       // 2026-09-27 (Toby item 7): a realm that has CONCEDED (or been extinguished) has left the game.
       // There is nobody left to treat with, so the entry says so and no Treat is offered — and a
       // declaration already pending against them that the turn would drop is dropped here.
-      // KD-368 (a maintainer, 19 December): war may still be declared on a realm that has conceded, to take
+      // The fix (a maintainer, 19 December): war may still be declared on a realm that has conceded, to take
       // its land, and on no realm that is extinguished: the rule the turn asks, asked here.
       if (k.conceded || k.eliminated) {
         const warMayBeDeclared =

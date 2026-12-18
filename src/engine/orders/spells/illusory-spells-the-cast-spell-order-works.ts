@@ -47,7 +47,7 @@ export function workIllusoryTerrain({ turnContext, G, c, targetProv }: TheNamesA
   }
   // Sea → 50% looks like random land; land → 50% looks like sea (else a different random land). The lands are the five
   // a province is dealt (content's list, the jungle with them), in the order the die reads them; over land, the land
-  // it truly is is left out, and the die picks among the rest (KD-031).
+  // it truly is is left out, and the die picks among the rest.
   const theLandsItMaySeem = THE_TERRAINS_A_LAND_PROVINCE_IS_DEALT_IN_THE_ORDER_THE_DIE_READS_THEM.filter(
     (t) => t !== targetProv.terrain,
   );

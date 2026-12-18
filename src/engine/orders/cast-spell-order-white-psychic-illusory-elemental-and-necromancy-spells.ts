@@ -400,7 +400,7 @@ export function resolveCastSpellOrder(
   // reference to nobody) finds the province its caster stands in (R-218); a mark of 0 names province 0
   const targetProv = extraId >= 0 && G.world.provinces[extraId] ? G.world.provinces[extraId] : prov;
   // the living hero the mark names, for a spell aimed at a hero only: a spell aimed at a province (or at nothing) names
-  // no hero, though a hero's id is the same number as its province's (KD-370)
+  // no hero, though a hero's id is the same number as its province's
   const targetChar =
     spellDef.target === 'character' ? G.characters.find((ch) => ch.alive && ch.id === extraId) : undefined;
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest

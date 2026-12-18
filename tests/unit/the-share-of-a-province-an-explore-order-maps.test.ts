@@ -12,7 +12,7 @@ import {
   theShareOfAProvinceExploredAtWhichAFeatureShows as showsAt,
 } from '../../src/engine/rules-on-plain-values/the-share-of-a-province-an-explore-order-maps.ts';
 
-// KD-638: the share explored at which each feature of a province shows on a realm's map (the view and the Hunting
+// The share explored at which each feature of a province shows on a realm's map (the view and the Hunting
 // Rumours order ask it): spread evenly, the last at 100 whatever the count. The old sum, ceil(100 / N) × n, asked more
 // than 100 of the last of three (102), six (102) and seven (105).
 test('feature n of N shows at ceil(100 × n / N) percent explored: the last always at 100', () => {

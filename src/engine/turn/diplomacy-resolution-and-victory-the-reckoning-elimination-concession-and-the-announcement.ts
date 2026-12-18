@@ -89,7 +89,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
       const d = diploDeclarations[from]?.[to];
       if (d !== THE_TREAT_DECLARATION && d !== THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) return null;
       if (!realmHasMet(turnContext, from, to)) return null; // must have met them
-      // KD-368: war may be declared on a realm that has conceded (a concession sent with this turn's orders counts),
+      // War may be declared on a realm that has conceded (a concession sent with this turn's orders counts),
       // to take its land; no Treat with it, nothing from it, and nothing from or at a realm that is extinguished
       if (
         !mayADeclarationStandThoughARealmIsOut({
@@ -526,7 +526,7 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     if (G.reckoning) {
       // the bar recorded when the claim was lodged.
       const thr = G.reckoning.thrPct / 100;
-      // The bloc is the one recorded when the claim was lodged (KD-446): a realm that has allied with the claimant
+      // The bloc is the one recorded when the claim was lodged: a realm that has allied with the claimant
       // since adds nothing, and a recorded ally who is no longer his ally is struck from the record here, for good:
       // allying again within the grace does not count him again.
       G.reckoning.bloc = theBlocAClaimStillCounts(G, G.reckoning);

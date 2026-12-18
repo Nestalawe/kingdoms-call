@@ -267,7 +267,7 @@ export function resolveStalledBattles(
             if (!guard.name.includes('(wandering)')) guard.name = guard.name + ' (wandering)';
           }
           setProvinceOwner(turnContext, prov, attacker.player, attacker, ph);
-          theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, attacker.player); // KD-018
+          theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, attacker.player);
           prov.neutralDefenders = [];
           prov.npcArmies = 0;
           delete prov._leaderlessDefenders;
@@ -561,7 +561,7 @@ export function resolveStalledBattles(
             !a._died && !a._disbanded && a._navalHold == null,
         )
       ) {
-        // KD-558: an enemy realm's province whose own garrison still stands is not the winner's yet, as after a chase
+        // An enemy realm's province whose own garrison still stands is not the winner's yet, as after a chase
         // battle (advancePursuit). It stays contested: the next phase's sweep finds him alone there, and he storms the
         // garrison as any lone host on an enemy's ground must (below).
         prov._battleUnresolved = true;

@@ -768,7 +768,7 @@ export const WAR_CASES: BeforeCase[] = [
       want: { relation: 'enemy', lines: [] },
     }),
   },
-  // ── KD-368: war may be declared on a realm that has conceded; a realm that is out declares nothing, and an
+  // ── War may be declared on a realm that has conceded; a realm that is out declares nothing, and an
   // extinguished realm is closed to every declaration ──
   {
     name: 'an Evil realm’s war on a realm that has conceded stands from the first phase',

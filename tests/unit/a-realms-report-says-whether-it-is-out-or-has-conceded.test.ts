@@ -44,7 +44,7 @@ test("each realm's report says whether it is extinguished, has conceded, or neit
   });
 });
 
-// KD-439 (with KD-446): a realm's report says a standing claim to the throne is its own when it is the claimant, or
+// A realm's report says a standing claim to the throne is its own when it is the claimant, or
 // when it is in the bloc recorded with the claim and still the claimant's ally: the bloc the turn counts. The turn's
 // check strikes a recorded ally who has left from the record; a record not yet struck (a game saved in the grace
 // before that check was built) must not read as the realm's claim either.

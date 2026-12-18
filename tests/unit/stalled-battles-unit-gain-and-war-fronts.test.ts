@@ -12,7 +12,7 @@
 //   two warring hosts fight once each, the invader spending a point; a neutral guard pressed again, and an attacker
 //   repelled by it who retreats or is pinned. On a third realm's land the winner, either side, leaves it to its owner,
 //   unless he is at war with it (R-165, the battle stood in), and then not while its garrison still stands: it stays
-//   contested, and the next phase's sweep has him storm the garrison (KD-558).
+//   contested, and the next phase's sweep has him storm the garrison.
 // - resolveUnitGainInProvince, staged: nothing to settle; an ally's or a neutral realm's province is not taken; empty
 //   ground is taken at once (and remembered when it was a realm's); a host a Defend general would answer waits for
 //   the Defend step, once; an enemy garrison is stormed; a host of a Good realm standing in its ally's province joins
@@ -43,9 +43,9 @@
 //   slain before the battle, a stalled retreat's ground, the guard's count and intel, merit and an Evil conquest, a
 //   naval split's lines and their phase, a war front's realms, its second column and its one province (pass on
 //   P1-10b25's base, as after).
-// - Since KD-018, a province claimed with no defender left is contested no longer, though the battle had pinned the
+// - Since the fix of 19 December 2026, a province claimed with no defender left is contested no longer, though the battle had pinned the
 //   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
-// - Since KD-675, a garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
+// - Since the fix of 19 December 2026, a garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
 // - Since P1-21h, a war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';
@@ -334,7 +334,7 @@ describe('a battle left unresolved is fought again (resolveStalledBattles)', () 
     );
     expect([c._foughtStalledBattlePhase, points(b, c).land]).toEqual([PH, 0]);
     // the guard's survivors may hold on (the dice): then the province is still contested; otherwise it is his, and
-    // contested no longer (KD-018)
+    // contested no longer
     expect(b.X.owner === 0).toBe(!flagged(b.X));
     expect(b.X.owner === 0).toBe(
       allText(b).includes(`${c.name} finally overcomes the defenders and claims ${b.X.name}!`),
@@ -1112,10 +1112,10 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       `🛡 The standing troops of ${b.X.name} fall in with ${d.name} and fight on at their side as the battle continues.`,
     );
   });
-  // KD-675: the garrison rallies to the defender and fights in his pooled line; the raiser's Control Undead turns one of
+  // The garrison rallies to the defender and fights in his pooled line; the raiser's Control Undead turns one of
   // its companies (the battle stood in: it moves the company to his host, as the spell does). The garrison takes back
   // only the companies still on the defenders' side.
-  test('a garrison company the raiser turns in the battle marches with him, and stands in the garrison no longer (KD-675)', () => {
+  test('a garrison company the raiser turns in the battle marches with him, and stands in the garrison no longer', () => {
     const b = fresh();
     b.own(b.X, 1);
     const watch = units('Skeleton Warriors', 'Green', ['the Barrow Wardens', 'the Gate Watch']);
@@ -1200,8 +1200,8 @@ describe('a host gained in a province, in the lines no game reaches (resolveUnit
       notHoly: { graves: 2, rites: 0 },
     });
   });
-  // KD-018: as the stalled battle's (below), for a host gained in the province.
-  test('a leaderless garrison beaten whose pinned survivors then all flee: the province is his, and contested no longer (KD-018)', () => {
+  // As the stalled battle's (below), for a host gained in the province.
+  test('a leaderless garrison beaten whose pinned survivors then all flee: the province is his, and contested no longer', () => {
     const b = fresh();
     b.X._leaderlessDefenders = true;
     b.X.neutralDefenders = units('Shieldwall Levies', 'Green', ['Levy L1', 'Levy L2']);
@@ -1293,9 +1293,9 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       expect([b.X.owner, realm['merits'], c['merits']]).toEqual([0, 3, fell ? 0 : 3]);
     }
   });
-  // KD-018: the battle pins the guard's survivors ("nowhere to retreat") and flags the province; then the last of them
+  // The battle pins the guard's survivors ("nowhere to retreat") and flags the province; then the last of them
   // flee, and the province is his. It is contested no longer, and nobody's battle is begun there.
-  test('a guard beaten whose pinned survivors then all flee: the province is his, and contested no longer (KD-018)', () => {
+  test('a guard beaten whose pinned survivors then all flee: the province is his, and contested no longer', () => {
     const { b } = aGuardPressedAgain();
     b.X['_battleBegunBy'] = 0;
     let fought = 0;
@@ -1309,7 +1309,7 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
     });
     expect([fought, b.X.owner, flagged(b.X), b.X['_battleBegunBy']]).toEqual([1, 0, false, undefined]);
   });
-  test('…but a host of a realm at war with him still standing there keeps the province contested (KD-018)', () => {
+  test('…but a host of a realm at war with him still standing there keeps the province contested', () => {
     const { b } = aGuardPressedAgain();
     b.X['_battleBegunBy'] = 0;
     hero(b, { player: 1, at: b.X, troops: 1 });
@@ -1432,9 +1432,9 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
       allText(b).includes(`secures ${b.X.name}`),
     ]).toEqual([1, false, true, 0, true]);
   });
-  // KD-558: …but not while Highmere's own garrison still stands. Varn has won the stand-off; the Gate Watch never
+  // …but not while Highmere's own garrison still stands. Varn has won the stand-off; the Gate Watch never
   // fought, so Highmere stays Isolde's and contested, and the next phase's sweep finds Varn alone there and storms it.
-  test("on a third realm's land at war with the winner, its garrison still standing: the winner doesn't take it, and storms the garrison the next phase (KD-558)", () => {
+  test("on a third realm's land at war with the winner, its garrison still standing: the winner doesn't take it, and storms the garrison the next phase", () => {
     const b = fresh();
     b.G.relations['1-2'] = 'enemy';
     b.own(b.X, 2);
@@ -1475,7 +1475,7 @@ describe('a stalled battle, in the lines no game reaches (resolveStalledBattles,
   });
   // a garrison that is dead, disbanded or only hulls stranded ashore is no garrison standing: he takes it (the hulls
   // hold it by their own rule)
-  test('…a garrison whose every company is dead or disbanded holds nothing: the winner takes it (KD-558)', () => {
+  test('…a garrison whose every company is dead or disbanded holds nothing: the winner takes it', () => {
     const b = fresh();
     b.G.relations['1-2'] = 'enemy';
     b.own(b.X, 2);

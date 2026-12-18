@@ -215,7 +215,7 @@ export function generateBotSetups(
     foes = humanAligns.map(() => 0);
   const bots: ABotRealmsSetup[] = [];
   // The kings are named before the world's making keeps the wanderer's name back (S0): kept back here too, so no
-  // computer king takes his first name or his epithet (KD-430).
+  // computer king takes his first name or his epithet.
   keepAHerosNameBack(THE_WANDERERS_NAME);
   for (let i = 0; i < count; i++) {
     const alignment = pickBotAlignmentBalanced(takenCounts, humanAligns, friends, foes);

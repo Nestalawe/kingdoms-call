@@ -453,7 +453,7 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
       };
     },
   },
-  // ── KD-368 (a maintainer's decision of 19 December): war may be declared on a realm that has conceded, to take its
+  // ── The fix (a maintainer's decision of 19 December): war may be declared on a realm that has conceded, to take its
   // land; nothing else is declared with a realm that is out, and a realm that is out declares nothing ──
   {
     name: 'war declared on a realm that has conceded stands: the two are at war, to take its land',
@@ -1233,7 +1233,7 @@ export const CLAIM_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    // KD-446 (a maintainer's decision of 18 December): the bloc is fixed when the claim is made. Realm 2, allied
+    // The fix (a maintainer's decision of 18 December): the bloc is fixed when the claim is made. Realm 2, allied
     // since, held 30% that counted toward the claim (70%); the claimant alone holds 40% against a bar of 50%.
     name: 'a realm that allies with the claimant after the claim adds nothing to it: the claim collapses on the share of the bloc recorded',
     stage(b) {
@@ -1253,7 +1253,7 @@ export const CLAIM_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    // KD-446: the recorded ally who has left is struck from the claim's record, so allying again within the grace
+    // The recorded ally who has left is struck from the claim's record, so allying again within the grace
     // counts for nothing (the case above); here the claimant's own 70% still clears the bar of 60%
     name: 'an ally recorded in the claim who is no longer allied is struck from its bloc for good, and his share no longer counts',
     stage(b) {
@@ -1272,7 +1272,7 @@ export const CLAIM_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    // KD-446: with the ally gone, the claimant's 55% is all the claim counts (65% with him), below the bar of 60%
+    // With the ally gone, the claimant's 55% is all the claim counts (65% with him), below the bar of 60%
     name: 'a claim whose recorded ally has left collapses when the claimant alone is below its bar',
     stage(b) {
       turnIs(b, 13);
@@ -1817,7 +1817,7 @@ export const ORDER_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    // KD-368 (the rule changed): no Treat stands with a realm that concedes this turn, so no peace is made with it. The
+    // The fix (the rule changed): no Treat stands with a realm that concedes this turn, so no peace is made with it. The
     // case asked for the peace to be told first, then the game's end; the game still ends by concession the same turn.
     name: 'no peace is made with a realm that concedes this turn: its Treats are dropped, and the game ends by concession the same turn',
     stage(b) {

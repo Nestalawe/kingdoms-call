@@ -120,7 +120,7 @@ export function duelFleeItemDrop(
   if (!it) throw new TypeError('a pick from a pack fell on a gap');
   runner.items = (runner.items ?? []).filter((x) => x !== it);
   if (runnerCbt.ref !== runner && Array.isArray(runnerCbt.ref.items)) {
-    // keep the battle copy in step: it lets go of exactly one item (KD-042: a twin of the same name and tier stays),
+    // keep the battle copy in step: it lets go of exactly one item (a twin of the same name and tier stays),
     // the dropped one itself where the copy holds his very items, else its first copy of that name and tier
     const theCopys = runnerCbt.ref.items;
     const itsOwn = theCopys.indexOf(it);

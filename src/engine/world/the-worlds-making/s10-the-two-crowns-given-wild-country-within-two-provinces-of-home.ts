@@ -72,7 +72,7 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
   // It never touches a home, any king's poor/prosperous pair, or a primal cell that is another
   // crown's only qualifying province. Wrong-family primal cells are preferred over humanoid ones (the
   // wild country only changes sides), then cells not of the king's own race. Where none of these is to be had, the
-  // ring's one wild province changes sides (KD-060).
+  // ring's one wild province changes sides.
   {
     const _nb = (p: AProvinceAsTheWorldIsMadeIt) => getNeighborsP(p, cols, rows, provinces).filter(Boolean);
     const _within2 = (h: AProvinceAsTheWorldIsMadeIt) => {
@@ -155,7 +155,7 @@ export function theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
         ),
       );
       const ring = ringHasPrimal ? [] : rank(shuffleP(_nb(cr.home).filter(ok)));
-      // Always (a maintainer's rule, item 12, and answer of 18 December 2026, KD-060): where nothing else qualifies
+      // Always (a maintainer's rule, item 12, and answer of 18 December 2026): where nothing else qualifies
       // and the ring holds a wild province, that province changes sides: its beast goes back, and it is dealt one of
       // the family wanted, even where it then touches one of its own kind (R-253 gives way here). Never one that is
       // another crown's only wild country within two provinces: that crown, or this one, would go without, and this

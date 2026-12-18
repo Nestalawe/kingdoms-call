@@ -807,7 +807,7 @@ export const CASTING_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    // KD-370: a hero's id and a province's id may be the same number; a spell aimed at a province names no hero
+    // A hero's id and a province's id may be the same number; a spell aimed at a province names no hero
     name: "a spell aimed at a province is worked though a rival hero whose id is the province's number has Vanished",
     stage(b) {
       const m = rival(b, {}, { thief: 9, melee: 1 });
@@ -1788,7 +1788,7 @@ export const BLESS_PROVINCE_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    // R-218 (KD-547): an empty mark read as province 0, the map's first, two or more provinces from the middle
+    // R-218: an empty mark read as province 0, the map's first, two or more provinces from the middle
     name: 'Bless Province: with no province named, the province he stands in is blessed, not the first of the map (R-218)',
     stage: (b) => priest(b, 1, 'Bless Province'),
     check(o, s) {
@@ -2944,7 +2944,7 @@ const illusion = (o: Outcome, s: Staged) =>
   province(o, b0(s))['_illusoryTerrain'] as { caster: number; fake: string; appliedTurn: number } | undefined;
 export const ILLUSORY_TERRAIN_CASES: CastSpellOrderCase[] = [
   {
-    // KD-031: the lands are the five a province is dealt, the jungle with them; at the highest die a plain seems the
+    // The lands are the five a province is dealt, the jungle with them; at the highest die a plain seems the
     // last of the other four, a jungle (a desert, while the jungle was left out)
     name: 'Illusory Terrain: the ground he stands on is cloaked for his realm (a plain seems a jungle at the highest die)',
     stage(b) {
@@ -2959,7 +2959,7 @@ export const ILLUSORY_TERRAIN_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: 'Illusory Terrain: a jungle seems a desert at the highest die, the last of the other four lands (KD-031)',
+    name: 'Illusory Terrain: a jungle seems a desert at the highest die, the last of the other four lands',
     stage(b) {
       b.X.terrain = 'jungle';
       return illusionist(b, 1, 'Illusory Terrain', b.X.id);

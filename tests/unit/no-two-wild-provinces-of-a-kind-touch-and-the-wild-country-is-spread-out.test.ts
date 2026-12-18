@@ -4,7 +4,7 @@
 //   - whole worlds, from 2 realms to the largest size, 4 worlds a size (12 under KC_FULL), the dice seeded from
 //     KC_SEED, one realm Pagan and the others Druidic or Evil, so the creed's neighbour (S9) and the wild country near
 //     the two crowns (S10) add wild provinces too: no two wild land provinces of a kind border each other, on any world
-//     (a "never": it holds by construction, whatever the dice, but in one corner, KD-060: a crown with no other way
+//     (a "never": it holds by construction, whatever the dice, but in one corner: a crown with no other way
 //     to wild country of its kind within two provinces has its ring's one wild province change kind, even beside
 //     another of that kind. No world swept when it was built held one; a world the nightly finds there is read from
 //     its seed). It prints, for each size, the wild provinces a world
@@ -14,7 +14,7 @@
 //     four are to be wild (23.5%, rounded), but only three, side by side, are free of a home's Poor or Prosperous
 //     neighbours; whatever the dice, two of them are made wild, one Creature and one Monster, and the third, which
 //     would touch one of its own kind either way, is an ordinary province of a people;
-//   - the home's wild neighbour wins (KD-720, the homes' pass, S9, called directly after S0, S3 and S4): one Evil
+//   - the home's wild neighbour wins (the homes' pass, S9, called directly after S0, S3 and S4): one Evil
 //     realm on a 7×5 map of plain land, every cell beside home touching a Monster province two steps out; whatever
 //     the dice, the home has its Monster neighbour, and each Monster province that neighbour would touch is an
 //     ordinary province of a people.
@@ -293,7 +293,7 @@ describe('how much of the land is wild: the province pass called directly on an 
   );
 });
 
-describe("the home's wild neighbour wins: the homes' pass called directly on a staged map (KD-720)", () => {
+describe("the home's wild neighbour wins: the homes' pass called directly on a staged map", () => {
   // R-104 with R-253, by a maintainer's answer of 18 December: a Druidic or an Evil home gets its wild neighbour
   // wherever its ring has a free cell, and a wild province of that kind outside the ring that the neighbour would touch
   // gives way: it becomes an ordinary province of a people (R-253's own remedy, applied to the other one). A 7×5 world

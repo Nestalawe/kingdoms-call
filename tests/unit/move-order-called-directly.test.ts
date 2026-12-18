@@ -28,9 +28,9 @@
 // province loses his watch, and his realm is told.
 // Since the rally mark's fix, a column that slips in on a Forced March or comes veiled, past a defender with a garrison
 // and a fallen comrade's leaderless host, leaves none of them marked as rallied: each company one the save may hold.
-// Since KD-018, a province the march claims with no defender left is contested no longer, though it was flagged.
-// Since KD-675, a garrison company the column's Control Undead turns (the battle stood in) stands in its host alone.
-// Since KD-374, a friend who has already stepped or fought this phase joins no assault (no roll is made for him), and
+// Since the fix of 19 December 2026, a province the march claims with no defender left is contested no longer, though it was flagged.
+// Since the fix of 19 December 2026, a garrison company the column's Control Undead turns (the battle stood in) stands in its host alone.
+// Since the fix of 19 December 2026, a friend who has already stepped or fought this phase joins no assault (no roll is made for him), and
 // one who joins carries the marks a march leaves (the province he stepped into, the ground he came from).
 // Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
 import { describe, expect, test, vi } from 'vitest';
@@ -228,7 +228,7 @@ describe('a friend marching on the same province in the same season may join the
       });
     }
   });
-  // KD-374: a friend who has already stepped or fought this phase doesn't join (no roll is made for him, so no line
+  // A friend who has already stepped or fought this phase doesn't join (no roll is made for him, so no line
   // of joining or missing); one who joins has marched, and carries the marks a march leaves.
   const ALREADY: [string, (b: Board, friend: Character) => void][] = [
     [
@@ -253,7 +253,7 @@ describe('a friend marching on the same province in the same season may join the
   describe.each([
     ['a neutral guard', 'Contingent unify: ', 'cannot link up with'],
     ['an enemy hero', ' unifies with ', 'misses the timing'],
-  ])('against %s (KD-374)', (holder, joins, misses) => {
+  ])('against %s', (holder, joins, misses) => {
     test.each(ALREADY)('a friend who has already %s this phase does not join, and no roll is made', (_, already) => {
       const { t, at, friend, friendsOrder } = aFriendMarchesOn(holder, 0, [], undefined, undefined, already);
       expect({
@@ -773,10 +773,10 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
       told: true,
     });
   });
-  // KD-675: the garrison rallies to the defender and fights in his pooled line; the column's Control Undead turns one of
+  // The garrison rallies to the defender and fights in his pooled line; the column's Control Undead turns one of
   // its companies (the battle stood in: it moves the company to the column's host, the copy's and the hero's, as the
   // spell does). The garrison takes back only the companies still on the defenders' side.
-  test('a garrison company the column turns in the battle marches with it, and stands in the garrison no longer (KD-675)', () => {
+  test('a garrison company the column turns in the battle marches with it, and stands in the garrison no longer', () => {
     const b = board(engine, world, 0);
     const to = ring1(b, 0);
     b.own(to, 1);
@@ -804,10 +804,10 @@ describe('the lines no matrix game reaches in the Move order (P1-10b27)', () => 
       marked: watch.filter(marked),
     }).toEqual({ fought: 1, inItsHost: true, inTheDefendersHost: false, theGarrison: [gateWatch], marked: [] });
   });
-  // KD-018: the battle pins the beaten defenders' survivors ("nowhere to retreat") and flags the province; then the last
+  // The battle pins the beaten defenders' survivors ("nowhere to retreat") and flags the province; then the last
   // of them flee and the march claims it. It is contested no longer, and nobody's battle is begun there.
   test.each(['a neutral guard', 'a leaderless neutral garrison', "an enemy realm's garrison"])(
-    '%s beaten, the province flagged as contested, with none left to hold it: the province is his, and contested no longer (KD-018)',
+    '%s beaten, the province flagged as contested, with none left to hold it: the province is his, and contested no longer',
     (holder) => {
       const b = board(engine, world, 0);
       const to = ring1(b, 0);

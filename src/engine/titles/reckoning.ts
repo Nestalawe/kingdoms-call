@@ -397,7 +397,7 @@ export function reckoningShareOfTheseRealms(state: TheWorldAsTheStandingsReadIt,
 /** The bloc a claim to the throne still counts: of the realms recorded with the claim when it was made, the claimant
  *  and those still allied with him, in the order recorded. A realm that allied with him since the claim is not in it
  *  (the bloc and its bar are fixed when the claim is made); the turn writes this back over the record, so a recorded
- *  ally who has left stays out though he allies again within the grace (KD-446). */
+ *  ally who has left stays out though he allies again within the grace. */
 export function theBlocAClaimStillCounts(
   state: Pick<TheWorldAsTheReckoningReadsIt, 'relations' | 'players'>,
   theClaim: { readonly by: number; readonly bloc: readonly number[] },

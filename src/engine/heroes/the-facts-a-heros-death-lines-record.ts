@@ -71,7 +71,7 @@ export type TheFactOfAHerosDeathsLine =
       units: AUnitAsDescribeArmyNamesIt[];
     }
   | {
-      /** KD-682: the Wild Hunt's beasts go back to the wild at once when the hero who bound them falls, or flees the
+      /** The Wild Hunt's beasts go back to the wild at once when the hero who bound them falls, or flees the
        *  field spared (`heFled`); they are handed to no one. */
       kind: "the Wild Hunt's beasts of a hero who fell or fled return to the wild";
       heroName: string;

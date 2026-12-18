@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Confirmed
-- **Source:** KD-044 (asked in a session on 5 December, after #1018): a Recruit whose only choice is a mercenary band it doesn't hire (most often one the realm can't pay for, or a beast a full column can't take) raises a company of Shieldwall Levies instead: should it raise nothing, or the levy as now? Answer: nothing is raised, and the report gives the reason (the row's fork covers every band not hired); the maintainer's answer of 5 December.
+- **Source:** A known defect's row (asked in a session on 5 December, after #1018): a Recruit whose only choice is a mercenary band it doesn't hire (most often one the realm can't pay for, or a beast a full column can't take) raises a company of Shieldwall Levies instead: should it raise nothing, or the levy as now? Answer: nothing is raised, and the report gives the reason (the row's fork covers every band not hired); the maintainer's answer of 5 December.
 - **Enforced by:** [`recruit-hire-and-realm-works-orders-called-directly`](../../tests/unit/recruit-hire-and-realm-works-orders-called-directly.test.ts)
 
 A Recruit order whose only choice is a mercenary band that isn't hired (above all, one the realm can't pay for)

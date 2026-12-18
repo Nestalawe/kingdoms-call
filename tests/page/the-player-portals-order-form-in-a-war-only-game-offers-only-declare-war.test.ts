@@ -47,7 +47,7 @@ afterAll(() => {
 
 const aHero = { id: 1, name: 'Ser Aldric', alive: true, skills: { melee: 2 }, armies: [], items: [], locationId: 3 };
 /** The realms met, as the report's Diplomacy card lists them: one Neutral, one at war, one conceded, one extinguished
- *  (KD-368: war may be declared on the conceded one, so the form lists it; before, it did not). */
+ *  (war may be declared on the conceded one, so the form lists it; before, it did not). */
 const KNOWN = [
   { index: 1, name: 'Fernholt', color: '#900', alignment: 'Good', relation: 'neutral' },
   { index: 2, name: 'Duskmarch', color: '#090', alignment: 'Evil', relation: 'enemy' },
@@ -120,7 +120,7 @@ describe('a game begun with three realms or fewer: the form offers only "Declare
 });
 
 describe('a game whose report does not say it may only declare war keeps its diplomacy section', () => {
-  test('a game of three begun before R-255: peace offered to the realm at war, war to the Neutral one and to the one that conceded (KD-368)', async () => {
+  test('a game of three begun before R-255: peace offered to the realm at war, war to the Neutral one and to the one that conceded', async () => {
     const f = await theFormFor({ alliancesAllowed: false, warOnly: false, known: KNOWN });
     expect({
       diplomacySection: f.text.includes('Diplomacy — declarations this turn'),

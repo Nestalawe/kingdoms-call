@@ -939,7 +939,7 @@ describe('Turn 0', () => {
       '✅ Turn 0 complete! Map generated for 1 human + 1 bot. Players can now log in and see their realms.',
     );
   });
-  // KD-166: a realm removed before Turn 0 leaves its seat free (players at seats 0 and 2).
+  // A realm removed before Turn 0 leaves its seat free (players at seats 0 and 2).
   test('a free seat below the players: the computer realm takes it, the lowest free seat first', async () => {
     G['currentGame'] = aGameInSetUp({ mapSize: 'p3', botCount: 1 });
     answers['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(2)], error: null };

@@ -70,7 +70,7 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
   // LAND province is chosen for him in the neutral-hero pass below.
   keepAHerosNameBack(THE_WANDERERS_NAME);
   // Every realm's king is named already (the players' choice, the bots' set-up): his name is kept back too, as S9
-  // reads it, so no starting or neutral hero is given a king's name, first name or epithet (KD-430).
+  // reads it, so no starting or neutral hero is given a king's name, first name or epithet.
   setupPlayers.forEach((sp) => {
     const kingsName = (sp.kingName ?? '') || sp.name;
     if (kingsName) keepAHerosNameBack(kingsName);

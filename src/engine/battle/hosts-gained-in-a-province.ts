@@ -241,7 +241,7 @@ export function resolveUnitGainInProvince(
       }
     });
     setProvinceOwner(turnContext, prov, c.player, c, ph);
-    theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, c.player); // KD-018
+    theContestForAProvinceEndsAsItIsClaimed(turnContext, prov, c.player);
     prov.neutralDefenders = [];
     prov.npcArmies = 0;
     delete prov._leaderlessDefenders;
@@ -431,7 +431,7 @@ export function resolveUnitGainInProvince(
         if (d.armies.length !== _n && typeof refreshMovePool === 'function') refreshMovePool(turnContext, d);
       });
     }
-    // KD-675: a garrison company the raiser's Control Undead turned stands in his host now: the garrison, rebuilt from
+    // A garrison company the raiser's Control Undead turned stands in his host now: the garrison, rebuilt from
     // the list copied before the battle, takes back only the companies still on the defenders' side.
     const _garTurned = _garHere.filter((a) => (asItsGuardReadsIt(c.armies) ?? []).includes(a));
     const _garSurv = _garHere.filter(

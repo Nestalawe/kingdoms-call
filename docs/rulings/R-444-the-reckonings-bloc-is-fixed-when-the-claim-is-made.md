@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** The backlog's row KD-446 (with KD-439), put to a maintainer on 19 December 2026 with the batch's plan: an ally sealed during the Reckoning's grace counts toward the claim with no rise in the bar; the book says the bloc is chosen first. Does an ally who leaves and returns within the grace count again? Answer: the engine follows the book (a maintainer's earlier answer, 97); an ally who leaves does not count again (option 2).
+- **Source:** Two known defects' rows, put to a maintainer on 19 December 2026 with the batch's plan: an ally sealed during the Reckoning's grace counts toward the claim with no rise in the bar; the book says the bloc is chosen first. Does an ally who leaves and returns within the grace count again? Answer: the engine follows the book (a maintainer's earlier answer, 97); an ally who leaves does not count again (option 2).
 - **Enforced by:** [`diplomacy-and-victory-called-directly`](../../tests/unit/diplomacy-and-victory-called-directly.test.ts), [`a-realms-report-says-whether-it-is-out-or-has-conceded`](../../tests/unit/a-realms-report-says-whether-it-is-out-or-has-conceded.test.ts)
 
 When a realm claims the throne, its bloc and its bar are fixed. During the grace its share counts the claimant and

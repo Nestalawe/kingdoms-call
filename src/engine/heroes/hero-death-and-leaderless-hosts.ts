@@ -117,7 +117,7 @@ function theMeritByAnyName(merit: NonNullable<Character['tm']>): Partial<Record<
 // ── Dispersal of a dead character's armies ── Extracted from handleHeroDeath so battle code can
 // defer it: a commander slain in a PRE-BATTLE DUEL keeps their army on the field (a junior
 // officer takes over) and the survivors are dispersed only AFTER the battle resolves.
-/** KD-682: whether a company is a beast the Wild Hunt bound (its mark: the last turn it serves), and no summoned one. */
+/** Whether a company is a beast the Wild Hunt bound (its mark: the last turn it serves), and no summoned one. */
 function isABeastOfTheWildHunt(a: Pick<ArmyInABattle, '_temporary' | '_wildHuntUntilTurn'>): boolean {
   return !a._temporary && a._wildHuntUntilTurn != null;
 }
@@ -150,7 +150,7 @@ export function disperseDeadCharArmies(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   }
-  // KD-682 (R-254's reading): the Wild Hunt's beasts are bound to the hero who bound them too. When he dies they return
+  // The fix (R-254's reading): the Wild Hunt's beasts are bound to the hero who bound them too. When he dies they return
   // to the wild at once: neither garrisoned, nor fallen back with the host, nor made mercenaries.
   const theHuntsBeasts = (deadChar.armies ?? []).filter(isABeastOfTheWildHunt);
   if (theHuntsBeasts.length > 0) {
@@ -310,7 +310,7 @@ export function abandonHostOnFlight(
   const prov = G.world.provinces[c.location];
   const all = (asItsGuardReadsIt(c.armies) ?? []).filter((a): a is ArmyInABattle => Boolean(a));
   if (!prov || all.length === 0) return 0;
-  // KD-682: the Wild Hunt's beasts neither leave with him nor stay with the host: they return to the wild at once, as
+  // The Wild Hunt's beasts neither leave with him nor stay with the host: they return to the wild at once, as
   // a fallen hero's do (disperseDeadCharArmies), and are no part of the count left behind.
   const bound = all.filter((a) => a._temporary),
     theHuntsBeasts = all.filter(isABeastOfTheWildHunt),

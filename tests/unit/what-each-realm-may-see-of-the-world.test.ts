@@ -415,7 +415,7 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     ]);
   });
 
-  // KD-638: the features show spread evenly, feature n of N at ceil(100 × n / N) percent; the old sum, ceil(100 / N) × n,
+  // The features show spread evenly, feature n of N at ceil(100 × n / N) percent; the old sum, ceil(100 / N) × n,
   // asked 102% for the third of three
   test('a province explored to 100% shows every one of its three features; at 99%, the first two', () => {
     const shown = (explored: number) => {
@@ -898,7 +898,7 @@ describe("how fast realm 0's units march, by its discoveries (P1-19af: the repor
   });
 
   test("Tireless March speeds its skeletal dead a point, in the report of the king's column as in the garrison's view", () => {
-    // KD-030: the report's own unit carries `skeletal`, the rule reads `_isSkeletal`: the report hands the rule a unit
+    // The report's own unit carries `skeletal`, the rule reads `_isSkeletal`: the report hands the rule a unit
     // that carries it, so the king's column shows the 3 his move pool marches at (it showed 2)
     expect([rates(['az04'], true), rates(['az04']), rates([], true)]).toEqual([
       [3, 3],

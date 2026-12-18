@@ -1011,7 +1011,7 @@ export function resolveSearchLairOrder(
         province: prov.id,
       });
   } else if (!encounter.fled) {
-    // A retreat deals no parting blow (KD-679): the fight has written his HP (resolveEncounter), and he leaves on it,
+    // A retreat deals no parting blow: the fight has written his HP (resolveEncounter), and he leaves on it,
     // never below 1.
     c.hp = Math.max(1, c.hp);
     emit(turnContext, {

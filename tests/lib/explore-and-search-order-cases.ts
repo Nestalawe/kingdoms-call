@@ -563,7 +563,7 @@ export const HUNT_RUMOURS_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
-    // KD-638: the third of three shows at 100% (ceil(100 × 3 / 3)); the old sum asked 102%, which no map reaches
+    // The third of three shows at 100% (ceil(100 × 3 / 3)); the old sum asked 102%, which no map reaches
     name: 'Hunting Rumours: in a province mapped to 100%, the last of its three lairs counts as known too',
     stage(b) {
       withFeatures(b.X, lair('Drowned Mill', 'Weak'), lair('Old Sluice', 'Moderate'), lair('Sunken Weir', 'Weak'));

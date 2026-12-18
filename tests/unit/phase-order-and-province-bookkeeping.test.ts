@@ -15,7 +15,7 @@
 //   the order is the comparator's.
 // - isHostileInvasion and applyMoveInterlocks: an invasion is an armed Move against a realm at war with the mover;
 //   only a column on a Move, leading troops and not on Defend is pinned, and only by an enemy column due to arrive
-//   before it marches out, each told so in one line. A head-on swap pins the slower column, staged. R-219 (KD-043): a
+//   before it marches out, each told so in one line. A head-on swap pins the slower column, staged. R-219: a
 //   column that is itself pinned pins no other, in any order of the heroes (its three-column example in all six
 //   orders, and a property: pinned exactly when an invasion not itself pinned gets there first).
 // - reconcileProvinceCharacters: each province lists exactly the characters standing in it, the fallen included.
@@ -652,7 +652,7 @@ describe('the phase pipeline on any phase', () => {
     expect(told[0]).toContain('Hero 2 turns their column about and stands to defend.');
   });
 
-  // R-219 (KD-043): Bresk's column (realm 0, the quickest) marches into Fenwatch (province 1) and pins Sir Aldric's
+  // R-219: Bresk's column (realm 0, the quickest) marches into Fenwatch (province 1) and pins Sir Aldric's
   // (realm 1), which was marching from Fenwatch into Highmoor (province 2). Lady Wren's column (realm 0, the slowest)
   // in Highmoor, marching out, is not pinned by Sir Aldric: he never arrives. In any order of the heroes in the save.
   test.each([

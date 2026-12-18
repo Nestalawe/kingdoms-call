@@ -324,7 +324,7 @@ export function orderPhaseActors(
 // defender is pinned whenever an armed enemy is due to arrive in his province BEFORE he leaves.
 // "Before he leaves" is decided by initiative, so a fast general still gets clear in time.
 //
-// R-219 (KD-043): a column that is itself pinned never arrives, so it pins no other. The pins are therefore decided in
+// R-219: a column that is itself pinned never arrives, so it pins no other. The pins are therefore decided in
 // the order the columns act (a pinner always acts before the column it pins, so each pinner's own fate is settled
 // before it is asked about), never in the order of the heroes in the save; the lines are then told in the list's order.
 export function applyMoveInterlocks(turnContext: TurnContext, ph: number, intents: ThePhasesIntents): void {

@@ -103,7 +103,7 @@ describe('item 1: the racial flyers count as humanoid; beasts and fleets still d
   test('an Elven humanoid creed reaches Eagle Riders', () => {
     expect(discUnitMatch({ cls: 'humanoid', race: 'Elven' }, { type: 'Eagle Riders', race: 'Elven' })).toBe(true);
   });
-  // R-220 (KD-407): asked by the unit's type alone, as a recruit's price and grade ask it.
+  // R-220: asked by the unit's type alone, as a recruit's price and grade ask it.
   test.each(['Noble Griffons', 'Galleon Fleet'])('a Human discovery that asks a type its race reaches %s', (type) => {
     expect(discUnitMatch({ race: 'Human' }, type, true)).toBe(true);
   });

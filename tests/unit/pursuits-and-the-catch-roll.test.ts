@@ -22,7 +22,7 @@
 // while an armed hunter has a battle on his hands this phase (a property over a stalled battle, a field battle and
 // contested ground; an unarmed hunter rides on; an earlier phase's battle doesn't hold him); closing one province a
 // phase for one point of movement, stalling with none, or with no road; at the catch, a mutual pair met once, a missed
-// roll, a friend joined, a realm not at war passed, no battle on a quarry who fought a stalled or an ordinary battle this phase (KD-016) or on contested
+// roll, a friend joined, a realm not at war passed, no battle on a quarry who fought a stalled or an ordinary battle this phase or on contested
 // ground, the chase battle that takes the province (R-083) or leaves it contested with its garrison, the quarry's
 // companions pinned with him; an unarmed hunter turned away by the sentries, slipping through them, or refused by a
 // king. The balance matrix never runs a rendezvous, a quarry not at war, the chase battle, a closing step with no road
@@ -396,7 +396,7 @@ describe('the catch', () => {
     expect(allText(b)).toMatch(/but the ground is already a battlefield this season — the reckoning must wait/);
     expect([c._pursuit?.active, BATTLE.test(allText(b))]).toEqual([true, false]);
   });
-  // KD-016 (inside R-083, "one battle per phase binds a chase"): the quarry's ordinary battle of this phase counts
+  // The fix (inside R-083, "one battle per phase binds a chase"): the quarry's ordinary battle of this phase counts
   // too, as the hunter's does; one of an earlier phase doesn't.
   test('two columns: no battle on a quarry who has fought an ordinary battle this phase; an earlier phase’s holds no one', () => {
     const { b, c, q } = together(1, 3, 1);

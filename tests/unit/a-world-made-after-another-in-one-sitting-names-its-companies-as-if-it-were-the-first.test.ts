@@ -1,7 +1,7 @@
 // A world made after another in one sitting names its companies as if it were the first: the company names
 // already drawn are forgotten when a world is made, as the heroes' names are, so the same seed and the same realms give
 // the same companies, named alike, whatever world was made before. And no hero takes a king's name, nor a computer
-// king the wanderer's (KD-430): the set-up keeps every realm's king's name back once it has forgotten the old ones, and
+// king the wanderer's: the set-up keeps every realm's king's name back once it has forgotten the old ones, and
 // the bots' set-up keeps the wanderer's back before it names a king. Unit: the world's making and its set-up (S0) on
 // the engine's modules, twice in one process; no turn is played, and the two name cases rest on no die.
 import '../lib/the-whole-engine.ts';

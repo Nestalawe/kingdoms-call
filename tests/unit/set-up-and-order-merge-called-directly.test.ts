@@ -357,7 +357,7 @@ describe('The set-up: what it calls', () => {
 
   test('resolveTurn’s later stages read what the merge collected from the context it handed it (a war declared is made, a concession told)', () => {
     const b = fresh();
-    // (KD-368: a realm that concedes declares nothing, so the war is another realm's: on the realm that concedes, which
+    // (a realm that concedes declares nothing, so the war is another realm's: on the realm that concedes, which
     // stands)
     const s: Staged = { sends: { 1: { diplomacy: { 2: 'enemy' } }, 2: { concede: true } } };
     const resolveTurn = engine.resolveTurn as (

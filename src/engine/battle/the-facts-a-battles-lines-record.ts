@@ -607,7 +607,7 @@ export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is
       retreatToName: AValueInALinesWords;
     }
   | {
-      // (KD-558: the winner of the stand-off, on an enemy realm's province whose garrison still stands)
+      // (the winner of the stand-off, on an enemy realm's province whose garrison still stands)
       contest: 'a stalled battle between two hosts';
       whatBecomesOfTheProvince: 'still held';
       heldBy: 'its garrison';

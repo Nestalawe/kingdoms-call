@@ -355,7 +355,7 @@ export function eachHomeTailoredAndItsKingAndHeroesMade({
           const kind: AKindOfTheWild = _besideCreatures ? 'creature' : 'monster';
           cand = _pick(_freeNbrs.filter((n) => !_touchesItsOwnKind(n, kind)))[0];
           if (!cand) {
-            // The home's neighbour wins (R-104 with R-253, a maintainer's answer of 18 December 2026, KD-720): every
+            // The home's neighbour wins (R-104 with R-253, a maintainer's answer of 18 December 2026): every
             // free cell of the ring would touch a wild province of the kind outside the ring, so the home takes a
             // free cell all the same, and each such province gives way: it becomes an ordinary province of a people
             // (R-253's own remedy, applied to the other one). A province never gives way when it is beside an earlier

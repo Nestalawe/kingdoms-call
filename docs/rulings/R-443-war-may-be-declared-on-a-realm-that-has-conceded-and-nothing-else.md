@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** The backlog's row KD-368, put to a maintainer on 19 December 2026 with the batch's plan: does the turn take a declaration aimed at a realm that is out? Answer: a realm may declare war on a conceded realm at any time, to take its land; war only.
+- **Source:** A known defect's row, put to a maintainer on 19 December 2026 with the batch's plan: does the turn take a declaration aimed at a realm that is out? Answer: a realm may declare war on a conceded realm at any time, to take its land; war only.
 - **Enforced by:** [`diplomacy-and-victory-called-directly`](../../tests/unit/diplomacy-and-victory-called-directly.test.ts), [`before-the-first-phase-called-directly`](../../tests/unit/before-the-first-phase-called-directly.test.ts), [`the-player-pages-map-symbols-and-move-notice-on-the-values-handed-them`](../../tests/unit/the-player-pages-map-symbols-and-move-notice-on-the-values-handed-them.test.ts)
 
 This changes [R-061](R-061-conceded-realms.md) in one point: a conceded realm is open to a declaration of war.

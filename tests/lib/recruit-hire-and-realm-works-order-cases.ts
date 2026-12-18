@@ -597,7 +597,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // R-216 (KD-044): on ground the realm holds, the order fell to the default, a company of Shieldwall Levies (2g)
+    // R-216: on ground the realm holds, the order fell to the default, a company of Shieldwall Levies (2g)
     name: 'Recruit Armies: naming only a band the treasury cannot pay raises nothing on ground the realm holds, and spends no gold (R-216)',
     stage(b) {
       holds(b, b.X);
@@ -620,7 +620,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // R-216 (KD-044): the order fell to the default levy, which was then refused on ground the realm does not hold
+    // R-216: the order fell to the default levy, which was then refused on ground the realm does not hold
     name: 'Recruit Armies: naming only a mercenary beast a full column cannot take asks for no levy in its place (R-216)',
     stage(b) {
       settled(b.X);

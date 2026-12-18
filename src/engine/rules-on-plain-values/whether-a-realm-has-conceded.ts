@@ -17,7 +17,7 @@ export function whetherTheRealmHasConceded(realm: ARealmAsTheConcessionReadsIt):
   return !!realm?.conceded;
 }
 
-/** Whether a declaration (war, or a Treat) may stand, as far as a realm being out of the game decides it (KD-368). A
+/** Whether a declaration (war, or a Treat) may stand, as far as a realm being out of the game decides it. A
  *  realm that is extinguished (its king fallen, no land) is closed to every declaration, and makes none. A realm that
  *  has conceded declares nothing; war may still be declared on it, to take its land, and nothing else: no Treat. The
  *  turn asks it of every declaration it reads (at the turn's end, and for a war without warning); the order form's

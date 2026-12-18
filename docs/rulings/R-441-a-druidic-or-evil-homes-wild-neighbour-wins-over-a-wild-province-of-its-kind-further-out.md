@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** The backlog's row KD-720 and KD-060, put to a maintainer on 19 December 2026 with the batch's plan: a Druidic or Evil home can open with no wild province of its kind beside it, or none within two provinces; which gives way? Answer: the home's neighbour wins (option 2), and "always within two provinces" wins over "two of a kind never touch".
+- **Source:** Two known defects' rows, put to a maintainer on 19 December 2026 with the batch's plan: a Druidic or Evil home can open with no wild province of its kind beside it, or none within two provinces; which gives way? Answer: the home's neighbour wins (option 2), and "always within two provinces" wins over "two of a kind never touch".
 - **Enforced by:** [`no-two-wild-provinces-of-a-kind-touch-and-the-wild-country-is-spread-out`](../../tests/unit/no-two-wild-provinces-of-a-kind-touch-and-the-wild-country-is-spread-out.test.ts), [`the-two-crowns-have-wild-country-within-two-provinces`](../../tests/unit/the-two-crowns-have-wild-country-within-two-provinces.test.ts)
 
 When a new world is made, a Druidic home gets its Creature neighbour and an Evil home its Monster neighbour

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-05, a maintainer
 - **Status:** Confirmed
-- **Source:** KD-043 (asked in a session on 5 December, after #1018): whether a column is pinned can depend on the order of the heroes in the save: does a column pinned in place still pin another? Answer: no; once pinned, a column holds no one else in place, in any order of the heroes; the maintainer's answer of 5 December.
+- **Source:** A known defect's row (asked in a session on 5 December, after #1018): whether a column is pinned can depend on the order of the heroes in the save: does a column pinned in place still pin another? Answer: no; once pinned, a column holds no one else in place, in any order of the heroes; the maintainer's answer of 5 December.
 - **Enforced by:** [`phase-order-and-province-bookkeeping`](../../tests/unit/phase-order-and-province-bookkeeping.test.ts)
 
 A column marching out is pinned when a hostile column arriving in its province gets there first. A column that is

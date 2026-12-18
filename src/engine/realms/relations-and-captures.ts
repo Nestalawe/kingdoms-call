@@ -430,7 +430,7 @@ export function theOtherRealmsWhoseCompaniesStandInAProvince(
   });
   return realms;
 }
-/** KD-018: a province a realm claims with no defender left is contested no longer. The battle that beat its defenders
+/** A province a realm claims with no defender left is contested no longer. The battle that beat its defenders
  *  may have flagged it (survivors pinned with nowhere to retreat) before the last of them fled or disbanded; the flag
  *  and the record of who began the battle go as it is claimed, so nothing there reads it as contested for the rest of
  *  the phase. A host of a realm at war with the claimant still standing there keeps the contest: that fight is not over. */

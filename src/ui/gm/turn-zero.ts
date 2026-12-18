@@ -188,7 +188,7 @@ export async function runTurn0() {
     return;
   }
 
-  // The computer realms take the lowest free seats (KD-166): a player removed before Turn 0 leaves his seat free, and
+  // The computer realms take the lowest free seats: a player removed before Turn 0 leaves his seat free, and
   // the seats must run 0, 1, 2… with none empty, so generateNewGame's array-position player id ==
   // game_players.player_index (reports route by index).
   const theSeatsTaken = new Set(humanSetups.map((sp) => sp.id));

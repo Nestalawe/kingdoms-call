@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** The backlog's row KD-558, put to a maintainer on 19 December 2026 with the batch's plan: the winner of a stalled battle takes an enemy realm's province with its garrison still standing; when does he fight it? Answer: option 1, the next phase, as a chase does.
+- **Source:** A known defect's row, put to a maintainer on 19 December 2026 with the batch's plan: the winner of a stalled battle takes an enemy realm's province with its garrison still standing; when does he fight it? Answer: option 1, the next phase, as a chase does.
 - **Enforced by:** [`stalled-battles-unit-gain-and-war-fronts`](../../tests/unit/stalled-battles-unit-gain-and-war-fronts.test.ts)
 
 When two hosts' stalled battle on a third realm's province ends, the winner does not take the province while a

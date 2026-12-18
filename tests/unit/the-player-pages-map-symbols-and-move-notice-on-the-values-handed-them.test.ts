@@ -351,9 +351,9 @@ describe('map-symbols.ts: the diplomacy panel', () => {
   test('no realm known, a report of none', () => {
     expect(panel(null, true)).toContain('You have not yet encountered another realm');
   });
-  // KD-368 (the rule changed): war may be declared on a realm that has conceded, so a war pending on one stays; a Treat
+  // The fix (the rule changed): war may be declared on a realm that has conceded, so a war pending on one stays; a Treat
   // pending with it, and anything pending on an extinguished realm, is dropped as before.
-  test('a realm gone drops its pending declaration, but for war on a realm that has conceded (KD-368)', () => {
+  test('a realm gone drops its pending declaration, but for war on a realm that has conceded', () => {
     g['diploChoices'] = { 1: 'enemy', 2: 'treat', 3: 'treat', 4: 'enemy', 5: 'enemy' };
     const out = panel(
       {
@@ -376,7 +376,7 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     expect(out).toContain('Pending this turn: <strong>Declare War — Osk</strong>');
     expect(g['diploChoices']).toEqual({ 1: 'enemy' });
   });
-  test('a realm that has conceded is offered war alone, unless at war already; an extinguished one nothing (KD-368)', () => {
+  test('a realm that has conceded is offered war alone, unless at war already; an extinguished one nothing', () => {
     g['diploChoices'] = {};
     const theButtons = (known: unknown[], more: Record<string, unknown> = {}, withControls = true) =>
       [

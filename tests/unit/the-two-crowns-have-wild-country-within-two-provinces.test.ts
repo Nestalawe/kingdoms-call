@@ -9,9 +9,9 @@
 //   no free neighbour: the alignment pass is made to find no free neighbour (the case its comment allows: "may be
 //     empty"), in a planted copy of src/ whose `_freeNbrs` is declared empty, found by its syntax tree
 //     (tests/lib/source.ts). Before item 12 these worlds left crowns with no wild country of their own near home. The
-//     dice seeded from KC_SEED too, since KD-060's fix (until then on the fixed worlds of seed 1 only: on other seeds
+//     dice seeded from KC_SEED too, since the fix of 19 December 2026 (until then on the fixed worlds of seed 1 only: on other seeds
 //     the wild-country pass could give up, about 1 crown in 10,000);
-//   a coast where nothing else qualifies (KD-060): the wild-country pass (S10) called directly on a staged map, the
+//   a coast where nothing else qualifies: the wild-country pass (S10) called directly on a staged map, the
 //     dice fixed: an Evil home on a small island, one Creature province beside it and every cell two steps away sea.
 //     The pass turns the ring's one wild province into a Monster province.
 // Since plan P1-21i (the mutation session of 2026-11-05), on both sets: every wild land province's guards are of its
@@ -274,7 +274,7 @@ describe('no free neighbour beside a home (a planted copy of src/), from KC_SEED
   });
 });
 
-describe('a coast where nothing else qualifies: the wild-country pass called directly on a staged map (KD-060)', () => {
+describe('a coast where nothing else qualifies: the wild-country pass called directly on a staged map', () => {
   // By a maintainer's rule (item 12, 2026-10-13: always) and answer of 18 December 2026: a 7×5 world, an Evil home at
   // its centre on a small island. Of the six cells beside home three are land (the home's Poor and Prosperous pair, and
   // one province of Stone Giants, a Creature province) and three are sea, and every cell two steps away is sea. No

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** The backlog's row KD-682, put to a maintainer on 19 December 2026 with the batch's plan: a fallen hero's Wild Hunt beasts are handed on, garrisoned or scattered as mercenaries; what becomes of them? Answer: option 1, they return to the wild at once.
+- **Source:** A known defect's row, put to a maintainer on 19 December 2026 with the batch's plan: a fallen hero's Wild Hunt beasts are handed on, garrisoned or scattered as mercenaries; what becomes of them? Answer: option 1, they return to the wild at once.
 - **Enforced by:** [`fallen-commander-host`](../../tests/unit/fallen-commander-host.test.ts)
 
 When a hero who bound beasts by the Wild Hunt is slain, or flees a fight begging for his life, his beasts return to

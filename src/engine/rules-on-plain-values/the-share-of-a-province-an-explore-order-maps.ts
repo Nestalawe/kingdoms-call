@@ -47,7 +47,7 @@ export function theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor(
 /** The share of a province a realm must have explored for a feature there to show on its map, in percent: the features
  *  show spread evenly as the share climbs, the one at place n of N (the first at place 0) at ceil(100 × (n + 1) / N),
  *  so the last always at 100 (three lairs: 34, 67, 100). 100 for a province with no features. The view (playerView) and
- *  the Hunting Rumours order (which lairs a realm knows of) both ask it (KD-638). */
+ *  the Hunting Rumours order (which lairs a realm knows of) both ask it. */
 export function theShareOfAProvinceExploredAtWhichAFeatureShows(itsPlace: number, theFeaturesThere: number): number {
   return theFeaturesThere > 0 ? Math.ceil((100 * (itsPlace + 1)) / theFeaturesThere) : 100;
 }

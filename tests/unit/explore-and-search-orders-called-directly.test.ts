@@ -621,7 +621,7 @@ describe('Search Lair, called directly: what follows the fight', () => {
     );
   });
 
-  // KD-679 (a maintainer's decision of 18 December): a retreat deals no parting blow. The fight has already written
+  // The fix (a maintainer's decision of 18 December): a retreat deals no parting blow. The fight has already written
   // the hero's HP (resolveEncounter); the retreat took the fight's damage from him a second time, held to half his
   // most HP (R-248), and drew a wound of 2 to 7 where the fight had done none.
   test('a hero beaten back but not slain leaves on the HP the fight left him; one who flees comes away with nothing', () => {
