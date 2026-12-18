@@ -154,6 +154,7 @@ describe('the Wonders', () => {
         { player: 0, id: 7 },
         [unit('Shieldwall Levies'), unit('Men-at-Arms')],
         [],
+        { areSaid: false },
       );
     } finally {
       kcRng.use(was);

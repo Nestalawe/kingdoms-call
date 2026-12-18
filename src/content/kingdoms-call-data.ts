@@ -16279,7 +16279,7 @@ export const KC_GRAND_DESIGNS = {
   },
   Evil: {
     name: 'Iron Throne of Skulls',
-    desc: 'Enemy units slain in battles you win may rise as your skeletons (never a summoned or rite-bound one).',
+    desc: 'Enemy units slain in battles you win may rise as your skeletons (never a summoned or rite-bound one, and none from a battle on holy ground).',
   },
   Undead: {
     name: 'Deathless Legion',

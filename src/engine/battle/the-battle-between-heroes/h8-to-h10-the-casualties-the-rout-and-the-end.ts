@@ -440,7 +440,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       atk,
       defArmies.filter((a) => a._died),
       narrative,
-    ); // GRAND DESIGN — Evil
+      theSetUp.theLastRites,
+    ); // GRAND DESIGN — Evil (none on holy ground: R-435)
     atk.armies = atkArmies.filter((a) => !a._died && !a._disbanded);
     def.armies = defArmies.filter((a) => !a._died && !a._disbanded);
     // Losing defender retreat
@@ -637,7 +638,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       def,
       atkArmies.filter((a) => a._died),
       narrative,
-    ); // GRAND DESIGN — Evil
+      theSetUp.theLastRites,
+    ); // GRAND DESIGN — Evil (none on holy ground: R-435)
     atk.armies = atkArmies.filter((a) => !a._died && !a._disbanded);
     def.armies = defArmies.filter((a) => !a._died && !a._disbanded);
     // Losing attacker retreat

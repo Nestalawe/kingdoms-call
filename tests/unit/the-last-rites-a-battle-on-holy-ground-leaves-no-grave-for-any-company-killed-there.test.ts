@@ -3,7 +3,9 @@
 // its holiness; graves already there stay, and the battle's line says the dead had their last rites. The same battle on
 // ground that isn't holy leaves its graves as before. (The province's capture, which breaks its holiness, comes after
 // the battle, by the Move order.) Both kinds of battle: between two heroes' hosts (combatVsChar)
-// and against a province's garrison (combatVsNPC).
+// and against a province's garrison (combatVsNPC). The Iron Throne of Skulls raises none of the dead either (R-435):
+// `ironThroneRaise`, handed the battle's Last Rites (each battle hands it its own), its dice fixed at 0 so every rise
+// lands, raises none where they are said and each slain foe where they are not.
 // Staged on a world of three bot realms made by the engine from a fixed seed: realm 0's hero attacks a field realm 1
 // (Divine) holds, its king's host or its garrison alone defending; one old grave lies there already. Every die is a
 // fixed stream's (kcRng.use).
@@ -17,6 +19,7 @@ import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest } from '../../src/engine/rules/the-registry-of-alignment-abilities.ts';
+import { ironThroneRaise } from '../../src/engine/battle/blood-harvest-and-iron-throne.ts';
 import {
   aBattleAgainstTheProvince,
   aBattleBetweenHeroes,
@@ -144,6 +147,30 @@ describe('the Last Rites (R-303)', () => {
     expect(r.killed, 'companies were killed').toBeGreaterThan(0);
     expect(r.graves).toEqual([THE_OLD_GRAVE.unitName]);
   });
+});
+
+test('the Last Rites stop the Iron Throne too (R-435): every rise landing, none where they are said, each foe where not', () => {
+  const risen = (areSaid: boolean) => {
+    const G: Record<string, unknown> = {
+      turn: 2,
+      players: [{ name: 'Varn', alignment: 'Evil', gold: 0, discoveries: [{ id: 'gd' }] }],
+      characters: [],
+    };
+    const narrative: NarrativeLine[] = [];
+    const was = kcRng.use(() => 0);
+    try {
+      ironThroneRaise({ G } as never, { player: 0, id: 4 }, companies('Shieldwall Levies', 3, 'Average'), narrative, {
+        areSaid,
+      });
+    } finally {
+      kcRng.use(was);
+    }
+    return [((G['_pendingRises'] as unknown[] | undefined) ?? []).length, narrative.length];
+  };
+  expect([risen(true), risen(false)], '[the risen, the lines]').toEqual([
+    [0, 0],
+    [3, 1],
+  ]);
 });
 
 test("the runner: only the Divine realm's row lays the dead of its holy ground to rest", () => {
