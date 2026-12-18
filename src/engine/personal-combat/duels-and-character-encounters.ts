@@ -119,8 +119,14 @@ export function duelFleeItemDrop(
   // a pick from a pack just found not empty, of no gap (the saved schema's); for a gap, a TypeError
   if (!it) throw new TypeError('a pick from a pack fell on a gap');
   runner.items = (runner.items ?? []).filter((x) => x !== it);
-  if (runnerCbt.ref !== runner && Array.isArray(runnerCbt.ref.items))
-    runnerCbt.ref.items = runnerCbt.ref.items.filter((x) => x !== it && !(x?.name === it.name && x.tier === it.tier)); // keep the battle copy in step
+  if (runnerCbt.ref !== runner && Array.isArray(runnerCbt.ref.items)) {
+    // keep the battle copy in step: it lets go of exactly one item (KD-042: a twin of the same name and tier stays),
+    // the dropped one itself where the copy holds his very items, else its first copy of that name and tier
+    const theCopys = runnerCbt.ref.items;
+    const itsOwn = theCopys.indexOf(it);
+    const theOneItLetsGo = itsOwn > -1 ? itsOwn : theCopys.findIndex((x) => x?.name === it.name && x.tier === it.tier);
+    runnerCbt.ref.items = theCopys.filter((_, i) => i !== theOneItLetsGo);
+  }
   delete it.equipped; // re-slotted by normaliseEquipment on the new owner
   stayer.items = (stayer.items ?? []).concat([it]);
   if (stayerCbt.ref !== stayer && Array.isArray(stayerCbt.ref.items))

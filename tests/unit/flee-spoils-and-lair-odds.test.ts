@@ -10,6 +10,7 @@
 // makes. The matrix runs all three; these say what holds for any input, not only the matrix's games.
 // Since P1-10b23 (the duels' file freed of its ts-nocheck line), the case its changed lines no matrix game reaches asked
 // for: flee spoils on a battle's copies of the two heroes reach the real heroes, and each copy keeps in step.
+// Since KD-042, a runner with two items of one name and tier: his battle copy lets go of exactly one.
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { clone, personalCombatEngine, type Character } from '../lib/personal-combat.ts';
@@ -104,6 +105,41 @@ test('flee spoils on a battle’s copies: the item leaves the real runner for th
     [runner.items, stayer.items] = had as [Character['items'], Character['items']];
   }
 });
+
+// KD-042: a runner carrying two items of one name and tier (two of the same potion) drops one. His battle copy lets go
+// of exactly one too, whether it holds his very items or its own copies of them: before, the copy lost both.
+test.each([
+  ['sharing his items', (items: Item[]) => items.slice()],
+  ['holding its own copies of them', (items: Item[]) => items.map((it) => clone(it))],
+])(
+  'flee spoils with twin items, the battle copy %s: one twin drops, and the copy keeps the other (KD-042)',
+  (_, copied) => {
+    if (!runner || !stayer) throw new Error('no two heroes');
+    const [first, second] = ITEMS.filter((it) => it.effect?.stat !== 'mithrilArmour');
+    if (!first || !second) throw new Error('no two items in the item tables');
+    const had = [runner.items, stayer.items];
+    try {
+      const [other, twin1, twin2] = [clone(second), clone(first), clone(first)];
+      runner.items = [other, twin1, twin2];
+      stayer.items = [];
+      const runnersCopy = { ...runner, items: copied(runner.items as Item[]) };
+      const stayersCopy = { ...stayer, items: [] as Item[] };
+      // a d100 of 1 (within the 50% chance), then the last of his three items drops: the second twin
+      const dropped = pinned([0.005, 0.999], () =>
+        call('duelFleeItemDrop', { kind: 'character', ref: runnersCopy }, { kind: 'character', ref: stayersCopy }, []),
+      );
+      expect(dropped).toBe(twin2);
+      expect(runner.items).toEqual([other, twin1]);
+      expect(runner.items[1]).toBe(twin1);
+      expect(stayer.items).toEqual([twin2]);
+      expect(names(runnersCopy.items)).toEqual(names([other, twin1]));
+      expect(runnersCopy.items.includes(twin2)).toBe(false);
+      expect(stayersCopy.items).toEqual([twin2]);
+    } finally {
+      [runner.items, stayer.items] = had as [Character['items'], Character['items']];
+    }
+  },
+);
 
 test(
   'the Hunting Rumours reading: one band for every kill rate, and a higher rate never reads worse',
