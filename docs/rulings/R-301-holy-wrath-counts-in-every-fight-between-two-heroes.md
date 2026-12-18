@@ -14,3 +14,5 @@ fight's opening line says so. Example: a Divine general meets the general of the
 before a battle, and fights at Melee 6 instead of 4.
 
 In the maintainers' words: "Go, as recommended"
+
+**Note:** A hero trained past 5 fights 2 higher too: [R-433](R-433-holy-wraths-melee-plus-2-is-always-2-higher-up-to-9.md).

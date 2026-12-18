@@ -1,7 +1,7 @@
 // Holy wrath (B-09e, R-299, R-301, R-302): while a Divine realm crusades against a realm it is at war with (R-286), a
-// hero serving the Divine realm, whatever his own creed, fights a hero of that realm with his Melee 2 levels higher
-// (never above 9, and never his trained level: R-261, as an item's bonus, so a hero trained past 5, who fights at his
-// trained level, gains only what rises above it) and each of his melee blows does 25% more harm, rounded up, before
+// hero serving the Divine realm, whatever his own creed, fights a hero of that realm at the Melee he would fight at
+// without it, plus 2 (never above 9, and never his trained level), a hero trained past 5 too (R-433, an exception to
+// R-261, by which such a bonus adds as an item's does) and each of his melee blows does 25% more harm, rounded up, before
 // the cap at half the target's most health (R-248); his arrows are unchanged. It counts in every fight
 // between two heroes (R-301): an Encounter's and the duel before a battle alike, and the fight's opening line names
 // it. With no crusade, a crusade's record but no war, or a realm of another creed holding such a record, nothing
@@ -96,22 +96,22 @@ test('within 9 (R-261): at Melee 8 he counts 9, at 9 he counts 9, and the line s
   expect([at8.lines, at9.lines].map((l) => l.map((x) => x.theMeleeLevelsMore))).toEqual([[1], [0]]);
 });
 
-test("a hero trained past 5 gains as an item's bonus does (R-261): trained 7 still fights at 7, and the line says +0", () => {
+test('a hero trained past 5 fights 2 higher too (R-433, an exception to R-261): trained 7 fights at 9, and the line says +2', () => {
   stage();
   // his trained 7 counts 5 for the sheet (`melee`), and the fight's hit chance and blows read 7 (`meleeRaw`)
   const trainedTo7 = fighter(0, 5);
   trainedTo7.meleeRaw = 7;
   const r = takenUp(trainedTo7, fighter(1, 1));
-  expect(r.a).toEqual([7, 7, 3]);
+  expect(r.a).toEqual([7, 9, 3]);
   expect(
     r.lines.map((l) => l.theMeleeLevelsMore),
     'the line says the levels the fight reads more',
-  ).toEqual([0]);
-  // at 8 in the fight, he still fights at 8, and the line says 0
+  ).toEqual([2]);
+  // at 8 in the fight, he fights at 9 (never above it), and the line says +1
   const trainedTo8 = fighter(0, 5);
   trainedTo8.meleeRaw = 8;
   const at8 = takenUp(trainedTo8, fighter(1, 1));
-  expect([at8.a[1], at8.lines.map((l) => l.theMeleeLevelsMore)]).toEqual([8, [0]]);
+  expect([at8.a[1], at8.lines.map((l) => l.theMeleeLevelsMore)]).toEqual([9, [1]]);
 });
 
 test('no crusade, a crusade with no war (R-286), or a realm of another creed: no wrath, no line', () => {

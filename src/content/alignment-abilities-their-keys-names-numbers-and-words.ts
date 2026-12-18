@@ -233,7 +233,8 @@ export const ALIGNMENT_ABILITIES = {
   // lays the dead of its holy ground to rest"
   'the-last-rites': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   // Holy wrath (B-09e, R-299, R-301, R-302): in every fight between a hero serving a Divine realm and a hero of a realm it
-  // crusades against (the duel before a battle too), his Melee counts levels higher, within its ceiling (R-261), and each
+  // crusades against (the duel before a battle too), he fights at his Melee plus levels, within 9, even trained past 5
+  // (R-433, an exception to R-261), and each
   // of his melee blows does a share more harm, rounded up, before the cap at half the target's most HP (R-248); arrows
   // are unchanged. "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe"
   'holy-wrath': {
@@ -243,9 +244,9 @@ export const ALIGNMENT_ABILITIES = {
       theMeleeLevelsHigher: {
         value: 2,
         writtenAs: 'as it is',
-        inItsCreedsSection: 'his Melee counts {N} levels higher',
+        inItsCreedsSection: 'he fights at his Melee +{N}, even trained past 5',
         inTheIntrosTable: 'fight its heroes at Melee +{N}',
-        inTheReportsSummary: 'his Melee counts {N} levels higher',
+        inTheReportsSummary: 'he fights at his Melee +{N}, even trained past 5',
         inTheJoinForm: 'fight its heroes at Melee +{N}',
       },
       theShareOfHarmMore: {
