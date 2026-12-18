@@ -897,11 +897,11 @@ describe("how fast realm 0's units march, by its discoveries (P1-19af: the repor
     ]);
   });
 
-  test("Tireless March speeds its skeletal garrison, but its report doesn't show it for the king's column", () => {
-    // as the report shows it today: its unit carries `skeletal`, not `_isSkeletal` (Parked: the report's march speed
-    // leaves out a march discovery for the skeletal dead), while the king's move pool counts it
+  test("Tireless March speeds its skeletal dead a point, in the report of the king's column as in the garrison's view", () => {
+    // KD-030: the report's own unit carries `skeletal`, the rule reads `_isSkeletal`: the report hands the rule a unit
+    // that carries it, so the king's column shows the 3 his move pool marches at (it showed 2)
     expect([rates(['az04'], true), rates(['az04']), rates([], true)]).toEqual([
-      [2, 3],
+      [3, 3],
       [2, 2],
       [2, 2],
     ]);
