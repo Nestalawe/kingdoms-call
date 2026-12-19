@@ -59,7 +59,7 @@ import {
 import type { TurnContext } from '../../turn/context.ts';
 import type { NarrativeLine } from '../../turn/events-and-their-audiences.ts';
 import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
-import type { ABattleIsDecided } from '../the-facts-a-battles-lines-record.ts';
+import type { ABattleIsDecided, ASideOfABattle } from '../the-facts-a-battles-lines-record.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { WhatTheSetUpOfTheBattleBetweenHeroesHandsOn } from './h3-both-sides-pre-battle-magic-and-army-spells.ts';
 import type {
@@ -238,8 +238,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   const _sfDef = shieldFortHolds(defArmies, _dep.gD);
   // (The Eagle Riders' Skyward Retreat was retired with the unit abilities, 2026-10-11.)
   // The trapped are rolled first (the same dice, in the same order), and their fates handed back to be told after the
-  // line that counts them.
-  const _noEscapeRoll = (force: readonly ArmyInABattle[] | null | undefined, name: string) => {
+  // line that counts them, each company named as its side's (its leaderless host's when its commander fell in the duel).
+  const _noEscapeRoll = (force: readonly ArmyInABattle[] | null | undefined, side: ASideOfABattle) => {
     const theFates: Parameters<typeof narrate>[1][] = [];
     (force ?? []).forEach((a) => {
       if (
@@ -254,7 +254,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
           inTheRout: false,
           theUnit: {
             kind: 'a unit named without its quality',
-            owner: { heroName: name, leaderless: false },
+            owner: side,
             unitName: a.unitName,
             type: a.type,
             quality: a.quality,
@@ -496,7 +496,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         prov._battleUnresolved = true;
         _heldField = true;
       } else {
-        const theFates = _noEscapeRoll(def.armies, def.name);
+        const theFates = _noEscapeRoll(def.armies, defSide);
         narrate(narrative, {
           kind: 'the defender has nowhere to retreat',
           defName: defSide,
@@ -699,7 +699,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         prov._battleUnresolved = true;
         _heldField = true;
       } else {
-        const theFates = _noEscapeRoll(atk.armies, atk.name);
+        const theFates = _noEscapeRoll(atk.armies, atkSide);
         narrate(narrative, {
           kind: 'the attacker has nowhere to retreat',
           atkName: atkSide,
