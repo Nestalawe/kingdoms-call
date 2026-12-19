@@ -15,9 +15,9 @@
 // Shieldwall needs an archer behind them, Shield Fort reads "half the front line" in both books, the Goblin Horde row
 // counts other orc foot, and the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the
 // Wyverns' Dread) are named in neither book.
-// Three gaps are known and let through, each with its fix parked (the three fleets): the rulebook's Orcish Longships row
-// doesn't name Reaver Crews, nor its Elven Galleys row Sea Archers, nor its Dwarf Ironclads row Armoured Hulls (the test
-// fails once it does, so the exception leaves with the fix). And three numbers: the rulebook's Whale Cohort row names
+// A rulebook row that doesn't name an ability yet may be listed as a known gap, checked to be still so (the test fails
+// once it does, so the exception leaves with the fix); none is listed since the three fleets' rows name theirs (batch
+// 5). And three numbers are known: the rulebook's Whale Cohort row names
 // Breach and Swamp but not its 25% chance (plan P1-19i; parked: the row's words from the blurb), and its Manticore Pride
 // row gives the Manticores' pursuit (at least half the winning force, +15%) after Spine Volley, outside Relentless
 // Hunt's words (plan P1-19j; parked likewise), each checked to be still left out there, so the exception leaves with
@@ -41,9 +41,8 @@
 // for a fraction taken, with the books' minus sign), within the ability's own words (from its name to the next
 // ability's), with no digit just before or after it (since P1-19f: `×1.2` isn't in "×1.25"), in its unit's
 // player-portal blurb (`UNIT_ABILITIES`, by syntax tree; since P1-19e in the same content file, found as the player
-// page's) and its rulebook roster row (as built). Three gaps let through, and checked to be still there (parked, the
-// three fleets): the rulebook's Orcish Longships row doesn't name Reaver Crews, nor its Elven Galleys row Sea Archers,
-// nor its Dwarf Ironclads row Armoured Hulls (P1-19g); and the numbers the rulebook leaves out of an ability's words,
+// page's) and its rulebook roster row (as built). A rulebook row that doesn't name an ability yet may be listed, checked
+// to be still so (none since batch 5: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the numbers the rulebook leaves out of an ability's words,
 // checked to be still left out while the blurb gives them (parked: the rulebook's Whale Cohort row gives Breach and
 // Swamp no chance, P1-19i; its Manticore Pride row gives the Manticores' pursuit, at least half the winning force and
 // +15%, after Spine Volley, outside Relentless Hunt's words, P1-19j). Since P1-19l the abilities a table holds too, read by the unit's type: each pre-battle strike's name and damage
@@ -90,11 +89,7 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const PLAYER = 'kingdoms-call-player-portal.html';
 /** The rulebook rows that don't name an ability yet, each with why: the test checks the gap is still there. */
-const NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, string>> = {
-  'reaver-crews': "the rulebook's Orcish Longships row doesn't name Reaver Crews (parked: add it to the row)",
-  'sea-archers': "the rulebook's Elven Galleys row doesn't name Sea Archers (parked: add it to the row)",
-  'armoured-hulls': "the rulebook's Dwarf Ironclads row doesn't name Armoured Hulls (parked: add it to the row)",
-};
+const NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, string>> = {};
 
 /** The numbers a rulebook row that names the ability leaves out, by the ability and the number, each with why: the test
  *  checks the rulebook still leaves each out, and the blurb still gives it. */
