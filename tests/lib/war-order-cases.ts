@@ -1885,7 +1885,7 @@ export const MASTERY_CHECK_CASES: WarOrderCase[] = [
     },
   },
   {
-    name: 'a mastery refused for want of the skill is still spent for the turn',
+    name: 'a mastery refused for want of the skill is not spent: the next try is refused afresh (R-222)',
     wholeTurnOnly: true,
     stage(b) {
       return master(b, { tactical: 8 }, order('grand_stratagem'), order('grand_stratagem'));
@@ -1896,7 +1896,7 @@ export const MASTERY_CHECK_CASES: WarOrderCase[] = [
           lacks: phasesSaying(o, `${s.hero.name} lacks the Tactical mastery (9) for a Grand Stratagem.`),
           spent: phasesSaying(o, `${s.hero.name} has already used their Grand Stratagem mastery this turn`),
         },
-        want: { lacks: [0], spent: [1] },
+        want: { lacks: [0, 1], spent: [] },
       };
     },
   },

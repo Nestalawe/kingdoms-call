@@ -11,7 +11,8 @@ import {
   botPracticeSkill,
 } from './the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { provOf } from '../world/map-helpers.ts';
-import { theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { theDruidAMasteryReadsOf, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { isCharmedNow } from '../heroes/charms-and-neutrals.ts';
 import { theLevelEachMasterySpellNeeds } from '../rules-on-plain-values/spells-the-order-form-offers-each-school-aim-and-mastery-level.ts';
@@ -353,7 +354,8 @@ export function processOrder(
     return;
   }
 
-  // ── ONCE PER TURN ── a mastery order (its row's aMasteryOrder) may be attempted only once per turn per character.
+  // ── ONCE PER TURN ── a mastery order (its row's aMasteryOrder) may be given only once per turn per character; an
+  // attempt refused for want of its level is not counted (R-222).
   if (theOrdersRow.aMasteryOrder === true) {
     c._masteryOrderUsed = c._masteryOrderUsed ?? {};
     // the turn each mastery was last used, by any order's name
@@ -369,7 +371,9 @@ export function processOrder(
       turnContext._logCtx = { charId: null, phase: null };
       return;
     }
-    theMasteriesUsed[action] = G.turn;
+    // R-222: an attempt refused for want of the mastery's level spends no use (the order's own check refuses it, and
+    // tells why); every other attempt spends it
+    if (heHasTheMasterysLevel(G, c, action)) theMasteriesUsed[action] = G.turn;
   }
 
   // ── MARCH L7 — Forced March ── is now a MOVE with a 50% chance to slip past a battle this
@@ -417,4 +421,16 @@ export function processOrder(
     ? THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS[action]
     : undefined;
   theResolver?.({ turnContext, c, o, ph, _fmSlip, target, extra, prov, player, _itemCast, action });
+}
+
+/** Whether a hero has the level a mastery order needs, read as the order's own check reads it (Druid as a mastery reads
+ *  it, his realm's creed level included: R-356); an order no mastery row names: yes. */
+function heHasTheMasterysLevel(G: TurnContext['G'], c: Character, action: string): boolean {
+  const theRow = Object.values(THE_MASTERY_ORDERS).find((m) => m.key === action);
+  if (theRow === undefined) return true;
+  const hisLevel =
+    theRow.skill === 'druid'
+      ? theDruidAMasteryReadsOf(c, theAlignmentOfTheRealmAHeroServes(G.players, c))
+      : theTrainedLevelAMasteryReads(c, theRow.skill);
+  return hisLevel >= theRow.level;
 }

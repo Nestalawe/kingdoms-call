@@ -147,7 +147,9 @@ const fresh = () => {
 };
 const at = (b: Board, skills: Record<string, number> = {}, s: Partial<HeroSpec> = {}) =>
   hero(b, { player: 0, at: b.X, skills: { melee: 2, tactical: 2, march: 1, ...skills }, ...s });
+// every skill at 9, Druid too: a mastery is spent only by a hero with its level (R-222)
 const ALL_NINE = {
+  druid: 9,
   melee: 9,
   tactical: 9,
   march: 9,
@@ -1064,7 +1066,7 @@ describe('Forced March', () => {
     expect(calls[0]?.args[3]).toBe(false);
   });
 
-  test('below March 7: refused, told, not handed on, the log context cleared, and the charge spent', () => {
+  test('below March 7: refused, told, not handed on, the log context cleared, and the charge not spent (R-222)', () => {
     const b = fresh();
     const c = at(b, { march: 6 });
     const calls = standIn(() => {
@@ -1079,7 +1081,7 @@ describe('Forced March', () => {
       calls: [],
       told: [['system', `${c.name} lacks the March mastery (7) for a Forced March.`, [0], 2]],
       ctx: { charId: null, phase: null },
-      charged: { forced_march: b.G.turn },
+      charged: {},
     });
   });
 });
