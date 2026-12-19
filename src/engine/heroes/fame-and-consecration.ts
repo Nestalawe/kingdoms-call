@@ -65,7 +65,7 @@ export const MITHRIL_ARMOUR = {
   desc: 'Melee and arrow attacks against the wearer deal 2 less damage',
   lore: "A suit of the dwarves' own mithril, light as linen and harder than steel; granted to every dwarven character of a dwarven realm and never found in a lair. Every melee blow or arrow that lands on the wearer deals 2 less damage (never below 1).",
   effect: { stat: 'mithrilArmour', bonus: 2 },
-  tier: 1,
+  tier: 2, // the armour floor the save's upgrade gives an item with no row in the treasury
 };
 // duplicate items of the SAME type (same name) do NOT stack — a character may hold several, but
 // only ONE of each name has any effect. Every place that sums item effects runs the item list
