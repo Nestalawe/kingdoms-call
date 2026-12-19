@@ -1389,6 +1389,37 @@ export const UNPAID_CASES: EarlyWinterCase[] = [
     },
   },
   {
+    name: 'a ship whose only troops aboard disband to meet the debt stays, and is not told kept for the men aboard',
+    stage(b) {
+      const sea = ring1(b, 0);
+      sea.terrain = 'sea';
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 4);
+      const h = hero0AtSea(b, sea, [
+        unit('Galleon', 'Galleon Fleet', 'Green'),
+        unit('Galleon Two', 'Galleon Fleet', 'Green'),
+        unit('Marines', 'Men-at-Arms', 'Average'),
+      ]);
+      return { hero: h, orders: [] };
+    },
+    check(o, s) {
+      const n = realmOf(o).name;
+      return {
+        got: { accounts: accounts(o), field: column(o, hero(s)) },
+        want: {
+          accounts: [
+            has(n, 4),
+            owes(n, 9, 9, 0),
+            cannotPay(n, 9, 4),
+            disbands(unit('Galleon', 'Galleon Fleet'), n),
+            disbands(unit('Marines', 'Men-at-Arms'), n),
+          ],
+          field: ['Galleon Two (Green)'],
+        },
+      };
+    },
+  },
+  {
     name: 'still short with no company left that may go: heroes desert, the best paid first, until the debt is met, and no more',
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
