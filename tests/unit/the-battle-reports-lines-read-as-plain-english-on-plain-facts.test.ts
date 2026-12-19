@@ -367,3 +367,20 @@ describe('a Plague that sickens nobody says so', () => {
     expect(spreads(4, 0)).toBe('☠ The plague spreads into Ashvale — of 4 humanoid units, none sickens.');
   });
 });
+
+describe('the home-defence line names the item that lifts it (R-457)', () => {
+  const sirBren = { heroName: 'Sir Bren', leaderless: false };
+  test('by its name and its share; with no name to tell, no item', () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the defender's banner of the realm rallies the home defence",
+        defName: sirBren,
+        itemName: 'Mantle of the Marches',
+        thePercentAdded: 25,
+      }),
+    ).toBe("  🛡 Sir Bren's Mantle of the Marches rallies the home defence (+25%).");
+    expect(
+      theWordsOfABattlesLine({ kind: "the defender's banner of the realm rallies the home defence", defName: sirBren }),
+    ).toBe("  🛡 Sir Bren's host rallies to defend the capital (+25%).");
+  });
+});
