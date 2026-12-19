@@ -650,7 +650,7 @@ job: [supabase/README.md](../supabase/README.md#the-access-rule-tests).
 - `tests/unit/a-neutral-computer-realm-has-word-of-a-rival-king-before-its-host-attacks-him.test.ts` (unit): B-50k: no word, no attack: its Broker or a lone hero spies and the host waits; with word it attacks if stronger, else Defends at home
 - `tests/unit/a-skeletal-companys-end-in-battle-reads-their-bones-crumble-to-dust-on-either-side.test.ts` (unit): R-455: a beaten skeletal garrison's dead each end "Their bones crumble to dust.", the rulebook's one sentence, as a host's do
 - `tests/unit/a-victorys-verb-follows-what-the-beaten-side-lost.test.ts` (unit): a battle's head line records whether the beaten lost a company; "destroy" only then (the verb's die drawn where it was); a beaten host that holds is never routed
-- `tests/unit/the-battle-reports-lines-read-as-plain-english-on-plain-facts.test.ts` (unit): batch 5's battle lines on plain facts: a name with its own "the" written once; a side's verbs follow its number; one unit, one verb; a leaderless host once; "the defenders'"; the trapped told after the dice
+- `tests/unit/the-battle-reports-lines-read-as-plain-english-on-plain-facts.test.ts` (unit): battle lines on plain facts: a name's own "the" once; verbs follow a side's number; one unit, one verb; a leaderless host once; "the defenders'"; the trapped told after the dice; a Plague that sickens none
 - `tests/page/the-orders-forms-embargo-offers-a-neutral-king-the-realms-his-crown-has-met.test.ts` (page): B-09k 9: Embargo is offered to a Neutral king alone; its field lists the realms his crown has met, none fallen, with its price and terms
 
 ## Access layer (level db, `npm run test:db`)

@@ -102,6 +102,15 @@ function theGravesCounted(graves: readonly AGraveAsTheLineCountsIt[]): string {
 }
 
 /** The words of one fact of the Cast Spell order's lines. */
+/** What a Plague does to the humanoid units it finds: "it finds no humanoid unit there to sicken", "of 3 humanoid units,
+ *  none sickens", "of 3 humanoid units, 1 sickens" (with what follows a sickening, for one and for many). */
+export function theUnitsAPlagueSickens(tested: number, affected: number, forOne = '', forMany = ''): string {
+  if (tested === 0) return 'it finds no humanoid unit there to sicken';
+  const ofThem = `of ${String(tested)} humanoid unit${tested !== 1 ? 's' : ''}, `;
+  if (affected === 0) return `${ofThem}none sickens`;
+  return `${ofThem}${String(affected)} ${affected === 1 ? `sickens${forOne}` : `sicken${forMany}`}`;
+}
+
 export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrdersLine): string {
   switch (fact.kind) {
     // ── A failed Charm's backlash ──
@@ -340,9 +349,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a province is already stricken with plague this turn':
       return `${fact.provinceName} is already stricken with plague this turn — a second casting adds nothing (not cumulative).`;
     case 'a Plague strikes a province':
-      return `☠ ${fact.heroName} calls down a Plague upon ${fact.provinceName} — of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''}, ${String(fact.affected)} ${fact.affected === 1 ? 'sickens and loses' : 'sicken and lose'} an experience level. It may spread to neighbouring lands in the phases to come.`;
+      return `☠ ${fact.heroName} calls down a Plague upon ${fact.provinceName} — ${theUnitsAPlagueSickens(fact.tested, fact.affected, ' and loses an experience level', ' and lose an experience level')}. It may spread to neighbouring lands in the phases to come.`;
     case 'a realm learns an enemy Plague struck its province':
-      return `☠ An enemy Plague has struck ${fact.provinceName} — ${String(fact.affected)} of your units there ${fact.affected === 1 ? 'sickens' : 'sicken'} and may spread to neighbouring lands.`;
+      return fact.affected === 0
+        ? `☠ An enemy Plague has struck ${fact.provinceName} — none of your units there sickens, but it may spread to neighbouring lands.`
+        : `☠ An enemy Plague has struck ${fact.provinceName} — ${String(fact.affected)} of your units there ${fact.affected === 1 ? 'sickens' : 'sicken'} and may spread to neighbouring lands.`;
     // ── The mastery spells ──
     case 'Sanctuary is cast beyond its reach':
       return `${fact.heroName}: Sanctuary must ward your province or one adjacent.`;

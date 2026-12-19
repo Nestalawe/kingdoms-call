@@ -326,3 +326,44 @@ describe('a side with nowhere to retreat is told what its trapped companies lost
     );
   });
 });
+
+describe('a Plague that sickens nobody says so', () => {
+  const aPlague = (tested: number, affected: number) =>
+    theWordsOfTheCastSpellOrdersLine({
+      kind: 'a Plague strikes a province',
+      heroName: 'Morwen',
+      provinceName: 'Ashvale',
+      tested,
+      affected,
+    });
+  test('a Plague on a province with no humanoid unit, and on one where none sickens', () => {
+    expect(aPlague(0, 0)).toBe(
+      '☠ Morwen calls down a Plague upon Ashvale — it finds no humanoid unit there to sicken. It may spread to neighbouring lands in the phases to come.',
+    );
+    expect(aPlague(3, 0)).toBe(
+      '☠ Morwen calls down a Plague upon Ashvale — of 3 humanoid units, none sickens. It may spread to neighbouring lands in the phases to come.',
+    );
+  });
+  test("the province's owner is still told, that none of his sickens but the plague may spread", () => {
+    expect(
+      theWordsOfTheCastSpellOrdersLine({
+        kind: 'a realm learns an enemy Plague struck its province',
+        provinceName: 'Ashvale',
+        affected: 0,
+      }),
+    ).toBe(
+      '☠ An enemy Plague has struck Ashvale — none of your units there sickens, but it may spread to neighbouring lands.',
+    );
+  });
+  test('the plague spreads into a province with no humanoid unit, and into one where none sickens', () => {
+    const spreads = (tested: number, affected: number) =>
+      theWordsOfAPlagueOrBlessWardLine({
+        kind: 'the Plague spreads into a province',
+        provinceName: 'Ashvale',
+        affected,
+        tested,
+      });
+    expect(spreads(0, 0)).toBe('☠ The plague spreads into Ashvale — it finds no humanoid unit there to sicken.');
+    expect(spreads(4, 0)).toBe('☠ The plague spreads into Ashvale — of 4 humanoid units, none sickens.');
+  });
+});

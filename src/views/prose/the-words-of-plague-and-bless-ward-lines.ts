@@ -4,6 +4,7 @@
 // facts-plague-and-bless-ward-lines-record.ts), in the same words the engine wrote before (magic/plague-and-bless-
 // ward.ts): the fallback for a caster not named, the units sickened joined, and the plural from the count.
 import type { TheFactOfAPlagueOrBlessWardLine } from '../../engine/magic/the-facts-plague-and-bless-ward-lines-record.ts';
+import { theUnitsAPlagueSickens } from './the-words-of-the-cast-spell-orders-lines.ts';
 
 /** The words of a line of the Plague or the Bless ward (each of its kinds). */
 export function theWordsOfAPlagueOrBlessWardLine(fact: TheFactOfAPlagueOrBlessWardLine): string {
@@ -16,7 +17,9 @@ export function theWordsOfAPlagueOrBlessWardLine(fact: TheFactOfAPlagueOrBlessWa
       return `☠ Plague sickens ${where}: ${names} lose an experience level.`;
     }
     case 'the Plague spreads into a province':
-      return `☠ The plague spreads into ${fact.provinceName} — ${String(fact.affected)} of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''} ${fact.affected === 1 ? 'sickens' : 'sicken'}.`;
+      return fact.affected === 0
+        ? `☠ The plague spreads into ${fact.provinceName} — ${theUnitsAPlagueSickens(fact.tested, fact.affected)}.`
+        : `☠ The plague spreads into ${fact.provinceName} — ${String(fact.affected)} of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''} ${fact.affected === 1 ? 'sickens' : 'sicken'}.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(
