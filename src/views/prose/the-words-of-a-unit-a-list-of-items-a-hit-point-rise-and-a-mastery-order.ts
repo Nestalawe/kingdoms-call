@@ -27,17 +27,28 @@ export function ownedUnitName(
   ownerName: string | null | undefined,
   a: Pick<Army, 'type' | 'unitName'> | null | undefined,
 ): string {
-  if (a?.unitName && /^the\s/i.test(a.unitName))
-    return `${a.unitName} (${ownerName ? ownerName + "'s " : ''}${a.type})`;
+  return ownedUnitNameOf(ownerName ? ownerName + "'s" : null, a);
+}
+/** ownedUnitName's form, its owner written as a possessive already ("Aldric's", "the defenders'"), or none. */
+export function ownedUnitNameOf(
+  ownersPossessive: string | null,
+  a: Pick<Army, 'type' | 'unitName'> | null | undefined,
+): string {
+  const owners = ownersPossessive ? ownersPossessive + ' ' : '';
+  if (a?.unitName && /^the\s/i.test(a.unitName)) return `${a.unitName} (${owners}${a.type})`;
   const nameOrType = a ? a.unitName || a.type : '';
-  return `${ownerName ? ownerName + "'s " : ''}${nameOrType || 'unit'}`;
+  return `${owners}${nameOrType || 'unit'}`;
 }
 export function unitRef(ownerName: string | null | undefined, a: Pick<Army, 'type' | 'unitName' | 'quality'>): string {
+  return unitRefOf(ownerName ? ownerName + "'s" : null, a);
+}
+/** unitRef's form, its owner written as a possessive already ("Aldric's", "the defenders'"), or none. */
+export function unitRefOf(ownersPossessive: string | null, a: Pick<Army, 'type' | 'unitName' | 'quality'>): string {
+  const owners = ownersPossessive ? ownersPossessive + ' ' : '';
   // 2026-09-23d: "the Pale Shades (Vervain's Shadow Archers, Average)" — never "Vervain's the Pale Shades".
-  if (a.unitName && /^the\s/i.test(a.unitName))
-    return `${a.unitName} (${ownerName ? ownerName + "'s " : ''}${a.type}, ${a.quality})`;
+  if (a.unitName && /^the\s/i.test(a.unitName)) return `${a.unitName} (${owners}${a.type}, ${a.quality})`;
   const core = a.unitName ? `${a.unitName} (${a.type}, ${a.quality})` : `${a.quality} ${a.type}`;
-  return ownerName ? `${ownerName}'s ${core}` : core;
+  return `${owners}${core}`;
 }
 
 // The masteries' names, by the key the turn dispatches each by: the content's rows' keys and names, in their order

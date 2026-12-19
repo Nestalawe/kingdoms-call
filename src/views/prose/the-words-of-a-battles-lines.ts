@@ -44,9 +44,9 @@ import {
 } from '../../engine/battle/the-facts-a-battles-lines-record.ts';
 import { describeArmy } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import {
-  ownedUnitName,
+  ownedUnitNameOf,
   theNameWithItsArticle,
-  unitRef,
+  unitRefOf,
 } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import {
   fortuneCdf,
@@ -213,6 +213,27 @@ function inItsNumber(many: boolean, one: string, several: string): string {
   return many ? several : one;
 }
 
+/** Whether a side's label ends in a plural noun ("Guards", "The defenders", "its neutral defenders"), so its
+ *  possessive takes only an apostrophe. "The defenders of Ashvale" ends in a province's name, and a hero named Silas is
+ *  one: each takes "'s". Told by the label's kind, never by its last letter. */
+function theLabelEndsInAPluralNoun(side: ASideAsABattlesReportLinesNameIt): boolean {
+  if (!('kind' in side)) return false;
+  switch (side.kind) {
+    case "a province's guards with no guard to name them":
+    case "a province's defenders with no guard to name them, as the lines before the volleys name them":
+    case 'neutral defenders with no guard to lead them':
+    case 'defenders with no guard to name them':
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** A side's label as a possessive: "Sir Bren's", "the defenders of Ashvale's", "The defenders'", "Guards'". */
+function thePossessiveOfASide(side: ASideAsABattlesReportLinesNameIt): string {
+  return theLabelOfASideAsTheReportLinesNameIt(side) + (theLabelEndsInAPluralNoun(side) ? "'" : "'s");
+}
+
 /** The name a force's header gives (plan P1-12d29; the engine wrote it so: battles-between-heroes.ts and
  *  battles-against-province-defenders.ts, the realm's brackets only for a hero who serves one since P1-23a, and
  *  forceMarker the leaderless host): the hero and his realm, the guard, a realm's garrison at the province, or the
@@ -248,12 +269,12 @@ function theNameOfTheForceAHeaderNames(
  *  type alone (the engine wrote it so: battles-between-heroes.ts, battles-against-province-defenders.ts,
  *  hosts-gained-in-a-province.ts' beaten guard). */
 function theLabelOfAUnit(unit: AUnitAsALineNamesIt): string {
-  const owner = unit.owner ? theLabelOfASideOrTheDefenders(unit.owner) : null;
+  const owners = unit.owner ? thePossessiveOfASide(unit.owner) : null;
   switch (unit.kind) {
     case 'a unit named with its quality':
-      return unitRef(owner, unit);
+      return unitRefOf(owners, unit);
     case 'a unit named without its quality':
-      return ownedUnitName(owner, unit);
+      return ownedUnitNameOf(owners, unit);
     case 'a unit named by its name or type alone':
       return unit.unitName || unit.type;
   }
@@ -896,12 +917,21 @@ export function disbandLine(
   a: { readonly type: string; readonly unitName?: string | null | undefined },
   clause?: string | null,
 ): string {
+  return aDisbandingLine(owner ? owner + "'s" : null, a, clause);
+}
+/** disbandLine's words, its owner written as a possessive already ("Aldric's", "the defenders'"), or none. */
+function aDisbandingLine(
+  ownersPossessive: string | null,
+  a: { readonly type: string; readonly unitName?: string | null | undefined },
+  clause?: string | null,
+): string {
+  const owners = ownersPossessive ? ownersPossessive + ' ' : '';
   // 2026-09-23d: a unit NAMED "the …" reads "the Pale Shades (Vervain's Shadow Archers)", never
   // "Vervain's the Pale Shades" (same rule as unitRef). `clause` (2026-10-12): whom they fought, after the name.
   const _core =
     a.unitName && /^the\s/i.test(a.unitName)
-      ? `${a.unitName} (${owner ? owner + "'s " : ''}${a.type})`
-      : `${owner ? owner + "'s " : ''}${a.unitName ? a.unitName + ' (' + a.type + ')' : a.type}`;
+      ? `${a.unitName} (${owners}${a.type})`
+      : `${owners}${a.unitName ? a.unitName + ' (' + a.type + ')' : a.type}`;
   return `— ${_core}${clause ? `, ${clause},` : ''} have had enough — the survivors slip away to their villages and the unit disbands for good.`;
 }
 /** A unit as its fate's line names it: its reference (its label: since plan P1-12d28 the line holds its record), then
@@ -1052,8 +1082,8 @@ function theWordsOfAUnitsFateInTheBattle(fact: AUnitsFateInTheBattle): string {
     case 'loses heart and falls a tier':
       return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} lost heart in defeat, reduced to ${fact.itsQualityAfter}.`;
     case 'has had enough and disbands':
-      return disbandLine(
-        fact.theUnitsOwner ? theLabelOfASideOrTheDefenders(fact.theUnitsOwner) : null,
+      return aDisbandingLine(
+        fact.theUnitsOwner ? thePossessiveOfASide(fact.theUnitsOwner) : null,
         { type: fact.unitType, unitName: fact.unitName },
         fact.whomItFaced ? theClauseOfWhomAUnitFaced(fact.whomItFaced) : '',
       );
@@ -1077,11 +1107,7 @@ function theWordsOfABeatenGuardsSurvivingUnitsFate(fact: ABeatenGuardsSurvivingU
     case 'holds its ground unbroken':
       return `— ${theLabelOfAUnit(fact.theUnit)} hold their ground unbroken${fact.victorsHost ? ` against ${fact.victorsHost}'s host` : ''} and rally around ${theLabelOfTheDefenders(fact.theGuard)}.`;
     case 'has had enough and disbands':
-      return disbandLine(
-        theLabelOfASideOrTheDefenders(fact.theGuard),
-        { type: fact.unitType, unitName: fact.unitName },
-        '',
-      );
+      return aDisbandingLine(thePossessiveOfASide(fact.theGuard), { type: fact.unitType, unitName: fact.unitName }, '');
   }
 }
 
@@ -1580,11 +1606,11 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'an unfinished battle between two hosts resumes':
       return `⚔ The unfinished battle for ${fact.provName} resumes — ${theLabelOfASide(fact.attackersHostName)} and ${theLabelOfASide(fact.defendersHostName)} clash again.`;
     case 'the eagle riders mark the forest wardens and spoil the ambush':
-      return `🦅 ${theLabelOfASideAsTheReportLinesNameIt(fact.shooterName)}'s Eagle Riders mark the Forest Wardens in the thickets — the ${theNameOfTheAbility('ambush')} is spoiled and the volley flies.`;
+      return `🦅 ${thePossessiveOfASide(fact.shooterName)} Eagle Riders mark the Forest Wardens in the thickets — the ${theNameOfTheAbility('ambush')} is spoiled and the volley flies.`;
     case 'the gyrocopters harry a flying unit off its line':
       return `  💨 Gyrocopters harry ${theNameWithItsArticle(fact.targetUnitName)} — driven off their line (−${String(fact.strengthLost)} strength).`;
     case "a side's gyrocopters climb to meet the enemy's flyers":
-      return `🌀 ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}'s Gnomish Gyrocopters climb to meet the enemy's flyers — ${String(fact.engagedCount)} engaged.`;
+      return `🌀 ${thePossessiveOfASide(fact.sideName)} Gnomish Gyrocopters climb to meet the enemy's flyers — ${String(fact.engagedCount)} engaged.`;
     case "a side's units fight beside their own kin":
       return `🤝 Kinship — ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}: ${theWordsOfKinship(fact.unitsOfTheKingsRaceUnderACommanderOfThatBlood, fact.unitsOfTheKingsRace, fact.unitsOfTheirCommandersRace)}.`;
     case "a side's humanoid companies fight in open ranks":
