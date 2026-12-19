@@ -6640,8 +6640,8 @@ export const ALL_MAGIC_ITEMS_P = [
   // held from an older save is inert: the cast handler refuses item-casts of mastery spells.
   {
     name: 'Wailing Phylactery',
-    desc: 'Necromancy spells always succeed first cast per turn',
-    lore: 'A sealed jar in which something still screams; death-magic worked near it never falters. A LEGENDARY relic: the first Necromancy spell you cast each turn succeeds automatically.',
+    desc: "Its bearer's first Necromancy spell each turn always succeeds",
+    lore: 'A sealed jar in which something still screams; death-magic worked near it never falters. A LEGENDARY relic: the first Necromancy spell its bearer casts each turn succeeds automatically.',
     effect: { stat: 'necroAuto', bonus: 1 },
     tier: 3,
   },
@@ -9663,8 +9663,8 @@ export const LEGENDARY_ITEMS_P = [
   },
   {
     name: 'Wailing Phylactery',
-    desc: 'Necromancy spells always succeed first cast per turn',
-    lore: "The screaming inside it has not stopped since the night it was filled. Your realm's first Necromancy spell each turn cannot fail.",
+    desc: "Its bearer's first Necromancy spell each turn always succeeds",
+    lore: 'The screaming inside it has not stopped since the night it was filled. The first Necromancy spell its bearer casts each turn cannot fail.',
     effect: { stat: 'necroAuto' },
     tier: 4,
     _unscorable: true,

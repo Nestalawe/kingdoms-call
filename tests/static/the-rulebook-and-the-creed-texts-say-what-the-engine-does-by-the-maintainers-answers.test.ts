@@ -15,7 +15,11 @@ import { expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-keys-names-and-numbers.ts';
 import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-gifts-their-keys-races-and-numbers.ts';
-import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
+import {
+  ALL_MAGIC_ITEMS_P,
+  KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS,
+  LEGENDARY_ITEMS_P,
+} from '../../src/content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
@@ -586,4 +590,20 @@ test("the join screen's Divine box gives grace's two exceptions and the land nev
     "unless he was slain on blighted land, or a hero of an Undead realm slew him and bound his soul (until that realm's king falls)",
   );
   expect(join).toContain('Blighted or desecrated land can never be consecrated.');
+});
+
+test("the Wailing Phylactery makes its bearer's first Necromancy spell each turn certain, not the realm's (R-446)", () => {
+  const rows = [...ALL_MAGIC_ITEMS_P, ...LEGENDARY_ITEMS_P].filter((it) => it.name === 'Wailing Phylactery');
+  expect(rows.length, 'the content holds the Wailing Phylactery').toBeGreaterThan(0);
+  for (const row of rows) {
+    const words = `${row.desc} ${row.lore}`;
+    expect(row.desc, "the Phylactery's description names its bearer").toMatch(/[Ii]ts bearer/);
+    expect(row.lore, "the Phylactery's lore names its bearer").toMatch(/[Ii]ts bearer/);
+    expect(words, '…and never the realm, nor "you"').not.toMatch(
+      /realm's first|spell you cast|Necromancy spells always/,
+    );
+  }
+  expect(FULL, 'the full rulebook names its bearer').toMatch(
+    /Wailing Phylactery relic makes its bearer's first Necromancy spell each turn succeed automatically/,
+  );
 });

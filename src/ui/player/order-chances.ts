@@ -35,7 +35,7 @@ export const SPELLS_BY_SCHOOL = everySpellBySchool();
 // ── CAST CHANCE NOTE ────
 // What the player is quoted before ordering a spell. The GM ships `castChance` per school, computed
 // by the same castChanceFor() the action phase rolls against, so this is not an estimate — it is
-// the number. A spell worked from an ITEM is a flat 95%; a Wailing Phylactery makes the realm's
+// the number. A spell worked from an ITEM is a flat 95%; a Wailing Phylactery makes its bearer's
 // first Necromancy spell of the turn certain. Falls back to the plain formula for an older report.
 export function castChanceNote(
   c: AHeroAsTheCastChanceNoteReadsHim | null | undefined,
