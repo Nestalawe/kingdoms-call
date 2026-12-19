@@ -25,4 +25,9 @@ The question was: the forecast kept a hero marching where the turn stops him, re
 number, and knew a Traveller's Cloak only by its name. Option 1: "the forecast follows the turn". Option 2 (not
 taken): the forecast keeps him marching and only warns, and the turn counts only cloaks of that name.
 
+**Note:** 22 December 2026, in the batch "the order form and the report say what the turn does": the Explore note
+reads the items a hero wears at each march (an Equip Items order earlier in the turn counts), the ships he leads as
+he sails, and the realm's other heroes marching in in earlier seasons; a column of ships with foot aboard ordered
+to a far coast puts to sea, as the turn sends it.
+
 In the maintainer's words: "(1)"
