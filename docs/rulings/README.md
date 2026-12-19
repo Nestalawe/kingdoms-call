@@ -108,7 +108,7 @@ at once.
 | [R-035](R-035-hunting-rumours-always-learn.md) | Hunting Rumours always learns everything paid for | 2026-09-23 | Confirmed | no test yet |
 | [R-036](R-036-druid-mastery.md) | Druid mastery: skill beyond the minimum strengthens beasts | 2026-09-23 | Confirmed | no test yet |
 | [R-037](R-037-research-into-a-spent-field.md) | Research into a spent field turns to another | 2026-09-23 | Confirmed | no test yet |
-| [R-038](R-038-no-primal-in-player-text.md) | "Primal" is not a word players read | 2026-09-23 | Confirmed | no test yet |
+| [R-038](R-038-no-primal-in-player-text.md) | "Primal" is not a word players read | 2026-09-23 | Confirmed | [`no-text-players-read-says-primal`](../../tests/static/no-text-players-read-says-primal.test.ts) |
 | [R-039](R-039-flying-beasts-at-sea.md) | Flying beasts fight at full strength over the sea | 2026-09-23 | Confirmed | no test yet |
 | [R-040](R-040-raid-the-coast.md) | Raid the Coast and Reaver Crews in a landing | 2026-09-23 | Confirmed | no test yet |
 | [R-041](R-041-battle-timing.md) | Every modifier first, pre-battle damage last | 2026-09-24 | Confirmed | no test yet |
@@ -523,3 +523,4 @@ at once.
 | [R-450](R-450-illusory-terrain-never-fools-a-realm-about-land-it-holds.md) | Illusory Terrain never fools a realm about land it holds | 2026-12-21 | Confirmed | no test yet |
 | [R-451](R-451-a-druidic-realm-sees-whether-terror-lingers-where-its-own-heroes-stand.md) | A Druidic realm sees whether Terror lingers where its own heroes stand | 2026-12-22 | Confirmed | [`healers-fees-pay-a-druidic-hero-half-his-druid-in-a-humanoid-province`](../../tests/unit/healers-fees-pay-a-druidic-hero-half-his-druid-in-a-humanoid-province.test.ts) |
 | [R-452](R-452-every-realm-sees-a-claims-recorded-bar-and-the-share-of-its-bloc.md) | Every realm sees a claim's recorded bar and the share of its bloc | 2026-12-22 | Confirmed | [`realm-reports`](../../tests/unit/realm-reports.test.ts), [`the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them`](../../tests/unit/the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them.test.ts) |
+| [R-453](R-453-primal-accord-and-primal-fury-are-wild-accord-and-wild-fury.md) | Primal Accord and Primal Fury are Wild Accord and Wild Fury | 2026-12-19 | Confirmed | [`no-text-players-read-says-primal`](../../tests/static/no-text-players-read-says-primal.test.ts) |

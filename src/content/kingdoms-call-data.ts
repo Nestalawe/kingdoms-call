@@ -6135,16 +6135,16 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: "Beastcaller's Warhorn",
-    desc: 'Druid +1, and the pre-battle strikes of primal and special armies you lead fire +15% more often',
-    lore: 'A curved horn of aurochs bone, its note pitched for beasts rather than men. Druid skill counts 1 level higher, and the pre-battle strikes (Boulder Barrage, Choking Spores, Dragonfire Breath and the like) of primal and special armies you lead fire 15% more often.',
+    desc: 'Druid +1, and the pre-battle strikes of Creature, Monster and special armies you lead fire +15% more often',
+    lore: 'A curved horn of aurochs bone, its note pitched for beasts rather than men. Druid skill counts 1 level higher, and the pre-battle strikes (Boulder Barrage, Choking Spores, Dragonfire Breath and the like) of Creature, Monster and special armies you lead fire 15% more often.',
     effect: { stat: 'druid', bonus: 1 },
     primalStrike: 15,
     tier: 1,
   },
   {
     name: 'Totem of the Thunderhead',
-    desc: 'Pre-battle strikes of primal and special armies you lead fire +25% more often',
-    lore: 'A carved storm-spirit on a pole, hung with feathers and teeth; the wild things watch it for their signal. The pre-battle strikes of every primal and special army you lead fire 25% more often.',
+    desc: 'Pre-battle strikes of Creature, Monster and special armies you lead fire +25% more often',
+    lore: 'A carved storm-spirit on a pole, hung with feathers and teeth; the wild things watch it for their signal. The pre-battle strikes of every Creature, Monster and special army you lead fire 25% more often.',
     effect: { stat: 'primalStrike', bonus: 25 },
     tier: 2,
   },
@@ -12779,7 +12779,7 @@ export const SAGE_DISCOVERIES_P = [
   },
   {
     id: 'sd78',
-    name: 'Primal Accord',
+    name: 'Wild Accord',
     category: 'Special',
     desc: "Your Creature and Monster armies cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
     effect: { kind: 'upkeep', delta: -1, cls: 'primal', max: 1 },
@@ -13461,7 +13461,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Consecrated Steel',
     category: 'Divine Creed',
     alignment: 'Divine',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 30% less likely to be destroyed in battle.',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units are 30% less likely to be destroyed in battle.',
     effect: { kind: 'deathRed', pct: 0.3, cls: 'humanoid' },
   },
 
@@ -13649,7 +13649,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Recruiting Sergeants',
     category: 'Good Creed',
     alignment: 'Good',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units cost 2g less to recruit (minimum 1g).',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 2g less to recruit (minimum 1g).',
     effect: { kind: 'recruitCost', delta: -2, cls: 'humanoid' },
   },
   {
@@ -13740,7 +13740,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Free Swords',
     category: 'Good Creed',
     alignment: 'Good',
-    desc: 'Mercenary humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units cost 3g less to hire (minimum 1g). Also: Each humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) unit you recruit has a 5% chance to start at Veteran quality instead of Average.',
+    desc: 'Mercenary humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 3g less to hire (minimum 1g). Also: Each humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) unit you recruit has a 5% chance to start at Veteran quality instead of Average.',
     effect: { kind: 'merc', delta: -3, cls: 'humanoid' },
     effect2: { kind: 'recruitQ', pct: 0.05, cls: 'humanoid' },
   },
@@ -13839,7 +13839,7 @@ export const SAGE_DISCOVERIES_P = [
   },
   {
     id: 'au10',
-    name: 'Primal Fury',
+    name: 'Wild Fury',
     category: 'Druidic Creed',
     alignment: 'Druidic',
     desc: 'Your forces are 30% more likely to be seized by fanatical zeal in battle when Creature armies march with them.',
@@ -14316,7 +14316,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Whip and Chain',
     category: 'Evil Creed',
     alignment: 'Evil',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 55% more likely to be promoted after a battle.',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units are 55% more likely to be promoted after a battle.',
     effect: { kind: 'promo', pct: 0.55, cls: 'humanoid' },
   },
   {
@@ -14373,7 +14373,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Cruel Overseers',
     category: 'Evil Creed',
     alignment: 'Evil',
-    desc: "Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
+    desc: "Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
     effect: { kind: 'upkeep', delta: -1, cls: 'humanoid', max: 1 },
   },
   {
@@ -14589,7 +14589,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Ghoul Hordes',
     category: 'Undead Creed',
     alignment: 'Undead',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 35% less likely to be destroyed in battle when they defend.',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units are 35% less likely to be destroyed in battle when they defend.',
     effect: { kind: 'deathRed', pct: 0.35, cls: 'humanoid', side: 'def' },
   },
 ];
@@ -14764,7 +14764,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: false,
     phase: true,
-    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Destroyed, it is banished back to its plane and leaves no grave. Roughly as strong as a powerful primal unit.',
+    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Destroyed, it is banished back to its plane and leaves no grave. Roughly as strong as a powerful Creature or Monster.',
     fn: 'elemental_summon',
   },
 
