@@ -735,6 +735,8 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
       ['two Men-at-Arms under a hero of a Good realm in a province it holds', 3],
       ['two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds', 2],
       ['two Men-at-Arms under a hero of a Good realm in a province another realm holds', 6],
+      // R-446: the skeleton 1g; the Men-at-Arms 3g, less Supply Depots' 1g, less the Host-Leader's 1g, his cut the last
+      ['a skeleton and Men-at-Arms under the Host-Leader of a realm with Supply Depots', 2],
     ]);
   });
 

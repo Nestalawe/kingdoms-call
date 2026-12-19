@@ -3140,7 +3140,8 @@ export function armyCardSeaNoteOnStagedColumns(c: Copies): SeaNoteComparison[] {
 
 // ── The army card's upkeep (P1-11e34, R-135) ────
 /** The columns the army card's upkeep cases stage, each led by a hero of realm 0 in a world of its own: beasts under a
- *  Druid 6 leader or a Druidic Wonder (half wages, as Early Winter charges them), and those whose wage no Druid halves. */
+ *  Druid 6 leader or a Druidic Wonder (half wages, as Early Winter charges them), those whose wage no Druid halves,
+ *  Shield of the Realm's half, and the Host-Leader's cut after Supply Depots' (R-446: the report's wage of each company). */
 export const THE_ARMY_CARDS_UPKEEP_COLUMNS = [
   'two Thunderbirds under a Druid 6 hero',
   'two Thunderbirds under a Druid 5 hero',
@@ -3153,6 +3154,7 @@ export const THE_ARMY_CARDS_UPKEEP_COLUMNS = [
   'two Men-at-Arms under a hero of a Good realm in a province it holds',
   'two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds',
   'two Men-at-Arms under a hero of a Good realm in a province another realm holds',
+  'a skeleton and Men-at-Arms under the Host-Leader of a realm with Supply Depots',
 ] as const;
 export type AnUpkeepColumn = (typeof THE_ARMY_CARDS_UPKEEP_COLUMNS)[number];
 /** One staged column compared: the card's upkeep, and what the column adds to the wages Early Winter charges. */
@@ -3193,7 +3195,20 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
     (q) => q['terrain'] !== 'sea' && q['owner'] != null && q['owner'] !== 0,
   );
   if (!abroad) throw new Error('the staged world has no province another realm holds');
-  const staged: Record<AnUpkeepColumn, { druid: number; armies: Obj[]; edit?: (G: Obj) => void; at?: Obj }> = {
+  // The Host-Leader (R-172) with Supply Depots (sd55): the titles public, the hero the only one of the world leading
+  // companies (so he holds the title: the most companies led) and no garrison drawing on the depots' room before his
+  // column; the title's holder worked out once he leads them, as the turn does before its first phase
+  const theHostLeaderWithSupplyDepots = (G: Obj) => {
+    neutral(G);
+    G['turn'] = Math.max(Number(G['turn']) || 1, TITLES_PUBLIC_FROM_TURN);
+    realmZeroIn(G)['discoveries'] = [aDiscovery('sd55')];
+    for (const h of objects(G['characters'])) h['armies'] = [];
+    for (const q of objects(isObj(G['world']) ? G['world']['provinces'] : [])) q['garrisonArmies'] = [];
+  };
+  const staged: Record<
+    AnUpkeepColumn,
+    { druid: number; armies: Obj[]; edit?: (G: Obj) => void; at?: Obj; titles?: boolean }
+  > = {
     'two Thunderbirds under a Druid 6 hero': { druid: 6, armies: twoBirds() },
     'two Thunderbirds under a Druid 5 hero': { druid: 5, armies: twoBirds() },
     'two Thunderbirds under a Druid 5 hero of a realm whose Druidic Wonder stands': {
@@ -3225,6 +3240,12 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
       edit: good,
       at: abroad,
     },
+    'a skeleton and Men-at-Arms under the Host-Leader of a realm with Supply Depots': {
+      druid: 0,
+      armies: [unit('Men-at-Arms', { _isSkeletal: true }), unit('Men-at-Arms')],
+      edit: theHostLeaderWithSupplyDepots,
+      titles: true,
+    },
   };
   return THE_ARMY_CARDS_UPKEEP_COLUMNS.map((column) => {
     const s = staged[column];
@@ -3232,11 +3253,14 @@ export function theArmyCardsUpkeepAgainstTheTurn(c: Copies): AnUpkeepComparison[
     const leading = (armies: Obj[]) => (G: Obj) => {
       (s.edit ?? neutral)(G);
       heroIn(G, hero)['armies'] = copyOf(armies);
+      if (s.titles) G['_minorHolders'] = computeMinorTitles(G);
     };
     const world = editedAndReported(g, leading(s.armies));
     const withNone = editedAndReported(g, leading([]));
     const shown = objects(world.report['characters']).find((h) => h['id'] === hero['id']);
     if (!shown) throw new Error(`realm 0's report shows no hero ${String(hero['id'])}`);
+    if (s.titles && !objects(shown['minorHeld']).some((t) => t['key'] === 'hostleader'))
+      throw new Error('the staged hero does not hold the Host-Leader (staging)');
     const turn = theWagesEarlyWinterCharges(world.state) - theWagesEarlyWinterCharges(withNone.state);
     return {
       ...compare(column, c.armyCardUpkeep(shown['armies'], shown, world.report), { answer: turn, changed: false }),
