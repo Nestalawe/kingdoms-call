@@ -103,7 +103,13 @@ Each page's version is in its HTML, filled in by `tools/building-the-site/build.
   time, New Zealand>`, e.g. "Kingdoms Call — GM Portal · build 3f2a9c1 · 22 Oct 2026, 10:15". The commit is git's
   (`git log -1` beside `src/`), its time the commit's, so the same commit always builds the same bytes;
   `KC_BUILD_COMMIT` and `KC_BUILD_TIME` override them. With no git (a copy of `src/` elsewhere) it says "build
-  unknown"; `npm run dev`, "build dev". The two rulebooks keep their typed footers until a maintainer rules on them.
+  unknown"; `npm run dev`, "build dev".
+- **The rulebooks' date** ([R-461](../rulings/R-461-a-rulebooks-date-is-the-day-a-change-to-its-own-file-merged-into-main.md)),
+  where a rulebook's footer has `<!--kc-rules-changed-->`: "Rules last changed 19 Dec 2026", the day (New Zealand) of
+  the newest commit on the first-parent line that changed that book's file (`git log -1 --first-parent`), on main
+  the merge. `KC_RULES_CHANGED` overrides it. With no git, or in a shallow clone, "Rules last changed: unknown":
+  deploy's and staging's build jobs fetch the whole history (`fetch-depth: 0`); CI's stay shallow. It is filled in
+  after the fingerprint.
 - **Two metas**, on every page: `kc-build` (the commit) and `kc-page-version` (the page's fingerprint: the first 12 hex
   digits of the SHA-256 of its HTML before the build line and the metas are filled in). The HTML names its hashed
   files, so the fingerprint changes exactly when the page or one of its files does; the bundles never hold the commit.
