@@ -192,7 +192,7 @@ export function theWordsOfTheEspionageOrdersLine(fact: TheFactOfTheEspionageOrde
     case 'a hero lacks the Thief mastery to Vanish':
       return `${fact.heroName} lacks the Thief mastery (9) to Vanish.`;
     case 'a thief melts into the shadows':
-      return `🌫 ${fact.heroName} melts into the shadows — for the rest of the turn nothing can bring them to bay and nothing can harm them: no pursuit, Encounter or ambush, no hostile spell, no blade, no assassin's knife.`;
+      return `🌫 ${fact.heroName} melts into the shadows — for the rest of the turn nothing can bring them to bay and nothing can harm them: no pursuit, Encounter or ambush, no hostile spell, no blade, no assassin's knife; only a hero of a Divine realm crusading against theirs may still run them down (the Hounds of God), and they can fall in that fight.`;
     default: {
       const unknown: never = fact;
       return unknown;

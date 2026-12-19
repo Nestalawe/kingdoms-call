@@ -23,6 +23,7 @@
 // writes the words (src/views/prose/the-words-of-the-title-intelligence-lines.ts). The other kinds of the title
 // intelligence, and each kind's audience, are in src/engine/titles/the-facts-the-title-intelligence-lines-record.ts,
 // which joins these to them.
+import { theNameOfADiscoveryARealmHolds } from '../the-registry-of-discovery-effects.ts';
 import { SEA_TYPES } from '../../rules-on-plain-values/units-that-fly-sail-or-can-be-carried-through-the-air.ts';
 import { unitBaseStrength } from '../../rules-on-plain-values/unit-types-and-base-strength.ts';
 import {
@@ -331,7 +332,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
         theLines.push({
           kind: "the Loremaster's holder learns a rival's discoveries",
           realm: { realmName: (G.players[i]?.name ?? '') || null, seat: i },
-          discoveries: ds.map((d) => d.name),
+          discoveries: ds.map((d) => theNameOfADiscoveryARealmHolds(d)), // the catalogue's name (R-453)
         });
       } else
         theLines.push({

@@ -123,3 +123,16 @@ test.for([
 ] as const)('a %s of %s in "%s" is stated: %s', ([field, value, text, stated]) => {
   expect(theFormsOf(field, value).some((form) => statesWhole(text, form))).toBe(stated);
 });
+
+// A unify discovery adds points to the chance that two columns join (40% becomes 100% at most), so its text says
+// "percentage points", never "% more", which reads as a share of the chance (batch 5, 19 December 2026).
+test("each discovery that helps columns join gives its points as percentage points, not as '% more'", () => {
+  const unify = SAGE_DISCOVERIES_P.flatMap((d) =>
+    d.effect?.kind === 'unify' ? [{ name: d.name, desc: d.desc, pct: d.effect.pct }] : [],
+  );
+  expect(unify.length, 'a discovery helps columns join').toBeGreaterThan(0);
+  for (const d of unify) {
+    expect(d.desc, d.name).toContain(`${String(d.pct)} percentage points`);
+    expect(d.desc, d.name).not.toMatch(/% more/);
+  }
+});

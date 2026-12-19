@@ -3,6 +3,7 @@ import type { ADiscoverysRow } from '../content/discovery-effects-their-kinds-nu
 import { THE_WONDERS, type AWondersSlug } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   DISC_BY_ID,
+  theNameOfADiscoveryARealmHolds,
   aRealmsDiscoveriesLetABeastFollowWithoutItsDruid,
   theFactorARealmsDiscoveriesMultiplyExploringBy,
   theGoldADiscoveryAddsToTheRealmsTax,
@@ -96,7 +97,7 @@ export function discBlockedIds(pl: ARealmAsTheDiscoveriesReadIt | null | undefin
 // (`effect.kind`) and found by the discoveries' registry's runners at the hooks (plan P1-19aa to P1-19ag; the readers
 // discEffectsOf, discSumOf, discEff, discSum and discParam went with their last callers, P1-19ag). The table of the
 // discoveries by id is the registry's, which finds a realm's effects of a kind by it.
-export { DISC_BY_ID };
+export { DISC_BY_ID, theNameOfADiscoveryARealmHolds };
 /** Whether a discovery may be offered to any realm: its row is in the table and isn't retired (R-140). The pools
  *  (through discEligible), a pair's settling, its view and the bots' pick ask it. */
 export function discMayBeOffered(d: Pick<ADiscoverysRow, 'retired'> | null | undefined): boolean {

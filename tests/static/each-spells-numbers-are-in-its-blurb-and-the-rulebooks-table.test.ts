@@ -41,7 +41,6 @@ import {
 import { SPELL_HINTS } from '../../src/ui/player/the-hints-the-order-form-shows-below-each-spell.ts';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 
-const SPIRITWRACKS_BLURB = 'KD-086';
 /** Where a text states a spell's numbers: its blurb's, its rulebook row's or its order-form hint's part for a use. */
 type AText = 'blurb' | 'rulebook' | 'hint';
 /** The numbers of a use a text doesn't state yet, by the row's slug and the number's name, each with where and why. */
@@ -59,17 +58,6 @@ const KNOWN_GAPS: TheGaps = {
 const KNOWN_COMBAT_GAPS: TheGaps = {
   spiritwrack: {
     theMostRounds: { rulebook: 'it gives the rounds level by level ("3 at 4–5; levels past 5 add nothing")' },
-    theRoundsLongerAgainstAGuardianWeakToWhite: {
-      blurb: `its Combat part leaves out a guardian weak to White (${SPIRITWRACKS_BLURB})`,
-    },
-    theChanceAPowerfulGuardianShrugsItOff: {
-      blurb: `its Combat part leaves out the shrug (${SPIRITWRACKS_BLURB})`,
-      hint: 'its Combat part says such a guardian "may shrug it off", with no chance',
-    },
-    theChanceALegendaryGuardianShrugsItOff: {
-      blurb: `its Combat part leaves out the shrug (${SPIRITWRACKS_BLURB})`,
-      hint: 'its Combat part says such a guardian "may shrug it off", with no chance',
-    },
   },
 };
 /** The rows whose spell has no hint below the order form, each with why. */

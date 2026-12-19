@@ -335,7 +335,7 @@ export function resolveResearchOrder(
           const _sb = _sp.tax || 0;
           _sp.tax = Math.min(10, _sb + 1);
         }
-      } // SAGE L8 (2026-09-27, Toby item 4): +1 tax (max 10) to the province you are in — was +2
+      } // SAGE L8 (2026-09-27, Toby item 4): +1 tax (max 10) to the province you are in, if your realm holds it (R-432) — was +2
       emit(turnContext, {
         type: 'explore',
         fact: {

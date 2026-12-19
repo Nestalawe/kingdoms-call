@@ -326,8 +326,8 @@ export const MAGIC_L8_SCHOOLS = KC_MAGIC_SCHOOLS.slice();
 // ── CAST CHANCE ────
 // 30% + 10% per school level, + the Arcane Codex discovery, + 10% per school mastered to level 8, +
 // any alignment/Sage cast discoveries; hard cap 95%. A spell worked from an ITEM is a flat 95%
-// (the item carries the craft, and counts as at least level 3), and the Wailing Phylactery makes a
-// realm's FIRST Necromancy spell each turn a certainty. The action-phase caster reads this, and so
+// (the item carries the craft, and counts as at least level 3), and the Wailing Phylactery makes its
+// bearer's FIRST Necromancy spell each turn a certainty. The action-phase caster reads this, and so
 // does the player's order form — so the odds a player is quoted are the odds that will be rolled.
 // `chars` is the character list used to resolve the Crown of Command aura (see
 // skillBonusBreakdown). 2026-09-11: EVERY spell roll — action phase, pre-battle magic (NPC and PvP)
