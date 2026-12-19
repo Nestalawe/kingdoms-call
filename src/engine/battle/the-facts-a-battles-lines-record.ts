@@ -642,9 +642,10 @@ export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is
 
 /** A unit's fate in a battle, as the fight's narrative tells it: the unit's record at its quality before its fate,
  *  whether its side won, what becomes of it, whom it faced (a clause after its name), and the values its sentence is
- *  written from. It dies (annihilated in the rout, destroyed in the fighting or in the rout, its bones crumbling; the
- *  defenders' own rolls in a battle against them never tell the bones; a summoned or bound company returning where it
- *  came from, R-254), is cut down with no escape (trapped, or in the rout, its bones crumbling; or returning), is cut down and rises again by its regenerating hide, rises a tier (hardened by victory,
+ *  written from. It dies (annihilated in the rout, destroyed in the fighting or in the rout; a skeletal company's bones
+ *  crumbling, R-454; a summoned or bound company returning where it came from, R-254), is cut down with no escape
+ *  (trapped, or in the rout; its bones crumbling, or returning), is cut down and rises again by its regenerating hide,
+ *  rises a tier (hardened by victory,
  *  earned, or despite defeat), falls back behind the shield wall in good order, keeps its nerve under the knightly
  *  example, loses heart and falls a tier, or has had enough and disbands (its owner, name and type: the disbanding's
  *  own form of its label). Its audience: the fight's. */
@@ -663,6 +664,8 @@ export type AUnitsFateInTheBattle = { kind: "a unit's fate in the battle"; itsSi
       fate: 'is cut down with no escape';
       inTheRout: false;
       theUnit: AUnitAsALineNamesIt;
+      /** A skeletal company's bones crumble (R-454); none in a turn written before the review of batch 5. */
+      itsBonesCrumble?: boolean | undefined;
       /** Where a summoned or bound company that dies returns, leaving no grave (R-254); none for any other. */
       itReturnsWhenceItCame?: WhereACompanyThatLeavesNoGraveReturns | null;
     }

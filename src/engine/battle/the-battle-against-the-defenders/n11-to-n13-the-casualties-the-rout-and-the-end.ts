@@ -415,6 +415,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
                 type: a.type,
                 quality: a.quality,
               },
+              itsBonesCrumble: a._isSkeletal,
               itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
             });
           }
