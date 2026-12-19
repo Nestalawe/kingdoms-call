@@ -17,6 +17,7 @@ import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-k
 import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-gifts-their-keys-races-and-numbers.ts';
 import {
   ALL_MAGIC_ITEMS_P,
+  KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES,
   KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS,
   KC_UNIT_BASE_STR,
   LEGENDARY_ITEMS_P,
@@ -631,4 +632,26 @@ test("R-229: a Psychic Blast takes the commander's Druid out of his beasts' stri
   expect(FULL, 'it says they still strike, at the base chance only').toMatch(
     /their Creatures and Monsters still make their special strikes, but at the base chance only/,
   );
+});
+
+test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors under any victor, at the content's chances", () => {
+  const flee = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachFleesAsMercenaries * 100;
+  const tier = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachThatHoldsLosesATier * 100;
+  expect(FULL, 'no longer "only when a Neutral realm beats them"').not.toMatch(
+    /become mercenaries only when a Neutral realm beats them/,
+  );
+  expect(FULL, 'the two ways').toMatch(/They become mercenaries in two ways/);
+  expect(FULL, "a beaten guard's survivors flee as mercenaries under any victor").toContain(
+    `whoever wins, each of its surviving companies has a ${String(flee)}% chance to break ranks and flee as a mercenary band`,
+  );
+  expect(FULL, '…and each that holds may lose a tier').toContain(
+    `each that holds its ground has a ${String(tier)}% chance to lose a quality tier`,
+  );
+  expect(FULL, 'the Warg Riders\' row: neutral guards never retreat; "never flee" read against this').not.toMatch(
+    /neutral guards, who never flee/,
+  );
+  expect(
+    source('src/content/unit-abilities-their-names-numbers-and-words.ts'),
+    "the Warg Riders' blurb too",
+  ).not.toMatch(/neutral guards, who never flee/);
 });
