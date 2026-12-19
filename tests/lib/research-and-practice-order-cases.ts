@@ -837,7 +837,7 @@ const rested = (o: Outcome) => {
   const m = /rests and recovers\. \+(\d+) HP(?:, with [^(]+)? \((\d+)\/(\d+)/.exec(text(o.lines));
   return m ? { healed: Number(m[1]), hp: `${String(m[2])}/${String(m[3])}` } : null;
 };
-/** What the hero's first Rest line names beyond the base heal ("The Colossus and the Iron Heart Talisman"), or '' (R-460). */
+/** What the hero's first Rest line names beyond the base heal ("The Colossus and the Iron Heart Talisman"), or '' (R-459). */
 const restedWith = (o: Outcome) => /rests and recovers\. \+\d+ HP(?:, with ([^(]+))? \(/.exec(text(o.lines))?.[1] ?? '';
 /** A wounded king of realm 0 (20 HP at most, 5 left) resting once, in the middle. */
 const resting = (b: Board, extra: Parameters<typeof at>[1] = {}): Staged => {

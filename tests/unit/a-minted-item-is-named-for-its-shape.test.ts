@@ -1,4 +1,4 @@
-// A minted item is named for its shape (R-459): the load-time pass fills a short band of the treasury with copies of an
+// A minted item is named for its shape (R-458): the load-time pass fills a short band of the treasury with copies of an
 // item under new names, and boots and gloves sit in the armour's kind, so their copies were named from the body
 // armour's words ("Riveted Hauberk") while keeping the boots' story ("these boots eat the miles"). A copy of boots is
 // named as boots ("Riveted Striders"), a copy of gloves or gauntlets as gloves ("Blackened Gauntlets"); the copies'
@@ -42,7 +42,7 @@ test('no minted name is the name of a catalogue item or an older name of one', (
 });
 
 test("a running game's copy of boots minted under a body armour's name keeps its tier, power and words", () => {
-  // as a lair dealt it before R-459: the Boots of the Wind's copy, named from the body armour's words
+  // as a lair dealt it before R-458: the Boots of the Wind's copy, named from the body armour's words
   const oldCopy = {
     name: 'Riveted Hauberk',
     desc: 'March +2',

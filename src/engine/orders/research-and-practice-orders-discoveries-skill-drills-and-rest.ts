@@ -690,7 +690,7 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
   // since plan P1-19ad: "orderOutcome: a realm's discoveries add to a rest's heal"; the home is a question, asked only by
   // an effect for the home, on the realm's ground, as before)
   heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
-  // R-460: the line names what the heal held beyond the base, in the order it was added (Fellowship has its own line)
+  // R-459: the line names what the heal held beyond the base, in the order it was added (Fellowship has its own line)
   const aDiscoveryNamed = (id: string | null): ACauseOfARestsHeal => ({
     kind: 'discovery',
     name: DISC_BY_ID[id ?? '']?.name ?? id ?? '',

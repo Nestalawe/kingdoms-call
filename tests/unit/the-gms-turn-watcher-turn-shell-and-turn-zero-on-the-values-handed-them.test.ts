@@ -958,7 +958,7 @@ describe('Turn 0', () => {
       '✅ Turn 0 complete! Map generated for 2 humans + 1 bot. Players can now log in and see their realms.',
     );
   });
-  test('a free seat no computer realm fills: Turn 0 is refused, the seat named with how it is filled (R-461), and nothing written', async () => {
+  test('a free seat no computer realm fills: Turn 0 is refused, the seat named with how it is filled (R-460), and nothing written', async () => {
     G['currentGame'] = aGameInSetUp({ mapSize: 'p3' });
     answers['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(2)], error: null };
     await tz.runTurn0();

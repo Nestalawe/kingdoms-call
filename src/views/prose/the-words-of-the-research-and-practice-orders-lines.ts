@@ -109,7 +109,7 @@ export function theWordsOfTheResearchAndPracticeOrdersLine(fact: TheFactOfTheRes
         ? `${fact.heroName} drills Naval theory alone — commanding fleets or sea-beasts would yield greater benefit.`
         : `${fact.heroName} practises Tactical theory alone — leading land armies would yield greater benefit.`;
     case 'a hero rests and recovers':
-      // R-460: what the heal held beyond the base, named without numbers ("+10 HP, with The Colossus and the Iron Heart
+      // R-459: what the heal held beyond the base, named without numbers ("+10 HP, with The Colossus and the Iron Heart
       // Talisman"); an item as the one he holds
       return `${fact.heroName} rests and recovers. +${String(fact.healed)} HP${fact.causes.length ? ', with ' + theNamesListed(fact.causes.map((c) => (c.kind === 'item' && !/^the /i.test(c.name) ? 'the ' + c.name : c.name))) : ''} (${String(fact.hp)}/${String(fact.maxHp)}).`;
     case "a hero's companions tend him as he rests":

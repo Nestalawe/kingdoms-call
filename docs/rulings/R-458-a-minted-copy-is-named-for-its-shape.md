@@ -1,4 +1,4 @@
-# R-459: A minted copy is named for its shape
+# R-458: A minted copy is named for its shape
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

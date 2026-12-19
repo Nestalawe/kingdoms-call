@@ -12,4 +12,4 @@ tells today (an item picked up, the Grand Library, a new king's discoveries) are
 say. Example: "💪 Barkskin hardens Brennan the Grey: his maximum HP rises by 3 to 18 (current HP 18)."
 
 The other lines that tell a change without its cause (a wage risen with a skill, the physick gardens' healing, a
-rest's healing) name it too: [R-460](R-460-the-rest-line-names-its-causes-beyond-the-base-without-numbers.md).
+rest's healing) name it too: [R-459](R-459-the-rest-line-names-its-causes-beyond-the-base-without-numbers.md).

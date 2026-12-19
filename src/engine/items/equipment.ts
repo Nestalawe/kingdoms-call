@@ -318,7 +318,7 @@ export const _VARIANT_EPITHETS = [
   'of the Second Vigil',
 ];
 
-/** The body armour's names the copies of boots and gloves were minted under before R-459 (19 December 2026). Running
+/** The body armour's names the copies of boots and gloves were minted under before R-458 (19 December 2026). Running
  *  games carry such copies, so no copy is minted under these names again: the turn's re-stamp, which finds an item by
  *  its name, then finds none, and each keeps its own tier and words. */
 const THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER: readonly string[] = [
@@ -435,7 +435,7 @@ const THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER: readonly string[] 
     if (!bank) return; // combat items have no bank: one name each, by ruling
     const nounsFor = (seed: AnItemOfTheTreasury) => {
       if (cat === 'armour') {
-        // R-459: a copy of boots or of gloves is named for its shape, read from its base item's name
+        // R-458: a copy of boots or of gloves is named for its shape, read from its base item's name
         const armourBank = _VARIANT_BANK.armour; // the bank above, its kind being 'armour'
         const baseName = _ITEM_ALT_BASE[seed.name] ?? seed.name;
         if (/\bBoots\b/.test(baseName)) return armourBank.boots;
@@ -568,7 +568,7 @@ function aTrueCopyOfItsRow(copy: AnItemAsTheUpgradeReadsIt, row: AnItemOfTheTrea
 }
 
 // Items already sitting in a save carry whatever tier they were given when they were rolled.
-// Re-stamp them from the master table by name on load (a true copy's words always, R-458, and its effect for the
+// Re-stamp them from the master table by name on load (a true copy's words always, R-457, and its effect for the
 // effects the list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
 // the save's upgrade at the head of every turn (engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a).
 export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | null | undefined) {
@@ -600,7 +600,7 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
       if (aTrueCopyOfItsRow(it, m)) {
         if (takesItsRowsEffect && m.effect)
           it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
-        // R-458: every true copy takes its row's words, whatever its power; this never touches its power
+        // R-457: every true copy takes its row's words, whatever its power; this never touches its power
         if (typeof m.desc === 'string') it.desc = m.desc;
         if (typeof m.lore === 'string') it.lore = m.lore;
       }

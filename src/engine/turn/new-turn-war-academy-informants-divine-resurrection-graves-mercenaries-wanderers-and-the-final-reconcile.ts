@@ -153,7 +153,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (_rg <= 0) return;
       const h = Math.min(_rg, mx - c.hp);
       c.hp += h;
-      // R-460: the line names the discoveries that mended him (Physick Gardens, Royal Physicians for the king)
+      // R-459: the line names the discoveries that mended him (Physick Gardens, Royal Physicians for the king)
       const causes = theDiscoveriesThatHealAWoundedHero(G.players[pi], theHero).map(
         (id) => DISC_BY_ID[id ?? '']?.name ?? id ?? '',
       );

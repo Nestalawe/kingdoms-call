@@ -1,4 +1,4 @@
-# R-460: The Rest line names its causes beyond the base, without numbers
+# R-459: The Rest line names its causes beyond the base, without numbers
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

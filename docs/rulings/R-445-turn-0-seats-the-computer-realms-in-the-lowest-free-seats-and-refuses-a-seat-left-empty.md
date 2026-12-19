@@ -10,6 +10,6 @@ highest is still empty after that, Turn 0 does not start: the GM reads a message
 is written.
 
 Example: players hold seats 1 and 3 and the game has one computer realm: it takes seat 2. With no computer realm, the GM
-reads "Turn 0 can't start: seat 2 of 3 is empty.", and how the seat is filled ([R-461](R-461-turn-0s-refusal-of-an-empty-seat-says-the-next-player-to-join-takes-it.md))
+reads "Turn 0 can't start: seat 2 of 3 is empty.", and how the seat is filled ([R-460](R-460-turn-0s-refusal-of-an-empty-seat-says-the-next-player-to-join-takes-it.md))
 
 In the maintainer's words: "13: a"

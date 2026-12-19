@@ -1,4 +1,4 @@
-# R-461: Turn 0's refusal of an empty seat says the next player to join takes it
+# R-460: Turn 0's refusal of an empty seat says the next player to join takes it
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

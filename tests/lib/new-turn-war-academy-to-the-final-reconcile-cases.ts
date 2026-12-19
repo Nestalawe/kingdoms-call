@@ -244,7 +244,7 @@ export const kinds = (o: Outcome) =>
 export const drilled = (u: Unit, p: Province, to: string) =>
   `War Academy: ${u.unitName ? `${u.unitName} (${u.type})` : `a ${u.type}`} in ${p.name} trains to ${to}!`;
 export const noDrill = (p: Province) => `War Academy: the drills in ${p.name} produced no promotions this turn.`;
-/** The gardens' line (R-460: it names the discoveries that mended him). */
+/** The gardens' line (R-459: it names the discoveries that mended him). */
 export const knit = (c: Character, h: number, hp: number, mx: number, by = 'Physick Gardens') =>
   `🌿 ${by}: ${c.name}'s wounds knit. +${String(h)} HP (${String(hp)}/${String(mx)}).`;
 export const NOTHING_NEW =

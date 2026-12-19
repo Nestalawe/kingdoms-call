@@ -1,4 +1,4 @@
-# R-458: Every true copy of a catalogue row takes its row's words at the turn's start
+# R-457: Every true copy of a catalogue row takes its row's words at the turn's start
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

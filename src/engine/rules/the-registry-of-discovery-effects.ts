@@ -970,7 +970,7 @@ export function whatARealmsDiscoveriesAddToARestsHeal(
   );
 }
 
-/** The second runner of "orderOutcome: a realm's discoveries add to a rest's heal" (the Rest line's causes, R-460): each
+/** The second runner of "orderOutcome: a realm's discoveries add to a rest's heal" (the Rest line's causes, R-459): each
  *  of the resting hero's realm's effects that adds hit points, its discovery's id and what it adds, in the stage's order. */
 export function theHpEachOfARealmsDiscoveriesAddsToARestsHeal(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
@@ -984,7 +984,7 @@ export function theHpEachOfARealmsDiscoveriesAddsToARestsHeal(
 }
 
 /** The second runner of "orderOutcome: a realm's discoveries heal a resting hero in full" (the Rest line's causes,
- *  R-460): the ids of the discoveries of the resting hero's realm whose effect restores every hit point he lacks. */
+ *  R-459): the ids of the discoveries of the resting hero's realm whose effect restores every hit point he lacks. */
 export function theDiscoveriesThatHealARestingHeroInFull(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
 ): (string | null)[] {
@@ -1401,7 +1401,7 @@ export function theHpARealmsDiscoveriesHealAWoundedHeroBy(
 }
 
 /** The second runner of "turnEnd: a realm's discoveries heal the wounded", for a wounded hero (the gardens' line names
- *  them, R-460): the ids of the discoveries whose effects heal him, in the stage's order. */
+ *  them, R-459): the ids of the discoveries whose effects heal him, in the stage's order. */
 export function theDiscoveriesThatHealAWoundedHero(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   facts: AHeroARealmsDiscoveriesMayHeal,

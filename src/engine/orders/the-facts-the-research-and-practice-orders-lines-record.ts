@@ -38,7 +38,7 @@ export type TheReasonForAPracticesChance =
       discoveries: readonly ADiscoveryThatAddsToAPractice[];
     };
 
-/** A cause of a Rest's heal beyond the base, as the line names it (R-460): a discovery or a title by its name, an item as
+/** A cause of a Rest's heal beyond the base, as the line names it (R-459): a discovery or a title by its name, an item as
  *  the one he holds. */
 export interface ACauseOfARestsHeal {
   readonly kind: 'discovery' | 'title' | 'item';
@@ -159,7 +159,7 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       healed: number;
       hp: number;
       maxHp: number;
-      /** What the heal held beyond the base, in the order it was added (R-460): Medical Arts, a title, the rest
+      /** What the heal held beyond the base, in the order it was added (R-459): Medical Arts, a title, the rest
        *  discoveries, an item; none for the base alone. */
       causes: readonly ACauseOfARestsHeal[];
     }

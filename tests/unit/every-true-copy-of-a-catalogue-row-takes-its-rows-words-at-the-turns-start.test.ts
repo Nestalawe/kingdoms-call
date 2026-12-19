@@ -1,4 +1,4 @@
-// Every true copy of a catalogue row takes its row's words at the turn's start (R-458): the save's upgrade at the head of
+// Every true copy of a catalogue row takes its row's words at the turn's start (R-457): the save's upgrade at the head of
 // every turn finds each item by its name, and a copy whose power is its row's (a true copy) takes the row's description
 // and lore, whatever its power is. Its power is never touched by this rule. A copy carrying another item's power under a
 // look-alike name keeps its own words. Example: a Blade of Fury found in October with the words it was rolled with reads
