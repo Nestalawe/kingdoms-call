@@ -923,6 +923,24 @@ describe("one realm's report on a world staged for it", () => {
     expect(his()).toEqual(without);
   });
 
+  // R-446: the report's Research odds count the Loreseeker as the turn does (the minor titles' registry); the order
+  // form quotes this figure (the-player-pages-order-target-fields-on-the-values-handed-them.test.ts)
+  test('a Loreseeker of Sage 3: the Research odds are 20%, 15% without the title', () => {
+    const research = (heHoldsIt: boolean) => {
+      const S = world();
+      const theWorld = S as unknown as { turn: number };
+      theWorld.turn = Math.max(theWorld.turn, TITLES_PUBLIC_FROM_TURN);
+      const king = kingOf(S, 0) as Hero & { skills: Record<string, number> };
+      king.skills = { ...king.skills, sage: 3 };
+      const view = playerView(S, 0) as View & { titles: { minor: Record<string, { charId: number }> | null } };
+      view.titles.minor = heHoldsIt ? { loreseeker: { charId: king.id } } : {};
+      const c = buildTurnReport(view).characters.find((x) => x.id === king.id) as
+        (Report['characters'][number] & { orderChance: { research?: { chance: number } } }) | undefined;
+      return c?.orderChance.research?.chance;
+    };
+    expect([research(true), research(false)]).toEqual([20, 15]);
+  });
+
   // B-06d: the forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach
   test('the Host-Leader in the forecast: a gold less for each company he leads that draws a wage, none below 1g (R-172), once titles are public', () => {
     const theWages = (heLeads: Hero['armies'], heHoldsIt: boolean) => {

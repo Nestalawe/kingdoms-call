@@ -1878,9 +1878,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
 
     // ── RESEARCH (Sage 1+) ── the discovery roll, split out of Practice Sage.
     case 'Research': {
-      const sg = Math.min(5, effSkillP(c, 'sage'));
-      const per = 5;
-      const chance = sg * per;
+      // R-446: the report's own odds (its Sage, the Loreseeker's level and the realm's discoveries, as the turn adds
+      // them); not a field's own-creed discovery, nor the rise after an earlier failed Research this turn, which the
+      // report can't know. A report without them: the Sage level's 5% alone.
+      const theReportsOdds = c.orderChance?.research;
+      const sg = theReportsOdds?.level ?? Math.min(5, effSkillP(c, 'sage'));
+      const chance = theReportsOdds?.chance ?? sg * 5;
       // choose a FIELD of study. Categories with every discovery already made are greyed out.
       const cats = report.researchCategories ?? [];
       //no saved field → what a companion researches here this phase, else this

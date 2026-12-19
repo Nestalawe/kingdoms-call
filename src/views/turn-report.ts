@@ -145,6 +145,7 @@ import {
 import {
   aHerosTitlesCutHisRealmsCompanyWages,
   heHoldsAMinorTitleThatGivesHisRealmTheGold,
+  theLevelsAHerosTitlesAddToHisSageInResearch,
 } from '../engine/rules/the-registry-of-the-minor-titles-perks.ts';
 import {
   THE_REPORTS_ODDS_NAME_NO_PROVINCE,
@@ -654,7 +655,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           ),
         }; // unscoped spy discoveries only (terrain/coastal ones depend on the target; the discoveries' registry's since
         // plan P1-19ad: "orderOutcome: a realm's discoveries add to a spy's chance", the rule the Spy order reads)
-        // RESEARCH — Sage level x 5%, + Loreseeker.
+        // RESEARCH — Sage level x 5%, + the levels his titles add (the Loreseeker: the minor titles' registry, as the turn
+        // asks it), + what the realm's discoveries add; the order form quotes this figure (R-446).
         {
           const per = 5;
           out.research = {
@@ -662,7 +664,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             rawLevel: raw('sage'),
             chance:
               Number(eff('sage')) * per +
-              (_minT['loreseeker']?.charId === c.id ? per : 0) +
+              theLevelsAHerosTitlesAddToHisSageInResearch((theTitle) => _minT[theTitle]?.charId === c.id) * per +
               whatARealmsDiscoveriesAddToResearch(pl, THE_REPORTS_RESEARCH_NAMES_NO_FIELD), // (the registry's, P1-19ad)
           };
         }

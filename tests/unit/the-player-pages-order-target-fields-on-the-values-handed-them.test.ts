@@ -475,6 +475,15 @@ describe('order-targets.ts: the target field', () => {
       'Any field of study 📜 Rolls for a Sage discovery: 5% per Sage level — Ser Vell’s level is hidden from you; without Sage training the search fails.',
     );
   });
+  test("the Research forecast quotes the report's own chance: a Loreseeker of Sage 3 at 20%, not 15% (R-446)", () => {
+    stage('');
+    // what the report hands a Loreseeker of Sage 3 (realm-reports.test.ts builds it: 3 × 5 + the title's 5)
+    const c = { skills: { sage: 3 }, orderChance: { research: { level: 3, rawLevel: 3, chance: 20 } } };
+    g['currentReport'] = { characters: [hero(c)], kingdom: { alignment: 'Good' }, researchCategories: [] };
+    expect(words(field(c, 'Research')).split('Discoveries are permanent')[0]?.trim()).toBe(
+      'Any field of study 📜 Rolls for a Sage discovery: about 20% (Sage 3).',
+    );
+  });
   test("the Recruit field's refusals: not his ground, no native troops, the most raised", () => {
     stage('');
     const rep = (pd: Record<string, unknown>) => ({ characters: [hero()], provinceOrderData: { 7: pd } });
