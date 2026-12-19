@@ -340,9 +340,9 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a province is already stricken with plague this turn':
       return `${fact.provinceName} is already stricken with plague this turn — a second casting adds nothing (not cumulative).`;
     case 'a Plague strikes a province':
-      return `☠ ${fact.heroName} calls down a Plague upon ${fact.provinceName} — of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''}, ${String(fact.affected)} sicken and lose an experience level. It may spread to neighbouring lands in the phases to come.`;
+      return `☠ ${fact.heroName} calls down a Plague upon ${fact.provinceName} — of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''}, ${String(fact.affected)} ${fact.affected === 1 ? 'sickens and loses' : 'sicken and lose'} an experience level. It may spread to neighbouring lands in the phases to come.`;
     case 'a realm learns an enemy Plague struck its province':
-      return `☠ An enemy Plague has struck ${fact.provinceName} — ${String(fact.affected)} of your unit${fact.affected !== 1 ? 's there sicken' : ' there sickens'} and may spread to neighbouring lands.`;
+      return `☠ An enemy Plague has struck ${fact.provinceName} — ${String(fact.affected)} of your units there ${fact.affected === 1 ? 'sickens' : 'sicken'} and may spread to neighbouring lands.`;
     // ── The mastery spells ──
     case 'Sanctuary is cast beyond its reach':
       return `${fact.heroName}: Sanctuary must ward your province or one adjacent.`;
@@ -407,7 +407,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a Cataclysm devastates a province':
       return `☄ ${fact.heroName} calls down a Cataclysm upon ${fact.provinceName} — ${String(fact.destroyed)} enemy unit${fact.destroyed !== 1 ? 's' : ''} destroyed, and the land is left permanently barren (tax base reduced to 0 for good).`;
     case 'a realm learns an enemy Cataclysm devastated its province':
-      return `☄ An enemy Cataclysm has devastated ${fact.provinceName} — its tax base is permanently ruined${fact.destroyed > 0 ? ` and ${String(fact.destroyed)} of your unit${fact.destroyed !== 1 ? 's were' : ' was'} destroyed` : ''}.`;
+      return `☄ An enemy Cataclysm has devastated ${fact.provinceName} — its tax base is permanently ruined${fact.destroyed > 0 ? ` and ${String(fact.destroyed)} of your units ${fact.destroyed === 1 ? 'was' : 'were'} destroyed` : ''}.`;
     case 'Raise Wraiths finds no dead to answer':
       return `${fact.heroName}'s call for Wraiths finds no battlefield dead in ${fact.provinceName} to answer.`;
     case 'the dead are bound into Wraiths':

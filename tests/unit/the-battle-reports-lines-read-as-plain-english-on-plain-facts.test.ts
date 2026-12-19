@@ -8,6 +8,8 @@ import { theWordsOfABattlesLine } from '../../src/views/prose/the-words-of-a-bat
 import { theWordsOfTheCastSpellOrdersLine } from '../../src/views/prose/the-words-of-the-cast-spell-orders-lines.ts';
 import { theWordsOfTheExploreAndSearchOrdersLine } from '../../src/views/prose/the-words-of-the-explore-and-search-orders-lines.ts';
 import { theWordsOfTheMoveOrdersLine } from '../../src/views/prose/the-words-of-the-move-orders-lines.ts';
+import { theWordsOfAPlagueOrBlessWardLine } from '../../src/views/prose/the-words-of-plague-and-bless-ward-lines.ts';
+import { theWordsOfANewTurnsLine } from '../../src/views/prose/the-words-of-the-new-turns-lines.ts';
 
 describe('a name that brings its own "the" is never written "the the"', () => {
   test('the gyrocopters harry a company named "the Grey Footmen"', () => {
@@ -141,5 +143,61 @@ describe("a side's verbs follow its number", () => {
         scoutsMoves: 1,
       }),
     ).toBe("📊 Tactics — Sir Bren's host holds the line as it stands; the defenders shift the line once.");
+  });
+});
+
+describe('one unit, one verb', () => {
+  test('1 missile unit fights at half strength under Spiritwrack', () => {
+    expect(
+      theWordsOfABattlesLine({ kind: "spiritwrack halves the defenders' missile units", missileUnitCount: 1 }),
+    ).toBe("  Spiritwrack unstrings the enemy's bows — 1 missile unit fights at half strength.");
+  });
+  test('a Plague: of 3 humanoid units, 1 sickens; 1 of your units there sickens', () => {
+    expect(
+      theWordsOfTheCastSpellOrdersLine({
+        kind: 'a Plague strikes a province',
+        heroName: 'Morwen',
+        provinceName: 'Ashvale',
+        tested: 3,
+        affected: 1,
+      }),
+    ).toBe(
+      '☠ Morwen calls down a Plague upon Ashvale — of 3 humanoid units, 1 sickens and loses an experience level. It may spread to neighbouring lands in the phases to come.',
+    );
+    expect(
+      theWordsOfTheCastSpellOrdersLine({
+        kind: 'a realm learns an enemy Plague struck its province',
+        provinceName: 'Ashvale',
+        affected: 1,
+      }),
+    ).toBe(
+      '☠ An enemy Plague has struck Ashvale — 1 of your units there sickens and may spread to neighbouring lands.',
+    );
+  });
+  test('a Cataclysm: 1 of your units was destroyed', () => {
+    expect(
+      theWordsOfTheCastSpellOrdersLine({
+        kind: 'a realm learns an enemy Cataclysm devastated its province',
+        provinceName: 'Ashvale',
+        destroyed: 1,
+      }),
+    ).toBe(
+      '☄ An enemy Cataclysm has devastated Ashvale — its tax base is permanently ruined and 1 of your units was destroyed.',
+    );
+  });
+  test('the plague spreads: 1 of 4 humanoid units sickens', () => {
+    expect(
+      theWordsOfAPlagueOrBlessWardLine({
+        kind: 'the Plague spreads into a province',
+        provinceName: 'Ashvale',
+        affected: 1,
+        tested: 4,
+      }),
+    ).toBe('☠ The plague spreads into Ashvale — 1 of 4 humanoid units sickens.');
+  });
+  test('the barrow dead stir: 1 grave lies open', () => {
+    expect(theWordsOfANewTurnsLine({ kind: 'the barrow dead stir', provinceName: 'Ashvale', theGravesAdded: 1 })).toBe(
+      '⚰ The barrow at Ashvale stirs: 1 grave of the old dead lies open to your necromancers.',
+    );
   });
 });
