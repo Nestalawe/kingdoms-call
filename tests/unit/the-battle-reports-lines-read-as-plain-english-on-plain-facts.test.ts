@@ -293,3 +293,36 @@ describe('the defenders\' possessive: "The defenders\'", never "The defenders\'s
     ).toBe("🌀 Silas's Gnomish Gyrocopters climb to meet the enemy's flyers — 1 engaged.");
   });
 });
+
+describe('a side with nowhere to retreat is told what its trapped companies lost, after the dice', () => {
+  const sirBren = { heroName: 'Sir Bren', leaderless: false };
+  test('between heroes: the defender, some cut down and none', () => {
+    expect(
+      theWordsOfABattlesLine({ kind: 'the defender has nowhere to retreat', defName: sirBren, theCompaniesCutDown: 2 }),
+    ).toBe('Sir Bren has nowhere to retreat — their forces take additional casualties!');
+    expect(
+      theWordsOfABattlesLine({ kind: 'the defender has nowhere to retreat', defName: sirBren, theCompaniesCutDown: 0 }),
+    ).toBe('Sir Bren has nowhere to retreat, but every company holds: none is cut down.');
+  });
+  test('between heroes: the attacker at sea, none cut down', () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'the attacker has nowhere to retreat',
+        atkName: sirBren,
+        atSea: true,
+        theCompaniesCutDown: 0,
+      }),
+    ).toBe('Sir Bren has nowhere to retreat, hemmed in on open water, but every company holds: none is cut down.');
+  });
+  test("against a province's defenders: the defenders, none cut down", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'the defenders have nowhere to retreat and take further losses',
+        provName: 'Ashvale',
+        theCompaniesCutDown: 0,
+      }),
+    ).toBe(
+      'The defenders of Ashvale have nowhere to retreat; pinned against their own ground, they lose no company more.',
+    );
+  });
+});
