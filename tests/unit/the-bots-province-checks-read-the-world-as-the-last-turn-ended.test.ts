@@ -8,8 +8,8 @@
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
 // A province beside land it holds or has visited: its land, wealth and levies as its order forms give them, its holder
 // as last seen (B-17cd). The province where the rival its Clairvoyance watched stands: on its map as it was (B-17cd).
-// One read the view can't give yet stays on the world as it stands: the true land of a province it sees only on the
-// map (P1-23i).
+// The land is as it looks to the realm: an Illusory Terrain another realm cast shows its false land, as its map, report
+// and order forms give it (R-141).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
 // chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx). Graves count only as its
 // grave lore records them, never those merely in sight (B-17bz).
@@ -456,5 +456,21 @@ describe("the bots' province checks read the world as the last turn ended", () =
       tax: 5,
     });
     expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[farOff.id]?.owner, 'its holder on its map').toBe(1);
+  });
+
+  test('a province another realm cloaked with Illusory Terrain: its false land, as its map, report and order forms give it (R-141)', () => {
+    const { G, beside, farOff } = stage();
+    beside.terrain = 'forest';
+    beside['_illusoryTerrain'] = { caster: 1, fake: 'desert', appliedTurn: 10 };
+    farOff['visitedBy'] = [0];
+    farOff.terrain = 'hills';
+    farOff['_illusoryTerrain'] = { caster: 1, fake: 'sea', appliedTurn: 10 };
+    keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
+    const sees = (pi: number, p: typeof beside) => ({
+      belief: botBelief(theInputAComputerRealmPlansFrom(G, pi), pi, G.world.provinces[p.id])?.terrain,
+      map: botMapAsKnown(theInputAComputerRealmPlansFrom(G, pi), pi)[p.id]?.terrain,
+    });
+    expect(sees(0, beside), 'beside its land').toEqual({ belief: 'desert', map: 'desert' });
+    expect(sees(0, farOff), 'a province it has visited').toEqual({ belief: 'sea', map: 'sea' });
   });
 });

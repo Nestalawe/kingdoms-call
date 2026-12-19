@@ -492,9 +492,27 @@ describe('what realm 0 sees of each province, by the sight rule that shows it', 
     expect(heroesOfItsCapital(view)).toEqual([0]);
   });
 
-  test('Illusory Terrain cast by another realm fools its map, not its order forms (as the report has it)', () => {
+  test('Illusory Terrain cast by another realm: its land as it looks is false, its land as it is kept for the wages and fees the forms mirror', () => {
     expect(province(view, 16)).toMatchObject({ terrainAsItLooks: 'desert', terrain: 'forest' });
     expect(province(viewOf(1), 16).terrainAsItLooks).toBe('forest'); // the caster sees the land as it is
+  });
+
+  test('Illusory Terrain cast by another realm on a province it once visited fools its Intelligence report and its order forms too (R-141); the caster sees the land as it is', () => {
+    const cloaked = (realm: number) => {
+      const { state } = world();
+      const three = state.world.provinces[3];
+      if (!three) throw new Error('no province 3');
+      Object.assign(three, { _illusoryTerrain: { caster: 1, fake: 'desert', appliedTurn: TURN } });
+      return playerView(state, realm, itsLines);
+    };
+    const p = province(cloaked(0), 3);
+    expect(p.seen).toMatchObject({ visited: true, owned: false, heroThere: false, nextToOwned: false });
+    expect(p.terrainAsItLooks).toBe('desert'); // the land its order forms and its map's words give
+    expect(buildTurnReport(cloaked(0)).intel).toContain('Province 3 (desert): controlled by an unknown realm.');
+    expect(province(cloaked(1), 3).terrainAsItLooks).toBe('plain');
+    // the order forms' move forecasts read the map: the province its hero stands in, cloaked, is desert there
+    const meta = buildTurnReport(view).worldMeta as { provinces: { id: number; terrain?: string }[] };
+    expect(meta.provinces.find((x) => x.id === 16)?.terrain).toBe('desert');
   });
 
   test('an Evil realm sees the Terror that grips every province; no other realm does', () => {
@@ -622,11 +640,11 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
     expect(viewOf(0, { gameOver: true }).titles.public).toBe(true);
   });
 
-  test('last turn’s minor titles: its own heroes’ only, and the bonus each gives them before the titles are public', () => {
-    expect(view.titles.lastTurnsMinorHoldersOfItsHeroes).toEqual({ swift: { charId: 1, playerIndex: 0 } });
-    expect(view.extraSkillBonusesOfItsHeroes['1']).toEqual({
-      march: [expect.objectContaining({ label: 'The Swift' })],
-    });
+  // R-446: the view reads the minor titles' holders the turn reads, this turn's, and none before the titles are
+  // public; last turn's Swift gives his hero nothing
+  test('last turn’s minor titles give no bonus: before the titles are public no hero holds one', () => {
+    expect(view.titles).not.toHaveProperty('lastTurnsMinorHoldersOfItsHeroes');
+    expect(view.extraSkillBonusesOfItsHeroes['1']).toEqual({});
     expect(view.extraSkillBonusesOfItsHeroes['0']).toEqual({});
   });
 

@@ -1,5 +1,6 @@
 import { theShareARealmsDiscoveriesDressAFightersWoundsBy } from '../rules/the-registry-of-discovery-effects.ts';
 import { noteSilentHeroes } from './log-line-helpers.ts';
+import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { defendSpentThisPhase } from './mercenary-ids-and-battle-records.ts';
 import { settleStrandedAtSea } from '../units/sea-lift-stranding-and-retreats.ts';
 import { generateIntrusionNotifications } from './intrusion-warnings.ts';
@@ -69,7 +70,7 @@ import { processOrder } from '../orders/order-dispatch-the-checks-before-a-hero-
 type TheTurnsOrdersAsTheStagesHoldThem = Partial<Record<string, (TurnOrder | null | undefined)[]>>;
 
 export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnContext, ph: number): void {
-  const { SEASONS, G, presenceByPhase, _warFrontProvs } = turnContext;
+  const { SEASONS, G, presenceByPhase, hiddenByInvisibilityByPhase, _warFrontProvs } = turnContext;
   emit(turnContext, {
     type: 'system',
     fact: { kind: 'a phase begins', seasonName: theSeasonOfThePhase(SEASONS, ph) },
@@ -121,6 +122,13 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
   // Snapshot presence at phase start (before this phase's moves/battles).
   const presentNow = new Map<number, Set<number>>();
   presenceByPhase[ph] = presentNow;
+  // And the heroes Invisibility hides as the phase begins (R-155; R-158: not one who leads armies): a spy who stays
+  // reads nothing such a hero does this phase. One who vanishes this phase is hidden from the next.
+  const hiddenNow = new Set<number>();
+  hiddenByInvisibilityByPhase[ph] = hiddenNow;
+  (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
+    if (c.alive && theHerosInvisibilityHidesHimNow(c, G.turn)) hiddenNow.add(c.id);
+  });
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c) => {
     if (c.alive && asItsGuardReadsIt(c.location) != null && c.player != null) {
       let s = presentNow.get(c.location);

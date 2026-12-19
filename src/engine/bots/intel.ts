@@ -587,7 +587,8 @@ export function aRealmAsTheComputerRealmKnowsItsDiscoveries(
 // SIGHT owned · occupied by one of its characters · spied last turn · a common enemy's garrison its ally sees (R-276)
 // → live truth: enemy characters (through enemyCharVisibleTo, so Invisibility, cloaks
 // and the Spy contest all still apply), garrisons, neutral defenders, graves.
-// BORDER adjacent to a SIGHT province
+// BORDER the map's bordering provinces: next to land it owns, or next to a province it spied (R-237), and the
+//        province of the rival its Clairvoyance watched
 // → terrain, owner, tax band, recruitable army types. NO characters, NO force counts —
 // exactly what the report's 'border' tier sends. A defender count here is a GUESS.
 // REMEMBERED in _provMemory, or ever visited
@@ -631,16 +632,13 @@ export function botIntel(input: TheInputAComputerRealmPlansFrom, pi: number): Wh
   // the spied set too (B-17cm): the provinces its spies saw last turn, which its last report lists
   const spied = new Set(view?.sight.spied ?? []);
   const sight = theProvincesInSightNow({ owned, heroesThere: occupied, spied });
-  // its border from its view too (B-17cd): each province beside one in sight, by the neighbours its map draws, and the
-  // province where the rival its Clairvoyance watched last turn stands, which its map shows as it is now
+  // its border from its view too (B-17cd): the provinces its map draws as bordering (R-237: next to land it owns, or
+  // next to a province it spied; not those beside a hero of its own beyond its land), in the map's order, but those in
+  // sight; and the province where the rival its Clairvoyance watched last turn stands, which its map shows as it is now
   const border = new Set<number>();
   if (view) {
-    sight.forEach((id) => {
-      const seen = view.provinces[id];
-      if (seen?.id !== id) return;
-      seen.neighbours.forEach((n) => {
-        if (!sight.has(n)) border.add(n);
-      });
+    view.provinces.forEach((p) => {
+      if ((p.seen.nextToOwned || p.seen.nextToSpied) && !sight.has(p.id)) border.add(p.id);
     });
     const watchedAt = view.watchedByClairvoyance?.location;
     if (watchedAt != null && !sight.has(watchedAt)) border.add(watchedAt);
@@ -978,10 +976,11 @@ export function theProvinceAsTheRealmSeesItNow(
   const seen = theProvinceInTheRealmsView(input, pi, prov.id);
   if (!seen) return { terrain: null, owner: undefined, tax: 0, armyTypes: [] };
   const lastSeen = seen.remembered;
-  // its land as its order forms give it, else as it looks on its map, else as its memory last saw it (B-17cg, R-043:
-  // where the view gives only the land as it looks, that is the land it knows)
+  // its land as it looks to the realm, as its map, report and order forms give it (R-141: an Illusory Terrain another
+  // realm cast shows its false land; its own land as it is, as its map shows it), else as its memory last saw it
+  // (B-17cg, R-043)
   return {
-    terrain: seen.terrain ?? seen.terrainAsItLooks ?? lastSeen?.terrain ?? null,
+    terrain: (seen.seen.owned ? seen.terrain : seen.terrainAsItLooks) ?? seen.terrain ?? lastSeen?.terrain ?? null,
     owner: seen.owner !== undefined ? seen.owner : lastSeen?.owner,
     tax: seen.tax ?? lastSeen?.tax ?? 0,
     armyTypes: asItsGuardReadsIt(seen.armyTypes ?? lastSeen?.armyTypes) ?? [],
@@ -1048,7 +1047,7 @@ export function botBelief(
 // province it remembers beside land it holds or has visited, its land as its order forms give it and its holder as
 // last seen (B-17cd). Never seen: `terrain` null and `owner` undefined, a blank
 // the routes don't cross. Built once a realm a turn, as botIntel is.
-// The land is the true one: Illusory Terrain fools only the map's "now" tiers today (R-141; the bots follow in P1-23i).
+// The land is as it looks to the realm: an Illusory Terrain another realm cast shows its false land (R-141).
 export interface AProvinceOnTheRealmsMap {
   readonly terrain: string | null;
   /** The holder as the map shows it: null for land no one holds, undefined where never seen. */

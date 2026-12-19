@@ -45,9 +45,11 @@ export function creditBattle(
 ) {
   const { G } = turnContext;
   if (!atkChar || !battle || atkChar.player == null) return;
-  // WAR ASSESSMENT news (2026-09-29): a battle between two realms is remembered a few turns.
+  // WAR ASSESSMENT news (2026-09-29): a battle between two realms is remembered a few turns. The defending realm is
+  // the defending hero's; a hero who serves no realm names none (the province's holder never read of the battle); with
+  // no defending hero (a garrison's battle) the province's holder.
   {
-    const _dp = defChar && defChar.player != null ? defChar.player : prov && prov.owner != null ? prov.owner : null;
+    const _dp = defChar ? defChar.player : prov && prov.owner != null ? prov.owner : null;
     if (_dp != null && _dp !== atkChar.player)
       noteRealmBattle(G, prov ? prov.id : null, atkChar.player, _dp, !!battle.won, battle.atkLost, battle.defLost);
   }

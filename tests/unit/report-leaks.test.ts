@@ -29,7 +29,7 @@
 // realm"); with no events recorded it checks nothing; a spy's lingering sight (R-118) gives a rival's deed there, never
 // his realm's news or a line that excepts the reader, and a kind for one realm alone given a deed breaks the check of
 // a line for one realm alone. The check of a line for one realm alone (P1-12c4, P1-12's Decision 6; R-117, R-118) on the
-// same turn: it reads the four kinds the engine's table gives one realm alone (B-19); read by its own
+// same turn: it reads the five kinds the engine's table gives one realm alone (B-19); read by its own
 // realm, no breach; planted, each breaks it alone (the surgeons' word given the battle's audience and read across the
 // field, which the audience check admits; given the world, in province events; a maximum-HP rise outside a fight seen
 // there, read by the province's owner; in another realm's spy feed); let through: Clairvoyance, the same words from a
@@ -539,6 +539,7 @@ function perceived(edit: (t: Turn, r: RealmReport[], p: Perception) => void = ()
     ],
     battleCommanders: {},
     clairvoyance: { 1: { charId: 13, fromPhase: 2 } },
+    hiddenByInvisibility: [],
   };
   const reports: RealmReport[] = [
     {
@@ -911,12 +912,13 @@ const rises = (audience: EventAsEmitted['audience']) =>
   });
 
 describe('a line for one realm alone is read by that realm and no other', () => {
-  test("it reads the four kinds the engine's table gives one realm alone (B-19)", () => {
+  test("it reads the five kinds the engine's table gives one realm alone (B-19, R-179)", () => {
     expect(THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE).toEqual([
       "a hero's hit points rise in a fight, for his realm alone",
       'the surgeons reach a fallen duellist too late, for his realm alone',
       'a hero is hardened after a fight',
       "a hero's maximum hit points rise as the phase ends",
+      "a hero's maximum hit points fall as the phase ends",
     ]);
   });
 

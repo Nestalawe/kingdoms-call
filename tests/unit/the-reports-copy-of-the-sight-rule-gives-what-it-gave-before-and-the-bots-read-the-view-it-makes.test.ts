@@ -250,10 +250,11 @@ describe("the bots' copy of the sight rule", () => {
       occupied: [7, 12],
       spied: [14],
       sight: [7, 12, 14],
-      border: [1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20],
+      // R-237: the map's bordering provinces (next to its land, or next to a province it spied), in the map's order
+      border: [1, 2, 6, 8, 13, 15, 19, 20],
       remembered: [10, 3],
       visited: [3],
-      known: [7, 12, 14, 1, 2, 6, 8, 13, 11, 17, 23, 18, 15, 19, 20, 10, 3],
+      known: [7, 12, 14, 1, 2, 6, 8, 13, 15, 19, 20, 10, 3],
     });
   });
 
@@ -296,7 +297,21 @@ describe("the bots' copy of the sight rule", () => {
     ).toEqual({
       occupied: [7, 12, 8],
       sight: [7, 12, 8, 14],
-      border: [1, 2, 6, 13, 11, 17, 23, 18, 3, 9, 15, 19, 20],
+      border: [1, 2, 6, 13, 15, 19, 20],
     });
+  });
+
+  test('R-237: beside a hero of its own beyond its land is not bordering, unless it spied the province he stands in', () => {
+    // its hero in 12 stands two provinces from its land (7); the provinces beside him alone (11, 17, 18 and 23) are
+    // bordering only once it has spied 12 too
+    const besideHimAlone = [11, 17, 18, 23];
+    const bordering = (spied: number[]) => {
+      const G = stagedWorld();
+      const realm0 = G.players[0];
+      if (realm0) realm0._spiedProvincesThisTurn = spied;
+      const { border } = botIntel(theInputAComputerRealmPlansFrom(G, 0), 0);
+      return besideHimAlone.filter((id) => border.has(id));
+    };
+    expect([bordering([14]), bordering([14, 12])]).toEqual([[], besideHimAlone]);
   });
 });

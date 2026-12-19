@@ -352,11 +352,28 @@ export function spyStealthAndInvisibilityStampedForTheReports(turnContext: TurnC
 // the world after the turn (G, the working copy, with the stealth's stamps); the turn's log (its events, as the GM's
 // log stores them); the turn's sight, recorded as it was resolved (presenceByPhase: whose heroes stood where in each
 // phase; battleCommanders: who fought in each battle; clairWatch: whom each realm watches by Clairvoyance, and from
-// which phase); and the telemetry (_tel: the realms' snapshots and the facts for the statistics, P1-12d33).
+// which phase; hiddenByInvisibilityByPhase: the heroes Invisibility hid as each phase began, R-155); and the telemetry
+// (_tel: the realms' snapshots and the facts for the statistics, P1-12d33).
 export function whatTheReportsRead(turnContext: TurnContext) {
-  const { _reports, freshPlayers, G, turnLog, presenceByPhase, battleCommanders, clairWatch, _tel } = turnContext;
+  const {
+    _reports,
+    freshPlayers,
+    G,
+    turnLog,
+    presenceByPhase,
+    battleCommanders,
+    clairWatch,
+    hiddenByInvisibilityByPhase,
+    _tel,
+  } = turnContext;
   if (_reports.built) throw new Error('buildReports() runs once a turn');
   if (!_reports.stealthRolled) throw new Error('the Spy stealth is rolled before buildReports()');
   _reports.built = true;
-  return { freshPlayers, G, turnLog, sight: { presenceByPhase, battleCommanders, clairWatch }, _tel };
+  return {
+    freshPlayers,
+    G,
+    turnLog,
+    sight: { presenceByPhase, battleCommanders, clairWatch, hiddenByInvisibilityByPhase },
+    _tel,
+  };
 }

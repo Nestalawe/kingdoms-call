@@ -5,7 +5,8 @@
 // src/engine/rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts):
 // then it goes the war's step. A Treat sent by both moves the pair one step up the ladder: from war to Neutral, from
 // Neutral to an alliance. A Treat sent by one is an overture: of peace to a realm at war, of an alliance to any other,
-// and the realm it is sent to has met its sender (R-078). In a small game no alliance can be forged: a Treat between
+// and the realm it is sent to has met its sender (R-078); so too a declaration of war, and any two realms at war have
+// met (R-142). In a small game no alliance can be forged: a Treat between
 // two Neutral realms is dropped, and allies who both send one stay as they are. A game begun with few enough realms
 // may only declare war (R-255): every Treat is dropped, so a pair at war stays at war; world generation marks such a
 // game (`diplomacyWarOnly`), and a game begun before R-255 holds no mark and keeps its diplomacy. The three states are

@@ -63,6 +63,12 @@ P1-23's rows from P1-23g on; its first rows, and the ids dropped, are in [part 1
 - P1-23at: #989 The Spy order's odds are written as the turn gives them (R-167, in part); the rest is P1-23bp
 - P1-23ay: #1100 A company the Host-Leader leads still pays at least 1 gold (R-172)
 - P1-23bp: #1100 The order form gives a Spy on a hero the turn's figure, with the realm's spying discoveries where he spies (R-167's rest)
+- P1-23j: #1101 Batch 2026-12-21, what a realm sees: a realm declared war on has met the realm that declared it, and can answer; running games are mended at the turn's end (R-142; it folds in two defects of the realm declared on not meeting its foe)
+- P1-23i: #1101 Batch 2026-12-21, what a realm sees: Illusory Terrain shows its false land in the Intelligence report, the order forms and to the computer realms too (R-141; it folds in the defect of the report naming the true land)
+- P1-23bd: #1101 Batch 2026-12-21, what a realm sees: only a hero's own realm reads his maximum HP falling outside a fight, or an old save's new reckoning (R-179; it folds in the two defects of rivals reading them)
+- P1-23ag: #1101 Batch 2026-12-21, what a realm sees: a spy who stays no longer sees what an invisible hero does once he has vanished (R-155)
+- P1-23bg: #1101 Batch 2026-12-21, what a realm sees: the warnings, the Clairvoyance list and the realms met learn of another realm's hero only as your map shows him (R-182; it folds in two defects of the warnings asking another sight rule than the map)
+- P1-23h: #1101 Batch 2026-12-21, what a realm sees: a realm with a hero where a battle is fought reads the battle's one-line summary (R-138; it folds in the defect of an onlooker reading nothing)
 
 ## P1-22
 

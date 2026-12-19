@@ -45,11 +45,13 @@ interface WhatTheReportsRead extends Pick<TurnContext, 'freshPlayers' | 'G' | 't
 // the provinces it spied (and the first phase of each) and the two sets the map's battle markers read; the province
 // events come unnamed (provinceEventsItReads: the realm's view names their provinces, buildReports). It reads the
 // world (G: the realm's provinces, heroes, discoveries and meetings, the watched hero's place) and the turn's sight
-// (presenceByPhase, battleCommanders, clairWatch, which resolveTurn recorded), and writes nothing.
+// (presenceByPhase, battleCommanders, clairWatch, hiddenByInvisibilityByPhase, which resolveTurn recorded), and writes
+// nothing.
 //   turnLog  the turn's lines, as the GM's log stores them: each with its words (theTurnsLinesInWords, P1-12c3)
 //   G        the world after the turn, with the Spy stealth's stamps
 //   pi       the realm reading
-//   sight    { presenceByPhase, battleCommanders, clairWatch }: the turn's sight facts (whatTheReportsRead)
+//   sight    { presenceByPhase, battleCommanders, clairWatch, hiddenByInvisibilityByPhase }: the turn's sight facts
+//            (whatTheReportsRead)
 //   theKindOfEachLine  each line's kind, in turnLog's order (null: no fact), as the words pass hands it beside the log
 //                      (theTurnsLinesInWords' theKindOfEachStoredLine; P1-12d36): the spy and
 //                      Clairvoyance feeds pass over a line by its kind (the-kinds-of-line-the-spy-and-scrying-feeds-
@@ -309,7 +311,8 @@ export function playerEvents(
         const kind = theKindOfEachLine[at];
         const theRollLines: ReadonlySet<LineFact['kind'] | null | undefined> = THE_KINDS_OF_A_ROLL_LINE;
         if (kind === THE_KIND_OF_A_FORCE_DRAWN_UP_FOR_BATTLE || theRollLines.has(kind)) return;
-        const t = e.text ?? '';
+        // named as the chronicle's lines are (_maskText, R-046): a realm the watcher hasn't met is "an unknown realm"
+        const t = _maskText(e) ?? '';
         const key = `${String(phase)}|${t}`;
         if (_seenKeys.has(key)) return; // already visible to this player
         _seenKeys.add(key);
@@ -340,10 +343,11 @@ export function playerEvents(
       }
     }
   }
+  // A province's own events, named as the chronicle's lines are (_maskText, R-046).
   const provinceEvents = _filteredLog
     .filter(({ line: e }) => e.env)
     .map(({ line: e }) => ({
-      text: e.text,
+      text: _maskText(e),
       phase: e.phase ?? null,
       provinceId: e.provinceId ?? null,
     }));

@@ -297,13 +297,12 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
     isItTheRealmsHome: () => !!(_spyProv && ownerPi != null && homeFounderOf(G, _spyProv.id) === ownerPi),
   });
   const spyBonus = whatARealmsDiscoveriesAddToASpysChance(hisRealm(), _whereHeSpies(null)); // spy discoveries
+  // counterSpy discoveries: those of the realm holding the province he spies on, which is the one he stands in when the
+  // order names none (as the order form and the bots send it)
   const cipherPenalty =
-    targetProvForSpy && targetProvForSpy.owner !== null && targetProvForSpy.owner !== c.player
-      ? whatARealmsDiscoveriesCutARivalSpysChanceBy(
-          G.players[targetProvForSpy.owner],
-          _whereHeSpies(targetProvForSpy.owner),
-        )
-      : 0; // counterSpy discoveries
+    _spyProv && _spyProv.owner !== null && _spyProv.owner !== c.player
+      ? whatARealmsDiscoveriesCutARivalSpysChanceBy(G.players[_spyProv.owner], _whereHeSpies(_spyProv.owner))
+      : 0;
   // ── Item 10: SPY ON A CHARACTER ── target 'char:<id>' names a non-own character standing
   // in the same province. Success 25% +10%/Spy level (Master Spy / Crystal Orb: automatic)
   // reveals every skill level, every magic item and every army unit they lead. Success or

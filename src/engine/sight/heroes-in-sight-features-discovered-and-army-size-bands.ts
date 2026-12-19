@@ -38,6 +38,10 @@ export interface SightContext {
    *  context (with no ally's sight of its own: sight is shared one step, never on), and the realms whose heroes it
    *  shows; none: it shares no ally's sight, or the question doesn't ask it. */
   theAlliesSight?: readonly TheSightOfAnAllyItShares[] | undefined;
+  /** The turn the spotting roll of a lone lurker in the realm's land is made for (R-428): the report's turn. None: the
+   *  world's turn, as the report reads it once the counter has moved on. Inside the turn (the warnings, the record of
+   *  heroes seen: R-182) it is the turn to come, so all of them follow one roll. */
+  theTurnTheSpottingRollIsFor?: number | undefined;
 }
 /** An ally's sight a realm shares (R-276): the ally, its own context, and the realms whose heroes it shows (each at war
  *  with both and met by both). */
@@ -219,7 +223,7 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     // Lurking in land you own with none of your characters present: Spy contest (a column can't
     // hide).
     if ((c.armies || []).length > 0) return true;
-    return spotEnemyInOwnedProvince(gs, viewerPi, p, c);
+    return spotEnemyInOwnedProvince(gs, viewerPi, p, c, ctx.theTurnTheSpottingRollIsFor);
   }
   if (c.player == null || !ownHere) {
     if (c._unspottedTurn === gs.turn) return false; // flat unspotted cloak

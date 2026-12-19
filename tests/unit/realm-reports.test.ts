@@ -77,16 +77,26 @@ const playerEvents = playerEventsAsItsModuleExportsIt as unknown as (
   events: Entry[],
   state: TurnContext['G'],
   realm: number,
-  sight: { presenceByPhase: unknown; battleCommanders: unknown; clairWatch: unknown },
+  sight: {
+    presenceByPhase: unknown;
+    battleCommanders: unknown;
+    clairWatch: unknown;
+    hiddenByInvisibilityByPhase: unknown;
+  },
   theKindOfEachLine: (string | null)[],
   theAudienceOfEachLine: LineAudience[],
   theNamesOfEachLine?: (ANameALineRecords[] | null)[],
-) => { lastTurnLog: Line[]; spyActivity: { provId: number; lines: { phase: number; text: string }[] }[] };
+) => {
+  lastTurnLog: Line[];
+  provinceEvents: { text: string | null; phase: number | null; provinceId: number | null }[];
+  spyActivity: { provId: number; lines: { phase: number; text: string }[] }[];
+};
 /** The turn's sight, as the context starts it: nobody has stood anywhere in a phase, fought or watched yet. */
 const sight = {
   presenceByPhase: tc['presenceByPhase'],
   battleCommanders: tc['battleCommanders'],
   clairWatch: tc['clairWatch'],
+  hiddenByInvisibilityByPhase: tc['hiddenByInvisibilityByPhase'],
 };
 /** Each staged line's kind, beside the log as the words pass hands it: none (null), as a line with no fact. */
 const noKinds = (log: readonly Entry[]) => log.map(() => null);
@@ -120,6 +130,8 @@ interface Entry {
   charIds: null;
   phase: number | null;
   spy?: boolean;
+  /** A province's own event (an earthquake, a flood): read in the province events. */
+  env?: boolean;
 }
 
 // fast-check's run count for every property (tests/setup/fast-check.ts): 100, or 1,000 under KC_FULL. The test's time
@@ -305,6 +317,60 @@ describe('the Clairvoyance feed', () => {
       '🔮 Clairvoyance — ⚑FORCE⚑ [a battle decided]',
     ]);
   });
+  test('a line about him naming a realm the watcher has not met reads "an unknown realm", as every other line does (R-046)', () => {
+    // Realm 0 has met realm 1 (whose hero it watches), not realm 2.
+    const theirs = G.players as unknown as { name: string; _encountered?: number[] }[];
+    const realm2 = theirs[2]?.name;
+    if (!realm2) throw new Error('realm 2 has no name');
+    const state = {
+      ...tc.G,
+      players: theirs.map((p, i) => (i === 0 ? { ...p, _encountered: [1] } : p)),
+    } as unknown as TurnContext['G'];
+    const parley = about(13, 3, { text: `[about him] parleys with ${realm2}.` });
+    const names: ANameALineRecords[] = [{ name: realm2, is: 'realm', whose: 2 }];
+    const scried = playerEvents([{ ...parley }], state, 0, watching, [null], theirAudiences([parley]), [
+      names,
+    ]).lastTurnLog.filter((l) => l.phase !== null);
+    expect(scried).toEqual([
+      {
+        type: 'system',
+        text: '🔮 Clairvoyance — [about him] parleys with an unknown realm.',
+        charId: null,
+        phase: 3,
+        pinNotice: false,
+        env: false,
+        names: [],
+      },
+    ]);
+  });
+});
+
+test('a province event naming a realm the reader has not met reads "an unknown realm", as its chronicle does (R-046)', () => {
+  // Realm 0 has met no one; an earthquake in its own province names realm 2.
+  const theirs = G.players as unknown as { name: string; _encountered?: number[] }[];
+  const realm2 = theirs[2]?.name;
+  const itsOwn = G.players[0]?.provinces?.[0];
+  if (!realm2 || itsOwn === undefined) throw new Error('realm 2 has no name, or realm 0 no province');
+  const state = {
+    ...tc.G,
+    players: theirs.map((p, i) => (i === 0 ? { ...p, _encountered: [] } : p)),
+  } as unknown as TurnContext['G'];
+  const quake: Entry = {
+    type: 'system',
+    text: `The ground shakes where ${realm2} once mined.`,
+    actor: null,
+    targets: [],
+    public: true,
+    provinceId: itsOwn,
+    charId: null,
+    charIds: null,
+    phase: 2,
+    env: true,
+  };
+  const read = playerEvents([{ ...quake }], state, 0, sight, [null], theirAudiences([quake]));
+  expect(read.provinceEvents).toEqual([
+    { text: 'The ground shakes where an unknown realm once mined.', phase: 2, provinceId: itsOwn },
+  ]);
 });
 
 test("a force drawn up for battle carries its kind into the realm's chronicle; every other line carries none, whatever its words open with", () => {
@@ -809,6 +875,52 @@ describe("one realm's report on a world staged for it", () => {
     expect(theGoldBeyondTheTax({}, 0, true, atThief([6]))[3]).toBe(5);
     expect(theGoldBeyondTheTax({}, 0, true, atThief([5]))[3]).toBe(0);
     expect(theGoldBeyondTheTax({}, 0, false, atThief([9]))[3]).toBe(5);
+  });
+
+  // R-446: the report reads the minor titles' holders the turn reads (this turn's), never last turn's for a title now
+  // vacant, as the turn gives a vacant title's perk to no one
+  test("last turn's Swift, Sea-Wolf and Loreseeker, their titles now held by no one: no +1 pace, no extra skill and no research bonus (R-446)", () => {
+    const S = world();
+    const theWorld = S as unknown as { turn: number; _minorHolders?: Record<string, unknown> };
+    theWorld.turn = Math.max(theWorld.turn, TITLES_PUBLIC_FROM_TURN);
+    const king = kingOf(S, 0);
+    king.armies = [{ type: 'Shieldwall Levies', quality: 'Average' }];
+    // no hero has any March, Naval or Sage: the three titles are held by no one
+    S.characters.forEach((c) => {
+      const h = c as Hero & { skills?: Record<string, number> };
+      h.skills = { ...h.skills, march: 0, naval: 0, sage: 0 };
+    });
+    const view = () => playerView(S, 0) as View & { titles: { minor: Record<string, { charId: number }> | null } };
+    const now = view().titles.minor ?? {};
+    expect(
+      ['swift', 'seawolf', 'loreseeker'].map((k) => now[k] == null),
+      'the three are held by no one this turn (staging)',
+    ).toEqual([true, true, true]);
+    const his = () => {
+      const c = buildTurnReport(view()).characters.find((x) => x.id === king.id) as
+        | (Report['characters'][number] & {
+            effectiveSpeed: number;
+            effectiveSeaSpeed: number;
+            skillExtra: unknown;
+            orderChance: { research?: { chance: number } };
+            armies: { moveRate?: number }[];
+          })
+        | undefined;
+      if (!c) throw new Error('no king in the report');
+      return {
+        land: c.effectiveSpeed,
+        sea: c.effectiveSeaSpeed,
+        extra: c.skillExtra,
+        research: c.orderChance.research?.chance,
+        rates: c.armies.map((a) => a.moveRate),
+      };
+    };
+    const without = his();
+    expect(without.land, 'he marches (staging)').toBeGreaterThan(0);
+    theWorld._minorHolders = Object.fromEntries(
+      ['swift', 'seawolf', 'loreseeker'].map((k) => [k, { charId: king.id, playerIndex: 0 }]),
+    );
+    expect(his()).toEqual(without);
   });
 
   // B-06d: the forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach

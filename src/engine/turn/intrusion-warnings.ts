@@ -1,35 +1,17 @@
-import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
-import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
-import { relOfReport, spotEnemyInOwnedProvince } from '../heroes/fame-and-consecration.ts';
-import { armySizeBand } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import { armySizeBand, enemyCharVisibleTo } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import { theSightContextOfARealmAsTheTurnRuns } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
+import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   emit,
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from './events-and-their-audiences.ts';
 import type { TurnContext } from './context.ts';
-import type { Character, GameState, Province, Realm } from '../../schemas/saved-game-state.ts';
-
-// Its types (plan P1-10b9): the state as the warnings read it, each list the body guards typed as wide as the guard
-// (plan P1-10b's Decision 3), through the context; the context keeps TurnContext for the typed functions it is handed
-// to. A phase's name and a force's size are read as JavaScript reads them, `undefined` for no phase.
-/** A hero as the warnings read him: his armies guarded. Ids are plain numbers (the schema brands them). */
-type AHeroAsTheWarningsReadHim = Pick<Character, 'player' | 'alive' | 'name' | '_invisTurn' | 'skills'> & {
-  readonly id: number;
-  readonly location: number;
-  readonly armies?: readonly unknown[] | null | undefined;
-};
-/** The state as the warnings read it: a realm's provinces and the heroes guarded. */
-interface TheStateAsTheWarningsReadIt {
-  readonly players: readonly (Pick<Realm, 'name'> & { readonly provinces?: readonly number[] | null | undefined })[];
-  readonly characters?: readonly AHeroAsTheWarningsReadHim[] | null | undefined;
-  readonly relations: GameState['relations'];
-  readonly turn: number;
-  readonly world: { readonly provinces: readonly Province[] };
-}
 
 // ── INTRUSION WARNINGS (plan P1-08b: lifted out of resolveTurn) ────
-// After each phase, the warnings a realm gets of enemy heroes in its land or beside its own heroes. It takes the turn's
+// After each phase, the warnings a realm gets of enemy heroes in its land or beside its own heroes, each one its map
+// would show (R-182: the sight rule, enemyCharVisibleTo, on the phase's positions and the provinces it has spied so far:
+// Invisibility, a mist and a lone lurker's spotting roll hide him; a province spied beside his shows him). It takes the turn's
 // context first (src/engine/turn/context.ts): the state, the seasons' names and the turn's warnings so far
 // (_intrusionAcc), which flushIntrusionNotifications (plan P1-08i1, below) writes into the log after the phases, each
 // line a fact (since P1-12d15: the-facts-the-intrusion-warnings-lines-record.ts), its words written in the views.
@@ -37,41 +19,33 @@ interface TheStateAsTheWarningsReadIt {
 // After each phase resolves, scan for situations where players need to be notified about things
 // happening in their territory or in provinces where their heroes are present.
 export function generateIntrusionNotifications(turnContext: TurnContext, ph: number) {
-  const { SEASONS, _intrusionAcc } = turnContext;
-  const { G }: { readonly G: TheStateAsTheWarningsReadIt } = turnContext;
+  const { SEASONS, _intrusionAcc, G } = turnContext;
   const phaseLabel = SEASONS[ph];
+  const characters = asItsGuardReadsIt(G.characters) ?? [];
   G.players.forEach((targetPlayer, targetPi) => {
-    const targetOwnedProvs = new Set(targetPlayer.provinces ?? []);
-    const targetCharProvs = new Set(
-      (G.characters ?? []).filter((c) => c.player === targetPi && c.alive).map((c) => c.location),
-    );
+    const targetOwnedProvs = new Set(targetPlayer.provinces);
+    const targetCharProvs = new Set(characters.filter((c) => c.player === targetPi && c.alive).map((c) => c.location));
     const targetKnownProvs = new Set([...targetOwnedProvs, ...targetCharProvs]);
+    // what its map would show as the phase ends (R-182), the spotting roll made for the report's turn (R-428)
+    const itsSight = theSightContextOfARealmAsTheTurnRuns(G, targetPi);
 
     // Check every other player's characters
     G.players.forEach((actingPlayer, actingPi) => {
       if (actingPi === targetPi) return;
-      const actingChars = (G.characters ?? []).filter((c) => c.player === actingPi && c.alive);
+      const actingChars = characters.filter((c) => c.player === actingPi && c.alive);
       actingChars.forEach((ac) => {
         const acProv = G.world.provinces[ac.location];
         if (!acProv) return;
-        if (theHerosInvisibilityHidesHimNow(ac, G.turn)) return; // 2026-10-15 (Toby): a hero under Invisibility is not noticed
         const inOwnedProv = targetOwnedProvs.has(ac.location);
-        // 2026-10-15 (Toby): a lone enemy lurking in your land with none of your heroes there is
-        // reported only if your people spot them — the same roll the report makes for this hero,
-        // province and turn (the report is built after the turn counter advances, hence G.turn+1).
-        if (
-          inOwnedProv &&
-          !targetCharProvs.has(ac.location) &&
-          !(ac.armies ?? []).length &&
-          relOfReport(G, targetPi, actingPi) === THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          !spotEnemyInOwnedProvince(turnContext.G, targetPi, acProv, ac, G.turn + 1)
-        )
-          return;
+        // R-182: only a hero its map would show: not one under Invisibility, nor one a mist hides, nor a lone enemy
+        // lurking in its land whom its people fail to spot (the same roll the report makes for this hero, province and
+        // turn: R-428); a lurker beside a province it spied this turn is shown, whatever the roll
+        if (!enemyCharVisibleTo(G, targetPi, ac, itsSight)) return;
         const inKnownProv = targetKnownProvs.has(ac.location);
         if (!inKnownProv) return; // target doesn't know about this province
 
         // 2026-10-15 (Toby, D1): the same rough size the map gives, whatever the watcher's Spy
-        const forceDesc = armySizeBand((ac.armies ?? []).length);
+        const forceDesc = armySizeBand((asItsGuardReadsIt(ac.armies) ?? []).length);
 
         // Accumulate the sighting; a single consolidated line per (target, hero, province) is
         // emitted after the turn resolves (see flushIntrusionNotifications). actor is left null

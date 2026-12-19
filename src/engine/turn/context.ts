@@ -133,6 +133,7 @@ export function createTurnContext<TheState>(
     // }.
     clairWatch: {},
     presenceByPhase: [],
+    hiddenByInvisibilityByPhase: [],
     // The shell has the reports built only once the turn is saved (_turnCommitted): the Spy-stealth step and
     // whatTheReportsRead (run-turn.ts) each run once, the stealth first.
     _reports: { stealthRolled: false, built: false },
@@ -295,6 +296,9 @@ export interface TurnContext {
   clairWatch: Record<number, { charId: number; fromPhase: number }>;
   /** The realms with a hero in each province at the start of each phase: by phase, then a Map by province. */
   presenceByPhase: Map<number, Set<number>>[];
+  /** The heroes Invisibility hides at the start of each phase (R-155, R-158): by phase, a Set of their ids. A spy who
+   *  stays reads nothing a hero does in a phase he was hidden as it began. */
+  hiddenByInvisibilityByPhase: Set<number>[];
   /** Whether the Spy-stealth step has run (it comes first, P1-12b2), and whether what the reports read has been handed
    *  over (whatTheReportsRead, once a turn). */
   _reports: { stealthRolled: boolean; built: boolean };

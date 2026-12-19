@@ -5,7 +5,7 @@
 - **Source:** Answers 96 and 97 of the maintainers, recorded only as the defects of 22 November 2026 cite them (#730):
   answer 96, "the engine is the rule"; answer 97, "the engine follows the book". The
   questions' own text and the maintainer's own words are not in this repository.
-- **Enforced by:** no test yet
+- **Enforced by:** [`realm-reports`](../../tests/unit/realm-reports.test.ts), [`what-each-realm-may-see-of-the-world`](../../tests/unit/what-each-realm-may-see-of-the-world.test.ts)
 
 When a copy of a rule (the order form, the army card, the titles card, the report's forecasts, any view a realm reads)
 gives another figure than the turn, the turn is right and the copy is the defect: the copy is made to read what the turn
@@ -20,3 +20,7 @@ between the turn and the books goes to the maintainers as a question; this rulin
 
 Example: the report forecasts 0g from the Cutpurse for Lady Wren's heir, and Early Winter pays him 2g. The forecast is
 wrong, and is made to read the holders the turn pays.
+
+**Note:** 21 December 2026, in the batch "What a realm sees": the report and a realm's view read this turn's title
+holders, as the turn does. A minor title no one holds this turn gives no one its perk: last turn's Swift no longer
+shows his column a province faster.

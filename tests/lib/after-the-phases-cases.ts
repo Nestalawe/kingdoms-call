@@ -1246,7 +1246,7 @@ const oldSave = (c: Character, max: number) => {
 };
 export const MAX_HP_CASES: AfterThePhasesCase[] = [
   {
-    name: "an old save's heroes carried over to the earned-HP pool: each realm told of its own once, after the phases, publicly",
+    name: "an old save's heroes carried over to the earned-HP pool: each realm told of its own once, after the phases, and no other realm (R-179)",
     wholeTurnOnly: true,
     stage(b) {
       delete (b.G as unknown as Record<string, unknown>)['_maxHpV3'];
@@ -1261,12 +1261,15 @@ export const MAX_HP_CASES: AfterThePhasesCase[] = [
         got: {
           lines: afterPhases(o, 'A new reckoning of vigour'),
           told: told(o, reckoning(m, 80, 60)),
+          toldTheAlly: told(o, reckoning(a, 70, 60)),
           max: [m, a, r].map((c) => char(o, c).maxHp),
           kept: '_maxHpMigration' in o.world,
         },
         want: {
           lines: [reckoning(m, 80, 60), reckoning(a, 70, 60)],
-          told: line({ actor: 0, targets: [0], charId: m.id, public: true }),
+          // told to his own realm alone: no deed, not seen by the world
+          told: line({ targets: [0], charId: m.id }),
+          toldTheAlly: line({ targets: [2], charId: a.id }),
           max: [60, 60, 60],
           kept: false,
         },

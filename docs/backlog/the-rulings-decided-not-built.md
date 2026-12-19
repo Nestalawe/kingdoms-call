@@ -11,12 +11,7 @@ test checks that each such ruling has its row
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| P1-23i | [R-141](../rulings/R-141-illusory-terrain-fools-the-intelligence-report-and-the-order-forms-too.md): Illusory Terrain fools the intelligence report and the order forms too. Folds in KD-145. Waits for a maintainer's day on what a realm sees. | Players: the spell's false land shows everywhere the map shows it | Phase 1 | Small | ✓ | ⏸ | | |
 | P1-23ab | [R-139](../rulings/R-139-the-rulebooks-footers-say-when-their-rules-last-changed.md): each rulebook's footer says when its rules last changed, from the history; touches `.github/` and needs staging. Folds in KD-123. | Players: each rulebook says when its rules last changed | Phase 1 | Medium | ✓ | ⬜ | | |
-| P1-23ag | [R-155](../rulings/R-155-clairvoyance-finds-an-invisible-hero-and-a-spy-who-stays-loses-him.md): a spy who stays doesn't see what an invisible hero does once he has vanished (the spy's part; Clairvoyance already lands). Waits for a maintainer's day on what a realm sees | Players: Invisibility hides a hero from a spy who stays | Phase 1 | Small | ✓ | ⏸ | | |
-| P1-23bd | [R-179](../rulings/R-179-only-your-own-realm-reads-your-heros-maximum-hp-falling-or-its-new-reckoning.md): only the hero's own realm reads his maximum HP falling outside a fight, or an old save's one-time new reckoning. Folds in KD-386 and KD-387. Waits for a maintainer's day on what a realm sees. | Players: rivals no longer read another realm's hero's maximum HP | Phase 1 | Small | ✓ | ⏸ | | |
-| P1-23bg | [R-182](../rulings/R-182-what-a-realm-learns-of-another-realms-heroes-follows-the-maps-sight-rule.md): the Clairvoyance list, the realms met and the warnings follow the map's sight rule. Folds in KD-390. Waits for a maintainer's day on what a realm sees. | Players: a realm learns nothing of a hero its map never showed | Phase 1 | Medium | ✓ | ⏸ | | |
-| B-45 | [R-237](../rulings/R-237-a-realms-bordering-provinces-are-those-its-map-draws-for-the-rulebook-and-the-computer-realms-too.md): the rulebook's Bordering line and the edge the computer realms plan with follow the map's bordering provinces (next to land held, or next to a province spied this turn), not land a hero merely stands on. Waits for a maintainer's day on what a realm sees | Players: the rulebook says what the map draws; the computer realms see no further than a player would, so their play changes (a balance report) | Phase 1 | Small | ✓ | ⏸ | | |
 
 ## The groups
 

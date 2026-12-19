@@ -340,8 +340,9 @@ export const SPY_ON_A_PROVINCE_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
-    // the order form and the bots send no province for a Spy on the province he stands in (STATUS, Parked)
-    name: 'Spy: as the order form sends it (no province named), Cipher Scripts in the realm holding the province take nothing off',
+    // the order form and the bots send no province for a Spy on the province he stands in: the province he stands in is
+    // the one he spies on, and its holder's counter-spy discoveries are read from it
+    name: 'Spy: as the order form sends it (no province named), Cipher Scripts in the realm holding the province he stands in take 45 off',
     dice: LUCKY,
     stage(b) {
       b.own(b.X, 1);
@@ -351,9 +352,37 @@ export const SPY_ON_A_PROVINCE_ORDER_CASES: EspionageOrderCase[] = [
     },
     check(o, s) {
       return {
-        got: { roll: spyRoll(o, s, 1, '40% [roll 1 ✓]'), learned: learned(o, s, realmName(o, 1)), warned: alarm(o, s) },
-        want: { roll: true, learned: true, warned: [1] },
+        got: { roll: spyRoll(o, s, 1, '0% [roll 1 ✗]'), missed: missed(o, s) },
+        want: { roll: true, missed: true },
       };
+    },
+  },
+  {
+    name: 'Spy: as the order form sends it, Hidden Trails in the realm holding the forest he stands in take 60 off (Spy 3: 20%)',
+    dice: LUCKY,
+    stage(b) {
+      b.own(b.X, 1);
+      b.X.terrain = 'forest';
+      knows(b, 1, 're08');
+      const h = at(b, { spy: 3 });
+      return { hero: h, orders: [one(h, order('spy'))], there: b.X };
+    },
+    check(o, s) {
+      return { got: { roll: spyRoll(o, s, 3, '20% [roll 1 ✓]') }, want: { roll: true } };
+    },
+  },
+  {
+    name: 'Spy: as the order form sends it, Hidden Trails guard only forest and jungle: on plains they take nothing off (Spy 3: 80%)',
+    dice: LUCKY,
+    stage(b) {
+      b.own(b.X, 1);
+      b.X.terrain = 'plain';
+      knows(b, 1, 're08');
+      const h = at(b, { spy: 3 });
+      return { hero: h, orders: [one(h, order('spy'))], there: b.X };
+    },
+    check(o, s) {
+      return { got: { roll: spyRoll(o, s, 3, '80% [roll 1 ✓]') }, want: { roll: true } };
     },
   },
   {

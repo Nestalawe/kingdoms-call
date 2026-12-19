@@ -33,3 +33,15 @@ test('the introduction says the same in its fog of war', () => {
     "with any other realm's hero leading armies next to your land and the rough size of his host",
   );
 });
+
+// R-237: the bordering tier is the map's, from its two sources: land you hold, and a province you spied this turn (not
+// land a hero of yours merely stands on).
+test("the full rulebook: the bordering tier names the map's two sources", () => {
+  const R = asText('kingdoms-call-rules.html');
+  expect({
+    theTwoSources: R.includes(
+      'Bordering — a province next to land you hold, or next to a province you spied this turn. Current terrain',
+    ),
+    noLandYouOccupy: R.includes('adjacent to land you own or occupy'),
+  }).toEqual({ theTwoSources: true, noLandYouOccupy: false });
+});

@@ -481,6 +481,36 @@ export function realmHasMet(
 ) {
   return ((turnContext.G.players ?? [])[from]?._encountered ?? []).includes(to);
 }
+// Two realms meet: each is put in the other's record of meetings (once), so each has the other on its Diplomacy card and
+// may treat with it or declare on it. An overture meets the realm that sent it (R-078), a declaration of war the realm
+// that declared it, and any two realms at war have met (R-142).
+export function theTwoRealmsMeet(
+  G: { players?: readonly ({ _encountered?: number[] | null | undefined } | null | undefined)[] | null | undefined },
+  one: number,
+  other: number,
+): void {
+  if (one === other) return;
+  const meets = (who: number, whom: number) => {
+    const r = (G.players ?? [])[who];
+    if (!r) return;
+    if (!Array.isArray(r._encountered)) r._encountered = [];
+    if (!r._encountered.includes(whom)) r._encountered.push(whom);
+  };
+  meets(one, other);
+  meets(other, one);
+}
+// R-142: any two realms at war have met; read at each turn's end, so a pair that went to war before a declaration met
+// its declarer is mended without a change to the save.
+export function everyTwoRealmsAtWarHaveMet(G: {
+  players?: readonly ({ _encountered?: number[] | null | undefined } | null | undefined)[] | null | undefined;
+  relations?: Parameters<typeof theStateThePairsEntryHolds>[0];
+}): void {
+  const n = (G.players ?? []).length;
+  for (let a = 0; a < n; a++)
+    for (let b = a + 1; b < n; b++)
+      if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar)
+        theTwoRealmsMeet(G, a, b);
+}
 // a valid RETREAT destination is a FRIENDLY province — one the player owns, or one held by an
 // ally. Never a neutral or enemy province (a beaten force cannot fall back onto ground it does
 // not hold).

@@ -7,7 +7,7 @@
 // - "turnEnd: the board a hero's Imperial Title shows of each realm's heroes and lore": the Grand Marshal (each realm's
 //   strongest land army), the Sea Lord (its strongest fleet), the Monster-Bane (its champion of monster-blood), the
 //   Loremaster (its discoveries, and the fresh ones his scholars may copy) and the Archmage (each school's foremost mage
-//   outside the holder's realm).
+//   of the realms the holder has met, outside his own).
 // - "turnEnd: the board a hero's Imperial Title shows of the fallen and of the spies in his lands": the Hierophant (what
 //   each fallen hero the realm can see knew), the Deathpriest (each province's crack and elite dead, which its
 //   Grave-sight files under Graveyards Known) and the Spymaster (the turn's espionage against the realm's lands).
@@ -60,6 +60,11 @@ interface AChampionATitlesLineNames {
   monsterBlood: number;
 }
 
+/** A realm the holder hasn't met, as a line records it: it isn't named (R-046), and the words say "an unknown realm". */
+export type ARealmTheHolderHasNotMet = 'a realm the holder has not met';
+/** A realm as the Hierophant's and the Spymaster's lines record it: named, or one the holder hasn't met. */
+export type ARealmATitlesLineNamesIfMet = ARealmATitlesLineNames | ARealmTheHolderHasNotMet;
+
 /** What a line of the board of a title that reads each realm's heroes and lore, the fallen or the spies records. */
 export type TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies =
   | {
@@ -108,16 +113,16 @@ export type TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies =
       school: ASchoolTheArchmageReads;
       heroName: string;
       level: number;
-      /** Null: a hero who serves no realm (the prose says he guards his province). */
-      realm: ARealmATitlesLineNames | null;
+      /** His realm, one the holder has met (a hero who serves no realm is no realm's mage: R-048). */
+      realm: ARealmATitlesLineNames;
       provinceName: string | null;
     }
   | { kind: "the Archmage's holder learns of no mage of a school outside his realm"; school: ASchoolTheArchmageReads }
   | {
       kind: "the Hierophant's holder hears what a fallen hero knew";
       heroName: string;
-      /** Null: a hero who served no realm. */
-      realm: ARealmATitlesLineNames | null;
+      /** Null: a hero who served no realm; a realm the holder hasn't met isn't named (R-046). */
+      realm: ARealmATitlesLineNamesIfMet | null;
       isKing: boolean;
       provinceName: string | null;
       /** Each skill he carried (above 0), highest first, by its slug, with its level. */
@@ -135,8 +140,8 @@ export type TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies =
       agentIsKing: boolean;
       /** Null: the ledger names none (the prose writes "an unknown agent"). */
       agentName: string | null;
-      /** Null: an agent sworn to no crown. */
-      agentsRealm: ARealmATitlesLineNames | null;
+      /** Null: an agent sworn to no crown; a realm the holder hasn't met isn't named (R-046). */
+      agentsRealm: ARealmATitlesLineNamesIfMet | null;
       /** What the agent did, as the Spymaster's ledger stores it ("spied out the province"): the saved game's words. */
       whatTheAgentDid: string;
       provinceName: string | null;
@@ -144,8 +149,9 @@ export type TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies =
   | {
       kind: "the Spymaster's holder learns who intruded into his lands this turn";
       intrusions: number;
-      /** Each hero who intruded, most acts first: his name (null: none the ledger names), his realm, how often. */
-      heroes: readonly { heroName: string | null; realm: ARealmATitlesLineNames | null; times: number }[];
+      /** Each hero who intruded, most acts first: his name (null: none the ledger names), his realm (unnamed if the
+       *  holder hasn't met it), how often. */
+      heroes: readonly { heroName: string | null; realm: ARealmATitlesLineNamesIfMet | null; times: number }[];
     }
   | { kind: "the Spymaster's holder learns no hand was raised against his lands" };
 
@@ -172,6 +178,16 @@ const strongestChar = (G: TheWorld, pi: number, naval: boolean) => {
   }
   return best > 0 ? bc : null;
 };
+
+/** A realm as the Hierophant's and the Spymaster's lines name it to the holder `pi`: named if he has met it, else
+ *  unnamed (R-046). */
+const theRealmIfHeHasMetIt = (
+  G: TheWorld,
+  pi: number,
+  i: number,
+  met: (pi: number, i: number) => boolean,
+): ARealmATitlesLineNamesIfMet =>
+  met(pi, i) ? { realmName: (G.players[i]?.name ?? '') || null, seat: i } : 'a realm the holder has not met';
 
 /** The Imperial Title whose board tells its holder's realm each met rival's discoveries (the Loremaster's, below): the
  *  bots ask it, as a player reads his board (B-17av, R-043). */
@@ -337,7 +353,8 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
   },
   // THE ARCHMAGE — 2026-09-17: the foremost mage of each school OUTSIDE the holder's own realm.
   // Naming the holder's own archmage back to them was the one line in the whole title system that
-  // told a player something they already knew; this is a rivals' board.
+  // told a player something they already knew; this is a rivals' board: of the realms the holder has met, and no
+  // wandering hero, whose levels are hidden until he joins (R-048).
   arch: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs, heHasMet: met }) => {
     const theLines: TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies[] = [];
     const tot = (c: AHeroAsAnImperialTitlesBoardReadsHim) => {
@@ -349,7 +366,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
         bl = -1,
         bt = -1;
       for (const c of (asItsGuardReadsIt(G.characters) ?? []).filter(
-        (c) => c.alive && c.player !== pi && (c.player == null || met(pi, c.player)),
+        (c) => c.alive && c.player != null && c.player !== pi && met(pi, c.player),
       )) {
         const l = Number(asItsGuardReadsIt(c.skills)?.[sk]) || 0;
         if (l > bl || (l === bl && tot(c) > bt)) {
@@ -358,14 +375,13 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LO
           best = c;
         }
       }
-      if (best && bl > 0)
+      if (best?.player != null && bl > 0)
         theLines.push({
           kind: "the Archmage's holder learns a school's foremost mage outside his realm",
           school: sk,
           heroName: best.name,
           level: bl,
-          realm:
-            best.player != null ? { realmName: (G.players[best.player]?.name ?? '') || null, seat: best.player } : null,
+          realm: { realmName: (G.players[best.player]?.name ?? '') || null, seat: best.player },
           provinceName: (provs[best.location]?.name ?? '') || null,
         });
       else theLines.push({ kind: "the Archmage's holder learns of no mage of a school outside his realm", school: sk });
@@ -389,7 +405,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPI
   // turn, or a body lying in a province the realm holds or has a character standing in — so the
   // title never reveals a corpse the player could not already see on their map, only what that
   // corpse knew.
-  hiero: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs }) => {
+  hiero: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs, heHasMet: met }) => {
     const theLines: TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies[] = [];
     const seen = new Set(G.players[pi]?.seenDeadHeroIds ?? []);
     const eyes = new Set(
@@ -414,7 +430,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPI
         theLines.push({
           kind: "the Hierophant's holder hears what a fallen hero knew",
           heroName: g.name,
-          realm: g.player != null ? { realmName: (G.players[g.player]?.name ?? '') || null, seat: g.player } : null,
+          realm: g.player != null ? theRealmIfHeHasMetIt(G, pi, g.player, met) : null,
           isKing: Boolean(asItsGuardReadsIt(g.isKing)),
           provinceName: (provs[g.location]?.name ?? '') || null,
           skills,
@@ -463,7 +479,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPI
   // is the RAW ledger: a disguised agent who beat the province watch is still listed here, which
   // is the whole point of the title. Only espionage against ground this realm actually owns is
   // reported.
-  spy: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs }) => {
+  spy: ({ theHoldersSeat: pi, theWorld: G, theProvinces: provs, heHasMet: met }) => {
     const theLines: TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies[] = [];
     const led = (G._espionageLedger ?? []).filter(
       (e: AnActOfEspionageAsTheSpymastersBoardReadsIt | null | undefined) =>
@@ -478,10 +494,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPI
           kind: "the Spymaster's holder learns of an act of espionage against his lands",
           agentIsKing: Boolean(asItsGuardReadsIt(e.isKing)),
           agentName: e.charName || null,
-          agentsRealm:
-            asItsGuardReadsIt(e.byPi) != null
-              ? { realmName: (G.players[e.byPi]?.name ?? '') || null, seat: e.byPi }
-              : null,
+          agentsRealm: asItsGuardReadsIt(e.byPi) != null ? theRealmIfHeHasMetIt(G, pi, e.byPi, met) : null,
           whatTheAgentDid: e.kind,
           provinceName: (provs[e.provId]?.name ?? '') || null,
         });
@@ -499,8 +512,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPI
         .sort((a, b) => b.n - a.n)
         .map((r) => ({
           heroName: r.name || null,
-          realm:
-            asItsGuardReadsIt(r.pi) != null ? { realmName: (G.players[r.pi]?.name ?? '') || null, seat: r.pi } : null,
+          realm: asItsGuardReadsIt(r.pi) != null ? theRealmIfHeHasMetIt(G, pi, r.pi, met) : null,
           times: r.n,
         }));
       theLines.push({

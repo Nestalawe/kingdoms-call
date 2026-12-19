@@ -46,7 +46,6 @@ import {
   THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY,
 } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import { KC_HEX_DIRS } from '../../content/kingdoms-call-data.ts';
-import { MINOR_TITLES } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ,
   type APartOfTheViewOnlySomeCreedsReadsSlug,
@@ -358,10 +357,12 @@ export interface ProvinceAsSeen {
   /** Its name: when the realm sees the province now, it is in its order forms, it spied it, a line it reads happened
    *  here, or it sees a hero here. */
   name?: AsItIs<string>;
-  /** Its land as it is (Illusory Terrain fools only the map): its own, visited, next to either, or a hero of its own
-   *  there (the order forms). */
+  /** Its land as it is: its own, visited, next to either, or a hero of its own there (the order forms). Read only where
+   *  the turn's own reckoning is mirrored (wages, fees, the yield of an Explore); every word and move forecast reads the
+   *  land as it looks (R-141). */
   terrain?: AsItIs<string>;
-  /** Its land as it looks to this realm (an Illusory Terrain cast by another realm shows its false land): on the map. */
+  /** Its land as it looks to this realm (an Illusory Terrain cast by another realm shows its false land, R-141): on the
+   *  map, in the Intelligence report and in the order forms, wherever its land is given. */
   terrainAsItLooks?: AsItIs<string>;
   /** Race, tax and the units it raises: on the map now, or in the order forms. */
   race?: AsItIs<string>;
@@ -505,9 +506,7 @@ export interface PlayerView {
     losses: NonNullable<GameState['_titleLossesByPlayer']>[string];
     /** The name of each hero holding a title or a minor title, by his id (public titles only). */
     heroNames: ReadonlyMap<unknown, AsItIs<string>>;
-    /** Last turn's minor titles held by its own heroes (the minor-title perks the report shows before the titles are
-     *  public, and the Swift and the Sea-Wolf's march). */
-    lastTurnsMinorHoldersOfItsHeroes: Partial<Record<string, MinorTitleHolder>>;
+
     /** Each rival's treasury, by its seat, as the Vaultkeeper's board tells this realm while it holds the title (the
      *  board's own rule, on this world: the realms its crown has met; the title intelligence writes the same lines at
      *  the turn's end, last, so nothing moves the gold in between). Empty while the titles aren't public or another
@@ -879,20 +878,14 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const titlesPublic = (state.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!world.gameOver;
   const standingsNow = computeStandings(state); // worked out whether public or not, as the Titles card always has
   const minorNow: Partial<Record<string, MinorTitleHolder>> = titlesPublic ? computeMinorTitles(state) : {};
-  const lastTurnsMinor: Partial<Record<string, MinorTitleHolder>> = world._minorHolders ?? {};
+
   const charIdOf = (h: unknown): unknown =>
     typeof h === 'object' && h !== null && 'charId' in h ? h.charId : undefined;
-  const idsOfItsHeroes = new Set<unknown>(ownHeroes.map((c) => c.id));
-  // the minor titles whose perks count for its heroes: this turn's once public, else last turn's
-  const minorTitlesThatCount: Partial<Record<string, unknown>> = {};
-  MINOR_TITLES.forEach((t) => {
-    // (the report's `||`: the same here, a holder being a record or nothing)
-    const h = minorNow[t.key] ?? lastTurnsMinor[t.key];
-    if (h) minorTitlesThatCount[t.key] = h;
-  });
+  // the minor titles whose perks count for its heroes: the holders the turn reads, this turn's once public, else none
+  // (R-446: the turn gives a title held by no one, or not yet public, to no one)
   const extraSkillBonusesOfItsHeroes: PlayerView['extraSkillBonusesOfItsHeroes'] = {};
   ownHeroes.forEach((c) => {
-    extraSkillBonusesOfItsHeroes[String(c.id)] = extraSkillBonuses(c, state, minorTitlesThatCount);
+    extraSkillBonusesOfItsHeroes[String(c.id)] = extraSkillBonuses(c, state, minorNow);
   });
   const heroNames = new Map<unknown, AsItIs<string>>();
   if (titlesPublic) {
@@ -1096,7 +1089,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       wanderersItCouldHire,
       ...(named ? { name: q.name } : {}),
       ...(inItsOrderForms ? { terrain: q.terrain } : {}),
-      ...(onTheMapNow
+      ...(onTheMapNow || inItsOrderForms
         ? {
             terrainAsItLooks:
               q._illusoryTerrain && q._illusoryTerrain.caster !== realm ? q._illusoryTerrain.fake : q.terrain,
@@ -1225,9 +1218,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       gains: world._titleGainsByPlayer?.[String(realm)] ?? [],
       losses: world._titleLossesByPlayer?.[String(realm)] ?? [],
       heroNames,
-      lastTurnsMinorHoldersOfItsHeroes: Object.fromEntries(
-        Object.entries(lastTurnsMinor).filter(([, h]) => idsOfItsHeroes.has(charIdOf(h))),
-      ),
+
       theRivalsTreasuriesTheVaultkeepersBoardTellsIt,
     },
     reckoning: rk ? { by: rk.by, bloc: rk.bloc, calledTurn: rk.calledTurn, resolveAtTurn: rk.resolveAtTurn } : null,
