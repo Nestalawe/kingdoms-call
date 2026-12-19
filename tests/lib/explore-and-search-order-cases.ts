@@ -705,6 +705,28 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
+    // the clear's line tells the gold the realm's discoveries raised it to (Broker's Eye: +35%, 20g: 27g), the gold
+    // the hero wins: his merits count it
+    name: "Search Lair: a lair's gold raised by a discovery is told as the gold he claims",
+    stage(b) {
+      withFeatures(b.X, lair('Drowned Mill', 'Weak', { gold: 20 }));
+      const theRealm = must(b.G.players[0], 'realm 0');
+      theRealm['alignment'] = 'Neutral';
+      theRealm['discoveries'] = [{ id: 'an10' }];
+      const h = at(b, { skills: skilled({ melee: 9 }), hp: 60 });
+      return { hero: h, here: b.X, orders: plan(order('search', '0')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          merits: char(o, h)['merits'],
+          told: says(o, `Victory! Hero ${String(h.id)} claims 27g from the Drowned Mill`),
+        },
+        want: { merits: 27, told: true },
+      };
+    },
+  },
+  {
     // 2026-10-14 (batch item 8): carrying off a lair's hoard no longer trains Thief; the fight still trains Melee.
     // Until plan P1-14e this was tests/xp-lair-thief.test.js, a turn in the engine's bare vm with the roll recorded
     // there, on a Weak lair the world had (its guardian set to 1 HP, its spells and passives taken away).

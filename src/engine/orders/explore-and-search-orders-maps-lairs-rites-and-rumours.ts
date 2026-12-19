@@ -902,7 +902,7 @@ export function resolveSearchLairOrder(
         fact: {
           kind: 'a hero clears a lair and hauls out its magic',
           heroName: c.name,
-          gold: gold,
+          gold: goldFinal, // the gold he claims: the hoard as the realm's discoveries raised it
           siteName: f.name,
           items: theItemsAsTheLineNamesThem(baseDrops),
         },
@@ -985,7 +985,7 @@ export function resolveSearchLairOrder(
         fact: {
           kind: 'a hero clears a lair that holds no magic',
           heroName: c.name,
-          gold: gold,
+          gold: goldFinal, // the gold he claims: the hoard as the realm's discoveries raised it
           siteName: f.name,
           stolenItemNames: (f._stolenItems ?? []).slice(),
         },
