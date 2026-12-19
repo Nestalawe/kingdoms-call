@@ -1064,7 +1064,7 @@ function theWordsOfWhereACompanyReturns(
 function theWordsOfAUnitsFateInTheBattle(fact: AUnitsFateInTheBattle): string {
   switch (fact.fate) {
     case 'dies':
-      return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} ${fact.inTheRout ? 'were annihilated in the rout!' : fact.itsSideWon ? 'were destroyed in the fighting.' : 'were destroyed in the rout!'}${fact.itsBonesCrumble ? ' Their bones crumble to dust — gone forever.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`;
+      return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} ${fact.inTheRout ? 'were annihilated in the rout!' : fact.itsSideWon ? 'were destroyed in the fighting.' : 'were destroyed in the rout!'}${fact.itsBonesCrumble ? ' Their bones crumble to dust.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`;
     case 'is cut down with no escape':
       return fact.inTheRout
         ? `— ${theLabelOfAUnit(fact.theUnit)} are cut down in the rout — no escape!${fact.itsBonesCrumble ? ' Their bones crumble to dust.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`

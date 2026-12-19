@@ -374,7 +374,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           },
           whomItFaced: _fc ?? null,
           inTheRout: false,
-          itsBonesCrumble: false,
+          itsBonesCrumble: a._isSkeletal,
           itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         });
       }
@@ -527,7 +527,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           },
           whomItFaced: _fc ?? null,
           inTheRout: false,
-          itsBonesCrumble: false,
+          itsBonesCrumble: a._isSkeletal,
           itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         }); // item 8
       }
