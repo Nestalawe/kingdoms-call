@@ -471,6 +471,9 @@ export type ABattleIsDecided = { kind: 'a battle is decided' } & (
       whatBecomesOfTheProvince: 'seized' | "held by the defender's survivors";
       severity: TheSeverityOfABattle;
       winVerbIndex: number;
+      /** Whether the beaten side lost a company in the battle, found once its casualties are rolled (none in a turn
+       *  written before batch 5): the victory's verb follows it ("destroy" only when it did). */
+      theBeatenLostACompany?: boolean;
       attackersSide: ASideOfABattle;
       defendersSide: ASideOfABattle;
       provName: string;
@@ -509,6 +512,9 @@ export type ABattleIsDecided = { kind: 'a battle is decided' } & (
       severity: TheSeverityOfABattle;
       margRatio: number;
       winVerbIndex: number;
+      /** Whether the beaten side lost a company in the battle, found once its casualties are rolled (none in a turn
+       *  written before batch 5): the victory's verb follows it ("destroy" only when it did). */
+      theBeatenLostACompany?: boolean;
       attackersSide: ASideOfABattle;
       theDefenders: TheDefendersOfAProvince;
       provName: string;
