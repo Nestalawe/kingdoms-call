@@ -532,7 +532,10 @@ export const HUNT_RUMOURS_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     check(o) {
       return {
         got: {
-          named: says(o, 'but no lair he names is one your realm knows still stands here: no one has anything to tell.'),
+          named: says(
+            o,
+            'but no lair he names is one your realm knows still stands here: no one has anything to tell.',
+          ),
           wrong: says(o, 'there is no known lair here'),
         },
         want: { named: true, wrong: false },

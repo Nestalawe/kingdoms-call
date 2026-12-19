@@ -613,9 +613,7 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
           ),
           pupil: practised(o, mm, 'Spy').includes(`trains ${h.name} (Spy 1) in Spy`),
           // his own drill fails: the reason after one space, the pupil joined by a dash, one sentence
-          mentorFails: practised(o, mm, 'Spy').endsWith(
-            `✗] (base 10% at level 3) — trains ${h.name} (Spy 1) in Spy.`,
-          ),
+          mentorFails: practised(o, mm, 'Spy').endsWith(`✗] (base 10% at level 3) — trains ${h.name} (Spy 1) in Spy.`),
         },
         want: { spy: 2, told: true, pupil: true, mentorFails: true },
       };
