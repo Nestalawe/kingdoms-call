@@ -958,12 +958,12 @@ describe('Turn 0', () => {
       '✅ Turn 0 complete! Map generated for 2 humans + 1 bot. Players can now log in and see their realms.',
     );
   });
-  test('a free seat no computer realm fills: Turn 0 is refused, the seat named, and nothing written', async () => {
+  test('a free seat no computer realm fills: Turn 0 is refused, the seat named with how it is filled (R-461), and nothing written', async () => {
     G['currentGame'] = aGameInSetUp({ mapSize: 'p3' });
     answers['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(2)], error: null };
     await tz.runTurn0();
     expect(words('detail-msg')).toBe(
-      "Turn 0 can't start: seat 2 of 3 is empty. A realm left the game, and no computer realm fills its seat.",
+      "Turn 0 can't start: seat 2 of 3 is empty. A realm left the game, and no computer realm fills its seat. The next player to join takes that seat (in a private game, once you invite one).",
     );
     expect(G['_pendingTurn0']).toBe(null);
     expect(calls.map(([name]) => name)).toEqual(['theTurnZeroAsTheGameMasterRunsIt.everyRealmOfThisGame']);
