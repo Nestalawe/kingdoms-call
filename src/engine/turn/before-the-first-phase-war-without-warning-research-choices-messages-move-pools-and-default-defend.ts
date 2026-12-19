@@ -198,17 +198,21 @@ export function relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPi
       lost.forEach((id) => {
         if (!forgotten.includes(id)) forgotten.push(id);
       });
+      // a pick of a lead the realm already knows (two choices in one turn can share a lead): its scholars pursue the
+      // other, and it is told why (R-236), the known lead not told as forgotten
+      const theLeadItKnew = want !== undefined && p.options.includes(want) && known.has(want) ? want : null;
       emit(turnContext, {
         type: 'explore',
         fact: {
           kind: 'a realm pursues one of the leads its scholars found last turn',
           realmName: pl.name,
           chosenByTheRealm: openLeads.includes(want),
+          alreadyKnownName: theLeadItKnew === null ? null : (DISC_BY_ID[theLeadItKnew]?.name ?? '') || theLeadItKnew,
           discoveryName: d.name,
           category: d.category,
           description: d.desc,
           finderName: p.charName || null,
-          leadsSetAsideNames: lost.map((id) => (DISC_BY_ID[id]?.name ?? '') || id),
+          leadsSetAsideNames: lost.filter((id) => id !== theLeadItKnew).map((id) => (DISC_BY_ID[id]?.name ?? '') || id),
         },
         audience: { actor: pi, realms: [pi] },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
