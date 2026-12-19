@@ -1904,6 +1904,33 @@ export function botBattleForce(
     theHolyGround
   );
 }
+/** The beasts are yours (B-09i, R-353): the factor the computer realm's host fights at attacking province `N`,
+ *  asked of the whole-force runner with the province as the realm's view gives it: no holder on its map, its folk and
+ *  its beasts. 1 for none: a realm of another creed, a province a realm holds or whose holder it doesn't know, or other
+ *  country. Only this ability's factor: the rest of the runner's answer is weighed where the battle estimate asks it. */
+export function theBeastsAreYoursAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  N: AProvinceTheBotsNameByItsId,
+): number {
+  const seen = theProvinceInTheRealmsView(input, input.seat, N.id);
+  const now = theProvinceAsTheRealmSeesItNow(input, input.seat, N);
+  if (!seen || now.owner !== null) return 1;
+  return THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-beasts-are-yours']
+    .theRunner(theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, input.seat), {
+      isItAttacking: true,
+      theForce: [],
+      theProvince: {
+        terrain: now.terrain,
+        race: seen.race ?? null,
+        armyTypes: now.armyTypes,
+        isItHeldByNoRealm: true,
+        isItHeldByTheSidesRealm: false,
+      },
+      theFavourOfTheSidesRealm: 0,
+    })
+    .filter((s) => s.theAbility === 'the-beasts-are-yours')
+    .reduce((m, s) => m * s.theFactor, 1);
+}
 /** Smite the Unholy and a crusade (B-09d, R-285, R-290): the factor a host or a garrison of realm `theRealm` fights at
  *  against realm `theFoe`, as the computer realm knows it: the rule's best factor for the two realms' creeds, and for
  *  its own realm's crusade against a realm it is at war with. Another realm's crusades its view doesn't name, so it

@@ -186,8 +186,13 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
       "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor on the battle's " +
       'ground (B-09i, R-352); and botEffForce (intel.ts), the quick estimate, where its caller hands it the ground (R-463)',
   },
-  // the province's folk are no part of the bots' estimates (as Dominion of the Pits'): its factor never counts
-  'the-beasts-are-yours': NOT_VALUED_YET,
+  'the-beasts-are-yours': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
+    whereTheBotsWeighIt:
+      'botScanTargets (specialists.ts), through theBeastsAreYoursAsTheComputerRealmKnowsIt (intel.ts): a host attacking a ' +
+      'Creature province its map shows no realm holds, at its factor',
+  },
   // the battle applies it, and the bots' estimate asks the same rule (botBattleForce, intel.ts)
   'beast-mastery': {
     ...THE_TURN_APPLIES_IT,
@@ -224,8 +229,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botUpkeep (strategy.ts), through the rule's own test",
   },
-  // B-09i item 8: the bots' treasury forecasts don't count Healers' fees yet (as Grave Goods)
-  'healers-fees': NOT_VALUED_YET,
+  'healers-fees': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botLedger (strategy.ts): the realm's income counts each of its heroes' fees where he stands, through theHealersFeeAHeroEarns",
+  },
   'green-healing': THE_TURN_APPLIES_IT,
   // B-09j item 2: a computer Pagan hero wakes the ritual site of a province his realm holds when the treasury pays it
   'the-rite-of-awakening': {
