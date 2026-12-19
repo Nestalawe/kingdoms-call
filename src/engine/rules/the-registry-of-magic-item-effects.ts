@@ -933,6 +933,22 @@ export function theDefendersFortificationsAfterTheCommandersItems(
   return { theBonus, theLines };
 }
 
+/** The item that lifts a defender's home defence, for its line (R-457): the first of his active items, in their order,
+ *  that carries the effect, by its name (null when none has one); and the share it adds, in percent, from the effect's
+ *  row. Items of the effect don't stack, so the first is the one the line names. */
+export function theItemThatLiftsTheHomeDefence(theDefendersItems: readonly AMagicItemAsTheRegistryReadsIt[]): {
+  readonly itemName: string | null;
+  readonly thePercentAdded: number;
+} {
+  const theItem = theDefendersItems.find((item) => theEffectsAnItemCarries(item).includes('home-defence-bonus'));
+  return {
+    itemName: theItem?.name ?? null,
+    thePercentAdded: Math.round(
+      (MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS['home-defence-bonus'].numbers.multiplier.value - 1) * 100,
+    ),
+  };
+}
+
 /** The runner of "strength: a hero's items change his battle spell" (applyPreBattleMagic and the hero's cast in
  *  combatVsNPC, once his spell's roll is made): how many of the strongest enemy units his Fireball strikes, by the first
  *  effect his items carry in the stage's order, or nothing (his Fireball's own). */

@@ -872,7 +872,15 @@ export type TheFactOfOneOfABattlesSentences =
       defName: ASideOfABattle | TheDefendersOfAProvince;
       ownGroundDefencePct: number;
     }
-  | { kind: "the defender's banner of the realm rallies the home defence"; defName: ASideOfABattle }
+  | {
+      kind: "the defender's banner of the realm rallies the home defence";
+      defName: ASideOfABattle;
+      /** The item that lifts the home defence, the first of his that carries it (R-457), by its name; null when the
+       *  item has none, and absent in a turn written before batch 5 (both: the line names no item). */
+      itemName?: string | null;
+      /** The share it adds, in percent, from its row (absent in a turn written before batch 5: the row's 25). */
+      thePercentAdded?: number;
+    }
   | { kind: "the attacker's siege mastery halves the defenders' fortifications"; atkName: ASideOfABattle }
   | { kind: 'the defenders fight on home ground' }
   /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */

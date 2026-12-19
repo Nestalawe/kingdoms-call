@@ -194,8 +194,16 @@ describe("the Banner of the Realm: the defenders' position ×1.25 at the defende
     const withIt = await aBattle("the defender's home", { defendersItem: 'Banner of the Realm' });
     expect(theDefendersPosition(withIt.log), 'a battle at the home, the defender carries the banner').toEqual([1.875]);
     expect(
-      theFirstBattlesLines(withIt.log).some((t) => t.includes('Banner of the Realm rallies the home defense')),
+      theFirstBattlesLines(withIt.log).some((t) => t.includes('Banner of the Realm rallies the home defence (+25%)')),
     ).toBe(true);
+  });
+
+  test('another item that lifts the home defence: the line names that item, the Mantle of the Marches (R-457)', async () => {
+    const withIt = await aBattle("the defender's home", { defendersItem: 'Mantle of the Marches' });
+    expect(theDefendersPosition(withIt.log), 'a battle at the home, the defender wears the mantle').toEqual([1.875]);
+    const lines = theFirstBattlesLines(withIt.log);
+    expect(lines.some((t) => t.includes('Mantle of the Marches rallies the home defence (+25%)'))).toBe(true);
+    expect(lines.some((t) => t.includes('Banner of the Realm'))).toBe(false);
   });
 
   test("in another province of the defender's realm: nothing", async () => {

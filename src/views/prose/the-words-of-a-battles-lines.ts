@@ -1187,7 +1187,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the defender's realm holds its own ground the harder":
       return `  🛡 ${theLabelOfASideOrTheDefenders(fact.defName)}'s realm holds its own ground the harder (+${String(fact.ownGroundDefencePct)}% defence).`;
     case "the defender's banner of the realm rallies the home defence":
-      return `  🛡 ${theLabelOfASide(fact.defName)}'s Banner of the Realm rallies the home defense (+25%).`;
+      return typeof fact.itemName === 'string'
+        ? `  🛡 ${theLabelOfASide(fact.defName)}'s ${fact.itemName} rallies the home defence (+${String(fact.thePercentAdded ?? 25)}%).`
+        : `  🛡 ${theSidesOwn(fact.defName, 'host')} rallies to defend the capital (+${String(fact.thePercentAdded ?? 25)}%).`;
     case "the attacker's siege mastery halves the defenders' fortifications":
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siege mastery halves the defenders' fortifications.`;
     case 'the defenders fight on home ground':
