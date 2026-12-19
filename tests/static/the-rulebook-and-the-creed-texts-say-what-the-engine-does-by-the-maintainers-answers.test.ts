@@ -18,6 +18,7 @@ import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-g
 import {
   ALL_MAGIC_ITEMS_P,
   KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS,
+  KC_UNIT_BASE_STR,
   LEGENDARY_ITEMS_P,
 } from '../../src/content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
@@ -605,5 +606,19 @@ test("the Wailing Phylactery makes its bearer's first Necromancy spell each turn
   }
   expect(FULL, 'the full rulebook names its bearer').toMatch(
     /Wailing Phylactery relic makes its bearer's first Necromancy spell each turn succeed automatically/,
+  );
+});
+
+test('R-231: the full rulebook names the five Elementals a mage summons, each with the strength the game gives it', () => {
+  const elementals = ['Air', 'Fire', 'Earth', 'Water', 'Darkness'].map((e) => `${e} Elemental`);
+  for (const name of elementals) {
+    const str = KC_UNIT_BASE_STR[name];
+    expect(str, `the game gives the ${name} a strength`).toBeTypeOf('number');
+    expect(FULL, `the Elementals row: ${name} (base Str ${String(str)})`).toContain(
+      `${name} (base Str ${String(str)})`,
+    );
+  }
+  expect(FULL, 'the Elemental Summon row says the one summoned is drawn at random').toMatch(
+    /Summon one Veteran elemental unit, drawn at random from the five/,
   );
 });

@@ -96,10 +96,7 @@ const THE_DISCOVERIES_CLASSES =
   'engine/rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 
 /** The gaps each check finds today, by the check's number above: each has its backlog row. */
-const THE_GAPS_KNOWN_TODAY: Readonly<Partial<Record<number, readonly string[]>>> = {
-  // KD-408: the rulebook never names the five elementals a mage summons.
-  10: ['Air Elemental', 'Fire Elemental', 'Earth Elemental', 'Water Elemental', 'Darkness Elemental'],
-};
+const THE_GAPS_KNOWN_TODAY: Readonly<Partial<Record<number, readonly string[]>>> = {};
 
 /** The retired Corsair Fleet: still a unit type, for the companies a save holds, but no province raises it and no book
  *  names it (ruling of 2026-10-15). */
