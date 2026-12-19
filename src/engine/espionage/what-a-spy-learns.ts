@@ -5,7 +5,7 @@ import { recordDeadHeroSighting } from '../graves.ts';
 import { discoverFeat, featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { d100 } from '../dice-and-army-names.ts';
 import { TM } from '../titles/perks.ts';
-import { DISC_BY_ID, discBlockedIds, discEligible } from '../discoveries.ts';
+import { DISC_BY_ID, discBlockedIds, discEligible, theNameOfADiscoveryARealmHolds } from '../discoveries.ts';
 import { effStat } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { SKILLGAIN_STD, trySkillGain } from '../heroes/experience-skill-rises-and-earned-hp.ts';
 import {
@@ -150,11 +150,12 @@ export function applySpySuccess(turnContext: TurnContext, c: Character, sprov: A
         });
         if (_sr <= _stealPct) {
           const _disc = theOneThePickFell(_stealable[Math.floor(kcRng() * _stealable.length)]);
+          const theName = theNameOfADiscoveryARealmHolds(_disc); // the catalogue's name, a renamed one's new one (R-453)
           const thief = theRealmTheIndexNames(actingP); // a hero of no realm: G.players[null], none (a TypeError)
           thief.discoveries ??= [];
           thief.discoveries.push({
             id: _disc.id,
-            name: _disc.name,
+            name: theName,
             category: _disc.category,
             desc: _disc.desc,
             turnDiscovered: G.turn,
@@ -169,7 +170,7 @@ export function applySpySuccess(turnContext: TurnContext, c: Character, sprov: A
             fact: {
               kind: "a spy copies a secret from a king's archives",
               heroName: c.name,
-              discoveryName: _disc.name,
+              discoveryName: theName,
               realmName: _kp.name,
             },
             audience: { actor: c.player, realms: [c.player] },

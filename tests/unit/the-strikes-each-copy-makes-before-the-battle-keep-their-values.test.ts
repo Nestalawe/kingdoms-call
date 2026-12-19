@@ -76,7 +76,7 @@ describe('a beast strikes with its own strikes, at 30% and 10% a Druid level wit
 });
 
 describe('a winged rider strikes one time in two, whatever the Druid, and misses quietly', () => {
-  test.for(COPIES)('%s: the Wyvern Riders’ Acid Spit Volley, one enemy unit, 2 to 5', (copy) => {
+  test.for(COPIES)('%s: the Wyvern Riders’ Acid Spit, one enemy unit, 2 to 5', (copy) => {
     const may = whatAUnitsStrikeMayDoBeforeTheBattle(
       aUnit(copy, 'Wyvern Riders', {
         theDruidLevel: 5,
@@ -86,9 +86,7 @@ describe('a winged rider strikes one time in two, whatever the Druid, and misses
       }),
     );
     expect(may).toMatchObject({
-      theStrikes: [
-        { name: 'Acid Spit Volley', theBlow: { reaches: 'one enemy unit drawn at random', theDamage: [2, 5] } },
-      ],
+      theStrikes: [{ name: 'Acid Spit', theBlow: { reaches: 'one enemy unit drawn at random', theDamage: [2, 5] } }],
       theChance: 50,
       theLineIfItMisses: null,
     });

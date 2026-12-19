@@ -41,8 +41,8 @@
 //   treasure read and set as a number, the single perk read as the list, the fallen's items stocked into the hoard.
 // The world staged on is a new one: world generation marks its guardians as needing no cut (R-145), so only a case
 // that stages an old world sees it. And a brand-new world through the upgrade changes nothing but what a known list
-// names: each entry is a known defect, fixed in its own pull request, whose fix removes it (Mithril Armour is made at
-// tier 1, and the upgrade raises it to its floor, tier 2), so the list only shrinks.
+// names: each entry is a known defect, fixed in its own pull request, whose fix removes it, so the list only shrinks
+// (it is empty since Mithril Armour is made at its floor, tier 2: unit/mithril-armour-is-made-at-the-tier-the-turns-start-gives-it).
 // Each staged case is certain on any world: it stages what it reads (a hero's items and his realm's discoveries, a
 // home's race), so no seed can miss it. Each pass, and each of version 2's mends, left out turns its cases red.
 // Level 1 (unit): world generation and the upgrade, called directly on the engine's modules (plan P1-14a); no turn is
@@ -68,8 +68,8 @@
 // second run changes nothing and finds nothing. Version 2's step (P1-15f5), on the version-1 fixture: each older shape
 // given its reader's value, then parsed strictly (a damage range that deals damage left, and named); gaps passed over;
 // a save at version 2 not mended again. The readers whose fallback for those shapes went (P1-15f6), through the
-// upgrade then the reader: the treasure read and set, the perk read, the fallen's items stocked. Four new worlds (2 to 6 realms) change only by a known list (Mithril
-// Armour made at tier 1, raised to 2: a known defect, whose fix removes it), none of their guardians cut. Each pass or repair left
+// upgrade then the reader: the treasure read and set, the perk read, the fallen's items stocked. Four new worlds (2 to 6 realms) change only by a known list (each entry
+// a known defect, whose fix removes it; empty now), none of their guardians cut. Each pass or repair left
 // out turns its cases red (18 of 18), as does each mend of version 2's step (27 of 27: each staged on the version-1
 // fixture, which then parses strictly). What it compares is the passes' counts: the check's findings (P1-15d) are its own test's,
 // since a world made by world generation alone isn't a save the GM page wrote (Turn 0 adds the turn mode and the bots'
@@ -97,7 +97,6 @@ import {
 import { LEGACY_UNIT_RENAMES } from '../../src/engine/army-tables.ts';
 import { GUARDIAN_TABLE_VER, guardianPassives } from '../../src/engine/heroes/skills-and-hp.ts';
 import { DISC_BY_ID } from '../../src/engine/discoveries.ts';
-import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
 import { ALL_MAGIC_ITEMS_P, MONSTERS_P } from '../../src/content/kingdoms-call-data.ts';
 import {
   upgradeGameState,
@@ -952,12 +951,7 @@ function differences(was: unknown, is: unknown, path = '', holder: Loose = {}): 
 }
 /** What the upgrade may change on a brand-new world: each a known defect, fixed in its own pull request, which removes
  *  its entry. */
-const KNOWN: { what: string; matches: (d: Difference) => boolean }[] = [
-  {
-    what: 'Mithril Armour is made at tier 1; the upgrade raises it to its floor, tier 2',
-    matches: (d) => d.path.endsWith('.tier') && d.holder['name'] === MITHRIL_ARMOUR.name && d.was === 1 && d.is === 2,
-  },
-];
+const KNOWN: { what: string; matches: (d: Difference) => boolean }[] = [];
 
 describe('a brand-new world through the upgrade', () => {
   const WORLDS: [number, number, number][] = [
@@ -972,19 +966,6 @@ describe('a brand-new world through the upgrade', () => {
     expect(countsOf(upgradeGameState(upgraded))).toEqual(NOTHING_FOUND);
     const unknown = differences(world, upgraded).filter((d) => !KNOWN.some((k) => k.matches(d)));
     expect(unknown.map((d) => `${d.path}: ${JSON.stringify(d.was)} → ${JSON.stringify(d.is)}`)).toEqual([]);
-  });
-
-  test('each known entry is still so: Mithril Armour as it is made is raised to tier 2 (its fix removes the entry)', () => {
-    const s = copy(WORLD);
-    aKingWithNothingToAdd(s).items = [{ ...MITHRIL_ARMOUR }] as never;
-    expect(MITHRIL_ARMOUR.tier).toBe(1);
-    upgradeGameState(s);
-    expect(
-      must(
-        s.characters.find((c) => c.isKing && c.player === 0),
-        'king',
-      ).items.map((it) => it.tier),
-    ).toEqual([2]);
   });
 
   test('a new world holds every realm hero with an earned-HP pool, so the upgrade carries nobody over', () => {

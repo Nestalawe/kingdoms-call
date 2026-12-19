@@ -15,7 +15,14 @@ import { expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_ECONOMYS_RULES } from '../../src/content/the-economys-rules-their-keys-names-and-numbers.ts';
 import { RACE_GIFTS, THE_RACE_GIFTS_IN_PLAY } from '../../src/content/the-race-gifts-their-keys-races-and-numbers.ts';
-import { KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS } from '../../src/content/kingdoms-call-data.ts';
+import {
+  ALL_MAGIC_ITEMS_P,
+  KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES,
+  KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS,
+  KC_UNIT_BASE_STR,
+  LEGENDARY_ITEMS_P,
+  MASTERY_UNLOCKS,
+} from '../../src/content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
   EACH_HOMES_RING_AND_THE_SEAS_FILL,
@@ -586,4 +593,91 @@ test("the join screen's Divine box gives grace's two exceptions and the land nev
     "unless he was slain on blighted land, or a hero of an Undead realm slew him and bound his soul (until that realm's king falls)",
   );
   expect(join).toContain('Blighted or desecrated land can never be consecrated.');
+});
+
+test("the Wailing Phylactery makes its bearer's first Necromancy spell each turn certain, not the realm's (R-446)", () => {
+  const rows = [...ALL_MAGIC_ITEMS_P, ...LEGENDARY_ITEMS_P].filter((it) => it.name === 'Wailing Phylactery');
+  expect(rows.length, 'the content holds the Wailing Phylactery').toBeGreaterThan(0);
+  for (const row of rows) {
+    const words = `${row.desc} ${row.lore}`;
+    expect(row.desc, "the Phylactery's description names its bearer").toMatch(/[Ii]ts bearer/);
+    expect(row.lore, "the Phylactery's lore names its bearer").toMatch(/[Ii]ts bearer/);
+    expect(words, '…and never the realm, nor "you"').not.toMatch(
+      /realm's first|spell you cast|Necromancy spells always/,
+    );
+  }
+  expect(FULL, 'the full rulebook names its bearer').toMatch(
+    /Wailing Phylactery relic makes its bearer's first Necromancy spell each turn succeed automatically/,
+  );
+});
+
+test('R-231: the full rulebook names the five Elementals a mage summons, each with the strength the game gives it', () => {
+  const elementals = ['Air', 'Fire', 'Earth', 'Water', 'Darkness'].map((e) => `${e} Elemental`);
+  for (const name of elementals) {
+    const str = KC_UNIT_BASE_STR[name];
+    expect(str, `the game gives the ${name} a strength`).toBeTypeOf('number');
+    expect(FULL, `the Elementals row: ${name} (base Str ${String(str)})`).toContain(
+      `${name} (base Str ${String(str)})`,
+    );
+  }
+  expect(FULL, 'the Elemental Summon row says the one summoned is drawn at random').toMatch(
+    /Summon one Veteran elemental unit, drawn at random from the five/,
+  );
+});
+
+test("R-229: a Psychic Blast takes the commander's Druid out of his beasts' strikes; they still strike, at the base chance", () => {
+  expect(FULL, 'the full rulebook no longer says the beasts make no special strikes').not.toMatch(
+    /Creatures and Monsters make no special strikes/,
+  );
+  expect(FULL, 'it says they still strike, at the base chance only').toMatch(
+    /their Creatures and Monsters still make their special strikes, but at the base chance only/,
+  );
+});
+
+test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors under any victor, at the content's chances", () => {
+  const flee = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachFleesAsMercenaries * 100;
+  const tier = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachThatHoldsLosesATier * 100;
+  expect(FULL, 'no longer "only when a Neutral realm beats them"').not.toMatch(
+    /become mercenaries only when a Neutral realm beats them/,
+  );
+  expect(FULL, 'the two ways').toMatch(/They become mercenaries in two ways/);
+  expect(FULL, "a beaten guard's survivors flee as mercenaries under any victor").toContain(
+    `whoever wins, each of its surviving companies has a ${String(flee)}% chance to break ranks and flee as a mercenary band`,
+  );
+  expect(FULL, '…and each that holds may lose a tier').toContain(
+    `each that holds its ground has a ${String(tier)}% chance to lose a quality tier`,
+  );
+  // erodeGuardSurvivors: a Green one that would lose a tier disbands (demoteOrDisband); none loses it behind a Shield
+  // Fort, nor the Levies and Men-at-Arms of a force with Gilded Lances (theLineByWhichABeatenUnitHoldsItsTier).
+  const theParagraph = FULL.slice(
+    FULL.indexOf('They become mercenaries in two ways'),
+    FULL.indexOf('The battle, step by step'),
+  );
+  expect(theParagraph, '…a Green one that would lose a tier disbands instead').toMatch(
+    /A Green company that would lose one disbands instead/,
+  );
+  expect(theParagraph, '…none loses it behind a Shield Fort').toMatch(/none loses it behind a Shield Fort/);
+  expect(theParagraph, "…nor under the Gilded Lances' Knightly Example").toMatch(/Gilded Lances' Knightly Example/);
+  expect(FULL, 'the Warg Riders\' row: neutral guards never retreat; "never flee" read against this').not.toMatch(
+    /neutral guards, who never flee/,
+  );
+  expect(
+    source('src/content/unit-abilities-their-names-numbers-and-words.ts'),
+    "the Warg Riders' blurb too",
+  ).not.toMatch(/neutral guards, who never flee/);
+});
+
+// The engine's part (a point of tax only on the realm's own ground) is unit/research-and-practice-orders-called-directly.
+test("R-432: the Sage's level-8 line says the point of tax is only for a province the hero's realm holds", () => {
+  expect(MASTERY_UNLOCKS.sage[8]).toMatch(/the province you stand in by \+1 \(max 10\), if your realm holds it/);
+});
+
+// The report's line is the espionage order's case (lib/espionage-order-cases.ts, "Vanish: Thief 9 melts …").
+test("R-434: Vanish's mastery line and the order form's hint name the Hounds of God, who still run the thief down", () => {
+  expect(MASTERY_UNLOCKS.thief[9], "Thief 9's line").toMatch(
+    /save a hero of a Divine realm crusading against yours \(the Hounds of God\)/,
+  );
+  expect(source('src/ui/player/l79-orders.ts'), "the Vanish order's hint").toMatch(
+    /save a hero of a Divine realm crusading against yours \(the Hounds of God\): he still runs you down, and you can fall in that fight/,
+  );
 });

@@ -15,14 +15,12 @@
 // Shieldwall needs an archer behind them, Shield Fort reads "half the front line" in both books, the Goblin Horde row
 // counts other orc foot, and the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the
 // Wyverns' Dread) are named in neither book.
-// Three gaps are known and let through, each with its fix parked (the three fleets): the rulebook's Orcish Longships row
-// doesn't name Reaver Crews, nor its Elven Galleys row Sea Archers, nor its Dwarf Ironclads row Armoured Hulls (the test
-// fails once it does, so the exception leaves with the fix). And three numbers: the rulebook's Whale Cohort row names
-// Breach and Swamp but not its 25% chance (plan P1-19i; parked: the row's words from the blurb), and its Manticore Pride
-// row gives the Manticores' pursuit (at least half the winning force, +15%) after Spine Volley, outside Relentless
-// Hunt's words (plan P1-19j; parked likewise), each checked to be still left out there, so the exception leaves with
-// the fix too. Of the tables: the battle report names the Wyvern Riders' strike "Acid Spit Volley", both books "Acid
-// Spit" (parked: one name), checked to be still so; and the rulebook gives Forest Runners' two numbers in its terrain
+// A rulebook row that doesn't name an ability yet may be listed as a known gap, checked to be still so (the test fails
+// once it does, so the exception leaves with the fix); none is listed since the three fleets' rows name theirs (batch
+// 5). A number a rulebook row leaves out of an ability's words may be listed likewise; none is since batch 5 (the Whale
+// Cohort row gives Breach and Swamp's 25%, and the Manticore Pride row the Manticores' pursuit in Relentless Hunt's
+// words). Of the tables: a name a table writes otherwise than both books may be listed, checked to be still so (none
+// since batch 5: the table names the Wyvern Riders' strike "Acid Spit", as both books do); and the rulebook gives Forest Runners' two numbers in its terrain
 // column, not in Forest Runners' words (a known difference: the army roster's words test holds that column to the decided roster, and
 // roster holds the ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate,
 // Town Watch, Battering Horns: plan P1-19c; Knightly Example: P1-19d; eight of the volley's: P1-19g; the three flank
@@ -41,18 +39,14 @@
 // for a fraction taken, with the books' minus sign), within the ability's own words (from its name to the next
 // ability's), with no digit just before or after it (since P1-19f: `×1.2` isn't in "×1.25"), in its unit's
 // player-portal blurb (`UNIT_ABILITIES`, by syntax tree; since P1-19e in the same content file, found as the player
-// page's) and its rulebook roster row (as built). Three gaps let through, and checked to be still there (parked, the
-// three fleets): the rulebook's Orcish Longships row doesn't name Reaver Crews, nor its Elven Galleys row Sea Archers,
-// nor its Dwarf Ironclads row Armoured Hulls (P1-19g); and the numbers the rulebook leaves out of an ability's words,
-// checked to be still left out while the blurb gives them (parked: the rulebook's Whale Cohort row gives Breach and
-// Swamp no chance, P1-19i; its Manticore Pride row gives the Manticores' pursuit, at least half the winning force and
-// +15%, after Spine Volley, outside Relentless Hunt's words, P1-19j). Since P1-19l the abilities a table holds too, read by the unit's type: each pre-battle strike's name and damage
+// page's) and its rulebook roster row (as built). A rulebook row that doesn't name an ability yet may be listed, checked
+// to be still so (none since batch 5: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the numbers the rulebook leaves out of an ability's words
+// may be listed, checked to be still left out while the blurb gives them (none since batch 5). Since P1-19l the abilities a table holds too, read by the unit's type: each pre-battle strike's name and damage
 // range (`2–4`, with the books' en dash; each beast's `spells` in `PRIMAL_ARMY_DEFS_P` and the winged riders'
 // `BATTLE_ARMY_SPELLS`, both in content), Island Back's berths (`KC_CARRIER_BERTHS`, as "two land units") and Forest
 // Runners' forest and jungle cells (the ground's table, `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content, as
 // "×1.1 in forest" and "no penalty in jungle"): a table's number is matched with what it counts or where it acts, since a bare "one" or "×1" is in the
-// books' words already. Two of these are known and checked to be still so: the table names the Wyvern Riders' strike
-// "Acid Spit Volley", both books "Acid Spit" (parked); the rulebook gives Forest Runners' numbers in its terrain
+// books' words already. One of these is known and checked to be still so: the rulebook gives Forest Runners' numbers in its terrain
 // column, not in its words. The abilities the books give no number (Rooted, Hold the Gate, Town Watch, Battering Horns,
 // P1-19c; Knightly Example, P1-19d; Broadside, Tree Watch, Eyes of the Forest, Ambush, Loosed From Cover, Armoured
 // Hulls, Shell Wall, Sea Archers, P1-19g; Through the Trees, Through the Glades, Crag Charge, P1-19h; Deep Halls,
@@ -66,7 +60,7 @@
 // +40% (P1-19g), and with Colossal Bulk at ×0.5 (not "full strength", P1-19h), and with Flak Screen at −25% (both
 // books) or Breach and Swamp at 20% (the blurb, P1-19i), and with Ride Them Down at +5% a company (both books, P1-19j),
 // and with Acid Spit at 2–4, Boulder Barrage at 4–6, Island Back at one berth (both books) or Forest Runners at ×1 in
-// forest (the blurb), and with the table's strike named "Acid Spit" (P1-19l). Since P1-14z, the old abilities-words
+// forest (the blurb), and with the table's strike named "Acid Spit Volley" (since batch 5; P1-19l's check was the other way). Since P1-14z, the old abilities-words
 // checks too: every humanoid land unit's blurb and roster row; each unit declared once in `UNIT_ABILITIES`; the Levies
 // row's Shieldwall needs an archer behind; Shield Fort's "half the front line" in both books; the Goblin Horde row's
 // other orc foot; the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread)
@@ -90,26 +84,11 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const PLAYER = 'kingdoms-call-player-portal.html';
 /** The rulebook rows that don't name an ability yet, each with why: the test checks the gap is still there. */
-const NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, string>> = {
-  'reaver-crews': "the rulebook's Orcish Longships row doesn't name Reaver Crews (parked: add it to the row)",
-  'sea-archers': "the rulebook's Elven Galleys row doesn't name Sea Archers (parked: add it to the row)",
-  'armoured-hulls': "the rulebook's Dwarf Ironclads row doesn't name Armoured Hulls (parked: add it to the row)",
-};
+const NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, string>> = {};
 
 /** The numbers a rulebook row that names the ability leaves out, by the ability and the number, each with why: the test
  *  checks the rulebook still leaves each out, and the blurb still gives it. */
-const NUMBERS_NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  'breach-and-swamp': {
-    toSinkAHull:
-      "the rulebook's Whale Cohort row gives Breach and Swamp no chance (parked: the row's words from the blurb)",
-  },
-  'relentless-hunt': {
-    theWinningForceAtLeast:
-      "the rulebook's Manticore Pride row gives the Manticores' pursuit after Spine Volley, outside Relentless Hunt's words (parked: the row's words from the blurb)",
-    theBeatenFoesRoutLosses:
-      "the rulebook's Manticore Pride row gives the Manticores' pursuit after Spine Volley, outside Relentless Hunt's words (parked: the row's words from the blurb)",
-  },
-};
+const NUMBERS_NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
 
 /** The abilities whose words in the books give no number, each with why: the test checks that their rows hold none,
  *  and that every other row holds one. */
@@ -321,12 +300,8 @@ interface AnAbilityATableHolds {
 
 /** The names a table writes otherwise than both books, each with the books' name and why: the test checks that the
  *  table still writes it so and neither book does. */
-const NAMES_THE_BOOKS_WRITE_ANOTHER_WAY: Readonly<Record<string, { readonly books: string; readonly why: string }>> = {
-  'Acid Spit Volley': {
-    books: 'Acid Spit',
-    why: 'the battle report names the Wyvern Riders\' strike "Acid Spit Volley", both books "Acid Spit" (parked: one name)',
-  },
-};
+const NAMES_THE_BOOKS_WRITE_ANOTHER_WAY: Readonly<Record<string, { readonly books: string; readonly why: string }>> =
+  {};
 
 /** The abilities whose numbers the rulebook writes outside their words, each with why: the test checks that their
  *  words in the rulebook still leave the numbers out. */
@@ -469,6 +444,29 @@ describe("each ability a table holds: its name and numbers in its unit's blurb a
       expect(TABLES.map((r) => r.nameInTheTable)).toContain(name);
     for (const name of Object.keys(NUMBERS_THE_RULEBOOK_WRITES_ELSEWHERE))
       expect(TABLES.map((r) => r.name)).toContain(name);
+  });
+});
+
+// ── A strike on every enemy unit says so (R-436): its flavour, which the battle report prints, and its words in the
+// rulebook's roster row never say it strikes the front line ──
+
+const STRIKES_ON_EVERY_UNIT = Object.entries(PRIMAL_ARMY_DEFS_P).flatMap(([unit, d]) =>
+  ('spells' in d ? d.spells : [])
+    .filter((s) => s.target === 'all')
+    .map((s) => ({ unit, name: s.name, flavour: s.flavour })),
+);
+
+describe('a strike on every enemy unit: its flavour and its roster row say every unit, never the front line', () => {
+  test('the beasts hold such strikes', () => {
+    expect(STRIKES_ON_EVERY_UNIT.length).toBeGreaterThan(0);
+  });
+
+  test.for(STRIKES_ON_EVERY_UNIT)('$name ($unit)', ({ unit, name, flavour }) => {
+    expect(flavour, `${name}'s flavour, printed in the battle report`).not.toMatch(/front line/i);
+    const words = ownWords(rosterRow(unit) ?? '', name);
+    expect(words, `${unit}'s roster row names ${name}`).not.toBeNull();
+    expect(words, `${name} in ${unit}'s roster row`).toMatch(/every enemy unit|all enemy units/i);
+    expect(words, `${name} in ${unit}'s roster row`).not.toMatch(/front line/i);
   });
 });
 

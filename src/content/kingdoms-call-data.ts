@@ -158,7 +158,7 @@ export const PRIMAL_ARMY_DEFS_P = {
         name: 'Dragonfire Breath',
         dmg: [3, 6],
         target: 'all',
-        flavour: 'A sheet of ancient fire washes across the entire front line!',
+        flavour: 'A sheet of ancient fire washes across the whole enemy host!',
       },
     ],
   },
@@ -271,7 +271,7 @@ export const PRIMAL_ARMY_DEFS_P = {
 export const BATTLE_ARMY_SPELLS = {
   'Wyvern Riders': [
     {
-      name: 'Acid Spit Volley',
+      name: 'Acid Spit',
       dmg: [2, 5],
       target: 'single',
       flavour: 'A wave of caustic venom spatters across the foe!',
@@ -321,7 +321,7 @@ export const MASTERY_UNLOCKS = {
   sage: {
     6: 'Gain +5 gold each time you make a new Sage discovery (discovery chance still caps at 5; your level counts toward the Loremaster title).',
     7: 'New order — Research Breakthrough: a guaranteed Sage discovery this turn.',
-    8: 'Each new Sage discovery permanently raises the tax base of the province you are in by +1 (max 10).',
+    8: 'Each new Sage discovery permanently raises the tax base of the province you stand in by +1 (max 10), if your realm holds it.',
     9: "New order — Grand Design: realise your alignment's unique realm-wide Wonder.",
   },
   spy: {
@@ -334,7 +334,7 @@ export const MASTERY_UNLOCKS = {
     6: 'A personal stipend adds +5 gold to your income each turn.',
     7: "New order — Grand Heist: once per turn, crack the vaults of the enemy capital or rich province you stand in — a quarter of that realm's treasury and a magic item off one of their couriers.",
     8: 'Gold you steal with a Grand Heist is doubled — you take the full amount even if the victim cannot cover it — and your own pockets can no longer be picked.',
-    9: 'New order — Vanish: nothing can bring you to bay this turn — no pursuit, Encounter or ambush.',
+    9: 'New order — Vanish: nothing can bring you to bay this turn — no pursuit, Encounter or ambush — save a hero of a Divine realm crusading against yours (the Hounds of God), who still runs you down, and you can fall in that fight.',
   },
   druid: {
     6: 'Creature and Monster units you lead cost half to recruit and draw half wages.',
@@ -6135,16 +6135,16 @@ export const ALL_MAGIC_ITEMS_P = [
   },
   {
     name: "Beastcaller's Warhorn",
-    desc: 'Druid +1, and the pre-battle strikes of primal and special armies you lead fire +15% more often',
-    lore: 'A curved horn of aurochs bone, its note pitched for beasts rather than men. Druid skill counts 1 level higher, and the pre-battle strikes (Boulder Barrage, Choking Spores, Dragonfire Breath and the like) of primal and special armies you lead fire 15% more often.',
+    desc: 'Druid +1, and the pre-battle strikes of Creature, Monster and special armies you lead fire +15% more often',
+    lore: 'A curved horn of aurochs bone, its note pitched for beasts rather than men. Druid skill counts 1 level higher, and the pre-battle strikes (Boulder Barrage, Choking Spores, Dragonfire Breath and the like) of Creature, Monster and special armies you lead fire 15% more often.',
     effect: { stat: 'druid', bonus: 1 },
     primalStrike: 15,
     tier: 1,
   },
   {
     name: 'Totem of the Thunderhead',
-    desc: 'Pre-battle strikes of primal and special armies you lead fire +25% more often',
-    lore: 'A carved storm-spirit on a pole, hung with feathers and teeth; the wild things watch it for their signal. The pre-battle strikes of every primal and special army you lead fire 25% more often.',
+    desc: 'Pre-battle strikes of Creature, Monster and special armies you lead fire +25% more often',
+    lore: 'A carved storm-spirit on a pole, hung with feathers and teeth; the wild things watch it for their signal. The pre-battle strikes of every Creature, Monster and special army you lead fire 25% more often.',
     effect: { stat: 'primalStrike', bonus: 25 },
     tier: 2,
   },
@@ -6640,8 +6640,8 @@ export const ALL_MAGIC_ITEMS_P = [
   // held from an older save is inert: the cast handler refuses item-casts of mastery spells.
   {
     name: 'Wailing Phylactery',
-    desc: 'Necromancy spells always succeed first cast per turn',
-    lore: 'A sealed jar in which something still screams; death-magic worked near it never falters. A LEGENDARY relic: the first Necromancy spell you cast each turn succeeds automatically.',
+    desc: "Its bearer's first Necromancy spell each turn always succeeds",
+    lore: 'A sealed jar in which something still screams; death-magic worked near it never falters. A LEGENDARY relic: the first Necromancy spell its bearer casts each turn succeeds automatically.',
     effect: { stat: 'necroAuto', bonus: 1 },
     tier: 3,
   },
@@ -9663,8 +9663,8 @@ export const LEGENDARY_ITEMS_P = [
   },
   {
     name: 'Wailing Phylactery',
-    desc: 'Necromancy spells always succeed first cast per turn',
-    lore: "The screaming inside it has not stopped since the night it was filled. Your realm's first Necromancy spell each turn cannot fail.",
+    desc: "Its bearer's first Necromancy spell each turn always succeeds",
+    lore: 'The screaming inside it has not stopped since the night it was filled. The first Necromancy spell its bearer casts each turn cannot fail.',
     effect: { stat: 'necroAuto' },
     tier: 4,
     _unscorable: true,
@@ -12260,7 +12260,7 @@ export const SAGE_DISCOVERIES_P = [
     id: 'sd04',
     name: 'Signal Fires',
     category: 'Military',
-    desc: 'Your contingents converging on the same battle unify +75% more readily.',
+    desc: 'Your contingents converging on the same battle are 75 percentage points more likely to unite, to 100% at most (a 40% chance becomes 100%).',
     effect: { kind: 'unify', pct: 75 },
   },
   {
@@ -12779,7 +12779,7 @@ export const SAGE_DISCOVERIES_P = [
   },
   {
     id: 'sd78',
-    name: 'Primal Accord',
+    name: 'Wild Accord',
     category: 'Special',
     desc: "Your Creature and Monster armies cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
     effect: { kind: 'upkeep', delta: -1, cls: 'primal', max: 1 },
@@ -13461,7 +13461,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Consecrated Steel',
     category: 'Divine Creed',
     alignment: 'Divine',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 30% less likely to be destroyed in battle.',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units are 30% less likely to be destroyed in battle.',
     effect: { kind: 'deathRed', pct: 0.3, cls: 'humanoid' },
   },
 
@@ -13649,7 +13649,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Recruiting Sergeants',
     category: 'Good Creed',
     alignment: 'Good',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units cost 2g less to recruit (minimum 1g).',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 2g less to recruit (minimum 1g).',
     effect: { kind: 'recruitCost', delta: -2, cls: 'humanoid' },
   },
   {
@@ -13740,7 +13740,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Free Swords',
     category: 'Good Creed',
     alignment: 'Good',
-    desc: 'Mercenary humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units cost 3g less to hire (minimum 1g). Also: Each humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) unit you recruit has a 5% chance to start at Veteran quality instead of Average.',
+    desc: 'Mercenary humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 3g less to hire (minimum 1g). Also: Each humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) unit you recruit has a 5% chance to start at Veteran quality instead of Average.',
     effect: { kind: 'merc', delta: -3, cls: 'humanoid' },
     effect2: { kind: 'recruitQ', pct: 0.05, cls: 'humanoid' },
   },
@@ -13839,7 +13839,7 @@ export const SAGE_DISCOVERIES_P = [
   },
   {
     id: 'au10',
-    name: 'Primal Fury',
+    name: 'Wild Fury',
     category: 'Druidic Creed',
     alignment: 'Druidic',
     desc: 'Your forces are 30% more likely to be seized by fanatical zeal in battle when Creature armies march with them.',
@@ -14316,7 +14316,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Whip and Chain',
     category: 'Evil Creed',
     alignment: 'Evil',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 55% more likely to be promoted after a battle.',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units are 55% more likely to be promoted after a battle.',
     effect: { kind: 'promo', pct: 0.55, cls: 'humanoid' },
   },
   {
@@ -14373,7 +14373,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Cruel Overseers',
     category: 'Evil Creed',
     alignment: 'Evil',
-    desc: "Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
+    desc: "Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units cost 1g less upkeep each turn (never below 1g a unit), saving at most 5% of your realm's base tax income a turn in all.",
     effect: { kind: 'upkeep', delta: -1, cls: 'humanoid', max: 1 },
   },
   {
@@ -14589,7 +14589,7 @@ export const SAGE_DISCOVERIES_P = [
     name: 'Ghoul Hordes',
     category: 'Undead Creed',
     alignment: 'Undead',
-    desc: 'Your humanoid (racial soldiers and winged riders; non-primal, non-fleet, living) units are 35% less likely to be destroyed in battle when they defend.',
+    desc: 'Your humanoid (racial soldiers and winged riders; no Creatures, Monsters or fleets; living) units are 35% less likely to be destroyed in battle when they defend.',
     effect: { kind: 'deathRed', pct: 0.35, cls: 'humanoid', side: 'def' },
   },
 ];
@@ -14638,7 +14638,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: false,
-    desc: 'Combat: for 1 round, plus 1 per two White levels (at most 3), the target cannot cast spells, use its powers or use archery (reaching for one, it attacks instead), and its melee damage is halved. Battle magic: all missile units fight at half base strength.',
+    desc: 'Combat: for 1 round, plus 1 per two White levels (at most 3), and one round longer against a guardian weak to White, the target cannot cast spells, use its powers or use archery (reaching for one, it attacks instead), and its melee damage is halved. A Powerful guardian may shrug it off at 25% a round after the first, a Legendary one at 40%. Battle magic: all missile units fight at half base strength.',
     fn: 'white_spiritwrack',
   },
 
@@ -14764,7 +14764,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: false,
     phase: true,
-    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Destroyed, it is banished back to its plane and leaves no grave. Roughly as strong as a powerful primal unit.',
+    desc: 'Action: summon a random elemental (Air, Fire, Earth, Water or Darkness) to fight under your command for the rest of the turn, then it dissolves. Destroyed, it is banished back to its plane and leaves no grave. Roughly as strong as a powerful Creature or Monster.',
     fn: 'elemental_summon',
   },
 

@@ -92,7 +92,7 @@ const THE_FORMS_FIELDS_OF_EACH_MASTERY_ORDER: readonly (readonly [
     'vanish',
     {
       target: 'none',
-      hint: 'Thief 9: melt into the shadows — for the rest of this turn no pursuit, Encounter or ambush can bring you to bay, and no thief caught in the act can be cornered.',
+      hint: 'Thief 9: melt into the shadows — for the rest of this turn no pursuit, Encounter or ambush can bring you to bay, and no thief caught in the act can be cornered — save a hero of a Divine realm crusading against yours (the Hounds of God): he still runs you down, and you can fall in that fight.',
     },
   ],
   [
