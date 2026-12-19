@@ -40,6 +40,7 @@ import {
   normaliseEquipment,
   theExplorationTheMoversItemsAdd,
   theItemsAHeroUses,
+  aHeroACharmSeizesWillNotHuntThisQuarry,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -112,6 +113,8 @@ import type { TheReportAsTheMapDrawsIt } from './map.ts';
  *  worn items add to a march in. */
 export interface AHeroAsTheTargetFieldsReadHim extends AHeroAsTheOrderFormReadsHim {
   readonly player?: number | null | undefined;
+  /** A hero whose command a Charm seizes this turn: the realm of the lord he still serves (the Charm order's card). */
+  readonly theRealmACharmSeizedHimFrom?: unknown;
   readonly minorHeld?:
     readonly ({ readonly key?: unknown; readonly name?: string | undefined } | null | undefined)[] | null | undefined;
 }
@@ -1354,9 +1357,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           ? 'no face anyone can remember — cannot be hunted'
           : x.untargetable === 'captive'
             ? 'held captive — cannot be hunted'
-            : x.isKing && !c.isKing
-              ? 'only your king may hunt a king'
-              : null;
+            : // (the turn's own rule, src/shared/: a hero a Charm seizes will not hunt his lord's heroes, R-446)
+              aHeroACharmSeizesWillNotHuntThisQuarry(c.theRealmACharmSeizedHimFrom, x.player)
+              ? "his own lord's hero: he will not hunt him"
+              : x.isKing && !c.isKing
+                ? 'only your king may hunt a king'
+                : null;
       const targets = allSeen.filter((x) => !reasonOf(x));
       if (allSeen.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No enemy characters in sight (own / occupied / spied provinces)" disabled>`;

@@ -98,6 +98,8 @@ export {
   normaliseEquipment,
   putOnTheItemsAnEquipItemsOrderNames,
 } from '../engine/rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
+// whether a hero a Charm seizes will hunt a quarry (R-446): the Encounter field greys his own lord's heroes
+export { aHeroACharmSeizesWillNotHuntThisQuarry } from '../engine/rules-on-plain-values/whether-a-hero-a-charm-seizes-will-hunt-a-quarry.ts';
 // whether a Philosopher's Stone used finds a company of the realm to raise, so is destroyed (R-129): the forecasts' replay
 export {
   anItemIsAPhilosophersStone,

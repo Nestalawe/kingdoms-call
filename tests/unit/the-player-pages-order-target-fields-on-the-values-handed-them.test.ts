@@ -767,6 +767,39 @@ describe('order-targets.ts: the target field', () => {
   });
 });
 
+describe("order-targets.ts: the Encounter field of a hero a Charm seizes from his lord's realm (R-446)", () => {
+  // Two rivals' heroes in sight: Dame Orla of realm 1, Ser Brand of realm 2. Ser Vell, seized by a Charm this turn from
+  // realm 1, will not hunt a hero of his lord's: the field shows her greyed with the reason, as the turn refuses it.
+  const inSight = [
+    { id: 'h9', name: 'Dame Orla', player: 1, locationName: 'Brackfen' },
+    { id: 'h8', name: 'Ser Brand', player: 2, locationName: 'Eastholm' },
+  ];
+  const theOptions = (c: Record<string, unknown>) => {
+    const vell = hero(c);
+    g['currentReport'] = { characters: [vell], encounterTargets: inSight, kingdom: {} };
+    stage('');
+    const box = page.createElement('template');
+    box.innerHTML = String(T.buildTargetField(vell, 0, { action: 'Encounter Character', target: '' }));
+    return [...box.content.querySelectorAll('option')]
+      .filter((o) => o.textContent.includes('Dame Orla') || o.textContent.includes('Ser Brand'))
+      .map((o) => [o.textContent.includes('Dame Orla') ? 'Dame Orla' : 'Ser Brand', o.disabled, o.textContent]);
+  };
+  test("his own lord's hero is shown greyed, with the reason; another realm's he may hunt", () => {
+    const seized = theOptions({ theRealmACharmSeizedHimFrom: 1 });
+    expect(seized.map(([who, greyed]) => [who, greyed])).toEqual([
+      ['Dame Orla', true],
+      ['Ser Brand', false],
+    ]);
+    expect(String(seized[0]?.[2])).toContain("— his own lord's hero: he will not hunt him");
+    // (a hero of the realm, or a charmed wanderer, who serves no other lord: both his to hunt)
+    for (const c of [{}, { theRealmACharmSeizedHimFrom: null }])
+      expect(theOptions(c).map(([who, greyed]) => [who, greyed])).toEqual([
+        ['Dame Orla', false],
+        ['Ser Brand', false],
+      ]);
+  });
+});
+
 describe("order-targets.ts: the checkboxes' hidden fields", () => {
   test('a leave list writes the boxes ticked, "all" clears them, and a recruit list adds the muster place', () => {
     vi.useFakeTimers();

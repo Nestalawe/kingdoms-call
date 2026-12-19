@@ -1,4 +1,5 @@
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
+import { aHeroACharmSeizesWillNotHuntThisQuarry } from '../rules-on-plain-values/whether-a-hero-a-charm-seizes-will-hunt-a-quarry.ts';
 import { defendSpentThisPhase } from '../turn/mercenary-ids-and-battle-records.ts';
 import { isHiddenByInvisibilityFrom, isHiddenChar } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import { advancePursuit, theHoundsOfGodRunHimDown } from '../heroes/pursuits-and-the-catch-roll.ts';
@@ -65,8 +66,8 @@ export function resolveEncounterCharacterOrder(
   }
   // a seized ENEMY hero will not raise a hand against their own lord's people — no Encounter
   // against a character of the original owner. Any other realm's heroes are fair game as
-  // usual.
-  if (c._charmTempControl && c._charmOriginalPlayer != null && quarry.player === c._charmOriginalPlayer) {
+  // usual. (by the rule on plain values the order form's Encounter field shares)
+  if (aHeroACharmSeizesWillNotHuntThisQuarry(c._charmTempControl ? c._charmOriginalPlayer : null, quarry.player)) {
     emit(turnContext, {
       type: 'system',
       fact: {
