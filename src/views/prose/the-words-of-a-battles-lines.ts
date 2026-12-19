@@ -170,6 +170,43 @@ function theLabelOfASideAsTheReportLinesNameIt(side: ASideAsABattlesReportLinesN
   }
 }
 
+/** Whether a side's label names many ("the defenders of Ashvale", "Guards", "its neutral defenders"), so its verbs are
+ *  plural ("know", "take"), or one ("Sir Bren's host", "the garrison of Ashvale", a guard's name): "knows", "takes". */
+function theSideIsMany(side: ASideAsABattlesReportLinesNameIt): boolean {
+  if (!('kind' in side)) return false;
+  switch (side.kind) {
+    case "a hero's host in the battle":
+      return false;
+    case "a province's defenders, whoever leads them":
+    case "a province's guards with no guard to name them":
+    case "a province's defenders with no guard to name them, as the lines before the volleys name them":
+      return true;
+    default:
+      return theDefendersAreMany(side);
+  }
+}
+
+/** Whether the defenders' label names many: "the defenders of Ashvale", "its neutral defenders", "the defenders". */
+function theDefendersAreMany(defenders: TheDefendersOfAProvince): boolean {
+  switch (defenders.kind) {
+    case 'the defenders of a province with no guard to lead them':
+    case 'neutral defenders with no guard to lead them':
+    case 'defenders with no guard to name them':
+      return true;
+    case 'the defenders led by their guard':
+    case "a realm's garrison of a province with no guard to lead it":
+    case "a realm's garrison with no guard to lead it":
+    case 'a leaderless garrison':
+    case 'the realm that holds the province':
+      return false;
+  }
+}
+
+/** A verb in the number of its side: "knows" for one, "know" for many. */
+function inItsNumber(many: boolean, one: string, several: string): string {
+  return many ? several : one;
+}
+
 /** The name a force's header gives (plan P1-12d29; the engine wrote it so: battles-between-heroes.ts and
  *  battles-against-province-defenders.ts, the realm's brackets only for a hero who serves one since P1-23a, and
  *  forceMarker the leaderless host): the hero and his realm, the guard, a realm's garrison at the province, or the
@@ -419,30 +456,32 @@ function theWordsOfKinship(both: number, kingOnly: number, leadOnly: number): st
 
 /** Why the scouting side scouts: it has explored more of the ground, else neither has and the defender's claim stands
  *  (2026-10-13, Toby, item 17: which side, never the figures). */
-function whyItScouts(itsSideHasExploredMore: boolean, scoutName: string, otherSideName: string): string {
+function whyItScouts(itsSideHasExploredMore: boolean, scoutName: string, otherSideName: string, many: boolean): string {
+  const knows = inItsNumber(many, 'knows', 'know');
   return itsSideHasExploredMore
-    ? `knows the ground better (${scoutName}'s side has explored more of it than ${otherSideName}'s)`
-    : `knows the ground as well as the enemy (neither side has explored more of it), and the defender's claim stands`;
+    ? `${knows} the ground better (${scoutName}'s side has explored more of it than ${otherSideName}'s)`
+    : `${knows} the ground as well as the enemy (neither side has explored more of it), and the defender's claim stands`;
 }
 
 /** What the scout does with the front the dice allowed. */
-function whatItDoesWithTheFront(W: number, roll: number): string {
+function whatItDoesWithTheFront(W: number, roll: number, many: boolean): string {
   return W === roll
-    ? `takes the front of ${String(W)} the dice allow`
+    ? `${inItsNumber(many, 'takes', 'take')} the front of ${String(W)} the dice allow`
     : W > roll
-      ? `widens the front from ${String(roll)} to ${String(W)}`
-      : `narrows the front from ${String(roll)} to ${String(W)}`;
+      ? `${inItsNumber(many, 'widens', 'widen')} the front from ${String(roll)} to ${String(W)}`
+      : `${inItsNumber(many, 'narrows', 'narrow')} the front from ${String(roll)} to ${String(W)}`;
 }
 
 /** How many times a side shifts its line, in words. */
-function theShiftsOfALine(k: number): string {
+function theShiftsOfALine(k: number, many: boolean): string {
+  const shifts = inItsNumber(many, 'shifts', 'shift');
   return k === 0
-    ? 'holds the line as it stands'
+    ? `${inItsNumber(many, 'holds', 'hold')} the line as it stands`
     : k === 1
-      ? 'shifts the line once'
+      ? `${shifts} the line once`
       : k === 2
-        ? 'shifts the line twice'
-        : `shifts the line ${String(k)} times`;
+        ? `${shifts} the line twice`
+        : `${shifts} the line ${String(k)} times`;
 }
 
 // ── THE WORDS OF THE STRENGTH LADDER AND THE BATTLE GRID (plan P1-12d4: P1-12's Decisions of 2026-10-26, Decisions 2,
@@ -1521,9 +1560,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a side's second line in the battle grid":
       return `📊 ${theSideAsTheGridShowsIt(fact.sideName)} 2nd │ ${fact.theSecondLine.map(aCellOfTheGrid).join(' ')} │`;
     case 'the scouting side chooses the front':
-      return `📊 Scouting — ${theLabelOfASideAsTheReportLinesNameIt(fact.scoutName)} ${whyItScouts(fact.itsSideHasExploredMore, theLabelOfASideAsTheReportLinesNameIt(fact.scoutName), theLabelOfASideAsTheReportLinesNameIt(fact.otherSideName))}: ${theLabelOfASideAsTheReportLinesNameIt(fact.scoutName2)} ${whatItDoesWithTheFront(fact.frontWidth, fact.frontTheDiceAllow)} and lines up second${fact.adjustments ? ` (${String(fact.adjustments)} ${fact.adjustments === 1 ? 'adjustment' : 'adjustments'})` : ''}.`;
+      return `📊 Scouting — ${theLabelOfASideAsTheReportLinesNameIt(fact.scoutName)} ${whyItScouts(fact.itsSideHasExploredMore, theLabelOfASideAsTheReportLinesNameIt(fact.scoutName), theLabelOfASideAsTheReportLinesNameIt(fact.otherSideName), theSideIsMany(fact.scoutName))}: ${theLabelOfASideAsTheReportLinesNameIt(fact.scoutName2)} ${whatItDoesWithTheFront(fact.frontWidth, fact.frontTheDiceAllow, theSideIsMany(fact.scoutName2))} and ${inItsNumber(theSideIsMany(fact.scoutName2), 'lines', 'line')} up second${fact.adjustments ? ` (${String(fact.adjustments)} ${fact.adjustments === 1 ? 'adjustment' : 'adjustments'})` : ''}.`;
     case 'each side shifts its battle line':
-      return `📊 Tactics — ${theLabelOfASideAsTheReportLinesNameIt(fact.otherSideName)} ${theShiftsOfALine(fact.otherSidesMoves)}; ${theLabelOfASideAsTheReportLinesNameIt(fact.scoutName)} ${theShiftsOfALine(fact.scoutsMoves)}.`;
+      return `📊 Tactics — ${theLabelOfASideAsTheReportLinesNameIt(fact.otherSideName)} ${theShiftsOfALine(fact.otherSidesMoves, theSideIsMany(fact.otherSideName))}; ${theLabelOfASideAsTheReportLinesNameIt(fact.scoutName)} ${theShiftsOfALine(fact.scoutsMoves, theSideIsMany(fact.scoutName))}.`;
     case "an unfinished battle against a province's defenders resumes":
       return `⚔ The unfinished battle for ${fact.provName} resumes — ${theLabelOfASide(fact.attackersHostName)} presses the attack on ${theLabelOfTheDefenders(fact.defendersName)}.`;
     case 'the attacker is pinned in a province with no way out':

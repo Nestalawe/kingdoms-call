@@ -86,3 +86,60 @@ describe('a name that brings its own "the" is never written "the the"', () => {
     ).toMatch(/^Moving into Ashvale, Lady Wren discovers the Pit of the Last Bargain! /);
   });
 });
+
+describe("a side's verbs follow its number", () => {
+  const theDefendersOfAshvale = { kind: "a province's defenders, whoever leads them", provName: 'Ashvale' } as const;
+  const sirBrensHost = { kind: "a hero's host in the battle", heroName: 'Sir Bren' } as const;
+  test('the defenders of a province know the ground, take the front and line up second', () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'the scouting side chooses the front',
+        scoutName: theDefendersOfAshvale,
+        itsSideHasExploredMore: true,
+        otherSideName: sirBrensHost,
+        scoutName2: theDefendersOfAshvale,
+        frontWidth: 6,
+        frontTheDiceAllow: 6,
+        adjustments: 0,
+      }),
+    ).toBe(
+      "📊 Scouting — the defenders of Ashvale know the ground better (the defenders of Ashvale's side has explored more of it than Sir Bren's host's): the defenders of Ashvale take the front of 6 the dice allow and line up second.",
+    );
+  });
+  test("a hero's host knows the ground and widens the front; the defenders narrow it", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'the scouting side chooses the front',
+        scoutName: sirBrensHost,
+        itsSideHasExploredMore: false,
+        otherSideName: theDefendersOfAshvale,
+        scoutName2: sirBrensHost,
+        frontWidth: 7,
+        frontTheDiceAllow: 5,
+        adjustments: 2,
+      }),
+    ).toBe(
+      "📊 Scouting — Sir Bren's host knows the ground as well as the enemy (neither side has explored more of it), and the defender's claim stands: Sir Bren's host widens the front from 5 to 7 and lines up second (2 adjustments).",
+    );
+  });
+  test("the guards hold the line and shift it; a hero's host holds and shifts", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'each side shifts its battle line',
+        otherSideName: { kind: "a province's guards with no guard to name them" },
+        otherSidesMoves: 0,
+        scoutName: sirBrensHost,
+        scoutsMoves: 2,
+      }),
+    ).toBe("📊 Tactics — Guards hold the line as it stands; Sir Bren's host shifts the line twice.");
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'each side shifts its battle line',
+        otherSideName: sirBrensHost,
+        otherSidesMoves: 0,
+        scoutName: { kind: 'defenders with no guard to name them' },
+        scoutsMoves: 1,
+      }),
+    ).toBe("📊 Tactics — Sir Bren's host holds the line as it stands; the defenders shift the line once.");
+  });
+});
