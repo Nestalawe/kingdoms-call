@@ -14,7 +14,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createServer, type InlineConfig, type ViteDevServer } from 'vite';
-import { ROOT, siteOptions, supabaseJsFromItsPackage, withVersion } from '../building-the-site/build.ts';
+import {
+  ROOT,
+  siteOptions,
+  supabaseJsFromItsPackage,
+  withRulesChanged,
+  withVersion,
+} from '../building-the-site/build.ts';
 
 /** The dev server's config, served as /kc-config.js. */
 export const DEV_CONFIG = path.join(ROOT, 'public', 'dev', 'kc-config.js');
@@ -70,7 +76,9 @@ export function devServerOptions(config = DEV_CONFIG): InlineConfig {
       supabaseJsFromItsPackage(),
       {
         name: 'kc-dev-build-line',
-        transformIndexHtml: (html) => withVersion(html, { commit: 'dev', time: null }, null),
+        // A rulebook's footer says when its rules last changed, as the build does (R-139).
+        transformIndexHtml: (html, ctx) =>
+          withRulesChanged(withVersion(html, { commit: 'dev', time: null }, null), ctx.filename),
       },
       {
         name: 'kc-dev-config',

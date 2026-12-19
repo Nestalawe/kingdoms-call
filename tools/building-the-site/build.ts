@@ -27,6 +27,11 @@
 // (`git log -1` in the folder that holds src/), so the same commit always builds the same bytes; KC_BUILD_COMMIT and
 // KC_BUILD_TIME override them; with no git, "build unknown". The bundles never hold the commit, so their names change
 // only with their code.
+// Then each rulebook's footer gets the day its rules last changed (R-139, R-462), where its template has the marker
+// <!--kc-rules-changed-->: "Rules last changed 19 Dec 2026", the day (New Zealand) of the newest commit on the
+// first-parent line that changed the book's own file (`git log -1 --first-parent`), on main the merge that took the
+// change live. KC_RULES_CHANGED overrides it; with no git or in a shallow clone (CI's: only deploy's and staging's
+// build jobs fetch the whole history), "Rules last changed: unknown". It is filled in after the fingerprint.
 // Vite builds into a new temporary folder; then site/ gets only what changed, each file through a temporary file, and
 // loses what is no longer made. So a test reading site/ while another run builds it never sees half a file.
 //
@@ -253,15 +258,58 @@ const NEW_ZEALAND = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
+/** `time` (ISO) in New Zealand: its day ("22 Oct 2026") and its time of day ("10:15"). */
+function inNewZealand(time: string): { day: string; clock: string } {
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    NEW_ZEALAND.formatToParts(new Date(time)).find((p) => p.type === type)?.value ?? '';
+  return {
+    day: `${String(Number(part('day')))} ${MONTHS[Number(part('month')) - 1] ?? ''} ${part('year')}`,
+    clock: `${part('hour')}:${part('minute')}`,
+  };
+}
+
 /** The footer's build line: "build 3f2a9c1 · 22 Oct 2026, 10:15" (New Zealand time), "build unknown", "build dev". */
 export function buildLine({ commit, time }: BuildVersion): string {
   if (!/^[0-9a-f]{7,40}$/.test(commit)) return `build ${commit}`;
   if (time === null) return `build ${commit.slice(0, 7)}`;
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    NEW_ZEALAND.formatToParts(new Date(time)).find((p) => p.type === type)?.value ?? '';
-  const when = `${String(Number(part('day')))} ${MONTHS[Number(part('month')) - 1] ?? ''} ${part('year')}, ${part('hour')}:${part('minute')}`;
-  return `build ${commit.slice(0, 7)} · ${when}`;
+  const { day, clock } = inNewZealand(time);
+  return `build ${commit.slice(0, 7)} · ${day}, ${clock}`;
 }
+
+/** The marker a rulebook's footer puts where the day its rules last changed goes (R-139, R-462). */
+export const RULES_CHANGED_MARKER = '<!--kc-rules-changed-->';
+
+/** When the rules in `file` (a rulebook's template) last changed (R-462): the time (ISO) of the newest commit on the
+ *  first-parent line that changed the file. On main that is the merge of the change's pull request, so the day it went
+ *  live, not the day its branch commit was written. KC_RULES_CHANGED in `env` overrides it (throws on one that isn't a
+ *  time). null with no git, for a file git doesn't hold, and in a shallow clone, whose one commit looks as if it added
+ *  every file (CI's checkouts: only deploy's and staging's build jobs fetch the whole history). */
+export function rulesChangedOf(file: string, env: NodeJS.ProcessEnv = process.env): string | null {
+  const given = env['KC_RULES_CHANGED'];
+  if (given !== undefined && given !== '') {
+    if (!Number.isFinite(Date.parse(given)))
+      throw new Error(`KC_RULES_CHANGED is ${given}: a time (ISO 8601) was expected`);
+    return given;
+  }
+  const git = (args: string[]) => {
+    const run = spawnSync('git', args, { cwd: path.dirname(file), env, encoding: 'utf8' });
+    return run.status === 0 ? run.stdout.trim() : null;
+  };
+  if (git(['rev-parse', '--is-shallow-repository']) !== 'false') return null;
+  const when = git(['log', '-1', '--first-parent', '--format=%cI', '--', path.basename(file)]);
+  return when && Number.isFinite(Date.parse(when)) ? when : null;
+}
+
+/** A rulebook's footer line (R-139, R-462): "Rules last changed 19 Dec 2026" (the day in New Zealand), or "Rules last
+ *  changed: unknown". */
+export const rulesChangedLine = (time: string | null): string =>
+  time === null ? 'Rules last changed: unknown' : `Rules last changed ${inNewZealand(time).day}`;
+
+/** `html`, the page built from the template `file`, with its rulebook's date filled in where it has the marker. */
+export const withRulesChanged = (html: string, file: string): string =>
+  html.includes(RULES_CHANGED_MARKER)
+    ? html.replaceAll(RULES_CHANGED_MARKER, rulesChangedLine(rulesChangedOf(file)))
+    : html;
 
 /** A page's fingerprint: the first 12 hex digits of the SHA-256 of its built HTML, before its version is filled in. */
 export const fingerprintOf = (html: string): string => createHash('sha256').update(html).digest('hex').slice(0, 12);
@@ -328,7 +376,9 @@ export async function buildSite(
       const html = fs.readFileSync(file, 'utf8');
       const fingerprint = fingerprintOf(html);
       fingerprints[page] = fingerprint;
-      fs.writeFileSync(file, withVersion(html, version, fingerprint));
+      // A rulebook's date (R-139), from its own template's history, after the fingerprint: it moves only when the
+      // book's file changes, and that changes the page's HTML, and so its fingerprint, anyway.
+      fs.writeFileSync(file, withRulesChanged(withVersion(html, version, fingerprint), path.join(src, page)));
     }
     fs.writeFileSync(
       path.join(temp, VERSION_FILE),
@@ -358,7 +408,7 @@ export async function buildSite(
 }
 
 /** buildSite, waited for: it runs this file in a child process (`node tools/building-the-site/build.ts out --src src --public pub`),
- *  with `env` as its environment (KC_BUILD_COMMIT, KC_BUILD_TIME). Throws with Vite's message if the build fails;
+ *  with `env` as its environment (KC_BUILD_COMMIT, KC_BUILD_TIME, KC_RULES_CHANGED). Throws with Vite's message if the build fails;
  *  passes Vite's warnings on if it doesn't. */
 export function build(out = SITE, src = SRC, pub = PUBLIC, env: NodeJS.ProcessEnv = process.env): BuildResult {
   const args = [import.meta.filename, out, '--src', src, '--public', pub, '--json'];

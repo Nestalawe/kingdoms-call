@@ -29,7 +29,11 @@
 //   page with its fingerprint, the hash of the page before its version is filled in. A change to one page changes only
 //   its fingerprint (planted); another commit changes no bundle and no fingerprint; with no git, "build unknown". No
 //   hand-typed stamp is left in src/ (KC_DATA_STAMP, KC_DATA_MIN, the data file's "Data file v" line, a footer's
-//   "v2026.10.18-2300").
+//   "v2026.10.18-2300", a rulebook's "Rulebook (Comprehensive) v2026.10.15-2028").
+// - Each rulebook's footer says when its rules last changed (R-139, R-462): the two rulebooks, and no other page, have
+//   the marker, and the build fills it ("Rules last changed 19 Dec 2026", given KC_RULES_CHANGED; "Rules last changed:
+//   unknown" with no git), after the fingerprint. How the date is read from git:
+//   unit/the-rulebooks-footers-say-when-their-rules-last-changed.test.ts.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -44,6 +48,7 @@ import {
   filesUnder,
   fingerprintOf,
   ROOT,
+  RULES_CHANGED_MARKER,
   VERSION_FILE,
   type BuildResult,
 } from '../../tools/building-the-site/build.ts';
@@ -431,8 +436,14 @@ describe("each page's version (P1-06c)", () => {
   const LINE = / · (build (?:[0-9a-f]{7} · \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2}|unknown))</g;
   const linesOf = (text: string) => [...text.matchAll(LINE)].map((m) => m[1]);
   const marked = pages.filter((p) => fs.readFileSync(path.join(SRC, p), 'utf8').includes(BUILD_LINE_MARKER));
-  /** The page as it was before its version was filled in: the metas out, the marker back for the build line. */
-  const beforeItsVersion = (text: string) => text.replace(META, '').replace(LINE, ` · ${BUILD_LINE_MARKER}<`);
+  // A rulebook's footer: "Rules last changed 19 Dec 2026", or ": unknown" (R-139, R-462).
+  const RULES = /Rules last changed(?: \d{1,2} [A-Z][a-z]{2} \d{4}|: unknown)/g;
+  const rulesLinesOf = (text: string) => [...text.matchAll(RULES)].map((m) => m[0]);
+  const books = pages.filter((p) => fs.readFileSync(path.join(SRC, p), 'utf8').includes(RULES_CHANGED_MARKER));
+  /** The page as it was before its version was filled in: the metas out, the markers back for the build line and a
+   *  rulebook's date. */
+  const beforeItsVersion = (text: string) =>
+    text.replace(META, '').replace(LINE, ` · ${BUILD_LINE_MARKER}<`).replace(RULES, RULES_CHANGED_MARKER);
 
   /** A build of a copy of src/ changed by `change`, run from the folder that holds the copy (docs/traps.md: Rolldown
    *  names each module from the folder it runs in), with `env`. */
@@ -503,6 +514,7 @@ describe("each page's version (P1-06c)", () => {
       );
       expect(versionOf(out)).toMatchObject({ commit: 'unknown', time: null });
       for (const page of marked) expect(linesOf(html(out, page))).toEqual(['build unknown']);
+      for (const page of books) expect(rulesLinesOf(html(out, page))).toEqual(['Rules last changed: unknown']);
     },
   );
 
@@ -544,6 +556,29 @@ describe("each page's version (P1-06c)", () => {
     },
   );
 
+  test('the two rulebooks have the marker of the day their rules last changed in their footer, and no other page', () => {
+    expect(books).toEqual(['kingdoms-call-rules-intro.html', 'kingdoms-call-rules.html']);
+  });
+
+  test(
+    "each rulebook's footer says when its rules last changed, a day in New Zealand, and no page keeps the marker",
+    timeLimitForTheWork({ siteBuilds: 1 }),
+    () => {
+      const out = path.join(tmp, 'site-rules-changed');
+      build(out, SRC, PUBLIC, { ...process.env, KC_RULES_CHANGED: '2026-12-18T12:30:00Z' });
+      const footer = (book: string) =>
+        `<span class="v" id="stamp">Rulebook (${book}) · Rules last changed 19 Dec 2026</span> · Adventurer Kings ruleset`;
+      expect(html(out, 'kingdoms-call-rules.html')).toContain(footer('Comprehensive'));
+      expect(html(out, 'kingdoms-call-rules-intro.html')).toContain(footer('Introductory'));
+      for (const page of pages) {
+        expect(html(out, page), page).not.toContain(RULES_CHANGED_MARKER);
+        expect(rulesLinesOf(html(out, page)), page).toHaveLength(books.includes(page) ? 1 : 0);
+      }
+      // The date is filled in after the fingerprint: it moves no page's version.
+      expect(versionOf(out).pages).toEqual(versionOf(SITE).pages);
+    },
+  );
+
   test('a KC_BUILD_COMMIT that is not a commit stops the build', timeLimitForTheWork({ siteBuilds: 1 }), () => {
     expect(() =>
       build(path.join(tmp, 'site-bad-commit'), SRC, PUBLIC, { ...process.env, KC_BUILD_COMMIT: '<b>not a commit' }),
@@ -558,6 +593,7 @@ describe("each page's version (P1-06c)", () => {
       /Data file v\d/,
       /\bKC_BUILD_STAMP\s*=\s*['"`]\d/,
       /(?:Portal|Hall of Fame|Overlord) v\d{4}\.\d{2}\.\d{2}-\d{4}/,
+      /Rulebook \((?:Comprehensive|Introductory)\) v\d{4}\.\d{2}\.\d{2}-\d{4}/,
     ];
     const found = filesUnder(SRC).flatMap((f) => {
       const text = fs.readFileSync(path.join(SRC, f), 'utf8');
