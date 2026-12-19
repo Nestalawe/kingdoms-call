@@ -10,7 +10,7 @@
 //   side whose list it follows; a fate before the first list not counted;
 // - each side's units from its force drawn up for battle, phantoms left out; a force with no units gives no total;
 // - each company's type found on its side's force: its own where its line names its type and the force lists it, else
-//   that of the force's company of its name (a company named by its name alone), else its record's (R-456); an empty
+//   that of the force's company of its name (a company named by its name alone), else its record's (R-455); an empty
 //   type "unit"; a company its side's force doesn't list (raised or summoned after it drew up) counts into its total;
 // - a whale cohort's breach counted against the side whose hull sinks, with the hull's type (the guards' too, R-163);
 // - a beaten guard's companies: one that loses heart demoted, one that disbands disbanded, the others not counted;
@@ -342,7 +342,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
     ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (Shieldwall Levies), 1 disbanded (Shieldwall Levies).');
   });
 
-  test('a company counts its own type when its side\'s force lists it, else its record\'s (R-456); an empty type is "unit"', () => {
+  test('a company counts its own type when its side\'s force lists it, else its record\'s (R-455); an empty type is "unit"', () => {
     expect(
       theTallyOf([
         aForce('Aldric', 'attacker', [
@@ -527,7 +527,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
     ).toBe("⚰ Losses — **Aldric**: no units lost · **Gorbash's leaderless host**: 1 of 1 unit lost (Goblin Horde).");
   });
 
-  test('R-456: a company raised or summoned after its side drew up counts into its total, by its own type', () => {
+  test('R-455: a company raised or summoned after its side drew up counts into its total, by its own type', () => {
     expect(
       theTallyOf([
         aForce('Aldric', 'attacker', [

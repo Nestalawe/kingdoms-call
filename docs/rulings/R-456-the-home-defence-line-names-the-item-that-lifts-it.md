@@ -1,4 +1,4 @@
-# R-457: The home-defence line names the item that lifts it
+# R-456: The home-defence line names the item that lifts it
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

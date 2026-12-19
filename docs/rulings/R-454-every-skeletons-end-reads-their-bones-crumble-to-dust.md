@@ -1,4 +1,4 @@
-# R-455: Every skeleton's end in battle reads "Their bones crumble to dust."
+# R-454: Every skeleton's end in battle reads "Their bones crumble to dust."
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

@@ -933,7 +933,7 @@ export function theDefendersFortificationsAfterTheCommandersItems(
   return { theBonus, theLines };
 }
 
-/** The item that lifts a defender's home defence, for its line (R-457): the first of his active items, in their order,
+/** The item that lifts a defender's home defence, for its line (R-456): the first of his active items, in their order,
  *  that carries the effect, by its name (null when none has one); and the share it adds, in percent, from the effect's
  *  row. Items of the effect don't stack, so the first is the one the line names. */
 export function theItemThatLiftsTheHomeDefence(theDefendersItems: readonly AMagicItemAsTheRegistryReadsIt[]): {
