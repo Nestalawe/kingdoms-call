@@ -588,7 +588,7 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: 'Merchant Guilds with no province to tax: the interest is paid, but no collection is told',
+    name: 'Merchant Guilds with no province to tax: the interest is paid, and its collection is told',
     stage(b) {
       holdsOnly(b, 0);
       gold(b, 0, 100);
@@ -597,7 +597,10 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
     check(o) {
       const n = realmOf(o).name;
-      return { got: { accounts: accounts(o), gold: goldOf(o) }, want: { accounts: [has(n, 100)], gold: 101 } };
+      return {
+        got: { accounts: accounts(o), gold: goldOf(o) },
+        want: { accounts: [has(n, 100), collects(n, 1, ' (+1g Merchant Guilds interest)')], gold: 101 },
+      };
     },
   },
   {

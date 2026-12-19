@@ -327,7 +327,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       thiefStipend -
       theEmbargosCut;
     p.gold = (p.gold || 0) + theCollected;
-    if (income > 0 || perProvBonus > 0 || titlePerkGold > 0 || thiefStipend > 0)
+    // told whenever any gold is collected or cut (interest or an item's flat tax with no province to tax, too)
+    if (theCollected !== 0 || theEmbargosCut > 0)
       emit(turnContext, {
         type: 'system',
         fact: {
