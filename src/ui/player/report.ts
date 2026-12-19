@@ -5,6 +5,7 @@ import {
   THE_NAME_OF_EACH_VOW,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
+  aHerosPriceThenHisWage,
   asItsGuardReadsIt,
   countsAgainstBeastCommand,
   dispFloor,
@@ -83,6 +84,8 @@ interface AHeroAsTheReportScreenReadsHim extends AHeroAsTheOrderFormBuildsHim {
   readonly minorHeld?:
     readonly ((ATitleAHeroHolds & { readonly key?: unknown }) | null | undefined)[] | null | undefined;
   readonly armies?: readonly ACompanyAsTheReportScreenReadsIt[] | null | undefined;
+  /** His wage a turn after the realm's hero-wage discoveries (R-232; none: his pay). */
+  readonly wageATurn?: number | null | undefined;
 }
 /** A lair of a province the realm owns, as the province list reads it. */
 type ALairAsTheProvinceListReadsIt = NonNullable<
@@ -129,6 +132,8 @@ type AHeroSightedAsTheListsReadHim = NonNullable<Parameters<typeof spiedExtraP>[
   readonly spiedTurn?: number | undefined;
   readonly armyBand?: string | undefined;
   readonly pay?: number | null | undefined;
+  /** What he would draw a turn once hired, after the realm's hero-wage discoveries (R-232). */
+  readonly wageATurn?: number | null | undefined;
   readonly inOwnedProvince?: unknown;
 };
 /** An event that struck a province, as the Province Reports list reads it (and a spy's line, as his report reads it). */
@@ -789,7 +794,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
           <span><strong>HP:</strong> ${c.hp}/${c.maxHp}</span>
           <span>📍 In ${provLinkHtml(c.locationId, (c.locationName ?? '') || 'Unknown')}</span>
           <span style="color:var(--forest)" title="1 province per phase used to move, +1 per province conquered"><strong>Move:</strong> ${effSpd} province${effSpd !== 1 ? 's' : ''}/turn</span>
-          ${!c.isKing ? kcHtml`<span><strong>Pay:</strong> ${thisOrElse(c.pay, 1)}g/turn</span>` : ''}
+          ${!c.isKing ? kcHtml`<span><strong>Pay:</strong> ${aHerosPriceThenHisWage(Number(thisOrElse(c.pay, 1)), c.wageATurn)}</span>` : ''}
           ${(() => {
             // the vow he swore (B-09b: Swear a Vow), kept until he dies
             const hisVow = theVowAHeroHolds(c);
@@ -1080,7 +1085,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                 : 'No known skills';
           return kcHtml`<div class="intel-entry" style="border-left-color:#c8922a">
           ⚔ <strong>${s.name}</strong> (${s.race}, ${s.alignment}) — ${s.locationName}<br>
-          <span style="font-size:.78rem">${skillLine}${spiedExtraP(s)}${s.armyBand ? kcHtml` · <span style="color:#2f281c">${s.armyBand}</span>` : ''} · ${s.pay != null ? kcHtml`Hire for <strong>${s.pay}g/turn</strong>` : kcHtml`<span style="color:#a33">Will not serve your crown (alignment gulf)</span>`}${s.inOwnedProvince ? kcHtml` · <span style="color:#8fbc5a">In your province</span>` : ''}</span>
+          <span style="font-size:.78rem">${skillLine}${spiedExtraP(s)}${s.armyBand ? kcHtml` · <span style="color:#2f281c">${s.armyBand}</span>` : ''} · ${s.pay != null ? kcHtml`Hire for <strong>${aHerosPriceThenHisWage(s.pay, s.wageATurn)}</strong>` : kcHtml`<span style="color:#a33">Will not serve your crown (alignment gulf)</span>`}${s.inOwnedProvince ? kcHtml` · <span style="color:#8fbc5a">In your province</span>` : ''}</span>
         </div>`;
         }),
       );

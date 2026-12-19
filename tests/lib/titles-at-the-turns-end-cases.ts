@@ -417,7 +417,7 @@ export const GATE_CASES: TitleCase[] = [
 // ── The Throne ───────────────────────────────────────────────────────────────────────────────────────────────────
 export const THRONE_CASES: TitleCase[] = [
   {
-    name: 'the Throne gives its holder its own share of the world tax base, rounded down, then each realm it has met, rounded, in realm order',
+    name: 'the Throne gives its holder its own share of the world tax base, then each realm it has met, in realm order, every share rounded down (R-223)',
     stage(b) {
       firstPublic(b);
       taxes(b, 10, 5, 2);
@@ -430,7 +430,7 @@ export const THRONE_CASES: TitleCase[] = [
         want: [
           [[0], '[The Throne] Your realm: 58% of the world tax base.'],
           [[0], `[The Throne] ${nm(o, 1)}: 29% of the world tax base.`],
-          [[0], `[The Throne] ${nm(o, 2)}: 12% of the world tax base.`],
+          [[0], `[The Throne] ${nm(o, 2)}: 11% of the world tax base.`],
         ],
       };
     },
@@ -449,7 +449,7 @@ export const THRONE_CASES: TitleCase[] = [
         got: intel(o, 'The Throne'),
         want: [
           [[0], '[The Throne] Your realm: 58% of the world tax base.'],
-          [[0], `[The Throne] ${nm(o, 2)}: 12% of the world tax base.`],
+          [[0], `[The Throne] ${nm(o, 2)}: 11% of the world tax base.`],
           [[0], unmetLine('The Throne', 1)],
         ],
       };
@@ -497,7 +497,7 @@ export const THRONE_CASES: TitleCase[] = [
     name: 'a realm eliminated is not counted among the unmet',
     stage(b) {
       firstPublic(b);
-      realm(b, 2)['eliminated'] = true;
+      realm(b, 2)['_eliminated'] = true; // as the turn marks a realm eliminated
       noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
@@ -1297,7 +1297,7 @@ export const SPYMASTER_CASES: TitleCase[] = [
 // ── The Cartographer ─────────────────────────────────────────────────────────────────────────────────────────────
 export const CARTOGRAPHER_CASES: TitleCase[] = [
   {
-    name: 'the Cartographer gives its holder’s atlas (provinces fully charted, the world’s share mapped, rounded), then each met realm’s',
+    name: 'the Cartographer gives its holder’s atlas (provinces fully charted, the world’s share mapped, rounded down: R-223), then each met realm’s',
     stage(b) {
       firstPublic(b);
       meets(b, 0, 1);
@@ -1315,7 +1315,7 @@ export const CARTOGRAPHER_CASES: TitleCase[] = [
           [[0], `[The Cartographer] Your atlas: ${String(n)} provinces fully charted, 100% of the world mapped.`],
           [
             [0],
-            `[The Cartographer] ${nm(o, 1)}: 1 province fully charted, ${String(Math.round(220 / n))}% of the world mapped.`,
+            `[The Cartographer] ${nm(o, 1)}: 1 province fully charted, ${String(Math.floor(220 / n))}% of the world mapped.`,
           ],
           [[0], unmetLine('The Cartographer', 1)],
         ],
@@ -1323,7 +1323,28 @@ export const CARTOGRAPHER_CASES: TitleCase[] = [
     },
   },
   {
-    name: 'with no realm met, no rival remains to survey',
+    name: 'with every other realm conceded, no rival remains to survey',
+    stage(b) {
+      firstPublic(b);
+      titled(b, 0, seatOf(b, 0), { explorer: 1 });
+      atlasOf(b, 0, 0);
+      concededBefore(b, 1);
+      concededBefore(b, 2);
+      noWarBetweenRealmsThatHaveNotMet(b);
+      return nothing();
+    },
+    check(o) {
+      return {
+        got: intel(o, 'The Cartographer'),
+        want: [
+          [[0], '[The Cartographer] Your atlas: 0 provinces fully charted, 0% of the world mapped.'],
+          [[0], '[The Cartographer] No rival realm remains to survey.'],
+        ],
+      };
+    },
+  },
+  {
+    name: 'with no realm met, he is told he has met no realm to survey, not that none remains',
     stage(b) {
       firstPublic(b);
       titled(b, 0, seatOf(b, 0), { explorer: 1 });
@@ -1336,7 +1357,7 @@ export const CARTOGRAPHER_CASES: TitleCase[] = [
         got: intel(o, 'The Cartographer'),
         want: [
           [[0], '[The Cartographer] Your atlas: 0 provinces fully charted, 0% of the world mapped.'],
-          [[0], '[The Cartographer] No rival realm remains to survey.'],
+          [[0], '[The Cartographer] Your crown has met no rival realm to survey yet.'],
           [[0], unmetLine('The Cartographer', 2)],
         ],
       };
@@ -1392,7 +1413,7 @@ export const BEASTLORD_CASES: TitleCase[] = [
         got: intel(o, 'The Beastlord'),
         want: [
           [[0], '[The Beastlord] Your realm: no monsters under arms.'],
-          [[0], '[The Beastlord] No rival realm remains to reckon.'],
+          [[0], '[The Beastlord] Your crown has met no rival realm to reckon yet.'],
           [[0], unmetLine('The Beastlord', 2)],
         ],
       };
@@ -1470,7 +1491,7 @@ export const WILDWARDEN_CASES: TitleCase[] = [
         got: intel(o, 'The Wildwarden'),
         want: [
           [[0], '[The Wildwarden] Your realm: the wild answers to no one here.'],
-          [[0], '[The Wildwarden] No rival realm remains to reckon.'],
+          [[0], '[The Wildwarden] Your crown has met no rival realm to reckon yet.'],
           [[0], unmetLine('The Wildwarden', 2)],
         ],
       };

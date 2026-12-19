@@ -21,6 +21,8 @@ export type TheFactOfAPhasesLine =
       heroName: string;
       /** The damage taken in the previous season's fight, and the part mended. */
       damage: number;
+      /** The share of it the discovery mends, in percent as it is shown (R-446: the turn's, read from the discovery). */
+      share: number;
       healed: number;
       hp: number;
       maxHp: number;

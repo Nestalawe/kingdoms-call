@@ -24,10 +24,14 @@ import {
   HIDDEN_DISCOVERY_DIVISOR,
   RESEARCH_HIDDEN_CATS,
   discAvailableFor,
+  DISC_BY_ID,
 } from '../discoveries.ts';
 import {
   aRealmsDiscoveriesHealARestingHeroInFull,
+  theDiscoveriesThatHealARestingHeroInFull,
+  theHpEachOfARealmsDiscoveriesAddsToARestsHeal,
   whatARealmsDiscoveriesAddToARestsHeal,
+  theShareEachOfARealmsDiscoveriesAddsToPractice,
   whatARealmsDiscoveriesAddToPractice,
   whatARealmsDiscoveriesAddToResearch,
 } from '../rules/the-registry-of-discovery-effects.ts';
@@ -39,6 +43,7 @@ import { theCompanionsOfAHeroAsTheTurnStands } from '../realms/relations-and-cap
 import { charMinor } from '../titles/title-holders-and-battle-merit.ts';
 import {
   theHitPointsAHerosTitlesAddToARestsHeal,
+  theTitlesThatAddToAHerosRest,
   theLevelsAHerosTitlesAddToHisSageInResearch,
 } from '../rules/the-registry-of-the-minor-titles-perks.ts';
 import { effStat, recalcHeroPay, theSkillInPlayAsALineTellsIt } from '../heroes/effective-skills-and-hidden-heroes.ts';
@@ -53,6 +58,8 @@ import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
+import { MINOR_TITLES } from '../../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
+import type { ACauseOfARestsHeal } from './the-facts-the-research-and-practice-orders-lines-record.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theProvinceIsHanded, theRealmIsHanded } from './recruit-and-hire-orders-companies-mercenaries-and-heroes.ts';
 import { servesARealm, theOneThePickFell } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
@@ -437,6 +444,13 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     // "orderOutcome: a realm's discoveries add to practice")
     const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
     const astroBonus = whatARealmsDiscoveriesAddToPractice(hisRealm, { theSkill: skill });
+    // each discovery that adds, named with its own share, as the line tells it
+    const theDiscoveriesThatAdd = theShareEachOfARealmsDiscoveriesAddsToPractice(hisRealm, { theSkill: skill }).map(
+      (d) => ({
+        name: DISC_BY_ID[d.theDiscovery ?? '']?.name ?? d.theDiscovery ?? '',
+        share: dispFloor(d.theShare * 100),
+      }),
+    );
     // perseverance. Each FAILED practice this turn multiplies the character's next practice
     // chance by 1.2 (cumulative); a success resets it. The streak is per character, any skill,
     // and starts fresh each turn.
@@ -484,7 +498,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
         peerNames: peers.map((t) => t.name),
         baseChance: dispFloor(baseByLevel * 100),
         level: current,
-        astronomicalTables: astroBonus > 0,
+        discoveries: theDiscoveriesThatAdd,
       };
     } else {
       successChance = soloChance; // solo practice (or only lower-skilled trainees present)
@@ -492,7 +506,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
         kind: 'a hero practises alone',
         baseChance: dispFloor(baseByLevel * 100),
         level: current,
-        astronomicalTables: astroBonus > 0,
+        discoveries: theDiscoveriesThatAdd,
       };
     }
     // roll a d100 and show the success chance and the roll, like every other action.
@@ -555,6 +569,8 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
           type: 'hire',
           fact: {
             kind: "a hero's wage rises with his renown",
+            skill,
+            level: theLevelThePracticeRaised(theLevelsByAnyName(c.skills), skill),
             heroName: c.name,
             wage: _prPayAfter,
             wasWage: _prPayBefore,
@@ -665,28 +681,49 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
   let heal = _medArts ? Math.max(0, c.maxHp - c.hp) : baseHeal;
   heal += theHitPointsAHerosTitlesAddToARestsHeal((theTitle) => charMinor(turnContext, c, theTitle)); // MINOR TITLE — The Colossus (the minor titles' registry's since B-06l: "orderOutcome: a hero's titles add to a rest's heal")
   theProvinceIsHanded(prov);
-  heal += whatARealmsDiscoveriesAddToARestsHeal(hisRealm, {
+  const whereHeRests = {
     isItHisRealmsGround: prov.owner === c.player,
     isItHisRealmsHome: () => homeFounderOf(G, prov.id) === c.player,
     theGround: prov.terrain,
-  }); // rest discoveries (the discoveries' registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to a
-  // rest's heal"; the home is a question, asked only by an effect for the home, on the realm's ground, as before)
+  };
+  heal += whatARealmsDiscoveriesAddToARestsHeal(hisRealm, whereHeRests); // rest discoveries (the discoveries' registry's
+  // since plan P1-19ad: "orderOutcome: a realm's discoveries add to a rest's heal"; the home is a question, asked only by
+  // an effect for the home, on the realm's ground, as before)
   heal += theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, activeItems(c)); // Iron Heart Talisman: +10% of max HP recovered (the items' registry, plan P1-19o)
+  // R-459: the line names what the heal held beyond the base, in the order it was added (Fellowship has its own line)
+  const aDiscoveryNamed = (id: string | null): ACauseOfARestsHeal => ({
+    kind: 'discovery',
+    name: DISC_BY_ID[id ?? '']?.name ?? id ?? '',
+  });
+  const causes: ACauseOfARestsHeal[] = [
+    ...(_medArts ? theDiscoveriesThatHealARestingHeroInFull(hisRealm).map(aDiscoveryNamed) : []),
+    ...theTitlesThatAddToAHerosRest((theTitle) => charMinor(turnContext, c, theTitle)).map(
+      (slug): ACauseOfARestsHeal => ({ kind: 'title', name: MINOR_TITLES.find((t) => t.key === slug)?.name ?? slug }),
+    ),
+    ...theHpEachOfARealmsDiscoveriesAddsToARestsHeal(hisRealm, whereHeRests).map((d) =>
+      aDiscoveryNamed(d.theDiscovery),
+    ),
+    ...activeItems(c)
+      .filter((it) => theHealTheRestersItemsAdd({ hisMaximumHp: c.maxHp }, [it]) > 0)
+      .map((it): ACauseOfARestsHeal => ({ kind: 'item', name: it.name })),
+  ];
   // Fellowship of the Table (B-09c1, R-271: "orderOutcome: a realm's alignment multiplies a rest's whole heal"): the
   // whole heal, after every raise above, times its factor when a companion stands beside him (R-268)
   const theFactorHisCompanionsMultiplyItBy = theFactorARealmsAlignmentMultipliesARestsWholeHealBy(hisRealm?.alignment, {
     theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, c).length,
   });
   if (theFactorHisCompanionsMultiplyItBy !== null) heal = Math.ceil(heal * theFactorHisCompanionsMultiplyItBy);
+  const hpBefore = c.hp;
   c.hp = Math.min(c.maxHp, c.hp + heal);
   emit(turnContext, {
     type: 'system',
     fact: {
       kind: 'a hero rests and recovers',
       heroName: c.name,
-      healed: heal,
+      healed: Math.max(0, c.hp - hpBefore), // the HP he gained, never past his maximum
       hp: c.hp,
       maxHp: c.maxHp,
+      causes,
     },
     audience: { actor: c.player, realms: [c.player] },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

@@ -224,10 +224,24 @@ export function awardedEffectSet(gs: { readonly _awardedItems?: string[] | null 
   const byName = new Map<string, AMagicItem>();
   ALL_MAGIC_ITEMS_P.forEach((it) => byName.set(it.name, it));
   gs._awardedItems.forEach((n) => {
-    const it = byName.get(n);
+    const it = byName.get(theNameAnItemIsFoundUnder(n));
     if (it) s.add(itemEffectKey(it));
   });
   return s;
+}
+/** R-458: the body armour's names the copies of boots and gloves were minted under before 19 December 2026, each with
+ *  the row it was minted from (the pass mints when the engine loads, so the same in every world). Running games carry
+ *  such copies: each name is read as its row (its power, tier and words), and none is minted again. */
+export const THE_ROW_EACH_OLDER_NAME_OF_A_MINTED_COPY_WAS_MINTED_FROM: Readonly<Partial<Record<string, string>>> = {
+  'Riveted Hauberk': 'Boots of the Wind',
+  'Riveted Cuirass': 'Gloves of the Nightcrawler',
+  'Riveted Brigandine': 'Striders of the Gale',
+  'Riveted Harness': 'Seven-League Boots',
+};
+/** The name the treasury files an item of this name under: a minted copy's older name (R-458) is its row's, any other
+ *  name its own. */
+export function theNameAnItemIsFoundUnder(name: string): string {
+  return THE_ROW_EACH_OLDER_NAME_OF_A_MINTED_COPY_WAS_MINTED_FROM[name] ?? name;
 }
 // Narrows a candidate list to items whose effect is still unspent; returns the list untouched when
 // that would leave nothing, so a bare tier still yields an item rather than an empty lair.

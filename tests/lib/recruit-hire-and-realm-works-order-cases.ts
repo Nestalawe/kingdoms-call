@@ -807,7 +807,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
 
 export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
-    name: 'Hire Hero: a wandering hero of the same creed serves for the base rate and his skills’ worth',
+    name: 'Hire Hero: a wandering hero of the same creed serves for the base rate and his skills’ worth, the premium named',
     stage(b) {
       const other = wanderer(b, b.X);
       return { hero: at(b), other, here: b.X, orders: plan(order('hire', other.id)) };
@@ -820,11 +820,29 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
           heroes: (realmOf(o, 0)['heroes'] as number[]).includes(w.id),
           told: says(
             o,
-            `${w.name} (Human, Divine) agrees to serve ${realmOf(o, 0).name} for 3g/turn (kindred spirits — base rate). Skills: Melee 2, Tactical 2, March 1. They may act from Early Summer onwards.`,
+            `${w.name} (Human, Divine) agrees to serve ${realmOf(o, 0).name} for 3g/turn (kindred spirits, +1g for proven skill). Skills: Melee 2, Tactical 2, March 1. They may act from Early Summer onwards.`,
           ),
           toldHim: saysOf(o, w, `${w.name} (Human, Divine) agrees to serve`),
         },
         want: { serves: [0, 3, false], heroes: true, told: true, toldHim: true },
+      };
+    },
+  },
+  {
+    name: 'Hire Hero under Granaries: the confirmation gives his price, then the wage a turn after the cut (R-232)',
+    stage(b) {
+      must(b.G.players[0], 'realm 0')['discoveries'] = [{ id: 'sd17' }];
+      const other = wanderer(b, b.X);
+      return { hero: at(b), other, here: b.X, orders: plan(order('hire', other.id)) };
+    },
+    check(o, { other }) {
+      const w = char(o, must(other, 'the wanderer'));
+      return {
+        got: {
+          pay: w['pay'],
+          told: says(o, 'agrees to serve ' + realmOf(o, 0).name + ' for 3g, then 2g a turn (kindred'),
+        },
+        want: { pay: 3, told: true },
       };
     },
   },
@@ -839,7 +857,7 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           serves: [w.player, w['pay']],
-          told: says(o, 'for 5g/turn (5 steps across the alignment spectrum)'),
+          told: says(o, 'for 5g/turn (5 steps across the alignment spectrum, +1g for proven skill)'),
           from: says(o, 'They may act from Late Summer onwards.'),
         },
         want: { serves: [0, 5], told: true, from: true },
@@ -1336,6 +1354,31 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
           toldHim: saysOf(o, w, '🤝 Brokered:'),
         },
         want: { serves: [0, 4, t.id], alignmentPart: 3, heroes: true, told: true, toldHim: true },
+      };
+    },
+  },
+  {
+    name: 'Broker under Granaries: the confirmation gives his price, then the wage a turn after the cut (R-232)',
+    stage(b) {
+      creed(b, 'Neutral');
+      must(b.G.players[0], 'realm 0')['discoveries'] = [{ id: 'sd17' }];
+      const there = ring1(b, 2);
+      settled(there);
+      there.visitedBy = [0];
+      const h = king(b);
+      const other = wanderer(b, there);
+      return {
+        hero: h,
+        other,
+        here: b.X,
+        there,
+        orders: plan(order('broker', `hire:${String(b.G.characters.indexOf(other))}`)),
+      };
+    },
+    check(o) {
+      return {
+        got: { told: says(o, "'s terms by courier — 4g, then 3g a turn. They may act from") },
+        want: { told: true },
       };
     },
   },

@@ -25,7 +25,7 @@ export function theWordsOfALineBeforeTheFirstPhase(fact: TheFactOfALineBeforeThe
   switch (fact.kind) {
     case 'a realm pursues one of the leads its scholars found last turn': {
       const lostNames = fact.leadsSetAsideNames.join(', ');
-      return `💡 ${fact.chosenByTheRealm ? `${fact.realmName} pursues` : `No choice was sent, so ${fact.realmName}'s scholars choose for themselves and pursue`} **${fact.discoveryName}** (${fact.category}), found by ${fact.finderName ?? 'a scholar'} last turn. ${fact.description}${lostNames ? ` The other lead — ${lostNames} — is set aside and forgotten for good.` : ''}`;
+      return `💡 ${fact.alreadyKnownName !== null ? `${fact.realmName} already knows ${fact.alreadyKnownName}, so its scholars pursue` : fact.chosenByTheRealm ? `${fact.realmName} pursues` : `No choice was sent, so ${fact.realmName}'s scholars choose for themselves and pursue`} **${fact.discoveryName}** (${fact.category}), found by ${fact.finderName ?? 'a scholar'} last turn. ${fact.description}${lostNames ? ` The other lead — ${lostNames} — is set aside and forgotten for good.` : ''}`;
     }
     case 'an alliance the creeds forbid ends in peace':
       return `💔 The alliance between ${theRealmsNameOrItsNumber(fact.first)} and ${theRealmsNameOrItsNumber(fact.second)} ends: ${theCreedsThatMayNotAlly()}. The two realms are NEUTRAL once more — neither may march an army across the other's border.`;

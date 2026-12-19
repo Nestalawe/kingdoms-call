@@ -9813,6 +9813,9 @@ export const _VARIANT_BANK = {
       'Jack',
       'Carapace',
     ],
+    // R-458: boots and gloves sit in the armour's kind, and their minted copies are named for their shape
+    boots: ['Striders', 'Boots', 'Treads', 'Walkers', 'Marchers', 'Sabatons'],
+    gloves: ['Gauntlets', 'Gloves', 'Grips', 'Handguards', 'Mitts', 'Fists'],
   },
   shield: {
     adj: [

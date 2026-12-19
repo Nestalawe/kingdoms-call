@@ -288,6 +288,17 @@ export function theHitPointsAHerosTitlesAddToARestsHeal(
   }, 0);
 }
 
+/** The second runner of "orderOutcome: a hero's titles add to a rest's heal" (the Rest line's causes, R-459): the
+ *  titles of the stage that add, each he holds, in the stage's order. */
+export function theTitlesThatAddToAHerosRest(
+  heHoldsTheTitle: (theTitle: AMinorTitlesSlug) => boolean,
+): AMinorTitlesSlug[] {
+  const theStage = "a hero's titles add to a rest's heal";
+  return ORDER_OUTCOME[theStage].filter(
+    (slug) => (ENTRIES[slug].orderOutcome?.[theStage]?.() ?? 0) !== 0 && heHoldsTheTitle(slug),
+  );
+}
+
 /** The runner of "orderOutcome: a hero's titles multiply the share of a province he maps" (resolveExploreOrder, before
  *  his realm's discoveries' factor and the rounding down, on plain values): the factor each title of the stage
  *  multiplies it by, in the stage's order, multiplied for each he holds (1 if none). Whether he holds a title is asked

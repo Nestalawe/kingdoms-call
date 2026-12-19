@@ -180,6 +180,7 @@ export {
   theWageABeastPaysUnderADruid,
 } from '../engine/rules-on-plain-values/the-chance-a-practice-alone-raises-a-skill-and-the-price-and-wage-a-druid-or-a-host-leader-cuts.ts';
 export {
+  aHerosPriceThenHisWage,
   aHerosWageAfterTheCutsAndTheCeilings,
   aWageAfterEachCut,
   aWageUnderEachCeiling,

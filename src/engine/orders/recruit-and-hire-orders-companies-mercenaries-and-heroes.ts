@@ -38,6 +38,7 @@ import {
   theWonderServesTheRealm,
   isGarrisonUnitType,
   thePriceTheRecruitOrderChargesForACompany,
+  theWageAHeroDrawsATurnInHisRealmsService,
 } from '../discoveries.ts';
 import {
   doARealmsDiscoveriesWaiveTheHiringBan,
@@ -748,7 +749,9 @@ export function resolveHireHeroOrder(
     alignment: h.alignment,
     realmName: player.name,
     wage: h.pay,
+    wageATurn: theWageAHeroDrawsATurnInHisRealmsService(G, c.player, h),
     alignmentSteps: _aDist,
+    skillPremium: Math.max(0, hireWage - h._hireAlignWage),
     skills: Object.entries(asItsGuardReadsIt(h.skills) ?? {}).filter(aLevelAboveNothing),
     seasonTheyMayActFrom: (SEASONS[ph + 1] ?? '') || null,
   };

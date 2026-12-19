@@ -292,7 +292,7 @@ export function renderTitles(report: TheReportAsTheTitlesReadIt | null | undefin
       );
     el.innerHTML =
       String(kcHtml`<div style="background:#fdf3d8;border:1px solid var(--gold);border-radius:3px;padding:10px 12px;margin-bottom:8px">
-      <div style="font-family:'Cinzel',serif;font-size:1rem;color:var(--crimson)">🏆 ${(go.winnerName ?? '') || 'No-one'} ${go.byElimination ? 'is the last realm standing' : go.byConcession ? 'holds the field — every rival has conceded' : 'is judged supreme at the Reckoning'}!</div></div>
+      <div style="font-family:'Cinzel',serif;font-size:1rem;color:var(--crimson)">🏆 ${go.winner == null && go.byConcession ? 'Every realm has conceded: no crown wins the world' : `${(go.winnerName ?? '') || 'No-one'} ${go.byElimination ? 'is the last realm standing' : go.byConcession ? 'holds the field — every rival has conceded' : 'is judged supreme at the Reckoning'}`}!</div></div>
       <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr style="color:#332c20;font-size:.72rem;text-align:left"><th style="padding:3px 8px">#</th><th style="padding:3px 8px">Realm</th><th style="padding:3px 8px;text-align:right">Legacy</th><th style="padding:3px 8px">Titles held</th></tr></thead><tbody>${board}</tbody></table>`);
     return;
   }

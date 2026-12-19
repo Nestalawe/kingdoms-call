@@ -388,11 +388,20 @@ export const relationAt = (o: Outcome, a: number, x: number) =>
 export const recordOf = (o: Outcome, pi: number) => must(o.record[String(pi)], 'the record of realm ' + String(pi));
 
 // ── Lines ────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** The research line: realm `pi` pursues `id` (picked, or chosen by its scholars), found by `by`, the rest forgotten. */
-export const pursuit = (b: Board, pi: number, id: string, picked: boolean, lost: string[], by = 'Sage Orrin') => {
+/** The research line: realm `pi` pursues `id` (picked, or chosen by its scholars, or the other lead to one it `knew`:
+ *  R-236), found by `by`, the rest forgotten. */
+export const pursuit = (
+  b: Board,
+  pi: number,
+  id: string,
+  picked: boolean,
+  lost: string[],
+  by = 'Sage Orrin',
+  knew?: string,
+) => {
   const d = must(disc(b, id), 'discovery ' + id);
   const lostNames = lost.map((x) => disc(b, x)?.name ?? x).join(', ');
-  return `💡 ${picked ? `${nameOf(b, pi)} pursues` : `No choice was sent, so ${nameOf(b, pi)}'s scholars choose for themselves and pursue`} **${d.name}** (${d.category}), found by ${by} last turn. ${d.desc}${lostNames ? ` The other lead — ${lostNames} — is set aside and forgotten for good.` : ''}`;
+  return `💡 ${knew !== undefined ? `${nameOf(b, pi)} already knows ${disc(b, knew)?.name ?? knew}, so its scholars pursue` : picked ? `${nameOf(b, pi)} pursues` : `No choice was sent, so ${nameOf(b, pi)}'s scholars choose for themselves and pursue`} **${d.name}** (${d.category}), found by ${by} last turn. ${d.desc}${lostNames ? ` The other lead — ${lostNames} — is set aside and forgotten for good.` : ''}`;
 };
 /** War without warning: `a` (of `creed`) on `x`. */
 export const warNow = (na: string, nb: string, undead = false) =>
@@ -521,7 +530,7 @@ export const RESEARCH_CASES: BeforeCase[] = [
     check: (o) => ({ got: { found: found(o, 1) }, want: { found: [['sd04', o.turn - 1]] } }),
   },
   {
-    name: 'a lead the realm already knows is passed over: it pursues the other, told as no choice sent',
+    name: 'a lead the realm already knows is passed over: it pursues the other, and is told it knew the lead it picked',
     stage: (b) => {
       knowsAll(b, 1, 'sd04');
       choices(b, 1, ['k1', CHOICE]);
@@ -531,7 +540,7 @@ export const RESEARCH_CASES: BeforeCase[] = [
       got: {
         found: found(o, 1).map(([id]) => id),
         forgotten: forgotten(o, 1),
-        told: told(o, pursuit(board_(s), 1, 'sd03', false, ['sd04'])).length,
+        told: told(o, pursuit(board_(s), 1, 'sd03', false, [], 'Sage Orrin', 'sd04')).length,
       },
       want: { found: ['sd04', 'sd03'], forgotten: ['sd04'], told: 1 },
     }),

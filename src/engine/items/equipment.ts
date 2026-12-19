@@ -28,6 +28,8 @@ import {
   itemHoardCategory,
   lairItemTier,
   preferFreshEffects,
+  THE_ROW_EACH_OLDER_NAME_OF_A_MINTED_COPY_WAS_MINTED_FROM,
+  theNameAnItemIsFoundUnder,
 } from './tiers-and-hoards.ts';
 import {
   _ITEM_ALT_BASE,
@@ -413,7 +415,11 @@ export const _VARIANT_EPITHETS = [
     });
   }
   // a name that may be missing is looked up as Set.has does: it is never taken
-  const taken = new Set<string | undefined>(treasury.map((it) => it.name));
+  const taken = new Set<string | undefined>([
+    ...treasury.map((it) => it.name),
+    // R-458: the older names of the copies of boots and gloves, which running games carry, are never minted again
+    ...Object.keys(THE_ROW_EACH_OLDER_NAME_OF_A_MINTED_COPY_WAS_MINTED_FROM),
+  ]);
   const minted: AnItemOfTheTreasury[] = [];
   HOARD_CATEGORIES.forEach((cat) => {
     // the banks read by any kind's name
@@ -421,6 +427,13 @@ export const _VARIANT_EPITHETS = [
     const bank = banks[cat];
     if (!bank) return; // combat items have no bank: one name each, by ruling
     const nounsFor = (seed: AnItemOfTheTreasury) => {
+      if (cat === 'armour') {
+        // R-458: a copy of boots or of gloves is named for its shape, read from its base item's name
+        const armourBank = _VARIANT_BANK.armour; // the bank above, its kind being 'armour'
+        const baseName = _ITEM_ALT_BASE[seed.name] ?? seed.name;
+        if (/\bBoots\b/.test(baseName)) return armourBank.boots;
+        if (/\b(Gloves|Gauntlets)\b/.test(baseName)) return armourBank.gloves;
+      }
       if (cat !== 'weapon') return bank.noun;
       const weaponBank = _VARIANT_BANK.weapon; // the bank above, its kind being 'weapon'
       const st = seed.effect?.stat;
@@ -518,7 +531,8 @@ export const _VARIANT_EPITHETS = [
     // every tier the pass gives is 1 to 4; another threw here before, reading `push` of undefined
     if (!tierList) throw new TypeError(`No list of the items of tier ${String(it.tier)}`);
     tierList.push(it);
-    if (it.lore && !ITEM_LORE_BY_NAME[it.name]) ITEM_LORE_BY_NAME[it.name] = it.lore;
+    // the treasury's own lore wins over an older entry of the same name the content still holds (a relic's lore is its own)
+    if (it.lore) ITEM_LORE_BY_NAME[it.name] = it.lore;
   });
 })();
 
@@ -547,8 +561,8 @@ function aTrueCopyOfItsRow(copy: AnItemAsTheUpgradeReadsIt, row: AnItemOfTheTrea
 }
 
 // Items already sitting in a save carry whatever tier they were given when they were rolled.
-// Re-stamp them from the master table by name on load (and a true copy's effect and words, for the effects the
-// list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
+// Re-stamp them from the master table by name on load (a true copy's words always, R-457, and its effect for the
+// effects the list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
 // the save's upgrade at the head of every turn (engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a).
 export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | null | undefined) {
   if (!gs) return;
@@ -561,7 +575,8 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
   // but never below its ROLE's floor - a healing draught in a pack is Moderate whatever it was rolled as.
   const fix = (it: AnItemAsTheUpgradeReadsIt | null | undefined) => {
     if (!it?.name) return;
-    const m = byName.get(it.name) ?? byName.get(_ITEM_ALT_BASE[it.name]);
+    // a minted copy's older name (R-458) is found as the row it was minted from
+    const m = byName.get(theNameAnItemIsFoundUnder(it.name)) ?? byName.get(_ITEM_ALT_BASE[it.name]);
     // R-153, R-143, R-149, R-191, R-148, R-150, R-151, R-152, R-154: a copy of an item whose row carries an effect
     // THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW names (the Ring, the Helm, a second-wind item, the Crown of
     // Command, the lancer's, legion's, bowman's, engineer's and siege items, the Philosopher's Stone, the banners and
@@ -576,8 +591,10 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
       const takesItsRowsEffect = theEffectsAnItemCarries(m).some((slug) =>
         THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW.includes(slug),
       );
-      if (takesItsRowsEffect && aTrueCopyOfItsRow(it, m)) {
-        if (m.effect) it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
+      if (aTrueCopyOfItsRow(it, m)) {
+        if (takesItsRowsEffect && m.effect)
+          it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
+        // R-457: every true copy takes its row's words, whatever its power; this never touches its power
         if (typeof m.desc === 'string') it.desc = m.desc;
         if (typeof m.lore === 'string') it.lore = m.lore;
       }

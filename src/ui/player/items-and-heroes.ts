@@ -55,6 +55,7 @@ export interface TheReportAsThePagesListsReadIt extends TheReportAsTheOrderFormR
   readonly kingdom?:
     | (NonNullable<TheReportAsTheOrderFormReadsIt['kingdom']> & {
         readonly conceded?: unknown;
+        readonly eliminated?: unknown;
         readonly theUnitStrengthEffectsOfItsDiscoveries?: readonly TheEffectOfADiscovery[] | null | undefined;
       })
     | null

@@ -143,3 +143,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-22: #1100 The GM's Statistics tab names each order as the order form does, from its row (R-447)
 - B-27: #1100 The books, four title cards and the Wonders say what the turn does, and a Pagan home's ritual site "where the map allows" (R-227)
 - B-45: #1101 Batch 2026-12-21, what a realm sees: the rulebook's bordering provinces and the computer realms' edge are the map's: next to land held, or next to a province spied (R-237)
+- B-34: #1106 Batch 2026-12-19, the words (three pull requests: #1104 the books and texts, #1105 the battle lines, #1106 the other lines, the items and the cards); the two Imperial Regalia rows' defect closed with no code: the older entry is dropped at load, as R-148 and R-152 intend

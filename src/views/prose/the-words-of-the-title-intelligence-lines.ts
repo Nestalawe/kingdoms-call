@@ -150,7 +150,9 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
     case "the Cartographer's holder learns a rival's atlas":
       return `[The Cartographer] ${theRealmsName(fact.realm)}: ${String(fact.fullyCharted)} province${theS(fact.fullyCharted)} fully charted, ${String(fact.percentMapped)}% of the world mapped.`;
     case "the Cartographer's holder finds no rival realm to survey":
-      return `[The Cartographer] No rival realm remains to survey.`;
+      return fact.aRivalNotYetMet
+        ? `[The Cartographer] Your crown has met no rival realm to survey yet.`
+        : `[The Cartographer] No rival realm remains to survey.`;
     case "the Beastlord's holder learns a realm has no monsters under arms":
       return `[The Beastlord] ${fact.realm ? theRealmsName(fact.realm) : 'Your realm'}: no monsters under arms.`;
     case "the Beastlord's holder learns a realm's monsters under arms": {
@@ -158,7 +160,9 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
       return `[The Beastlord] ${fact.realm ? theRealmsName(fact.realm) : 'Your realm'}: ${String(fact.units)} monster unit${theS(fact.units)} under arms${host ? `, the largest host — ${String(host.units)} — with ${host.heroName} in ${theProvincesName(host.provinceName)}` : ' (all of them garrisoned)'}.`;
     }
     case "the Beastlord's holder finds no rival realm to reckon":
-      return `[The Beastlord] No rival realm remains to reckon.`;
+      return fact.aRivalNotYetMet
+        ? `[The Beastlord] Your crown has met no rival realm to reckon yet.`
+        : `[The Beastlord] No rival realm remains to reckon.`;
     case "the Wildwarden's holder learns the wild answers to no one in a realm":
       return `[The Wildwarden] ${fact.realm ? theRealmsName(fact.realm) : 'Your realm'}: the wild answers to no one here.`;
     case "the Wildwarden's holder learns a realm's creatures in the field": {
@@ -166,7 +170,9 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
       return `[The Wildwarden] ${fact.realm ? theRealmsName(fact.realm) : 'Your realm'}: ${String(fact.units)} creature unit${theS(fact.units)} in the field${host ? `, the greatest host — ${String(host.units)} — with ${host.heroName} in ${theProvincesName(host.provinceName)}` : ' (all of them garrisoned)'}.`;
     }
     case "the Wildwarden's holder finds no rival realm to reckon":
-      return `[The Wildwarden] No rival realm remains to reckon.`;
+      return fact.aRivalNotYetMet
+        ? `[The Wildwarden] Your crown has met no rival realm to reckon yet.`
+        : `[The Wildwarden] No rival realm remains to reckon.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`the title intelligence lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

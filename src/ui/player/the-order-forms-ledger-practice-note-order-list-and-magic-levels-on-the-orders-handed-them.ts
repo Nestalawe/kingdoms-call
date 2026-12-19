@@ -7,6 +7,7 @@ import {
   SAGE_DISCOVERIES_P,
 } from '../../content/kingdoms-call-data.ts';
 import {
+  aHerosPriceThenHisWage,
   aCompanyIsABeastADruidHalves,
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,
   aHerosWageAfterTheCutsAndTheCeilings,
@@ -499,8 +500,7 @@ export function theHireListsWordsForAHerosPriceAndWage(
   thePrice: number,
   report: TheReportAsTheOrderFormReadsIt | null | undefined,
 ): string {
-  const theWage = theWageAHeroForHireDrawsATurnOnceHired(h, thePrice, report);
-  return theWage === thePrice ? `${String(thePrice)}g/turn` : `${String(thePrice)}g, then ${String(theWage)}g a turn`;
+  return aHerosPriceThenHisWage(thePrice, theWageAHeroForHireDrawsATurnOnceHired(h, thePrice, report));
 }
 
 // ── TREASURY LEDGER (2026-09-23, Toby item 6; from orders-form.ts) ────

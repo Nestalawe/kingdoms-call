@@ -45,6 +45,7 @@ import {
   doARealmsDiscoveriesWeightTheLinesBehindTheFront,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import { alignDistP } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theNameAnItemIsFoundUnder } from '../items/tiers-and-hoards.ts';
 import { _ITEM_ALT_BASE } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { consecratedIds } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { armySizeBand } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
@@ -1432,7 +1433,7 @@ const A_THING_NO_WORLD_HOLDS = -1;
 function theTreasurysItemNamed(name: string) {
   const base = _ITEM_ALT_BASE[name];
   return (
-    ALL_MAGIC_ITEMS_P.find((it) => it.name === name) ??
+    ALL_MAGIC_ITEMS_P.find((it) => it.name === theNameAnItemIsFoundUnder(name)) ??
     (base === undefined ? undefined : ALL_MAGIC_ITEMS_P.find((it) => it.name === base))
   );
 }

@@ -588,7 +588,7 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: 'Merchant Guilds with no province to tax: the interest is paid, but no collection is told',
+    name: 'Merchant Guilds with no province to tax: the interest is paid, and its collection is told',
     stage(b) {
       holdsOnly(b, 0);
       gold(b, 0, 100);
@@ -597,7 +597,10 @@ export const TAX_CASES: EarlyWinterCase[] = [
     },
     check(o) {
       const n = realmOf(o).name;
-      return { got: { accounts: accounts(o), gold: goldOf(o) }, want: { accounts: [has(n, 100)], gold: 101 } };
+      return {
+        got: { accounts: accounts(o), gold: goldOf(o) },
+        want: { accounts: [has(n, 100), collects(n, 1, ' (+1g Merchant Guilds interest)')], gold: 101 },
+      };
     },
   },
   {
@@ -1381,6 +1384,37 @@ export const UNPAID_CASES: EarlyWinterCase[] = [
           field: ['Galleon (Green)', 'Marines (Elite)'],
           garrison: [],
           kept: { type: 'system', targets: [0], provinceId: null, public: false, phase: 4 },
+        },
+      };
+    },
+  },
+  {
+    name: 'a ship whose only troops aboard disband to meet the debt stays, and is not told kept for the men aboard',
+    stage(b) {
+      const sea = ring1(b, 0);
+      sea.terrain = 'sea';
+      holdsOnly(b, 0, [b.X, 0]);
+      gold(b, 0, 4);
+      const h = hero0AtSea(b, sea, [
+        unit('Galleon', 'Galleon Fleet', 'Green'),
+        unit('Galleon Two', 'Galleon Fleet', 'Green'),
+        unit('Marines', 'Men-at-Arms', 'Average'),
+      ]);
+      return { hero: h, orders: [] };
+    },
+    check(o, s) {
+      const n = realmOf(o).name;
+      return {
+        got: { accounts: accounts(o), field: column(o, hero(s)) },
+        want: {
+          accounts: [
+            has(n, 4),
+            owes(n, 9, 9, 0),
+            cannotPay(n, 9, 4),
+            disbands(unit('Galleon', 'Galleon Fleet'), n),
+            disbands(unit('Marines', 'Men-at-Arms'), n),
+          ],
+          field: ['Galleon Two (Green)'],
         },
       };
     },

@@ -11,6 +11,7 @@ import {
   itemHoardCategory,
   lairItemTier,
   preferFreshEffects,
+  theNameAnItemIsFoundUnder,
 } from './tiers-and-hoards.ts';
 import { itemFallbackOk, rollMagicItem } from './equipment.ts';
 import { ensureLairHoard } from '../world/tables.ts';
@@ -246,7 +247,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
     return here;
   };
   awarded.forEach((n) => {
-    const it = byName.get(n);
+    const it = byName.get(theNameAnItemIsFoundUnder(n)); // a minted copy's older name (R-458) as its row
     if (it) catCount[itemHoardCategory(it)] = (Number(catCount[itemHoardCategory(it)]) || 0) + 1;
   });
   const give = (

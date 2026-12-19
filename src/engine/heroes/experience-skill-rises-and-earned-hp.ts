@@ -446,6 +446,8 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
       throw new TypeError("a realm's hero of no id or no name");
     const wline: TheFactOfAHerosExperienceLine = {
       kind: "a hero's growing renown raises his wage",
+      skill,
+      level: lvl + 1,
       heroName: real.name,
       wageBefore: _payBefore,
       wageAfter: _payAfter,

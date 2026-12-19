@@ -53,7 +53,15 @@ export type TheFactOfAHerosExperienceLine =
       skill: string;
       vow: AVow;
     }
-  | { kind: "a hero's growing renown raises his wage"; heroName: string; wageBefore: number; wageAfter: number }
+  /** The skill and its new level are the rise's cause. */
+  | {
+      kind: "a hero's growing renown raises his wage";
+      heroName: string;
+      skill: string;
+      level: number;
+      wageBefore: number;
+      wageAfter: number;
+    }
   | {
       kind: 'a hero is hardened after a fight';
       /** His realm, whose alone the line is (R-118; null: a hero of no realm, whose rise no realm is told). */

@@ -11,5 +11,5 @@ tells today (an item picked up, the Grand Library, a new king's discoveries) are
 [R-117](R-117-max-hp-rises-outside-a-fight-are-private.md) and [R-179](R-179-only-your-own-realm-reads-your-heros-maximum-hp-falling-or-its-new-reckoning.md)
 say. Example: "💪 Barkskin hardens Brennan the Grey: his maximum HP rises by 3 to 18 (current HP 18)."
 
-The other lines that tell a change without its cause (a wage risen with renown, the physick gardens' healing, a
-rest's healing) are rows of the words batch, B-34.
+The other lines that tell a change without its cause (a wage risen with a skill, the physick gardens' healing, a
+rest's healing) name it too: [R-459](R-459-the-rest-line-names-its-causes-beyond-the-base-without-numbers.md).

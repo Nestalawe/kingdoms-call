@@ -97,6 +97,9 @@ describe('titles.ts: the race line and the Titles card', () => {
     expect(htmlOf('report-titles')).toContain('font-weight:700;background:#fdf3d8');
     renderTitles({ titles: { gameOver: { winnerName: 'Ann Realm', byElimination: true } } });
     expect(text('report-titles')).toContain('🏆 Ann Realm is the last realm standing!');
+    // R-235: every realm conceded, and no crown wins the world
+    renderTitles({ titles: { gameOver: { winner: null, winnerName: null, byConcession: true } } });
+    expect(text('report-titles')).toContain('🏆 Every realm has conceded: no crown wins the world!');
     renderTitles({ titles: { gameOver: { winnerName: 'Ann Realm' } } });
     expect(text('report-titles')).toContain('is judged supreme at the Reckoning');
   });

@@ -399,6 +399,11 @@ describe('the chronicle', () => {
     const decided = theChronicleOf(aReport([{ text: '🏆 THE GAME IS DECIDED — Vale concedes', gameEnd: true }]));
     expect(decided).toContain('🏆 The game is decided</div>');
     expect(decided).toContain('THE GAME IS DECIDED — Vale concedes');
+    // R-235: every realm conceded, and no crown wins the world
+    const noneWins = theChronicleOf(
+      aReport([], { titles: { gameOver: { winner: null, winnerName: null, byConcession: true } } }),
+    );
+    expect(noneWins).toContain('🏆 The game is decided — every realm has conceded: no crown wins the world!');
   });
   test("the heroes' sections: a phase's lines, an end-of-turn line, a hero named among others; the realm's events and an env line", () => {
     const report = aReport([

@@ -10,11 +10,12 @@ import type {
   TheFactOfTheResearchAndPracticeOrdersLine,
   TheReasonForAPracticesChance,
   APupilAsTheLineNamesHim,
+  ADiscoveryThatAddsToAPractice,
 } from '../../engine/orders/the-facts-the-research-and-practice-orders-lines-record.ts';
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { fmtRoll, theWordsOfASkillInPlay } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
-import { theMaximumHpARiseBrings } from './the-words-of-a-heros-experience-lines.ts';
+import { theMaximumHpARiseBrings, theNamesListed } from './the-words-of-a-heros-experience-lines.ts';
 
 /** A skill's name, by its slug (the slug itself when the table has none). */
 function theSkillsName(skill: string): string {
@@ -38,17 +39,23 @@ function theReasonForThePracticesChance(fact: {
     bonusReason = ` — trained by ${reason.mentorName} (${theSkillsName(fact.skill)} ${String(reason.mentorsLevel)}), a more skilled mentor`;
   } else if (reason.kind === 'a hero practises alongside peers of his level') {
     bonusReason = ` — practising alongside ${reason.peerNames.join(' & ')} (base ${String(reason.baseChance)}% at level ${String(reason.level)}, +50% group bonus)`;
-    if (reason.astronomicalTables) bonusReason += ' incl. Astronomical Tables';
+    if (reason.discoveries.length) bonusReason += ' incl. ' + theDiscoveriesThatAdd(reason.discoveries);
   } else {
     bonusReason =
       ` (base ${String(reason.baseChance)}% at level ${String(reason.level)})` +
-      (reason.astronomicalTables ? ' +5% (Astronomical Tables)' : '');
+      (reason.discoveries.length ? ' ' + theDiscoveriesThatAdd(reason.discoveries) : '');
   }
   if (fact.earlierFailures > 0 && fact.belowCertain)
     bonusReason += ` ×${fact.perseverance.toFixed(2)} for ${String(fact.earlierFailures)} earlier failed practice${fact.earlierFailures !== 1 ? 's' : ''} this turn`;
   if (fact.quickLearner && fact.belowCertain) bonusReason += ' ×1.5 (Human: Quick Learners)';
   if (fact.theGuilds !== 1 && fact.belowCertain) bonusReason += ` ×${String(fact.theGuilds)} (Guilds)`;
   return bonusReason;
+}
+
+/** The discoveries that add to a practice's chance, each with its own share: "+30% (Tradecraft Manuals) +3% (Astronomical
+ *  Tables)". */
+function theDiscoveriesThatAdd(discoveries: readonly ADiscoveryThatAddsToAPractice[]): string {
+  return discoveries.map((d) => `+${String(d.share)}% (${d.name})`).join(' ');
 }
 
 /** The comrades a hero trains at practice, as the engine wrote them (pupilNote): " — trains Bran (Melee 1) in Melee". */
@@ -87,11 +94,11 @@ export function theWordsOfTheResearchAndPracticeOrdersLine(fact: TheFactOfTheRes
       return `${fact.heroName} practises ${theSkillsName(fact.skill)} and improves to level ${String(fact.level)}${theWordsOfASkillInPlay(fact.skillInPlay)}!${fact.mentored ? '' : ' ' + fmtRoll(fact.chance, fact.roll)}${bonusReason}${pupilNote}${theMaximumHpARiseBrings(fact.maxHpRise, fact.maxHp, fact.maxHpFrom)}`;
     }
     case "a hero's wage rises with his renown":
-      return `💰 ${fact.heroName}'s growing renown raises their wage to ${String(fact.wage)}g/turn (was ${String(fact.wasWage)}g/turn).`;
+      return `💰 ${fact.heroName}'s ${theSkillsName(fact.skill)} ${String(fact.level)} raises their wage to ${String(fact.wage)}g/turn (was ${String(fact.wasWage)}g/turn).`;
     case 'a hero practises a skill but makes no progress': {
       const bonusReason = theReasonForThePracticesChance(fact);
       const pupilNote = thePupilsAHeroTrains(fact.skill, fact.pupils);
-      return `${fact.heroName} practises ${theSkillsName(fact.skill)} but makes no measurable progress this season. ${fmtRoll(fact.chance, fact.roll)}${bonusReason ? ` ${bonusReason}.` : ''}${pupilNote ? ` ${pupilNote.slice(3)}.` : ''}`;
+      return `${fact.heroName} practises ${theSkillsName(fact.skill)} but makes no measurable progress this season. ${fmtRoll(fact.chance, fact.roll)}${bonusReason}${pupilNote}${bonusReason || pupilNote ? '.' : ''}`;
     }
     case "a commander's drills advance a unit a tier":
       return `${fact.heroName}'s ${fact.isNaval ? 'Naval drills' : 'training drills'}: ${fact.unitName ?? fact.unitType} (${fact.unitType}) advances to **${fact.quality}**!`;
@@ -102,7 +109,9 @@ export function theWordsOfTheResearchAndPracticeOrdersLine(fact: TheFactOfTheRes
         ? `${fact.heroName} drills Naval theory alone — commanding fleets or sea-beasts would yield greater benefit.`
         : `${fact.heroName} practises Tactical theory alone — leading land armies would yield greater benefit.`;
     case 'a hero rests and recovers':
-      return `${fact.heroName} rests and recovers. +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}).`;
+      // R-459: what the heal held beyond the base, named without numbers ("+10 HP, with The Colossus and the Iron Heart
+      // Talisman"); an item as the one he holds
+      return `${fact.heroName} rests and recovers. +${String(fact.healed)} HP${fact.causes.length ? ', with ' + theNamesListed(fact.causes.map((c) => (c.kind === 'item' && !/^the /i.test(c.name) ? 'the ' + c.name : c.name))) : ''} (${String(fact.hp)}/${String(fact.maxHp)}).`;
     case "a hero's companions tend him as he rests":
       return `🤝 Fellowship of the Table: ${fact.heroName}'s companions tend him as he rests (healing ×${String(fact.factor)}).`;
     case 'a hero lacks the Sage mastery for a Research Breakthrough':

@@ -54,6 +54,7 @@ import {
   blocked,
   broken,
   byConcession,
+  NO_CROWN_LEFT,
   called,
   claim,
   collapses,
@@ -829,7 +830,9 @@ describe('Diplomacy and victory: properties', () => {
           const again = said(outcome(b)).length - lines.length;
           const first = {
             elimination: decided(name(b, living[0] ?? 0), RUINS),
-            concession: byConcession(realms.filter((r) => r.conceded).length, left.length <= 1),
+            concession: left.length
+              ? byConcession(realms.filter((r) => r.conceded).length, left.length <= 1)
+              : NO_CROWN_LEFT,
             none: null,
           }[kind];
           expect({

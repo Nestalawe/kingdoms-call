@@ -771,6 +771,7 @@ describe('Rest, called directly', () => {
     (b.G as unknown as Record<string, unknown>)['_minorHolders'] = { colossus: { charId: h.id } };
     play(b, h, o('rest'));
     expect({ healed: healed(b, h), hp: h.hp }).toEqual({ healed: 8, hp: 13 });
+    expect(textOf(b, h)).toContain('rests and recovers. +8 HP, with The Colossus (13/20).'); // R-459
   });
 
   test('the Iron Heart Talisman, worn, adds a tenth of his maximum', () => {
@@ -784,6 +785,7 @@ describe('Rest, called directly', () => {
     h.hp = 5;
     play(b, h, o('rest'));
     expect({ healed: healed(b, h), hp: h.hp }).toEqual({ healed: 12, hp: 17 });
+    expect(textOf(b, h)).toContain('rests and recovers. +12 HP, with the Iron Heart Talisman (17/30).'); // R-459
   });
 
   test('a wanderer rests with no realm’s blessing, whatever the first realm’s faith', () => {
@@ -841,7 +843,7 @@ describe('Rest, called directly', () => {
             play(b, h, o('rest'));
             expect(h.hp).toBeGreaterThanOrEqual(was);
             expect(h.hp).toBeLessThanOrEqual(max);
-            expect(healed(b, h)).toBeGreaterThanOrEqual(known.includes('sd28') ? 0 : 1);
+            expect(healed(b, h)).toBe(h.hp - was); // the line counts the HP he gained, 0 at full health
           },
         ),
       );
