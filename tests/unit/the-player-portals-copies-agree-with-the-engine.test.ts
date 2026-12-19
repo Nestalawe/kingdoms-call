@@ -192,6 +192,7 @@ import {
   theSendItemFieldWithAMithrilSuitAgainstTheTurn,
   theSendItemFieldsMithrilBoxOn,
   theMarchInForecastAgainstTheTurn,
+  theMarchesInOfTheRealmsHeroesAgainstTheTurn,
   theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
   theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel,
   theCoastBesideASeaTheReportShowsNoGroundOf,
@@ -375,6 +376,9 @@ function playerPortalCopies(): Copies {
     // the share of the province `provId` the hero `c` maps marching in, in the phases before `upTo`
     exploreMoveGainOn: (report, orders, c, upTo, provId) =>
       onTheOrders(report, orders, () => call(orderTargets, 'exploreMoveGainBefore')(c, upTo, provId)),
+    // the share of the province `provId` the realm's heroes map marching in before an Explore of the phase `ph` (R-446)
+    exploreMarchesInOn: (report, orders, ph, provId) =>
+      onTheOrders(report, orders, () => call(orderTargets, 'exploreMarchesInBefore')(ph, provId)),
     // where the hero `heroId` will stand once his orders of the phases before `upTo` are carried out (its id, or
     // null); since P1-11e10 with the declarations of war the form holds (by realm), if any
     predictedLocationOn: (report, orders, heroId, upTo, declarations) =>
@@ -989,6 +993,14 @@ describe('the march: where the order form says a hero will stand, and what march
     expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
     expect(differences(list)).toEqual([]);
     expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 30, 10, 10, 5, 0, 0, 0, 5]);
+  });
+
+  test("the Explore note counts the realm's other heroes marching in the seasons before it, each by his own Explorer, and none marching in its own season (R-446)", () => {
+    // Two heroes march into the province next door in the first season, at Explorer 0 and 3 (10% and 25%), and the
+    // first explores it in the second, when a third marches in after him: the note counts the two, as the turn maps.
+    const list = theMarchesInOfTheRealmsHeroesAgainstTheTurn(copies);
+    expect(differences(list)).toEqual([]);
+    expect(list.map((x) => x.engine)).toEqual([35]);
   });
 
   test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {

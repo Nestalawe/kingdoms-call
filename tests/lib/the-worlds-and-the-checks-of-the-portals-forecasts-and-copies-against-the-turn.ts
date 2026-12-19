@@ -148,6 +148,7 @@ export const COPY_FUNCTIONS = [
   'effMagicLvl',
   'exploreGainOn',
   'exploreMoveGainOn',
+  'exploreMarchesInOn',
   'predictedLocationOn',
   'lastMoveDirOn',
   'theMoveFieldsDirectionsOn',
@@ -1476,7 +1477,7 @@ export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [
 export type AKindOfMarch = (typeof THE_MARCHES_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it. */
 interface AnOrder {
-  readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies' | 'Equip Items';
+  readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies' | 'Equip Items' | 'Explore' | 'Rest';
   readonly target: string;
 }
 /** What a staged march changes of realm 0 toward realm 1, whose province is next door (P1-11e10): its creed, the two
@@ -1538,12 +1539,25 @@ export interface AStagedMarchIn {
   /** What it changes of his realm (P1-11e13: the coast in its list, so its report shows the sea beside it). */
   readonly realm?: WhatAStagedMarchChangesOfTheRealm;
 }
+/** A staged march in by the realm's heroes (R-446): its kind, the province whose share is read, the phase of the Explore
+ *  order whose note reads it, and each hero's orders by phase (realm 0's heroes). */
+export interface AStagedMarchInOfTheRealm {
+  readonly kind: string;
+  readonly mapped: unknown;
+  readonly ph: number;
+  readonly heroes: readonly { readonly heroId: unknown; readonly orders: readonly AnOrder[] }[];
+}
 /** The world staged for marching (P1-11d1): every land province no realm holds made realm 0's, its guards and neutral
  *  heroes gone (so no march meets a battle), and one province next door to the start made realm 1's (neutral: no
  *  treaty). From one land province with the sea beside it and a road of three land provinces out of it (the second two
  *  steps away), heroes of realm 0 each march one kind: alone, or leading Men-at-Arms (a pace of 2), or Men-at-Arms and
  *  Orcish Longships (a pace of 3 at sea), or a Galleon Fleet (3 at sea). */
-export function marchingWorld(): { world: World; marches: AStagedMarch[]; marchesIn: AStagedMarchIn[] } {
+export function marchingWorld(): {
+  world: World;
+  marches: AStagedMarch[];
+  marchesIn: AStagedMarchIn[];
+  marchesInOfTheRealm: AStagedMarchInOfTheRealm[];
+} {
   const { g, hero } = aWorldToStageIn();
   const map = isObj(g['world']) ? g['world'] : {};
   const [cols, rows] = [Number(map['cols']), Number(map['rows'])];
@@ -1872,10 +1886,25 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
       mapped: start['id'],
     },
   ];
+  // (R-446: the realm's other heroes marching in count in an Explore's note too, each by his own Explorer: in the first
+  // season an Explorer 0 hero and an Explorer 3 comrade march into the province next door, and the first explores it
+  // in the second, when a third marches in, after him: the turn has the orders that stay put act before the marches)
+  const marchesInOfTheRealm: AStagedMarchInOfTheRealm[] = [
+    {
+      kind: "two heroes marching in the season before an Explore, a third in the Explore's season",
+      mapped: first['id'],
+      ph: 1,
+      heroes: [
+        { heroId: hero({ location: start['id'] })['id'], orders: [...into(first), { action: 'Explore', target: '' }] },
+        { heroId: hero({ location: start['id'], skills: { explorer: 3 } })['id'], orders: into(first) },
+        { heroId: hero({ location: start['id'] })['id'], orders: [{ action: 'Rest', target: '' }, ...into(first)] },
+      ],
+    },
+  ];
   // (the start raises Orcish Longships, for the hero who recruits them)
   const theTypesItRaises: unknown[] = Array.isArray(start['armyTypes']) ? start['armyTypes'] : [];
   start['armyTypes'] = [...theTypesItRaises, 'Orcish Longships'];
-  return { world: quietly(() => savedAndReported(g)), marches, marchesIn: everyMarchIn };
+  return { world: quietly(() => savedAndReported(g)), marches, marchesIn: everyMarchIn, marchesInOfTheRealm };
 }
 /** Where the turn leaves the hero `heroId` after `orders`, one a phase (processOrder, as the phase loop calls it), on a
  *  copy of the state (or on the state itself, `inPlace`): the id of his province. */
@@ -1974,6 +2003,58 @@ function theWorldWithTheRealmChanged(world: World, realm: WhatAStagedMarchChange
   }
   if (realm.atWar) g['relations'] = { ...(isObj(g['relations']) ? g['relations'] : {}), [relKeyOf(0, 1)]: 'enemy' };
   return quietly(() => savedAndReported(g));
+}
+/** The share of the province `mapped` realm 0 has mapped once the turn has carried out the phases before `ph` of each
+ *  hero's orders, the heroes one after another in each phase, on a copy of the state where his realm had mapped none of
+ *  it (the marches of a phase each add their share, whichever goes first). */
+function theShareTheTurnMapsByTheRealmsHeroes(
+  state: Obj,
+  heroes: AStagedMarchInOfTheRealm['heroes'],
+  ph: number,
+  mapped: unknown,
+): number {
+  const G = copyOf(state);
+  const p = objects(isObj(G['world']) ? G['world']['provinces'] : []).find((x) => x['id'] === mapped);
+  if (!p) throw new Error('the staged march has no province to map');
+  p['exploredBy'] = {};
+  p['explored'] = 0;
+  const tc = addTheFieldsResolveTurnAdds(createTurnContext(G, [], Number(G['turn']) || 1), { KC_SEASONS, isBotRow });
+  tc['diploDeclarations'] = {};
+  kcRng.seed(1);
+  quietly(() => {
+    warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages(tc as unknown as TurnContext);
+    for (let phase = 0; phase < ph; phase++) {
+      tc._currentPhase = phase;
+      for (const { heroId, orders } of heroes) {
+        const c = objects(G['characters']).find((h) => h['id'] === heroId);
+        const order = orders[phase];
+        if (!c) throw new Error('the staged march has no hero');
+        // (the staged world's context, hero and order, given the types the dispatch takes, by assertion as above)
+        if (order) processOrder(tc as unknown as TurnContext, c as never, { ...order } as never, phase);
+      }
+    }
+  });
+  const by = p['exploredBy'];
+  const share = isObj(by) ? by['0'] : undefined;
+  return typeof share === 'number' ? share : 0;
+}
+/** The share of a province the Explore note counts the realm's heroes as mapping marching in before it
+ *  (exploreMarchesInBefore), against what the turn maps in the phases before it (R-446). */
+export function theMarchesInOfTheRealmsHeroesAgainstTheTurn(c: Copies): (Comparison & { readonly kind: string })[] {
+  const { world, marchesInOfTheRealm } = marchingWorld();
+  return marchesInOfTheRealm.map(({ kind, mapped, ph, heroes }) => ({
+    ...compare(
+      [kind, mapped, ph],
+      c.exploreMarchesInOn(
+        world.report,
+        Object.fromEntries(heroes.map((h) => [String(h.heroId), h.orders])),
+        ph,
+        mapped,
+      ),
+      { answer: theShareTheTurnMapsByTheRealmsHeroes(world.state, heroes, ph, mapped), changed: false },
+    ),
+    kind,
+  }));
 }
 /** The share of the province `mapped` realm 0 has mapped once the turn has carried out the hero's `orders` (as
  *  whereTheTurnLeavesHim), on a copy of the state where his realm had mapped none of it. */
