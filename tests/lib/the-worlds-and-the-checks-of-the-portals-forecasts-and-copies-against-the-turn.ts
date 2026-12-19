@@ -2432,6 +2432,8 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   // (P1-11z1, R-129: a beast command's room counted on the column as he acts, after the heroes before him)
   'beasts handed to a Druid 1 comrade by two heroes, the second past his beast command',
   'a beast handed to a Druid 1 comrade who recruits a beast that season',
+  // (R-446: the garrison's step in the turn's order, from each column as its hero acts)
+  'a company handed to a comrade who leaves every company in the garrison that season',
 ] as const;
 export const THE_HOLDINGS_THE_FORECAST_GETS_WRONG = ["the Philosopher's Stone used"] as const;
 export type AKindOfHolding =
@@ -3057,20 +3059,36 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
     );
   }
   {
-    // (the giver hands over first: a hero handing to a comrade beside him acts before that comrade; the comrade's column
-    // alone is read: the form musters the beast past his command into the garrison from his column as the season
-    // begins, KD-420)
+    // (the giver hands over first: a hero handing to a comrade beside him acts before that comrade; his beast command
+    // then full, the beast he recruits musters into the garrison, which is read too: R-446)
     const p = offering(aProvince(), otherBeast);
     const giver = at(p, { armies: [unit(beast)] });
     const comrade = at(p, { skills: { druid: 1 } });
     stage(
       'a beast handed to a Druid 1 comrade who recruits a beast that season',
       'companies',
-      null,
+      p,
       { giver, comrade },
       {
         [id(giver)]: [leave('all', id(comrade))],
         [id(comrade)]: [recruit(`${otherBeast}|1`)],
+      },
+    );
+  }
+  // (R-446: the giver hands over first, a hero handing to a comrade beside him acting before that comrade, who then
+  // leaves every company he leads in the garrison, the one handed him too)
+  {
+    const p = aProvince();
+    const giver = at(p, { armies: [unit('Men-at-Arms')] });
+    const comrade = at(p, { armies: [unit('Yeoman Longbows')] });
+    stage(
+      'a company handed to a comrade who leaves every company in the garrison that season',
+      'companies',
+      p,
+      { giver, comrade },
+      {
+        [id(giver)]: [leave('all', id(comrade))],
+        [id(comrade)]: [leave('all')],
       },
     );
   }
@@ -3205,13 +3223,16 @@ export function theMoveNoteOfAComradeHandedCompaniesAgainstTheTurn(
           'a beast handed to a comrade at his beast command',
           "companies recruited under a comrade's banner",
           'a beast recruited under the banner of a comrade at his beast command',
+          'a chain of company hand-overs in one phase',
         ] as readonly string[]
       ).includes(h.kind),
     )
     .map((holding) => {
-      const note = c.theMoveNotesColumnOn(world.report, holding.orders, holding.heroes['comrade'], 0);
+      // (the comrade handed or mustered companies; in a chain of hand-overs, the last, handed what was handed on)
+      const heroId = holding.heroes['comrade'] ?? holding.heroes['last'];
+      const note = c.theMoveNotesColumnOn(world.report, holding.orders, heroId, 0);
       const G = theTurnPlaysTheHolding(world.state, holding);
-      const comrade = objects(G['characters']).find((h) => h['id'] === holding.heroes['comrade']);
+      const comrade = objects(G['characters']).find((h) => h['id'] === heroId);
       return {
         kind: holding.kind,
         note: (Array.isArray(note) ? note : []).map(String),

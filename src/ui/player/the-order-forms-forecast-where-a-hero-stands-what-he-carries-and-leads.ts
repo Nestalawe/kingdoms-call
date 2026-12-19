@@ -200,6 +200,14 @@ interface WhatAHeroAddsToAGarrison {
   readonly hero: AHeroAsTheFormsForecastsReadHim;
   readonly units: readonly ACompanyAsTheFormCarriesIt[];
 }
+/** The companies a hero's order of a phase puts in a comrade's column, as the replay's walk gives them: recruited under
+ *  his banner, or handed over (the Move note names them). */
+interface ACompanysWayToAComrade {
+  readonly from: AHeroAsTheFormsForecastsReadHim;
+  readonly to: AHeroAsTheFormsForecastsReadHim;
+  readonly how: 'recruited for him' | 'handed over';
+  readonly companies: readonly ACompanyAsTheFormCarriesIt[];
+}
 
 /** A field's value as the page holds it, read for its words where the code splits or trims it, or hands it to a rule
  *  that does: words (an input's or a select's value is), handed back as they are; any other value throws the TypeError
@@ -889,64 +897,38 @@ export function theColumnAHeroMarchesWithInAPhase(
   // any Move in that phase, and a transfer to a hero who is about to march is ordered ahead of his
   // move. So troops another of your characters hands to this hero — or recruits straight into his
   // column — in the SAME phase as the move really do march with him. projectedLedArmies only counts
-  // other characters' orders from strictly earlier phases, so those are added here. Both sides must
-  // be standing in the same province at the start of the phase (the engine refuses the hand-over
-  // otherwise).
+  // other characters' orders from strictly earlier phases, so those are added here: since R-446 the replay's own walk
+  // of the phase, its heroes in the turn's order, each giver's column as he acts (a comrade hands on what he was handed
+  // first), each company where the turn's rules send it (R-129). Both sides must be standing in the same province at the
+  // start of the phase (the engine refuses the hand-over otherwise).
   {
     const myLoc = whereAHeroStandsAfterTheOrdersBefore(report, orders, ch.id, ph);
-    const theHeroesAsTheirGuardReadsThem: readonly (AHeroAsTheFormsForecastsReadHim | null | undefined)[] =
-      report.characters ?? [];
-    theHeroesAsTheirGuardReadsThem.forEach((o) => {
-      if (!o || o.alive === false || String(o.id) === String(ch.id)) return;
-      const oAct = theFieldOrNoWords(theOrderField(orders, 'action', o.id, ph)?.value);
-      if (oAct !== 'Recruit Armies' && oAct !== 'Leave/Transfer Army') return;
-      const oLoc = whereAHeroStandsAfterTheOrdersBefore(report, orders, o.id, ph);
-      if (!myLoc || !oLoc || oLoc.id !== myLoc.id) return;
-      const oTgt = String(theFieldOrNoWords(theOrderField(orders, 'target', o.id, ph)?.value));
-      const toks = oTgt
-        .split(',')
-        .map((t) => t.trim())
-        .filter(Boolean);
-      let got: ACompanyAsTheFormCarriesIt[] = [];
-      if (oAct === 'Recruit Armies') {
-        if (!toks.includes(`to:${String(ch.id)}`)) return;
-        // where the turn musters them (R-129, P1-11e19): garrison companies and beasts past his command not in his column
-        const musters = whereTheCompaniesARecruitRaisesMuster(
-          report,
-          orders,
-          o,
-          ph,
-          toks,
-          `to:${String(ch.id)}`,
-          (x) => (x === ch ? out.armies : whatAHeroLeadsAsAPhaseBegins(report, orders, x.id, ph)),
-        );
-        got = musters.dest === ch ? musters.toTheColumn : [];
-      } else {
-        const oExtra = theFieldOrNoWords(theOrderField(orders, 'extra', o.id, ph)?.value);
-        if (String(oExtra) !== String(ch.id)) return;
-        const oArm = whatAHeroLeadsAsAPhaseBegins(report, orders, o.id, ph);
-        if (toks.includes('all')) got = oArm.slice();
-        else {
-          const pool = oArm.slice();
-          toks.forEach((val) => {
-            const i = pool.findIndex((x) => ((x.unitName ?? '') || x.type) === val || x.type === val);
-            if (i >= 0) got.push(...pool.splice(i, 1));
-          });
-        }
-        // out on open water the turn refuses a hand-over either column's ships couldn't carry (R-171)
-        const oLeft = oArm.filter((x) => !got.includes(x));
-        if (aHandOverTheTurnRefusesOnOpenWater(report, orders, o, ph, oLeft, ch, out.armies, got)) return;
-        // what he takes of them as the turn hands them over (R-129, P1-11e19): risen dead, his beast command
-        got = whatAComradeTakesOfAHandOver(report, ch, out.armies, got).taken;
-      }
-      if (!got.length) return;
-      got.forEach((u) => {
-        add({ ...u, _projected: true });
+    const replay = theFormsReplayOfThePhasesBefore(report, orders, ph);
+    const ways: ACompanysWayToAComrade[] = [];
+    theCompaniesEachHeroLeadsAfterAPhase(
+      report,
+      orders,
+      report.characters ?? [],
+      replay.armies,
+      replay.garrisons,
+      ph,
+      new Map(),
+      ways,
+      false,
+    );
+    ways
+      .filter((way) => {
+        if (way.to !== ch || !way.companies.length) return false;
+        const theirLoc = whereAHeroStandsAfterTheOrdersBefore(report, orders, way.from.id, ph);
+        return Boolean(myLoc && theirLoc && theirLoc.id === myLoc.id);
+      })
+      .forEach((way) => {
+        way.companies.forEach((u) => {
+          add({ ...u, _projected: true });
+        });
+        const n = way.companies.length;
+        sameFrom.push(`${String(n)} unit${n !== 1 ? 's' : ''} ${way.how} by ${String(way.from.name)}`);
       });
-      sameFrom.push(
-        `${String(got.length)} unit${got.length !== 1 ? 's' : ''} ${oAct === 'Recruit Armies' ? 'recruited for him' : 'handed over'} by ${String(o.name)}`,
-      );
-    });
   }
   for (let p = 0; p < ph; p++) {
     const act = theFieldOrNoWords(theOrderField(orders, 'action', charId, p)?.value);
@@ -1028,8 +1010,8 @@ export function effSkillP(c: AHerosSkillsAsTheFormReadsThem | null | undefined, 
 // What each hero will carry and lead, and what each province's garrison will hold unled, as a phase begins: ONE forward
 // replay of the realm's orders, a phase at a time from the report (each phase: the items handed over, hero by hero in
 // the turn's order of the phase's heroes since P1-11e20; then what the phase's orders add to each garrison, from what each
-// hero leads as the phase begins; then what each hero will lead, from what he and his comrades led as it began; then
-// what the phase's Pick Ups take from each garrison). predictedItems, projectedLedArmies and projectedGarrison each
+// hero leads as he acts, and what each hero will lead, in one walk of the phase's heroes in the turn's order (R-446);
+// then what the phase's Pick Ups take from each garrison). predictedItems, projectedLedArmies and projectedGarrison each
 // read it; they used to replay the phases each on its own (the last two calling each other through a shared cache).
 // The replay is worked out afresh for each call, from the fields as they stand, so it never serves an answer the
 // player has since changed.
@@ -1078,12 +1060,19 @@ function theFormsReplayOfThePhasesBefore(
   const garrisons = new Map<unknown, ACompanyAsTheFormCarriesIt[]>();
   for (let p = 0; p < upToPhaseExclusive; p++) {
     theItemsAPhasesOrdersHandOver(report, orders, characters, items, byKey, p);
-    const added = theCompaniesAPhasesOrdersAddToEachGarrison(report, orders, armies, p);
     // the beasts the phase's Pick Ups take past a leader's beast command, which go back to the garrison
     const goBack = new Map<unknown, ACompanyAsTheFormCarriesIt[]>();
-    const next = theCompaniesEachHeroLeadsAfterAPhase(report, orders, characters, armies, garrisons, added, p, goBack);
+    const { columns, added } = theCompaniesEachHeroLeadsAfterAPhase(
+      report,
+      orders,
+      characters,
+      armies,
+      garrisons,
+      p,
+      goBack,
+    );
     theGarrisonsAfterAPhase(report, orders, garrisons, added, p, goBack);
-    armies = next;
+    armies = columns;
   }
   return { items, armies, garrisons };
 }
@@ -1096,11 +1085,15 @@ function theFormsReplayOfThePhasesBefore(
 // after the leaves of its province. A hero who joins this turn acts from the phase after (his levels hidden, so his
 // initiative a forecast limit, as is a hero of the realm the report gives no id: he acts after the rest on a tie).
 // Forecast limits, left to the turn: a pursuit under way, a march the interlocks cancel, a rival's hero.
+// `theMarchesRead` false: where each march of the phase takes him is not read (the Move note asks the order inside the
+// column a march of the phase leads, which where it takes him reads): only a comrade marching in to take a hand-over
+// before the giver goes unseen, which moves none of the companies of the province the march leaves.
 function theHeroesInTheOrderTheTurnHasThemActInAPhase(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
   characters: readonly AHeroAsTheFormsForecastsReadHim[],
   p: number,
+  theMarchesRead = true,
 ): AHeroAsTheFormsForecastsReadHim[] {
   const field = (part: 'action' | 'target' | 'extra', x: AHeroAsTheFormsForecastsReadHim) =>
     String(theFieldOrNoWords(theOrderField(orders, part, x.id, p)?.value));
@@ -1131,7 +1124,10 @@ function theHeroesInTheOrderTheTurnHasThemActInAPhase(
         Parameters<typeof theHeroesWhoMustActFirstInAPhase>[0] extends ReadonlyMap<number, infer I> ? I : never,
       ] => {
         const from = whereAHeroStandsAfterTheOrdersBefore(report, orders, h.hero.id, p);
-        const to = h.action === 'move' ? whereAHeroStandsAfterTheOrdersBefore(report, orders, h.hero.id, p + 1) : null;
+        const to =
+          h.action === 'move' && theMarchesRead
+            ? whereAHeroStandsAfterTheOrdersBefore(report, orders, h.hero.id, p + 1)
+            : null;
         const handsTo =
           h.action === 'give_item' || h.action === 'leave_army'
             ? acting.find((x) => String(x.id) === field('extra', h.hero))
@@ -1249,73 +1245,6 @@ function theGarrisonTheReportShows(
   const pd = theOrderData[String(provId)];
   return (pd?.garrisonArmies ?? []).map((a) => theCompanyAsTheFormCarriesIt(a));
 }
-// What the orders of the phase `ph` add to each garrison, by the province's id: for each living hero who adds any, in
-// the report's order, the hero and the companies he adds (those he leads as the phase begins, from `armies`).
-function theCompaniesAPhasesOrdersAddToEachGarrison(
-  report: TheReportAsTheFormsForecastsReadIt,
-  orders: TheOrdersAsTheFormsForecastsReadThem,
-  armies: ReadonlyMap<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>,
-  ph: number,
-): Map<unknown, WhatAHeroAddsToAGarrison[]> {
-  const added = new Map<unknown, WhatAHeroAddsToAGarrison[]>();
-  const theHeroesAsTheirGuardReadsThem: readonly (AHeroAsTheFormsForecastsReadHim | null | undefined)[] =
-    report.characters ?? [];
-  theHeroesAsTheirGuardReadsThem
-    .filter((x): x is AHeroAsTheFormsForecastsReadHim => Boolean(x && x.alive !== false))
-    .forEach((o) => {
-      const act = theFieldOrNoWords(theOrderField(orders, 'action', o.id, ph)?.value);
-      if (act !== 'Leave/Transfer Army' && act !== 'Recruit Armies') return;
-      const tgt = theFieldOrNoWords(theOrderField(orders, 'target', o.id, ph)?.value);
-      const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, o.id, ph);
-      if (!loc) return;
-      const units: ACompanyAsTheFormCarriesIt[] = [];
-      if (act === 'Leave/Transfer Army') {
-        const extra = theOrderField(orders, 'extra', o.id, ph)?.value;
-        if (extra !== '' && extra != null && inWords(extra) !== '-1') return; // handed to a character, not the garrison
-        const led = theCompaniesTheReplayGivesTheHeroOfId(report, armies, o.id);
-        if (
-          theWordsAFieldHolds(tgt)
-            .split(',')
-            .map((t) => t.trim())
-            .includes('all')
-        )
-          led.forEach((a) => units.push(a));
-        else {
-          const pool = led.slice();
-          theWordsAFieldHolds(tgt)
-            .split(',')
-            .map((t) => t.trim())
-            .filter(Boolean)
-            .forEach((val) => {
-              // (by its type or its name, as the turn takes it: R-170)
-              const i = theCompanyANameOfAHandOverOrADisbandTakes(pool, val);
-              if (i >= 0) units.push(...pool.splice(i, 1));
-            });
-        }
-        // out on open water the turn refuses a leave that leaves his column without the ships to carry it (R-171)
-        const left = led.filter((a) => !units.includes(a));
-        if (aHandOverTheTurnRefusesOnOpenWater(report, orders, o, ph, left, null, null, units)) return;
-      } else {
-        const wrap = theRecruitBoxesOf(orders, o.id, ph);
-        if (!wrap) return;
-        const destSel = wrap.dest;
-        // where the turn musters them (R-129, P1-11e19)
-        whereTheCompaniesARecruitRaisesMuster(
-          report,
-          orders,
-          o,
-          ph,
-          wrap.ticked.map((cb) => theFieldOrNoWords(cb.value)),
-          destSel ? destSel.value : 'to:self',
-          (x) => armies.get(x),
-        ).toTheGarrison.forEach((u) => units.push(u));
-      }
-      const here = added.get(loc.id) ?? [];
-      added.set(loc.id, here);
-      here.push({ hero: o, units });
-    });
-  return added;
-}
 /** Whether a Pick Up takes up the garrison of the province `provId`: only where the report shows the realm holds it,
  *  as the turn takes it only in a province the hero's realm holds (R-180; the engine's
  *  aHeroMayGarrisonOrTakeUpTheGarrisonOf). It reads who holds the province from the report, so a province taken or lost
@@ -1405,28 +1334,54 @@ function theGarrisonsAfterAPhase(
 // doesn't name (one who joins this turn, until the phase after, or has fallen) gives no order, as in the turn.
 // Each company moves where the turn's rules send it (R-129, P1-11e19): a recruit, a hand-over and a Pick Up's beasts
 // past a beast command, a garrison company or band, risen dead; the beasts his Pick Up can't take go into `goBack`.
+// What the phase's orders add to each garrison (`added`, by the province's id: each hero who adds any and what he adds)
+// is worked out in the same walk, from each column as its hero acts (R-446: a comrade leaves what he was handed, and a
+// beast past his command, the room counted as he acts, musters into the garrison); a Pick Up sees what the heroes before
+// him added (the turn makes it wait for the leaves of its province). The companies a hero puts in a comrade's column
+// are written in `ways`, if handed one (the Move note names them).
 function theCompaniesEachHeroLeadsAfterAPhase(
   report: TheReportAsTheFormsForecastsReadIt,
   orders: TheOrdersAsTheFormsForecastsReadThem,
   characters: readonly AHeroAsTheFormsForecastsReadHim[],
   armies: ReadonlyMap<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>,
   garrisons: ReadonlyMap<unknown, readonly ACompanyAsTheFormCarriesIt[]>,
-  added: ReadonlyMap<unknown, readonly WhatAHeroAddsToAGarrison[]>,
   prevPh: number,
   goBack: Map<unknown, ACompanyAsTheFormCarriesIt[]>,
-): Map<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]> {
+  ways: ACompanysWayToAComrade[] = [],
+  theMarchesRead = true,
+): {
+  columns: Map<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>;
+  added: Map<unknown, WhatAHeroAddsToAGarrison[]>;
+} {
   const columns = new Map<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>();
   characters.forEach((x) => {
     columns.set(x, (armies.get(x) ?? []).slice());
   });
+  const added = new Map<unknown, WhatAHeroAddsToAGarrison[]>();
   const theArmyOrders: readonly unknown[] = ['Recruit Armies', 'Pick Up Army', 'Leave/Transfer Army', 'Disband Army'];
   const givesAnArmyOrder = (x: AHeroAsTheFormsForecastsReadHim) =>
     theArmyOrders.includes(theFieldOrNoWords(theOrderField(orders, 'action', x.id, prevPh)?.value));
-  if (!characters.some(givesAnArmyOrder)) return columns;
-  theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, prevPh).forEach((x) => {
-    theCompaniesAHeroMovesAsHeActs(report, orders, columns, garrisons, added, x, prevPh, goBack);
+  if (!characters.some(givesAnArmyOrder)) return { columns, added };
+  theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, prevPh, theMarchesRead).forEach((x) => {
+    theCompaniesAHeroMovesAsHeActs(report, orders, columns, garrisons, added, x, prevPh, goBack, ways);
   });
-  return columns;
+  return { columns, added };
+}
+// The companies the hero `char` adds to the garrison of the province he stands in as he acts in the phase `ph` (in
+// `added`, after those of the heroes before him).
+function theGarrisonIsAddedTo(
+  report: TheReportAsTheFormsForecastsReadIt,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  added: Map<unknown, WhatAHeroAddsToAGarrison[]>,
+  char: AHeroAsTheFormsForecastsReadHim,
+  ph: number,
+  units: readonly ACompanyAsTheFormCarriesIt[],
+): void {
+  const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, char.id, ph);
+  if (!loc) return;
+  const here = added.get(loc.id) ?? [];
+  added.set(loc.id, here);
+  here.push({ hero: char, units });
 }
 // What the order of the hero `char` in the phase `prevPh` does to the columns (`columns`, each as the heroes who acted
 // before him have left it): a Recruit musters into his column or the comrade's it names, a Leave/Transfer or a Disband
@@ -1437,10 +1392,11 @@ function theCompaniesAHeroMovesAsHeActs(
   orders: TheOrdersAsTheFormsForecastsReadThem,
   columns: Map<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>,
   garrisons: ReadonlyMap<unknown, readonly ACompanyAsTheFormCarriesIt[]>,
-  added: ReadonlyMap<unknown, readonly WhatAHeroAddsToAGarrison[]>,
+  added: Map<unknown, WhatAHeroAddsToAGarrison[]>,
   char: AHeroAsTheFormsForecastsReadHim,
   prevPh: number,
   goBack: Map<unknown, ACompanyAsTheFormCarriesIt[]>,
+  ways: ACompanysWayToAComrade[],
 ): void {
   const charId = char.id;
   const columnOf = (x: AHeroAsTheFormsForecastsReadHim) => theColumnTheReplayGivesHim(columns, x);
@@ -1455,6 +1411,7 @@ function theCompaniesAHeroMovesAsHeActs(
     const toks = theWordsAFieldHolds(prevTarget)
       .split(',')
       .map((t) => t.trim());
+    // (both worked out on the columns as he acts, before either moves a company)
     const toAComrade = whereTheCompaniesARecruitRaisesMuster(
       report,
       orders,
@@ -1464,29 +1421,33 @@ function theCompaniesAHeroMovesAsHeActs(
       toks.find((t) => t.startsWith('to:')) ?? 'to:self',
       asHeActs,
     );
+    const wrap = theRecruitBoxesOf(orders, charId, prevPh);
+    // the default muster destination is still THIS character, but recruits sent to the province
+    // garrison ("to:garrison") or handed to a friendly hero ("to:<id>") do NOT join this
+    // character — so they must not show in this hero's projected led-army preview (that stale
+    // display was what made garrison-bound units look as though they marched off with the
+    // hero).
+    const musters = wrap
+      ? whereTheCompaniesARecruitRaisesMuster(
+          report,
+          orders,
+          char,
+          prevPh,
+          wrap.ticked.map((cb) => theFieldOrNoWords(cb.value)),
+          wrap.dest ? wrap.dest.value : 'to:self',
+          asHeActs,
+        )
+      : null;
     if (toAComrade.dest !== char) {
       const comrades = columns.get(toAComrade.dest);
       if (comrades) toAComrade.toTheColumn.forEach((u) => comrades.push(u));
+      ways.push({ from: char, to: toAComrade.dest, how: 'recruited for him', companies: toAComrade.toTheColumn });
     }
-    const wrap = theRecruitBoxesOf(orders, charId, prevPh);
-    if (wrap) {
-      // the default muster destination is still THIS character, but recruits sent to the province
-      // garrison ("to:garrison") or handed to a friendly hero ("to:<id>") do NOT join this
-      // character — so they must not show in this hero's projected led-army preview (that stale
-      // display was what made garrison-bound units look as though they marched off with the
-      // hero).
-      const destSel = wrap.dest;
-      const musters = whereTheCompaniesARecruitRaisesMuster(
-        report,
-        orders,
-        char,
-        prevPh,
-        wrap.ticked.map((cb) => theFieldOrNoWords(cb.value)),
-        destSel ? destSel.value : 'to:self',
-        asHeActs,
-      );
+    if (musters) {
       const led = columnOf(char);
       if (musters.dest === char) musters.toTheColumn.forEach((u) => led.push(u));
+      // garrison companies, and beasts past the column's beast command, muster into the garrison (R-129)
+      theGarrisonIsAddedTo(report, orders, added, char, prevPh, musters.toTheGarrison);
     }
   } else if (prevAction === 'Pick Up Army') {
     const led = columnOf(char);
@@ -1553,17 +1514,12 @@ function theCompaniesAHeroMovesAsHeActs(
       const { taken, left } = whatAComradeTakesOfAHandOver(report, recipient, comrades, removed);
       taken.forEach((a) => comrades.push(a));
       left.forEach((a) => led.push(a));
+      ways.push({ from: char, to: recipient, how: 'handed over', companies: taken });
     }
+    // left in the garrison: no comrade named (R-129)
+    if (prevAction === 'Leave/Transfer Army' && !(extra !== '' && extra != null && inWords(extra) !== '-1'))
+      theGarrisonIsAddedTo(report, orders, added, char, prevPh, removed);
   }
-}
-// The companies the replay gives the first hero of the report with the id `charId` (none if no hero has it).
-function theCompaniesTheReplayGivesTheHeroOfId(
-  report: TheReportAsTheFormsForecastsReadIt,
-  armies: ReadonlyMap<AHeroAsTheFormsForecastsReadHim, ACompanyAsTheFormCarriesIt[]>,
-  charId: unknown,
-): ACompanyAsTheFormCarriesIt[] {
-  const char = (report.characters ?? []).find((x) => x.id === charId);
-  return char ? theColumnTheReplayGivesHim(armies, char) : [];
 }
 
 // Predict each character's item list at the given phase: the replay's (theItemsAPhasesOrdersHandOver).
@@ -1593,7 +1549,16 @@ export function whatAGarrisonHoldsAsAPhaseBegins(
     // (a garrison the replay holds is a list, never undefined: none held is a miss, as `has` read it)
     return (replay.garrisons.get(provId) ?? theGarrisonTheReportShows(report, provId)).slice();
   }
-  const added = theCompaniesAPhasesOrdersAddToEachGarrison(report, orders, replay.armies, phase);
+  // (what the phase's orders add to the garrison, the replay's walk of the phase: R-446)
+  const { added } = theCompaniesEachHeroLeadsAfterAPhase(
+    report,
+    orders,
+    report.characters ?? [],
+    replay.armies,
+    replay.garrisons,
+    phase,
+    new Map(),
+  );
   return theGarrisonAPickUpOfThePhaseSees(report, replay.garrisons, added, provId, excludeCharId);
 }
 

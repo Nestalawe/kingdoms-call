@@ -191,6 +191,8 @@ describe('what a hero holds: what the order form says he will carry and lead, an
       theMoveNoteOfAComradeHandedCompaniesAgainstTheTurn(forecasts).map((x) => [x.kind, x.note.length, x.turn.length]),
     ).toEqual([
       ["companies recruited under a comrade's banner", 1, 1],
+      // (R-446: a chain of hand-overs in the season he would march: the comrade hands on what he was handed first)
+      ['a chain of company hand-overs in one phase', 2, 2],
       ['risen dead handed to a comrade', 0, 0],
       ['a beast handed to a comrade at his beast command', 0, 0],
       ['a beast recruited under the banner of a comrade at his beast command', 0, 0],
