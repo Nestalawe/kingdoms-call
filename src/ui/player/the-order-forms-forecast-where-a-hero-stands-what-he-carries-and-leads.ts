@@ -685,6 +685,25 @@ function theStepTowardAFarProvinceTheTurnTakes(
     );
   return theStepAColumnTakesTowardAFarProvince(route, toId, true, isSafePassage);
 }
+// The province the first step of the hero `charId`'s march of the phase `ph` toward the far province `toId` takes, as the
+// turn takes it (theStepTowardAFarProvinceTheTurnTakes), from where he stands as the phase begins: the Move note's
+// verdict for a column leading ships (R-446). None where no route reaches it, or the report shows no map, no such hero or
+// no province he stands in.
+export function theFirstStepOfAMarchTowardAFarProvince(
+  theReport: TheReportAsTheFormsForecastsReadIt | null | undefined,
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  charId: unknown,
+  ph: number,
+  toId: number,
+): AProvinceOfTheReportsMap | null {
+  const report = theReport ?? {};
+  const worldMeta = report.worldMeta;
+  const char = (report.characters ?? []).find((x) => String(x.id) === String(charId));
+  if (!worldMeta || !char) return null;
+  const loc = whereAHeroStandsAfterTheOrdersBefore(report, orders, char.id, ph);
+  const from = loc ? worldMeta.provinces.find((x) => x.id === loc.id) : undefined;
+  return from ? theStepTowardAFarProvinceTheTurnTakes(report, orders, char, ph, from, toId) : null;
+}
 // ── ONE ANSWER A REFRESH (plan P1-11e10) ────
 // A march's refusal reads the column he will lead, and that column reads where he and his comrades stand in the
 // phases before (projectedMoveHost, projectedLedArmies), so every phase's answer would be worked out again for each

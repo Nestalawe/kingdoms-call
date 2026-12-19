@@ -194,6 +194,7 @@ import {
   theMarchInForecastAgainstTheTurn,
   theMarchesInOfTheRealmsHeroesAgainstTheTurn,
   anEarlierExploreOnGroundTheOrderDataDoesNotHold,
+  theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn,
   theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
   theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel,
   theCoastBesideASeaTheReportShowsNoGroundOf,
@@ -381,6 +382,9 @@ function playerPortalCopies(): Copies {
     exploreMarchesInOn: (report, orders, ph, provId) =>
       onTheOrders(report, orders, () => call(orderTargets, 'exploreMarchesInBefore')(ph, provId)),
     // the share of the province `provId` the realm's earlier Explore orders map before the hero `heroId`'s of the phase `ph`
+    // the Move note under the hero `heroId`'s Move order of the phase `ph`
+    theMoveNoteOn: (report, orders, heroId, ph) =>
+      onTheOrders(report, orders, () => String(call(moveAnalysis, 'theMoveModeNoteOf')(heroId, ph))),
     exploreQueuedOn: (report, orders, heroId, ph, provId) =>
       onTheOrders(report, orders, () => call(orderTargets, 'exploreQueuedBefore')(heroId, ph, provId)),
     // where the hero `heroId` will stand once his orders of the phases before `upTo` are carried out (its id, or
@@ -1005,6 +1009,15 @@ describe('the march: where the order form says a hero will stand, and what march
     const list = theMarchesInOfTheRealmsHeroesAgainstTheTurn(copies);
     expect(differences(list)).toEqual([]);
     expect(list.map((x) => x.engine)).toEqual([35]);
+  });
+
+  test("the Move note on a column leading ships with foot aboard toward a far province takes the turn's first step: a voyage where it is at sea, refused where no route reaches it (R-446)", () => {
+    // From a province on the sea, Men-at-Arms aboard Orcish Longships, ordered to a coast two seas off: the turn puts
+    // them out to sea; ordered to a province inland two steps off, it leaves them where they stand.
+    expect(theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn(copies)).toEqual([
+      { kind: 'a far province, leading ships', note: 'refused', turn: 'refused' },
+      { kind: 'a far coast, ships with foot aboard', note: 'a voyage', turn: 'a voyage' },
+    ]);
   });
 
   test("the Explore note counts an earlier Explore on ground the report's order data doesn't hold, by the ground its map shows (R-446)", () => {

@@ -149,6 +149,7 @@ export const COPY_FUNCTIONS = [
   'exploreMoveGainOn',
   'exploreMarchesInOn',
   'exploreQueuedOn',
+  'theMoveNoteOn',
   'predictedLocationOn',
   'lastMoveDirOn',
   'theMoveFieldsDirectionsOn',
@@ -1437,6 +1438,8 @@ export const THE_MARCHES_THE_FORECAST_GETS_RIGHT = [
   'a far province round the province of a realm not yet met',
   'a far province no route reaches',
   'a far coast, ships alone',
+  // (R-446: the first step of the road a column leading ships with foot aboard takes toward a far coast is at sea)
+  'a far coast, ships with foot aboard',
   'a far sea, with too little lift',
   'past his pace, then a far province',
 ] as const;
@@ -1741,6 +1744,15 @@ export function marchingWorld(): {
       fleet(),
       { itsRealmListsAlso: farShore['id'] },
     ],
+    // (Men-at-Arms aboard Orcish Longships, ordered from the start to the same coast: the first step of the road is the
+    // sea beside the start, R-446)
+    [
+      'a far coast, ships with foot aboard',
+      [move(`prov:${id(farShore)}`)],
+      farShore,
+      withShips(),
+      { itsRealmListsAlso: farShore['id'] },
+    ],
     // (Men-at-Arms, with no hull to lift them, may not enter the sea: no route reaches one)
     [
       'a far sea, with too little lift',
@@ -1773,6 +1785,8 @@ export function marchingWorld(): {
     'a far sea, with too little lift': start,
     'a far province no route reaches': sea,
     'a far coast, ships alone': theSeaBesideTheShore,
+    // (the sea beside the start: the first step of the road, at sea, R-446)
+    'a far coast, ships with foot aboard': sea,
     // (a column leading ships may not step from land to land: no route of the sea reaches the province two steps away)
     'a far province, leading ships': start,
   };
@@ -2037,6 +2051,30 @@ function theShareTheTurnMapsByTheRealmsHeroes(
   const by = p['exploredBy'];
   const share = isObj(by) ? by['0'] : undefined;
   return typeof share === 'number' ? share : 0;
+}
+/** The Move note on the staged marches of a column leading ships with foot aboard toward a far province (R-446): what
+ *  it tells (a voyage, a refusal, or its words), and what the turn does (puts him out to sea, leaves him where he set
+ *  out, or the ground it takes him to). A coast the sea reaches, and a province inland no sea route reaches. */
+export function theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn(
+  c: Copies,
+): { kind: AKindOfMarch; note: string; turn: string }[] {
+  const { world, marches } = marchingWorld();
+  const kinds: readonly AKindOfMarch[] = ['a far coast, ships with foot aboard', 'a far province, leading ships'];
+  return marches
+    .filter((m) => kinds.includes(m.kind))
+    .map((m) => {
+      const on = m.realm ? theWorldWithTheRealmChanged(world, m.realm) : world;
+      const words = String(c.theMoveNoteOn(on.report, { [String(m.heroId)]: m.orders }, m.heroId, 0));
+      const note = words.includes('Voyage to a far coast')
+        ? 'a voyage'
+        : words.includes('will be refused')
+          ? 'refused'
+          : words;
+      const at = whereTheTurnLeavesHim(on.state, m.heroId, m.orders);
+      const there = objects(isObj(on.state['world']) ? on.state['world']['provinces'] : []).find((x) => x['id'] === at);
+      const turn = at === m.from ? 'refused' : there?.['terrain'] === 'sea' ? 'a voyage' : String(there?.['terrain']);
+      return { kind: m.kind, note, turn };
+    });
 }
 /** The share of a province the Explore note counts the realm's heroes as mapping marching in before it
  *  (exploreMarchesInBefore), against what the turn maps in the phases before it (R-446). */

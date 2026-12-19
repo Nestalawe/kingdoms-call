@@ -16,6 +16,7 @@ import {
   getOrderTarget,
   predictedLocation,
   projectedMoveHost,
+  theFirstStepTowardAFarProvince,
   theValueOfAField,
 } from './the-orders-the-form-holds-handed-to-its-forecasts.ts';
 
@@ -88,6 +89,9 @@ export function poMoveModeNote(
   fromProv: AProvinceAsTheMoveNoticeReadsIt | null | undefined,
   // the province it names is not next door to where it sets out (aMoveTargetIsFarOff): the turn steps toward it
   theTargetIsFarOff = false,
+  // where the first step toward that far province takes the column, as the turn takes it (none: no route reaches it;
+  // not handed: not asked)
+  theFirstStep?: AProvinceAsTheMoveNoticeReadsIt | null,
 ): KcSafeHtml {
   const H: TheColumnAsTheMoveNoticeReadsIt = host ?? {
     armies: (ch?.armies ?? []).map((a) => ({ ...a })),
@@ -142,6 +146,19 @@ export function poMoveModeNote(
     return good(
       kcHtml`⛵ <strong>Voyage to a far coast</strong> — the fleet sails toward <strong>${(destProv.name ?? '') || 'that province'}</strong>, one sea a season${fromSea ? '' : kcHtml`, putting out to sea first`}, and lands there once the coast is next door to its sea, as on any coastal landing.`,
     );
+  // R-446: ships with foot aboard ordered from land to a far province take the first step of the turn's road toward it:
+  // out to sea, carried by the ships, where the road begins at sea; nowhere where no road reaches it.
+  if (_navalAboard > 0 && theTargetIsFarOff && !fromSea && !destSea && fromKnown && destKnown && destProv) {
+    const destName = (destProv.name ?? '') || 'that province';
+    if (theFirstStep?.terrain === 'sea')
+      return good(
+        kcHtml`⛵ <strong>Voyage to a far coast</strong> — the ships carry the column toward <strong>${destName}</strong>, one sea a season, putting out to sea first, and land it there once the coast is next door to their sea.`,
+      );
+    if (theFirstStep === null)
+      return bad(
+        kcHtml`⛔ <strong>This move will be refused — no route reaches it.</strong> ${theNameOfTheHero(ch)} leads ${_navalAboard} naval unit${_navalAboard !== 1 ? 's' : ''}, and ships cannot cross land: no road by sea takes the column to <strong>${destName}</strong>. Leave the ships in a garrison to march overland, or name a coast the sea reaches.`,
+      );
+  }
   if (_navalAboard > 0 && !fromSea && !destSea && fromKnown && destKnown) {
     const _names = [...new Set(A.filter((a) => PO_SEA_TYPES.has(a.type)).map((a) => (a.unitName ?? '') || a.type))];
     return bad(
@@ -224,17 +241,11 @@ export function aMoveTargetIsFarOff(
   const fp = { row: Number(from.row), col: from.col };
   return !KC_HEX_DIRS.some((d) => theHexNextToAProvinceInADirection(fp, d, wm.cols, wm.rows) === dest.id);
 }
-// Recompute the notice under one Move order (the dropdown's onchange; later phases are rebuilt
-// wholesale by onMoveEdited, which regenerates the note with them).
-export function refreshMoveModeNote(charId: unknown, ph: number) {
+// The notice under the hero `charId`'s Move order of the phase `ph`, on the orders the form holds (none: no such hero).
+export function theMoveModeNoteOf(charId: unknown, ph: number): KcSafeHtml | null {
   const charIdInWords = String(charId);
-  const host = document.getElementById(`po-move-mode-${charIdInWords}-${String(ph)}`);
-  if (!host) return;
   const ch = (currentReport?.characters ?? []).find((c) => String(c.id) === charIdInWords);
-  if (!ch) {
-    host.innerHTML = '';
-    return;
-  }
+  if (!ch) return null;
   const tgt = theTargetOfTheOrderInWords(charId, ph).trim();
   const provs = currentReport?.worldMeta?.provinces ?? [];
   let dest = null;
@@ -242,10 +253,29 @@ export function refreshMoveModeNote(charId: unknown, ph: number) {
     const id = parseInt(tgt.slice(5));
     if (!isNaN(id)) dest = provs.find((p) => p.id === id) ?? null;
   }
-  const from = moveOriginProv(charId, ph);
-  host.innerHTML = String(
-    poMoveModeNote(ch, dest, projectedMoveHost(charId, ph), from, aMoveTargetIsFarOff(from, dest)),
-  );
+  return theMoveModeNoteToward(ch, dest, ph);
+}
+// The notice under the hero `ch`'s Move order of the phase `ph` into the province `dest` (a worldMeta province; none for
+// an unmapped hex or a compass step): from where he sets out then, with the column he leads then, and for a province
+// not next door the turn's first step toward it (R-446).
+export function theMoveModeNoteToward(
+  ch: AHeroAsTheMoveNoticeReadsHim & { readonly id: unknown },
+  dest: (AProvinceAsTheMoveNoticeReadsIt & { readonly id: number }) | null | undefined,
+  ph: number,
+): KcSafeHtml {
+  const from = moveOriginProv(ch.id, ph);
+  const far = aMoveTargetIsFarOff(from, dest);
+  // (the turn's first step toward a far province, asked only for one)
+  const step = far && dest ? theFirstStepTowardAFarProvince(ch.id, ph, dest.id) : undefined;
+  return poMoveModeNote(ch, dest, projectedMoveHost(ch.id, ph), from, far, step);
+}
+// Recompute the notice under one Move order (the dropdown's onchange; later phases are rebuilt
+// wholesale by onMoveEdited, which regenerates the note with them).
+export function refreshMoveModeNote(charId: unknown, ph: number) {
+  const host = document.getElementById(`po-move-mode-${String(charId)}-${String(ph)}`);
+  if (!host) return;
+  const note = theMoveModeNoteOf(charId, ph);
+  host.innerHTML = note === null ? '' : String(note);
 }
 // Every Move notice on the form, rebuilt. A Recruit, Pick Up, Leave/Transfer, Disband, rite or
 // summoning in ANY phase — this hero's or another of the player's — changes the host a later move

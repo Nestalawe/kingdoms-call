@@ -6,6 +6,7 @@
 import { KC_PHASE_NAMES } from '../../content/kingdoms-call-data.ts';
 import {
   theColumnAHeroMarchesWithInAPhase,
+  theFirstStepOfAMarchTowardAFarProvince,
   whatAGarrisonHoldsAsAPhaseBegins,
   whatAHeroCarriesAsAPhaseBegins,
   whatAHeroLeadsAsAPhaseBegins,
@@ -103,6 +104,14 @@ export function predictedLocation(
     charId,
     upToPhaseExclusive,
   );
+}
+// the province the first step of his march of the phase toward a far province takes, as the turn takes it (R-446)
+export function theFirstStepTowardAFarProvince(
+  charId: unknown,
+  ph: number,
+  toId: number,
+): ReturnType<typeof theFirstStepOfAMarchTowardAFarProvince> {
+  return theFirstStepOfAMarchTowardAFarProvince(currentReport, theOrdersTheFormHolds(currentReport), charId, ph, toId);
 }
 export function projectedMoveHost(charId: unknown, ph: number): ReturnType<typeof theColumnAHeroMarchesWithInAPhase> {
   return theColumnAHeroMarchesWithInAPhase(currentReport, theOrdersTheFormHolds(currentReport), charId, ph);
