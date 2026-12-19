@@ -198,7 +198,7 @@ describe("the Banner of the Realm: the defenders' position ×1.25 at the defende
     ).toBe(true);
   });
 
-  test('another item that lifts the home defence: the line names that item, the Mantle of the Marches (R-457)', async () => {
+  test('another item that lifts the home defence: the line names that item, the Mantle of the Marches (R-456)', async () => {
     const withIt = await aBattle("the defender's home", { defendersItem: 'Mantle of the Marches' });
     expect(theDefendersPosition(withIt.log), 'a battle at the home, the defender wears the mantle').toEqual([1.875]);
     const lines = theFirstBattlesLines(withIt.log);

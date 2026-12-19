@@ -368,7 +368,7 @@ describe('a Plague that sickens nobody says so', () => {
   });
 });
 
-describe('the home-defence line names the item that lifts it (R-457)', () => {
+describe('the home-defence line names the item that lifts it (R-456)', () => {
   const sirBren = { heroName: 'Sir Bren', leaderless: false };
   test('by its name and its share; with no name to tell, no item', () => {
     expect(

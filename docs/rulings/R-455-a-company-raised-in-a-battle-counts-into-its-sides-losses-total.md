@@ -1,4 +1,4 @@
-# R-456: A company raised or summoned in a battle counts into its side's losses total
+# R-455: A company raised or summoned in a battle counts into its side's losses total
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

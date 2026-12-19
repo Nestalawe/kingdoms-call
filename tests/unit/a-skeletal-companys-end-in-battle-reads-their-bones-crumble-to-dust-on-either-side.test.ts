@@ -1,4 +1,4 @@
-// A skeletal company that dies in battle ends in one sentence, the rulebook's: "Their bones crumble to dust." (R-455),
+// A skeletal company that dies in battle ends in one sentence, the rulebook's: "Their bones crumble to dust." (R-454),
 // whichever side it fought on: a hero's host's, cut down or destroyed, and a province's defenders', which wrote no
 // sentence at all before. On a free field realm 1 holds with a garrison of skeletal companies alone, realm 0's hero
 // attacks with a host five times greater: the garrison is beaten and its companies die (forty of them roll: the odds

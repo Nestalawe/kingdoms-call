@@ -875,7 +875,7 @@ export type TheFactOfOneOfABattlesSentences =
   | {
       kind: "the defender's banner of the realm rallies the home defence";
       defName: ASideOfABattle;
-      /** The item that lifts the home defence, the first of his that carries it (R-457), by its name; null when the
+      /** The item that lifts the home defence, the first of his that carries it (R-456), by its name; null when the
        *  item has none, and absent in a turn written before batch 5 (both: the line names no item). */
       itemName?: string | null;
       /** The share it adds, in percent, from its row (absent in a turn written before batch 5: the row's 25). */

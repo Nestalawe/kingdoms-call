@@ -53,7 +53,7 @@ interface ASidesLossesInTheTally {
   demoted: number;
   promoted: number;
   /** The companies it lost or saw disband that its force drawn up for battle didn't list: raised or summoned after it
-   *  drew up (R-456), each counted into its total. */
+   *  drew up (R-455), each counted into its total. */
   raisedInTheBattle: number;
 }
 
@@ -209,7 +209,7 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
     return side;
   };
   /** Whether a company is one its side drew up: its force lists a unit of its name, or, for a company with no name, of
-   *  its type. One it doesn't list was raised or summoned after its side drew up (R-456). */
+   *  its type. One it doesn't list was raised or summoned after its side drew up (R-455). */
   const wasDrawnUp = (company: ACompanyAsTheTallyFindsIt, role: TheRoleOfASide): boolean => {
     const force = theUnitsOfEachSide[role];
     return company.unitName
@@ -218,7 +218,7 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
   };
   /** A company's type as its side's force has it: its own, where its line names its type and the force lists it; else
    *  that of the force's company of its name (one named other than its type); else its own type as its record holds it
-   *  (a company raised in the battle), or "unit" for none. Since R-456 a company its side didn't draw up counts into
+   *  (a company raised in the battle), or "unit" for none. Since R-455 a company its side didn't draw up counts into
    *  the side's total. */
   const theTypeOnItsSidesForce = (company: ACompanyAsTheTallyFindsIt, role: TheRoleOfASide): string => {
     if (!wasDrawnUp(company, role)) theSide(role).raisedInTheBattle++;
