@@ -141,12 +141,16 @@ export type TheFactOfADiplomacyOrVictoryLine =
       /** The bar has reached its floor (else it falls by nextFall at the end of next turn). */
       fallsNoFurther: boolean;
       nextFall: number;
+      /** The game ends this turn: the line gives no word of a next fall (R-235). */
+      theGameEnds: boolean;
     }
   | {
       kind: 'the Reckoning is called at once as the rivals concede';
       concededCount: number;
       /** Only one crown still contests the world (else the last crowns standing are sworn to one another). */
       oneCrownLeft: boolean;
+      /** Every realm has conceded: no crown is left at all (R-235). */
+      noCrownLeft: boolean;
     }
   | {
       kind: 'the game is decided';

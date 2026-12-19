@@ -82,10 +82,15 @@ export function theWordsOfADiplomacyOrVictoryLine(fact: TheFactOfADiplomacyOrVic
     case 'the claim to the throne collapses as the claimant falls below his own floor':
       return `The claim to the throne collapses — ${fact.claimantName ?? 'the claimant'} has been cut down to ${aShareShown(fact.ownShare)}% of the world in their own right, beneath the ${aShareShown(fact.ownMinimum)}% a claimant must personally hold. Their allies still stand, but the claim was theirs to carry and they can no longer carry it. The Reckoning is called off; the war goes on.`;
     case "the Reckoning's bar falls as the world grows weary":
-      return `⏳ The world grows weary of the long war. No throne has been claimed, and the crown's price falls: a realm standing alone now needs only ${String(fact.barNow)}% of the world's tax base to Call the Reckoning — down from ${String(fact.barBefore)}%. (A claim carried by allies still costs ${String(fact.allyStep)} points more for every ally standing with it.)${fact.fallsNoFurther ? ' It will fall no further.' : ` It will fall another ${String(fact.nextFall)}% at the end of next turn.`}`;
+      return `⏳ The world grows weary of the long war. No throne has been claimed, and the crown's price falls: a realm standing alone now needs only ${String(fact.barNow)}% of the world's tax base to Call the Reckoning — down from ${String(fact.barBefore)}%. (A claim carried by allies still costs ${String(fact.allyStep)} points more for every ally standing with it.)${fact.theGameEnds ? '' : fact.fallsNoFurther ? ' It will fall no further.' : ` It will fall another ${String(fact.nextFall)}% at the end of next turn.`}`;
     case 'the Reckoning is called at once as the rivals concede':
+      if (fact.noCrownLeft)
+        return '👑 THE RECKONING IS CALLED — every realm has conceded, and no crown is left to claim the throne. The Legacy of every realm, titles and relics counted, is set down below.';
       return `👑 THE RECKONING IS CALLED — ${String(fact.concededCount)} realm${fact.concededCount !== 1 ? 's have' : ' has'} conceded and ${fact.oneCrownLeft ? 'only one crown still contests the world' : 'the last crowns standing are sworn to one another'}. The throne is settled here and now; the Legacy of every realm, titles and relics counted, is set down below.`;
     case 'the game is decided': {
+      // R-235: every realm conceded, and no crown wins (the head stays: the chronicle finds the game's end by it)
+      if (fact.winner === null && fact.byConcession)
+        return '🏆 THE GAME IS DECIDED — every realm has conceded: no crown wins the world.';
       const winner = fact.winner === null ? 'No-one' : theRealmsNameOrItsNumber(fact.winner);
       const how = fact.byElimination
         ? 'the last realm standing in a world of ruins'

@@ -718,7 +718,7 @@ export function buildChronicle(
     if (t.gameOver) {
       const go = t.gameOver;
       return kcHtml`<div style="background:#fdf3d8;border:2px solid var(--gold);border-radius:3px;padding:9px 12px;margin-bottom:12px">
-        <div style="font-family:'Cinzel',serif;font-size:.92rem;color:var(--crimson)">🏆 ${go.byConcession ? 'The game is decided' : 'The Reckoning is complete'} — ${(go.winnerName ?? '') || 'No-one'} ${go.byElimination ? 'is the last realm standing' : go.byConcession ? 'holds the field as every rival concedes' : 'is judged supreme'}!</div>
+        <div style="font-family:'Cinzel',serif;font-size:.92rem;color:var(--crimson)">🏆 ${go.byConcession ? 'The game is decided' : 'The Reckoning is complete'} — ${go.winner == null && go.byConcession ? 'every realm has conceded: no crown wins the world' : `${(go.winnerName ?? '') || 'No-one'} ${go.byElimination ? 'is the last realm standing' : go.byConcession ? 'holds the field as every rival concedes' : 'is judged supreme'}`}!</div>
         ${_gameEndHtml || kcHtml`<div style="font-size:.76rem;color:#231e16;margin-top:3px">The game is over. See Titles &amp; Victory for the final standings.</div>`}
       </div>`;
     }

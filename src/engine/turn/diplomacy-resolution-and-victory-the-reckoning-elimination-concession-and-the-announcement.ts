@@ -422,6 +422,8 @@ interface TheStateAsTheVictoryWritesIt {
 export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnContext: TurnContext): void {
   const { G, reckoningCalls } = turnContext;
   const theStateAsTheVictoryWritesIt: TheStateAsTheVictoryWritesIt = G;
+  // the bar's fall this turn, if it falls: told below, once the turn knows whether the game ends (R-235)
+  let theBarsFall: { before: number; after: number; nP: number } | null = null;
   // 6e. VICTORY — THE RECKONING (KC end-game). Process new claims, grace-period lapse, resolution.
   {
     // the earliest turn a claim may be lodged is RECKONING_MIN_TURN, not the turn titles go public.
@@ -595,24 +597,36 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
       if (before > RECKONING_FLOOR_PCT) {
         G.reckoningDecaySteps = reckoningDecayOf(G) + 1;
         const after = reckoningThresholdPct(nP, reckoningDecayOf(G));
-        emit(turnContext, {
-          type: 'system',
-          fact: {
-            kind: "the Reckoning's bar falls as the world grows weary",
-            barBefore: before,
-            barNow: after,
-            allyStep: reckoningAllyStepPct(nP),
-            fallsNoFurther: after <= RECKONING_FLOOR_PCT,
-            nextFall: RECKONING_DECAY_STEP_PCT,
-          },
-          audience: { actor: null, realms: [], seen: 'world' },
-          hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
-          phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
-          system: true,
-        });
+        // told once the turn knows whether the game ends (6f and 6f-ii below): the last turn gives no word of a next
+        // fall (R-235)
+        theBarsFall = { before, after, nP };
       }
     }
   }
+
+  // the bar's fall, told in its place among the lines: before the Reckoning a concession calls, else after the
+  // checks of the game's end, with no word of a next fall on the turn the game ends (R-235)
+  const tellTheBarsFall = (theGameEnds: boolean) => {
+    if (theBarsFall === null) return;
+    const { before, after, nP } = theBarsFall;
+    theBarsFall = null;
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "the Reckoning's bar falls as the world grows weary",
+        barBefore: before,
+        barNow: after,
+        allyStep: reckoningAllyStepPct(nP),
+        fallsNoFurther: after <= RECKONING_FLOOR_PCT,
+        nextFall: RECKONING_DECAY_STEP_PCT,
+        theGameEnds,
+      },
+      audience: { actor: null, realms: [], seen: 'world' },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      system: true,
+    });
+  };
 
   // 6f. VICTORY — elimination. If only one realm still holds land or a living character, they win.
   if (!G.gameOver && G.players.length > 1) {
@@ -672,12 +686,14 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
         winner = best ? best.index : live[0];
       }
       const _nOut = (asItsGuardReadsIt(G.players) ?? []).filter((p: Realm | null | undefined) => p?.conceded).length;
+      tellTheBarsFall(true);
       emit(turnContext, {
         type: 'system',
         fact: {
           kind: 'the Reckoning is called at once as the rivals concede',
           concededCount: _nOut,
           oneCrownLeft: live.length <= 1,
+          noCrownLeft: live.length === 0,
         },
         audience: { actor: null, realms: [], seen: 'world' },
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -694,6 +710,8 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
       };
     }
   }
+
+  tellTheBarsFall(Boolean(G.gameOver));
 
   // 6g. VICTORY — announce the result once.
   if (G.gameOver && !G.gameOver._announced) {

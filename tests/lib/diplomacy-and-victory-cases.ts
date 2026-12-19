@@ -285,10 +285,15 @@ export const collapses = (n: string, share: number, bar: number) =>
   `The claim to the throne collapses — ${n}'s bloc no longer commands the world (${String(share)}% < ${String(bar)}%). The Reckoning is called off; the war goes on.`;
 export const cutDown = (n: string, own: number, least: number) =>
   `The claim to the throne collapses — ${n} has been cut down to ${String(own)}% of the world in their own right, beneath the ${String(least)}% a claimant must personally hold. Their allies still stand, but the claim was theirs to carry and they can no longer carry it. The Reckoning is called off; the war goes on.`;
-export const weary = (after: number, before: number, step: number) =>
-  `⏳ The world grows weary of the long war. No throne has been claimed, and the crown's price falls: a realm standing alone now needs only ${String(after)}% of the world's tax base to Call the Reckoning — down from ${String(before)}%. (A claim carried by allies still costs ${String(step)} points more for every ally standing with it.)${after <= 25 ? ' It will fall no further.' : ' It will fall another 5% at the end of next turn.'}`;
+/** The bar's fall; on the turn the game ends (R-235) no word of the next fall. */
+export const weary = (after: number, before: number, step: number, theGameEnds = false) =>
+  `⏳ The world grows weary of the long war. No throne has been claimed, and the crown's price falls: a realm standing alone now needs only ${String(after)}% of the world's tax base to Call the Reckoning — down from ${String(before)}%. (A claim carried by allies still costs ${String(step)} points more for every ally standing with it.)${theGameEnds ? '' : after <= 25 ? ' It will fall no further.' : ' It will fall another 5% at the end of next turn.'}`;
 export const byConcession = (out: number, one: boolean) =>
   `👑 THE RECKONING IS CALLED — ${String(out)} realm${out !== 1 ? 's have' : ' has'} conceded and ${one ? 'only one crown still contests the world' : 'the last crowns standing are sworn to one another'}. The throne is settled here and now; the Legacy of every realm, titles and relics counted, is set down below.`;
+/** R-235: every realm concedes at once: the Reckoning is called with no crown left, and the game ends with no winner. */
+export const NO_CROWN_LEFT =
+  '👑 THE RECKONING IS CALLED — every realm has conceded, and no crown is left to claim the throne. The Legacy of every realm, titles and relics counted, is set down below.';
+export const NO_WINNER = '🏆 THE GAME IS DECIDED — every realm has conceded: no crown wins the world.';
 export const RUINS = 'the last realm standing in a world of ruins';
 export const ALL_CONCEDED = 'the last crown still contesting the world — every rival has conceded';
 export const JUDGED = 'judged supreme at the Reckoning';
@@ -1631,7 +1636,7 @@ export const ELIMINATION_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'a game won by elimination on a turn the bar would fall: the bar still falls first',
+    name: 'a game won by elimination on a turn the bar would fall: the bar still falls first, with no word of its next fall (R-235)',
     stage(b) {
       turnIs(b, 15);
       landless(b, 1);
@@ -1645,7 +1650,7 @@ export const ELIMINATION_CASES: DiplomacyAndVictoryCase[] = [
           steps: erosion(o),
           over: result(o)?.['byElimination'],
         },
-        want: { said: [[], weary(45, 50, 17)], steps: 1, over: true },
+        want: { said: [[], weary(45, 50, 17, true)], steps: 1, over: true },
       };
     },
   },
@@ -1746,7 +1751,7 @@ export const CONCESSION_CASES: DiplomacyAndVictoryCase[] = [
       return {
         got: { said: said(o), over: result(o) },
         want: {
-          said: [[[], byConcession(3, true)], ...announced(o, 'No-one', ALL_CONCEDED, 0)],
+          said: [[[], NO_CROWN_LEFT], [[], NO_WINNER], ...announced(o, 'No-one', ALL_CONCEDED, 0).slice(1)],
           over: { winner: null, byConcession: true, byReckoning: true, turn: 1, _announced: true },
         },
       };
