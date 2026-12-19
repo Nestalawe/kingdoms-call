@@ -6,7 +6,8 @@
 //
 // Level 0 (static): the rulebook as built (site/), its tags stripped and its white space made single; nothing runs.
 //
-// Until plan P1-14d these were the last four checks of tests/guard-cast-chance.test.js, kept as they were.
+// Until plan P1-14d these were the last four checks of tests/guard-cast-chance.test.js, kept as they were. The short
+// rulebook says the same of training and items (batch 5, 19 December 2026): it once said only "capped at 95%".
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 
@@ -19,6 +20,7 @@ const stripTags = (s: string) => {
   }
 };
 const R = stripTags(readPage('kingdoms-call-rules.html')).replace(/\s+/g, ' ');
+const SHORT = stripTags(readPage('kingdoms-call-rules-intro.html')).replace(/\s+/g, ' ');
 
 test("the rulebook: training raises cast chance only to 80% at level 5; an item carries it on to 95%; a guard's roll is the same", () => {
   expect(R, 'the rulebook: training raises cast chance only to 80% at level 5').toMatch(
@@ -33,4 +35,12 @@ test("the rulebook: training raises cast chance only to 80% at level 5; an item 
   expect(R, '…and it is the same roll for a neutral guard').toMatch(
     /the same roll for a hero guarding a neutral province/,
   );
+});
+
+test('the short rulebook: training stops the cast chance at 80% at level 5, and only an item carries it on to 95%', () => {
+  expect(SHORT, 'the short rulebook: training stops at 80% at level 5').toMatch(/training stops at 80% at level 5/);
+  expect(SHORT, '…only a magic item that adds levels carries it on to 95%').toMatch(
+    /only a magic item that adds levels in the school carries it on to 95%/,
+  );
+  expect(SHORT, '…and no line says only "capped at 95%"').not.toMatch(/30% \+ 10% per level\s*,? capped at 95%/);
 });
