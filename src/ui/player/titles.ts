@@ -97,6 +97,10 @@ interface TheTitlesAsTheCardReadsThem {
         readonly byName?: string | null | undefined;
         readonly resolveAtTurn?: number | undefined;
         readonly mine?: unknown;
+        /** The claim's bar, recorded when it was lodged, and the share of the bloc the turn still counts (none on an
+         *  older report). */
+        readonly threshold?: number | undefined;
+        readonly blocShare?: number | undefined;
       }
     | null
     | undefined;
@@ -475,7 +479,21 @@ export function renderTitles(report: TheReportAsTheTitlesReadIt | null | undefin
   // holder — who by definition commands the largest tax base — is called out by name.
   const throneMine = Boolean(t.holders?.['throne']?.mine);
   const _gap = thr - pct;
-  const shareLine = kcHtml`<div style="background:#f0f4ea;border:1px solid #cdd8bf;border-radius:3px;padding:7px 10px;margin-bottom:10px;font-size:.78rem;color:#3a4a2a;line-height:1.5">
+  // R-446: while a claim stands the turn judges it by the bar recorded when it was lodged and the bloc recorded with it,
+  // less an ally who has left; the card gives those (a report older than them: the realm's own figures below)
+  const theClaim = t.reckoning;
+  const theClaimsFigures =
+    theClaim?.threshold !== undefined && theClaim.blocShare !== undefined
+      ? {
+          pct: dispFloor(theClaim.blocShare * 100),
+          thr: Math.ceil(dispFloor(theClaim.threshold * 100 * 1e6) / 1e6),
+        }
+      : null;
+  const shareLine = theClaimsFigures
+    ? kcHtml`<div style="background:#f0f4ea;border:1px solid #cdd8bf;border-radius:3px;padding:7px 10px;margin-bottom:10px;font-size:.78rem;color:#3a4a2a;line-height:1.5">
+    ${throneMine ? kcHtml`👑 <strong>You hold The Throne</strong> — the largest tax base in the world. ` : ''}The claim's bloc commands <strong>${theClaimsFigures.pct}%</strong> of the world's tax base; it must hold <strong>${theClaimsFigures.thr}%</strong>, the bar fixed when the claim was lodged.
+  </div>`
+    : kcHtml`<div style="background:#f0f4ea;border:1px solid #cdd8bf;border-radius:3px;padding:7px 10px;margin-bottom:10px;font-size:.78rem;color:#3a4a2a;line-height:1.5">
     ${throneMine ? kcHtml`👑 <strong>You hold The Throne</strong> — the largest tax base in the world. ` : ''}Your bloc commands <strong>${pct}%</strong> of the world's tax base; the Reckoning can be called at <strong>${thr}%</strong>.${_gap > 0 ? kcHtml` <span style="color:#2f281c">(${_gap} more percentage point${_gap !== 1 ? 's' : ''} to go.)</span>` : t.callBlockedReason === 'callerShort' ? kcHtml` <span style="color:#654c0c">Your bloc meets the threshold, but your own realm holds ${ownPct}% and a claimant must personally hold ${minPct}% — your strongest ally must lodge the claim.</span>` : kcHtml` <span style="color:#1d541d">You meet the threshold.</span>`}
   </div>`;
   el.innerHTML =

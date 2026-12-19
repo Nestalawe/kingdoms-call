@@ -941,6 +941,40 @@ describe("one realm's report on a world staged for it", () => {
     expect([research(true), research(false)]).toEqual([20, 15]);
   });
 
+  // R-446: a claim to the throne is judged by the bar recorded when it was lodged and the bloc recorded with it, less a
+  // recorded ally who has left (the turn's own rule); the report hands every realm both, for the titles card
+  test("a claim whose ally has left: the report gives the claim's recorded bar and the share of the bloc it still counts", () => {
+    const S = world();
+    const theWorld = S as unknown as {
+      turn: number;
+      reckoning?: { by: number; bloc: number[]; calledTurn: number; resolveAtTurn: number; thrPct: number };
+    };
+    theWorld.turn = Math.max(theWorld.turn, TITLES_PUBLIC_FROM_TURN);
+    // realm 0 lodged the claim with realm 1 as its ally at a bar of 55%; the two are no longer allied
+    theWorld.reckoning = {
+      by: 0,
+      bloc: [0, 1],
+      calledTurn: theWorld.turn,
+      resolveAtTurn: theWorld.turn + 2,
+      thrPct: 55,
+    };
+    const titlesOf = (realm: number) =>
+      (
+        buildTurnReport(playerView(S, realm)) as unknown as {
+          titles: {
+            threshold: number;
+            myOwnShare: number;
+            reckoning: { threshold?: number; blocShare?: number } | null;
+          };
+        }
+      ).titles;
+    const claimants = titlesOf(0);
+    expect(claimants.threshold, "today's bar for a realm standing alone (staging)").not.toBe(0.55);
+    expect(claimants.reckoning).toMatchObject({ threshold: 0.55, blocShare: claimants.myOwnShare });
+    // a rival reads the same claim's bar and bloc
+    expect(titlesOf(2).reckoning).toMatchObject({ threshold: 0.55, blocShare: claimants.myOwnShare });
+  });
+
   // B-06d: the forecast asks the collector's runner for the Host-Leader's cut, a line no matrix game may reach
   test('the Host-Leader in the forecast: a gold less for each company he leads that draws a wage, none below 1g (R-172), once titles are public', () => {
     const theWages = (heLeads: Hero['armies'], heHoldsIt: boolean) => {

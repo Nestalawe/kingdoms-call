@@ -57,6 +57,8 @@ import {
   extraSkillBonuses,
   reckoningBlocShare,
   reckoningCallEligibility,
+  reckoningShareOfTheseRealms,
+  theBlocAClaimStillCounts,
   titleRaceFor,
 } from '../titles/reckoning.ts';
 import type { ARealmsStanding } from '../titles/reckoning.ts';
@@ -522,6 +524,12 @@ export interface PlayerView {
     bloc: AsItIs<number[]>;
     calledTurn: AsItIs<number>;
     resolveAtTurn: AsItIs<number>;
+    /** The bar recorded when the claim was lodged, in percent: the turn judges the claim by it (every realm sees it,
+     *  as every realm is told to drive the claimant's bloc below it). */
+    thrPct: AsItIs<number>;
+    /** The share of the world's tax base the claim's bloc holds as the turn counts it: the realms recorded with the
+     *  claim, less a recorded ally who has left (theBlocAClaimStillCounts). */
+    theShareOfTheBlocItStillCounts: number;
   } | null;
   /** The game's end, as the world records it (public: every realm is named then), or null. */
   gameOver: GameState['gameOver'] | null;
@@ -1235,7 +1243,16 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
 
       theRivalsTreasuriesTheVaultkeepersBoardTellsIt,
     },
-    reckoning: rk ? { by: rk.by, bloc: rk.bloc, calledTurn: rk.calledTurn, resolveAtTurn: rk.resolveAtTurn } : null,
+    reckoning: rk
+      ? {
+          by: rk.by,
+          bloc: rk.bloc,
+          calledTurn: rk.calledTurn,
+          resolveAtTurn: rk.resolveAtTurn,
+          thrPct: rk.thrPct,
+          theShareOfTheBlocItStillCounts: reckoningShareOfTheseRealms(state, theBlocAClaimStillCounts(state, rk)),
+        }
+      : null,
     gameOver: world.gameOver ?? null,
     books: {
       baseTax,

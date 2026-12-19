@@ -1824,6 +1824,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               byName: _realmNm(rk.by),
               calledTurn: rk.calledTurn,
               resolveAtTurn: rk.resolveAtTurn,
+              // the claim's bar, recorded when it was lodged, and the share of the bloc the turn still counts (R-446): the
+              // turn judges the claim by these, not by today's bar and bloc
+              threshold: rk.thrPct == null ? undefined : rk.thrPct / 100,
+              blocShare: rk.theShareOfTheBlocItStillCounts,
               // its own claim: the claimant's, or a realm's recorded in the claim's bloc and still his ally, which is
               // the bloc the turn counts
               mine:
