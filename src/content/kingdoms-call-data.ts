@@ -158,7 +158,7 @@ export const PRIMAL_ARMY_DEFS_P = {
         name: 'Dragonfire Breath',
         dmg: [3, 6],
         target: 'all',
-        flavour: 'A sheet of ancient fire washes across the entire front line!',
+        flavour: 'A sheet of ancient fire washes across the whole enemy host!',
       },
     ],
   },

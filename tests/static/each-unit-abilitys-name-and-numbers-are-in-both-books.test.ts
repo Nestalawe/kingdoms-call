@@ -452,6 +452,29 @@ describe("each ability a table holds: its name and numbers in its unit's blurb a
   });
 });
 
+// ── A strike on every enemy unit says so (R-436): its flavour, which the battle report prints, and its words in the
+// rulebook's roster row never say it strikes the front line ──
+
+const STRIKES_ON_EVERY_UNIT = Object.entries(PRIMAL_ARMY_DEFS_P).flatMap(([unit, d]) =>
+  ('spells' in d ? d.spells : [])
+    .filter((s) => s.target === 'all')
+    .map((s) => ({ unit, name: s.name, flavour: s.flavour })),
+);
+
+describe('a strike on every enemy unit: its flavour and its roster row say every unit, never the front line', () => {
+  test('the beasts hold such strikes', () => {
+    expect(STRIKES_ON_EVERY_UNIT.length).toBeGreaterThan(0);
+  });
+
+  test.for(STRIKES_ON_EVERY_UNIT)('$name ($unit)', ({ unit, name, flavour }) => {
+    expect(flavour, `${name}'s flavour, printed in the battle report`).not.toMatch(/front line/i);
+    const words = ownWords(rosterRow(unit) ?? '', name);
+    expect(words, `${unit}'s roster row names ${name}`).not.toBeNull();
+    expect(words, `${name} in ${unit}'s roster row`).toMatch(/every enemy unit|all enemy units/i);
+    expect(words, `${name} in ${unit}'s roster row`).not.toMatch(/front line/i);
+  });
+});
+
 // ── Every humanoid land unit's blurb and roster row, the conditions' words, and the four retired abilities (moved from
 // tests/abilities-words.test.js) ──
 
