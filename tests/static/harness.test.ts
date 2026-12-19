@@ -2103,7 +2103,7 @@ describe('CI', () => {
     if (!/^ {6}- run: npm ci --ignore-scripts\n\n {6}- run: npm run build\n/m.test(block)) {
       problems.push(`${id}: doesn't install with npm ci --ignore-scripts, then build`);
     }
-    // The rulebooks' footers say when their rules last changed, read from the history (R-139, R-462): a shallow
+    // The rulebooks' footers say when their rules last changed, read from the history (R-139, R-461): a shallow
     // checkout has none, and the footers would say "unknown".
     if (!/^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n(?:(?: {10}.*)?\n)* {10}fetch-depth: 0\n/m.test(block)) {
       problems.push(`${id}: doesn't check out the whole history (fetch-depth: 0)`);
