@@ -678,13 +678,15 @@ export function resolveRestOrder(turnContext: TurnContext, c: Character, prov: P
     theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, c).length,
   });
   if (theFactorHisCompanionsMultiplyItBy !== null) heal = Math.ceil(heal * theFactorHisCompanionsMultiplyItBy);
+  const hpBefore = c.hp;
   c.hp = Math.min(c.maxHp, c.hp + heal);
   emit(turnContext, {
     type: 'system',
     fact: {
       kind: 'a hero rests and recovers',
       heroName: c.name,
-      healed: heal,
+      healed: Math.max(0, c.hp - hpBefore), // the HP he gained, never past his maximum
+
       hp: c.hp,
       maxHp: c.maxHp,
     },

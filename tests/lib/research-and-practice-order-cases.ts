@@ -852,13 +852,13 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    name: 'Rest: never past his maximum',
+    name: 'Rest: never past his maximum, and the line counts only the HP he gained',
     stage(b) {
       creed(b, 'Good');
       return resting(b, { wounded: 18 });
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 6, hp: '20/20' } } };
+      return { got: { rest: rested(o) }, want: { rest: { healed: 2, hp: '20/20' } } };
     },
   },
   {

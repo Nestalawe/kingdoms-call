@@ -841,7 +841,7 @@ describe('Rest, called directly', () => {
             play(b, h, o('rest'));
             expect(h.hp).toBeGreaterThanOrEqual(was);
             expect(h.hp).toBeLessThanOrEqual(max);
-            expect(healed(b, h)).toBeGreaterThanOrEqual(known.includes('sd28') ? 0 : 1);
+            expect(healed(b, h)).toBe(h.hp - was); // the line counts the HP he gained, 0 at full health
           },
         ),
       );
