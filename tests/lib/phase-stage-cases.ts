@@ -100,7 +100,7 @@ const place = (s: Staged, i: number) => must(s.places?.[i], 'place ' + String(i)
 export const SEASONS = ['Spring', 'Early Summer', 'Late Summer', 'Fall', 'Early Winter'];
 /** The line Herbal Lore writes for `c`: the damage of his last fight, what is mended, his HP after, of his maximum. */
 export const herbalLore = (c: Character, damage: number, healed: number, hp: number, max: number) =>
-  `🌿 Herbal Lore: ${c.name}'s wounds from the previous season are dressed with healing herbs — 40% of the ${String(damage)} damage taken is mended. +${String(healed)} HP (${String(hp)}/${String(max)}).`;
+  `🌿 Herbal Lore: ${c.name}'s wounds from the previous season are dressed with healing herbs — 60% of the ${String(damage)} damage taken is mended. +${String(healed)} HP (${String(hp)}/${String(max)}).`;
 /** A hero of realm 0 (or `player`) in the middle, holding watch all turn (so no Rest heals him), with `hp` of `max`, as
  *  the save left him: `atStart` is his HP as the last season of the last turn began. */
 const wounded = (b: Board, hp: number, max: number, atStart: number | null, player: number | null = 0) => {
