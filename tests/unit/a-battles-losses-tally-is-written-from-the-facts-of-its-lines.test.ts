@@ -10,7 +10,8 @@
 //   side whose list it follows; a fate before the first list not counted;
 // - each side's units from its force drawn up for battle, phantoms left out; a force with no units gives no total;
 // - each company's type found on its side's force: its own where its line names its type and the force lists it, else
-//   that of the force's company of its name (a company named by its name alone), else "unit"; an empty type "unit";
+//   that of the force's company of its name (a company named by its name alone), else its record's (R-456); an empty
+//   type "unit"; a company its side's force doesn't list (raised or summoned after it drew up) counts into its total;
 // - a whale cohort's breach counted against the side whose hull sinks, with the hull's type (the guards' too, R-163);
 // - a beaten guard's companies: one that loses heart demoted, one that disbands disbanded, the others not counted;
 // - question 37's ruled form (R-127, Toby 2026-11-05: the tally follows the battle): a company that rises again by its
@@ -238,7 +239,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
   test('a fate before the first casualty list is not counted; after one, it goes to the list it follows when no header names its owner', () => {
     const aHordeDies = dies(ofAldric('Goblin Horde', 'Goblin Horde'));
     expect(theTallyOf([aHordeDies, theDefendersList(side('Gorbash')), aHordeDies])).toBe(
-      '⚰ Losses — **Gorbash**: 1 unit lost (unit).',
+      '⚰ Losses — **Gorbash**: 1 unit lost (Goblin Horde).',
     );
   });
 
@@ -270,7 +271,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         dies(aUnit(theDefenders(true), 'Ford Watch', 'Men-at-Arms')),
       ]),
     ).toBe(
-      '⚰ Losses — **Aldric**: 1 of 1 unit lost (Free Lances) · **the defenders of Thornfield**: 1 unit lost (unit).',
+      '⚰ Losses — **Aldric**: 1 of 1 unit lost (Free Lances) · **the defenders of Thornfield**: 1 unit lost (Men-at-Arms).',
     );
   });
 
@@ -304,17 +305,19 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         },
         theDefendersList(side('Gorbash')),
       ]),
-    ).toBe('⚰ Losses — **Aldric**: 1 unit lost (unit), 1 disbanded (unit) · **Gorbash**: no units lost.');
+    ).toBe(
+      '⚰ Losses — **Aldric**: 1 unit lost (Goblin Horde), 1 disbanded (Goblin Horde) · **Gorbash**: no units lost.',
+    );
   });
 
   test('a force with no units gives no total, and one whose role is neither side is not counted', () => {
     const aLevyDies = dies(ofAldric('Shieldwall Levies', 'Shieldwall Levies'));
     expect(theTallyOf([aForce('Aldric', 'attacker', []), theAttackersList('Aldric'), aLevyDies])).toBe(
-      '⚰ Losses — **Aldric**: 1 unit lost (unit).',
+      '⚰ Losses — **Aldric**: 1 unit lost (Shieldwall Levies).',
     );
     expect(
       theTallyOf([aForce('Aldric', '', [['Shieldwall Levies', 'Levy']]), theAttackersList('Aldric'), aLevyDies]),
-    ).toBe('⚰ Losses — **Aldric**: 1 unit lost (unit).');
+    ).toBe('⚰ Losses — **Aldric**: 1 unit lost (Shieldwall Levies).');
   });
 
   test("a phantom is left out of its side's force", () => {
@@ -339,7 +342,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
     ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (Shieldwall Levies), 1 disbanded (Shieldwall Levies).');
   });
 
-  test('a company counts its own type when its side\'s force lists it, else "unit"; an empty type is "unit"', () => {
+  test('a company counts its own type when its side\'s force lists it, else its record\'s (R-456); an empty type is "unit"', () => {
     expect(
       theTallyOf([
         aForce('Aldric', 'attacker', [
@@ -350,7 +353,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         dies(ofAldric('Sky Host', 'Eagle Riders')),
         dies(ofAldric('Bone Host', 'Skeletal Legion')),
       ]),
-    ).toBe('⚰ Losses — **Aldric**: 2 of 2 units lost (Eagle Riders, unit).');
+    ).toBe('⚰ Losses — **Aldric**: 2 of 3 units lost (Eagle Riders, Skeletal Legion).');
     // named by its name alone, as a company cut down with no escape is
     const byItsNameAlone = (unitName: string, type: string) =>
       isCutDownWithNoEscape(aUnit(side('Aldric'), unitName, type, 'a unit named by its name or type alone'));
@@ -366,7 +369,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         byItsNameAlone('the Red', 'Warg Riders'),
         byItsNameAlone('nobody we know', 'Sky Galleons'),
       ]),
-    ).toBe('⚰ Losses — **Aldric**: 3 of 3 units lost (Eagle Riders, Warg Riders, unit).');
+    ).toBe('⚰ Losses — **Aldric**: 3 of 4 units lost (Eagle Riders, Warg Riders, Sky Galleons).');
     expect(
       theTallyOf([
         aForce('Aldric', 'attacker', [['', 'Levy']]),
@@ -381,7 +384,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         theAttackersList('Aldric'),
         isCutDownWithNoEscape(aUnit(side('Aldric'), '', 'Skeletal Legion', 'a unit named by its name or type alone')),
       ]),
-    ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (unit).');
+    ).toBe('⚰ Losses — **Aldric**: 1 of 2 units lost (Skeletal Legion).');
   });
 
   test("a whale cohort's breach is counted against the side whose hull it sinks, with the hull's type", () => {
@@ -400,7 +403,7 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
       '⚰ Losses — **Aldric**: 1 of 1 unit lost (Galleon Fleet).',
     );
     expect(theTallyOf([...theForces, aBreach('Aldric', 'defender'), theAttackersList('Aldric')])).toBe(
-      '⚰ Losses — **Aldric**: no units lost · **defender**: 1 of 1 unit lost (unit).',
+      '⚰ Losses — **Aldric**: no units lost · **defender**: 1 of 2 units lost (Galleon Fleet).',
     );
     // against a province's defenders: the defender's hull, its type on the defenders' force
     expect(
@@ -522,6 +525,38 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         aTrappedCompanyOf('Gorbash', 'Gob', 'Goblin Horde'),
       ]),
     ).toBe("⚰ Losses — **Aldric**: no units lost · **Gorbash's leaderless host**: 1 of 1 unit lost (Goblin Horde).");
+  });
+
+  test('R-456: a company raised or summoned after its side drew up counts into its total, by its own type', () => {
+    expect(
+      theTallyOf([
+        aForce('Aldric', 'attacker', [
+          ['Shieldwall Levies', 'Levy A'],
+          ['Shieldwall Levies', 'Levy B'],
+        ]),
+        theAttackersList('Aldric'),
+        dies(ofAldric('Levy A', 'Shieldwall Levies')),
+        dies(ofAldric('Levy B', 'Shieldwall Levies')),
+        dies(ofAldric('Risen Dead', 'Skeletal Legion')),
+      ]),
+    ).toBe('⚰ Losses — **Aldric**: 3 of 3 units lost (2× Shieldwall Levies, Skeletal Legion).');
+    // a summoned elemental that disbands counts too: never more lost than the total
+    expect(
+      theTallyOf([
+        aForce('Aldric', 'attacker', [['Shieldwall Levies', 'Levy A']]),
+        theAttackersList('Aldric'),
+        dies(ofAldric('Levy A', 'Shieldwall Levies')),
+        {
+          kind: "a unit's fate in the battle",
+          itsSideWon: false,
+          fate: 'has had enough and disbands',
+          theUnitsOwner: side('Aldric'),
+          unitName: 'Ember Host',
+          unitType: 'Fire Elemental',
+          whomItFaced: null,
+        },
+      ]),
+    ).toBe('⚰ Losses — **Aldric**: 1 of 2 units lost (Shieldwall Levies), 1 disbanded (Fire Elemental).');
   });
 
   test('a battle with no casualty list and no breach has no tally; a line with no fact is read as nothing', () => {
