@@ -142,6 +142,12 @@ export const DISC_BY_ID: Record<string, ADiscoverysRow> = {};
 SAGE_DISCOVERIES_P.forEach((d) => {
   DISC_BY_ID[d.id] = d;
 });
+/** The name a line gives a discovery a realm holds (R-453): the catalogue's, by its id, so a discovery renamed since the
+ *  realm made it (a saved "Primal Accord", sd78) reads its new name ("Wild Accord") at once; the name saved with it
+ *  when the catalogue holds no such id. */
+export function theNameOfADiscoveryARealmHolds(d: { readonly id: string; readonly name: string }): string {
+  return (DISC_BY_ID[d.id]?.name ?? '') || d.name;
+}
 
 // 2026-09-21 rebalance: a discovery may carry a SECOND, smaller effect (`effect2`) — used by the Espionage and
 // exploration discoveries whose single lever was too weak on its own. Both are found the same way, so every effect

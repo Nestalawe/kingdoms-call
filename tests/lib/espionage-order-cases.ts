@@ -501,6 +501,29 @@ export const SPY_ON_A_PROVINCE_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
+    // R-453: a discovery renamed since a realm made it (a save of before batch 5: "Primal Accord", sd78) is copied
+    // and told by its catalogue name, "Wild Accord"
+    name: 'Spy: a secret copied from a rival crown’s archives takes the name the catalogue gives it now',
+    dice: LUCKY,
+    stage(b) {
+      b.own(b.X, 1);
+      realm(b, 1)['homeProvinceId'] = b.X.id;
+      realm(b, 1)['discoveries'] = [
+        { id: 'sd78', name: 'Primal Accord', category: 'Special', desc: 'an older description', turnDiscovered: 1 },
+      ];
+      return spyHere(b, 6);
+    },
+    check(o, s) {
+      const copied = (must(o.world.players[0], 'realm 0')['discoveries'] as { id: string; name: string }[] | undefined)
+        ?.filter((d) => d.id === 'sd78')
+        .map((d) => d.name);
+      return {
+        got: { told: says(o, `${s.hero.name} copies the secret of "Wild Accord" from`), copied },
+        want: { told: true, copied: ['Wild Accord'] },
+      };
+    },
+  },
+  {
     name: 'Spy: the province the order names only decides which discoveries count: he spies out the one he stands in',
     stage(b) {
       const far = ring1(b, 0);
