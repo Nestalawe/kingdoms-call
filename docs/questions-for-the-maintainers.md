@@ -38,33 +38,3 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
-
-## 377. Whose news is a charmed hero's rise in maximum HP?
-
-Found on 21 December 2026 (building the batch "What a realm sees", KD-633). *Unlocks:* KD-633, the build of R-221, and
-KD-789.
-
-1. **Both realms (as built).** The realm he served when the line was written reads it, and so does his own lord, by
-   "its hero".
-2. **Only his true lord.** The realm that charmed him reads nothing of his rise.
-3. **Only the realm he served when it was written.** The leak check counts the charmer as a realm he served.
-
-*Assessment:* (1), he fought and was hardened in the charmer's service, and his own lord still keeps his sheet.
-*Example:* Varn charms Sir Aldric of Highmere in Spring; he is hardened fighting for Varn in Summer and returns to
-Highmere at Early Winter. Today both realms read the rise.
-
-*Touches:* R-221, R-117, R-179, R-049, R-181
-
-## 378. Does Illusory Terrain fool a realm about land it holds?
-
-Found on 21 December 2026 (building the batch "What a realm sees", P1-23i). *Unlocks:* the rule for a realm's own
-land under another realm's Illusory Terrain.
-
-1. **No (as built).** A realm always sees the land it holds as it is.
-2. **Yes.** Its own land looks false to it too, until one of its heroes enters.
-
-*Assessment:* (1), a realm knows its own fields: its taxes and its orders there read the true land.
-*Example:* Varn's mage makes Wren's forest of Highmere look like desert. Today Wren's map shows forest; every
-other realm's but Varn's shows desert.
-
-*Touches:* R-141
