@@ -21,6 +21,7 @@ import {
   KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS,
   KC_UNIT_BASE_STR,
   LEGENDARY_ITEMS_P,
+  MASTERY_UNLOCKS,
 } from '../../src/content/kingdoms-call-data.ts';
 import { MINOR_TITLES } from '../../src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import {
@@ -654,4 +655,9 @@ test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors un
     source('src/content/unit-abilities-their-names-numbers-and-words.ts'),
     "the Warg Riders' blurb too",
   ).not.toMatch(/neutral guards, who never flee/);
+});
+
+// The engine's part (a point of tax only on the realm's own ground) is unit/research-and-practice-orders-called-directly.
+test("R-432: the Sage's level-8 line says the point of tax is only for a province the hero's realm holds", () => {
+  expect(MASTERY_UNLOCKS.sage[8]).toMatch(/the province you stand in by \+1 \(max 10\), if your realm holds it/);
 });

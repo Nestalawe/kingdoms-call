@@ -321,7 +321,7 @@ export const MASTERY_UNLOCKS = {
   sage: {
     6: 'Gain +5 gold each time you make a new Sage discovery (discovery chance still caps at 5; your level counts toward the Loremaster title).',
     7: 'New order — Research Breakthrough: a guaranteed Sage discovery this turn.',
-    8: 'Each new Sage discovery permanently raises the tax base of the province you are in by +1 (max 10).',
+    8: 'Each new Sage discovery permanently raises the tax base of the province you stand in by +1 (max 10), if your realm holds it.',
     9: "New order — Grand Design: realise your alignment's unique realm-wide Wonder.",
   },
   spy: {
