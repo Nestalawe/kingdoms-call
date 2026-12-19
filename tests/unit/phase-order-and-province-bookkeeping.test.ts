@@ -15,9 +15,10 @@
 //   the order is the comparator's.
 // - isHostileInvasion and applyMoveInterlocks: an invasion is an armed Move against a realm at war with the mover;
 //   only a column on a Move, leading troops and not on Defend is pinned, and only by an enemy column due to arrive
-//   before it marches out, each told so in one line. A head-on swap pins the slower column, staged. R-219: a
-//   column that is itself pinned pins no other, in any order of the heroes (its three-column example in all six
-//   orders, and a property: pinned exactly when an invasion not itself pinned gets there first).
+//   before it marches out, each told so in one line. A head-on swap pins the slower column, staged; the line names
+//   only a head-on column that arrived first. R-219: a column that is itself pinned pins no other, in any order of the
+//   heroes (its three-column example in all six orders, and a property: pinned exactly when an invasion not itself
+//   pinned gets there first).
 // - reconcileProvinceCharacters: each province lists exactly the characters standing in it, the fallen included.
 // - settleRalliedGarrisons: no company is made or lost; each rallied company goes home to its garrison when its hero
 //   won and holds the province, waits while the province is still contested, and otherwise stays with its hero.
@@ -650,6 +651,41 @@ describe('the phase pipeline on any phase', () => {
     expect(told.length).toBe(1);
     expect(told[0]).toContain("but Hero 1's banners are already cresting the hills");
     expect(told[0]).toContain('Hero 2 turns their column about and stands to defend.');
+  });
+
+  // A pinned column's line names, as the column it meets head-on, only one that acts before it (and so has arrived):
+  // Hero 1 (realm 0) marches from province 0 into province 1; from province 1, Hero 2 (realm 1, the slowest) and Hero 3
+  // (realm 1, the quickest) both march into province 0. Hero 3 pins Hero 1; Hero 2, listed first, comes too late.
+  test("a pinned column's line names the head-on column that arrived first, never a slower one", () => {
+    const hero = {
+      troops: 1,
+      alive: true,
+      hiredInPhase: undefined,
+      defend: false,
+      action: 'Move',
+      toHero: 0,
+      absolute: true,
+    };
+    const { tc } = stage({
+      heroes: [
+        { ...hero, player: 0, location: 0, skills: { march: 3, melee: 0, tactical: 0 }, toProv: 1 },
+        { ...hero, player: 1, location: 1, skills: { march: 0, melee: 0, tactical: 0 }, toProv: 0 },
+        { ...hero, player: 1, location: 1, skills: { march: 6, melee: 0, tactical: 0 }, toProv: 0 },
+      ],
+      owner: [0, 1],
+      ph: 2,
+    });
+    const intents = buildPhaseIntents(tc, 2);
+    applyMoveInterlocks(tc, 2, intents);
+    expect([...intents.values()].map((it) => [it.id, it.cancelled])).toEqual([
+      [1, true],
+      [2, false],
+      [3, false],
+    ]);
+    const told = lines(tc).map((l) => l.text);
+    expect(told.length).toBe(1);
+    expect(told[0]).toContain("but Hero 3's banners are already cresting the hills");
+    expect(told[0]).not.toContain('Hero 2');
   });
 
   // R-219: Bresk's column (realm 0, the quickest) marches into Fenwatch (province 1) and pins Sir Aldric's

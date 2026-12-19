@@ -352,9 +352,11 @@ export function applyMoveInterlocks(turnContext: TurnContext, ph: number, intent
       if (def.c._defend?.active) return;
       def.cancelled = true;
       def.cancelReason = 'pinned';
+      // the column it meets head-on: one marching from where he was going that acts before him (and so has arrived;
+      // a slower one, which a later column may yet pin, is never named)
       thePinned.set(
         def,
-        incoming.find((inv) => inv.fromId === def.toId),
+        incoming.find((inv) => inv.fromId === def.toId && cmp(inv.c, def.c) < 0),
       );
     });
 
