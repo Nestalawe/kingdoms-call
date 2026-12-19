@@ -4,7 +4,7 @@ Turns the site's source in `src/` into the published site in `site/`, with Vite.
 
 ## Its command
 
-- `npm run build` builds `site/` from `src/`.
+- `npm run build` builds `site/` from `src/`. `KC_BUILD_COMMIT`, `KC_BUILD_TIME` and `KC_RULES_CHANGED` override the commit, its time and the rulebooks' date ([Versions](../../docs/architecture/the-database-and-what-it-holds.md#versions)).
 
 ## What it uses, and what uses it
 

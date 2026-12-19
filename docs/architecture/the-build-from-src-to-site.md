@@ -178,9 +178,9 @@ ES modules, built by Vite; since P1-09e every file is TypeScript (`.ts`).
 - **`npm run dev`** (`tools/the-dev-server/dev.ts`) serves the pages with Vite's dev server, against the local Supabase only: it serves
   `kc-config.js` from `public/dev/kc-config.js` (git-ignored, never published; `npm run dev -- config` writes it from
   `npx supabase status`), and refuses to start without one, or with one that names another database
-  (`tests/unit/dev-server.test.ts`). Its pages' footers say "build dev".
+  (`tests/unit/dev-server.test.ts`). Its pages' footers say "build dev"; the rulebooks' say when their rules last changed.
 - **Each page's version is filled in by the build** (P1-06c; [Versions](the-database-and-what-it-holds.md#versions)): the footer's build line and two
-  metas, after Vite, and `version.json` beside the pages.
+  metas, after Vite, and `version.json` beside the pages; then each rulebook's footer, the day its rules last changed.
 
 ## Edit `src/`, never `site/`
 
