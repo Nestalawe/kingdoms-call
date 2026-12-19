@@ -28,6 +28,8 @@ import {
   itemHoardCategory,
   lairItemTier,
   preferFreshEffects,
+  THE_ROW_EACH_OLDER_NAME_OF_A_MINTED_COPY_WAS_MINTED_FROM,
+  theNameAnItemIsFoundUnder,
 } from './tiers-and-hoards.ts';
 import {
   _ITEM_ALT_BASE,
@@ -318,16 +320,6 @@ export const _VARIANT_EPITHETS = [
   'of the Second Vigil',
 ];
 
-/** The body armour's names the copies of boots and gloves were minted under before R-458 (19 December 2026). Running
- *  games carry such copies, so no copy is minted under these names again: the turn's re-stamp, which finds an item by
- *  its name, then finds none, and each keeps its own tier and words. */
-const THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER: readonly string[] = [
-  'Riveted Hauberk',
-  'Riveted Cuirass',
-  'Riveted Brigandine',
-  'Riveted Harness',
-];
-
 (function _retierAndBalanceItems() {
   // the treasury and the relics through one wide shape (the same arrays), so the pass may write its marks on them
   const treasury: AnItemOfTheTreasury[] = ALL_MAGIC_ITEMS_P;
@@ -425,7 +417,8 @@ const THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER: readonly string[] 
   // a name that may be missing is looked up as Set.has does: it is never taken
   const taken = new Set<string | undefined>([
     ...treasury.map((it) => it.name),
-    ...THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER,
+    // R-458: the older names of the copies of boots and gloves, which running games carry, are never minted again
+    ...Object.keys(THE_ROW_EACH_OLDER_NAME_OF_A_MINTED_COPY_WAS_MINTED_FROM),
   ]);
   const minted: AnItemOfTheTreasury[] = [];
   HOARD_CATEGORIES.forEach((cat) => {
@@ -582,7 +575,8 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
   // but never below its ROLE's floor - a healing draught in a pack is Moderate whatever it was rolled as.
   const fix = (it: AnItemAsTheUpgradeReadsIt | null | undefined) => {
     if (!it?.name) return;
-    const m = byName.get(it.name) ?? byName.get(_ITEM_ALT_BASE[it.name]);
+    // a minted copy's older name (R-458) is found as the row it was minted from
+    const m = byName.get(theNameAnItemIsFoundUnder(it.name)) ?? byName.get(_ITEM_ALT_BASE[it.name]);
     // R-153, R-143, R-149, R-191, R-148, R-150, R-151, R-152, R-154: a copy of an item whose row carries an effect
     // THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW names (the Ring, the Helm, a second-wind item, the Crown of
     // Command, the lancer's, legion's, bowman's, engineer's and siege items, the Philosopher's Stone, the banners and

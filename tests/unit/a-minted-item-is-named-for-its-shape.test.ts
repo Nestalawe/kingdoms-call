@@ -2,14 +2,16 @@
 // item under new names, and boots and gloves sit in the armour's kind, so their copies were named from the body
 // armour's words ("Riveted Hauberk") while keeping the boots' story ("these boots eat the miles"). A copy of boots is
 // named as boots ("Riveted Striders"), a copy of gloves or gauntlets as gloves ("Blackened Gauntlets"); the copies'
-// powers and words are their seeds', as before. Only the copies of worlds made from now on change.
+// powers and words are their seeds', as before. Only the copies of worlds made from now on change: a running game's copy
+// keeps its older name, which is read as the row it was minted from (its power, tier and words, R-457).
 //
-// Level 1 (unit): the treasury after the load-time pass (src/engine/items/equipment.ts), read directly. Not lower: the
+// Level 1 (unit): the treasury after the load-time pass (src/engine/items/equipment.ts), read directly, and the lookups that find an item by its name. Not lower: the
 // pass makes the names when the engine loads. No dice.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P, _VARIANT_BANK } from '../../src/content/kingdoms-call-data.ts';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
+import { awardedEffectSet, itemEffectKey, theNameAnItemIsFoundUnder } from '../../src/engine/items/tiers-and-hoards.ts';
 import { _ITEM_ALT_BASE } from '../../src/engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 
 /** The treasury's items as their names and words are read here. */
@@ -41,7 +43,7 @@ test('no minted name is the name of a catalogue item or an older name of one', (
   expect(minted.filter((it) => altNames.has(it.name) || rows.includes(it.name)).map((it) => it.name)).toEqual([]);
 });
 
-test("a running game's copy of boots minted under a body armour's name keeps its tier, power and words", () => {
+test("a running game's copy of boots minted under a body armour's name keeps its name, power, tier and words", () => {
   // as a lair dealt it before R-458: the Boots of the Wind's copy, named from the body armour's words
   const oldCopy = {
     name: 'Riveted Hauberk',
@@ -56,4 +58,46 @@ test("a running game's copy of boots minted under a body armour's name keeps its
   const copy = structuredClone(oldCopy);
   migrateItemTiers({ characters: [{ items: [copy] }] });
   expect(copy).toEqual(oldCopy);
+});
+
+// The four body armour's names the copies of boots and gloves were minted under before R-458, each with the row it was
+// minted from (the treasury of 18 December 2026: the same in every world, as the pass runs when the engine loads).
+const THE_OLDER_NAMES: readonly (readonly [string, string])[] = [
+  ['Riveted Hauberk', 'Boots of the Wind'],
+  ['Riveted Cuirass', 'Gloves of the Nightcrawler'],
+  ['Riveted Brigandine', 'Striders of the Gale'],
+  ['Riveted Harness', 'Seven-League Boots'],
+];
+const theRow = (name: string) => {
+  const row = ALL_MAGIC_ITEMS_P.find((it) => it.name === name);
+  if (!row) throw new Error(`no row named ${name}`);
+  return row;
+};
+
+test("an older name of a minted copy is read as the row it was minted from: a running game's power is not dealt twice", () => {
+  for (const [older, seed] of THE_OLDER_NAMES) {
+    const row = theRow(seed);
+    // the stocking's effect check: the copy a lair dealt under its older name has spent its power
+    expect(awardedEffectSet({ _awardedItems: [older] }).has(itemEffectKey(row)), older).toBe(true);
+    expect(theNameAnItemIsFoundUnder(older), older).toBe(seed);
+  }
+  expect(theNameAnItemIsFoundUnder('Riveted Striders')).toBe('Riveted Striders');
+});
+
+test("a running game's copy under an older name is re-stamped from its row, as every true copy is (R-457)", () => {
+  for (const [older, seed] of THE_OLDER_NAMES) {
+    const row = theRow(seed);
+    const copy = {
+      name: older,
+      desc: 'older words',
+      lore: 'an older story',
+      effect: structuredClone(row.effect),
+      slot: 'armour',
+      tier: 2,
+      _variantOf: seed,
+    };
+    migrateItemTiers({ characters: [{ items: [copy] }] });
+    expect(copy, older).toEqual({ ...copy, name: older, tier: row.tier, desc: row.desc, lore: row.lore });
+    expect(copy.effect, older).toEqual(row.effect);
+  }
 });
