@@ -11,8 +11,8 @@ import type {
 } from './the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
 
-/** What the order hygiene (economy.ts's runBotOrderHygiene) does to an order, each as it counts it: the eight reasons
- *  it drops an order for, then the three changes it makes (a hand-over trimmed to the living, a lesson and a pairing
+/** What the order hygiene (economy.ts's runBotOrderHygiene) does to an order, each as it counts it: the nine reasons
+ *  it drops an order for (the last, an order the hero's own vow forbids), then the three changes it makes (a hand-over trimmed to the living, a lesson and a pairing
  *  added). The keys are the hygiene's tally's (`window.__botHyg`). */
 export const THE_ORDER_HYGIENES_OUTCOMES = [
   'summonTwice',
@@ -23,6 +23,7 @@ export const THE_ORDER_HYGIENES_OUTCOMES = [
   'hireUnaffordable',
   'handoverAllSkeletal',
   'practiceCapped',
+  'vowForbids',
   'handoverTrimmed',
   'teachAdded',
   'pairAdded',

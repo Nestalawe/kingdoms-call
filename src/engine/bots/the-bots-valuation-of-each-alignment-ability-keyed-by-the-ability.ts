@@ -408,12 +408,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-vow-of-mercy': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
-      'botSignaturePre (missions.ts) never swears a vow whose bond forbids companies for the king or a hero who leads some; no plan sends a hero to stand beside the wounded, and a Recruit or Pick Up the plan writes for him is refused',
+      'botSignaturePre (missions.ts) never swears a vow whose bond forbids companies for the king or a hero who leads some; no plan sends a hero to stand beside the wounded, and a Recruit to his own column or a Pick Up the plan writes for him is dropped and refilled by runBotOrderHygiene (economy.ts), which asks theVowWhoseBondForbidsTheOrder',
   },
   'the-vow-of-the-lore': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
-      'botSignaturePre (missions.ts) swears it for a hero whose best skill is a school of magic; the plan reads his magic through effStat, the boon in it, and a Practice it writes for him of another skill is refused',
+      'botSignaturePre (missions.ts) swears it for a hero whose best skill is a school of magic; the plan reads his magic through effStat, the boon in it, and a Practice it writes for him of another skill is dropped and refilled by runBotOrderHygiene (economy.ts), which asks theVowWhoseBondForbidsTheOrder',
   },
   'loyal-hearts': {
     how: "asked of the rule's runner, weighed by its kind",

@@ -87,6 +87,7 @@ export const THE_HYGIENES_DROPS = [
   'hireUnaffordable',
   'handoverAllSkeletal',
   'practiceCapped',
+  'vowForbids',
 ] as const satisfies readonly (keyof TheBotsRecordOfARealmsTurn['hygiene'])[];
 
 /** A bot realm of a game: its seat, alignment and race, and the game's mode (its bots' diplomacy). */
