@@ -10,6 +10,17 @@ import { isLegendaryItem } from '../../engine/rules-on-plain-values/items-slots-
 import type { AUnitAsDescribeArmyNamesIt } from '../../engine/dice-and-army-names.ts';
 import type { Army, Item } from '../../schemas/saved-game-state.ts';
 
+/** A name with "the" before it, unless it brings its own: "Riven Gate" → "the Riven Gate"; "the Ironfoot Company"
+ *  and "The Riven Gate" stay as they are (never "the the …"). */
+export function theNameWithItsArticle(name: string): string {
+  return /^the\s/i.test(name) ? name : `the ${name}`;
+}
+/** The same, at the head of a sentence: "The Riven Gate", "The Ironfoot Company". */
+export function theNameWithItsArticleAtTheHead(name: string): string {
+  const words = theNameWithItsArticle(name);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 // "Atk's Warg Riders" / "the Red Hand (Atk's Eagle Riders)" — an owner plus a unit's name or type,
 // never "Atk's the Red Hand" (2026-09-23d). Module level since 2026-10-11 (they were inside runTurn).
 export function ownedUnitName(
