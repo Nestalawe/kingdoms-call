@@ -233,6 +233,42 @@ describe('a leaderless host is never "a leaderless host\'s host"', () => {
       }),
     ).toBe("Sir Bren's leaderless forces fight with fanatical zeal! (+30% attacking strength)");
   });
+  test("the defender's casualty list, his surviving forces and the onlookers' summary: his leaderless forces", () => {
+    expect(theWordsOfABattlesLine({ kind: "the defender's casualties begin", defName: sirBrensLeaderlessHost })).toBe(
+      "🛡 **Sir Bren's leaderless forces** (defender):",
+    );
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the loser's surviving forces",
+        loserName: sirBrensLeaderlessHost,
+        survivingForces: [{ type: 'Shieldwall Levies', quality: 'Green', unitName: 'Levy A' }],
+      }),
+    ).toMatch(/^📊 Sir Bren's leaderless surviving forces: /);
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the onlookers' summary of a battle",
+        provName: 'Ashvale',
+        won: false,
+        attackersName: { heroName: 'Lady Wren', leaderless: false },
+        defendersName: sirBrensLeaderlessHost,
+        betweenTwoHeroesHosts: true,
+      }),
+    ).toBe("⚔ Battle at Ashvale: Sir Bren's leaderless forces hold against Lady Wren.");
+  });
+  test("the defenders of a province keep their own possessive: the defenders' forces, the garrison of Ashvale's", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the defender's casualties begin",
+        defName: { kind: 'neutral defenders with no guard to lead them' },
+      }),
+    ).toBe("🛡 **its neutral defenders' forces** (defender):");
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the defender's casualties begin",
+        defName: { kind: "a realm's garrison of a province with no guard to lead it", provName: 'Ashvale' },
+      }),
+    ).toBe("🛡 **the garrison of Ashvale's forces** (defender):");
+  });
 });
 
 describe('the defenders\' possessive: "The defenders\'", never "The defenders\'s"', () => {
