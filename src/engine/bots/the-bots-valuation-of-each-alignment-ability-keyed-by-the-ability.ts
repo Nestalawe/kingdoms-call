@@ -184,12 +184,16 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
     whereTheBotsWeighIt:
       "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor on the battle's " +
-      'ground (B-09i, R-352)',
+      'ground (B-09i, R-352); and botEffForce (intel.ts), the quick estimate, where its caller hands it the ground (R-463)',
   },
   // the province's folk are no part of the bots' estimates (as Dominion of the Pits'): its factor never counts
   'the-beasts-are-yours': NOT_VALUED_YET,
   // the battle applies it, and the bots' estimate asks the same rule (botBattleForce, intel.ts)
-  'beast-mastery': THE_TURN_APPLIES_IT,
+  'beast-mastery': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'botBattleForce and botEffForce (intel.ts), the battle and the quick estimates, through theDruidFactorsOfACompanyAsTheBotsWeighThem (R-463)',
+  },
   'druidic-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:

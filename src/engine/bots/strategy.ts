@@ -1257,10 +1257,12 @@ export function botEnemyDefence(
   const theViewer = viewerPi ?? input.seat;
   if (!botSees(input, theViewer, prov.id)) return botGuessDefence(input, theViewer, prov) / BOT_DEF_BONUS;
   let s = 0;
-  // a seen host as the viewer's report shows it (B-17bu)
+  // a seen host as the viewer's report shows it (B-17bu), on the province's ground as the viewer sees it (R-463: Home
+  // of the Wild)
+  const theGround = theProvinceAsTheRealmSeesItNow(input, theViewer, prov).terrain;
   botVisibleCharsIn(input, theViewer, prov).forEach((c) => {
     if (c.alive && c.player === ownerPi)
-      s += botEffForce(input, c, theCompaniesOfAHostAsTheRealmSeesThem(input, theViewer, c), theViewer);
+      s += botEffForce(input, c, theCompaniesOfAHostAsTheRealmSeesThem(input, theViewer, c), theViewer, theGround);
   });
   // its garrison as the viewer's view lists it (B-17cg)
   botTheGarrisonAsItsViewListsIt(input, prov).forEach((a) => {
