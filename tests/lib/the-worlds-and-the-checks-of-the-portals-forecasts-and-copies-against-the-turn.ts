@@ -12,8 +12,7 @@
 //               whose value the report makes from the state).
 //   truth       a copy or a forecast on the report's value, the engine's function or the turn on the state's: whether
 //               the portal tells the player what the turn will do; where it is known to disagree (a forecast limit
-//               the rulings accept, R-128 and R-134; or the used Stone, which waits on KD-507), the difference is
-//               pinned exactly.
+//               the rulings accept, R-128 and R-134), the difference is pinned exactly.
 // The engine's functions and the forecasts are imported directly, with no vm (P1-11a1, P1-11e43).
 //
 // The values: the balance matrix's game scripted-05 played with the engine's modules imported directly,
@@ -2378,17 +2377,15 @@ export function aSearchLairAfterEachMarchTheTurnRefuses(c: TheForecasts): ASearc
 // (projectedLedArmies, which the Leave/Transfer, Disband and Blood Offering fields and the Move note read) and those a
 // province holds unled (projectedGarrison, which the Pick Up field reads), with the units a Recruit musters
 // (_projRecruitUnits) and where each musters (since P1-11e19 the turn's rule). Each runs as the portal's own code,
-// on the orders staged in its fields; the turn's side is its phases, played one at a time as its loop plays them. Where
-// the forecast disagrees with the turn (the used Stone, which waits on KD-507: R-129), the difference is pinned exactly:
-// each case says which kind it is.
+// on the orders staged in its fields; the turn's side is its phases, played one at a time as its loop plays them. They
+// agree on every staged holding (R-129).
 
 /** The kinds of staged holding: those the forecast and the turn agree on (since P1-11e19 a beast recruited, handed
  *  over or taken up past a leader's beast command, a band of garrison troops hired, companies taken up from the
  *  garrison last first, and risen dead handed to a comrade of a realm that is not Undead; since P1-11e20 an item handed
  *  to a comrade who marches in that phase, at once, and the items of a phase handed over in the turn's order of its
- *  heroes; since P1-11z1 a chain of company hand-overs in one phase, the comrade handing on what he was handed), and
- *  the one it is known to get wrong (R-129; not a forecast limit): the Philosopher's Stone used (the turn destroys
- *  it; KD-507). */
+ *  heroes; since P1-11z1 a chain of company hand-overs in one phase, the comrade handing on what he was handed; and the
+ *  Philosopher's Stone used, which the turn destroys once it finds a company of the realm to raise: R-129). */
 export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'items handed to a comrade beside him',
   'an item sent by courier to a comrade elsewhere',
@@ -2409,6 +2406,8 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   'a chain of hand-overs in one phase',
   'items handed to one comrade by two heroes, the quicker first',
   'an item handed to a comrade beside him who marches away that season',
+  // (R-129: the Stone's rule, on plain values, that it finds a company of the realm to raise)
+  "the Philosopher's Stone used",
   // (P1-11z1, R-129: each phase's companies handed over in the turn's order of its heroes)
   'a chain of company hand-overs in one phase',
   // (P1-11e19, R-129: the companies a Recruit, a hand-over and a Pick Up move, by the turn's own rules)
@@ -2435,9 +2434,7 @@ export const THE_HOLDINGS_THE_FORECAST_GETS_RIGHT = [
   // (R-446: the garrison's step in the turn's order, from each column as its hero acts)
   'a company handed to a comrade who leaves every company in the garrison that season',
 ] as const;
-export const THE_HOLDINGS_THE_FORECAST_GETS_WRONG = ["the Philosopher's Stone used"] as const;
-export type AKindOfHolding =
-  (typeof THE_HOLDINGS_THE_FORECAST_GETS_RIGHT)[number] | (typeof THE_HOLDINGS_THE_FORECAST_GETS_WRONG)[number];
+export type AKindOfHolding = (typeof THE_HOLDINGS_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it: its action, its target and its extra (a
  *  recipient or a comrade; none, the empty field). */
 interface AnOrderOfWhatAHeroHolds {
@@ -2831,7 +2828,7 @@ export function holdingWorld(): { world: World; holdings: AStagedHolding[] } {
       },
     );
   }
-  // the one the forecast gets wrong (R-129: KD-507; not a forecast limit)
+  // (R-129: the Stone used, destroyed as it finds a company of the realm to raise)
   {
     // (a company of the realm for it to raise a tier, so it is spent)
     const p = aProvince();

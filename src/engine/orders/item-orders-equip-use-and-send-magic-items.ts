@@ -1,4 +1,4 @@
-import { KC_QUALITY_UP } from '../../content/kingdoms-call-data.ts';
+import { theQualityThePhilosophersStoneRaisesACompanyTo } from '../rules-on-plain-values/the-companies-the-philosophers-stone-raises-a-tier-and-whether-it-finds-one.ts';
 import { settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { putOnTheItemsAnEquipItemsOrderNames } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item-effects.ts';
@@ -117,16 +117,15 @@ export function resolveUseItemOrder(
     // engine's unled units live in `pv.garrisonArmies` everywhere else. Garrison troops were
     // therefore NEVER promoted, and a realm whose strength sat in its garrisons could invoke
     // the Stone and see almost nothing happen.
-    const UP: Readonly<Partial<Record<string, string>>> = { ...KC_QUALITY_UP };
+    // (each company by the rule on plain values the order form's replay shares: theQualityThePhilosophersStoneRaisesACompanyTo)
     const _promote = (arr: readonly ACompanyAsTheStoneRaisesIt[] | null | undefined) => {
       let k = 0;
       (arr ?? []).forEach((a) => {
-        if (a && !a._isSkeletal) {
-          const up = UP[a.quality];
-          if (up && up !== a.quality) {
-            a.quality = up;
-            k++;
-          }
+        if (!a) return;
+        const up = theQualityThePhilosophersStoneRaisesACompanyTo({ quality: a.quality, skeletal: !!a._isSkeletal });
+        if (up) {
+          a.quality = up;
+          k++;
         }
       });
       return k;

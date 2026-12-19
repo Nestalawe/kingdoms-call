@@ -40,6 +40,8 @@ import {
   doesTheOrderNameTheRiteOfTheLey,
   theProvinceALeyOrderNames,
   putOnTheItemsAnEquipItemsOrderNames,
+  anItemIsAPhilosophersStone,
+  thePhilosophersStoneFindsACompanyToRaise,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 // The order form's forecasts (plan P1-11e3): where a hero will stand, what he will carry and what he will lead, and what a
@@ -111,6 +113,8 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   readonly locationName?: string | undefined;
   readonly armies?: readonly ACompanyAsTheFormCarriesIt[] | null | undefined;
   readonly items?: readonly AnItemAHeroCarries[] | null | undefined;
+  /** his levels and his pack hidden from the realm: a hero charmed into its service (he spends none of his items) */
+  readonly _hiddenSkills?: unknown;
 }
 /** A province of the report's map as the march forecast reads it: its place, ground and owner, and the heroes seen
  *  there. */
@@ -1059,7 +1063,13 @@ function theFormsReplayOfThePhasesBefore(
   // the garrison of each province an order has touched, by the province's id as predictedLocation gives it
   const garrisons = new Map<unknown, ACompanyAsTheFormCarriesIt[]>();
   for (let p = 0; p < upToPhaseExclusive; p++) {
-    theItemsAPhasesOrdersHandOver(report, orders, characters, items, byKey, p);
+    // (the realm's companies as the phase begins, which a Philosopher's Stone used reads: those its heroes lead and those
+    // its provinces hold unled)
+    const theRealmsCompanies = () => [
+      ...[...armies.values()].flat(),
+      ...(report.ownedProvinces ?? []).flatMap((x) => garrisons.get(x.id) ?? theGarrisonTheReportShows(report, x.id)),
+    ];
+    theItemsAPhasesOrdersHandOver(report, orders, characters, items, byKey, p, theRealmsCompanies);
     // the beasts the phase's Pick Ups take past a leader's beast command, which go back to the garrison
     const goBack = new Map<unknown, ACompanyAsTheFormCarriesIt[]>();
     const { columns, added } = theCompaniesEachHeroLeadsAfterAPhase(
@@ -1163,6 +1173,7 @@ function theItemsAPhasesOrdersHandOver(
   items: Map<string, AnItemAHeroCarries[]>,
   byKey: ReadonlyMap<string, AHeroAsTheFormsForecastsReadHim>,
   p: number,
+  theRealmsCompanies: () => readonly ACompanyAsTheFormCarriesIt[],
 ): void {
   const theSendOrders: readonly unknown[] = ['Send Item', 'Give Item'];
   const sends = (x: AHeroAsTheFormsForecastsReadHim) =>
@@ -1170,13 +1181,16 @@ function theItemsAPhasesOrdersHandOver(
   // (R-446: an Equip Items order puts on and takes off as the turn does, in the same walk)
   const equips = (x: AHeroAsTheFormsForecastsReadHim) =>
     theOrderField(orders, 'action', x.id, p)?.value === 'Equip Items';
-  if (!characters.some((x) => sends(x) || equips(x))) return;
+  // (R-129: a Philosopher's Stone used is destroyed as the turn destroys it)
+  const uses = (x: AHeroAsTheFormsForecastsReadHim) => theOrderField(orders, 'action', x.id, p)?.value === 'Use Item';
+  if (!characters.some((x) => sends(x) || equips(x) || uses(x))) return;
   const actedBefore = new Set<AHeroAsTheFormsForecastsReadHim>();
   const whereHeStandsAsTheGiverActs = (x: AHeroAsTheFormsForecastsReadHim) =>
     whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, actedBefore.has(x) ? p + 1 : p);
   theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, p).forEach((x) => {
     if (sends(x)) theItemsAHeroHandsOver(report, orders, x, items, byKey, p, whereHeStandsAsTheGiverActs);
     if (equips(x)) theItemsAHeroPutsOn(orders, x, items, p);
+    if (uses(x)) theStoneAHeroUses(orders, x, items, p, theRealmsCompanies);
     actedBefore.add(x);
   });
 }
@@ -1194,6 +1208,29 @@ function theItemsAHeroPutsOn(
     theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', x.id, p)?.value)),
   );
   items.set(String(x.id), copies);
+}
+// The items the hero `x` carries once his Use Item order of the phase `p` is carried out: a Philosopher's Stone is
+// destroyed once it finds a company of the realm to raise (the turn's own rule, src/shared/:
+// thePhilosophersStoneFindsACompanyToRaise, on the realm's companies as the phase begins); a charmed hero spends none of
+// his items, and keeps it. Forecast limit: a company the phase's orders raise or bring before he acts.
+function theStoneAHeroUses(
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  x: AHeroAsTheFormsForecastsReadHim,
+  items: Map<string, AnItemAHeroCarries[]>,
+  p: number,
+  theRealmsCompanies: () => readonly ACompanyAsTheFormCarriesIt[],
+): void {
+  if (x._hiddenSkills) return;
+  const target = theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', x.id, p)?.value));
+  const pack = items.get(String(x.id)) ?? [];
+  const stone = pack.find((it) => it && (String(it.id) === target || it.name === target));
+  if (!stone || !anItemIsAPhilosophersStone(stone)) return;
+  const companies = theRealmsCompanies().map((a) => ({ quality: a.quality, skeletal: !!a.skeletal }));
+  if (!thePhilosophersStoneFindsACompanyToRaise(companies)) return;
+  items.set(
+    String(x.id),
+    pack.filter((it) => it !== stone && String(it?.id) !== String(stone.id)),
+  );
 }
 // The items the hero `x` hands over in the phase `p` (his Send Item), as he acts; `whereHeStandsAsTheGiverActs` is where
 // his comrade stands then.

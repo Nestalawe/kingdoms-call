@@ -98,6 +98,11 @@ export {
   normaliseEquipment,
   putOnTheItemsAnEquipItemsOrderNames,
 } from '../engine/rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
+// whether a Philosopher's Stone used finds a company of the realm to raise, so is destroyed (R-129): the forecasts' replay
+export {
+  anItemIsAPhilosophersStone,
+  thePhilosophersStoneFindsACompanyToRaise,
+} from '../engine/rules-on-plain-values/the-companies-the-philosophers-stone-raises-a-tier-and-whether-it-finds-one.ts';
 export { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 export { theMasteryTierATrainedLevelGives } from '../engine/rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 export { theStrengthAUnitHasBeforeTheGroundAndTheFoe } from '../engine/rules-on-plain-values/the-strength-a-unit-has-before-the-ground-and-the-foe.ts';
