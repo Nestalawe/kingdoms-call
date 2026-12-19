@@ -201,3 +201,36 @@ describe('one unit, one verb', () => {
     );
   });
 });
+
+describe('a leaderless host is never "a leaderless host\'s host"', () => {
+  const sirBrensLeaderlessHost = { heroName: 'Sir Bren', leaderless: true };
+  test("a just war: Sir Bren's leaderless host fights", () => {
+    expect(
+      theWordsOfABattlesLine({ kind: "the attacker's host fights a just war", atkName: sirBrensLeaderlessHost }),
+    ).toMatch(/^⚖ A just war — Sir Bren's leaderless host fights a realm/);
+  });
+  test("a host whose commander lives is still Sir Bren's host", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the attacker's host fights a just war",
+        atkName: { heroName: 'Sir Bren', leaderless: false },
+      }),
+    ).toMatch(/^⚖ A just war — Sir Bren's host fights a realm/);
+  });
+  test("the night attack: the defenders' archers cannot see Sir Bren's leaderless host come", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the night hides the attacker from the defenders' archers",
+        cName: sirBrensLeaderlessHost,
+      }),
+    ).toContain("cannot see Sir Bren's leaderless host come");
+  });
+  test("Sir Bren's leaderless forces, never his leaderless host's forces", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: "the attacker's forces fight with fanatical zeal",
+        atkName: sirBrensLeaderlessHost,
+      }),
+    ).toBe("Sir Bren's leaderless forces fight with fanatical zeal! (+30% attacking strength)");
+  });
+});
