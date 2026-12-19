@@ -66,10 +66,8 @@ import {
 import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
-import {
-  theExplorationTheMoversItemsAdd,
-  theSpysItemsMakeHisSpySure,
-} from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
 import { lairRumourKey } from '../engine/rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';

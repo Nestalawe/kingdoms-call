@@ -37,6 +37,9 @@ import {
   isAProvinceOnTheCoast,
   theChanceASpyReadsAHeroBesideHim,
   theSharesARealmsDiscoveriesAddToASpyOnAHero,
+  normaliseEquipment,
+  theExplorationTheMoversItemsAdd,
+  theItemsAHeroUses,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -117,7 +120,6 @@ export interface AHeroAsTheTargetFieldsReadHim extends AHeroAsTheOrderFormReadsH
   readonly player?: number | null | undefined;
   readonly minorHeld?:
     readonly ({ readonly key?: unknown; readonly name?: string | undefined } | null | undefined)[] | null | undefined;
-  readonly theShareHisWornItemsAddToAMarchIn?: unknown;
 }
 /** The ledger's part of a province's order data. */
 type AProvincesOrderDataAsTheLedgerReadsIt = NonNullable<
@@ -345,14 +347,23 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
 }
 // Exploration a character gains simply by MARCHING INTO a province: the turn grants it on every move in, before any
 // Explore order resolves. Since P1-11e13 (R-128) the forecast asks the turn's own rules (src/shared/): 10%, 5% a level
-// of his Explorer as it counts (to 5), the share his worn items add (his card's, every Traveller's Cloak by its effect;
-// a report older than the field gives none: a forecast limit), and at March 6 or more 2% a company he leads (those he
+// of his Explorer as it counts (to 5), the share the items he wears as he marches add (every Traveller's Cloak by its
+// effect: his items as the phase begins, after an Equip Items order earlier in the turn, R-446), and at March 6 or more 2% a company he leads (those he
 // leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
 // column, as the turn counts them: R-169; its earlier phases' guesses, such as the graves a Skeletal Armies is expected
 // to raise, and not the summons the Move note names as uncounted: a forecast limit); and sailing into a sea next to
 // `provId` at Naval 6 leading ships (those he leads as he sails: the Move note's column too), the 5% of each coast
 // beside it the voyage charts. Returns 0 if they do not move in
 // during `upTo` phases.
+/** The share of a province the items the hero `c` wears add to his march into it in the phase `p`, as the turn reads
+ *  them (activeItems: put in order, then those he uses) through the items' own runner (src/shared/): his items as the
+ *  phase begins, the forecasts' replay (an Equip Items order earlier in the turn put on or took off), on copies. */
+function theShareTheItemsAHeroWearsAddToAMarchIn(c: AHeroAsTheTargetFieldsReadHim, p: number): number {
+  const copies = predictedItems(c.id, p).map((it) => (it ? { ...it } : it));
+  const asHeMarches = { race: c.race, alignment: c.alignment, items: copies };
+  normaliseEquipment(asHeMarches);
+  return theExplorationTheMoversItemsAdd(theItemsAHeroUses(copies, asHeMarches));
+}
 export function exploreMoveGainBefore(
   c: AHeroAsTheTargetFieldsReadHim,
   upToPhaseExclusive: number,
@@ -371,10 +382,9 @@ export function exploreMoveGainBefore(
     const from = predictedLocation(c.id, p);
     if (!dest || !from || dest.id === from.id) continue;
     if (dest.id === provId) {
-      const worn = c.theShareHisWornItemsAddToAMarchIn;
       gain += theShareOfAProvinceAMarchIntoItMaps(
         Math.min(5, effSkillP(c, 'explorer')),
-        typeof worn === 'number' ? worn : 0,
+        theShareTheItemsAHeroWearsAddToAMarchIn(c, p),
         Number(c.skills?.['march']) >= 6,
         projectedMoveHost(c.id, p).armies.length,
       );

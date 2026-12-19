@@ -988,14 +988,16 @@ describe('the march: where the order form says a hero will stand, and what march
     const list = marchesIn();
     expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
     expect(differences(list)).toEqual([]);
-    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 10, 5, 0, 0, 0, 5]);
+    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 30, 10, 10, 5, 0, 0, 0, 5]);
   });
 
-  test('a hero whose card gives no share of his worn items marches in with none on the form (a report older than the field: a forecast limit, R-128; P1-11e13)', () => {
-    // A report written before the card gave the share (P1-11e8) holds no figure for it: the form counts none, as for a
-    // hero with no cloak, until the next turn's report gives it.
+  test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {
+    // A report written before the card gave the share (P1-11e8) holds no figure for it. Until R-446 the form counted
+    // none, as for a hero with no cloak (a forecast limit, R-128); it reads the items he wears at each march now (an
+    // Equip Items order earlier in the turn may change them), so the card's figure is not needed.
     const { given, notGiven, noCloak } = theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(copies);
-    expect([given, notGiven]).toEqual([30, noCloak]);
+    expect([given, notGiven]).toEqual([30, 30]);
+    expect(noCloak).toBe(10);
   });
 
   test('a hero whose Explorer counts above his trained level marches in with the share of his Explorer as it counts (P1-21n)', () => {

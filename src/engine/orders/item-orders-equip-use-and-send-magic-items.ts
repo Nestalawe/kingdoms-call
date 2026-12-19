@@ -1,5 +1,6 @@
 import { KC_QUALITY_UP } from '../../content/kingdoms-call-data.ts';
-import { ITEM_SLOT_CAP, normaliseEquipment, settleTheItemsAHeroGained } from '../items/equipment.ts';
+import { settleTheItemsAHeroGained } from '../items/equipment.ts';
+import { putOnTheItemsAnEquipItemsOrderNames } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 import { thePowerAnItemWorksWhenUsed } from '../rules/the-registry-of-magic-item-effects.ts';
 import { itemSlot } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { syncMaxHp } from '../heroes/skills-and-hp.ts';
@@ -42,15 +43,10 @@ function theSlotTheFilterFound(slot: string | null): string {
 }
 // Equip Items: the items named are worn or wielded, the rest taken off, a slot's limit kept (the first named wins); a slot left with room is filled again with the first item held.
 export function resolveEquipItemsOrder(turnContext: TurnContext, c: Character, target: ATargetAsTheseTurnItIntoWords) {
-  // choose which slot items are worn/wielded. target = comma-separated item names (or ids) to
-  // equip. Every slot item NOT named is unequipped; slot caps are enforced (first named
-  // wins), and normaliseEquipment then fills any slot left empty with the first item held.
-  const want = String((target ?? '') || '')
-    .split(',')
-    .map((t) => t.trim())
-    .filter(Boolean);
-  const slotItems = (asItsGuardReadsIt(c.items) ?? []).filter((it: AnItemAsTheseTestIt) => it && itemSlot(it));
-  if (slotItems.length === 0) {
+  // which slot items are worn/wielded, by the rule on plain values the order form's replay shares
+  // (putOnTheItemsAnEquipItemsOrderNames): target = comma-separated item names (or ids) to equip.
+  const putOn = putOnTheItemsAnEquipItemsOrderNames(c, target);
+  if (!putOn) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero carries nothing that can be worn or wielded', heroName: c.name },
@@ -60,32 +56,12 @@ export function resolveEquipItemsOrder(turnContext: TurnContext, c: Character, t
     });
     return;
   }
-  slotItems.forEach((it) => {
-    it.equipped = false;
-  });
-  const cnt: Partial<Record<string, number>> = {};
-  const caps: Readonly<Partial<Record<string, number>>> = ITEM_SLOT_CAP;
-  const donned: string[] = [];
-  const refused: string[] = [];
-  want.forEach((w) => {
-    const it = slotItems.find((x) => String(x.id) === w || x.name === w);
-    if (!it) return;
-    const sl = itemSlot(it);
-    if ((cnt[String(sl)] ?? 0) >= Number(caps[String(sl)])) {
-      refused.push(it.name);
-      return;
-    }
-    it.equipped = true;
-    cnt[String(sl)] = (cnt[String(sl)] ?? 0) + 1;
-    donned.push(it.name);
-  });
-  normaliseEquipment(c);
   const worn = (asItsGuardReadsIt(c.items) ?? [])
     .filter((it: AnItemAsTheseTestIt) => it && itemSlot(it) && it.equipped)
     .map((it) => ({ name: it.name, slot: theSlotTheFilterFound(itemSlot(it)) }));
   emit(turnContext, {
     type: 'system',
-    fact: { kind: 'a hero arms and dresses for the season', heroName: c.name, worn, refused: [...refused] },
+    fact: { kind: 'a hero arms and dresses for the season', heroName: c.name, worn, refused: [...putOn.refused] },
     audience: { actor: c.player, realms: [c.player] },
     hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

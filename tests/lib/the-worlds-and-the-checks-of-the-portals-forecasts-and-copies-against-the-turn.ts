@@ -1476,7 +1476,7 @@ export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [
 export type AKindOfMarch = (typeof THE_MARCHES_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it. */
 interface AnOrder {
-  readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies';
+  readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies' | 'Equip Items';
   readonly target: string;
 }
 /** What a staged march changes of realm 0 toward realm 1, whose province is next door (P1-11e10): its creed, the two
@@ -1518,6 +1518,8 @@ export const THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT = [
   'March 0, leading two companies',
   'March 5, leading two companies',
   'Explorer 7 trained',
+  "a spare Traveller's Cloak put on a season before he marches in",
+  "a Traveller's Cloak taken off a season before he marches in",
   'a sea sailed into at Naval 6, leading a fleet',
   'the coast beside the sea he sails into, charted at Naval 6',
   'a land province not beside the sea he sails into, at Naval 6',
@@ -1775,12 +1777,13 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
     from: setsOutFrom(kind)['id'],
     named: named['id'],
   }));
-  const worn = (name: string) => {
+  const wearing = (name: string, equipped: boolean, itemId: number) => {
     const it = catalogue().find((x) => x['name'] === name);
     if (!it) throw new Error(`the catalogue has no ${name}`);
-    // (as a saved game holds it once the turn has put it on)
-    return [{ ...copyOf(it), id: 62_000, equipped: true }];
+    // (as a saved game holds it once the turn has put it on, or kept it in his pack)
+    return [{ ...copyOf(it), id: itemId, equipped }];
   };
+  const worn = (name: string) => wearing(name, true, 62_000);
   const into = (p: Obj) => [move(`prov:${id(p)}`)];
   const marchesIn: [TheMarchInKind, Obj, Obj, AnOrder[]?][] = [
     ['a Travelworn Drape worn', { items: worn('Travelworn Drape') }, first],
@@ -1795,6 +1798,21 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
     ['March 0, leading two companies', { armies: [...men(), ...men()] }, first],
     ['March 5, leading two companies', { skills: { march: 5 }, armies: [...men(), ...men()] }, first],
     ['Explorer 7 trained', { skills: { explorer: 7 } }, first],
+    // (R-446: the items he wears as he marches, after an Equip Items order of the season before: a spare Traveller's
+    // Cloak put on in place of a Shadowcloak, and one taken off for it; a slot left empty is filled again, so taking
+    // a cloak off needs another to wear)
+    [
+      "a spare Traveller's Cloak put on a season before he marches in",
+      { items: [...wearing('Shadowcloak', true, 62_001), ...wearing("Traveller's Cloak", false, 62_002)] },
+      first,
+      [{ action: 'Equip Items', target: "Traveller's Cloak" }, ...into(first)],
+    ],
+    [
+      "a Traveller's Cloak taken off a season before he marches in",
+      { items: [...wearing("Traveller's Cloak", true, 62_003), ...wearing('Shadowcloak', false, 62_004)] },
+      first,
+      [{ action: 'Equip Items', target: 'Shadowcloak' }, ...into(first)],
+    ],
     [
       'a sea sailed into at Naval 6, leading a fleet',
       { location: sea['id'], skills: { naval: 6 }, armies: fleet() },
@@ -2006,7 +2024,8 @@ export function theCoastBesideASeaTheReportShowsNoGroundOf(c: Copies): { forecas
 }
 /** The share of the province the Explore forecast counts the march of the hero wearing a Travelworn Drape as mapping,
  *  on the staged report and on a copy of it whose card of his gives no share of his worn items (a report older than
- *  the field, P1-11e8: a forecast limit, R-128; his items then add none); with the share of a march with no cloak. */
+ *  the field, P1-11e8; since R-446 the forecast reads his items, not the field); with the share of a march with no
+ *  cloak. */
 export function theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(c: Copies): {
   given: unknown;
   notGiven: unknown;

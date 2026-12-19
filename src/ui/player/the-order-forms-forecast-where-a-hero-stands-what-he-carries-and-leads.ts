@@ -39,6 +39,7 @@ import {
   theWildHuntSourceAnOrderBindsFrom,
   doesTheOrderNameTheRiteOfTheLey,
   theProvinceALeyOrderNames,
+  putOnTheItemsAnEquipItemsOrderNames,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 
 // The order form's forecasts (plan P1-11e3): where a hero will stand, what he will carry and what he will lead, and what a
@@ -102,6 +103,7 @@ export interface AHeroAsTheFormsForecastsReadHim extends AHerosSkillsAsTheFormRe
   readonly name?: string | undefined;
   readonly alive?: boolean | undefined;
   readonly alignment?: string | null | undefined;
+  readonly race?: string | null | undefined;
   readonly hiredInPhase?: number | null | undefined;
   readonly effectiveSpeed?: unknown;
   readonly effectiveSeaSpeed?: unknown;
@@ -1169,14 +1171,33 @@ function theItemsAPhasesOrdersHandOver(
   const theSendOrders: readonly unknown[] = ['Send Item', 'Give Item'];
   const sends = (x: AHeroAsTheFormsForecastsReadHim) =>
     theSendOrders.includes(theOrderField(orders, 'action', x.id, p)?.value);
-  if (!characters.some(sends)) return;
+  // (R-446: an Equip Items order puts on and takes off as the turn does, in the same walk)
+  const equips = (x: AHeroAsTheFormsForecastsReadHim) =>
+    theOrderField(orders, 'action', x.id, p)?.value === 'Equip Items';
+  if (!characters.some((x) => sends(x) || equips(x))) return;
   const actedBefore = new Set<AHeroAsTheFormsForecastsReadHim>();
   const whereHeStandsAsTheGiverActs = (x: AHeroAsTheFormsForecastsReadHim) =>
     whereAHeroStandsAfterTheOrdersBefore(report, orders, x.id, actedBefore.has(x) ? p + 1 : p);
   theHeroesInTheOrderTheTurnHasThemActInAPhase(report, orders, characters, p).forEach((x) => {
     if (sends(x)) theItemsAHeroHandsOver(report, orders, x, items, byKey, p, whereHeStandsAsTheGiverActs);
+    if (equips(x)) theItemsAHeroPutsOn(orders, x, items, p);
     actedBefore.add(x);
   });
+}
+// The items the hero `x` wears once his Equip Items order of the phase `p` is carried out, by the turn's own rule
+// (src/shared/: putOnTheItemsAnEquipItemsOrderNames), on copies of his items (the report's are never written).
+function theItemsAHeroPutsOn(
+  orders: TheOrdersAsTheFormsForecastsReadThem,
+  x: AHeroAsTheFormsForecastsReadHim,
+  items: Map<string, AnItemAHeroCarries[]>,
+  p: number,
+): void {
+  const copies = (items.get(String(x.id)) ?? []).map((it) => (it ? { ...it } : it));
+  putOnTheItemsAnEquipItemsOrderNames(
+    { race: x.race, alignment: x.alignment, items: copies },
+    theWordsAFieldHolds(theFieldOrNoWords(theOrderField(orders, 'target', x.id, p)?.value)),
+  );
+  items.set(String(x.id), copies);
 }
 // The items the hero `x` hands over in the phase `p` (his Send Item), as he acts; `whereHeStandsAsTheGiverActs` is where
 // his comrade stands then.
