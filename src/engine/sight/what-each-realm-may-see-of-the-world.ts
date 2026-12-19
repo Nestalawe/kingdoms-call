@@ -1250,7 +1250,11 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
           calledTurn: rk.calledTurn,
           resolveAtTurn: rk.resolveAtTurn,
           thrPct: rk.thrPct,
-          theShareOfTheBlocItStillCounts: reckoningShareOfTheseRealms(state, theBlocAClaimStillCounts(state, rk)),
+          // A claim recorded with no claimant or no bloc (a damaged record) counts for nothing, as the turn reads it.
+          theShareOfTheBlocItStillCounts:
+            Number.isInteger(rk.by) && Array.isArray(rk.bloc)
+              ? reckoningShareOfTheseRealms(state, theBlocAClaimStillCounts(state, rk))
+              : 0,
         }
       : null,
     gameOver: world.gameOver ?? null,
