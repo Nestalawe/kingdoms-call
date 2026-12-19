@@ -2103,6 +2103,11 @@ describe('CI', () => {
     if (!/^ {6}- run: npm ci --ignore-scripts\n\n {6}- run: npm run build\n/m.test(block)) {
       problems.push(`${id}: doesn't install with npm ci --ignore-scripts, then build`);
     }
+    // The rulebooks' footers say when their rules last changed, read from the history (R-139, R-462): a shallow
+    // checkout has none, and the footers would say "unknown".
+    if (!/^ {6}- uses: actions\/checkout@v\d+\n {8}with:\n(?:(?: {10}.*)?\n)* {10}fetch-depth: 0\n/m.test(block)) {
+      problems.push(`${id}: doesn't check out the whole history (fetch-depth: 0)`);
+    }
     return problems;
   }
   // The build jobs keep the files a page cached before this deploy still names (P1-06b,
@@ -2216,6 +2221,15 @@ describe('CI', () => {
 
   test('staging builds site/ in a job that can only read, and publishes it in a job that runs no npm', () => {
     expect(stagingProblems(stagingText)).toEqual([]);
+  });
+
+  test("deploy's and staging's build jobs check out the whole history, for the rulebooks' dates (planted: shallow)", () => {
+    const shallow = (text: string) => inJob(text, 'build', /^ {10}fetch-depth: 0\n/m, '');
+    const problem = "build: doesn't check out the whole history (fetch-depth: 0)";
+    expect(deployProblems(shallow(deployText))).toEqual([problem]);
+    expect(stagingProblems(shallow(stagingText))).toEqual([problem]);
+    const two = (text: string) => inJob(text, 'build', /^( {10})fetch-depth: 0\n/m, '$1fetch-depth: 2\n');
+    expect(deployProblems(two(deployText))).toEqual([problem]);
   });
 
   // Staging runs on pull_request, so its build job checks out GitHub's test merge of the pull request into its base
