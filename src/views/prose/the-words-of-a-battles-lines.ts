@@ -125,6 +125,12 @@ function theSidesOwn(side: ASideOfABattle, what: string): string {
   return side.leaderless ? `${side.heroName}'s leaderless ${what}` : `${side.heroName}'s ${what}`;
 }
 
+/** A defending side's own forces: a hero's side's as theSidesOwn writes it, or a province's defenders' by their own
+ *  possessive ("the garrison of Ashvale's forces", "its neutral defenders' forces"). */
+function theSidesOrTheDefendersOwn(side: ASideOfABattle | TheDefendersOfAProvince, what: string): string {
+  return 'kind' in side ? `${thePossessiveOfASide(side)} ${what}` : theSidesOwn(side, what);
+}
+
 /** The defenders of a province, as a battle against them names them (plan P1-12d23): their guard's name, with the
  *  words the line follows it with ("and their forces", "and the local defenders"), or the defenders with no guard to
  *  lead them, or the realm that holds the province (the engine wrote it so: battles-against-province-defenders.ts; since
@@ -1320,7 +1326,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's casualties begin":
       return `⚔ **${theSidesOwn(fact.atkName, 'forces')}** (attacker):`;
     case "the defender's casualties begin":
-      return `🛡 **${theLabelOfASideOrTheDefenders(fact.defName)}'s forces** (defender):`;
+      return `🛡 **${theSidesOrTheDefendersOwn(fact.defName, 'forces')}** (defender):`;
     case "the loser's dwarven guard leave the free lances no broken backs":
       return `🛡 ${theLabelOfASideOrTheDefenders(fact.loserName)}'s Dwarven Guard lock shields as they give ground — ${theLabelOfASideOrTheDefenders(fact.winnerName)}'s Free Lances find no broken backs to ride down.`;
     case "the winner's free lances ride down the broken companies":
@@ -1344,7 +1350,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the loser retreats to a province':
       return `${theLabelOfASide(fact.loserName)} retreats to ${fact.retreatToName}.`;
     case "the loser's surviving forces":
-      return `📊 ${theLabelOfASide(fact.loserName)}'s surviving forces: ${describeArmy(fact.survivingForces)}.`;
+      return `📊 ${theSidesOwn(fact.loserName, 'surviving forces')}: ${describeArmy(fact.survivingForces)}.`;
     case "the loser's forces are completely destroyed and he retreats alone":
       return `📊 ${theSidesOwn(fact.loserName, 'forces')} are completely destroyed — they retreat alone.`;
     case 'the attacker has nowhere to retreat':
@@ -1534,7 +1540,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's forces retreat to a province":
       return `${theSidesOwn(fact.cName, 'forces')} retreat to ${fact.retreatToName}.`;
     case "the onlookers' summary of a battle":
-      return `⚔ Battle at ${fact.provName}: ${fact.won ? `${theSidesOwn(fact.attackersName, 'forces')} defeat ${theLabelOfASideOrTheDefenders(fact.defendersName)}` : fact.betweenTwoHeroesHosts ? `${theLabelOfASideOrTheDefenders(fact.defendersName)}'s forces hold against ${theLabelOfASide(fact.attackersName)}` : `${theLabelOfASideOrTheDefenders(fact.defendersName)} hold against ${theLabelOfASide(fact.attackersName)}`}.`;
+      return `⚔ Battle at ${fact.provName}: ${fact.won ? `${theSidesOwn(fact.attackersName, 'forces')} defeat ${theLabelOfASideOrTheDefenders(fact.defendersName)}` : fact.betweenTwoHeroesHosts ? `${theSidesOrTheDefendersOwn(fact.defendersName, 'forces')} hold against ${theLabelOfASide(fact.attackersName)}` : `${theLabelOfASideOrTheDefenders(fact.defendersName)} hold against ${theLabelOfASide(fact.attackersName)}`}.`;
     case 'the most seasoned captain takes command of the combined host':
       return `\u{1F396} ${fact.leaderName} takes command of the combined host at ${fact.provName} \u2014 the most seasoned captain on the field, and ${fact.previousCommanderName}'s troops fall in behind him.`;
     case 'the blood harvest claims offerings from the fallen enemy units':
