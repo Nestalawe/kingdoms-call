@@ -515,7 +515,7 @@ describe('Hire Hero, called directly', () => {
     const w = wanderer(b, b.X);
     const h = at(b);
     play(b, h, o('hire', w.id));
-    expect(textOf(b, h)).toContain('for 4g/turn (3 steps across the alignment spectrum)');
+    expect(textOf(b, h)).toContain('for 4g/turn (3 steps across the alignment spectrum, +1g for proven skill)');
     const c = fresh();
     const v = wanderer(c, c.X, 'Good', {});
     const k = at(c);

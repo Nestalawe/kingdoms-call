@@ -12,6 +12,7 @@ import type {
   TheFactOfANewTurnsLine,
 } from '../../engine/turn/the-facts-the-new-turns-lines-record.ts';
 import { whatTheSavesCheckFoundInWords } from './what-the-saves-check-found-in-words.ts';
+import { theNamesListed } from './the-words-of-a-heros-experience-lines.ts';
 
 /** An elemental released, as the line names it: "Storm Lord (Air Elemental)", or its type alone. */
 function anElementalsName(unit: AUnitAsTheNewTurnNamesIt): string {
@@ -49,7 +50,7 @@ export function theWordsOfANewTurnsLine(fact: TheFactOfANewTurnsLine): string {
     case "the War Academy's drills produce no promotion":
       return `War Academy: the drills in ${fact.provinceName} produced no promotions this turn.`;
     case "a hero's wounds knit in the physick gardens":
-      return `🌿 ${fact.heroName}'s wounds knit in the physick gardens: +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}).`;
+      return `🌿 ${theNamesListed(fact.causes)}: ${fact.heroName}'s wounds knit. +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}).`; // R-459
     case 'the informants surface no enemy captain unseen':
       return `[Intelligence] Your informants surface nothing new — every enemy captain they could name is already within your sight.`;
     case 'the Informant Network names where an unseen enemy captain was last':

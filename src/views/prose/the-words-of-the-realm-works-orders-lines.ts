@@ -14,6 +14,7 @@ import {
   THE_NAME_OF_EACH_VOW,
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
+import { aHerosPriceThenHisWage } from '../../engine/rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 
 /** A skill's name as the lines write it (its label, else its key). */
@@ -96,7 +97,7 @@ export function theWordsOfTheRealmWorksOrdersLine(fact: TheFactOfTheRealmWorksOr
       return `${fact.heroName} cannot afford ${fact.wantedName} — needs ${String(fact.wage)}g/turn.`;
     case "a wandering hero accepts the realm's terms by courier": {
       const _bActs = `They may act from ${fact.seasonName ?? 'next turn'} onwards, from where they stand.`;
-      return `🤝 Brokered: ${fact.heroName} (${fact.race}, ${fact.alignment}) in ${fact.provinceName} accepts ${fact.realmName}'s terms by courier — ${String(fact.wage)}g/turn. ${_bActs}`;
+      return `🤝 Brokered: ${fact.heroName} (${fact.race}, ${fact.alignment}) in ${fact.provinceName} accepts ${fact.realmName}'s terms by courier — ${aHerosPriceThenHisWage(fact.wage, fact.wageATurn)}. ${_bActs}`;
     }
     case 'the brokers reach only provinces the realm has seen':
       return `${fact.heroName}: your brokers can only reach provinces the realm has seen.`;

@@ -945,9 +945,15 @@ export function renderDiplomacy(report: TheReportAsTheMapsPopupsReadIt | null | 
 export function _renderDiplomacyInto(
   el: Element | null,
   report: TheReportAsTheMapsPopupsReadIt | null | undefined,
-  withControls: boolean,
+  withControlsAsked: boolean,
 ) {
   if (!el) return;
+  // a reader whose own realm is out of the game (it conceded, or its dynasty is extinguished) declares nothing: the turn
+  // drops what it sends (R-443), so its card offers no control, says why, and drops any choice left pending
+  const theReaderIsOut = Boolean(report?.kingdom?.conceded) || Boolean(report?.kingdom?.eliminated);
+  if (theReaderIsOut)
+    for (const k of Object.keys(theDiplomaticChoices())) Reflect.deleteProperty(theDiplomaticChoices(), k);
+  const withControls = withControlsAsked && !theReaderIsOut;
   const alliancesAllowed = report?.diplomacy?.alliancesAllowed !== false;
   // R-255: a game begun with three realms or fewer may only declare war. A Treat pending from an older draft is dropped,
   // and the order form lists only the realms war may still be declared on (met, not extinguished, not at war already;
@@ -997,74 +1003,86 @@ export function _renderDiplomacyInto(
     return '';
   };
   el.innerHTML = String(
-    kcHtml`${known.map((k) => {
-      // R-275: a realm at peace whose creed and ours may not ally (a Good realm and an Evil or Undead one) is offered
-      // war alone, with a note why; a Treat left pending to it (an older draft) is dropped, as the turn would refuse it
-      const noAllianceWithIt =
-        k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral &&
-        !mayRealmsOfTheseAlignmentsBeAllied(reportRead.kingdom?.alignment, k.alignment);
-      if (noAllianceWithIt && theDiplomaticChoices()[String(k.index)] === THE_TREAT_DECLARATION)
-        Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
-      const pending = theDiplomaticChoices()[String(k.index)];
-      let controls: KcSafeHtml | string;
-      // 2026-09-27 (Toby item 7): a realm that has CONCEDED (or been extinguished) has left the game.
-      // There is nobody left to treat with, so the entry says so and no Treat is offered — and a
-      // declaration already pending against them that the turn would drop is dropped here.
-      // The fix (a maintainer, 19 December): war may still be declared on a realm that has conceded, to take
-      // its land, and on no realm that is extinguished: the rule the turn asks, asked here.
-      if (k.conceded || k.eliminated) {
-        const warMayBeDeclared =
-          warMayBeDeclaredOnARealmThatIsOutOrIn(k) &&
-          k.relation !== THE_STATES_TWO_REALMS_STAND_IN.atWar &&
-          !safeLocked;
-        const warIsPending = warMayBeDeclared && pending === THE_STATES_TWO_REALMS_STAND_IN.atWar;
-        if (pending != null && !warIsPending) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
-        const itIsGone =
-          k.eliminated && !k.conceded ? 'This dynasty is extinguished' : 'This realm has withdrawn from the game';
-        const whatMayBeDeclared = !warMayBeDeclaredOnARealmThatIsOutOrIn(k)
-          ? 'and no declaration can be made against it'
-          : k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar
-            ? 'you are at war with it, and may take its land'
-            : 'but war may still be declared on it, to take its land';
-        const theWarControl = !warMayBeDeclared
-          ? ''
-          : warIsPending
-            ? withControls
-              ? kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`
-              : kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
-            : withControls
-              ? btn(
-                  k.index,
-                  THE_STATES_TWO_REALMS_STAND_IN.atWar,
-                  k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied ? 'Break Alliance' : 'Declare War',
-                  '#8a1c1c',
-                )
-              : '';
-        controls = kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>${itIsGone} — there is no court left to treat with, ${whatMayBeDeclared}.</em></div>${theWarControl}`;
-      } else if (safeLocked) {
-        if (pending != null) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
-        controls = withControls
-          ? kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>🕊 Safe Start — no Treat or declaration of war may be made until the orders for Turn ${String(_ssUntil)}.</em></div>`
-          : '';
-      } else if (!withControls) {
-        controls = pending
-          ? kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
-          : '';
-      } else if (pending) {
-        controls = kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`;
-      } else if (warOnly) {
-        controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c');
-      } else if (noAllianceWithIt && alliancesAllowed) {
-        controls = kcHtml`${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')} ${noAllianceBetweenTheseCreeds()}`;
-      } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral) {
-        controls = kcHtml`${alliancesAllowed ? kcHtml`${btn(k.index, THE_TREAT_DECLARATION, 'Propose Alliance', '#2d6a2d')} ` : ''}${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')}`;
-      } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
-        controls = btn(k.index, THE_TREAT_DECLARATION, 'Propose Peace', '#2d6a2d');
-      } else {
-        // allied — 2026-09-24 (a maintainer): breaking a pact drops the pair to Neutral, for every crown (R-305)
-        controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Break Alliance', '#8a1c1c');
-      }
-      return kcHtml`<div style="border:1px solid var(--parchment-dark);border-radius:2px;padding:8px 10px;margin-bottom:6px">
+    kcHtml`${theReaderIsOut && withControlsAsked ? kcHtml`<div style="font-size:.78rem;color:#3a3224;margin-bottom:6px"><em>Your realm is out of the game: it makes no declaration.</em></div>` : ''}${known.map(
+      (k) => {
+        // R-275: a realm at peace whose creed and ours may not ally (a Good realm and an Evil or Undead one) is offered
+        // war alone, with a note why; a Treat left pending to it (an older draft) is dropped, as the turn would refuse it
+        const noAllianceWithIt =
+          k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral &&
+          !mayRealmsOfTheseAlignmentsBeAllied(reportRead.kingdom?.alignment, k.alignment);
+        if (noAllianceWithIt && theDiplomaticChoices()[String(k.index)] === THE_TREAT_DECLARATION)
+          Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
+        const pending = theDiplomaticChoices()[String(k.index)];
+        let controls: KcSafeHtml | string;
+        // 2026-09-27 (Toby item 7): a realm that has CONCEDED (or been extinguished) has left the game.
+        // There is nobody left to treat with, so the entry says so and no Treat is offered — and a
+        // declaration already pending against them that the turn would drop is dropped here.
+        // The fix (a maintainer, 19 December): war may still be declared on a realm that has conceded, to take
+        // its land, and on no realm that is extinguished: the rule the turn asks, asked here.
+        if (k.conceded || k.eliminated) {
+          const warMayBeDeclared =
+            !theReaderIsOut &&
+            warMayBeDeclaredOnARealmThatIsOutOrIn(k) &&
+            k.relation !== THE_STATES_TWO_REALMS_STAND_IN.atWar &&
+            !safeLocked;
+          const warIsPending = warMayBeDeclared && pending === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+          if (pending != null && !warIsPending) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
+          const itIsGone =
+            k.eliminated && !k.conceded ? 'This dynasty is extinguished' : 'This realm has withdrawn from the game';
+          // the words follow the control shown: none for a reader whose own realm is out (it declares nothing), none
+          // before Safe Start ends, and over an ally the control only breaks the alliance
+          const whatMayBeDeclared = theReaderIsOut
+            ? ''
+            : !warMayBeDeclaredOnARealmThatIsOutOrIn(k)
+              ? ', and no declaration can be made against it'
+              : k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar
+                ? ', you are at war with it, and may take its land'
+                : k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied
+                  ? safeLocked
+                    ? `, and your alliance with it may be broken from the orders for Turn ${String(_ssUntil)}`
+                    : ', but your alliance with it may be broken'
+                  : safeLocked
+                    ? `, and war may be declared on it from the orders for Turn ${String(_ssUntil)}, to take its land`
+                    : ', but war may still be declared on it, to take its land';
+          const theWarControl = !warMayBeDeclared
+            ? ''
+            : warIsPending
+              ? withControls
+                ? kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`
+                : kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
+              : withControls
+                ? btn(
+                    k.index,
+                    THE_STATES_TWO_REALMS_STAND_IN.atWar,
+                    k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied ? 'Break Alliance' : 'Declare War',
+                    '#8a1c1c',
+                  )
+                : '';
+          controls = kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>${itIsGone} — there is no court left to treat with${whatMayBeDeclared}.</em></div>${theWarControl}`;
+        } else if (safeLocked) {
+          if (pending != null) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
+          controls = withControls
+            ? kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>🕊 Safe Start — no Treat or declaration of war may be made until the orders for Turn ${String(_ssUntil)}.</em></div>`
+            : '';
+        } else if (!withControls) {
+          controls = pending
+            ? kcHtml`<div style="font-size:.78rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)}</strong> <span style="color:#3a3224">(change it at the top of your Orders)</span></div>`
+            : '';
+        } else if (pending) {
+          controls = kcHtml`<div style="font-size:.8rem;color:#7a1c1c">Pending this turn: <strong>${pendingLabel(k)} — ${k.name}</strong> &nbsp;<button onclick="setDiploChoice(${kcArg(k.index)},null)" style="font-size:.66rem;padding:2px 8px;border:1px solid #999;background:#eee;border-radius:2px;cursor:pointer">cancel</button></div>`;
+        } else if (warOnly) {
+          controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c');
+        } else if (noAllianceWithIt && alliancesAllowed) {
+          controls = kcHtml`${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')} ${noAllianceBetweenTheseCreeds()}`;
+        } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.neutral) {
+          controls = kcHtml`${alliancesAllowed ? kcHtml`${btn(k.index, THE_TREAT_DECLARATION, 'Propose Alliance', '#2d6a2d')} ` : ''}${btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Declare War', '#8a1c1c')}`;
+        } else if (k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
+          controls = btn(k.index, THE_TREAT_DECLARATION, 'Propose Peace', '#2d6a2d');
+        } else {
+          // allied — 2026-09-24 (a maintainer): breaking a pact drops the pair to Neutral, for every crown (R-305)
+          controls = btn(k.index, THE_STATES_TWO_REALMS_STAND_IN.atWar, 'Break Alliance', '#8a1c1c');
+        }
+        return kcHtml`<div style="border:1px solid var(--parchment-dark);border-radius:2px;padding:8px 10px;margin-bottom:6px">
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <strong style="color:${(reportColour(k.color) ?? '') || '#333'}">${k.name}</strong>
         <span style="font-size:.72rem;color:#332c20">${k.alignment ?? ''}</span>
@@ -1073,7 +1091,8 @@ export function _renderDiplomacyInto(
       </div>
       <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${controls}</div>
     </div>`;
-    })}${
+      },
+    )}${
       withControls && safeLocked
         ? kcHtml`<div style="font-size:.72rem;color:#3a3224;margin-top:6px">🕊 <strong>Safe Start:</strong> this is a Safe Start game — diplomacy opens with the orders for <strong>Turn ${String(_ssUntil)}</strong> (this is Turn ${String(_ssLive)}).</div>`
         : ''

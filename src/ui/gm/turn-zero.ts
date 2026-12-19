@@ -204,7 +204,7 @@ export async function runTurn0() {
     if (theSeatsTaken.has(seat)) continue;
     _pendingTurn0 = null;
     theElementFound(msg).innerHTML = String(
-      kcHtml`<div class="msg-error">Turn 0 can't start: seat ${seat + 1} of ${theHighestSeat + 1} is empty. A realm left the game, and no computer realm fills its seat.</div>`,
+      kcHtml`<div class="msg-error">Turn 0 can't start: seat ${seat + 1} of ${theHighestSeat + 1} is empty. A realm left the game, and no computer realm fills its seat. The next player to join takes that seat (in a private game, once you invite one).</div>`,
     );
     return;
   }

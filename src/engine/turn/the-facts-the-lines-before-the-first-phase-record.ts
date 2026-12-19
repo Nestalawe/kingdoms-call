@@ -29,6 +29,8 @@ export type TheFactOfALineBeforeTheFirstPhase =
       realmName: string;
       /** The realm sent its choice (else its scholars chose by the die). */
       chosenByTheRealm: boolean;
+      /** The lead the realm picked that it already knew, by name (R-236): its scholars pursue the other (else null). */
+      alreadyKnownName: string | null;
       discoveryName: string;
       /** The discovery's category and description, as the content holds them. */
       category: string;

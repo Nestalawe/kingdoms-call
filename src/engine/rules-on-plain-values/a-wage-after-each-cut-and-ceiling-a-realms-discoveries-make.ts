@@ -79,3 +79,11 @@ export function aHerosWageAfterTheCutsAndTheCeilings(
 ): number {
   return Math.max(1, theCeilingsLeave(theCutsLeave(theWage)));
 }
+
+/** What a hero costs, as every hire line and the hired hero's card give it (R-175, R-232): his price, then the wage a
+ *  turn after his realm's hero-wage discoveries, "3g, then 2g a turn", where the wage is less; else "3g/turn". */
+export function aHerosPriceThenHisWage(thePrice: number, theWage: number | null | undefined): string {
+  return theWage == null || theWage === thePrice
+    ? `${String(thePrice)}g/turn`
+    : `${String(thePrice)}g, then ${String(theWage)}g a turn`;
+}

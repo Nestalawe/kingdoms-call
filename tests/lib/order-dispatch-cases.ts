@@ -1112,7 +1112,23 @@ export const ONCE_A_TURN_CASES: OrderDispatchCase[] = [
     },
   },
   {
-    name: 'a mastery refused for want of the skill is still spent: the next try is "already used" (today\'s rule)',
+    name: 'a mastery refused for want of the skill is not spent (R-222)',
+    stage(b) {
+      const h = at(b, { tactical: 6 });
+      return { hero: h, orders: [one(h, order('feigned_retreat'))] };
+    },
+    check(o, s) {
+      return {
+        got: {
+          lacks: saysIn(o, s.hero, 0, `${s.hero.name} lacks the Tactical mastery (7)`),
+          spent: charged(o, s.hero, 'feigned_retreat'),
+        },
+        want: { lacks: true, spent: undefined },
+      };
+    },
+  },
+  {
+    name: 'a mastery refused for want of the skill is judged afresh at the next try: refused again, never "already used" (R-222)',
     wholeTurnOnly: true,
     stage(b) {
       const h = at(b, { tactical: 6 });
@@ -1122,9 +1138,10 @@ export const ONCE_A_TURN_CASES: OrderDispatchCase[] = [
       return {
         got: {
           lacks: saysIn(o, s.hero, 0, `${s.hero.name} lacks the Tactical mastery (7)`),
+          lacksAgain: saysIn(o, s.hero, 1, `${s.hero.name} lacks the Tactical mastery (7)`),
           already: saysIn(o, s.hero, 1, already(s.hero, 'Feigned Retreat')),
         },
-        want: { lacks: true, already: true },
+        want: { lacks: true, lacksAgain: true, already: false },
       };
     },
   },
@@ -1189,7 +1206,7 @@ export const FORCED_MARCH_CASES: OrderDispatchCase[] = [
     },
   },
   {
-    name: 'a Forced March without March 7: refused, and still spent (the next try is "already used")',
+    name: 'a Forced March without March 7: refused, and not spent: the next try is refused afresh (R-222)',
     wholeTurnOnly: true,
     stage(b) {
       const { h, to } = forced(b);
@@ -1202,11 +1219,13 @@ export const FORCED_MARCH_CASES: OrderDispatchCase[] = [
         got: {
           told: told(o, lacks),
           already: saysIn(o, s.hero, 1, already(s.hero, 'Forced March')),
+          again: saysIn(o, s.hero, 1, lacks),
           where: char(o, s.hero).location,
         },
         want: {
           told: { type: 'system', targets: [0], provinceId: null, public: false, phase: 0 },
-          already: true,
+          already: false,
+          again: true,
           where: s.hero.location,
         },
       };

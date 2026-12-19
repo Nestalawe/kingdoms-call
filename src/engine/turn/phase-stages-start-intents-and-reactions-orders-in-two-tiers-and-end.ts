@@ -1,3 +1,4 @@
+import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theShareARealmsDiscoveriesDressAFightersWoundsBy } from '../rules/the-registry-of-discovery-effects.ts';
 import { noteSilentHeroes } from './log-line-helpers.ts';
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
@@ -79,7 +80,7 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
   // sd29 Herbal Lore: a character who took wounds in the PREVIOUS phase has them dressed at the
-  // start of this one, recovering 40% of the damage that fight cost them
+  // start of this one, recovering the share its row writes (60%) of the damage that fight cost them
   // (rounded, never less than 1). `_hpAtPhaseStart` is the HP snapshot taken here each phase; it
   // persists in the saved state, so wounds taken in the final phase of a turn heal at the start
   // of the next. Only the wounds of that one fight are treated — it is not a standing
@@ -106,6 +107,7 @@ export function startPhaseHealingSnapshotsAndStalledBattles(turnContext: TurnCon
             kind: "Herbal Lore dresses a hero's wounds from the previous season",
             heroName: c.name,
             damage: _dmg,
+            share: dispFloor(_herbalShare * 100),
             healed: _heal,
             hp: c.hp,
             maxHp: c.maxHp,

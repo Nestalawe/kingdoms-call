@@ -12,6 +12,7 @@ import {
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { theOneThePickFell } from '../orders/spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { ATitleThatCountsTheRealmsNotMet } from './the-facts-the-title-intelligence-lines-record.ts';
+import { theRealmsAHolderHasNotMet } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import {
   theBoardsOfTheImperialTitlesAtAStage,
   type AStageOfAnImperialTitlesBoard,
@@ -25,7 +26,6 @@ import type {
   MinorTitleHolder,
   MinorTitleSnapshot,
   Province,
-  Realm,
 } from '../../schemas/saved-game-state.ts';
 
 // ── THE TITLES AT THE TURN'S END (plan P1-08k6: the last stages taken out of the end of resolveTurn's body) ─────────
@@ -53,7 +53,7 @@ import type {
 // none), counts and figures; the prose writes the words, each line's "[The Throne] " first
 // (src/views/prose/the-words-of-the-title-intelligence-lines.ts).
 // Its types (plan P1-10b35): the state is the saved game's (a list the code guards read through asItsGuardReadsIt, a
-// gap among them through a callback typed as wide as its guard); a realm's `eliminated` is read as the line reads it.
+// gap among them through a callback typed as wide as its guard).
 export function imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy(turnContext: TurnContext) {
   const { G } = turnContext;
   const _pub = (G.turn || 1) >= TITLES_PUBLIC_FROM_TURN || !!G.gameOver;
@@ -75,10 +75,7 @@ export function imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremaster
   // are neither named nor measured; one closing line per title says how many stay in the dark.
   const met = (pi: number, i: number) => i === pi || (G.players[pi]?._encountered ?? []).includes(i);
   const unmetLine = (pi: number, title: ATitleThatCountsTheRealmsNotMet) => {
-    const n = (asItsGuardReadsIt(G.players) ?? []).filter(
-      (pl: (Realm & { readonly eliminated?: unknown }) | null | undefined, i) =>
-        pl && i !== pi && !pl.conceded && !pl.eliminated && !met(pi, i),
-    ).length;
+    const n = theRealmsAHolderHasNotMet({ players: asItsGuardReadsIt(G.players) ?? [] }, pi, met);
     if (n > 0)
       emit(turnContext, {
         type: 'system',

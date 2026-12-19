@@ -58,6 +58,8 @@ export type TheFactOfTheRealmWorksOrdersLine =
       provinceName: string;
       realmName: string;
       wage: number;
+      /** The wage a turn he draws once his realm's hero-wage discoveries cut it (R-232; his wage where none does). */
+      wageATurn: number;
       /** The season he may act from (null: next turn). */
       seasonName: string | null;
     }

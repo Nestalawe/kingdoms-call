@@ -327,7 +327,8 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
       thiefStipend -
       theEmbargosCut;
     p.gold = (p.gold || 0) + theCollected;
-    if (income > 0 || perProvBonus > 0 || titlePerkGold > 0 || thiefStipend > 0)
+    // told whenever any gold is collected or cut (interest or an item's flat tax with no province to tax, too)
+    if (theCollected !== 0 || theEmbargosCut > 0)
       emit(turnContext, {
         type: 'system',
         fact: {
@@ -852,10 +853,23 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         }
       });
 
-      if (_sparedHulls.length)
+      // the line counts only the hulls still carrying troops: one whose men disbanded after the debt was met stays (the
+      // debt is met), but carries no one
+      const theHullsStillCarrying = _sparedHulls.filter((_h) => {
+        const _oc = playerChars.find((ch: AHeroAsEarlyWinterReadsHisArmies) => (ch.armies ?? []).includes(_h));
+        return (
+          _oc !== undefined &&
+          isOpenSea(G.world.provinces[_oc.location]) &&
+          seaLiftShortfall(
+            _oc.armies.filter((a) => a !== _h),
+            _oc,
+          ) > 0
+        );
+      }).length;
+      if (theHullsStillCarrying > 0)
         emit(turnContext, {
           type: 'system',
-          fact: { kind: 'ships carrying troops at sea are kept at the oars unpaid', shipCount: _sparedHulls.length },
+          fact: { kind: 'ships carrying troops at sea are kept at the oars unpaid', shipCount: theHullsStillCarrying },
           audience: { actor: p.id, realms: [p.id] },
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

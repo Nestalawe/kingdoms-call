@@ -276,7 +276,15 @@ describe('the item and hit-point lines no matrix game reaches keep their values'
     const worn = [aRing('Ring One', true), aRing('Ring Two', true)];
     const third = aRing('Ring Three');
     expect(theNote({ name: 'Ana', items: [null, ...worn, third] }, [third])).toBe(
-      '🎒 Ana has no room to equip the Ring Three: the both ring slots already hold the Ring One and the Ring Two, so it goes in the pack (an Equip Items order can swap it in).',
+      '🎒 Ana has no room to equip the Ring Three: both ring slots already hold the Ring One and the Ring Two, so it goes in the pack (an Equip Items order can swap it in).',
+    );
+    // the two slots of a kind with no worn item named: "both … are full", no "the"
+    const fullRings = theWordsOfTheItemsAHeroGained({
+      heroName: 'Ana',
+      items: [{ kind: 'he has no room for it', itemName: 'Ring Three', slot: 'ring', wornNames: [] }],
+    });
+    expect(fullRings).toBe(
+      '🎒 Ana has no room to equip the Ring Three: both ring slots are full, so it goes in the pack (an Equip Items order can swap it in).',
     );
   });
 

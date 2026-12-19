@@ -501,6 +501,45 @@ export const HUNT_RUMOURS_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     },
   },
   {
+    name: 'Hunting Rumours naming no lair where one is known: told he named none, not that none is known',
+    stage(b) {
+      withFeatures(b.X, { ...lair('Drowned Mill', 'Weak'), discoveredBy: [0] });
+      must(b.G.players[0], 'realm 0')['gold'] = 40;
+      return { hero: at(b), here: b.X, orders: plan(order('hunt_rumours', '')) };
+    },
+    check(o) {
+      return {
+        got: {
+          none: says(o, 'but names no lair to ask about: tick the lairs whose rumours he should hunt.'),
+          wrong: says(o, 'there is no known lair here'),
+          paid: says(o, 'buys the talk'),
+        },
+        want: { none: true, wrong: false, paid: false },
+      };
+    },
+  },
+  {
+    name: 'Hunting Rumours naming only lairs he may not ask about, where one is known: told so, not that none is known',
+    stage(b) {
+      withFeatures(
+        b.X,
+        { ...lair('Drowned Mill', 'Weak'), discoveredBy: [0] },
+        { ...lair('Old Sluice', 'Weak'), discoveredBy: [0], cleared: true },
+      );
+      must(b.G.players[0], 'realm 0')['gold'] = 40;
+      return { hero: at(b), here: b.X, orders: plan(order('hunt_rumours', '1')) };
+    },
+    check(o) {
+      return {
+        got: {
+          named: says(o, 'but no lair he names is one your realm knows still stands here: no one has anything to tell.'),
+          wrong: says(o, 'there is no known lair here'),
+        },
+        want: { named: true, wrong: false },
+      };
+    },
+  },
+  {
     name: 'Hunting Rumours on a known lair: its weakness learned for good, its hoard remembered, the hero told his chances',
     stage(b) {
       const f = {
@@ -701,6 +740,28 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
           told: says(o, `Hero ${String(h.id)} keeps only 3g of the 7g, true to his Vow of the Quest.`),
         },
         want: { cleared: true, hoardLeft: 0, merits: 3, told: true },
+      };
+    },
+  },
+  {
+    // the clear's line tells the gold the realm's discoveries raised it to (Broker's Eye: +35%, 20g: 27g), the gold
+    // the hero wins: his merits count it
+    name: "Search Lair: a lair's gold raised by a discovery is told as the gold he claims",
+    stage(b) {
+      withFeatures(b.X, lair('Drowned Mill', 'Weak', { gold: 20 }));
+      const theRealm = must(b.G.players[0], 'realm 0');
+      theRealm['alignment'] = 'Neutral';
+      theRealm['discoveries'] = [{ id: 'an10' }];
+      const h = at(b, { skills: skilled({ melee: 9 }), hp: 60 });
+      return { hero: h, here: b.X, orders: plan(order('search', '0')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: {
+          merits: char(o, h)['merits'],
+          told: says(o, `Victory! Hero ${String(h.id)} claims 27g from the Drowned Mill`),
+        },
+        want: { merits: 27, told: true },
       };
     },
   },

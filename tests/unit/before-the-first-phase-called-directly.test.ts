@@ -1102,11 +1102,23 @@ describe('Properties of the four stages', () => {
               : open[Math.floor(die * open.length)]
             : null;
           const lost = options.filter((id) => id !== chosen);
+          // a pick the realm already knows (R-236): told so, and not told as forgotten
+          const knew = pick && options.includes(pick) && (known as string[]).includes(pick) ? pick : undefined;
           expect({ ids, ls, forgotten: realm(b, 0)['forgottenDiscoveries'] ?? null }).toEqual(
             chosen
               ? {
                   ids: [...known, chosen],
-                  ls: [pursuit(b, 0, chosen, !!pick && open.includes(pick), lost)],
+                  ls: [
+                    pursuit(
+                      b,
+                      0,
+                      chosen,
+                      !!pick && open.includes(pick),
+                      lost.filter((id) => id !== knew),
+                      'Sage Orrin',
+                      knew,
+                    ),
+                  ],
                   forgotten: lost,
                 }
               : { ids: known, ls: [], forgotten: null },

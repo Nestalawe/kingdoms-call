@@ -13,9 +13,14 @@ import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audience
 import type { ASkillInPlayAsALineTellsIt } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import type { ACauseOfAHerosMaximumHp } from '../heroes/skills-and-hp.ts';
 
+/** A discovery of the realm that adds to a practice's chance, as the line names it: its name and the share it adds, in
+ *  percent as it is shown. */
+export interface ADiscoveryThatAddsToAPractice {
+  readonly name: string;
+  readonly share: number;
+}
 /** Why a practice's chance is what it is, as the line tells it: a more skilled mentor (certain), peers of the same
- *  level (half as likely again), or alone; the base chance at the hero's level, and whether the Astronomical Tables
- *  add to it. */
+ *  level (half as likely again), or alone; the base chance at the hero's level, and each discovery that adds to it. */
 export type TheReasonForAPracticesChance =
   | { kind: 'a more skilled mentor trains a hero at practice'; mentorName: string; mentorsLevel: number }
   | {
@@ -24,10 +29,21 @@ export type TheReasonForAPracticesChance =
       /** The base chance at his level, in percent, rounded down as it is shown. */
       baseChance: number;
       level: number;
-      astronomicalTables: boolean;
+      discoveries: readonly ADiscoveryThatAddsToAPractice[];
     }
-  | { kind: 'a hero practises alone'; baseChance: number; level: number; astronomicalTables: boolean };
+  | {
+      kind: 'a hero practises alone';
+      baseChance: number;
+      level: number;
+      discoveries: readonly ADiscoveryThatAddsToAPractice[];
+    };
 
+/** A cause of a Rest's heal beyond the base, as the line names it (R-459): a discovery or a title by its name, an item as
+ *  the one he holds. */
+export interface ACauseOfARestsHeal {
+  readonly kind: 'discovery' | 'title' | 'item';
+  readonly name: string;
+}
 /** A comrade a hero trains at practice (a lower level at the start of the phase), as the line names him. */
 export interface APupilAsTheLineNamesHim {
   readonly name: string;
@@ -115,7 +131,15 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       maxHpFrom: readonly ACauseOfAHerosMaximumHp[];
       maxHp: number;
     } & APracticesChanceAndComrades)
-  | { kind: "a hero's wage rises with his renown"; heroName: string; wage: number; wasWage: number }
+  /** The wage a practised skill's rise brings: the skill and its new level are its cause. */
+  | {
+      kind: "a hero's wage rises with his renown";
+      heroName: string;
+      skill: string;
+      level: number;
+      wage: number;
+      wasWage: number;
+    }
   | ({ kind: 'a hero practises a skill but makes no progress' } & APracticesChanceAndComrades)
   | {
       kind: "a commander's drills advance a unit a tier";
@@ -135,6 +159,9 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       healed: number;
       hp: number;
       maxHp: number;
+      /** What the heal held beyond the base, in the order it was added (R-459): Medical Arts, a title, the rest
+       *  discoveries, an item; none for the base alone. */
+      causes: readonly ACauseOfARestsHeal[];
     }
   /** Fellowship of the Table (B-09c1, R-271): a companion beside him, his Rest's whole heal times this factor. */
   | { kind: "a hero's companions tend him as he rests"; heroName: string; factor: number }

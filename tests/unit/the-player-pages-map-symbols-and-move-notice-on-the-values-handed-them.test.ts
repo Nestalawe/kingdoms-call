@@ -399,6 +399,60 @@ describe('map-symbols.ts: the diplomacy panel', () => {
     expect(words).toContain('and no declaration can be made against it');
     expect(words).not.toContain('Propose');
   });
+  test('the words on a realm that has conceded follow the control shown: Safe Start, and an ally', () => {
+    g['diploChoices'] = {};
+    const ally = { index: 3, name: 'Ulm', relation: 'allied', conceded: true };
+    const peace = { index: 1, name: 'Osk', relation: 'neutral', conceded: true };
+    const underSafeStart = panel({ _liveTurn: 3, diplomacy: { safeStartUntil: 6, known: [peace] } }, true);
+    expect(underSafeStart).not.toContain('but war may still be declared on it, to take its land');
+    expect(underSafeStart).toContain('war may be declared on it from the orders for Turn 6, to take its land');
+    const overAnAlly = panel({ diplomacy: { known: [ally] } }, true);
+    expect(overAnAlly).not.toContain('but war may still be declared on it, to take its land');
+    expect(overAnAlly).toContain('but your alliance with it may be broken');
+    expect(overAnAlly).toContain('Break Alliance');
+  });
+  test('a reader whose realm has conceded, or is extinguished, is offered no control, and is told why', () => {
+    for (const out of [{ conceded: true }, { eliminated: true }]) {
+      g['diploChoices'] = { 1: 'enemy', 2: 'treat' };
+      const card = panel(
+        {
+          kingdom: out,
+          diplomacy: {
+            known: [
+              { index: 1, name: 'Osk', relation: 'neutral', conceded: true },
+              { index: 2, name: 'Vor', relation: 'neutral' },
+            ],
+          },
+        },
+        true,
+      );
+      expect(card, JSON.stringify(out)).not.toContain('setDiploChoice');
+      expect(card, JSON.stringify(out)).toContain('Your realm is out of the game: it makes no declaration.');
+      expect(g['diploChoices'], JSON.stringify(out)).toEqual({});
+      // the words follow the controls: a reader who may declare nothing is not told war may be declared on a rival who
+      // has conceded, on either card, nor that an alliance may be broken
+      for (const withControlsAsked of [true, false]) {
+        const words = panel(
+          {
+            kingdom: out,
+            diplomacy: {
+              known: [
+                { index: 1, name: 'Osk', relation: 'neutral', conceded: true },
+                { index: 3, name: 'Hal', relation: 'allied', conceded: true },
+              ],
+            },
+          },
+          withControlsAsked,
+        );
+        const where = `${JSON.stringify(out)}, controls asked: ${String(withControlsAsked)}`;
+        expect(words, where).toContain(
+          'This realm has withdrawn from the game — there is no court left to treat with.',
+        );
+        expect(words, where).not.toContain('may be declared');
+        expect(words, where).not.toContain('may be broken');
+      }
+    }
+  });
   test('a Safe Start withdraws the controls (and a pending declaration) until its turn', () => {
     g['diploChoices'] = { 1: 'enemy' };
     const rep = {

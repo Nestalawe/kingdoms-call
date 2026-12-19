@@ -17,6 +17,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../../turn/events-and-their-audiences.ts';
 import { setMovePool } from '../../units/movement-pools.ts';
+import { theWageAHeroDrawsATurnInHisRealmsService } from '../../discoveries.ts';
 import { applySpySuccess } from '../../espionage/what-a-spy-learns.ts';
 import {
   landHirePreOrders,
@@ -155,6 +156,7 @@ export function resolveBrokerOrder(
       provinceName: bhProv.name,
       realmName: player.name,
       wage: bWage,
+      wageATurn: theWageAHeroDrawsATurnInHisRealmsService(G, c.player, bh),
       seasonName: (SEASONS[ph + 1] ?? '') || null,
     };
     emit(turnContext, {

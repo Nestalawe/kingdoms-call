@@ -97,6 +97,7 @@ import { MAGIC_L8_SCHOOLS, castChanceFor } from '../engine/chances-and-lair-grad
 import { THE_DIPLOMACY_LADDER } from '../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 import { MINOR_TITLES } from '../content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 import { _TITLE_LABEL } from './prose/the-words-of-the-major-titles-names.ts';
+import { aHerosPriceThenHisWage } from '../engine/rules-on-plain-values/a-wage-after-each-cut-and-ceiling-a-realms-discoveries-make.ts';
 import {
   DISC_BY_ID,
   RESEARCH_HIDDEN_CATS,
@@ -246,6 +247,8 @@ type AHeroSighting =
       temper: OtherHeroAsSeen['temper'];
       topSkill: OtherHeroAsSeen['topSkill'];
       pay: number | null | undefined;
+      /** What he would draw a turn once hired, after the realm's hero-wage discoveries (R-232; null: he will not serve). */
+      wageATurn: number | null;
     })
   | (WhatEverySightingSays & {
       type: 'enemy';
@@ -390,6 +393,19 @@ export function terrorReadingOf(p: TerrorAsSeen | null | undefined, viewer: numb
 export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheReport | null = null) {
   const playerIndex = view.realm;
   const player = view.me;
+  // R-232: the wage a turn each of its heroes draws once its hero-wage discoveries cut it, as Early Winter charges it
+  // (its heroes in turn on one account, under its cap, as the Your Realm box below counts them), and the account they
+  // leave, on which a wandering hero it might hire would draw
+  const theWageEachHeroDrawsATurn = new Map<number, number>();
+  const theAccountItsHeroesLeave = new Map<unknown, number>();
+  view.ownHeroes
+    .filter((c) => c.player === playerIndex && c.alive && !c.isKing && !isAHeroHeldCaptive(c))
+    .forEach((h) => {
+      theWageEachHeroDrawsATurn.set(
+        h.id,
+        discHeroWage(player, h, h.pay || 0, theAccountItsHeroesLeave, taxBonusCap(view.books.baseTax)),
+      );
+    });
   const chars = view.ownHeroes.slice(); // a copy: sorted below (the view's own heroes: alive, or fallen this turn)
   // honour the player's own arrangement of their heroes (set from the orders column and kept on the
   // realm). Array.sort is stable, so heroes the arrangement does not name — newly hired, raised or
@@ -751,6 +767,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // registry (plan P1-11e8): the order form's march-in share reads it
       theShareHisWornItemsAddToAMarchIn: theExplorationTheMoversItemsAdd(activeItems(c)),
       pay: c.pay || 0,
+      wageATurn: theWageEachHeroDrawsATurn.get(c.id) ?? (c.pay || 0),
       locationId: c.location,
       locationName: (prov?.name ?? '') || 'Unknown',
       merits: c.merits,
@@ -1080,10 +1097,20 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // label; a defeated guard now wandering (player===null, not a guard) shows a proper race (see
       // runTurn normaliser).
       const _wWage = c.isNeutralGuard ? null : c.hireWage; // 2026-10-08 item 12: sd31 waives the gulf, exactly as the hire does (the view's heroHireWage)
+      const _wWageATurn =
+        _wWage == null
+          ? null
+          : discHeroWage(
+              player,
+              { alignment: c.alignment ?? '' },
+              _wWage,
+              new Map(theAccountItsHeroesLeave),
+              taxBonusCap(view.books.baseTax),
+            );
       const _wHireTxt = c.isNeutralGuard
         ? ''
         : _wWage != null
-          ? ` Available to hire for ${String(_wWage)}g/turn.`
+          ? ` Available to hire for ${aHerosPriceThenHisWage(_wWage, _wWageATurn)}.`
           : ' Will not serve your crown — the alignment gulf is too wide.';
       heroSightings.push({
         type: c.isNeutralGuard ? 'neutral_guard' : 'wandering',
@@ -1095,6 +1122,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         locationId: c.location,
         topSkill: ts,
         pay: _wWage,
+        wageATurn: _wWageATurn,
         armyBand: _armyBand(c.armyBand),
         spiedSkills: spiedSkills ?? null,
         spiedTurn: spyRec ? spyRec.turn : null,

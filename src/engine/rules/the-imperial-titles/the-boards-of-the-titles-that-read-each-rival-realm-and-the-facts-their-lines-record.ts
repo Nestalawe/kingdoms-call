@@ -24,6 +24,7 @@ import {
 import type { AnImperialTitlesSlug } from '../../../content/kingdoms-call-data.ts';
 import type {
   AHeroAsAnImperialTitlesBoardReadsHim,
+  ARealmAsAnImperialTitlesBoardReadsIt,
   AProvinceAsAnImperialTitlesBoardReadsIt,
   ACompanyAsAnImperialTitlesBoardReadsIt,
   TheStagesOfEachHookPoint,
@@ -69,23 +70,45 @@ export type TheFactOfALineOfABoardOfRivalRealms =
   | { kind: "the Vaultkeeper's holder learns a rival's treasury"; realm: ARealmATitlesLineNames; gold: number }
   | ({ kind: "the Cartographer's holder learns his realm's atlas" } & AnAtlas)
   | ({ kind: "the Cartographer's holder learns a rival's atlas"; realm: ARealmATitlesLineNames } & AnAtlas)
-  | { kind: "the Cartographer's holder finds no rival realm to survey" }
+  | {
+      kind: "the Cartographer's holder finds no rival realm to survey";
+      /** A rival realm still in the game that his crown has not met stands (else none remains). */
+      aRivalNotYetMet: boolean;
+    }
   | {
       kind: "the Beastlord's holder learns a realm has no monsters under arms";
       /** Null: the holder's own realm. */
       realm: ARealmATitlesLineNames | null;
     }
   | ({ kind: "the Beastlord's holder learns a realm's monsters under arms" } & ARealmsBeasts)
-  | { kind: "the Beastlord's holder finds no rival realm to reckon" }
+  | {
+      kind: "the Beastlord's holder finds no rival realm to reckon";
+      /** A rival realm still in the game that his crown has not met stands (else none remains). */
+      aRivalNotYetMet: boolean;
+    }
   | {
       kind: "the Wildwarden's holder learns the wild answers to no one in a realm";
       /** Null: the holder's own realm. */
       realm: ARealmATitlesLineNames | null;
     }
   | ({ kind: "the Wildwarden's holder learns a realm's creatures in the field" } & ARealmsBeasts)
-  | { kind: "the Wildwarden's holder finds no rival realm to reckon" };
+  | {
+      kind: "the Wildwarden's holder finds no rival realm to reckon";
+      /** A rival realm still in the game that his crown has not met stands (else none remains). */
+      aRivalNotYetMet: boolean;
+    };
 
 type TheTurnsEndsStages = TheStagesOfEachHookPoint['turnEnd'];
+
+/** How many realms still in the game (not conceded, not eliminated) a title's holder has not met: the line for the
+ *  realms not met counts them, and a board that finds no rival met says whether one still stands. */
+export function theRealmsAHolderHasNotMet(
+  G: { readonly players: readonly (ARealmAsAnImperialTitlesBoardReadsIt | null | undefined)[] },
+  pi: number,
+  met: (pi: number, i: number) => boolean,
+): number {
+  return G.players.filter((pl, i) => pl && i !== pi && !pl.conceded && !pl._eliminated && !met(pi, i)).length;
+}
 
 /** The Imperial Title whose board tells its holder each met rival's treasury (the Vaultkeeper's, below): the bots ask
  *  it, as a player reads his board (B-17i1, R-043). */
@@ -103,7 +126,7 @@ export const THE_BOARD_AN_IMPERIAL_TITLE_OF_THE_REALM_SHOWS_ITS_HOLDER = {
     theLines.push({ kind: "the Throne's holder learns his realm's share of the world tax base", percent: own });
     G.players.forEach((pl, i) => {
       if (i === pi || !met(pi, i)) return;
-      const pct = Math.round((100 * ((STD.taxByPlayer[i] ?? 0) || 0)) / world);
+      const pct = dispFloor((100 * ((STD.taxByPlayer[i] ?? 0) || 0)) / world); // rounded down, as his own (R-223)
       theLines.push({
         kind: "the Throne's holder learns a rival's share of the world tax base",
         realm: { realmName: (G.players[i]?.name ?? '') || null, seat: i },
@@ -163,7 +186,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_HIS_REALM = {
         pts += e;
         if (e >= 100) full++;
       });
-      return { full, pct: Math.round(pts / world) }; // pts is a sum of 0-100 figures, so /world is the mean = the share
+      return { full, pct: dispFloor(pts / world) }; // pts is a sum of 0-100 figures, so /world is the mean = the share, rounded down (R-223)
     };
     const own = atlas(pi);
     theLines.push({
@@ -183,7 +206,11 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_HIS_REALM = {
         percentMapped: a.pct,
       });
     }
-    if (!any) theLines.push({ kind: "the Cartographer's holder finds no rival realm to survey" });
+    if (!any)
+      theLines.push({
+        kind: "the Cartographer's holder finds no rival realm to survey",
+        aRivalNotYetMet: theRealmsAHolderHasNotMet(G, pi, met) > 0,
+      });
     return { theLines };
   },
   // THE BEASTLORD — the rival menagerie. For each realm: how many Monster-category units they
@@ -238,7 +265,11 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_HIS_REALM = {
       any = true;
       line(i, { realmName: (G.players[i]?.name ?? '') || null, seat: i });
     }
-    if (!any) theLines.push({ kind: "the Beastlord's holder finds no rival realm to reckon" });
+    if (!any)
+      theLines.push({
+        kind: "the Beastlord's holder finds no rival realm to reckon",
+        aRivalNotYetMet: theRealmsAHolderHasNotMet(G, pi, met) > 0,
+      });
     return { theLines };
   },
   // THE WILDWARDEN — the rival wild host. The same census, for the free beasts: thunderbirds, ents,
@@ -292,7 +323,11 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_HIS_REALM = {
       any = true;
       line(i, { realmName: (G.players[i]?.name ?? '') || null, seat: i });
     }
-    if (!any) theLines.push({ kind: "the Wildwarden's holder finds no rival realm to reckon" });
+    if (!any)
+      theLines.push({
+        kind: "the Wildwarden's holder finds no rival realm to reckon",
+        aRivalNotYetMet: theRealmsAHolderHasNotMet(G, pi, met) > 0,
+      });
     return { theLines };
   },
 } satisfies Partial<

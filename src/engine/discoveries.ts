@@ -36,6 +36,7 @@ import {
   type ARealmAsAnEmbargoReadsIt,
 } from './rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-a-beast.ts';
 import { theDruidMasteryTierOf } from './titles/perks.ts';
+import { isAHeroHeldCaptive } from './rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { gdActiveFor, homeFounderOf } from './grand-design.ts';
 import { getNeighborsP } from './world/map-helpers.ts';
 import type { TurnContext } from './turn/context.ts';
@@ -230,6 +231,31 @@ export function discHeroWage(
     (w) => theWageARealmsDiscoveriesCeilingsLeaveAHero(pl, w, acc, capG),
     raw,
   );
+}
+/** R-232: the wage a turn a hero draws in his realm's service once its hero-wage discoveries cut it, as Early Winter
+ *  charges it: the realm's heroes (its king and a captive aside) each in turn on one account, under the realm's cap;
+ *  a hero not among them (none in its service yet): after them, on what is left. */
+export function theWageAHeroDrawsATurnInHisRealmsService(
+  G: {
+    readonly players: readonly (ARealmAsTheDiscoveriesReadIt | null | undefined)[];
+    readonly characters: readonly (Character | null | undefined)[];
+    readonly world?: {
+      readonly provinces?: readonly (Pick<Province, 'owner' | 'tax'> | null | undefined)[] | null;
+    } | null;
+  },
+  pi: number,
+  h: Pick<Character, 'alignment' | 'pay'>,
+): number {
+  const p = G.players[pi];
+  const cap = taxBonusCap(realmBaseTax(G, pi));
+  const acc: WhatEachCappedEffectHasPaid = new Map();
+  let his: number | null = null;
+  for (const c of G.characters) {
+    if (!c || !c.alive || c.player !== pi || c.isKing || isAHeroHeldCaptive(c)) continue;
+    const w = discHeroWage(p, c, c.pay || 0, acc, cap);
+    if (c === h) his = w;
+  }
+  return his ?? discHeroWage(p, h, h.pay || 0, acc, cap);
 }
 // `maxHp` discoveries for one character (filters: king, heroOnly, skill — at least one trained level).
 export function discMaxHpFor(

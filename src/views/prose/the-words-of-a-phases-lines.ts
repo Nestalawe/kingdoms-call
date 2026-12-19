@@ -11,7 +11,7 @@ export function theWordsOfAPhasesLine(fact: TheFactOfAPhasesLine): string {
     case 'a phase begins':
       return `— ${fact.seasonName} —`;
     case "Herbal Lore dresses a hero's wounds from the previous season":
-      return `🌿 Herbal Lore: ${fact.heroName}'s wounds from the previous season are dressed with healing herbs — 40% of the ${String(fact.damage)} damage taken is mended. +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}).`;
+      return `🌿 Herbal Lore: ${fact.heroName}'s wounds from the previous season are dressed with healing herbs — ${String(fact.share)}% of the ${String(fact.damage)} damage taken is mended. +${String(fact.healed)} HP (${String(fact.hp)}/${String(fact.maxHp)}).`;
     case 'a hero hired this phase will act from the next':
       return `${fact.heroName} was hired this phase and will be ready to act from the next phase.`;
     case 'a march is cancelled while the hero is locked in an unresolved battle':
