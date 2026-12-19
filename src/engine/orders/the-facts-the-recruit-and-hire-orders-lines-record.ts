@@ -153,6 +153,8 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       wage: number;
       /** The steps between his alignment and the realm's. */
       alignmentSteps: number;
+      /** The gold of his wage that is his premium for proven skill (0: none). */
+      skillPremium: number;
       /** His skills above 0, each its slug and level, copied as the line is told. */
       skills: [skill: string, level: number][];
       /** The season he may act from, as the turn names it (null: none this turn; the prose says "next turn"). */

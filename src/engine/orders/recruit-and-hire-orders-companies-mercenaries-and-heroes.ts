@@ -749,6 +749,7 @@ export function resolveHireHeroOrder(
     realmName: player.name,
     wage: h.pay,
     alignmentSteps: _aDist,
+    skillPremium: Math.max(0, hireWage - h._hireAlignWage),
     skills: Object.entries(asItsGuardReadsIt(h.skills) ?? {}).filter(aLevelAboveNothing),
     seasonTheyMayActFrom: (SEASONS[ph + 1] ?? '') || null,
   };

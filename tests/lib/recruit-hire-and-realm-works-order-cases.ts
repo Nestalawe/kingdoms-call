@@ -807,7 +807,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
 
 export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   {
-    name: 'Hire Hero: a wandering hero of the same creed serves for the base rate and his skills’ worth',
+    name: 'Hire Hero: a wandering hero of the same creed serves for the base rate and his skills’ worth, the premium named',
     stage(b) {
       const other = wanderer(b, b.X);
       return { hero: at(b), other, here: b.X, orders: plan(order('hire', other.id)) };
@@ -820,7 +820,7 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
           heroes: (realmOf(o, 0)['heroes'] as number[]).includes(w.id),
           told: says(
             o,
-            `${w.name} (Human, Divine) agrees to serve ${realmOf(o, 0).name} for 3g/turn (kindred spirits — base rate). Skills: Melee 2, Tactical 2, March 1. They may act from Early Summer onwards.`,
+            `${w.name} (Human, Divine) agrees to serve ${realmOf(o, 0).name} for 3g/turn (kindred spirits, +1g for proven skill). Skills: Melee 2, Tactical 2, March 1. They may act from Early Summer onwards.`,
           ),
           toldHim: saysOf(o, w, `${w.name} (Human, Divine) agrees to serve`),
         },
@@ -839,7 +839,7 @@ export const HIRE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
       return {
         got: {
           serves: [w.player, w['pay']],
-          told: says(o, 'for 5g/turn (5 steps across the alignment spectrum)'),
+          told: says(o, 'for 5g/turn (5 steps across the alignment spectrum, +1g for proven skill)'),
           from: says(o, 'They may act from Late Summer onwards.'),
         },
         want: { serves: [0, 5], told: true, from: true },

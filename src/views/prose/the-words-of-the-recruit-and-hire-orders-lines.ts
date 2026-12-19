@@ -123,7 +123,7 @@ export function theWordsOfTheRecruitAndHireOrdersLine(fact: TheFactOfTheRecruitA
     case 'a hero agrees to serve the realm': {
       const _aDist = fact.alignmentSteps;
       const _hActs = `They may act from ${fact.seasonTheyMayActFrom ?? 'next turn'} onwards.`;
-      return `${fact.heroName} (${fact.race}, ${fact.alignment}) agrees to serve ${fact.realmName} for ${String(fact.wage)}g/turn (${_aDist === 0 ? 'kindred spirits — base rate' : _aDist <= 1 ? 'close in outlook — base rate' : `${String(_aDist)} steps across the alignment spectrum`}). Skills: ${
+      return `${fact.heroName} (${fact.race}, ${fact.alignment}) agrees to serve ${fact.realmName} for ${String(fact.wage)}g/turn (${_aDist === 0 ? 'kindred spirits' : _aDist <= 1 ? 'close in outlook' : `${String(_aDist)} steps across the alignment spectrum`}${fact.skillPremium > 0 ? `, +${String(fact.skillPremium)}g for proven skill` : _aDist <= 1 ? ' — base rate' : ''}). Skills: ${
         fact.skills.map(([k, v]) => `${theWordsInATableFor(SKILL_LABELS, k) ?? k} ${String(v)}`).join(', ') ||
         'none yet'
       }. ${_hActs}`;
