@@ -709,6 +709,28 @@ describe('the read-only view: the other cards', () => {
     );
     expect(theElement('report-provinces').innerHTML).toContain('color:var(--ink)');
   });
+  test('a wandering hero and a hero in service give the price, then the wage a turn after the discoveries (R-232)', () => {
+    theViewOf({
+      ...THE_OTHER_CARDS,
+      heroSightings: [
+        {
+          type: 'wandering',
+          name: 'Ash',
+          race: 'Human',
+          alignment: 'Neutral',
+          locationName: 'Ford',
+          topSkill: { skill: 'mystery', level: 1 },
+          pay: 3,
+          wageATurn: 2,
+        },
+      ],
+    });
+    expect(textOf('report-other-forces')).toContain(
+      '⚔ Ash (Human, Neutral) — Ford renowned for mystery · Hire for 3g, then 2g a turn',
+    );
+    theViewOf({ kingdom: { color: '#3366aa' }, characters: [{ id: 9, name: 'Ash', pay: 3, wageATurn: 2 }] });
+    expect(theCardOf('Ash')).toContain('Pay: 3g, then 2g a turn');
+  });
   test('the fallen, the graves, the bands and the heroes seen, in the Other Armies & Heroes card', () => {
     theViewOf(THE_OTHER_CARDS);
     const other = textOf('report-other-forces');

@@ -151,6 +151,8 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       alignment: string;
       realmName: string;
       wage: number;
+      /** The wage a turn he draws once his realm's hero-wage discoveries cut it (R-232; his wage where none does). */
+      wageATurn: number;
       /** The steps between his alignment and the realm's. */
       alignmentSteps: number;
       /** The gold of his wage that is his premium for proven skill (0: none). */

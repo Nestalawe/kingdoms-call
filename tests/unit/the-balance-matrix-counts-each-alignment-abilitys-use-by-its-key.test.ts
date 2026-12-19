@@ -416,6 +416,7 @@ describe('each kind of rule', () => {
           provinceName: 'Thornmere',
           realmName: 'Greyhold',
           wage: 20,
+          wageATurn: 20,
           seasonName: 'Summer',
         },
         actor: 3,

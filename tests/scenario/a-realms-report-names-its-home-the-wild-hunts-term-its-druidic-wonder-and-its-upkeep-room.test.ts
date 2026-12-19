@@ -276,6 +276,38 @@ test('its hero-wage discoveries: each one’s cut on a hero of each alignment, o
   expect(kingdom(1)['theHeroWageDiscoveriesCeilingsAndTheirRoom'], 'realm 1 holds none').toEqual([]);
 });
 
+// R-232: each hero's card, and each wandering hero the report offers, is handed the wage a turn the turn charges him
+// after the realm's hero-wage discoveries: Early Winter's account, its heroes in turn, then a wanderer on what is left
+test('each hero is handed his wage a turn after the hero-wage discoveries, and each wanderer his once hired (R-232)', async () => {
+  const { r, S2, kingdom } = await theTurn();
+  const { discHeroWage } = await import('../../src/engine/discoveries.ts');
+  const cap = Number(kingdom(0)['taxBonusCapG']);
+  const account = new Map<unknown, number>();
+  const want = new Map<unknown, number>();
+  S2.characters
+    .filter((c) => c.alive && c.player === 0 && !c.isKing)
+    .forEach((h) => {
+      want.set(
+        h.id,
+        discHeroWage(S2.players[0], { alignment: String(h['alignment']) }, Number(h['pay']) || 0, account, cap),
+      );
+    });
+  const cards = (r.reports[0]?.['characters'] as Record<string, unknown>[]).filter((c) => !c['isKing'] && c['alive']);
+  expect(cards.length, 'realm 0 has heroes (staging)').toBeGreaterThan(0);
+  expect(cards.map((c) => [c['id'], c['wageATurn']])).toEqual(cards.map((c) => [c['id'], want.get(c['id'])]));
+  expect(
+    cards.some((c) => Number(c['wageATurn']) < Number(c['pay'])),
+    'a hero whose wage Granaries cuts',
+  ).toBe(true);
+  const wanderers = ((r.reports[0]?.['heroSightings'] as Record<string, unknown>[] | undefined) ?? []).filter(
+    (x) => x['type'] === 'wandering' && x['pay'] != null,
+  );
+  for (const x of wanderers)
+    expect(x['wageATurn'], String(x['name'])).toBe(
+      discHeroWage(S2.players[0], { alignment: String(x['alignment']) }, Number(x['pay']), new Map(account), cap),
+    );
+});
+
 test("each fact is the realm's own, in its own report's kingdom alone: no realm reads another's", async () => {
   const { r, kingdom } = await theTurn();
   for (const realm of [0, 1]) {
