@@ -17,6 +17,7 @@ import {
   itemNameList,
   theNameWithItsArticle,
   theNameWithItsArticleAtTheHead,
+  theNameWithoutItsOwnArticle,
 } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { isLegendaryItem } from '../../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { monsterCatLabel } from '../../engine/rules-on-plain-values/a-guardians-kind-and-the-label-a-player-reads-it-by.ts';
@@ -172,7 +173,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero walks a barrow':
       return `${fact.heroName} walks ${theNameWithItsArticle(fact.siteName)} of ${fact.provinceName}. The old dead lie still beneath it: no guardian, and nothing to search.`;
     case 'a hero revisits a cleared lair':
-      return `${fact.heroName} revisits the cleared ${fact.siteName} in ${fact.provinceName}.`;
+      return `${fact.heroName} revisits the cleared ${theNameWithoutItsOwnArticle(fact.siteName)} in ${fact.provinceName}.`;
     case "a guardian drags a fallen hero's possessions into its hoard":
       return `${theNameWithItsArticleAtTheHead(fact.guardianName ?? 'guardian')} drags ${fact.heroName}'s possessions into its hoard — ${fact.itemNames.join(', ')} now lie among the bones, waiting for a stronger hand.`;
     case 'a thief finds a hoard already picked clean':
@@ -187,7 +188,7 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a Legendary relic cannot be lifted from a lair':
       return `${fact.heroName} eyes ${theNameWithItsArticle(fact.guardianName ?? 'guardian')}'s relic, but a Legendary treasure is not something that can be spirited away — it must be won by defeating its keeper.`;
     case "a thief slips a magic item from a lair's hoard":
-      return `🗝 ${fact.heroName} also slips ${fact.isLegendary ? 'the LEGENDARY ' : 'the '}${fact.itemName} (${fact.itemDesc}) out from under the guardian's nose! ${fmtRoll(fact.chance, fact.roll)}`;
+      return `🗝 ${fact.heroName} also slips ${fact.isLegendary ? 'the LEGENDARY ' : 'the '}${theNameWithoutItsOwnArticle(fact.itemName)} (${fact.itemDesc}) out from under the guardian's nose! ${fmtRoll(fact.chance, fact.roll)}`;
     case 'a hero notes how he carries what a lair gave up':
       return theWordsOfTheItemsAHeroGained(fact.theItemsHeGained);
     case "a thief cannot get near a hoard's magic":

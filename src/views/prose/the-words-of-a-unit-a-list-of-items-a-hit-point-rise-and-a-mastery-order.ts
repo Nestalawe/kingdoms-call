@@ -20,6 +20,11 @@ export function theNameWithItsArticleAtTheHead(name: string): string {
   const words = theNameWithItsArticle(name);
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+/** A name without the "the" it brings, for a line that writes its own "the" and a word before the name: "the cleared
+ *  Riven Gate" for "The Riven Gate" (never "the cleared The Riven Gate"); a name with none stays as it is. */
+export function theNameWithoutItsOwnArticle(name: string): string {
+  return name.replace(/^the\s+/i, '');
+}
 
 // "Atk's Warg Riders" / "the Red Hand (Atk's Eagle Riders)" — an owner plus a unit's name or type,
 // never "Atk's the Red Hand" (2026-09-23d). Module level since 2026-10-11 (they were inside runTurn).
