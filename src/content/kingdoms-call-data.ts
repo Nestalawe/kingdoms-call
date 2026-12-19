@@ -271,7 +271,7 @@ export const PRIMAL_ARMY_DEFS_P = {
 export const BATTLE_ARMY_SPELLS = {
   'Wyvern Riders': [
     {
-      name: 'Acid Spit Volley',
+      name: 'Acid Spit',
       dmg: [2, 5],
       target: 'single',
       flavour: 'A wave of caustic venom spatters across the foe!',

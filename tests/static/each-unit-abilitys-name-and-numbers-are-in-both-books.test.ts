@@ -19,8 +19,8 @@
 // once it does, so the exception leaves with the fix); none is listed since the three fleets' rows name theirs (batch
 // 5). A number a rulebook row leaves out of an ability's words may be listed likewise; none is since batch 5 (the Whale
 // Cohort row gives Breach and Swamp's 25%, and the Manticore Pride row the Manticores' pursuit in Relentless Hunt's
-// words). Of the tables: the battle report names the Wyvern Riders' strike "Acid Spit Volley", both books "Acid
-// Spit" (parked: one name), checked to be still so; and the rulebook gives Forest Runners' two numbers in its terrain
+// words). Of the tables: a name a table writes otherwise than both books may be listed, checked to be still so (none
+// since batch 5: the table names the Wyvern Riders' strike "Acid Spit", as both books do); and the rulebook gives Forest Runners' two numbers in its terrain
 // column, not in Forest Runners' words (a known difference: the army roster's words test holds that column to the decided roster, and
 // roster holds the ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate,
 // Town Watch, Battering Horns: plan P1-19c; Knightly Example: P1-19d; eight of the volley's: P1-19g; the three flank
@@ -46,8 +46,7 @@
 // `BATTLE_ARMY_SPELLS`, both in content), Island Back's berths (`KC_CARRIER_BERTHS`, as "two land units") and Forest
 // Runners' forest and jungle cells (the ground's table, `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content, as
 // "×1.1 in forest" and "no penalty in jungle"): a table's number is matched with what it counts or where it acts, since a bare "one" or "×1" is in the
-// books' words already. Two of these are known and checked to be still so: the table names the Wyvern Riders' strike
-// "Acid Spit Volley", both books "Acid Spit" (parked); the rulebook gives Forest Runners' numbers in its terrain
+// books' words already. One of these is known and checked to be still so: the rulebook gives Forest Runners' numbers in its terrain
 // column, not in its words. The abilities the books give no number (Rooted, Hold the Gate, Town Watch, Battering Horns,
 // P1-19c; Knightly Example, P1-19d; Broadside, Tree Watch, Eyes of the Forest, Ambush, Loosed From Cover, Armoured
 // Hulls, Shell Wall, Sea Archers, P1-19g; Through the Trees, Through the Glades, Crag Charge, P1-19h; Deep Halls,
@@ -61,7 +60,7 @@
 // +40% (P1-19g), and with Colossal Bulk at ×0.5 (not "full strength", P1-19h), and with Flak Screen at −25% (both
 // books) or Breach and Swamp at 20% (the blurb, P1-19i), and with Ride Them Down at +5% a company (both books, P1-19j),
 // and with Acid Spit at 2–4, Boulder Barrage at 4–6, Island Back at one berth (both books) or Forest Runners at ×1 in
-// forest (the blurb), and with the table's strike named "Acid Spit" (P1-19l). Since P1-14z, the old abilities-words
+// forest (the blurb), and with the table's strike named "Acid Spit Volley" (since batch 5; P1-19l's check was the other way). Since P1-14z, the old abilities-words
 // checks too: every humanoid land unit's blurb and roster row; each unit declared once in `UNIT_ABILITIES`; the Levies
 // row's Shieldwall needs an archer behind; Shield Fort's "half the front line" in both books; the Goblin Horde row's
 // other orc foot; the four retired abilities (Massed Volley, Shock of the Charge, Skyward Retreat, the Wyverns' Dread)
@@ -301,12 +300,8 @@ interface AnAbilityATableHolds {
 
 /** The names a table writes otherwise than both books, each with the books' name and why: the test checks that the
  *  table still writes it so and neither book does. */
-const NAMES_THE_BOOKS_WRITE_ANOTHER_WAY: Readonly<Record<string, { readonly books: string; readonly why: string }>> = {
-  'Acid Spit Volley': {
-    books: 'Acid Spit',
-    why: 'the battle report names the Wyvern Riders\' strike "Acid Spit Volley", both books "Acid Spit" (parked: one name)',
-  },
-};
+const NAMES_THE_BOOKS_WRITE_ANOTHER_WAY: Readonly<Record<string, { readonly books: string; readonly why: string }>> =
+  {};
 
 /** The abilities whose numbers the rulebook writes outside their words, each with why: the test checks that their
  *  words in the rulebook still leave the numbers out. */
