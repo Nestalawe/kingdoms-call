@@ -20,6 +20,8 @@ import {
 import type { ADatabaseAnswer, AGame, ARealm, Db } from '../../src/db/the-db-interface-and-its-areas.ts';
 
 const errs: string[] = [];
+/** What the page wrote to the console as an error. */
+const errored: unknown[][] = [];
 let P: PageWindow;
 let doc: Document;
 const call = (name: string, ...args: unknown[]): unknown => {
@@ -157,7 +159,9 @@ beforeAll(async () => {
     url: 'https://example.org/p',
     setup(w) {
       w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
+      w.console.error = (...args: unknown[]) => {
+        errored.push(args);
+      };
       w.console.warn = () => undefined;
       w.console.log = () => undefined;
       w['scrollTo'] = () => undefined;
@@ -178,6 +182,7 @@ beforeAll(async () => {
 beforeEach(() => {
   Object.assign(answers, fresh);
   asked.length = 0;
+  errored.length = 0;
   ordersWorld.games.splice(0, Infinity, theRunningGame());
   ordersWorld.realms.splice(0, Infinity, theSeatsRealm());
   for (const what of Object.keys(whileSaving)) Reflect.deleteProperty(whileSaving, what);
@@ -272,7 +277,7 @@ describe('My Games', () => {
     expect(cards[1]).toContain('Your realm: Thornmere · Turn 0');
     expect(cards[1]).toContain('2 of 2 realms have sent orders — every realm is in');
   });
-  test("a world that isn't JSON exempts no one; one whose heroes aren't a list, or that is null, stops the list", async () => {
+  test("a world that isn't JSON exempts no one; one whose heroes aren't a list, or that is null: the list's plain error (R-295)", async () => {
     answers['myRealms'] = () => ok([aRealm('R1', 'G1')]);
     answers['cards'] = () => ok([aGame('G1', { game_state: 'not json' })]);
     answers['slots'] = () => ok([aSlot('G1', 0), aSlot('G1', 1)]);
@@ -280,9 +285,13 @@ describe('My Games', () => {
     expect(textOf('my-games-list')).toContain('0 of 2 realms have sent orders');
     answers['cards'] = () =>
       ok([aGame('G1', { game_state: { players: [{}, { provinces: [2] }], characters: { 0: { alive: true } } } })]);
-    await expect(call('loadMyGames')).rejects.toHaveProperty('name', 'TypeError');
+    await call('loadMyGames');
+    expect(textOf('my-games-list')).toBe("Your games couldn't be loaded: tell the GM.");
+    expect(errored.length, 'the cause goes to the console').toBe(1);
     answers['cards'] = () => ok([aGame('G1', { game_state: 'null' })]);
-    await expect(call('loadMyGames')).rejects.toHaveProperty('name', 'TypeError');
+    await call('loadMyGames');
+    expect(textOf('my-games-list')).toBe("Your games couldn't be loaded: tell the GM.");
+    expect(errored.length).toBe(2);
   });
   test('a game archived by its meta, or by its world, moves to the archived card', async () => {
     answers['myRealms'] = () => ok([aRealm('R1', 'G1'), aRealm('R2', 'G2'), aRealm('R3', 'G3')]);

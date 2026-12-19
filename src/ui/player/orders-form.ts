@@ -238,7 +238,28 @@ document.addEventListener(
   true,
 );
 
+/** What a player reads in place of the order form when what it was handed can't be read (R-295). */
+const THE_ORDER_FORM_COULD_NOT_BE_OPENED = "The order form couldn't be opened: tell the GM.";
+/** Builds the order form: the form's edge, where orders or a draft it can't read show the plain error in its place,
+ *  with nothing to submit, and the cause to the console (R-295). */
 export function buildOrdersForm(
+  charsHanded: readonly AHeroAsTheOrderFormBuildsHim[] | null | undefined,
+  alreadySubmitted: unknown,
+  existingOrders: unknown,
+  turnNum: unknown,
+): void {
+  try {
+    theOrdersFormBuilt(charsHanded, alreadySubmitted, existingOrders, turnNum);
+  } catch (e) {
+    console.error('The order form could not be opened:', e);
+    theElementWithTheId('orders-form', HTMLElement).innerHTML = String(
+      kcHtml`<div class="msg-error">${THE_ORDER_FORM_COULD_NOT_BE_OPENED}</div>`,
+    );
+    const submit = document.getElementById('orders-submit-wrap');
+    if (submit) submit.innerHTML = '';
+  }
+}
+function theOrdersFormBuilt(
   charsHanded: readonly AHeroAsTheOrderFormBuildsHim[] | null | undefined,
   alreadySubmitted: unknown,
   existingOrders: unknown,

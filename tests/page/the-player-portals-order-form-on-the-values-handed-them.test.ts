@@ -18,6 +18,7 @@ import { makeAFakeDb } from '../lib/fake-db.ts';
 
 const errs: string[] = [];
 const alerts: string[] = [];
+const errored: unknown[][] = [];
 let P: PageWindow;
 let doc: Document;
 const call = (name: string, ...args: unknown[]): unknown => {
@@ -58,7 +59,9 @@ beforeAll(async () => {
     url: 'https://example.org/p',
     setup(w) {
       w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
+      w.console.error = (...args: unknown[]) => {
+        errored.push(args);
+      };
       w.console.warn = () => undefined;
       w.console.log = () => undefined;
       w['alert'] = (m: unknown) => {
@@ -75,6 +78,7 @@ beforeAll(async () => {
 });
 afterEach(() => {
   alerts.length = 0;
+  errored.length = 0;
   doc.getElementById('of-test')?.remove();
 });
 afterAll(() => {
@@ -82,6 +86,31 @@ afterAll(() => {
 });
 
 const aHero = { id: 1, name: 'Ser Test', alive: true, skills: { melee: 2 }, armies: [], items: [], locationId: 3 };
+/** The order form as a call that builds it left it (R-295): what the call threw, the form's words, whether a submit
+ *  button stands, and whether the cause went to the console; the console is cleared for the next. */
+const theFormAfter = (build: () => unknown) => {
+  let thrown = 'nothing';
+  try {
+    build();
+  } catch (e) {
+    thrown = String(e);
+  }
+  const shown = {
+    thrown,
+    form: (doc.getElementById('orders-form')?.textContent ?? '').trim(),
+    submit: doc.getElementById('submit-btn') !== null,
+    logged: errored.length > 0,
+  };
+  errored.length = 0;
+  return shown;
+};
+/** The order form that couldn't be opened: the plain error in its place, and nothing to submit. */
+const UNOPENED = {
+  thrown: 'nothing',
+  form: "The order form couldn't be opened: tell the GM.",
+  submit: false,
+  logged: true,
+};
 
 describe('the treasury ledger', () => {
   test('a change inside the orders column redraws it; one elsewhere, or not on an element, does not', async () => {
@@ -145,30 +174,33 @@ describe('the orders sent, read-only', () => {
     expect(text).toMatch(/Move — 4/);
     expect(text).toMatch(/Move — 5/);
   });
-  test('orders saved for a hero as anything but a list stop the view, as before', () => {
+  test("orders saved for a hero as anything but a list: the form's plain error in its place (R-295)", () => {
     stage(`currentReport = ${JSON.stringify({ characters: [aHero] })};`);
-    expect(() => call('buildOrdersForm', [aHero], true, JSON.stringify({ orders: { 1: 'Move' } }), 1)).toThrow(
-      /not a function/,
-    );
+    expect(
+      theFormAfter(() => call('buildOrdersForm', [aHero], true, JSON.stringify({ orders: { 1: 'Move' } }), 1)),
+    ).toEqual(UNOPENED);
   });
 });
 
 describe('a draft that cannot be read', () => {
-  test('a draft that is not JSON starts the form fresh; one that is null stops it, as before', () => {
+  test("a draft that is not JSON starts the form fresh; one that is null: the form's plain error (R-295)", () => {
     stage(`currentReport = ${JSON.stringify({ characters: [aHero] })};`);
     call('buildOrdersForm', [aHero], false, '{not json', 1);
     expect(theValueOf('po-action-1-0')).toBe('');
-    expect(() => call('buildOrdersForm', [aHero], false, 'null', 1)).toThrow(/Cannot read properties of null/);
+    expect(theFormAfter(() => call('buildOrdersForm', [aHero], false, 'null', 1))).toEqual(UNOPENED);
+    // a draft that can be read opens the form again, with its submit button
+    expect(theFormAfter(() => call('buildOrdersForm', [aHero], false, '{}', 1))).toMatchObject({
+      submit: true,
+      logged: false,
+    });
   });
-  test("a saved tactic that isn't words stops the form with a TypeError, as before", () => {
+  test("a saved tactic that isn't words: the form's plain error in its place (R-295)", () => {
     stage(`currentReport = ${JSON.stringify({ characters: [aHero] })};`);
-    let thrown = 'nothing';
-    try {
-      call('buildOrdersForm', [aHero], false, JSON.stringify({ encounterPlans: { 1: { tactics: [5] } } }), 1);
-    } catch (e) {
-      thrown = String(e);
-    }
-    expect(thrown).toMatch(/^TypeError: /);
+    expect(
+      theFormAfter(() =>
+        call('buildOrdersForm', [aHero], false, JSON.stringify({ encounterPlans: { 1: { tactics: [5] } } }), 1),
+      ),
+    ).toEqual(UNOPENED);
   });
   test('a call for the Reckoning saved in the draft is kept', () => {
     stage(`currentReport = ${JSON.stringify({ characters: [aHero] })}; reckoningCall = false;`);
