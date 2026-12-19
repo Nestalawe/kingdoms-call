@@ -13,9 +13,14 @@ import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audience
 import type { ASkillInPlayAsALineTellsIt } from '../heroes/effective-skills-and-hidden-heroes.ts';
 import type { ACauseOfAHerosMaximumHp } from '../heroes/skills-and-hp.ts';
 
+/** A discovery of the realm that adds to a practice's chance, as the line names it: its name and the share it adds, in
+ *  percent as it is shown. */
+export interface ADiscoveryThatAddsToAPractice {
+  readonly name: string;
+  readonly share: number;
+}
 /** Why a practice's chance is what it is, as the line tells it: a more skilled mentor (certain), peers of the same
- *  level (half as likely again), or alone; the base chance at the hero's level, and whether the Astronomical Tables
- *  add to it. */
+ *  level (half as likely again), or alone; the base chance at the hero's level, and each discovery that adds to it. */
 export type TheReasonForAPracticesChance =
   | { kind: 'a more skilled mentor trains a hero at practice'; mentorName: string; mentorsLevel: number }
   | {
@@ -24,9 +29,14 @@ export type TheReasonForAPracticesChance =
       /** The base chance at his level, in percent, rounded down as it is shown. */
       baseChance: number;
       level: number;
-      astronomicalTables: boolean;
+      discoveries: readonly ADiscoveryThatAddsToAPractice[];
     }
-  | { kind: 'a hero practises alone'; baseChance: number; level: number; astronomicalTables: boolean };
+  | {
+      kind: 'a hero practises alone';
+      baseChance: number;
+      level: number;
+      discoveries: readonly ADiscoveryThatAddsToAPractice[];
+    };
 
 /** A cause of a Rest's heal beyond the base, as the line names it (R-460): a discovery or a title by its name, an item as
  *  the one he holds. */

@@ -10,6 +10,7 @@ import type {
   TheFactOfTheResearchAndPracticeOrdersLine,
   TheReasonForAPracticesChance,
   APupilAsTheLineNamesHim,
+  ADiscoveryThatAddsToAPractice,
 } from '../../engine/orders/the-facts-the-research-and-practice-orders-lines-record.ts';
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { fmtRoll, theWordsOfASkillInPlay } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
@@ -38,17 +39,23 @@ function theReasonForThePracticesChance(fact: {
     bonusReason = ` — trained by ${reason.mentorName} (${theSkillsName(fact.skill)} ${String(reason.mentorsLevel)}), a more skilled mentor`;
   } else if (reason.kind === 'a hero practises alongside peers of his level') {
     bonusReason = ` — practising alongside ${reason.peerNames.join(' & ')} (base ${String(reason.baseChance)}% at level ${String(reason.level)}, +50% group bonus)`;
-    if (reason.astronomicalTables) bonusReason += ' incl. Astronomical Tables';
+    if (reason.discoveries.length) bonusReason += ' incl. ' + theDiscoveriesThatAdd(reason.discoveries);
   } else {
     bonusReason =
       ` (base ${String(reason.baseChance)}% at level ${String(reason.level)})` +
-      (reason.astronomicalTables ? ' +5% (Astronomical Tables)' : '');
+      (reason.discoveries.length ? ' ' + theDiscoveriesThatAdd(reason.discoveries) : '');
   }
   if (fact.earlierFailures > 0 && fact.belowCertain)
     bonusReason += ` ×${fact.perseverance.toFixed(2)} for ${String(fact.earlierFailures)} earlier failed practice${fact.earlierFailures !== 1 ? 's' : ''} this turn`;
   if (fact.quickLearner && fact.belowCertain) bonusReason += ' ×1.5 (Human: Quick Learners)';
   if (fact.theGuilds !== 1 && fact.belowCertain) bonusReason += ` ×${String(fact.theGuilds)} (Guilds)`;
   return bonusReason;
+}
+
+/** The discoveries that add to a practice's chance, each with its own share: "+30% (Tradecraft Manuals) +3% (Astronomical
+ *  Tables)". */
+function theDiscoveriesThatAdd(discoveries: readonly ADiscoveryThatAddsToAPractice[]): string {
+  return discoveries.map((d) => `+${String(d.share)}% (${d.name})`).join(' ');
 }
 
 /** The comrades a hero trains at practice, as the engine wrote them (pupilNote): " — trains Bran (Melee 1) in Melee". */

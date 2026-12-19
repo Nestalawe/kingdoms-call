@@ -927,6 +927,20 @@ export function whatARealmsDiscoveriesAddToPractice(
   );
 }
 
+/** The third runner of "orderOutcome: a realm's discoveries add to practice" (the practice's line names each): each of
+ *  the hero's realm's effects that adds to his chance in the skill, its discovery's id and the share it adds, in the
+ *  stage's order. */
+export function theShareEachOfARealmsDiscoveriesAddsToPractice(
+  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  facts: ASkillARealmsDiscoveriesMayDrill,
+): { theDiscovery: string | null; theShare: number }[] {
+  const theStage = "a realm's discoveries add to practice";
+  return theEffectsOfTheStageARealmHolds(theRealm, ORDER_OUTCOME[theStage]).flatMap(([slug, e]) => {
+    const theShare = ENTRIES[slug].orderOutcome?.[theStage]?.(e, facts) ?? 0;
+    return theShare > 0 ? [{ theDiscovery: theDiscoveryOfTheEffect(e), theShare }] : [];
+  });
+}
+
 /** The second runner of "orderOutcome: a realm's discoveries add to practice" (the report's odds, skill by skill): for
  *  each of the realm's effects, in the order they are found, each skill it lists with the share it adds for that skill
  *  (an effect for every skill lists none). The report adds them up per skill. */

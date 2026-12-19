@@ -577,7 +577,7 @@ describe('each kind of rule', () => {
           mentored,
           chance: 20,
           roll: 5,
-          theChance: { kind: 'a hero practises alone', baseChance: 20, level: 1, astronomicalTables: false },
+          theChance: { kind: 'a hero practises alone', baseChance: 20, level: 1, discoveries: [] },
           earlierFailures: 0,
           perseverance: 1,
           quickLearner: false,

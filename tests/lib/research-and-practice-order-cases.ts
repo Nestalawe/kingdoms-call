@@ -712,7 +712,13 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return { hero: h, orders: [one(h, order('practice', 'spy'))] };
     },
     check(o, { hero: h }) {
-      return { got: { chance: practiceChance(o, h, 'Spy') }, want: { chance: 40 } };
+      return {
+        got: {
+          chance: practiceChance(o, h, 'Spy'),
+          named: practised(o, h, 'Spy').includes('+30% (Tradecraft Manuals)'),
+        },
+        want: { chance: 40, named: true },
+      };
     },
   },
   {
@@ -724,7 +730,12 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return { hero: h, orders: [one(h, order('practice', 'spy'))] };
     },
     check(o, { hero: h }) {
-      return { got: { chance: practiceChance(o, h, 'Spy') }, want: { chance: 13 } };
+      // the line names the discovery with its own share, never a fixed "+5%"
+      const line = practised(o, h, 'Spy');
+      return {
+        got: { chance: practiceChance(o, h, 'Spy'), named: line.includes('+3% (Astronomical Tables)') },
+        want: { chance: 13, named: true },
+      };
     },
   },
   {

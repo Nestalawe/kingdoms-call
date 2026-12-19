@@ -31,6 +31,7 @@ import {
   theDiscoveriesThatHealARestingHeroInFull,
   theHpEachOfARealmsDiscoveriesAddsToARestsHeal,
   whatARealmsDiscoveriesAddToARestsHeal,
+  theShareEachOfARealmsDiscoveriesAddsToPractice,
   whatARealmsDiscoveriesAddToPractice,
   whatARealmsDiscoveriesAddToResearch,
 } from '../rules/the-registry-of-discovery-effects.ts';
@@ -443,6 +444,13 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
     // "orderOutcome: a realm's discoveries add to practice")
     const hisRealm = c.player === null ? undefined : G.players[c.player]; // a wanderer's: none, as JavaScript reads it
     const astroBonus = whatARealmsDiscoveriesAddToPractice(hisRealm, { theSkill: skill });
+    // each discovery that adds, named with its own share, as the line tells it
+    const theDiscoveriesThatAdd = theShareEachOfARealmsDiscoveriesAddsToPractice(hisRealm, { theSkill: skill }).map(
+      (d) => ({
+        name: DISC_BY_ID[d.theDiscovery ?? '']?.name ?? d.theDiscovery ?? '',
+        share: dispFloor(d.theShare * 100),
+      }),
+    );
     // perseverance. Each FAILED practice this turn multiplies the character's next practice
     // chance by 1.2 (cumulative); a success resets it. The streak is per character, any skill,
     // and starts fresh each turn.
@@ -490,7 +498,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
         peerNames: peers.map((t) => t.name),
         baseChance: dispFloor(baseByLevel * 100),
         level: current,
-        astronomicalTables: astroBonus > 0,
+        discoveries: theDiscoveriesThatAdd,
       };
     } else {
       successChance = soloChance; // solo practice (or only lower-skilled trainees present)
@@ -498,7 +506,7 @@ export function resolvePracticeSkillOrder(turnContext: TurnContext, c: Character
         kind: 'a hero practises alone',
         baseChance: dispFloor(baseByLevel * 100),
         level: current,
-        astronomicalTables: astroBonus > 0,
+        discoveries: theDiscoveriesThatAdd,
       };
     }
     // roll a d100 and show the success chance and the roll, like every other action.
