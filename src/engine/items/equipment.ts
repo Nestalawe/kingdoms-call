@@ -547,8 +547,8 @@ function aTrueCopyOfItsRow(copy: AnItemAsTheUpgradeReadsIt, row: AnItemOfTheTrea
 }
 
 // Items already sitting in a save carry whatever tier they were given when they were rolled.
-// Re-stamp them from the master table by name on load (and a true copy's effect and words, for the effects the
-// list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
+// Re-stamp them from the master table by name on load (a true copy's words always, R-458, and its effect for the
+// effects the list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
 // the save's upgrade at the head of every turn (engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a).
 export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | null | undefined) {
   if (!gs) return;
@@ -576,8 +576,10 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
       const takesItsRowsEffect = theEffectsAnItemCarries(m).some((slug) =>
         THE_EFFECTS_EVERY_COPY_IN_PLAY_TAKES_FROM_ITS_ROW.includes(slug),
       );
-      if (takesItsRowsEffect && aTrueCopyOfItsRow(it, m)) {
-        if (m.effect) it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
+      if (aTrueCopyOfItsRow(it, m)) {
+        if (takesItsRowsEffect && m.effect)
+          it.effect = { ...m.effect, ...(m.effect.pc ? { pc: { ...m.effect.pc } } : {}) }; // the copy's own, as a minted one's
+        // R-458: every true copy takes its row's words, whatever its power; this never touches its power
         if (typeof m.desc === 'string') it.desc = m.desc;
         if (typeof m.lore === 'string') it.lore = m.lore;
       }

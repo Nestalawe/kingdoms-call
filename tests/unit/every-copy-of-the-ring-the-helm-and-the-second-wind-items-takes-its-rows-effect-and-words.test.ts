@@ -88,8 +88,8 @@ test("a copy's effect is its own: changing the re-stamped copy leaves the row in
   expect(copy.effect.pc).not.toBe(theRow(copy.name).effect.pc);
 });
 
-test('an item of another effect keeps its words: a copy of the Bulwark Breastplate with other words is left as it is', () => {
+test("an item of another effect takes its row's words too (R-458): a true copy of the Bulwark Breastplate with other words", () => {
   const copy = { ...structuredClone(theRow('Bulwark Breastplate')), desc: 'Armour: an old text.' };
   migrateItemTiers({ characters: [{ items: [copy] }] });
-  expect(copy.desc).toBe('Armour: an old text.');
+  expect(copy.desc).toBe(theRow('Bulwark Breastplate').desc);
 });
