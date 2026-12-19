@@ -1322,7 +1322,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the loser's dwarven guard hold a shield fort with no road out":
       return `🛡 ${theNameOfTheAbility('shield-fort')} — with no road out, ${theLabelOfASide(fact.loserName)}'s Dwarven Guard lock shields where they stand. None are cut down in flight, and ${fact.provName} remains contested.`;
     case 'the defender has nowhere to retreat':
-      return `${theLabelOfASide(fact.defName)} has nowhere to retreat — their forces take additional casualties!`;
+      return fact.theCompaniesCutDown === 0
+        ? `${theLabelOfASide(fact.defName)} has nowhere to retreat, but every company holds: none is cut down.`
+        : `${theLabelOfASide(fact.defName)} has nowhere to retreat — their forces take additional casualties!`;
     case "the loser's force is destroyed to the last":
       return `📊 ${theSidesOwn(fact.loserName, 'force')} is destroyed to the last — commander and column both.`;
     case "the loser's dwarven guard withdraw behind a shield fort":
@@ -1334,7 +1336,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the loser's forces are completely destroyed and he retreats alone":
       return `📊 ${theSidesOwn(fact.loserName, 'forces')} are completely destroyed — they retreat alone.`;
     case 'the attacker has nowhere to retreat':
-      return `${theLabelOfASide(fact.atkName)} has nowhere to retreat — their forces take additional casualties, ${fact.atSea ? 'hemmed in on open water' : 'cut down against the walls'} with no escape!`;
+      return fact.theCompaniesCutDown === 0
+        ? `${theLabelOfASide(fact.atkName)} has nowhere to retreat, ${fact.atSea ? 'hemmed in on open water' : 'pinned against the walls'}, but every company holds: none is cut down.`
+        : `${theLabelOfASide(fact.atkName)} has nowhere to retreat — their forces take additional casualties, ${fact.atSea ? 'hemmed in on open water' : 'cut down against the walls'} with no escape!`;
     case "a commander's force is demoralised":
       return `\u{1F4C9} ${fact.commanderName}'s force is demoralised — ${THE_WORDS_OF_WHY_A_FORCE_IS_DEMORALISED[fact.why]} (−20% strength this battle).`;
     case 'a commander rides out and challenges the other to single combat':
@@ -1498,7 +1502,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the defenders have nowhere to retreat and hold a shield fort':
       return `🛡 ${theNameOfTheAbility('shield-fort')} — the defenders of ${fact.provName} have nowhere to retreat, so they lock shields where they stand. None are cut down.`;
     case 'the defenders have nowhere to retreat and take further losses':
-      return `The defenders of ${fact.provName} have nowhere to retreat — they are pinned against their own ground and take further losses!`;
+      return fact.theCompaniesCutDown === 0
+        ? `The defenders of ${fact.provName} have nowhere to retreat; pinned against their own ground, they lose no company more.`
+        : `The defenders of ${fact.provName} have nowhere to retreat — they are pinned against their own ground and take further losses!`;
     case "the guard's host is destroyed and he is a masterless hero":
       return `— but every soldier of ${fact.guardName}'s band lies dead. With no host left to command, they are ${fact.provName}'s guardian no more — a masterless hero now.`;
     case "the attacker's dwarven guard leave the defenders' free lances no broken backs":
@@ -1510,7 +1516,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's shield-wall holds and the infantry stand their ground":
       return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the whole host refuses to retreat and stands its ground, come what may.`;
     case 'the attacker has nowhere to retreat and takes further losses':
-      return `${theSidesOwn(fact.cName, 'forces')} have nowhere to retreat — they rally desperately but take heavy additional losses!`;
+      return fact.theCompaniesCutDown === 0
+        ? `${theSidesOwn(fact.cName, 'forces')} have nowhere to retreat — they rally desperately, and no company more is cut down.`
+        : `${theSidesOwn(fact.cName, 'forces')} have nowhere to retreat — they rally desperately but take heavy additional losses!`;
     case "the attacker's forces retreat to a province":
       return `${theSidesOwn(fact.cName, 'forces')} retreat to ${fact.retreatToName}.`;
     case "the onlookers' summary of a battle":

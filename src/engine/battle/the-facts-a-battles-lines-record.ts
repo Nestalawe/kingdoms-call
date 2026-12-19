@@ -1095,13 +1095,26 @@ export type TheFactOfOneOfABattlesSentences =
       loserName: ASideOfABattle;
       provName: string;
     }
-  | { kind: 'the defender has nowhere to retreat'; defName: ASideOfABattle }
+  | {
+      kind: 'the defender has nowhere to retreat';
+      defName: ASideOfABattle;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "the loser's force is destroyed to the last"; loserName: ASideOfABattle }
   | { kind: "the loser's dwarven guard withdraw behind a shield fort"; loserName: ASideOfABattle }
   | { kind: 'the loser retreats to a province'; loserName: ASideOfABattle; retreatToName: string }
   | { kind: "the loser's surviving forces"; loserName: ASideOfABattle; survivingForces: AUnitAsDescribeArmyNamesIt[] }
   | { kind: "the loser's forces are completely destroyed and he retreats alone"; loserName: ASideOfABattle }
-  | { kind: 'the attacker has nowhere to retreat'; atkName: ASideOfABattle; atSea: boolean }
+  | {
+      kind: 'the attacker has nowhere to retreat';
+      atkName: ASideOfABattle;
+      atSea: boolean;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "a commander's force is demoralised"; commanderName: string; why: WhyACommandersForceIsDemoralised }
   | {
       kind: 'a commander rides out and challenges the other to single combat';
@@ -1301,7 +1314,13 @@ export type TheFactOfOneOfABattlesSentences =
       extraLossesPct: number;
     }
   | { kind: 'the defenders have nowhere to retreat and hold a shield fort'; provName: string }
-  | { kind: 'the defenders have nowhere to retreat and take further losses'; provName: string }
+  | {
+      kind: 'the defenders have nowhere to retreat and take further losses';
+      provName: string;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "the guard's host is destroyed and he is a masterless hero"; guardName: string; provName: string }
   | { kind: "the attacker's dwarven guard leave the defenders' free lances no broken backs"; cName: ASideOfABattle }
   | {
@@ -1311,7 +1330,13 @@ export type TheFactOfOneOfABattlesSentences =
     }
   | { kind: "the attacker's corsairs take his beaten force back to the ships"; cName: ASideOfABattle }
   | { kind: "the attacker's shield-wall holds and the infantry stand their ground"; cName: ASideOfABattle }
-  | { kind: 'the attacker has nowhere to retreat and takes further losses'; cName: ASideOfABattle }
+  | {
+      kind: 'the attacker has nowhere to retreat and takes further losses';
+      cName: ASideOfABattle;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "the attacker's forces retreat to a province"; cName: ASideOfABattle; retreatToName: string }
   | {
       kind: "the onlookers' summary of a battle";
