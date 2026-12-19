@@ -40,7 +40,11 @@ export function theWordsOfTheItemsAHeroGained(gained: TheItemsAHeroGained | null
           case 'he has no room for it': {
             const sl = it.slot;
             const worn = it.wornNames.map((name) => 'the ' + name);
-            return `${heroName} has no room to equip ${nm}: ${worn.length ? `the ${(slotWords[sl] ?? '') || sl + ' slot'} already ${worn.length > 1 ? 'hold' : 'holds'} ${worn.join(' and ')}` : `the ${(slotWords[sl] ?? '') || sl + ' slot'} is full`}, so it goes in the pack (an Equip Items order can swap it in).`;
+            const slotName = (slotWords[sl] ?? '') || sl + ' slot';
+            // "both ring slots" takes no "the", and a plural verb
+            const both = slotName.startsWith('both ');
+            const theSlot = both ? slotName : 'the ' + slotName;
+            return `${heroName} has no room to equip ${nm}: ${worn.length ? `${theSlot} already ${worn.length > 1 || both ? 'hold' : 'holds'} ${worn.join(' and ')}` : `${theSlot} ${both ? 'are' : 'is'} full`}, so it goes in the pack (an Equip Items order can swap it in).`;
           }
           default: {
             const none: never = it;
