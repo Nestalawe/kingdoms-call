@@ -12260,7 +12260,7 @@ export const SAGE_DISCOVERIES_P = [
     id: 'sd04',
     name: 'Signal Fires',
     category: 'Military',
-    desc: 'Your contingents converging on the same battle unify +75% more readily.',
+    desc: 'Your contingents converging on the same battle are 75 percentage points more likely to unite, to 100% at most (a 40% chance becomes 100%).',
     effect: { kind: 'unify', pct: 75 },
   },
   {
