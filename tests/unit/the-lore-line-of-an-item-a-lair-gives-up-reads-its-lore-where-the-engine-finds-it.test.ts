@@ -10,6 +10,7 @@ import { theItemsAsTheirLoreIsTold } from '../../src/engine/orders/the-facts-the
 import { theWordsOfTheExploreAndSearchOrdersLine } from '../../src/views/prose/the-words-of-the-explore-and-search-orders-lines.ts';
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
 import { itemLore } from '../../src/engine/items/tiers-and-hoards.ts';
+import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 
 /** The line for these items, as the engine records it and the prose writes it. */
 function theLoreLineOf(items: readonly NonNullable<Parameters<typeof itemLore>[0]>[]): string {
@@ -58,6 +59,16 @@ describe('the lore line of an item a lair gives up reads its lore where the engi
         { name: 'Ring of Testing', lore: 'Its own words.', tier: 1 },
       ]),
     ).toBe('📜 The Relic of Testing (LEGENDARY) — Older than the Empire.\n📜 The Ring of Testing — Its own words.');
+  });
+
+  test("the lore of an item's name is the lore of its row in play, never an older entry's (a relic of an older save)", () => {
+    const wrong = ALL_MAGIC_ITEMS_P.filter((it) => it.lore && itemLore({ name: it.name }) !== it.lore).map(
+      (it) => it.name,
+    );
+    expect(wrong).toEqual([]);
+    expect(theLoreLineOf([{ name: 'Sword of the First Emperor', tier: 4 }])).not.toContain(
+      'the greatest weapon in the world',
+    );
   });
 
   test('no items: no line', () => {

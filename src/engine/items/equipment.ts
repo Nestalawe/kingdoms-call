@@ -518,7 +518,8 @@ export const _VARIANT_EPITHETS = [
     // every tier the pass gives is 1 to 4; another threw here before, reading `push` of undefined
     if (!tierList) throw new TypeError(`No list of the items of tier ${String(it.tier)}`);
     tierList.push(it);
-    if (it.lore && !ITEM_LORE_BY_NAME[it.name]) ITEM_LORE_BY_NAME[it.name] = it.lore;
+    // the treasury's own lore wins over an older entry of the same name the content still holds (a relic's lore is its own)
+    if (it.lore) ITEM_LORE_BY_NAME[it.name] = it.lore;
   });
 })();
 
