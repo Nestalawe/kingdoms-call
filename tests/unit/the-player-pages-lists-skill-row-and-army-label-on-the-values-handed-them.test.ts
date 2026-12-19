@@ -46,6 +46,7 @@ import {
   formatRace,
   skillRowHTML,
   theArmyCardsFiguresOfAColumn,
+  theCutADruidShortfallMakesInPercent,
 } from '../../src/ui/player/skills-and-projections.ts';
 
 const html = (v: unknown): string => String(v);
@@ -334,6 +335,15 @@ describe('skills-and-projections.ts: the skill row, the Druid and the army card'
       shortfall: 0,
       counts: false,
     });
+  });
+
+  test('a Druid shortfall reads the cut the battle takes: −90% five levels short, not −100% (the strength left)', () => {
+    // Dread Hydras need Druid 5: a hero of none is five levels short, and the battle keeps a tenth of their strength
+    const hydras = { type: 'Dread Hydras', quality: 'Average' };
+    const f = theArmyCardsFiguresOfAColumn([hydras], { id: 1, items: null, race: 'Human', skills: {} }, {});
+    expect(f.units.map((u) => [u.shortfall, u.theCutHisShortfallMakesInPercent])).toEqual([[5, 90]]);
+    expect([1, 2, 4, 5, 6].map(theCutADruidShortfallMakesInPercent)).toEqual([20, 40, 80, 90, 90]);
+    expect(theCutADruidShortfallMakesInPercent(0)).toBe(0);
   });
 
   test("the army card's figures with no kingdom on the report and no items on the hero", () => {

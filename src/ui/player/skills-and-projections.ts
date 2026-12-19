@@ -338,6 +338,11 @@ export function druidNeedP(
     return { req, effDru, shortfall: 0, counts: false };
   return { req, effDru, shortfall: druidShortfall(req, effDru), counts: req > 0 && !(sameRace && req <= 1) };
 }
+/** The cut a Druid shortfall makes to a unit's strength, in percent, as the cards write it: what the battle takes
+ *  (strengthLeftByADruidShortfall), so five levels short reads 90%, never more than the tenth it keeps allows. */
+export function theCutADruidShortfallMakesInPercent(shortfall: number): number {
+  return Math.round((1 - strengthLeftByADruidShortfall(shortfall)) * 100);
+}
 // The army card's figures for the column `arr` the hero `c` leads, on the report `report` (renderReportView's
 // "Armies leading"): each unit's Druid need, shortfall, mastery, kin and strength, and the column's total strength,
 // upkeep and Druid counts, with the hero's Druid level the card's beast count reads.
@@ -448,6 +453,7 @@ export function theArmyCardsFiguresOfAColumn(
       effDru,
       shortfall,
       theShareHisShortfallLeaves,
+      theCutHisShortfallMakesInPercent: theCutADruidShortfallMakesInPercent(shortfall),
       mastery,
       kingRaceMatch,
       leadRaceMatch,

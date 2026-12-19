@@ -49,7 +49,13 @@ import {
   setOrdersSubmittedUI,
   showTheRefusalOfASaveInTheOrderForm,
 } from './briefing-and-submit.ts';
-import { druidNeedP, formatRace, skillRowHTML, armyLabel } from './skills-and-projections.ts';
+import {
+  druidNeedP,
+  formatRace,
+  skillRowHTML,
+  armyLabel,
+  theCutADruidShortfallMakesInPercent,
+} from './skills-and-projections.ts';
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
 import { provLinkHtml, renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
 import { effSkillP } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
@@ -515,7 +521,7 @@ export function buildOrdersForm(
             const { req, effDru, shortfall } = druidNeedP(a, c);
             const penalty =
               shortfall > 0
-                ? kcHtml` <span style="color:var(--crimson);font-size:.7rem">−${shortfall * 20}% str (Druid ${effDru}/${req})</span>`
+                ? kcHtml` <span style="color:var(--crimson);font-size:.7rem">−${theCutADruidShortfallMakesInPercent(shortfall)}% str (Druid ${effDru}/${req})</span>`
                 : '';
             return kcHtml`<div style="flex-basis:100%;width:100%;color:var(--crimson)">${unitEmoji(a.type)} ${armyLabel(a)}${penalty}</div>`;
           });

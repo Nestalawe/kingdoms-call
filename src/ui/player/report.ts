@@ -808,6 +808,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                 req,
                 effDru,
                 shortfall,
+                theCutHisShortfallMakesInPercent,
                 mastery,
                 kingRaceMatch,
                 leadRaceMatch,
@@ -821,7 +822,7 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
                   : '';
               const pen =
                 shortfall > 0
-                  ? kcHtml` <span style="color:var(--crimson);font-size:.68rem">−${shortfall * 20}% str (Druid ${effDru}/${req})</span>`
+                  ? kcHtml` <span style="color:var(--crimson);font-size:.68rem">−${theCutHisShortfallMakesInPercent}% str (Druid ${effDru}/${req})</span>`
                   : '';
               const raceBoost =
                 kingRaceMatch || leadRaceMatch
