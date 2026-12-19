@@ -590,7 +590,7 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
     },
   },
   {
-    name: 'Practice Skill: beside a comrade better at it, at the same drill that phase, the rise is certain, and the comrade’s line names his pupil',
+    name: 'Practice Skill: beside a comrade better at it, at the same drill that phase, the rise is certain, and the comrade’s line names his pupil, one sentence even when he fails',
     stage(b) {
       const h = elf(b, { spy: 1 });
       const m = elf(b, { spy: 3 });
@@ -612,8 +612,12 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
             `improves to level 2! — trained by ${mm.name} (Spy 3), a more skilled mentor`,
           ),
           pupil: practised(o, mm, 'Spy').includes(`trains ${h.name} (Spy 1) in Spy`),
+          // his own drill fails: the reason after one space, the pupil joined by a dash, one sentence
+          mentorFails: practised(o, mm, 'Spy').endsWith(
+            `✗] (base 10% at level 3) — trains ${h.name} (Spy 1) in Spy.`,
+          ),
         },
-        want: { spy: 2, told: true, pupil: true },
+        want: { spy: 2, told: true, pupil: true, mentorFails: true },
       };
     },
   },

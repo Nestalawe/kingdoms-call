@@ -98,7 +98,7 @@ export function theWordsOfTheResearchAndPracticeOrdersLine(fact: TheFactOfTheRes
     case 'a hero practises a skill but makes no progress': {
       const bonusReason = theReasonForThePracticesChance(fact);
       const pupilNote = thePupilsAHeroTrains(fact.skill, fact.pupils);
-      return `${fact.heroName} practises ${theSkillsName(fact.skill)} but makes no measurable progress this season. ${fmtRoll(fact.chance, fact.roll)}${bonusReason ? ` ${bonusReason}.` : ''}${pupilNote ? ` ${pupilNote.slice(3)}.` : ''}`;
+      return `${fact.heroName} practises ${theSkillsName(fact.skill)} but makes no measurable progress this season. ${fmtRoll(fact.chance, fact.roll)}${bonusReason}${pupilNote}${bonusReason || pupilNote ? '.' : ''}`;
     }
     case "a commander's drills advance a unit a tier":
       return `${fact.heroName}'s ${fact.isNaval ? 'Naval drills' : 'training drills'}: ${fact.unitName ?? fact.unitType} (${fact.unitType}) advances to **${fact.quality}**!`;
