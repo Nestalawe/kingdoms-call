@@ -475,6 +475,15 @@ describe('order-targets.ts: the target field', () => {
       'Any field of study 📜 Rolls for a Sage discovery: 5% per Sage level — Ser Vell’s level is hidden from you; without Sage training the search fails.',
     );
   });
+  test("the Research forecast quotes the report's own chance: a Loreseeker of Sage 3 at 20%, not 15% (R-446)", () => {
+    stage('');
+    // what the report hands a Loreseeker of Sage 3 (realm-reports.test.ts builds it: 3 × 5 + the title's 5)
+    const c = { skills: { sage: 3 }, orderChance: { research: { level: 3, rawLevel: 3, chance: 20 } } };
+    g['currentReport'] = { characters: [hero(c)], kingdom: { alignment: 'Good' }, researchCategories: [] };
+    expect(words(field(c, 'Research')).split('Discoveries are permanent')[0]?.trim()).toBe(
+      'Any field of study 📜 Rolls for a Sage discovery: about 20% (Sage 3).',
+    );
+  });
   test("the Recruit field's refusals: not his ground, no native troops, the most raised", () => {
     stage('');
     const rep = (pd: Record<string, unknown>) => ({ characters: [hero()], provinceOrderData: { 7: pd } });
@@ -758,6 +767,39 @@ describe('order-targets.ts: the target field', () => {
   });
 });
 
+describe("order-targets.ts: the Encounter field of a hero a Charm seizes from his lord's realm (R-446)", () => {
+  // Two rivals' heroes in sight: Dame Orla of realm 1, Ser Brand of realm 2. Ser Vell, seized by a Charm this turn from
+  // realm 1, will not hunt a hero of his lord's: the field shows her greyed with the reason, as the turn refuses it.
+  const inSight = [
+    { id: 'h9', name: 'Dame Orla', player: 1, locationName: 'Brackfen' },
+    { id: 'h8', name: 'Ser Brand', player: 2, locationName: 'Eastholm' },
+  ];
+  const theOptions = (c: Record<string, unknown>) => {
+    const vell = hero(c);
+    g['currentReport'] = { characters: [vell], encounterTargets: inSight, kingdom: {} };
+    stage('');
+    const box = page.createElement('template');
+    box.innerHTML = String(T.buildTargetField(vell, 0, { action: 'Encounter Character', target: '' }));
+    return [...box.content.querySelectorAll('option')]
+      .filter((o) => o.textContent.includes('Dame Orla') || o.textContent.includes('Ser Brand'))
+      .map((o) => [o.textContent.includes('Dame Orla') ? 'Dame Orla' : 'Ser Brand', o.disabled, o.textContent]);
+  };
+  test("his own lord's hero is shown greyed, with the reason; another realm's he may hunt", () => {
+    const seized = theOptions({ theRealmACharmSeizedHimFrom: 1 });
+    expect(seized.map(([who, greyed]) => [who, greyed])).toEqual([
+      ['Dame Orla', true],
+      ['Ser Brand', false],
+    ]);
+    expect(String(seized[0]?.[2])).toContain("— his own lord's hero: he will not hunt him");
+    // (a hero of the realm, or a charmed wanderer, who serves no other lord: both his to hunt)
+    for (const c of [{}, { theRealmACharmSeizedHimFrom: null }])
+      expect(theOptions(c).map(([who, greyed]) => [who, greyed])).toEqual([
+        ['Dame Orla', false],
+        ['Ser Brand', false],
+      ]);
+  });
+});
+
 describe("order-targets.ts: the checkboxes' hidden fields", () => {
   test('a leave list writes the boxes ticked, "all" clears them, and a recruit list adds the muster place', () => {
     vi.useFakeTimers();
@@ -850,6 +892,52 @@ describe('order-targets.ts: a Spy on a hero, its odds as the turn gives them (R-
     // Silver Tongues counts on the coast (a sea beside him) and nowhere else
     expect(aSpyOnTheRivalIn('plain', 'sea', [{ id: 'an07' }])).toContain('Success: 95%');
     expect(aSpyOnTheRivalIn('plain', 'mountain', [{ id: 'an07' }])).toContain('Success: 35%');
+  });
+  // A neighbour the realm has never seen has no ground on the report's map, so the form can't tell whether the
+  // province is on the coast: where a discovery of the coast would raise the figure, it says "at least" the lower one
+  // (the maintainer's answer, 22 December 2026; R-167 keeps the coast off the report)
+  test('beside a province the realm never saw, Silver Tongues reads "at least 35%"; a discovery of no coast, its figure', () => {
+    const spy = hero({ skills: { spy: 1 }, orderChance: { spy: { level: 1, chance: 40 } } });
+    const besideTheUnseen = (discoveries: readonly { id: string }[], theNeighbour: Record<string, unknown> | null) => {
+      g['currentReport'] = {
+        characters: [spy],
+        visibleChars: [spy, rival],
+        kingdom: {},
+        discoveries,
+        worldMeta: {
+          cols: 3,
+          rows: 1,
+          provinces: [
+            { id: 7, row: 0, col: 0, name: 'Ashmere', terrain: 'plain', neighbors: [8, 9] },
+            { id: 8, row: 0, col: 1, name: 'Brackfen', terrain: 'mountain', neighbors: [7] },
+            ...(theNeighbour ? [theNeighbour] : []),
+          ],
+        },
+      };
+      stage('');
+      return words(T.buildTargetField(spy, 0, { action: 'Spy', target: 'char:h9' }));
+    };
+    // Highmere (9) not on the map at all, then on it with no ground
+    for (const highmere of [null, { id: 9, row: 0, col: 2, name: 'Highmere', neighbors: [7] }]) {
+      const silverTongues = besideTheUnseen([{ id: 'an07' }], highmere);
+      expect(silverTongues).toContain('at least 35% to learn their skills, items and army');
+      expect(silverTongues).toContain('Success: at least 35% (25% +10% per Spy level)');
+      expect(silverTongues).not.toContain('~35%');
+      const shadowCouriers = besideTheUnseen([{ id: 'sd62' }], highmere);
+      expect(shadowCouriers).toContain('~85% to learn their skills, items and army');
+      expect(shadowCouriers).not.toContain('at least');
+    }
+    // once the realm has seen the sea there, the figure is the turn's
+    const seen = besideTheUnseen([{ id: 'an07' }], {
+      id: 9,
+      row: 0,
+      col: 2,
+      name: 'Highmere',
+      terrain: 'sea',
+      neighbors: [7],
+    });
+    expect(seen).toContain('Success: 95%');
+    expect(seen).not.toContain('at least');
   });
 });
 

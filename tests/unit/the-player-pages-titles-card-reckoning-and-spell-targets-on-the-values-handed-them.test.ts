@@ -178,6 +178,20 @@ describe('titles.ts: the race line and the Titles card', () => {
     expect(t).toContain('🎖 The Scout — Ann Earn: see farPerk: +1');
   });
 
+  test("during a claim the card reads the claim's recorded bar and its bloc's share, not today's (R-446)", () => {
+    g['reckoningCall'] = false;
+    // the claim lodged at a bar of 55%; an ally has left since, so today's own bar would be 40% and its share 48%
+    const claim = { byName: 'Red Realm', resolveAtTurn: 12, threshold: 0.55, blocShare: 0.48 };
+    renderTitles({ titles: { public: true, myShare: 0.48, threshold: 0.4, reckoning: { ...claim, mine: true } } });
+    const mine = text('report-titles');
+    expect(mine).toContain(
+      "The claim's bloc commands 48% of the world's tax base; it must hold 55%, the bar fixed when the claim was lodged.",
+    );
+    expect(mine).not.toContain('can be called at 40%');
+    renderTitles({ titles: { public: true, myShare: 0.2, threshold: 0.4, reckoning: claim } });
+    expect(text('report-titles')).toContain("The claim's bloc commands 48% of the world's tax base; it must hold 55%");
+  });
+
   test('the call: to be called, callable, too early, the caller short, short of the bar, met', () => {
     const base = { public: true, myShare: 0.5, threshold: 0.4, myOwnShare: 0.1, callerMin: 0.2 };
     g['reckoningCall'] = true;

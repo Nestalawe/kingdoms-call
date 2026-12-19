@@ -92,6 +92,20 @@ export {
   itemUsableBy,
   theItemsAHeroUses,
 } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
+// the items a hero wears after an Equip Items order, and the share his worn items add to a march in (R-446): the
+// forecasts' replay puts them on, the Explore note reads them at each march
+export {
+  normaliseEquipment,
+  putOnTheItemsAnEquipItemsOrderNames,
+} from '../engine/rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
+// whether a hero a Charm seizes will hunt a quarry (R-446): the Encounter field greys his own lord's heroes
+export { aHeroACharmSeizesWillNotHuntThisQuarry } from '../engine/rules-on-plain-values/whether-a-hero-a-charm-seizes-will-hunt-a-quarry.ts';
+// whether a Philosopher's Stone used finds a company of the realm to raise, so is destroyed (R-129): the forecasts' replay
+export {
+  anItemIsAPhilosophersStone,
+  thePhilosophersStoneFindsACompanyToRaise,
+} from '../engine/rules-on-plain-values/the-companies-the-philosophers-stone-raises-a-tier-and-whether-it-finds-one.ts';
+export { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 export { theMasteryTierATrainedLevelGives } from '../engine/rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-perks.ts';
 export { theStrengthAUnitHasBeforeTheGroundAndTheFoe } from '../engine/rules-on-plain-values/the-strength-a-unit-has-before-the-ground-and-the-foe.ts';
 export {

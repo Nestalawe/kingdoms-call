@@ -66,10 +66,8 @@ import {
 import { theGraveGoodsARealmTakes } from '../engine/rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import { theTaxOfAProvinceOnBlightedLand } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
 import { activeItems, effTemper, normaliseEquipment } from '../engine/items/equipment.ts';
-import {
-  theExplorationTheMoversItemsAdd,
-  theSpysItemsMakeHisSpySure,
-} from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { theSpysItemsMakeHisSpySure } from '../engine/rules/the-registry-of-magic-item-effects.ts';
+import { theExplorationTheMoversItemsAdd } from '../engine/rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { itemSlot } from '../engine/rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { effSkillOf, skillBonusBreakdown } from '../engine/heroes/skills-and-hp.ts';
 import { lairRumourKey } from '../engine/rules-on-plain-values/the-bands-hunting-rumours-reads-a-heros-odds-in-and-the-key-a-lair-is-remembered-by.ts';
@@ -145,6 +143,7 @@ import {
 import {
   aHerosTitlesCutHisRealmsCompanyWages,
   heHoldsAMinorTitleThatGivesHisRealmTheGold,
+  theLevelsAHerosTitlesAddToHisSageInResearch,
 } from '../engine/rules/the-registry-of-the-minor-titles-perks.ts';
 import {
   THE_REPORTS_ODDS_NAME_NO_PROVINCE,
@@ -271,6 +270,10 @@ interface AUnitAsTheReportShowsIt {
   wildHuntUntil: number | null;
   moveRate?: number;
   moveKind?: string;
+  /** The wage the company pays in Early Winter after its own cuts (its leader's half, its realm's own ground, the
+   *  upkeep discoveries), before the Host-Leader's (R-446): the army card adds its column's up. A report stored before
+   *  it had none. */
+  theWageItPays?: number;
 }
 /** A band's type, which the save holds for every band (a mercenary's schema requires it): a check that throws for
  *  none. */
@@ -414,20 +417,26 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
 
   const ARMY_SPEED_P = ARMY_SPEED_MASTER; // alias → master table at top of script
 
+  // each company the report shows, and the company it is (the wages' forecast below gives each its wage)
+  const theCompanyEachShownIs = new Map<AUnitAsTheReportShowsIt, AUnitAsTheReportReadsIt>();
   const charReports = chars.map((c: AHeroAsTheReportReadsHim) => {
     const prov = view.provinces[c.location];
-    const armies = (asItsGuardReadsIt(c.armies) ?? []).map((a: AUnitAsTheReportReadsIt): AUnitAsTheReportShowsIt => ({
-      type: a.type,
-      quality: a.quality,
-      speed: (ARMY_SPEED_P[a.type] ?? 0) || 3,
-      unitName: a.unitName,
-      race: a.race || null,
-      cost: a._temporary || a._wildHuntUntilTurn != null ? 0 : theWageOfACompany(a),
-      skeletal: !!a._isSkeletal,
-      temporary: !!a._temporary,
-      wildHunt: a._wildHuntUntilTurn != null,
-      wildHuntUntil: a._wildHuntUntilTurn ?? null,
-    })); // Wild Hunt tag
+    const armies = (asItsGuardReadsIt(c.armies) ?? []).map((a: AUnitAsTheReportReadsIt): AUnitAsTheReportShowsIt => {
+      const shown: AUnitAsTheReportShowsIt = {
+        type: a.type,
+        quality: a.quality,
+        speed: (ARMY_SPEED_P[a.type] ?? 0) || 3,
+        unitName: a.unitName,
+        race: a.race || null,
+        cost: a._temporary || a._wildHuntUntilTurn != null ? 0 : theWageOfACompany(a),
+        skeletal: !!a._isSkeletal,
+        temporary: !!a._temporary,
+        wildHunt: a._wildHuntUntilTurn != null,
+        wildHuntUntil: a._wildHuntUntilTurn ?? null,
+      }; // Wild Hunt tag
+      theCompanyEachShownIs.set(shown, a);
+      return shown;
+    });
     // 2026-09-09e: these were read RAW, so an item granting March or Naval was left out of the
     // speed the player was shown while the engine moved them at the higher rate. Same stack as
     // setMovePool.
@@ -654,7 +663,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
           ),
         }; // unscoped spy discoveries only (terrain/coastal ones depend on the target; the discoveries' registry's since
         // plan P1-19ad: "orderOutcome: a realm's discoveries add to a spy's chance", the rule the Spy order reads)
-        // RESEARCH — Sage level x 5%, + Loreseeker.
+        // RESEARCH — Sage level x 5%, + the levels his titles add (the Loreseeker: the minor titles' registry, as the turn
+        // asks it), + what the realm's discoveries add; the order form quotes this figure (R-446).
         {
           const per = 5;
           out.research = {
@@ -662,7 +672,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
             rawLevel: raw('sage'),
             chance:
               Number(eff('sage')) * per +
-              (_minT['loreseeker']?.charId === c.id ? per : 0) +
+              theLevelsAHerosTitlesAddToHisSageInResearch((theTitle) => _minT[theTitle]?.charId === c.id) * per +
               whatARealmsDiscoveriesAddToResearch(pl, THE_REPORTS_RESEARCH_NAMES_NO_FIELD), // (the registry's, P1-19ad)
           };
         }
@@ -873,6 +883,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     .map((c) => ({
       id: c.id,
       name: c.name,
+      // his realm: the order form names it ("⚔ (Highmere)") and colours it, whatever the realms' relation
+      player: c.player,
       isKing: !!c.isKing,
       locationId: c.location,
       locationName: (view.provinces[c.location]?.name ?? '') || '?',
@@ -1326,7 +1338,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
                   terrain: pv.terrain,
                   race: pv.race,
                   isItConsecrated: !!pv.consecrated,
-                  isItUnderTerror: !!pv.terror?._terrorStacks,
+                  // (the turn's rule, terrorLingersOnAProvince, as the realm's view tells it where its heroes stand)
+                  isItUnderTerror: !!pv.terrorLingersWhereItsHeroStands,
                   isItBlighted: !!pv.blighted,
                 })
               : 0)
@@ -1401,7 +1414,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   let _discUpkeepR = 0; // `upkeep` discoveries (mirrors the collector)
   const _theWageEachPaysR = new Map<AUnitAsTheReportReadsIt, number>(); // the Host-Leader's cut reads it (R-172)
   let armyWages = [...allArmiesForWages, ...garrisonArmiesForWages].reduce((s: number, a: AUnitAsTheReportReadsIt) => {
-    if (aCompanyDrawsNoWage(a)) return s; /* Wild Hunt beasts serve the old gods, not a paymaster */
+    if (aCompanyDrawsNoWage(a)) {
+      _theWageEachPaysR.set(a, 0);
+      return s;
+    } /* Wild Hunt beasts serve the old gods, not a paymaster */
     if (a._isSkeletal) {
       /* skeletons are a flat 1g everywhere */ _theWageEachPaysR.set(a, theWageOfACompany(a));
       return s + theWageOfACompany(a);
@@ -1424,6 +1440,12 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     _theWageEachPaysR.set(a, w);
     return s + w;
   }, 0);
+  // each company a hero leads, at the wage it pays after its own cuts (R-446): the army card adds its column's up, and
+  // takes the Host-Leader's cut off his own
+  theCompanyEachShownIs.forEach((theCompany, shown) => {
+    const theWage = _theWageEachPaysR.get(theCompany);
+    if (theWage !== undefined) shown.theWageItPays = theWage;
+  });
   // each upkeep discovery's cut on a unit of each type and its room left under its cap, once the roster's wages above
   // have drawn on it (plan P1-11e24): the treasury ledger counts a new company's wage with them
   const theUpkeepDiscoveriesCutsAndTheirRoom = theCutsARealmsUpkeepDiscoveriesMakeAndTheirRoom(
@@ -1802,6 +1824,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
               byName: _realmNm(rk.by),
               calledTurn: rk.calledTurn,
               resolveAtTurn: rk.resolveAtTurn,
+              // the claim's bar, recorded when it was lodged, and the share of the bloc the turn still counts (R-446): the
+              // turn judges the claim by these, not by today's bar and bloc
+              threshold: rk.thrPct == null ? undefined : rk.thrPct / 100,
+              blocShare: rk.theShareOfTheBlocItStillCounts,
               // its own claim: the claimant's, or a realm's recorded in the claim's bloc and still his ally, which is
               // the bloc the turn counts
               mine:

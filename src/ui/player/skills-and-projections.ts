@@ -27,6 +27,7 @@ import {
   theMasteryTierATrainedLevelGives,
   theStrengthAUnitHasBeforeTheGroundAndTheFoe,
   doOpenRanksLeadACompanyOfThisRaceWithNoDruid,
+  theHostLeadersCut,
   theWageABeastPaysUnderADruid,
   theWageACompanyPaysUnderTheShieldOfTheRealm,
   theWildsSubRaceOf,
@@ -91,6 +92,8 @@ interface ACompanyAsTheArmyCardReadsIt extends ACompanyAsTheFormCarriesIt {
   readonly moveRate?: number | null | undefined;
   readonly moveKind?: string | undefined;
   readonly _wildHuntUntilTurn?: number | null | undefined;
+  /** The wage the report says it pays after its own cuts, before the Host-Leader's (none on an older report). */
+  readonly theWageItPays?: number | undefined;
 }
 /** A hero as the army card reads him: the order form's hero, his items as the pack reads them. */
 interface AHeroAsTheArmyCardReadsHim extends Omit<AHeroAsTheOrderFormReadsHim, 'items'> {
@@ -338,6 +341,11 @@ export function druidNeedP(
     return { req, effDru, shortfall: 0, counts: false };
   return { req, effDru, shortfall: druidShortfall(req, effDru), counts: req > 0 && !(sameRace && req <= 1) };
 }
+/** The cut a Druid shortfall makes to a unit's strength, in percent, as the cards write it: what the battle takes
+ *  (strengthLeftByADruidShortfall), so five levels short reads 90%, never more than the tenth it keeps allows. */
+export function theCutADruidShortfallMakesInPercent(shortfall: number): number {
+  return Math.round((1 - strengthLeftByADruidShortfall(shortfall)) * 100);
+}
 // The army card's figures for the column `arr` the hero `c` leads, on the report `report` (renderReportView's
 // "Armies leading"): each unit's Druid need, shortfall, mastery, kin and strength, and the column's total strength,
 // upkeep and Druid counts, with the hero's Druid level the card's beast count reads.
@@ -448,6 +456,7 @@ export function theArmyCardsFiguresOfAColumn(
       effDru,
       shortfall,
       theShareHisShortfallLeaves,
+      theCutHisShortfallMakesInPercent: theCutADruidShortfallMakesInPercent(shortfall),
       mastery,
       kingRaceMatch,
       leadRaceMatch,
@@ -456,6 +465,16 @@ export function theArmyCardsFiguresOfAColumn(
       bs,
     };
   });
+  // R-446: the upkeep the turn charges is the report's: each company's wage after its own cuts (its leader's half, the
+  // realm's own ground, the upkeep discoveries, drawn company by company on the realm's room), added up, and the
+  // Host-Leader's cut off his own column, the last of a company's cuts (R-172). A report stored before it gave each
+  // company's wage: the card's own reckoning above, which knows neither the upkeep discoveries nor the Host-Leader.
+  const theWagesTheReportGives = arr.flatMap((a) => (a.theWageItPays === undefined ? [] : [a.theWageItPays]));
+  if (theWagesTheReportGives.length === arr.length) {
+    const theirSum = theWagesTheReportGives.reduce((s, w) => s + w, 0);
+    const heIsTheHostLeader = (c.minorHeld ?? []).some((t) => t?.key === 'hostleader');
+    totalCost = heIsTheHostLeader ? theHostLeadersCut(theirSum, theWagesTheReportGives).theWagesLeft : theirSum;
+  }
   return { druLevel, units, totalStr, totalCost, druidUnits, druidShort };
 }
 // The army card's air and sea notes for the column `arr` the hero `c` leads (renderReportView's "Armies leading"),

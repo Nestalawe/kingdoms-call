@@ -49,7 +49,13 @@ import {
   setOrdersSubmittedUI,
   showTheRefusalOfASaveInTheOrderForm,
 } from './briefing-and-submit.ts';
-import { druidNeedP, formatRace, skillRowHTML, armyLabel } from './skills-and-projections.ts';
+import {
+  druidNeedP,
+  formatRace,
+  skillRowHTML,
+  armyLabel,
+  theCutADruidShortfallMakesInPercent,
+} from './skills-and-projections.ts';
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
 import { provLinkHtml, renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
 import { effSkillP } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
@@ -232,7 +238,28 @@ document.addEventListener(
   true,
 );
 
+/** What a player reads in place of the order form when what it was handed can't be read (R-295). */
+const THE_ORDER_FORM_COULD_NOT_BE_OPENED = "The order form couldn't be opened: tell the GM.";
+/** Builds the order form: the form's edge, where orders or a draft it can't read show the plain error in its place,
+ *  with nothing to submit, and the cause to the console (R-295). */
 export function buildOrdersForm(
+  charsHanded: readonly AHeroAsTheOrderFormBuildsHim[] | null | undefined,
+  alreadySubmitted: unknown,
+  existingOrders: unknown,
+  turnNum: unknown,
+): void {
+  try {
+    theOrdersFormBuilt(charsHanded, alreadySubmitted, existingOrders, turnNum);
+  } catch (e) {
+    console.error('The order form could not be opened:', e);
+    theElementWithTheId('orders-form', HTMLElement).innerHTML = String(
+      kcHtml`<div class="msg-error">${THE_ORDER_FORM_COULD_NOT_BE_OPENED}</div>`,
+    );
+    const submit = document.getElementById('orders-submit-wrap');
+    if (submit) submit.innerHTML = '';
+  }
+}
+function theOrdersFormBuilt(
   charsHanded: readonly AHeroAsTheOrderFormBuildsHim[] | null | undefined,
   alreadySubmitted: unknown,
   existingOrders: unknown,
@@ -504,7 +531,7 @@ export function buildOrdersForm(
       </div>
       <div style="padding:5px 10px 6px;background:#fdf5e0;border-bottom:1px solid var(--parchment-dark);font-size:.76rem;display:flex;flex-wrap:wrap;gap:8px;line-height:1.6">
         <span style="flex-basis:100%;width:100%;color:var(--stone)">${formatRace(c.race)} · ${(c.alignment ?? '') || '—'} · ${(c.temper ?? '') || '—'}</span>
-        <span><strong>HP:</strong> ${thisOrThat(c.hp, '?')}/${thisOrThat(c.maxHp, '?')}</span>
+        <span><strong>HP:</strong> ${thisOrThat(c.hp, '–')}/${thisOrThat(c.maxHp, '–')}</span>
         ${skillRowHTML(c, 'inline')}
         ${(() => {
           const armies = c.armies ?? [];
@@ -515,7 +542,7 @@ export function buildOrdersForm(
             const { req, effDru, shortfall } = druidNeedP(a, c);
             const penalty =
               shortfall > 0
-                ? kcHtml` <span style="color:var(--crimson);font-size:.7rem">−${shortfall * 20}% str (Druid ${effDru}/${req})</span>`
+                ? kcHtml` <span style="color:var(--crimson);font-size:.7rem">−${theCutADruidShortfallMakesInPercent(shortfall)}% str (Druid ${effDru}/${req})</span>`
                 : '';
             return kcHtml`<div style="flex-basis:100%;width:100%;color:var(--crimson)">${unitEmoji(a.type)} ${armyLabel(a)}${penalty}</div>`;
           });

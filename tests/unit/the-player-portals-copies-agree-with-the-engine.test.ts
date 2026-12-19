@@ -24,7 +24,7 @@
 // will stand after his Moves and Forced Marches against where the turn leaves him, and the share marching in maps
 // against the turn's (they agree since R-128, but for the forecast limits it accepts, pinned). Since P1-11d2, what a
 // hero holds: what the form says he will carry and lead, and a garrison hold, after his orders, against the turn's
-// phases (they agree since R-129, but for the Stone used, pinned: it waits on KD-507). Since P1-11d3, the orders: the
+// phases (they agree since R-129, the Stone used too). Since P1-11d3, the orders: the
 // order list's names against the turn's, the orders it offers a hero against those the turn lets him give, and the
 // creed orders' fields against their rows and the turn (they agree since R-131, R-132 and R-133). Since P1-11d4, gold
 // and practice: the treasury ledger against what the turn spends and Early Winter charges, the Practice Skill note
@@ -118,8 +118,8 @@
 // hired, companies taken up (the turn's last first), risen dead handed to a comrade (to their graves: since P1-11e19);
 // and since P1-11e20 each season's items handed over in the turn's order of its heroes (a comrade marching in first, a
 // chain of hand-overs, the quicker hero first; a comrade beside him who marches away after), and since P1-11z1 a chain
-// of company hand-overs in one season; and pinned where it is not (R-129): the Philosopher's Stone used (it
-// waits on KD-507; not a forecast limit).
+// of company hand-overs in one season; and the Philosopher's Stone used, destroyed once it finds a company to raise
+// (R-129).
 // P1-11d3 (P1-11d, before the creed and king check and the masteries' table are shared): each of the 46 names of the
 // order list (`ACTIONS`) is the order `normaliseAction` reads it as, none read as a Defend but Defend; on staged heroes of
 // realm 0 (its report as the engine builds it under each creed, and with its Wonder raised), the list `actionsFor`
@@ -192,6 +192,9 @@ import {
   theSendItemFieldWithAMithrilSuitAgainstTheTurn,
   theSendItemFieldsMithrilBoxOn,
   theMarchInForecastAgainstTheTurn,
+  theMarchesInOfTheRealmsHeroesAgainstTheTurn,
+  anEarlierExploreOnGroundTheOrderDataDoesNotHold,
+  theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn,
   theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
   theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel,
   theCoastBesideASeaTheReportShowsNoGroundOf,
@@ -375,6 +378,15 @@ function playerPortalCopies(): Copies {
     // the share of the province `provId` the hero `c` maps marching in, in the phases before `upTo`
     exploreMoveGainOn: (report, orders, c, upTo, provId) =>
       onTheOrders(report, orders, () => call(orderTargets, 'exploreMoveGainBefore')(c, upTo, provId)),
+    // the share of the province `provId` the realm's heroes map marching in before an Explore of the phase `ph` (R-446)
+    exploreMarchesInOn: (report, orders, ph, provId) =>
+      onTheOrders(report, orders, () => call(orderTargets, 'exploreMarchesInBefore')(ph, provId)),
+    // the share of the province `provId` the realm's earlier Explore orders map before the hero `heroId`'s of the phase `ph`
+    // the Move note under the hero `heroId`'s Move order of the phase `ph`
+    theMoveNoteOn: (report, orders, heroId, ph) =>
+      onTheOrders(report, orders, () => String(call(moveAnalysis, 'theMoveModeNoteOf')(heroId, ph))),
+    exploreQueuedOn: (report, orders, heroId, ph, provId) =>
+      onTheOrders(report, orders, () => call(orderTargets, 'exploreQueuedBefore')(heroId, ph, provId)),
     // where the hero `heroId` will stand once his orders of the phases before `upTo` are carried out (its id, or
     // null); since P1-11e10 with the declarations of war the form holds (by realm), if any
     predictedLocationOn: (report, orders, heroId, upTo, declarations) =>
@@ -735,6 +747,8 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
       ['two Men-at-Arms under a hero of a Good realm in a province it holds', 3],
       ['two Thunderbirds under a Druid 6 hero of a Good realm in a province it holds', 2],
       ['two Men-at-Arms under a hero of a Good realm in a province another realm holds', 6],
+      // R-446: the skeleton 1g; the Men-at-Arms 3g, less Supply Depots' 1g, less the Host-Leader's 1g, his cut the last
+      ['a skeleton and Men-at-Arms under the Host-Leader of a realm with Supply Depots', 2],
     ]);
   });
 
@@ -981,18 +995,48 @@ describe('the march: where the order form says a hero will stand, and what march
     // 2% for each company led at March 6 or more (its mastery; on the companies he leads as he marches in, a company
     // disbanded in an earlier phase not among them: R-169), 5% a level of his Explorer as it counts (to 5), and sailing into a sea at Naval 6
     // with ships 5% of each land province beside it (not one further off, not a sea, not with flyers alone). Since
-    // P1-11e13 the forecast reads the share his card gives and charts the coast too.
+    // P1-11e13 the forecast reads the share his card gives and charts the coast too, on the ships he leads as he sails
+    // (R-169: Orcish Longships he recruited a season before).
     const list = marchesIn();
     expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
     expect(differences(list)).toEqual([]);
-    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 10, 5, 0, 0, 0]);
+    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 30, 10, 10, 5, 0, 0, 0, 5]);
   });
 
-  test('a hero whose card gives no share of his worn items marches in with none on the form (a report older than the field: a forecast limit, R-128; P1-11e13)', () => {
-    // A report written before the card gave the share (P1-11e8) holds no figure for it: the form counts none, as for a
-    // hero with no cloak, until the next turn's report gives it.
+  test("the Explore note counts the realm's other heroes marching in the seasons before it, each by his own Explorer, and none marching in its own season (R-446)", () => {
+    // Two heroes march into the province next door in the first season, at Explorer 0 and 3 (10% and 25%), and the
+    // first explores it in the second, when a third marches in after him: the note counts the two, as the turn maps.
+    const list = theMarchesInOfTheRealmsHeroesAgainstTheTurn(copies);
+    expect(differences(list)).toEqual([]);
+    expect(list.map((x) => x.engine)).toEqual([35]);
+  });
+
+  test("the Move note on a column leading ships with foot aboard toward a far province takes the turn's first step: a voyage where it is at sea, refused where no route reaches it (R-446)", () => {
+    // From a province on the sea, Men-at-Arms aboard Orcish Longships, ordered to a coast two seas off: the turn puts
+    // them out to sea; ordered to a province inland two steps off, it leaves them where they stand.
+    expect(theMoveNoteOnAFarProvinceWithShipsAboardAgainstTheTurn(copies)).toEqual([
+      { kind: 'a far province, leading ships', note: 'refused', turn: 'refused' },
+      { kind: 'a far coast, ships with foot aboard', note: 'a voyage', turn: 'a voyage' },
+    ]);
+  });
+
+  test("the Explore note counts an earlier Explore on ground the report's order data doesn't hold, by the ground its map shows (R-446)", () => {
+    // An Explorer 0 hero marches twice to a plain beyond his realm's land (no order data: two marches from it; his
+    // realm remembers it, so the map shows its ground) and explores it twice: the second's note counts the first's
+    // 35%, as the turn maps, not the 15% of unknown ground.
+    const { forecast, turn, theOrderDataHoldsIt, theMapShows } =
+      anEarlierExploreOnGroundTheOrderDataDoesNotHold(copies);
+    expect([theOrderDataHoldsIt, theMapShows]).toEqual([false, 'plain']);
+    expect([forecast, turn]).toEqual([35, 35]);
+  });
+
+  test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {
+    // A report written before the card gave the share (P1-11e8) holds no figure for it. Until R-446 the form counted
+    // none, as for a hero with no cloak (a forecast limit, R-128); it reads the items he wears at each march now (an
+    // Equip Items order earlier in the turn may change them), so the card's figure is not needed.
     const { given, notGiven, noCloak } = theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems(copies);
-    expect([given, notGiven]).toEqual([30, noCloak]);
+    expect([given, notGiven]).toEqual([30, 30]);
+    expect(noCloak).toBe(10);
   });
 
   test('a hero whose Explorer counts above his trained level marches in with the share of his Explorer as it counts (P1-21n)', () => {

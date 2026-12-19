@@ -2,40 +2,21 @@ import type { AnAnswerToTheGameMasterOffer } from '../../db/the-db-interface-and
 import { kcHtml } from '../shared/kc-safe.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import { thePagesDb } from './startup.ts';
-import { show } from './init.ts';
+import { SIGNED_OUT_MID_LOAD, show, theSignInScreenSaying } from './init.ts';
 import { startUpdatePolling, loadAllGames, theSignedInAccountsId } from './game-lists.ts';
-import { theRefusalAsThrown, thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
+import { thisOrElse } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { openReport } from './report.ts';
 import { saveMessageReads, stopMessagePolling } from './dispatches.ts';
 
-/** What was thrown's message, in words, as `'…' + err.message` wrote it: an error's message; `undefined` for a value
- *  with none; nothing thrown (`null`, `undefined`) throws the TypeError reading its message threw. */
-export function theMessageOf(err: unknown): string {
-  return String(theMessageReadOff(err));
+/** What was thrown's message: an error's message, a value's `message`; nothing thrown (`null`, `undefined`) has none. */
+function theWordsOf(err: unknown): unknown {
+  return err === null || err === undefined ? undefined : Reflect.get(Object(err), 'message');
 }
-/** What was thrown's message, as `err.message` read it: an error's message; `undefined` for a value with none; nothing
- *  thrown (`null`, `undefined`) throws the TypeError reading its message threw, in its words. */
-function theMessageReadOff(err: unknown): unknown {
-  if (err === null || err === undefined)
-    throw new TypeError(`Cannot read properties of ${String(err)} (reading 'message')`);
-  return Reflect.get(Object(err), 'message');
-}
-/** The signed-in account, as a read of one of its fields read it: none throws the TypeError that read threw. */
-function theAccountSignedIn(field: string): NonNullable<typeof currentUser> {
-  if (currentUser === null) throw new TypeError(`Cannot read properties of null (reading '${field}')`);
-  return currentUser;
-}
-/** The name a player is shown by, as `name || <the address's first part>` gave it: the address is read only for no
- *  name. */
-function theNameOrTheAddress(name: unknown): unknown {
-  if (name) return name;
-  return theAddressOf(theAccountSignedIn('email')).split('@')[0];
-}
-/** The account's address, as `.split` read it: none throws the TypeError that read threw. */
-function theAddressOf(account: { readonly email?: string | undefined }): string {
-  if (account.email === undefined) throw new TypeError("Cannot read properties of undefined (reading 'split')");
-  return account.email;
-}
+/** What a player whose account has neither a name nor an address reads, and the portal stops there (R-293). */
+const NO_NAME_AND_NO_ADDRESS = 'Your account has no name or email address: ask the GM.';
+/** What a player reads when the portal fails to start for a reason it can't name (R-294); the cause goes to the
+ *  console. */
+export const THE_PORTAL_COULD_NOT_LOAD = "The portal couldn't load. Please refresh.";
 
 // ── AUTH ────
 export function setAuthTab(tab: unknown) {
@@ -180,7 +161,7 @@ export async function submitDisplayName() {
     setTimeout(closeDisplayName, 1400);
   } catch (e) {
     msg.innerHTML = String(
-      kcHtml`<span style="color:#c00">${thisOrElse(theMessageReadOff(e), 'Could not save the name.')}</span>`,
+      kcHtml`<span style="color:#c00">${thisOrElse(theWordsOf(e), 'Could not save the name.')}</span>`,
     );
   }
 }
@@ -234,20 +215,41 @@ export async function submitChangePassword() {
     msg.innerHTML = '<span style="color:#1d5a1d">✓ Password updated.</span>';
     setTimeout(closeChangePassword, 1200);
   } catch (e) {
-    msg.innerHTML = String(
-      kcHtml`<span style="color:#c00">${thisOrElse(theMessageReadOff(e), 'Update failed.')}</span>`,
-    );
+    msg.innerHTML = String(kcHtml`<span style="color:#c00">${thisOrElse(theWordsOf(e), 'Update failed.')}</span>`);
   }
 }
 
+/** The account signed in as it stands now: a sign-out in another tab may have cleared it while the page waited. */
+function theAccountSignedInNow(): typeof currentUser {
+  return currentUser;
+}
+
 export async function onSignedIn() {
+  if (currentUser === null) {
+    theSignInScreenSaying(SIGNED_OUT_MID_LOAD);
+    return;
+  }
   // Load profile
-  const { data: profile } = await thePagesDb.theAccountsNames.theNameOfThisAccount(theSignedInAccountsId()); // never email (P0-31)
+  const { data: profile } = await thePagesDb.theAccountsNames.theNameOfThisAccount(currentUser.id); // never email (P0-31)
+  // signed out while the profile was read (in another tab, say): the sign-in screen, and why (R-294)
+  const account = theAccountSignedInNow();
+  if (account === null) {
+    theSignInScreenSaying(SIGNED_OUT_MID_LOAD);
+    return;
+  }
   currentProfile = profile;
-  const displayName = theNameOrTheAddress(
-    (profile?.name ?? '') || theAccountSignedIn('user_metadata').user_metadata?.['display_name'],
+  // the name a player is shown by: his name, else the first part of his address; neither stops here (R-293)
+  const name: unknown = (profile?.name ?? '') || account.user_metadata?.['display_name'];
+  const theAddressesFirstPart = (account.email ?? '').split('@')[0] ?? '';
+  if (!name && !theAddressesFirstPart) {
+    theSignInScreenSaying(NO_NAME_AND_NO_ADDRESS);
+    return;
+  }
+  Reflect.set(
+    theElementWithTheId('player-name-display', HTMLElement),
+    'textContent',
+    thisOrElse(name, theAddressesFirstPart),
   );
-  Reflect.set(theElementWithTheId('player-name-display', HTMLElement), 'textContent', displayName);
   // a game opened from My Games reloads the page with "#game=<slot>" in the address, so this fresh
   // load lands straight in that game's report (and a browser refresh while reading a report comes
   // back to the same report, not to My Games). The games list still loads, in the background, so
@@ -317,15 +319,25 @@ export async function init() {
       data: { session },
       error,
     } = await thePagesDb.signingIn.theSessionKeptInThisBrowser();
-    if (error) throw theRefusalAsThrown(error);
+    if (error) {
+      // the database's own words, on the kept session refused
+      theSpinnerSays('Connection error: ' + error.message + '. Check your internet connection and refresh.');
+      console.error('Init failed:', error);
+      return;
+    }
     if (session) {
       currentUser = session.user;
       await onSignedIn();
     } else show('sec-auth');
   } catch (e) {
-    theElementWithTheId('spinner', HTMLElement).style.display = 'block';
-    theElementWithTheId('spinner', HTMLElement).textContent =
-      'Connection error: ' + theMessageOf(e) + '. Check your internet connection and refresh.';
+    // a failed start, for a reason the portal can't name: plain words, the cause to the console (R-294)
     console.error('Init failed:', e);
+    theSpinnerSays(THE_PORTAL_COULD_NOT_LOAD);
   }
+}
+/** The loading line, shown, saying `words`. */
+export function theSpinnerSays(words: string) {
+  const spinner = theElementWithTheId('spinner', HTMLElement);
+  spinner.style.display = 'block';
+  spinner.textContent = words;
 }

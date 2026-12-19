@@ -36,6 +36,7 @@ import {
   isBlighted,
   isDesecrated,
   provinceConsecrated,
+  terrorLingersOnAProvince,
 } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import { activeItems } from '../items/equipment.ts';
 import { theHerosItemsHideHisFace } from '../rules/the-registry-of-magic-item-effects.ts';
@@ -56,6 +57,8 @@ import {
   extraSkillBonuses,
   reckoningBlocShare,
   reckoningCallEligibility,
+  reckoningShareOfTheseRealms,
+  theBlocAClaimStillCounts,
   titleRaceFor,
 } from '../titles/reckoning.ts';
 import type { ARealmsStanding } from '../titles/reckoning.ts';
@@ -413,6 +416,8 @@ export interface ProvinceAsSeen {
   heroesInItsProvinceIntelligence?: HeroAsSeen[];
   /** An Evil realm sees the terror that grips every province. */
   terror?: TerrorAsSeen;
+  /** A Druidic realm sees whether Terror lingers here, where one of its own heroes stands (its Healers' fees). */
+  terrorLingersWhereItsHeroStands?: boolean;
   /** The name of the realm that holds it now, once this realm has met that realm (or the game is over), else null
    *  (R-046): a province it once visited and doesn't hold (its province intelligence). */
   theOwnersNameOnceItHasMetThem?: AsItIs<string>;
@@ -519,6 +524,12 @@ export interface PlayerView {
     bloc: AsItIs<number[]>;
     calledTurn: AsItIs<number>;
     resolveAtTurn: AsItIs<number>;
+    /** The bar recorded when the claim was lodged, in percent: the turn judges the claim by it (every realm sees it,
+     *  as every realm is told to drive the claimant's bloc below it). */
+    thrPct: AsItIs<number>;
+    /** The share of the world's tax base the claim's bloc holds as the turn counts it: the realms recorded with the
+     *  claim, less a recorded ally who has left (theBlocAClaimStillCounts). */
+    theShareOfTheBlocItStillCounts: number;
   } | null;
   /** The game's end, as the world records it (public: every realm is named then), or null. */
   gameOver: GameState['gameOver'] | null;
@@ -667,6 +678,14 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const spiedByItsLines = new Set(Object.keys(itsLines?.spiedProvincesAndTheirFirstPhase ?? {}).map(Number));
   const provincesOfItsProvinceEvents = new Set((itsLines?.provinceEvents ?? []).map((e) => e.provinceId));
   const evil = doesARealmOfTheAlignmentReadThePart('a-provinces-terror', player.alignment);
+  // where its own living heroes stand, a captive too (Early Winter's Healers' fees count each), for a realm that reads
+  // whether Terror lingers there
+  const whereItsHeroesStandUnderTerrorItReads = doesARealmOfTheAlignmentReadThePart(
+    'terror-where-its-heroes-stand',
+    player.alignment,
+  )
+    ? new Set(characters.filter((c) => c.alive && c.player === realm).map((c) => c.location))
+    : new Set<number>();
   // sd31 Diplomatic Protocols: the hiring ban waived (the discoveries' registry's since plan P1-19ae: "orderValidity: a
   // realm's discoveries waive the hiring ban", the rule the hire reads)
   const sd31 = doARealmsDiscoveriesWaiveTheHiringBan(me);
@@ -1157,6 +1176,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             },
           }
         : {}),
+      ...(whereItsHeroesStandUnderTerrorItReads.has(p.id)
+        ? { terrorLingersWhereItsHeroStands: terrorLingersOnAProvince(p) }
+        : {}),
       ...(visited && !owned
         ? { theOwnersNameOnceItHasMetThem: q.owner != null ? (realms[q.owner]?.name ?? null) : null }
         : {}),
@@ -1221,7 +1243,20 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
 
       theRivalsTreasuriesTheVaultkeepersBoardTellsIt,
     },
-    reckoning: rk ? { by: rk.by, bloc: rk.bloc, calledTurn: rk.calledTurn, resolveAtTurn: rk.resolveAtTurn } : null,
+    reckoning: rk
+      ? {
+          by: rk.by,
+          bloc: rk.bloc,
+          calledTurn: rk.calledTurn,
+          resolveAtTurn: rk.resolveAtTurn,
+          thrPct: rk.thrPct,
+          // A claim recorded with no claimant or no bloc (a damaged record) counts for nothing, as the turn reads it.
+          theShareOfTheBlocItStillCounts:
+            Number.isInteger(rk.by) && Array.isArray(rk.bloc)
+              ? reckoningShareOfTheseRealms(state, theBlocAClaimStillCounts(state, rk))
+              : 0,
+        }
+      : null,
     gameOver: world.gameOver ?? null,
     books: {
       baseTax,

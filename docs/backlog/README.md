@@ -124,7 +124,7 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
    (a turn that stops first): none is open.
 2. [The rulings to build](the-rulings-decided-not-built.md).
 3. What a realm sees: built (the batch of 21 December).
-4. The order form's and the report's forecasts.
+4. The order form's and the report's forecasts: built (the batch of 22 December).
 5. The words (B-34, and the defects of the words players read), then the rulebooks' footers (P1-23ab).
 6. The computer realms' weaknesses, KD-597's study first. They are not tuned again for
    [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).

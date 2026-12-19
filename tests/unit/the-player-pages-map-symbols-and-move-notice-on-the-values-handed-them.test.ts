@@ -516,6 +516,28 @@ describe('move-analysis.ts: the Move notice and the direction', () => {
     expect(note(0, 1)).toContain('This move will be refused');
     g['currentReport'] = before;
   });
+  test("ships with foot aboard ordered to a far province: the note takes the turn's first step toward it, a voyage where it puts out to sea, refused where no route reaches it", () => {
+    // The map of the case before: land 0 to 3 above, sea 4 to 7 below. A column of Men-at-Arms and a Galleon Fleet in
+    // land 0, ordered to land 2 (two hexes off): the turn steps along its road, the first step at sea (4), or none.
+    const at = (id: number, terrain: string) => ({
+      id,
+      row: Math.floor(id / 4),
+      col: id % 4,
+      terrain,
+      name: `P${String(id)}`,
+    });
+    const provinces = [0, 1, 2, 3].map((id) => at(id, 'plain')).concat([4, 5, 6, 7].map((id) => at(id, 'sea')));
+    const column = { name: 'Wren', armies: [{ type: 'Men-at-Arms' }, { type: 'Galleon Fleet' }] };
+    const note = (step: (typeof provinces)[number] | null | undefined) =>
+      html(poMoveModeNote(column, provinces[2], null, provinces[0], true, step));
+    expect(note(provinces[4])).toContain(
+      '<strong>Voyage to a far coast</strong> — the ships carry the column toward <strong>P2</strong>, one sea a season, putting out to sea first, and land it there once the coast is next door to their sea',
+    );
+    expect(note(provinces[4])).not.toContain('will be refused');
+    expect(note(null)).toContain('<strong>This move will be refused — no route reaches it.</strong>');
+    // (the step not asked: the note is as it was)
+    expect(note(undefined)).toContain('ships cannot cross land.</strong>');
+  });
   test('a sea crossing short of lift, the footnote of the orders this turn, and no hero to name', () => {
     const host = {
       armies: [{ type: 'Pikemen' }, { type: 'Pikemen' }],

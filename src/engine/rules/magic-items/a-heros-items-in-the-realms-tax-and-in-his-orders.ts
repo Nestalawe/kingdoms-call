@@ -36,11 +36,6 @@ export const A_RESTS_HEAL = {
     Math.round(facts.hisMaximumHp * ROWS['iron-heart-talisman'].numbers.theShareOfMaximumHpHealed.value),
 } satisfies Partial<Record<MagicItemEffectSlug, AnOrdersOutcome["a rest's heal"]>>;
 
-export const A_MOVES_EXPLORATION = {
-  // Traveller's Cloak: the copy's own share of the province, explored more as he moves in.
-  'travellers-cloak': (theItem) => Number(theItem.exploreMove) || 0,
-} satisfies Partial<Record<MagicItemEffectSlug, AnOrdersOutcome["a move's exploration"]>>;
-
 export const AN_ITEMS_POWER_USED = {
   // Philosopher's Stone: used, every unit of the realm rises a quality tier but a skeletal one (R-191).
   'philosophers-stone': () => 'every unit of the realm rises a quality tier',

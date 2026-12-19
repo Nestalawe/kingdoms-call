@@ -37,6 +37,10 @@ import {
   isAProvinceOnTheCoast,
   theChanceASpyReadsAHeroBesideHim,
   theSharesARealmsDiscoveriesAddToASpyOnAHero,
+  normaliseEquipment,
+  theExplorationTheMoversItemsAdd,
+  theItemsAHeroUses,
+  aHeroACharmSeizesWillNotHuntThisQuarry,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { KC_HEX_DIRS, KC_SKILLS, KC_SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import {
@@ -67,13 +71,7 @@ import {
 } from './items-and-heroes.ts';
 import { spellSecondaryHtml } from './titles.ts';
 import { SPELLS_BY_SCHOOL, SPELL_REQ_LEVEL, SPELL_TO_SCHOOL, castChanceNote, unitEmoji } from './order-chances.ts';
-import {
-  aMoveTargetIsFarOff,
-  lastMoveDirOf,
-  moveOriginProv,
-  poMoveModeNote,
-  refreshAllMoveModeNotes,
-} from './move-analysis.ts';
+import { lastMoveDirOf, refreshAllMoveModeNotes, theMoveModeNoteToward } from './move-analysis.ts';
 import { capitalise, armyLabel } from './skills-and-projections.ts';
 import { heroFameTextP, realmOptStyleP } from './map-symbols.ts';
 import {
@@ -115,9 +113,10 @@ import type { TheReportAsTheMapDrawsIt } from './map.ts';
  *  worn items add to a march in. */
 export interface AHeroAsTheTargetFieldsReadHim extends AHeroAsTheOrderFormReadsHim {
   readonly player?: number | null | undefined;
+  /** A hero whose command a Charm seizes this turn: the realm of the lord he still serves (the Charm order's card). */
+  readonly theRealmACharmSeizedHimFrom?: unknown;
   readonly minorHeld?:
     readonly ({ readonly key?: unknown; readonly name?: string | undefined } | null | undefined)[] | null | undefined;
-  readonly theShareHisWornItemsAddToAMarchIn?: unknown;
 }
 /** The ledger's part of a province's order data. */
 type AProvincesOrderDataAsTheLedgerReadsIt = NonNullable<
@@ -293,10 +292,6 @@ function theNumbersAmong(list: readonly unknown[]): number[] {
 function theIdOrNoProvince(id: number | null | undefined): number {
   return id ?? NaN;
 }
-/** A hero's companies, each as the code's guard reads it (`c.armies || []`). */
-function theCompaniesOrNone<T>(armies: readonly T[] | null | undefined): readonly (T | null | undefined)[] {
-  return armies ?? [];
-}
 /** The value of the page's field with the id `id` (`document.getElementById(id)?.value`): none where no element has the
  *  id, or the element holds no value. */
 function theValueOfTheField(id: string): unknown {
@@ -312,8 +307,8 @@ export function exploreGainFor(c: AHeroAsTheTargetFieldsReadHim, terr: string | 
   const disc = report.discoveries ?? [];
   const explorerSkill = effSkillP(c, 'explorer');
   // 2026-09-21: the GM ships the realm's per-terrain explore multiplier (every `explore` discovery,
-  // terrain-scoped ones included). Old reports without it, and a ground it doesn't name (an earlier
-  // Explore in a province the order data doesn't hold: exploreQueuedBefore), fall back to the old desc parse.
+  // terrain-scoped ones included), for every ground. A report built before it holds none, and falls back to the old
+  // desc parse: kept while a game's latest report may be one of those (a game not played since cannot be ruled out here).
   let discMult = 1;
   const theMultOnTheGround = report.exploreDiscMult?.[String(terr)];
   if (theMultOnTheGround != null) discMult = theMultOnTheGround;
@@ -325,6 +320,14 @@ export function exploreGainFor(c: AHeroAsTheTargetFieldsReadHim, terr: string | 
     });
   const hasTrail = (c.minorHeld ?? []).some((t) => /Trailblazer/i.test(thereOrTheTypeError(t, "'name'").name ?? ''));
   return theShareOfAProvinceAnExploreOrderMaps(terr, explorerSkill, hasTrail, discMult);
+}
+// The ground of the province `provId` as the Explore note reads it: the order data's, else the map's (a province the
+// map shows that the order data doesn't hold: two marches beyond the realm's land, R-446), else none (unknown).
+function theGroundTheExploreNoteReads(provId: number | null | undefined): string | null {
+  const report = currentReport ?? {};
+  const pd = report.provinceOrderData?.[String(provId)];
+  const wm = (report.worldMeta?.provinces ?? []).find((x) => x.id === provId);
+  return (pd?.terrain ?? '') || (wm?.terrain ?? '') || null;
 }
 // Sum of exploration already queued for a province by EARLIER Explore orders (this hero's earlier
 // phases, and every other hero's orders in this phase or earlier).
@@ -341,21 +344,30 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
       if (act !== 'Explore') continue;
       const loc = predictedLocation(o.id, p);
       if (!loc || loc.id !== provId) continue;
-      const pd = currentReport?.provinceOrderData?.[String(provId)];
-      sum += exploreGainFor(o, (pd?.terrain ?? '') || null);
+      sum += exploreGainFor(o, theGroundTheExploreNoteReads(provId));
     }
   });
   return sum;
 }
 // Exploration a character gains simply by MARCHING INTO a province: the turn grants it on every move in, before any
 // Explore order resolves. Since P1-11e13 (R-128) the forecast asks the turn's own rules (src/shared/): 10%, 5% a level
-// of his Explorer as it counts (to 5), the share his worn items add (his card's, every Traveller's Cloak by its effect;
-// a report older than the field gives none: a forecast limit), and at March 6 or more 2% a company he leads (those he
-// leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
+// of his Explorer as it counts (to 5), the share the items he wears as he marches add (every Traveller's Cloak by its
+// effect: his items as the phase begins, after an Equip Items order earlier in the turn, R-446), and at March 6 or more
+// 2% a company he leads (those he leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
 // column, as the turn counts them: R-169; its earlier phases' guesses, such as the graves a Skeletal Armies is expected
 // to raise, and not the summons the Move note names as uncounted: a forecast limit); and sailing into a sea next to
-// `provId` at Naval 6 leading ships, the 5% of each coast beside it the voyage charts. Returns 0 if they do not move in
-// during `upTo` phases.
+// `provId` at Naval 6 leading ships (those he leads as he sails: the Move note's column too), the 5% of each coast
+// beside it the voyage charts. Returns 0 if they do not move in during `upTo` phases.
+/** The share of a province the items the hero `c` wears add to his march into it in the phase `p`, as the turn reads
+ *  them (activeItems: put in order, then those he uses) through the items' own runner (src/shared/): his items as the
+ *  phase begins, the forecasts' replay (an Equip Items order earlier in the turn put on or took off), on copies. */
+function theShareTheItemsAHeroWearsAddToAMarchIn(c: AHeroAsTheTargetFieldsReadHim, p: number): number {
+  const copies = predictedItems(c.id, p).map((it) => (it ? { ...it } : it));
+  const asHeMarches = { race: c.race, alignment: c.alignment, items: copies };
+  normaliseEquipment(asHeMarches);
+  return theExplorationTheMoversItemsAdd(theItemsAHeroUses(copies, asHeMarches));
+}
+// (exploreMoveGainBefore: the share one hero's own marches map, as above)
 export function exploreMoveGainBefore(
   c: AHeroAsTheTargetFieldsReadHim,
   upToPhaseExclusive: number,
@@ -374,10 +386,9 @@ export function exploreMoveGainBefore(
     const from = predictedLocation(c.id, p);
     if (!dest || !from || dest.id === from.id) continue;
     if (dest.id === provId) {
-      const worn = c.theShareHisWornItemsAddToAMarchIn;
       gain += theShareOfAProvinceAMarchIntoItMaps(
         Math.min(5, effSkillP(c, 'explorer')),
-        typeof worn === 'number' ? worn : 0,
+        theShareTheItemsAHeroWearsAddToAMarchIn(c, p),
         Number(c.skills?.['march']) >= 6,
         projectedMoveHost(c.id, p).armies.length,
       );
@@ -393,17 +404,32 @@ export function exploreMoveGainBefore(
     gain += theShareAVoyageChartsOfEachCoastBesideTheSea(
       theSea.terrain,
       Number(c.skills?.['naval']) >= 6,
-      theCompaniesOrNone(c.armies).some((a) => a && PO_SEA_TYPES.has(a.type)),
+      // (the ships he leads as he sails, after the earlier phases' orders and this phase's recruits and hand-overs:
+      // the Move note's column, as the turn counts them, R-169)
+      projectedMoveHost(c.id, p).armies.some((a) => PO_SEA_TYPES.has(a.type)),
     );
   }
   return gain;
+}
+// The share of the province `provId` the realm's heroes map marching into it before an Explore order of the phase
+// `ph` (R-446): every living hero's marches of the seasons before it, each by his own Explorer, worn items, column and
+// Naval (exploreMoveGainBefore), as exploreQueuedBefore walks every hero's Explore orders. A march of the same season
+// comes after the Explore: the turn has the orders that stay put act before the marches.
+export function exploreMarchesInBefore(ph: number, provId: number | null | undefined): number {
+  const chars: readonly (AHeroAsTheTargetFieldsReadHim | null | undefined)[] = currentReport?.characters ?? [];
+  let sum = 0;
+  chars.forEach((o) => {
+    if (!o || o.alive === false) return;
+    sum += exploreMoveGainBefore(o, ph, provId);
+  });
+  return sum;
 }
 export function exploreProjectionNote(c: AHeroAsTheTargetFieldsReadHim, ph: number): KcSafeHtml {
   const loc = predictedLocation(c.id, ph);
   const report = currentReport ?? {};
   const pd = loc ? report.provinceOrderData?.[String(loc.id)] : null;
   const wm = loc ? (report.worldMeta?.provinces ?? []).find((x) => x.id === loc.id) : null;
-  const terr = (pd?.terrain ?? '') || (wm?.terrain ?? '') || null;
+  const terr = loc ? theGroundTheExploreNoteReads(loc.id) : null;
   if (!loc) return kcHtml`🧭 Explores the province ${c.name} stands in.`;
   // 2026-09-24 (Toby): was _unknownSkills only, so a CHARMED hero fell through to the real note below
   // and its figure — computed from Explorer 0 — told the charmer exactly what the hero has not got.
@@ -414,7 +440,7 @@ export function exploreProjectionNote(c: AHeroAsTheTargetFieldsReadHim, ph: numb
   const gain = exploreGainFor(c, terr);
   // Everything already mapped, or that WILL be mapped before this order resolves:
   // known — what this realm has charted of the province so far
-  // moved — what marching in this turn adds on arrival
+  // moved — what marching in this turn adds on arrival, this hero's and every other's in the seasons before
   // queued — earlier Explore orders this turn, this hero's and every other's
   // test pd.explored, NOT pd. The old ternary keyed on whether the order-data entry existed at all,
   // so whenever it did (owned/visited/adjacent — i.e. almost always) it read pd.explored and never
@@ -422,7 +448,7 @@ export function exploreProjectionNote(c: AHeroAsTheTargetFieldsReadHim, ph: numb
   // pd.explored therefore showed "0% mapped" in the orders section while the map pop-up showed the
   // truth. Keying on the value itself makes old reports fall back to worldMeta.
   const known = Math.min(100, Number(pd?.explored ?? wm?.explored) || 0);
-  const moved = exploreMoveGainBefore(c, ph, loc.id);
+  const moved = exploreMarchesInBefore(ph, loc.id);
   const queued = exploreQueuedBefore(c.id, ph, loc.id);
   const before = Math.min(100, known + moved + queued);
   const after = Math.min(100, before + gain);
@@ -837,6 +863,13 @@ export function theSpellsTheCastSpellFieldOffersAHeroInAPhase(
     );
   return { practisingSchools, _castsAllowed, schoolCastCount, _spellRows };
 }
+/** A hero's name as a target field lists him: a wandering hero's with " (wandering)" once. The turn writes it into
+ *  some wanderers' names (a guard turned wanderer) and not others, so it is cut, then added. */
+function aHerosNameMarkedWanderingOnce(name: string | undefined, wandering: boolean): string {
+  const bare = (name ?? '').replace(/ \(wandering\)$/, '');
+  return wandering ? `${bare} (wandering)` : (name ?? '');
+}
+
 export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, saved: ASavedOrder): KcSafeHtml {
   const action = saved.action ?? '';
   const target = itOrElse(saved.target, '');
@@ -964,7 +997,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       );
       const opts = foes.map(
         (x) =>
-          kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${isTheSavedChoice(target, x.id) ? 'selected' : ''}>${x.name}${x.isKing ? ' 👑' : ''}${x.player === null ? ' (wandering)' : ` ⚔ (${String(realmNameP(x.player, report))})`} — ${(x.locationName ?? '') || '?'}</option>`,
+          kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${isTheSavedChoice(target, x.id) ? 'selected' : ''}>${aHerosNameMarkedWanderingOnce(x.name, x.player === null)}${x.isKing ? ' 👑' : ''}${x.player === null ? '' : ` ⚔ (${String(realmNameP(x.player, report))})`} —${(x.locationName ?? '') || '?'}</option>`,
       );
       return opts.length
         ? kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>${hintHtml}`
@@ -1017,7 +1050,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return isNaN(id) ? null : (wProvs.find((p) => p.id === id) ?? null);
       })();
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onMoveEdited(${kcArg(String(c.id))},${kcArg(ph)})">${dirOpts}${stayOpt}</select>${edgeNote}
-        <div id="po-move-mode-${c.id}-${ph}">${poMoveModeNote(c, _initDest, projectedMoveHost(c.id, ph), moveOriginProv(c.id, ph), aMoveTargetIsFarOff(moveOriginProv(c.id, ph), _initDest))}</div>
+        <div id="po-move-mode-${c.id}-${ph}">${theMoveModeNoteToward(c, _initDest, ph)}</div>
         <div id="po-move-note-${c.id}-${ph}" style="display:none;font-size:.72rem;color:#8a4a00;background:#fff3e0;border:1px solid #e0b070;border-radius:2px;padding:3px 6px;margin-top:3px"></div>`;
     }
 
@@ -1238,13 +1271,25 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const wmSpy = report.worldMeta?.provinces ?? [];
       const whereHeSpies = wmSpy.find((p) => p.id === hereId);
       const theGroundsBesideIt = (whereHeSpies?.neighbors ?? []).map((id) => wmSpy.find((p) => p.id === id)?.terrain);
-      const theShares = theSharesARealmsDiscoveriesAddToASpyOnAHero(report.discoveries, {
-        theGround: whereHeSpies?.terrain,
-        isItCoastal: () => isAProvinceOnTheCoast(whereHeSpies?.terrain, theGroundsBesideIt),
-        isItTheRealmsHome: () => false,
-      });
-      const charPct = theChanceASpyReadsAHeroBesideHim(spyLvl, theShares.toASpysChance, theShares.toSpyingOnAHero);
-      const theDiscoveriesAdd = theShares.toASpysChance + theShares.toSpyingOnAHero > 0;
+      const theChanceIfItsCoastIs = (coastal: boolean) => {
+        const theShares = theSharesARealmsDiscoveriesAddToASpyOnAHero(report.discoveries, {
+          theGround: whereHeSpies?.terrain,
+          isItCoastal: () => coastal,
+          isItTheRealmsHome: () => false,
+        });
+        return {
+          pct: theChanceASpyReadsAHeroBesideHim(spyLvl, theShares.toASpysChance, theShares.toSpyingOnAHero),
+          theDiscoveriesAdd: theShares.toASpysChance + theShares.toSpyingOnAHero > 0,
+        };
+      };
+      // A neighbour the realm never saw has no ground on the map, so the form can't tell whether the province is on
+      // the coast: where the coast would raise the figure, the field says "at least" the lower one (the maintainer's
+      // answer of 22 December 2026; R-167 keeps the coast off the report)
+      const onTheCoast = isAProvinceOnTheCoast(whereHeSpies?.terrain, theGroundsBesideIt);
+      const theCoastIsUnknown =
+        !onTheCoast && whereHeSpies?.terrain !== 'sea' && (!whereHeSpies || theGroundsBesideIt.some((t) => t == null));
+      const { pct: charPct, theDiscoveriesAdd } = theChanceIfItsCoastIs(onTheCoast);
+      const atLeast = theCoastIsUnknown && theChanceIfItsCoastIs(true).pct > charPct;
       // 2026-09-24 (Toby): item 8 covered the Spy NOTE but not these option labels, which quote
       // 25% +10% per Spy level — so a hired hero's card read "~25%" and gave away that he has no Spy
       // training. Drop the figure until he has joined; the note below carries the formula.
@@ -1253,14 +1298,14 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _spSure = whatMakesHisSpyCertain(c);
       const opts = foes.map(
         (x) =>
-          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? ' (wandering)' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ~${String(charPct)}% to learn their skills, items and army`}</option>`,
+          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${aHerosNameMarkedWanderingOnce(x.name, x.isWandering === true)}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? '' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ${atLeast ? 'at least ' : '~'}${String(charPct)}% to learn their skills, items and army`}</option>`,
       );
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="rebuildTargetWrap(${kcArg(String(c.id))},${kcArg(ph)})"><option value="" ${!target ? 'selected' : ''}>Spy on the province (${here ? here.name : 'here'})</option>${opts}</select>
         ${
           _spHide
             ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">Success: 25% +10% per Spy level — ${unseenSuffixP(c)}.</div>`
             : inWords(itOrElse(target, '')).startsWith('char:')
-              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: <strong>${charPct}%</strong> (25% +10% per Spy level${theDiscoveriesAdd ? `, and your realm's spying discoveries here` : ''})`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
+              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: ${atLeast ? 'at least ' : ''}<strong>${charPct}%</strong> (25% +10% per Spy level${theDiscoveriesAdd ? `, and your realm's spying discoveries here` : ''})`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
               : orderChanceNote(c, 'Spy', ph)
         }`;
     }
@@ -1312,15 +1357,18 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
           ? 'no face anyone can remember — cannot be hunted'
           : x.untargetable === 'captive'
             ? 'held captive — cannot be hunted'
-            : x.isKing && !c.isKing
-              ? 'only your king may hunt a king'
-              : null;
+            : // (the turn's own rule, src/shared/: a hero a Charm seizes will not hunt his lord's heroes, R-446)
+              aHeroACharmSeizesWillNotHuntThisQuarry(c.theRealmACharmSeizedHimFrom, x.player)
+              ? "his own lord's hero: he will not hunt him"
+              : x.isKing && !c.isKing
+                ? 'only your king may hunt a king'
+                : null;
       const targets = allSeen.filter((x) => !reasonOf(x));
       if (allSeen.length === 0)
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No enemy characters in sight (own / occupied / spied provinces)" disabled>`;
       const opts = allSeen.map((x) => {
         const why = reasonOf(x);
-        return kcHtml`<option value="${why ? '' : x.id}"${realmOptStyleP(x.player, report)} ${why ? 'disabled' : ''} ${!why && isTheSavedChoice(target, x.id) ? 'selected' : ''}>${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.player === null ? ' (wandering)' : ` ⚔ (${String(realmNameP(x.player, report))})`} — ${(x.locationName ?? '') || '?'}${x.leadsArmy ? ' (leads troops)' : ''}${why ? ` — ${why}` : ''}</option>`;
+        return kcHtml`<option value="${why ? '' : x.id}"${realmOptStyleP(x.player, report)} ${why ? 'disabled' : ''} ${!why && isTheSavedChoice(target, x.id) ? 'selected' : ''}>${aHerosNameMarkedWanderingOnce(x.name, x.player === null)}${x.isKing ? ' 👑 (king)' : ''}${x.player === null ? '' : ` ⚔ (${String(realmNameP(x.player, report))})`} — ${(x.locationName ?? '') || '?'}${x.leadsArmy ? ' (leads troops)' : ''}${why ? ` — ${why}` : ''}</option>`;
       });
       if (targets.length === 0)
         return kcHtml`<select id="po-target-${c.id}-${ph}"><option value="" selected>— No character here can be hunted by ${c.name} —</option>${opts}</select>`;
@@ -1878,9 +1926,12 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
 
     // ── RESEARCH (Sage 1+) ── the discovery roll, split out of Practice Sage.
     case 'Research': {
-      const sg = Math.min(5, effSkillP(c, 'sage'));
-      const per = 5;
-      const chance = sg * per;
+      // R-446: the report's own odds (its Sage, the Loreseeker's level and the realm's discoveries, as the turn adds
+      // them); not a field's own-creed discovery, nor the rise after an earlier failed Research this turn, which the
+      // report can't know. A report without them: the Sage level's 5% alone.
+      const theReportsOdds = c.orderChance?.research;
+      const sg = theReportsOdds?.level ?? Math.min(5, effSkillP(c, 'sage'));
+      const chance = theReportsOdds?.chance ?? sg * 5;
       // choose a FIELD of study. Categories with every discovery already made are greyed out.
       const cats = report.researchCategories ?? [];
       //no saved field → what a companion researches here this phase, else this

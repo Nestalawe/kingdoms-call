@@ -28,12 +28,12 @@ import { anItemIsTheMithrilSuitGrantedToItsWearer } from '../rules-on-plain-valu
 import {
   A_HEROS_ITEMS_ADD_TO_THE_REALMS_TAX,
   A_LAIR_REVEALED_WHEN_EXPLORING,
-  A_MOVES_EXPLORATION,
   A_RESTS_HEAL,
   A_SPELLS_CAST_CANNOT_FAIL,
   A_SPYS_SURE_SUCCESS,
   AN_ITEMS_POWER_USED,
 } from './magic-items/a-heros-items-in-the-realms-tax-and-in-his-orders.ts';
+import { A_MOVES_EXPLORATION } from '../rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { A_HEROS_ITEMS_HIDE_HIS_FACE } from './magic-items/a-heros-items-in-what-a-realm-sees.ts';
 import {
   A_HEROS_MAXIMUM_HP,
@@ -1082,22 +1082,6 @@ export function theHealTheRestersItemsAdd(
     heal += ENTRIES[slug].orderOutcome?.["a rest's heal"]?.(facts) ?? 0;
   }
   return heal;
-}
-
-/** The runner of "orderOutcome: a move's exploration" (resolveMoveOrder; each own hero's card in the report): the
- *  share of the province the mover's items explore more, item by item in the order he holds them, each item's effects
- *  in the stage's order. */
-export function theExplorationTheMoversItemsAdd(theMoversItems: readonly AMagicItemAsTheRegistryReadsIt[]): number {
-  const order = THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS.orderOutcome["a move's exploration"];
-  let share = 0;
-  for (const item of theMoversItems) {
-    const carried = theEffectsAnItemCarries(item);
-    for (const slug of order) {
-      if (!carried.includes(slug)) continue;
-      share += ENTRIES[slug].orderOutcome?.["a move's exploration"]?.(item) ?? 0;
-    }
-  }
-  return share;
 }
 
 /** The runner of "orderOutcome: an item's power used" (resolveUseItemOrder; botItemPre): the power the first effect a

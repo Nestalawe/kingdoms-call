@@ -262,6 +262,25 @@ describe('Encounter Character, called directly: the chase it sets', () => {
     }
   });
 
+  test("a hero a Charm seizes this turn will not hunt a hero of the lord he still serves; another realm's he hunts (R-446)", () => {
+    // (by the rule the order form's Encounter field shares: the lord's realm, while the Charm holds him)
+    const sets = (charm: Record<string, unknown>) => {
+      const b = fresh();
+      const q = rival(b);
+      const h = at(b);
+      Object.assign(h, charm);
+      const calls = chaseStoodIn(() => {
+        play(b, h, o('encounter', q.id));
+      });
+      return calls.length === 1 && h._pursuit !== undefined;
+    };
+    expect([
+      sets({ _charmTempControl: true, _charmOriginalPlayer: 1 }),
+      sets({ _charmTempControl: true, _charmOriginalPlayer: 2 }),
+      sets({ _charmOriginalPlayer: 1 }),
+    ]).toEqual([false, true, true]);
+  });
+
   test('another pair met this phase does not stop him', () => {
     const b = fresh();
     const q = rival(b);

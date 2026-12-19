@@ -24,3 +24,14 @@ wrong, and is made to read the holders the turn pays.
 **Note:** 21 December 2026, in the batch "What a realm sees": the report and a realm's view read this turn's title
 holders, as the turn does. A minor title no one holds this turn gives no one its perk: last turn's Swift no longer
 shows his column a province faster.
+
+**Note:** 22 December 2026, in the batch "the order form and the report say what the turn does", the maintainer's
+answers on four copies that can't read all the turn reads:
+- The report's forecast of a title's gold stands: it reads this turn's holders, and only skill points an heir has
+  not yet been given can change who holds a title at the next turn's start.
+- The order form's Research odds quote the report's figure. Two bonuses the report can't know are left out: a
+  discovery that counts in one field only, and the boost after a failed Research earlier the same turn.
+- Spy on a hero beside a province the realm never saw reads "at least" the lower figure, since the form can't tell
+  whether the land is on the coast: "at least 35%".
+- The Encounter field shows a charmed hero's own lord's heroes greyed, with the reason, as it shows the heroes no
+  one may hunt: Sir Brannoc, charmed from the Vale, sees Lady Wren of the Vale greyed out.

@@ -12,7 +12,7 @@ import {
 import { senseGravesUnderfoot } from '../graves.ts';
 import { discoverFeat, featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import { activeItems } from '../items/equipment.ts';
-import { theExplorationTheMoversItemsAdd } from '../rules/the-registry-of-magic-item-effects.ts';
+import { theExplorationTheMoversItemsAdd } from '../rules-on-plain-values/the-share-of-a-province-a-heros-worn-items-add-as-he-marches-into-it.ts';
 import { markOrcAttackWin } from '../units/drill-and-spoils.ts';
 import { d100 } from '../dice-and-army-names.ts';
 import { getNeighborsP, neighborInDir } from '../world/map-helpers.ts';

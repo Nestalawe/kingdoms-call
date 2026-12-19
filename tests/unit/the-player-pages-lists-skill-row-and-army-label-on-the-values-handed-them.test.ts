@@ -12,7 +12,8 @@
 //   from scoped extras (capped, a scope with no mark), the Druid a commander needs on the page's own report, the army
 //   card's figures with no kingdom and no items, its strength with the unit-strength effects its realm's report
 //   carries and on an older report without them (P1-11z2), a primal race's class, and the army label's short,
-//   humanoid, moving and Wild Hunt forms.
+//   humanoid, moving and Wild Hunt forms;
+// - pre-orders.ts: a hero hired this turn, whose stand-in has no hit points until the turn sets them (R-224).
 // Level 1 (unit): the page's three files import in Node (P1-13e8); their functions called on plain values, the
 // controls on a jsdom document set as the page's own. A page test would boot the whole page to reach each one.
 import { beforeAll, describe, expect, test } from 'vitest';
@@ -45,6 +46,7 @@ import {
   formatRace,
   skillRowHTML,
   theArmyCardsFiguresOfAColumn,
+  theCutADruidShortfallMakesInPercent,
 } from '../../src/ui/player/skills-and-projections.ts';
 
 const html = (v: unknown): string => String(v);
@@ -335,6 +337,15 @@ describe('skills-and-projections.ts: the skill row, the Druid and the army card'
     });
   });
 
+  test('a Druid shortfall reads the cut the battle takes: −90% five levels short, not −100% (the strength left)', () => {
+    // Dread Hydras need Druid 5: a hero of none is five levels short, and the battle keeps a tenth of their strength
+    const hydras = { type: 'Dread Hydras', quality: 'Average' };
+    const f = theArmyCardsFiguresOfAColumn([hydras], { id: 1, items: null, race: 'Human', skills: {} }, {});
+    expect(f.units.map((u) => [u.shortfall, u.theCutHisShortfallMakesInPercent])).toEqual([[5, 90]]);
+    expect([1, 2, 4, 5, 6].map(theCutADruidShortfallMakesInPercent)).toEqual([20, 40, 80, 90, 90]);
+    expect(theCutADruidShortfallMakesInPercent(0)).toBe(0);
+  });
+
   test("the army card's figures with no kingdom on the report and no items on the hero", () => {
     const f = theArmyCardsFiguresOfAColumn(
       [
@@ -393,5 +404,41 @@ describe('skills-and-projections.ts: the skill row, the Druid and the army card'
     expect(html(armyLabel({ type: 'Great Bear', quality: 'Average', _wildHuntUntilTurn: 6 }))).toContain(
       'bound until end of turn 6, no wages]</span>',
     );
+  });
+});
+
+describe('pre-orders.ts: a hero hired this turn has no hit points yet (R-224)', () => {
+  test('his stand-in carries none, and his card reads "HP: –/–", never a made-up 14', async () => {
+    const { window } = bootJsdom(`<!doctype html><html><body>
+      <div class="orders-char-block"><select id="po-action-1-0"></select></div>
+      <input id="po-target-1-0" value="hire:42"></body></html>`);
+    const page: Document = window['document'] as Document;
+    Object.assign(globalThis, {
+      window,
+      document: page,
+      HTMLElement: window['HTMLElement'],
+      HTMLInputElement: window['HTMLInputElement'],
+      HTMLSelectElement: window['HTMLSelectElement'],
+      Element: window['Element'],
+      Node: window['Node'],
+      KC_CONFIG: { supabaseUrl: 'https://example.org', supabaseKey: 'a-made-up-key' },
+      supabase: { createClient: () => ({}) },
+    });
+    // pre-orders.ts reaches the page's start-up, which reads the page's config as it loads.
+    const { injectHiredHeroOrders } = await import('../../src/ui/player/pre-orders.ts');
+    currentReport = {
+      characters: [{ id: 1, name: 'Lady Wren', player: 0 }],
+      provinceOrderData: {
+        5: {
+          availableHeroes: [{ id: 42, name: 'Brother Ash', race: 'Human', locationId: 5, locationName: 'Highmere' }],
+        },
+      },
+    };
+    injectHiredHeroOrders(1, 0);
+    const standIn = (currentReport.characters ?? []).find((c) => String(c.id).startsWith('hired_42_'));
+    expect(standIn?.hp).toBeNull();
+    expect(standIn?.maxHp).toBeNull();
+    expect(page.getElementById('hired-hero-orders-1-0')?.textContent).toContain('HP: –/–');
+    currentReport = null;
   });
 });

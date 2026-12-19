@@ -1,6 +1,7 @@
 import { kcArg, kcHtml } from '../shared/kc-safe.ts';
 import { gameMetaOf } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { thePagesDb } from './startup.ts';
+import { SIGNED_OUT_MID_LOAD, theSignInScreenSaying } from './init.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import {
   isAList,
@@ -116,10 +117,27 @@ export async function pollForUpdates() {
   }
 }
 
+/** What a player reads in place of the list of his games when what it was handed can't be read (R-295). */
+const YOUR_GAMES_COULD_NOT_BE_LOADED = "Your games couldn't be loaded: tell the GM.";
 export async function loadMyGames() {
   const el = document.getElementById('my-games-list');
+  // signed out (in another tab, say): the sign-in screen, and why (R-294)
+  if (currentUser === null) {
+    theSignInScreenSaying(SIGNED_OUT_MID_LOAD);
+    return;
+  }
+  // the list's edge: games it can't read show the plain error in its place, the cause to the console (R-295)
+  try {
+    await theListOfMyGamesLoaded(el, currentUser.id);
+  } catch (e) {
+    console.error("The list of the player's games could not be loaded:", e);
+    theElementFound(el).innerHTML = String(kcHtml`<div class="msg-error">${YOUR_GAMES_COULD_NOT_BE_LOADED}</div>`);
+    renderArchivedGamesCard([]);
+  }
+}
+async function theListOfMyGamesLoaded(el: HTMLElement | null, accountId: string) {
   // Step 1: get player's own slots
-  const { data: mySlots, error } = await thePagesDb.thePlayersRealms.everyRealmOfThisAccount(theSignedInAccountsId());
+  const { data: mySlots, error } = await thePagesDb.thePlayersRealms.everyRealmOfThisAccount(accountId);
   if (error) {
     theElementFound(el).innerHTML = String(kcHtml`<div class="msg-error">${error.message}</div>`);
     return;

@@ -189,10 +189,15 @@ describe('the name a player is shown by, once signed in', () => {
     ).toBe('resolved');
     expect(textOf('player-name-display')).toBe('osric.vane');
   });
-  test('with neither and no address, the sign-in stops on the address it reads', async () => {
-    expect(await signedInAs({ id: 'U1', user_metadata: {} }, null)).toContain("reading 'split'");
+  test('with neither and no address, the sign-in stops with a plain message (R-293)', async () => {
+    theElement('player-name-display').textContent = '';
+    expect(await signedInAs({ id: 'U1', user_metadata: {} }, null)).toBe('resolved');
+    expect(textOf('auth-msg')).toBe('Your account has no name or email address: ask the GM.');
+    expect(theElement('sec-auth').classList.contains('section-active')).toBe(true);
+    expect(textOf('player-name-display')).toBe('');
+    expect(asked.map((a) => a.what)).toEqual(['signIn', 'theName']);
   });
-  test('signed out while the profile is read, the sign-in stops on the account it reads', async () => {
+  test('signed out while the profile is read, the sign-in screen comes back, saying why (R-294)', async () => {
     answers['signIn'] = () => ({ data: { user: { id: 'U1', user_metadata: {} }, session: {} }, error: null });
     answers['theName'] = () => {
       stage('currentUser = null;');
@@ -200,7 +205,10 @@ describe('the name a player is shown by, once signed in', () => {
     };
     theField('si-email').value = 'pell@example.org';
     theField('si-password').value = 'a-password';
-    expect(await whatItThrew(call('doSignIn'))).toContain("reading 'user_metadata'");
+    expect(await whatItThrew(call('doSignIn'))).toBe('resolved');
+    // R-294: back to the sign-in screen, told why
+    expect(textOf('auth-msg')).toBe('You were signed out. Please sign in again.');
+    expect(theElement('sec-auth').classList.contains('section-active')).toBe(true);
   });
   test('a game in the address opens its report, and the games list keeps polling', async () => {
     stage('clearInterval(_pollTimer); _pollTimer = null;');
@@ -281,6 +289,8 @@ describe('a game opened fresh, and the Game Master offer', () => {
 });
 
 describe("the start-up's connection error", () => {
+  /** What the page wrote to the console as an error. */
+  const logged: string[] = [];
   /** The portal booted at a current database (the newest migration's), its kept session answering `session`. */
   async function bootedWith(session: () => unknown): Promise<string> {
     const bare = makeAFakeDb([DB_VERSION]).db;
@@ -289,7 +299,9 @@ describe("the start-up's connection error", () => {
       db: { ...bare, signingIn: { ...bare.signingIn, theSessionKeptInThisBrowser: () => session() as never } },
       url: 'https://example.org/p',
       setup(w) {
-        w.console.error = () => undefined;
+        w.console.error = (...args: unknown[]) => {
+          logged.push(args.map(String).join(' '));
+        };
         w.console.warn = () => undefined;
       },
     }).window;
@@ -305,13 +317,17 @@ describe("the start-up's connection error", () => {
       await bootedWith(() => Promise.resolve({ data: { session: null }, error: { message: 'Failed to fetch' } })),
     ).toBe('block: Connection error: Failed to fetch. Check your internet connection and refresh.');
   });
-  test('nothing thrown at all shows the error reading its words threw', async () => {
+  test('a start-up that fails with nothing thrown says so in plain words (R-294)', async () => {
     expect(
       await bootedWith(() => ({
         then(_kept: unknown, refuse: (e: unknown) => void) {
           refuse(undefined);
         },
       })),
-    ).toBe("block: Error loading — please refresh. (Cannot read properties of undefined (reading 'message'))");
+    ).toBe("block: The portal couldn't load. Please refresh.");
+    expect(
+      logged.some((l) => l.startsWith('Init failed:')),
+      'the cause goes to the console',
+    ).toBe(true);
   });
 });

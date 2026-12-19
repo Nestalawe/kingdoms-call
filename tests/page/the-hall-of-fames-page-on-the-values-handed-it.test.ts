@@ -270,8 +270,10 @@ describe("the boards' sums and sorts, on a record's values as its row holds them
     });
     p.call('setTab', 'champions');
     const rows = [...p.doc.querySelectorAll('#champ-table tr')].map((r) => r.textContent);
-    expect(rows[1]).toBe('1Ada5120%210.5102R1, R3, R5, R6 +1');
-    expect(rows[2]).toBe('2Dun100%11.07NaNR2');
+    // titles given as words count as none: a list counts its titles, a number that many (R-292), anything else none
+    expect(rows[1]).toBe('1Ada5120%210.5100R1, R3, R5, R6 +1');
+    // titles given as a number count as that many (R-292): Dun's 5
+    expect(rows[2]).toBe('2Dun100%11.075R2');
     expect(rows).toHaveLength(3);
     expect(p.body()).toContain('Human realms7');
   });
@@ -318,6 +320,16 @@ describe("the boards' sums and sorts, on a record's values as its row holds them
     expect(p.body()).toContain('Human realms200%');
     expect(p.body()).toContain('1R1—53—1Game a');
     expect(p.body()).toContain('2————0Game a');
+  });
+  test("the finest campaigns and a game's standings: titles a record gives as a number count as that many (R-292)", async () => {
+    const p = await boot({
+      rows: [anEntry('a', { standings: [{ realm: 'R1', score: 9, prov: 2, str: 1, titles: 5 }] })],
+    });
+    p.call('setTab', 'champions');
+    const finest = [...p.doc.querySelectorAll('.card')].find((c) => c.textContent.includes('Finest single campaigns'));
+    expect(finest?.querySelector('tr:nth-child(2) td:nth-child(7)')?.textContent).toBe('5');
+    p.call('setTab', 'games');
+    expect(p.doc.querySelector('#det-a tr:nth-child(2) td:nth-child(10)')?.textContent).toBe('5');
   });
   test('the achievements: labels sorted by their words, a skill record, a guardian power, a game with no name', async () => {
     const p = await boot({
@@ -453,7 +465,7 @@ describe("the boards' sums and sorts, on a record's values as its row holds them
     const text = p.body();
     expect(text).toContain('Game a—3 (2👤 1🤖)1normal5×4 · 30% sea— (Wyn)—');
     expect(text).toContain('—Game b122 (2👤 0🤖)all human—— (Wren)—');
-    expect(text).toContain('—R1———————2conceded turn 4');
+    expect(text).toContain('—R1———————0conceded turn 4'); // titles as words: none
     expect(text).toContain('eliminated');
     expect(text).toContain('3 battles · 0 units destroyed');
   });
@@ -617,6 +629,11 @@ describe('the reads that fail, and the page with nothing to show', () => {
       }),
     });
     expect(refused.doc.getElementById('msg')?.textContent).toContain('could not be read. no table');
+    // what to do: refresh, then a maintainer; never a statement to run in the database
+    expect(refused.doc.getElementById('msg')?.textContent).toContain(
+      'Please refresh; if it keeps failing, tell a maintainer.',
+    );
+    expect(refused.doc.getElementById('msg')?.textContent).not.toContain('Supabase');
     const thrown = await boot({
       rows: [],
       db: (db) => ({
@@ -628,6 +645,10 @@ describe('the reads that fail, and the page with nothing to show', () => {
       }),
     });
     expect(thrown.doc.getElementById('msg')?.textContent).toContain('could not be read. Error');
+    expect(thrown.doc.getElementById('msg')?.textContent).toContain(
+      'Please refresh; if it keeps failing, tell a maintainer.',
+    );
+    expect(thrown.doc.getElementById('msg')?.textContent).not.toContain('Supabase');
     const none = await boot({
       rows: [],
       db: (db) => ({

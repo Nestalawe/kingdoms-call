@@ -40,6 +40,7 @@ import type {
   ItemOfTheseRules,
   RaceAndAlignment,
 } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
+import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
 // Its types (plan P1-10b10): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
 // stays. The load-time pass reads the content's rows through one wide shape (AnItemOfTheTreasury), and a table read by
@@ -602,41 +603,9 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
   });
 }
 
-// Puts a hero's items in order: an item he can't use comes off, and each slot holds as many as it may (those he wears
-// first, then the first others he carries). It writes only a flag that changes (P1-12b2), so on a hero whose items
-// are already in order it is only a read: the reports read items through it (activeItems), and building them writes
-// nothing to the world.
-export function normaliseEquipment(c: AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt> | null | undefined) {
-  if (!c || !Array.isArray(c.items)) return;
-  // the caps read by any slot's name: a slot not in the table has none, and a count is never at or under NaN
-  const caps: Readonly<Partial<Record<string, number>>> = ITEM_SLOT_CAP;
-  const count: Partial<Record<string, number>> = {};
-  c.items.forEach((it) => {
-    if (it && !itemUsableBy(it, c)) {
-      if (itemSlot(it) && it.equipped !== false) it.equipped = false;
-      return;
-    }
-    const sl = itemSlot(it);
-    if (!sl) {
-      if (it?.equipped !== undefined) delete it.equipped;
-      return;
-    }
-    if (!it) return; // itemSlot gives no slot for no item, so `it` is always there
-    if (it.equipped === true) {
-      if ((count[sl] ?? 0) >= Number(caps[sl])) it.equipped = false;
-      else count[sl] = (count[sl] ?? 0) + 1;
-    }
-  });
-  c.items.forEach((it) => {
-    if (it && !itemUsableBy(it, c)) return;
-    const sl = itemSlot(it);
-    if (!sl || !it || it.equipped === true) return; // itemSlot gives no slot for no item
-    if ((count[sl] ?? 0) < Number(caps[sl])) {
-      it.equipped = true;
-      count[sl] = (count[sl] ?? 0) + 1;
-    } else if (it.equipped !== false) it.equipped = false;
-  });
-}
+// normaliseEquipment, which puts a hero's items in order, is on plain values (the order form's replay shares it):
+// rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts.
+export { normaliseEquipment };
 // 2026-10-13 (Toby, item 10): every time a hero gains an item, the report says whether they put
 // it on at once or have no room for it. Call it AFTER the items are in `ch.items`: a gained item's
 // old `equipped` flag (from its last owner) is dropped, normaliseEquipment re-slots it exactly as
