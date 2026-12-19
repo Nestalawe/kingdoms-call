@@ -101,7 +101,6 @@ function theGravesCounted(graves: readonly AGraveAsTheLineCountsIt[]): string {
   return [...counts].map(([k, nn]) => `${String(nn)}× ${k}`).join(', ');
 }
 
-/** The words of one fact of the Cast Spell order's lines. */
 /** What a Plague does to the humanoid units it finds: "it finds no humanoid unit there to sicken", "of 3 humanoid units,
  *  none sickens", "of 3 humanoid units, 1 sickens" (with what follows a sickening, for one and for many). */
 export function theUnitsAPlagueSickens(tested: number, affected: number, forOne = '', forMany = ''): string {
@@ -111,6 +110,7 @@ export function theUnitsAPlagueSickens(tested: number, affected: number, forOne 
   return `${ofThem}${String(affected)} ${affected === 1 ? `sickens${forOne}` : `sicken${forMany}`}`;
 }
 
+/** The words of one fact of the Cast Spell order's lines. */
 export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrdersLine): string {
   switch (fact.kind) {
     // ── A failed Charm's backlash ──
