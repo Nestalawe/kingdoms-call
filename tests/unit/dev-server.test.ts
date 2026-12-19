@@ -6,7 +6,7 @@
 // - Started, it answers /kc-config.js with the dev file, never public/kc-config.js; and if the file changes to one
 //   that names another database while it runs, it answers with an error instead.
 // - Its pages' footers say "build dev" (P1-06c), with a kc-build meta of "dev" and no fingerprint, so a page it serves
-//   never finds a newer version of itself.
+//   never finds a newer version of itself. A rulebook's footer says when its rules last changed, as the build's does.
 // - Its pages load supabase-js from its npm package (P1-17b), byte for byte, as the build publishes it.
 // - The build never publishes public/dev/ (tests/static/pages-build.test.ts builds the site with the file there).
 // Level 1 (unit): the guard's functions, and the dev server started on this machine for a moment; no page runs.
@@ -16,6 +16,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import {
   ROOT,
+  RULES_CHANGED_MARKER,
   SUPABASE_JS_MARKER,
   SUPABASE_JS_ON_THE_DEV_SERVER,
   supabaseJsFile,
@@ -98,6 +99,12 @@ describe('the dev server', () => {
       expect(page).toContain('<meta name="kc-build" content="dev">');
       expect(page).not.toContain('kc-page-version');
       expect(page).not.toContain('<!--kc-build-->');
+      // A rulebook's footer says when its rules last changed, as the build's does (R-139): a day, or unknown.
+      const book = await (await fetch(new URL('kingdoms-call-rules.html', url))).text();
+      expect(book).toMatch(
+        /Rulebook \(Comprehensive\) · Rules last changed(?: \d{1,2} [A-Z][a-z]{2} \d{4}|: unknown)</,
+      );
+      expect(book).not.toContain(RULES_CHANGED_MARKER);
     } finally {
       await server.close();
     }
