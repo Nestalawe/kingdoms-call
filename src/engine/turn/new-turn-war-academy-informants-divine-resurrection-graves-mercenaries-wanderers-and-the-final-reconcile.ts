@@ -11,7 +11,9 @@ import {
   doARealmsDiscoveriesHealTheWounded,
   doARealmsDiscoveriesNameAnUnseenCaptain,
   theChanceARealmsDiscoveriesPromoteTheCapitalsArmies,
+  theDiscoveriesThatHealAWoundedHero,
   theHpARealmsDiscoveriesHealAWoundedHeroBy,
+  DISC_BY_ID,
   theRateARealmsDiscoveriesLetTheGravesRotAt,
 } from '../rules/the-registry-of-discovery-effects.ts';
 import { reconcileProvinceCharacters } from '../world/province-bookkeeping-and-rallied-garrisons.ts';
@@ -146,15 +148,25 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       if (!c || !c.alive || c.player !== pi || asItsGuardReadsIt(c.hp) == null) return;
       const mx = c.maxHp;
       if (c.hp >= mx) return;
-      const _rg = theHpARealmsDiscoveriesHealAWoundedHeroBy(G.players[pi], {
-        isHeTheKing: Boolean(asItsGuardReadsIt(c.isKing)),
-      });
+      const theHero = { isHeTheKing: Boolean(asItsGuardReadsIt(c.isKing)) };
+      const _rg = theHpARealmsDiscoveriesHealAWoundedHeroBy(G.players[pi], theHero);
       if (_rg <= 0) return;
       const h = Math.min(_rg, mx - c.hp);
       c.hp += h;
+      // R-460: the line names the discoveries that mended him (Physick Gardens, Royal Physicians for the king)
+      const causes = theDiscoveriesThatHealAWoundedHero(G.players[pi], theHero).map(
+        (id) => DISC_BY_ID[id ?? '']?.name ?? id ?? '',
+      );
       emit(turnContext, {
         type: 'system',
-        fact: { kind: "a hero's wounds knit in the physick gardens", heroName: c.name, healed: h, hp: c.hp, maxHp: mx },
+        fact: {
+          kind: "a hero's wounds knit in the physick gardens",
+          heroName: c.name,
+          healed: h,
+          hp: c.hp,
+          maxHp: mx,
+          causes,
+        },
         audience: { actor: pi, realms: [pi] },
         hero: c.id,
         phase: 99,

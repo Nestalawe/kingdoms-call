@@ -81,6 +81,8 @@ export type TheFactOfANewTurnsLine =
       healed: number;
       hp: number;
       maxHp: number;
+      /** The names of the discoveries that mended him, in their stage's order (R-460). */
+      causes: readonly string[];
     }
   | {
       kind: 'the informants surface no enemy captain unseen';

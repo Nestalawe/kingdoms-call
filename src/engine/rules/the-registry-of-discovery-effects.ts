@@ -956,6 +956,30 @@ export function whatARealmsDiscoveriesAddToARestsHeal(
   );
 }
 
+/** The second runner of "orderOutcome: a realm's discoveries add to a rest's heal" (the Rest line's causes, R-460): each
+ *  of the resting hero's realm's effects that adds hit points, its discovery's id and what it adds, in the stage's order. */
+export function theHpEachOfARealmsDiscoveriesAddsToARestsHeal(
+  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  facts: WhereAHeroRestsAsARealmsDiscoveriesReadIt,
+): { theDiscovery: string | null; theHp: number }[] {
+  const theStage = "a realm's discoveries add to a rest's heal";
+  return theEffectsOfTheStageARealmHolds(theRealm, ORDER_OUTCOME[theStage]).flatMap(([slug, e]) => {
+    const theHp = ENTRIES[slug].orderOutcome?.[theStage]?.(e, facts) ?? 0;
+    return theHp > 0 ? [{ theDiscovery: theDiscoveryOfTheEffect(e), theHp }] : [];
+  });
+}
+
+/** The second runner of "orderOutcome: a realm's discoveries heal a resting hero in full" (the Rest line's causes,
+ *  R-460): the ids of the discoveries of the resting hero's realm whose effect restores every hit point he lacks. */
+export function theDiscoveriesThatHealARestingHeroInFull(
+  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+): (string | null)[] {
+  const theStage = "a realm's discoveries heal a resting hero in full";
+  return theEffectsOfTheStageARealmHolds(theRealm, ORDER_OUTCOME[theStage])
+    .filter(([slug, e]) => ENTRIES[slug].orderOutcome?.[theStage]?.(e) ?? false)
+    .map(([, e]) => theDiscoveryOfTheEffect(e));
+}
+
 /** The runner of "orderOutcome: a realm's discoveries heal a resting hero in full" (resolveRestOrder): whether any of
  *  the resting hero's realm's effects restores every hit point he lacks. */
 export function aRealmsDiscoveriesHealARestingHeroInFull(
@@ -1360,6 +1384,18 @@ export function theHpARealmsDiscoveriesHealAWoundedHeroBy(
   return addTheNumbersOfTheStage(theRealm, TURN_END[theStage], (slug, e) =>
     ENTRIES[slug].turnEnd?.[theStage]?.(e, facts),
   );
+}
+
+/** The second runner of "turnEnd: a realm's discoveries heal the wounded", for a wounded hero (the gardens' line names
+ *  them, R-460): the ids of the discoveries whose effects heal him, in the stage's order. */
+export function theDiscoveriesThatHealAWoundedHero(
+  theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
+  facts: AHeroARealmsDiscoveriesMayHeal,
+): (string | null)[] {
+  const theStage = "a realm's discoveries heal the wounded";
+  return theEffectsOfTheStageARealmHolds(theRealm, TURN_END[theStage])
+    .filter(([slug, e]) => (ENTRIES[slug].turnEnd?.[theStage]?.(e, facts) ?? 0) > 0)
+    .map(([, e]) => theDiscoveryOfTheEffect(e));
 }
 
 /** The runner of "turnEnd: a realm's discoveries keep the graves" (the new turn's graves, on a province the realm

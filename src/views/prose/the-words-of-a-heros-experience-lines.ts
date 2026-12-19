@@ -42,7 +42,10 @@ function aCauseNamed(cause: ACauseOfAHerosMaximumHp): string {
 /** The causes of a hero's maximum HP changing, listed: "Barkskin", "Barkskin and the Amulet of Fortitude", "A, B and
  *  C". */
 function theCausesOfAMaximumHpListed(causes: readonly ACauseOfAHerosMaximumHp[]): string {
-  const names = causes.map(aCauseNamed);
+  return theNamesListed(causes.map(aCauseNamed));
+}
+/** Names listed as a sentence does: "A", "A and B", "A, B and C" ('' for none). */
+export function theNamesListed(names: readonly string[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1) ?? ''}` : (names[0] ?? '');
 }
 /** "hardens" for one cause, "harden" for several. */
@@ -75,7 +78,7 @@ export function theWordsOfAHerosExperienceLine(fact: TheFactOfAHerosExperienceLi
     case "a sworn hero's bond holds back a skill's rise":
       return `📜 ${fact.heroName} is bound by the ${THE_NAME_OF_EACH_VOW[fact.vow]}: his ${theSkillsLabel(fact.skill)} does not rise, though he had earned it.`;
     case "a hero's growing renown raises his wage":
-      return `💰 ${fact.heroName}'s growing renown raises their wage to ${String(fact.wageAfter)}g/turn (was ${String(fact.wageBefore)}g/turn).`;
+      return `💰 ${fact.heroName}'s ${theSkillsLabel(fact.skill)} ${String(fact.level)} raises their wage to ${String(fact.wageAfter)}g/turn (was ${String(fact.wageBefore)}g/turn).`;
     case 'a hero is hardened after a fight':
       return hpGainLine({ name: fact.heroName }, fact.rise);
     case "a hero's maximum hit points rise as the phase ends": {

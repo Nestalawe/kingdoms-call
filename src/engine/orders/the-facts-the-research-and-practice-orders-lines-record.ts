@@ -28,6 +28,12 @@ export type TheReasonForAPracticesChance =
     }
   | { kind: 'a hero practises alone'; baseChance: number; level: number; astronomicalTables: boolean };
 
+/** A cause of a Rest's heal beyond the base, as the line names it (R-460): a discovery or a title by its name, an item as
+ *  the one he holds. */
+export interface ACauseOfARestsHeal {
+  readonly kind: 'discovery' | 'title' | 'item';
+  readonly name: string;
+}
 /** A comrade a hero trains at practice (a lower level at the start of the phase), as the line names him. */
 export interface APupilAsTheLineNamesHim {
   readonly name: string;
@@ -115,7 +121,15 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       maxHpFrom: readonly ACauseOfAHerosMaximumHp[];
       maxHp: number;
     } & APracticesChanceAndComrades)
-  | { kind: "a hero's wage rises with his renown"; heroName: string; wage: number; wasWage: number }
+  /** The wage a practised skill's rise brings: the skill and its new level are its cause. */
+  | {
+      kind: "a hero's wage rises with his renown";
+      heroName: string;
+      skill: string;
+      level: number;
+      wage: number;
+      wasWage: number;
+    }
   | ({ kind: 'a hero practises a skill but makes no progress' } & APracticesChanceAndComrades)
   | {
       kind: "a commander's drills advance a unit a tier";
@@ -135,6 +149,9 @@ export type TheFactOfTheResearchAndPracticeOrdersLine =
       healed: number;
       hp: number;
       maxHp: number;
+      /** What the heal held beyond the base, in the order it was added (R-460): Medical Arts, a title, the rest
+       *  discoveries, an item; none for the base alone. */
+      causes: readonly ACauseOfARestsHeal[];
     }
   /** Fellowship of the Table (B-09c1, R-271): a companion beside him, his Rest's whole heal times this factor. */
   | { kind: "a hero's companions tend him as he rests"; heroName: string; factor: number }

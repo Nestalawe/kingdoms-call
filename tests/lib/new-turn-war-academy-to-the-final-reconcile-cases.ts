@@ -217,11 +217,11 @@ export const bands = (o: Outcome) => (o.world.mercenaries ?? []).map((m) => [m['
 export const listed = (o: Outcome, ...ps: Province[]) => ps.map((p) => province(o, p).characters.slice().sort());
 export const known = (o: Outcome, pi: number) => (realmOf(o, pi)['knownDeadHeroIds'] as number[] | undefined) ?? null;
 const STAGE_LINE =
-  /^(War Academy: |🌿 .*physick gardens|\[Intelligence\] (Informant Network reports|Your informants surface)|🔭 Arcane Observatory|✨ \*\*Divine Resurrection\*\*|✨ .* does not return\.|The mercenary band .* has retired|\[Integrity\] )/;
+  /^(War Academy: |🌿 .*wounds knit|\[Intelligence\] (Informant Network reports|Your informants surface)|🔭 Arcane Observatory|✨ \*\*Divine Resurrection\*\*|✨ .* does not return\.|The mercenary band .* has retired|\[Integrity\] )/;
 const KINDS: [RegExp, string][] = [
   [/^War Academy: the drills/, 'no drill'],
   [/^War Academy: /, 'a company drilled'],
-  [/physick gardens/, 'wounds knit'],
+  [/wounds knit/, 'wounds knit'],
   [/^\[Intelligence\] Your informants surface nothing/, 'nothing new'],
   [/^\[Intelligence\] /, 'an informant’s report'],
   [/^🔭 Arcane Observatory: your astronomers find no/, 'all charted'],
@@ -244,8 +244,9 @@ export const kinds = (o: Outcome) =>
 export const drilled = (u: Unit, p: Province, to: string) =>
   `War Academy: ${u.unitName ? `${u.unitName} (${u.type})` : `a ${u.type}`} in ${p.name} trains to ${to}!`;
 export const noDrill = (p: Province) => `War Academy: the drills in ${p.name} produced no promotions this turn.`;
-export const knit = (c: Character, h: number, hp: number, mx: number) =>
-  `🌿 ${c.name}'s wounds knit in the physick gardens: +${String(h)} HP (${String(hp)}/${String(mx)}).`;
+/** The gardens' line (R-460: it names the discoveries that mended him). */
+export const knit = (c: Character, h: number, hp: number, mx: number, by = 'Physick Gardens') =>
+  `🌿 ${by}: ${c.name}'s wounds knit. +${String(h)} HP (${String(hp)}/${String(mx)}).`;
 export const NOTHING_NEW =
   '[Intelligence] Your informants surface nothing new — every enemy captain they could name is already within your sight.';
 export const reports = (c: Character, realmName: string, p: Province | string) =>
@@ -513,7 +514,7 @@ export const MENDING_CASES: NewTurnCase[] = [
         want: {
           hp: [25, 13],
           said: [
-            [[0], knit(hero(s), 7, 25, 28)],
+            [[0], knit(hero(s), 7, 25, 28, 'Physick Gardens and Royal Physicians')],
             [[0], knit(other(s, 0), 3, 13, 20)],
           ],
         },
@@ -532,7 +533,7 @@ export const MENDING_CASES: NewTurnCase[] = [
     check(o, s) {
       return {
         got: { hp: [char(o, hero(s)).hp, char(o, other(s, 0)).hp], said: said(o) },
-        want: { hp: [22, 10], said: [[[0], knit(hero(s), 4, 22, 28)]] },
+        want: { hp: [22, 10], said: [[[0], knit(hero(s), 4, 22, 28, 'Royal Physicians')]] },
       };
     },
   },
@@ -1936,7 +1937,7 @@ export const ORDER_CASES: NewTurnCase[] = [
     },
     check(o, s) {
       return {
-        got: { hp: char(o, hero(s)).hp, knit: saying(o, 'physick gardens') },
+        got: { hp: char(o, hero(s)).hp, knit: saying(o, 'wounds knit') },
         want: { hp: 10, knit: 0 },
       };
     },

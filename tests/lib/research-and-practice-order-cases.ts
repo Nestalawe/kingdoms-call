@@ -739,7 +739,7 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return {
         got: {
           pay: char(o, h)['pay'],
-          told: says(o, `💰 ${h.name}'s growing renown raises their wage to 3g/turn (was 2g/turn).`),
+          told: says(o, `💰 ${h.name}'s Spy 4 raises their wage to 3g/turn (was 2g/turn).`),
         },
         want: { pay: 3, told: true },
       };
@@ -819,9 +819,11 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
 // ── Rest ────────────────────────────────────────────────────────────────────────────────────────────────────────
 /** The HP the hero's first Rest line says he recovered, and what it says he stands at. */
 const rested = (o: Outcome) => {
-  const m = /rests and recovers\. \+(\d+) HP \((\d+)\/(\d+)/.exec(text(o.lines));
+  const m = /rests and recovers\. \+(\d+) HP(?:, with [^(]+)? \((\d+)\/(\d+)/.exec(text(o.lines));
   return m ? { healed: Number(m[1]), hp: `${String(m[2])}/${String(m[3])}` } : null;
 };
+/** What the hero's first Rest line names beyond the base heal ("The Colossus and the Iron Heart Talisman"), or '' (R-460). */
+const restedWith = (o: Outcome) => /rests and recovers\. \+\d+ HP(?:, with ([^(]+))? \(/.exec(text(o.lines))?.[1] ?? '';
 /** A wounded king of realm 0 (20 HP at most, 5 left) resting once, in the middle. */
 const resting = (b: Board, extra: Parameters<typeof at>[1] = {}): Staged => {
   const h = king(b, { wounded: 5, ...extra });
@@ -836,7 +838,7 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return resting(b, { hp: 21 });
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 7, hp: '12/21' } } };
+      return { got: { rest: rested(o), with: restedWith(o) }, want: { rest: { healed: 7, hp: '12/21' }, with: '' } };
     },
   },
   {
@@ -868,7 +870,10 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return resting(b, { wounded: 3 });
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 17, hp: '20/20' } } };
+      return {
+        got: { rest: rested(o), with: restedWith(o) },
+        want: { rest: { healed: 17, hp: '20/20' }, with: 'Medical Arts' },
+      };
     },
   },
   {
@@ -878,7 +883,10 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return resting(b);
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 11, hp: '16/20' } } };
+      return {
+        got: { rest: rested(o), with: restedWith(o) },
+        want: { rest: { healed: 11, hp: '16/20' }, with: 'Healing Hands' },
+      };
     },
   },
   {
@@ -890,7 +898,10 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return resting(b, { wounded: 2 });
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 12, hp: '14/20' } } };
+      return {
+        got: { rest: rested(o), with: restedWith(o) },
+        want: { rest: { healed: 12, hp: '14/20' }, with: "Healers' Guild" },
+      };
     },
   },
   {
@@ -913,7 +924,10 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return resting(b, { wounded: 2 });
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 12, hp: '14/20' } } };
+      return {
+        got: { rest: rested(o), with: restedWith(o) },
+        want: { rest: { healed: 12, hp: '14/20' }, with: 'Herbcraft' },
+      };
     },
   },
   {
@@ -937,7 +951,10 @@ export const REST_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
       return resting(b, { wounded: 2 });
     },
     check(o) {
-      return { got: { rest: rested(o) }, want: { rest: { healed: 12, hp: '14/20' } } };
+      return {
+        got: { rest: rested(o), with: restedWith(o) },
+        want: { rest: { healed: 12, hp: '14/20' }, with: 'Longhouse Feasts' },
+      };
     },
   },
   {
