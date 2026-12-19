@@ -149,6 +149,7 @@ export const COPY_FUNCTIONS = [
   'exploreGainOn',
   'exploreMoveGainOn',
   'exploreMarchesInOn',
+  'exploreQueuedOn',
   'predictedLocationOn',
   'lastMoveDirOn',
   'theMoveFieldsDirectionsOn',
@@ -2089,6 +2090,100 @@ export function theMarchInForecastAgainstTheTurn(c: Copies): MarchInForecastComp
       kind,
     };
   });
+}
+/** The world staged for two Explores beyond the realm's land (R-446): from a province of realm 0's, one next door and a
+ *  plain beyond it, both nobody's and empty (no guards, no heroes), the plain next to no province realm 0 holds or has
+ *  set foot in, so its report holds no order data for it; realm 0 remembers the plain, so its map shows the ground. An
+ *  Explorer 0 hero of realm 0 stands in the first, ordered to march there in two seasons and explore it in the next
+ *  two. */
+function twoExploresBeyondTheRealmsLand(): {
+  world: World;
+  heroId: unknown;
+  orders: readonly AnOrder[];
+  plain: unknown;
+} {
+  const { g, hero } = aWorldToStageIn();
+  const map = isObj(g['world']) ? g['world'] : {};
+  const [cols, rows] = [Number(map['cols']), Number(map['rows'])];
+  const provinces = objects(map['provinces']);
+  const isLand = (p: Obj) => p['terrain'] !== 'sea';
+  const nextTo = (p: Obj) => getNeighborsP({ row: Number(p['row']), col: Number(p['col']) }, cols, rows, provinces);
+  const ours = (p: Obj) => p['owner'] === 0;
+  // (a realm's hero standing there; a hero of no realm is taken off below)
+  const someoneStandsIn = (p: Obj) =>
+    objects(g['characters']).some((h) => h['location'] === p['id'] && h['player'] != null && h['alive'] !== false);
+  // (from a province of realm 0's, the first in the map's order with such a road out of it)
+  const chain = provinces.filter(ours).flatMap((start) =>
+    nextTo(start)
+      .filter((a) => isLand(a) && !ours(a) && !someoneStandsIn(a))
+      .flatMap((a) =>
+        nextTo(a)
+          .filter((b) => isLand(b) && !ours(b) && !someoneStandsIn(b) && !nextTo(b).some(ours))
+          .map((b) => ({ start, a, b })),
+      ),
+  )[0];
+  if (!chain) throw new Error('the staged world has no plain two marches beyond the realm');
+  const { start, a, b } = chain;
+  for (const p of [a, b]) {
+    p['owner'] = null;
+    p['npcArmies'] = [];
+    p['neutralDefenders'] = [];
+    p['characters'] = [];
+    for (const h of objects(g['characters'])) if (h['location'] === p['id']) h['alive'] = false;
+  }
+  // (realm 0 has set foot in none of the provinces beside the plain, nor in it)
+  for (const p of [b, ...nextTo(b)])
+    p['visitedBy'] = (Array.isArray(p['visitedBy']) ? p['visitedBy'] : []).filter((r) => r !== 0);
+  b['terrain'] = 'plain';
+  b['exploredBy'] = {};
+  b['explored'] = 0;
+  const realm = objects(g['players'])[0];
+  if (!realm) throw new Error('the staged world has no realm 0');
+  realm['_provMemory'] = {
+    [String(b['id'])]: {
+      turn: Number(g['turn']) || 1,
+      phase: 0,
+      name: b['name'],
+      terrain: 'plain',
+      race: null,
+      tax: 1,
+      armyTypes: [],
+      features: [],
+      owner: null,
+      ownerName: null,
+      ownerColor: null,
+      isHomeCapitalOfOwner: false,
+    },
+  };
+  const heroId = hero({ location: start['id'] })['id'];
+  const explore: AnOrder = { action: 'Explore', target: '' };
+  const orders: AnOrder[] = [
+    { action: 'Move', target: `prov:${String(a['id'])}` },
+    { action: 'Move', target: `prov:${String(b['id'])}` },
+    explore,
+    explore,
+  ];
+  return { world: quietly(() => savedAndReported(g)), heroId, orders, plain: b['id'] };
+}
+/** The share the Explore note counts an earlier Explore of his as mapping (exploreQueuedBefore), on the second of two
+ *  Explores in a plain beyond the realm's land (twoExploresBeyondTheRealmsLand), against what the turn's first Explore
+ *  maps there; with whether the report holds order data for the plain and what ground its map shows (R-446). */
+export function anEarlierExploreOnGroundTheOrderDataDoesNotHold(c: Copies): {
+  forecast: unknown;
+  turn: number;
+  theOrderDataHoldsIt: boolean;
+  theMapShows: unknown;
+} {
+  const { world, heroId, orders, plain } = twoExploresBeyondTheRealmsLand();
+  const mapped = (upTo: number) => theShareTheTurnMaps(world.state, heroId, orders.slice(0, upTo), plain);
+  const orderData = world.report['provinceOrderData'];
+  const worldMeta = world.report['worldMeta'];
+  return {
+    forecast: c.exploreQueuedOn(world.report, { [String(heroId)]: orders }, heroId, 3, plain),
+    turn: mapped(3) - mapped(2),
+    theOrderDataHoldsIt: isObj(orderData) && String(plain) in orderData,
+    theMapShows: objects(isObj(worldMeta) ? worldMeta['provinces'] : []).find((x) => x['id'] === plain)?.['terrain'],
+  };
 }
 /** The share of the coast the Explore forecast counts the Naval 6 voyage beside it as charting, and the share the turn
  *  charts, on the staged report where the sea he sails into is of the unknown tier (its ground null: a forecast limit,

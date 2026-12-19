@@ -193,6 +193,7 @@ import {
   theSendItemFieldsMithrilBoxOn,
   theMarchInForecastAgainstTheTurn,
   theMarchesInOfTheRealmsHeroesAgainstTheTurn,
+  anEarlierExploreOnGroundTheOrderDataDoesNotHold,
   theMarchInShareOfAHeroWhoseCardGivesNoShareOfHisWornItems,
   theMarchInShareOfAHeroWhoseExplorerCountsAboveHisTrainedLevel,
   theCoastBesideASeaTheReportShowsNoGroundOf,
@@ -379,6 +380,9 @@ function playerPortalCopies(): Copies {
     // the share of the province `provId` the realm's heroes map marching in before an Explore of the phase `ph` (R-446)
     exploreMarchesInOn: (report, orders, ph, provId) =>
       onTheOrders(report, orders, () => call(orderTargets, 'exploreMarchesInBefore')(ph, provId)),
+    // the share of the province `provId` the realm's earlier Explore orders map before the hero `heroId`'s of the phase `ph`
+    exploreQueuedOn: (report, orders, heroId, ph, provId) =>
+      onTheOrders(report, orders, () => call(orderTargets, 'exploreQueuedBefore')(heroId, ph, provId)),
     // where the hero `heroId` will stand once his orders of the phases before `upTo` are carried out (its id, or
     // null); since P1-11e10 with the declarations of war the form holds (by realm), if any
     predictedLocationOn: (report, orders, heroId, upTo, declarations) =>
@@ -1001,6 +1005,16 @@ describe('the march: where the order form says a hero will stand, and what march
     const list = theMarchesInOfTheRealmsHeroesAgainstTheTurn(copies);
     expect(differences(list)).toEqual([]);
     expect(list.map((x) => x.engine)).toEqual([35]);
+  });
+
+  test("the Explore note counts an earlier Explore on ground the report's order data doesn't hold, by the ground its map shows (R-446)", () => {
+    // An Explorer 0 hero marches twice to a plain beyond his realm's land (no order data: two marches from it; his
+    // realm remembers it, so the map shows its ground) and explores it twice: the second's note counts the first's
+    // 35%, as the turn maps, not the 15% of unknown ground.
+    const { forecast, turn, theOrderDataHoldsIt, theMapShows } =
+      anEarlierExploreOnGroundTheOrderDataDoesNotHold(copies);
+    expect([theOrderDataHoldsIt, theMapShows]).toEqual([false, 'plain']);
+    expect([forecast, turn]).toEqual([35, 35]);
   });
 
   test('a hero whose card gives no share of his worn items marches in with the share the items he wears add, as the turn counts it (R-446)', () => {

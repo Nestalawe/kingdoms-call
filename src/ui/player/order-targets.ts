@@ -310,8 +310,8 @@ export function exploreGainFor(c: AHeroAsTheTargetFieldsReadHim, terr: string | 
   const disc = report.discoveries ?? [];
   const explorerSkill = effSkillP(c, 'explorer');
   // 2026-09-21: the GM ships the realm's per-terrain explore multiplier (every `explore` discovery,
-  // terrain-scoped ones included). Old reports without it, and a ground it doesn't name (an earlier
-  // Explore in a province the order data doesn't hold: exploreQueuedBefore), fall back to the old desc parse.
+  // terrain-scoped ones included), for every ground. A report built before it holds none, and falls back to the old
+  // desc parse: kept while a game's latest report may be one of those (a game not played since cannot be ruled out here).
   let discMult = 1;
   const theMultOnTheGround = report.exploreDiscMult?.[String(terr)];
   if (theMultOnTheGround != null) discMult = theMultOnTheGround;
@@ -323,6 +323,14 @@ export function exploreGainFor(c: AHeroAsTheTargetFieldsReadHim, terr: string | 
     });
   const hasTrail = (c.minorHeld ?? []).some((t) => /Trailblazer/i.test(thereOrTheTypeError(t, "'name'").name ?? ''));
   return theShareOfAProvinceAnExploreOrderMaps(terr, explorerSkill, hasTrail, discMult);
+}
+// The ground of the province `provId` as the Explore note reads it: the order data's, else the map's (a province the
+// map shows that the order data doesn't hold: two marches beyond the realm's land, R-446), else none (unknown).
+function theGroundTheExploreNoteReads(provId: number | null | undefined): string | null {
+  const report = currentReport ?? {};
+  const pd = report.provinceOrderData?.[String(provId)];
+  const wm = (report.worldMeta?.provinces ?? []).find((x) => x.id === provId);
+  return (pd?.terrain ?? '') || (wm?.terrain ?? '') || null;
 }
 // Sum of exploration already queued for a province by EARLIER Explore orders (this hero's earlier
 // phases, and every other hero's orders in this phase or earlier).
@@ -339,8 +347,7 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
       if (act !== 'Explore') continue;
       const loc = predictedLocation(o.id, p);
       if (!loc || loc.id !== provId) continue;
-      const pd = currentReport?.provinceOrderData?.[String(provId)];
-      sum += exploreGainFor(o, (pd?.terrain ?? '') || null);
+      sum += exploreGainFor(o, theGroundTheExploreNoteReads(provId));
     }
   });
   return sum;
@@ -425,7 +432,7 @@ export function exploreProjectionNote(c: AHeroAsTheTargetFieldsReadHim, ph: numb
   const report = currentReport ?? {};
   const pd = loc ? report.provinceOrderData?.[String(loc.id)] : null;
   const wm = loc ? (report.worldMeta?.provinces ?? []).find((x) => x.id === loc.id) : null;
-  const terr = (pd?.terrain ?? '') || (wm?.terrain ?? '') || null;
+  const terr = loc ? theGroundTheExploreNoteReads(loc.id) : null;
   if (!loc) return kcHtml`🧭 Explores the province ${c.name} stands in.`;
   // 2026-09-24 (Toby): was _unknownSkills only, so a CHARMED hero fell through to the real note below
   // and its figure — computed from Explorer 0 — told the charmer exactly what the hero has not got.
