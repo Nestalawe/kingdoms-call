@@ -207,8 +207,7 @@ describe("the march reads a computer realm's own land from the world as the last
 
   /** An unarmed hero of realm 0's with `skills`, in its home in the middle, at war with realm 1, whose two provinces lie
    *  in the second ring, each taxed 8, the first its founding capital; its king and two more heroes stand elsewhere in its land, with
-   *  no host to follow and enough heroes not to roam. One board, and a copy of its world (KD-636: a second board would
-   *  be another world): on each the world is kept as the turn does; on the copy `after` then changes the world as it
+   *  no host to follow and enough heroes not to roam. One board, and a copy of its world: on each the world is kept as the turn does; on the copy `after` then changes the world as it
    *  stands; and the march writes the hero's orders on both, with the same dice. */
   function theWarRolesOrdersBothWays(
     skills: Record<string, number>,
@@ -233,7 +232,7 @@ describe("the march reads a computer realm's own land from the world as the last
     const [capital, other] = [b.must(b.ring2[0], 'a far province'), b.must(b.ring2[1], 'another far province')];
     b.own(capital, 1);
     b.own(other, 1);
-    // their tax set, not the world's: a raider walks only to land worth raiding (KD-636: each board's world differs)
+    // their tax set, not the world's: a raider walks only to land worth raiding
     capital.tax = 8;
     other.tax = 8;
     b.must(b.G.players[1], 'realm 1')['homeProvinceId'] = capital.id;

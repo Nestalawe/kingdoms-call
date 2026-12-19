@@ -409,8 +409,7 @@ describe('a computer realm weighs a rival host it sees by the band its report na
 
   // B-17ce (R-043): races, and a rival hero's own alignment, count only where the report shows them. Each case stages
   // its world once, before it, and weighs copies of it that differ only in the race or the record of heroes met (a new
-  // world for each was too slow for CI's runner, #1020; and one world copied, never a second board, which KD-636 makes
-  // another world).
+  // world for each was too slow for CI's runner, #1020; and one world copied).
   describe("the races and a rival hero's own alignment, each weighed on copies of one staged world", () => {
     let theGarrisonedProvince: ReturnType<typeof aRivalHostInSight> | undefined;
     let theSpiedHost: ReturnType<typeof aRivalHostInSight> | undefined;
