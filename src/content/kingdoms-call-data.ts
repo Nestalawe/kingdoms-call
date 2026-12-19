@@ -334,7 +334,7 @@ export const MASTERY_UNLOCKS = {
     6: 'A personal stipend adds +5 gold to your income each turn.',
     7: "New order — Grand Heist: once per turn, crack the vaults of the enemy capital or rich province you stand in — a quarter of that realm's treasury and a magic item off one of their couriers.",
     8: 'Gold you steal with a Grand Heist is doubled — you take the full amount even if the victim cannot cover it — and your own pockets can no longer be picked.',
-    9: 'New order — Vanish: nothing can bring you to bay this turn — no pursuit, Encounter or ambush.',
+    9: 'New order — Vanish: nothing can bring you to bay this turn — no pursuit, Encounter or ambush — save a hero of a Divine realm crusading against yours (the Hounds of God), who still runs you down, and you can fall in that fight.',
   },
   druid: {
     6: 'Creature and Monster units you lead cost half to recruit and draw half wages.',

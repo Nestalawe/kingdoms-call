@@ -2175,7 +2175,7 @@ export const VANISH_ORDER_CASES: EspionageOrderCase[] = [
         got: {
           told: says(
             o,
-            `🌫 ${s.hero.name} melts into the shadows — for the rest of the turn nothing can bring them to bay and nothing can harm them: no pursuit, Encounter or ambush, no hostile spell, no blade, no assassin's knife.`,
+            `🌫 ${s.hero.name} melts into the shadows — for the rest of the turn nothing can bring them to bay and nothing can harm them: no pursuit, Encounter or ambush, no hostile spell, no blade, no assassin's knife; only a hero of a Divine realm crusading against theirs may still run them down (the Hounds of God), and they can fall in that fight.`,
           ),
           vanished: char(o, s.hero)['_vanishTurn'],
           lessons: xpIn(o, s.hero, 'thief'),
