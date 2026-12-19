@@ -688,6 +688,12 @@ function theChampionsKey(uid: unknown, nm: unknown): unknown {
   if (uid) return uid;
   return nm ? theSumAsJavaScriptMakesIt('name:', nm) : null;
 }
+/** How many titles a standing's record holds (R-292): a list counts its titles, a number is that many, anything else
+ *  none. Never NaN. */
+function theTitlesARecordHolds(titles: unknown): number {
+  if (Array.isArray(titles)) return titles.length;
+  return typeof titles === 'number' && Number.isFinite(titles) ? titles : 0;
+}
 export function renderChampions(G: readonly AGameAsTheBoardHoldsIt[]): ShownHtml {
   // One line per PERSON, keyed on their account id — not on a realm name and not on the name they
   // happened to be using at the time. A player who ruled Aranthia, then the Vale, then Karn is one
@@ -723,7 +729,7 @@ export function renderChampions(G: readonly AGameAsTheBoardHoldsIt[]): ShownHtml
       }
       a.score = theSumAsJavaScriptMakesIt(a.score, thisOrElse(st.score, 0));
       a.best = Math.max(a.best, Number(thisOrElse(st.score, 0)));
-      a.titles = theSumAsJavaScriptMakesIt(a.titles, theField(thisOrElse(st.titles, []), 'length'));
+      a.titles = theSumAsJavaScriptMakesIt(a.titles, theTitlesARecordHolds(st.titles));
       if (st.realm) a.realms.add(st.realm);
     });
   });
@@ -804,7 +810,7 @@ export function renderChampions(G: readonly AGameAsTheBoardHoldsIt[]): ShownHtml
     out.push(
       kcHtml`<tr><td>${i + 1}</td><td><strong>${st.realm}</strong>${st.winner ? kcHtml`<span class="pill pill-green">won</span>` : ''}</td>`,
       kcHtml`<td>${st.bot ? kcHtml`<span class="pill pill-grey">bot</span>` : thisOrElse(personName(p.st), '—')}</td>`,
-      kcHtml`<td class="num">${nf(st.score)}</td><td class="num">${nf(st.prov)}</td><td class="num">${nf(st.str)}</td><td class="num">${theField(thisOrElse(st.titles, []), 'length')}</td>`,
+      kcHtml`<td class="num">${nf(st.score)}</td><td class="num">${nf(st.prov)}</td><td class="num">${nf(st.str)}</td><td class="num">${theTitlesARecordHolds(st.titles)}</td>`,
       kcHtml`<td class="muted">${p.g.game_name}</td><td class="muted">${dstr(p.g.finished_at)}</td></tr>`,
     );
   });
@@ -1029,7 +1035,7 @@ export function gameDetail(g: AGameAsTheBoardHoldsIt): ShownHtml {
     out.push(
       kcHtml`<tr><td class="num">${thisOrElse(st.rank, '—')}</td><td><strong>${st.realm}</strong>${st.winner ? kcHtml`<span class="pill pill-green">victor</span>` : ''}</td>`,
       kcHtml`<td>${st.bot ? kcHtml`<span class="pill pill-grey">bot</span>` : thisOrElse(personName(held), '—')}</td><td>${thisOrElse(st.race, '—')}</td><td>${thisOrElse(st.al, '—')}</td>`,
-      kcHtml`<td class="num">${nf(st.score)}</td><td class="num">${nf(st.prov)}</td><td class="num">${nf(st.gold)}</td><td class="num">${nf(st.str)}</td><td class="num">${theField(thisOrElse(st.titles, []), 'length')}</td>`,
+      kcHtml`<td class="num">${nf(st.score)}</td><td class="num">${nf(st.prov)}</td><td class="num">${nf(st.gold)}</td><td class="num">${nf(st.str)}</td><td class="num">${theTitlesARecordHolds(st.titles)}</td>`,
       kcHtml`<td class="muted">${st.outHow ? theSumAsJavaScriptMakesIt(st.outHow, st.outTurn ? theSumAsJavaScriptMakesIt(' turn ', st.outTurn) : '') : 'survived'}</td></tr>`,
     );
   });
