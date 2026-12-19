@@ -41,6 +41,7 @@ import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts'
 import * as theRegistry from '../../src/engine/rules/the-registry-of-content-effects.ts';
 import * as retreats from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
 import * as movement from '../../src/engine/units/movement.ts';
+import * as fates from '../../src/engine/battle/fates.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type {
   HowTheGroundLetsAPursuitRun,
@@ -503,5 +504,32 @@ describe.each([false, true])("the volley's line before the battle, both commande
       }));
     const shown = aBattle({ atk: archers(2), def: companies(3, 'Average') }, slain, () => undefined);
     expect(shown.words).toContain(`🏹 ${sideOf(shown.atk, slain)}'s archery: 2 units`);
+  });
+});
+
+// Since the review of batch 5: a beaten side with nowhere to retreat names each company cut down as its side's, by its
+// leaderless host when its commander fell before the battle, never as if he still led it (where it could fall back to
+// stood in as nowhere; the beaten keep every company in the battle's fates, then every die is 0.1, under the 15%).
+describe.each([false, true])('a trapped side, both commanders slain before the battle: %s', (slain) => {
+  test.each([
+    ['the defender is beaten', 'def'],
+    ['the attacker is beaten', 'atk'],
+  ] as const)("%s: each company cut down with no escape is named as its side's", (_, beaten) => {
+    vi.spyOn(retreats, 'retreatOptions').mockReturnValue([]);
+    vi.spyOn(fates, 'rollUnitFates').mockImplementation((force, o) => {
+      if (!o.won) kcRng.use(() => 0.1);
+      return { survived: (force ?? []).length, died: 0, promoted: 0, demoted: 0, disbanded: 0, held: 0 };
+    });
+    const shown = aBattle(
+      beaten === 'def'
+        ? { atk: companies(8, 'Elite'), def: companies(1, 'Green') }
+        : { atk: companies(1, 'Green'), def: companies(8, 'Elite') },
+      slain,
+      () => undefined,
+      () => 0.5,
+    );
+    expect(shown.words.filter((w) => w.startsWith('— ') && w.includes('no escape'))).toEqual([
+      `— ${sideOf(shown[beaten], slain)}'s Company 0 are cut down with no escape!`,
+    ]);
   });
 });
