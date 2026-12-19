@@ -1,6 +1,8 @@
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theBattlesItsHeroesLedIn } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
+import { theStepsAlongTheLeyItsHeroesTookIn } from '../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -357,6 +359,16 @@ function hasHeAFightAtWarFrom(
   const theirs = best ? botBelievedOwner(input, best.N) : null;
   return theirs != null && botRelationRaw(input, input.seat, theirs) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
 }
+/** Whether a hero stepped along the ley last turn and led no battle, as his realm's record of that turn keeps its report
+ *  (R-462). */
+function didHeStepAlongTheLeyLastTurnAndFightNoBattle(input: TheInputAComputerRealmPlansFrom, c: Character): boolean {
+  const realm = input.realm();
+  const lastTurn = input.turn - 1;
+  return (
+    theStepsAlongTheLeyItsHeroesTookIn(realm, lastTurn).some((x) => x.h === c.id) &&
+    !theBattlesItsHeroesLedIn(realm, lastTurn).some((x) => x.h === c.id)
+  );
+}
 /** Whether a host and the garrison of its realm's capital together match a force near it (B-50q). */
 function canHeAndItsCapitalMeet(input: TheInputAComputerRealmPlansFrom, c: Character, force: number): boolean {
   const homeId = botHomeId(input);
@@ -570,10 +582,12 @@ export function runBotMovement(
         if (sig) pre.push(sig);
         // THE RITE OF THE LEY (B-09j item 9, R-380, R-381): a Pagan hero with no signature order steps along the ley,
         // home when a host threatens his capital and the two can beat it, else to a fight he can win where none is ahead
-        // (B-50q, R-425); he marches no further this turn
+        // (B-50q, R-425); he marches no further this turn. A host that stepped along it last turn and fought no battle
+        // found the fight it stepped for not there to win: it stays off the ley this turn (R-462)
         const theLey =
           sig ||
           !isLeader || // a hero who only brings his companies to a commander fights nothing next turn (B-50q)
+          didHeStepAlongTheLeyLastTurnAndFightNoBattle(input, c) ||
           (armed && !homeThreat && hasHeAFightAhead(input, c, P, T))
             ? null
             : theLeyABotsHeroTakes(
