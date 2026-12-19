@@ -617,6 +617,11 @@ describe('the reads that fail, and the page with nothing to show', () => {
       }),
     });
     expect(refused.doc.getElementById('msg')?.textContent).toContain('could not be read. no table');
+    // what to do: refresh, then a maintainer; never a statement to run in the database
+    expect(refused.doc.getElementById('msg')?.textContent).toContain(
+      'Please refresh; if it keeps failing, tell a maintainer.',
+    );
+    expect(refused.doc.getElementById('msg')?.textContent).not.toContain('Supabase');
     const thrown = await boot({
       rows: [],
       db: (db) => ({
@@ -628,6 +633,10 @@ describe('the reads that fail, and the page with nothing to show', () => {
       }),
     });
     expect(thrown.doc.getElementById('msg')?.textContent).toContain('could not be read. Error');
+    expect(thrown.doc.getElementById('msg')?.textContent).toContain(
+      'Please refresh; if it keeps failing, tell a maintainer.',
+    );
+    expect(thrown.doc.getElementById('msg')?.textContent).not.toContain('Supabase');
     const none = await boot({
       rows: [],
       db: (db) => ({

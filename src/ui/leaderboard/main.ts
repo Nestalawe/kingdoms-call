@@ -455,7 +455,7 @@ export async function loadAll(): Promise<void> {
     theElementWithTheId('spinner', HTMLElement).style.display = 'none';
     theElementWithTheId('main', HTMLElement).style.display = 'block';
     theElementFound(msg, 'msg').innerHTML = String(
-      kcHtml`<div class="msg-error"><strong>The Hall of Fame could not be read.</strong> ${thisOrElse(theField(e, 'message'), e)}<br>If you are the Game Master, open the GM portal — the game list shows the one statement to run in Supabase that creates the <code>game_records</code> table.</div>`,
+      kcHtml`<div class="msg-error"><strong>The Hall of Fame could not be read.</strong> ${thisOrElse(theField(e, 'message'), e)}<br>Please refresh; if it keeps failing, tell a maintainer.</div>`,
     );
     theElementWithTheId('body', HTMLElement).innerHTML = '';
     return;
