@@ -69,7 +69,7 @@ P1-23's rows from P1-23g on; its first rows, and the ids dropped, are in [part 1
 - P1-23ag: #1101 Batch 2026-12-21, what a realm sees: a spy who stays no longer sees what an invisible hero does once he has vanished (R-155)
 - P1-23bg: #1101 Batch 2026-12-21, what a realm sees: the warnings, the Clairvoyance list and the realms met learn of another realm's hero only as your map shows him (R-182; it folds in two defects of the warnings asking another sight rule than the map)
 - P1-23h: #1101 Batch 2026-12-21, what a realm sees: a realm with a hero where a battle is fought reads the battle's one-line summary (R-138; it folds in the defect of an onlooker reading nothing)
-- P1-23ab: #PR Each rulebook's footer says when its rules last changed, "Rules last changed 19 Dec 2026", from the day a change to its own file merged into main, not a version typed by hand; deploy's and staging's build jobs fetch the whole history (R-139, R-461; it folds in the defect of the footers staying hand-typed)
+- P1-23ab: #1107 Each rulebook's footer says when its rules last changed, "Rules last changed 19 Dec 2026", from the day a change to its own file merged into main, not a version typed by hand; deploy's and staging's build jobs fetch the whole history (R-139, R-461; it folds in the defect of the footers staying hand-typed)
 
 ## P1-22
 
