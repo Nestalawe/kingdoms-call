@@ -173,6 +173,9 @@ function aBattle(
 
 /** A side's name in a line: its commander's, or his host's once he fell before the battle. */
 const sideOf = (name: string, slain: boolean) => (slain ? `${name}'s leaderless host` : name);
+/** A side's own forces as the lines name them: "Sir Bren's forces", or "Sir Bren's leaderless forces". */
+const sidesOwn = (name: string, slain: boolean, what: string) =>
+  slain ? `${name}'s leaderless ${what}` : `${name}'s ${what}`;
 
 describe.each([false, true])('a battle between heroes, both commanders slain before it: %s', (slain) => {
   test("the defender's Grand Stratagem and Feigned Retreat, the attacker's Raid the Coast, the sanctuary wards on each side", () => {
@@ -193,8 +196,8 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
         `  📜 ${def} unfolds a Grand Stratagem — the defence holds at +20% strength.`,
         `  🏳 ${def}'s Feigned Retreat springs shut — the counter-attack strikes at +25% strength.`,
         `  ⚓ ${atk} storms ashore in a Raid the Coast — the amphibious assault hits at +25% strength.`,
-        `  ✨ The sanctuary wards of ${shown.province} sap ${atk}'s attackers (−25% strength).`,
-        `  ✨ The sanctuary wards of ${shown.province} sap ${def}'s attackers (−25% strength).`,
+        `  ✨ The sanctuary wards of ${shown.province} sap ${sidesOwn(shown.atk, slain, 'attackers')} (−25% strength).`,
+        `  ✨ The sanctuary wards of ${shown.province} sap ${sidesOwn(shown.def, slain, 'attackers')} (−25% strength).`,
       ]),
     );
   });
@@ -323,7 +326,7 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
       const zeal = shown.words.filter((w) => w.includes('fanatical zeal'));
       expect(zeal).toEqual(
         theDefenderIsSeized
-          ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`]
+          ? [`${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`]
           : [],
       );
     },
@@ -355,7 +358,9 @@ describe.each([false, true])(
           () => die,
         );
         expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual(
-          seized ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`] : [],
+          seized
+            ? [`${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`]
+            : [],
         );
       },
     );
@@ -386,7 +391,7 @@ describe.each([false, true])(
         () => 0.1,
       );
       expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual(
-        seized ? [`${sideOf(shown.atk, slain)}'s forces fight with fanatical zeal! (+30% attacking strength)`] : [],
+        seized ? [`${sidesOwn(shown.atk, slain, 'forces')} fight with fanatical zeal! (+30% attacking strength)`] : [],
       );
     });
   },
@@ -418,8 +423,8 @@ describe.each([false, true])(
       );
       expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual([
         atkCreed === 'Neutral'
-          ? `${sideOf(shown.atk, slain)}'s forces fight with fanatical zeal! (+30% attacking strength)`
-          : `${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`,
+          ? `${sidesOwn(shown.atk, slain, 'forces')} fight with fanatical zeal! (+30% attacking strength)`
+          : `${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`,
       ]);
     });
   },
@@ -457,7 +462,9 @@ describe.each([false, true])(
         );
         const zeal = shown.words.filter((w) => w.includes('fanatical zeal'));
         expect(zeal).toEqual(
-          seized ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`] : [],
+          seized
+            ? [`${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`]
+            : [],
         );
       },
     );

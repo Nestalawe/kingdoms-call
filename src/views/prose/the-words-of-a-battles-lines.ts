@@ -119,6 +119,12 @@ export function theLabelOfASide(side: ASideOfABattle): string {
   return side.leaderless ? `${side.heroName}'s leaderless host` : side.heroName;
 }
 
+/** A side's own host, forces or army, as a line names it: "Sir Bren's host", or "Sir Bren's leaderless host" when he
+ *  fell before the lines joined (never "Sir Bren's leaderless host's host", nor "… host's forces"). */
+function theSidesOwn(side: ASideOfABattle, what: string): string {
+  return side.leaderless ? `${side.heroName}'s leaderless ${what}` : `${side.heroName}'s ${what}`;
+}
+
 /** The defenders of a province, as a battle against them names them (plan P1-12d23): their guard's name, with the
  *  words the line follows it with ("and their forces", "and the local defenders"), or the defenders with no guard to
  *  lead them, or the realm that holds the province (the engine wrote it so: battles-against-province-defenders.ts; since
@@ -940,23 +946,23 @@ const THE_WORDS_OF_WHY_A_FORCE_IS_DEMORALISED: Readonly<Record<WhyACommandersFor
 function theWordsOfABattleDecided(fact: ABattleIsDecided): string {
   switch (fact.whatBecomesOfTheProvince) {
     case 'seized':
-      return `After ${aSeverity(fact.severity)} battle, ${theLabelOfASide(fact.attackersSide)}'s forces ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theLabelOfASide(fact.defendersSide)}'s army and seize ${fact.provName}!`;
+      return `After ${aSeverity(fact.severity)} battle, ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theSidesOwn(fact.defendersSide, 'army')} and seize ${fact.provName}!`;
     case "held by the defender's survivors":
-      return `After ${aSeverity(fact.severity)} battle, ${theLabelOfASide(fact.attackersSide)}'s forces ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theLabelOfASide(fact.defendersSide)}'s army — but ${theLabelOfASide(fact.defendersSide)}'s survivors do not yield ${fact.provName}.`;
+      return `After ${aSeverity(fact.severity)} battle, ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theSidesOwn(fact.defendersSide, 'army')} — but ${theSidesOwn(fact.defendersSide, 'survivors')} do not yield ${fact.provName}.`;
     case 'the attacker is driven out':
-      return `${theLabelOfASide(fact.attackersSide)}'s assault is repelled! After ${aSeverity(fact.severity)} engagement, ${theLabelOfASide(fact.defendersSide)} drives the attackers from ${fact.provName}.`;
+      return `${theSidesOwn(fact.attackersSide, 'assault')} is repelled! After ${aSeverity(fact.severity)} engagement, ${theLabelOfASide(fact.defendersSide)} drives the attackers from ${fact.provName}.`;
     case 'the attacker is not driven out':
-      return `${theLabelOfASide(fact.attackersSide)}'s assault is repelled! After ${aSeverity(fact.severity)} engagement, ${theLabelOfASide(fact.defendersSide)} throws the attackers back — but they are not yet driven from ${fact.provName}.`;
+      return `${theSidesOwn(fact.attackersSide, 'assault')} is repelled! After ${aSeverity(fact.severity)} engagement, ${theLabelOfASide(fact.defendersSide)} throws the attackers back — but they are not yet driven from ${fact.provName}.`;
     case 'the beaten host stays, still the stronger':
       return fact.winnersRole === 'the attacker'
-        ? `${theLabelOfASide(fact.defendersSide)}'s forces are pushed back but not broken — still the stronger host (${n0(fact.stayingHostStrength)} vs ${n0(fact.victorsStrength)} on the same footing, before fortune), they hold their ground in ${fact.provName} and re-form to fight on rather than retreat.`
-        : `${theLabelOfASide(fact.attackersSide)}'s assault is thrown back but their host is still the stronger (${n0(fact.stayingHostStrength)} vs ${n0(fact.victorsStrength)} on the same footing, before fortune) — they hold the field in ${fact.provName} and re-form to press the attack again rather than retreat.`;
+        ? `${theSidesOwn(fact.defendersSide, 'forces')} are pushed back but not broken — still the stronger host (${n0(fact.stayingHostStrength)} vs ${n0(fact.victorsStrength)} on the same footing, before fortune), they hold their ground in ${fact.provName} and re-form to fight on rather than retreat.`
+        : `${theSidesOwn(fact.attackersSide, 'assault')} is thrown back but their host is still the stronger (${n0(fact.stayingHostStrength)} vs ${n0(fact.victorsStrength)} on the same footing, before fortune) — they hold the field in ${fact.provName} and re-form to press the attack again rather than retreat.`;
     case 'swept into, with no one left to stand':
-      return `${theLabelOfASide(fact.attackersSide)}'s forces sweep into ${fact.provName} — nothing is left to stand against them.`;
+      return `${theSidesOwn(fact.attackersSide, 'forces')} sweep into ${fact.provName} — nothing is left to stand against them.`;
     case 'the defenders are beaten':
-      return `After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}% of total strength), ${theLabelOfASide(fact.attackersSide)}'s forces ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theLabelOfTheDefenders(fact.theDefenders, ' and their forces')}!`;
+      return `After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}% of total strength), ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theLabelOfTheDefenders(fact.theDefenders, ' and their forces')}!`;
     case 'held by its defenders':
-      return `${theLabelOfASide(fact.attackersSide)}'s forces are repelled! After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}%), ${theLabelOfTheDefenders(fact.theDefenders)} hold their ground — ${fact.aPlayersGarrison ? (fact.atSea ? 'the garrison holds these waters!' : 'the garrison holds its walls!') : 'neutral defenders never retreat!'}`;
+      return `${theSidesOwn(fact.attackersSide, 'forces')} are repelled! After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}%), ${theLabelOfTheDefenders(fact.theDefenders)} hold their ground — ${fact.aPlayersGarrison ? (fact.atSea ? 'the garrison holds these waters!' : 'the garrison holds its walls!') : 'neutral defenders never retreat!'}`;
   }
 }
 
@@ -1117,27 +1123,27 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's siegecraft wears down the defenders' fortifications":
       return `  🏰 ${theLabelOfASide(fact.atkName)}'s siegecraft wears down the defenders' fortifications (province bonus −${fact.siegecraft.toFixed(2)}).`;
     case "the defender's host defends ground held justly":
-      return `🛡 Shield of the Realm — ${theLabelOfASide(fact.defName)}'s host defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
+      return `🛡 Shield of the Realm — ${theSidesOwn(fact.defName, 'host')} defends its realm's own ground (×${theShieldOfTheRealmsStrengthDefending()} defence).`;
     case "the defender's host defends holy ground":
-      return `✨ Holy defence — ${theLabelOfASide(fact.defName)}'s host defends its realm's consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
+      return `✨ Holy defence — ${theSidesOwn(fact.defName, 'host')} defends its realm's consecrated ground (×${theStrengthOfHolyDefence()} defence).`;
     case "the defender's host defends its ally's ground":
-      return `🛡 ${theLabelOfASide(fact.defName)}'s host stands in the defence of ${fact.provName}, its ally's ground (×${theStrengthDefendingTheAllysLand()} defence).`;
+      return `🛡 ${theSidesOwn(fact.defName, 'host')} stands in the defence of ${fact.provName}, its ally's ground (×${theStrengthDefendingTheAllysLand()} defence).`;
     case "the attacker's host fights a just war":
-      return `⚖ A just war — ${theLabelOfASide(fact.atkName)}'s host fights a realm that declared war on its realm or its ally (×${theStrengthInAJustWar()}).`;
+      return `⚖ A just war — ${theSidesOwn(fact.atkName, 'host')} fights a realm that declared war on its realm or its ally (×${theStrengthInAJustWar()}).`;
     case "the attacker's host smites the unholy":
-      return `✨ Smite the Unholy — ${theLabelOfASide(fact.atkName)}'s host fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
+      return `✨ Smite the Unholy — ${theSidesOwn(fact.atkName, 'host')} fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
     case "the defender's host smites the unholy":
-      return `✨ Smite the Unholy — ${theLabelOfASide(fact.defName)}'s host fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
+      return `✨ Smite the Unholy — ${theSidesOwn(fact.defName, 'host')} fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
     case "a realm's garrison smites the unholy":
       return `✨ Smite the Unholy — the garrison of ${fact.provName} fights the forces of an ${fact.theFoesCreed} realm (×${String(fact.theFactor)}).`;
     case "the attacker's host fights a crusade":
-      return `✨ Crusade — ${theLabelOfASide(fact.atkName)}'s host fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
+      return `✨ Crusade — ${theSidesOwn(fact.atkName, 'host')} fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
     case "the defender's host fights a crusade":
-      return `✨ Crusade — ${theLabelOfASide(fact.defName)}'s host fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
+      return `✨ Crusade — ${theSidesOwn(fact.defName, 'host')} fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights a crusade":
       return `✨ Crusade — the garrison of ${fact.provName} fights the realm its crown crusades against (×${String(fact.theFactor)}).`;
     case "the defender's host fights a just war":
-      return `⚖ A just war — ${theLabelOfASide(fact.defName)}'s host fights a realm that declared war on its realm or its ally (×${theStrengthInAJustWar()}).`;
+      return `⚖ A just war — ${theSidesOwn(fact.defName, 'host')} fights a realm that declared war on its realm or its ally (×${theStrengthInAJustWar()}).`;
     case "the attacker's companions stand beside him":
       return `🤝 Fellowship of the Table — ${theLabelOfASide(fact.atkName)}'s companions stand beside him (+${String(fact.levels)} Tactical).`;
     case "the defender's companions stand beside him":
@@ -1151,23 +1157,23 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the defenders fight on home ground':
       return `The defenders fight on home ground, gaining ×1.5 total defensive bonus.`;
     case "a side's host fights in its dominion of the pits":
-      return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.sideName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
+      return `⛧ Dominion of the Pits — ${theSidesOwn(fact.sideName, 'host')} fights in Monster country (×${String(fact.theFactor)}).`;
     case "a side's host fights with the favour of the old gods":
-      return `\u{1F319} Favour of the Old Gods — ${theLabelOfASide(fact.sideName)}'s host fights with its gods' favour (×${String(fact.theFactor)}).`;
+      return `\u{1F319} Favour of the Old Gods — ${theSidesOwn(fact.sideName, 'host')} fights with its gods' favour (×${String(fact.theFactor)}).`;
     case "a side's host fights on the ground of the old gods":
-      return `\u{1F319} Ground of the Old Gods — ${theLabelOfASide(fact.sideName)}'s host defends a ritual site of its gods (×${String(fact.theFactor)}).`;
+      return `\u{1F319} Ground of the Old Gods — ${theSidesOwn(fact.sideName, 'host')} defends a ritual site of its gods (×${String(fact.theFactor)}).`;
     case "a side's host fights in its home of the wild":
-      return `🌿 Home of the Wild — ${theLabelOfASide(fact.sideName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
+      return `🌿 Home of the Wild — ${theSidesOwn(fact.sideName, 'host')} fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a side's host wins the beasts over":
-      return `🐾 The beasts are yours — ${theLabelOfASide(fact.sideName)}'s host wins the wild's Creatures over (×${String(fact.theFactor)}).`;
+      return `🐾 The beasts are yours — ${theSidesOwn(fact.sideName, 'host')} wins the wild's Creatures over (×${String(fact.theFactor)}).`;
     case "a side's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.sideName)}'s monsters are driven to savage fury! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "a side's dead fear nothing":
       return `${theLabelOfASide(fact.sideName)}'s dead fear nothing: ${String(fact.theSkeletalCompanies)} skeletal ${fact.theSkeletalCompanies === 1 ? 'company fights' : 'companies fight'} at ${ladderFm(fact.theFactor)}.`;
     case "the attacker's forces fight with fanatical zeal":
-      return `${theLabelOfASide(fact.atkName)}'s forces fight with fanatical zeal! (+30% attacking strength)`;
+      return `${theSidesOwn(fact.atkName, 'forces')} fight with fanatical zeal! (+30% attacking strength)`;
     case "the defender's forces fight with fanatical zeal":
-      return `${theLabelOfASide(fact.defName)}'s forces fight with fanatical zeal! (+30% defending strength)`;
+      return `${theSidesOwn(fact.defName, 'forces')} fight with fanatical zeal! (+30% defending strength)`;
     case "a realm's garrison fights with fanatical zeal":
       return `The garrison of ${fact.provName} fights with fanatical zeal! (+30% defending strength)`;
     case 'the caster casts a spell before the battle':
@@ -1236,9 +1242,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a side's realm discoveries strengthen its army":
       return `${theLabelOfASide(fact.sideName)}'s realm discoveries: +${((fact.discoveriesBonus - 1) * 100).toFixed(0)}% army str.`;
     case "the illusory ground of the province confuses a side's forces":
-      return `  🌫 The ever-shifting illusory ground of ${fact.provName} throws ${theLabelOfASide(fact.sideName)}'s forces into confusion — every unit fights as though mired in the worst terrain for its kind (at least −15% strength).`;
+      return `  🌫 The ever-shifting illusory ground of ${fact.provName} throws ${theSidesOwn(fact.sideName, 'forces')} into confusion — every unit fights as though mired in the worst terrain for its kind (at least −15% strength).`;
     case "the sanctuary wards of the province sap a side's attackers":
-      return `  ✨ The sanctuary wards of ${String(fact.provName)} sap ${theLabelOfASide(fact.sideName)}'s attackers (−25% strength).`;
+      return `  ✨ The sanctuary wards of ${String(fact.provName)} sap ${theSidesOwn(fact.sideName, 'attackers')} (−25% strength).`;
     case 'the sanctuary wards of the province sap its garrison':
       return `  ✨ The sanctuary wards of ${fact.provName} sap the garrison that holds it (−25% strength).`;
     case 'the attacker unfolds a grand stratagem':
@@ -1274,7 +1280,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'no units were left on the field to count':
       return `— No units were left on the field to count.`;
     case "the attacker's casualties begin":
-      return `⚔ **${theLabelOfASide(fact.atkName)}'s forces** (attacker):`;
+      return `⚔ **${theSidesOwn(fact.atkName, 'forces')}** (attacker):`;
     case "the defender's casualties begin":
       return `🛡 **${theLabelOfASideOrTheDefenders(fact.defName)}'s forces** (defender):`;
     case "the loser's dwarven guard leave the free lances no broken backs":
@@ -1292,7 +1298,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the defender has nowhere to retreat':
       return `${theLabelOfASide(fact.defName)} has nowhere to retreat — their forces take additional casualties!`;
     case "the loser's force is destroyed to the last":
-      return `📊 ${theLabelOfASide(fact.loserName)}'s force is destroyed to the last — commander and column both.`;
+      return `📊 ${theSidesOwn(fact.loserName, 'force')} is destroyed to the last — commander and column both.`;
     case "the loser's dwarven guard withdraw behind a shield fort":
       return `🛡 ${theNameOfTheAbility('shield-fort')} — ${theLabelOfASide(fact.loserName)}'s Dwarven Guard withdraw in good order behind locked shields.`;
     case 'the loser retreats to a province':
@@ -1300,7 +1306,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the loser's surviving forces":
       return `📊 ${theLabelOfASide(fact.loserName)}'s surviving forces: ${describeArmy(fact.survivingForces)}.`;
     case "the loser's forces are completely destroyed and he retreats alone":
-      return `📊 ${theLabelOfASide(fact.loserName)}'s forces are completely destroyed — they retreat alone.`;
+      return `📊 ${theSidesOwn(fact.loserName, 'forces')} are completely destroyed — they retreat alone.`;
     case 'the attacker has nowhere to retreat':
       return `${theLabelOfASide(fact.atkName)} has nowhere to retreat — their forces take additional casualties, ${fact.atSea ? 'hemmed in on open water' : 'cut down against the walls'} with no escape!`;
     case "a commander's force is demoralised":
@@ -1402,7 +1408,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's lightning advance catches the defenders unready":
       return `⚡ ${String(fact.cName)}'s Lightning Advance catches the defenders completely unready — they fight with no terrain advantage, no pre-battle magic and no answering volley.`;
     case "the night hides the attacker from the defenders' archers":
-      return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — in the dark the defenders' archers cannot see ${theLabelOfASide(fact.cName)}'s host come: no volley before the battle.`;
+      return `🌙 ${THE_ALIGNMENT_ORDERS['night-attack'].name} — in the dark the defenders' archers cannot see ${theSidesOwn(fact.cName, 'host')} come: no volley before the battle.`;
     case "the defenders' archers find no target among the attacker's forest wardens":
       return `🌲 The defenders' archers can find no target — ${theLabelOfASide(fact.cName)}'s Forest Wardens hold the thickets and the answering volley never comes.`;
     case "the defenders' archery volley begins":
@@ -1428,29 +1434,29 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's monsters are driven to savage fury":
       return `${theLabelOfASide(fact.cName)}'s monsters are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's host fights in its dominion of the pits":
-      return `⛧ Dominion of the Pits — ${theLabelOfASide(fact.cName)}'s host fights in Monster country (×${String(fact.theFactor)}).`;
+      return `⛧ Dominion of the Pits — ${theSidesOwn(fact.cName, 'host')} fights in Monster country (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights in its dominion of the pits":
       return `⛧ Dominion of the Pits — the garrison of ${fact.provName} fights in its Monster country (×${String(fact.theFactor)}).`;
     case "the attacker's host fights with the favour of the old gods":
-      return `\u{1F319} Favour of the Old Gods — ${theLabelOfASide(fact.cName)}'s host fights with its gods' favour (×${String(fact.theFactor)}).`;
+      return `\u{1F319} Favour of the Old Gods — ${theSidesOwn(fact.cName, 'host')} fights with its gods' favour (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights with the favour of the old gods":
       return `\u{1F319} Favour of the Old Gods — the garrison of ${fact.provName} fights with its gods' favour (×${String(fact.theFactor)}).`;
     case "the attacker's host fights on the ground of the old gods":
-      return `\u{1F319} Ground of the Old Gods — ${theLabelOfASide(fact.cName)}'s host fights on its gods' ground (×${String(fact.theFactor)}).`;
+      return `\u{1F319} Ground of the Old Gods — ${theSidesOwn(fact.cName, 'host')} fights on its gods' ground (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights on the ground of the old gods":
       return `\u{1F319} Ground of the Old Gods — the garrison of ${fact.provName} defends a ritual site of its gods (×${String(fact.theFactor)}).`;
     case "the attacker's host fights in its home of the wild":
-      return `🌿 Home of the Wild — ${theLabelOfASide(fact.cName)}'s host fights on its wild ground (×${String(fact.theFactor)}).`;
+      return `🌿 Home of the Wild — ${theSidesOwn(fact.cName, 'host')} fights on its wild ground (×${String(fact.theFactor)}).`;
     case "a realm's garrison fights in its home of the wild":
       return `🌿 Home of the Wild — the garrison of ${fact.provName} fights on its wild ground (×${String(fact.theFactor)}).`;
     case "the attacker's host wins the beasts over":
-      return `🐾 The beasts are yours — ${theLabelOfASide(fact.cName)}'s host wins the wild's Creatures over (×${String(fact.theFactor)}).`;
+      return `🐾 The beasts are yours — ${theSidesOwn(fact.cName, 'host')} wins the wild's Creatures over (×${String(fact.theFactor)}).`;
     case "a realm's garrison wins the beasts over":
       return `🐾 The beasts are yours — the garrison of ${fact.provName} wins the wild's Creatures over (×${String(fact.theFactor)}).`;
     case "a realm's garrison's monsters are driven to savage fury":
       return `The monsters of the garrison of ${fact.provName} are driven to savage fury under their ${ALIGNMENT_ABILITIES['savage-fury'].alignment} overlord! (+${theSavageFurysStrengthMoreAsAPercentage(fact.theFactor)}% strength)`;
     case "the attacker's troops fight with fanatical zeal":
-      return `Seized by religious fervour, ${theLabelOfASide(fact.cName)}'s troops fight with fanatical zeal! (+30% strength)`;
+      return `Seized by religious fervour, ${theSidesOwn(fact.cName, 'troops')} fight with fanatical zeal! (+30% strength)`;
     case "the attacker's realm discoveries strengthen his army":
       return `Realm discoveries grant +${((fact.discoveriesArmyBonus - 1) * 100).toFixed(0)}% army strength.`;
     case "the attacker's free lances find no room to ride":
@@ -1478,11 +1484,11 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the attacker's shield-wall holds and the infantry stand their ground":
       return `${theLabelOfASide(fact.cName)}'s Shield-Wall holds — the whole host refuses to retreat and stands its ground, come what may.`;
     case 'the attacker has nowhere to retreat and takes further losses':
-      return `${theLabelOfASide(fact.cName)}'s forces have nowhere to retreat — they rally desperately but take heavy additional losses!`;
+      return `${theSidesOwn(fact.cName, 'forces')} have nowhere to retreat — they rally desperately but take heavy additional losses!`;
     case "the attacker's forces retreat to a province":
-      return `${theLabelOfASide(fact.cName)}'s forces retreat to ${fact.retreatToName}.`;
+      return `${theSidesOwn(fact.cName, 'forces')} retreat to ${fact.retreatToName}.`;
     case "the onlookers' summary of a battle":
-      return `⚔ Battle at ${fact.provName}: ${fact.won ? `${theLabelOfASide(fact.attackersName)}'s forces defeat ${theLabelOfASideOrTheDefenders(fact.defendersName)}` : fact.betweenTwoHeroesHosts ? `${theLabelOfASideOrTheDefenders(fact.defendersName)}'s forces hold against ${theLabelOfASide(fact.attackersName)}` : `${theLabelOfASideOrTheDefenders(fact.defendersName)} hold against ${theLabelOfASide(fact.attackersName)}`}.`;
+      return `⚔ Battle at ${fact.provName}: ${fact.won ? `${theSidesOwn(fact.attackersName, 'forces')} defeat ${theLabelOfASideOrTheDefenders(fact.defendersName)}` : fact.betweenTwoHeroesHosts ? `${theLabelOfASideOrTheDefenders(fact.defendersName)}'s forces hold against ${theLabelOfASide(fact.attackersName)}` : `${theLabelOfASideOrTheDefenders(fact.defendersName)} hold against ${theLabelOfASide(fact.attackersName)}`}.`;
     case 'the most seasoned captain takes command of the combined host':
       return `\u{1F396} ${fact.leaderName} takes command of the combined host at ${fact.provName} \u2014 the most seasoned captain on the field, and ${fact.previousCommanderName}'s troops fall in behind him.`;
     case 'the blood harvest claims offerings from the fallen enemy units':
