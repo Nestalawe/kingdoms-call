@@ -11,7 +11,6 @@ test checks that each such ruling has its row
 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
-| P1-23ab | [R-139](../rulings/R-139-the-rulebooks-footers-say-when-their-rules-last-changed.md): each rulebook's footer says when its rules last changed, from the history; touches `.github/` and needs staging. Folds in KD-123. | Players: each rulebook says when its rules last changed | Phase 1 | Medium | ✓ | ⬜ | | |
 
 ## The groups
 
@@ -29,5 +28,3 @@ numbered on 15 November, for rows f to ab; its decisions in force:
 - **The text rows (u to aa) reach running games:** each re-stamps its own items' saved descriptions from the
   catalogue in the save's upgrade, where the saved item's effect is the catalogue's. Row u adds the helper. The
   save's shape doesn't change, so there is no version step.
-- **P1-23ab:** the build writes each footer from the history. Deploy's and staging's build jobs fetch the whole
-  history; CI's stay shallow. Without git, the footer reads "Rules last changed: unknown".
