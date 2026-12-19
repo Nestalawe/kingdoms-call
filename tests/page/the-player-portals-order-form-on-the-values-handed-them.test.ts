@@ -2,7 +2,8 @@
 // the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the value that reaches it,
 // so a fault planted in one is red: the treasury ledger's refresh, the read-only view of orders sent (a pre-order card's
 // hero named), a draft that can't be read, the encounter plan's pickers and tactics (cleared, a spell confirmed, moved,
-// dragged and removed), a spell field for a hero the report doesn't hold, and the heir's points taken back. With them
+// dragged and removed), a spell field for a hero the report doesn't hold, the heir's points taken back, and the Spy
+// field naming a wandering hero "(wandering)" once, his name carrying it or not. With them
 // (until plan P1-14z the script cast-practice-projection), the Cast Spell field as the live form builds it: each
 // earlier Practice Skill on a school counted as a success, rebuilt when an earlier order changes, the Warlock's extra
 // spell (R-123) and a Grand Cathedral's free Bless (R-124), and (until plan P1-14z the page half of the script
@@ -296,6 +297,19 @@ describe('the Steal tactic', () => {
     call('addEncounterTactic', hire.id, 'ST');
     expect(theValueOf(`ep-tactics-${hire.id}`)).toBe('ME,ST');
     expect(alerts).toEqual([]);
+  });
+});
+
+describe('the Spy field', () => {
+  test('names a wandering hero "(wandering)" once, whether or not his name carries it already', () => {
+    const spy = { ...aHero, skills: { spy: 2 } };
+    const wanderer = (id: number, name: string) => ({ id, name, player: null, isWandering: true, locationId: 3 });
+    stage(
+      `currentReport = ${JSON.stringify({ characters: [spy], visibleChars: [wanderer(31, 'Pell (wandering)'), wanderer(32, 'Tam')] })};`,
+    );
+    here(String(call('buildTargetField', spy, 0, { action: 'Spy' })));
+    const labels = [...doc.querySelectorAll('#of-test option')].map((o) => o.textContent.split(' — ')[0]);
+    expect(labels.slice(1)).toEqual(['Spy on Pell (wandering)', 'Spy on Tam (wandering)']);
   });
 });
 

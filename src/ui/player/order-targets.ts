@@ -837,6 +837,13 @@ export function theSpellsTheCastSpellFieldOffersAHeroInAPhase(
     );
   return { practisingSchools, _castsAllowed, schoolCastCount, _spellRows };
 }
+/** A hero's name as a target field lists him: a wandering hero's with " (wandering)" once. The turn writes it into
+ *  some wanderers' names (a guard turned wanderer) and not others, so it is cut, then added. */
+function aHerosNameMarkedWanderingOnce(name: string | undefined, wandering: boolean): string {
+  const bare = (name ?? '').replace(/ \(wandering\)$/, '');
+  return wandering ? `${bare} (wandering)` : (name ?? '');
+}
+
 export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, saved: ASavedOrder): KcSafeHtml {
   const action = saved.action ?? '';
   const target = itOrElse(saved.target, '');
@@ -964,7 +971,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       );
       const opts = foes.map(
         (x) =>
-          kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${isTheSavedChoice(target, x.id) ? 'selected' : ''}>${x.name}${x.isKing ? ' 👑' : ''}${x.player === null ? ' (wandering)' : ` ⚔ (${String(realmNameP(x.player, report))})`} — ${(x.locationName ?? '') || '?'}</option>`,
+          kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${isTheSavedChoice(target, x.id) ? 'selected' : ''}>${aHerosNameMarkedWanderingOnce(x.name, x.player === null)}${x.isKing ? ' 👑' : ''}${x.player === null ? '' : ` ⚔ (${String(realmNameP(x.player, report))})`} —${(x.locationName ?? '') || '?'}</option>`,
       );
       return opts.length
         ? kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>${hintHtml}`
@@ -1265,7 +1272,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _spSure = whatMakesHisSpyCertain(c);
       const opts = foes.map(
         (x) =>
-          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? ' (wandering)' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ${atLeast ? 'at least ' : '~'}${String(charPct)}% to learn their skills, items and army`}</option>`,
+          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${aHerosNameMarkedWanderingOnce(x.name, x.isWandering === true)}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? '' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ${atLeast ? 'at least ' : '~'}${String(charPct)}% to learn their skills, items and army`}</option>`,
       );
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="rebuildTargetWrap(${kcArg(String(c.id))},${kcArg(ph)})"><option value="" ${!target ? 'selected' : ''}>Spy on the province (${here ? here.name : 'here'})</option>${opts}</select>
         ${
@@ -1332,7 +1339,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
         return kcHtml`<input id="po-target-${c.id}-${ph}" type="text" value="" placeholder="No enemy characters in sight (own / occupied / spied provinces)" disabled>`;
       const opts = allSeen.map((x) => {
         const why = reasonOf(x);
-        return kcHtml`<option value="${why ? '' : x.id}"${realmOptStyleP(x.player, report)} ${why ? 'disabled' : ''} ${!why && isTheSavedChoice(target, x.id) ? 'selected' : ''}>${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.player === null ? ' (wandering)' : ` ⚔ (${String(realmNameP(x.player, report))})`} — ${(x.locationName ?? '') || '?'}${x.leadsArmy ? ' (leads troops)' : ''}${why ? ` — ${why}` : ''}</option>`;
+        return kcHtml`<option value="${why ? '' : x.id}"${realmOptStyleP(x.player, report)} ${why ? 'disabled' : ''} ${!why && isTheSavedChoice(target, x.id) ? 'selected' : ''}>${aHerosNameMarkedWanderingOnce(x.name, x.player === null)}${x.isKing ? ' 👑 (king)' : ''}${x.player === null ? '' : ` ⚔ (${String(realmNameP(x.player, report))})`} — ${(x.locationName ?? '') || '?'}${x.leadsArmy ? ' (leads troops)' : ''}${why ? ` — ${why}` : ''}</option>`;
       });
       if (targets.length === 0)
         return kcHtml`<select id="po-target-${c.id}-${ph}"><option value="" selected>— No character here can be hunted by ${c.name} —</option>${opts}</select>`;
