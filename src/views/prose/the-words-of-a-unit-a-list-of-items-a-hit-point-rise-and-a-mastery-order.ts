@@ -10,23 +10,50 @@ import { isLegendaryItem } from '../../engine/rules-on-plain-values/items-slots-
 import type { AUnitAsDescribeArmyNamesIt } from '../../engine/dice-and-army-names.ts';
 import type { Army, Item } from '../../schemas/saved-game-state.ts';
 
+/** A name with "the" before it, unless it brings its own: "Riven Gate" → "the Riven Gate"; "the Ironfoot Company"
+ *  and "The Riven Gate" stay as they are (never "the the …"). */
+export function theNameWithItsArticle(name: string): string {
+  return /^the\s/i.test(name) ? name : `the ${name}`;
+}
+/** The same, at the head of a sentence: "The Riven Gate", "The Ironfoot Company". */
+export function theNameWithItsArticleAtTheHead(name: string): string {
+  const words = theNameWithItsArticle(name);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+/** A name without the "the" it brings, for a line that writes its own "the" and a word before the name: "the cleared
+ *  Riven Gate" for "The Riven Gate" (never "the cleared The Riven Gate"); a name with none stays as it is. */
+export function theNameWithoutItsOwnArticle(name: string): string {
+  return name.replace(/^the\s+/i, '');
+}
+
 // "Atk's Warg Riders" / "the Red Hand (Atk's Eagle Riders)" — an owner plus a unit's name or type,
 // never "Atk's the Red Hand" (2026-09-23d). Module level since 2026-10-11 (they were inside runTurn).
 export function ownedUnitName(
   ownerName: string | null | undefined,
   a: Pick<Army, 'type' | 'unitName'> | null | undefined,
 ): string {
-  if (a?.unitName && /^the\s/i.test(a.unitName))
-    return `${a.unitName} (${ownerName ? ownerName + "'s " : ''}${a.type})`;
+  return ownedUnitNameOf(ownerName ? ownerName + "'s" : null, a);
+}
+/** ownedUnitName's form, its owner written as a possessive already ("Aldric's", "the defenders'"), or none. */
+export function ownedUnitNameOf(
+  ownersPossessive: string | null,
+  a: Pick<Army, 'type' | 'unitName'> | null | undefined,
+): string {
+  const owners = ownersPossessive ? ownersPossessive + ' ' : '';
+  if (a?.unitName && /^the\s/i.test(a.unitName)) return `${a.unitName} (${owners}${a.type})`;
   const nameOrType = a ? a.unitName || a.type : '';
-  return `${ownerName ? ownerName + "'s " : ''}${nameOrType || 'unit'}`;
+  return `${owners}${nameOrType || 'unit'}`;
 }
 export function unitRef(ownerName: string | null | undefined, a: Pick<Army, 'type' | 'unitName' | 'quality'>): string {
+  return unitRefOf(ownerName ? ownerName + "'s" : null, a);
+}
+/** unitRef's form, its owner written as a possessive already ("Aldric's", "the defenders'"), or none. */
+export function unitRefOf(ownersPossessive: string | null, a: Pick<Army, 'type' | 'unitName' | 'quality'>): string {
+  const owners = ownersPossessive ? ownersPossessive + ' ' : '';
   // 2026-09-23d: "the Pale Shades (Vervain's Shadow Archers, Average)" — never "Vervain's the Pale Shades".
-  if (a.unitName && /^the\s/i.test(a.unitName))
-    return `${a.unitName} (${ownerName ? ownerName + "'s " : ''}${a.type}, ${a.quality})`;
+  if (a.unitName && /^the\s/i.test(a.unitName)) return `${a.unitName} (${owners}${a.type}, ${a.quality})`;
   const core = a.unitName ? `${a.unitName} (${a.type}, ${a.quality})` : `${a.quality} ${a.type}`;
-  return ownerName ? `${ownerName}'s ${core}` : core;
+  return `${owners}${core}`;
 }
 
 // The masteries' names, by the key the turn dispatches each by: the content's rows' keys and names, in their order

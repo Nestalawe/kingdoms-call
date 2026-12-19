@@ -1501,7 +1501,7 @@ export const RAIN_OF_ARROWS_ORDER_CASES: WarOrderCase[] = [
     },
     check(o, s) {
       return {
-        got: { said: says(o, `on ${mark(s).name}'s host — 1 unit fall to the volley.`), left: leftTo(o, s).length },
+        got: { said: says(o, `on ${mark(s).name}'s host — 1 unit falls to the volley.`), left: leftTo(o, s).length },
         want: { said: true, left: 0 },
       };
     },

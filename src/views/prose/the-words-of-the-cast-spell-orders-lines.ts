@@ -16,7 +16,10 @@ import type {
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK } from './the-words-of-a-personal-combats-lines.ts';
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
-import { itemNameList } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
+import {
+  itemNameList,
+  theNameWithItsArticle,
+} from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 import { theRealmsTag } from './the-words-of-the-realm-works-orders-lines.ts';
@@ -98,6 +101,15 @@ function theGravesCounted(graves: readonly AGraveAsTheLineCountsIt[]): string {
   return [...counts].map(([k, nn]) => `${String(nn)}× ${k}`).join(', ');
 }
 
+/** What a Plague does to the humanoid units it finds: "it finds no humanoid unit there to sicken", "of 3 humanoid units,
+ *  none sickens", "of 3 humanoid units, 1 sickens" (with what follows a sickening, for one and for many). */
+export function theUnitsAPlagueSickens(tested: number, affected: number, forOne = '', forMany = ''): string {
+  if (tested === 0) return 'it finds no humanoid unit there to sicken';
+  const ofThem = `of ${String(tested)} humanoid unit${tested !== 1 ? 's' : ''}, `;
+  if (affected === 0) return `${ofThem}none sickens`;
+  return `${ofThem}${String(affected)} ${affected === 1 ? `sickens${forOne}` : `sicken${forMany}`}`;
+}
+
 /** The words of one fact of the Cast Spell order's lines. */
 export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrdersLine): string {
   switch (fact.kind) {
@@ -120,7 +132,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a hero lacks the skill a spell needs after a practice that did not raise it':
       return `${fact.heroName} attempts to cast ${fact.spellName} but lacks the required ${theSkillsName(fact.school)} skill — the practice order earlier this turn did not result in a skill gain. The spell fails.`;
     case 'an item can no longer work a mastery spell':
-      return `${fact.heroName}: the ${fact.itemName} can no longer work ${fact.spellName} — such mastery must be earned, not carried. The item lies inert.`;
+      return `${fact.heroName}: ${theNameWithItsArticle(fact.itemName)} can no longer work ${fact.spellName} — such mastery must be earned, not carried. The item lies inert.`;
     case 'a hero has not yet reached the level a mastery spell demands':
       return `${fact.heroName} cannot yet wield ${fact.spellName} — it demands ${theSkillsName(fact.school)} level ${String(fact.levelDemanded)}, and they have reached only ${String(fact.levelReached)}.`;
     case 'a mastery spell is worked but once a turn':
@@ -130,7 +142,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case "a spell's mark is nowhere to be found":
       return `${fact.heroName} looks for the one ${fact.spellName} was to be worked upon, and finds no one; it is never worked, and costs ${fact.heroName} nothing.`;
     case 'a hero invokes an item to work a spell':
-      return `🔮 ${fact.heroName} invokes the ${fact.itemName} to work ${fact.spellName}.`;
+      return `🔮 ${fact.heroName} invokes ${theNameWithItsArticle(fact.itemName)} to work ${fact.spellName}.`;
     case "a spell's cast is rolled":
       return `📊 ${fact.heroName} casts ${fact.spellName} (${theSkillsName(fact.school)} ${String(fact.spellLevel)}${whatLiftsACastAboveHisTrainedLevel(fact)}): ${String(fact.chance)}% chance [roll ${String(fact.roll)}${fact.roll <= fact.chance ? ' ✓' : ' ✗'}]`;
     case 'a spell fizzles without effect':
@@ -313,11 +325,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case "Control Undead finds no undead among a hero's forces":
       return `${fact.heroName}'s Control Undead finds no undead among ${fact.targetName}'s forces.`;
     case 'Control Undead wrests a company from a hero':
-      return `✨ ${fact.heroName}'s Control Undead wrests the ${fact.unitName} from ${fact.targetName} in ${fact.provinceName} — it now marches under your banner!`;
+      return `✨ ${fact.heroName}'s Control Undead wrests ${theNameWithItsArticle(fact.unitName)} from ${fact.targetName} in ${fact.provinceName} — it now marches under your banner!`;
     case 'onlookers see Control Undead wrest a company from a hero':
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests the ${fact.unitName} from ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — it now marches under ${fact.heroName}'s banner.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests ${theNameWithItsArticle(fact.unitName)} from ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — it now marches under ${fact.heroName}'s banner.`;
     case 'a hero learns Control Undead wrested a company from him':
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests the ${fact.unitName} from ${fact.targetName} in ${fact.provinceName} — it now marches under the enemy's banner.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests ${theNameWithItsArticle(fact.unitName)} from ${fact.targetName} in ${fact.provinceName} — it now marches under the enemy's banner.`;
     case 'Skeletal Armies finds no dead to answer':
       return `${fact.heroName} calls out to the fallen in ${fact.provinceName}, but there are no battlefield dead here to answer. Seek a province where armies have previously perished.`;
     case 'a skeletal company rises from the graves':
@@ -337,9 +349,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a province is already stricken with plague this turn':
       return `${fact.provinceName} is already stricken with plague this turn — a second casting adds nothing (not cumulative).`;
     case 'a Plague strikes a province':
-      return `☠ ${fact.heroName} calls down a Plague upon ${fact.provinceName} — of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''}, ${String(fact.affected)} sicken and lose an experience level. It may spread to neighbouring lands in the phases to come.`;
+      return `☠ ${fact.heroName} calls down a Plague upon ${fact.provinceName} — ${theUnitsAPlagueSickens(fact.tested, fact.affected, ' and loses an experience level', ' and lose an experience level')}. It may spread to neighbouring lands in the phases to come.`;
     case 'a realm learns an enemy Plague struck its province':
-      return `☠ An enemy Plague has struck ${fact.provinceName} — ${String(fact.affected)} of your unit${fact.affected !== 1 ? 's there sicken' : ' there sickens'} and may spread to neighbouring lands.`;
+      return fact.affected === 0
+        ? `☠ An enemy Plague has struck ${fact.provinceName} — none of your units there sickens, but it may spread to neighbouring lands.`
+        : `☠ An enemy Plague has struck ${fact.provinceName} — ${String(fact.affected)} of your units there ${fact.affected === 1 ? 'sickens' : 'sicken'} and may spread to neighbouring lands.`;
     // ── The mastery spells ──
     case 'Sanctuary is cast beyond its reach':
       return `${fact.heroName}: Sanctuary must ward your province or one adjacent.`;
@@ -370,11 +384,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'Dominate finds no troops to turn':
       return `✨ ${fact.heroName}'s Dominate grips ${fact.targetName}, but they lead no troops to turn.`;
     case "Dominate turns a hero's companies":
-      return `✨ ${fact.heroName} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their unit${fact.seized !== 1 ? 's' : ''} turn coat and march under your banner!`;
+      return `✨ ${fact.heroName} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their units ${fact.seized === 1 ? 'turns coat and marches' : 'turn coat and march'} under your banner!`;
     case "onlookers see Dominate turn a hero's companies":
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — ${String(fact.seized)} of their unit${fact.seized !== 1 ? 's' : ''} turn coat and march under ${fact.heroName}'s banner.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — ${String(fact.seized)} of their units ${fact.seized === 1 ? 'turns coat and marches' : 'turn coat and march'} under ${fact.heroName}'s banner.`;
     case 'a hero learns Dominate turned his companies':
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their unit${fact.seized !== 1 ? 's' : ''} turn coat and desert to the enemy.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their units ${fact.seized === 1 ? 'turns coat and deserts' : 'turn coat and desert'} to the enemy.`;
     case 'Phantom Host finds no beasts to duplicate':
       return `${fact.heroName}: you lead no monsters or creatures for Phantom Host to duplicate.`;
     case 'Phantom Host conjures duplicates of beasts':
@@ -404,7 +418,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a Cataclysm devastates a province':
       return `☄ ${fact.heroName} calls down a Cataclysm upon ${fact.provinceName} — ${String(fact.destroyed)} enemy unit${fact.destroyed !== 1 ? 's' : ''} destroyed, and the land is left permanently barren (tax base reduced to 0 for good).`;
     case 'a realm learns an enemy Cataclysm devastated its province':
-      return `☄ An enemy Cataclysm has devastated ${fact.provinceName} — its tax base is permanently ruined${fact.destroyed > 0 ? ` and ${String(fact.destroyed)} of your unit${fact.destroyed !== 1 ? 's were' : ' was'} destroyed` : ''}.`;
+      return `☄ An enemy Cataclysm has devastated ${fact.provinceName} — its tax base is permanently ruined${fact.destroyed > 0 ? ` and ${String(fact.destroyed)} of your units ${fact.destroyed === 1 ? 'was' : 'were'} destroyed` : ''}.`;
     case 'Raise Wraiths finds no dead to answer':
       return `${fact.heroName}'s call for Wraiths finds no battlefield dead in ${fact.provinceName} to answer.`;
     case 'the dead are bound into Wraiths':

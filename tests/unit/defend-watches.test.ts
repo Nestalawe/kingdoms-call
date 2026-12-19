@@ -22,7 +22,8 @@
 //   ritual site sacred to a Pagan realm whose king called the mist, at each of the three answers; an ally's rides out.
 // Staged: the ride-out to a host already standing in the watch (runDefendMaterializedReactions), the lone hero's ambush
 // (runDefendAmbush, the first die pinned), and what a general is told when his ride-out met no battle
-// (reconcileDefendRideOuts).
+// (reconcileDefendRideOuts). A general on drowned ground with no fleet is told he is stranded; one whose fleet has no
+// sea moves left stays in silence, at both answers that read the water.
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The balance
 // matrix calls each of them, but never runs the ride-in to a raised host, the battle with a host standing in the watch,
 // a column hurried in, or a ride-out that met no battle (V8 coverage, P1-08i2); here they are called directly. The
@@ -931,6 +932,38 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
       `${d.name} is stranded by the waters covering ${A.name} — without a fleet their troops cannot march out, and hold what ground remains.`,
     ]);
   });
+
+  // A general at sea who leads a fleet with no sea moves left this phase (his land points not spent) stays, as a host
+  // on land with no points left does: in silence, never told he has no fleet. At both answers that read the water.
+  test.each(['a column marching in', 'a host standing there'] as const)(
+    'a general at sea whose fleet has no sea moves left stays, told nothing (%s)',
+    (answer) => {
+      const b = board();
+      const [A, B] = [must(b.ring1[0], 'A'), b.X];
+      b.own(B, 0);
+      A.terrain = 'sea';
+      const d = hero(b, { player: 0, at: A, troops: 2, naval: true, watch: true, land: 1, sea: 0 });
+      // his fleet sails this turn, but its points are spent
+      must((b.tc as unknown as Record<string, Record<number, boolean>>)['seaMoveActive'], 'seaMoveActive')[d.id] = true;
+      if (answer === 'a column marching in') {
+        const e = hero(b, {
+          player: 1,
+          at: must(
+            b.ring1.find((p) => b.nbrs(B).includes(p) && p !== A),
+            'E',
+          ),
+          troops: 2,
+        });
+        move(b, e, B);
+        runDefendReactions(b.tc, PH, buildPhaseIntents(b.tc, PH));
+      } else {
+        hero(b, { player: 1, at: B, troops: 1 });
+        runDefendMaterializedReactions(b.tc, PH);
+      }
+      expect(d.location).toBe(A.id);
+      expect(linesOf(b, d).map((l) => l.text)).toEqual([]);
+    },
+  );
 });
 
 // Columns racing for the middle province: most march into it from next door, some lead no troops, and the middle is

@@ -59,7 +59,7 @@ import {
 import type { TurnContext } from '../../turn/context.ts';
 import type { NarrativeLine } from '../../turn/events-and-their-audiences.ts';
 import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
-import type { ABattleIsDecided } from '../the-facts-a-battles-lines-record.ts';
+import type { ABattleIsDecided, ASideOfABattle } from '../the-facts-a-battles-lines-record.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { WhatTheSetUpOfTheBattleBetweenHeroesHandsOn } from './h3-both-sides-pre-battle-magic-and-army-spells.ts';
 import type {
@@ -237,29 +237,34 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   const _sfAtk = shieldFortHolds(atkArmies, _dep.gA); // 2026-10-11 (Toby): half the FRONT LINE is Guard, a Dwarf Garrison counting
   const _sfDef = shieldFortHolds(defArmies, _dep.gD);
   // (The Eagle Riders' Skyward Retreat was retired with the unit abilities, 2026-10-11.)
-  const _noEscapeRoll = (force: readonly ArmyInABattle[] | null | undefined, name: string, narr: NarrativeLine[]) => {
+  // The trapped are rolled first (the same dice, in the same order), and their fates handed back to be told after the
+  // line that counts them, each company named as its side's (its leaderless host's when its commander fell in the duel).
+  const _noEscapeRoll = (force: readonly ArmyInABattle[] | null | undefined, side: ASideOfABattle) => {
+    const theFates: Parameters<typeof narrate>[1][] = [];
     (force ?? []).forEach((a) => {
       if (
         kcRng() <
         KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theChanceEachUnitWithNowhereToRetreatIsCutDown
       ) {
         a._died = true;
-        narrate(narr, {
+        theFates.push({
           kind: "a unit's fate in the battle",
           itsSideWon: false,
           fate: 'is cut down with no escape',
           inTheRout: false,
           theUnit: {
             kind: 'a unit named without its quality',
-            owner: { heroName: name, leaderless: false },
+            owner: side,
             unitName: a.unitName,
             type: a.type,
             quality: a.quality,
           },
+          itsBonesCrumble: a._isSkeletal,
           itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         });
       }
     });
+    return theFates;
   };
   const atkMilMultOf = theAttackersDiscoveries.onItsChanceOfPromotion;
   const defMilMultOf = theDefendersDiscoveries.onItsChanceOfPromotion;
@@ -491,8 +496,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         prov._battleUnresolved = true;
         _heldField = true;
       } else {
-        narrate(narrative, { kind: 'the defender has nowhere to retreat', defName: defSide });
-        _noEscapeRoll(def.armies, def.name, narrative);
+        const theFates = _noEscapeRoll(def.armies, defSide);
+        narrate(narrative, {
+          kind: 'the defender has nowhere to retreat',
+          defName: defSide,
+          theCompaniesCutDown: theFates.length,
+        });
+        for (const fate of theFates) narrate(narrative, fate);
         def.armies = def.armies.filter((a: ArmyInABattle) => !a._died && !a._disbanded);
         if (def.armies.length > 0) prov._battleUnresolved = true;
         _heldField = true; // trapped survivors fight again next phase
@@ -555,7 +565,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       if (!defRetreatTo.characters.includes(def.id)) defRetreatTo.characters.push(def.id);
       def.location = defRetreatTo.id; // a forced retreat does NOT consume the character's move points.
     }
-    if (_heldField) theOutcomeLineAt(narrative, _headIdx).whatBecomesOfTheProvince = "held by the defender's survivors";
+    const theHead = theOutcomeLineAt(narrative, _headIdx);
+    if (theHead.whatBecomesOfTheProvince === 'seized')
+      theHead.theBeatenLostACompany = defArmies.some((a) => a._died === true);
+    if (_heldField) theHead.whatBecomesOfTheProvince = "held by the defender's survivors";
   } else {
     const _headIdx = narrative.length;
     narrate(narrative, {
@@ -686,12 +699,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
         prov._battleUnresolved = true;
         _heldField = true;
       } else {
+        const theFates = _noEscapeRoll(atk.armies, atkSide);
         narrate(narrative, {
           kind: 'the attacker has nowhere to retreat',
           atkName: atkSide,
           atSea: prov.terrain === 'sea',
+          theCompaniesCutDown: theFates.length,
         });
-        _noEscapeRoll(atk.armies, atk.name, narrative);
+        for (const fate of theFates) narrate(narrative, fate);
         atk.armies = atk.armies.filter((a: ArmyInABattle) => !a._died && !a._disbanded);
         if (atk.armies.length > 0) prov._battleUnresolved = true;
         _heldField = true; // trapped survivors fight again next phase

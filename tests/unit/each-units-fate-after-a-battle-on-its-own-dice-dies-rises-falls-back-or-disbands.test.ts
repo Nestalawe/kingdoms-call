@@ -109,7 +109,7 @@ describe("the winner's rolls", () => {
       { owner: owner('Aldric'), won: true, dieAt: () => 0.5, promoteTo: () => 1 },
       [0.1],
     );
-    expect(s.lines[0]).toMatch(/were destroyed in the fighting\. Their bones crumble to dust — gone forever\.$/);
+    expect(s.lines[0]).toMatch(/were destroyed in the fighting\. Their bones crumble to dust\.$/);
   });
 
   test("the victorious defender's verb", () => {

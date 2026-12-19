@@ -57,7 +57,7 @@ import { narrate, recordForTheStatistics } from '../../turn/events-and-their-aud
 import type { TurnContext } from '../../turn/context.ts';
 import type { NarrativeLine } from '../../turn/events-and-their-audiences.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
-import type { TheDefendersOfAProvince } from '../the-facts-a-battles-lines-record.ts';
+import type { ABattleIsDecided, TheDefendersOfAProvince } from '../the-facts-a-battles-lines-record.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   CARRYON_DEATH_CAP,
@@ -235,6 +235,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     // the last undead defender). The fight then ran against 0 strength, reported an "annihilating
     // engagement" and printed a defender casualty header with nothing under it.
     const _noDefLeft = defenders.length === 0;
+    // the head line, whose verb follows whether the beaten lost a company (told once their casualties are rolled)
+    let theHead: ABattleIsDecided | null = null;
     if (_noDefLeft)
       narrate(narrative, {
         kind: 'a battle is decided',
@@ -245,8 +247,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         theDefenders: guardName,
         provName: prov.name,
       });
-    else
-      narrate(narrative, {
+    else {
+      theHead = {
         kind: 'a battle is decided',
         battle: "against a province's defenders",
         winnersRole: 'the attacker',
@@ -257,7 +259,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         attackersSide: atkSide,
         theDefenders: guardName,
         provName: prov.name,
-      });
+      };
+      narrate(narrative, theHead);
+    }
     narrate(narrative, { kind: "the attacker's casualties begin", atkName: atkSide });
     for (const p of _npcPursuitsAtk)
       if (p.line === "the warg riders halve the winner's losses")
@@ -374,7 +378,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           },
           whomItFaced: _fc ?? null,
           inTheRout: false,
-          itsBonesCrumble: false,
+          itsBonesCrumble: a._isSkeletal,
           itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         });
       }
@@ -390,10 +394,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           provName: prov.name,
         });
       } else {
-        narrate(narrative, {
-          kind: 'the defenders have nowhere to retreat and take further losses',
-          provName: prov.name,
-        });
+        // the trapped are rolled first (the same dice, in the same order), then told with the count, then each fate
+        const theFates: Parameters<typeof narrate>[1][] = [];
         _trapped.forEach((a) => {
           // (Skyward Retreat retired with the unit abilities, 2026-10-11: the Eagles roll like anyone.)
           if (
@@ -401,7 +403,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
             KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theChanceEachUnitWithNowhereToRetreatIsCutDown
           ) {
             a._died = true;
-            narrate(narrative, {
+            theFates.push({
               kind: "a unit's fate in the battle",
               itsSideWon: false,
               fate: 'is cut down with no escape',
@@ -413,13 +415,22 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
                 type: a.type,
                 quality: a.quality,
               },
+              itsBonesCrumble: a._isSkeletal,
               itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
             });
           }
         });
+        narrate(narrative, {
+          kind: 'the defenders have nowhere to retreat and take further losses',
+          provName: prov.name,
+          theCompaniesCutDown: theFates.length,
+        });
+        for (const fate of theFates) narrate(narrative, fate);
       }
     }
     const _defFallen = defenders.filter((a) => a._died);
+    if (theHead?.whatBecomesOfTheProvince === 'the defenders are beaten')
+      theHead.theBeatenLostACompany = _defFallen.length > 0;
     if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen, null, theSetUp.theLastRites);
     bloodHarvest(turnContext, c, _defFallen.length, narrative, c.armies); // c.armies: his host still standing
     ironThroneRaise(turnContext, c, _defFallen, narrative, theSetUp.theLastRites); // GRAND DESIGN — Evil (none on holy ground: R-435)
@@ -527,7 +538,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           },
           whomItFaced: _fc ?? null,
           inTheRout: false,
-          itsBonesCrumble: false,
+          itsBonesCrumble: a._isSkeletal,
           itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
         }); // item 8
       }
@@ -647,13 +658,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       } else if (_seaEscape && !infStay) {
         narrate(narrative, { kind: "the attacker's corsairs take his beaten force back to the ships", cName: atkSide });
       } else {
-        // Routed in place — no retreat available (or the Shield-Wall Rune: the whole host stands, R-151)
-        narrate(
-          narrative,
-          infStay
-            ? { kind: "the attacker's shield-wall holds and the infantry stand their ground", cName: atkSide }
-            : { kind: 'the attacker has nowhere to retreat and takes further losses', cName: atkSide },
-        );
+        // Routed in place — no retreat available (or the Shield-Wall Rune: the whole host stands, R-151). The trapped
+        // are rolled first (the same dice, in the same order), then told with the count, then each fate.
+        const theFates: Parameters<typeof narrate>[1][] = [];
         armies
           .filter((a) => !a._died)
           .forEach((a) => {
@@ -663,7 +670,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
               kcRng() <
               KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theChanceEachUnitWithNowhereToRetreatIsCutDown
             ) {
-              narrate(narrative, {
+              theFates.push({
                 kind: "a unit's fate in the battle",
                 itsSideWon: false,
                 fate: 'is cut down with no escape',
@@ -681,6 +688,17 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
               a._died = true;
             }
           });
+        narrate(
+          narrative,
+          infStay
+            ? { kind: "the attacker's shield-wall holds and the infantry stand their ground", cName: atkSide }
+            : {
+                kind: 'the attacker has nowhere to retreat and takes further losses',
+                cName: atkSide,
+                theCompaniesCutDown: theFates.length,
+              },
+        );
+        for (const fate of theFates) narrate(narrative, fate);
       }
     } else {
       // Retreat to the province they attacked from if possible, else closest friendly

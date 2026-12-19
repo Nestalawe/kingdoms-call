@@ -52,6 +52,9 @@ interface ASidesLossesInTheTally {
   disbanded: string[];
   demoted: number;
   promoted: number;
+  /** The companies it lost or saw disband that its force drawn up for battle didn't list: raised or summoned after it
+   *  drew up (R-455), each counted into its total. */
+  raisedInTheBattle: number;
 }
 
 /** The name a side is matched by (question 37, R-127): a hero's side by its hero's name, his host leaderless or not (a
@@ -199,21 +202,44 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
         disbanded: [],
         demoted: 0,
         promoted: 0,
+        raisedInTheBattle: 0,
       };
       sides.push(side);
     }
     return side;
   };
+  /** Each side's units with no name of their own that no company of no name has been matched with yet. */
+  const theUnnamedLeft: Record<TheRoleOfASide, AUnitOfAForceDrawnUp[]> = {
+    attacker: theUnitsOfEachSide.attacker.filter((unit) => !unit.unitName),
+    defender: theUnitsOfEachSide.defender.filter((unit) => !unit.unitName),
+  };
+  /** Whether a company is one its side drew up: its force lists a unit of its name; or, for a company with no name (or a
+   *  hull its line names by its type, having none), it is matched with a unit of its type and of no name that no other
+   *  such company was matched with, so two companies of no name never count as one unit ("2 of 1"). One it doesn't list
+   *  was raised or summoned after its side drew up (R-455). */
+  const wasDrawnUp = (company: ACompanyAsTheTallyFindsIt, role: TheRoleOfASide): boolean => {
+    if (company.unitName && theUnitsOfEachSide[role].some((unit) => unit.unitName === company.unitName)) return true;
+    if (company.unitName && !(company.itsLineNamesItsType && company.unitName === company.type)) return false;
+    const unnamed = theUnnamedLeft[role];
+    const at = unnamed.findIndex((unit) => unit.type === company.type);
+    if (at < 0) return false;
+    unnamed.splice(at, 1);
+    return true;
+  };
   /** A company's type as its side's force has it: its own, where its line names its type and the force lists it; else
-   *  that of the force's company of its name (one named other than its type); else "unit". */
+   *  that of the force's company of its name (one named other than its type); else its own type as its record holds it
+   *  (a company raised in the battle), or "unit" for none. Since R-455 a company its side didn't draw up counts into
+   *  the side's total. */
   const theTypeOnItsSidesForce = (company: ACompanyAsTheTallyFindsIt, role: TheRoleOfASide): string => {
+    if (!wasDrawnUp(company, role)) theSide(role).raisedInTheBattle++;
     const force = theUnitsOfEachSide[role];
     if (company.itsLineNamesItsType && company.type && force.some((unit) => unit.type === company.type))
       return company.type;
     const ofItsName = company.unitName
       ? force.find((unit) => unit.unitName && unit.unitName !== unit.type && unit.unitName === company.unitName)
       : undefined;
-    return ofItsName !== undefined && ofItsName.type !== '' ? ofItsName.type : 'unit';
+    if (ofItsName !== undefined) return ofItsName.type !== '' ? ofItsName.type : 'unit';
+    return company.type || 'unit';
   };
   let theListItFollows: TheRoleOfASide | null = null;
   for (const fact of facts) {
@@ -263,7 +289,8 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
   if (!sides.length) return null;
   sides.sort((a, b) => (a.role === 'attacker' ? 0 : 1) - (b.role === 'attacker' ? 0 : 1));
   const parts = sides.map((side) => {
-    const units = theUnitsOfEachSide[side.role].length,
+    const drawnUp = theUnitsOfEachSide[side.role].length,
+      units = drawnUp ? drawnUp + side.raisedInTheBattle : 0,
       n = side.lost.length;
     const bits = [
       n

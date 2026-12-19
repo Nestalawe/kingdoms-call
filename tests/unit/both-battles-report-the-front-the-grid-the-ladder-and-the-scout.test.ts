@@ -148,7 +148,7 @@ describe.each([
       ).toBe(true);
       // Battle lines III: the report says who scouted and that the front it chose is the one drawn.
       const sc =
-        /📊 Scouting — (.+?) knows the ground .*?: .*? (takes the front of (\d+) the dice allow|(?:widens|narrows) the front from \d+ to (\d+)) and lines up second/.exec(
+        /📊 Scouting — (.+?) knows? the ground .*?: .*? (takes? the front of (\d+) the dice allow|(?:widens?|narrows?) the front from \d+ to (\d+)) and lines? up second/.exec(
           txt,
         );
       expect(sc, `${label}: the report says who scouted and lines up second`).not.toBeNull();

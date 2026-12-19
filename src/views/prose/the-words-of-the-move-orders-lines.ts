@@ -12,6 +12,7 @@ import type {
   TroopsThatRallyToADefender,
 } from '../../engine/orders/the-facts-the-move-orders-lines-record.ts';
 import { describeArmy } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
+import { theNameWithItsArticle } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 
 /** A guardian's name with its article: "a Barrow Wight", "an Ogre", a plural as it is, "a creature" for none. */
 function _artM(n: string | null): string {
@@ -34,10 +35,10 @@ function _featTail(f: ASiteSpottedOnTheMarchAsTheLineNamesIt): string {
 /** A site spotted on the march, as a list of them names it. */
 function _featFrag(f: ASiteSpottedOnTheMarchAsTheLineNamesIt): string {
   return f.isARitualSite
-    ? `the ${f.name} (a ritual site)`
+    ? `${theNameWithItsArticle(f.name)} (a ritual site)`
     : f.isABarrow
-      ? `the ${f.name} (a barrow)`
-      : `the ${f.name}${f.isCleared ? ' (already cleared)' : ` (guarded by ${_artM(f.guardianName)})`}`;
+      ? `${theNameWithItsArticle(f.name)} (a barrow)`
+      : `${theNameWithItsArticle(f.name)}${f.isCleared ? ' (already cleared)' : ` (guarded by ${_artM(f.guardianName)})`}`;
 }
 
 /** How far a march mapped the province, after the line that moves a hero into it (nothing when it mapped nothing). */
@@ -134,7 +135,7 @@ export function theWordsOfTheMoveOrdersLine(fact: TheFactOfTheMoveOrdersLine): s
     case "a veiling illusion clouds a hero's search on the march":
       return `🌫 Something clouds ${fact.heroName}'s search of ${fact.provinceName} — a veiling illusion conceals lairs hidden here, blocking any discovery.`;
     case 'a hero spots a site as he marches into a province':
-      return `Moving into ${fact.provinceName}, ${fact.heroName} discovers the ${fact.site.name}! ${_featTail(fact.site)}`;
+      return `Moving into ${fact.provinceName}, ${fact.heroName} discovers ${theNameWithItsArticle(fact.site.name)}! ${_featTail(fact.site)}`;
     case 'a hero spots several sites as he marches into a province': {
       const frags = fact.sites.map(_featFrag);
       const list = frags.slice(0, -1).join(', ') + ' and ' + String(frags[frags.length - 1]);
