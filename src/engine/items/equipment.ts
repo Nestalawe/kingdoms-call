@@ -318,6 +318,16 @@ export const _VARIANT_EPITHETS = [
   'of the Second Vigil',
 ];
 
+/** The body armour's names the copies of boots and gloves were minted under before R-459 (19 December 2026). Running
+ *  games carry such copies, so no copy is minted under these names again: the turn's re-stamp, which finds an item by
+ *  its name, then finds none, and each keeps its own tier and words. */
+const THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER: readonly string[] = [
+  'Riveted Hauberk',
+  'Riveted Cuirass',
+  'Riveted Brigandine',
+  'Riveted Harness',
+];
+
 (function _retierAndBalanceItems() {
   // the treasury and the relics through one wide shape (the same arrays), so the pass may write its marks on them
   const treasury: AnItemOfTheTreasury[] = ALL_MAGIC_ITEMS_P;
@@ -413,7 +423,10 @@ export const _VARIANT_EPITHETS = [
     });
   }
   // a name that may be missing is looked up as Set.has does: it is never taken
-  const taken = new Set<string | undefined>(treasury.map((it) => it.name));
+  const taken = new Set<string | undefined>([
+    ...treasury.map((it) => it.name),
+    ...THE_NAMES_COPIES_OF_BOOTS_AND_GLOVES_WERE_MINTED_UNDER,
+  ]);
   const minted: AnItemOfTheTreasury[] = [];
   HOARD_CATEGORIES.forEach((cat) => {
     // the banks read by any kind's name
@@ -421,6 +434,13 @@ export const _VARIANT_EPITHETS = [
     const bank = banks[cat];
     if (!bank) return; // combat items have no bank: one name each, by ruling
     const nounsFor = (seed: AnItemOfTheTreasury) => {
+      if (cat === 'armour') {
+        // R-459: a copy of boots or of gloves is named for its shape, read from its base item's name
+        const armourBank = _VARIANT_BANK.armour; // the bank above, its kind being 'armour'
+        const baseName = _ITEM_ALT_BASE[seed.name] ?? seed.name;
+        if (/\bBoots\b/.test(baseName)) return armourBank.boots;
+        if (/\b(Gloves|Gauntlets)\b/.test(baseName)) return armourBank.gloves;
+      }
       if (cat !== 'weapon') return bank.noun;
       const weaponBank = _VARIANT_BANK.weapon; // the bank above, its kind being 'weapon'
       const st = seed.effect?.stat;
