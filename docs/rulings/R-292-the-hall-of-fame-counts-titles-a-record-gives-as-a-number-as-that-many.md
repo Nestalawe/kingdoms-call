@@ -11,4 +11,5 @@ titles. It never shows "NaN". Example: Dun's record from an old game reads `titl
 Dun with 5 titles from that game.
 
 **Note:** 22 December 2026, built for all three of the Hall of Fame's tables (the champions, the finest campaigns
-and a game's standings).
+and a game's standings). A record whose titles are words, not a list or a number, counts 0 titles (a maintainer's
+answer of 22 December); it used to count the letters.
