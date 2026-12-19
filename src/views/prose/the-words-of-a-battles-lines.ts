@@ -1358,7 +1358,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'a holy symbol finds no undead among the defenders':
       return `  ✝ Holy Symbol blazes, but no undead stand among the defenders.`;
     case "spiritwrack halves the defenders' missile units":
-      return `  Spiritwrack unstrings the enemy's bows — ${String(fact.missileUnitCount)} missile unit${fact.missileUnitCount !== 1 ? 's' : ''} fight at half strength.`;
+      return `  Spiritwrack unstrings the enemy's bows — ${String(fact.missileUnitCount)} missile unit${fact.missileUnitCount !== 1 ? 's fight' : ' fights'} at half strength.`;
     case 'spiritwrack finds no missile troops among the defenders':
       return `  Spiritwrack howls, but the enemy fields no missile troops.`;
     case "the attacker's spell before the battle fizzles":

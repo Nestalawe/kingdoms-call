@@ -16,7 +16,7 @@ export function theWordsOfAPlagueOrBlessWardLine(fact: TheFactOfAPlagueOrBlessWa
       return `☠ Plague sickens ${where}: ${names} lose an experience level.`;
     }
     case 'the Plague spreads into a province':
-      return `☠ The plague spreads into ${fact.provinceName} — ${String(fact.affected)} of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''} sicken.`;
+      return `☠ The plague spreads into ${fact.provinceName} — ${String(fact.affected)} of ${String(fact.tested)} humanoid unit${fact.tested !== 1 ? 's' : ''} ${fact.affected === 1 ? 'sickens' : 'sicken'}.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(
