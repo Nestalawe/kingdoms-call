@@ -17,10 +17,9 @@
 // Wyverns' Dread) are named in neither book.
 // A rulebook row that doesn't name an ability yet may be listed as a known gap, checked to be still so (the test fails
 // once it does, so the exception leaves with the fix); none is listed since the three fleets' rows name theirs (batch
-// 5). And two numbers are known (the Whale Cohort row's 25% chance to sink a fleet is in its words since batch 5): the
-// rulebook's Manticore Pride row gives the Manticores' pursuit (at least half the winning force, +15%) after Spine Volley, outside Relentless
-// Hunt's words (plan P1-19j; parked likewise), each checked to be still left out there, so the exception leaves with
-// the fix too. Of the tables: the battle report names the Wyvern Riders' strike "Acid Spit Volley", both books "Acid
+// 5). A number a rulebook row leaves out of an ability's words may be listed likewise; none is since batch 5 (the Whale
+// Cohort row gives Breach and Swamp's 25%, and the Manticore Pride row the Manticores' pursuit in Relentless Hunt's
+// words). Of the tables: the battle report names the Wyvern Riders' strike "Acid Spit Volley", both books "Acid
 // Spit" (parked: one name), checked to be still so; and the rulebook gives Forest Runners' two numbers in its terrain
 // column, not in Forest Runners' words (a known difference: the army roster's words test holds that column to the decided roster, and
 // roster holds the ground's table to it), checked to be still so. An ability the books give no number (Rooted, Hold the Gate,
@@ -41,9 +40,8 @@
 // ability's), with no digit just before or after it (since P1-19f: `×1.2` isn't in "×1.25"), in its unit's
 // player-portal blurb (`UNIT_ABILITIES`, by syntax tree; since P1-19e in the same content file, found as the player
 // page's) and its rulebook roster row (as built). A rulebook row that doesn't name an ability yet may be listed, checked
-// to be still so (none since batch 5: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the numbers the rulebook leaves out of an ability's words,
-// checked to be still left out while the blurb gives them (parked: the rulebook's Manticore Pride row gives the Manticores' pursuit, at least half the winning force and
-// +15%, after Spine Volley, outside Relentless Hunt's words, P1-19j). Since P1-19l the abilities a table holds too, read by the unit's type: each pre-battle strike's name and damage
+// to be still so (none since batch 5: the three fleets' rows name Reaver Crews, Sea Archers and Armoured Hulls); and the numbers the rulebook leaves out of an ability's words
+// may be listed, checked to be still left out while the blurb gives them (none since batch 5). Since P1-19l the abilities a table holds too, read by the unit's type: each pre-battle strike's name and damage
 // range (`2–4`, with the books' en dash; each beast's `spells` in `PRIMAL_ARMY_DEFS_P` and the winged riders'
 // `BATTLE_ARMY_SPELLS`, both in content), Island Back's berths (`KC_CARRIER_BERTHS`, as "two land units") and Forest
 // Runners' forest and jungle cells (the ground's table, `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content, as
@@ -91,14 +89,7 @@ const NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, string>> = {};
 
 /** The numbers a rulebook row that names the ability leaves out, by the ability and the number, each with why: the test
  *  checks the rulebook still leaves each out, and the blurb still gives it. */
-const NUMBERS_NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, Readonly<Record<string, string>>>> = {
-  'relentless-hunt': {
-    theWinningForceAtLeast:
-      "the rulebook's Manticore Pride row gives the Manticores' pursuit after Spine Volley, outside Relentless Hunt's words (parked: the row's words from the blurb)",
-    theBeatenFoesRoutLosses:
-      "the rulebook's Manticore Pride row gives the Manticores' pursuit after Spine Volley, outside Relentless Hunt's words (parked: the row's words from the blurb)",
-  },
-};
+const NUMBERS_NOT_IN_THE_RULEBOOK_YET: Readonly<Record<string, Readonly<Record<string, string>>>> = {};
 
 /** The abilities whose words in the books give no number, each with why: the test checks that their rows hold none,
  *  and that every other row holds one. */
