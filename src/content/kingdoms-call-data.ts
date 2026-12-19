@@ -14638,7 +14638,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: false,
-    desc: 'Combat: for 1 round, plus 1 per two White levels (at most 3), the target cannot cast spells, use its powers or use archery (reaching for one, it attacks instead), and its melee damage is halved. Battle magic: all missile units fight at half base strength.',
+    desc: 'Combat: for 1 round, plus 1 per two White levels (at most 3; one round longer against a guardian weak to White), the target cannot cast spells, use its powers or use archery (reaching for one, it attacks instead), and its melee damage is halved. A Powerful guardian may shrug it off at 25% a round after the first, a Legendary one at 40%. Battle magic: all missile units fight at half base strength.',
     fn: 'white_spiritwrack',
   },
 
