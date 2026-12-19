@@ -27,7 +27,8 @@ test("the full rulebook's table of the chance that a column joins gives every ch
 });
 
 test('the rulebook says a column that misses attacks on its own, and hints at a discovery without naming it', () => {
-  const text = BOOK.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  // Each tag becomes a space, never nothing, so no two pieces of the book join into new words.
+  const text = BOOK.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
   expect(text).toMatch(/one that misses attacks on its own when its order comes/);
   expect(text).toMatch(/Certain Sage discoveries raise the chance, to 100% at most/);
   expect(text).not.toMatch(/Signal Fires/);
