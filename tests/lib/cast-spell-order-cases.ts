@@ -4274,10 +4274,7 @@ export const PLAGUE_CASES: CastSpellOrderCase[] = [
     check(o, s) {
       return {
         got: {
-          told: says(
-            o,
-            `☠ ${s.hero.name} calls down a Plague upon ${b0(s).name} — of 1 humanoid unit, 0 sicken and lose an experience level.`,
-          ),
+          told: says(o, `☠ ${s.hero.name} calls down a Plague upon ${b0(s).name} — of 1 humanoid unit, none sickens.`),
           level: province(o, b0(s))['_plagueLevel'],
         },
         want: { told: true, level: 5 },
