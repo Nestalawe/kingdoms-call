@@ -175,3 +175,20 @@ test('a rise outside a fight, as the phase ends: his own realm reads it; a rival
   expect(line, 'staged: his maximum HP rises by 4').toBeTruthy();
   expect(sees(line, 0) && !sees(line, 1), `his realm reads it; the rival's does not (${who(line)})`).toBe(true);
 });
+
+// R-179 (2026-11-02): a fall outside a fight (an item given away, for example) is his own realm's alone, as a rise is:
+// told to it with no deed and no sight, so a rival hero standing beside him in the province does not read it.
+test('a fall outside a fight, as the phase ends: his own realm reads it; a rival beside him does not', () => {
+  const g = hero('Garrow Hale', 0, 3, 20);
+  hero('Hesk the Quiet', 1, 3, 20);
+  g.maxHp = (call('computeMaxHp', g, turnContext.G['players']) as number) + 4;
+  g.hp = g.maxHp;
+  const from = L.length;
+  call('syncAllMaxHp');
+  const line = inWords(from).find((l) => String(l.text).includes("Garrow Hale's maximum HP falls by 4"));
+  expect(line, 'staged: his maximum HP falls by 4').toBeTruthy();
+  expect(who(line), 'told to his realm alone: no deed, not seen there').toBe(
+    who({ text: '', public: false, actor: null, targets: [0] }),
+  );
+  expect(sees(line, 0) && !sees(line, 1), `his realm reads it; the rival's does not (${who(line)})`).toBe(true);
+});

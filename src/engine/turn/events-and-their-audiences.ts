@@ -11,9 +11,9 @@
 //   actor    the realm whose deed it is
 //   seen     'world': every realm (it names no province: R-188); 'there': whoever has eyes in the province at that
 //            phase, whatever the line's type (R-186); 'battle': a battle's line, read by those who fought in it
-//            (told), whatever its type: seeing it there grants no one else (R-185; an onlooker's one-line summary,
-//            R-138, isn't built). A sight 'there' or 'battle' names its province (R-187); the event's type refuses
-//            either form
+//            (told), whatever its type: seeing it there grants no one else (R-185), but for its one-line summary
+//            (its tier 's'), which an onlooker with a hero there at its phase reads too (R-138). A sight 'there' or
+//            'battle' names its province (R-187); the event's type refuses either form
 //   except   these realms never read it (the public half of logSplit: they read their own private half)
 // and a line about a hero a realm owns (hero, heroes) reaches that realm. An event with no grant is the GM's alone.
 //

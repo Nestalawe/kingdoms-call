@@ -6,8 +6,9 @@
 // - the world (a public line with no province); eyes there (seen there: its own ground, a hero of its own standing
 //   there that phase, a spy on it that phase or earlier; not a phase before its spy, nor a phase its hero wasn't there;
 //   with no phase, a spy on it at any phase, not a hero standing there);
-// - the battle (an onlooker's summary, which no line carries today: read with a hero standing there at its phase, or
-//   on its own ground with no phase); a battle's own lines reach only those who fought (told);
+// - the battle (an onlooker's summary, the line of tier 's': read with a hero standing there at its phase, or on its
+//   own ground with no phase; R-138, on a battle emitBattle files); a battle's own lines reach only those who fought
+//   (told);
 // - a line that excepts the realm never reaches it, even told, its deed or about its hero; a line with no grant
 //   reaches no realm;
 // - a line's sight, whatever its type (the maintainers' answers, B-18f): seen in a battle, only those who fought read it
@@ -17,15 +18,15 @@
 //   the compiler refuses such an event (R-188);
 // - a spy's lingering sight: in a province it spied, from the next phase on, a rival hero's deed, a public line or a
 //   battle's line, not a line told with no deed, one that excepts it, one with no hero or one of its own hero; the
-//   first phase it spied;
+//   first phase it spied; not a hero Invisibility hid as the line's phase began (R-155);
 // - Clairvoyance: every line about the watched hero (his, or among its heroes) from the phase the watch began; none
 //   with no watch;
 // - only the gate makes a line it lets through (the compiler refuses one made elsewhere).
-// Realms, heroes and provinces are made up. The balance matrix's games reach none of the summary, the sights above
-// on a line of the other type or with no province, a sight of the world with a province, or the excepted spy line; its
-// every-realm reports cover the rest in play.
-// Level 1 (unit): emit, the words pass and the gate are called on a context made in the test; nothing else of the turn
-// runs.
+// Realms, heroes and provinces are made up. The balance matrix's games reach none of the summary with no phase, the
+// sights above on a line of the other type or with no province, a sight of the world with a province, or the excepted
+// spy line; its every-realm reports cover the rest in play.
+// Level 1 (unit): emit (emitBattle too), the words pass and the gate are called on a context made in the test; nothing
+// else of the turn runs.
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import {
@@ -37,6 +38,7 @@ import {
   type TurnEvent,
 } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { theTurnsLinesInWords } from '../../src/views/prose/the-words-of-each-line.ts';
+import { emitBattle } from '../../src/engine/battle/battle-report-lines-and-force-markers.ts';
 import {
   theLinesOfTheTurnTheRealmReads,
   type ALineAsTheGateReadsIt,
@@ -83,6 +85,7 @@ function aWorld(): GameState {
 function aSight(
   presence: { phase: number; province: number; realms: number[] }[] = [],
   clairWatch: TheTurnsSight['clairWatch'] = {},
+  hidden: { phase: number; heroes: number[] }[] = [],
 ): TheTurnsSight {
   const presenceByPhase: Map<number, Set<number>>[] = [];
   for (const { phase, province, realms } of presence) {
@@ -90,7 +93,9 @@ function aSight(
     byProvince.set(province, new Set(realms));
     presenceByPhase[phase] = byProvince;
   }
-  return { presenceByPhase, battleCommanders: {}, clairWatch };
+  const hiddenByInvisibilityByPhase: Set<number>[] = [];
+  for (const { phase, heroes } of hidden) hiddenByInvisibilityByPhase[phase] = new Set(heroes);
+  return { presenceByPhase, battleCommanders: {}, clairWatch, hiddenByInvisibilityByPhase };
 }
 
 /** A line to file: its words (a hired hero's name stands for them), its audience and its province (a sight there or
@@ -271,9 +276,9 @@ describe('the chronicle: each way a line reaches a realm', () => {
       { words: 'Seen fought', audience: { seen: 'battle' }, type: 'combat', province: 5, phase: 2 },
       { words: 'Seen at home', audience: { seen: 'battle' }, type: 'combat', province: 3, phase: 'none' },
     ]);
-    // the summary flag, which no line carries today, staged on the battle's two lines
+    // the summary's tier ('s', as emitBattle files it: R-138), staged on the battle's two lines
     const log = {
-      gmLog: gmLog.map((l, at): ALineAsTheGateReadsIt => (at === 0 ? l : { ...l, summary: true })),
+      gmLog: gmLog.map((l, at): ALineAsTheGateReadsIt => (at === 0 ? l : { ...l, bTier: 's' })),
       audiences,
     };
     // Aldmoor's hero stands in the province in the battle's phase; Corrith spied it the phase before, and a spy sees no
@@ -287,6 +292,47 @@ describe('the chronicle: each way a line reaches a realm', () => {
         ['Seen at home', 'the battle'],
       ],
     ]);
+  });
+
+  test("R-138: a battle emitBattle files, against a province's own defenders: an onlooker with a hero there at its phase reads only its summary", () => {
+    // Aldmoor attacks Corrith's province 3, held by its defenders, in phase 2. Brenvale's hero stands there in phase 2;
+    // Corrith holds the province but has no hero there.
+    const tc: TurnContext = createTurnContext(aWorld(), [], 3);
+    const theAttacker = { heroName: 'Sir Odran', leaderless: false };
+    emitBattle(
+      tc,
+      {
+        narrative: [
+          { kind: 'a hero cries out his battlecry to his foe', heroName: 'Sir Odran', foeName: 'X', battlecry: 'Ho!' },
+        ],
+        summaryText: {
+          kind: "the onlookers' summary of a battle",
+          provName: 'Province 3',
+          won: true,
+          attackersName: theAttacker,
+          defendersName: {
+            kind: 'the defenders of a province with no guard to lead them',
+            provName: 'Province 3',
+            capitalised: false,
+          },
+          betweenTwoHeroesHosts: false,
+        },
+      },
+      aWorld().world.provinces[3],
+      2,
+      [ALDMOOR],
+      { actor: ALDMOOR, charId: ODRAN },
+    );
+    const { gmLog, theAudienceOfEachStoredLine } = theTurnsLinesInWords(tc.turnLog);
+    const log = { gmLog, audiences: theAudienceOfEachStoredLine };
+    const theTiersEachReads = (sight: TheTurnsSight) =>
+      REALMS.map((realm) => theGatesReading(log, realm, sight).chronicle.map((l) => [l.line.bTier, l.reachesItBy]));
+    const atItsPhase = theTiersEachReads(aSight([{ phase: 2, province: 3, realms: [BRENVALE] }]));
+    expect(atItsPhase[BRENVALE]).toEqual([['s', 'the battle']]);
+    expect(atItsPhase[CORRITH]).toEqual([]);
+    expect(atItsPhase[ALDMOOR]?.map(([, way]) => way)).not.toContain('the battle');
+    // a hero there only in another phase reads nothing of it
+    expect(theTiersEachReads(aSight([{ phase: 1, province: 3, realms: [BRENVALE] }]))[BRENVALE]).toEqual([]);
   });
 
   test("a battle's own lines (no summary) reach only those who fought, told, not those with eyes there", () => {
@@ -535,6 +581,29 @@ describe("a spy's lingering sight", () => {
     expect(read.chronicle.map((l) => [nameOf(l), l.reachesItBy])).toEqual([['The spy', 'its deed']]);
     expect(read.spysLingeringSight.map(({ lines }) => lines.map((l) => [nameOf(l), l.reachesItBy, l.phase]))).toEqual([
       [['Its battle', "a spy's lingering sight", 2]],
+    ]);
+  });
+
+  test('R-155: not what a hero does from the phase after he vanished, by Invisibility hiding him as that phase began', () => {
+    // Corrith spied province 6 in phase 1. Dame Wenna vanishes in phase 2 and acts again later that phase: Invisibility
+    // hides her as phase 3 begins, so the spy reads her phase-2 deed and nothing of phase 3. Sir Odran, never hidden, is
+    // read in phase 3.
+    const log = filed([
+      { words: 'The spy', audience: { actor: CORRITH }, province: 6, phase: 1, spy: true, hero: TAVETH },
+      { words: 'She vanishes', audience: { actor: BRENVALE }, province: 6, phase: 2, hero: WENNA },
+      { words: 'Her curse', audience: { actor: BRENVALE }, province: 6, phase: 2, hero: WENNA },
+      { words: 'Her later deed', audience: { actor: BRENVALE }, province: 6, phase: 3, hero: WENNA },
+      { words: 'Seen there hidden', audience: { seen: 'there' }, province: 6, phase: 3, hero: WENNA },
+      { words: 'His deed', audience: { actor: ALDMOOR }, province: 6, phase: 3, hero: ODRAN },
+    ]);
+    const sight = aSight([], {}, [{ phase: 3, heroes: [WENNA] }]);
+    const read = theGatesReading(log, CORRITH, sight);
+    expect(read.spysLingeringSight.map(({ lines }) => lines.map((l) => [nameOf(l), l.phase]))).toEqual([
+      [
+        ['She vanishes', 2],
+        ['Her curse', 2],
+        ['His deed', 3],
+      ],
     ]);
   });
 });

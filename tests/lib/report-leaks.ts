@@ -37,6 +37,17 @@ import type { Character, SavedState, Turn } from './invariants.ts';
  *  marked `inASpysFeedToo` are checked: news, not a deed. */
 export const PRIVATE_LINES: readonly { name: string; line: RegExp; inASpysFeedToo?: true }[] = [
   { name: 'a hit-point rise', line: /💪 (?<hero>.+?) is hardened by the (?:wounds|victory)/, inASpysFeedToo: true },
+  // R-179: his maximum HP falling outside a fight ("Without <its causes>, <hero>'s …": the name follows the last comma)
+  {
+    name: 'a maximum-HP fall',
+    line: /(?<hero>[^, ][^,]*?)'s maximum HP falls by \d+ to \d+/,
+    inASpysFeedToo: true,
+  },
+  {
+    name: 'a new reckoning of vigour',
+    line: /📜 A new reckoning of vigour: (?<hero>.+?)'s maximum HP is now earned in battle/,
+    inASpysFeedToo: true,
+  },
   { name: 'Invisibility', line: /✨ (?<hero>.+?) weaves Invisibility about themself/ },
   { name: 'moving unseen', line: /\[Intelligence\] 🕶 (?<hero>.+?) moved unseen this turn/ },
   { name: 'Call to Arms', line: /📯 Call to Arms!/ },
@@ -369,6 +380,8 @@ export interface Perception {
   battleCommanders: TheTurnsSight['battleCommanders'];
   /** Each realm's Clairvoyance watch, by realm: the hero, and the phase it began. */
   clairvoyance: TheTurnsSight['clairWatch'];
+  /** The heroes Invisibility hid as each phase began (R-155). */
+  hiddenByInvisibility: { phase: number; heroes: number[] }[];
 }
 
 /** What perception read besides the world, from what the turn hands over for the reports (whatTheReportsRead): each
@@ -403,7 +416,16 @@ export function perceptionOfTheTurn(
   const presence = sight.presenceByPhase.flatMap((byProvince, phase) =>
     [...byProvince].map(([province, who]) => ({ phase, province, realms: [...who] })),
   );
-  return { events, presence, battleCommanders: sight.battleCommanders, clairvoyance: sight.clairWatch };
+  const hiddenByInvisibility = sight.hiddenByInvisibilityByPhase.flatMap((heroes, phase) => [
+    { phase, heroes: [...heroes] },
+  ]);
+  return {
+    events,
+    presence,
+    battleCommanders: sight.battleCommanders,
+    clairvoyance: sight.clairWatch,
+    hiddenByInvisibility,
+  };
 }
 
 /** The turn's sight, as the gate reads it, from perception's (its presence back into a map for each phase). */
@@ -414,7 +436,14 @@ function theSightOf(p: Perception): TheTurnsSight {
     byProvince.set(province, new Set(realms));
     presenceByPhase[phase] = byProvince;
   }
-  return { presenceByPhase, battleCommanders: p.battleCommanders, clairWatch: p.clairvoyance };
+  const hiddenByInvisibilityByPhase: Set<number>[] = [];
+  for (const { phase, heroes } of p.hiddenByInvisibility) hiddenByInvisibilityByPhase[phase] = new Set(heroes);
+  return {
+    presenceByPhase,
+    battleCommanders: p.battleCommanders,
+    clairWatch: p.clairvoyance,
+    hiddenByInvisibilityByPhase,
+  };
 }
 
 /** A realm's name, made nameless as a reader who hasn't met it reads it, in a line it is no party to (R-046). */

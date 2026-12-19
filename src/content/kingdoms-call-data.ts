@@ -12137,7 +12137,7 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     name: 'The Archmage',
     prize: 10,
     req: 'Hold the most total magic-school levels (all five schools), plus one point for every item in use that raises a magic school, of any tier.',
-    perk: 'Each turn you are told the strongest mage of each magic school outside your own realm.',
+    perk: 'Each turn you are told the strongest mage of each magic school among the realms you have met, outside your own.',
     howTheHolderIsFound: {
       theHolder: 'a hero',
       theMeasure: 'his levels in the magic schools and the items he uses that raise one',
@@ -12181,7 +12181,7 @@ export const TITLE_DEFS: AnImperialTitleAsItsRowWritesIt[] = [
     name: 'The Spymaster',
     prize: 10,
     req: 'Hold the highest Spy skill, plus one point per successful act of espionage \u2014 spying out a province, reading a rival character, sabotage, and an assassination that finds its mark.',
-    perk: 'Each turn you are handed the counter-intelligence ledger: every HERO who spied on, sabotaged or robbed your lands this turn, what they did, whose crown they serve and the province they did it in.',
+    perk: 'Each turn you are handed the counter-intelligence ledger: every HERO who spied on, sabotaged or robbed your lands this turn, what they did, whose crown they serve (where you have met it) and the province they did it in.',
     // `tm.spyActions` counts successes only (the spy, sabotage and assassination sites): a failed infiltration earns
     // nothing.
     howTheHolderIsFound: {
@@ -14690,7 +14690,7 @@ export const SPELL_DEFS_P = {
     target: 'province',
     encounter: false,
     phase: true,
-    desc: 'Action: a province you are in or adjacent to shows enemies a false, ever-shifting terrain on their maps. Any enemy who fights there is disoriented — each of their units fights as if caught in the worst terrain for its kind, always at least a 15% strength reduction. An enemy hero who enters dispels it at the end of that turn; otherwise 20% chance to fade each turn.',
+    desc: 'Action: a province you are in or adjacent to shows enemies a false, ever-shifting terrain on their maps, Intelligence reports and order forms. Any enemy who fights there is disoriented — each of their units fights as if caught in the worst terrain for its kind, always at least a 15% strength reduction. An enemy hero who enters dispels it at the end of that turn; otherwise 20% chance to fade each turn.',
     fn: 'illusory_terrain',
   },
   'Phantasmal Armies': {

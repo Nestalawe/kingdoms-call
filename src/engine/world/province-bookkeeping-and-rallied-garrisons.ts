@@ -3,7 +3,11 @@ import { theTrainedLevelAHeroCounts } from '../rules-on-plain-values/the-kings-a
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { homeProvinceIdFor } from '../grand-design.ts';
 import { spotEnemyInOwnedProvince } from '../heroes/fame-and-consecration.ts';
-import { featDiscovered } from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import {
+  enemyCharVisibleTo,
+  featDiscovered,
+} from '../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
+import { theSightContextOfARealmAsTheTurnRuns } from '../sight/the-provinces-a-realm-has-in-sight-now-and-those-it-has-visited.ts';
 import { getNeighborsP } from './map-helpers.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { refreshMovePool } from '../units/movement-pools.ts';
@@ -211,11 +215,17 @@ export function updateProvinceMemory(turnContext: TurnContext, ph: number) {
     // ── Character sightings ── Any living character standing in a province this player owns or
     // occupies right now is recorded into a persistent per-player intel record. Clairvoyance
     // targets "any character seen at any point in the game" — this is that record.
+    // R-182: another realm's hero only as the realm's map shows him (the sight rule, on the phase's positions and the
+    // provinces it has spied so far, the spotting roll made for the report's turn: R-428): not one under Invisibility,
+    // nor one a mist hides, nor a lone lurker its people fail to spot. The realms it has met are read from this record
+    // (below), so it meets no realm through a hero it wasn't shown. A record already made stays.
+    const itsSight = theSightContextOfARealmAsTheTurnRuns(G, pi);
     pl.seenCharIntel ??= {};
     const hisIntel = pl.seenCharIntel;
     (asItsGuardReadsIt(G.characters) ?? []).forEach((sc) => {
       if (!sc.alive || sc.player === pi || asItsGuardReadsIt(sc.location) == null) return;
       if (!core.has(sc.location)) return;
+      if (sc.player != null && !enemyCharVisibleTo(G, pi, sc, itsSight)) return;
       const sp = G.world.provinces[sc.location];
       hisIntel[sc.id] = {
         id: sc.id,

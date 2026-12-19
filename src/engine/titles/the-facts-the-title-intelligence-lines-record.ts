@@ -7,7 +7,8 @@
 // Cartographer's atlases, the Beastlord's and the Wildwarden's hosts), and the line for the realms it hasn't met. Each
 // kind holds plain values: a hero's, a province's or a discovery's name as the world holds it (null where the world has
 // none: the prose writes "unknown", "?" or "an unknown agent"), a realm as the line names it (its name, or null, and its
-// seat: the prose writes "Player 3"; null for the holder's own realm where the line says "Your realm"), a count, a
+// seat: the prose writes "Player 3"; null for the holder's own realm where the line says "Your realm"; for the
+// Hierophant's and the Spymaster's, one the holder hasn't met, unnamed: "an unknown realm", R-046), a count, a
 // figure, a flag, a title's key and a school's slug (the prose writes the title's and the school's words), and the lists
 // a line names (copied as the line is told). One field holds words still: what an agent did, as the Spymaster's ledger
 // stores it (turnContext's G._espionageLedger, written by noteEspionage, titles/perks.ts: the saved game's words, a
@@ -20,12 +21,18 @@ import type {
   TheFactOfALineOfABoardOfRivalRealms,
 } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-rival-realm-and-the-facts-their-lines-record.ts';
 import type {
+  ARealmATitlesLineNamesIfMet,
   ASchoolTheArchmageReads,
   AStrongestForceATitlesLineNames,
   TheFactOfALineOfABoardOfEachRealmsHeroesLoreTheFallenAndTheSpies,
 } from '../rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
 
-export type { ARealmATitlesLineNames, ASchoolTheArchmageReads, AStrongestForceATitlesLineNames };
+export type {
+  ARealmATitlesLineNames,
+  ARealmATitlesLineNamesIfMet,
+  ASchoolTheArchmageReads,
+  AStrongestForceATitlesLineNames,
+};
 
 /** A title whose holder is told of the realms his crown has not met, by its key in the standings. */
 export type ATitleThatCountsTheRealmsNotMet =

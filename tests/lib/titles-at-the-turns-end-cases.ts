@@ -90,6 +90,20 @@ export const firstPublic = (b: Board) => {
 export const meets = (b: Board, pi: number, ...others: number[]) => {
   realm(b, pi)['_encountered'] = others;
 };
+/** Two realms at war have met (R-142): a case that keeps a pair of realms unmet takes away the board's war between
+ * them, which the turn's end would otherwise turn into a meeting. */
+export const noWarBetweenRealmsThatHaveNotMet = (b: Board) => {
+  const metOf = (x: number): unknown[] => {
+    const met = realm(b, x)['_encountered'];
+    return Array.isArray(met) ? met : [];
+  };
+  b.G.relations = Object.fromEntries(
+    Object.entries(b.G.relations).filter(([key, state]) => {
+      const [x = -1, y = -1] = key.split('-').map(Number);
+      return state !== 'enemy' || metOf(x).includes(y) || metOf(y).includes(x);
+    }),
+  );
+};
 /** Every realm has met every other. */
 export const allMet = (b: Board) => {
   b.G.players.forEach((_, pi) => {
@@ -350,6 +364,7 @@ export const GATE_CASES: TitleCase[] = [
     name: 'from turn 5 each title held tells its holder, in the titles’ order: here the Throne and the Vaultkeeper, held by the first of three equal realms',
     stage(b) {
       firstPublic(b);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -426,6 +441,7 @@ export const THRONE_CASES: TitleCase[] = [
       firstPublic(b);
       taxes(b, 10, 5, 2);
       meets(b, 0, 2);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -464,6 +480,7 @@ export const THRONE_CASES: TitleCase[] = [
       firstPublic(b);
       concededBefore(b, 1);
       meets(b, 0, 2);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -481,6 +498,7 @@ export const THRONE_CASES: TitleCase[] = [
     stage(b) {
       firstPublic(b);
       realm(b, 2)['eliminated'] = true;
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -692,6 +710,7 @@ export const MARSHAL_CASES: TitleCase[] = [
       firstPublic(b);
       titled(b, 0, seatOf(b, 0), { tactical: 1 });
       titled(b, 1, seatOf(b, 1), { tactical: 2 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -713,6 +732,7 @@ export const MARSHAL_CASES: TitleCase[] = [
       meets(b, 0, 2);
       titled(b, 0, seatOf(b, 0), { tactical: 1 });
       titled(b, 1, seatOf(b, 1), {}, MAA(3, 'Foe'));
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -944,6 +964,7 @@ export const LOREMASTER_CASES: TitleCase[] = [
       meets(b, 0, 2);
       sage(b);
       realm(b, 1)['discoveries'] = [found(b, 'sd05', 4)];
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -965,7 +986,7 @@ export const LOREMASTER_CASES: TitleCase[] = [
 // ── The Archmage ─────────────────────────────────────────────────────────────────────────────────────────────────
 export const ARCHMAGE_CASES: TitleCase[] = [
   {
-    name: 'the Archmage names the foremost mage of each school outside the holder’s realm, of the realms it has met or of none, with his level and where he stands',
+    name: 'the Archmage names the foremost mage of each school outside the holder’s realm, of the realms it has met, with his level and where he stands; a wandering hero is no realm’s mage (R-048)',
     stage(b) {
       firstPublic(b);
       meets(b, 0, 1);
@@ -978,14 +999,14 @@ export const ARCHMAGE_CASES: TitleCase[] = [
       return { others: [r, w], orders: [] };
     },
     check(o, s) {
-      const [r, w] = [other(s, 0), other(s, 1)];
+      const r = other(s, 0);
       return {
         got: intel(o, 'The Archmage'),
         want: [
           [[0], `[The Archmage] White: ${r.name} (Level 3) of ${nm(o, 1)} in ${seatOf(board(s), 1).name}.`],
           [[0], '[The Archmage] Psychic: no mage of note outside your own realm.'],
           [[0], '[The Archmage] Illusory: no mage of note outside your own realm.'],
-          [[0], `[The Archmage] Elemental: ${w.name} (Level 1), an independent hero guarding ${board(s).X.name}.`],
+          [[0], '[The Archmage] Elemental: no mage of note outside your own realm.'],
           [[0], '[The Archmage] Necromancy: no mage of note outside your own realm.'],
           [[0], unmetLine('The Archmage', 1)],
         ],
@@ -1010,6 +1031,23 @@ export const ARCHMAGE_CASES: TitleCase[] = [
       };
     },
   },
+  {
+    name: 'a wandering mage who out-levels every realm’s is not named: the board gives the foremost of the realms met (R-048)',
+    stage(b) {
+      firstPublic(b);
+      allMet(b);
+      titled(b, 0, seatOf(b, 0), { psychic: 9 });
+      const m = titled(b, 1, seatOf(b, 1), { white: 2 });
+      leads(wanderer(b, { ...NO_TITLE_SKILLS, white: 6 }), []);
+      return { hero: m, orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: intel(o, 'The Archmage')[0],
+        want: [[0], `[The Archmage] White: ${hero(s).name} (Level 2) of ${nm(o, 1)} in ${seatOf(board(s), 1).name}.`],
+      };
+    },
+  },
 ];
 
 // ── The Hierophant ───────────────────────────────────────────────────────────────────────────────────────────────
@@ -1028,6 +1066,7 @@ export const HIEROPHANT_CASES: TitleCase[] = [
     name: 'the Hierophant reads every fallen hero its realm can see: its own dead anywhere, and the dead in its land or where its heroes stand, each with the skills he carried, highest first',
     stage(b) {
       firstPublic(b);
+      meets(b, 0, 1);
       const t = b.G.turn;
       holdsOnly(b, 0, [seatOf(b, 0), 10], [ring1(b, 0), 0]);
       const watch = titled(b, 0, b.X, { white: 1 });
@@ -1052,6 +1091,31 @@ export const HIEROPHANT_CASES: TitleCase[] = [
             `[The Hierophant] The dead speak: ${inLand.name} of ${nm(o, 1)} lying in ${ring1(B, 0).name} — no skills the grave remembers.`,
           ],
           [[0], `[The Hierophant] The dead speak: ${wild.name} lying in ${B.X.name} — ${String(label(s, 'druid'))} 1.`],
+        ],
+      };
+    },
+  },
+  {
+    name: 'a fallen hero of a realm the holder hasn’t met is read, his realm unnamed: “of an unknown realm” (R-046)',
+    stage(b) {
+      firstPublic(b);
+      meets(b, 0, 2);
+      const t = b.G.turn;
+      holdsOnly(b, 0, [seatOf(b, 0), 10], [ring1(b, 0), 0]);
+      titled(b, 0, seatOf(b, 0), { white: 1 });
+      const stranger = remembers(b, fallenHero(b, 1, ring1(b, 0), { killedOnTurn: t }), { melee: 2 });
+      noWarBetweenRealmsThatHaveNotMet(b);
+      return { hero: stranger, orders: [] };
+    },
+    check(o, s) {
+      const B = board(s);
+      return {
+        got: intel(o, 'The Hierophant'),
+        want: [
+          [
+            [0],
+            `[The Hierophant] The dead speak: ${hero(s).name} of an unknown realm lying in ${ring1(B, 0).name} — ${String(label(s, 'melee'))} 2.`,
+          ],
         ],
       };
     },
@@ -1264,6 +1328,7 @@ export const CARTOGRAPHER_CASES: TitleCase[] = [
       firstPublic(b);
       titled(b, 0, seatOf(b, 0), { explorer: 1 });
       atlasOf(b, 0, 0);
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -1319,6 +1384,7 @@ export const BEASTLORD_CASES: TitleCase[] = [
       firstPublic(b);
       rich(b, 0);
       deeds(titled(b, 0, seatOf(b, 0), {}, companies(1, 'Great Bears')), { monsterHost: 1 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {
@@ -1396,6 +1462,7 @@ export const WILDWARDEN_CASES: TitleCase[] = [
       firstPublic(b);
       rich(b, 0);
       deeds(titled(b, 0, seatOf(b, 0), {}, companies(1, 'Cave Trolls')), { wildHost: 1 });
+      noWarBetweenRealmsThatHaveNotMet(b);
       return nothing();
     },
     check(o) {

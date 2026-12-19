@@ -23,7 +23,9 @@ import {
 } from '../titles/reckoning.ts';
 import {
   areAllied,
+  everyTwoRealmsAtWarHaveMet,
   realmHasMet,
+  theTwoRealmsMeet,
   theRealmsThatDeclaredThePairsWarKeptInStep,
   theTurnThePairsAllianceBeganKeptInStep,
 } from '../realms/relations-and-captures.ts';
@@ -185,10 +187,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           // the courted realm can answer (only met realms are on the Diplomacy card, and only met
           // realms may be treated with). The offer is also kept for the Diplomacy card.
           const _tp = G.players[to];
-          if (_tp) {
-            if (!Array.isArray(_tp._encountered)) _tp._encountered = [];
-            if (!_tp._encountered.includes(from)) _tp._encountered.push(from);
-          }
+          theTwoRealmsMeet(G, to, from);
           // When both sides treated and the relation actually moved, the pact announcement below
           // says it all — no need to also report the overture that produced it.
           if (_mutual && next !== cur) return;
@@ -249,6 +248,9 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           ...(da === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ? [a] : []),
           ...(db === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs ? [b] : []),
         ];
+        // R-142: a declaration of war meets the realm that declared it, as an overture meets its sender (R-078); so
+        // too a declaration on a realm already at war, or on an ally
+        if (theDeclarers.length) theTwoRealmsMeet(G, a, b);
         if (next === cur) {
           // R-279: a war begun this turn without warning, declared back at the reckoning: both count
           theRealmsThatDeclaredThePairsWarKeptInStep(G, key, theDeclarers, false);
@@ -395,6 +397,8 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         }
       }
     }
+    // R-142: any two realms at war have met, a war begun before that rule too (no change to the save)
+    everyTwoRealmsAtWarHaveMet(G);
   }
 }
 

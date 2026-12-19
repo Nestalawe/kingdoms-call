@@ -8,7 +8,8 @@
 // wage, a hit-point rise copied as the line tells it (aHitPointRiseAsTheLineTellsIt, personal combat's), and the skill
 // in play (theSkillInPlayAsALineTellsIt, heroes/effective-skills-and-hidden-heroes.ts); the prose writes every word
 // (src/views/prose/the-words-of-a-heros-experience-lines.ts). Each is filed with the audience its event names (its
-// event's), but the hardening and the maximum-HP rise, his realm's alone (B-19: emit takes them told to it alone).
+// event's), but the hardening and the maximum HP's rise and fall, his realm's alone (B-19: emit takes them told to it
+// alone).
 // The skill rises held back to the end of the phase (turnContext._deferredSkillLogs) hold their facts until
 // writeDeferredSkillLines files them (turn/events-and-their-audiences.ts).
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
@@ -77,6 +78,8 @@ export type TheFactOfAHerosExperienceLine =
     }
   | {
       kind: "a hero's maximum hit points fall as the phase ends";
+      /** His realm, whose alone the line is (R-179; null: a hero of no realm, whose fall no realm is told). */
+      realm: number | null;
       heroName: string;
       by: number;
       maxHp: number;
@@ -85,9 +88,9 @@ export type TheFactOfAHerosExperienceLine =
       lost?: readonly ACauseOfAHerosMaximumHp[] | undefined;
     };
 
-/** Each kind's audience (each is filed on its own): its event's, but a hero's hardening and his maximum-HP rise, his
- *  realm's alone (R-117, R-118), which emit takes only told to that realm (each kind keeps its own audience in the
- *  table's type, which emit reads). */
+/** Each kind's audience (each is filed on its own): its event's, but a hero's hardening and his maximum HP rising or
+ *  falling, his realm's alone (R-117, R-118, R-179), which emit takes only told to that realm (each kind keeps its own
+ *  audience in the table's type, which emit reads). */
 export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_EXPERIENCE_LINE = {
   'a wandering hero learns from the fighting': "its event's",
   "a hero's skill rises through experience": "its event's",
@@ -96,7 +99,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_HEROS_EXPERIENCE_LINE = {
   "a hero's growing renown raises his wage": "its event's",
   'a hero is hardened after a fight': "its hero's realm alone, filed on its own",
   "a hero's maximum hit points rise as the phase ends": "its hero's realm alone, filed on its own",
-  "a hero's maximum hit points fall as the phase ends": "its event's",
+  "a hero's maximum hit points fall as the phase ends": "its hero's realm alone, filed on its own",
 } satisfies Readonly<
   Record<
     TheFactOfAHerosExperienceLine['kind'],

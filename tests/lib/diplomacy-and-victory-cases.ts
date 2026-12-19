@@ -439,6 +439,53 @@ export const PEACE_AND_WAR_CASES: DiplomacyAndVictoryCase[] = [
       };
     },
   },
+  // R-142: a declaration of war meets the realm that declared it, as an overture does; any two realms at war have met
+  {
+    name: 'a realm declared war on by a realm it had never met has met it now, and can answer',
+    stage(b) {
+      unmet(b, 2, 1);
+      return sending({ 1: { diplomacy: { 2: 'enemy' } } });
+    },
+    check(o) {
+      return { got: { war: relation(o, 1, 2), met: met(o, 2) }, want: { war: 'enemy', met: [0, 1] } };
+    },
+  },
+  {
+    name: 'a realm that has conceded, declared war on by a realm it had never met, has met it now (R-443: war only)',
+    stage(b) {
+      concededBefore(b, 2);
+      unmet(b, 2, 1);
+      return sending({ 1: { diplomacy: { 2: 'enemy' } } });
+    },
+    check(o) {
+      return { got: { war: relation(o, 1, 2), met: met(o, 2) }, want: { war: 'enemy', met: [0, 1] } };
+    },
+  },
+  {
+    name: 'two realms already at war that had never met (a war begun before R-142) have met each other after the turn',
+    stage(b) {
+      unmet(b, 0, 1);
+      unmet(b, 1, 0);
+      return sending({});
+    },
+    check(o) {
+      return {
+        got: { war: relation(o, 0, 1), first: met(o, 0), second: met(o, 1) },
+        want: { war: 'enemy', first: [1, 2], second: [0, 2] },
+      };
+    },
+  },
+  {
+    name: 'two realms at peace that have never met still have not met after the turn',
+    stage(b) {
+      unmet(b, 1, 2);
+      unmet(b, 2, 1);
+      return sending({});
+    },
+    check(o) {
+      return { got: { peace: relation(o, 1, 2), first: met(o, 1) }, want: { peace: 'neutral', first: [0] } };
+    },
+  },
   {
     name: 'a declaration toward a realm the sender has never met is dropped: no war, no overture, nobody told',
     stage(b) {

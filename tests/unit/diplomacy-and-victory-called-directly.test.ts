@@ -759,6 +759,9 @@ describe('Diplomacy and victory: properties', () => {
             }
             const mutual = da === 'treat' && dx === 'treat';
             const kind = cur === 'enemy' ? 'peace' : 'alliance';
+            // R-142: a declaration of war meets the realm that declared it, as an overture does
+            if (da === 'enemy') met[x]?.add(a);
+            if (dx === 'enemy') met[a]?.add(x);
             if (da === 'treat') {
               met[x]?.add(a);
               if (!mutual) overtures[x]?.push({ from: a, kind });
@@ -768,6 +771,12 @@ describe('Diplomacy and victory: properties', () => {
               if (!mutual) overtures[a]?.push({ from: x, kind });
             }
             expect([a, x, relationOf(b, a, x)]).toEqual([a, x, next]);
+          });
+          // R-142: and any two realms at war after the declarations have met
+          pairs.forEach(([a, x]) => {
+            if (relationOf(b, a, x) !== 'enemy') return;
+            met[a]?.add(x);
+            met[x]?.add(a);
           });
           expect(b.G.players.map((pl) => pl['_overturesIn'])).toEqual(overtures);
           expect(b.G.players.map((pl) => [...(pl['_encountered'] as number[])].sort())).toEqual(

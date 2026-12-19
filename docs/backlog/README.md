@@ -34,7 +34,7 @@ this (`tests/static/the-backlog-tracks-each-item-one-way.test.ts`).
   own. Its heading, under "The groups" of its file, says what it delivers and holds its decisions in force; its rows
   sit wherever the order puts them. A step with work of its own beside its rows gives that work a lettered row.
 - **Folded in:** a known defect that is the same fault as another row is no row of its own. That row's What names it
-  ("Folds in KD-145"), so the id still leads somewhere.
+  ("Folds in KD-503"), so the id still leads somewhere.
 - **Rescoping:** when a row has delivered part of what it says, the id keeps what was delivered, and goes to the
   finished list; the rest is a new row, with a new id.
 - **What:** what the row delivers. A row that must wait for another says so at its end ("After P1-16q").
@@ -123,8 +123,7 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 1. [The known defects that change a turn's result](the-later-group-the-known-defects-that-change-a-turns-result.md)
    (a turn that stops first): none is open.
 2. [The rulings to build](the-rulings-decided-not-built.md).
-3. What a realm sees: KD-049, P1-23j, P1-23h, P1-23i, P1-23ag, P1-23bd, P1-23bg, B-45 and the defects marked ✓. They
-   wait for a maintainer's day.
+3. What a realm sees: built (the batch of 21 December), but for KD-633, which waits for question 377.
 4. The order form's and the report's forecasts.
 5. The words (B-34, and the defects of the words players read), then the rulebooks' footers (P1-23ab).
 6. The computer realms' weaknesses, KD-597's study first. They are not tuned again for

@@ -554,6 +554,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
   test('the Hierophant also reads the dead the realm saw fall this turn, wherever they lie; a grave with no place only if its own', () => {
     const b = fresh();
     firstPublic(b);
+    allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     titled(b, 0, seatOf(b, 0), { white: 1 });
     const t = b.G.turn;
     const seen = fallenHero(b, 1, seatOf(b, 1), { killedOnTurn: t });
@@ -607,6 +608,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
   test('the Spymaster’s ledger: each act against its land, in order; a king marked; an agent with no name or no realm; the roll by count, most first', () => {
     const b = fresh();
     firstPublic(b);
+    allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     const s0 = seatOf(b, 0).id;
     const elsewhere = seatOf(b, 1).id;
@@ -634,6 +636,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
   test('the Spymaster with one intrusion by one hero: singular', () => {
     const b = fresh();
     firstPublic(b);
+    allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     G(b)['_espionageLedger'] = [
       { byPi: 1, charId: 1, charName: 'Ash', isKing: false, provId: seatOf(b, 0).id, kind: 'pried' },
@@ -646,6 +649,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
   test('an agent the ledger names with no letters is no name in the Spymaster’s facts, on his act and on the roll', () => {
     const b = fresh();
     firstPublic(b);
+    allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     G(b)['_espionageLedger'] = [
       { byPi: 1, charId: 1, charName: '', isKing: false, provId: seatOf(b, 0).id, kind: 'pried' },
@@ -666,6 +670,27 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
         intrusions: 1,
         heroes: [{ heroName: null, realm: { realmName: nameOf(b, 1), seat: 1 }, times: 1 }],
       },
+    ]);
+  });
+
+  // R-046: an agent of a realm the holder hasn't met is still named, with his act and where, but his realm isn't: the
+  // fact records it unknown, and the words say "an unknown realm". (The ledger is staged here: in a whole turn the
+  // agent's spying meets his realm.)
+  test('an agent of a realm the Spymaster’s holder hasn’t met: named, his realm “an unknown realm”, on his act and on the roll', () => {
+    const b = fresh();
+    firstPublic(b);
+    meets(b, 0, 2);
+    deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
+    const s0 = seatOf(b, 0).id;
+    G(b)['_espionageLedger'] = [
+      { byPi: 1, charId: 1, charName: 'Kell', isKing: false, provId: s0, kind: 'spied out the province' },
+      { byPi: 2, charId: 2, charName: 'Birch', isKing: false, provId: s0, kind: 'pried' },
+    ];
+    const s = seatOf(b, 0).name;
+    expect(intel(after(b), 'The Spymaster').map(([, x]) => x)).toEqual([
+      `[The Spymaster] Kell of an unknown realm spied out the province in ${s}.`,
+      `[The Spymaster] Birch of ${nameOf(b, 2)} pried in ${s}.`,
+      `[The Spymaster] 2 intrusions into your lands this turn by 2 heroes: Kell (an unknown realm), Birch (${nameOf(b, 2)}).`,
     ]);
   });
 
@@ -733,6 +758,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
   test('the Spymaster’s roll names each hero once, however many share a name or a realm, the most acts first', () => {
     const b = fresh();
     firstPublic(b);
+    allMet(b); // the realms named are met (R-046: an unmet one is "an unknown realm")
     deeds(titled(b, 0, seatOf(b, 0), { spy: 9 }), { spyActions: 5 });
     const s0 = seatOf(b, 0).id;
     const act = (charId: number, charName: string, byPi: number) => ({
@@ -1385,7 +1411,7 @@ describe('The titles at the turn’s end: properties', () => {
     );
   });
 
-  test('the Archmage names, for each school, the living mage of the highest level outside its realm, of a realm it has met or of none, the most skilled of equals, the first of those; or no mage', () => {
+  test('the Archmage names, for each school, the living mage of the highest level outside its realm, of a realm it has met (a wandering hero is no realm’s mage: R-048), the most skilled of equals, the first of those; or no mage', () => {
     fc.assert(
       fc.property(
         fc.array(
@@ -1418,16 +1444,15 @@ describe('The titles at the turn’s end: properties', () => {
             let bl = -1;
             let bt = -1;
             for (const [m, h] of placed) {
-              if (!m.alive || m.realm === 0 || (m.realm !== null && !met[m.realm])) continue;
+              if (!m.alive || m.realm === 0 || m.realm === null || !met[m.realm]) continue;
               const l = m.school === k ? m.level : 0;
               const tot = m.melee + m.level;
               if (l > bl || (l === bl && tot > bt)) [best, bl, bt] = [h, l, tot];
             }
             if (best === null || bl <= 0) return `[The Archmage] ${lab}: no mage of note outside your own realm.`;
             const c: Character = best;
-            return c.player == null
-              ? `[The Archmage] ${lab}: ${c.name} (Level ${String(bl)}), an independent hero guarding ${b.X.name}.`
-              : `[The Archmage] ${lab}: ${c.name} (Level ${String(bl)}) of ${nameOf(b, c.player)} in ${seatOf(b, c.player).name}.`;
+            const realmOfIt = must(c.player, 'the mage’s realm');
+            return `[The Archmage] ${lab}: ${c.name} (Level ${String(bl)}) of ${nameOf(b, realmOfIt)} in ${seatOf(b, realmOfIt).name}.`;
           });
           expect(
             intel(o, 'The Archmage')

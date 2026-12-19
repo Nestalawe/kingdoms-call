@@ -524,7 +524,8 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // moves.
   maxHpPlayers.players = G.players;
   turnContext.whatTheSavesUpgradeFound.heroesCarriedOverToTheEarnedHpPool.forEach((r) => {
-    // one-time note for saves migrated to the earned-HP pool (the save's upgrade found them: engine/saves/)
+    // one-time note for saves migrated to the earned-HP pool (the save's upgrade found them: engine/saves/): his own
+    // realm alone is told, as of every other change to his maximum HP (R-179)
     const ch = (asItsGuardReadsIt(G.characters) ?? []).find((c: Character | null | undefined) => c?.id === r.charId);
     if (!ch) return;
     emit(turnContext, {
@@ -535,7 +536,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
         oldMaxHp: r.old,
         newMaxHp: r.nu,
       },
-      audience: { actor: r.player, realms: [r.player], seen: 'world' },
+      audience: { realms: [r.player] },
       hero: ch.id,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });

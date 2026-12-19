@@ -34,6 +34,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import {
   theRealmsThatDeclaredThePairsWarKeptInStep,
   theTurnThePairsAllianceBeganKeptInStep,
+  theTwoRealmsMeet,
 } from '../realms/relations-and-captures.ts';
 import {
   doesADeclarationOfWarStandFromTheFirstPhase,
@@ -245,6 +246,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
           continue;
         const key = relKeyOf(a, b);
         if (theStateThePairsEntryHolds(G.relations, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar) {
+          theTwoRealmsMeet(G, a, b); // R-142: a declaration of war meets the realm that declared it
           // R-279: a war the other declared without warning this turn: both count
           theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], false);
           continue;
@@ -253,6 +255,7 @@ export function warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovals
         if (!doesADeclarationOfWarStandFromTheFirstPhase(pa.alignment, theStateThePairsEntryHolds(G.relations, a, b)))
           continue;
         G.relations[key] = THE_DIPLOMACY_LADDER.aWarMovesThePairTo;
+        theTwoRealmsMeet(G, a, b); // R-142: a declaration of war meets the realm that declared it
         theTurnThePairsAllianceBeganKeptInStep(G, key); // R-278: an alliance broken by war loses its record
         theRealmsThatDeclaredThePairsWarKeptInStep(G, key, [a], true); // R-279: its declarer
         emit(turnContext, {
@@ -452,6 +455,8 @@ export function movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeThe
   // to decide who may see battle reports they didn't participate in (line-of-sight).
   const presenceByPhase: TurnContext['presenceByPhase'] = [];
   turnContext.presenceByPhase = presenceByPhase;
+  // and which heroes Invisibility hides at the start of each phase (R-155): a spy who stays doesn't read them.
+  turnContext.hiddenByInvisibilityByPhase = [];
 
   // Provinces a player's characters ENTERED during the current phase, even if they did not stay. A
   // commander who marches in, fights, and is thrown back still saw the place; the map should

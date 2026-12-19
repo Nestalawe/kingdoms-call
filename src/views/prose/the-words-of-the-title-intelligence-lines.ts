@@ -3,11 +3,12 @@
 // intelligence-lines-record.ts), in the same words the engine wrote before (titles/title-intel-for-each-holder-and-the-
 // titles-won-and-lost-this-turn.ts). Each line opens with its title's bracketed name ("[The Throne] "): the player page
 // groups the title lines by it (TITLE_INTEL_RE, src/ui/player/join-and-chronicle.ts), from the words stored. A realm
-// with no name is "Player N" by its seat, a province with none "unknown"; a skill's label comes from SKILL_LABELS
+// with no name is "Player N" by its seat (one the holder hasn't met, "an unknown realm"), a province with none "unknown"; a skill's label comes from SKILL_LABELS
 // (else its slug), a school's from the Archmage's own table. A kind with no words here is a compile error (the `never`
 // below).
 import type {
   ARealmATitlesLineNames,
+  ARealmATitlesLineNamesIfMet,
   ASchoolTheArchmageReads,
   ATitleThatCountsTheRealmsNotMet,
   AStrongestForceATitlesLineNames,
@@ -43,6 +44,11 @@ const THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS: Readonly<Record<ASchoolTheArch
 /** A realm's name, else "Player N" by its seat. */
 function theRealmsName(realm: ARealmATitlesLineNames): string {
   return realm.realmName ?? 'Player ' + String(realm.seat + 1);
+}
+
+/** A realm's name, else "Player N" by its seat; one the holder hasn't met, "an unknown realm" (R-046). */
+function theRealmsNameIfMet(realm: ARealmATitlesLineNamesIfMet): string {
+  return realm === 'a realm the holder has not met' ? 'an unknown realm' : theRealmsName(realm);
 }
 
 /** A province's name, else "unknown". */
@@ -108,7 +114,7 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
     case "the Archmage's holder learns a school's foremost mage outside his realm": {
       const mage = `${fact.heroName} (Level ${String(fact.level)})`;
       const where = theProvincesName(fact.provinceName);
-      return `[The Archmage] ${THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS[fact.school]}: ${fact.realm ? `${mage} of ${theRealmsName(fact.realm)} in ${where}` : `${mage}, an independent hero guarding ${where}`}.`;
+      return `[The Archmage] ${THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS[fact.school]}: ${mage} of ${theRealmsName(fact.realm)} in ${where}.`;
     }
     case "the Archmage's holder learns of no mage of a school outside his realm":
       return `[The Archmage] ${THE_NAME_OF_EACH_SCHOOL_THE_ARCHMAGE_READS[fact.school]}: no mage of note outside your own realm.`;
@@ -117,7 +123,7 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
         fact.skills
           .map((s) => `${theWordsInATableFor(SKILL_LABELS, s.skill) ?? s.skill} ${String(s.level)}`)
           .join(', ') || 'no skills the grave remembers';
-      return `[The Hierophant] The dead speak: ${fact.heroName}${fact.realm ? ` of ${theRealmsName(fact.realm)}` : ''}${fact.isKing ? ', a king,' : ''} lying in ${theProvincesName(fact.provinceName)} — ${skills}.`;
+      return `[The Hierophant] The dead speak: ${fact.heroName}${fact.realm ? ` of ${theRealmsNameIfMet(fact.realm)}` : ''}${fact.isKing ? ', a king,' : ''} lying in ${theProvincesName(fact.provinceName)} — ${skills}.`;
     }
     case "the Hierophant's holder finds no fallen hero to read":
       return `[The Hierophant] No fallen hero lies where your priests can read them this turn.`;
@@ -126,13 +132,13 @@ export function theWordsOfATitleIntelligenceLine(fact: TheFactOfATitleIntelligen
     case "the Deathpriest's Grave-sight finds no crack or elite dead":
       return `[The Deathpriest] Grave-sight finds no crack or elite dead lying unclaimed this turn.`;
     case "the Spymaster's holder learns of an act of espionage against his lands": {
-      const agent = `${fact.agentIsKing ? '♛ ' : ''}${fact.agentName ?? 'an unknown agent'}${fact.agentsRealm ? ` of ${theRealmsName(fact.agentsRealm)}` : ', unsworn to any crown'}`;
+      const agent = `${fact.agentIsKing ? '♛ ' : ''}${fact.agentName ?? 'an unknown agent'}${fact.agentsRealm ? ` of ${theRealmsNameIfMet(fact.agentsRealm)}` : ', unsworn to any crown'}`;
       return `[The Spymaster] ${agent} ${fact.whatTheAgentDid} in ${theProvincesName(fact.provinceName)}.`;
     }
     case "the Spymaster's holder learns who intruded into his lands this turn": {
       const roll = fact.heroes.map(
         (r) =>
-          `${r.heroName ?? '?'}${r.realm ? ` (${theRealmsName(r.realm)})` : ''}${r.times > 1 ? ` ×${String(r.times)}` : ''}`,
+          `${r.heroName ?? '?'}${r.realm ? ` (${theRealmsNameIfMet(r.realm)})` : ''}${r.times > 1 ? ` ×${String(r.times)}` : ''}`,
       );
       const heroes = fact.heroes.length;
       return `[The Spymaster] ${String(fact.intrusions)} intrusion${theS(fact.intrusions)} into your lands this turn by ${String(heroes)} hero${heroes === 1 ? '' : 'es'}: ${roll.join(', ')}.`;
