@@ -1078,7 +1078,7 @@ function theWordsOfAUnitsFateInTheBattle(fact: AUnitsFateInTheBattle): string {
     case 'is cut down with no escape':
       return fact.inTheRout
         ? `— ${theLabelOfAUnit(fact.theUnit)} are cut down in the rout — no escape!${fact.itsBonesCrumble ? ' Their bones crumble to dust.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`
-        : `— ${theLabelOfAUnit(fact.theUnit)} are cut down with no escape!${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`;
+        : `— ${theLabelOfAUnit(fact.theUnit)} are cut down with no escape!${fact.itsBonesCrumble ? ' Their bones crumble to dust.' : ''}${theWordsOfWhereACompanyReturns(fact.theUnit, fact.itReturnsWhenceItCame)}`;
     case 'is cut down and rises again by its regenerating hide':
       return `— ${aUnitAndWhomItFaced(fact.theUnit, fact.whomItFaced)} are cut down — and rise again, the ${theNameOfTheAbility('regenerating-hide')} knitting flesh as they stagger clear.`;
     case 'rises a tier':
