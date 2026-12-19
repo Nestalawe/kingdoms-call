@@ -1,4 +1,4 @@
-// Each rulebook's footer says when its rules last changed (R-139, R-462; tools/building-the-site/build.ts): the build
+// Each rulebook's footer says when its rules last changed (R-139, R-461; tools/building-the-site/build.ts): the build
 // reads, for each book's own file, the day its last change merged into main, and writes "Rules last changed 19 Dec 2026"
 // (New Zealand's day), or "Rules last changed: unknown" with no history to read.
 // - The line: the day in New Zealand, also when it is still the day before in UTC, in summer and winter time; no time.

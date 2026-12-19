@@ -30,7 +30,7 @@
 //   its fingerprint (planted); another commit changes no bundle and no fingerprint; with no git, "build unknown". No
 //   hand-typed stamp is left in src/ (KC_DATA_STAMP, KC_DATA_MIN, the data file's "Data file v" line, a footer's
 //   "v2026.10.18-2300", a rulebook's "Rulebook (Comprehensive) v2026.10.15-2028").
-// - Each rulebook's footer says when its rules last changed (R-139, R-462): the two rulebooks, and no other page, have
+// - Each rulebook's footer says when its rules last changed (R-139, R-461): the two rulebooks, and no other page, have
 //   the marker, and the build fills it ("Rules last changed 19 Dec 2026", given KC_RULES_CHANGED; "Rules last changed:
 //   unknown" with no git), after the fingerprint. How the date is read from git:
 //   unit/the-rulebooks-footers-say-when-their-rules-last-changed.test.ts.
@@ -436,7 +436,7 @@ describe("each page's version (P1-06c)", () => {
   const LINE = / · (build (?:[0-9a-f]{7} · \d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2}|unknown))</g;
   const linesOf = (text: string) => [...text.matchAll(LINE)].map((m) => m[1]);
   const marked = pages.filter((p) => fs.readFileSync(path.join(SRC, p), 'utf8').includes(BUILD_LINE_MARKER));
-  // A rulebook's footer: "Rules last changed 19 Dec 2026", or ": unknown" (R-139, R-462).
+  // A rulebook's footer: "Rules last changed 19 Dec 2026", or ": unknown" (R-139, R-461).
   const RULES = /Rules last changed(?: \d{1,2} [A-Z][a-z]{2} \d{4}|: unknown)/g;
   const rulesLinesOf = (text: string) => [...text.matchAll(RULES)].map((m) => m[0]);
   const books = pages.filter((p) => fs.readFileSync(path.join(SRC, p), 'utf8').includes(RULES_CHANGED_MARKER));

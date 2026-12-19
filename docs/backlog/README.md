@@ -125,8 +125,7 @@ The order, as a maintainer agreed it on 18 December, in few large batches, one p
 2. [The rulings to build](the-rulings-decided-not-built.md).
 3. What a realm sees: built (the batch of 21 December).
 4. The order form's and the report's forecasts: built (the batch of 22 December).
-5. The words: built (the batch of 19 December, in three pull requests); then the rulebooks' footers (P1-23ab).
-5. The words (B-34, and the defects of the words players read), then the rulebooks' footers (P1-23ab, built).
+5. The words and the rulebooks' footers (P1-23ab): built (19 December, in four pull requests).
 6. The computer realms' weaknesses, KD-597's study first. They are not tuned again for
    [R-431](../rulings/R-431-the-races-own-abilities-are-set-aside-until-the-new-racial-abilities.md).
 7. The sweeps of [Later](the-later-group-what-serves-a-later-outcome-or-waits.md#the-words-batch-and-the-sweeps): the

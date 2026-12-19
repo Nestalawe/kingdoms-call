@@ -104,7 +104,7 @@ Each page's version is in its HTML, filled in by `tools/building-the-site/build.
   (`git log -1` beside `src/`), its time the commit's, so the same commit always builds the same bytes;
   `KC_BUILD_COMMIT` and `KC_BUILD_TIME` override them. With no git (a copy of `src/` elsewhere) it says "build
   unknown"; `npm run dev`, "build dev".
-- **The rulebooks' date** ([R-462](../rulings/R-462-a-rulebooks-date-is-the-day-a-change-to-its-own-file-merged-into-main.md)),
+- **The rulebooks' date** ([R-461](../rulings/R-461-a-rulebooks-date-is-the-day-a-change-to-its-own-file-merged-into-main.md)),
   where a rulebook's footer has `<!--kc-rules-changed-->`: "Rules last changed 19 Dec 2026", the day (New Zealand) of
   the newest commit on the first-parent line that changed that book's file (`git log -1 --first-parent`), on main
   the merge. `KC_RULES_CHANGED` overrides it. With no git, or in a shallow clone, "Rules last changed: unknown":

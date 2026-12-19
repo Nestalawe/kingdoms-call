@@ -1,4 +1,4 @@
-# R-462: A rulebook's date is the day a change to its own file merged into main
+# R-461: A rulebook's date is the day a change to its own file merged into main
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed

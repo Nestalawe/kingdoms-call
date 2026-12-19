@@ -27,7 +27,7 @@
 // (`git log -1` in the folder that holds src/), so the same commit always builds the same bytes; KC_BUILD_COMMIT and
 // KC_BUILD_TIME override them; with no git, "build unknown". The bundles never hold the commit, so their names change
 // only with their code.
-// Then each rulebook's footer gets the day its rules last changed (R-139, R-462), where its template has the marker
+// Then each rulebook's footer gets the day its rules last changed (R-139, R-461), where its template has the marker
 // <!--kc-rules-changed-->: "Rules last changed 19 Dec 2026", the day (New Zealand) of the newest commit on the
 // first-parent line that changed the book's own file (`git log -1 --first-parent`), on main the merge that took the
 // change live. KC_RULES_CHANGED overrides it; with no git or in a shallow clone (CI's: only deploy's and staging's
@@ -276,10 +276,10 @@ export function buildLine({ commit, time }: BuildVersion): string {
   return `build ${commit.slice(0, 7)} · ${day}, ${clock}`;
 }
 
-/** The marker a rulebook's footer puts where the day its rules last changed goes (R-139, R-462). */
+/** The marker a rulebook's footer puts where the day its rules last changed goes (R-139, R-461). */
 export const RULES_CHANGED_MARKER = '<!--kc-rules-changed-->';
 
-/** When the rules in `file` (a rulebook's template) last changed (R-462): the time (ISO) of the newest commit on the
+/** When the rules in `file` (a rulebook's template) last changed (R-461): the time (ISO) of the newest commit on the
  *  first-parent line that changed the file. On main that is the merge of the change's pull request, so the day it went
  *  live, not the day its branch commit was written. KC_RULES_CHANGED in `env` overrides it (throws on one that isn't a
  *  time). null with no git, for a file git doesn't hold, and in a shallow clone, whose one commit looks as if it added
@@ -300,7 +300,7 @@ export function rulesChangedOf(file: string, env: NodeJS.ProcessEnv = process.en
   return when && Number.isFinite(Date.parse(when)) ? when : null;
 }
 
-/** A rulebook's footer line (R-139, R-462): "Rules last changed 19 Dec 2026" (the day in New Zealand), or "Rules last
+/** A rulebook's footer line (R-139, R-461): "Rules last changed 19 Dec 2026" (the day in New Zealand), or "Rules last
  *  changed: unknown". */
 export const rulesChangedLine = (time: string | null): string =>
   time === null ? 'Rules last changed: unknown' : `Rules last changed ${inNewZealand(time).day}`;
