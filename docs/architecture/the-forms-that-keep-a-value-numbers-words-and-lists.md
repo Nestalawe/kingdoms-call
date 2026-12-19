@@ -146,9 +146,8 @@ Each form below keeps every value the old statement gave; a form a row needs tha
 - **A list the code tests for a gap or a missing field** is read through a local typed with its element as wide as the
   test (`it?.effect?.use === use`); a list looked up with a value that may be missing (`includes`, `has`) through a
   local `readonly (string | undefined)[]` or `ReadonlySet<string | undefined>`. `x == null || !list.includes(x)` in a
-  filter that returns on a miss; a swap that may meet `undefined` checks `k in list`. A field only an older save holds, or one
-  no code writes (a realm's `eliminated`, KD-099), is read through a local type that adds it
-  as `unknown`.
+  filter that returns on a miss; a swap that may meet `undefined` checks `k in list`. A field only an older save holds
+  is read through a local type that adds it as `unknown`.
 - **`(table[a] || {})[b]`** is read in two steps, `const cell = table[a] ?? {};` then `cell[b] ?? …`: lint's
   `table[a]?.[b]` reads `undefined` where the old read a field of the empty object (a `b` such as `constructor`).
 - **`if (!list.length) return;` then `list[0].x`** is one test of the first element, `const first = list[0]; if (first ===
