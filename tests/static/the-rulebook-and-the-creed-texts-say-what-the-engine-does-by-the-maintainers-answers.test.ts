@@ -648,6 +648,17 @@ test("R-437: beaten units turn mercenary two ways, a beaten guard's survivors un
   expect(FULL, '…and each that holds may lose a tier').toContain(
     `each that holds its ground has a ${String(tier)}% chance to lose a quality tier`,
   );
+  // erodeGuardSurvivors: a Green one that would lose a tier disbands (demoteOrDisband); none loses it behind a Shield
+  // Fort, nor the Levies and Men-at-Arms of a force with Gilded Lances (theLineByWhichABeatenUnitHoldsItsTier).
+  const theParagraph = FULL.slice(
+    FULL.indexOf('They become mercenaries in two ways'),
+    FULL.indexOf('The battle, step by step'),
+  );
+  expect(theParagraph, '…a Green one that would lose a tier disbands instead').toMatch(
+    /A Green company that would lose one disbands instead/,
+  );
+  expect(theParagraph, '…none loses it behind a Shield Fort').toMatch(/none loses it behind a Shield Fort/);
+  expect(theParagraph, "…nor under the Gilded Lances' Knightly Example").toMatch(/Gilded Lances' Knightly Example/);
   expect(FULL, 'the Warg Riders\' row: neutral guards never retreat; "never flee" read against this').not.toMatch(
     /neutral guards, who never flee/,
   );
