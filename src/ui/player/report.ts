@@ -59,7 +59,6 @@ import {
   thisOrElse,
 } from '../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts';
 import { theStateParsed } from './game-lists.ts';
-import { inWords } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import type { AGameForItsReport, ARealmForItsReportScreen } from '../../db/the-db-interface-and-its-areas.ts';
 import type { AHeroAsTheOrderFormBuildsHim, TheReportAsTheOrderFormHoldsIt } from './orders-form.ts';
 
@@ -273,9 +272,15 @@ type TheSeatAsTheReportScreenHoldsIt = ARealmForItsReportScreen & {
   _liveTurn?: number;
 };
 
-/** A row an answer gave, which the code reads unchecked: for none, the TypeError the read threw. */
-function theRowAnswered<T>(row: T | null, field: string): T {
-  if (row === null) throw new TypeError(`Cannot read properties of null (reading '${field}')`);
+/** What the report screen can't read (R-295): it stops, and the screen's edge (openReport, loadPastReport) shows the
+ *  plain error in its place, the cause, `what`, to the console. */
+class AReportThatCannotBeRead extends Error {}
+function aMalformedReport(what: string): never {
+  throw new AReportThatCannotBeRead(`the report can't be read: ${what}`);
+}
+/** A row an answer gave: none can't be read. */
+function theRowAnswered<T>(row: T | null, what: string): T {
+  if (row === null) aMalformedReport(`no ${what}`);
   return row;
 }
 
@@ -293,26 +298,26 @@ function theLevelsCopied(levels: unknown): Partial<Record<string, number>> {
 interface AnItemTheCardShows extends NonNullable<ReturnType<typeof itemsForDisplayP>[number]> {
   readonly desc?: unknown;
 }
-/** An item of the pack the card shows, which it reads the name of: for none, the TypeError that read threw. */
+/** An item of the pack the card shows: a gap among them can't be read. */
 function theItemShown(it: ReturnType<typeof itemsForDisplayP>[number]): NonNullable<typeof it> {
-  if (it === null || it === undefined) throw new TypeError(`Cannot read properties of ${String(it)} (reading 'name')`);
+  if (it === null || it === undefined) aMalformedReport("a gap among a hero's items");
   return it;
 }
-/** A title or a perk a hero's card names: for none, the TypeError the read of its name threw. */
+/** A title or a perk a hero's card names: a gap among them can't be read. */
 function theTitleShown<T extends ATitleAHeroHolds>(tt: T | null | undefined): T {
-  if (tt === null || tt === undefined) throw new TypeError(`Cannot read properties of ${String(tt)} (reading 'name')`);
+  if (tt === null || tt === undefined) aMalformedReport("a gap among a hero's titles or perks");
   return tt;
 }
-/** A hero's name the army card splits for his first name: for none, the TypeError the split threw. */
+/** A hero's name the army card splits for his first name: a hero with none can't be read. */
 function theNameToSplit(name: string | undefined): string {
-  if (name === undefined) throw new TypeError("Cannot read properties of undefined (reading 'split')");
+  if (name === undefined) aMalformedReport('a hero with no name');
   return name;
 }
-/** The army card's figures for the company at `i` of the column they were worked out for (one a company): for none, the
- *  TypeError the destructuring threw. */
+/** The army card's figures for the company at `i` of the column they were worked out for (one a company): none can't
+ *  be read. */
 function theFiguresOfTheCompanyAt<T>(units: readonly T[], i: number): T {
   const figures = units[i];
-  if (figures === undefined) throw new TypeError(`Cannot destructure the figures of the company ${String(i)}`);
+  if (figures === undefined) aMalformedReport(`no figures for the company ${String(i)}`);
   return figures;
 }
 /** A part of a card the report screen builds: a piece of HTML, or a list of them. */
@@ -328,16 +333,20 @@ function aSpiedLevelAboveNothing(skill: [string, number | undefined]): skill is 
 function theSeasonOf(seasons: readonly string[], phase: number | undefined): string | undefined {
   return phase === undefined ? undefined : seasons[phase];
 }
-/** A group the code has just filed under a key it now lists (a Map's keys, Object.keys or entries): for none, the
- *  TypeError the read of it threw. */
+/** A group the code has just filed under a key it now lists (a Map's keys, Object.keys or entries): none can't be
+ *  read. */
 function theGroupFiled<T>(group: T | undefined, what: string): T {
-  if (group === undefined) throw new TypeError(`Cannot read properties of undefined (reading '${what}')`);
+  if (group === undefined) aMalformedReport(`no group of ${what}`);
   return group;
 }
-/** A discovery the card files by its kind: for none, the TypeError the read of its kind threw. */
-function theDiscoveryFiled(d: ADiscoveryAsTheCardReadsIt | null | undefined): ADiscoveryAsTheCardReadsIt {
-  if (d === null || d === undefined) throw new TypeError(`Cannot read properties of ${String(d)} (reading 'category')`);
-  return d;
+/** A discovery the card files by its kind: a gap among them, or one with no kind, can't be read (R-295). */
+function theDiscoveryFiled(
+  d: ADiscoveryAsTheCardReadsIt | null | undefined,
+): ADiscoveryAsTheCardReadsIt & { readonly category: string } {
+  if (d === null || d === undefined) aMalformedReport('a gap among the discoveries');
+  const { category } = d;
+  if (category === undefined || category === '') aMalformedReport('a discovery with no kind');
+  return { ...d, category };
 }
 
 /** The page's diplomatic choices this turn, which the code writes into: for none, the TypeError that write threw. */
@@ -352,11 +361,11 @@ type AHeroOfTheSavedGame = Parameters<typeof buildChronicle>[1][number] & { read
 function isAHeroOfTheSavedGame(c: unknown): c is AHeroOfTheSavedGame {
   return typeof c === 'object' && c !== null;
 }
-/** The realm `pi`'s heroes among the game's saved heroes (`c.player === pi`): a gap throws the TypeError that read threw;
- *  any other value that is no object has no realm. */
+/** The realm `pi`'s heroes among the game's saved heroes (`c.player === pi`): a gap can't be read; any other value that
+ *  is no object has no realm. */
 function theRealmsHeroesIn(allChars: readonly unknown[], pi: number): AHeroOfTheSavedGame[] {
   return allChars.filter((c): c is AHeroOfTheSavedGame => {
-    if (c === null || c === undefined) throw new TypeError(`Cannot read properties of ${String(c)} (reading 'player')`);
+    if (c === null || c === undefined) aMalformedReport("a gap among the game's heroes");
     return isAHeroOfTheSavedGame(c) && c.player === pi;
   });
 }
@@ -370,12 +379,12 @@ type ALineOfTheGmsLog = NonNullable<NonNullable<Parameters<typeof buildChronicle
 function isALineOfTheGmsLog(e: unknown): e is ALineOfTheGmsLog {
   return typeof e === 'object' && e !== null;
 }
-/** `targets.includes(realm)` on a line's targets of any kind, as JavaScript calls it: a list's, or words' (which read the
- *  realm as words); any other value has no `includes`, the TypeError the call threw. */
+/** `targets.includes(realm)` on a line's targets: a list's, or words' (which read the realm as words); targets of any
+ *  other kind can't be read. */
 function theTargetsHold(targets: unknown, realm: number): boolean {
   if (isAList(targets)) return targets.includes(realm);
   if (typeof targets === 'string') return targets.includes(String(realm));
-  throw new TypeError('(e.targets || []).includes is not a function');
+  return aMalformedReport("a line of the GM's log whose targets are neither a list nor words");
 }
 
 /** An element's inline style, as `el.style` reads it (an HTML, SVG or MathML element's): one with none gives the TypeError
@@ -391,17 +400,50 @@ function isATurnReport(held: unknown): held is TheReportAsTheReportScreenReadsIt
 }
 
 /** The turn report the seat holds, as the page reads it: its JSON parsed, or the value itself, `{}` for none. Anything
- *  but an object throws the TypeError the page's first write on it (`_liveTurn`) threw. */
+ *  but an object can't be read. */
 function theTurnReportOf(seat: Pick<ARealmForItsReportScreen, 'turn_report'>): TheReportAsTheReportScreenReadsIt {
   const held =
     typeof seat.turn_report === 'string' ? theStateParsed(seat.turn_report) : thisOrElse(seat.turn_report, {});
   if (isATurnReport(held)) return held;
-  if (held === null) throw new TypeError("Cannot set properties of null (setting '_liveTurn')");
-  throw new TypeError(`Cannot create property '_liveTurn' on ${typeof held} '${inWords(held)}'`);
+  return aMalformedReport(`a report that is ${held === null ? 'null' : typeof held}, not a report`);
+}
+
+/** What a player reads in place of the report screen when what it was handed can't be read (R-295). */
+const THIS_REPORT_COULD_NOT_BE_READ = "This report couldn't be read: tell the GM.";
+/** The report screen's body: the map, the report and the orders, which the plain error stands in place of. */
+function theReportScreensBody(): HTMLElement {
+  return theElementWithTheId('rp-layout', HTMLElement);
+}
+/** The report screen's body shown again, as it was before a plain error stood in its place. */
+function theReportScreenShownAgain(): void {
+  const body = theReportScreensBody();
+  const was = body.dataset['kcShownAs'];
+  if (was === undefined) return;
+  body.style.display = was;
+  delete body.dataset['kcShownAs'];
+}
+/** The plain error in place of the whole report screen, none of the parts it could read shown, and the cause to the
+ *  console (R-295). */
+function theReportScreenCouldNotBeRead(cause: unknown): void {
+  console.error('The report screen could not be read:', cause);
+  const body = theReportScreensBody();
+  body.dataset['kcShownAs'] ??= body.style.display;
+  body.style.display = 'none';
+  theElementWithTheId('report-title', HTMLElement).textContent = THIS_REPORT_COULD_NOT_BE_READ;
 }
 
 // ── TURN REPORT ────
+/** Opens the realm's report: the screen's edge, where a report that can't be read shows the plain error in place of
+ *  the screen (R-295). */
 export async function openReport(gamePlayerId: string) {
+  theReportScreenShownAgain();
+  try {
+    await theReportOpened(gamePlayerId);
+  } catch (e) {
+    theReportScreenCouldNotBeRead(e);
+  }
+}
+async function theReportOpened(gamePlayerId: string) {
   currentGamePlayerId = gamePlayerId;
   try {
     history.replaceState(null, '', location.pathname + location.search + '#game=' + encodeURIComponent(gamePlayerId));
@@ -421,7 +463,7 @@ export async function openReport(gamePlayerId: string) {
     theElementWithTheId('report-title', HTMLElement).textContent = 'Error: ' + error.message;
     return;
   }
-  const gp: TheSeatAsTheReportScreenHoldsIt = theRowAnswered(gpAnswered, 'game_id');
+  const gp: TheSeatAsTheReportScreenHoldsIt = theRowAnswered(gpAnswered, 'seat');
   // Fetch game separately to avoid RLS join issue. Disk-IO (2026-09-25): the report screen reads
   // only name / turn / status off the game row — never its world. block_eliminated_msgs is the GM's Dispatches
   // switch (P0-25, R-075).
@@ -432,7 +474,7 @@ export async function openReport(gamePlayerId: string) {
   }
   gp.games = gAnswered; // attach for compatibility
   currentGamePlayer = gp;
-  const g = theRowAnswered(gAnswered, 'turn');
+  const g = theRowAnswered(gAnswered, 'game');
   gp._liveTurn = g.turn || 1; // actual current turn for orders
   const report = theTurnReportOf(gp);
   currentReport = report;
@@ -1332,8 +1374,8 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
       const catMap: Partial<Record<string, ADiscoveryAsTheCardReadsIt[]>> = {};
       discoveries.forEach((dHeld) => {
         const d = theDiscoveryFiled(dHeld);
-        const here = catMap[String(d.category)] ?? [];
-        catMap[String(d.category)] = here;
+        const here = catMap[d.category] ?? [];
+        catMap[d.category] = here;
         here.push(d);
       });
       const catColors: Readonly<Partial<Record<string, string>>> = {
@@ -1473,7 +1515,17 @@ export function refreshOpenReport() {
   if (currentGamePlayerId) void openReport(currentGamePlayerId);
 } // end buildChronicle
 
+/** Shows a past turn: the screen's edge, where a turn that can't be read shows the plain error in place of the screen
+ *  (R-295). */
 export async function loadPastReport(gameId: string, playerIndex: number, turn: number) {
+  theReportScreenShownAgain();
+  try {
+    await thePastTurnShown(gameId, playerIndex, turn);
+  } catch (e) {
+    theReportScreenCouldNotBeRead(e);
+  }
+}
+async function thePastTurnShown(gameId: string, playerIndex: number, turn: number) {
   viewedTurn = turn;
   refreshTurnNavHighlight();
   const banner = theElementWithTheId('prev-report-banner', HTMLElement);
@@ -1524,8 +1576,7 @@ export async function loadPastReport(gameId: string, playerIndex: number, turn: 
 
   const entries = theListToSearch(thisOrElse(logs?.[0]?.entries, []))
     .filter((e): e is ALineOfTheGmsLog => {
-      if (e === null || e === undefined)
-        throw new TypeError(`Cannot read properties of ${String(e)} (reading 'targets')`);
+      if (e === null || e === undefined) aMalformedReport("a gap in the GM's log");
       if (!isALineOfTheGmsLog(e)) return false; // a line that is no object names no realm and no hero
       if (theTargetsHold(thisOrElse(e.targets, []), pi)) return true;
       if (e.actor === pi) return true;

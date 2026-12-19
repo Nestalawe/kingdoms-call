@@ -4,7 +4,8 @@
 // there, a report that is no object, the heir's saved skills, the turn buttons, the header's turn), the read-only view
 // (the realm card's ledger and heroes, the provinces, the fallen, the graves, the bands, the heroes seen, the province
 // reports, the spied provinces, the spies' watch, the lairs, the discoveries), a past turn (its snapshot, and the
-// chronicle rebuilt from the GM's log where there is none), the diplomacy choice, the folds and the refresh.
+// chronicle rebuilt from the GM's log where there is none), the diplomacy choice, the folds and the refresh. A report or
+// a past turn that can't be read shows R-295's plain error in place of the screen.
 // Level 4 (page): the file loads the page's start-up (its database client), so no lower level reaches it; the portal is
 // booted in jsdom (tests/lib/boot.ts) on a fake Db at an older database, so it stops at its notice with every module
 // loaded, and each case stages the screen's state as the tours do.
@@ -15,6 +16,7 @@ import type { ADatabaseAnswer, Db } from '../../src/db/the-db-interface-and-its-
 
 const errs: string[] = [];
 const warned: unknown[][] = [];
+const errored: unknown[][] = [];
 let P: PageWindow;
 let doc: Document;
 const call = (name: string, ...args: unknown[]): unknown => {
@@ -106,7 +108,9 @@ beforeAll(async () => {
     url: 'https://example.org/p',
     setup(w) {
       w.addEventListener('error', (e) => errs.push(e.error?.stack ?? e.message));
-      w.console.error = () => undefined;
+      w.console.error = (...args: unknown[]) => {
+        errored.push(args);
+      };
       w.console.warn = (...args: unknown[]) => {
         warned.push(args);
       };
@@ -131,6 +135,7 @@ beforeEach(() => {
   Object.assign(answers, fresh);
   asked.length = 0;
   warned.length = 0;
+  errored.length = 0;
   stage('currentUser = { id: "U1" }; currentGamePlayer = null; currentReport = null; viewingReport = null;');
   stage('viewedTurn = null; currentGamePlayerId = null; diploChoices = {};');
 });
@@ -148,6 +153,26 @@ async function theReportOpened(): Promise<unknown> {
   }
 }
 const theMessageOf = (e: unknown): string => (e instanceof Error ? `${e.name}: ${e.message}` : String(e));
+/** What the report screen shows when what it was handed can't be read (R-295): the plain error in its title, the
+ *  screen's body (the map, the report and the orders) hidden, nothing thrown, and the cause in the console. */
+const UNREADABLE = {
+  title: "This report couldn't be read: tell the GM.",
+  body: 'none',
+  thrown: 'undefined',
+  logged: true,
+};
+/** The report screen as `opened` left it (what opening it threw), and whether anything went to the console as an
+ *  error; the console is cleared for the next. */
+const theScreenAfter = (thrown: unknown) => {
+  const shown = {
+    title: textOf('report-title'),
+    body: theElement('rp-layout').style.display,
+    thrown: theMessageOf(thrown),
+    logged: errored.length > 0,
+  };
+  errored.length = 0;
+  return shown;
+};
 
 describe('opening a report', () => {
   test("a refused seat or game names the database's words in the title", async () => {
@@ -162,25 +187,33 @@ describe('opening a report', () => {
 });
 
 describe('opening a report: what the database holds', () => {
-  test('a seat or a game the database gives as none stops the page with the TypeError of the read', async () => {
+  test('a seat or a game the database gives as none shows the plain error in place of the screen (R-295)', async () => {
     answers['seat'] = () => ok(null);
-    expect(theMessageOf(await theReportOpened())).toBe("TypeError: Cannot read properties of null (reading 'game_id')");
+    expect(theScreenAfter(await theReportOpened())).toEqual(UNREADABLE);
     expect(theAsked('game')).toEqual([]);
     answers['seat'] = () => ok(aSeat(JSON.stringify({})));
     answers['game'] = () => ok(null);
-    expect(theMessageOf(await theReportOpened())).toBe("TypeError: Cannot read properties of null (reading 'turn')");
+    expect(theScreenAfter(await theReportOpened())).toEqual(UNREADABLE);
     expect(theAsked('game')).toEqual([['G1']]);
     expect(stage('currentGamePlayer.id + "/" + currentGamePlayer.games')).toBe('R1/null');
+    // a report that can be read brings the screen back
+    answers['game'] = fresh['game'] ?? answers['game'];
+    expect(theScreenAfter(await theReportOpened())).toEqual({
+      title: 'Open Vale — Turn 3',
+      body: 'flex',
+      thrown: 'undefined',
+      logged: false,
+    });
   });
-  test('a report that is no object stops the page as the write on it did; a list, none and nothing open', async () => {
+  test('a report that is no object shows the plain error in place of the screen (R-295); a list, none and nothing open', async () => {
     const opening = async (held: unknown) => {
       answers['seat'] = () => ok(aSeat(held));
       return theMessageOf(await theReportOpened());
     };
-    expect(await opening('null')).toBe("TypeError: Cannot set properties of null (setting '_liveTurn')");
-    expect(await opening('5')).toBe("TypeError: Cannot create property '_liveTurn' on number '5'");
-    expect(await opening(true)).toBe("TypeError: Cannot create property '_liveTurn' on boolean 'true'");
-    expect(await opening('"words"')).toBe("TypeError: Cannot create property '_liveTurn' on string 'words'");
+    for (const held of ['null', '5', true, '"words"']) {
+      answers['seat'] = () => ok(aSeat(held));
+      expect(theScreenAfter(await theReportOpened()), `a report of ${String(held)}`).toEqual(UNREADABLE);
+    }
     expect(await opening('[]')).toBe('undefined');
     expect(stage('Array.isArray(currentReport) && currentReport._liveTurn')).toBe(3);
     expect(await opening(null)).toBe('undefined');
@@ -449,22 +482,21 @@ describe('the read-only view: the realm card', () => {
     expect(brand).toContain('🏃 Move 3 provinces/turn');
     expect(theCardOf('Cora')).toContain('Move: 2 provinces/turn Pay: 1g/turn Druid: 2');
     expect(theCardOf('Cora')).toContain('🦅 Thunderbirds · 🏃 Land 2 · ⚓ Sea 4 ▸ show units');
-    // a hero whose Druid leads his beasts is named by his first name; one with no name stops the card
+    // a hero whose Druid leads his beasts is named by his first name
     theViewOf({ characters: [{ id: 5, name: 'Dain Holt', skills: { druid: 4 }, armies: [{ type: 'Thunderbirds' }] }] });
     expect(theCardOf('Dain')).toContain('🌿 1 unit need Druid (Dain qualifies)');
     expect(theElement('report-kingdom').innerHTML).toContain('color:var(--ink)');
-    expect(() => {
-      theViewOf({ characters: [{ id: 5, skills: { druid: 4 }, armies: [{ type: 'Thunderbirds' }] }] });
-    }).toThrow("Cannot read properties of undefined (reading 'split')");
-    expect(() => {
-      theViewOf({ characters: [{ id: 6, name: 'Eda', minorHeld: [null] }] });
-    }).toThrow("Cannot read properties of null (reading 'name')");
-    expect(() => {
-      theViewOf({ characters: [{ id: 6, name: 'Eda', titlesHeld: [undefined] }] });
-    }).toThrow("Cannot read properties of undefined (reading 'name')");
-    expect(() => {
-      theViewOf({ characters: [{ id: 6, name: 'Eda', items: [null] }] });
-    }).toThrow("Cannot read properties of null (reading 'name')");
+  });
+  test('a hero with no name, or a gap among his titles, perks or items: the plain error in place of the screen (R-295)', async () => {
+    for (const hero of [
+      { id: 5, skills: { druid: 4 }, armies: [{ type: 'Thunderbirds' }] },
+      { id: 6, name: 'Eda', minorHeld: [null] },
+      { id: 6, name: 'Eda', titlesHeld: [null] },
+      { id: 6, name: 'Eda', items: [null] },
+    ]) {
+      answers['seat'] = () => ok(aSeat(JSON.stringify({ characters: [hero] })));
+      expect(theScreenAfter(await theReportOpened()), JSON.stringify(hero)).toEqual(UNREADABLE);
+    }
   });
   test("the armies a hero leads: a beast's line ends on its class, as players read it (B-06ak)", () => {
     theViewOf({
@@ -664,7 +696,7 @@ const THE_OTHER_CARDS = {
   discoveries: [
     { category: 'Military', name: 'Drill', turnDiscovered: 2, desc: 'Better drill.' },
     { category: 'Lore', name: 'Runes', turnDiscovered: 3, desc: 'Old runes.' },
-    { name: 'Stray', turnDiscovered: 1, desc: 'Unfiled.' },
+
     { category: 'Military', name: 'Forge', turnDiscovered: 4, desc: 'Hot iron.' },
   ],
 };
@@ -715,15 +747,19 @@ describe('the read-only view: the other cards', () => {
     expect(textOf('report-lairs')).toContain('⭐ Bog Guardian: Hag');
     expect(textOf('report-lairs')).not.toContain('Weakness');
   });
-  test('the discoveries by kind (a kind of none filed under its words), and a gap among them stops the card', () => {
+  test('the discoveries by kind', () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-discoveries')).toBe(
-      'Military Drill (Turn 2) Better drill. Forge (Turn 4) Hot iron. Lore Runes (Turn 3) Old runes. undefined Stray (Turn 1) Unfiled.',
+      'Military Drill (Turn 2) Better drill. Forge (Turn 4) Hot iron. Lore Runes (Turn 3) Old runes.',
     );
-    expect(theElement('report-discoveries').innerHTML.match(/#555/g)?.length).toBe(4);
-    expect(() => {
-      theViewOf({ discoveries: [null] });
-    }).toThrow("Cannot read properties of null (reading 'category')");
+    expect(theElement('report-discoveries').innerHTML.match(/#555/g)?.length).toBe(2); // Lore's heading and its entry
+  });
+  test('a discovery with no kind, or a gap among them: the plain error in place of the screen, never "undefined" (R-295)', async () => {
+    for (const discoveries of [[{ name: 'Stray', turnDiscovered: 1, desc: 'Unfiled.' }], [null]]) {
+      answers['seat'] = () => ok(aSeat(JSON.stringify({ discoveries })));
+      expect(theScreenAfter(await theReportOpened()), JSON.stringify(discoveries)).toEqual(UNREADABLE);
+      expect(textOf('report-discoveries')).not.toContain('undefined');
+    }
   });
   test('an empty report says so on every card; intelligence the chronicle already shows leaves the card empty', () => {
     theViewOf({});
@@ -824,18 +860,14 @@ describe('a past turn', () => {
     expect(theSectionOf('Aldric')).toContain('L5');
     expect(theSectionOf('Cora')).toContain('L4');
     expect(theElement('report-log').querySelectorAll('.log-entry').length).toBe(5);
-    // targets of no list or words, a gap in the log, a gap among the heroes: the read's TypeError
+    // targets of no list or words, a gap in the log, a gap among the heroes: the plain error in place of the screen (R-295)
     answers['log'] = theLogs(null, [{ text: 'odd', targets: { 0: true } }]);
-    expect(theMessageOf(await thePastTurnOpened(2))).toBe('TypeError: (e.targets || []).includes is not a function');
+    expect(theScreenAfter(await thePastTurnOpened(2))).toEqual(UNREADABLE);
     answers['log'] = theLogs(null, [null]);
-    expect(theMessageOf(await thePastTurnOpened(2))).toBe(
-      "TypeError: Cannot read properties of null (reading 'targets')",
-    );
+    expect(theScreenAfter(await thePastTurnOpened(2))).toEqual(UNREADABLE);
     answers['everyColumn'] = () => ok({ game_state: { characters: [undefined] } });
     answers['log'] = theLogs(null, []);
-    expect(theMessageOf(await thePastTurnOpened(2))).toBe(
-      "TypeError: Cannot read properties of undefined (reading 'player')",
-    );
+    expect(theScreenAfter(await thePastTurnOpened(2))).toEqual(UNREADABLE);
   });
   test('turn 0 with no log says the realm is founded; a game or a log of none reads as empty', async () => {
     answers['everyColumn'] = () => ok(null);
