@@ -417,7 +417,7 @@ export const GATE_CASES: TitleCase[] = [
 // ── The Throne ───────────────────────────────────────────────────────────────────────────────────────────────────
 export const THRONE_CASES: TitleCase[] = [
   {
-    name: 'the Throne gives its holder its own share of the world tax base, rounded down, then each realm it has met, rounded, in realm order',
+    name: 'the Throne gives its holder its own share of the world tax base, then each realm it has met, in realm order, every share rounded down (R-223)',
     stage(b) {
       firstPublic(b);
       taxes(b, 10, 5, 2);
@@ -430,7 +430,7 @@ export const THRONE_CASES: TitleCase[] = [
         want: [
           [[0], '[The Throne] Your realm: 58% of the world tax base.'],
           [[0], `[The Throne] ${nm(o, 1)}: 29% of the world tax base.`],
-          [[0], `[The Throne] ${nm(o, 2)}: 12% of the world tax base.`],
+          [[0], `[The Throne] ${nm(o, 2)}: 11% of the world tax base.`],
         ],
       };
     },
@@ -449,7 +449,7 @@ export const THRONE_CASES: TitleCase[] = [
         got: intel(o, 'The Throne'),
         want: [
           [[0], '[The Throne] Your realm: 58% of the world tax base.'],
-          [[0], `[The Throne] ${nm(o, 2)}: 12% of the world tax base.`],
+          [[0], `[The Throne] ${nm(o, 2)}: 11% of the world tax base.`],
           [[0], unmetLine('The Throne', 1)],
         ],
       };
@@ -1297,7 +1297,7 @@ export const SPYMASTER_CASES: TitleCase[] = [
 // ── The Cartographer ─────────────────────────────────────────────────────────────────────────────────────────────
 export const CARTOGRAPHER_CASES: TitleCase[] = [
   {
-    name: 'the Cartographer gives its holder’s atlas (provinces fully charted, the world’s share mapped, rounded), then each met realm’s',
+    name: 'the Cartographer gives its holder’s atlas (provinces fully charted, the world’s share mapped, rounded down: R-223), then each met realm’s',
     stage(b) {
       firstPublic(b);
       meets(b, 0, 1);
@@ -1315,7 +1315,7 @@ export const CARTOGRAPHER_CASES: TitleCase[] = [
           [[0], `[The Cartographer] Your atlas: ${String(n)} provinces fully charted, 100% of the world mapped.`],
           [
             [0],
-            `[The Cartographer] ${nm(o, 1)}: 1 province fully charted, ${String(Math.round(220 / n))}% of the world mapped.`,
+            `[The Cartographer] ${nm(o, 1)}: 1 province fully charted, ${String(Math.floor(220 / n))}% of the world mapped.`,
           ],
           [[0], unmetLine('The Cartographer', 1)],
         ],

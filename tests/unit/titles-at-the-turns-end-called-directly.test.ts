@@ -285,13 +285,13 @@ describe('The titles at the turn’s end: what they call', () => {
     ]);
   });
 
-  test('the Throne’s own share is rounded down by dispFloor from the exact share; the rivals’ are rounded', () => {
+  test('the Throne’s every share is rounded down by dispFloor from its exact share, its own and each rival’s (R-223)', () => {
     const b = fresh();
     firstPublic(b);
     taxes(b, 10, 5, 2);
     meets(b, 0, 1, 2);
     const calls = standIn(b, ['dispFloor'], () => after(b));
-    expect(calls.map((c) => c.args)).toEqual([[(100 * 10) / 17]]);
+    expect(calls.map((c) => c.args)).toEqual([[(100 * 10) / 17], [(100 * 5) / 17], [(100 * 2) / 17]]);
   });
 
   test('the Grand Marshal and the Sea Lord measure each company by its base strength', () => {
@@ -447,7 +447,7 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     expect(intel(o, 'The Throne').map(([, t]) => t)).toEqual([
       '[The Throne] Your realm: 58% of the world tax base.',
       '[The Throne] Player 2: 29% of the world tax base.',
-      `[The Throne] ${nameOf(b, 2)}: 12% of the world tax base.`,
+      `[The Throne] ${nameOf(b, 2)}: 11% of the world tax base.`,
     ]);
     const c = fresh();
     firstPublic(c);
@@ -736,9 +736,9 @@ describe('The titles at the turn’s end: what only a direct call can stage', ()
     const o = after(b);
     ps.pop();
     expect(intel(o, 'The Cartographer')[0]?.[1]).toBe(
-      `[The Cartographer] Your atlas: 1 province fully charted, ${String(Math.round(3961 / n))}% of the world mapped.`,
+      `[The Cartographer] Your atlas: 1 province fully charted, ${String(Math.floor(3961 / n))}% of the world mapped.`,
     );
-    expect(Math.round(3961 / n)).not.toBe(Math.round(3961 / (n + 1)));
+    expect(Math.floor(3961 / n)).not.toBe(Math.floor(3961 / (n + 1)));
   });
 
   test('the Beastlord’s census skips a fallen hero, a gap in the companies, ground another realm holds, and a hero with no companies list', () => {
@@ -1334,7 +1334,7 @@ const SCHOOLS: [string, string][] = [
 ];
 const others = (pi: number) => [0, 1, 2].filter((i) => i !== pi);
 describe('The titles at the turn’s end: properties', () => {
-  test('the Throne goes to the first realm of the largest tax base, which is told its own share rounded down, each realm it has met rounded, and how many it hasn’t (none conceded)', () => {
+  test('the Throne goes to the first realm of the largest tax base, which is told its own share and each realm it has met, rounded down (R-223), and how many it hasn’t (none conceded)', () => {
     fc.assert(
       fc.property(
         fc.array(fc.integer({ min: 0, max: 20 }), { minLength: 3, maxLength: 3 }),
@@ -1366,7 +1366,7 @@ describe('The titles at the turn’s end: properties', () => {
                     .filter((i) => met[i])
                     .map((i) => [
                       [pi],
-                      `[The Throne] ${nameOf(b, i)}: ${String(Math.round(share(must(tax[i], 'tax'))))}% of the world tax base.`,
+                      `[The Throne] ${nameOf(b, i)}: ${String(Math.floor(share(must(tax[i], 'tax')) + 1e-9))}% of the world tax base.`,
                     ]),
                   ...(unseen > 0 ? [[[pi], unmetLine('The Throne', unseen)]] : []),
                 ];

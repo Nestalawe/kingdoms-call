@@ -103,7 +103,7 @@ export const THE_BOARD_AN_IMPERIAL_TITLE_OF_THE_REALM_SHOWS_ITS_HOLDER = {
     theLines.push({ kind: "the Throne's holder learns his realm's share of the world tax base", percent: own });
     G.players.forEach((pl, i) => {
       if (i === pi || !met(pi, i)) return;
-      const pct = Math.round((100 * ((STD.taxByPlayer[i] ?? 0) || 0)) / world);
+      const pct = dispFloor((100 * ((STD.taxByPlayer[i] ?? 0) || 0)) / world); // rounded down, as his own (R-223)
       theLines.push({
         kind: "the Throne's holder learns a rival's share of the world tax base",
         realm: { realmName: (G.players[i]?.name ?? '') || null, seat: i },
@@ -163,7 +163,7 @@ export const THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_HIS_REALM = {
         pts += e;
         if (e >= 100) full++;
       });
-      return { full, pct: Math.round(pts / world) }; // pts is a sum of 0-100 figures, so /world is the mean = the share
+      return { full, pct: dispFloor(pts / world) }; // pts is a sum of 0-100 figures, so /world is the mean = the share, rounded down (R-223)
     };
     const own = atlas(pi);
     theLines.push({
