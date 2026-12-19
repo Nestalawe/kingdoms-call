@@ -1021,6 +1021,7 @@ export function _renderDiplomacyInto(
         // its land, and on no realm that is extinguished: the rule the turn asks, asked here.
         if (k.conceded || k.eliminated) {
           const warMayBeDeclared =
+            !theReaderIsOut &&
             warMayBeDeclaredOnARealmThatIsOutOrIn(k) &&
             k.relation !== THE_STATES_TWO_REALMS_STAND_IN.atWar &&
             !safeLocked;
@@ -1028,19 +1029,21 @@ export function _renderDiplomacyInto(
           if (pending != null && !warIsPending) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
           const itIsGone =
             k.eliminated && !k.conceded ? 'This dynasty is extinguished' : 'This realm has withdrawn from the game';
-          // the words follow the control shown: none before Safe Start ends, and over an ally the control only breaks the
-          // alliance
-          const whatMayBeDeclared = !warMayBeDeclaredOnARealmThatIsOutOrIn(k)
-            ? 'and no declaration can be made against it'
-            : k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar
-              ? 'you are at war with it, and may take its land'
-              : k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied
-                ? safeLocked
-                  ? `and your alliance with it may be broken from the orders for Turn ${String(_ssUntil)}`
-                  : 'but your alliance with it may be broken'
-                : safeLocked
-                  ? `and war may be declared on it from the orders for Turn ${String(_ssUntil)}, to take its land`
-                  : 'but war may still be declared on it, to take its land';
+          // the words follow the control shown: none for a reader whose own realm is out (it declares nothing), none
+          // before Safe Start ends, and over an ally the control only breaks the alliance
+          const whatMayBeDeclared = theReaderIsOut
+            ? ''
+            : !warMayBeDeclaredOnARealmThatIsOutOrIn(k)
+              ? ', and no declaration can be made against it'
+              : k.relation === THE_STATES_TWO_REALMS_STAND_IN.atWar
+                ? ', you are at war with it, and may take its land'
+                : k.relation === THE_STATES_TWO_REALMS_STAND_IN.allied
+                  ? safeLocked
+                    ? `, and your alliance with it may be broken from the orders for Turn ${String(_ssUntil)}`
+                    : ', but your alliance with it may be broken'
+                  : safeLocked
+                    ? `, and war may be declared on it from the orders for Turn ${String(_ssUntil)}, to take its land`
+                    : ', but war may still be declared on it, to take its land';
           const theWarControl = !warMayBeDeclared
             ? ''
             : warIsPending
@@ -1055,7 +1058,7 @@ export function _renderDiplomacyInto(
                     '#8a1c1c',
                   )
                 : '';
-          controls = kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>${itIsGone} — there is no court left to treat with, ${whatMayBeDeclared}.</em></div>${theWarControl}`;
+          controls = kcHtml`<div style="font-size:.78rem;color:#3a3224"><em>${itIsGone} — there is no court left to treat with${whatMayBeDeclared}.</em></div>${theWarControl}`;
         } else if (safeLocked) {
           if (pending != null) Reflect.deleteProperty(theDiplomaticChoices(), String(k.index));
           controls = withControls

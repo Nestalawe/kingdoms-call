@@ -429,6 +429,28 @@ describe('map-symbols.ts: the diplomacy panel', () => {
       expect(card, JSON.stringify(out)).not.toContain('setDiploChoice');
       expect(card, JSON.stringify(out)).toContain('Your realm is out of the game: it makes no declaration.');
       expect(g['diploChoices'], JSON.stringify(out)).toEqual({});
+      // the words follow the controls: a reader who may declare nothing is not told war may be declared on a rival who
+      // has conceded, on either card, nor that an alliance may be broken
+      for (const withControlsAsked of [true, false]) {
+        const words = panel(
+          {
+            kingdom: out,
+            diplomacy: {
+              known: [
+                { index: 1, name: 'Osk', relation: 'neutral', conceded: true },
+                { index: 3, name: 'Hal', relation: 'allied', conceded: true },
+              ],
+            },
+          },
+          withControlsAsked,
+        );
+        const where = `${JSON.stringify(out)}, controls asked: ${String(withControlsAsked)}`;
+        expect(words, where).toContain(
+          'This realm has withdrawn from the game — there is no court left to treat with.',
+        );
+        expect(words, where).not.toContain('may be declared');
+        expect(words, where).not.toContain('may be broken');
+      }
     }
   });
   test('a Safe Start withdraws the controls (and a pending declaration) until its turn', () => {
