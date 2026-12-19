@@ -373,11 +373,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'Dominate finds no troops to turn':
       return `✨ ${fact.heroName}'s Dominate grips ${fact.targetName}, but they lead no troops to turn.`;
     case "Dominate turns a hero's companies":
-      return `✨ ${fact.heroName} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their unit${fact.seized !== 1 ? 's' : ''} turn coat and march under your banner!`;
+      return `✨ ${fact.heroName} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their units ${fact.seized === 1 ? 'turns coat and marches' : 'turn coat and march'} under your banner!`;
     case "onlookers see Dominate turn a hero's companies":
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — ${String(fact.seized)} of their unit${fact.seized !== 1 ? 's' : ''} turn coat and march under ${fact.heroName}'s banner.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — ${String(fact.seized)} of their units ${fact.seized === 1 ? 'turns coat and marches' : 'turn coat and march'} under ${fact.heroName}'s banner.`;
     case 'a hero learns Dominate turned his companies':
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their unit${fact.seized !== 1 ? 's' : ''} turn coat and desert to the enemy.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} Dominates ${fact.targetName} in ${fact.provinceName} — ${String(fact.seized)} of their units ${fact.seized === 1 ? 'turns coat and deserts' : 'turn coat and desert'} to the enemy.`;
     case 'Phantom Host finds no beasts to duplicate':
       return `${fact.heroName}: you lead no monsters or creatures for Phantom Host to duplicate.`;
     case 'Phantom Host conjures duplicates of beasts':
