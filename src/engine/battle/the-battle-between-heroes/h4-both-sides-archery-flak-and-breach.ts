@@ -41,6 +41,7 @@ import {
 import { narrate } from '../../turn/events-and-their-audiences.ts';
 import type { TurnContext } from '../../turn/context.ts';
 import type { NarrativeLine } from '../../turn/events-and-their-audiences.ts';
+import type { ASideOfABattle } from '../the-facts-a-battles-lines-record.ts';
 import type { ArmyInABattle, HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
 import type { WhatTheSetUpOfTheBattleBetweenHeroesHandsOn } from './h3-both-sides-pre-battle-magic-and-army-spells.ts';
 import { theCommandStagesBuildersOfTheBattleBetweenHeroes } from './the-command-stages-builders-each-units-row-with-its-commanders-skills-and-the-illusory-terrain.ts';
@@ -87,20 +88,18 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
     narr: NarrativeLine[],
     isAtk: boolean,
     hisCommanderIsSlain: boolean,
+    hisSide: ASideOfABattle,
   ) {
     // ELF — Ambush: Forest Wardens defending their own woods deny the enemy an archery phase — unless
     // Eagle Riders fly with the shooters (Eyes of the Forest).
     {
-      const _eyes = eyesOfTheForestLine(enemyArmies, pvpTerrain, myForce, {
-        heroName: heroChar.name,
-        leaderless: false,
-      });
+      const _eyes = eyesOfTheForestLine(enemyArmies, pvpTerrain, myForce, hisSide);
       if (_eyes) narrate(narr, _eyes);
     }
     if (archeryBlockedBy(enemyArmies, pvpTerrain, myForce)) {
       narrate(narr, {
         kind: "the hero's archers find no target among the forest wardens",
-        heroName: { heroName: heroChar.name, leaderless: false },
+        heroName: hisSide,
       });
       return;
     }
@@ -116,7 +115,7 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
     const _prepared = myMissile.some((a) => abilityVolleys(a, isAtk) > 1); // HUMAN — Prepared Ground: defending Longbows loose twice
     narrate(narr, {
       kind: "the hero's archery volley begins",
-      heroName: heroChar.name,
+      heroName: hisSide,
       missileUnitCount: myMissile.length,
       doubleVolleys: hasQ,
       oneMoreShot: _manyQ,
@@ -159,17 +158,17 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
     });
   }
   // DWARF — Flak Screen runs before the arrows fly.
-  applyFlakScreen(atkArmies, defArmies, { heroName: atk.name, leaderless: false }, narrative);
-  applyFlakScreen(_atkLA ? [] : defArmies, atkArmies, { heroName: def.name, leaderless: false }, narrative); // Lightning Advance stops it, as against guards (R-162)
-  applyPreBattleArchery(atk, atkArmies, defArmies, atkArmies.length, narrative, true, atkCmdrSlain);
+  applyFlakScreen(atkArmies, defArmies, atkSide, narrative);
+  applyFlakScreen(_atkLA ? [] : defArmies, atkArmies, defSide, narrative); // Lightning Advance stops it, as against guards (R-162)
+  applyPreBattleArchery(atk, atkArmies, defArmies, atkArmies.length, narrative, true, atkCmdrSlain, atkSide);
   // an Evil king's Night Attack (R-314): in the dark the defender looses no volley before the battle
   if (_atkNight && !_atkLA && abilityMissileUnits(defArmies, pvpTerrain).length > 0 && atkArmies.length > 0)
     narrate(narrative, {
       kind: "the night hides the attacker from the defenders' archers",
-      cName: { heroName: atk.name, leaderless: false },
+      cName: atkSide,
     });
   if (!_atkLA && !_atkNight)
-    applyPreBattleArchery(def, defArmies, atkArmies, defArmies.length, narrative, false, defCmdrSlain);
+    applyPreBattleArchery(def, defArmies, atkArmies, defArmies.length, narrative, false, defCmdrSlain, defSide);
 
   // ── PRIMAL — Breach and Swamp ── Whale Cohorts rise beneath a hull and roll it over. 25% per
   // cohort to sink one enemy fleet unit outright, before either side's strength is counted. The rule
