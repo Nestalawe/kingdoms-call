@@ -159,6 +159,34 @@ test('Invisibility does not hide a hero leading armies next to your land (R-158)
   expect(onTheMapAt(report(), beside.id)?.armyBand).toBe('a modest band');
 });
 
+test("each hero the Encounter list names carries his realm, a neutral realm's and an ally's alike", async () => {
+  // The order form names each hero's realm from it ("⚔ (Highmere)"); without it, it falls back to "(enemy)".
+  const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
+  const { buildTurnReport } = await import('../../src/views/turn-report.ts');
+  const { S } = sc.world({ realms: 3 });
+  const G = S as unknown as World & { relations: Record<string, string> };
+  const P = G.world.provinces;
+  const home0 = P[G.players[0]?.homeProvinceId ?? -1];
+  const neutral = G.characters.find((c) => c.alive && c.player === 1);
+  const ally = G.characters.find((c) => c.alive && c.player === 2);
+  if (!home0 || !neutral || !ally) throw new Error("could not stage: realm 0's capital, a hero of realms 1 and 2");
+  G.relations['0-1'] = 'neutral';
+  G.relations['0-2'] = 'allied';
+  for (const c of [neutral, ally]) {
+    const old = P[c.location];
+    if (old) old.characters = old.characters.filter((id) => id !== c.id);
+    home0.characters.push(c.id);
+    c.location = home0.id;
+    c._unspottedTurn = null;
+  }
+  const rep = buildTurnReport(playerView(S as never, 0, null as never)) as unknown as {
+    encounterTargets?: { id: number; player?: unknown }[];
+  };
+  const realmOf = (id: number) => (rep.encounterTargets ?? []).find((x) => x.id === id)?.player;
+  expect({ neutral: realmOf(neutral.id), ally: realmOf(ally.id) }).toEqual({ neutral: 1, ally: 2 });
+});
+
 test('a hero leading armies two provinces off your land is not seen', async () => {
   const { theirs, farther, moveTo, report, onTheMapAt, sighted } = await stage();
   theirs.armies = army(12);

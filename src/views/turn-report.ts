@@ -885,6 +885,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     .map((c) => ({
       id: c.id,
       name: c.name,
+      // his realm: the order form names it ("⚔ (Highmere)") and colours it, whatever the realms' relation
+      player: c.player,
       isKing: !!c.isKing,
       locationId: c.location,
       locationName: (view.provinces[c.location]?.name ?? '') || '?',

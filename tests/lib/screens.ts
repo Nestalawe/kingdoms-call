@@ -1575,11 +1575,11 @@ const playerPortal = aTourOf({
         vis(23, N('hero', 16), 1, { isKing: true }),
         vis(24, N('hero', 22), 2, { locationId: 6, locationName: OP.rival }),
       ],
+      // as the turn's report builds them (src/views/turn-report.ts): another realm's heroes only, each with his realm
       encounterTargets: [
-        vis(20, C.enemy, 1, { leadsArmy: false }),
-        vis(21, C.wander, null),
-        vis(23, N('hero', 16), 1, { isKing: true }),
-        vis(25, N('hero', 23), 2, { untargetable: 'faceless' }),
+        { id: 20, name: C.enemy, player: 1, isKing: false, ...at5, leadsArmy: false },
+        { id: 23, name: N('hero', 16), player: 1, isKing: true, ...at5, leadsArmy: false },
+        { id: 25, name: N('hero', 23), player: 2, isKing: false, ...at5, leadsArmy: false, untargetable: 'faceless' },
       ],
       everSeenChars: [
         { id: 20, name: C.enemy, player: 1, lastLocName: OP.rival, lastSeenTurn: num('turn', 2) },
