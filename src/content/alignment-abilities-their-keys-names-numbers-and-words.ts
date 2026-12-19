@@ -2064,6 +2064,10 @@ export const THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ = {
   // heroes it sees, told as its fame band); the reach is the sight rules' row,
   // THE_PROVINCES_FROM_ITS_LAND_A_GOOD_REALMS_WATCH_FIRES_REACH
   'the-watch-fires': { theCreedsWhoseRealmsReadIt: ['Good'] },
+  // whether Terror lingers on a province where one of its own heroes stands (a province's
+  // `terrorLingersWhereItsHeroStands`): the report's forecast of its Healers' fees asks it, as Early Winter asks
+  // terrorLingersOnAProvince (the maintainer's answer of 22 December 2026)
+  'terror-where-its-heroes-stand': { theCreedsWhoseRealmsReadIt: ['Druidic'] },
 } as const satisfies Readonly<Record<string, APartOfTheViewOnlySomeCreedsRead>>;
 
 /** A slug of a part of the view only some creeds read: a key of THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ. */

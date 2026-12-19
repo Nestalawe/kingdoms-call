@@ -1338,7 +1338,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
                   terrain: pv.terrain,
                   race: pv.race,
                   isItConsecrated: !!pv.consecrated,
-                  isItUnderTerror: !!pv.terror?._terrorStacks,
+                  // (the turn's rule, terrorLingersOnAProvince, as the realm's view tells it where its heroes stand)
+                  isItUnderTerror: !!pv.terrorLingersWhereItsHeroStands,
                   isItBlighted: !!pv.blighted,
                 })
               : 0)
