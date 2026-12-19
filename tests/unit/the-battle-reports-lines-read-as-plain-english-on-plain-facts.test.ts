@@ -57,6 +57,37 @@ describe('a name that brings its own "the" is never written "the the"', () => {
       }),
     ).toMatch(/^Lady Wren explores Ashvale \(\+10%, now 40% mapped\) and discovers The Riven Gate! /);
   });
+  test('a hero revisits "The Riven Gate", cleared, and a thief slips "The Ember Crown" from a hoard', () => {
+    expect(
+      theWordsOfTheExploreAndSearchOrdersLine({
+        kind: 'a hero revisits a cleared lair',
+        heroName: 'Lady Wren',
+        siteName: 'The Riven Gate',
+        provinceName: 'Ashvale',
+      }),
+    ).toBe('Lady Wren revisits the cleared Riven Gate in Ashvale.');
+    expect(
+      theWordsOfTheExploreAndSearchOrdersLine({
+        kind: 'a hero revisits a cleared lair',
+        heroName: 'Lady Wren',
+        siteName: 'Drowned Mill',
+        provinceName: 'Ashvale',
+      }),
+    ).toBe('Lady Wren revisits the cleared Drowned Mill in Ashvale.');
+    const slips = (itemName: string, isLegendary: boolean) =>
+      theWordsOfTheExploreAndSearchOrdersLine({
+        kind: "a thief slips a magic item from a lair's hoard",
+        heroName: 'Lady Wren',
+        isLegendary,
+        itemName,
+        itemDesc: '+1 Command',
+        chance: 40,
+        roll: 12,
+      });
+    expect(slips('The Ember Crown', false)).toMatch(/^🗝 Lady Wren also slips the Ember Crown \(\+1 Command\) out /);
+    expect(slips('The Ember Crown', true)).toMatch(/^🗝 Lady Wren also slips the LEGENDARY Ember Crown \(/);
+    expect(slips('Boots of the Wind', false)).toMatch(/^🗝 Lady Wren also slips the Boots of the Wind \(/);
+  });
   test('a hero on the march discovers "The Riven Gate", and a lair without "the" keeps one', () => {
     expect(
       theWordsOfTheMoveOrdersLine({
