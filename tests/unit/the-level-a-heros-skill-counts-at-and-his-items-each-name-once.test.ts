@@ -17,6 +17,7 @@ import {
   theLevelAHerosSkillCountsAt,
   theTrainedLevelOfAHerosSkillThatCounts,
 } from '../../src/engine/rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
+import { KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE } from '../../src/content/kingdoms-call-data.ts';
 import * as theArmyTables from '../../src/engine/army-tables.ts';
 import { skillBonusBreakdown } from '../../src/engine/heroes/skills-and-hp.ts';
 
@@ -64,6 +65,14 @@ describe("the level a hero's skill counts at", () => {
     expect(theLevelAHerosSkillCountsAt('tactical', 9, 0, 0, 0, 0)).toBe(5);
     expect(theLevelAHerosSkillCountsAt('tactical', 2, 2, 0, 0, 0)).toBe(4);
     expect(theLevelAHerosSkillCountsAt('spy', 3, 1, 1, 0, 0)).toBe(5);
+  });
+  test('Naval counts to 5, items included, so it lifts his fleets ×2.0 at most (R-228)', () => {
+    // Admiral Corrin, Naval 5 with a +2 item: his Naval counts 5, and his fleets fight at ×2.0, as the full rulebook says.
+    const theLevel = theLevelAHerosSkillCountsAt('naval', 5, 2, 0, 0, 0);
+    expect(theLevel).toBe(5);
+    expect(
+      1 + theLevel * KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts,
+    ).toBe(2);
   });
   test('melee, archery and the five schools: the bonuses stack on a trained 5, to 9', () => {
     expect(theLevelAHerosSkillCountsAt('melee', 5, 4, 0, 0, 0)).toBe(9);

@@ -36,16 +36,5 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
   not built", and takes the question out of this file ([adding a ruling](rulings/README.md#adding-a-ruling)). Building
   it is a row of [the backlog](backlog/README.md), and its own pull request.
 
-## 379. How far does Naval lift a commander's fleets?
-
-Found on 19 December 2026 (batch 5's review of KD-473). *Unlocks:* KD-473, and R-228 built or rewritten.
-
-1. **To level 5, ×2.0 at most (as built).** The battles count Naval to 5, items included, as most skills; R-228 is rewritten to say so, and the book's "capped at ×2.0" stays.
-2. **To level 9, ×2.8 at most.** Naval counts past 5, as Druid does; admirals of Naval 6 to 9 fight their fleets harder (an engine change, with its balance report).
-
-*Assessment:* (1), the game and the full rulebook already agree, and R-228 was decided believing the battles gave ×2.4. *Example:* Admiral Corrin, Naval 7, fights his fleets at ×2.0 today; under (2) at ×2.4.
-
-*Touches:* R-228
-
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
