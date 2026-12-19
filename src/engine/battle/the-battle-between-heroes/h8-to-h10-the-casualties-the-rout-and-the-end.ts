@@ -564,7 +564,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       if (!defRetreatTo.characters.includes(def.id)) defRetreatTo.characters.push(def.id);
       def.location = defRetreatTo.id; // a forced retreat does NOT consume the character's move points.
     }
-    if (_heldField) theOutcomeLineAt(narrative, _headIdx).whatBecomesOfTheProvince = "held by the defender's survivors";
+    const theHead = theOutcomeLineAt(narrative, _headIdx);
+    if (theHead.whatBecomesOfTheProvince === 'seized')
+      theHead.theBeatenLostACompany = defArmies.some((a) => a._died === true);
+    if (_heldField) theHead.whatBecomesOfTheProvince = "held by the defender's survivors";
   } else {
     const _headIdx = narrative.length;
     narrate(narrative, {

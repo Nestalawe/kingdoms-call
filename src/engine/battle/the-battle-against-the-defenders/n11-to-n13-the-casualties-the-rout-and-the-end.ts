@@ -57,7 +57,7 @@ import { narrate, recordForTheStatistics } from '../../turn/events-and-their-aud
 import type { TurnContext } from '../../turn/context.ts';
 import type { NarrativeLine } from '../../turn/events-and-their-audiences.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
-import type { TheDefendersOfAProvince } from '../the-facts-a-battles-lines-record.ts';
+import type { ABattleIsDecided, TheDefendersOfAProvince } from '../the-facts-a-battles-lines-record.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import {
   CARRYON_DEATH_CAP,
@@ -235,6 +235,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     // the last undead defender). The fight then ran against 0 strength, reported an "annihilating
     // engagement" and printed a defender casualty header with nothing under it.
     const _noDefLeft = defenders.length === 0;
+    // the head line, whose verb follows whether the beaten lost a company (told once their casualties are rolled)
+    let theHead: ABattleIsDecided | null = null;
     if (_noDefLeft)
       narrate(narrative, {
         kind: 'a battle is decided',
@@ -245,8 +247,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         theDefenders: guardName,
         provName: prov.name,
       });
-    else
-      narrate(narrative, {
+    else {
+      theHead = {
         kind: 'a battle is decided',
         battle: "against a province's defenders",
         winnersRole: 'the attacker',
@@ -257,7 +259,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         attackersSide: atkSide,
         theDefenders: guardName,
         provName: prov.name,
-      });
+      };
+      narrate(narrative, theHead);
+    }
     narrate(narrative, { kind: "the attacker's casualties begin", atkName: atkSide });
     for (const p of _npcPursuitsAtk)
       if (p.line === "the warg riders halve the winner's losses")
@@ -424,6 +428,8 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       }
     }
     const _defFallen = defenders.filter((a) => a._died);
+    if (theHead?.whatBecomesOfTheProvince === 'the defenders are beaten')
+      theHead.theBeatenLostACompany = _defFallen.length > 0;
     if (_defFallen.length > 0) recordBattleGraves(turnContext, prov, _defFallen, null, theSetUp.theLastRites);
     bloodHarvest(turnContext, c, _defFallen.length, narrative, c.armies); // c.armies: his host still standing
     ironThroneRaise(turnContext, c, _defFallen, narrative, theSetUp.theLastRites); // GRAND DESIGN — Evil (none on holy ground: R-435)

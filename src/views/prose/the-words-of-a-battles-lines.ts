@@ -286,9 +286,19 @@ const WIN_VERBS = ['rout', 'break', 'scatter', 'overwhelm', 'destroy'] as const 
   length: typeof THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH;
 };
 
-/** The verb a victory is told with, by the index the engine drew. */
-function theVerbAVictoryIsToldWith(index: number): string {
-  return WIN_VERBS[index] ?? '';
+/** The same verbs, as many, when the beaten side lost no company: never "destroy". */
+const WIN_VERBS_WHEN_NONE_FELL = ['rout', 'break', 'scatter', 'overwhelm', 'drive off'] as const satisfies {
+  length: typeof THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH;
+};
+/** The same verbs, as many, when the beaten side holds the field after all: none that says it fled or was destroyed. */
+const WIN_VERBS_WHEN_THE_BEATEN_HOLD = ['beat', 'break', 'overwhelm', 'batter', 'outfight'] as const satisfies {
+  length: typeof THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH;
+};
+
+/** The verb a victory is told with, by the index the engine drew, from the verbs the result bears: "destroy" only when
+ *  the beaten lost a company (a turn written before batch 5 records nothing, and reads as it did). */
+function theVerbAVictoryIsToldWith(index: number, theBeatenLostACompany: boolean | undefined): string {
+  return (theBeatenLostACompany === false ? WIN_VERBS_WHEN_NONE_FELL : WIN_VERBS)[index] ?? '';
 }
 
 /** The verbs an attack on a province is told with in its force's header: the engine draws which against a province's
@@ -976,9 +986,9 @@ const THE_WORDS_OF_WHY_A_FORCE_IS_DEMORALISED: Readonly<Record<WhyACommandersFor
 function theWordsOfABattleDecided(fact: ABattleIsDecided): string {
   switch (fact.whatBecomesOfTheProvince) {
     case 'seized':
-      return `After ${aSeverity(fact.severity)} battle, ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theSidesOwn(fact.defendersSide, 'army')} and seize ${fact.provName}!`;
+      return `After ${aSeverity(fact.severity)} battle, ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex, fact.theBeatenLostACompany)} ${theSidesOwn(fact.defendersSide, 'army')} and seize ${fact.provName}!`;
     case "held by the defender's survivors":
-      return `After ${aSeverity(fact.severity)} battle, ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theSidesOwn(fact.defendersSide, 'army')} — but ${theSidesOwn(fact.defendersSide, 'survivors')} do not yield ${fact.provName}.`;
+      return `After ${aSeverity(fact.severity)} battle, ${theSidesOwn(fact.attackersSide, 'forces')} ${WIN_VERBS_WHEN_THE_BEATEN_HOLD[fact.winVerbIndex] ?? ''} ${theSidesOwn(fact.defendersSide, 'army')} — but ${theSidesOwn(fact.defendersSide, 'survivors')} do not yield ${fact.provName}.`;
     case 'the attacker is driven out':
       return `${theSidesOwn(fact.attackersSide, 'assault')} is repelled! After ${aSeverity(fact.severity)} engagement, ${theLabelOfASide(fact.defendersSide)} drives the attackers from ${fact.provName}.`;
     case 'the attacker is not driven out':
@@ -990,7 +1000,7 @@ function theWordsOfABattleDecided(fact: ABattleIsDecided): string {
     case 'swept into, with no one left to stand':
       return `${theSidesOwn(fact.attackersSide, 'forces')} sweep into ${fact.provName} — nothing is left to stand against them.`;
     case 'the defenders are beaten':
-      return `After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}% of total strength), ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex)} ${theLabelOfTheDefenders(fact.theDefenders, ' and their forces')}!`;
+      return `After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}% of total strength), ${theSidesOwn(fact.attackersSide, 'forces')} ${theVerbAVictoryIsToldWith(fact.winVerbIndex, fact.theBeatenLostACompany)} ${theLabelOfTheDefenders(fact.theDefenders, ' and their forces')}!`;
     case 'held by its defenders':
       return `${theSidesOwn(fact.attackersSide, 'forces')} are repelled! After ${aSeverity(fact.severity)} engagement (margin ${theMarginInPercent(fact.margRatio)}%), ${theLabelOfTheDefenders(fact.theDefenders)} hold their ground — ${fact.aPlayersGarrison ? (fact.atSea ? 'the garrison holds these waters!' : 'the garrison holds its walls!') : 'neutral defenders never retreat!'}`;
   }
