@@ -1238,13 +1238,25 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const wmSpy = report.worldMeta?.provinces ?? [];
       const whereHeSpies = wmSpy.find((p) => p.id === hereId);
       const theGroundsBesideIt = (whereHeSpies?.neighbors ?? []).map((id) => wmSpy.find((p) => p.id === id)?.terrain);
-      const theShares = theSharesARealmsDiscoveriesAddToASpyOnAHero(report.discoveries, {
-        theGround: whereHeSpies?.terrain,
-        isItCoastal: () => isAProvinceOnTheCoast(whereHeSpies?.terrain, theGroundsBesideIt),
-        isItTheRealmsHome: () => false,
-      });
-      const charPct = theChanceASpyReadsAHeroBesideHim(spyLvl, theShares.toASpysChance, theShares.toSpyingOnAHero);
-      const theDiscoveriesAdd = theShares.toASpysChance + theShares.toSpyingOnAHero > 0;
+      const theChanceIfItsCoastIs = (coastal: boolean) => {
+        const theShares = theSharesARealmsDiscoveriesAddToASpyOnAHero(report.discoveries, {
+          theGround: whereHeSpies?.terrain,
+          isItCoastal: () => coastal,
+          isItTheRealmsHome: () => false,
+        });
+        return {
+          pct: theChanceASpyReadsAHeroBesideHim(spyLvl, theShares.toASpysChance, theShares.toSpyingOnAHero),
+          theDiscoveriesAdd: theShares.toASpysChance + theShares.toSpyingOnAHero > 0,
+        };
+      };
+      // A neighbour the realm never saw has no ground on the map, so the form can't tell whether the province is on
+      // the coast: where the coast would raise the figure, the field says "at least" the lower one (the maintainer's
+      // answer of 22 December 2026; R-167 keeps the coast off the report)
+      const onTheCoast = isAProvinceOnTheCoast(whereHeSpies?.terrain, theGroundsBesideIt);
+      const theCoastIsUnknown =
+        !onTheCoast && whereHeSpies?.terrain !== 'sea' && (!whereHeSpies || theGroundsBesideIt.some((t) => t == null));
+      const { pct: charPct, theDiscoveriesAdd } = theChanceIfItsCoastIs(onTheCoast);
+      const atLeast = theCoastIsUnknown && theChanceIfItsCoastIs(true).pct > charPct;
       // 2026-09-24 (Toby): item 8 covered the Spy NOTE but not these option labels, which quote
       // 25% +10% per Spy level — so a hired hero's card read "~25%" and gave away that he has no Spy
       // training. Drop the figure until he has joined; the note below carries the formula.
@@ -1253,14 +1265,14 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const _spSure = whatMakesHisSpyCertain(c);
       const opts = foes.map(
         (x) =>
-          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? ' (wandering)' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ~${String(charPct)}% to learn their skills, items and army`}</option>`,
+          kcHtml`<option value="char:${x.id}"${realmOptStyleP(x.player, report)} ${target === `char:${String(x.id)}` ? 'selected' : ''}>Spy on ${x.name}${x.isKing ? ' 👑 (king)' : ''}${x.isWandering ? ' (wandering)' : x.player != null ? ` ⚔ (${String(realmNameP(x.player, report))})` : ''}${_spHide ? ' — learns their skills, items and army' : _spSure ? ' — certain to learn their skills, items and army' : ` — ${atLeast ? 'at least ' : '~'}${String(charPct)}% to learn their skills, items and army`}</option>`,
       );
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="rebuildTargetWrap(${kcArg(String(c.id))},${kcArg(ph)})"><option value="" ${!target ? 'selected' : ''}>Spy on the province (${here ? here.name : 'here'})</option>${opts}</select>
         ${
           _spHide
             ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">Success: 25% +10% per Spy level — ${unseenSuffixP(c)}.</div>`
             : inWords(itOrElse(target, '')).startsWith('char:')
-              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: <strong>${charPct}%</strong> (25% +10% per Spy level${theDiscoveriesAdd ? `, and your realm's spying discoveries here` : ''})`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
+              ? kcHtml`<div style="font-size:.72rem;color:var(--stone);margin-top:3px">${_spSure ? kcHtml`Success is <strong>certain</strong> — ${_spSure} never fails` : kcHtml`Success: ${atLeast ? 'at least ' : ''}<strong>${charPct}%</strong> (25% +10% per Spy level${theDiscoveriesAdd ? `, and your realm's spying discoveries here` : ''})`} — reveals every skill level, magic item and army unit. Win or lose, you may be <strong>caught</strong>: 20% +10% per level of their Spy, −10% per level of yours, +15% in their realm's land, −15% in yours. A caught spy is brought to a personal fight unless the target's Encounter Plan is set to Refuse — put <strong>Flee</strong> at the head of your plan if you would rather not fight.</div>`
               : orderChanceNote(c, 'Spy', ph)
         }`;
     }

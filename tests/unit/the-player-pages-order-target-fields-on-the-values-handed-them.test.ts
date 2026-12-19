@@ -860,6 +860,52 @@ describe('order-targets.ts: a Spy on a hero, its odds as the turn gives them (R-
     expect(aSpyOnTheRivalIn('plain', 'sea', [{ id: 'an07' }])).toContain('Success: 95%');
     expect(aSpyOnTheRivalIn('plain', 'mountain', [{ id: 'an07' }])).toContain('Success: 35%');
   });
+  // A neighbour the realm has never seen has no ground on the report's map, so the form can't tell whether the
+  // province is on the coast: where a discovery of the coast would raise the figure, it says "at least" the lower one
+  // (the maintainer's answer, 22 December 2026; R-167 keeps the coast off the report)
+  test('beside a province the realm never saw, Silver Tongues reads "at least 35%"; a discovery of no coast, its figure', () => {
+    const spy = hero({ skills: { spy: 1 }, orderChance: { spy: { level: 1, chance: 40 } } });
+    const besideTheUnseen = (discoveries: readonly { id: string }[], theNeighbour: Record<string, unknown> | null) => {
+      g['currentReport'] = {
+        characters: [spy],
+        visibleChars: [spy, rival],
+        kingdom: {},
+        discoveries,
+        worldMeta: {
+          cols: 3,
+          rows: 1,
+          provinces: [
+            { id: 7, row: 0, col: 0, name: 'Ashmere', terrain: 'plain', neighbors: [8, 9] },
+            { id: 8, row: 0, col: 1, name: 'Brackfen', terrain: 'mountain', neighbors: [7] },
+            ...(theNeighbour ? [theNeighbour] : []),
+          ],
+        },
+      };
+      stage('');
+      return words(T.buildTargetField(spy, 0, { action: 'Spy', target: 'char:h9' }));
+    };
+    // Highmere (9) not on the map at all, then on it with no ground
+    for (const highmere of [null, { id: 9, row: 0, col: 2, name: 'Highmere', neighbors: [7] }]) {
+      const silverTongues = besideTheUnseen([{ id: 'an07' }], highmere);
+      expect(silverTongues).toContain('at least 35% to learn their skills, items and army');
+      expect(silverTongues).toContain('Success: at least 35% (25% +10% per Spy level)');
+      expect(silverTongues).not.toContain('~35%');
+      const shadowCouriers = besideTheUnseen([{ id: 'sd62' }], highmere);
+      expect(shadowCouriers).toContain('~85% to learn their skills, items and army');
+      expect(shadowCouriers).not.toContain('at least');
+    }
+    // once the realm has seen the sea there, the figure is the turn's
+    const seen = besideTheUnseen([{ id: 'an07' }], {
+      id: 9,
+      row: 0,
+      col: 2,
+      name: 'Highmere',
+      terrain: 'sea',
+      neighbors: [7],
+    });
+    expect(seen).toContain('Success: 95%');
+    expect(seen).not.toContain('at least');
+  });
 });
 
 describe("order-targets.ts: a draft's order read before the form exists (P1-16h1)", () => {
