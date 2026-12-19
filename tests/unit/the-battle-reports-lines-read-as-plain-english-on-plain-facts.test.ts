@@ -234,3 +234,62 @@ describe('a leaderless host is never "a leaderless host\'s host"', () => {
     ).toBe("Sir Bren's leaderless forces fight with fanatical zeal! (+30% attacking strength)");
   });
 });
+
+describe('the defenders\' possessive: "The defenders\'", never "The defenders\'s"', () => {
+  const theDefendersBeforeTheVolleys = {
+    kind: "a province's defenders with no guard to name them, as the lines before the volleys name them",
+  } as const;
+  test("the defenders' Eagle Riders and Gnomish Gyrocopters", () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: 'the eagle riders mark the forest wardens and spoil the ambush',
+        shooterName: theDefendersBeforeTheVolleys,
+      }),
+    ).toMatch(/^🦅 The defenders' Eagle Riders mark the Forest Wardens/);
+    expect(
+      theWordsOfABattlesLine({
+        kind: "a side's gyrocopters climb to meet the enemy's flyers",
+        sideName: theDefendersBeforeTheVolleys,
+        engagedCount: 2,
+      }),
+    ).toBe("🌀 The defenders' Gnomish Gyrocopters climb to meet the enemy's flyers — 2 engaged.");
+  });
+  test("the defenders' Levy S1 holds its ground, and the defenders' company disbands", () => {
+    const theDefenders = { kind: 'defenders with no guard to name them' } as const;
+    expect(
+      theWordsOfABattlesLine({
+        kind: "a beaten guard's surviving unit's fate",
+        fate: 'holds its ground unbroken',
+        theUnit: {
+          kind: 'a unit named with its quality',
+          owner: theDefenders,
+          unitName: 'Levy S1',
+          type: 'Shieldwall Levies',
+          quality: 'Average',
+        },
+        victorsHost: null,
+        theGuard: theDefenders,
+      }),
+    ).toBe(
+      "— the defenders' Levy S1 (Shieldwall Levies, Average) hold their ground unbroken and rally around the defenders.",
+    );
+    expect(
+      theWordsOfABattlesLine({
+        kind: "a beaten guard's surviving unit's fate",
+        fate: 'has had enough and disbands',
+        theGuard: theDefenders,
+        unitType: 'Shieldwall Levies',
+        unitName: 'Levy S1',
+      }),
+    ).toMatch(/^— the defenders' Levy S1 \(Shieldwall Levies\) have had enough/);
+  });
+  test('a hero whose name ends in "s" keeps his "\'s"', () => {
+    expect(
+      theWordsOfABattlesLine({
+        kind: "a side's gyrocopters climb to meet the enemy's flyers",
+        sideName: { heroName: 'Silas', leaderless: false },
+        engagedCount: 1,
+      }),
+    ).toBe("🌀 Silas's Gnomish Gyrocopters climb to meet the enemy's flyers — 1 engaged.");
+  });
+});
