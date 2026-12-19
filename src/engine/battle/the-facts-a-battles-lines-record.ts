@@ -939,7 +939,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the hero's archers find no target among the forest wardens"; heroName: ASideOfABattle }
   | {
       kind: "the hero's archery volley begins";
-      heroName: string;
+      /** The side whose volley it is (a string in a turn written before batch 5: the commander's name alone). */
+      heroName: ASideOfABattle | string;
       missileUnitCount: number;
       doubleVolleys: boolean;
       oneMoreShot: boolean;

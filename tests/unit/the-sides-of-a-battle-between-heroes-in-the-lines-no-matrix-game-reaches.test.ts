@@ -489,3 +489,19 @@ describe('a battle between heroes, in a mark no game reaches (plan P1-10b25)', (
     expect(caughtUnready).toBeLessThan(onHisGround);
   });
 });
+
+// Since batch 5 (its battle lines): the lines before the battle name a commander slain in the duel by his leaderless
+// host, as every later line does: the volley's head line, here the attacker's two companies of archers.
+describe.each([false, true])("the volley's line before the battle, both commanders slain before it: %s", (slain) => {
+  test("the attacker's archery names his side as every other line does", () => {
+    const archers = (n: number): ArmyInABattle[] =>
+      Array.from({ length: n }, (_, i) => ({
+        type: 'Yeoman Longbows',
+        quality: 'Average',
+        race: 'Human',
+        unitName: `Bow ${String(i)}`,
+      }));
+    const shown = aBattle({ atk: archers(2), def: companies(3, 'Average') }, slain, () => undefined);
+    expect(shown.words).toContain(`🏹 ${sideOf(shown.atk, slain)}'s archery: 2 units`);
+  });
+});

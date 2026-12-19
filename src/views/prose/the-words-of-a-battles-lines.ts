@@ -1241,7 +1241,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "the hero's archers find no target among the forest wardens":
       return `🌲 ${theLabelOfASide(fact.heroName)}'s archers can find no target — Forest Wardens hold the thickets and the volley never comes.`;
     case "the hero's archery volley begins":
-      return `🏹 ${fact.heroName}'s archery: ${String(fact.missileUnitCount)} unit${fact.missileUnitCount !== 1 ? 's' : ''}${fact.doubleVolleys ? ' (double volleys)' : ''}${fact.oneMoreShot ? ' (+1 shot)' : ''}${fact.preparedGround ? ` (${theNameOfTheAbility('prepared-ground')}: the Longbows loose twice)` : ''}`;
+      return `🏹 ${typeof fact.heroName === 'string' ? fact.heroName : theLabelOfASide(fact.heroName)}'s archery: ${String(fact.missileUnitCount)} unit${fact.missileUnitCount !== 1 ? 's' : ''}${fact.doubleVolleys ? ' (double volleys)' : ''}${fact.oneMoreShot ? ' (+1 shot)' : ''}${fact.preparedGround ? ` (${theNameOfTheAbility('prepared-ground')}: the Longbows loose twice)` : ''}`;
     case "a unit's shot glances off its target":
       return `  ${String(fact.shooterName)} → ${String(fact.targetUnitName)}: shot glances off the ${fact.whyTheShotGlances ?? 'armoured hull'}.`;
     case "a unit's shot weakens its target":
