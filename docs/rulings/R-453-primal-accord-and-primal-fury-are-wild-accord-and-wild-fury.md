@@ -15,7 +15,7 @@ A realm that already holds one of the two discoveries reads its new name at once
 and a spy's copy of a rival's secret read a discovery's name by its id. A copy of the Warhorn or the Totem already in a save keeps the words it was found with until its row's words
 reach it. The save's shape doesn't change.
 
-Example: Brannoc's Druidic realm finds Wild Fury: "Your forces are 30% more likely to be seized by fanatical zeal in
+Example: Sir Aldric's Druidic realm finds Wild Fury: "Your forces are 30% more likely to be seized by fanatical zeal in
 battle when Creature armies march with them."
 
 In the maintainer's words: "Go, as recommended"
