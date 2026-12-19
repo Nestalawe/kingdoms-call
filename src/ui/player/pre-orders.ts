@@ -75,8 +75,6 @@ type AHeroForHireAsTheHireCardReadsHim = NonNullable<AProvincesOrderData['availa
   readonly alignment?: string | undefined;
   readonly temper?: string | undefined;
   readonly pay?: number | null | undefined;
-  readonly hp?: number | undefined;
-  readonly maxHp?: number | undefined;
   readonly locationId?: number | null | undefined;
   readonly topSkill?: { readonly skill: string; readonly level: number } | null | undefined;
 };
@@ -1029,8 +1027,10 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
     effectiveSeaSpeed: 0,
     hiredInPhase: ph,
     encounterPlan: { tactics: ['ME'], notes: '' },
-    hp: (heroData.hp ?? 0) || 14,
-    maxHp: (heroData.maxHp ?? 0) || 14,
+    // R-224: the turn that hires him sets his hit points (R-194); until then the form has none to show, and his card
+    // reads a dash for both, never a made-up figure.
+    hp: null,
+    maxHp: null,
   };
 
   // Register in currentReport.characters so buildTargetField and onActionChange can look it up.
@@ -1077,6 +1077,7 @@ export function injectHiredHeroOrders(charId: unknown, ph: number): void {
     </div>
     <div style="padding:5px 10px 6px;background:#fdf5e0;border-bottom:1px solid var(--parchment-dark);font-size:.76rem;display:flex;flex-wrap:wrap;gap:8px">
       <span><strong>Race:</strong> ${heroData.race}</span>
+      <span><strong>HP:</strong> –/–</span>
       ${skillStr}
     </div>
     <div class="orders-char-body" id="hired-body-${hiredCharId}">

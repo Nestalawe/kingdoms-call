@@ -504,7 +504,7 @@ export function buildOrdersForm(
       </div>
       <div style="padding:5px 10px 6px;background:#fdf5e0;border-bottom:1px solid var(--parchment-dark);font-size:.76rem;display:flex;flex-wrap:wrap;gap:8px;line-height:1.6">
         <span style="flex-basis:100%;width:100%;color:var(--stone)">${formatRace(c.race)} · ${(c.alignment ?? '') || '—'} · ${(c.temper ?? '') || '—'}</span>
-        <span><strong>HP:</strong> ${thisOrThat(c.hp, '?')}/${thisOrThat(c.maxHp, '?')}</span>
+        <span><strong>HP:</strong> ${thisOrThat(c.hp, '–')}/${thisOrThat(c.maxHp, '–')}</span>
         ${skillRowHTML(c, 'inline')}
         ${(() => {
           const armies = c.armies ?? [];
