@@ -2073,6 +2073,9 @@ export interface ARealmAsAnImperialTitlesBoardReadsIt {
   readonly gold: number;
   readonly discoveries?: readonly ADiscoveryAsTheLoremastersBoardReadsIt[] | undefined;
   readonly seenDeadHeroIds?: readonly unknown[] | undefined;
+  /** The realm conceded, or the turn eliminated it: no rival left for a board to count. */
+  readonly conceded?: boolean | undefined;
+  readonly _eliminated?: boolean | undefined;
 }
 
 /** A fallen hero as the Hierophant's board reads his grave: who he was, whose (none: he served no realm), whether he
