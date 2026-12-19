@@ -46,7 +46,7 @@ export function theWordsOfTheWarMasteryOrdersLine(fact: TheFactOfTheWarMasteryOr
     case 'a Rain of Arrows on a host whose crown is not at war is refused':
       return `${fact.heroName}: you are not at war with ${fact.foeName}'s crown — a Rain of Arrows would be an act of war. Declare war first.`;
     case 'a hero looses a Rain of Arrows on a host':
-      return `🏹 ${fact.heroName} looses a Rain of Arrows on ${fact.foeName}'s host — ${String(fact.kills)} unit${fact.kills !== 1 ? 's' : ''} fall to the volley.`;
+      return `🏹 ${fact.heroName} looses a Rain of Arrows on ${fact.foeName}'s host — ${String(fact.kills)} ${fact.kills === 1 ? 'unit falls' : 'units fall'} to the volley.`;
     case "a hero lacks the Archery mastery for a Sniper's Mark":
       return `${fact.heroName} lacks the Archery mastery (9) for a Sniper's Mark.`;
     case 'a hero finds no enemy commander to mark':
