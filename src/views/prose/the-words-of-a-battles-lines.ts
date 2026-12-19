@@ -43,7 +43,11 @@ import {
   type WhyACommandersForceIsDemoralised,
 } from '../../engine/battle/the-facts-a-battles-lines-record.ts';
 import { describeArmy } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
-import { ownedUnitName, unitRef } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
+import {
+  ownedUnitName,
+  theNameWithItsArticle,
+  unitRef,
+} from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import {
   fortuneCdf,
   fortuneWinChance,
@@ -1144,7 +1148,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a curse withers the enemy commander's skill":
       return `  ☠ Curse withers ${theLabelOfASide(fact.enemyCommanderName)}'s ${curseSkillLabel(fact.cursedSkill)} — halved for this battle.`;
     case "control undead turns an enemy undead unit to the caster's side":
-      return `  ☠ Control Undead turns the ${fact.turnedUnitName} to ${fact.casterName}'s side!`;
+      return `  ☠ Control Undead turns ${theNameWithItsArticle(fact.turnedUnitName)} to ${fact.casterName}'s side!`;
     case 'control undead finds no enemy undead to turn':
       return `  ☠ Control Undead finds no enemy undead to turn.`;
     case 'a holy symbol weakens enemy undead units':
@@ -1174,7 +1178,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a unit's target is already softened as far as arrows allow":
       return `  ${String(fact.shooterName)} → ${String(fact.targetUnitName)}: already softened as far as arrows allow.`;
     case "a side's whale cohort sinks an enemy ship":
-      return `🌊 A ${String(fact.sideName)} whale cohort breaches beneath the ${String(fact.targetUnitName)} and rolls her over — she goes down with all hands before the lines join.`;
+      return `🌊 A ${String(fact.sideName)} whale cohort breaches beneath ${theNameWithItsArticle(String(fact.targetUnitName))} and rolls her over — she goes down with all hands before the lines join.`;
     case "the terrain's effect on each side":
       return `📊 Terrain (${fact.terrain}): ${[
         fact.unitsTheTerrainMarksOfTheAttacker
@@ -1307,7 +1311,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'a curse finds no commander among leaderless defenders':
       return `  ☠ Curse seeks a commander to wither, but these defenders are leaderless.`;
     case "control undead turns a defending undead unit to the attacker's side":
-      return `  ☠ Control Undead turns the ${fact.turnedUnitName} — it defects to ${theLabelOfASide(fact.cName)}'s side!`;
+      return `  ☠ Control Undead turns ${theNameWithItsArticle(fact.turnedUnitName)} — it defects to ${theLabelOfASide(fact.cName)}'s side!`;
     case 'control undead finds no undead among the defenders':
       return `  ☠ Control Undead reaches out, but the enemy fields no undead to turn.`;
     case 'a holy symbol sears the defending undead':
@@ -1325,9 +1329,9 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case "a unit's power hits one unit of the other side":
       return `  ${fact.powerName} hits ${fact.struckUnitName}: −${String(fact.damage)} strength this battle.`;
     case 'a whale cohort sinks a defending ship before a shot is fired':
-      return `🌊 A whale cohort breaches beneath the ${fact.targetUnitName} and rolls her over — she goes down before the lines join.`;
+      return `🌊 A whale cohort breaches beneath ${theNameWithItsArticle(fact.targetUnitName)} and rolls her over — she goes down before the lines join.`;
     case "a guards' whale cohort sinks an attacking ship before the lines join":
-      return `🌊 A whale cohort of the guards breaches beneath the ${fact.targetUnitName} and rolls her over — she goes down before the lines join.`;
+      return `🌊 A whale cohort of the guards breaches beneath ${theNameWithItsArticle(fact.targetUnitName)} and rolls her over — she goes down before the lines join.`;
     case "the attacker's archery volley begins":
       return `🏹 **Pre-battle Archery Phase** — ${String(fact.missileUnitCount)} ranged unit${fact.missileUnitCount !== 1 ? 's' : ''}${fact.doubleVolleys ? ' (Quiver of the Hawk: double volleys)' : ''}${fact.oneMoreShot ? ' (Quiver of Many Arrows: +1 shot)' : ''}`;
     case 'a unit fires at its target and the shot glances off':
@@ -1451,10 +1455,10 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
       if (c.kind === 'the beaten companies are granted parole')
         return `🕊 The Victor's Choice — ${fact.victorName} grants Parole to ${String(c.companies)} beaten compan${c.companies !== 1 ? 'ies' : 'y'}, released on their word for a ransom: +${String(c.gold)}g.`;
       if (c.kind === 'his best fallen company is tended')
-        return `🕊 The Victor's Choice — ${fact.victorName} tends the wounded: the ${c.unitName || c.unitType} (${c.unitType}) are carried from the field alive, now ${c.qualityAfter}.`;
+        return `🕊 The Victor's Choice — ${fact.victorName} tends the wounded: ${theNameWithItsArticle(c.unitName || c.unitType)} (${c.unitType}) are carried from the field alive, now ${c.qualityAfter}.`;
       if (c.whatBecomesOfIt === 'it joins him')
-        return `🕊 The Victor's Choice — ${fact.victorName} shows Mercy: the ${c.unitName || c.unitType} (${c.unitType}, ${c.quality}) lay down their arms and join him for ${String(c.gold)}g.`;
-      return `🕊 The Victor's Choice — ${fact.victorName} would show Mercy to the ${c.unitName || c.unitType} (${c.unitType}), but ${c.whatBecomesOfIt === 'he has no room to lead it' ? 'he has no room to lead them' : `his realm cannot pay the ${String(c.gold)}g`}; they go their way.`;
+        return `🕊 The Victor's Choice — ${fact.victorName} shows Mercy: ${theNameWithItsArticle(c.unitName || c.unitType)} (${c.unitType}, ${c.quality}) lay down their arms and join him for ${String(c.gold)}g.`;
+      return `🕊 The Victor's Choice — ${fact.victorName} would show Mercy to ${theNameWithItsArticle(c.unitName || c.unitType)} (${c.unitType}), but ${c.whatBecomesOfIt === 'he has no room to lead it' ? 'he has no room to lead them' : `his realm cannot pay the ${String(c.gold)}g`}; they go their way.`;
     }
     case "the iron throne of skulls raises the enemy's fallen as skeletons":
       return `\u{1F480} Iron Throne of Skulls — ${String(fact.raisedCount)} of the enemy's fallen claw their way up to serve as your skeletons.`;
@@ -1533,7 +1537,7 @@ export function theWordsOfABattlesLine(fact: TheFactOfABattlesLine): string {
     case 'the eagle riders mark the forest wardens and spoil the ambush':
       return `🦅 ${theLabelOfASideAsTheReportLinesNameIt(fact.shooterName)}'s Eagle Riders mark the Forest Wardens in the thickets — the ${theNameOfTheAbility('ambush')} is spoiled and the volley flies.`;
     case 'the gyrocopters harry a flying unit off its line':
-      return `  💨 Gyrocopters harry the ${fact.targetUnitName} — driven off their line (−${String(fact.strengthLost)} strength).`;
+      return `  💨 Gyrocopters harry ${theNameWithItsArticle(fact.targetUnitName)} — driven off their line (−${String(fact.strengthLost)} strength).`;
     case "a side's gyrocopters climb to meet the enemy's flyers":
       return `🌀 ${theLabelOfASideAsTheReportLinesNameIt(fact.sideName)}'s Gnomish Gyrocopters climb to meet the enemy's flyers — ${String(fact.engagedCount)} engaged.`;
     case "a side's units fight beside their own kin":

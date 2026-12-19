@@ -16,7 +16,10 @@ import type {
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { THE_WORDS_OF_A_HIT_THE_HALF_CAP_HELD_BACK } from './the-words-of-a-personal-combats-lines.ts';
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
-import { itemNameList } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
+import {
+  itemNameList,
+  theNameWithItsArticle,
+} from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 import { theRealmsTag } from './the-words-of-the-realm-works-orders-lines.ts';
@@ -120,7 +123,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a hero lacks the skill a spell needs after a practice that did not raise it':
       return `${fact.heroName} attempts to cast ${fact.spellName} but lacks the required ${theSkillsName(fact.school)} skill — the practice order earlier this turn did not result in a skill gain. The spell fails.`;
     case 'an item can no longer work a mastery spell':
-      return `${fact.heroName}: the ${fact.itemName} can no longer work ${fact.spellName} — such mastery must be earned, not carried. The item lies inert.`;
+      return `${fact.heroName}: ${theNameWithItsArticle(fact.itemName)} can no longer work ${fact.spellName} — such mastery must be earned, not carried. The item lies inert.`;
     case 'a hero has not yet reached the level a mastery spell demands':
       return `${fact.heroName} cannot yet wield ${fact.spellName} — it demands ${theSkillsName(fact.school)} level ${String(fact.levelDemanded)}, and they have reached only ${String(fact.levelReached)}.`;
     case 'a mastery spell is worked but once a turn':
@@ -130,7 +133,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case "a spell's mark is nowhere to be found":
       return `${fact.heroName} looks for the one ${fact.spellName} was to be worked upon, and finds no one; it is never worked, and costs ${fact.heroName} nothing.`;
     case 'a hero invokes an item to work a spell':
-      return `🔮 ${fact.heroName} invokes the ${fact.itemName} to work ${fact.spellName}.`;
+      return `🔮 ${fact.heroName} invokes ${theNameWithItsArticle(fact.itemName)} to work ${fact.spellName}.`;
     case "a spell's cast is rolled":
       return `📊 ${fact.heroName} casts ${fact.spellName} (${theSkillsName(fact.school)} ${String(fact.spellLevel)}${whatLiftsACastAboveHisTrainedLevel(fact)}): ${String(fact.chance)}% chance [roll ${String(fact.roll)}${fact.roll <= fact.chance ? ' ✓' : ' ✗'}]`;
     case 'a spell fizzles without effect':
@@ -313,11 +316,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case "Control Undead finds no undead among a hero's forces":
       return `${fact.heroName}'s Control Undead finds no undead among ${fact.targetName}'s forces.`;
     case 'Control Undead wrests a company from a hero':
-      return `✨ ${fact.heroName}'s Control Undead wrests the ${fact.unitName} from ${fact.targetName} in ${fact.provinceName} — it now marches under your banner!`;
+      return `✨ ${fact.heroName}'s Control Undead wrests ${theNameWithItsArticle(fact.unitName)} from ${fact.targetName} in ${fact.provinceName} — it now marches under your banner!`;
     case 'onlookers see Control Undead wrest a company from a hero':
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests the ${fact.unitName} from ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — it now marches under ${fact.heroName}'s banner.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests ${theNameWithItsArticle(fact.unitName)} from ${fact.targetName}${theRealmsTag(fact.targetsRealmName)} in ${fact.provinceName} — it now marches under ${fact.heroName}'s banner.`;
     case 'a hero learns Control Undead wrested a company from him':
-      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests the ${fact.unitName} from ${fact.targetName} in ${fact.provinceName} — it now marches under the enemy's banner.`;
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s Control Undead wrests ${theNameWithItsArticle(fact.unitName)} from ${fact.targetName} in ${fact.provinceName} — it now marches under the enemy's banner.`;
     case 'Skeletal Armies finds no dead to answer':
       return `${fact.heroName} calls out to the fallen in ${fact.provinceName}, but there are no battlefield dead here to answer. Seek a province where armies have previously perished.`;
     case 'a skeletal company rises from the graves':
