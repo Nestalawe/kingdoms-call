@@ -405,9 +405,11 @@ describe('My Games', () => {
     expect(textOf('my-games-list')).toContain('Game G1');
     expect(textOf('my-games-list')).not.toContain('new');
   });
-  test('before sign-in the list stops on the account it reads', async () => {
+  test('signed out, the list goes back to the sign-in screen, saying why (R-294)', async () => {
     stage('currentUser = null;');
-    await expect(call('loadMyGames')).rejects.toHaveProperty('name', 'TypeError');
+    await call('loadMyGames');
+    expect(textOf('auth-msg')).toBe('You were signed out. Please sign in again.');
+    expect(doc.getElementById('sec-auth')?.classList.contains('section-active')).toBe(true);
     expect(theAsked('myRealms')).toEqual([]);
   });
 });

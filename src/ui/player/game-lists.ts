@@ -1,6 +1,7 @@
 import { kcArg, kcHtml } from '../shared/kc-safe.ts';
 import { gameMetaOf } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
 import { thePagesDb } from './startup.ts';
+import { SIGNED_OUT_MID_LOAD, theSignInScreenSaying } from './init.ts';
 import { theElementWithTheId } from '../shared/the-pages-element-with-the-id.ts';
 import {
   isAList,
@@ -118,8 +119,13 @@ export async function pollForUpdates() {
 
 export async function loadMyGames() {
   const el = document.getElementById('my-games-list');
+  // signed out (in another tab, say): the sign-in screen, and why (R-294)
+  if (currentUser === null) {
+    theSignInScreenSaying(SIGNED_OUT_MID_LOAD);
+    return;
+  }
   // Step 1: get player's own slots
-  const { data: mySlots, error } = await thePagesDb.thePlayersRealms.everyRealmOfThisAccount(theSignedInAccountsId());
+  const { data: mySlots, error } = await thePagesDb.thePlayersRealms.everyRealmOfThisAccount(currentUser.id);
   if (error) {
     theElementFound(el).innerHTML = String(kcHtml`<div class="msg-error">${error.message}</div>`);
     return;

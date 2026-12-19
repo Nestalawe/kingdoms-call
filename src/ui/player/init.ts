@@ -1,3 +1,4 @@
+import { kcHtml } from '../shared/kc-safe.ts';
 import { ensureMobileDefault, setupDeskLayout, teardownDeskLayout } from './layout.ts';
 import { _closeMapTip } from './map.ts';
 import { saveMessageReads, stopMessagePolling } from './dispatches.ts';
@@ -123,3 +124,13 @@ export function show(id: string) {
     else setupDeskLayout();
   }
 }
+
+/** The sign-in screen, its message saying `words` in plain language: a player signed out mid-load (R-294), or an
+ *  account the portal can't show (R-293). */
+export function theSignInScreenSaying(words: string) {
+  show('sec-auth');
+  const msg = document.getElementById('auth-msg');
+  if (msg) msg.innerHTML = String(kcHtml`<div class="msg-error">${words}</div>`);
+}
+/** What a player signed out mid-load reads (R-294). */
+export const SIGNED_OUT_MID_LOAD = 'You were signed out. Please sign in again.';
