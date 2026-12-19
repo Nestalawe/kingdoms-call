@@ -625,7 +625,6 @@ test('R-231: the full rulebook names the five Elementals a mage summons, each wi
   );
 });
 
-
 test("R-229: a Psychic Blast takes the commander's Druid out of his beasts' strikes; they still strike, at the base chance", () => {
   expect(FULL, 'the full rulebook no longer says the beasts make no special strikes').not.toMatch(
     /Creatures and Monsters make no special strikes/,
