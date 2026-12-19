@@ -2882,7 +2882,7 @@ export const DOMINATE_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: 'Dominate: a hero leading fewer than four companies still loses one',
+    name: 'Dominate: a hero leading fewer than four companies still loses one: "1 of their units turns coat"',
     stage(b) {
       const m = leads(rival(b), companies(2, 'Men-at-Arms', 'Veteran', 'Foe'));
       const s = psychic(b, 9, 'Dominate', m.id);
@@ -2891,7 +2891,7 @@ export const DOMINATE_CASES: CastSpellOrderCase[] = [
     },
     check(o) {
       return {
-        got: { own: says(o, `— 1 of their unit turn coat and march under your banner!`) },
+        got: { own: says(o, `— 1 of their units turns coat and marches under your banner!`) },
         want: { own: true },
       };
     },
