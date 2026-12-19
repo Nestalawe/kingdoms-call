@@ -208,13 +208,23 @@ export function theWordsOfABattlesLossesTally(facts: readonly (LineFact | undefi
     }
     return side;
   };
-  /** Whether a company is one its side drew up: its force lists a unit of its name, or, for a company with no name, of
-   *  its type. One it doesn't list was raised or summoned after its side drew up (R-455). */
+  /** Each side's units with no name of their own that no company of no name has been matched with yet. */
+  const theUnnamedLeft: Record<TheRoleOfASide, AUnitOfAForceDrawnUp[]> = {
+    attacker: theUnitsOfEachSide.attacker.filter((unit) => !unit.unitName),
+    defender: theUnitsOfEachSide.defender.filter((unit) => !unit.unitName),
+  };
+  /** Whether a company is one its side drew up: its force lists a unit of its name; or, for a company with no name (or a
+   *  hull its line names by its type, having none), it is matched with a unit of its type and of no name that no other
+   *  such company was matched with, so two companies of no name never count as one unit ("2 of 1"). One it doesn't list
+   *  was raised or summoned after its side drew up (R-455). */
   const wasDrawnUp = (company: ACompanyAsTheTallyFindsIt, role: TheRoleOfASide): boolean => {
-    const force = theUnitsOfEachSide[role];
-    return company.unitName
-      ? force.some((unit) => unit.unitName === company.unitName)
-      : force.some((unit) => unit.type === company.type);
+    if (company.unitName && theUnitsOfEachSide[role].some((unit) => unit.unitName === company.unitName)) return true;
+    if (company.unitName && !(company.itsLineNamesItsType && company.unitName === company.type)) return false;
+    const unnamed = theUnnamedLeft[role];
+    const at = unnamed.findIndex((unit) => unit.type === company.type);
+    if (at < 0) return false;
+    unnamed.splice(at, 1);
+    return true;
   };
   /** A company's type as its side's force has it: its own, where its line names its type and the force lists it; else
    *  that of the force's company of its name (one named other than its type); else its own type as its record holds it
