@@ -134,6 +134,10 @@ export function theWordsOfTheExploreAndSearchOrdersLine(fact: TheFactOfTheExplor
     case 'a hero makes a Blood Offering':
       return `\u{1FA78} ${fact.heroName} performs the Rite of Blood at ${theNameWithItsArticle(fact.siteName)} — ${fact.offered.join(', ')} (${String(fact.count)} unit${fact.count !== 1 ? 's' : ''}) are given to the old gods, and their strength passes to ${fact.empowered.map((a) => `${a.name} (rise to ${a.quality})`).join(', ')}.`;
     case 'a hero asks after the lairs of a province but none is known':
+      if (fact.aLairIsKnownHere && !fact.heNamedALair)
+        return `${fact.heroName} asks after the lairs of ${fact.provinceName}, but names no lair to ask about: tick the lairs whose rumours he should hunt.`;
+      if (fact.aLairIsKnownHere)
+        return `${fact.heroName} asks after the lairs of ${fact.provinceName}, but no lair he names is one your realm knows still stands here: no one has anything to tell.`;
       return `${fact.heroName} asks after the lairs of ${fact.provinceName}, but no one has anything to tell — there is no known lair here to ask about.`;
     case 'a hero spends the season hunting rumours of lairs':
       return `🍺 ${fact.heroName} spends the season in the taverns and on the roads of ${fact.provinceName}, hunting rumours of ${String(fact.lairs)} lair${fact.lairs !== 1 ? 's' : ''}.`;

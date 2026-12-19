@@ -309,21 +309,28 @@ export function resolveHuntingRumoursOrder(
   theProvinceIsHanded(prov);
   const _total = (asItsGuardReadsIt(prov.features) ?? []).length,
     _explHere = Number(prov.exploredBy?.[c.player]) || 0;
-  const _feats = _idxs
-    .map((i) => ({ f: (asItsGuardReadsIt(prov.features) ?? [])[i], i }))
-    .filter((x): x is { f: ALairWithAGuardian; i: number } => {
-      const { f, i } = x;
-      if (!f || f.cleared || f.ritualSite || !f.monster) return false;
-      const thr = theShareOfAProvinceExploredAtWhichAFeatureShows(i, _total); // the map's own rule (the view asks it too)
-      return featDiscovered(f, c.player) || _explHere >= thr;
-    });
+  // a lair he may ask after: standing, guarded, and known to his realm (found, or on its map)
+  const aLairHeMayAskAfter = (x: {
+    f: ProvinceFeature | null | undefined;
+    i: number;
+  }): x is { f: ALairWithAGuardian; i: number } => {
+    const { f, i } = x;
+    if (!f || f.cleared || f.ritualSite || !f.monster) return false;
+    const thr = theShareOfAProvinceExploredAtWhichAFeatureShows(i, _total); // the map's own rule (the view asks it too)
+    return featDiscovered(f, c.player) || _explHere >= thr;
+  };
+  const _feats = _idxs.map((i) => ({ f: (asItsGuardReadsIt(prov.features) ?? [])[i], i })).filter(aLairHeMayAskAfter);
   if (!_feats.length) {
+    // what the line may say: he named none, or named none he may ask after, where a lair is known here (else none is)
+    const aLairIsKnownHere = (asItsGuardReadsIt(prov.features) ?? []).some((f, i) => aLairHeMayAskAfter({ f, i }));
     emit(turnContext, {
       type: 'explore',
       fact: {
         kind: 'a hero asks after the lairs of a province but none is known',
         heroName: c.name,
         provinceName: prov.name,
+        aLairIsKnownHere,
+        heNamedALair: _idxs.length > 0,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

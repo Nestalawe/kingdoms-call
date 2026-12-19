@@ -198,7 +198,14 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       /** The companies their strength passes to, each with the quality it rose to, copied as the line is told. */
       empowered: ACompanyEmpoweredAsTheLineNamesIt[];
     }
-  | { kind: 'a hero asks after the lairs of a province but none is known'; heroName: string; provinceName: string }
+  | {
+      kind: 'a hero asks after the lairs of a province but none is known';
+      heroName: string;
+      provinceName: string;
+      /** A lair he may ask after is known here (else none is), and he named one in his order (else none). */
+      aLairIsKnownHere: boolean;
+      heNamedALair: boolean;
+    }
   | { kind: 'a hero spends the season hunting rumours of lairs'; heroName: string; provinceName: string; lairs: number }
   | {
       kind: "a hero cannot afford a lair's rumours";
