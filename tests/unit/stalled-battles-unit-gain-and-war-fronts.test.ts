@@ -1038,12 +1038,12 @@ describe('a beaten guard’s survivors with no guard to name, and a victor "(wan
   };
   test('survivors who hold rally around the defenders, against the victor\'s host, " (wandering)" cut', () => {
     expect(erode([0.999], 'Aldric (wandering)')).toEqual([
-      "— the defenders's Levy S1 (Shieldwall Levies, Average) hold their ground unbroken against Aldric's host and rally around the defenders.",
+      "— the defenders' Levy S1 (Shieldwall Levies, Average) hold their ground unbroken against Aldric's host and rally around the defenders.",
     ]);
   });
   test('a survivor who loses heart, with no victor named, rallies around the defenders', () => {
     expect(erode([0.999, 0])).toEqual([
-      "— the defenders's Levy S1 (Shieldwall Levies, Average) lost heart in defeat, reduced to Green — they rally around the defenders.",
+      "— the defenders' Levy S1 (Shieldwall Levies, Average) lost heart in defeat, reduced to Green — they rally around the defenders.",
     ]);
   });
   test('survivors who flee before the victor\'s host, " (wandering)" cut', () => {

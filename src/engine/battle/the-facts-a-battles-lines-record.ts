@@ -471,6 +471,9 @@ export type ABattleIsDecided = { kind: 'a battle is decided' } & (
       whatBecomesOfTheProvince: 'seized' | "held by the defender's survivors";
       severity: TheSeverityOfABattle;
       winVerbIndex: number;
+      /** Whether the beaten side lost a company in the battle, found once its casualties are rolled (none in a turn
+       *  written before batch 5): the victory's verb follows it ("destroy" only when it did). */
+      theBeatenLostACompany?: boolean;
       attackersSide: ASideOfABattle;
       defendersSide: ASideOfABattle;
       provName: string;
@@ -509,6 +512,9 @@ export type ABattleIsDecided = { kind: 'a battle is decided' } & (
       severity: TheSeverityOfABattle;
       margRatio: number;
       winVerbIndex: number;
+      /** Whether the beaten side lost a company in the battle, found once its casualties are rolled (none in a turn
+       *  written before batch 5): the victory's verb follows it ("destroy" only when it did). */
+      theBeatenLostACompany?: boolean;
       attackersSide: ASideOfABattle;
       theDefenders: TheDefendersOfAProvince;
       provName: string;
@@ -636,9 +642,10 @@ export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is
 
 /** A unit's fate in a battle, as the fight's narrative tells it: the unit's record at its quality before its fate,
  *  whether its side won, what becomes of it, whom it faced (a clause after its name), and the values its sentence is
- *  written from. It dies (annihilated in the rout, destroyed in the fighting or in the rout, its bones crumbling; the
- *  defenders' own rolls in a battle against them never tell the bones; a summoned or bound company returning where it
- *  came from, R-254), is cut down with no escape (trapped, or in the rout, its bones crumbling; or returning), is cut down and rises again by its regenerating hide, rises a tier (hardened by victory,
+ *  written from. It dies (annihilated in the rout, destroyed in the fighting or in the rout; a skeletal company's bones
+ *  crumbling, R-454; a summoned or bound company returning where it came from, R-254), is cut down with no escape
+ *  (trapped, or in the rout; its bones crumbling, or returning), is cut down and rises again by its regenerating hide,
+ *  rises a tier (hardened by victory,
  *  earned, or despite defeat), falls back behind the shield wall in good order, keeps its nerve under the knightly
  *  example, loses heart and falls a tier, or has had enough and disbands (its owner, name and type: the disbanding's
  *  own form of its label). Its audience: the fight's. */
@@ -657,6 +664,8 @@ export type AUnitsFateInTheBattle = { kind: "a unit's fate in the battle"; itsSi
       fate: 'is cut down with no escape';
       inTheRout: false;
       theUnit: AUnitAsALineNamesIt;
+      /** A skeletal company's bones crumble (R-454); none in a turn written before the review of batch 5. */
+      itsBonesCrumble?: boolean | undefined;
       /** Where a summoned or bound company that dies returns, leaving no grave (R-254); none for any other. */
       itReturnsWhenceItCame?: WhereACompanyThatLeavesNoGraveReturns | null;
     }
@@ -866,7 +875,15 @@ export type TheFactOfOneOfABattlesSentences =
       defName: ASideOfABattle | TheDefendersOfAProvince;
       ownGroundDefencePct: number;
     }
-  | { kind: "the defender's banner of the realm rallies the home defence"; defName: ASideOfABattle }
+  | {
+      kind: "the defender's banner of the realm rallies the home defence";
+      defName: ASideOfABattle;
+      /** The item that lifts the home defence, the first of his that carries it (R-456), by its name; null when the
+       *  item has none, and absent in a turn written before batch 5 (both: the line names no item). */
+      itemName?: string | null;
+      /** The share it adds, in percent, from its row (absent in a turn written before batch 5: the row's 25). */
+      thePercentAdded?: number;
+    }
   | { kind: "the attacker's siege mastery halves the defenders' fortifications"; atkName: ASideOfABattle }
   | { kind: 'the defenders fight on home ground' }
   /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
@@ -939,7 +956,8 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the hero's archers find no target among the forest wardens"; heroName: ASideOfABattle }
   | {
       kind: "the hero's archery volley begins";
-      heroName: string;
+      /** The side whose volley it is (a string in a turn written before batch 5: the commander's name alone). */
+      heroName: ASideOfABattle | string;
       missileUnitCount: number;
       doubleVolleys: boolean;
       oneMoreShot: boolean;
@@ -1094,13 +1112,26 @@ export type TheFactOfOneOfABattlesSentences =
       loserName: ASideOfABattle;
       provName: string;
     }
-  | { kind: 'the defender has nowhere to retreat'; defName: ASideOfABattle }
+  | {
+      kind: 'the defender has nowhere to retreat';
+      defName: ASideOfABattle;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "the loser's force is destroyed to the last"; loserName: ASideOfABattle }
   | { kind: "the loser's dwarven guard withdraw behind a shield fort"; loserName: ASideOfABattle }
   | { kind: 'the loser retreats to a province'; loserName: ASideOfABattle; retreatToName: string }
   | { kind: "the loser's surviving forces"; loserName: ASideOfABattle; survivingForces: AUnitAsDescribeArmyNamesIt[] }
   | { kind: "the loser's forces are completely destroyed and he retreats alone"; loserName: ASideOfABattle }
-  | { kind: 'the attacker has nowhere to retreat'; atkName: ASideOfABattle; atSea: boolean }
+  | {
+      kind: 'the attacker has nowhere to retreat';
+      atkName: ASideOfABattle;
+      atSea: boolean;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "a commander's force is demoralised"; commanderName: string; why: WhyACommandersForceIsDemoralised }
   | {
       kind: 'a commander rides out and challenges the other to single combat';
@@ -1300,7 +1331,13 @@ export type TheFactOfOneOfABattlesSentences =
       extraLossesPct: number;
     }
   | { kind: 'the defenders have nowhere to retreat and hold a shield fort'; provName: string }
-  | { kind: 'the defenders have nowhere to retreat and take further losses'; provName: string }
+  | {
+      kind: 'the defenders have nowhere to retreat and take further losses';
+      provName: string;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "the guard's host is destroyed and he is a masterless hero"; guardName: string; provName: string }
   | { kind: "the attacker's dwarven guard leave the defenders' free lances no broken backs"; cName: ASideOfABattle }
   | {
@@ -1310,7 +1347,13 @@ export type TheFactOfOneOfABattlesSentences =
     }
   | { kind: "the attacker's corsairs take his beaten force back to the ships"; cName: ASideOfABattle }
   | { kind: "the attacker's shield-wall holds and the infantry stand their ground"; cName: ASideOfABattle }
-  | { kind: 'the attacker has nowhere to retreat and takes further losses'; cName: ASideOfABattle }
+  | {
+      kind: 'the attacker has nowhere to retreat and takes further losses';
+      cName: ASideOfABattle;
+      /** How many of its trapped companies the dice cut down, rolled before the line is told (none in a turn written
+       *  before batch 5: the line then reads as it did). */
+      theCompaniesCutDown?: number;
+    }
   | { kind: "the attacker's forces retreat to a province"; cName: ASideOfABattle; retreatToName: string }
   | {
       kind: "the onlookers' summary of a battle";

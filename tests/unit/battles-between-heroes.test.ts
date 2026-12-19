@@ -231,7 +231,9 @@ test('the report is whole, and its summary names the side that won', timeLimitFo
         expect(typeof line).toBe('string');
         expect(String(line)).not.toMatch(/NaN|undefined/);
       }
-      expect(wordsOf(r.summaryText)).toMatch(r.won ? /'s forces defeat / : /'s forces hold against /);
+      expect(wordsOf(r.summaryText)).toMatch(
+        r.won ? /'s (leaderless )?forces defeat / : /'s (leaderless )?forces hold against /,
+      );
       if (r.won) seen.won++;
       else seen.held++;
     }),

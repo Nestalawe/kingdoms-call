@@ -9,7 +9,10 @@ import type { ACauseOfAHerosMaximumHp } from '../../engine/heroes/skills-and-hp.
 import { KC_SKILL_LABELS as SKILL_LABELS } from '../../content/kingdoms-call-data.ts';
 import { MASTERY_UNLOCKS } from '../../content/kingdoms-call-data.ts';
 import { theWordsOfASkillInPlay } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
-import { hpGainLine } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
+import {
+  hpGainLine,
+  theNameWithItsArticle,
+} from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 import { dispFloor } from '../../engine/rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { theWordsInATableFor } from './the-words-of-the-order-dispatchs-lines.ts';
 import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -34,7 +37,7 @@ function whereItWasEarned(duelWith: string | null, provinceName: string | null):
 /** A cause of a hero's maximum HP changing, as a line names it (R-249): a discovery by its name ("Barkskin"), an item
  *  as the one he holds ("the Amulet of Fortitude"). */
 function aCauseNamed(cause: ACauseOfAHerosMaximumHp): string {
-  return cause.kind === 'item' && !/^the /i.test(cause.name) ? 'the ' + cause.name : cause.name;
+  return cause.kind === 'item' ? theNameWithItsArticle(cause.name) : cause.name;
 }
 /** The causes of a hero's maximum HP changing, listed: "Barkskin", "Barkskin and the Amulet of Fortitude", "A, B and
  *  C". */

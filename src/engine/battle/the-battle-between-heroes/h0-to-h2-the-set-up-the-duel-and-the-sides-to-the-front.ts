@@ -50,7 +50,10 @@ import {
   KC_UNIT_CLASS,
 } from '../../../content/kingdoms-call-data.ts';
 import { kcRng } from '../../rng.ts';
-import { theDefendersFortificationsAfterTheCommandersItems } from '../../rules/the-registry-of-magic-item-effects.ts';
+import {
+  theDefendersFortificationsAfterTheCommandersItems,
+  theItemThatLiftsTheHomeDefence,
+} from '../../rules/the-registry-of-magic-item-effects.ts';
 import {
   theChanceOfZealOfASide,
   theFactorARealmsAlignmentStrengthensItsDefenceOfItsAllysGroundBy,
@@ -556,9 +559,15 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleBetweenHeroes(
     );
     defBonus = _fort.theBonus;
     for (const _line of _fort.theLines) {
-      if (_line === "the defender's banner rallies the home defence")
-        narrate(narrative, { kind: "the defender's banner of the realm rallies the home defence", defName: defSide });
-      else
+      if (_line === "the defender's banner rallies the home defence") {
+        const theItem = theItemThatLiftsTheHomeDefence(activeItems(def));
+        narrate(narrative, {
+          kind: "the defender's banner of the realm rallies the home defence",
+          defName: defSide,
+          itemName: theItem.itemName,
+          thePercentAdded: theItem.thePercentAdded,
+        });
+      } else
         narrate(narrative, {
           kind: "the attacker's siege mastery halves the defenders' fortifications",
           atkName: atkSide,

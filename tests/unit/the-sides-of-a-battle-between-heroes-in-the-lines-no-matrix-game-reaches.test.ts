@@ -41,6 +41,7 @@ import { combatVsChar } from '../../src/engine/battle/battles-between-heroes.ts'
 import * as theRegistry from '../../src/engine/rules/the-registry-of-content-effects.ts';
 import * as retreats from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
 import * as movement from '../../src/engine/units/movement.ts';
+import * as fates from '../../src/engine/battle/fates.ts';
 import type { ArmyInABattle } from '../../src/engine/army-tables.ts';
 import type {
   HowTheGroundLetsAPursuitRun,
@@ -173,6 +174,9 @@ function aBattle(
 
 /** A side's name in a line: its commander's, or his host's once he fell before the battle. */
 const sideOf = (name: string, slain: boolean) => (slain ? `${name}'s leaderless host` : name);
+/** A side's own forces as the lines name them: "Sir Bren's forces", or "Sir Bren's leaderless forces". */
+const sidesOwn = (name: string, slain: boolean, what: string) =>
+  slain ? `${name}'s leaderless ${what}` : `${name}'s ${what}`;
 
 describe.each([false, true])('a battle between heroes, both commanders slain before it: %s', (slain) => {
   test("the defender's Grand Stratagem and Feigned Retreat, the attacker's Raid the Coast, the sanctuary wards on each side", () => {
@@ -193,8 +197,8 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
         `  📜 ${def} unfolds a Grand Stratagem — the defence holds at +20% strength.`,
         `  🏳 ${def}'s Feigned Retreat springs shut — the counter-attack strikes at +25% strength.`,
         `  ⚓ ${atk} storms ashore in a Raid the Coast — the amphibious assault hits at +25% strength.`,
-        `  ✨ The sanctuary wards of ${shown.province} sap ${atk}'s attackers (−25% strength).`,
-        `  ✨ The sanctuary wards of ${shown.province} sap ${def}'s attackers (−25% strength).`,
+        `  ✨ The sanctuary wards of ${shown.province} sap ${sidesOwn(shown.atk, slain, 'attackers')} (−25% strength).`,
+        `  ✨ The sanctuary wards of ${shown.province} sap ${sidesOwn(shown.def, slain, 'attackers')} (−25% strength).`,
       ]),
     );
   });
@@ -323,7 +327,7 @@ describe.each([false, true])('a battle between heroes, both commanders slain bef
       const zeal = shown.words.filter((w) => w.includes('fanatical zeal'));
       expect(zeal).toEqual(
         theDefenderIsSeized
-          ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`]
+          ? [`${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`]
           : [],
       );
     },
@@ -355,7 +359,9 @@ describe.each([false, true])(
           () => die,
         );
         expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual(
-          seized ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`] : [],
+          seized
+            ? [`${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`]
+            : [],
         );
       },
     );
@@ -386,7 +392,7 @@ describe.each([false, true])(
         () => 0.1,
       );
       expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual(
-        seized ? [`${sideOf(shown.atk, slain)}'s forces fight with fanatical zeal! (+30% attacking strength)`] : [],
+        seized ? [`${sidesOwn(shown.atk, slain, 'forces')} fight with fanatical zeal! (+30% attacking strength)`] : [],
       );
     });
   },
@@ -418,8 +424,8 @@ describe.each([false, true])(
       );
       expect(shown.words.filter((w) => w.includes('fanatical zeal'))).toEqual([
         atkCreed === 'Neutral'
-          ? `${sideOf(shown.atk, slain)}'s forces fight with fanatical zeal! (+30% attacking strength)`
-          : `${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`,
+          ? `${sidesOwn(shown.atk, slain, 'forces')} fight with fanatical zeal! (+30% attacking strength)`
+          : `${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`,
       ]);
     });
   },
@@ -457,7 +463,9 @@ describe.each([false, true])(
         );
         const zeal = shown.words.filter((w) => w.includes('fanatical zeal'));
         expect(zeal).toEqual(
-          seized ? [`${sideOf(shown.def, slain)}'s forces fight with fanatical zeal! (+30% defending strength)`] : [],
+          seized
+            ? [`${sidesOwn(shown.def, slain, 'forces')} fight with fanatical zeal! (+30% defending strength)`]
+            : [],
         );
       },
     );
@@ -480,5 +488,48 @@ describe('a battle between heroes, in a mark no game reaches (plan P1-10b25)', (
       caughtUnready = fight(true);
     if (onHisGround === undefined || caughtUnready === undefined) throw new Error('a battle with no fortune line');
     expect(caughtUnready).toBeLessThan(onHisGround);
+  });
+});
+
+// Since batch 5 (its battle lines): the lines before the battle name a commander slain in the duel by his leaderless
+// host, as every later line does: the volley's head line, here the attacker's two companies of archers.
+describe.each([false, true])("the volley's line before the battle, both commanders slain before it: %s", (slain) => {
+  test("the attacker's archery names his side as every other line does", () => {
+    const archers = (n: number): ArmyInABattle[] =>
+      Array.from({ length: n }, (_, i) => ({
+        type: 'Yeoman Longbows',
+        quality: 'Average',
+        race: 'Human',
+        unitName: `Bow ${String(i)}`,
+      }));
+    const shown = aBattle({ atk: archers(2), def: companies(3, 'Average') }, slain, () => undefined);
+    expect(shown.words).toContain(`🏹 ${sideOf(shown.atk, slain)}'s archery: 2 units`);
+  });
+});
+
+// Since the review of batch 5: a beaten side with nowhere to retreat names each company cut down as its side's, by its
+// leaderless host when its commander fell before the battle, never as if he still led it (where it could fall back to
+// stood in as nowhere; the beaten keep every company in the battle's fates, then every die is 0.1, under the 15%).
+describe.each([false, true])('a trapped side, both commanders slain before the battle: %s', (slain) => {
+  test.each([
+    ['the defender is beaten', 'def'],
+    ['the attacker is beaten', 'atk'],
+  ] as const)("%s: each company cut down with no escape is named as its side's", (_, beaten) => {
+    vi.spyOn(retreats, 'retreatOptions').mockReturnValue([]);
+    vi.spyOn(fates, 'rollUnitFates').mockImplementation((force, o) => {
+      if (!o.won) kcRng.use(() => 0.1);
+      return { survived: (force ?? []).length, died: 0, promoted: 0, demoted: 0, disbanded: 0, held: 0 };
+    });
+    const shown = aBattle(
+      beaten === 'def'
+        ? { atk: companies(8, 'Elite'), def: companies(1, 'Green') }
+        : { atk: companies(1, 'Green'), def: companies(8, 'Elite') },
+      slain,
+      () => undefined,
+      () => 0.5,
+    );
+    expect(shown.words.filter((w) => w.startsWith('— ') && w.includes('no escape'))).toEqual([
+      `— ${sideOf(shown[beaten], slain)}'s Company 0 are cut down with no escape!`,
+    ]);
   });
 });

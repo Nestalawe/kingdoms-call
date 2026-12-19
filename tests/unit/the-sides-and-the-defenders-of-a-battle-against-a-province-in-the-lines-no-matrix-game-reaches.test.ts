@@ -228,6 +228,9 @@ const theHeadersNames = (words: readonly string[]): unknown[] =>
 
 /** A side's name in a line: its commander's, or his host's once he fell before the battle. */
 const sideOf = (name: string, slain: boolean) => (slain ? `${name}'s leaderless host` : name);
+/** A side's own forces as the lines name them: "Sir Bren's forces", or "Sir Bren's leaderless forces". */
+const sidesOwn = (name: string, slain: boolean, what: string) =>
+  slain ? `${name}'s leaderless ${what}` : `${name}'s ${what}`;
 
 describe.each([false, true])('a battle against a province with no guard, the attacker slain before it: %s', (slain) => {
   test('held by its neutral defenders, it falls to a Raid the Coast', () => {
@@ -252,7 +255,7 @@ describe.each([false, true])('a battle against a province with no guard, the att
       expect.arrayContaining([
         expect.stringMatching(
           new RegExp(
-            `^${atk}'s forces are repelled! .*, the defenders of ${shown.province} hold their ground — neutral defenders never retreat!$`,
+            `^${sidesOwn(shown.atk, slain, 'forces')} are repelled! .*, the defenders of ${shown.province} hold their ground — neutral defenders never retreat!$`,
           ),
         ),
         `🛡 **the defenders of ${shown.province}'s forces** (defender):`,
@@ -267,13 +270,12 @@ describe.each([false, true])('a battle against a province with no guard, the att
     const shown = aBattle({ atk: companies(1, 'Green'), defenders: companies(8, 'Elite') }, slain, (_, __, ___, f) => {
       f.owner = 1;
     });
-    const atk = sideOf(shown.atk, slain);
     expect(shown.words).toEqual(
       expect.arrayContaining([
         expect.stringMatching(new RegExp(`, held by ${shown.realm1}'s garrison — a battle is initiated\\.$`)),
         expect.stringMatching(
           new RegExp(
-            `^${atk}'s forces are repelled! .*, the garrison of ${shown.province} hold their ground — the garrison holds its walls!$`,
+            `^${sidesOwn(shown.atk, slain, 'forces')} are repelled! .*, the garrison of ${shown.province} hold their ground — the garrison holds its walls!$`,
           ),
         ),
         `🛡 **the garrison of ${shown.province}'s forces** (defender):`,
@@ -315,13 +317,27 @@ describe.each([false, true])('a battle against a province with no guard, the att
     });
     const shown = aBattle({ atk: companies(1, 'Green'), defenders: companies(8, 'Elite') }, slain, () => undefined);
     expect(shown.words).toContain(
-      `${sideOf(shown.atk, slain)}'s forces have nowhere to retreat — they rally desperately but take heavy additional losses!`,
+      `${sidesOwn(shown.atk, slain, 'forces')} have nowhere to retreat — they rally desperately but take heavy additional losses!`,
     );
     // the units' fates: the defenders' one line, then the attacker's company's
     expect(shown.words.filter((w) => w.startsWith('— '))).toEqual([
       '— All forces survive the engagement.',
       '— Company 0 are cut down in the rout — no escape!',
     ]);
+  });
+
+  test('its neutral defenders repel the attacker with nowhere to retreat, and the dice cut none down: the line says so', () => {
+    vi.spyOn(retreats, 'retreatOptions').mockReturnValue([]);
+    // as above, but from then on every die is 0.9, over the 15% chance: the trapped are rolled first, then told
+    vi.spyOn(fates, 'rollUnitFates').mockImplementation((force, o) => {
+      if (!o.won) kcRng.use(() => 0.9);
+      return { survived: (force ?? []).length, died: 0, promoted: 0, demoted: 0, disbanded: 0, held: 0 };
+    });
+    const shown = aBattle({ atk: companies(1, 'Green'), defenders: companies(8, 'Elite') }, slain, () => undefined);
+    expect(shown.words).toContain(
+      `${sidesOwn(shown.atk, slain, 'forces')} have nowhere to retreat — they rally desperately, and no company more is cut down.`,
+    );
+    expect(shown.words.filter((w) => w.includes('no escape'))).toEqual([]);
   });
 });
 

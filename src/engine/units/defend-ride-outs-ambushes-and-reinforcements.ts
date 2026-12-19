@@ -247,8 +247,10 @@ export function runDefendReactions(turnContext: TurnContext, ph: number, intents
     if (!here) return;
     // a defender FLOODED into a sea province is stranded — he can only ride out to a neighbour if
     // he can move by sea (a fleet, or an all-flying force). A land host on drowned ground stays
-    // put; the Defend order must not let it march out over water it cannot cross.
-    if (here.terrain === 'sea' && !(seaMoveActive[c.id] && (seaMovePoints[c.id] ?? 0) > 0)) {
+    // put; the Defend order must not let it march out over water it cannot cross. A fleet whose sea moves are spent
+    // stays too, in silence, as a host on land with no points left does.
+    if (here.terrain === 'sea' && seaMoveActive[c.id] && (seaMovePoints[c.id] ?? 0) <= 0) return;
+    if (here.terrain === 'sea' && !seaMoveActive[c.id]) {
       emit(turnContext, {
         type: 'move',
         fact: {
@@ -591,8 +593,10 @@ export function runDefendMaterializedReactions(turnContext: TurnContext, ph: num
     if ((movePoints[c.id] ?? 0) <= 0 && (seaMovePoints[c.id] ?? 0) <= 0) return;
     const here = G.world.provinces[c.location];
     if (!here) return;
-    // a defender flooded into a sea province cannot ride out unless he can move by sea.
-    if (here.terrain === 'sea' && !(seaMoveActive[c.id] && (seaMovePoints[c.id] ?? 0) > 0)) {
+    // a defender flooded into a sea province cannot ride out unless he can move by sea (a fleet whose sea moves are
+    // spent stays in silence, as a host on land with no points left does).
+    if (here.terrain === 'sea' && seaMoveActive[c.id] && (seaMovePoints[c.id] ?? 0) <= 0) return;
+    if (here.terrain === 'sea' && !seaMoveActive[c.id]) {
       emit(turnContext, {
         type: 'move',
         fact: {
