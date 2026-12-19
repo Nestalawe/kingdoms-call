@@ -983,11 +983,12 @@ describe('the march: where the order form says a hero will stand, and what march
     // 2% for each company led at March 6 or more (its mastery; on the companies he leads as he marches in, a company
     // disbanded in an earlier phase not among them: R-169), 5% a level of his Explorer as it counts (to 5), and sailing into a sea at Naval 6
     // with ships 5% of each land province beside it (not one further off, not a sea, not with flyers alone). Since
-    // P1-11e13 the forecast reads the share his card gives and charts the coast too.
+    // P1-11e13 the forecast reads the share his card gives and charts the coast too, on the ships he leads as he sails
+    // (R-169: Orcish Longships he recruited a season before).
     const list = marchesIn();
     expect(list.map((x) => x.kind)).toEqual([...THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT]);
     expect(differences(list)).toEqual([]);
-    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 10, 5, 0, 0, 0]);
+    expect(list.map((x) => x.engine)).toEqual([30, 14, 14, 10, 10, 35, 10, 5, 0, 0, 0, 5]);
   });
 
   test('a hero whose card gives no share of his worn items marches in with none on the form (a report older than the field: a forecast limit, R-128; P1-11e13)', () => {

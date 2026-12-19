@@ -1476,7 +1476,7 @@ export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [
 export type AKindOfMarch = (typeof THE_MARCHES_THE_FORECAST_GETS_RIGHT)[number];
 /** An order of a phase, as the page's fields hold it and the turn reads it. */
 interface AnOrder {
-  readonly action: 'Move' | 'Forced March' | 'Disband Army';
+  readonly action: 'Move' | 'Forced March' | 'Disband Army' | 'Recruit Armies';
   readonly target: string;
 }
 /** What a staged march changes of realm 0 toward realm 1, whose province is next door (P1-11e10): its creed, the two
@@ -1523,6 +1523,7 @@ export const THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT = [
   'a land province not beside the sea he sails into, at Naval 6',
   'the sea he sets out from, beside the sea he sails into at Naval 6',
   'the coast beside the sea he flies into at Naval 6, leading Eagle Riders and no ships',
+  'the coast beside the sea he sails into at Naval 6, leading ships he recruited a season before',
 ] as const;
 export type TheMarchInKind = (typeof THE_MARCHES_IN_THE_FORECAST_GETS_RIGHT)[number];
 /** A staged march into a province: its kind, the hero (realm 0's), his orders by phase and the province whose share is
@@ -1843,7 +1844,19 @@ export function marchingWorld(): { world: World; marches: AStagedMarch[]; marche
       mapped: coast['id'],
       realm: { itsRealmListsAlso: coast['id'] },
     },
+    // (R-169: the ships he leads as he sails, not as the turn begins: a Naval 6 hero standing alone on the coast
+    // recruits Orcish Longships in the first season and sails into the sea beside it in the second, charting the
+    // coast he set out from)
+    {
+      kind: 'the coast beside the sea he sails into at Naval 6, leading ships he recruited a season before',
+      heroId: hero({ location: start['id'], skills: { naval: 6 } })['id'],
+      orders: [{ action: 'Recruit Armies', target: 'Orcish Longships|1' }, ...into(sea)],
+      mapped: start['id'],
+    },
   ];
+  // (the start raises Orcish Longships, for the hero who recruits them)
+  const theTypesItRaises: unknown[] = Array.isArray(start['armyTypes']) ? start['armyTypes'] : [];
+  start['armyTypes'] = [...theTypesItRaises, 'Orcish Longships'];
   return { world: quietly(() => savedAndReported(g)), marches, marchesIn: everyMarchIn };
 }
 /** Where the turn leaves the hero `heroId` after `orders`, one a phase (processOrder, as the phase loop calls it), on a

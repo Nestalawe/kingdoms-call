@@ -293,10 +293,6 @@ function theNumbersAmong(list: readonly unknown[]): number[] {
 function theIdOrNoProvince(id: number | null | undefined): number {
   return id ?? NaN;
 }
-/** A hero's companies, each as the code's guard reads it (`c.armies || []`). */
-function theCompaniesOrNone<T>(armies: readonly T[] | null | undefined): readonly (T | null | undefined)[] {
-  return armies ?? [];
-}
 /** The value of the page's field with the id `id` (`document.getElementById(id)?.value`): none where no element has the
  *  id, or the element holds no value. */
 function theValueOfTheField(id: string): unknown {
@@ -354,7 +350,8 @@ export function exploreQueuedBefore(charId: unknown, ph: number, provId: number 
 // leads as he marches in, after the earlier phases' orders and this phase's recruits and hand-overs: the Move note's
 // column, as the turn counts them: R-169; its earlier phases' guesses, such as the graves a Skeletal Armies is expected
 // to raise, and not the summons the Move note names as uncounted: a forecast limit); and sailing into a sea next to
-// `provId` at Naval 6 leading ships, the 5% of each coast beside it the voyage charts. Returns 0 if they do not move in
+// `provId` at Naval 6 leading ships (those he leads as he sails: the Move note's column too), the 5% of each coast
+// beside it the voyage charts. Returns 0 if they do not move in
 // during `upTo` phases.
 export function exploreMoveGainBefore(
   c: AHeroAsTheTargetFieldsReadHim,
@@ -393,7 +390,9 @@ export function exploreMoveGainBefore(
     gain += theShareAVoyageChartsOfEachCoastBesideTheSea(
       theSea.terrain,
       Number(c.skills?.['naval']) >= 6,
-      theCompaniesOrNone(c.armies).some((a) => a && PO_SEA_TYPES.has(a.type)),
+      // (the ships he leads as he sails, after the earlier phases' orders and this phase's recruits and hand-overs:
+      // the Move note's column, as the turn counts them, R-169)
+      projectedMoveHost(c.id, p).armies.some((a) => PO_SEA_TYPES.has(a.type)),
     );
   }
   return gain;
