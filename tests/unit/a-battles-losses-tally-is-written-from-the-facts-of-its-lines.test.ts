@@ -557,6 +557,28 @@ describe("a battle's losses tally is written from the facts of its lines", () =>
         },
       ]),
     ).toBe('⚰ Losses — **Aldric**: 1 of 2 units lost (Shieldwall Levies), 1 disbanded (Fire Elemental).');
+    // a company with no name, of a type its side drew up one of, matches that one only: two that fall are "2 of 2"
+    expect(
+      theTallyOf([
+        aForce('Aldric', 'attacker', [['Skeletons', '']]),
+        theAttackersList('Aldric'),
+        dies(ofAldric('', 'Skeletons')),
+        dies(ofAldric('', 'Skeletons')),
+      ]),
+    ).toBe('⚰ Losses — **Aldric**: 2 of 2 units lost (2× Skeletons).');
+    // a hull of no name, its line naming it by its type, is the one of that type its side drew up
+    expect(
+      theTallyOf([
+        aForce('Aldric', 'attacker', [['Galleon Fleet', '']]),
+        aForce('Gorbash', 'defender', [['Whale Cohort', 'Pod']]),
+        {
+          kind: "a guards' whale cohort sinks an attacking ship before the lines join",
+          targetUnitName: 'Galleon Fleet',
+          targetUnitType: 'Galleon Fleet',
+        },
+        theAttackersList('Aldric'),
+      ]),
+    ).toBe('⚰ Losses — **Aldric**: 1 of 1 unit lost (Galleon Fleet).');
   });
 
   test('a battle with no casualty list and no breach has no tally; a line with no fact is read as nothing', () => {
