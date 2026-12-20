@@ -240,6 +240,13 @@ export type TheFactOfTheCastSpellOrdersLine =
       qualityLevels: number;
     } & ACaster)
   | ({
+      kind: "a realm learns an ally's Oratory lifts its hero's troops";
+      /** The caster's realm. */
+      realmName: string | null;
+      targetName: string;
+      qualityLevels: number;
+    } & ACaster)
+  | ({
       kind: 'Clairvoyance finds its mark dead';
       targetName: string;
       /** Where his body lies; null: nowhere known (the prose writes "parts unknown"). */
@@ -292,6 +299,13 @@ export type TheFactOfTheCastSpellOrdersLine =
       /** The caster himself ("you have"), else the hero named. */
       onTheCasterHimself: boolean;
       targetName: string;
+    } & ACaster)
+  | ({
+      kind: "a realm learns an ally's Phantasmal Armies doubles its hero's armies";
+      /** The caster's realm. */
+      realmName: string | null;
+      targetName: string;
+      duplicates: number;
     } & ACaster)
   | ({
       kind: 'Phantasmal Armies conjures duplicates of humanoid armies';
@@ -571,6 +585,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'a realm learns its hero is ensorcelled by an enemy Charm': "its event's",
   "Oratory cannot stir another realm's troops": "its event's",
   'Oratory lifts the troops a hero leads': "its event's",
+  "a realm learns an ally's Oratory lifts its hero's troops": "its event's",
   'Clairvoyance finds its mark dead': "its event's",
   'Clairvoyance needs a hero to watch': "its event's",
   'Clairvoyance cannot fix on a mind that serves no crown': "its event's",
@@ -591,6 +606,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'Phantasmal Armies is cast on a hero beyond its reach': "its event's",
   'Phantasmal Armies finds no humanoid armies to duplicate': "its event's",
   'Phantasmal Armies conjures duplicates of humanoid armies': "its event's",
+  "a realm learns an ally's Phantasmal Armies doubles its hero's armies": "its event's",
   'Hide Lairs is cast beyond its reach': "its event's",
   'Hide Lairs finds no lairs left to hide': "its event's",
   "Hide Lairs veils a province's lairs": "its event's",

@@ -161,11 +161,15 @@ export const THE_REGISTRY_OF_SPELL_EFFECTS = {
     orderValidity: { 'a spell that costs no casting slot': A_SPELL_THAT_COSTS_NO_CASTING_SLOT['bless-province'] },
   },
   oratory: {
-    orderValidity: { "a spell's mark must stand in the province": A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE.oratory },
+    orderValidity: {
+      "a spell's mark must stand in the province": A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE.oratory,
+      "its mark may be an ally's hero": ITS_MARK_MAY_BE_AN_ALLYS_HERO.oratory,
+    },
   },
   'phantasmal-armies': {
     orderValidity: {
       "a spell's mark must stand in the province": A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE['phantasmal-armies'],
+      "its mark may be an ally's hero": ITS_MARK_MAY_BE_AN_ALLYS_HERO['phantasmal-armies'],
     },
   },
   earthquake: { orderValidity: { 'a Bless ward may turn it aside': A_BLESS_WARD_MAY_TURN_IT_ASIDE.earthquake } },
@@ -259,7 +263,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS = {
       'chain-lightning',
     ],
     'a cloaked mark is shielded from it': ['psychic-blast', 'curse'],
-    "its mark may be an ally's hero": ['invisibility'],
+    "its mark may be an ally's hero": ['oratory', 'phantasmal-armies', 'invisibility'],
     'an item casts it on its wearer only': ['invisibility'],
     'a Bless ward may turn it aside': ['part-sea', 'earthquake', 'flood', 'plague'],
   },

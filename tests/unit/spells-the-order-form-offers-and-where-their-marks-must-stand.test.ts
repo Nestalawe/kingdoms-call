@@ -219,9 +219,9 @@ describe("whether a spell's mark must stand in the caster's province", () => {
 });
 
 describe("whose hero a spell's mark may be, and the spells an item casts on its wearer only (R-480)", () => {
-  test("Invisibility may be cast on an ally's hero beside the caster", () => {
+  test("Oratory, Phantasmal Armies (R-482) and Invisibility may be cast on an ally's hero beside the caster", () => {
     const answers = Object.keys(SPELL_DEFS_P).filter((name) => theMarkOfThisSpellMayBeAnAllysHero(name));
-    expect(answers).toEqual(['Invisibility']);
+    expect(answers).toEqual(['Oratory', 'Phantasmal Armies', 'Invisibility']);
   });
 
   test('the Ring of Vanishing and the Hood of No-Face cast Invisibility on the wearer only; every other spell item casts its spell as the spell is cast', () => {

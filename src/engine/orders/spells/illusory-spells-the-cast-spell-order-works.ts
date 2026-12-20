@@ -81,11 +81,14 @@ export function workPhantasmalArmies({
   spellLevel,
   targetChar,
 }: TheNamesAnActionSpellIsHanded): boolean {
-  // Target: the caster themselves, or any friendly hero in the SAME province. No longer
+  // Target: the caster themselves, or a hero of his realm or an allied realm in the SAME province (his companions,
+  // R-268; R-482); a hero of any other realm, the caster himself. No longer
   // requires the target to be leading armies at cast time — the buff sits on the character
   // and is spent by the next battle they fight, so it still pays off if they pick up or
   // recruit armies in a later phase this turn.
-  const t = targetChar?.player === c.player ? targetChar : c;
+  const aCompanion =
+    targetChar !== undefined && theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === targetChar.id);
+  const t = targetChar && (targetChar.player === c.player || aCompanion) ? targetChar : c;
   if (t.id !== c.id && t.location !== c.location) {
     emit(turnContext, {
       type: 'system',
@@ -145,6 +148,22 @@ export function workPhantasmalArmies({
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: t.location,
   });
+  // an ally's hero (R-482): his realm is told who gave his host its doubles, as its own news (no deed a spy reads)
+  if (t.player != null && t.player !== c.player)
+    emit(turnContext, {
+      type: 'explore',
+      fact: {
+        kind: "a realm learns an ally's Phantasmal Armies doubles its hero's armies",
+        heroName: c.name,
+        realmName: aRealmsNameOrNone(G.players, c.player),
+        targetName: t.name,
+        duplicates: _n,
+      },
+      audience: { realms: [t.player] },
+      hero: t.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: t.location,
+    });
 
   return true;
 }

@@ -246,9 +246,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a realm learns its hero is ensorcelled by an enemy Charm':
       return `⚠ ${fact.targetName} is ensorcelled by an enemy Charm and slips your command until the season turns.`;
     case "Oratory cannot stir another realm's troops":
-      return `${fact.heroName}'s Oratory can only stir their own realm's troops — ${fact.targetName ?? 'the one it was aimed at'} serves another crown.`;
+      return `${fact.heroName}'s Oratory can only stir the troops of their own realm or an ally's — ${fact.targetName ?? 'the one it was aimed at'} serves another crown.`;
     case 'Oratory lifts the troops a hero leads':
       return `✨ ${fact.heroName}'s stirring Oratory lifts ${fact.onTheCasterHimself ? 'their own' : fact.targetName + "'s"} troops — every army travelling with ${fact.onTheCasterHimself ? fact.heroName : fact.targetName} fights ${fact.qualityLevels > 1 ? 'two quality levels' : 'one quality level'} higher this turn.`;
+    case "a realm learns an ally's Oratory lifts its hero's troops":
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s stirring Oratory lifts ${fact.targetName}'s troops — every army travelling with ${fact.targetName} fights ${fact.qualityLevels > 1 ? 'two quality levels' : 'one quality level'} higher this turn.`;
     case 'Clairvoyance finds its mark dead':
       return `✨ ${fact.heroName} casts Clairvoyance upon ${fact.targetName}, but reaches only silence — ${fact.targetName} is dead. Their body lies in ${fact.bodyProvinceName ?? 'parts unknown'}.`;
     case 'Clairvoyance needs a hero to watch':
@@ -284,6 +286,8 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `${fact.heroName}: Illusory Terrain must target a province you are in or adjacent to.`;
     case 'Illusory Terrain cloaks a province':
       return `✨ ${fact.heroName} cloaks ${fact.provinceName} in shifting illusion — to enemy eyes the ground blurs and rearranges into ever-changing, confusing terrain. Any enemy who gives battle here is disoriented, each of their units fighting as though caught in the worst possible ground for its kind (at least −15% strength).`;
+    case "a realm learns an ally's Phantasmal Armies doubles its hero's armies":
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} conjures spectral doubles of ${String(fact.duplicates)} of ${fact.targetName}'s humanoid ${fact.duplicates === 1 ? 'army' : 'armies'} — they march and fight with the real host for the rest of the turn, melting away if their true selves fall or the force is beaten.`;
     case 'Phantasmal Armies is cast on a hero beyond its reach':
       return `${fact.heroName}: Phantasmal Armies must target yourself or an allied hero in your province.`;
     case 'Phantasmal Armies finds no humanoid armies to duplicate':

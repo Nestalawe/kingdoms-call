@@ -492,6 +492,15 @@ describe("titles.ts: the spells' target field", () => {
       '* Ally Scout (Green Realm, your ally) — Home Vale',
     ]);
   });
+  test("Oratory and Phantasmal Armies list an ally's hero beside the caster too (R-482)", () => {
+    for (const spell of ['Oratory', 'Phantasmal Armies'])
+      expect(optionsOf(field(spell, 27, withAnAlly))).toEqual([
+        '— Target character —',
+        'Caster (self)',
+        'Friend — Home Vale',
+        '* Ally Scout (Green Realm, your ally) — Home Vale',
+      ]);
+  });
   test("a spell item's Invisibility names no one: it hides its wearer only (R-480)", () => {
     const html = String(spellSecondaryHtml(withAnAlly, caster, 0, 'Invisibility', '', { byAnItem: true }));
     expect(html).toContain('type="hidden"');

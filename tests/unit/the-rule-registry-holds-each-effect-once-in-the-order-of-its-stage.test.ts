@@ -479,7 +479,11 @@ test("planted, a flag of the order's checks with no entry, and an entry with no 
     flood: { name: 'Flood', asAnOrder: {} },
     oratory: {
       name: 'Oratory',
-      asAnOrder: { itsMarkMustStandInTheProvince: true, aCloakedMarkIsShieldedFromIt: true },
+      asAnOrder: {
+        itsMarkMustStandInTheProvince: true,
+        itsMarkMayBeAnAllysHero: true,
+        aCloakedMarkIsShieldedFromIt: true,
+      },
     },
   };
   expect(whereTheChecksAndTheFlagsPart(SPELL_ORDERS, rows)).toEqual([

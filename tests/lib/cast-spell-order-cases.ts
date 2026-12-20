@@ -2494,20 +2494,45 @@ export const ORATORY_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: "Oratory cannot stir another realm's hero",
+    // R-482: its words said "an ally", and an ally's hero is stirred as they say; his realm is told
+    name: "Oratory: an allied realm's hero beside him can be stirred, and his realm is told",
     stage(b) {
-      const a = at(b, {}, { player: 2 });
+      const a = at(b, {}, { player: 2, troops: 2 });
       return { ...psychic(b, 1, 'Oratory', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: {
+          told: says(
+            o,
+            `✨ ${s.hero.name}'s stirring Oratory lifts ${a.name}'s troops — every army travelling with ${a.name} fights one quality level higher this turn.`,
+          ),
+          hisRealm: toldTo(
+            o,
+            `✨ ${s.hero.name} (${realmName(o, 0)})'s stirring Oratory lifts ${a.name}'s troops — every army travelling with ${a.name} fights one quality level higher this turn.`,
+          ),
+        },
+        want: { told: true, hisRealm: [2] },
+      };
+    },
+  },
+  {
+    name: "Oratory cannot stir a rival realm's hero",
+    stage(b) {
+      const r = rival(b, { troops: 2 });
+      return { ...psychic(b, 1, 'Oratory', r.id), mark: r };
     },
     check(o, s) {
       return {
         got: {
           refused: says(
             o,
-            `${s.hero.name}'s Oratory can only stir their own realm's troops — ${mark(s).name} serves another crown.`,
+            `${s.hero.name}'s Oratory can only stir the troops of their own realm or an ally's — ${mark(s).name} serves another crown.`,
           ),
+          lifted: char(o, mark(s))['_oratoryBoost'],
         },
-        want: { refused: true },
+        want: { refused: true, lifted: undefined },
       };
     },
   },
@@ -3088,7 +3113,28 @@ export const PHANTASMAL_ARMIES_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: "Phantasmal Armies aimed at another realm's hero falls on the caster himself",
+    // R-482: its words said "an allied hero", and an ally's hero is given the phantoms; his realm is told
+    name: "Phantasmal Armies: an allied realm's hero beside him can be given the phantoms, and his realm is told",
+    stage(b) {
+      const a = at(b, {}, { player: 2, troops: 10 });
+      return { ...illusionist(b, 2, 'Phantasmal Armies', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: {
+          told: doubles(o, s, 2, `${a.name}'s`, true),
+          hisRealm: toldTo(
+            o,
+            `✨ ${s.hero.name} (${realmName(o, 0)}) conjures spectral doubles of 2 of ${a.name}'s humanoid armies`,
+          ),
+        },
+        want: { told: true, hisRealm: [2] },
+      };
+    },
+  },
+  {
+    name: "Phantasmal Armies aimed at a rival realm's hero falls on the caster himself",
     stage(b) {
       const m = rival(b, { troops: 10 });
       const s = illusionist(b, 2, 'Phantasmal Armies', m.id);

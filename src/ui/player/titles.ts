@@ -740,8 +740,9 @@ export function spellSecondaryHtml(
       if (!charOpts.length)
         charOpts = kcHtml`<option value="" disabled>No valid target — needs a lone hero (wandering or enemy, leading no armies) in this province (kings are immune, and so are heroes serving a ${theCreedWhoseHeroesNoCharmCanTake()} realm and anyone charmed last turn)</option>`;
     } else if (theMarkOfThisSpellMayBeAnAllysHero(selSpell)) {
-      // A friend's spell (R-480: Invisibility): self, a hero of his realm or a hero of an allied realm standing with
-      // him this phase (his own heroes where the form predicts them, an ally's where the report sees him).
+      // A friend's spell (R-480, R-482: Oratory, Phantasmal Armies, Invisibility): self, a hero of his realm or a hero
+      // of an allied realm standing with him this phase (his own heroes where the form predicts them, an ally's where
+      // the report sees him).
       const selfOpt = kcHtml`<option value="${c.id}" ${extra == c.id ? 'selected' : ''}>${c.name} (self)</option>`;
       const own = orderTargetCharsP(report, ph, { allowCharmEnemy: true }).filter(
         (x) => x.id !== c.id && standsWhereTheMarkMust(predictedLocation(x.id, ph)?.id ?? x.locationId),
@@ -762,34 +763,6 @@ export function spellSecondaryHtml(
         ...allies.map(
           (x) =>
             kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${extra == x.id ? 'selected' : ''}>${x.name} (${String(realmNameP(x.player, report))}, your ally) — ${(x.locationName ?? '') || '?'}</option>`,
-        ),
-      ];
-    } else if (selSpell === 'Oratory') {
-      // Oratory: self, or own characters predicted to be in the same province this phase.
-      const selfOpt = kcHtml`<option value="${c.id}" ${extra == c.id ? 'selected' : ''}>${c.name} (self)</option>`;
-      const allies = orderTargetCharsP(report, ph, { allowCharmEnemy: true }).filter(
-        (x) => x.id !== c.id && standsWhereTheMarkMust(predictedLocation(x.id, ph)?.id ?? x.locationId),
-      );
-      charOpts = [
-        selfOpt,
-        ...allies.map(
-          (x) =>
-            kcHtml`<option value="${x.id}" ${extra == x.id ? 'selected' : ''}>${x.name} — ${(x.locationName ?? '') || '?'}${preOrderTagP(x)}</option>`,
-        ),
-      ];
-    } else if (selSpell === 'Phantasmal Armies') {
-      // Phantasmal Armies: self, or any friendly hero in the SAME province this phase. The buff
-      // no longer requires armies at cast time — it sits on the target and is spent by their
-      // next battle, so it still helps if they pick up or recruit armies in a later phase.
-      const selfOpt = kcHtml`<option value="${c.id}" ${extra == c.id ? 'selected' : ''}>${c.name} (self)</option>`;
-      const allies = orderTargetCharsP(report, ph, { allowCharmEnemy: true }).filter(
-        (x) => x.id !== c.id && standsWhereTheMarkMust(predictedLocation(x.id, ph)?.id ?? x.locationId),
-      );
-      charOpts = [
-        selfOpt,
-        ...allies.map(
-          (x) =>
-            kcHtml`<option value="${x.id}" ${extra == x.id ? 'selected' : ''}>${x.name} — ${(x.locationName ?? '') || '?'}${preOrderTagP(x)}</option>`,
         ),
       ];
     } else if (selSpell === 'Clairvoyance') {

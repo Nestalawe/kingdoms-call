@@ -80,10 +80,12 @@ export const A_CLOAKED_MARK_IS_SHIELDED_FROM_IT = {
   curse: itsRowSays('curse', 'aCloakedMarkIsShieldedFromIt'),
 } satisfies Partial<Record<SpellSlug, TheChecks['a cloaked mark is shielded from it']>>;
 
-// The friends' spells that may be cast on an ally's hero beside the caster, as on one of his own (R-480): a Vanish or a
+// The friends' spells that may be cast on an ally's hero beside the caster, as on one of his own (R-480, R-482): a Vanish or a
 // Veil, which turn aside hostile magic, never turns them aside. Each asks the check the order form shares
 // (src/engine/rules-on-plain-values/), which reads the spell's row, so the form's list and the turn agree.
 export const ITS_MARK_MAY_BE_AN_ALLYS_HERO = {
+  oratory: () => theMarkOfThisSpellMayBeAnAllysHero(ROWS.oratory.name),
+  'phantasmal-armies': () => theMarkOfThisSpellMayBeAnAllysHero(ROWS['phantasmal-armies'].name),
   invisibility: () => theMarkOfThisSpellMayBeAnAllysHero(ROWS.invisibility.name),
 } satisfies Partial<Record<SpellSlug, TheChecks["its mark may be an ally's hero"]>>;
 

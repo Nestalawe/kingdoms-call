@@ -290,13 +290,17 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
     fn: 'white_bless_province',
     asAnOrder: { aGrandCathedralFreesItsSlot: true },
   },
-  // Its mark must stand in the province (a hero of his realm beside him).
-  oratory: { name: 'Oratory', fn: 'psychic_oratory', asAnOrder: { itsMarkMustStandInTheProvince: true } },
-  // Its mark must stand in the province.
+  // Its mark must stand in the province (the caster, or a hero of his realm or an ally's beside him, R-482).
+  oratory: {
+    name: 'Oratory',
+    fn: 'psychic_oratory',
+    asAnOrder: { itsMarkMustStandInTheProvince: true, itsMarkMayBeAnAllysHero: true },
+  },
+  // Its mark must stand in the province (the caster, or a hero of his realm or an ally's beside him, R-482).
   'phantasmal-armies': {
     name: 'Phantasmal Armies',
     fn: 'illusory_phantasmal',
-    asAnOrder: { itsMarkMustStandInTheProvince: true },
+    asAnOrder: { itsMarkMustStandInTheProvince: true, itsMarkMayBeAnAllysHero: true },
   },
   // An enemy's Bless ward may turn it aside.
   earthquake: { name: 'Earthquake', fn: 'elemental_earthquake', asAnOrder: { aBlessWardMayTurnItAside: true } },

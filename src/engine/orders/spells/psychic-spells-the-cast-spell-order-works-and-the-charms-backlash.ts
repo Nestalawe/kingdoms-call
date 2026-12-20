@@ -6,6 +6,7 @@
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { kcRng } from '../../rng.ts';
+import { theCompanionsOfAHeroAsTheTurnStands } from '../../realms/relations-and-captures.ts';
 import { doesARealmsAlignmentShieldItsHeroesFromCharm } from '../../rules/the-registry-of-alignment-abilities.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../../heroes/skills-and-hp.ts';
 import { COMBAT_ONLY_TACTICS, demoteOrDisband } from '../../army-tables.ts';
@@ -543,12 +544,15 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
 }
 /** The work of oratory (`psychic_oratory`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
  *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
-export function workOratory({ turnContext, c, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
-  // Self or an allied character in the same province — their travelling armies gain +1
-  // quality this turn.
-  // A NAMED ally who is not here is caught above (free refusal). What is left is a named
-  // ally of another realm, or no target at all — self. Never silently swap a named target.
-  if (targetChar && targetChar.player !== c.player) {
+export function workOratory({ turnContext, G, c, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
+  // Self, or a hero of his realm or an allied realm in the same province (his companions, R-268; R-482) — their
+  // travelling armies gain +1 quality this turn.
+  // A NAMED hero who is not here is caught above (free refusal). What is left is a named hero
+  // of a realm neither his own nor allied (or a wanderer), or no target at all — self. Never silently swap a named
+  // target.
+  const aCompanion =
+    targetChar !== undefined && theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === targetChar.id);
+  if (targetChar && targetChar.player !== c.player && !aCompanion) {
     // R-119: the refusal names the hero it was aimed at as R-119 has an order name him
     const theRefusalNamesHim = !isHiddenByInvisibilityFrom(turnContext, targetChar, c.player);
     emit(turnContext, {
@@ -565,7 +569,10 @@ export function workOratory({ turnContext, c, prov, targetChar }: TheNamesAnActi
     });
     return false;
   }
-  const oratoryTarget = targetChar?.player === c.player && targetChar.location === c.location ? targetChar : c;
+  const oratoryTarget =
+    targetChar && (aCompanion || (targetChar.player === c.player && targetChar.location === c.location))
+      ? targetChar
+      : c;
   const _oTiers = perkTier(c, 'psychic') >= 1 ? 2 : 1; // PSYCHIC L6 (Words of Awe): +2 quality tiers instead of +1
   oratoryTarget._oratoryBoost = _oTiers; // read by armStr: +N effective quality tiers (not cumulative)
   emit(turnContext, {
@@ -582,6 +589,22 @@ export function workOratory({ turnContext, c, prov, targetChar }: TheNamesAnActi
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: c.location,
   });
+  // an ally's hero (R-482): his realm is told who stirred his troops, as its own news (no deed a spy reads, R-118)
+  if (oratoryTarget.player != null && oratoryTarget.player !== c.player)
+    emit(turnContext, {
+      type: 'explore',
+      fact: {
+        kind: "a realm learns an ally's Oratory lifts its hero's troops",
+        heroName: c.name,
+        realmName: aRealmsNameOrNone(G.players, c.player),
+        targetName: oratoryTarget.name,
+        qualityLevels: _oTiers,
+      },
+      audience: { realms: [oratoryTarget.player] },
+      hero: oratoryTarget.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: c.location,
+    });
 
   return true;
 }

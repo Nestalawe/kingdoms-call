@@ -14659,7 +14659,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: false,
     phase: true,
-    desc: 'Action: every army travelling with the target (self or an ally in your province) gains +1 quality level for the rest of the turn. Not cumulative.',
+    desc: 'Action: every army travelling with the target (self, or a hero of your realm or an allied realm in your province) gains +1 quality level for the rest of the turn. Not cumulative.',
     fn: 'psychic_oratory',
   },
   Clairvoyance: {
@@ -14701,7 +14701,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: false,
     phase: true,
-    desc: 'Action: phantasmal duplicates of 10% per caster level (counted to level 5, minimum 1) of the humanoid armies led by you or an allied hero in your province join that force for the rest of the turn — they fight but never appear in the roster, and melt away if their originals fall or the force is beaten.',
+    desc: 'Action: phantasmal duplicates of 10% per caster level (counted to level 5, minimum 1) of the humanoid armies led by you, or by a hero of your realm or an allied realm in your province, join that force for the rest of the turn — they fight but never appear in the roster, and melt away if their originals fall or the force is beaten.',
     fn: 'illusory_phantasmal',
   },
   'Hide Lairs': {
