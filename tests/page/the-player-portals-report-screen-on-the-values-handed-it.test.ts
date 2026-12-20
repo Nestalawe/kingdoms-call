@@ -769,6 +769,13 @@ describe('the read-only view: the other cards', () => {
     expect(textOf('report-lairs')).toContain('⭐ Bog Guardian: Hag');
     expect(textOf('report-lairs')).not.toContain('Weakness');
   });
+  test("a known barrow is marked with the map's drawn mound, never the ⚰ that opens a battle's losses (R-465)", () => {
+    theViewOf({ knownFeatures: [{ name: 'Barrow of Moundmere', province: 'Moundmere', barrow: true }] });
+    expect(textOf('report-lairs')).toContain('Barrow of Moundmere A barrow of the old dead — no guardian lairs here.');
+    expect(textOf('report-lairs')).not.toContain('\u26B0');
+    const mound = theElement('report-lairs').querySelector('.intel-entry svg path');
+    expect(mound?.getAttribute('d')).toBe(String(stage('MAP_SYM.barrow.path')));
+  });
   test('the discoveries by kind', () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-discoveries')).toBe(
@@ -848,7 +855,7 @@ describe('a past turn', () => {
       ok({
         game_state: {
           characters: [
-            { id: 1, name: 'Aldric', player: 0, isKing: true },
+            { id: 1, name: 'Aldric', player: 0, isKing: true, location: 4 },
             { id: 2, name: 'Brand', player: 1 },
             { id: 3, name: 'Cora', player: 0 },
             'a stray word',
@@ -881,6 +888,11 @@ describe('a past turn', () => {
       )?.textContent ?? '';
     expect(theSectionOf('Aldric')).toContain('L5');
     expect(theSectionOf('Cora')).toContain('L4');
+    // the current map is shown, so a hero's name lights where he stands now (R-467)
+    const aldricsName = [...theElement('report-log').querySelectorAll('.cc-head .cc-name .prov-link')].find(
+      (l) => l.textContent === 'Aldric',
+    );
+    expect(aldricsName?.getAttribute('onmouseenter')).toBe('highlightMapProv(4,true)');
     expect(theElement('report-log').querySelectorAll('.log-entry').length).toBe(5);
     // targets of no list or words, a gap in the log, a gap among the heroes: the plain error in place of the screen (R-295)
     answers['log'] = theLogs(null, [{ text: 'odd', targets: { 0: true } }]);
@@ -969,6 +981,18 @@ describe('the folds', () => {
     expect(toggles.every((t) => t !== null)).toBe(true);
     call('initReportCollapsers');
     expect(cards.map((c) => c.querySelectorAll('h2 .sec-toggle').length)).toEqual(cards.map(() => 1));
+    // each card's button sits left of its title (R-469); the Chronicle's "all" buttons stay on the right
+    const firstOf = (h: Element | null | undefined) =>
+      [...(h?.childNodes ?? [])].find((n) => n.nodeType === 1 || (n.textContent ?? '').trim() !== '');
+    expect(
+      cards.map((c) => {
+        const first = firstOf(c.querySelector('h2'));
+        return first instanceof (P['HTMLElement'] as typeof HTMLElement) && first.classList.contains('sec-toggle');
+      }),
+    ).toEqual(cards.map(() => true));
+    expect(cards.length).toBeGreaterThan(8);
+    const chronicleTitle = theElement('report-chronicle-card').querySelector('h2');
+    expect(chronicleTitle?.lastElementChild?.querySelectorAll('.secall-btn').length).toBe(2);
     const first = cards[0];
     (toggles[0] as HTMLElement).click();
     expect(first?.classList.contains('sec-collapsed')).toBe(true);

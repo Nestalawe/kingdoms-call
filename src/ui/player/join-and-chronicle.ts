@@ -20,7 +20,11 @@ import { GUARD_POWER_COLORS_P } from './items-and-heroes.ts';
 import { show } from './init.ts';
 import { roundReportNumbers, unitEmoji } from './order-chances.ts';
 import { updateAlignmentDesc, updateRaceDesc, updateTemperDesc } from './briefing-and-submit.ts';
-import { CHIEFTAIN_MARKER_COLOR, reportColour } from './map-symbols.ts';
+import { CHIEFTAIN_MARKER_COLOR, provLinkHtml, reportColour } from './map-symbols.ts';
+import {
+  aHerosHeaderBar,
+  type AHeroAsHisHeaderBarShowsHim,
+} from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { armyLabel } from './skills-and-projections.ts';
 import { fetchGameSlots } from './dispatches.ts';
@@ -458,10 +462,12 @@ export function theNamesTheLineRecords(line: ALineOfTheLogAsTheChronicleReadsIt)
   return names;
 }
 /** A hero of the realm, as the chronicle gives him his own section. */
-interface AHeroTheChronicleNames {
+interface AHeroTheChronicleNames extends AHeroAsHisHeaderBarShowsHim {
   readonly id: number | string;
   readonly name?: string | null | undefined;
   readonly isKing?: unknown;
+  /** The province he stands in (where he fell, for a hero fallen this turn), which his name lights on the map (R-467). */
+  readonly locationId?: unknown;
 }
 /** What the chronicle reads off the report it tints the names of: lairs, sightings, the map's heroes, realms, names. */
 interface TheReportAsTheChronicleTintsIt {
@@ -593,9 +599,9 @@ export function intelSectionShell(inner: APieceOfTheChronicle) {
   return kcHtml`<div class="char-chronicle intel-plain" id="intel-reports-section" style="margin-bottom:22px;border:1px solid #c8922a;border-radius:3px;overflow:hidden">
         <div class="cc-head" style="font-family:'Cinzel',serif;font-size:.88rem;color:#fff;
           padding:7px 12px;background:#c8922a;display:flex;align-items:center;gap:8px">
+          <button type="button" class="cc-toggle" title="Minimise / maximise" aria-expanded="true" onclick="toggleSection(this)">&#9662;</button>
           <span style="font-size:1rem">👁</span>
           <span style="font-weight:600">Intelligence Reports</span>
-          <button type="button" class="cc-toggle" title="Minimise / maximise" aria-expanded="true" onclick="toggleSection(this)">&#9662;</button>
         </div>
         <div style="padding:6px 8px">${inner || ''}${host}</div></div>`;
 }
@@ -1028,7 +1034,8 @@ export function buildChronicle(
       const _ind = (/^ +/.exec(raw0) ?? [''])[0].length;
       const rawText = roundReportNumbers(raw0.replace(/^ +/, ''));
       const isStat = rawText.startsWith('📊');
-      const isTally = rawText.startsWith('⚰');
+      // a battle's losses tally alone ("⚰ Losses — …"): the barrow's lines open with ⚰ too, and are no battle
+      const isTally = rawText.startsWith('⚰ Losses');
       const isBattleHeader = rawText.startsWith('⚔') || rawText.startsWith('⚠');
       // the line is text; each **bold** run becomes <strong>
       const bold = rawText
@@ -1112,16 +1119,13 @@ export function buildChronicle(
       const hasAny = ce.phases.some((ph) => ph.length > 0);
       if (!hasAny) return;
 
-      const accentColor = c.isKing ? 'var(--crimson)' : 'var(--forest)';
-      html.push(kcHtml`<div class="char-chronicle" style="margin-bottom:22px;border:1px solid ${c.isKing ? 'var(--crimson)' : 'var(--stone)'};border-radius:3px;overflow:hidden">
-        <div class="cc-head" style="font-family:'Cinzel',serif;font-size:.88rem;color:#fff;
-          padding:7px 12px;background:${accentColor};
-          display:flex;align-items:center;gap:8px">
-          <span style="font-size:1rem">${c.isKing ? '👑' : '⚔'}</span>
-          <span style="font-weight:600">${c.name}</span>
-          ${c.isKing ? kcHtml`<span style="font-size:.68rem;opacity:.8;margin-left:auto">King</span>` : ''}
-          <button type="button" class="cc-toggle" title="Minimise / maximise this character" aria-expanded="true" onclick="toggleSection(this)" style="${c.isKing ? 'margin-left:8px' : ''}">&#9662;</button>
-        </div>
+      // his bar is his Orders bar, without the arrows (R-468); his name lights his province (R-467)
+      html.push(kcHtml`<div class="char-chronicle" style="margin-bottom:22px;border:1px solid var(--stone);border-radius:3px;overflow:hidden">
+        ${aHerosHeaderBar(c, {
+          cls: 'cc-head',
+          toggleTitle: 'Minimise / maximise this character',
+          name: kcHtml`<span class="cc-name">${provLinkHtml(c.locationId, c.name, 'hero-name', `Hover to light up where ${String(c.name)} stands on the map — click or tap to show it`)}</span>`,
+        })}
         <div style="padding:6px 8px">`);
 
       let hasContent = false;
@@ -1150,9 +1154,9 @@ export function buildChronicle(
       html.push(kcHtml`<div class="char-chronicle" style="margin-bottom:22px;border:1px solid #6b8ec8;border-radius:3px;overflow:hidden">
         <div class="cc-head" style="font-family:'Cinzel',serif;font-size:.88rem;color:#fff;
           padding:7px 12px;background:#4a6ea5;display:flex;align-items:center;gap:8px">
+          <button type="button" class="cc-toggle" title="Minimise / maximise" aria-expanded="true" onclick="toggleSection(this)">&#9662;</button>
           <span style="font-size:1rem">📨</span>
           <span style="font-weight:600">Dispatches</span>
-          <button type="button" class="cc-toggle" title="Minimise / maximise" aria-expanded="true" onclick="toggleSection(this)">&#9662;</button>
         </div>
         <div style="padding:6px 10px">`);
       dispatches.forEach((e) => {
@@ -1170,10 +1174,10 @@ export function buildChronicle(
       html.push(kcHtml`<div class="char-chronicle" style="margin-bottom:22px;border:1px solid var(--stone);border-radius:3px;overflow:hidden">
         <div class="cc-head" style="font-family:'Cinzel',serif;font-size:.88rem;color:#fff;
           padding:7px 12px;background:var(--stone);display:flex;align-items:center;gap:8px">
+          <button type="button" class="cc-toggle" title="Minimise / maximise" aria-expanded="true" onclick="toggleSection(this)">&#9662;</button>
           <span style="font-size:1rem">⚙</span>
           <span style="font-weight:600">Realm Events</span>
           <span style="font-size:.7rem;opacity:.7;margin-left:auto">Battles · Conquests · Tax &amp; Wages</span>
-          <button type="button" class="cc-toggle" title="Minimise / maximise" aria-expanded="true" onclick="toggleSection(this)" style="margin-left:8px">&#9662;</button>
         </div>
         <div style="padding:6px 8px">`);
 

@@ -932,8 +932,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       const _flagGD =
         Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0);
       const _deadGD = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id);
-      const _ritGD = (pd.features ?? []).some((f) => f.ritualSite);
-      const gx = x - HS + 8 + ((_deadGD ? 9 : 0) + (_flagGD ? 9 : 0) + (_ritGD ? 9 : 0)),
+      // the ritual site's moon makes room for the Wonder, so the Wonder makes none for it
+      const gx = x - HS + 8 + ((_deadGD ? 9 : 0) + (_flagGD ? 9 : 0)),
         gy = y + HS - 10;
       const gtxt = document.createElementNS(svgNS, 'text');
       gtxt.setAttribute('x', String(gx));
@@ -972,6 +972,31 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       symbolLayer.appendChild(mtxt);
     }
 
+    // Barrows (R-465): a drawn mound at the end of the bottom-left row, after the ritual site, in any hex where this
+    // realm knows a barrow (found by exploring, or held: R-333). A shape, not a font glyph (R-004), and never the ⚰
+    // that opens a battle's losses.
+    if ((pd.features ?? []).some((f) => f.barrow)) {
+      const _flagBW =
+        Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0);
+      const _deadBW = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id);
+      const _ritBW = (pd.features ?? []).some((f) => f.ritualSite);
+      const bwx = x - HS + 8 + ((_deadBW ? 9 : 0) + (_flagBW ? 9 : 0) + (pd.grandDesign ? 9 : 0) + (_ritBW ? 9 : 0)),
+        bwy = y + HS - 10;
+      const btxt = document.createElementNS(svgNS, 'text');
+      btxt.setAttribute('x', String(bwx));
+      btxt.setAttribute('y', String(bwy));
+      btxt.setAttribute('font-size', '9');
+      // a pale mound needs a dark keyline to hold its shape over pale ground, as the skull does
+      btxt.setAttribute('stroke', '#241a12');
+      btxt.setAttribute('stroke-width', '0.35');
+      btxt.setAttribute('pointer-events', 'none');
+      btxt.setAttribute('filter', 'drop-shadow(0 0 1px rgba(0,0,0,.7))');
+      // a `path` marker returns a NEW <g>: append the return value (see mapSymSvg)
+      const bNode = mapSymSvg(btxt, MAP_SYM.barrow);
+      bNode.setAttribute('class', 'sym-barrow');
+      symbolLayer.appendChild(bNode);
+    }
+
     // Tooltip
     if (known) {
       g.style.cursor = 'pointer';
@@ -1002,7 +1027,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
               ? kcHtml`<br>\u{1F319} ${rituals.map((f) => (f.sacredToRealmName ? `${String(f.name)} (woken, sacred to ${f.sacredToRealmName}'s gods)` : f.name)).join(', ')} <span style="opacity:.7;font-style:italic">(ritual site${rituals.length !== 1 ? 's' : ''})</span>`
               : '',
             barrows.length
-              ? kcHtml`<br>\u26B0 ${barrows.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(barrow)</span>`
+              ? kcHtml`<br>${mapSymHtml(MAP_SYM.barrow)} ${barrows.map((f) => f.name).join(', ')} <span style="opacity:.7;font-style:italic">(barrow)</span>`
               : '',
           ];
         };
@@ -1154,6 +1179,7 @@ export const MAP_ICON_TYPES: readonly {
   { key: 'consec', sym: 'consecrate', label: 'Consecrated' },
   { key: 'blight', sym: 'blight', label: 'Blighted' },
   { key: 'ritual', sym: 'ritual', label: 'Ritual sites' },
+  { key: 'barrow', sym: 'barrow', label: 'Barrows' },
   { key: 'prosper', dot: '#FFD700', label: 'Prosperity' },
   { key: 'graves', sym: 'gravesFresh', label: 'Graves' },
   { key: 'race', badge: 'Human', label: 'Races' },

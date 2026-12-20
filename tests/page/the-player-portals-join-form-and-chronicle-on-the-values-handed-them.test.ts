@@ -368,6 +368,134 @@ describe('the chronicle', () => {
     expect(past).toContain('No events yet.');
     expect(past).not.toContain('id="report-intel"');
   });
+  test("a barrow stirring reads as a plain line, and only a battle's losses tally takes the tally's shading", () => {
+    // A line that opened with ⚰ was shaded as a battle's losses tally, so "⚰ The barrow at … stirs" read as a battle.
+    const html = theChronicleOf(
+      aReport([
+        { text: '⚰ The barrow at Moundmere stirs: 2 graves of the old dead lie open to your necromancers.', phase: 0 },
+        { text: '⚰ Losses — **Thornmere**: 1 of 6 units lost (Spearmen).', phase: 2 },
+      ]),
+    );
+    const lineOf = (words: string) =>
+      [...theElement('report-log').querySelectorAll('.log-entry')].find((e) => e.textContent.includes(words));
+    const stirs = lineOf('The barrow at Moundmere stirs');
+    const losses = lineOf('Losses —');
+    expect(html).toContain('Moundmere');
+    expect(losses?.getAttribute('style'), 'the losses tally keeps its shading').toContain('background:#f6ecdf');
+    expect(stirs?.getAttribute('style') ?? '', 'the barrow line has none').not.toContain('background:#f6ecdf');
+    expect(stirs?.classList.contains('combat'), 'nor is it a battle line').toBe(false);
+  });
+  test("a hero's name in his heading lights the province he stands in, hovered or tapped, as a province's name does", () => {
+    // Batch "the player report and map", item 12 (R-467): the province is the one his report row names, where he
+    // fell for a hero fallen this turn; a hero with no province named shows his name alone.
+    theChronicleOf(
+      aReport(
+        [
+          { text: 'Aldric marches.', charId: 1, phase: 1 },
+          { text: 'Brand rests.', charId: 2, phase: 1 },
+          { text: 'Cora falls.', charId: 3, phase: 2 },
+        ],
+        {
+          characters: [
+            { id: 1, name: 'Aldric', isKing: true, player: 0, locationId: 5, locationName: 'Fernholt' },
+            { id: 2, name: 'Brand', player: 0 },
+            { id: 3, name: 'Cora', player: 0, locationId: 6, killedThisTurn: true, alive: false },
+          ],
+        },
+      ),
+    );
+    const heads = [...theElement('report-log').querySelectorAll('.char-chronicle > .cc-head')];
+    const nameIn = (hero: string) =>
+      heads.find((h) => h.textContent.includes(hero))?.querySelector<HTMLElement>('.cc-name');
+    const aldric = nameIn('Aldric');
+    expect(aldric?.textContent).toBe('Aldric');
+    const link = aldric?.querySelector('.prov-link');
+    expect(link?.textContent, "the hero's name is the link").toBe('Aldric');
+    expect(link?.getAttribute('onmouseenter')).toBe('highlightMapProv(5,true)');
+    expect(link?.getAttribute('onmouseleave')).toBe('highlightMapProv(5,false)');
+    expect(link?.getAttribute('onclick'), 'a click or a tap shows the map, as for a province').toBe('locateOnMap(5)');
+    expect(link?.getAttribute('title')).toBe(
+      'Hover to light up where Aldric stands on the map — click or tap to show it',
+    );
+    expect(nameIn('Cora')?.querySelector('.prov-link')?.getAttribute('onmouseenter'), 'where Cora fell').toBe(
+      'highlightMapProv(6,true)',
+    );
+    expect(nameIn('Brand')?.querySelector('.prov-link'), 'no province, no link').toBeNull();
+    expect(nameIn('Brand')?.textContent).toBe('Brand');
+    // hovered, it lights the hex on the report's map
+    P['__kcMap'] = {
+      worldMeta: { cols: 1, rows: 1, provinces: [{ id: 5, row: 0, col: 0, terrain: 'plain', name: 'Fernholt' }] },
+    };
+    stage('currentReport = __kcMap; viewingReport = null; showFullscreenMap();');
+    link?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('mouseenter'));
+    expect(doc.querySelectorAll('.prov-hl'), "Fernholt's hex lit").toHaveLength(1);
+    link?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('mouseleave'));
+    expect(doc.querySelectorAll('.prov-hl')).toHaveLength(0);
+  });
+  test("a hero's Chronicle bar is his Orders bar without the arrows, and every bar's minimise button comes first", () => {
+    // Batch "the player report and map", item 16 (R-468, R-469): the Orders bar's look and its parts (the crown or
+    // the sword, the name, the Hired badge, the province and the speeds), with no ▲ ▼; and each bar's button on the left.
+    theChronicleOf(
+      aReport(
+        [
+          { text: 'Aldric marches.', charId: 1, phase: 1 },
+          { text: 'Brand is hired.', charId: 2, phase: 1 },
+          { text: 'A letter from Vale.', type: 'message' },
+          { text: 'Taxes are paid.' },
+        ],
+        {
+          characters: [
+            {
+              id: 1,
+              name: 'Aldric',
+              isKing: true,
+              player: 0,
+              locationId: 5,
+              locationName: 'Fernholt',
+              effectiveSpeed: 4,
+              effectiveSeaSpeed: 2,
+              skills: { march: 1, naval: 1 },
+            },
+            { id: 2, name: 'Brand', player: 0, hiredInPhase: 1 },
+          ],
+        },
+      ),
+    );
+    const heads = [...theElement('report-log').querySelectorAll('.char-chronicle > .cc-head')];
+    const barOf = (words: string) => heads.find((h) => h.textContent.includes(words));
+    const aldric = barOf('Aldric');
+    expect(aldric?.classList.contains('orders-char-head'), "the Orders bar's look").toBe(true);
+    expect(aldric?.getAttribute('style'), 'no colour of its own over it').toBeNull();
+    expect(aldric?.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      '▾ 👑 Aldric 📍 Fernholt · Land: 4/turn (March 1) · Sea: 2/turn (Naval 1)',
+    );
+    expect(
+      aldric?.querySelector('.prov-link.on-dark')?.getAttribute('onclick'),
+      'the province, as on the Orders bar',
+    ).toBe('locateOnMap(5)');
+    expect(aldric?.querySelector('.hero-move'), 'no arrows: the Chronicle keeps no order').toBeNull();
+    expect(barOf('Brand')?.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      '▾ ⚔ Brand Hired Early Summer — acts from Late Summer 📍 ? · Land: 3/turn',
+    );
+    const bars = ['▾ 👑 Aldric', '▾ ⚔ Brand', '▾ 📨 Dispatches', '▾ ⚙ Realm Events', '▾ 👁 Intelligence Reports'];
+    expect(
+      heads.map((h, i) =>
+        h.textContent
+          .replace(/\s+/g, ' ')
+          .trim()
+          .startsWith(bars[i] ?? '?'),
+      ),
+    ).toEqual(bars.map(() => true));
+    for (const h of heads) {
+      const first = h.firstElementChild;
+      expect(first?.tagName, `${h.textContent.trim().slice(0, 24)}: its button first`).toBe('BUTTON');
+      expect(first?.getAttribute('onclick')).toBe('toggleSection(this)');
+    }
+    // the button still folds the section to its bar
+    const button = aldric?.firstElementChild;
+    if (button instanceof (P['HTMLElement'] as typeof HTMLElement)) button.click();
+    expect(aldric?.parentElement?.classList.contains('sec-collapsed')).toBe(true);
+  });
   test("the game's end: its lines lifted under the banner, the standings apart, each realm's name tinted, no-one named", () => {
     const report = aReport(
       [

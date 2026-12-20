@@ -48,6 +48,8 @@ import {
   terrorNoteP,
   deadHeroRealmTagP,
   renderDiplomacy,
+  MAP_SYM,
+  mapSymHtml,
 } from './map-symbols.ts';
 import { renderPlayerMap } from './map.ts';
 import { initMessaging, refreshOrdersVisibility } from './dispatches.ts';
@@ -360,7 +362,10 @@ function theDiplomaticChoicesHeld(): Partial<Record<string, unknown>> {
   return diploChoices;
 }
 /** A hero of the game's saved state, as the past turn's chronicle names him. */
-type AHeroOfTheSavedGame = Parameters<typeof buildChronicle>[1][number] & { readonly player?: unknown };
+type AHeroOfTheSavedGame = Parameters<typeof buildChronicle>[1][number] & {
+  readonly player?: unknown;
+  readonly location?: unknown;
+};
 /** Whether a hero of the game's saved state, as parsed from JSON, is an object, which the chronicle then reads as its hero
  *  (the same check as the report's, isATurnReport). */
 function isAHeroOfTheSavedGame(c: unknown): c is AHeroOfTheSavedGame {
@@ -1284,10 +1289,11 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
           : '';
       // Ritual sites have no guardian — they are sacred ground usable only by a realm of Perform Rite's creed (its
       // row's). Show that instead of an empty "Guardian:" line.
-      // a barrow (R-333): no guardian, never searched; the Undead draw strength from those they hold
+      // a barrow (R-333): no guardian, never searched; the Undead draw strength from those they hold. Its mark is the
+      // map's mound (R-465), never the ⚰ that opens a battle's losses
       if (f.barrow) {
         return kcHtml`<div class="intel-entry" style="border-left-color:#4a4a4a">
-          \u26B0 <strong>${f.name}</strong>
+          ${mapSymHtml(MAP_SYM.barrow)} <strong>${f.name}</strong>
           <br><span style="font-size:.78rem;color:#4a4a4a">A barrow of the old dead \u2014 no guardian lairs here.</span>
         </div>`;
       }
@@ -1506,7 +1512,7 @@ export function initReportCollapsers() {
     b.addEventListener('click', () => {
       toggleSection(b);
     });
-    h.appendChild(b);
+    h.insertBefore(b, h.firstChild); // left of the title, as each hero's in the orders column (R-469)
   });
 }
 
@@ -1604,7 +1610,11 @@ async function thePastTurnShown(gameId: string, playerIndex: number, turn: numbe
     });
 
   if (entries.length > 0) {
-    buildChronicle(entries, theRealmsHeroesIn(allChars, pi));
+    // the current map is shown, so each hero's name lights where he stands now (R-467)
+    buildChronicle(
+      entries,
+      theRealmsHeroesIn(allChars, pi).map((c) => ({ ...c, locationId: c.location })),
+    );
   } else if (turn === 0) {
     theElementWithTheId('report-log', HTMLElement).innerHTML = String(
       kcHtml`<div class="log-entry system">Your realm is founded. The realm awaits your first commands.</div>`,

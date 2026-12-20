@@ -57,7 +57,8 @@ import {
   theCutADruidShortfallMakesInPercent,
 } from './skills-and-projections.ts';
 import { buildTargetField, refreshExploreNotes } from './order-targets.ts';
-import { provLinkHtml, renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
+import { renderDiplomacy, theGameMayOnlyDeclareWar } from './map-symbols.ts';
+import { aHerosHeaderBar } from './a-heros-header-bar-in-the-orders-and-the-chronicle.ts';
 import { effSkillP } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
   actionsFor,
@@ -521,14 +522,12 @@ function theOrdersFormBuilt(
 
         return kcHtml`
     <div class="orders-char-block" data-hero="${c.id}">
-      <div class="orders-char-head">
-        <button type="button" class="sec-toggle" aria-expanded="true" title="Minimise / maximise this hero's orders" onclick="toggleSection(this)">&#9662;</button>
-        ${c.isKing ? '👑' : '⚔'} ${c.name}
-        ${hiredPh >= 0 ? kcHtml`<span style="background:#c8922a;color:#1a1208;font-size:.65rem;padding:1px 6px;border-radius:2px;margin-left:6px">Hired ${SEASONS[hiredPh]} — acts from ${SEASONS[hiredPh + 1] ?? 'next turn'}</span>` : ''}
-        <span style="margin-left:auto;font-size:.7rem;opacity:.85">📍 ${provLinkHtml(c.locationId, (c.locationName ?? '') || '?', 'on-dark')} · Land: ${(c.effectiveSpeed ?? 0) || 3}/turn${(c.skills?.['march'] ?? 0) > 0 ? ` (March ${String(c.skills?.['march'])})` : ''}${c.effectiveSeaSpeed ? ` · Sea: ${String(c.effectiveSeaSpeed)}/turn${(c.skills?.['naval'] ?? 0) > 0 ? ` (Naval ${String(c.skills?.['naval'])})` : ''}` : ''}</span>
-        <button type="button" class="hero-move hero-move-up" ${_hi === 0 ? 'disabled' : ''} title="Move this hero up the orders column" onclick="moveHeroBlock(${kcArg(String(c.id))},-1)">&#9650;</button>
-        <button type="button" class="hero-move hero-move-down" ${_hi >= _hn - 1 ? 'disabled' : ''} title="Move this hero down the orders column" onclick="moveHeroBlock(${kcArg(String(c.id))},1)">&#9660;</button>
-      </div>
+      ${aHerosHeaderBar(c, {
+        toggleTitle: "Minimise / maximise this hero's orders",
+        name: c.name,
+        after: kcHtml`<button type="button" class="hero-move hero-move-up" ${_hi === 0 ? 'disabled' : ''} title="Move this hero up the orders column" onclick="moveHeroBlock(${kcArg(String(c.id))},-1)">&#9650;</button>
+        <button type="button" class="hero-move hero-move-down" ${_hi >= _hn - 1 ? 'disabled' : ''} title="Move this hero down the orders column" onclick="moveHeroBlock(${kcArg(String(c.id))},1)">&#9660;</button>`,
+      })}
       <div style="padding:5px 10px 6px;background:#fdf5e0;border-bottom:1px solid var(--parchment-dark);font-size:.76rem;display:flex;flex-wrap:wrap;gap:8px;line-height:1.6">
         <span style="flex-basis:100%;width:100%;color:var(--stone)">${formatRace(c.race)} · ${(c.alignment ?? '') || '—'} · ${(c.temper ?? '') || '—'}</span>
         <span><strong>HP:</strong> ${thisOrThat(c.hp, '–')}/${thisOrThat(c.maxHp, '–')}</span>
