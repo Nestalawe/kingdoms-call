@@ -45,7 +45,7 @@ redesign. Its plan (27 November) is in B-17a's pull request, #868; its decisions
   after BOT-V1.
 - **How the competence bar judges a share, and a win share on its list:** a maintainer's answer of 3 December, in
   [the requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md#bot-l-a-bot-per-seat-and-the-league)
-  (A1, BOT-L4, BOT-W5), built by B-17ba. The Good realms' win share (KD-597) isn't listed until a league fails it
+  (A1, BOT-L4, BOT-W5), built by B-17ba. An alignment's win share isn't listed until a league fails it
   clearly, and the league's answer keeps its raised bar as #975 built it, with no figure printed beside
   "under 1 in 2,000" (a maintainer's answers of 3 December).
 - **A spell cast with no hero named is aimed at its caster** from #895, right after Run A, so Run A's figures show
