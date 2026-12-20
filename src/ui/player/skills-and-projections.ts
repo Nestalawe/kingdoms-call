@@ -29,7 +29,6 @@ import {
   doOpenRanksLeadACompanyOfThisRaceWithNoDruid,
   theHostLeadersCut,
   theWageABeastPaysUnderADruid,
-  theWageACompanyPaysUnderTheShieldOfTheRealm,
   theWildsSubRaceOf,
   unitBaseStrength,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -363,15 +362,7 @@ export function theArmyCardsFiguresOfAColumn(
     theDruidAMasteryReads(rawSkillLvl(c, 'druid'), kingdom.alignment) >= 6,
     () => !!kingdom.itsDruidicWonderHalvesItsBeastsWages,
   );
-  // Shield of the Realm (B-09b): where he stands in a province his realm holds and the report says its alignment cuts
-  // the wage there, each company pays the turn's half, the half golds carried from the column's first company (the
-  // realm's other companies there may leave the turn's carry a half gold apart: an odd column can show a gold more or
-  // less than it adds to the turn's wages)
-  const heStandsOnItsOwnGround =
-    kingdom.theHalfGoldsCarriedOnItsOwnGround != null &&
-    c.locationId != null &&
-    (report.ownedProvinces ?? []).some((p) => p.id === c.locationId);
-  let theHalfGoldsCarried = 0;
+  // (Shield of the Realm's half, B-09b: never a hero's companies, wherever he stands: R-472)
   // the ground he stands on, as the report's order data gives it (The Wood Provides)
   const theGroundHeStandsOn =
     c.locationId != null ? report.provinceOrderData?.[String(c.locationId)]?.terrain : undefined;
@@ -444,11 +435,7 @@ export function theArmyCardsFiguresOfAColumn(
         doesTheWoodProvideForACompany(kingdom.alignment, theGroundHeStandsOn, a.type))
         ? theWageABeastPaysUnderADruid(wage)
         : wage;
-    if (heStandsOnItsOwnGround && !a.temporary && !a.wildHunt && !a.skeletal) {
-      const theCut = theWageACompanyPaysUnderTheShieldOfTheRealm({ theWage: theWageUnderHim, theHalfGoldsCarried });
-      theHalfGoldsCarried = theCut.theHalfGoldsCarried;
-      totalCost += theCut.theWage;
-    } else totalCost += theWageUnderHim;
+    totalCost += theWageUnderHim;
     return {
       creature,
       monster,

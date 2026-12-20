@@ -1,5 +1,6 @@
 import { kcArg, kcHtml, type KcSafeHtml } from '../shared/kc-safe.ts';
 import { KC_THE_RECKONINGS_NUMBERS, MASTERY_UNLOCKS } from '../../content/kingdoms-call-data.ts';
+import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
 import {
   dispFloor,
   theActionSpellsAimedAtAHero,
@@ -24,7 +25,12 @@ interface AHeroTheMasteryCardReads {
   readonly isKing?: unknown;
   readonly name?: string | null | undefined;
   readonly skills?: Readonly<Partial<Record<string, number>>> | null | undefined;
+  /** The King's Arm lent him this turn: the skill and the king's level, which his passive perks add (R-474). */
+  readonly theKingsArmLentHim?: { readonly skill: string; readonly level: number } | null | undefined;
 }
+/** Whether a mastery's level in a skill gives a mastery order (Challenge at Melee 7…), which a lent level never opens. */
+const itGivesAMasteryOrder = (skill: string, level: number) =>
+  Object.values(THE_MASTERY_ORDERS).some((o) => o.skill === skill && o.level === level);
 /** Where a realm stands in a title's race (the engine's `race` record, titleRaceFor in the GM portal). */
 interface ATitlesRace {
   readonly charName?: string | null | undefined;
@@ -208,7 +214,11 @@ export function renderMastery(report: {
   // Collect, per character, the skills at level 6+ and the cumulative effect lines.
   const rows: KcSafeHtml[] = [];
   chars.forEach((c) => {
-    const sk = c.skills ?? {};
+    // a skill lent him counts his own level and the king's, up to 9, for his passive perks alone (R-474)
+    const lent = c.theKingsArmLentHim;
+    const own = c.skills ?? {};
+    const sk: Partial<Record<string, number>> = { ...own };
+    if (lent) sk[lent.skill] = Math.min(9, (Number(own[lent.skill]) || 0) + lent.level);
     const mastered = Object.keys(sk)
       .filter((k) => Number(sk[k]) >= 6 && theMasteries[k])
       .sort((a, b) => Number(sk[b]) - Number(sk[a]) || a.localeCompare(b));
@@ -216,8 +226,11 @@ export function renderMastery(report: {
     const skillBlocks = mastered.map((k) => {
       const lvl = sk[k];
       const effs: { L: number; d: string }[] = [];
+      const isLent = lent?.skill === k;
       for (let L = 6; L <= Number(lvl); L++) {
         const d = theMasteryOf(k)[L];
+        // (past his own trained level, a lent level opens no mastery order)
+        if (isLent && L > (Number(own[k]) || 0) && itGivesAMasteryOrder(k, L)) continue;
         if (d) effs.push({ L, d });
       }
       const lines = effs.map(
@@ -225,7 +238,7 @@ export function renderMastery(report: {
           kcHtml`<div style="font-size:.76rem;padding:1px 0 1px 10px"><span style="color:var(--gold);font-family:Cinzel,serif;font-size:.68rem">L${e.L}</span> ${e.d}</div>`,
       );
       return kcHtml`<div style="margin:3px 0 5px">
-        <div style="font-size:.8rem"><strong>${(theSkillsNames[k] ?? '') || k} ${lvl}</strong></div>
+        <div style="font-size:.8rem"><strong>${(theSkillsNames[k] ?? '') || k} ${lvl}${isLent ? ' (lent)' : ''}</strong></div>
         ${lines}
       </div>`;
     });

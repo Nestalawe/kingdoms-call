@@ -7,6 +7,7 @@ import {
 import type { Character, Item } from '../../schemas/saved-game-state.ts';
 import { theDruidAMasteryReads } from '../rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {
+  theLevelAHerosMasteriesCount,
   theTrainedLevelAHeroCounts,
   type AHeroAsTheKingsArmReadsHim,
 } from '../rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts';
@@ -241,14 +242,14 @@ type SkillsAsTheseRead =
   | null
   | undefined;
 /** A hero's trained level in a skill as its effect reads it (up to 9): the level a lent King's Arm leaves him (B-09c1,
- *  R-273: the king's in a skill lent him, 0 in one he lent), else the save's. */
+ *  R-473: his own and the king's in a skill lent him, up to 9, 0 in one he lent), else the save's. */
 export function skillLevel(c: SkillsAsTheseRead, stat: string) {
   return c ? theTrainedLevelOfASkill(theTrainedLevelAHeroCounts(c, stat)) : 0;
 }
-/** A hero's trained level in a skill as a mastery, a perk or a mastery-gated order reads it (up to 9): the save's, which
- *  a lent King's Arm never changes (R-261, R-273). */
+/** A hero's level in a skill as a passive mastery perk reads it (up to 9): his trained level, and a lent King's Arm's
+ *  added in the skill lent him (R-261, R-474). A mastery order reads theTrainedLevelTheSaveHolds instead. */
 export function theTrainedLevelAMasteryReads(c: SkillsAsTheseRead, stat: string) {
-  return theTrainedLevelOfASkill(c?.skills?.[stat]);
+  return c ? theTrainedLevelOfASkill(theLevelAHerosMasteriesCount(c, stat)) : 0;
 }
 /** A hero's trained level in a skill as the save holds it (up to 9), which a lent King's Arm never changes: what a
  *  mastery order's level is checked against (THE_MASTERY_ORDERS: Challenge, Assassinate, Forced March…), and what a
@@ -256,8 +257,10 @@ export function theTrainedLevelAMasteryReads(c: SkillsAsTheseRead, stat: string)
 export function theTrainedLevelTheSaveHolds(c: SkillsAsTheseRead, stat: string) {
   return theTrainedLevelOfASkill(c?.skills?.[stat]);
 }
+/** The mastery tier of a hero's passive perks in a skill (6 is tier 1, 9 tier 4), his level read as
+ *  theTrainedLevelAMasteryReads reads it. */
 export function perkTier(c: SkillsAsTheseRead, stat: string) {
-  return theMasteryTierATrainedLevelGives(c?.skills?.[stat]);
+  return theMasteryTierATrainedLevelGives(theTrainedLevelAMasteryReads(c, stat));
 }
 /** A hero's Druid as a mastery reads it (B-09i, R-356: Druid 6's half price and wage, Druid 8's tier, Awaken Grove,
  *  Wild Calling): his trained level (theTrainedLevelAMasteryReads) and the levels his realm's alignment skill adds

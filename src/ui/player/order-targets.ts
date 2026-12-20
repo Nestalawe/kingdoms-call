@@ -1333,7 +1333,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theLongerRideOut =
         theReach === null
           ? ''
-          : kcHtml` Your realm's host also answers an enemy army marching into a province ${ofYours} as far as <strong>${theReach}</strong> provinces away: a march of a movement point a province, never through a province where an enemy host stands (a host raised or summoned, only next door).`;
+          : kcHtml` Your realm's host also answers an enemy army marching into a province ${ofYours}, or raised or summoned inside one, as far as <strong>${theReach}</strong> provinces away: a march of a movement point a province, never through a province where an enemy host stands.`;
       return kcHtml`<input type="hidden" id="po-target-${c.id}-${ph}" value="">
         <div style="font-size:.72rem;color:var(--forest)">🛡 Guards ${curProv_ ? curProv_.name : 'the province they stand in'} and its neighbours.</div>
         <div style="font-size:.7rem;color:var(--stone);margin-top:3px">Keeps watch for the rest of the turn, starting this phase. If an enemy army marches into a neighbouring province <em>${ofYours}</em> — or an enemy hero <strong>raises, summons or seizes troops</strong> inside one — they march there at once (1 movement point) and are in the line <em>before</em> the enemy can take it, fighting as the <strong>defender</strong> with the garrison at their side, however strong the foe.${theLongerRideOut} A column with ships or sea-beasts in it can only answer by sea — it never rides overland from one land province to another. One ride-out per phase; if their own province is attacked they hold it instead. The watch then carries on from wherever they stand — until it brings them to a battle: win or lose, the Defend order is then done, and only a Defend order in a <em>later</em> season sets a new watch. Also ended by a later Move or Encounter order.</div>
@@ -1674,7 +1674,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       return kcHtml`<select id="po-target-${c.id}-${ph}">${opts}</select>
         <div style="font-size:.68rem;color:var(--stone);margin-top:2px">${String(n.thePrice.value)}g. For ${String(n.theTurns.value)} turns (this turn's Early Winter and the next ${String(n.theTurns.value - 1)}) the realm collects ${String(n.theShareOfTheTax.value)}% less of its province tax, and its Creature and Monster companies cost ×${String(n.theFactorOnABeastsPrice.value)} to recruit (not their wages). A new Embargo on a realm already under one starts the turns again; two never add up. It is your king's order this phase, and he gives it once a turn.</div>`;
     }
-    // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-273) ── the king names a hero of his realm and a skill he holds a
+    // ── GOOD: LEND THE KING'S ARM (B-09c1; R-272, R-473) ── the king names a hero of his realm and a skill he holds a
     // level in: to the turn's end the hero counts the king's trained level in it, and the king counts none
     case "Lend the King's Arm": {
       const theOrder = ALIGNMENT_ABILITIES['lend-the-kings-arm'];

@@ -59,6 +59,13 @@ export type TheFactOfADiplomacyOrVictoryLine =
     }
   | ({ kind: 'war now stands between two realms' } & TwoRealmsAsTheLineNamesThem)
   | ({ kind: 'two realms are now allied' } & TwoRealmsAsTheLineNamesThem)
+  | {
+      kind: 'an alliance with a Good realm is bound by its creed';
+      /** The realm the reader is now allied with. */
+      other: ARealmAsDiplomacyOrVictoryNamesIt;
+      /** Whose creed binds the alliance (R-476): the other's, the reader's or both. */
+      theGoodRealmIs: 'the other' | 'the reader' | 'both';
+    }
   | ({
       kind: 'an alliance is broken and two realms are neutral once more';
       /** Which of the two declared war on the other (one or both). */
@@ -179,6 +186,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_DIPLOMACY_OR_VICTORY_LINE: Readonly<
   "a realm's overture goes unanswered": "its event's",
   'war now stands between two realms': "its event's",
   'two realms are now allied': "its event's",
+  'an alliance with a Good realm is bound by its creed': "its event's",
   'an alliance is broken and two realms are neutral once more': "its event's",
   'two realms make peace and are neutral': "its event's",
   "a host stands on a new foe's war front": "its event's",

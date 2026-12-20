@@ -668,6 +668,73 @@ describe("Shield of the Realm's ride-out (B-09b, R-264): a Good realm's host on 
   });
 });
 
+// A host raised or summoned in place, as far as a march (R-470, R-471: R-264 and R-277 widened): a Good realm's host on
+// Defend rides out to a host that appears in a province of its realm, or of its ally, up to 2 provinces away, at both
+// answers that meet one (the moment it is raised, and after every order), as it rides to a column marching in: a march
+// of a move point a province, never through a province where an enemy host stands. A host of another creed answers only
+// next door.
+describe('a Good host on Defend rides out to a host raised in place up to 2 provinces away (R-470, R-471)', () => {
+  type InPlace = 'a host raised there' | 'a host standing there';
+  /** Realm 0 of the creed given, on watch at the middle with the land points given; P, two provinces away, is realm
+   *  0's (or, with `theAllysLand`, realm 2's, its ally); a host of realm 1 appears in P as `answer` says. With
+   *  `blocked`, a host of realm 1 stands in every province between. */
+  const theRideToAHostInPlace = (
+    alignment: string,
+    answer: InPlace,
+    { blocked = false, land = 2, theAllysLand = false } = {},
+  ) => {
+    const b = board();
+    b.G.players.forEach((pl, i) => {
+      (pl as { alignment?: string }).alignment = i === 0 ? alignment : 'Neutral';
+    });
+    b.G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'enemy' };
+    const P = must(b.ring2[0], 'a province two from the middle');
+    b.own(P, theAllysLand ? 2 : 0);
+    const between = b.ring1.filter((m) => b.nbrs(m).includes(P));
+    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land });
+    if (blocked) for (const m of between) hero(b, { player: 1, at: m, troops: 1 });
+    const foe = hero(b, { player: 1, at: P, troops: 2 });
+    if (answer === 'a host raised there') defendAnswerUnitGain(b.tc, foe, P, PH);
+    else runDefendMaterializedReactions(b.tc, PH);
+    return { b, d, P, between, rode: d.location === P.id };
+  };
+  const IN_PLACE: readonly InPlace[] = ['a host raised there', 'a host standing there'];
+
+  test('a Good general two provinces away rides out to it at both answers, spending a point a province', () => {
+    for (const answer of IN_PLACE) {
+      const { b, d, P, between } = theRideToAHostInPlace('Good', answer);
+      expect({ answer, at: d.location, points: points(b, d), reacted: d._defendReactedPhase }).toEqual({
+        answer,
+        at: P.id,
+        points: { land: 0, sea: 0 },
+        reacted: PH,
+      });
+      expect(between.map((m) => m.id)).toContain(d._attackedFrom);
+    }
+  });
+
+  test("a Good general rides out as far to a host raised in his ally's province", () => {
+    expect(IN_PLACE.map((a) => theRideToAHostInPlace('Good', a, { theAllysLand: true }).rode)).toEqual([true, true]);
+  });
+
+  test('a Neutral general two provinces away stays: his watch reaches only next door', () => {
+    for (const answer of IN_PLACE) {
+      const { b, d } = theRideToAHostInPlace('Neutral', answer);
+      expect({ answer, at: d.location, points: points(b, d) }).toEqual({
+        answer,
+        at: b.X.id,
+        points: { land: 2, sea: 0 },
+      });
+    }
+  });
+
+  test('a Good general stays where an enemy host stands on every way, or with one point left', () => {
+    const blocked = IN_PLACE.map((a) => theRideToAHostInPlace('Good', a, { blocked: true }).rode);
+    const onePoint = IN_PLACE.map((a) => theRideToAHostInPlace('Good', a, { land: 1 }).rode);
+    expect({ blocked, onePoint }).toEqual({ blocked: [false, false], onePoint: [false, false] });
+  });
+});
+
 // Good's Defend answers the ally's land (B-09c2, R-277; R-264 widened): a host of a Good realm on Defend rides out to its
 // ally's province too, against a realm at war with both, at each of the watch's three answers: a column marching in, a
 // host raised there, a host standing there. A host of another creed, or whose realm isn't at war with the foe, stays;

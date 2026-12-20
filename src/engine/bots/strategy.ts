@@ -1636,8 +1636,8 @@ export function botRecruitableTypes(
 // wage before its cuts (a skeletal company's flat 1g, else its type's price, or 2g for a type priced at nothing). It
 // leaves out what the turn's wages add (the Druid's half, the war spoils, the upkeep discoveries, the Host-Leader's
 // cut), as it did before T7 (KD-432); its heroes' wages are their pay as it stands. Since B-09b it asks the cut its
-// realm's alignment gives the companies standing on its own land, led or not (Shield of the Realm's runner, the half
-// golds carried as the turn carries them), where it stands as its view shows (its own land: its view's sight).
+// realm's alignment gives the companies garrisoned in the provinces it holds, no hero leading them (Shield of the
+// Realm's runner, R-472, the half golds carried as the turn carries them); a hero's companies pay in full.
 export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   let w = 0;
@@ -1646,7 +1646,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const view = input.view();
   const itsAlignment = input.realm()?.alignment;
   let theHalfGoldsCarried = 0;
-  const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean, theWoodProvides = false) => {
+  const theWageOf = (a: AUnitAsTheWagesReadIt, onItsOwnGround: boolean, theWoodProvides: boolean) => {
     // The Wood Provides (B-09i, R-358): a Druidic host's Creatures in forest or jungle draw the Druid's half
     const theWage = theWoodProvides ? theWageABeastPaysUnderADruid(theWageOfACompany(a)) : theWageOfACompany(a);
     if (!onItsOwnGround || a._isSkeletal) return theWage;
@@ -1657,11 +1657,11 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const itsHeroes = view.ownHeroes;
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi) {
-      const onItsOwnGround = view.sight.owned.has(c.location);
       const theGroundHeStandsOn = view.provinces[c.location]?.terrain;
       (asItsGuardReadsIt(c.armies) ?? []).forEach((a: AUnitAsTheWagesReadIt) => {
         if (aCompanyDrawsNoWage(a)) return;
-        w += theWageOf(a, onItsOwnGround, doesTheWoodProvideForACompany(itsAlignment, theGroundHeStandsOn, a.type));
+        // (a hero's companies: never Shield of the Realm's, R-472)
+        w += theWageOf(a, false, doesTheWoodProvideForACompany(itsAlignment, theGroundHeStandsOn, a.type));
       });
     }
   });
@@ -1670,7 +1670,7 @@ export function botUpkeep(input: TheInputAComputerRealmPlansFrom) {
   const itsGarrisons: readonly AUnitAsTheWagesReadIt[] = view.books.unitsGarrisonedInTheProvincesItHolds;
   itsGarrisons.forEach((a) => {
     if (aCompanyDrawsNoWage(a)) return;
-    w += theWageOf(a, true);
+    w += theWageOf(a, true, false);
   });
   itsHeroes.forEach((c) => {
     if (asItsGuardReadsIt(c) && c.alive && c.player === pi && !c.isKing && !isAHeroHeldCaptive(c)) w += c.pay || 0; // a captive draws none (R-406)

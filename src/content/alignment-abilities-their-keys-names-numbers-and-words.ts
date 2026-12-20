@@ -496,7 +496,7 @@ export const ALIGNMENT_ABILITIES = {
   desecrate: { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
 
   // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
-  // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
+  // province its realm owns with no hero leading it (the owner's "garrisoned": R-472), draws a share of its wage, the half golds
   // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a
   // province it owns fight at a factor, multiplied with the battle's other factors (R-258)
   'shield-of-the-realm': {
@@ -507,10 +507,11 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection:
-          'Shield of the Realm: companies stationed in a province you own, led by a hero or not, draw {N} wages',
-        inTheIntrosTable: 'companies in your own provinces draw {N} wages',
-        inTheReportsSummary: 'Shield of the Realm: companies stationed in a province you own draw {N} wages',
-        inTheJoinForm: 'companies in your own provinces draw {N} wages',
+          'Shield of the Realm: companies stationed in a province you own with no hero leading them draw {N} wages',
+        inTheIntrosTable: 'companies garrisoned in your own provinces draw {N} wages',
+        inTheReportsSummary:
+          'Shield of the Realm: companies stationed in a province you own with no hero leading them draw {N} wages',
+        inTheJoinForm: 'companies garrisoned in your own provinces draw {N} wages',
       },
       theLeastWage: {
         value: 1,
@@ -1570,9 +1571,9 @@ export const ALIGNMENT_ABILITIES = {
     theNumbers: {},
   },
   // a Good realm's Lend the King's Arm (B-09c1): the king names a hero of his realm and a skill; from that phase to the
-  // turn's end the hero counts the king's trained level in it in place of his own, and the king counts it at 0 (R-273;
-  // neither trained level changes, so no mastery comes of it: R-261). Free, but the king's order for its phase, and
-  // given once a turn (R-272, R-256)
+  // turn's end the hero adds the king's trained level in it to his own, up to 9, and the king counts it at 0 (R-473);
+  // the sum opens the hero's passive mastery perks, never a mastery order, and neither trained level changes (R-474).
+  // Free, but the king's order for its phase, and given once a turn (R-272, R-256)
   'lend-the-kings-arm': {
     howItIsUsed: "a king's order",
     alignment: 'Good',

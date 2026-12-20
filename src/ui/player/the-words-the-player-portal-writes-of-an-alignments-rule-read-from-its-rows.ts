@@ -83,3 +83,45 @@ export function theProvincesAHostOnDefendRidesOutAcrossByItsCreed(theAlignment: 
  *  portal's copy of doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand. */
 export const doesAHostOnDefendOfThisCreedAnswerItsAllysLand = (theAlignment: unknown): boolean =>
   ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-defend-each-others-land'].alignment === theAlignment;
+
+/** Whose creed binds an alliance with the Good creed's bonds (R-476), for the reader of one alignment allied with a realm
+ *  of the other: the other's, the reader's, both or neither (null). The portal's copy of
+ *  whoseCreedBindsAnAllianceWithTheGoodCreedsBonds. */
+export function whoseCreedBindsThisAlliance(
+  theReadersAlignment: unknown,
+  theOthersAlignment: unknown,
+): 'the other' | 'the reader' | 'both' | null {
+  const theCreed = ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-defend-each-others-land'].alignment;
+  const theReaders = theReadersAlignment === theCreed;
+  const theOthers = theOthersAlignment === theCreed;
+  return theReaders && theOthers ? 'both' : theOthers ? 'the other' : theReaders ? 'the reader' : null;
+}
+
+/** The Diplomacy card's note under an ally of the reader's alliance with a Good realm (R-476): what binds them, from
+ *  the rows, in the words of the turn's line when it was sealed (theBondsOfAnAllianceWithAGoodRealm). */
+export function theBondsOfThisAllianceOnTheDiplomacyCard(
+  other: string,
+  theGoodRealmIs: 'the other' | 'the reader' | 'both',
+): KcSafeHtml {
+  const theReach = ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theProvincesADefendRidesOut.value;
+  const theDefence =
+    ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-fight-harder-defending-each-others-land'].theNumbers
+      .theStrengthDefendingTheAllysLand.value;
+  const theGifts = ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-exchange-gifts-of-friendship'];
+  const theJustWar =
+    ALIGNMENT_ABILITIES['a-good-realm-fights-a-just-war-against-the-realm-that-declared-it'].theNumbers
+      .theStrengthInAJustWar.value;
+  const goodHosts =
+    theGoodRealmIs === 'the other'
+      ? `the hosts of ${other}`
+      : theGoodRealmIs === 'the reader'
+        ? 'your hosts'
+        : 'the hosts of each of you';
+  const theOthersLand =
+    theGoodRealmIs === 'the other'
+      ? 'your provinces'
+      : theGoodRealmIs === 'the reader'
+        ? `the provinces of ${other}`
+        : "each other's provinces";
+  return kcHtml`<div style="font-size:.74rem;color:#1d541d;margin-top:4px">🛡 Your alliance with ${other} is bound by the ${theGifts.alignment} creed: you and ${other} share your sight of a realm you are both at war with and have met; ${goodHosts} on Defend ride out to ${theOthersLand} under attack, as far as ${String(theReach)} provinces away; your hosts and those of ${other} fight at ×${String(theDefence)} in the defence of each other's provinces; each of you earns ${String(theGifts.theNumbers.theGiftOfTheFirstAlliedTurn.value)}g its first turn allied, rising ${String(theGifts.theNumbers.theRiseEachAlliedTurn.value)}g each turn after, with no limit; and ${goodHosts} fight at ×${String(theJustWar)} against a realm that declared war on either of you.</div>`;
+}

@@ -19,8 +19,10 @@ import { armyLabel } from './skills-and-projections.ts';
 import { inWords } from './the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts';
 import {
   noAllianceBetweenTheseCreeds,
+  theBondsOfThisAllianceOnTheDiplomacyCard,
   theCreedsThatMayNotAllyOnTheDiplomacyCard,
   whenTheDiplomacyCardsChangesApply,
+  whoseCreedBindsThisAlliance,
 } from './the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts';
 import type { TheReportAsThePagesListsReadIt } from './items-and-heroes.ts';
 
@@ -1008,6 +1010,12 @@ export function _renderDiplomacyInto(
         : kcHtml`<span class="pill" style="background:#efe6cc;color:#3a2e18">🕊 Neutral</span>`;
   const btn = (idx: unknown, val: string, label: string, bg: string) =>
     kcHtml`<button onclick="setDiploChoice(${kcArg(idx)},${kcArg(val)})" style="font-family:'Cinzel',serif;font-size:.68rem;padding:5px 10px;border:1px solid ${bg};background:transparent;color:${bg};border-radius:2px;cursor:pointer">${label}</button>`;
+  // R-476: under an ally, when the alliance is bound by the Good creed (either realm Good), what binds them
+  const theBondsOfTheAlliance = (k: ARealmTheDiplomacyShows) => {
+    if (k.relation !== THE_STATES_TWO_REALMS_STAND_IN.allied || k.conceded || k.eliminated) return '';
+    const theGoodRealmIs = whoseCreedBindsThisAlliance(reportRead.kingdom?.alignment, k.alignment);
+    return theGoodRealmIs === null ? '' : theBondsOfThisAllianceOnTheDiplomacyCard(k.name ?? '', theGoodRealmIs);
+  };
   const pendingLabel = (k: ARealmTheDiplomacyShows) => {
     const p = theDiplomaticChoices()[String(k.index)];
     if (p === THE_STATES_TWO_REALMS_STAND_IN.atWar)
@@ -1103,7 +1111,7 @@ export function _renderDiplomacyInto(
         ${k.conceded || k.eliminated ? kcHtml`<span class="pill" style="background:#e6ded0;color:#3a2e18">${k.eliminated && !k.conceded ? '\u2620 Extinguished' : '\u{1F3F3} Conceded'}${k.conceded && k.concededTurn ? ` (turn ${String(k.concededTurn)})` : ''}</span>` : relBadge(k.relation)}
         ${!k.conceded && !k.eliminated && k.offeredUs ? kcHtml`<span class="pill" style="background:#e3eefa;color:#1c3e6a" title="They proposed this last turn. Propose it back this turn to seal it.">🕊 Offered ${k.offeredUs === 'peace' ? 'peace' : 'an alliance'} last turn</span>` : ''}
       </div>
-      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${controls}</div>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${controls}</div>${theBondsOfTheAlliance(k)}
     </div>`;
       },
     )}${

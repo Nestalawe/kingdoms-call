@@ -192,7 +192,7 @@ export function skillBonusBreakdown(
   hisCompanionsCount = true,
   theBarrowsHisRealmHolds = 0,
 ) {
-  // his trained level, as the King's Arm leaves it (B-09c1, R-273: the king's level lent him, or 0 in one he lent)
+  // his trained level, as the King's Arm leaves it (B-09c1, R-473: his own and the king's in a skill lent him, or 0 in one he lent)
   const out: ASkillsLevelAndItsSources = {
     base: c ? theTrainedLevelAHeroCounts(c, stat) : 0,
     items: 0,

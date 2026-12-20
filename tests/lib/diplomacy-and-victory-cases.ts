@@ -168,7 +168,7 @@ export const overturesIn = (o: Outcome, pi: number) => realmOf(o, pi)['_overture
 export const met = (o: Outcome, pi: number) =>
   [...((realmOf(o, pi)['_encountered'] as number[] | undefined) ?? [])].sort();
 const STAGE_LINE =
-  /^(🕊 |⚔ War now stands|🤝 |💔 |⚠ War front: |👑 THE RECKONING|🏆 |⏳ |The claim to the throne collapses|Only a king may call)| calls for the Reckoning|went unanswered this year|both sought an alliance|^ {3}\d+\. .* Legacy/;
+  /^(🕊 |⚔ War now stands|🤝 |💔 |🛡 Your alliance with |⚠ War front: |👑 THE RECKONING|🏆 |⏳ |The claim to the throne collapses|Only a king may call)| calls for the Reckoning|went unanswered this year|both sought an alliance|^ {3}\d+\. .* Legacy/;
 /** Every line the two stages wrote, in order: whom it is told to, and what it says. */
 export const said = (o: Outcome) =>
   o.all.filter((l) => l.phase === 99 && STAGE_LINE.test(l.text)).map((l) => [l.targets ?? null, l.text] as const);
@@ -254,6 +254,23 @@ export const blocked = (x: string, y: string) =>
 /** R-275: realm `x`'s Treat for an alliance with `y` is refused, as no Good realm allies with an Evil or Undead one. */
 export const refused = (x: string, y: string) =>
   `🕊 ${x}'s proposal of an alliance to ${y} is refused: a Good realm never allies with an Evil or Undead realm. The two realms stay NEUTRAL; peace between them still stands.`;
+/** R-476: what an alliance with a Good realm gives, told to realm `you` of its alliance with `other`: whose hosts ride
+ *  out on Defend and fight the just war are the Good realm's (`other`'s, the reader's, or each). */
+export const bonds = (other: string, theGoodRealmIs: 'the other' | 'the reader' | 'both') => {
+  const goodHosts =
+    theGoodRealmIs === 'the other'
+      ? `the hosts of ${other}`
+      : theGoodRealmIs === 'the reader'
+        ? 'your hosts'
+        : 'the hosts of each of you';
+  const theOthersLand =
+    theGoodRealmIs === 'the other'
+      ? 'your provinces'
+      : theGoodRealmIs === 'the reader'
+        ? `the provinces of ${other}`
+        : "each other's provinces";
+  return `🛡 Your alliance with ${other} is bound by the Good creed: you and ${other} share your sight of a realm you are both at war with and have met; ${goodHosts} on Defend ride out to ${theOthersLand} under attack, as far as 2 provinces away; your hosts and those of ${other} fight at ×1.25 in the defence of each other's provinces; each of you earns 2g its first turn allied, rising 2g each turn after, with no limit; and ${goodHosts} fight at ×1.25 against a realm that declared war on either of you.`;
+};
 /** Realm `pi`'s creed. */
 const creedOf = (b: Board, pi: number, alignment: string) => {
   realm(b, pi)['alignment'] = alignment;
@@ -659,6 +676,28 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
+    name: 'R-476: two Good realms that ally are each told the hosts of each ride out and fight the just war',
+    realms: 4,
+    stage: (b) => {
+      creedOf(b, 1, 'Good');
+      creedOf(b, 3, 'Good');
+      return sending({ 1: { diplomacy: { 3: 'treat' } }, 3: { diplomacy: { 1: 'treat' } } });
+    },
+    check(o) {
+      return {
+        got: { said: said(o) },
+        want: {
+          said: [
+            [[1], allied(nm(o, 1), nm(o, 3))],
+            [[3], allied(nm(o, 3), nm(o, 1))],
+            [[1], bonds(nm(o, 3), 'both')],
+            [[3], bonds(nm(o, 1), 'both')],
+          ],
+        },
+      };
+    },
+  },
+  {
     name: 'in a game of four, a Treat to a realm at peace alone: it is offered an alliance, and the sender told it went unanswered',
     realms: 4,
     stage: () => sending({ 3: { diplomacy: { 1: 'treat' } } }),
@@ -773,7 +812,7 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
     },
   },
   {
-    name: 'in a game of four, a Good realm and a realm of another creed (Divine) still ally',
+    name: 'in a game of four, a Good realm and a realm of another creed (Divine) still ally, and each is told what binds them (R-476); no other realm is',
     realms: 4,
     stage: (b) => {
       creedOf(b, 1, 'Good');
@@ -788,6 +827,8 @@ export const ALLIANCE_CASES: DiplomacyAndVictoryCase[] = [
           said: [
             [[1], allied(nm(o, 1), nm(o, 3))],
             [[3], allied(nm(o, 3), nm(o, 1))],
+            [[1], bonds(nm(o, 3), 'the reader')],
+            [[3], bonds(nm(o, 1), 'the other')],
           ],
         },
       };

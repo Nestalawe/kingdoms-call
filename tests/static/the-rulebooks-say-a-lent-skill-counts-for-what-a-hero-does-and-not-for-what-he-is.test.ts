@@ -1,6 +1,7 @@
-// B-09c, item 7 (R-273): the rulebooks and the realm's texts say which of a hero's things the King's Arm reaches: what he
-// does with the lent skill (fighting, research, spells, a spy's watch, who acts first) counts the lent level; what he is
-// (his wage, his fame, his titles, his maximum HP, his masteries, his Practice) keeps his own. What the engine reads is
+// B-09c, item 7 (R-473, R-474): the rulebooks and the realm's texts say which of a hero's things the King's Arm reaches:
+// the hero adds the king's level to his own; what he does with the lent skill (fighting, research, spells, a spy's
+// watch, who acts first) and his passive mastery perks count the sum; what he is (his wage, his fame, his titles, his
+// maximum HP, the mastery orders he may give, his Practice) keeps his own. What the engine reads is
 // tests/unit/lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill.test.ts.
 //
 // Level 0 (static): the rulebooks as built (site/), their tags stripped and their white space made single, and the
@@ -25,12 +26,14 @@ test("the full rulebook: what he does counts the lent level, what he is keeps hi
   const R = asText('kingdoms-call-rules.html');
   expect({
     itsEntry: R.includes(
-      "What each of them does with the skill counts the lent level: fighting, research, the spells he may cast and how many, a spy's watch, the order heroes act in. What each of them is keeps his own trained level: his wage, his fame (the best skill other realms hear of him, Watch-fires too), his titles, his maximum HP from your discoveries, his masteries and the mastery orders they open, his Practice of the skill",
+      "the hero adds the king's trained level in that skill to his own, up to 9, and the king counts that skill as 0. Items and other bonuses still add to each as before. What each of them does with the skill counts the lent level: fighting, research, the spells he may cast and how many, a spy's watch, the order heroes act in. The hero's passive mastery perks count it too: those of the level he reaches are his for the turn, but never a mastery order, which needs his own trained level. What each of them is keeps his own trained level: his wage, his fame (the best skill other realms hear of him, Watch-fires too), his titles, his maximum HP from your discoveries, the mastery orders he may give, his Practice of the skill",
     ),
-    itsExample: R.includes("but Sir Bran's wage, fame and Practice still count Melee 1"),
+    itsExample: R.includes(
+      "but Sir Bran's wage, fame and Practice still count Melee 4, he gives no mastery order his own Melee 4 does not open",
+    ),
     notEverything: R.includes('Everything the skill does reads the lent level'),
     theOrdersTable: R.includes(
-      'for what he does with it, and the king counts none; their wages, fame, titles, maximum HP and masteries keep their own',
+      'to his own, up to 9, for what he does with it and his passive mastery perks (never a mastery order), and the king counts none; their wages, fame, titles and maximum HP keep their own',
     ),
   }).toEqual({ itsEntry: true, itsExample: true, notEverything: false, theOrdersTable: true });
 });
@@ -38,13 +41,13 @@ test("the full rulebook: what he does counts the lent level, what he is keeps hi
 test("the introduction, the join form and the report's summary of Good say it too", () => {
   expect({
     theIntroduction: asText('kingdoms-call-rules-intro.html').includes(
-      'for what the hero does with it, and counts none in it himself; their wages, fame and masteries keep their own',
+      "added to the hero's own for what he does with it and his mastery perks (never a mastery order), and counts none in it himself; their wages and fame keep their own",
     ),
     theJoinForm: source('src/ui/player/briefing-and-submit.ts').includes(
-      'for what the hero does with it; wages, fame and masteries keep their own',
+      "added to the hero's own, for what he does with it and his mastery perks (never a mastery order); wages and fame keep their own",
     ),
     theReport: source('src/ui/player/report.ts').includes(
-      'what each is keeps his own level: his wage, his fame, his titles, his maximum HP, his masteries and his Practice',
+      'what each is keeps his own level: his wage, his fame, his titles, his maximum HP, the mastery orders and his Practice; the king keeps his masteries',
     ),
   }).toEqual({ theIntroduction: true, theJoinForm: true, theReport: true });
 });
