@@ -932,8 +932,8 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       const _flagGD =
         Boolean(pd.ownArmyHere) || (pd.characters ?? []).some((c) => c.isOwn && (Number(c.armyCount) || 0) > 0);
       const _deadGD = (report.visibleDeadHeroes ?? []).some((d) => d.locationId === pd.id);
-      const _ritGD = (pd.features ?? []).some((f) => f.ritualSite);
-      const gx = x - HS + 8 + ((_deadGD ? 9 : 0) + (_flagGD ? 9 : 0) + (_ritGD ? 9 : 0)),
+      // the ritual site's moon makes room for the Wonder, so the Wonder makes none for it
+      const gx = x - HS + 8 + ((_deadGD ? 9 : 0) + (_flagGD ? 9 : 0)),
         gy = y + HS - 10;
       const gtxt = document.createElementNS(svgNS, 'text');
       gtxt.setAttribute('x', String(gx));

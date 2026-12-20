@@ -269,6 +269,53 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(errs).toEqual([]);
   });
 
+  test('the bottom-left row: a fallen hero, the army banner, a Wonder and a ritual site each in a place of its own', () => {
+    // The Wonder made room for a ritual site and the ritual site for the Wonder, so a province with both drew
+    // the two on one spot. Each marker's place across the hex, from its x or its translate.
+    const theRow = {
+      kingdom: { color: '#123456' },
+      playerIndex: 0,
+      ownedProvinces: [{ id: 1, name: 'Moonhold' }],
+      visibleDeadHeroes: [{ name: 'Sir Fallow', locationId: 1 }],
+      worldMeta: {
+        cols: 1,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'forest',
+            name: 'Moonhold',
+            tier: 'owned',
+            ownArmyHere: true,
+            grandDesign: { name: 'A Wonder', active: true },
+            features: [{ name: 'Old Stones', ritualSite: true }],
+          },
+        ],
+      },
+    };
+    stage(`currentReport = ${JSON.stringify(theRow)};`);
+    call('showFullscreenMap');
+    const across = (cls: string): number[] =>
+      [...doc.querySelectorAll(`#map-fullscreen-modal .${cls}`)].map((n) =>
+        Number(n.getAttribute('x') ?? /translate\(([-\d.]+)/.exec(n.getAttribute('transform') ?? '')?.[1]),
+      );
+    const row = ['sym-dead', 'sym-flag', 'sym-wonder', 'sym-ritual'].map((c) => across(c));
+    expect(
+      row.map((places) => places.length),
+      'each marker drawn once',
+    ).toEqual([1, 1, 1, 1]);
+    const xs = row.map((places) => places[0] ?? NaN);
+    expect(xs, 'left to right, nine apart: the fallen, the banner, the Wonder, the ritual site').toEqual([
+      xs[0],
+      (xs[0] ?? 0) + 9,
+      (xs[0] ?? 0) + 18,
+      (xs[0] ?? 0) + 27,
+    ]);
+    expect(errs).toEqual([]);
+  });
+
   test("a province lit from the report: its hex's outline, and taken off again", () => {
     stage(`currentReport = ${JSON.stringify(REPORT)};`);
     call('showFullscreenMap');
