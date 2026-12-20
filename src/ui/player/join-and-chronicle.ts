@@ -20,7 +20,7 @@ import { GUARD_POWER_COLORS_P } from './items-and-heroes.ts';
 import { show } from './init.ts';
 import { roundReportNumbers, unitEmoji } from './order-chances.ts';
 import { updateAlignmentDesc, updateRaceDesc, updateTemperDesc } from './briefing-and-submit.ts';
-import { CHIEFTAIN_MARKER_COLOR, reportColour } from './map-symbols.ts';
+import { CHIEFTAIN_MARKER_COLOR, provLinkHtml, reportColour } from './map-symbols.ts';
 import { SKILL_LABELS } from './the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts';
 import { armyLabel } from './skills-and-projections.ts';
 import { fetchGameSlots } from './dispatches.ts';
@@ -462,6 +462,8 @@ interface AHeroTheChronicleNames {
   readonly id: number | string;
   readonly name?: string | null | undefined;
   readonly isKing?: unknown;
+  /** The province he stands in (where he fell, for a hero fallen this turn), which his name lights on the map (R-467). */
+  readonly locationId?: unknown;
 }
 /** What the chronicle reads off the report it tints the names of: lairs, sightings, the map's heroes, realms, names. */
 interface TheReportAsTheChronicleTintsIt {
@@ -1119,7 +1121,7 @@ export function buildChronicle(
           padding:7px 12px;background:${accentColor};
           display:flex;align-items:center;gap:8px">
           <span style="font-size:1rem">${c.isKing ? '👑' : '⚔'}</span>
-          <span style="font-weight:600">${c.name}</span>
+          <span class="cc-name" style="font-weight:600">${provLinkHtml(c.locationId, c.name, 'hero-name', `Hover to light up where ${String(c.name)} stands on the map — click or tap to show it`)}</span>
           ${c.isKing ? kcHtml`<span style="font-size:.68rem;opacity:.8;margin-left:auto">King</span>` : ''}
           <button type="button" class="cc-toggle" title="Minimise / maximise this character" aria-expanded="true" onclick="toggleSection(this)" style="${c.isKing ? 'margin-left:8px' : ''}">&#9662;</button>
         </div>

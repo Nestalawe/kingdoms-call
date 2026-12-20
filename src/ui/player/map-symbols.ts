@@ -899,9 +899,10 @@ export const CHIEFTAIN_MARKER_COLOR = '#8f6a38'; // darkened from #b08a5a — lu
 // tapped to bring the map into view and light it up for a few seconds (phones: switches to the Map
 // tab). Every drawn hex group carries data-prov=<id>; the highlight is a pulsing outline laid over
 // the whole map (pointer-events:none) so it never blocks the hex popup.
-export function provLinkHtml(id: unknown, name: unknown, extraCls?: string) {
+// A hero's name lights the province he stands in the same way (R-467), with its own `title`.
+export function provLinkHtml(id: unknown, name: unknown, extraCls?: string, title?: string) {
   if (id == null || id === '') return name;
-  return kcHtml`<span class="prov-link${extraCls ? ' ' + extraCls : ''}" onmouseenter="highlightMapProv(${kcArg(Number(id))},true)" onmouseleave="highlightMapProv(${kcArg(Number(id))},false)" onclick="locateOnMap(${kcArg(Number(id))})" title="Hover to light up ${name} on the map — click or tap to show it">${name}</span>`;
+  return kcHtml`<span class="prov-link${extraCls ? ' ' + extraCls : ''}" onmouseenter="highlightMapProv(${kcArg(Number(id))},true)" onmouseleave="highlightMapProv(${kcArg(Number(id))},false)" onclick="locateOnMap(${kcArg(Number(id))})" title="${title ?? kcHtml`Hover to light up ${name} on the map — click or tap to show it`}">${name}</span>`;
 }
 export function realmOptStyleP(playerIdx: unknown, report?: TheReportAsThePagesListsReadIt | null) {
   const k = realmOfP(playerIdx, report);

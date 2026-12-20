@@ -385,6 +385,53 @@ describe('the chronicle', () => {
     expect(stirs?.getAttribute('style') ?? '', 'the barrow line has none').not.toContain('background:#f6ecdf');
     expect(stirs?.classList.contains('combat'), 'nor is it a battle line').toBe(false);
   });
+  test("a hero's name in his heading lights the province he stands in, hovered or tapped, as a province's name does", () => {
+    // Batch "the player report and map", item 12 (R-467): the province is the one his report row names, where he
+    // fell for a hero fallen this turn; a hero with no province named shows his name alone.
+    theChronicleOf(
+      aReport(
+        [
+          { text: 'Aldric marches.', charId: 1, phase: 1 },
+          { text: 'Brand rests.', charId: 2, phase: 1 },
+          { text: 'Cora falls.', charId: 3, phase: 2 },
+        ],
+        {
+          characters: [
+            { id: 1, name: 'Aldric', isKing: true, player: 0, locationId: 5, locationName: 'Fernholt' },
+            { id: 2, name: 'Brand', player: 0 },
+            { id: 3, name: 'Cora', player: 0, locationId: 6, killedThisTurn: true, alive: false },
+          ],
+        },
+      ),
+    );
+    const heads = [...theElement('report-log').querySelectorAll('.char-chronicle > .cc-head')];
+    const nameIn = (hero: string) =>
+      heads.find((h) => h.textContent.includes(hero))?.querySelector<HTMLElement>('.cc-name');
+    const aldric = nameIn('Aldric');
+    expect(aldric?.textContent).toBe('Aldric');
+    const link = aldric?.querySelector('.prov-link');
+    expect(link?.textContent, "the hero's name is the link").toBe('Aldric');
+    expect(link?.getAttribute('onmouseenter')).toBe('highlightMapProv(5,true)');
+    expect(link?.getAttribute('onmouseleave')).toBe('highlightMapProv(5,false)');
+    expect(link?.getAttribute('onclick'), 'a click or a tap shows the map, as for a province').toBe('locateOnMap(5)');
+    expect(link?.getAttribute('title')).toBe(
+      'Hover to light up where Aldric stands on the map — click or tap to show it',
+    );
+    expect(nameIn('Cora')?.querySelector('.prov-link')?.getAttribute('onmouseenter'), 'where Cora fell').toBe(
+      'highlightMapProv(6,true)',
+    );
+    expect(nameIn('Brand')?.querySelector('.prov-link'), 'no province, no link').toBeNull();
+    expect(nameIn('Brand')?.textContent).toBe('Brand');
+    // hovered, it lights the hex on the report's map
+    P['__kcMap'] = {
+      worldMeta: { cols: 1, rows: 1, provinces: [{ id: 5, row: 0, col: 0, terrain: 'plain', name: 'Fernholt' }] },
+    };
+    stage('currentReport = __kcMap; viewingReport = null; showFullscreenMap();');
+    link?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('mouseenter'));
+    expect(doc.querySelectorAll('.prov-hl'), "Fernholt's hex lit").toHaveLength(1);
+    link?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('mouseleave'));
+    expect(doc.querySelectorAll('.prov-hl')).toHaveLength(0);
+  });
   test("the game's end: its lines lifted under the banner, the standings apart, each realm's name tinted, no-one named", () => {
     const report = aReport(
       [

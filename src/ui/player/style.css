@@ -636,6 +636,11 @@ section {
 .prov-link.on-dark {
   color: #ffe27a;
 }
+/* a hero's name in his Chronicle heading (R-467): his bar's own colour, a light dotted line under it */
+.prov-link.hero-name {
+  color: inherit;
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+}
 .prov-link.prov-auto {
   color: inherit;
   border-bottom: 1px dotted rgba(122, 28, 28, 0.55);

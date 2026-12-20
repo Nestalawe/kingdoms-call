@@ -855,7 +855,7 @@ describe('a past turn', () => {
       ok({
         game_state: {
           characters: [
-            { id: 1, name: 'Aldric', player: 0, isKing: true },
+            { id: 1, name: 'Aldric', player: 0, isKing: true, location: 4 },
             { id: 2, name: 'Brand', player: 1 },
             { id: 3, name: 'Cora', player: 0 },
             'a stray word',
@@ -888,6 +888,11 @@ describe('a past turn', () => {
       )?.textContent ?? '';
     expect(theSectionOf('Aldric')).toContain('L5');
     expect(theSectionOf('Cora')).toContain('L4');
+    // the current map is shown, so a hero's name lights where he stands now (R-467)
+    const aldricsName = [...theElement('report-log').querySelectorAll('.cc-head .cc-name .prov-link')].find(
+      (l) => l.textContent === 'Aldric',
+    );
+    expect(aldricsName?.getAttribute('onmouseenter')).toBe('highlightMapProv(4,true)');
     expect(theElement('report-log').querySelectorAll('.log-entry').length).toBe(5);
     // targets of no list or words, a gap in the log, a gap among the heroes: the plain error in place of the screen (R-295)
     answers['log'] = theLogs(null, [{ text: 'odd', targets: { 0: true } }]);
