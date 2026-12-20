@@ -19,7 +19,7 @@
 import type { KC_ALIGNMENTS, KC_GRAND_DESIGNS, KC_QUALITY_TIERS, KC_SKILLS } from './kingdoms-call-data.ts';
 
 /** How the books write a number of an ability: as it is (2 as `2`), as a word (2 as `two`), the turns something lasts
- *  beyond this one as the turn it lasts until (1 as `the following turn`), a share as a percentage (20 as `20%`), a
+ *  beyond this one as the turn it lasts until (1 as `the following turn`, 2 as `the turn after next`), a share as a percentage (20 as `20%`), a
  *  factor as a multiplier (1.25 as `×1.25`), how many times as a multiple (2 as `double`), or a share as a fraction
  *  (0.5 as `half`); a grade as its name. */
 export type HowTheBooksWriteAnAlignmentAbilitysNumber =
@@ -1195,20 +1195,27 @@ export const ALIGNMENT_ABILITIES = {
       },
     },
   },
-  // Divine grace (P1-19ax1, B-09e): a Divine realm's slain heroes, its king included, rise at the start of the next
-  // turn at half health on the nearest consecrated province it holds, spending its consecration (the turn's start, 7d;
-  // R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
+  // Divine grace (P1-19ax1, B-09e, batch C item 6): a Divine realm's slain heroes rise at the start of the turn after
+  // next, missing a whole turn, and its king at the start of the next turn (R-491; a freed soul counts from its freeing,
+  // R-492), at half health on the nearest consecrated province it holds, spending its consecration (the turn's start,
+  // 7d; R-009, R-296 to R-298); a waiting king is not succeeded while one stays. Gated by the realm's alignment at the
   // death, the succession and the return. Two exceptions (B-09h): one slain on blighted land never rises by it, and one
   // whose soul an Undead realm's hero took waits until its king falls (the soul taken, R-344 to R-348)
   'divine-grace': {
     howItIsUsed: 'always on',
     alignment: 'Divine',
     theNumbers: {
-      // the turns after the one he fell in, at whose start he rises
+      // the turns after the one he fell in, at whose start a hero who isn't king rises (R-491: he misses a whole turn)
       theTurnsUntilTheReturn: {
-        value: 1,
+        value: 2,
         writtenAs: 'as the turn it lasts until',
         inItsCreedsSection: 'returns to life at the start of {N}',
+      },
+      // the turns after the one he fell in, at whose start the realm's king rises (R-491: the owner's answer 420, 2)
+      theTurnsUntilAKingsReturn: {
+        value: 1,
+        writtenAs: 'as the turn it lasts until',
+        inItsCreedsSection: 'king returns sooner, at the start of {N}',
       },
       theShareOfHealthTheFallenRiseWith: {
         value: 0.5,

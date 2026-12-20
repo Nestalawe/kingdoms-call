@@ -9,7 +9,10 @@ A freed soul returns by Divine Grace at the start of the next turn, as any hero 
 consecrated province his realm holds, spending its consecration, at half health, without companies or items. When
 several wait, the longest dead goes first. If his realm holds no consecrated ground then, the grace is lost and only
 Resurrect can reach him ([R-296](R-296-divine-graces-return-still-spends-the-holy-ground-the-hero-rises-on.md)).
-Example: King Morth falls; at the start of the next turn Sir Aldo rises at holy Ashvale, which is ordinary
-ground again.
+Example: King Morth falls; at the start of the turn after next Sir Aldo rises at holy Ashvale, which is ordinary
+ground again (R-492).
+
+**Note:** Batch C (2026-12-21): "as if just fallen" now means the start of the second turn after the one he is freed
+in, not the next turn's start ([R-492](R-492-freed-souls-wait-the-full-turn-too-counted-from-their-freeing.md)).
 
 In the maintainer's words: "Go, as recommended"

@@ -16,3 +16,7 @@ plan); one whose soul an Undead realm's hero took waits until that realm's king 
 ([R-344](R-344-a-divine-heros-soul-is-taken-when-an-undead-realms-hero-slays-him-by-his-own-blow-or-spell.md) to
 [R-348](R-348-a-divine-king-whose-soul-is-bound-is-succeeded-and-freed-returns-as-a-hero.md)),
 [`the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls`](../../tests/unit/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls.test.ts).
+
+**Note:** Batch C (2026-12-21): a hero who isn't king now rises at the start of the second turn after his fall,
+missing a whole turn; the king still rises at the start of the next turn
+([R-491](R-491-a-divine-hero-returns-at-the-start-of-the-second-turn-after-his-fall-and-a-divine-king-at-the-next.md)). The report foresees each return ([R-493](R-493-the-realms-report-tells-when-each-fallen-divine-hero-returns-and-where-he-most-likely-rises.md)).

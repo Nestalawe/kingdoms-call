@@ -4,7 +4,12 @@ import {
   theGravesOfTheBarrowsRefilled,
 } from '../world/the-barrow-dead-graves-that-keep-and-fill-in-a-barrow.ts';
 import { QUALITY_TIERS } from '../army-tables.ts';
-import { nearestConsecratedProv, normaliseStrandedGuards } from '../heroes/fame-and-consecration.ts';
+import {
+  doesDivineGraceAwaitThisGrave,
+  nearestConsecratedProv,
+  normaliseStrandedGuards,
+  theTurnDivineGraceReturnsHim,
+} from '../heroes/fame-and-consecration.ts';
 import { liftConsecratedGround } from '../world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts';
 import {
   doARealmsDiscoveriesChartAProvince,
@@ -38,7 +43,6 @@ import {
   theRiseLichdomGives,
 } from '../rules-on-plain-values/lichdom-an-undead-king-who-falls-rises-at-the-nearest-barrow-his-realm-holds.ts';
 import { hexDistP } from '../world/map-helpers.ts';
-import { theTurnAReturnIsCountedFrom } from '../rules-on-plain-values/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-is-bound-until-the-undead-king-falls.ts';
 import type { Character, GameState, Grave, Province, Realm } from '../../schemas/saved-game-state.ts';
 
 /** The state as the new turn's end clears it: the turn's lists of the heroes raised and the orders held for the
@@ -50,8 +54,6 @@ type TheStateAsTheNewTurnClearsIt = GameState & {
   _pendingHireOrders?: unknown;
   _pendingSynthPlans?: unknown;
 };
-/** A Divine realm's grave: its hero's realm is the realm's index (the graves the return reads). */
-type ADivineRealmsGrave = Grave & { player: NonNullable<Grave['player']> };
 /** The six hexes around a province, as row and column steps (by the row's parity). */
 type TheStepsToTheHexesAround = readonly (readonly [row: number, col: number])[];
 /** The grade above a company's, which the War Academy drills it to: the company is below the top grade (the four
@@ -260,28 +262,22 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
   });
 
-  // 7d. Divine realm resurrection — a fallen hero returns at the start of the next turn (B-09e). This
-  // step runs AFTER the turn counter advanced (§7 above), so when a hero dies during turn N's
-  // resolution their grave carries killedOnTurn=N and G.turn is now N+1: with the row's one turn until
-  // the return, G.turn >= killedOnTurn+1 and he rises on this very pass, ready for turn N+1's orders.
+  // 7d. Divine realm resurrection — a fallen hero returns at the start of the turn after next, missing a whole turn,
+  // and the king the divine promised a return at the start of the next (R-491). This step runs AFTER the turn counter
+  // advanced (§7 above), so when a hero dies during turn N's resolution their grave carries killedOnTurn=N and G.turn is
+  // now N+1: the king rises on this very pass, ready for turn N+1's orders; a hero waits for the pass that starts N+2.
   // A soul an Undead realm's hero bound waits until its king falls; freed, it returns as if just fallen, and a king
-  // freed returns as a hero of his realm, not its king (B-09h, the soul taken: R-345 to R-348). The longest dead first.
+  // freed returns as a hero of his realm, not its king, waiting as a hero does (B-09h, the soul taken: R-345 to R-348;
+  // R-492). The longest dead first. The realm's report foresees it (theDivineReturnsARealmAwaits, R-493).
   if (!asItsGuardReadsIt(G.heroGraveyard)) G.heroGraveyard = [];
   G.heroGraveyard
-    .filter(
-      (g): g is ADivineRealmsGrave =>
-        g.player !== null &&
-        theReturnARealmsAlignmentGivesItsFallen(G.players[g.player]?.alignment) !== null && // Divine grace (its row)
-        g._soulBoundBy == null &&
-        (!g._monarch || g._soulFreedOnTurn != null || G.characters.some((h) => h.id === g.id && h._divineReturn)),
-    )
+    .filter((g) => doesDivineGraceAwaitThisGrave(G, g))
     .sort((a, b) => (a.killedOnTurn || 0) - (b.killedOnTurn || 0))
     .forEach((grave) => {
       // its turns until the return and its share of health, from the row (a pure read: the filter took it, so it gives one)
       const theReturn = theReturnARealmsAlignmentGivesItsFallen(G.players[grave.player]?.alignment);
       if (theReturn === null) return;
-      const theTurnCountedFrom = theTurnAReturnIsCountedFrom(grave.killedOnTurn || 0, grave._soulFreedOnTurn);
-      if (G.turn < theTurnCountedFrom + theReturn.theTurnsUntilTheReturn) return; // not yet due
+      if (G.turn < theTurnDivineGraceReturnsHim(G, grave, theReturn)) return; // not yet due
       const hero = G.characters.find((h) => h.id === grave.id);
       if (!hero) return;
       const _wasKing = !!grave._monarch && !!hero._divineReturn; // Divine kings return the same way

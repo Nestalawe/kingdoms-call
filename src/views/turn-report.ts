@@ -965,6 +965,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // it he serves at double wages (R-486). Another realm's kills are never shown.
       slainByYourRealm: g.slainByItsRealm,
       inVisibleProv: visibleProvIds.has(g.location),
+      ...(g.divineReturn ? { divineReturn: g.divineReturn } : {}), // R-493: its own fallen alone
     }));
   // Dead heroes this player knows of (for Resurrect targeting). 2026-09-12: the list and the MAP
   // must never disagree again. Anything the map shows as a body (visibleDeadHeroes) is listed here

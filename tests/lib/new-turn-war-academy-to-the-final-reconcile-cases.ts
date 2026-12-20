@@ -903,7 +903,7 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
   },
   {
-    name: 'a hero fallen in the turn just resolved rises at the next turn’s start (B-09e, R-009), not a turn later: half his HP, on the holy ground, the ground spent',
+    name: 'a hero fallen in the turn just resolved misses a whole turn (R-491): at the next turn’s start he still lies in his grave, the holy ground kept, nothing said',
     stage(b) {
       turnIs(b, 3);
       const d = fallenHero(b, 0, b.X, { killedOnTurn: 3 });
@@ -912,8 +912,23 @@ export const DIVINE_RETURN_CASES: NewTurnCase[] = [
     },
     check(o, s) {
       return {
-        got: { risen: risenAs(o, hero(s)), grave: !!graveFor(o, hero(s)), holy: holyLeft(o) },
-        want: { risen: { alive: true, hp: 10, armies: 0, items: 0, at: there(s).id }, grave: false, holy: [] },
+        got: { alive: char(o, hero(s)).alive, grave: !!graveFor(o, hero(s)), holy: holyLeft(o), said: said(o) },
+        want: { alive: false, grave: true, holy: [there(s).id], said: [] },
+      };
+    },
+  },
+  {
+    name: 'a Divine king fallen in the turn just resolved still rises at the next turn’s start (R-491): crowned, half his HP, on the holy ground, the ground spent',
+    stage(b) {
+      turnIs(b, 3);
+      const k = kingFalls(b, 0, { awaitsReturn: true, killedOnTurn: 3 });
+      consecrated(b, 0, home(b));
+      return { hero: k, there: home(b), orders: [] };
+    },
+    check(o, s) {
+      return {
+        got: { risen: risenAs(o, hero(s)), king: char(o, hero(s)).isKing, holy: holyLeft(o) },
+        want: { risen: { alive: true, hp: 10, armies: 0, items: 0, at: there(s).id }, king: true, holy: [] },
       };
     },
   },

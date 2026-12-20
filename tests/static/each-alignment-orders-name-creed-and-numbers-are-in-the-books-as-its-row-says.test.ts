@@ -76,7 +76,7 @@ const theRowsOf = (table: string): string[][] =>
   );
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const THE_TURN_IT_LASTS_UNTIL: Readonly<Record<number, string>> = { 1: 'the following turn' };
+const THE_TURN_IT_LASTS_UNTIL: Readonly<Record<number, string>> = { 1: 'the following turn', 2: 'the turn after next' };
 const THE_MULTIPLES: Readonly<Record<number, string>> = { 2: 'double' };
 /** A share as the books write it as a fraction (P1-19ax1: Divine grace's half health). */
 const THE_FRACTIONS: Readonly<Record<number, string>> = { 0.5: 'half' };
@@ -350,7 +350,7 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
   expect(whatARowBreaks(aPrice(rite, 'theWildHuntsBeasts', 3), BOOKS)).toEqual([
     `its creed's section's theWildHuntsBeasts: "the Wild Hunt binds three of"`,
   ]);
-  expect(() => whatARowBreaks(aPrice(rite, 'theWildHuntsTurnsMore', 2), BOOKS)).toThrow(/no words for 2/);
+  expect(() => whatARowBreaks(aPrice(rite, 'theWildHuntsTurnsMore', 3), BOOKS)).toThrow(/no words for 3/);
   expect(whatARowBreaks({ ...consecrate, howItIsUsed: "a king's order" }, BOOKS)).toEqual([
     "the orders table's king mark",
     "its creed's section's king mark",
@@ -650,7 +650,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     },
     'the-bands-come-to-the-league': {},
     condottieri: { theStrengthOfAHiredCompany: 1.5, theStrengthAgainstBeasts: 1.75 },
-    'divine-grace': { theTurnsUntilTheReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
+    'divine-grace': { theTurnsUntilTheReturn: 2, theTurnsUntilAKingsReturn: 1, theShareOfHealthTheFallenRiseWith: 0.5 },
     'a-pagan-victors-blood-harvest': { theGoldForEachFoeDestroyed: 2, theChanceACompanyRises: 50 },
     terror: {},
     'war-without-warning-of-an-evil-realm': {},

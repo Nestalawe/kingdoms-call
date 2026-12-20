@@ -1091,10 +1091,12 @@ test("the runner of the prices gives each creed what the engine's checks gave be
 test("the runners of Divine grace, the Blood Harvest and Terror after a victory give each creed what the engine's checks gave before", () => {
   for (const a of [...KC_ALIGNMENTS, null, undefined] as const) {
     const said = String(a);
-    // Divine grace: `alignment === 'Divine'` at the death, 7a-bis, 7b and 7d; then `killedOnTurn + 1` (B-09e: the
-    // next turn's start, R-009) and `Math.floor(maxHp * 0.5) || 8`
+    // Divine grace: `alignment === 'Divine'` at the death, 7a-bis, 7b and 7d; then `killedOnTurn + 2` for a hero (the
+    // turn after next's start, R-491), `killedOnTurn + 1` for a king, and `Math.floor(maxHp * 0.5) || 8`
     const theReturn = theReturnARealmsAlignmentGivesItsFallen(a);
-    expect(theReturn, said).toEqual(a === 'Divine' ? { theTurnsUntilTheReturn: 1, theShareOfHealth: 0.5 } : null);
+    expect(theReturn, said).toEqual(
+      a === 'Divine' ? { theTurnsUntilTheReturn: 2, theTurnsUntilAKingsReturn: 1, theShareOfHealth: 0.5 } : null,
+    );
     // Fellowship of the Table at rest (B-09c1, R-271): a Good realm's hero with a companion beside him, double
     for (const theCompanionsBesideHim of [0, 1, 3])
       expect(
@@ -1109,9 +1111,11 @@ test("the runners of Divine grace, the Blood Harvest and Terror after a victory 
     // Terror after a victory (B-09f: the conquest doctrine went): both battles' `alignment === 'Evil'`
     expect(doesARealmsAlignmentLayTerrorAfterItsVictory(a), said).toBe(a === 'Evil');
   }
-  // a Divine realm's return: the next turn's start (B-09e), and half health as the old literals gave it
+  // a Divine realm's return: a hero at the turn after next's start, a king at the next turn's start (R-491), and half
+  // health as the old literals gave it
   const theDivineReturn = theReturnARealmsAlignmentGivesItsFallen('Divine') ?? {
     theTurnsUntilTheReturn: 0,
+    theTurnsUntilAKingsReturn: 0,
     theShareOfHealth: 0,
   };
   for (const [killedOnTurn, maxHp] of [
@@ -1120,7 +1124,8 @@ test("the runners of Divine grace, the Blood Harvest and Terror after a victory 
     [7, 31],
     [12, 0],
   ] as const) {
-    expect(killedOnTurn + theDivineReturn.theTurnsUntilTheReturn).toBe(killedOnTurn + 1);
+    expect(killedOnTurn + theDivineReturn.theTurnsUntilTheReturn).toBe(killedOnTurn + 2);
+    expect(killedOnTurn + theDivineReturn.theTurnsUntilAKingsReturn).toBe(killedOnTurn + 1);
     expect(Math.floor(maxHp * theDivineReturn.theShareOfHealth) || 8).toBe(Math.floor(maxHp * 0.5) || 8);
   }
 });

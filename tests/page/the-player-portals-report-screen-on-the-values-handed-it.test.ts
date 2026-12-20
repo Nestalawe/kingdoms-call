@@ -768,6 +768,25 @@ describe('the read-only view: the other cards', () => {
       expect(other).toContain(part);
     expect(other).not.toContain('Hollow');
   });
+  test('a fallen hero Divine Grace waits to return: his card says the turn he returns and where he most likely rises, or that he won’t with no holy ground (R-493)', () => {
+    const fallen = (name: string, atProvinceName: string | null) => ({
+      name,
+      locationName: 'Fen',
+      killedOnTurn: 3,
+      isOwn: true,
+      player: 0,
+      servedOther: false,
+      divineReturn: { onTurn: 5, atProvinceId: atProvinceName === null ? null : 4, atProvinceName },
+    });
+    theViewOf({ ...THE_OTHER_CARDS, visibleDeadHeroes: [fallen('Aldo', 'Ashvale'), fallen('Elin', null)] });
+    const other = textOf('report-other-forces');
+    expect(other).toContain(
+      '✨ Aldo returns by Divine Grace at the start of turn 5, most likely at Ashvale. This may change if your realm wins, loses or consecrates holy ground before then.',
+    );
+    expect(other).toContain(
+      '✨ Elin is due to return by Divine Grace at the start of turn 5, but your realm holds no holy ground: Elin won’t return unless your realm consecrates a province first.',
+    );
+  });
   test("the province reports by province and season, the spied provinces' heroes, and the spies' watch", () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-intel')).toBe(
