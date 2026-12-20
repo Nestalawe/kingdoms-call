@@ -1028,7 +1028,8 @@ export function buildChronicle(
       const _ind = (/^ +/.exec(raw0) ?? [''])[0].length;
       const rawText = roundReportNumbers(raw0.replace(/^ +/, ''));
       const isStat = rawText.startsWith('📊');
-      const isTally = rawText.startsWith('⚰');
+      // a battle's losses tally alone ("⚰ Losses — …"): the barrow's lines open with ⚰ too, and are no battle
+      const isTally = rawText.startsWith('⚰ Losses');
       const isBattleHeader = rawText.startsWith('⚔') || rawText.startsWith('⚠');
       // the line is text; each **bold** run becomes <strong>
       const bold = rawText

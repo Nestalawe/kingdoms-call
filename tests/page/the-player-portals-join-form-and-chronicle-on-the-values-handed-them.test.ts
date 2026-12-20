@@ -368,6 +368,23 @@ describe('the chronicle', () => {
     expect(past).toContain('No events yet.');
     expect(past).not.toContain('id="report-intel"');
   });
+  test("a barrow stirring reads as a plain line, and only a battle's losses tally takes the tally's shading", () => {
+    // A line that opened with ⚰ was shaded as a battle's losses tally, so "⚰ The barrow at … stirs" read as a battle.
+    const html = theChronicleOf(
+      aReport([
+        { text: '⚰ The barrow at Moundmere stirs: 2 graves of the old dead lie open to your necromancers.', phase: 0 },
+        { text: '⚰ Losses — **Thornmere**: 1 of 6 units lost (Spearmen).', phase: 2 },
+      ]),
+    );
+    const lineOf = (words: string) =>
+      [...theElement('report-log').querySelectorAll('.log-entry')].find((e) => e.textContent.includes(words));
+    const stirs = lineOf('The barrow at Moundmere stirs');
+    const losses = lineOf('Losses —');
+    expect(html).toContain('Moundmere');
+    expect(losses?.getAttribute('style'), 'the losses tally keeps its shading').toContain('background:#f6ecdf');
+    expect(stirs?.getAttribute('style') ?? '', 'the barrow line has none').not.toContain('background:#f6ecdf');
+    expect(stirs?.classList.contains('combat'), 'nor is it a battle line').toBe(false);
+  });
   test("the game's end: its lines lifted under the banner, the standings apart, each realm's name tinted, no-one named", () => {
     const report = aReport(
       [
