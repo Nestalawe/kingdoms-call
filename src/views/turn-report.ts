@@ -1090,7 +1090,30 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
     const skillDisplay = spiedSkillStr ? `known skills (spied turn ${String(spyRec?.turn)}): ${spiedSkillStr}` : topStr;
     // The sighting text puts this straight after a full stop, so give it a capital.
     const skillSentence = skillDisplay.charAt(0).toUpperCase() + skillDisplay.slice(1);
-    if (c.player === null) {
+    if (c.player === null && c.seenOnlyLeadingAHostNextToItsLand === true) {
+      // R-477: a local chieftain seen only because he leads his host next to its land: his name and his host's rough
+      // size, as another realm's hero there (R-259); what a Spy has read of him is still shown
+      const _band = _armyBand(c.armyBand);
+      heroSightings.push({
+        type: 'neutral_guard',
+        name: c.name,
+        race: undefined,
+        alignment: undefined,
+        temper: undefined,
+        locationName: prov.name,
+        locationId: c.location,
+        topSkill: undefined,
+        pay: null,
+        wageATurn: null,
+        armyBand: _band,
+        spiedSkills: spiedSkills ?? null,
+        spiedTurn: spyRec ? spyRec.turn : null,
+        spiedItems: spyRec?.items ?? null,
+        spiedArmies: spyRec?.armies ?? null,
+        inOwnedProvince: inOwned,
+        text: `Local chieftain ${String(c.name)} is in ${String(prov.name)}, and ${_band}.${spiedSkillStr ? ` Known skills (spied turn ${String(spyRec?.turn)}): ${spiedSkillStr}.` : ''}`,
+      });
+    } else if (c.player === null) {
       // Wandering/neutral hero. the hire cost is the alignment-distance wage for THIS realm (2g
       // base +1g per two steps of alignment distance) — the same figure the hire order actually
       // charges — NOT the hero's stale internal `pay` field (which is a spawn artefact and always

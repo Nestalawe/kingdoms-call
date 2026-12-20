@@ -1115,8 +1115,9 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
               : s.topSkill
                 ? kcHtml`${skillFameLabelM(s.topSkill.level)} ${topStr}`
                 : 'No known skills';
+          // (one seen only leading his host next to the realm's land carries no race or creed: R-477)
           return kcHtml`<div class="intel-entry" style="border-left-color:#8a6a2a">
-          🛡 <strong style="color:${CHIEFTAIN_MARKER_COLOR}">${s.name}</strong> (local chieftain — ${s.race}, ${s.alignment}) — ${s.locationName}<br>
+          🛡 <strong style="color:${CHIEFTAIN_MARKER_COLOR}">${s.name}</strong> (local chieftain${s.race || s.alignment ? ` — ${[s.race, s.alignment].filter(Boolean).join(', ')}` : ''}) — ${s.locationName}<br>
           <span style="font-size:.78rem">${skillLine}${spiedExtraP(s)}${s.armyBand ? kcHtml` · <span style="color:#2f281c">${s.armyBand}</span>` : ''}${s.inOwnedProvince ? kcHtml` · <span style="color:#8fbc5a">In your province</span>` : ''}</span>
         </div>`;
         }),

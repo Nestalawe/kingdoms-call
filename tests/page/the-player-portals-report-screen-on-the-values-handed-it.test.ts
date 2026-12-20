@@ -731,6 +731,17 @@ describe('the read-only view: the other cards', () => {
     theViewOf({ kingdom: { color: '#3366aa' }, characters: [{ id: 9, name: 'Ash', pay: 3, wageATurn: 2 }] });
     expect(theCardOf('Ash')).toContain('Pay: 3g, then 2g a turn');
   });
+  test("a local chieftain seen leading his host next to the realm's land is listed with his name and host alone (R-477)", () => {
+    theViewOf({
+      ...THE_OTHER_CARDS,
+      heroSightings: [
+        { type: 'neutral_guard', name: 'Jory', locationName: 'Bramblevale', armyBand: 'leads a large host', pay: null },
+      ],
+    });
+    expect(textOf('report-other-forces')).toContain(
+      'Local Chieftains 🛡 Jory (local chieftain) — Bramblevale No known skills · leads a large host',
+    );
+  });
   test('the fallen, the graves, the bands and the heroes seen, in the Other Armies & Heroes card', () => {
     theViewOf(THE_OTHER_CARDS);
     const other = textOf('report-other-forces');

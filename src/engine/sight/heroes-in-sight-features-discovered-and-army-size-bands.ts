@@ -202,10 +202,11 @@ function theHeroItsOwnSightShows(gs: GameState, viewerPi: number, c: Character |
     spied = ctx.spiedThisTurn.has(p.id);
   // B-09a: another realm's hero who leads armies next to land the realm holds is seen there, with his host's rough size
   // (a hero travelling alone is not seen so; Invisibility, below, hides none who leads armies: R-158), unless Hidden
-  // Paths hides him there (B-09i, R-361)
+  // Paths hides him there (B-09i, R-361); and so is a local chieftain leading his host there, on land or sea, whatever
+  // his chance to slip by (R-477). A wandering hero of no realm is not.
   const leadingArmiesBesideItsLand =
     !!ctx.nextToOwned?.has(p.id) &&
-    c.player != null &&
+    (c.player != null || c._isNeutralGuard === true) &&
     (asItsGuardReadsIt(c.armies) ?? []).length > 0 &&
     !theHiddenPathsHideHim(gs, c);
   // B-09c1: a realm's watch-fires show a hero of a realm at war with it leading companies where they reach (R-274)
