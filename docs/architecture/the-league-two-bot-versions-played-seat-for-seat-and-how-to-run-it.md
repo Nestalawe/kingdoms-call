@@ -137,12 +137,10 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
   each battle-time ability (Divine grace, savage fury, Terror) in at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
   share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
   (its range reaches a half), one used in about 140 fails.
-- **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (Perform Rite, KD-587, in
-  both modes). A listed figure passes unless the new version is clearly worse on it
-  than the one it replaces; one that clearly meets its bar (its whole 99% range at or above it) fails until it leaves
-  the list; any other clear miss fails. An alignment's win share may be listed too, by mode, with its row; it leaves
-  the list when its gap's whole range lies within the margin. Nothing else is listed today: the Good bots' shortfall
-  (KD-597) passes, not clearly beyond the margin.
+- **The list that only shrinks:** a figure today's bots miss is listed with its backlog row (none today). A listed
+  figure passes unless the new version is clearly worse on it than the one it replaces; one that clearly meets its bar
+  (its whole 99% range at or above it) fails until it leaves the list; any other clear miss fails. An alignment's win
+  share may be listed too, by mode, with its row; it leaves the list when its gap's whole range lies within the margin.
 - **How sure:** the bar's tables give each figure's 99% range, and each judgement says whether the figure clearly
   misses its bar, clearly meets it, or passes with its range reaching it.
 - **Who judges:** the full league judges the bar, and exits 1 when the new version fails it; the quick league only

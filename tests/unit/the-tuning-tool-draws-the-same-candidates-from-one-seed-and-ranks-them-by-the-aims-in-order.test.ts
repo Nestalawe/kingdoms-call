@@ -17,7 +17,10 @@ import {
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
   type WhyTheGamesNeedNotShowAnAbility,
 } from '../../tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
-import { THE_MAIN_ORDERS } from '../../tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
+import {
+  THE_MAIN_ORDERS,
+  type AFigureTodaysBotsMiss,
+} from '../../tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import {
   theLeaguesGames,
   type ALeagueGame,
@@ -211,8 +214,14 @@ interface AMadeUpVersion {
 const TODAYS: AMadeUpVersion = { goodWinsMoreIn: 0 };
 const theListByKey: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> =
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW;
-/** A main order not on the bar's list of figures today's bots miss. */
-const A_MAIN_ORDER = THE_MAIN_ORDERS.find((k) => k !== 'perform-rite') ?? 'perform-rite';
+/** The bar's list the search is handed: a made-up figure today's bots miss, Embargo's share in both modes. */
+const LISTED: AFigureTodaysBotsMiss[] = (['normal', 'hostile'] as const).map((mode) => ({
+  ability: 'embargo',
+  mode,
+  row: 'KD-822',
+}));
+/** A main order not on that list. */
+const A_MAIN_ORDER = THE_MAIN_ORDERS.find((k) => k !== 'embargo') ?? 'embargo';
 
 /** One version's figures in game `j` of `mode`: each alignment wins in one game in seven (Good more, as `v` says);
  *  every ability used in every game (the listed ones too, so they leave the list), but BOT-S3's stand-ins and "cannot
@@ -293,6 +302,7 @@ describe('the search, its leagues stood in for by made-up results', () => {
         alignment: 'Good',
         quickGames: QUICK,
         fullGames: FULL,
+        listed: LISTED,
       },
       (games: readonly ALeagueGame[], versions) => {
         const id = theCandidateOf(versions.new);
