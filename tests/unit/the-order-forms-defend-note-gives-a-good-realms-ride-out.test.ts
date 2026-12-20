@@ -75,11 +75,11 @@ describe('the Defend order on the order form', () => {
   test("another creed's general is not", () => {
     expect(theDefendNote(ANOTHER_CREED)).not.toContain('provinces away');
   });
-  test("a Good realm's general is told he answers his ally's land too, next door and on the longer ride-out (R-277)", () => {
+  test("a Good realm's general is told he answers his ally's land too, next door and on the longer ride-out, to a host marching in or raised in place (R-471)", () => {
     const theNote = theDefendNote(THE_SHIELD.alignment);
     expect([
       theNote.includes('a neighbouring province of yours or of your ally'),
-      theNote.includes('a province of yours or of your ally as far as'),
+      theNote.includes('a province of yours or of your ally, or raised or summoned inside one, as far as'),
     ]).toEqual([true, true]);
     expect(theDefendNote(ANOTHER_CREED)).not.toContain('your ally');
   });
