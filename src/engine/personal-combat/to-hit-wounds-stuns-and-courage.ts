@@ -835,29 +835,11 @@ export function pcRoundStart(cbt: AFighterAsHisRoundStarts, narrative: Narrative
   // fighter for more than three rounds however deep the penalty was stacked.
   if (cbt.status.hitPenalty > 0)
     cbt.status.hitPenalty = Math.max(0, cbt.status.hitPenalty - pcPenaltyFade(cbt.status.hitPenalty));
-  if (cbt.status.meleeHalvedRounds > 0) cbt.status.meleeHalvedRounds--;
   if (cbt.status.meleeDownRounds !== undefined && cbt.status.meleeDownRounds > 0 && --cbt.status.meleeDownRounds === 0)
     cbt.status.meleeDown = 0; // a chill lasts one round
+  // a scroll's or bell's binding counts the rounds. Spiritwrack's binding, its halved melee and a guardian's roll to
+  // tear free count his own actions instead (R-479: pcSpendAnActionBoundBySpiritwrack, after each).
   if (cbt.status.silenceRounds > 0) cbt.status.silenceRounds--;
-  // 2026-09-26 (Toby item 3): a Powerful / Legendary guardian bound by Spiritwrack rolls to throw
-  // the binding off at the start of every round after the first in which it held.
-  if (cbt.status._swShrugPct !== undefined && cbt.status._swShrugPct > 0) {
-    if (cbt.status.silenceRounds > 0) {
-      const _r = d100(),
-        _pct = cbt.status._swShrugPct;
-      if (_r <= _pct) {
-        cbt.status.silenceRounds = 0;
-        cbt.status.meleeHalvedRounds = 0;
-        cbt.status._swShrugPct = 0;
-        narrate(narrative, {
-          kind: 'a fighter tears free of the spiritwrack',
-          cbtName: cbt.name,
-          shrugPct: _pct,
-          roll: _r,
-        });
-      }
-    } else cbt.status._swShrugPct = 0;
-  }
   // riders hung on this combatant LAST round take hold now — after the fades and decrements
   // above, so each arrives with its full duration intact.
   pcPromotePending(cbt);

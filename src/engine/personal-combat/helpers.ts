@@ -64,8 +64,14 @@ export interface AFightersStatus {
   stun: number;
   hitPenalty: number;
   dodge: number;
+  /** His own turns left with his melee halved (Spiritwrack's, counted as he acts: R-479). */
   meleeHalvedRounds: number;
+  /** Rounds left that a scroll or bell binds his powers (counted at each round's start): a spell, power or shot he
+   *  reaches for is lost, and he attacks instead. */
   silenceRounds: number;
+  /** His own turns left bound by Spiritwrack (R-479): a spell, power or shot he reaches for waits, and he attacks
+   *  instead (R-478). */
+  wrackRounds: number;
   dot: ALingeringHarm[];
   mirrorImages: number;
   freeAttacksForFoe: number;

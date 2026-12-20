@@ -72,10 +72,12 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   HP as Holy Symbol reads it, the target's figures (his maximum HP, whether he is undead or a fiend, his grade if he is
   a guardian, the share his wards cut a burn by), and what the caster's items change, asked only by the spell that
   reads it, when it reads it. It returns the spell's steps, in order: a hit (a number, or dice of 1–3 a level), with
-  the HP the caster takes back as it lands and its line; a burn; a stun; a silence; a cut to the target's aim; the
-  caster's heal; or a chance, whose steps are worked out once it holds. `applyTheStepsOfACombatSpell` applies each with
-  the function the spell's case called (`pcTakeHit`, `pcPushDot`, `pcLandStun`), rolls a chance as the case rolled it
-  (`kcRng() * 100` under it), and writes each line with its fields in the order the case wrote them.
+  the HP the caster takes back as it lands and its line; a burn; a stun; a silence (Spiritwrack's binding, its own
+  counter, `wrackRounds`: the target holds a spell, power or bow shot for later, counted in his own actions, R-478 and
+  R-479); a cut to the target's aim; the caster's heal; or a chance, whose steps are worked out once it holds.
+  `applyTheStepsOfACombatSpell` applies each with the function the spell's case called (`pcTakeHit`, `pcPushDot`,
+  `pcLandStun`), rolls a chance as the case rolled it (`kcRng() * 100` under it), and writes each line with its fields
+  in the order the case wrote them.
 - **The other combat spells** (P1-19x, `spells/a-combat-spell-that-hinders-deceives-or-sways-in-a-personal-combat.ts`),
   at the same stage: Mirror Image, Invisibility, Curse, Control Undead and Charm. Since P1-19x every combat spell is an
   effect there, and `pcCastCombatSpell` names no spell. The stage also hands the target's HP now, whether he is undead,
@@ -155,10 +157,10 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   guards, and R-126's Lightning Bolt past 5 and Telekinetic Storm each way against guards, which no game reaches
   (`tests/unit/the-battle-magic-lines-no-matrix-game-reaches-keep-their-values.test.ts`).
 - Each combat spell that harms, called directly with the dice pinned: `bolt-damage`, `fireball-burn`,
-  `holy-symbol-unclean`, `spiritwrack-five` and `blast-dreamstone`; Telekinetic Storm's recoil and the Death's Finger
-  Ring, which no game meets but in a forecast; the other combat spells' lines no game reaches (Control Undead,
-  Invisibility and its steal, Curse, Charm, Mirror Image with no fight or cast again, the phantom, a hero's and a
-  guardian's chance to see through it)
+  `holy-symbol-unclean`, `spiritwrack-five`, `spiritwrack-holds-a-spell-for-later` and `blast-dreamstone`;
+  Telekinetic Storm's recoil and the Death's Finger Ring, which no game meets but in a forecast; the other combat
+  spells' lines no game reaches (Control Undead, Invisibility and its steal, Curse, Charm, Mirror Image with no fight
+  or cast again, the phantom, a hero's and a guardian's chance to see through it)
   (`tests/unit/the-combat-spell-lines-no-matrix-game-reaches-keep-their-values.test.ts`).
 - The order's checks and the two items, by the Cast Spell order's cases (`tests/lib/cast-spell-order-cases.ts`, played
   whole-turn and called directly): the charmed hero, the mark gone, the cloaked mark, the Grand Cathedral's Bless, each

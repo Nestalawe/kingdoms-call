@@ -201,7 +201,8 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
   },
   // Battle magic: every enemy missile unit loses half its base strength (rounded up). Combat: the target is silenced,
   // and its melee halved, for 1 round and 1 more for every two levels, at most 3 (one round longer against a guardian
-  // weak to White); a Powerful guardian may shrug it off 25 in 100 a round after the first, a Legendary one 40.
+  // weak to White), counted in its own actions (R-479); a spell, power or bow shot it reaches for waits until the
+  // binding ends (R-478). A Powerful guardian may shrug it off 25 in 100 a round after the first, a Legendary one 40.
   spiritwrack: {
     name: 'Spiritwrack',
     fn: 'white_spiritwrack',

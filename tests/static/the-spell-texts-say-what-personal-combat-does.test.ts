@@ -85,6 +85,44 @@ test(
   },
 );
 
+// R-478 and R-479 (batch D item 13, 2026-12-21): a spell, power or bow shot a fighter bound by Spiritwrack reaches for
+// waits until the binding ends, and the binding counts his own actions; a scroll's binding still spends the action.
+test(
+  'Spiritwrack: the data file, the order form and the rulebook’s two lines say a bound spell waits, counted in its own actions (R-478, R-479)',
+  timeLimitForTheWork({ everyFileReads: 1 }),
+  () => {
+    const rulebook = R.replace(/\s+/g, ' ');
+    const row =
+      /Spiritwrack C B ?Combat:[^]*?Battle: enemy ranged units fight at half strength\./.exec(rulebook)?.[0] ?? '';
+    const everyRound =
+      /Every round, every fighter acts\.[^]*?costs a fighter their action outright\./.exec(rulebook)?.[0] ?? '';
+    for (const [w, t] of [
+      ['data file', dd('Spiritwrack')],
+      ['order form', hint('Spiritwrack')],
+      ['rulebook, the spell', row],
+      ['rulebook, every round', everyRound],
+    ] as const) {
+      expect(t.length > 20, `${w}: the text was read`).toBe(true);
+      expect(t.includes('waits until the binding ends'), `${w}: what he reaches for waits until the binding ends`).toBe(
+        true,
+      );
+    }
+    for (const [w, t] of [
+      ['data file', dd('Spiritwrack')],
+      ['order form', hint('Spiritwrack')],
+      ['rulebook, the spell', row],
+    ] as const) {
+      expect(t.includes('own actions'), `${w}: the rounds count its own actions`).toBe(true);
+      expect(t.includes('reaching for one, it attacks instead'), `${w}: no longer says the action is spent`).toBe(
+        false,
+      );
+    }
+    expect(everyRound.includes('while a scroll or bell binds'), "a scroll's binding still spends the action").toBe(
+      true,
+    );
+  },
+);
+
 test('the rulebook: field experience carries a skill past 5; Control Undead grips as a Psychic Blast stuns (R-247)', () => {
   expect(
     !R.includes('field experience up to level 5'),
