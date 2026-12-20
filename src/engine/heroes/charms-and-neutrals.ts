@@ -11,10 +11,9 @@ type AHeroAsAnOrderNamesHim = string | number | null | undefined;
 // Pure function of the game state plus an optional rng and line-teller, so the harness can fuzz it directly.
 // Returns the list of {id, skill, from, to, teacher} gains applied this call.
 // ── SERVICE HISTORY (2026-09-23, Toby item 2) ── Every realm a hero has ever served, kept on the
-// character (c._servedRealms) and copied onto their grave. Resurrect refuses a body that ever
-// served ANOTHER realm, so a rival's fallen hero — or one they released or who deserted them —
-// cannot be raised into your service. Old saves carry no history: the grave's own `player` and a
-// release stamp (_releasedBy) still count.
+// character (c._servedRealms) and copied onto their grave. Any realm may raise any fallen hero but a
+// king, whichever realms he served (R-485); the realms whose hero slew him are kept beside it
+// (noteTheRealmWhoseHeroSlewHim, R-486).
 // ── PRE-ORDER HERO IDS AS RECIPIENTS (2026-09-23, Toby item 3) ── A hero on a hire / resurrect /
 // charm pre-order card has the synthetic id '<kind>_<heroId>_via_<caster>_ph<N>' in the player
 // portal, and may now be named as a recipient (Send Item, Transfer Army, Muster to, a friendly
@@ -54,17 +53,15 @@ export function noteServedRealm(c: Pick<Character, '_servedRealms'> | null | und
   if (!Array.isArray(c._servedRealms)) c._servedRealms = [];
   if (!c._servedRealms.includes(pi)) c._servedRealms.push(pi);
 }
-// a fallen hero's grave as these read it: today's, or an older save's (no service history, a release stamp)
-interface AGraveAsTheseRead {
-  readonly player?: number | null | undefined;
-  readonly _releasedBy?: number | null | undefined;
-  readonly served?: readonly (number | null | undefined)[] | null | undefined;
-}
-export function graveServedOther(g: AGraveAsTheseRead | null | undefined, pi: number | null | undefined) {
-  if (!g) return false;
-  if (g.player != null && g.player !== pi) return true;
-  if (g._releasedBy != null && g._releasedBy !== pi) return true;
-  return Array.isArray(g.served) && g.served.some((x) => x != null && x !== pi);
+/** Keeps on a fallen hero's record the realm whose hero slew him (batch C item 3, R-486, R-487): raised by that realm,
+ *  he serves it at double wages. The record starts with the update that brought it: older deaths count for no realm. */
+export function noteTheRealmWhoseHeroSlewHim(
+  c: Pick<Character, '_slainByRealms'> | null | undefined,
+  pi: number | null | undefined,
+) {
+  if (!c || pi == null) return;
+  if (!Array.isArray(c._slainByRealms)) c._slainByRealms = [];
+  if (!c._slainByRealms.includes(pi)) c._slainByRealms.push(pi);
 }
 export const NEUTRAL_PROG_FROM_TURN = 5; // first END OF TURN at which neutral heroes roll
 export const NEUTRAL_PROG_PCT = 25; // chance per neutral hero per turn of gaining one point (2026-09-23: was 50)

@@ -139,7 +139,6 @@ export type TheFactOfTheCastSpellOrdersLine =
   | ({ kind: "a fallen monarch's crown answers only to its own realm"; fallenName: string } & ACaster)
   | ({ kind: "a fallen monarch's spirit has passed beyond recall"; fallenName: string } & ACaster)
   | ({ kind: 'a fallen king cannot be resurrected'; fallenName: string } & ACaster)
-  | ({ kind: 'a fallen hero sworn to another crown will not answer'; fallenName: string } & ACaster)
   | ({ kind: 'a fallen hero has already been raised this turn'; fallenName: string } & ACaster)
   /** B-09h (the soul taken, R-345): a soul an Undead realm's hero bound is beyond Resurrect. */
   | ({ kind: 'Resurrect cannot reach a soul an Undead realm holds bound'; fallenName: string } & ACaster)
@@ -155,8 +154,12 @@ export type TheFactOfTheCastSpellOrdersLine =
       kind: 'a fallen hero rises to serve the realm';
       restoredName: string;
       realmName: string;
-      /** He served another realm in life. */
+      /** He served another realm when he fell. */
       wasAFoe: boolean;
+      /** The caster's realm once slew him, and pays his whole wage twice over while he serves it (R-486). */
+      atDoubleWages: boolean;
+      /** His wage in the caster's realm's service, as it now stands. */
+      wage: number;
     } & ACaster)
   | {
       kind: 'a hero takes up the orders his realm laid down for him';
@@ -548,7 +551,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   "a fallen monarch's crown answers only to its own realm": "its event's",
   "a fallen monarch's spirit has passed beyond recall": "its event's",
   'a fallen king cannot be resurrected': "its event's",
-  'a fallen hero sworn to another crown will not answer': "its event's",
   'a fallen hero has already been raised this turn': "its event's",
   'Resurrect cannot reach a soul an Undead realm holds bound': "its event's",
   "a fallen hero's spirit cannot be found": "its event's",

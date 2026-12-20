@@ -31,7 +31,6 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '../discoveries.ts';
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
 import { graveIntelFor } from '../graves.ts';
-import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
 import {
   isBlighted,
   isDesecrated,
@@ -198,7 +197,8 @@ export interface OtherHeroAsSeen {
 
 /** A fallen hero this realm knows of (P1-12b5): its own, one whose fall it saw this turn, one it has ever known of, or
  *  one whose body lies where it sees now (its own land, a hero of its own there, spied). As the graveyard records him,
- *  with the name of the province he lies in and whether he ever served another realm (graveServedOther). */
+ *  with the name of the province he lies in and whether this realm's hero ever slew him (R-486: raised by it, he serves at
+ *  double wages). Another realm's kills are never shown. */
 export interface GraveAsKnown {
   id: AsItIs<number>;
   name: AsItIs<string>;
@@ -212,7 +212,8 @@ export interface GraveAsKnown {
   _monarch: AsItIs<boolean>;
   location: AsItIs<number>;
   locationName: AsItIs<string>;
-  servedOther: unknown;
+  /** Whether a hero of this realm ever slew him (R-486), never whether another realm did. */
+  slainByItsRealm: boolean;
   /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (B-09h, R-345). */
   soulBound: boolean;
 }
@@ -840,7 +841,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     })
     .map((g) => {
       const r = asSaved(g);
-      const servedOther: unknown = graveServedOther(g, realm);
+      const slainByItsRealm = (r.slainBy ?? []).includes(realm);
       return {
         id: r.id,
         name: r.name,
@@ -854,7 +855,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         _monarch: r._monarch,
         location: r.location,
         locationName: r.location != null ? asSaved(provinces[r.location])?.name : undefined,
-        servedOther,
+        slainByItsRealm,
         soulBound: r._soulBoundBy != null,
       };
     });

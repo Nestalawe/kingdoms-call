@@ -1,5 +1,8 @@
 import { theHerosInvisibilityHidesHimNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
-import { theWageOfAHeroInService } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import {
+  theWageOfAHeroInService,
+  theWageOfAHeroToTheRealmHeServes,
+} from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { KC_A_HEROS_WAGE_IN_SERVICE } from '../../content/kingdoms-call-data.ts';
 import { theInitiativeAHeroActsBy } from '../rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts';
 import { activeItems } from '../items/equipment.ts';
@@ -307,6 +310,10 @@ export function recalcHeroPay(
     | (HeroOfSkills & {
         readonly isKing?: boolean | undefined;
         readonly _hireAlignWage?: number | null | undefined;
+        readonly player?: number | null | undefined;
+        readonly _paysDoubleTo?: number | null | undefined;
+        readonly _charmTempControl?: unknown;
+        readonly _charmOriginalPlayer?: number | null | undefined;
         pay?: number | undefined;
       })
     | null
@@ -317,5 +324,11 @@ export function recalcHeroPay(
   // hire bargain, 1g for a founding hero who was never hired), plus the skill premium as it
   // stands now. Same formula the hire desk quotes, so a wage never jumps when a hero changes
   // hands and the alignment premium survives every later rise (the one formula, theWageOfAHeroInService: B-06d).
-  c.pay = theWageOfAHeroInService(c._hireAlignWage ?? KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, c);
+  // A realm that slew him and raised him pays it twice over while he serves it (R-486); under an enemy's Charm for the
+  // season he still serves the realm the Charm took him from.
+  const theRealmHeServes = c._charmTempControl && c._charmOriginalPlayer != null ? c._charmOriginalPlayer : c.player;
+  c.pay = theWageOfAHeroToTheRealmHeServes(
+    theWageOfAHeroInService(c._hireAlignWage ?? KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, c),
+    theRealmHeServes != null && c._paysDoubleTo === theRealmHeServes,
+  );
 }

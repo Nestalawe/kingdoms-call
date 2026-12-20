@@ -1334,9 +1334,85 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: 'Resurrect: a hero who served another crown will not answer',
+    name: 'Resurrect: his own fallen hero who once served another crown answers, and keeps the creed part of his wage (R-485, R-427)',
     stage(b) {
       const d = fallen(b, b.X, { served: [1, 0] });
+      d['_hireAlignWage'] = 3;
+      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
+    },
+    check(o, s) {
+      const d = must(s.mark, 'the fallen');
+      const after = char(o, d);
+      return {
+        got: { raised: raised(o, s, d), realm: after.player, creedPart: after['_hireAlignWage'], wage: after['pay'] },
+        // 6 skill points: 1g for his skill, beside the 3g of his creed
+        want: { raised: true, realm: 0, creedPart: 3, wage: 4 },
+      };
+    },
+  },
+  {
+    name: "Resurrect: an enemy realm's fallen hero rises to serve the caster's realm, his creed part worked out afresh, and another realm's kill doubles nothing (R-485, R-486)",
+    stage(b) {
+      realm(b)['alignment'] = 'Good';
+      const d = fallen(b, b.X, { player: 1 });
+      d['alignment'] = 'Evil';
+      d['_hireAlignWage'] = 1;
+      d['_slainByRealms'] = [2];
+      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
+    },
+    check(o, s) {
+      const d = must(s.mark, 'the fallen');
+      const after = char(o, d);
+      return {
+        got: {
+          raised: says(
+            o,
+            `✨ ${s.hero.name} calls upon divine power — ${d.name} rises from death at full health, stripped of all possessions, and now serves ${realmName(o, 0)}! The fallen foe is bound to a new master.`,
+          ),
+          realm: after.player,
+          creedPart: after['_hireAlignWage'],
+          wage: after['pay'],
+          paysDouble: after['_paysDoubleTo'] ?? null,
+        },
+        // a Good crown pays an Evil hero 4g for his creed, four steps off (2g and 1g for each two), and 1g for his skill
+        want: { raised: true, realm: 0, creedPart: 4, wage: 5, paysDouble: null },
+      };
+    },
+  },
+  {
+    name: 'Resurrect: a foe a hero of the realm once slew serves it at double wages, his whole wage (R-486)',
+    stage(b) {
+      realm(b)['alignment'] = 'Good';
+      const d = fallen(b, b.X, { player: 1 });
+      d['alignment'] = 'Evil';
+      d['_slainByRealms'] = [0];
+      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
+    },
+    check(o, s) {
+      const d = must(s.mark, 'the fallen');
+      const after = char(o, d);
+      return {
+        got: {
+          raised: says(
+            o,
+            `✨ ${s.hero.name} calls upon divine power — ${d.name} rises from death at full health, stripped of all possessions, and now serves ${realmName(o, 0)}! The fallen foe is bound to a new master. Your realm slew him once, so he serves at double wages: 10g a turn.`,
+          ),
+          realm: after.player,
+          wage: after['pay'],
+          paysDouble: after['_paysDoubleTo'],
+        },
+        want: { raised: true, realm: 0, wage: 10, paysDouble: 0 },
+      };
+    },
+  },
+  {
+    name: "Resurrect: another realm's hero whose soul an Undead realm holds bound is still beyond it (R-345)",
+    stage(b) {
+      const d = fallen(b, b.X, { player: 1 });
+      const g = (b.G as unknown as { heroGraveyard: Record<string, unknown>[] }).heroGraveyard.find(
+        (x) => x['id'] === d.id,
+      );
+      must(g, 'the grave')['_soulBoundBy'] = 2;
       return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
     },
     check(o, s) {
@@ -1345,24 +1421,10 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
         got: {
           refused: says(
             o,
-            `${s.hero.name}: ${d.name} once swore to another crown — that oath holds even in death, and the spirit will not answer.`,
+            `💀 ${s.hero.name} calls to ${d.name}'s spirit, but an Undead realm holds his soul bound. No spell can raise him until its king falls.`,
           ),
           alive: char(o, d).alive,
         },
-        want: { refused: true, alive: false },
-      };
-    },
-  },
-  {
-    name: "Resurrect: an enemy realm's fallen hero will not answer either",
-    stage(b) {
-      const d = fallen(b, b.X, { player: 1 });
-      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
-    },
-    check(o, s) {
-      const d = must(s.mark, 'the fallen');
-      return {
-        got: { refused: says(o, `${d.name} once swore to another crown`), alive: char(o, d).alive },
         want: { refused: true, alive: false },
       };
     },

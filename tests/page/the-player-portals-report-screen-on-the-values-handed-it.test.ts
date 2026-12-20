@@ -546,10 +546,17 @@ const THE_OTHER_CARDS = {
       locationName: 'Fen',
       killedOnTurn: 2,
       topSkill: { skill: 'melee', level: 3 },
-      servedOther: false,
+      slainByYourRealm: false,
       inVisibleProv: true,
     },
-    { name: 'Ysolde', locationName: 'Ford', killedOnTurn: 1, topSkill: { skill: 'mystery', level: 1 }, player: 1 },
+    {
+      name: 'Ysolde',
+      locationName: 'Ford',
+      killedOnTurn: 1,
+      topSkill: { skill: 'mystery', level: 1 },
+      player: 1,
+      slainByYourRealm: true,
+    },
     { name: 'Wynn', race: 'Human', alignment: 'Good', locationName: 'Crag', killedOnTurn: 3 },
   ],
   graveIntel: [
@@ -747,7 +754,7 @@ describe('the read-only view: the other cards', () => {
     const other = textOf('report-other-forces');
     for (const part of [
       'Edric (dead) (Elf) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 2) renowned for Melee 💀 A hero with the Resurrect spell can raise them from this province.',
-      'Ysolde (dead) — a hero of another realm when they fell — body lies in Ford (fell turn 1) renowned for mystery ⛔ Sworn to another crown in life',
+      'Ysolde (dead) — a hero of another realm when they fell — body lies in Ford (fell turn 1) renowned for mystery ⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages. Last known location',
       'Wynn (dead) (Human, Good) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills Last known location',
       '💀 Graveyards Known Marsh (seen on turn 4) The dead: at least 3× Spearmen — Grave-sight names only the crack and elite; lesser dead may lie here unseen. (read turn 5) Older knowledge',
       'Ridge (seen on turn 2) The dead: 1× Archers Older knowledge',

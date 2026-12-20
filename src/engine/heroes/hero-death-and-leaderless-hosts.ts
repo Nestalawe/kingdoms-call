@@ -15,6 +15,7 @@ import { kcRng } from '../rng.ts';
 import { monarchRestProvId } from '../grand-design.ts';
 import { _escapesTheEnd, _garrethEscapeLine } from '../names.ts';
 import { recordHeroGrave } from '../graves.ts';
+import { noteTheRealmWhoseHeroSlewHim } from './charms-and-neutrals.ts';
 import { ownedConsecratedProvs } from './fame-and-consecration.ts';
 import { settleTheItemsAHeroGained } from '../items/equipment.ts';
 import { _KC_LOOT_GAINED, applyItemMaxHp, transferableItems } from '../personal-combat/helpers.ts';
@@ -883,6 +884,12 @@ export function handleHeroDeath(
   const theFallensRealm = deadChar.player != null ? G.players[deadChar.player] : null;
   const theFallensRealmRaisesItsFallen = theReturnARealmsAlignmentGivesItsFallen(theFallensRealm?.alignment) !== null;
   const theSlayersRealm = killerChar?.player ?? null;
+  // THE SLAYERS (batch C item 3, R-486, R-487): the realm whose hero struck the killing blow or spell is kept on the
+  // fallen hero's record, and so on his grave; raised by that realm, he serves it at double wages. A lair's guardian, a
+  // neutral guard or a hero of his own realm makes no realm his slayer.
+  if (theSlayersRealm != null && theSlayersRealm !== deadChar.player) {
+    noteTheRealmWhoseHeroSlewHim(deadChar, theSlayersRealm);
+  }
   const theSoulIsTaken = isTheSoulOfTheFallenTaken({
     theFallensRealmRaisesItsFallen,
     theSlayersAlignment: theSlayersRealm != null ? G.players[theSlayersRealm]?.alignment : undefined,

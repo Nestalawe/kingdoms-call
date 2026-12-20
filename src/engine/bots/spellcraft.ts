@@ -348,10 +348,10 @@ export function botCastPlan(
         'Cast Illusory Terrain on ' + prov.name + ' (a host draws near)',
       );
   }
-  // ── RESURRECT a known fallen hero lying here (never one who served another realm — a raised hero serves the raiser) ──
+  // ── RESURRECT a known fallen hero lying here, of any realm or none, whose wage it can afford (R-488) ──
   if (lvl('white') >= 1) {
     theKnownDeadOf(input); // read by nothing, but read as before (a world of no players' list throws here)
-    // 2026-09-28: the same bodies the errand pass raises (own heroes, own recallable monarch)
+    // 2026-09-28: the same bodies the errand pass raises (botRaiseTargets)
     const grave = botRaiseTargets(input).find((x) => x.loc === prov.id);
     if (grave) push('white', theNameOfTheSpell('resurrect'), grave.g.id, 'Resurrect ' + String(grave.g.name));
   }

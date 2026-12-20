@@ -270,9 +270,10 @@ function theProvinceOfTheThreat(
 }
 
 // ══ RAISE THE FALLEN (2026-09-28, Toby: bots with white mages resurrect their heroes) ════
-// Before any other plan, each body the realm may raise — one of ITS OWN fallen heroes whose death it knows of (never
-// one who served another realm; the engine refuses those too), or its most recently fallen MONARCH (the engine lets
-// only his own realm recall him; the regent steps down) — gets the nearest white mage (White 1+, not a general with
+// Before any other plan, each body the realm may raise — one of ITS OWN fallen heroes whose death it knows of, any
+// other realm's or a wanderer's whose wage it can afford (R-488: his creed part worked out afresh, doubled if the
+// realm once slew him, R-486), or its most recently fallen MONARCH (the engine lets only his own realm recall him; the
+// regent steps down) — gets the nearest white mage (White 1+, not a general with
 // a host, not badly hurt). He walks there through our own / unowned land (a monarch's body lies at the home or the
 // richest held province) and casts Resurrect on that body as often as his White allows in the phases left — a
 // second cast only matters if the first fizzles (the engine allows one raise per body per turn). A body too far
@@ -289,7 +290,7 @@ export function botResurrectErrands(
   if (!targets.length) return;
   const cache = botTurnCache(input);
   const D = (cache.raiseDiag = cache.raiseDiag ?? []);
-  targets.forEach(({ g, loc }) => {
+  targets.forEach(({ g, loc, theWageHeWouldDraw }) => {
     const X = theProvincesItsViewLists(input)[loc];
     if (!X || X.terrain === 'sea') return;
     let best: { c: Character; path: (number | undefined)[] } | null = null;
@@ -326,6 +327,7 @@ export function botResurrectErrands(
     }
     input.door.writeTheOrdersOf(c.id, botFillOrders(input, c, [], mv));
     assigned.add(c.id);
+    if (theWageHeWouldDraw) botSpend(botLedger(input), 0, theWageHeWouldDraw); // his wage, counted once (R-488)
     D.push({ pi, grave: g.id, monarch: !!g._monarch, mage: c.id, hops: best.path.length });
   });
 }

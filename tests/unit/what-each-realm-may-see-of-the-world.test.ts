@@ -224,7 +224,7 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
       discoveries: [],
     },
   ];
-  const grave = (id: number, player: number | null, location: number) => ({
+  const grave = (id: number, player: number | null, location: number, slainBy: number[] = []) => ({
     id,
     name: `Grave ${String(id)}`,
     player,
@@ -236,11 +236,12 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
     killedOnTurn: 2,
     location,
     served: player == null ? [] : [player],
+    slainBy,
     _releasedBy: null,
   });
   const heroGraveyard = [
-    grave(20, 0, 0), // its own, where it doesn't see
-    grave(21, 1, 21), // realm 1's, in the province it spied
+    grave(20, 0, 0, [1]), // its own, where it doesn't see, slain by realm 1's hero
+    grave(21, 1, 21, [0]), // realm 1's, in the province it spied, slain by its own hero
     grave(22, 1, 3), // realm 1's, in one it once visited: not seen now
     grave(23, 1, 0), // realm 1's, which it has known of
     grave(24, null, 0), // a wanderer's, whose fall it saw this turn
@@ -582,14 +583,14 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
     expect([...view.heroesItHasSeenAliveAndServingARealm]).toEqual([2]);
   });
 
-  test('the dead it knows of: its own, one it has known of, one whose fall it saw, one lying where it sees now', () => {
+  test('the dead it knows of: its own, one it has known of, one whose fall it saw, one lying where it sees now; whether its own hero slew each', () => {
     expect(ids(view.theDeadItKnowsOf)).toEqual([20, 21, 23, 24]);
     expect(view.theDeadItKnowsOf[0]).toMatchObject({
       locationName: 'Province 0',
-      servedOther: false,
+      slainByItsRealm: false, // another realm's kill is never shown (R-486)
       skills: { melee: 4 },
     });
-    expect(view.theDeadItKnowsOf[1]).toMatchObject({ locationName: 'Province 21', servedOther: true });
+    expect(view.theDeadItKnowsOf[1]).toMatchObject({ locationName: 'Province 21', slainByItsRealm: true });
   });
 
   test('the mercenaries where it sees now: its own land and the province it spied, not next to it or once visited', () => {

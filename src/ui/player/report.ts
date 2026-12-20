@@ -108,8 +108,7 @@ type AFallenHeroAsTheListReadsHim = NonNullable<TheReportTheFormHolds['visibleDe
   readonly locationName?: string | undefined;
   readonly killedOnTurn?: number | undefined;
   readonly topSkill?: { readonly skill: string; readonly level: number } | null | undefined;
-  readonly servedOther?: unknown;
-  readonly isOwn?: unknown;
+  readonly slainByYourRealm?: unknown;
   readonly inVisibleProv?: unknown;
 };
 /** A reading of a province's graves, as the Graveyards Known list reads it. */
@@ -1004,12 +1003,11 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         (h) => kcHtml`<div class="intel-entry" style="border-left-color:#5a3a7a;background:#f8f0ff">
       <strong>${h.name}</strong> <span style="color:#701010">(dead)</span>${h.race || h.alignment ? ` (${[h.race, h.alignment].filter(Boolean).join(', ')})` : ''} ${deadHeroRealmTagP(h, report)} when they fell — body lies in ${h.locationName} (fell turn ${h.killedOnTurn})<br>
       <span style="font-size:.78rem">${h.topSkill ? kcHtml`${skillFameLabelM(h.topSkill.level)} <span style="color:var(--gold)">${(theSkillsNames[h.topSkill.skill] ?? '') || h.topSkill.skill}</span>` : 'No notable skills'}</span><br>
+      ${h.slainByYourRealm ? kcHtml`<span style="font-size:.72rem;color:#701010">⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages.</span><br>` : ''}
       ${
-        (h.servedOther !== undefined ? h.servedOther : h.player != null && !h.isOwn)
-          ? kcHtml`<span style="font-size:.72rem;color:#701010">⛔ Sworn to another crown in life — Resurrect will not raise them for you. Only your own fallen and heroes who never served a rival can be brought back.</span>`
-          : h.inVisibleProv
-            ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
-            : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
+        h.inVisibleProv
+          ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
+          : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
       }
     </div>`,
       ),

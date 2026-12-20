@@ -1174,7 +1174,7 @@ const playerPortal = aTourOf({
           locationName: P.far,
           killedOnTurn: 2,
           topSkill: { skill: 'melee', level: 5 },
-          servedOther: true,
+          slainByYourRealm: true,
         },
         { name: N('hero', 10), player: null, locationName: P.far, killedOnTurn: 1, inVisibleProv: true },
       ],

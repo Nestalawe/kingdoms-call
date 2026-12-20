@@ -170,8 +170,6 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `${fact.heroName}: the spirit of ${fact.fallenName} has passed beyond recall — only your most recently fallen monarch may be restored.`;
     case 'a fallen king cannot be resurrected':
       return `${fact.heroName}: ${fact.fallenName} was a king — kings cannot be resurrected.`;
-    case 'a fallen hero sworn to another crown will not answer':
-      return `${fact.heroName}: ${fact.fallenName} once swore to another crown — that oath holds even in death, and the spirit will not answer.`;
     case 'Resurrect cannot reach a soul an Undead realm holds bound':
       return `💀 ${fact.heroName} calls to ${fact.fallenName}'s spirit, but an Undead realm holds his soul bound. No spell can raise him until its king falls.`;
     case 'a fallen hero has already been raised this turn':
@@ -185,7 +183,7 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a fallen monarch rises and reclaims the throne':
       return `✨👑 ${fact.heroName} calls upon divine power — ${fact.restoredName} rises from death at full health and reclaims the throne of ${fact.realmName}! The rightful king walks again, stripped of all possessions but restored in spirit and skill.`;
     case 'a fallen hero rises to serve the realm':
-      return `✨ ${fact.heroName} calls upon divine power — ${fact.restoredName} rises from death at full health, stripped of all possessions, and now serves ${fact.realmName}!${fact.wasAFoe ? ' The fallen foe is bound to a new master.' : ''}`;
+      return `✨ ${fact.heroName} calls upon divine power — ${fact.restoredName} rises from death at full health, stripped of all possessions, and now serves ${fact.realmName}!${fact.wasAFoe ? ' The fallen foe is bound to a new master.' : ''}${fact.atDoubleWages ? ` Your realm slew him once, so he serves at double wages: ${String(fact.wage)}g a turn.` : ''}`;
     case 'a hero takes up the orders his realm laid down for him':
       return `${fact.heroName} takes up the orders ${fact.realmName} laid down for them — ${String(fact.phasesLeft)} phase${fact.phasesLeft !== 1 ? 's' : ''} of this turn remain to be acted on.`;
     case 'Part Sea is cast beyond its reach':

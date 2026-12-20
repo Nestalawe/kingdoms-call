@@ -19,8 +19,15 @@ import { marchSpeedBonus, navalSpeedBonus } from '../units/movement.ts';
 import { theMovePoolsOfAColumn } from '../rules-on-plain-values/the-move-pools-a-column-marches-and-sails-by-and-the-pool-a-step-spends.ts';
 import { whatARealmsDiscoveriesAddToAMarch } from '../rules/the-registry-of-discovery-effects.ts';
 import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/the-orders-a-hero-gives-in-a-season-and-the-hit-points-he-has-when-his-maximum-is-not-written.ts';
-import { ALIGNMENTS_P, heroHireWage } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import {
+  ALIGNMENTS_P,
+  heroHireWage,
+  theAlignmentPartOfARaisedHerosWage,
+  theWageOfAHeroInService,
+  theWageOfAHeroToTheRealmHeServes,
+} from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
+import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
 import {
   aCompanyDrawsNoWage,
@@ -1381,17 +1388,41 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
   const p = input.realm();
   const known = new Set<number>(p?.knownDeadHeroIds ?? []);
   const itsHeroesAlive = new Set<number>(input.heroes().map((c) => c.id));
-  // its own fallen as its report's dead list them (B-17cg, R-043)
+  // the ledger, asked only for a body of another realm or of none, whose wage the realm must find (R-488)
+  let theLedger: ABotRealmsLedger | undefined;
+  const theRealmsAlignment = theAlignmentARealmReadsAs(p?.alignment);
+  // the fallen it knows of as its report's dead list them (B-17cg, R-043): its own, and any other realm's or none's
+  // (R-485, R-488)
   return input
     .view()
     .theDeadItKnowsOf.flatMap((g) => {
       const id = g.id,
         loc = g.location;
-      if (id == null || loc == null || g.player !== pi || g.soulBound) return []; // a bound soul is beyond Resurrect (R-345)
-      const itMayRise = g._monarch
-        ? p?._resurrectableMonarchId === id
-        : !g.isKing && known.has(id) && !g.servedOther && !itsHeroesAlive.has(id);
-      if (!itMayRise) return [];
+      if (id == null || loc == null || g.soulBound) return []; // a bound soul is beyond Resurrect (R-345)
+      if (g._monarch) {
+        // only its own most recently fallen monarch (R-076)
+        if (g.player !== pi || p?._resurrectableMonarchId !== id) return [];
+      } else if (g.player === pi) {
+        if (g.isKing || !known.has(id) || itsHeroesAlive.has(id)) return [];
+      } else {
+        if (g.isKing || itsHeroesAlive.has(id)) return [];
+      }
+      // a body of another realm or of none: raised only if the realm can afford his wage, his creed part worked out
+      // afresh and doubled if the realm once slew him (R-486, R-488)
+      const theWageHeWouldDraw =
+        g._monarch || g.player === pi
+          ? 0
+          : theWageOfAHeroToTheRealmHeServes(
+              theWageOfAHeroInService(
+                theAlignmentPartOfARaisedHerosWage(theRealmsAlignment, g.alignment ?? theRealmsAlignment),
+                { skills: g.skills },
+              ),
+              g.slainByItsRealm,
+            );
+      if (theWageHeWouldDraw > 0) {
+        theLedger ??= botLedger(input);
+        if (!botCanAfford(theLedger, 0, theWageHeWouldDraw)) return [];
+      }
       return [
         {
           g: {
@@ -1403,6 +1434,8 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
             skills: g.skills ?? undefined,
           },
           loc,
+          // the wage of a body of another realm or of none, which the errand pass counts once (none for its own)
+          ...(theWageHeWouldDraw > 0 ? { theWageHeWouldDraw } : {}),
           val:
             (g._monarch ? theMusters.theWorthOfAMonarchsBodyAmongTheFallenToRaise : 0) +
             Object.values(g.skills ?? {}).reduce((a: number, b) => a + (Number(b) || 0), 0),

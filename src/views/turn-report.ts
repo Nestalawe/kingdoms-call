@@ -960,11 +960,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       locationId: g.location,
       isOwn: g.player === playerIndex,
       isKing: !!g.isKing,
-      // 2026-09-27 (Toby item 10): the realm that held this hero WHEN THEY FELL (null = neutral), and
-      // whether that puts them beyond this realm's Resurrect. `player` was already on the graveyard
-      // record and on the Resurrect dropdown's own list; it simply never reached the map tooltip or the
-      // Fallen Heroes card, so a player could not tell whose body they were looking at.
-      servedOther: g.servedOther,
+      // 2026-09-27 (Toby item 10): the realm that held this hero WHEN THEY FELL (null = neutral) reaches the map
+      // tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised by
+      // it he serves at double wages (R-486). Another realm's kills are never shown.
+      slainByYourRealm: g.slainByItsRealm,
       inVisibleProv: visibleProvIds.has(g.location),
     }));
   // Dead heroes this player knows of (for Resurrect targeting). 2026-09-12: the list and the MAP
@@ -1001,9 +1000,6 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       } else if (g.isKing) {
         raisable = false;
         whyNot = 'kings cannot be resurrected';
-      } else if (g.servedOther) {
-        raisable = false;
-        whyNot = 'once served another realm — only heroes who never served a rival crown may be raised';
       }
       return {
         id: g.id,
@@ -1021,6 +1017,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         whyNot,
         player: g.player ?? null, // the realm the body served, so the form can name it
         wasOwnHero: g.player === playerIndex,
+        // raised by this realm, which once slew him, he serves at double wages (R-486)
+        slainByYourRealm: !g._monarch && g.slainByItsRealm,
       };
     });
 
@@ -1701,7 +1699,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       return Object.values(m);
     })(),
     // Dead heroes — from persistent graveyard (any turn) for Resurrect targeting Any dead hero
-    // visible to this player can be resurrected — except (2026-09-23) a body that ever served another realm (graveServedOther)
+    // visible to this player can be resurrected, whichever realms he served (R-485), but a king
     deadHeroes: view.theDeadItKnowsOf
       .filter((g) => g.player === playerIndex || (visibleProvIds.has(g.location) && !g._monarch))
       .map((g) => {

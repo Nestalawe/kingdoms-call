@@ -66,6 +66,7 @@ type AHeroAsHisGraveRecordsHim = { readonly isKing?: boolean | undefined } & Pic
   | 'maxHp'
   | 'location'
   | '_servedRealms'
+  | '_slainByRealms'
   | '_releasedBy'
   | '_charmTempControl'
   | '_charmOriginalPlayer'
@@ -305,12 +306,13 @@ export function recordHeroGrave(
     // king was ever marked as one. The Hierophant's new reading needs it.
     killedOnTurn: G.turn,
     location: hero.location,
-    // every realm this hero ever served (see noteServedRealm) — Resurrect refuses a body that
-    // served another realm.
+    // every realm this hero ever served (see noteServedRealm)
     served: (() => {
       if (hisOwnRealm != null) noteServedRealm(hero, hisOwnRealm);
       return Array.isArray(hero._servedRealms) ? hero._servedRealms.slice() : [];
     })(),
+    // the realms whose hero ever slew him (R-486): a realm learns only whether it was one (the sight)
+    slainBy: Array.isArray(hero._slainByRealms) ? hero._slainByRealms.slice() : [],
     _releasedBy: hero._releasedBy ?? null,
   });
 }
