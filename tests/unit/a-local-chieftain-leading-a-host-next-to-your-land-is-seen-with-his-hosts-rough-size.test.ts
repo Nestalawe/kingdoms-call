@@ -127,7 +127,7 @@ test('a chieftain leading a host next to your land is seen, with his name and hi
   ).toEqual({
     type: 'neutral_guard',
     band: 'leads a large host',
-    text: `Local chieftain ${chief.name} is in ${String(beside.name)}, and leads a large host.`,
+    text: `Local chieftain ${chief.name} is in ${String(beside['name'])}, and leads a large host.`,
   });
 });
 
