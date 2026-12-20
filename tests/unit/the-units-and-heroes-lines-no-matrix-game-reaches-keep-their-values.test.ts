@@ -105,7 +105,7 @@ describe("a neutral province's defenders brought back inside its band", () => {
       ['Human Garrison', 'Galleon Fleet', 'Free Lances'],
       [{ type: 'Yeoman Longbows', quality: 'Veteran', race: 'Elven', unitName: 'the Hollow Bows' }],
     );
-    const changed = withTheDiceAtNought(() => resyncNeutralDefenders(prov as never));
+    const changed = withTheDiceAtNought(() => resyncNeutralDefenders(prov));
     expect({
       changed,
       npcArmies: prov.npcArmies,
@@ -124,7 +124,7 @@ describe("a neutral province's defenders brought back inside its band", () => {
   test("with none, an Average company of the province's race, else Human; from all its types when it offers no other", () => {
     const drawn = (race: string | null, armyTypes: string[]) => {
       const prov = aNeutralProvince(0, race, armyTypes, []);
-      withTheDiceAtNought(() => resyncNeutralDefenders(prov as never));
+      withTheDiceAtNought(() => resyncNeutralDefenders(prov));
       return prov.neutralDefenders.map((d) => [d.type, d.quality, d.race]);
     };
     expect({
@@ -750,16 +750,12 @@ describe('a retreat by sea: the water a landing came from, a fleet that leaves u
     const side = { label: 'Seren' };
     clearNavalHold(undefined); // (no province: nothing to clear, and no throw)
     expect({
-      noHolder: navalHoldLine(S.tc as never, landing as never, [], null).holdersRealmName,
-      holder: navalHoldLine(
-        S.tc as never,
-        landing as never,
-        [{ ...aUnit('Galleon Fleet', 'the Swan'), _navalHold: 1 }],
-        null,
-      ).holdersRealmName,
+      noHolder: navalHoldLine(S.tc as never, landing, [], null).holdersRealmName,
+      holder: navalHoldLine(S.tc as never, landing, [{ ...aUnit('Galleon Fleet', 'the Swan'), _navalHold: 1 }], null)
+        .holdersRealmName,
       shortfall: seaLiftShortfall(undefined, null),
       stranded: pickStrandedUnits(undefined, null),
-      best: bestRetreat(S.tc as never, seren as never, undefined),
+      best: bestRetreat(S.tc as never, seren, undefined),
       options: retreatOptions(S.tc as never, seren as never, landing as never, undefined).length >= 0,
       dry: preferDryGround(undefined),
       leftBehind: _navalLeaveBehind(

@@ -104,21 +104,19 @@ describe("the discoveries' lines no matrix game reaches keep their values", () =
     const effects = theEffectsOfAKindARealmHolds(held, 'tax');
     expect(effects).toHaveLength(1);
     expect(effects[0]).toBe(taxRow.effect);
-    expect(
-      withPlantedRows({ bare: undefined }, (realm) => theEffectsOfAKindARealmHolds(realm as never, 'tax')),
-    ).toEqual([]);
+    expect(withPlantedRows({ bare: undefined }, (realm) => theEffectsOfAKindARealmHolds(realm, 'tax'))).toEqual([]);
   });
 
   test("a number a discovery's row doesn't set: War Academy's 50%, Herbal Lore's 40%; none with no such row held", () => {
     const got = withPlantedRows({ academy: { kind: 'homePromotion' }, herbs: { kind: 'autoHeal' } }, (realm) => [
-      theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm as never),
-      theShareARealmsDiscoveriesDressAFightersWoundsBy(realm as never),
+      theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm),
+      theShareARealmsDiscoveriesDressAFightersWoundsBy(realm),
     ]);
     expect(got).toEqual([0.5, 0.4]);
     expect(
       withPlantedRows({ bare: undefined }, (realm) => [
-        theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm as never),
-        theShareARealmsDiscoveriesDressAFightersWoundsBy(realm as never),
+        theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(realm),
+        theShareARealmsDiscoveriesDressAFightersWoundsBy(realm),
       ]),
     ).toEqual([null, null]);
   });
@@ -226,24 +224,20 @@ describe("the discoveries' lines no matrix game reaches keep their values", () =
 
   test('the hit points a discovery adds to a hero with no skills, and to one with the skill', () => {
     const hp = withPlantedRows({ melee: { kind: 'maxHp', hp: 4, skill: 'melee' } }, (realm) => [
-      discMaxHpFor(realm as never, { isKing: true }),
-      discMaxHpFor(realm as never, { isKing: true, skills: null }),
-      discMaxHpFor(realm as never, { isKing: false, skills: { melee: 1 } }),
-      discMaxHpFor(realm as never, { skills: { melee: 0 } }),
+      discMaxHpFor(realm, { isKing: true }),
+      discMaxHpFor(realm, { isKing: true, skills: null }),
+      discMaxHpFor(realm, { isKing: false, skills: { melee: 1 } }),
+      discMaxHpFor(realm, { skills: { melee: 0 } }),
     ]);
     expect(hp).toEqual([0, 0, 4, 0]);
   });
 
   test('an exploration discovery with no multiplier; a summed field a row does not set', () => {
-    expect(
-      withPlantedRows({ explore: { kind: 'explore' } }, (realm) => discExploreMult(realm as never, 'forest')),
-    ).toBe(1);
-    expect(
-      withPlantedRows({ sum: { kind: 'maxHp' } }, (realm) => discMaxHpFor(realm as never, { isKing: false })),
-    ).toBe(0);
-    expect(
-      withPlantedRows({ sum: { kind: 'maxHp', hp: 2 } }, (realm) => discMaxHpFor(realm as never, { isKing: false })),
-    ).toBe(2);
+    expect(withPlantedRows({ explore: { kind: 'explore' } }, (realm) => discExploreMult(realm, 'forest'))).toBe(1);
+    expect(withPlantedRows({ sum: { kind: 'maxHp' } }, (realm) => discMaxHpFor(realm, { isKing: false }))).toBe(0);
+    expect(withPlantedRows({ sum: { kind: 'maxHp', hp: 2 } }, (realm) => discMaxHpFor(realm, { isKing: false }))).toBe(
+      2,
+    );
   });
 
   test("a unit's class: no unit, a unit with no type, a skeleton asked of a type, a class no set holds", () => {

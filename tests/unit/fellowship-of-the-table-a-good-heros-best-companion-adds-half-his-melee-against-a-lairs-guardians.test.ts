@@ -205,7 +205,7 @@ describe("the search's fight and Hunting Rumours' odds count the same companions
   test('the odds: each copy of him fights at 3 + 2 beside his companion', () => {
     const S = aSearcher([3]);
     try {
-      expect(theFightersMelee(() => lair.simulateLairOdds(tc, S.hero, aLair() as never, 2)).melee).toEqual([5, 5]);
+      expect(theFightersMelee(() => lair.simulateLairOdds(tc, S.hero, aLair(), 2)).melee).toEqual([5, 5]);
     } finally {
       S.restore();
     }
@@ -213,7 +213,7 @@ describe("the search's fight and Hunting Rumours' odds count the same companions
   test('alone, a copy of him is not his own companion: 3, as in the search', () => {
     const S = aSearcher([]);
     try {
-      expect(theFightersMelee(() => lair.simulateLairOdds(tc, S.hero, aLair() as never, 2)).melee).toEqual([3, 3]);
+      expect(theFightersMelee(() => lair.simulateLairOdds(tc, S.hero, aLair(), 2)).melee).toEqual([3, 3]);
       const { melee, out } = theFightersMelee(() =>
         lair.resolveEncounter(tc, S.hero, aLair(), { name: 'Made-up Vale' }, ['ME'], null, () => 0, null),
       );

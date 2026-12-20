@@ -26,7 +26,7 @@ const named = (slug: UnitAbilitySlug, multiplier: number): AMultiplierAndTheAbil
   ability: { slug },
 });
 /** Whether a unit has the ability: its type is the ability's row's unit. */
-const has = (unit: AUnitInTheLine | null, slug: UnitAbilitySlug) => unit !== null && ROWS[slug].unit === unit.unitType;
+const has = (unit: AUnitInTheLine | null, slug: UnitAbilitySlug) => ROWS[slug].unit === unit?.unitType;
 
 // Held when hit from the side (each runs only for its row's unit, or the units it reaches). Never hit from the side
 // (Rooted: the Ents, 2026-10-13).

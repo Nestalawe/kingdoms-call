@@ -40,7 +40,6 @@ import { unitBaseStrength } from '../../src/engine/rules-on-plain-values/unit-ty
 import { retreatValue, seaLiftShortfall } from '../../src/engine/units/sea-lift-stranding-and-retreats.ts';
 import type { ArmyInABattle, HeroInABattle } from '../../src/engine/army-tables.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
-import type { Army } from '../../src/schemas/saved-game-state.ts';
 import { aWorld, companies, theTurnsContext, type World } from '../lib/a-battle-called-directly.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
@@ -237,14 +236,14 @@ describe("the best commander's score", () => {
 describe("the ground's note", () => {
   test('on a plain it names the Men-at-Arms (×1.1) and the Free Lances (×1.15), not the Mountain Guns at ×0.85', () => {
     const force = ['Mountain Guns', 'Shadow Archers', 'Men-at-Arms', 'Free Lances'].map((t) => unit(t));
-    expect(terrainNoteList(force as unknown as Army[], 'plain')).toEqual([
+    expect(terrainNoteList(force, 'plain')).toEqual([
       { unitType: 'Men-at-Arms', multiplier: 1.1 },
       { unitType: 'Free Lances', multiplier: 1.15 },
     ]);
   });
   test('in the desert it names the Elven Bowmen (×0.8) and the Free Lances, not the Orc Berserkers at ×1.05', () => {
     const force = ['Orc Berserkers', 'Elven Bowmen', 'Free Lances'].map((t) => unit(t));
-    expect(terrainNoteList(force as unknown as Army[], 'desert')).toEqual([
+    expect(terrainNoteList(force, 'desert')).toEqual([
       { unitType: 'Elven Bowmen', multiplier: 0.8 },
       { unitType: 'Free Lances', multiplier: 1.15 },
     ]);

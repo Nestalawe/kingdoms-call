@@ -160,7 +160,7 @@ function holder(node: Rule.Node): SyntaxNode | null {
   return at;
 }
 const isPlus = (node: SyntaxNode | null): boolean =>
-  node !== null && node.type === 'BinaryExpression' && 'operator' in node && node.operator === '+';
+  node?.type === 'BinaryExpression' && 'operator' in node && node.operator === '+';
 
 const squashed = (code: string) => code.replace(/\s+/g, '');
 

@@ -1441,10 +1441,8 @@ describe("the turn's end and the new turn, in their runners (P1-19ag)", () => {
     const realm = { race: 'Human', ...holding(T.advancedAgriculture, T.garrisonFarms, T.templeCharities, T.royalMint) };
     const state = { world: { cols: 1, rows: 1, provinces: [] }, homes: {} };
     const province = { id: 0, row: 0, col: 0, tax: 3, terrain: 'plain', race: 'Human', garrisonArmies: [{}] };
-    expect(discTaxAdd(realm, province as never, state as never, 0, new Map(), 99)).toBe(3);
-    expect(
-      discTaxAdd(realm, { ...province, tax: undefined, race: 'Elven' } as never, state as never, 0, new Map(), 99),
-    ).toBe(1);
+    expect(discTaxAdd(realm, province as never, state, 0, new Map(), 99)).toBe(3);
+    expect(discTaxAdd(realm, { ...province, tax: undefined, race: 'Elven' } as never, state, 0, new Map(), 99)).toBe(1);
   });
 
   test('Taxation Records: 5% of the income, rounded down, under the ceiling, for a realm that holds it', () => {
