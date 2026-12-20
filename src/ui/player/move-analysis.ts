@@ -363,7 +363,11 @@ export const ENCOUNTER_TACTICS = [
   // while every picker below filters it out. Mirrors ENCOUNTER_TACTICS in the GM engine.
   { code: 'TA', label: 'Talk — attempt to negotiate or parley', retired: true },
   { code: 'ST', label: 'Steal — attempt to steal treasure (requires Thief skill)' },
-  { code: 'FL', label: 'Flee — attempt to escape from the encounter (does not affect duels; see Duel stance)' },
+  {
+    code: 'FL',
+    label:
+      'Flee — attempt to escape from the encounter; escaping another hero, he runs to a neighbouring province with his companies (does not affect duels; see Duel stance)',
+  },
   { code: 'SC', label: 'Scout — scout the lair for secrets and special functions', retired: true }, // withdrawn; mirrors SCOUT_ENABLED in the GM engine
 ];
 // Encounter-valid spells: direct damage, debuffs, or Mirror Image

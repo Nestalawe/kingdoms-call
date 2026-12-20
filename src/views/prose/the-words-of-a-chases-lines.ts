@@ -65,6 +65,10 @@ export function theWordsOfAChasesLine(fact: TheFactOfAChasesLine): string {
       return `${fact.heroName} corners ${fact.quarryName} in ${fact.provinceName}, but a crowned head does not stoop to answer every challenge — the King rides on.`;
     case 'a chaser finally corners his quarry':
       return `⚔ ${fact.heroName} finally corners ${fact.quarryName} in ${fact.provinceName}.`;
+    case 'a hero who fled a fight with another hero runs to a neighbouring province':
+      return `🏃 ${fact.heroName} escapes from ${fact.fromProvinceName} to ${fact.destinationName}${fact.companies > 0 ? `, and the ${String(fact.companies)} compan${fact.companies === 1 ? 'y' : 'ies'} he leads go with him` : ''}.`;
+    case 'a hero who fled a fight with another hero finds no way out and stays':
+      return `${fact.heroName} breaks away but finds no road out of ${fact.provinceName}, and stays where he is.`;
     default: {
       const aKindWithNoWords: never = fact;
       throw new Error(`a chase's lines have no words for ${JSON.stringify(aKindWithNoWords)}`);

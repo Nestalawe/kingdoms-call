@@ -35,6 +35,7 @@ import { setMovePool } from '../../units/movement-pools.ts';
 import { awardKillXP } from '../../heroes/experience-skill-rises-and-earned-hp.ts';
 import { ensureEncounterPlan } from '../../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolveCharVsChar } from '../../personal-combat/duels-and-character-encounters.ts';
+import { aHeroWhoFledAFightWithAnotherHeroRunsNextDoor } from '../../heroes/a-hero-who-flees-a-fight-with-another-hero-runs-next-door.ts';
 import { reportHeroFall } from '../../heroes/hero-death-and-leaderless-hosts.ts';
 import { resolveUnitGainInProvince } from '../../battle/hosts-gained-in-a-province.ts';
 import { theItemsAsTheLineNamesThem } from '../../personal-combat/the-facts-a-personal-combats-lines-record.ts';
@@ -235,6 +236,8 @@ export function charmBacklash(
       awardKillXP(turnContext, t, caster);
     }
   }
+  // the one who fled, or was spared, runs next door with his companies (R-483, R-484)
+  aHeroWhoFledAFightWithAnotherHeroRunsNextDoor(turnContext, enc.fledId, prov);
 }
 /** The work of charm (`psychic_charm`): its branch of resolveCastSpellOrder's chain, moved as it was (plan P1-19z);
  *  false where the cast ends here (no skill gain), true where the spell is worked. */
