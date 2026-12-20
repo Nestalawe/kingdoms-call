@@ -67,7 +67,18 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 ([part 1](finished-steps-the-new-items-b-nn.md#b-17-the-bots-improvement-machinery) and
 [part 2](finished-steps-the-new-items-b-nn-part-2.md#b-17-continued)).
 
-### 1. Speeding up the work
+### 1. The overnight runs pass
+
+Both overnight runs, the full run at a random seed and the run on Windows, were red on each of the last six nights (15
+to 20 December), so a red night tells the maintainers nothing. Most of the red is tests that hold only on the world
+the default seed makes; on Windows, one test that can't work across two drives. Its rows are long, so they have
+[their own file](the-top-group-1-the-overnight-runs-pass.md), in order; their fixes are to tests, but KD-723's may be
+to the game.
+
+**Why here** (a maintainer's answer of 21 December): an overnight check that can be trusted comes before a faster
+one; the alignment work it waited for is done.
+
+### 2. Speeding up the work
 
 Most of an agent's time goes on running the same checks again and again, watching CI, and the reading it does before
 it starts, more than on writing code (measured over the sessions of 3 to 8 December). The whole-tree lint, which ran
@@ -78,7 +89,7 @@ out of memory in a clone holding the private plan's folder, finishes again and c
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 
-### 2. The new alignment abilities
+### 3. The new alignment abilities
 
 B-09, re-planned on 8 December 2026 into twelve batches, one chat and one pull request each, in this order (a
 maintainer's answers of 8 December). Each batch builds from its alignment's sheet in
@@ -92,7 +103,7 @@ alignment; then the alignments in the order that lets each build what the later 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 
-### 3. What the computer realms learn from the seven played games
+### 4. What the computer realms learn from the seven played games
 
 B-50: each suggestion of section 6 of
 [the exploration](../explorations/what-the-computer-realms-should-learn-from-seven-games-a-person-played-against-them.md),
@@ -105,7 +116,7 @@ c; d to f; g, h and s; i to l; m to r. B-50s came from building B-50c, not from 
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 
-### 4. The bots' topic file
+### 5. The bots' topic file
 
 A lettered row of [B-32, the docs sweep](the-later-group-b-32-the-docs-sweep.md#b-32-the-docs-sweep).
 
@@ -116,7 +127,7 @@ realm plans from its own view, so the guide describes the code as it stands.
 | Id | What | Impact | Outcome | Size | Maintainer ✓ | Status | PR | Why here |
 |---|---|---|---|---|---|---|---|---|
 
-### 5. The first rulings and known defects
+### 6. The first rulings and known defects
 
 The order, as a maintainer agreed it on 18 December, in few large batches, one pull request each:
 
