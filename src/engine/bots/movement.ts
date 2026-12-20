@@ -1,4 +1,8 @@
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
+import {
+  theCastOfInvisibilityAComputerMageGives,
+  theKingAComputerMageHidesWithInvisibility,
+} from './the-king-a-computer-mage-hides-with-invisibility.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { theNightAttackOnceTheMarchIsPlanned } from './the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts';
@@ -1072,18 +1076,19 @@ export function runBotMovement(
                   destHolder != null &&
                   destHolder !== pi &&
                   botRelationRaw(input, pi, destHolder) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
+                // R-481: cast before he sets out, so a king standing with him is hidden instead, where it would hide him now
+                const theKing = theKingAComputerMageHidesWithInvisibility(input, c, pre);
                 const cloak =
                   inEnemy &&
                   (Number(theSkillsOf(c).illusory) || 0) >= 1 &&
-                  invisibilityWouldHideTheHeroNow(c) && // R-158: it waits while he leads armies
+                  (invisibilityWouldHideTheHeroNow(c) || theKing !== null) && // R-158: it waits while he leads armies
                   pre.length + mv.length < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON
                     ? [
-                        {
-                          action: 'cast_spell',
-                          target: theNameOfTheSpell('invisibility'),
-                          extra: '',
-                          desc: 'Cast Invisibility',
-                        },
+                        theCastOfInvisibilityAComputerMageGives(
+                          theKing,
+                          theNameOfTheSpell('invisibility'),
+                          'Cast Invisibility',
+                        ),
                       ]
                     : [];
                 const casts = botCastPlan(input, c, dest, {

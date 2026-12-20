@@ -1,4 +1,8 @@
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
+import {
+  theCastOfInvisibilityAComputerMageGives,
+  theKingAComputerMageHidesWithInvisibility,
+} from './the-king-a-computer-mage-hides-with-invisibility.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -601,17 +605,20 @@ export function runBotPhaseOne(theInputs: TheInputsOfTheComputerRealmsBySeat, st
         // its garrison in Spring (orders that don't move resolve before anyone marches), with the emergency levy, and leaves
         // in the second phase. With an enemy host already here he leaves (or cloaks) at once: no phase is spent in its reach.
         const levy = valuable(P) && !here.length ? botGarrisonLevy(input, c, P, L) : null;
+        // R-481: the cast comes first, so a king standing with him is hidden instead, where it would hide the king now
+        const theKing = theKingAComputerMageHidesWithInvisibility(input, c, []);
         if (
           (Number(asItsGuardReadsIt(c.skills)?.illusory) || 0) >= 1 &&
-          invisibilityWouldHideTheHeroNow(c) && // R-158: it waits while he leads armies, so a leader leaves instead
+          (invisibilityWouldHideTheHeroNow(c) || theKing !== null) && // R-158: it waits while he leads armies, so a leader leaves instead
           !o.some((x) => x?.target === theNameOfTheSpell('invisibility'))
         ) {
-          o.unshift({
-            action: 'cast_spell',
-            target: theNameOfTheSpell('invisibility'),
-            extra: '',
-            desc: 'Cast Invisibility (evacuate: an enemy host is at hand)',
-          });
+          o.unshift(
+            theCastOfInvisibilityAComputerMageGives(
+              theKing,
+              theNameOfTheSpell('invisibility'),
+              'Cast Invisibility (evacuate: an enemy host is at hand)',
+            ),
+          );
           if (levy) o.unshift(levy);
           o.length = THE_ORDERS_A_HERO_GIVES_IN_A_SEASON;
           spring.add(c.id);

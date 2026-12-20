@@ -444,8 +444,34 @@ export type TheFactOfTheCastSpellOrdersLine =
     } & ACaster)
   | ({ kind: 'Phantom Host finds no beasts to duplicate' } & ACaster)
   | ({ kind: 'Phantom Host conjures duplicates of beasts'; duplicates: number } & ACaster)
-  | ({ kind: 'Invisibility holds'; chance: number; roll: number; theSpellWaits: boolean } & ACaster)
-  | ({ kind: 'Invisibility fails to hold'; chance: number; roll: number } & ACaster)
+  | ({
+      kind: "Invisibility cannot hide a rival realm's hero";
+      /** The hero it was aimed at, of neither the caster's realm nor an ally's (R-480). */
+      targetName: string;
+    } & ACaster)
+  | ({
+      kind: 'Invisibility holds';
+      /** The caster hides himself; else the hero of his realm or an ally's named (R-480). */
+      onTheCasterHimself: boolean;
+      targetName: string;
+      chance: number;
+      roll: number;
+      theSpellWaits: boolean;
+    } & ACaster)
+  | ({
+      kind: 'a realm learns an ally hid its hero with Invisibility';
+      /** The caster's realm. */
+      realmName: string | null;
+      targetName: string;
+      theSpellWaits: boolean;
+    } & ACaster)
+  | ({
+      kind: 'Invisibility fails to hold';
+      onTheCasterHimself: boolean;
+      targetName: string;
+      chance: number;
+      roll: number;
+    } & ACaster)
   | ({ kind: 'a Veil of illusion is drawn over a host' } & ACaster)
   | { kind: 'Chain Lightning finds no enemy hero in the province'; provinceName: string }
   | { kind: "Chain Lightning cannot be turned on the realm's own heroes" }
@@ -618,7 +644,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'a hero learns Dominate turned his companies': "its event's",
   'Phantom Host finds no beasts to duplicate': "its event's",
   'Phantom Host conjures duplicates of beasts': "its event's",
+  "Invisibility cannot hide a rival realm's hero": "its event's",
   'Invisibility holds': "its event's",
+  'a realm learns an ally hid its hero with Invisibility': "its event's",
   'Invisibility fails to hold': "its event's",
   'a Veil of illusion is drawn over a host': "its event's",
   'Chain Lightning finds no enemy hero in the province': "its event's",

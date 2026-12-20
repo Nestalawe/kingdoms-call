@@ -14714,10 +14714,10 @@ export const SPELL_DEFS_P = {
   },
   Invisibility: {
     school: 'illusory',
-    target: 'none',
+    target: 'character',
     encounter: true,
     phase: true,
-    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee and +15% to a following Steal. Action: cast on yourself — 80% chance that no enemy player sees you (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at you misses you. No effect while you lead armies: the spell waits, and hides you from the moment you lead none until the turn ends; take up an army and you are seen again.',
+    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee and +15% to a following Steal. Action: cast on yourself, or on a hero of your realm or an allied realm in your province — 80% chance that no enemy player sees them (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at them misses them. No effect while they lead armies: the spell waits, and hides them from the moment they lead none until the turn ends; take up an army and they are seen again. A Ring of Vanishing or Hood of No-Face hides its wearer only.',
     fn: 'illusory_invisibility',
   },
   'Mirror Image': {

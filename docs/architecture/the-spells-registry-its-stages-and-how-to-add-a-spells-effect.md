@@ -98,9 +98,12 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   Blast stuns a round longer, after any doubling; his Hand of Death bites ×1.1). Its runner,
   `whatAHerosItemsChangeInHisCombatSpells`, is handed the caster's active items. Since P1-19x the **Mirror Shard** is
   there too: the chance his Mirror Image is seen through is halved.
-- **The Cast Spell order's checks** (P1-19y, `spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts`), five of
+- **The Cast Spell order's checks** (P1-19y, `spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts`), seven of
   the stages of `orderValidity`, each true where the spell's row sets its flag (`asAnOrder`), in the order
   `resolveCastSpellOrder` asks them:
+  - **an item casts it on its wearer only** (as the order reads the hero named: a spell item's Invisibility names no
+    one, R-480). Its effect asks `anItemCastsThisSpellOnItsWearerOnly` (`engine/rules-on-plain-values/`), which the
+    Use Item form asks too;
   - **a charmed hero will not turn it on his lord** (before the casting limit, unrolled, no slot spent);
   - **a spell that costs no casting slot** (handed whether the caster's realm has a Grand Cathedral: Bless Province).
     Its effect asks `theSpellCostsItsCasterNoCastingSlot` (`engine/rules-on-plain-values/`, R-124), which reads the
@@ -110,6 +113,9 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
     mark of another realm whose Invisibility holds, R-119, with a line that names no one: `isHiddenByInvisibilityFrom`).
     Its effects ask `theMarkOfThisSpellMustStandInTheCastersProvince` (`engine/rules-on-plain-values/`, P1-11c2), which
     reads the row's flag; the order form's target field asks the same function (through `src/shared/`, P1-11c4);
+  - **its mark may be an ally's hero** (once the cast lands: a friend's spell aimed at an ally's hero, which no Vanish,
+    Veil or Cloak turns aside, R-480). Its effect asks `theMarkOfThisSpellMayBeAnAllysHero`
+    (`engine/rules-on-plain-values/`), which the order form's target field asks too, to list the allies' heroes;
   - **a cloaked mark is shielded from it** (once the cast lands: Psychic Blast and Curse; the Cloak's own check,
     `isHiddenChar`, is the items' `visibility` stage, P1-19am);
   - **a Bless ward may turn it aside** (asked by `blessWardNegates`, before the ward's roll: Part Sea, Earthquake, Flood

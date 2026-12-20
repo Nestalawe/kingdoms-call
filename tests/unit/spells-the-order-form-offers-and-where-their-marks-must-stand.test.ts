@@ -20,7 +20,11 @@ import {
   theLevelEachMasterySpellNeeds,
   theSchoolOfEachSpell,
 } from '../../src/engine/rules-on-plain-values/spells-the-order-form-offers-each-school-aim-and-mastery-level.ts';
-import { theMarkOfThisSpellMustStandInTheCastersProvince } from '../../src/engine/rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts';
+import {
+  anItemCastsThisSpellOnItsWearerOnly,
+  theMarkOfThisSpellMustStandInTheCastersProvince,
+  theMarkOfThisSpellMayBeAnAllysHero,
+} from '../../src/engine/rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts';
 
 const WHITE = ['Resurrect', 'Part Sea', 'Bless Province', 'Holy Symbol', 'Spiritwrack', 'Sanctuary', 'Divine Judgment'];
 const PSYCHIC = [
@@ -95,13 +99,14 @@ const THE_MASTERY_LEVELS = {
   "Death's Dominion": 9,
 };
 /** The spells whose mark must stand in the caster's province: each hero-aimed action spell but Resurrect and
- *  Clairvoyance (the 11 of plan P1-11c's measurement). */
+ *  Clairvoyance (the 11 of plan P1-11c's measurement, and Invisibility, R-480). */
 const THE_MARK_MUST_STAND_HERE = [
   'Charm',
   'Oratory',
   'Psychic Blast',
   'Telekinetic Storm',
   'Phantasmal Armies',
+  'Invisibility',
   'Control Undead',
   'Curse',
   'Divine Judgment',
@@ -173,7 +178,7 @@ describe('the tables the order form offers, made from the content', () => {
     ]);
   });
 
-  test('the action spells aimed at a hero: thirteen, in the content order', () => {
+  test('the action spells aimed at a hero: fourteen, in the content order (Invisibility, R-480)', () => {
     expect([...theActionSpellsAimedAtAHero()]).toEqual([
       'Resurrect',
       'Charm',
@@ -182,6 +187,7 @@ describe('the tables the order form offers, made from the content', () => {
       'Psychic Blast',
       'Telekinetic Storm',
       'Phantasmal Armies',
+      'Invisibility',
       'Control Undead',
       'Curse',
       'Divine Judgment',
@@ -201,7 +207,7 @@ describe('the tables the order form offers, made from the content', () => {
 });
 
 describe("whether a spell's mark must stand in the caster's province", () => {
-  test('for every spell: the 11 hero-aimed spells but Resurrect and Clairvoyance', () => {
+  test('for every spell: the 12 hero-aimed spells but Resurrect and Clairvoyance', () => {
     const answers = Object.keys(SPELL_DEFS_P).filter((name) => theMarkOfThisSpellMustStandInTheCastersProvince(name));
     expect(answers).toEqual(THE_MARK_MUST_STAND_HERE);
   });
@@ -209,5 +215,22 @@ describe("whether a spell's mark must stand in the caster's province", () => {
   test('a name with no row needs none', () => {
     expect(theMarkOfThisSpellMustStandInTheCastersProvince('Fire Rain')).toBe(false);
     expect(theMarkOfThisSpellMustStandInTheCastersProvince('')).toBe(false);
+  });
+});
+
+describe("whose hero a spell's mark may be, and the spells an item casts on its wearer only (R-480)", () => {
+  test("Invisibility may be cast on an ally's hero beside the caster", () => {
+    const answers = Object.keys(SPELL_DEFS_P).filter((name) => theMarkOfThisSpellMayBeAnAllysHero(name));
+    expect(answers).toEqual(['Invisibility']);
+  });
+
+  test('the Ring of Vanishing and the Hood of No-Face cast Invisibility on the wearer only; every other spell item casts its spell as the spell is cast', () => {
+    const answers = Object.keys(SPELL_DEFS_P).filter((name) => anItemCastsThisSpellOnItsWearerOnly(name));
+    expect(answers).toEqual(['Invisibility']);
+  });
+
+  test('a name with no row: neither', () => {
+    expect(theMarkOfThisSpellMayBeAnAllysHero('Fire Rain')).toBe(false);
+    expect(anItemCastsThisSpellOnItsWearerOnly('Fire Rain')).toBe(false);
   });
 });

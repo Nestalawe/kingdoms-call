@@ -4004,6 +4004,52 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
     const company = { type: 'Heavy Infantry', quality: 'Regular', unitName: 'the Grey Shields' };
     expect({ leadsNone: plan([]), leadsArmies: plan([company]) }).toEqual({ leadsNone: true, leadsArmies: false });
   });
+  test('R-481: a computer mage casts Invisibility on his king standing with him, if it would hide the king now; else as before', () => {
+    const company = { type: 'Heavy Infantry', quality: 'Regular', unitName: 'the Grey Shields' };
+    const den = { name: 'Den', monster: {}, discovered: true, cleared: false };
+    const seeker = {
+      id: 1,
+      player: 0,
+      alive: true,
+      location: 0,
+      skills: { melee: 9, illusory: 1 },
+      items: [],
+      _botLairKills: { Weak: 2 },
+    };
+    const king = { id: 2, name: 'King Aldo', player: 0, alive: true, location: 0, isKing: true, skills: {}, items: [] };
+    /** The Invisibility the seeker's plan casts before the lair (its mark: '' himself, else the hero's id), or null. */
+    const theCast = (seekerLeads: unknown[], theKing: Record<string, unknown> | null) => {
+      const c = { ...seeker, armies: seekerLeads };
+      const G = aWorld({
+        characters: theKing ? [c, theKing] : [c],
+        world: { provinces: [aProvince({ features: [den] }), aProvince({ id: 1, col: 1, name: 'Bramble' })] },
+      });
+      const orders = fn('botLairPlan')(theInputOf(G, 0), c, [], { budget: 10, upkeep: 0 }) as
+        readonly ({ action?: string; target?: string; extra?: string } | null)[] | null;
+      const cast = (orders ?? []).find((o) => o?.action === 'cast_spell' && o.target === 'Invisibility');
+      return cast ? cast.extra : null;
+    };
+    expect({
+      // the king beside him leads none: hidden, whether the mage leads armies or none
+      theKingWhenTheMageLeadsNone: theCast([], { ...king, armies: [] }),
+      theKingWhenTheMageLeadsArmies: theCast([company], { ...king, armies: [] }),
+      // the king leads armies (it would wait): the mage hides himself, as before; leading armies too, no cast
+      himselfWhenTheKingLeadsArmies: theCast([], { ...king, armies: [company] }),
+      noneWhenBothLeadArmies: theCast([company], { ...king, armies: [company] }),
+      // the king already hidden this turn, or elsewhere, or none: himself
+      himselfWhenTheKingIsHidden: theCast([], { ...king, armies: [], _invisTurn: 3 }),
+      himselfWhenTheKingIsElsewhere: theCast([], { ...king, armies: [], location: 1 }),
+      himselfWithNoKing: theCast([], null),
+    }).toEqual({
+      theKingWhenTheMageLeadsNone: '2',
+      theKingWhenTheMageLeadsArmies: '2',
+      himselfWhenTheKingLeadsArmies: '',
+      noneWhenBothLeadArmies: null,
+      himselfWhenTheKingIsHidden: '',
+      himselfWhenTheKingIsElsewhere: '',
+      himselfWithNoKing: '',
+    });
+  });
   test('the lair ladder: strength for the grade above, tiers of no ladder, candidates of no features or grade', () => {
     const c = { id: 1, player: 0, alive: true, location: 0, skills: { melee: 6 }, items: [] };
     const lairs = (features: unknown) => aWorld({ characters: [c], world: { provinces: [aProvince({ features })] } });

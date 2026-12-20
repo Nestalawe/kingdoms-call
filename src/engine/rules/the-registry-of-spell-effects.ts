@@ -28,6 +28,8 @@ import {
   A_CLOAKED_MARK_IS_SHIELDED_FROM_IT,
   A_SPELL_THAT_COSTS_NO_CASTING_SLOT,
   A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE,
+  AN_ITEM_CASTS_IT_ON_ITS_WEARER_ONLY,
+  ITS_MARK_MAY_BE_AN_ALLYS_HERO,
 } from './spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts';
 import {
   A_UNIT_STRIKES_BEFORE_THE_BATTLE,
@@ -141,6 +143,11 @@ export const THE_REGISTRY_OF_SPELL_EFFECTS = {
       'a combat spell takes hold': A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD.invisibility,
       "a fighter's spell adds to his steal": A_FIGHTERS_SPELL_ADDS_TO_HIS_STEAL.invisibility,
     },
+    orderValidity: {
+      "a spell's mark must stand in the province": A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE.invisibility,
+      "its mark may be an ally's hero": ITS_MARK_MAY_BE_AN_ALLYS_HERO.invisibility,
+      'an item casts it on its wearer only': AN_ITEM_CASTS_IT_ON_ITS_WEARER_ONLY.invisibility,
+    },
   },
   charm: {
     personalCombat: { 'a combat spell takes hold': A_COMBAT_SPELL_THAT_HINDERS_TAKES_HOLD.charm },
@@ -243,6 +250,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS = {
       'telekinetic-storm',
       'oratory',
       'phantasmal-armies',
+      'invisibility',
       'control-undead',
       'curse',
       'divine-judgment',
@@ -251,6 +259,8 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS = {
       'chain-lightning',
     ],
     'a cloaked mark is shielded from it': ['psychic-blast', 'curse'],
+    "its mark may be an ally's hero": ['invisibility'],
+    'an item casts it on its wearer only': ['invisibility'],
     'a Bless ward may turn it aside': ['part-sea', 'earthquake', 'flood', 'plague'],
   },
 } as const satisfies {
@@ -278,6 +288,8 @@ const NO_CASTING_SLOT = byTheSpellsName(THE_ORDERS_CHECKS['a spell that costs no
 const THE_MARK_STANDS_HERE = byTheSpellsName(THE_ORDERS_CHECKS["a spell's mark must stand in the province"]);
 const SHIELDED_BY_A_CLOAK = byTheSpellsName(THE_ORDERS_CHECKS['a cloaked mark is shielded from it']);
 const TURNED_BY_A_BLESS_WARD = byTheSpellsName(THE_ORDERS_CHECKS['a Bless ward may turn it aside']);
+const AN_ALLYS_HERO_MAY_BE_ITS_MARK = byTheSpellsName(THE_ORDERS_CHECKS["its mark may be an ally's hero"]);
+const ON_ITS_WEARER_ONLY = byTheSpellsName(THE_ORDERS_CHECKS['an item casts it on its wearer only']);
 
 /** The runner of "strength: a battle spell is cast before the battle" (applyPreBattleMagic, and combatVsNPC twice, once
  *  the spell's roll is made): what the spell named does, or nothing for a name the registry holds no effect for (the
@@ -380,6 +392,24 @@ export function theMarkOfThisSpellMustStandInTheProvince(theSpellsName: string):
 export function aCloakedMarkIsShieldedFromThisSpell(theSpellsName: string): boolean {
   const slug = SHIELDED_BY_A_CLOAK.get(theSpellsName);
   const effect = slug === undefined ? undefined : ENTRIES[slug].orderValidity?.['a cloaked mark is shielded from it'];
+  return effect ? effect() : false;
+}
+
+/** The runner of "orderValidity: its mark may be an ally's hero" (resolveCastSpellOrder, once the cast lands, and the
+ *  spells' works that read the hero named): whether the spell named may be cast on a hero of an allied realm as a
+ *  friend's spell (R-480); a name the registry holds no such effect for may not. */
+export function theSpellMayBeCastOnAnAllysHero(theSpellsName: string): boolean {
+  const slug = AN_ALLYS_HERO_MAY_BE_ITS_MARK.get(theSpellsName);
+  const effect = slug === undefined ? undefined : ENTRIES[slug].orderValidity?.["its mark may be an ally's hero"];
+  return effect ? effect() : false;
+}
+
+/** The runner of "orderValidity: an item casts it on its wearer only" (resolveCastSpellOrder, as it reads the hero the
+ *  order names): whether a spell item casts the spell named on its wearer only (R-480); a name the registry holds no
+ *  such effect for is cast on the hero named. */
+export function aSpellItemCastsThisSpellOnItsWearerOnly(theSpellsName: string): boolean {
+  const slug = ON_ITS_WEARER_ONLY.get(theSpellsName);
+  const effect = slug === undefined ? undefined : ENTRIES[slug].orderValidity?.['an item casts it on its wearer only'];
   return effect ? effect() : false;
 }
 

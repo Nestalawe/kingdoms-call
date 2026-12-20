@@ -71,12 +71,13 @@ test(
   'Invisibility: the data file, the order form and the rulebook’s two lines say an enemy order aimed at you misses you (R-119)',
   timeLimitForTheWork({ everyFileReads: 1 }),
   () => {
-    const said = /every enemy order and ambush aimed at (?:you|him) misses (?:you|him)/;
+    // (R-480: the spell may hide another hero of the caster's realm or an ally's, so the texts say "them")
+    const said = /every enemy order and ambush aimed at (?:you|him|them) misses (?:you|him|them)/;
     const rulebook = R.replace(/\s+/g, ' ');
     for (const [w, t] of [
       ['data file', dd('Invisibility')],
       ['order form', hint('Invisibility')],
-      ['rulebook, the spell', /80% chance that no enemy player sees you[^.]*\./.exec(rulebook)?.[0] ?? ''],
+      ['rulebook, the spell', /80% chance that no enemy player sees (?:you|them)[^.]*\./.exec(rulebook)?.[0] ?? ''],
       ['rulebook, what a realm sees', /Invisibility is the one exception to both:[^.]*\./.exec(rulebook)?.[0] ?? ''],
     ] as const) {
       expect(t.length > 20, `${w}: Invisibility's text was read`).toBe(true);

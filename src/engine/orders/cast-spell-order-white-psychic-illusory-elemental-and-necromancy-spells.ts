@@ -5,9 +5,12 @@ import { actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd } fro
 import {
   aCharmedHeroWillNotTurnThisSpellOnHisLord,
   aCloakedMarkIsShieldedFromThisSpell,
+  aSpellItemCastsThisSpellOnItsWearerOnly,
   theMarkOfThisSpellMustStandInTheProvince,
   theSpellCostsNoCastingSlot,
+  theSpellMayBeCastOnAnAllysHero,
 } from '../rules/the-registry-of-spell-effects.ts';
+import { areAllied } from '../realms/relations-and-captures.ts';
 import { theCastersItemsMakeHisCastSure } from '../rules/the-registry-of-magic-item-effects.ts';
 import { activeItems } from '../items/equipment.ts';
 import { d100 } from '../dice-and-army-names.ts';
@@ -86,11 +89,15 @@ export function resolveCastSpellOrder(
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm casts a spell');
   // the spells' rows by any name (the key "undefined" for none, as JavaScript reads it)
   const spellDefs: Readonly<Partial<Record<string, ASpellAsTheCastReadsIt>>> = SPELL_DEFS_P;
-  // the hero the spell's mark names, read once: for a charmed hero's refusal, the check before the roll, the spell
-  // and a fizzled Charm's backlash
-  const extraId = theIdOfTheHeroASpellsMarkNames(G, extra);
   // target = spell name, extra = target province id or character id (if needed)
   const spellName = _itemCast ? _itemCast.spell : target;
+  // the hero the spell's mark names, read once: for a charmed hero's refusal, the check before the roll, the spell
+  // and a fizzled Charm's backlash. A spell item that casts its spell on its wearer only names no one, whatever the
+  // order names (R-480: the Ring of Vanishing's Invisibility), so it falls on the wearer.
+  const extraId =
+    _itemCast && spellName !== undefined && aSpellItemCastsThisSpellOnItsWearerOnly(spellName)
+      ? -1
+      : theIdOfTheHeroASpellsMarkNames(G, extra);
   const spellDef = spellDefs[String(spellName)];
   if (!spellDef || spellName === undefined) {
     emit(turnContext, {
@@ -403,9 +410,13 @@ export function resolveCastSpellOrder(
   // no hero, though a hero's id is the same number as its province's
   const targetChar =
     spellDef.target === 'character' ? G.characters.find((ch) => ch.alive && ch.id === extraId) : undefined;
+  // a friend's spell aimed at an ally's hero (R-480) is no hostile magic: no Vanish, Veil or Cloak turns it aside
+  const aFriendsSpellOnAnAlly =
+    !!targetChar && theSpellMayBeCastOnAnAllysHero(spellName) && areAllied(turnContext, c.player, targetChar.player);
+  const aHostileMark = !!targetChar && targetChar.player !== c.player && !aFriendsSpellOnAnAlly;
   // THIEF L9 Vanish: a vanished character cannot be reached by ANY hostile spell for the rest
   // of the turn.
-  if (targetChar && targetChar.player !== c.player && isVanished(turnContext, targetChar)) {
+  if (targetChar && aHostileMark && isVanished(turnContext, targetChar)) {
     emit(turnContext, {
       type: 'system',
       fact: {
@@ -422,7 +433,7 @@ export function resolveCastSpellOrder(
   }
   // ILLUSORY L9 Veil: a veiled character (and the host they lead) cannot be reached by ANY
   // hostile spell while the veil holds.
-  if (targetChar && targetChar.player !== c.player && isVeiled(turnContext, targetChar)) {
+  if (targetChar && aHostileMark && isVeiled(turnContext, targetChar)) {
     emit(turnContext, {
       type: 'system',
       fact: {
@@ -440,7 +451,7 @@ export function resolveCastSpellOrder(
   // Cloak of Many Faces: shields the wearer from hostile Psychic Blast / Curse (which spells: the spells' registry).
   if (
     targetChar &&
-    targetChar.player !== c.player &&
+    aHostileMark &&
     isHiddenChar(turnContext, targetChar) &&
     aCloakedMarkIsShieldedFromThisSpell(spellName)
   ) {
