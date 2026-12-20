@@ -10,7 +10,11 @@ import { noteGraveIntel } from '../../graves.ts';
 import { claimWandererName } from '../../heroes/fame-and-consecration.ts';
 import { getNeighborsP } from '../../world/map-helpers.ts';
 import { TM } from '../../titles/perks.ts';
-import { theAlignmentPartOfARaisedHerosWage } from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import {
+  mayARealmRaiseAFallenHeroOfThisCreed,
+  theAlignmentPartOfARaisedHerosWage,
+  theCreedAFallenHeroRisesIn,
+} from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { applyPendingSynthPlan } from '../../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABless } from '../../rules/the-registry-of-discovery-effects.ts';
@@ -132,6 +136,27 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     });
     return false;
   }
+  // THE CASTER'S CREED (R-489, R-490): a hero of a realm at the unholy end of the gulf (Undead) raises the fallen in its
+  // creed; a realm the risen hero's creed stands the full gulf from (a Divine realm, an Undead hero) cannot raise him at
+  // all, as no such hero serves it for hire.
+  const theRaisingRealmsAlignment = theAlignmentARealmReadsAs(player?.alignment);
+  const theCreedHeRisesIn = theCreedAFallenHeroRisesIn(theRaisingRealmsAlignment, grave.alignment);
+  if (!mayARealmRaiseAFallenHeroOfThisCreed(theRaisingRealmsAlignment, theCreedHeRisesIn)) {
+    emit(turnContext, {
+      type: 'system',
+      fact: {
+        kind: "Resurrect cannot raise a hero of the creed across the gulf from the caster's realm",
+        heroName: c.name,
+        fallenName: grave.name,
+        theRealmsCreed: theRaisingRealmsAlignment,
+        hisCreed: theCreedHeRisesIn,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+    });
+    return false;
+  }
   if (G._resurrectedThisTurn.includes(grave.id)) {
     emit(turnContext, {
       type: 'system',
@@ -172,6 +197,8 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   deadHero._justDefeated = false;
   deadHero.items = [];
   deadHero.armies = []; // raised without possessions
+  const hisCreedChanges = deadHero.alignment !== theCreedHeRisesIn;
+  deadHero.alignment = theCreedHeRisesIn; // an Undead realm's hero raises him Undead (R-489)
   if (grave._monarch) {
     // The rightful king returns to his own throne. The body was borne home, so he is raised
     // ONLY by his own realm (guarded above) and reclaims the crown. Any reigning king or
@@ -215,10 +242,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   const theRealmThatSlewHimRaisesHim = !grave._monarch && (deadHero._slainByRealms ?? []).includes(c.player);
   if (!grave._monarch) {
     if (!hisOwnRealmRaisesHim) {
-      deadHero._hireAlignWage = theAlignmentPartOfARaisedHerosWage(
-        theAlignmentARealmReadsAs(player?.alignment),
-        deadHero.alignment,
-      );
+      deadHero._hireAlignWage = theAlignmentPartOfARaisedHerosWage(theRaisingRealmsAlignment, deadHero.alignment);
     }
     deadHero._paysDoubleTo = theRealmThatSlewHimRaisesHim ? c.player : null;
     recalcHeroPay(deadHero);
@@ -252,6 +276,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
         wasAFoe: wasEnemy,
         atDoubleWages: theRealmThatSlewHimRaisesHim,
         wage: deadHero.pay,
+        theCreedHeRisesIn: hisCreedChanges ? theCreedHeRisesIn : null,
       },
       audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

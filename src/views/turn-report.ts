@@ -18,6 +18,10 @@ import {
   THE_ALIGNMENT_ORDERS,
 } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import {
+  mayARealmRaiseAFallenHeroOfThisCreed,
+  theCreedAFallenHeroRisesIn,
+} from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
@@ -937,6 +941,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // - Others only if: this player saw them die this turn (seenDeadHeroIds)
   // OR had a spy/explore in that province this turn
   // (the view holds the fallen it knows of: its own, witnessed, ever known, or lying where it sees now)
+  // the creed a fallen hero would rise in, raised by this realm, and whether its creed bars the raising (R-489, R-490)
+  const theRealmsCreed = theAlignmentARealmReadsAs(view.me.alignment);
+  const theCreedHeWouldRiseIn = (g: { readonly alignment?: string | null | undefined }) =>
+    theCreedAFallenHeroRisesIn(theRealmsCreed, theAlignmentARealmReadsAs(g.alignment));
+  const theRealmsCreedBarsHim = (g: { readonly alignment?: string | null | undefined }) =>
+    !mayARealmRaiseAFallenHeroOfThisCreed(theRealmsCreed, theCreedHeWouldRiseIn(g));
+  const theCreedHeWouldRiseInIfItChanges = (g: { readonly alignment?: string | null | undefined }) =>
+    theCreedHeWouldRiseIn(g) !== theAlignmentARealmReadsAs(g.alignment) ? theCreedHeWouldRiseIn(g) : null;
   const seenThisTurn: ReadonlySet<unknown> = new Set(view.me.seenDeadHeroIds ?? []);
   const knownEver: ReadonlySet<number | null | undefined> = new Set(view.me.knownDeadHeroIds ?? []);
   const visibleDeadHeroes = view.theDeadItKnowsOf
@@ -964,6 +976,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       // tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised by
       // it he serves at double wages (R-486). Another realm's kills are never shown.
       slainByYourRealm: g.slainByItsRealm,
+      // this realm's creed bars its Resurrect from him (R-490), or changes the creed he would rise in (R-489)
+      theCreedBarsYourResurrect: !g._monarch && theRealmsCreedBarsHim(g),
+      risesAs: g._monarch ? null : theCreedHeWouldRiseInIfItChanges(g),
       inVisibleProv: visibleProvIds.has(g.location),
       ...(g.divineReturn ? { divineReturn: g.divineReturn } : {}), // R-493: its own fallen alone
     }));
@@ -1001,6 +1016,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       } else if (g.isKing) {
         raisable = false;
         whyNot = 'kings cannot be resurrected';
+      } else if (theRealmsCreedBarsHim(g)) {
+        raisable = false;
+        whyNot = `a ${theRealmsCreed} realm cannot raise a hero of the ${theCreedHeWouldRiseIn(g)} creed`;
       }
       return {
         id: g.id,
@@ -1020,6 +1038,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         wasOwnHero: g.player === playerIndex,
         // raised by this realm, which once slew him, he serves at double wages (R-486)
         slainByYourRealm: !g._monarch && g.slainByItsRealm,
+        // raised by this realm, the creed he rises in, when its creed changes his (R-489)
+        risesAs: g._monarch ? null : theCreedHeWouldRiseInIfItChanges(g),
       };
     });
 

@@ -558,6 +558,8 @@ const THE_OTHER_CARDS = {
       slainByYourRealm: true,
     },
     { name: 'Wynn', race: 'Human', alignment: 'Good', locationName: 'Crag', killedOnTurn: 3 },
+    { name: 'Morn', alignment: 'Undead', locationName: 'Crag', killedOnTurn: 3, theCreedBarsYourResurrect: true },
+    { name: 'Tam', alignment: 'Divine', locationName: 'Fen', killedOnTurn: 3, risesAs: 'Undead', inVisibleProv: true },
   ],
   graveIntel: [
     null,
@@ -756,6 +758,8 @@ describe('the read-only view: the other cards', () => {
       'Edric (dead) (Elf) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 2) renowned for Melee 💀 A hero with the Resurrect spell can raise them from this province.',
       'Ysolde (dead) — a hero of another realm when they fell — body lies in Ford (fell turn 1) renowned for mystery ⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages. Last known location',
       'Wynn (dead) (Human, Good) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills Last known location',
+      "Morn (dead) (Undead) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills ⛔ Of the Undead creed — your realm's Resurrect cannot raise them.",
+      'Tam (dead) (Divine) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 3) No notable skills Raised by your Resurrect, they rise Undead. 💀 A hero with the Resurrect spell can raise them from this province.',
       '💀 Graveyards Known Marsh (seen on turn 4) The dead: at least 3× Spearmen — Grave-sight names only the crack and elite; lesser dead may lie here unseen. (read turn 5) Older knowledge',
       'Ridge (seen on turn 2) The dead: 1× Archers Older knowledge',
       'Moor (seen on turn ?) The dead: 2× Pikes Older knowledge',

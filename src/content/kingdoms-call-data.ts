@@ -14609,7 +14609,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: false,
     phase: true,
-    desc: "Action: bring a slain hero back to life at full health — without their possessions. The body must lie in your province and must not already have been raised this turn. Any fallen hero but a king may be raised, whichever realm he served, and he serves yours; one a hero of your realm ever slew serves you at double wages. Your own most recently fallen KING may be recalled this way (his body is borne home), and reclaims the throne; a rival's king never can.",
+    desc: "Action: bring a slain hero back to life at full health — without their possessions. The body must lie in your province and must not already have been raised this turn. Any fallen hero but a king may be raised, whichever realm he served, and he serves yours; one a hero of your realm ever slew serves you at double wages. A hero of an Undead realm raises the fallen as Undead; a Divine realm cannot raise a hero of the Undead creed. Your own most recently fallen KING may be recalled this way (his body is borne home), and reclaims the throne; a rival's king never can.",
     fn: 'white_resurrect',
   },
   'Part Sea': {

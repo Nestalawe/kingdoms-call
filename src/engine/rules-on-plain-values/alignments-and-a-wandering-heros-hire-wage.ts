@@ -62,6 +62,28 @@ export function theAlignmentPartOfARaisedHerosWage(theRaisingRealmsAlignment: st
     heroHireWage(theRaisingRealmsAlignment, hisCreed, true) ?? KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage,
   );
 }
+/** Whether a realm of this alignment stands at the unholy end of the gulf, the ladder's last rung (Undead): a hero of
+ *  its realm raises the fallen in its creed (R-489). */
+export function doesAnAlignmentStandAtTheUnholyEndOfTheGulf(alignment: string): boolean {
+  return ALIGNMENTS_P[ALIGNMENTS_P.length - 1] === alignment;
+}
+/** The creed a fallen hero rises in when a hero of a realm of this alignment raises him (R-489): a realm at the unholy
+ *  end of the gulf raises him in its own creed, whatever his was; any other realm, in his own. */
+export function theCreedAFallenHeroRisesIn(theRaisingRealmsAlignment: string, hisCreed: string): string {
+  return doesAnAlignmentStandAtTheUnholyEndOfTheGulf(theRaisingRealmsAlignment) ? theRaisingRealmsAlignment : hisCreed;
+}
+/** Whether a realm of this alignment may raise a fallen hero who would rise in this creed (R-490): never across the full
+ *  gulf, as no hero of that creed serves it for hire either. Only a Divine realm and an Undead hero stand so far apart,
+ *  for an Undead realm raises a Divine hero as Undead. */
+export function mayARealmRaiseAFallenHeroOfThisCreed(
+  theRaisingRealmsAlignment: string,
+  theCreedHeRisesIn: string,
+): boolean {
+  return (
+    alignDistP(theRaisingRealmsAlignment, theCreedHeRisesIn) <
+    THE_LADDER_OF_THE_ALIGNMENTS.theNumbers.theStepsOfTheGulf.value
+  );
+}
 /** The alignment part of a wandering hero's hire wage: the wage he was taken on at less his skill premium, never below
  *  1g. He keeps it for life, however he joined (hired, brokered or charmed into service: R-427), so recalcHeroPay adds
  *  his skill premium to it at each rise. */

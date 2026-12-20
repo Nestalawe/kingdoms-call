@@ -22,7 +22,9 @@ import { THE_ORDERS_A_HERO_GIVES_IN_A_SEASON } from '../rules-on-plain-values/th
 import {
   ALIGNMENTS_P,
   heroHireWage,
+  mayARealmRaiseAFallenHeroOfThisCreed,
   theAlignmentPartOfARaisedHerosWage,
+  theCreedAFallenHeroRisesIn,
   theWageOfAHeroInService,
   theWageOfAHeroToTheRealmHeServes,
 } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
@@ -1399,6 +1401,9 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
       const id = g.id,
         loc = g.location;
       if (id == null || loc == null || g.soulBound) return []; // a bound soul is beyond Resurrect (R-345)
+      // the creed he would rise in, raised by this realm, and whether its creed bars the raising (R-489, R-490)
+      const theCreedHeRisesIn = theCreedAFallenHeroRisesIn(theRealmsAlignment, g.alignment ?? theRealmsAlignment);
+      if (!mayARealmRaiseAFallenHeroOfThisCreed(theRealmsAlignment, theCreedHeRisesIn)) return [];
       if (g._monarch) {
         // only its own most recently fallen monarch (R-076)
         if (g.player !== pi || p?._resurrectableMonarchId !== id) return [];
@@ -1413,10 +1418,9 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
         g._monarch || g.player === pi
           ? 0
           : theWageOfAHeroToTheRealmHeServes(
-              theWageOfAHeroInService(
-                theAlignmentPartOfARaisedHerosWage(theRealmsAlignment, g.alignment ?? theRealmsAlignment),
-                { skills: g.skills },
-              ),
+              theWageOfAHeroInService(theAlignmentPartOfARaisedHerosWage(theRealmsAlignment, theCreedHeRisesIn), {
+                skills: g.skills,
+              }),
               g.slainByItsRealm,
             );
       if (theWageHeWouldDraw > 0) {

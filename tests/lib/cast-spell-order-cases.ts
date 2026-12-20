@@ -211,6 +211,15 @@ export const fallen = (
   ];
   return d;
 };
+/** A fallen hero `d` made of `creed`, on his record and on his grave alike. */
+export const ofTheCreed = (b: Board, d: Character, creed: string) => {
+  d['alignment'] = creed;
+  const g = (b.G as unknown as { heroGraveyard: Record<string, unknown>[] }).heroGraveyard.find(
+    (x) => x['id'] === d.id,
+  );
+  must(g, 'his grave')['alignment'] = creed;
+  return d;
+};
 /** The graveyard as the turn left it: the fallen heroes' ids. */
 export const graveyard = (o: Outcome) =>
   ((o.world as unknown as { heroGraveyard?: { id: number }[] }).heroGraveyard ?? []).map((g) => g.id);
@@ -1354,8 +1363,7 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
     name: "Resurrect: an enemy realm's fallen hero rises to serve the caster's realm, his creed part worked out afresh, and another realm's kill doubles nothing (R-485, R-486)",
     stage(b) {
       realm(b)['alignment'] = 'Good';
-      const d = fallen(b, b.X, { player: 1 });
-      d['alignment'] = 'Evil';
+      const d = ofTheCreed(b, fallen(b, b.X, { player: 1 }), 'Evil');
       d['_hireAlignWage'] = 1;
       d['_slainByRealms'] = [2];
       return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
@@ -1383,8 +1391,7 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
     name: 'Resurrect: a foe a hero of the realm once slew serves it at double wages, his whole wage (R-486)',
     stage(b) {
       realm(b)['alignment'] = 'Good';
-      const d = fallen(b, b.X, { player: 1 });
-      d['alignment'] = 'Evil';
+      const d = ofTheCreed(b, fallen(b, b.X, { player: 1 }), 'Evil');
       d['_slainByRealms'] = [0];
       return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
     },
@@ -1402,6 +1409,74 @@ export const RESURRECT_CASES: CastSpellOrderCase[] = [
           paysDouble: after['_paysDoubleTo'],
         },
         want: { raised: true, realm: 0, wage: 10, paysDouble: 0 },
+      };
+    },
+  },
+  {
+    name: "Resurrect: a hero of an Undead realm raises another realm's Divine hero as Undead, his creed part worked out for his new creed (R-489)",
+    stage(b) {
+      realm(b)['alignment'] = 'Undead';
+      const d = ofTheCreed(b, fallen(b, b.X, { player: 1 }), 'Divine');
+      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
+    },
+    check(o, s) {
+      const d = must(s.mark, 'the fallen');
+      const after = char(o, d);
+      return {
+        got: {
+          raised: says(
+            o,
+            `✨ ${s.hero.name} calls upon divine power — ${d.name} rises from death at full health, stripped of all possessions, and now serves ${realmName(o, 0)}! The fallen foe is bound to a new master. He rises Undead, of his new realm's creed.`,
+          ),
+          creed: after['alignment'],
+          creedPart: after['_hireAlignWage'],
+          wage: after['pay'],
+        },
+        // an Undead crown and an Undead hero: 2g for his creed, and 1g for his skill
+        want: { raised: true, creed: 'Undead', creedPart: 2, wage: 3 },
+      };
+    },
+  },
+  {
+    name: 'Resurrect: a Divine realm cannot raise a hero of the Undead creed, even one of its own (R-490)',
+    stage(b) {
+      realm(b)['alignment'] = 'Divine';
+      const d = ofTheCreed(b, fallen(b), 'Undead');
+      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
+    },
+    check(o, s) {
+      const d = must(s.mark, 'the fallen');
+      return {
+        got: {
+          refused: says(
+            o,
+            `✝ ${s.hero.name} calls to ${d.name}'s spirit, but no prayer of a Divine realm can raise a hero of the Undead creed. The spell is not worked.`,
+          ),
+          alive: char(o, d).alive,
+          graveyard: graveyard(o),
+        },
+        want: { refused: true, alive: false, graveyard: [d.id] },
+      };
+    },
+  },
+  {
+    name: "Resurrect: a Neutral realm's caster leaves the risen hero's creed as it was (R-489)",
+    stage(b) {
+      realm(b)['alignment'] = 'Neutral';
+      const d = ofTheCreed(b, fallen(b, b.X, { player: 1 }), 'Evil');
+      return { ...priest(b, 3, 'Resurrect', d.id), mark: d };
+    },
+    check(o, s) {
+      const d = must(s.mark, 'the fallen');
+      return {
+        got: {
+          raised: says(
+            o,
+            `✨ ${s.hero.name} calls upon divine power — ${d.name} rises from death at full health, stripped of all possessions, and now serves ${realmName(o, 0)}! The fallen foe is bound to a new master.`,
+          ),
+          creed: char(o, d)['alignment'],
+        },
+        want: { raised: true, creed: 'Evil' },
       };
     },
   },

@@ -109,6 +109,8 @@ type AFallenHeroAsTheListReadsHim = NonNullable<TheReportTheFormHolds['visibleDe
   readonly killedOnTurn?: number | undefined;
   readonly topSkill?: { readonly skill: string; readonly level: number } | null | undefined;
   readonly slainByYourRealm?: unknown;
+  readonly theCreedBarsYourResurrect?: unknown;
+  readonly risesAs?: string | null | undefined;
   readonly inVisibleProv?: unknown;
   /** Its own fallen whom Divine Grace waits to return: the turn, and the holy province he most likely rises on (R-493). */
   readonly divineReturn?: { readonly onTurn: number; readonly atProvinceName: string | null } | undefined;
@@ -1015,11 +1017,14 @@ export function renderReportView(report: TheReportAsTheReportScreenReadsIt) {
         (h) => kcHtml`<div class="intel-entry" style="border-left-color:#5a3a7a;background:#f8f0ff">
       <strong>${h.name}</strong> <span style="color:#701010">(dead)</span>${h.race || h.alignment ? ` (${[h.race, h.alignment].filter(Boolean).join(', ')})` : ''} ${deadHeroRealmTagP(h, report)} when they fell — body lies in ${h.locationName} (fell turn ${h.killedOnTurn})<br>
       <span style="font-size:.78rem">${h.topSkill ? kcHtml`${skillFameLabelM(h.topSkill.level)} <span style="color:var(--gold)">${(theSkillsNames[h.topSkill.skill] ?? '') || h.topSkill.skill}</span>` : 'No notable skills'}</span><br>
-      ${h.slainByYourRealm ? kcHtml`<span style="font-size:.72rem;color:#701010">⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages.</span><br>` : ''}
       ${
-        h.inVisibleProv
-          ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
-          : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
+        h.theCreedBarsYourResurrect
+          ? kcHtml`<span style="font-size:.72rem;color:#701010">⛔ Of the ${h.alignment ?? ''} creed — your realm's Resurrect cannot raise them.</span>`
+          : kcHtml`${h.slainByYourRealm ? kcHtml`<span style="font-size:.72rem;color:#701010">⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages.</span><br> ` : ''}${h.risesAs ? kcHtml`<span style="font-size:.72rem;color:#46275f">Raised by your Resurrect, they rise ${h.risesAs}.</span><br> ` : ''}${
+              h.inVisibleProv
+                ? kcHtml`<span style="font-size:.72rem;color:#46275f">💀 A hero with the Resurrect spell can raise them from this province.</span>`
+                : kcHtml`<span style="font-size:.72rem;color:#332c20">Last known location — send a caster with the Resurrect spell to their province to raise them.</span>`
+            }`
       }${theDivineReturnForeseen(h)}
     </div>`,
       ),
