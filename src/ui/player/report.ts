@@ -1512,7 +1512,7 @@ export function initReportCollapsers() {
     b.addEventListener('click', () => {
       toggleSection(b);
     });
-    h.appendChild(b);
+    h.insertBefore(b, h.firstChild); // left of the title, as each hero's in the orders column (R-469)
   });
 }
 

@@ -835,7 +835,6 @@ section {
   gap: 8px;
 }
 #rp-report-col .card > h2 .sec-toggle {
-  margin-left: auto;
   color: var(--stone);
 }
 #rp-report-col .card.sec-collapsed {
@@ -868,7 +867,6 @@ section {
   line-height: 1;
   padding: 1px 5px;
   border-radius: 2px;
-  margin-left: auto;
 }
 .cc-toggle:hover {
   border-color: #fff;

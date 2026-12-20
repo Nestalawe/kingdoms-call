@@ -981,6 +981,18 @@ describe('the folds', () => {
     expect(toggles.every((t) => t !== null)).toBe(true);
     call('initReportCollapsers');
     expect(cards.map((c) => c.querySelectorAll('h2 .sec-toggle').length)).toEqual(cards.map(() => 1));
+    // each card's button sits left of its title (R-469); the Chronicle's "all" buttons stay on the right
+    const firstOf = (h: Element | null | undefined) =>
+      [...(h?.childNodes ?? [])].find((n) => n.nodeType === 1 || (n.textContent ?? '').trim() !== '');
+    expect(
+      cards.map((c) => {
+        const first = firstOf(c.querySelector('h2'));
+        return first instanceof (P['HTMLElement'] as typeof HTMLElement) && first.classList.contains('sec-toggle');
+      }),
+    ).toEqual(cards.map(() => true));
+    expect(cards.length).toBeGreaterThan(8);
+    const chronicleTitle = theElement('report-chronicle-card').querySelector('h2');
+    expect(chronicleTitle?.lastElementChild?.querySelectorAll('.secall-btn').length).toBe(2);
     const first = cards[0];
     (toggles[0] as HTMLElement).click();
     expect(first?.classList.contains('sec-collapsed')).toBe(true);

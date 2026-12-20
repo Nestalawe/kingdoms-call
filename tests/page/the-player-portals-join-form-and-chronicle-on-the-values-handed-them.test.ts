@@ -432,6 +432,70 @@ describe('the chronicle', () => {
     link?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('mouseleave'));
     expect(doc.querySelectorAll('.prov-hl')).toHaveLength(0);
   });
+  test("a hero's Chronicle bar is his Orders bar without the arrows, and every bar's minimise button comes first", () => {
+    // Batch "the player report and map", item 16 (R-468, R-469): the Orders bar's look and its parts (the crown or
+    // the sword, the name, the Hired badge, the province and the speeds), with no ▲ ▼; and each bar's button on the left.
+    theChronicleOf(
+      aReport(
+        [
+          { text: 'Aldric marches.', charId: 1, phase: 1 },
+          { text: 'Brand is hired.', charId: 2, phase: 1 },
+          { text: 'A letter from Vale.', type: 'message' },
+          { text: 'Taxes are paid.' },
+        ],
+        {
+          characters: [
+            {
+              id: 1,
+              name: 'Aldric',
+              isKing: true,
+              player: 0,
+              locationId: 5,
+              locationName: 'Fernholt',
+              effectiveSpeed: 4,
+              effectiveSeaSpeed: 2,
+              skills: { march: 1, naval: 1 },
+            },
+            { id: 2, name: 'Brand', player: 0, hiredInPhase: 1 },
+          ],
+        },
+      ),
+    );
+    const heads = [...theElement('report-log').querySelectorAll('.char-chronicle > .cc-head')];
+    const barOf = (words: string) => heads.find((h) => h.textContent.includes(words));
+    const aldric = barOf('Aldric');
+    expect(aldric?.classList.contains('orders-char-head'), "the Orders bar's look").toBe(true);
+    expect(aldric?.getAttribute('style'), 'no colour of its own over it').toBeNull();
+    expect(aldric?.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      '▾ 👑 Aldric 📍 Fernholt · Land: 4/turn (March 1) · Sea: 2/turn (Naval 1)',
+    );
+    expect(
+      aldric?.querySelector('.prov-link.on-dark')?.getAttribute('onclick'),
+      'the province, as on the Orders bar',
+    ).toBe('locateOnMap(5)');
+    expect(aldric?.querySelector('.hero-move'), 'no arrows: the Chronicle keeps no order').toBeNull();
+    expect(barOf('Brand')?.textContent.replace(/\s+/g, ' ').trim()).toBe(
+      '▾ ⚔ Brand Hired Early Summer — acts from Late Summer 📍 ? · Land: 3/turn',
+    );
+    const bars = ['▾ 👑 Aldric', '▾ ⚔ Brand', '▾ 📨 Dispatches', '▾ ⚙ Realm Events', '▾ 👁 Intelligence Reports'];
+    expect(
+      heads.map((h, i) =>
+        h.textContent
+          .replace(/\s+/g, ' ')
+          .trim()
+          .startsWith(bars[i] ?? '?'),
+      ),
+    ).toEqual(bars.map(() => true));
+    for (const h of heads) {
+      const first = h.firstElementChild;
+      expect(first?.tagName, `${h.textContent.trim().slice(0, 24)}: its button first`).toBe('BUTTON');
+      expect(first?.getAttribute('onclick')).toBe('toggleSection(this)');
+    }
+    // the button still folds the section to its bar
+    const button = aldric?.firstElementChild;
+    if (button instanceof (P['HTMLElement'] as typeof HTMLElement)) button.click();
+    expect(aldric?.parentElement?.classList.contains('sec-collapsed')).toBe(true);
+  });
   test("the game's end: its lines lifted under the banner, the standings apart, each realm's name tinted, no-one named", () => {
     const report = aReport(
       [
