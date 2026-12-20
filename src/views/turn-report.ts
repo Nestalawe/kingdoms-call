@@ -778,6 +778,8 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       encounterPlan: c.encounterPlan ?? { tactics: ['ME'], notes: '' },
       alive: asItsGuardReadsIt(c.alive) !== false,
       killedThisTurn: !!c.killedThisTurn, // so the report can show a fallen hero's own section
+      // the King's Arm lent him this turn (B-09c1): the mastery card adds it to his own level for his perks (R-474)
+      theKingsArmLentHim: c._theKingsArm ? { skill: c._theKingsArm.skill, level: c._theKingsArm.level } : null,
       _isHeir: !!c._isHeir,
       _pendingSkillAllocation: Number(c._pendingSkillAllocation) || 0, // royal succession skill choice
       // Titles/perks this character holds, and any won THIS turn are flagged via titles.gains.

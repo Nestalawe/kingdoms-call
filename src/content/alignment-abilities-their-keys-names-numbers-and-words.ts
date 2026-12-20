@@ -1571,9 +1571,9 @@ export const ALIGNMENT_ABILITIES = {
     theNumbers: {},
   },
   // a Good realm's Lend the King's Arm (B-09c1): the king names a hero of his realm and a skill; from that phase to the
-  // turn's end the hero counts the king's trained level in it in place of his own, and the king counts it at 0 (R-273;
-  // neither trained level changes, so no mastery comes of it: R-261). Free, but the king's order for its phase, and
-  // given once a turn (R-272, R-256)
+  // turn's end the hero adds the king's trained level in it to his own, up to 9, and the king counts it at 0 (R-473);
+  // the sum opens the hero's passive mastery perks, never a mastery order, and neither trained level changes (R-474).
+  // Free, but the king's order for its phase, and given once a turn (R-272, R-256)
   'lend-the-kings-arm': {
     howItIsUsed: "a king's order",
     alignment: 'Good',

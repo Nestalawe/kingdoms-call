@@ -647,25 +647,21 @@ export function theVowABotSwearsByHisBestSkill(
 }
 /** The skill a bot's king lends (B-09c1, Lend the King's Arm): Tactical, the one a host's commander fights by. */
 const THE_SKILL_A_BOTS_KING_LENDS = 'tactical';
-/** The levels more than the hero's own a bot's king must hold in it before he lends it. A bot's own judgement. */
-const THE_LEVELS_ABOVE_THE_HEROS_A_BOTS_KING_LENDS_AT = 2;
-/** Lend the King's Arm as a bot's king gives it (B-09c1; R-272, R-273): a king who leads no companies (he counts the
- *  skill at 0 while it is lent) lends his Tactical to the living hero of his realm who leads companies and holds the
- *  fewest trained levels in it (the first in the list on a tie), when the king holds two or more levels above him; else
- *  none. */
+/** Lend the King's Arm as a bot's king gives it (B-09c1; R-272, R-473, R-475): a king who leads no companies (he
+ *  counts the skill at 0 while it is lent) and holds Tactical lends it to the living hero of his realm who leads the
+ *  most companies (the first in the list on a tie), who adds it to his own; else none. */
 export function theKingsArmABotsKingLends(
   king: Pick<Character, 'isKing' | 'skills' | 'armies' | 'id' | 'name'>,
   theHeroesOfHisRealm: readonly Pick<Character, 'id' | 'name' | 'alive' | 'isKing' | 'skills' | 'armies'>[],
 ): { action: string; target: string; extra: string; desc: string } | null {
   if (!king.isKing || (asItsGuardReadsIt(king.armies) ?? []).length > 0) return null;
   const theKingsLevel = Number(asItsGuardReadsIt(king.skills)?.[THE_SKILL_A_BOTS_KING_LENDS]) || 0;
-  const levelOf = (h: Pick<Character, 'skills'>) =>
-    Number(asItsGuardReadsIt(h.skills)?.[THE_SKILL_A_BOTS_KING_LENDS]) || 0;
-  let theHero: Pick<Character, 'id' | 'name' | 'skills'> | null = null;
+  if (theKingsLevel < 1) return null;
+  const theCompaniesOf = (h: Pick<Character, 'armies'>) => (asItsGuardReadsIt(h.armies) ?? []).length;
+  let theHero: Pick<Character, 'id' | 'name' | 'skills' | 'armies'> | null = null;
   for (const h of theHeroesOfHisRealm) {
-    if (!h.alive || h.isKing || h.id === king.id || (asItsGuardReadsIt(h.armies) ?? []).length === 0) continue;
-    if (theKingsLevel - levelOf(h) < THE_LEVELS_ABOVE_THE_HEROS_A_BOTS_KING_LENDS_AT) continue;
-    if (theHero === null || levelOf(h) < levelOf(theHero)) theHero = h;
+    if (!h.alive || h.isKing || h.id === king.id || theCompaniesOf(h) === 0) continue;
+    if (theHero === null || theCompaniesOf(h) > theCompaniesOf(theHero)) theHero = h;
   }
   if (theHero === null) return null;
   const theOrder = THE_ALIGNMENT_ORDERS['lend-the-kings-arm'];

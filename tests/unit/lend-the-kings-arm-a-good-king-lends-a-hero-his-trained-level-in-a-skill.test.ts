@@ -1,7 +1,8 @@
-// Lend the King's Arm (B-09c1 item 7; R-272, R-273): a Good realm's king names a hero of his realm and a skill. It costs
+// Lend the King's Arm (B-09c1 item 7; R-272, R-473): a Good realm's king names a hero of his realm and a skill. It costs
 // no gold, but it is his king's order for the phase, and each kind of king's order is given once a turn (R-256). From
-// that phase to the turn's end the hero counts the king's trained level in the skill in place of his own (even when
-// his own is higher), and the king counts it at 0; neither trained level changes, so no mastery comes of it (R-261).
+// that phase to the turn's end the hero counts his own trained level in the skill and the king's added to it, up to 9,
+// and the king counts it at 0. The sum opens the hero's passive mastery perks (Melee 8's, Druid 6's half wages), never
+// a mastery order (Challenge, Rampage…), which reads his trained level; neither trained level changes.
 // The turn refuses, each with a line: a king of another creed, a hero who isn't the king, a hero not named or named but
 // fallen or of another realm, the king himself, a skill not named or one the king holds no level in.
 // Level 1 (unit): the resolver called directly on a world the engine makes from a fixed seed
@@ -12,7 +13,12 @@ import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import { resolveResearchOrder } from '../../src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts';
-import { skillLevel, theTrainedLevelAMasteryReads } from '../../src/engine/titles/perks.ts';
+import {
+  perkTier,
+  skillLevel,
+  theTrainedLevelAMasteryReads,
+  theTrainedLevelTheSaveHolds,
+} from '../../src/engine/titles/perks.ts';
 import { newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns } from '../../src/engine/turn/new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts';
 import { aWorld, theTurnsContext, type World } from '../lib/a-battle-called-directly.ts';
 
@@ -58,11 +64,11 @@ function lend(r: ReturnType<typeof aRealm>, target: string, skill: string, giver
 
 const melee = (r: ReturnType<typeof aRealm>, c: unknown) => effStat(r.tc as never, c as never, 'melee');
 
-describe("resolveLendTheKingsArmOrder: the hero counts the king's level, the king 0", () => {
-  test('Melee 4 lent: the hero counts 4, the king 0; their trained levels stay; a line says so', () => {
+describe("resolveLendTheKingsArmOrder: the hero adds the king's level to his own, the king counts 0", () => {
+  test('Melee 4 lent to Melee 1: the hero counts 5, the king 0; their trained levels stay; a line says so', () => {
     const r = aRealm();
     const facts = lend(r, String(r.hero.id), 'melee');
-    expect([melee(r, r.hero), melee(r, r.king)]).toEqual([4, 0]);
+    expect([melee(r, r.hero), melee(r, r.king)]).toEqual([5, 0]);
     expect([r.hero.skills?.['melee'], r.king.skills?.['melee']]).toEqual([1, 4]);
     expect(facts).toEqual([
       {
@@ -74,10 +80,15 @@ describe("resolveLendTheKingsArmOrder: the hero counts the king's level, the kin
       },
     ]);
   });
-  test('his own level higher (Melee 6): he still counts the king’s 4', () => {
+  test('his own Melee 6 and the king’s 4 make 10: he counts 9, the most a skill is trained to, as a trained 9 counts', () => {
+    // (a trained level counts at most 5 in what it does, the levels past 5 buying the mastery perks: R-261)
     const r = aRealm({ herosMelee: 6 });
     lend(r, String(r.hero.id), 'melee');
-    expect(melee(r, r.hero)).toBe(4);
+    expect({
+      fights: melee(r, r.hero),
+      perk: theTrainedLevelAMasteryReads(r.hero as never, 'melee'),
+      tier: perkTier(r.hero as never, 'melee'),
+    }).toEqual({ fights: 5, perk: 9, tier: 4 });
   });
   test('only the skill lent: the hero’s Tactical and the king’s stay as they are', () => {
     const r = aRealm();
@@ -97,7 +108,7 @@ describe("resolveLendTheKingsArmOrder: the hero counts the king's level, the kin
     lend(r, String(r.hero.id), 'melee');
     const facts = lend(r, String(r.hero.id), 'tactical');
     expect(facts.map((f) => f.kind)).toEqual(["the king has already given a king's order of this kind this turn"]);
-    expect([melee(r, r.hero), effStat(r.tc as never, r.hero as never, 'tactical')]).toEqual([4, 0]);
+    expect([melee(r, r.hero), effStat(r.tc as never, r.hero as never, 'tactical')]).toEqual([5, 0]);
   });
 });
 
@@ -122,7 +133,7 @@ describe('refused, each with a line, and no skill changes', () => {
   });
 });
 
-describe("theKingsArmABotsKingLends: a bot's king lends his Tactical to a hero who leads companies", () => {
+describe("theKingsArmABotsKingLends: a bot's king who leads no companies lends his Tactical to the hero who leads the most", () => {
   const aCompany = [{ type: 'Spearmen', quality: 'Average' }];
   const king = { id: 1, name: 'King Odo', isKing: true, alive: true, skills: { tactical: 4 }, armies: [] };
   const hero = (id: number, tactical: number, armies: readonly unknown[] = aCompany) => ({
@@ -137,17 +148,17 @@ describe("theKingsArmABotsKingLends: a bot's king lends his Tactical to a hero w
     if (!theBotsModule) throw new Error('the bots have no lend');
     return theBotsModule.theKingsArmABotsKingLends(k as never, heroes as never);
   };
-  test('to the hero who leads companies with the fewest levels, two or more below his', () => {
-    expect(lends(king, [king, hero(2, 2), hero(3, 0), hero(4, 0, [])])).toEqual({
+  test('to the hero who leads the most companies, whatever his own level (R-475)', () => {
+    expect(lends(king, [king, hero(2, 4, [...aCompany, ...aCompany]), hero(3, 0), hero(4, 0, [])])).toEqual({
       action: 'lend_arm',
-      target: '3',
+      target: '2',
       extra: 'tactical',
-      desc: "Lend the King's Arm — Tactical 4 to Sir 3",
+      desc: "Lend the King's Arm — Tactical 4 to Sir 2",
     });
   });
   test.for([
     ['the king leads companies', { ...king, armies: aCompany }, [hero(2, 0)]],
-    ['no hero two levels below him', king, [hero(2, 3)]],
+    ['the king holds no Tactical', { ...king, skills: {} }, [hero(2, 0)]],
     ['no hero who leads companies', king, [hero(2, 0, [])]],
   ] as const)('none when %s', ([, k, heroes]) => {
     expect(lends(k, heroes)).toBeNull();
@@ -171,14 +182,20 @@ describe('every rule that reads a skill’s level for its effect reads the lent 
     expect([researchRefused('hero', false), researchRefused('king', false)]).toEqual([true, false]);
     expect([researchRefused('hero', true), researchRefused('king', true)]).toEqual([false, true]);
   });
-  test('a mastery reads the trained level: the lent Melee 4 is no Melee of his for a mastery', () => {
-    const r = aRealm();
+  test('a passive mastery perk reads the sum, a mastery order the trained level (R-473, R-474)', () => {
+    // Melee 4 lent to Melee 4: he fights at 8 and holds Melee 8's perk (tier 3), but no Challenge (Melee 7)
+    const r = aRealm({ herosMelee: 4 });
     lend(r, String(r.hero.id), 'melee');
-    expect([skillLevel(r.hero as never, 'melee'), theTrainedLevelAMasteryReads(r.hero as never, 'melee')]).toEqual([
-      4, 1,
-    ]);
-    expect([skillLevel(r.king as never, 'melee'), theTrainedLevelAMasteryReads(r.king as never, 'melee')]).toEqual([
-      0, 4,
-    ]);
+    const as = (c: unknown) => ({
+      fights: skillLevel(c as never, 'melee'),
+      perk: theTrainedLevelAMasteryReads(c as never, 'melee'),
+      tier: perkTier(c as never, 'melee'),
+      order: theTrainedLevelTheSaveHolds(c as never, 'melee'),
+    });
+    // the king fights at 0 but keeps his own masteries, as his trained level does
+    expect({ hero: as(r.hero), king: as(r.king) }).toEqual({
+      hero: { fights: 8, perk: 8, tier: 3, order: 4 },
+      king: { fights: 0, perk: 4, tier: 0, order: 4 },
+    });
   });
 });

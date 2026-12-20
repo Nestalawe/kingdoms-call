@@ -1,10 +1,11 @@
-// Lend the King's Arm (B-09c1 item 7; R-272, R-273): a Good realm's king names a hero of his realm (the order's target:
+// Lend the King's Arm (B-09c1 item 7; R-272, R-473): a Good realm's king names a hero of his realm (the order's target:
 // his id) and a skill (its extra: the skill's key, one of KC_SKILLS). Free, but the king's order for its phase, and
 // each kind of king's order is given once a turn (R-256: asked once who may give it has passed him, so a lend refused
-// for its hero or skill still counts as given). From that phase to the turn's end the hero counts the king's trained
-// level in the skill in place of his own, higher or lower, and the king counts it at 0 (the lend written on both:
+// for its hero or skill still counts as given). From that phase to the turn's end the hero adds the king's trained
+// level in the skill to his own, up to 9, and the king counts it at 0 (the lend written on both:
 // rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-counts-while-it-is-lent.ts, read by skillBonusBreakdown;
-// the new turn takes it away). Neither trained level changes, so no mastery comes of it (R-261). Who may give it (the
+// the new turn takes it away). Neither trained level changes; the sum opens his passive mastery perks, never a mastery
+// order (R-474). Who may give it (the
 // creed, then the king) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order".
 // Each refusal and the lend are told in a line. No die.
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';

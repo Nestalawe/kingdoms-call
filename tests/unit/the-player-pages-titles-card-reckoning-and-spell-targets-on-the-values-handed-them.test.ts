@@ -56,6 +56,21 @@ describe('titles.ts: the mastery card', () => {
   });
 });
 
+describe("titles.ts: the mastery card of a hero lent the King's Arm (R-474)", () => {
+  test('his own level and the king’s, marked lent: the passive perks it opens, never a mastery order', () => {
+    // Melee 4 lent to Sir Bran's Melee 4: Melee 8, so Parry (L6) and Counterattack (L8), but no Challenge (L7)
+    renderMastery({
+      characters: [{ name: 'Sir Bran', skills: { melee: 4 }, theKingsArmLentHim: { skill: 'melee', level: 4 } }],
+    });
+    const t = text('report-mastery');
+    expect({
+      heading: t.includes('Melee 8 (lent)'),
+      perks: /L6 Parry.*L8 Counterattack/.test(t),
+      noOrder: !t.includes('L7') && !t.includes('Challenge'),
+    }).toEqual({ heading: true, perks: true, noOrder: true });
+  });
+});
+
 describe('titles.ts: the race line and the Titles card', () => {
   test('the race line: none, held unchallenged and by points, vacant, no standing, a best', () => {
     expect(titleRaceLine(null)).toBe('');
