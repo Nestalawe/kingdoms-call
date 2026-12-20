@@ -31,7 +31,7 @@ import type { TurnContext } from '../turn/context.ts';
 // The duel before an army battle (battle/pre-battle-duels.ts) never calls it: there the runner stays to lead his host.
 
 /** The province a hero who fled a fight in `from` runs to (R-483), or null where he stays: at sea, or with no land
- *  beside him he can enter. Draws one die where there is a choice to make, none where there isn't. */
+ *  beside him he can enter. Draws one die whenever there is a province to run to (even only one), none when he stays. */
 export function theProvinceAHeroWhoFledRunsTo(
   turnContext: TurnContext,
   runner: Character,
