@@ -12,7 +12,7 @@ import { theChanceOfZealARealmsAlignmentGivesASide } from '../../src/engine/rule
 import { druidMasteryGain } from '../../src/engine/battle/terrain-and-unit-strength.ts';
 import { druIdPenaltyMult } from '../../src/engine/world/tables.ts';
 import { druidNeedP } from '../../src/ui/player/skills-and-projections.ts';
-import type { ArmyInABattle, HeroInABattle } from '../../src/engine/army-tables.ts';
+import type { HeroInABattle } from '../../src/engine/army-tables.ts';
 import type { TurnContext } from '../../src/engine/turn/context.ts';
 
 const greatBears = { type: 'Great Bears', race: 'Primal', quality: 'Average', unitName: 'the Great Bears' };
@@ -46,7 +46,7 @@ test("Thornwood's Warden Fenn, Druid 0, leads Great Bears (need 4) 4 levels shor
 
 test("the mastery counts from the beast's need for a Druidic realm's hero: Great Bears' need is 4, not 0", () => {
   const hero = wardenFenn(5) as unknown as HeroInABattle;
-  expect(druidMasteryGain(aRealmOf('Druidic'), hero, greatBears as ArmyInABattle, 'Druidic').min).toBe(4);
+  expect(druidMasteryGain(aRealmOf('Druidic'), hero, greatBears, 'Druidic').min).toBe(4);
 });
 
 test("the player portal's army card asks the same need: a Druidic realm's Great Bears need Druid 4", () => {

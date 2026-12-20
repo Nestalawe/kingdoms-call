@@ -86,8 +86,8 @@ describe("resolveLendTheKingsArmOrder: the hero adds the king's level to his own
     lend(r, String(r.hero.id), 'melee');
     expect({
       fights: melee(r, r.hero),
-      perk: theTrainedLevelAMasteryReads(r.hero as never, 'melee'),
-      tier: perkTier(r.hero as never, 'melee'),
+      perk: theTrainedLevelAMasteryReads(r.hero, 'melee'),
+      tier: perkTier(r.hero, 'melee'),
     }).toEqual({ fights: 5, perk: 9, tier: 4 });
   });
   test('only the skill lent: the hero’s Tactical and the king’s stay as they are', () => {

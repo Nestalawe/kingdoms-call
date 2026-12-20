@@ -278,9 +278,6 @@ test('the battle against the guards tells the erosion whether the beaten guards 
     ...companies('Shieldwall Levies', 1, 'Green', 'Human'),
   ]);
   expect(fallen.won, 'the hero beats the guard').toBe(true);
-  expect(
-    theBeaten(fallen.narrative as readonly NarrativeLine[], 'dies', 'the guards'),
-    'both guard companies die',
-  ).toBe(2);
+  expect(theBeaten(fallen.narrative, 'dies', 'the guards'), 'both guard companies die').toBe(2);
   expect(fallen.theBeatenDefendersAsTheyFought.map((a) => a.type)).toEqual(['Gilded Lances', 'Shieldwall Levies']);
 });

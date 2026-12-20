@@ -63,7 +63,8 @@ export let TAB = 'champions',
   ME: { readonly id: string } | null = null,
   PEOPLE: Partial<Record<string, string>> = {};
 // May the signed-in account edit this entry? Its GM, or the Overlord (the database's rule, P0-22).
-export const canEdit = (g: AGameAsTheBoardHoldsIt): boolean => OVERLORD || (ME !== null && g.gm_user_id === ME.id);
+export const canEdit = (g: AGameAsTheBoardHoldsIt): boolean =>
+  OVERLORD || (ME?.id !== undefined && g.gm_user_id === ME.id);
 // ── REALM ≠ PLAYER ────────────────────────────────────────────────────────────────────────────
 // A realm name is per game — the same person rules Aranthia one season and the Vale the next. The
 // PERSON is their auth account, and their name lives in `profiles.name`. Every player statistic on

@@ -333,7 +333,7 @@ describe('a captive is not free (B-09l review): no order, no watch, no sight, an
   test('the bots of his captor’s realm don’t see him as a hero to strike', () => {
     const S = taken();
     const input = theInputAComputerRealmPlansFrom(S.G as never, 1);
-    expect(botVisibleCharsIn(input, 1, S.ashvale as never).map((c) => c.id)).not.toContain(S.aldric.id);
+    expect(botVisibleCharsIn(input, 1, S.ashvale).map((c) => c.id)).not.toContain(S.aldric.id);
   });
   test('taken at sea, his host is dispersed as a fallen hero’s at sea is, never marched ashore', () => {
     const S = aFall();

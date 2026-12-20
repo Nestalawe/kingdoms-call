@@ -70,9 +70,7 @@ test('1. the roster table: one of the five words in every Type cell, a row for e
     'every Type cell is one of the five words' + (badType.length ? ' — not: ' + badType.join('; ') : ''),
   ).toBe(true);
   // R-109: the retired Corsairs keep their strength for companies already raised, but have no row.
-  const want = Object.keys(KC_UNIT_BASE_STR as Record<string, unknown>).filter(
-    (u) => !u.endsWith(' Elemental') && u !== 'Corsair Fleet',
-  );
+  const want = Object.keys(KC_UNIT_BASE_STR).filter((u) => !u.endsWith(' Elemental') && u !== 'Corsair Fleet');
   const missingRow = want.filter((u) => !rows[u]);
   expect(
     want.length > 20 && missingRow.length === 0,
