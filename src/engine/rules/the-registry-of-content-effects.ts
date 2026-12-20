@@ -2594,7 +2594,7 @@ export interface TheStagesOfEachHookPoint {
      *  the abilities its alignment holds, in the stage's order (neutralTradeGold, which Early Winter's collection and the
      *  report's forecast ask: the alignment abilities' registry, plan P1-19at1). */
     readonly "a realm's alignment adds to its tax": (facts: TheIncomeARealmsAlignmentAddsTo) => number;
-    /** A company's wage standing in a province its realm owns, led by a hero or not, after the cut of an ability of
+    /** A company's wage stationed in a province its realm owns with no hero leading it (R-472), after the cut of an ability of
      *  the realm's alignment, and the half golds carried on; the runner hands each effect, in the stage's order, the
      *  wage and the carry the one before gave (Early Winter's wages, the report's forecast, the order form's ledger and
      *  army card, and the bots' upkeep: after the Druid's half, before the upkeep discoveries; the alignment

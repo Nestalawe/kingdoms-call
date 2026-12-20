@@ -948,8 +948,8 @@ export function theFactorASwornCommandersVowStrengthensHisAttackBy(theVow: AVow 
 }
 
 /** The runner of "turnEnd: a realm's alignment cuts the wage of a company on its own ground" (Early Winter's wages, the
- *  report's forecast, the order form's ledger and army card, and the bots' upkeep, for a company standing in a province
- *  its realm owns, led or not, after the Druid's half): the wage and the half golds carried after each effect of the
+ *  report's forecast, the order form's ledger and army card, and the bots' upkeep, for a company stationed in a province
+ *  its realm owns with no hero leading it (R-472), after the Druid's half): the wage and the half golds carried after each effect of the
  *  abilities the realm's alignment holds, in the stage's order, each handed the wage and the carry the one before
  *  gave; as handed where it holds none. The caller hands the carry on to the realm's next company there. */
 export function theWageOfACompanyOnItsRealmsOwnGround(

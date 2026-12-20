@@ -609,7 +609,7 @@ export function theTreasuryLedgerOnTheseOrders(
           );
           const heIsTheHostLeader = (leader.minorHeld ?? []).some((t) => t?.key === 'hostleader');
           // (where they muster: the province he stands in, its own if the realm holds it, B-09b)
-          const standsOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
+          const mustersOnItsOwnGround = loc != null && theOwnedProvinces.has(loc.id);
           // (one company's: each draws on the upkeep discoveries' room in turn)
           const theWageOf = (type: string, joinsTheColumn: boolean) => {
             // (The Wood Provides, R-358: a Druidic host's Creatures in forest or jungle, the same half once: R-359)
@@ -625,7 +625,11 @@ export function theTreasuryLedgerOnTheseOrders(
               // the Realm too (B-09b), so the branch below leaves it out
               w = aWageAfterEachCut(
                 theUpkeepCutsOn(type),
-                theWageOnItsOwnGround(halved ? theWageABeastPaysUnderADruid(raw) : raw, standsOnItsOwnGround),
+                // (Shield of the Realm's half: a company stationed there, not one joining his column, R-472)
+                theWageOnItsOwnGround(
+                  halved ? theWageABeastPaysUnderADruid(raw) : raw,
+                  mustersOnItsOwnGround && !joinsTheColumn,
+                ),
                 theirSavings,
                 null,
               );

@@ -1056,13 +1056,13 @@ export const WAGE_CASES: EarlyWinterCase[] = [
     },
   },
   {
-    name: "Shield of the Realm (B-09b): a Good realm's companies in a province it holds pay half, the halves carried, led or not; its host in another realm's province pays in full",
+    name: "Shield of the Realm (B-09b, R-472): a Good realm's companies stationed in a province it holds with no hero leading them pay half; a hero's host pays in full, in its own province or another realm's",
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
       gold(b, 0, 40);
       realm(b, 0)['alignment'] = 'Good';
       realm(b, 1)['alignment'] = 'Neutral';
-      // four Men-at-Arms (3g each) with the king in its own province: 1, 2, 1, 2 (6g of 12)
+      // four Men-at-Arms (3g each) with the king in its own province: led by a hero, 12g in full (R-472)
       king(b, [
         unit('M1', 'Men-at-Arms'),
         unit('M2', 'Men-at-Arms'),
@@ -1086,7 +1086,7 @@ export const WAGE_CASES: EarlyWinterCase[] = [
       const n = realmOf(o).name;
       return {
         got: { accounts: accounts(o) },
-        want: { accounts: [has(n, 40), owes(n, 20, 19, 1, ['−8g Shield of the Realm']), pays(n, 20, 20)] },
+        want: { accounts: [has(n, 40), owes(n, 26, 25, 1, ['−2g Shield of the Realm']), pays(n, 26, 14)] },
       };
     },
   },

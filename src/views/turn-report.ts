@@ -1427,16 +1427,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       if (doesTheWoodProvideForACompany(player.alignment, theGroundHeStandsOn, a.type)) _druidHalfWageR.add(a);
     });
   }); // DRUID L6 + GRAND DESIGN Druidic (report mirror)
-  // SHIELD OF THE REALM (B-09b, report mirror): the companies standing in a province the realm owns, led or not (its
-  // garrisons, and each hero's companies where he stands on its land), pay the cut its alignment gives, the half golds
-  // carried from company to company in the collector's order; the carry left is handed to the order form's ledger
+  // SHIELD OF THE REALM (B-09b, R-472, report mirror): the companies stationed in a province the realm owns with no
+  // hero leading them (its garrisons) pay the cut its alignment gives, the half golds carried from company to company
+  // in the collector's order; the carry left is handed to the order form's ledger
   const _onItsOwnGroundR = new Set<unknown>(garrisonArmiesForWages);
-  playerCharsForWages.forEach((ch) => {
-    if (view.provinces[ch.location]?.seen.owned)
-      (asItsGuardReadsIt(ch.armies) ?? []).forEach((a) => {
-        _onItsOwnGroundR.add(a);
-      });
-  });
   let _shieldFracR = 0;
   const _upkAccR = new Map();
   let _discUpkeepR = 0; // `upkeep` discoveries (mirrors the collector)

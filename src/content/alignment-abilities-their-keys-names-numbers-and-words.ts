@@ -496,7 +496,7 @@ export const ALIGNMENT_ABILITIES = {
   desecrate: { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
 
   // a Good realm's Shield of the Realm (B-09b; Righteous Defence's +10% before it): every company stationed in a
-  // province its realm owns, led by a hero or not (the owner's "garrisoned"), draws a share of its wage, the half golds
+  // province its realm owns with no hero leading it (the owner's "garrisoned": R-472), draws a share of its wage, the half golds
   // carried from company to company as the war-spoils' are, never below the least wage; and the realm's defenders of a
   // province it owns fight at a factor, multiplied with the battle's other factors (R-258)
   'shield-of-the-realm': {
@@ -507,10 +507,11 @@ export const ALIGNMENT_ABILITIES = {
         value: 0.5,
         writtenAs: 'as a fraction',
         inItsCreedsSection:
-          'Shield of the Realm: companies stationed in a province you own, led by a hero or not, draw {N} wages',
-        inTheIntrosTable: 'companies in your own provinces draw {N} wages',
-        inTheReportsSummary: 'Shield of the Realm: companies stationed in a province you own draw {N} wages',
-        inTheJoinForm: 'companies in your own provinces draw {N} wages',
+          'Shield of the Realm: companies stationed in a province you own with no hero leading them draw {N} wages',
+        inTheIntrosTable: 'companies garrisoned in your own provinces draw {N} wages',
+        inTheReportsSummary:
+          'Shield of the Realm: companies stationed in a province you own with no hero leading them draw {N} wages',
+        inTheJoinForm: 'companies garrisoned in your own provinces draw {N} wages',
       },
       theLeastWage: {
         value: 1,

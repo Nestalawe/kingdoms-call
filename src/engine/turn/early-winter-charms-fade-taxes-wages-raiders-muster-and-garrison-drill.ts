@@ -531,17 +531,11 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
         if (doesTheWoodProvideForACompany(p.alignment, theGroundHeStandsOn, a.type)) _druidHalfWage.add(a);
       });
     }); // + GRAND DESIGN Druidic
-    // SHIELD OF THE REALM (B-09b) — every company standing in a province its realm owns, led by a hero there or not
-    // (the garrisons above, and each hero's companies where he stands on its land), draws the cut its realm's alignment
-    // gives (the alignment abilities' registry's runner: a Good realm's companies there pay half, the half golds
-    // carried from company to company as the war-spoils' are). Built as a Set of the army objects, as the Druid's is.
+    // SHIELD OF THE REALM (B-09b, R-472) — every company stationed in a province its realm owns with no hero leading
+    // it (the garrisons above) draws the cut its realm's alignment gives (the alignment abilities' registry's runner: a
+    // Good realm's companies there pay half, the half golds carried from company to company as the war-spoils' are); a
+    // hero's companies pay in full wherever he stands. Built as a Set of the army objects, as the Druid's is.
     const _onItsOwnGround = new Set<ArmyInABattle>(garrisonArmies);
-    playerChars.forEach((ch: AHeroAsEarlyWinterReadsHisArmies) => {
-      if (provincesOrNone()[ch.location]?.owner === p.id)
-        (ch.armies ?? []).forEach((a) => {
-          _onItsOwnGround.add(a);
-        });
-    });
     let _shieldFrac = 0;
     let _shieldG = 0;
     const _upkAcc = new Map<unknown, number>();
