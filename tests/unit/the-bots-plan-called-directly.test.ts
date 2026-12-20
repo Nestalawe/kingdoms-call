@@ -2747,7 +2747,14 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     named([
       [t1, 'Wide Waters'],
       [A, 'Teeth Reef'],
-      [must(step(theInputOf(b.G, 0), S, 0) as Board['X'] | null, 'the ground north-west'), 'Leviathan Abyss'],
+      // the world's own province there, not the copy the realm's view hands back: the plan reads the world's name
+      [
+        must(
+          b.G.world.provinces[must(step(theInputOf(b.G, 0), S, 0) as { id: number } | null, 'the ground north-west').id],
+          'the world’s province north-west',
+        ),
+        'Leviathan Abyss',
+      ],
     ]);
     b.own(t1, 0);
     b.own(Xf, 0);
@@ -2801,8 +2808,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     },
   );
   test('a feint: a unit to a hero at the general’s side, to draw the enemy host off his target', () => {
-    // the second front's target is the world's: R-253's quarter-wild world, its Druidic homes dealt from forest and
-    // jungle (B-09a), its heroes named with every king's name kept back, names the province to the NW Sandbar Flats
+    // the second front's target, the province to the NW, is named by `feint` itself, so the words hold on any world
     expect(
       JSON.stringify([
         feint(),
@@ -2824,7 +2830,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
         }),
       ]),
     ).toBe(
-      '[[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0,Men-at-Arms ##.1|Second front \u2014 2 units to Hero # for Sandbar Flats","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NW|Attack Sandbar Flats (second front)","defend||Hold Sandbar Flats","defend||Hold Sandbar Flats","defend||Hold Sandbar Flats","defend||Hold Sandbar Flats"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","defend||Watch","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]]',
+      '[[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["leave_army|Men-at-Arms ##.0,Men-at-Arms ##.1|Second front \u2014 2 units to Hero # for Leviathan Abyss","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NW|Attack Leviathan Abyss (second front)","defend||Hold Leviathan Abyss","defend||Hold Leviathan Abyss","defend||Hold Leviathan Abyss","defend||Hold Leviathan Abyss"]],[["leave_army|Men-at-Arms ##.0|Feint \u2014 Men-at-Arms ##.0 to Hero # to draw Hero # into Teeth Reef","defend||Watch","move|dir:SE|Attack Wide Waters","defend||Hold","defend||Hold"],["move|dir:NE|Feint on Teeth Reef (draw Hero # away from Wide Waters)","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]]',
     );
   });
   test('the pass on no realms and on a world that lacks its lists', () => {
