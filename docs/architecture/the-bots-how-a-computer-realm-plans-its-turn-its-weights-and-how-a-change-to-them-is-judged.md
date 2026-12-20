@@ -321,5 +321,6 @@ Every file of `src/engine/bots/` has a row here
 | `the-empty-land-a-good-realm-sends-its-lone-heroes-to-garrison.ts` | The Good realm's garrisons (R-421) |
 | `the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts` | The Pagan realm's sites, Hunt and mist (R-423 to R-425) |
 | `the-terror-an-evil-realms-lone-heroes-go-to-lay-on-its-enemies-land-first.ts` | The Evil realm's Terror (R-426) |
+| `the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts` | The Evil king's Night Attack (R-464) |
 | `the-blight-a-realm-lays-only-after-the-companies-raised-there.ts` | The Undead realm's blights, after its companies (R-415, R-416) |
 | `the-dead-the-necromancers-of-an-undead-realm-raise-in-their-spare-phases.ts` | The dead its necromancers raise (R-417) |

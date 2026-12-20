@@ -3,7 +3,7 @@
 // ALIGNMENT_ABILITIES and no other, in the rows' order. The compiler refuses a missing key too (`satisfies
 // Record<AlignmentAbilitySlug, …>`); this test also turns red when a key is left out or added. Each entry asked of a
 // rule's runner names the registry's own runner for that ability, and the table holds what today's bots do: 18 asked of
-// a runner, 25 chosen by a pass of the plan, 48 with nothing to choose, 15 not valued yet.
+// a runner, 26 chosen by a pass of the plan, 48 with nothing to choose, 14 not valued yet.
 //
 // Level 1 (unit): the table and the registry read directly. Not lower: a static test reads the text, not which
 // function an entry holds.
@@ -71,9 +71,9 @@ describe("the bots' valuation of each alignment ability", () => {
     for (const entry of Object.values(TABLE)) theCounts[entry.how] = (theCounts[entry.how] ?? 0) + 1;
     expect(theCounts).toEqual({
       "asked of the rule's runner, weighed by its kind": 18,
-      'chosen by a pass of the plan': 25,
+      'chosen by a pass of the plan': 26,
       'nothing to choose': 48,
-      'not valued yet': 15,
+      'not valued yet': 14,
     });
   });
 });

@@ -1,6 +1,7 @@
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { invisibilityWouldHideTheHeroNow } from '../rules-on-plain-values/whether-a-heros-invisibility-hides-him-now.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
+import { theNightAttackOnceTheMarchIsPlanned } from './the-night-attack-an-evil-king-gives-for-his-first-step-into-land-he-attacks.ts';
 import { theBattlesItsHeroesLedIn } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import { theStepsAlongTheLeyItsHeroesTookIn } from '../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -1862,6 +1863,7 @@ export function runBotMovement(
     }
     theHolyWarOnceTheMarchIsPlanned(input, L); // B-50n: a Divine realm's crusade and its conquests' consecrations
     theRitesOnceTheMarchIsPlanned(input, L); // B-50q: a Pagan realm's rites paid for, and its king's mist
+    theNightAttackOnceTheMarchIsPlanned(input); // R-464: an Evil king's first step into land he attacks, by night
     itsLoneHeroesGarrisonItsEmptyLand(input, L); // B-50o: a Good realm's
     theNecromancersRaiseTheDead(input, L); // B-50m: an Undead realm's, in the phases their plans have to spare
     botRunSlayerSchool(input, roles); // 2026-09-28 (Toby): mentors for the slayer, in their spare phases
