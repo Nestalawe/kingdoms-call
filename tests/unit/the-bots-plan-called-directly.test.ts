@@ -2750,7 +2750,9 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       // the world's own province there, not the copy the realm's view hands back: the plan reads the world's name
       [
         must(
-          b.G.world.provinces[must(step(theInputOf(b.G, 0), S, 0) as { id: number } | null, 'the ground north-west').id],
+          b.G.world.provinces[
+            must(step(theInputOf(b.G, 0), S, 0) as { id: number } | null, 'the ground north-west').id
+          ],
           'the world’s province north-west',
         ),
         'Leviathan Abyss',
