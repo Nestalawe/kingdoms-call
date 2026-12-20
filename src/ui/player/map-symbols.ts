@@ -401,6 +401,10 @@ export const MAP_SKULL_PATH =
   'M0,0.45L0.8,1.95L-0.8,1.95Z' +
   'M-1.15,2.95L-0.6,2.95L-0.6,4.75L-1.15,4.75Z' +
   'M0.6,2.95L1.15,2.95L1.15,4.75L0.6,4.75Z';
+// A barrow (batch "the player report and map", item 9, R-465): a low burial mound with a dark doorway at its foot,
+// punched out by evenodd. Box 10, centred on 0,0, as MAP_CROSS_PATH. Never ⚰, which opens a battle's losses.
+export const MAP_BARROW_PATH =
+  'M-5,3.2C-4.6,-0.9 -2.6,-3.4 0,-3.4C2.6,-3.4 4.6,-0.9 5,3.2Z' + 'M-1.1,3.2L-1.1,1A1.1,1.1 0 0,1 1.1,1L1.1,3.2Z';
 export const MAP_SYM: Readonly<
   Record<
     | 'dead'
@@ -414,6 +418,7 @@ export const MAP_SYM: Readonly<
     | 'consecrate'
     | 'blight'
     | 'ritual'
+    | 'barrow'
     | 'wonder'
     | 'garrison'
     | 'lair',
@@ -456,6 +461,14 @@ export const MAP_SYM: Readonly<
   consecrate: { glyph: '✨', text: false, fill: null, label: 'consecrated — holy ground' },
   blight: { glyph: '🥀', text: false, fill: null, label: 'blighted — for good' },
   ritual: { glyph: '🌙', text: false, fill: null, label: 'a ritual site you have discovered' },
+  barrow: {
+    glyph: '∩',
+    text: true,
+    fill: '#b9b1a1',
+    label: 'a barrow you have discovered',
+    path: MAP_BARROW_PATH,
+    box: 10,
+  },
   wonder: { glyph: '🏛', text: false, fill: null, label: 'a Grand Design — a Wonder of the age' },
   garrison: { glyph: '🛡', text: false, fill: null, label: 'a standing garrison holds this province' },
   lair: { glyph: '⭐', text: false, fill: null, label: 'a lair' },

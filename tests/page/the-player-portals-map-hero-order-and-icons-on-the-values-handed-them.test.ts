@@ -316,6 +316,74 @@ describe('map.ts: the fullscreen map of a staged report', () => {
     expect(errs).toEqual([]);
   });
 
+  test('a found barrow: a drawn mound at the end of the bottom-left row, in the popup, the legend and the icon buttons', () => {
+    // Batch "the player report and map", item 9 (R-465): a barrow the realm has found shows on its map as a drawn
+    // shape (R-004), never the ⚰ that opens a battle's losses, and its own icon button hides it.
+    const theBarrow = {
+      kingdom: { color: '#123456' },
+      playerIndex: 0,
+      ownedProvinces: [{ id: 1, name: 'Moundmere' }],
+      visibleDeadHeroes: [{ name: 'Sir Fallow', locationId: 1 }],
+      worldMeta: {
+        cols: 2,
+        rows: 1,
+        provinces: [
+          {
+            id: 1,
+            row: 0,
+            col: 0,
+            terrain: 'hill',
+            name: 'Moundmere',
+            tier: 'owned',
+            ownArmyHere: true,
+            grandDesign: { name: 'A Wonder', active: true },
+            features: [
+              { name: 'Old Stones', ritualSite: true },
+              { name: 'Barrow of Moundmere', barrow: true },
+            ],
+          },
+          { id: 2, row: 0, col: 1, terrain: 'plain', name: 'Flatfield', tier: 'owned' },
+        ],
+      },
+    };
+    stage(`currentReport = ${JSON.stringify(theBarrow)};`);
+    call('showFullscreenMap');
+    const barrows = [...doc.querySelectorAll('#map-fullscreen-modal .sym-barrow')];
+    expect(barrows, 'one barrow, in its own province only').toHaveLength(1);
+    const mound = barrows[0];
+    expect(mound?.tagName, 'a drawn shape, not a font glyph').toBe('g');
+    expect(mound?.querySelector('path')?.getAttribute('d')).toBe(String(stage('MAP_SYM.barrow.path')));
+    expect(mound?.textContent ?? '', 'no letter or emoji of a font').toBe('');
+    const across = (cls: string): number =>
+      Number(
+        /translate\(([-\d.]+)/.exec(
+          doc.querySelector(`#map-fullscreen-modal .${cls}`)?.getAttribute('transform') ?? '',
+        )?.[1],
+      );
+    const ritualX = Number(doc.querySelector('#map-fullscreen-modal .sym-ritual')?.getAttribute('x'));
+    expect(across('sym-barrow'), 'after the ritual site, nine on').toBe(ritualX + 9);
+    expect(across('sym-dead'), 'the fallen hero still first').toBe(ritualX - 27);
+
+    const hex = doc.querySelector('#map-fullscreen-modal g[data-prov="1"]');
+    hex?.dispatchEvent(new (P['MouseEvent'] as typeof MouseEvent)('click', { bubbles: true, clientX: 5, clientY: 5 }));
+    const tt = doc.getElementById('map-tooltip');
+    expect(tt?.textContent).toContain('Barrow of Moundmere');
+    expect(tt?.textContent ?? '', 'the popup draws the mound, not the losses mark').not.toContain('\u26B0');
+    expect(tt?.querySelector(`svg path[d="${String(stage('MAP_SYM.barrow.path'))}"]`)).not.toBeNull();
+    call('_closeMapTip');
+
+    stage('applyMapSymLegend()'); // as the report's map fills the legend when it is drawn
+    const legend = doc.querySelector('[data-mapsym="barrow"]');
+    expect(legend?.querySelector('svg path'), 'the legend shows the mound').not.toBeNull();
+    expect(legend?.parentElement?.textContent).toContain('Barrow');
+    expect(
+      (stage('MAP_ICON_TYPES') as readonly { key: string; sym?: string; label: string }[]).find(
+        (t) => t.key === 'barrow',
+      ),
+    ).toEqual({ key: 'barrow', sym: 'barrow', label: 'Barrows' });
+    expect(errs).toEqual([]);
+  });
+
   test("a province lit from the report: its hex's outline, and taken off again", () => {
     stage(`currentReport = ${JSON.stringify(REPORT)};`);
     call('showFullscreenMap');

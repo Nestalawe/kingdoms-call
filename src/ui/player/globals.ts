@@ -71,7 +71,14 @@ import {
 } from './briefing-and-submit.ts';
 import { PRIMAL_ARMY_SPEEDS, druidNeedP } from './skills-and-projections.ts';
 import { buildTargetField, leaveToggleAll, updateLeaveTarget, updateRecruitTarget } from './order-targets.ts';
-import { popupKnownChars, terrorNoteP, _renderDiplomacyInto, renderDiplomacy } from './map-symbols.ts';
+import {
+  popupKnownChars,
+  terrorNoteP,
+  _renderDiplomacyInto,
+  renderDiplomacy,
+  applyMapSymLegend,
+  MAP_SYM,
+} from './map-symbols.ts';
 import {
   _closeMapTip,
   highlightMapProv,
@@ -80,6 +87,7 @@ import {
   groupHeroesByLocation,
   mapZoom,
   moveHeroBlock,
+  MAP_ICON_TYPES,
 } from './map.ts';
 import {
   createMsgGroup,
@@ -202,6 +210,7 @@ Object.assign(window, {
 // The names its tests reach.
 Object.assign(window, {
   _renderDiplomacyInto, // ui/player/map-symbols.ts
+  applyMapSymLegend, // ui/player/map-symbols.ts
   buildOrdersForm, // ui/player/orders-form.ts
   buildTargetField, // ui/player/order-targets.ts
   computeOrderLedgerP, // ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts
@@ -213,6 +222,8 @@ Object.assign(window, {
   loadMyReports, // ui/player/dispatches.ts
   loadOpenGames, // ui/player/game-lists.ts
   loadPastReport, // ui/player/report.ts
+  MAP_ICON_TYPES, // ui/player/map.ts
+  MAP_SYM, // ui/player/map-symbols.ts
   msgChannelKeyOf, // ui/player/dispatches.ts
   msgContacts, // ui/player/dispatches.ts
   openReport, // ui/player/report.ts

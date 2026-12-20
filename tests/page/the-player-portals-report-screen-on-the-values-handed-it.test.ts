@@ -769,6 +769,13 @@ describe('the read-only view: the other cards', () => {
     expect(textOf('report-lairs')).toContain('⭐ Bog Guardian: Hag');
     expect(textOf('report-lairs')).not.toContain('Weakness');
   });
+  test("a known barrow is marked with the map's drawn mound, never the ⚰ that opens a battle's losses (R-465)", () => {
+    theViewOf({ knownFeatures: [{ name: 'Barrow of Moundmere', province: 'Moundmere', barrow: true }] });
+    expect(textOf('report-lairs')).toContain('Barrow of Moundmere A barrow of the old dead — no guardian lairs here.');
+    expect(textOf('report-lairs')).not.toContain('\u26B0');
+    const mound = theElement('report-lairs').querySelector('.intel-entry svg path');
+    expect(mound?.getAttribute('d')).toBe(String(stage('MAP_SYM.barrow.path')));
+  });
   test('the discoveries by kind', () => {
     theViewOf(THE_OTHER_CARDS);
     expect(textOf('report-discoveries')).toBe(
