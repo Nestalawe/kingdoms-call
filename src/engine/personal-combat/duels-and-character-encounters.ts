@@ -216,12 +216,15 @@ export function resolveDuel(
 // Character' order). Runs on the unified personal-combat engine — identical rounds, ranges and
 // alternation to duels and monster encounters. The only difference is who is on the other side.
 /** How a personal encounter between two heroes ends (resolveCharVsChar's result): each side's hit points left, whether
- *  each was slain (a felled hero may capitulate instead), and the lines. */
+ *  each was slain (a felled hero may capitulate instead), the hero who fled it (broke away, or begged for his life and
+ *  was spared; null: neither did), and the lines. Each caller then sends the runner next door (R-483, R-484:
+ *  heroes/a-hero-who-flees-a-fight-with-another-hero-runs-next-door.ts). */
 interface HowAnEncounterBetweenHeroesEnds {
   atkHp: number;
   defHp: number;
   atkKilled: boolean;
   defKilled: boolean;
+  fledId: Character['id'] | null;
   narrative: NarrativeLine[];
 }
 export function resolveCharVsChar(
@@ -363,5 +366,6 @@ export function resolveCharVsChar(
       kcRng() < KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES.theChanceAFelledHeroIsSlain;
   }
 
-  return { atkHp, defHp, atkKilled, defKilled, narrative };
+  const fledId = res.fledBy ? theDuellistTheFighterIs(res.fledBy.ref, atk, def).id : null;
+  return { atkHp, defHp, atkKilled, defKilled, fledId, narrative };
 }

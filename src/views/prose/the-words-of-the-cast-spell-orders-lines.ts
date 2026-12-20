@@ -101,6 +101,14 @@ function theGravesCounted(graves: readonly AGraveAsTheLineCountsIt[]): string {
   return [...counts].map(([k, nn]) => `${String(nn)}× ${k}`).join(', ');
 }
 
+/** What an Invisibility that holds does, as its lines tell it: it hides the hero now, or waits while he leads armies
+ *  (R-158). */
+function theWordsOfAnInvisibilityThatHolds(theSpellWaits: boolean): string {
+  return theSpellWaits
+    ? 'but it waits while they lead armies: no enemy eye will find them from the moment they lead none, for the rest of this turn.'
+    : 'no enemy eye will find them for the rest of this turn.';
+}
+
 /** What a Plague does to the humanoid units it finds: "it finds no humanoid unit there to sicken", "of 3 humanoid units,
  *  none sickens", "of 3 humanoid units, 1 sickens" (with what follows a sickening, for one and for many). */
 export function theUnitsAPlagueSickens(tested: number, affected: number, forOne = '', forMany = ''): string {
@@ -238,9 +246,11 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
     case 'a realm learns its hero is ensorcelled by an enemy Charm':
       return `⚠ ${fact.targetName} is ensorcelled by an enemy Charm and slips your command until the season turns.`;
     case "Oratory cannot stir another realm's troops":
-      return `${fact.heroName}'s Oratory can only stir their own realm's troops — ${fact.targetName ?? 'the one it was aimed at'} serves another crown.`;
+      return `${fact.heroName}'s Oratory can only stir the troops of their own realm or an ally's — ${fact.targetName ?? 'the one it was aimed at'} serves another crown.`;
     case 'Oratory lifts the troops a hero leads':
       return `✨ ${fact.heroName}'s stirring Oratory lifts ${fact.onTheCasterHimself ? 'their own' : fact.targetName + "'s"} troops — every army travelling with ${fact.onTheCasterHimself ? fact.heroName : fact.targetName} fights ${fact.qualityLevels > 1 ? 'two quality levels' : 'one quality level'} higher this turn.`;
+    case "a realm learns an ally's Oratory lifts its hero's troops":
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)}'s stirring Oratory lifts ${fact.targetName}'s troops — every army travelling with ${fact.targetName} fights ${fact.qualityLevels > 1 ? 'two quality levels' : 'one quality level'} higher this turn.`;
     case 'Clairvoyance finds its mark dead':
       return `✨ ${fact.heroName} casts Clairvoyance upon ${fact.targetName}, but reaches only silence — ${fact.targetName} is dead. Their body lies in ${fact.bodyProvinceName ?? 'parts unknown'}.`;
     case 'Clairvoyance needs a hero to watch':
@@ -276,6 +286,8 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `${fact.heroName}: Illusory Terrain must target a province you are in or adjacent to.`;
     case 'Illusory Terrain cloaks a province':
       return `✨ ${fact.heroName} cloaks ${fact.provinceName} in shifting illusion — to enemy eyes the ground blurs and rearranges into ever-changing, confusing terrain. Any enemy who gives battle here is disoriented, each of their units fighting as though caught in the worst possible ground for its kind (at least −15% strength).`;
+    case "a realm learns an ally's Phantasmal Armies doubles its hero's armies":
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} conjures spectral doubles of ${String(fact.duplicates)} of ${fact.targetName}'s humanoid ${fact.duplicates === 1 ? 'army' : 'armies'} — they march and fight with the real host for the rest of the turn, melting away if their true selves fall or the force is beaten.`;
     case 'Phantasmal Armies is cast on a hero beyond its reach':
       return `${fact.heroName}: Phantasmal Armies must target yourself or an allied hero in your province.`;
     case 'Phantasmal Armies finds no humanoid armies to duplicate':
@@ -393,12 +405,16 @@ export function theWordsOfTheCastSpellOrdersLine(fact: TheFactOfTheCastSpellOrde
       return `${fact.heroName}: you lead no monsters or creatures for Phantom Host to duplicate.`;
     case 'Phantom Host conjures duplicates of beasts':
       return `✨ ${fact.heroName} conjures a Phantom Host — spectral doubles of ${String(fact.duplicates)} of their ${fact.duplicates === 1 ? 'beast' : 'beasts'} that fight with the real host for the rest of the turn, melting away if their true selves fall or the force is beaten.`;
+    case "Invisibility cannot hide a rival realm's hero":
+      return `${fact.heroName}'s Invisibility can hide only a hero of their own realm or an ally's — ${fact.targetName} serves another crown.`;
     case 'Invisibility holds':
-      return fact.theSpellWaits
-        ? `✨ ${fact.heroName} weaves Invisibility about themself — but it waits while they lead armies: no enemy eye will find them from the moment they lead none, for the rest of this turn. ${fmtRoll(fact.chance, fact.roll)}`
-        : `✨ ${fact.heroName} weaves Invisibility about themself — no enemy eye will find them for the rest of this turn. ${fmtRoll(fact.chance, fact.roll)}`;
+      return `✨ ${fact.heroName} weaves Invisibility about ${fact.onTheCasterHimself ? 'themself' : fact.targetName} — ${theWordsOfAnInvisibilityThatHolds(fact.theSpellWaits)} ${fmtRoll(fact.chance, fact.roll)}`;
+    case 'a realm learns an ally hid its hero with Invisibility':
+      return `✨ ${fact.heroName}${theRealmsTag(fact.realmName)} weaves Invisibility about ${fact.targetName} — ${theWordsOfAnInvisibilityThatHolds(fact.theSpellWaits)}`;
     case 'Invisibility fails to hold':
-      return `✨ ${fact.heroName}'s Invisibility shimmers and fails to hold — they remain in plain sight. ${fmtRoll(fact.chance, fact.roll)}`;
+      return fact.onTheCasterHimself
+        ? `✨ ${fact.heroName}'s Invisibility shimmers and fails to hold — they remain in plain sight. ${fmtRoll(fact.chance, fact.roll)}`
+        : `✨ ${fact.heroName}'s Invisibility about ${fact.targetName} shimmers and fails to hold — ${fact.targetName} remains in plain sight. ${fmtRoll(fact.chance, fact.roll)}`;
     case 'a Veil of illusion is drawn over a host':
       return `✨ ${fact.heroName} draws a Veil of illusion over their host — for this phase and the next, they and the armies they lead vanish from all enemy sight, cannot be touched by hostile magic, and cannot be brought to battle. The illusion parts as the phase after next begins.`;
     case 'Chain Lightning finds no enemy hero in the province':

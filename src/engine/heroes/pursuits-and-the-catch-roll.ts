@@ -41,6 +41,7 @@ import {
 import { emitBattle } from '../battle/battle-report-lines-and-force-markers.ts';
 import { ensureEncounterPlan } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolveCharVsChar } from '../personal-combat/duels-and-character-encounters.ts';
+import { aHeroWhoFledAFightWithAnotherHeroRunsNextDoor } from './a-hero-who-flees-a-fight-with-another-hero-runs-next-door.ts';
 import { reportHeroFall } from './hero-death-and-leaderless-hosts.ts';
 import { combatVsChar } from '../battle/battles-between-heroes.ts';
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
@@ -934,6 +935,8 @@ function theChaseGoesOnAStep(
         awardKillXP(turnContext, c, quarry);
       }
     }
+    // the one who fled, or was spared, runs next door with his companies (R-483, R-484); the chase ends below
+    aHeroWhoFledAFightWithAnotherHeroRunsNextDoor(turnContext, enc.fledId, prov);
   }
   // Mark the pair so a mutual Encounter (each hunting the other) can't resolve a second time this
   // phase.

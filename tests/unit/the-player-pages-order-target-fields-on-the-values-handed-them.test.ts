@@ -245,6 +245,38 @@ describe('order-targets.ts: the target field', () => {
       ringAlone: [],
     });
   });
+  test('the Use Item field of a Ring of Vanishing names no hero, an ally beside him too: it hides its wearer only (R-480)', () => {
+    const ring = {
+      id: 43,
+      name: 'Ring of Vanishing',
+      desc: 'Use Item: casts Invisibility (Illusory Magic) as a phase order at 95%, whatever your skill.',
+      tier: 2,
+      effect: { stat: 'castSpell', spell: 'Invisibility', bonus: 0 },
+    };
+    const anAlly = {
+      id: 'a1',
+      name: 'Bryn of the Fens',
+      player: 2,
+      alive: true,
+      locationId: 7,
+      locationName: 'Ashmere',
+    };
+    g['currentReport'] = {
+      characters: [hero({ items: [ring] })],
+      visibleChars: [anAlly],
+      diplomacy: { known: [{ index: 2, relation: 'allied' }] },
+      allKingdoms: [{ index: 2, name: 'Fenmark' }],
+    };
+    stage('');
+    const html = String(field({ items: [ring] }, 'Use Item', { target: '43' }));
+    const box = page.createElement('template');
+    box.innerHTML = html;
+    expect({
+      options: [...box.content.querySelectorAll('option')].map((o) => o.getAttribute('value')),
+      theMark: box.content.querySelector('#po-extra-h1-0')?.getAttribute('type'),
+      says: words(html).includes('hides its wearer only'),
+    }).toEqual({ options: ['43'], theMark: 'hidden', says: true });
+  });
   test('a Grand Heist on poor ground with no name, and Steal with nothing to take', () => {
     g['currentReport'] = {
       characters: [hero()],

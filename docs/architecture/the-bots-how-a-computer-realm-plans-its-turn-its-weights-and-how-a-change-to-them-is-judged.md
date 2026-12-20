@@ -283,6 +283,7 @@ Every file of `src/engine/bots/` has a row here
 | `schools.ts` | The schools of magic, in the bots' tie-break order |
 | `specialist-skills.ts` | The specialists' skills |
 | `the-name-of-a-spell-by-its-slug.ts` | A spell's name, by its slug |
+| `the-king-a-computer-mage-hides-with-invisibility.ts` | The king a mage hides with Invisibility instead of himself (R-481), and the order he gives |
 
 **What every pass asks**
 

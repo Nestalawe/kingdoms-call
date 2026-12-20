@@ -1,7 +1,8 @@
-// The checks the Cast Spell order makes of the spell named, at the five stages of "orderValidity" (plan P1-19's spells
+// The checks the Cast Spell order makes of the spell named, at the seven stages of "orderValidity" (plan P1-19's spells
 // family, row P1-19y): whether a charmed hero will not turn it on his lord, whether it costs no casting slot (a Grand
 // Cathedral's Bless Province), whether its mark must stand in the caster's province, whether a Cloak of Many Faces
-// shields a mark from it, and whether a Bless ward may turn it aside. Each holds where the spell's content row says so
+// shields a mark from it, whether its mark may be an ally's hero and whether a spell item casts it on its wearer only
+// (R-480), and whether a Bless ward may turn it aside. Each holds where the spell's content row says so
 // (`asAnOrder`, src/content/spell-effects-their-names-numbers-and-words.ts); the order (resolveCastSpellOrder, in
 // src/engine/orders/) asks the spells' registry where it asked by name, and refuses, frees or shields as it did. Until
 // P1-19y they were two sets of src/engine/army-tables.ts (CHARMED_NO_TURN_SPELLS, by name, and
@@ -15,6 +16,8 @@ import {
 } from '../../../content/spell-effects-their-names-numbers-and-words.ts';
 import { theSpellCostsItsCasterNoCastingSlot } from '../../rules-on-plain-values/spells-each-school-allows-a-turn-and-a-fight.ts';
 import {
+  anItemCastsThisSpellOnItsWearerOnly,
+  theMarkOfThisSpellMayBeAnAllysHero,
   theMarkOfThisSpellMustStandInTheCastersProvince,
   whetherACharmedHeroWillNotTurnThisSpellOnHisLord,
 } from '../../rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts';
@@ -61,6 +64,7 @@ export const A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE = {
   'telekinetic-storm': theSharedCheckSays('telekinetic-storm'),
   oratory: theSharedCheckSays('oratory'),
   'phantasmal-armies': theSharedCheckSays('phantasmal-armies'),
+  invisibility: theSharedCheckSays('invisibility'),
   'control-undead': theSharedCheckSays('control-undead'),
   curse: theSharedCheckSays('curse'),
   'divine-judgment': theSharedCheckSays('divine-judgment'),
@@ -75,6 +79,21 @@ export const A_CLOAKED_MARK_IS_SHIELDED_FROM_IT = {
   'psychic-blast': itsRowSays('psychic-blast', 'aCloakedMarkIsShieldedFromIt'),
   curse: itsRowSays('curse', 'aCloakedMarkIsShieldedFromIt'),
 } satisfies Partial<Record<SpellSlug, TheChecks['a cloaked mark is shielded from it']>>;
+
+// The friends' spells that may be cast on an ally's hero beside the caster, as on one of his own (R-480, R-482): a Vanish or a
+// Veil, which turn aside hostile magic, never turns them aside. Each asks the check the order form shares
+// (src/engine/rules-on-plain-values/), which reads the spell's row, so the form's list and the turn agree.
+export const ITS_MARK_MAY_BE_AN_ALLYS_HERO = {
+  oratory: () => theMarkOfThisSpellMayBeAnAllysHero(ROWS.oratory.name),
+  'phantasmal-armies': () => theMarkOfThisSpellMayBeAnAllysHero(ROWS['phantasmal-armies'].name),
+  invisibility: () => theMarkOfThisSpellMayBeAnAllysHero(ROWS.invisibility.name),
+} satisfies Partial<Record<SpellSlug, TheChecks["its mark may be an ally's hero"]>>;
+
+// The spells a spell item (Use Item) casts on its wearer only, whatever hero the order names (R-480): the Ring of
+// Vanishing's and the Hood of No-Face's Invisibility. It asks the check the Use Item form shares.
+export const AN_ITEM_CASTS_IT_ON_ITS_WEARER_ONLY = {
+  invisibility: () => anItemCastsThisSpellOnItsWearerOnly(ROWS.invisibility.name),
+} satisfies Partial<Record<SpellSlug, TheChecks['an item casts it on its wearer only']>>;
 
 // The spells an enemy's Bless ward may turn aside, on its own roll (Q2: Part Sea too).
 export const A_BLESS_WARD_MAY_TURN_IT_ASIDE = {

@@ -838,24 +838,24 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
     expect(inAnotherOrder).toEqual(['psychic', 'illusory', 'necromancy']);
   });
 
-  test("the target field offers a hero in the caster's province alone for the 11 spells whose mark the engine's order says must stand there, and for Resurrect", () => {
+  test("the target field offers a hero in the caster's province alone for the 12 spells whose mark the engine's order says must stand there, and for Resurrect", () => {
     // On a staged report: for every spell, the heroes its target field offers, by the province each stands in, against
     // the spells' registry's "a spell's mark must stand in the province" (the check the Cast Spell order makes before
     // the cast roll). Resurrect's field offers only the bodies lying in the caster's province: its own rule (the body
     // must lie there), which its spell checks itself, not this check. Clairvoyance's offers every hero once seen.
     const list = theFormsTargetsAgainstTheMarkCheck(theForm());
     expect(differences(list.filter((x) => x.on !== 'Resurrect'))).toEqual([]);
-    expect(list.filter((x) => x.engine === true)).toHaveLength(11);
+    expect(list.filter((x) => x.engine === true)).toHaveLength(12);
     const where = (spell: string) => list.find((x) => x.on === spell)?.where;
     expect([where('Resurrect'), where('Clairvoyance')]).toEqual(["the caster's province", 'anywhere']);
     expect(list.find((x) => x.on === 'Resurrect')?.engine).toBe(false);
-    // every spell aimed at a hero finds one on the staged report besides the caster himself (Oratory and Phantasmal
-    // Armies offer him too)
+    // every spell aimed at a hero finds one on the staged report besides the caster himself (Oratory, Phantasmal Armies
+    // and Invisibility offer him too)
     const atAHero = theContentsSpellTables().NEEDS_CHAR;
     expect(list.filter((x) => atAHero.includes(String(x.on)) && !x.othersOffered.length).map((x) => x.on)).toEqual([]);
   });
 
-  test('each of the 13 spells aimed at a hero offers exactly these heroes on the staged report, in the caster’s province and out of it (pinned)', () => {
+  test('each of the 14 spells aimed at a hero offers exactly these heroes on the staged report, in the caster’s province and out of it (pinned)', () => {
     // Since P1-11c4 the field's six lists that look in the caster's province ask the engine's mark check (through
     // src/shared/), so the case above compares the check with itself there: this one pins what each list offers. The
     // staged report has the caster and a hero of each kind in province 100, and one of each in province 200. A spell
@@ -869,6 +869,7 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
       'Psychic Blast': here,
       'Telekinetic Storm': ['Leader 100'],
       'Phantasmal Armies': ['Ysolde Fen', 'Ally 100'],
+      Invisibility: ['Ysolde Fen', 'Ally 100'],
       'Control Undead': here,
       Curse: here,
       'Divine Judgment': here,

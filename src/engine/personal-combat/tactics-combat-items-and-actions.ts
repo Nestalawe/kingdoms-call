@@ -478,6 +478,57 @@ export function pcUseCombatItem(
   }
 }
 
+/** A step of a plan as the fight reads it: its code (`CA`, `MS`, `FI`, …) and what follows its colon, if anything. */
+function theCodeAndArgumentOfAStep(tactic: string): { code: string; arg: string | null } {
+  const colon = tactic.indexOf(':');
+  return {
+    code: (colon >= 0 ? tactic.slice(0, colon) : tactic).toUpperCase(),
+    arg: colon >= 0 ? tactic.slice(colon + 1) : null,
+  };
+}
+
+/** R-478: the step of his plan a fighter bound by Spiritwrack holds for later, if the next one is a spell, a
+ *  guardian's power or a bow shot; none if it is anything else (he takes that as he would), or his plan is spent. */
+function theStepSpiritwrackHolds(
+  actor: Pick<AFighterInAPersonalCombat, 'tactics' | 'tacIdx'>,
+): { theAction: 'a spell' | 'a power' | 'a shot'; theName: string | null } | null {
+  if (actor.tacIdx >= actor.tactics.length) return null;
+  const { code, arg } = theCodeAndArgumentOfAStep((actor.tactics[actor.tacIdx] ?? '') || 'ME');
+  if (code === 'CA' || code === 'SPELL') return { theAction: 'a spell', theName: arg };
+  if (code === 'MS') return { theAction: 'a power', theName: arg };
+  if (code === 'FI' || code === 'FIRE' || code === 'ARROW') return { theAction: 'a shot', theName: null };
+  return null;
+}
+
+/** R-479: one of his own actions spent while Spiritwrack binds him. The binding and its halved melee count his
+ *  actions, not the rounds' starts, so a one-round wrack always takes his next action. A Powerful or Legendary
+ *  guardian still bound after it rolls to tear free (R-113: each round after the first in which it held). */
+export function pcSpendAnActionBoundBySpiritwrack(
+  actor: Pick<AFighterInAPersonalCombat, 'name' | 'status'>,
+  narrative: NarrativeLine[],
+) {
+  const st = actor.status;
+  if (st.wrackRounds > 0) st.wrackRounds--;
+  if (st.meleeHalvedRounds > 0) st.meleeHalvedRounds--;
+  if (st._swShrugPct !== undefined && st._swShrugPct > 0) {
+    if (st.wrackRounds > 0) {
+      const _r = d100(),
+        _pct = st._swShrugPct;
+      if (_r <= _pct) {
+        st.wrackRounds = 0;
+        st.meleeHalvedRounds = 0;
+        st._swShrugPct = 0;
+        narrate(narrative, {
+          kind: 'a fighter tears free of the spiritwrack',
+          cbtName: actor.name,
+          shrugPct: _pct,
+          roll: _r,
+        });
+      }
+    } else st._swShrugPct = 0;
+  }
+}
+
 // --- One combatant performs their next action against the foe --------------- Actions alternate
 // strictly, one per combatant per round, in initiative order.
 export function pcAct(
@@ -487,7 +538,6 @@ export function pcAct(
   narrative: NarrativeLine[],
   state: TheFightAsAnActionReadsIt,
 ) {
-  const { G } = turnContext;
   if (actor.status.stun > 0) {
     narrate(narrative, {
       kind: 'a fighter is stunned and cannot act',
@@ -495,14 +545,40 @@ export function pcAct(
       actorStatusStun: actor.status.stun,
     });
     actor.status.stun--;
-    return;
+    return; // a stunned turn is no action of his: Spiritwrack's binding waits for his next (R-479)
   }
+  const bound = actor.status.wrackRounds > 0 || actor.status.meleeHalvedRounds > 0;
+  pcActUnstunned(turnContext, actor, foe, narrative, state);
+  if (bound) pcSpendAnActionBoundBySpiritwrack(actor, narrative);
+}
+
+function pcActUnstunned(
+  turnContext: TurnContext,
+  actor: AFighterInAPersonalCombat,
+  foe: AFighterInAPersonalCombat,
+  narrative: NarrativeLine[],
+  state: TheFightAsAnActionReadsIt,
+) {
+  const { G } = turnContext;
   // a once-per-fight potion/scroll, used when the moment is right, IS the round's action.
   if (pcTryCombatItem(turnContext, actor, foe, narrative, state)) return;
+  // R-478: bound by Spiritwrack, a fighter whose plan reaches a spell, a power or a bow shot holds it for later: his
+  // plan stands still, and he makes a plain attack (his melee halved) instead. Once free he takes the step he held.
+  if (actor.status.wrackRounds > 0) {
+    const held = theStepSpiritwrackHolds(actor);
+    if (held) {
+      narrate(narrative, {
+        kind: 'a fighter bound by spiritwrack holds his action for later',
+        actorName: actor.name,
+        theAction: held.theAction,
+        theName: held.theName,
+      });
+      pcAdvanceOrStrike(turnContext, actor, foe, narrative, state);
+      return;
+    }
+  }
   const tactic = pcNextTactic(actor, foe);
-  const colon = tactic.indexOf(':');
-  const code = (colon >= 0 ? tactic.slice(0, colon) : tactic).toUpperCase();
-  const arg = colon >= 0 ? tactic.slice(colon + 1) : null;
+  const { code, arg } = theCodeAndArgumentOfAStep(tactic);
 
   switch (code) {
     case 'ME':
@@ -515,9 +591,10 @@ export function pcAct(
     case 'FI':
     case 'FIRE':
     case 'ARROW': {
+      // a scroll's or bell's binding: the shot is lost (Spiritwrack's holds it for later, above: R-478)
       if (actor.status.silenceRounds > 0) {
         narrate(narrative, {
-          kind: 'a fighter bound by spiritwrack cannot shoot and closes in',
+          kind: 'a fighter whose powers are bound cannot shoot and closes in',
           actorName: actor.name,
         });
         pcAdvanceOrStrike(turnContext, actor, foe, narrative, state);

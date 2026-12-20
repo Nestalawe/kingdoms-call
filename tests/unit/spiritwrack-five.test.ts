@@ -46,7 +46,7 @@ const rounds = (white: number, weak: boolean) => {
   const h = hero(white);
   const g = guard(weak);
   pinned(0.01, () => call('pcCastCombatSpell', h, g, 'Spiritwrack', [], st()));
-  return g.status.silenceRounds;
+  return g.status['wrackRounds']; // R-478: Spiritwrack's binding is its own, not a scroll's silence
 };
 
 test.for([

@@ -1,4 +1,8 @@
 import { whyAHeroMayNotGrowTheWild } from '../rules-on-plain-values/grow-the-wild-its-checks.ts';
+import {
+  theCastOfInvisibilityAComputerMageGives,
+  theKingAComputerMageHidesWithInvisibility,
+} from './the-king-a-computer-mage-hides-with-invisibility.ts';
 import { whyAHeroMayNotMakeATradePact } from '../rules-on-plain-values/trade-pact-its-checks.ts';
 import {
   whyAHeroMayNotSupplantARitualSite,
@@ -2179,19 +2183,22 @@ export function botLairPlan(
         continue;
       }
       path.forEach((d) => mv.push(aMoveOrderOnThePath(d, 'Seek the lair in ' + theNameOf(input, o.x.X))));
-      // R-158: Invisibility waits while he leads armies, so a leader doesn't cast it before the lair
+      // R-158: Invisibility waits while he leads armies, so a leader doesn't cast it before the lair; R-481: but he
+      // casts it on his king standing with him (no march before it), where it would hide the king now
+      const theKing = theKingAComputerMageHidesWithInvisibility(input, c, [...pre, ...mv]);
       if (
         searches === 0 &&
         (Number(sk.illusory) || 0) >= 1 &&
-        invisibilityWouldHideTheHeroNow(c) &&
+        (invisibilityWouldHideTheHeroNow(c) || theKing !== null) &&
         left() >= theLairPlan.theOrdersAHeroMustHaveLeftToCastThePreHuntSpell
       )
-        mv.push({
-          action: 'cast_spell',
-          target: theNameOfTheSpell('invisibility'),
-          extra: '',
-          desc: 'Cast Invisibility (before the lair)',
-        });
+        mv.push(
+          theCastOfInvisibilityAComputerMageGives(
+            theKing,
+            theNameOfTheSpell('invisibility'),
+            'Cast Invisibility (before the lair)',
+          ),
+        );
       const own = T.cur >= 0 && o.x.grade <= T.cur;
       const so: ALairOrder = {
         action: 'search',

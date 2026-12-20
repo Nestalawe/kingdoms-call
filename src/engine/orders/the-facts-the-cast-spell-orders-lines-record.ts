@@ -240,6 +240,13 @@ export type TheFactOfTheCastSpellOrdersLine =
       qualityLevels: number;
     } & ACaster)
   | ({
+      kind: "a realm learns an ally's Oratory lifts its hero's troops";
+      /** The caster's realm. */
+      realmName: string | null;
+      targetName: string;
+      qualityLevels: number;
+    } & ACaster)
+  | ({
       kind: 'Clairvoyance finds its mark dead';
       targetName: string;
       /** Where his body lies; null: nowhere known (the prose writes "parts unknown"). */
@@ -292,6 +299,13 @@ export type TheFactOfTheCastSpellOrdersLine =
       /** The caster himself ("you have"), else the hero named. */
       onTheCasterHimself: boolean;
       targetName: string;
+    } & ACaster)
+  | ({
+      kind: "a realm learns an ally's Phantasmal Armies doubles its hero's armies";
+      /** The caster's realm. */
+      realmName: string | null;
+      targetName: string;
+      duplicates: number;
     } & ACaster)
   | ({
       kind: 'Phantasmal Armies conjures duplicates of humanoid armies';
@@ -444,8 +458,34 @@ export type TheFactOfTheCastSpellOrdersLine =
     } & ACaster)
   | ({ kind: 'Phantom Host finds no beasts to duplicate' } & ACaster)
   | ({ kind: 'Phantom Host conjures duplicates of beasts'; duplicates: number } & ACaster)
-  | ({ kind: 'Invisibility holds'; chance: number; roll: number; theSpellWaits: boolean } & ACaster)
-  | ({ kind: 'Invisibility fails to hold'; chance: number; roll: number } & ACaster)
+  | ({
+      kind: "Invisibility cannot hide a rival realm's hero";
+      /** The hero it was aimed at, of neither the caster's realm nor an ally's (R-480). */
+      targetName: string;
+    } & ACaster)
+  | ({
+      kind: 'Invisibility holds';
+      /** The caster hides himself; else the hero of his realm or an ally's named (R-480). */
+      onTheCasterHimself: boolean;
+      targetName: string;
+      chance: number;
+      roll: number;
+      theSpellWaits: boolean;
+    } & ACaster)
+  | ({
+      kind: 'a realm learns an ally hid its hero with Invisibility';
+      /** The caster's realm. */
+      realmName: string | null;
+      targetName: string;
+      theSpellWaits: boolean;
+    } & ACaster)
+  | ({
+      kind: 'Invisibility fails to hold';
+      onTheCasterHimself: boolean;
+      targetName: string;
+      chance: number;
+      roll: number;
+    } & ACaster)
   | ({ kind: 'a Veil of illusion is drawn over a host' } & ACaster)
   | { kind: 'Chain Lightning finds no enemy hero in the province'; provinceName: string }
   | { kind: "Chain Lightning cannot be turned on the realm's own heroes" }
@@ -545,6 +585,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'a realm learns its hero is ensorcelled by an enemy Charm': "its event's",
   "Oratory cannot stir another realm's troops": "its event's",
   'Oratory lifts the troops a hero leads': "its event's",
+  "a realm learns an ally's Oratory lifts its hero's troops": "its event's",
   'Clairvoyance finds its mark dead': "its event's",
   'Clairvoyance needs a hero to watch': "its event's",
   'Clairvoyance cannot fix on a mind that serves no crown': "its event's",
@@ -565,6 +606,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'Phantasmal Armies is cast on a hero beyond its reach': "its event's",
   'Phantasmal Armies finds no humanoid armies to duplicate': "its event's",
   'Phantasmal Armies conjures duplicates of humanoid armies': "its event's",
+  "a realm learns an ally's Phantasmal Armies doubles its hero's armies": "its event's",
   'Hide Lairs is cast beyond its reach': "its event's",
   'Hide Lairs finds no lairs left to hide': "its event's",
   "Hide Lairs veils a province's lairs": "its event's",
@@ -618,7 +660,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   'a hero learns Dominate turned his companies': "its event's",
   'Phantom Host finds no beasts to duplicate': "its event's",
   'Phantom Host conjures duplicates of beasts': "its event's",
+  "Invisibility cannot hide a rival realm's hero": "its event's",
   'Invisibility holds': "its event's",
+  'a realm learns an ally hid its hero with Invisibility': "its event's",
   'Invisibility fails to hold': "its event's",
   'a Veil of illusion is drawn over a host': "its event's",
   'Chain Lightning finds no enemy hero in the province': "its event's",

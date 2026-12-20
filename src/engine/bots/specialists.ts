@@ -1,4 +1,8 @@
 import { theLevelAHerosSkillCountsAt } from '../rules-on-plain-values/the-level-a-heros-skill-counts-at-and-his-items-each-name-once.ts';
+import {
+  theCastOfInvisibilityAComputerMageGives,
+  theKingAComputerMageHidesWithInvisibility,
+} from './the-king-a-computer-mage-hides-with-invisibility.ts';
 import type { ProvinceAsSeen } from '../sight/what-each-realm-may-see-of-the-world.ts';
 import { hexDistP } from '../world/map-helpers.ts';
 import {
@@ -776,9 +780,11 @@ export function botCloakPre(
   if (pre.some((o) => o?.action === THE_HERO_ORDERS.cast_spell.key && o.target === theNameOfTheSpell('invisibility')))
     return pre;
   if (whetherTheProvinceIsItsOwnAsItsViewShows(input, destProv)) return pre; // its own land from its view (B-17bp)
+  // R-481: on his king standing with him, where it would hide the king now; else on himself
+  const theKing = theKingAComputerMageHidesWithInvisibility(input, c, pre);
   return [
     ...pre,
-    { action: 'cast_spell', target: theNameOfTheSpell('invisibility'), extra: '', desc: 'Cast Invisibility' },
+    theCastOfInvisibilityAComputerMageGives(theKing, theNameOfTheSpell('invisibility'), 'Cast Invisibility'),
   ];
 }
 export function botSpyOrders(

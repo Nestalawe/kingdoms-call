@@ -1543,7 +1543,7 @@ export function buildTargetField(c: AHeroAsTheTargetFieldsReadHim, ph: number, s
       const theItemsSpell = String(selIt?.effect?.spell);
       const sec =
         selIt?.effect?.stat === 'castSpell'
-          ? kcHtml`${castChanceNote(c, theItemsSpell, { itemCast: true })}${spellSecondaryHtml(report, c, ph, theItemsSpell, extra)}`
+          ? kcHtml`${castChanceNote(c, theItemsSpell, { itemCast: true })}${spellSecondaryHtml(report, c, ph, theItemsSpell, extra, { byAnItem: true })}`
           : '';
       return kcHtml`<select id="po-target-${c.id}-${ph}" onchange="onSpellChange(${kcArg(String(c.id))},${kcArg(ph)},this.value)">${opts}</select>${sec}`;
     }

@@ -466,4 +466,45 @@ describe("titles.ts: the spells' target field", () => {
     );
     expect(field('Fireball')).toContain('type="hidden"');
   });
+
+  // R-480: Invisibility may hide the caster, a hero of his realm or an ally's hero who stands with him; a Ring of
+  // Vanishing's (Use Item hands `byAnItem`) hides its wearer only, so its form names no one
+  const withAnAlly = {
+    ...report,
+    allKingdoms: [...report.allKingdoms, { index: 2, name: 'Green Realm', color: '#30a030' }],
+    diplomacy: {
+      known: [
+        { index: 1, relation: 'war' },
+        { index: 2, relation: 'allied' },
+      ],
+    },
+    visibleChars: [
+      ...report.visibleChars,
+      { id: 27, name: 'Ally Scout', player: 2, locationId: 1, locationName: 'Home Vale' },
+      { id: 28, name: 'Far Ally', player: 2, locationId: 4, locationName: 'Lair Hill' },
+    ],
+  };
+  test("Invisibility lists the caster, his realm's heroes and his allies' heroes who stand with him (R-480)", () => {
+    expect(optionsOf(field('Invisibility', 27, withAnAlly))).toEqual([
+      '— Target character —',
+      'Caster (self)',
+      'Friend — Home Vale',
+      '* Ally Scout (Green Realm, your ally) — Home Vale',
+    ]);
+  });
+  test("Oratory and Phantasmal Armies list an ally's hero beside the caster too (R-482)", () => {
+    for (const spell of ['Oratory', 'Phantasmal Armies'])
+      expect(optionsOf(field(spell, 27, withAnAlly))).toEqual([
+        '— Target character —',
+        'Caster (self)',
+        'Friend — Home Vale',
+        '* Ally Scout (Green Realm, your ally) — Home Vale',
+      ]);
+  });
+  test("a spell item's Invisibility names no one: it hides its wearer only (R-480)", () => {
+    const html = String(spellSecondaryHtml(withAnAlly, caster, 0, 'Invisibility', '', { byAnItem: true }));
+    expect(html).toContain('type="hidden"');
+    expect(optionsOf(html)).toEqual([]);
+    expect(words(html)).toContain('hides its wearer only');
+  });
 });

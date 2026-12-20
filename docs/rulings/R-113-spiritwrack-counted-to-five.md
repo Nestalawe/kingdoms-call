@@ -13,3 +13,7 @@ round a Powerful guardian has a 25% chance each round to tear free, a Legendary 
 
 The game already played this way, because a character's school level in a duel was already counted to 5; the
 books promised 4 rounds (5 against a weak guardian), which no caster could reach.
+
+R-478 and R-479 extend this ruling: a spell, power or bow shot the target reaches for while bound waits until the
+binding ends instead of being lost, and the rounds count the target's own actions (the guardians' roll to tear free
+comes before each bound action after the first).

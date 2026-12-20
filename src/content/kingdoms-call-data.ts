@@ -14641,7 +14641,7 @@ export const SPELL_DEFS_P = {
     target: 'none',
     encounter: true,
     phase: false,
-    desc: 'Combat: for 1 round, plus 1 per two White levels (at most 3), and one round longer against a guardian weak to White, the target cannot cast spells, use its powers or use archery (reaching for one, it attacks instead), and its melee damage is halved. A Powerful guardian may shrug it off at 25% a round after the first, a Legendary one at 40%. Battle magic: all missile units fight at half base strength.',
+    desc: 'Combat: for 1 round, plus 1 per two White levels (at most 3), and one round longer against a guardian weak to White, the target cannot cast spells, use its powers or use archery, and its melee damage is halved; the rounds count its own actions. A spell, power or bow shot it reaches for waits until the binding ends (it attacks instead), then its plan carries on. A Powerful guardian may shrug it off at 25% a round after the first, a Legendary one at 40%. Battle magic: all missile units fight at half base strength.',
     fn: 'white_spiritwrack',
   },
 
@@ -14659,7 +14659,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: false,
     phase: true,
-    desc: 'Action: every army travelling with the target (self or an ally in your province) gains +1 quality level for the rest of the turn. Not cumulative.',
+    desc: 'Action: every army travelling with the target (self, or a hero of your realm or an allied realm in your province) gains +1 quality level for the rest of the turn. Not cumulative.',
     fn: 'psychic_oratory',
   },
   Clairvoyance: {
@@ -14701,7 +14701,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: false,
     phase: true,
-    desc: 'Action: phantasmal duplicates of 10% per caster level (counted to level 5, minimum 1) of the humanoid armies led by you or an allied hero in your province join that force for the rest of the turn — they fight but never appear in the roster, and melt away if their originals fall or the force is beaten.',
+    desc: 'Action: phantasmal duplicates of 10% per caster level (counted to level 5, minimum 1) of the humanoid armies led by you, or by a hero of your realm or an allied realm in your province, join that force for the rest of the turn — they fight but never appear in the roster, and melt away if their originals fall or the force is beaten.',
     fn: 'illusory_phantasmal',
   },
   'Hide Lairs': {
@@ -14714,10 +14714,10 @@ export const SPELL_DEFS_P = {
   },
   Invisibility: {
     school: 'illusory',
-    target: 'none',
+    target: 'character',
     encounter: true,
     phase: true,
-    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee and +15% to a following Steal. Action: cast on yourself — 80% chance that no enemy player sees you (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at you misses you. No effect while you lead armies: the spell waits, and hides you from the moment you lead none until the turn ends; take up an army and you are seen again.',
+    desc: 'Combat: enemies suffer \u221210%, and a further \u22124% per Illusory level (\u221214% at 1, \u221230% at 5), to hit the caster for the fight, and the caster gains +30% to Flee and +15% to a following Steal. Action: cast on yourself, or on a hero of your realm or an allied realm in your province — 80% chance that no enemy player sees them (sightings, spies, encounter targeting, the map) for the rest of the turn, and every enemy order and ambush aimed at them misses them. No effect while they lead armies: the spell waits, and hides them from the moment they lead none until the turn ends; take up an army and they are seen again. A Ring of Vanishing or Hood of No-Face hides its wearer only.',
     fn: 'illusory_invisibility',
   },
   'Mirror Image': {

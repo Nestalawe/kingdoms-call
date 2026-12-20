@@ -71,17 +71,56 @@ test(
   'Invisibility: the data file, the order form and the rulebook’s two lines say an enemy order aimed at you misses you (R-119)',
   timeLimitForTheWork({ everyFileReads: 1 }),
   () => {
-    const said = /every enemy order and ambush aimed at (?:you|him) misses (?:you|him)/;
+    // (R-480: the spell may hide another hero of the caster's realm or an ally's, so the texts say "them")
+    const said = /every enemy order and ambush aimed at (?:you|him|them) misses (?:you|him|them)/;
     const rulebook = R.replace(/\s+/g, ' ');
     for (const [w, t] of [
       ['data file', dd('Invisibility')],
       ['order form', hint('Invisibility')],
-      ['rulebook, the spell', /80% chance that no enemy player sees you[^.]*\./.exec(rulebook)?.[0] ?? ''],
+      ['rulebook, the spell', /80% chance that no enemy player sees (?:you|them)[^.]*\./.exec(rulebook)?.[0] ?? ''],
       ['rulebook, what a realm sees', /Invisibility is the one exception to both:[^.]*\./.exec(rulebook)?.[0] ?? ''],
     ] as const) {
       expect(t.length > 20, `${w}: Invisibility's text was read`).toBe(true);
       expect(said.test(t), `${w}: an enemy order and ambush aimed at him misses him`).toBe(true);
     }
+  },
+);
+
+// R-478 and R-479 (batch D item 13, 2026-12-21): a spell, power or bow shot a fighter bound by Spiritwrack reaches for
+// waits until the binding ends, and the binding counts his own actions; a scroll's binding still spends the action.
+test(
+  'Spiritwrack: the data file, the order form and the rulebook’s two lines say a bound spell waits, counted in its own actions (R-478, R-479)',
+  timeLimitForTheWork({ everyFileReads: 1 }),
+  () => {
+    const rulebook = R.replace(/\s+/g, ' ');
+    const row =
+      /Spiritwrack C B ?Combat:[^]*?Battle: enemy ranged units fight at half strength\./.exec(rulebook)?.[0] ?? '';
+    const everyRound =
+      /Every round, every fighter acts\.[^]*?costs a fighter their action outright\./.exec(rulebook)?.[0] ?? '';
+    for (const [w, t] of [
+      ['data file', dd('Spiritwrack')],
+      ['order form', hint('Spiritwrack')],
+      ['rulebook, the spell', row],
+      ['rulebook, every round', everyRound],
+    ] as const) {
+      expect(t.length > 20, `${w}: the text was read`).toBe(true);
+      expect(t.includes('waits until the binding ends'), `${w}: what he reaches for waits until the binding ends`).toBe(
+        true,
+      );
+    }
+    for (const [w, t] of [
+      ['data file', dd('Spiritwrack')],
+      ['order form', hint('Spiritwrack')],
+      ['rulebook, the spell', row],
+    ] as const) {
+      expect(t.includes('own actions'), `${w}: the rounds count its own actions`).toBe(true);
+      expect(t.includes('reaching for one, it attacks instead'), `${w}: no longer says the action is spent`).toBe(
+        false,
+      );
+    }
+    expect(everyRound.includes('while a scroll or bell binds'), "a scroll's binding still spends the action").toBe(
+      true,
+    );
   },
 );
 

@@ -2494,20 +2494,45 @@ export const ORATORY_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: "Oratory cannot stir another realm's hero",
+    // R-482: its words said "an ally", and an ally's hero is stirred as they say; his realm is told
+    name: "Oratory: an allied realm's hero beside him can be stirred, and his realm is told",
     stage(b) {
-      const a = at(b, {}, { player: 2 });
+      const a = at(b, {}, { player: 2, troops: 2 });
       return { ...psychic(b, 1, 'Oratory', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: {
+          told: says(
+            o,
+            `✨ ${s.hero.name}'s stirring Oratory lifts ${a.name}'s troops — every army travelling with ${a.name} fights one quality level higher this turn.`,
+          ),
+          hisRealm: toldTo(
+            o,
+            `✨ ${s.hero.name} (${realmName(o, 0)})'s stirring Oratory lifts ${a.name}'s troops — every army travelling with ${a.name} fights one quality level higher this turn.`,
+          ),
+        },
+        want: { told: true, hisRealm: [2] },
+      };
+    },
+  },
+  {
+    name: "Oratory cannot stir a rival realm's hero",
+    stage(b) {
+      const r = rival(b, { troops: 2 });
+      return { ...psychic(b, 1, 'Oratory', r.id), mark: r };
     },
     check(o, s) {
       return {
         got: {
           refused: says(
             o,
-            `${s.hero.name}'s Oratory can only stir their own realm's troops — ${mark(s).name} serves another crown.`,
+            `${s.hero.name}'s Oratory can only stir the troops of their own realm or an ally's — ${mark(s).name} serves another crown.`,
           ),
+          lifted: char(o, mark(s))['_oratoryBoost'],
         },
-        want: { refused: true },
+        want: { refused: true, lifted: undefined },
       };
     },
   },
@@ -3088,7 +3113,28 @@ export const PHANTASMAL_ARMIES_CASES: CastSpellOrderCase[] = [
     },
   },
   {
-    name: "Phantasmal Armies aimed at another realm's hero falls on the caster himself",
+    // R-482: its words said "an allied hero", and an ally's hero is given the phantoms; his realm is told
+    name: "Phantasmal Armies: an allied realm's hero beside him can be given the phantoms, and his realm is told",
+    stage(b) {
+      const a = at(b, {}, { player: 2, troops: 10 });
+      return { ...illusionist(b, 2, 'Phantasmal Armies', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: {
+          told: doubles(o, s, 2, `${a.name}'s`, true),
+          hisRealm: toldTo(
+            o,
+            `✨ ${s.hero.name} (${realmName(o, 0)}) conjures spectral doubles of 2 of ${a.name}'s humanoid armies`,
+          ),
+        },
+        want: { told: true, hisRealm: [2] },
+      };
+    },
+  },
+  {
+    name: "Phantasmal Armies aimed at a rival realm's hero falls on the caster himself",
     stage(b) {
       const m = rival(b, { troops: 10 });
       const s = illusionist(b, 2, 'Phantasmal Armies', m.id);
@@ -3222,6 +3268,146 @@ export const INVISIBILITY_CASES: CastSpellOrderCase[] = [
           invisible: char(o, s.hero)['_invisTurn'],
         },
         want: { fails: true, invisible: undefined },
+      };
+    },
+  },
+  {
+    name: "Invisibility on an ally's hero beside him hides that hero, not the caster (R-480): both realms are told",
+    dice: rollOf(80),
+    stage(b) {
+      const a = at(b, {}, { player: 2 });
+      return { ...illusionist(b, 5, 'Invisibility', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: {
+          told: says(
+            o,
+            `✨ ${s.hero.name} weaves Invisibility about ${a.name} — no enemy eye will find them for the rest of this turn. 80% [roll 80 ✓]`,
+          ),
+          hisRealm: toldTo(
+            o,
+            `✨ ${s.hero.name} (${realmName(o, 0)}) weaves Invisibility about ${a.name} — no enemy eye will find them for the rest of this turn.`,
+          ),
+          hidden: [char(o, a)['_invisTurn'], char(o, a)['_unspottedTurn']],
+          caster: char(o, s.hero)['_invisTurn'],
+        },
+        want: { told: true, hisRealm: [2], hidden: [o.turn, o.turn], caster: undefined },
+      };
+    },
+  },
+  {
+    name: 'Invisibility on a hero of his own realm beside him hides that hero, named in the line',
+    dice: rollOf(80),
+    stage(b) {
+      const f = at(b, {});
+      return { ...illusionist(b, 5, 'Invisibility', f.id), mark: f };
+    },
+    check(o, s) {
+      const f = mark(s);
+      return {
+        got: {
+          told: says(o, `✨ ${s.hero.name} weaves Invisibility about ${f.name} — no enemy eye will find them`),
+          hidden: char(o, f)['_invisTurn'],
+          caster: char(o, s.hero)['_invisTurn'],
+        },
+        want: { told: true, hidden: o.turn, caster: undefined },
+      };
+    },
+  },
+  {
+    name: "Invisibility on an ally's hero who leads armies holds but waits (R-158 reads the hero it hides)",
+    dice: rollOf(80),
+    stage(b) {
+      const a = leads(at(b, {}, { player: 2 }), companies(2));
+      return { ...illusionist(b, 5, 'Invisibility', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: {
+          told: says(o, `✨ ${s.hero.name} weaves Invisibility about ${a.name} — but it waits while they lead armies`),
+          hidden: [char(o, a)['_invisTurn'], char(o, a)['_unspottedTurn']],
+        },
+        want: { told: true, hidden: [o.turn, undefined] },
+      };
+    },
+  },
+  {
+    name: "Invisibility on an ally's hero in another province is refused before the roll, and costs nothing",
+    stage(b) {
+      const away = at(b, {}, { player: 2, at: ring1(b, 0) });
+      return { ...illusionist(b, 1, 'Invisibility', away.id), mark: away };
+    },
+    check(o, s) {
+      const away = mark(s);
+      return {
+        got: {
+          gone: says(o, `${s.hero.name} looks for ${away.name} to work Invisibility upon, and finds them gone`),
+          rolled: says(o, '📊'),
+          hidden: char(o, away)['_invisTurn'],
+        },
+        want: { gone: true, rolled: false, hidden: undefined },
+      };
+    },
+  },
+  {
+    name: "Invisibility on a rival realm's hero beside him is refused: it hides no one",
+    stage(b) {
+      const r = rival(b, {});
+      return { ...illusionist(b, 1, 'Invisibility', r.id), mark: r };
+    },
+    check(o, s) {
+      const r = mark(s);
+      return {
+        got: {
+          refused: says(
+            o,
+            `${s.hero.name}'s Invisibility can hide only a hero of their own realm or an ally's — ${r.name} serves another crown.`,
+          ),
+          rival: char(o, r)['_invisTurn'],
+          caster: char(o, s.hero)['_invisTurn'],
+        },
+        want: { refused: true, rival: undefined, caster: undefined },
+      };
+    },
+  },
+  {
+    name: "Invisibility on an ally's hero under a Veil is still worked: a friend's spell is not hostile magic",
+    dice: rollOf(80),
+    stage(b) {
+      const a = at(b, {}, { player: 2 });
+      a['_veilTurn'] = b.G.turn;
+      a['_veilCastPhase'] = 0;
+      return { ...illusionist(b, 5, 'Invisibility', a.id), mark: a };
+    },
+    check(o, s) {
+      const a = mark(s);
+      return {
+        got: { veiled: says(o, 'veiled from hostile magic'), hidden: char(o, a)['_invisTurn'] },
+        want: { veiled: false, hidden: o.turn },
+      };
+    },
+  },
+  {
+    name: "a Ring of Vanishing's Invisibility hides its wearer only, though the order names an ally beside him (R-480)",
+    dice: rollOf(80),
+    stage(b) {
+      const h = at(b, {});
+      const a = at(b, {}, { player: 2 });
+      const ring = item(b, 'Ring of Vanishing');
+      holding(h, ring);
+      return { hero: h, orders: [one(h, order('use_item', String(ring['id']), a.id))], there: b.X, mark: a };
+    },
+    check(o, s) {
+      return {
+        got: {
+          told: says(o, `✨ ${s.hero.name} weaves Invisibility about themself`),
+          wearer: char(o, s.hero)['_invisTurn'],
+          ally: char(o, mark(s))['_invisTurn'],
+        },
+        want: { told: true, wearer: o.turn, ally: undefined },
       };
     },
   },

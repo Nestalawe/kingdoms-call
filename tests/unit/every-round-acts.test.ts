@@ -1,7 +1,8 @@
 // 2026-10-14 (batch item 1) — in a personal fight neither side loses its round to a power that fails.
 // A guardian whose special slips away, or a hero whose spell fizzles (or who has already spent that
-// spell, or reached the school's limit), makes an ordinary attack instead; so does anyone bound by
-// Spiritwrack who reaches for a special, a spell or a bow (at half strength, as Spiritwrack says).
+// spell, or reached the school's limit), makes an ordinary attack instead; so does anyone whose powers a scroll binds
+// who reaches for a special, a spell or a bow, and anyone bound by Spiritwrack (at half strength, as Spiritwrack says),
+// who since R-478 holds that step of his plan for later.
 // Stuns still cost the round.
 // Level 1 (unit): pcAct called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a script that
 // took it from the "  // 4. Run all 5 phases" hook after a turn on the GM portal), the dice pinned.
@@ -9,7 +10,8 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Item 1: in a personal fight no side loses its round to a failed power (`pcAct`, rolls pinned): a guardian's special
 // that fails its roll, a hero's fizzled spell, a spell already cast or not castable, and a spell, special or bow
-// reached for under Spiritwrack each become an ordinary attack; a stun still costs the round. (batch 2026-10-14).
+// reached for under a scroll's binding or Spiritwrack each become an ordinary attack (Spiritwrack holding the step for
+// later, R-478); a stun still costs the round. (batch 2026-10-14).
 // `unit/every-round-acts.test.ts`: `pcAct` called directly on the engine's modules (`lib/personal-combat.ts`; P1-08e:
 // it was a code-anchor test that ran a turn on the GM portal first)
 import { expect, test } from 'vitest';
@@ -54,10 +56,12 @@ test("a guardian's special that fails its roll: it attacks instead of losing the
 
 test('a guardian bound by Spiritwrack swings instead of standing idle', () => {
   const g = guardian();
-  g.status.silenceRounds = 2;
+  g.status['wrackRounds'] = 2;
   g.status.meleeHalvedRounds = 2;
   const t = act(g, hero(['ME']), 0.5);
   expect(swung(t, g.name), t.split('\n')[0]).toBe(true);
+  // R-478 (batch D item 13): the power he reached for is held for later, not lost
+  expect(g.tacIdx, 'his power is still the next step of his plan').toBe(0);
 });
 
 test("the hero's spell that fizzles: the hero attacks instead", () => {

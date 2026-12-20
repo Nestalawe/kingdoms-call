@@ -343,12 +343,13 @@ describe("the combat spells that harm (plan P1-19w: the spells' registry)", () =
     });
   });
 
-  test("Spiritwrack at White 5 on a Powerful guardian already silenced 5 rounds: kept at 5, his melee halved 3, the line's 3 and 25", () => {
+  // R-478: Spiritwrack's binding is its own counter (wrackRounds), apart from a scroll's silence
+  test("Spiritwrack at White 5 on a Powerful guardian already wracked 5 rounds: kept at 5, his melee halved 3, the line's 3 and 25", () => {
     const h = aHero({ white: 5 });
     const g = aGuardian({ power: 'Powerful' });
-    g.status.silenceRounds = 5;
+    g.status.wrackRounds = 5;
     const { narrative } = cast(h, g, 'Spiritwrack');
-    expect([g.status.silenceRounds, g.status.meleeHalvedRounds, g.status._swShrugPct]).toEqual([5, 3, 25]);
+    expect([g.status.wrackRounds, g.status.meleeHalvedRounds, g.status._swShrugPct]).toEqual([5, 3, 25]);
     expect(lineOf(narrative, 'the caster binds the target with spiritwrack')).toEqual({
       kind: 'the caster binds the target with spiritwrack',
       casterName: h.name,

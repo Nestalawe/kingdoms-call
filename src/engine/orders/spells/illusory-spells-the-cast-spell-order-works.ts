@@ -21,9 +21,11 @@ import {
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { ArmyInABattle } from '../../army-tables.ts';
 import {
+  aRealmsNameOrNone,
   theProvinceTheCasterStandsIn,
   theOneThePickFell,
 } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
+import { theCompanionsOfAHeroAsTheTurnStands } from '../../realms/relations-and-captures.ts';
 import type { TheNamesAnActionSpellIsHanded } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 
 /** The work of illusory-terrain (`illusory_terrain`): its branch of resolveCastSpellOrder's chain, moved as it was
@@ -79,11 +81,14 @@ export function workPhantasmalArmies({
   spellLevel,
   targetChar,
 }: TheNamesAnActionSpellIsHanded): boolean {
-  // Target: the caster themselves, or any friendly hero in the SAME province. No longer
+  // Target: the caster themselves, or a hero of his realm or an allied realm in the SAME province (his companions,
+  // R-268; R-482); a hero of any other realm, the caster himself. No longer
   // requires the target to be leading armies at cast time — the buff sits on the character
   // and is spent by the next battle they fight, so it still pays off if they pick up or
   // recruit armies in a later phase this turn.
-  const t = targetChar?.player === c.player ? targetChar : c;
+  const aCompanion =
+    targetChar !== undefined && theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === targetChar.id);
+  const t = targetChar && (targetChar.player === c.player || aCompanion) ? targetChar : c;
   if (t.id !== c.id && t.location !== c.location) {
     emit(turnContext, {
       type: 'system',
@@ -143,6 +148,22 @@ export function workPhantasmalArmies({
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     province: t.location,
   });
+  // an ally's hero (R-482): his realm is told who gave his host its doubles, as its own news (no deed a spy reads)
+  if (t.player != null && t.player !== c.player)
+    emit(turnContext, {
+      type: 'explore',
+      fact: {
+        kind: "a realm learns an ally's Phantasmal Armies doubles its hero's armies",
+        heroName: c.name,
+        realmName: aRealmsNameOrNone(G.players, c.player),
+        targetName: t.name,
+        duplicates: _n,
+      },
+      audience: { realms: [t.player] },
+      hero: t.id,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: t.location,
+    });
 
   return true;
 }
@@ -242,28 +263,75 @@ export function workPhantomHost({ turnContext, G, c, prov, spellLevel }: TheName
 }
 /** The work of invisibility (`illusory_invisibility`): its branch of resolveCastSpellOrder's chain, moved as it was
  *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
-export function workInvisibility({ turnContext, G, c, prov }: TheNamesAnActionSpellIsHanded): boolean {
-  // Invisibility as an ACTION spell — self only. 80% to slip from all enemy sight for the
-  // rest of this turn (report sightings, spy reports, Encounter targeting and the map all
-  // honour _invisTurn). Fails (20%): visible as normal.
-  const _ivRoll = d100();
-  if (_ivRoll <= 80) {
-    c._invisTurn = G.turn;
-    // R-158: while he leads armies the spell waits, and leaves no unspotted cloak; it hides him once he leads none
-    const theSpellWaits = !theHerosInvisibilityHidesHimNow(c, G.turn);
-    if (!theSpellWaits) c._unspottedTurn = G.turn;
+export function workInvisibility({ turnContext, G, c, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
+  // Invisibility as an ACTION spell (R-480): on the caster (an order that names no one, as an older order or a spell
+  // item's does), or on a hero of his realm or an allied realm beside him, his companions (R-268). A mark gone from the
+  // province, hidden from him or held captive was refused before the roll; any other (a rival's hero, a wanderer) is
+  // refused here. 80% to slip from all enemy sight for the rest of this turn (report sightings, spy reports, Encounter
+  // targeting and the map all honour _invisTurn). Fails (20%): visible as normal.
+  const t = targetChar === undefined || targetChar.id === c.id ? c : targetChar;
+  if (t !== c && !theCompanionsOfAHeroAsTheTurnStands(turnContext, c).some((x) => x.id === t.id)) {
     emit(turnContext, {
-      type: 'explore',
-      fact: { kind: 'Invisibility holds', heroName: c.name, chance: 80, roll: _ivRoll, theSpellWaits },
+      type: 'system',
+      fact: { kind: "Invisibility cannot hide a rival realm's hero", heroName: c.name, targetName: t.name },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
+    return false;
+  }
+  const onTheCasterHimself = t === c;
+  const _ivRoll = d100();
+  if (_ivRoll <= 80) {
+    t._invisTurn = G.turn;
+    // R-158: while the hero it hides leads armies the spell waits, and leaves no unspotted cloak; it hides him once he
+    // leads none
+    const theSpellWaits = !theHerosInvisibilityHidesHimNow(t, G.turn);
+    if (!theSpellWaits) t._unspottedTurn = G.turn;
+    emit(turnContext, {
+      type: 'explore',
+      fact: {
+        kind: 'Invisibility holds',
+        heroName: c.name,
+        onTheCasterHimself,
+        targetName: t.name,
+        chance: 80,
+        roll: _ivRoll,
+        theSpellWaits,
+      },
+      audience: { actor: c.player, realms: [c.player] },
+      hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+      phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+      province: prov.id,
+    });
+    // an ally's hero: his realm is told who hides him, as its own news (no deed a spy reads, R-118)
+    if (t.player != null && t.player !== c.player)
+      emit(turnContext, {
+        type: 'explore',
+        fact: {
+          kind: 'a realm learns an ally hid its hero with Invisibility',
+          heroName: c.name,
+          realmName: aRealmsNameOrNone(G.players, c.player),
+          targetName: t.name,
+          theSpellWaits,
+        },
+        audience: { realms: [t.player] },
+        hero: t.id,
+        phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+        province: prov.id,
+      });
   } else
     emit(turnContext, {
       type: 'explore',
-      fact: { kind: 'Invisibility fails to hold', heroName: c.name, chance: 80, roll: _ivRoll },
+      fact: {
+        kind: 'Invisibility fails to hold',
+        heroName: c.name,
+        onTheCasterHimself,
+        targetName: t.name,
+        chance: 80,
+        roll: _ivRoll,
+      },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,

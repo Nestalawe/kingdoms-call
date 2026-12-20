@@ -328,7 +328,8 @@ function applyTheStepsOfACombatSpell(
         }
         break;
       case 'a silence':
-        target.status.silenceRounds = Math.max(target.status.silenceRounds, step.theRounds);
+        // R-478: Spiritwrack's binding is its own (a scroll's is silenceRounds), counted in the target's turns (R-479)
+        target.status.wrackRounds = Math.max(target.status.wrackRounds, step.theRounds);
         target.status.meleeHalvedRounds = Math.max(target.status.meleeHalvedRounds, step.theRounds);
         target.status._swShrugPct = step.theChanceItIsShruggedOff;
         narrate(narrative, {

@@ -448,6 +448,8 @@ const THE_FLAG_OF_EACH_CHECK = {
   'a spell that costs no casting slot': 'aGrandCathedralFreesItsSlot',
   "a spell's mark must stand in the province": 'itsMarkMustStandInTheProvince',
   'a cloaked mark is shielded from it': 'aCloakedMarkIsShieldedFromIt',
+  "its mark may be an ally's hero": 'itsMarkMayBeAnAllysHero',
+  'an item casts it on its wearer only': 'anItemCastsItOnItsWearerOnly',
   'a Bless ward may turn it aside': 'aBlessWardMayTurnItAside',
 } as const;
 /** A spell's row as the order's checks read it (its flags by any name, so a planted row may set one or not). */
@@ -477,7 +479,11 @@ test("planted, a flag of the order's checks with no entry, and an entry with no 
     flood: { name: 'Flood', asAnOrder: {} },
     oratory: {
       name: 'Oratory',
-      asAnOrder: { itsMarkMustStandInTheProvince: true, aCloakedMarkIsShieldedFromIt: true },
+      asAnOrder: {
+        itsMarkMustStandInTheProvince: true,
+        itsMarkMayBeAnAllysHero: true,
+        aCloakedMarkIsShieldedFromIt: true,
+      },
     },
   };
   expect(whereTheChecksAndTheFlagsPart(SPELL_ORDERS, rows)).toEqual([

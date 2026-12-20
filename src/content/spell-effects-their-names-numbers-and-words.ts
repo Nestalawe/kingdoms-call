@@ -68,6 +68,11 @@ export interface TheChecksTheCastSpellOrderMakesOfASpell {
   readonly itsMarkMustStandInTheProvince?: true;
   /** A hostile hero hidden by a Cloak of Many Faces is shielded from it. */
   readonly aCloakedMarkIsShieldedFromIt?: true;
+  /** It may be cast on a hero of an allied realm (as on one of the caster's own), as a friend's spell: a Vanish or a
+   *  Veil never turns it aside, and the order form lists the allies' heroes beside the caster (R-480). */
+  readonly itsMarkMayBeAnAllysHero?: true;
+  /** A spell item (Use Item) casts it on its wearer only, whatever hero the order names (R-480). */
+  readonly anItemCastsItOnItsWearerOnly?: true;
   /** An enemy's Bless ward over the province it is aimed at may turn it aside, on the ward's own roll. */
   readonly aBlessWardMayTurnItAside?: true;
 }
@@ -201,7 +206,8 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
   },
   // Battle magic: every enemy missile unit loses half its base strength (rounded up). Combat: the target is silenced,
   // and its melee halved, for 1 round and 1 more for every two levels, at most 3 (one round longer against a guardian
-  // weak to White); a Powerful guardian may shrug it off 25 in 100 a round after the first, a Legendary one 40.
+  // weak to White), counted in its own actions (R-479); a spell, power or bow shot it reaches for waits until the
+  // binding ends (R-478). A Powerful guardian may shrug it off 25 in 100 a round after the first, a Legendary one 40.
   spiritwrack: {
     name: 'Spiritwrack',
     fn: 'white_spiritwrack',
@@ -246,7 +252,8 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
     },
   },
   // Combat: the foes' aim at the caster is cut by 10% and 4% a level (or by more, if it already was), and he gains 30%
-  // to flee and, if he steals in the fight, 15% to his steal.
+  // to flee and, if he steals in the fight, 15% to his steal. As an order (R-480): its mark, the caster or a hero of his
+  // realm or an ally's, must stand in the province; a spell item casts it on its wearer only.
   invisibility: {
     name: 'Invisibility',
     fn: 'illusory_invisibility',
@@ -255,6 +262,11 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
       theCutMoreALevel: { value: 4, theTextsWriteIt: 'a percentage' },
       theFlightAdded: { value: 30, theTextsWriteIt: 'a percentage' },
       theStealAdded: { value: 15, theTextsWriteIt: 'a percentage' },
+    },
+    asAnOrder: {
+      itsMarkMustStandInTheProvince: true,
+      itsMarkMayBeAnAllysHero: true,
+      anItemCastsItOnItsWearerOnly: true,
     },
   },
   // Combat: the caster's next flight is at double the chance, but against a crowned hero, a hero charmed this turn
@@ -278,13 +290,17 @@ export const SPELL_EFFECTS_THE_REGISTRY_HOLDS = {
     fn: 'white_bless_province',
     asAnOrder: { aGrandCathedralFreesItsSlot: true },
   },
-  // Its mark must stand in the province (a hero of his realm beside him).
-  oratory: { name: 'Oratory', fn: 'psychic_oratory', asAnOrder: { itsMarkMustStandInTheProvince: true } },
-  // Its mark must stand in the province.
+  // Its mark must stand in the province (the caster, or a hero of his realm or an ally's beside him, R-482).
+  oratory: {
+    name: 'Oratory',
+    fn: 'psychic_oratory',
+    asAnOrder: { itsMarkMustStandInTheProvince: true, itsMarkMayBeAnAllysHero: true },
+  },
+  // Its mark must stand in the province (the caster, or a hero of his realm or an ally's beside him, R-482).
   'phantasmal-armies': {
     name: 'Phantasmal Armies',
     fn: 'illusory_phantasmal',
-    asAnOrder: { itsMarkMustStandInTheProvince: true },
+    asAnOrder: { itsMarkMustStandInTheProvince: true, itsMarkMayBeAnAllysHero: true },
   },
   // An enemy's Bless ward may turn it aside.
   earthquake: { name: 'Earthquake', fn: 'elemental_earthquake', asAnOrder: { aBlessWardMayTurnItAside: true } },

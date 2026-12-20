@@ -183,6 +183,9 @@ export interface OtherHeroAsSeen {
   untargetable?: unknown;
   /** Held captive (Ransom, B-09l review): no order names him (the order forms and the bots pass him by). */
   heldCaptive?: boolean;
+  /** In the list of the heroes it sees, a local chieftain it sees only because he leads his host next to its land
+   *  (R-477): his name and his host's rough size alone, no race, creed, temper or fame. */
+  seenOnlyLeadingAHostNextToItsLand?: true;
   /** Beside its own: charmed last turn, so closed to Charm this turn. */
   charmImmune?: boolean;
   /** Beside its own, an unarmed hero who serves no realm and isn't a king: his skills, hit points and pay (the Charm
@@ -732,10 +735,31 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const ownHeroes = characters.filter((c) => c.player === realm && (c.alive || c.killedThisTurn));
   // where its heroes stand, or fell this turn (the report names the province with each)
   const placesOfItsHeroes = new Set<number>(ownHeroes.map((c) => c.location));
+  // R-477: a local chieftain the realm sees only because he leads his host next to its land shows his name and his
+  // host's rough size alone, as another realm's hero there does (R-259): its map's sight without its border doesn't
+  // show him
+  const aChieftainSeenOnlyAtItsBorder = (c: Character) =>
+    c.player == null &&
+    asSaved(c)._isNeutralGuard === true &&
+    !enemyCharVisibleTo(state, realm, c, { ...mapSight, nextToOwned: undefined });
   const otherHeroAsSeen = (c: Character, list: 'itSees' | 'besideItsOwn'): OtherHeroAsSeen => {
     const h = asSaved(c);
     const armies = h.armies ?? [];
     const realmOf = h.player != null ? asSaved(state.players[h.player]) : undefined;
+    if (list === 'itSees' && aChieftainSeenOnlyAtItsBorder(c))
+      return {
+        id: h.id,
+        name: h.name,
+        isKing: h.isKing,
+        location: c.location,
+        player: h.player,
+        isNeutralGuard: true,
+        realmName: undefined,
+        realmColor: undefined,
+        leadsArmies: armies.length > 0,
+        armyBand: armySizeBand(armies.length),
+        seenOnlyLeadingAHostNextToItsLand: true,
+      };
     return {
       id: h.id,
       name: h.name,

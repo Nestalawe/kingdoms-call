@@ -237,6 +237,8 @@ export {
   theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt,
 } from '../engine/rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 export {
+  anItemCastsThisSpellOnItsWearerOnly,
+  theMarkOfThisSpellMayBeAnAllysHero,
   theMarkOfThisSpellMustStandInTheCastersProvince,
   whetherACharmedHeroWillNotTurnThisSpellOnHisLord,
 } from '../engine/rules-on-plain-values/whether-a-spells-mark-must-stand-in-the-casters-province.ts';

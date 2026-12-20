@@ -2488,6 +2488,12 @@ export interface TheStagesOfEachHookPoint {
     /** Whether a hostile mark hidden by a Cloak of Many Faces is shielded from the spell (once the cast lands, before
      *  the spell works). */
     readonly 'a cloaked mark is shielded from it': () => boolean;
+    /** Whether the spell may be cast on a hero of an allied realm as a friend's spell, so a Vanish or a Veil never
+     *  turns it aside (R-480; once the cast lands, before the spell works). */
+    readonly "its mark may be an ally's hero": () => boolean;
+    /** Whether a spell item (Use Item) casts the spell on its wearer only, whatever hero the order names (R-480; as
+     *  the order reads the hero it names, before any check of him). */
+    readonly 'an item casts it on its wearer only': () => boolean;
     /** Whether an enemy's Bless ward over the province the spell is aimed at may turn it aside (blessWardNegates, where
      *  the spell asks it, before the ward's own roll). */
     readonly 'a Bless ward may turn it aside': () => boolean;

@@ -399,6 +399,7 @@ export function pcAdvanceOrStrike(
       pcHasRanged(foe) &&
       !((asItsGuardReadsIt(foe.status)?.stun ?? 0) > 0) &&
       !((asItsGuardReadsIt(foe.status)?.silenceRounds ?? 0) > 0) &&
+      !((asItsGuardReadsIt(foe.status)?.wrackRounds ?? 0) > 0) && // no step of his plan: lost, not held (R-478)
       foe.hp > 0
     ) {
       narrate(narrative, {
@@ -424,7 +425,13 @@ export function pcAdvanceOrStrike(
       pcMeleeStrike(turnContext, actor, foe, narrative);
       return;
     }
-    if (state.range === 'bow' && pcHasRanged(actor) && !((asItsGuardReadsIt(actor.status)?.silenceRounds ?? 0) > 0)) {
+    // a snap shot is part of his advance, no step of his plan: bound, he looses none, and nothing is held (R-478)
+    if (
+      state.range === 'bow' &&
+      pcHasRanged(actor) &&
+      !((asItsGuardReadsIt(actor.status)?.silenceRounds ?? 0) > 0) &&
+      !((asItsGuardReadsIt(actor.status)?.wrackRounds ?? 0) > 0)
+    ) {
       narrate(narrative, { kind: 'a fighter draws as they come and looses a snap shot', actorName: actor.name });
       pcFireOne(turnContext, actor, foe, narrative);
     }

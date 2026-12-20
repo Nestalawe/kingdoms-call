@@ -110,8 +110,9 @@ interface AnItemAsItsKindIsTested {
 // hitPenalty % penalty to this combatant's own to-hit (decays 5%/round)
 // dodge incoming-attack difficulty multiplier vs THIS combatant
 // (1 = normal, 0.5 = twice as hard to hit — Invisibility)
-// meleeHalvedRounds rounds this combatant's melee damage is halved (Spiritwrack)
-// silenceRounds rounds this combatant cannot cast or use archery (Spiritwrack)
+// meleeHalvedRounds his own turns this combatant's melee damage is halved (Spiritwrack)
+// silenceRounds rounds this combatant cannot cast or use archery (a scroll or bell: the action is lost)
+// wrackRounds his own turns this combatant is bound by Spiritwrack (the action waits: R-478, R-479)
 // dot: [{dmg, rounds, source}] damage-over-time stacks applied at round start (Fireball etc.)
 // mirrorImages decoy hits that soak incoming melee/arrows (Mirror Image)
 // freeAttacksForFoe attacker gets this many un-retaliated strikes (Psychic Blast)
@@ -372,6 +373,7 @@ export function pcNewStatus(): AFightersStatus {
     dodge: 1,
     meleeHalvedRounds: 0,
     silenceRounds: 0,
+    wrackRounds: 0,
     dot: [],
     mirrorImages: 0,
     freeAttacksForFoe: 0,

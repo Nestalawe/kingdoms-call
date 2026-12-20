@@ -141,7 +141,7 @@ function duelEndsIn<T>(
   const plans: string[][][] = [];
   const theDuel = vi.spyOn(theDuels, 'resolveCharVsChar').mockImplementation((_tc, _a, _d, atkPlan, defPlan) => {
     plans.push([[...must(atkPlan, "the attacker's plan")], [...must(defPlan, "the defender's plan")]]);
-    return { narrative: end.narrative ?? [], atkKilled: false, defKilled: false, ...end };
+    return { narrative: end.narrative ?? [], atkKilled: false, defKilled: false, fledId: null, ...end }; // nobody fled
   });
   try {
     return body(plans);

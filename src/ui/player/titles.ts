@@ -5,6 +5,8 @@ import {
   dispFloor,
   theActionSpellsAimedAtAHero,
   theActionSpellsAimedAtAProvince,
+  anItemCastsThisSpellOnItsWearerOnly,
+  theMarkOfThisSpellMayBeAnAllysHero,
   theMarkOfThisSpellMustStandInTheCastersProvince,
   whetherACharmedHeroWillNotTurnThisSpellOnHisLord,
 } from '../../shared/the-engines-rules-the-player-portal-shares.ts';
@@ -605,13 +607,17 @@ export function spellSecondaryHtml(
   ph: number,
   selSpell: string,
   extra: unknown,
-  // (its callers hand a sixth, the spell the order names, which nothing here reads)
+  /** The Use Item form's: the spell is cast from a spell item, which casts some spells on its wearer only (R-480). */
+  opts: { readonly byAnItem?: boolean } = {},
 ): KcSafeHtml {
   const NEEDS_PROV = theActionSpellsAimedAtAProvince();
   const NEEDS_CHAR = theActionSpellsAimedAtAHero();
   const theSpellsHints: Readonly<Partial<Record<string, string>>> = SPELL_HINTS;
   let secondaryHtml: KcSafeHtml;
-  if (NEEDS_PROV.has(selSpell)) {
+  if (opts.byAnItem === true && anItemCastsThisSpellOnItsWearerOnly(selSpell)) {
+    // a spell item that casts its spell on its wearer only (the Ring of Vanishing's Invisibility): no hero to name
+    secondaryHtml = kcHtml`<input id="po-extra-${c.id}-${ph}" type="hidden" value=""><div style="font-size:.72rem;color:var(--stone);margin-top:2px">Cast from an item, ${selSpell} hides its wearer only. ${theSpellsHints[selSpell] ?? ''}</div>`;
+  } else if (NEEDS_PROV.has(selSpell)) {
     // All province spells reach only the province the caster occupies THIS PHASE or one
     // adjacent to it (the GM engine enforces the same rule at resolution). Part Sea
     // additionally requires a sea province; Flood a land province; Hide Lairs a province with
@@ -733,32 +739,30 @@ export function spellSecondaryHtml(
       );
       if (!charOpts.length)
         charOpts = kcHtml`<option value="" disabled>No valid target — needs a lone hero (wandering or enemy, leading no armies) in this province (kings are immune, and so are heroes serving a ${theCreedWhoseHeroesNoCharmCanTake()} realm and anyone charmed last turn)</option>`;
-    } else if (selSpell === 'Oratory') {
-      // Oratory: self, or own characters predicted to be in the same province this phase.
+    } else if (theMarkOfThisSpellMayBeAnAllysHero(selSpell)) {
+      // A friend's spell (R-480, R-482: Oratory, Phantasmal Armies, Invisibility): self, a hero of his realm or a hero
+      // of an allied realm standing with him this phase (his own heroes where the form predicts them, an ally's where
+      // the report sees him).
       const selfOpt = kcHtml`<option value="${c.id}" ${extra == c.id ? 'selected' : ''}>${c.name} (self)</option>`;
-      const allies = orderTargetCharsP(report, ph, { allowCharmEnemy: true }).filter(
+      const own = orderTargetCharsP(report, ph, { allowCharmEnemy: true }).filter(
         (x) => x.id !== c.id && standsWhereTheMarkMust(predictedLocation(x.id, ph)?.id ?? x.locationId),
+      );
+      const anAlliedRealm = (whoseRealm: unknown) =>
+        whoseRealm != null &&
+        whoseRealm !== c.player &&
+        (report.diplomacy?.known ?? []).some((k) => k.index === whoseRealm && k.relation === 'allied');
+      const allies = (report.visibleChars ?? []).filter(
+        (x) => x.alive !== false && anAlliedRealm(x.player) && standsWhereTheMarkMust(x.locationId),
       );
       charOpts = [
         selfOpt,
-        ...allies.map(
+        ...own.map(
           (x) =>
             kcHtml`<option value="${x.id}" ${extra == x.id ? 'selected' : ''}>${x.name} — ${(x.locationName ?? '') || '?'}${preOrderTagP(x)}</option>`,
         ),
-      ];
-    } else if (selSpell === 'Phantasmal Armies') {
-      // Phantasmal Armies: self, or any friendly hero in the SAME province this phase. The buff
-      // no longer requires armies at cast time — it sits on the target and is spent by their
-      // next battle, so it still helps if they pick up or recruit armies in a later phase.
-      const selfOpt = kcHtml`<option value="${c.id}" ${extra == c.id ? 'selected' : ''}>${c.name} (self)</option>`;
-      const allies = orderTargetCharsP(report, ph, { allowCharmEnemy: true }).filter(
-        (x) => x.id !== c.id && standsWhereTheMarkMust(predictedLocation(x.id, ph)?.id ?? x.locationId),
-      );
-      charOpts = [
-        selfOpt,
         ...allies.map(
           (x) =>
-            kcHtml`<option value="${x.id}" ${extra == x.id ? 'selected' : ''}>${x.name} — ${(x.locationName ?? '') || '?'}${preOrderTagP(x)}</option>`,
+            kcHtml`<option value="${x.id}"${realmOptStyleP(x.player, report)} ${extra == x.id ? 'selected' : ''}>${x.name} (${String(realmNameP(x.player, report))}, your ally) — ${(x.locationName ?? '') || '?'}</option>`,
         ),
       ];
     } else if (selSpell === 'Clairvoyance') {

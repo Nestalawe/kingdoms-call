@@ -41,6 +41,7 @@ import {
 import { emitBattle } from '../battle/battle-report-lines-and-force-markers.ts';
 import { ensureEncounterPlan } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolveCharVsChar } from '../personal-combat/duels-and-character-encounters.ts';
+import { aHeroWhoFledAFightWithAnotherHeroRunsNextDoor } from '../heroes/a-hero-who-flees-a-fight-with-another-hero-runs-next-door.ts';
 import { reportHeroFall } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import { combatVsChar } from '../battle/battles-between-heroes.ts';
 import { isHostileInvasion, phaseInitCompare } from '../turn/phase-intents-and-dependency-ordering.ts';
@@ -1106,6 +1107,8 @@ export function runDefendAmbush(turnContext: TurnContext, ph: number): void {
     c._encounteredThisPhase = quarry.id;
     quarry._encounteredThisPhase = c.id;
     c._defendReactedPhase = ph;
+    // the one who fled, or was spared, runs next door with his companies (R-483, R-484)
+    aHeroWhoFledAFightWithAnotherHeroRunsNextDoor(turnContext, enc.fledId, prov);
     if (whetherHeLivesNow(c)) completeDefendWatches(turnContext, [c.id], undefined); // item 15: the ambush was this watch's fight
     // NOTE: an ambush is a PERSONAL duel (no armies), not a field battle — it must NOT set
     // _hadBattleThisTurn. That flag drives the map's crossed-swords marker, which is for ARMY

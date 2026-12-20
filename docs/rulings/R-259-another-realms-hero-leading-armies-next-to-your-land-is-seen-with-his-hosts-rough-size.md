@@ -15,4 +15,6 @@ Queen Isolde's border fort; her map shows him there with a sizeable host.
 Encounter orders can name, and the computer realms read it as they read the map. It doesn't add him to the heroes a
 Clairvoyance can watch, nor to the realms the realm has met.
 
+**Note:** widened by [R-477](R-477-a-local-chieftain-leading-a-host-next-to-your-land-is-seen-with-his-hosts-rough-size.md): a local chieftain leading his host next to your land, on land or at sea, is seen the same way, with his name and his host's band alone, and his chance to slip by doesn't hide a host.
+
 In the maintainer's words: "1"

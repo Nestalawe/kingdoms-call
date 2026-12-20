@@ -47,6 +47,7 @@ import {
 import { applySpySuccess } from '../espionage/what-a-spy-learns.ts';
 import { duelStanceOf, ensureEncounterPlan } from '../personal-combat/speed-encounter-plans-and-combatants.ts';
 import { resolveCharVsChar } from '../personal-combat/duels-and-character-encounters.ts';
+import { aHeroWhoFledAFightWithAnotherHeroRunsNextDoor } from '../heroes/a-hero-who-flees-a-fight-with-another-hero-runs-next-door.ts';
 import { reportHeroFall } from '../heroes/hero-death-and-leaderless-hosts.ts';
 import { theUnitsAsTheLineNamesThem } from '../battle/the-facts-a-battles-lines-record.ts';
 import {
@@ -242,6 +243,8 @@ export function thiefCaughtScuffle(
       awardKillXP(turnContext, thief, victim);
     }
   }
+  // the one who fled, or was spared, runs next door with his companies (R-483, R-484)
+  aHeroWhoFledAFightWithAnotherHeroRunsNextDoor(turnContext, enc.fledId, prov);
 }
 // Shared: lift a random magic item from a victim (null if none, or if the victim is a master
 // thief).

@@ -3,7 +3,8 @@
 // Character order following his quarry from province to province (the chase called off, held over, stalled or pressed
 // on), the catch roll once they stand together, the quarry slipping away or caught (a friend met, a realm at peace
 // passed by, a battle forced, the province claimed or still held), and a lone challenger breaking the ranks of his
-// quarry's camp (the roll, the sentries, the King who rides on, the quarry cornered). Each kind holds plain values: a
+// quarry's camp (the roll, the sentries, the King who rides on, the quarry cornered); then a hero who fled any fight
+// with another hero outside an army battle running next door, or finding no way out (R-483, R-484). Each kind holds plain values: a
 // hero's, a province's or a realm's name as the world holds it (null where the world has none: the prose writes the
 // words for it), a count, a flag for a clause chosen by it, and a rival's skill and the odds as a realm is shown them
 // (theStatShownAsALineTellsIt and theOddsShownAsALineTellsIt, heroes/effective-skills-and-hidden-heroes.ts: what a
@@ -136,7 +137,22 @@ export type TheFactOfAChasesLine =
       quarryName: string;
       provinceName: string;
     }
-  | { kind: 'a chaser finally corners his quarry'; heroName: string; quarryName: string; provinceName: string };
+  | { kind: 'a chaser finally corners his quarry'; heroName: string; quarryName: string; provinceName: string }
+  // R-483, R-484: a hero who fled a fight with another hero (heroes/a-hero-who-flees-a-fight-with-another-hero-runs-next-
+  // door.ts), told to his own realm alone (his foe's realm reads only that he broke away)
+  | {
+      kind: 'a hero who fled a fight with another hero runs to a neighbouring province';
+      heroName: string;
+      fromProvinceName: string;
+      destinationName: string;
+      /** The companies he leads, who go with him. */
+      companies: number;
+    }
+  | {
+      kind: 'a hero who fled a fight with another hero finds no way out and stays';
+      heroName: string;
+      provinceName: string;
+    };
 
 /** Each kind's audience: its event's (each is filed on its own). */
 export const THE_AUDIENCE_OF_EACH_KIND_OF_A_CHASES_LINE: Readonly<
@@ -167,4 +183,6 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_CHASES_LINE: Readonly<
   'a lone challenger slips through the picket lines': "its event's",
   "a crowned quarry will not answer a commoner's challenge": "its event's",
   'a chaser finally corners his quarry': "its event's",
+  'a hero who fled a fight with another hero runs to a neighbouring province': "its event's",
+  'a hero who fled a fight with another hero finds no way out and stays': "its event's",
 };

@@ -72,10 +72,12 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   HP as Holy Symbol reads it, the target's figures (his maximum HP, whether he is undead or a fiend, his grade if he is
   a guardian, the share his wards cut a burn by), and what the caster's items change, asked only by the spell that
   reads it, when it reads it. It returns the spell's steps, in order: a hit (a number, or dice of 1–3 a level), with
-  the HP the caster takes back as it lands and its line; a burn; a stun; a silence; a cut to the target's aim; the
-  caster's heal; or a chance, whose steps are worked out once it holds. `applyTheStepsOfACombatSpell` applies each with
-  the function the spell's case called (`pcTakeHit`, `pcPushDot`, `pcLandStun`), rolls a chance as the case rolled it
-  (`kcRng() * 100` under it), and writes each line with its fields in the order the case wrote them.
+  the HP the caster takes back as it lands and its line; a burn; a stun; a silence (Spiritwrack's binding, its own
+  counter, `wrackRounds`: the target holds a spell, power or bow shot for later, counted in his own actions, R-478 and
+  R-479); a cut to the target's aim; the caster's heal; or a chance, whose steps are worked out once it holds.
+  `applyTheStepsOfACombatSpell` applies each with the function the spell's case called (`pcTakeHit`, `pcPushDot`,
+  `pcLandStun`), rolls a chance as the case rolled it (`kcRng() * 100` under it), and writes each line with its fields
+  in the order the case wrote them.
 - **The other combat spells** (P1-19x, `spells/a-combat-spell-that-hinders-deceives-or-sways-in-a-personal-combat.ts`),
   at the same stage: Mirror Image, Invisibility, Curse, Control Undead and Charm. Since P1-19x every combat spell is an
   effect there, and `pcCastCombatSpell` names no spell. The stage also hands the target's HP now, whether he is undead,
@@ -96,9 +98,12 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   Blast stuns a round longer, after any doubling; his Hand of Death bites ×1.1). Its runner,
   `whatAHerosItemsChangeInHisCombatSpells`, is handed the caster's active items. Since P1-19x the **Mirror Shard** is
   there too: the chance his Mirror Image is seen through is halved.
-- **The Cast Spell order's checks** (P1-19y, `spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts`), five of
+- **The Cast Spell order's checks** (P1-19y, `spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts`), seven of
   the stages of `orderValidity`, each true where the spell's row sets its flag (`asAnOrder`), in the order
   `resolveCastSpellOrder` asks them:
+  - **an item casts it on its wearer only** (as the order reads the hero named: a spell item's Invisibility names no
+    one, R-480). Its effect asks `anItemCastsThisSpellOnItsWearerOnly` (`engine/rules-on-plain-values/`), which the
+    Use Item form asks too;
   - **a charmed hero will not turn it on his lord** (before the casting limit, unrolled, no slot spent);
   - **a spell that costs no casting slot** (handed whether the caster's realm has a Grand Cathedral: Bless Province).
     Its effect asks `theSpellCostsItsCasterNoCastingSlot` (`engine/rules-on-plain-values/`, R-124), which reads the
@@ -108,6 +113,9 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
     mark of another realm whose Invisibility holds, R-119, with a line that names no one: `isHiddenByInvisibilityFrom`).
     Its effects ask `theMarkOfThisSpellMustStandInTheCastersProvince` (`engine/rules-on-plain-values/`, P1-11c2), which
     reads the row's flag; the order form's target field asks the same function (through `src/shared/`, P1-11c4);
+  - **its mark may be an ally's hero** (once the cast lands: a friend's spell aimed at an ally's hero, which no Vanish,
+    Veil or Cloak turns aside, R-480). Its effect asks `theMarkOfThisSpellMayBeAnAllysHero`
+    (`engine/rules-on-plain-values/`), which the order form's target field asks too, to list the allies' heroes;
   - **a cloaked mark is shielded from it** (once the cast lands: Psychic Blast and Curse; the Cloak's own check,
     `isHiddenChar`, is the items' `visibility` stage, P1-19am);
   - **a Bless ward may turn it aside** (asked by `blessWardNegates`, before the ward's roll: Part Sea, Earthquake, Flood
@@ -155,10 +163,10 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   guards, and R-126's Lightning Bolt past 5 and Telekinetic Storm each way against guards, which no game reaches
   (`tests/unit/the-battle-magic-lines-no-matrix-game-reaches-keep-their-values.test.ts`).
 - Each combat spell that harms, called directly with the dice pinned: `bolt-damage`, `fireball-burn`,
-  `holy-symbol-unclean`, `spiritwrack-five` and `blast-dreamstone`; Telekinetic Storm's recoil and the Death's Finger
-  Ring, which no game meets but in a forecast; the other combat spells' lines no game reaches (Control Undead,
-  Invisibility and its steal, Curse, Charm, Mirror Image with no fight or cast again, the phantom, a hero's and a
-  guardian's chance to see through it)
+  `holy-symbol-unclean`, `spiritwrack-five`, `spiritwrack-holds-a-spell-for-later` and `blast-dreamstone`;
+  Telekinetic Storm's recoil and the Death's Finger Ring, which no game meets but in a forecast; the other combat
+  spells' lines no game reaches (Control Undead, Invisibility and its steal, Curse, Charm, Mirror Image with no fight
+  or cast again, the phantom, a hero's and a guardian's chance to see through it)
   (`tests/unit/the-combat-spell-lines-no-matrix-game-reaches-keep-their-values.test.ts`).
 - The order's checks and the two items, by the Cast Spell order's cases (`tests/lib/cast-spell-order-cases.ts`, played
   whole-turn and called directly): the charmed hero, the mark gone, the cloaked mark, the Grand Cathedral's Bless, each

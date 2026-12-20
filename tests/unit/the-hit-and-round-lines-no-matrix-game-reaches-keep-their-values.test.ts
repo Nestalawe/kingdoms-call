@@ -304,12 +304,14 @@ describe('the start of a round', () => {
     const g = fighter({ arm: { names: ['Ashen Plate'], dotImmune: true }, status: status({ dot: undefined }) });
     expect([round(g), g.status.dot]).toEqual([[], []]);
   });
-  test('a Spiritwrack shrugged off at 50%: thrown off on a roll of 11; let go when no longer bound', () => {
-    const f = fighter({ status: status({ _swShrugPct: 50, silenceRounds: 2, meleeHalvedRounds: 2 }) });
-    expect(kinds(round(f, 0.1))).toEqual(['a fighter tears free of the spiritwrack']);
-    expect([f.status.silenceRounds, f.status.meleeHalvedRounds, f.status._swShrugPct]).toEqual([0, 0, 0]);
-    const g = fighter({ status: status({ _swShrugPct: 50, silenceRounds: 1 }) });
-    expect([kinds(round(g, 0.1)), g.status._swShrugPct]).toEqual([[], 0]);
+  // R-479: Spiritwrack's binding, its halved melee and the shrug count the fighter's own actions, not the round's start
+  // (the shrug's cases: tests/unit/spiritwrack-holds-a-spell-for-later.test.ts); a scroll's silence still counts here.
+  test("a Spiritwrack shrugged off at 50%: the round's start neither counts it nor rolls; a scroll's silence counts", () => {
+    const f = fighter({ status: status({ _swShrugPct: 50, wrackRounds: 2, meleeHalvedRounds: 2 }) });
+    expect(kinds(round(f, 0.1))).toEqual([]);
+    expect([f.status.wrackRounds, f.status.meleeHalvedRounds, f.status._swShrugPct]).toEqual([2, 2, 50]);
+    const g = fighter({ status: status({ silenceRounds: 1 }) });
+    expect([kinds(round(g, 0.1)), g.status.silenceRounds]).toEqual([[], 0]);
   });
   test('a resist: a to-hit penalty fades twice, and a daze is shrugged off on a roll under half', () => {
     const f = fighter({
@@ -398,6 +400,11 @@ describe('experience, the riposte, the strikes and the advance', () => {
       'melee',
       [closes, 'a fighter attacks with a roll to hit', "a fighter's blow is turned aside"],
     ]);
+    // R-478: no step of his plan, so a foe Spiritwrack binds looses none either, and nothing is held
+    expect(advance(hero(), hero({ archery: 2, status: status({ wrackRounds: 1 }) }), 'bow')).toEqual([
+      'melee',
+      [closes, 'a fighter attacks with a roll to hit', "a fighter's blow is turned aside"],
+    ]);
   });
   test('after the step: a fighter of no status, a stunned one and a bound archer strike nothing', () => {
     expect(advance(hero({ status: undefined }), fighter(), 'spell')).toEqual(['bow', [closes]]);
@@ -406,5 +413,14 @@ describe('experience, the riposte, the strikes and the advance', () => {
       'bow',
       [closes],
     ]);
+    expect(advance(hero({ archery: 2, status: status({ wrackRounds: 1 }) }), fighter(), 'spell')).toEqual([
+      'bow',
+      [closes],
+    ]); // R-478: a snap shot is no step of his plan
+  });
+  test('after the step: an archer of no binding looses a snap shot', () => {
+    expect(advance(hero({ archery: 2, status: status() }), fighter(), 'spell', 0.01)[1]).toContain(
+      'a fighter draws as they come and looses a snap shot',
+    );
   });
 });

@@ -777,7 +777,13 @@ export type TheFactOfAPersonalCombatsLine =
   | { kind: 'every poison burn and blinding on a fighter lifts'; actorName: string }
   | { kind: 'but nothing happens' }
   | { kind: 'a fighter is stunned and cannot act'; actorName: string; actorStatusStun: number }
-  | { kind: 'a fighter bound by spiritwrack cannot shoot and closes in'; actorName: AValueInALinesWords }
+  | { kind: 'a fighter whose powers are bound cannot shoot and closes in'; actorName: AValueInALinesWords }
+  | {
+      kind: 'a fighter bound by spiritwrack holds his action for later';
+      actorName: string;
+      theAction: 'a spell' | 'a power' | 'a shot';
+      theName: string | null;
+    }
   | { kind: 'a fighter has no ranged attack and presses forward'; actorName: string }
   | { kind: 'a fighter gives ground and gets to firing range first'; actorName: string; actorTemper: string }
   | { kind: 'a fighter moves up to firing range'; actorName: string; rangeChance: number; roll: number }
@@ -1195,7 +1201,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: {
   'every poison burn and blinding on a fighter lifts': "the fight's",
   'but nothing happens': "the fight's",
   'a fighter is stunned and cannot act': "the fight's",
-  'a fighter bound by spiritwrack cannot shoot and closes in': "the fight's",
+  'a fighter whose powers are bound cannot shoot and closes in': "the fight's",
+  'a fighter bound by spiritwrack holds his action for later': "the fight's",
   'a fighter has no ranged attack and presses forward': "the fight's",
   'a fighter gives ground and gets to firing range first': "the fight's",
   'a fighter moves up to firing range': "the fight's",
@@ -1424,7 +1431,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_PERSONAL_COMBATS_LINE: Readonly<
   'every poison burn and blinding on a fighter lifts': 'd',
   'but nothing happens': 'd',
   'a fighter is stunned and cannot act': 'd',
-  'a fighter bound by spiritwrack cannot shoot and closes in': 'd',
+  'a fighter whose powers are bound cannot shoot and closes in': 'd',
+  'a fighter bound by spiritwrack holds his action for later': 'd',
   'a fighter has no ranged attack and presses forward': 'd',
   'a fighter gives ground and gets to firing range first': 'd',
   'a fighter moves up to firing range': 'd',

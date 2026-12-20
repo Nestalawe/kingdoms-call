@@ -572,8 +572,15 @@ export function theWordsOfAPersonalCombatsLine(fact: TheFactOfAPersonalCombatsLi
       return `  …but nothing happens.`;
     case 'a fighter is stunned and cannot act':
       return `  ${fact.actorName} is stunned and cannot act. (${String(fact.actorStatusStun)} left)`;
-    case 'a fighter bound by spiritwrack cannot shoot and closes in':
-      return `  ${String(fact.actorName)} cannot shoot (bound by Spiritwrack) — they close in instead.`;
+    case 'a fighter whose powers are bound cannot shoot and closes in':
+      return `  ${String(fact.actorName)} cannot shoot (their powers are bound) — they close in instead.`;
+    case 'a fighter bound by spiritwrack holds his action for later': {
+      const held =
+        fact.theAction === 'a shot'
+          ? 'their bow shot'
+          : (fact.theName ?? (fact.theAction === 'a spell' ? 'their spell' : 'their power'));
+      return `  ${fact.actorName}, bound by Spiritwrack, holds ${held} for later and attacks instead.`;
+    }
     case 'a fighter has no ranged attack and presses forward':
       return `  ${fact.actorName} has no ranged attack — they press forward instead.`;
     case 'a fighter gives ground and gets to firing range first':
