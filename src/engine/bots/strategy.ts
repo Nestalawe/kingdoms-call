@@ -1,5 +1,7 @@
 import { theVowWhoseBondForbidsAHeroToLeadCompanies } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { isAHeroHeldCaptive } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
+import { theHealersFeeAHeroEarns } from '../rules-on-plain-values/healers-fees-a-druidic-heros-gold-from-the-humanoid-province-he-ends-the-turn-in.ts';
+import { theTrainedLevelAMasteryReads } from '../titles/perks.ts';
 import { theGoldARealmsWokenRitualSitesPayIt } from '../rules-on-plain-values/the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import type { AFeatureAsTheBotsKnowIt } from './intel.ts';
@@ -502,11 +504,31 @@ export function botLedger(input: TheInputAComputerRealmPlansFrom): ABotRealmsLed
   const view = input.view();
   const T = botTuning(input, pi),
     playersGold = view.me.gold;
-  // its income from its own provinces' tax as its view shows them (B-17bl), and the gold its woken ritual sites pay it
-  // wherever they lie, as its view knows them (B-09j item 18, R-369: paid with the taxes)
+  // its income from its own provinces' tax as its view shows them (B-17bl), the gold its woken ritual sites pay it
+  // wherever they lie, as its view knows them (B-09j item 18, R-369: paid with the taxes), and its heroes' Healers' fees
+  // where they stand, as its view shows the province's marks (B-09i item 8: as its report forecasts them)
+  const theAlignment = input.realm()?.alignment;
+  const theHealersFees = view.ownHeroes
+    .filter((c) => c.alive && c.player === pi)
+    .reduce((theFees, c) => {
+      const pv = view.provinces[c.location];
+      return (
+        theFees +
+        (pv
+          ? theHealersFeeAHeroEarns(theAlignment, theTrainedLevelAMasteryReads(c, 'druid'), {
+              terrain: pv.terrain,
+              race: pv.race,
+              isItConsecrated: !!pv.consecrated,
+              isItUnderTerror: !!pv.terrorLingersWhereItsHeroStands,
+              isItBlighted: !!pv.blighted,
+            })
+          : 0)
+      );
+    }, 0);
   const income =
     view.provinces.reduce((inc, p) => (p.seen.owned ? inc + (Number(p.tax) || 0) : inc), 0) +
-    theGoldARealmsWokenRitualSitesPayIt(view.provinces, pi).theGold;
+    theGoldARealmsWokenRitualSitesPayIt(view.provinces, pi).theGold +
+    theHealersFees;
   // WAR FOOTING: at war (or facing a big enemy host) the bot spends its treasury down and lifts its
   // sustainable army ceiling toward the whole of its income; in peacetime it keeps the tuned cap + a small
   // chest.
@@ -1257,10 +1279,12 @@ export function botEnemyDefence(
   const theViewer = viewerPi ?? input.seat;
   if (!botSees(input, theViewer, prov.id)) return botGuessDefence(input, theViewer, prov) / BOT_DEF_BONUS;
   let s = 0;
-  // a seen host as the viewer's report shows it (B-17bu)
+  // a seen host as the viewer's report shows it (B-17bu), on the province's ground as the viewer sees it (R-463: Home
+  // of the Wild)
+  const theGround = theProvinceAsTheRealmSeesItNow(input, theViewer, prov).terrain;
   botVisibleCharsIn(input, theViewer, prov).forEach((c) => {
     if (c.alive && c.player === ownerPi)
-      s += botEffForce(input, c, theCompaniesOfAHostAsTheRealmSeesThem(input, theViewer, c), theViewer);
+      s += botEffForce(input, c, theCompaniesOfAHostAsTheRealmSeesThem(input, theViewer, c), theViewer, theGround);
   });
   // its garrison as the viewer's view lists it (B-17cg)
   botTheGarrisonAsItsViewListsIt(input, prov).forEach((a) => {

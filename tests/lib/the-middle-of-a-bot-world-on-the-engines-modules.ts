@@ -10,11 +10,15 @@
 //   const king = b.hero({ player: 0, at: b.X, king: true, troops: 3 });
 //   botDuelStance(theInputAComputerRealmPlansFrom(b.G, 0), king, forecast);
 //
-// The bots read the world through their own caches, keyed by the world object, so every board is a fresh world.
+// The bots read the world through their own caches, keyed by the world object, so every board is a fresh world. A seed
+// gives the same board whatever was made before it: the names already given are cleared, each seed's world is
+// made once a file, and the dice and the heroes' numbers start where making that world leaves them.
 import './the-whole-engine.ts';
 import { vi } from 'vitest';
-import { kcRng } from '../../src/engine/rng.ts';
-import { generateBotSetups } from '../../src/engine/bots/setup.ts';
+import { kcRng, kcRngStream } from '../../src/engine/rng.ts';
+import { _usedBotKingdomNames, generateBotSetups } from '../../src/engine/bots/setup.ts';
+import { _usedHeroEpithets, _usedHeroFirsts, _usedHeroNames } from '../../src/engine/names.ts';
+import { _usedArmyUnitNames } from '../../src/engine/dice-and-army-names.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
@@ -86,17 +90,59 @@ const must = <T>(v: T | null | undefined, what: string): T => {
   return v;
 };
 let nextId = 9000;
+/** The engine's lists of the names already given, which carry over from world to world. */
+const THE_NAMES_GIVEN: readonly Set<unknown>[] = [
+  _usedBotKingdomNames,
+  _usedHeroNames,
+  _usedHeroFirsts,
+  _usedHeroEpithets,
+  _usedArmyUnitNames,
+];
+/** Each seed's world as the engine made it, the dice it drew and the names it gave, kept once a file. */
+const theWorldsMade = new Map<
+  number,
+  { readonly theWorld: string; readonly theDiceDrawn: number; readonly theNamesGiven: readonly unknown[][] }
+>();
+/** The engine's world for a seed, made once; the dice and the names given are left as making it leaves them. */
+function theWorldOfASeed(seed: number): string {
+  const kept = theWorldsMade.get(seed);
+  const theDice = kcRngStream(seed);
+  if (kept) {
+    for (let n = 0; n < kept.theDiceDrawn; n++) theDice();
+    kcRng.use(theDice);
+    THE_NAMES_GIVEN.forEach((list, i) => {
+      list.clear();
+      (kept.theNamesGiven[i] ?? []).forEach((name) => list.add(name));
+    });
+    return kept.theWorld;
+  }
+  // a board starts with no name given, whatever was made before it
+  THE_NAMES_GIVEN.forEach((list) => {
+    list.clear();
+  });
+  let theDiceDrawn = 0;
+  kcRng.use(() => {
+    theDiceDrawn++;
+    return theDice();
+  });
+  try {
+    const setups = generateBotSetups([], 3, 0).map((s) => ({
+      ...s,
+      gamePlayerId: 'gp' + String(s.id),
+      name: s.kingdomName,
+    }));
+    const theWorld = JSON.stringify(quietly(() => generateNewGame(setups, { cols: 10, rows: 8 }, 999, {})));
+    theWorldsMade.set(seed, { theWorld, theDiceDrawn, theNamesGiven: THE_NAMES_GIVEN.map((list) => [...list]) });
+    return theWorld;
+  } finally {
+    kcRng.use(theDice);
+  }
+}
 
 export function aBotBoard(seed: number) {
-  kcRng.seed(seed);
-  const setups = generateBotSetups([], 3, 0).map((s) => ({
-    ...s,
-    gamePlayerId: 'gp' + String(s.id),
-    name: s.kingdomName,
-  }));
-  const made: unknown = JSON.parse(
-    JSON.stringify(quietly(() => generateNewGame(setups, { cols: 10, rows: 8 }, 999, {}))),
-  );
+  // each board's heroes are numbered from the same start, whatever boards came before it
+  nextId = 9000;
+  const made: unknown = JSON.parse(theWorldOfASeed(seed));
   const G = made as World;
   // a game begun before R-255 (no mark): its three realms keep their diplomacy, which the cases staged on it pin; R-255's
   // own tests mark it (unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war)

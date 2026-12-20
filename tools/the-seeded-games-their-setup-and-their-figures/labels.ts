@@ -70,6 +70,7 @@ export const THE_HYGIENES_DROPS_IN_WORDS: Readonly<Record<(typeof THE_HYGIENES_D
   hireUnaffordable: 'a hire the realm could not pay for',
   handoverAllSkeletal: 'a hand-over of skeletal units only',
   practiceCapped: 'practice at the cap, with no one to teach',
+  vowForbids: "an order the hero's own vow forbids",
 };
 const isADrop = (v: string): v is (typeof THE_HYGIENES_DROPS)[number] => v in THE_HYGIENES_DROPS_IN_WORDS;
 

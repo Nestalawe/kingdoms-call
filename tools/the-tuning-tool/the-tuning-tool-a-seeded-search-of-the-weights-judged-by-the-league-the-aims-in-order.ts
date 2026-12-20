@@ -29,6 +29,8 @@ import { STILL_IN_THE_GAME_AT_TURN } from '../the-seeded-games-their-setup-and-t
 import {
   theCompetenceBar,
   theCompetenceBarInMarkdown,
+  THE_FIGURES_TODAYS_BOTS_MISS,
+  type AFigureTodaysBotsMiss,
 } from '../the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts';
 import {
   THE_FULL_LEAGUES_ROUNDS,
@@ -219,9 +221,10 @@ export function theStandingOfACandidate(
   results: readonly ALeagueGamesResult[],
   size: TheLeaguesSize,
   alignment: string | null = null,
+  listed: readonly AFigureTodaysBotsMiss[] = THE_FIGURES_TODAYS_BOTS_MISS,
 ): ACandidatesStanding {
   const report = theLeaguesReport(results);
-  const bar = theCompetenceBar(results, report, size);
+  const bar = theCompetenceBar(results, report, size, listed);
   const of = alignment ?? THE_ALIGNMENTS_AVERAGE;
   const difference = (base: string) =>
     report.figures.find((f) => f.figure === base && f.alignment === of && f.mode === 'both modes')?.difference ?? null;
@@ -284,6 +287,8 @@ export interface ASearchOfTheWeights {
   turns?: number;
   /** Told each league as it ends (the command prints it). */
   told?: (line: string) => void;
+  /** The figures today's bots miss that the bar lists (by default its own list). */
+  listed?: readonly AFigureTodaysBotsMiss[];
 }
 
 /** What a search gives: the files it writes, by name, and its ranking. */
@@ -307,6 +312,7 @@ export async function searchTheWeights(
   const fullGames = search.fullGames ?? theLeaguesGames('full', rounds);
   const told = search.told ?? (() => undefined);
   const aimedAt = search.alignment ?? null;
+  const listed = search.listed ?? THE_FIGURES_TODAYS_BOTS_MISS;
   if (aimedAt !== null && !ALIGNMENTS.includes(aimedAt))
     throw new Error(`"${aimedAt}" isn't an alignment (${ALIGNMENTS.join(', ')}).`);
   const candidates = theCandidatesOfASearch(search.moves, search.seed, search.candidates);
@@ -314,7 +320,7 @@ export async function searchTheWeights(
   const quick: ACandidatesStanding[] = [];
   for (const c of candidates) {
     const results = await playALeague(quickGames, { old: search.today, new: versionOf(c) }, turns);
-    const standing = theStandingOfACandidate(c.id, results, 'quick', aimedAt);
+    const standing = theStandingOfACandidate(c.id, results, 'quick', aimedAt, listed);
     quick.push(standing);
     told(`${c.id} (quick league): ${inWords(standing)}`);
   }
@@ -326,7 +332,7 @@ export async function searchTheWeights(
     if (!c) continue;
     const results = await playALeague(fullGames, { old: search.today, new: versionOf(c) }, turns);
     fullResults.set(c.id, results);
-    const standing = theStandingOfACandidate(c.id, results, 'full', aimedAt);
+    const standing = theStandingOfACandidate(c.id, results, 'full', aimedAt, listed);
     full.push(standing);
     told(`${c.id} (full league): ${inWords(standing)}`);
   }
@@ -355,7 +361,7 @@ export async function searchTheWeights(
       eachGame: results,
     });
     const report = theLeaguesReport(results);
-    const bar = theCompetenceBar(results, report, 'full');
+    const bar = theCompetenceBar(results, report, 'full', listed);
     files['league-report.md'] =
       `${theSearchInMarkdown(search, proposed)}\n${theLeaguesReportInMarkdown(report)}\n${theCompetenceBarInMarkdown(bar)}`;
     files['league-report.json'] = asJson({ ...report, competenceBar: bar });

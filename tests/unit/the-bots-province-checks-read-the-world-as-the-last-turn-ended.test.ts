@@ -47,7 +47,7 @@ function stage() {
   b.own(b.X, 0);
   const beside = b.must(b.ring1[0], 'a province next to the middle');
   const outOfSight = (p: (typeof b.G.world.provinces)[number]) =>
-    p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0);
+    p.terrain !== 'sea' && p.owner !== 0 && !b.nbrs(p).some((q) => q.owner === 0);
   const farOff = b.must(
     b.G.world.provinces.find((p) => outOfSight(p) && b.nbrs(p).some(outOfSight)),
     'a province out of sight',

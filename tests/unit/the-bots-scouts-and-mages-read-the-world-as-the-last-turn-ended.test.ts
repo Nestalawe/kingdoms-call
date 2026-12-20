@@ -668,7 +668,6 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
     ).toBe(true);
   });
 
-  // After the march and the strike: KD-636 (an earlier case changes the march case's answer)
   test('a necromancer walks to no graves its lore knows on land it never saw: no holder it knows to be none (B-17cb)', () => {
     const b = aBotBoard(SEED);
     b.G.turn = 12;

@@ -125,7 +125,11 @@ import { botRelationRaw, botTurnCache, whetherTheProvinceIsItsOwnAsItsViewShows 
 import { doesAHostOnDefendOfThisAlignmentRideOutToItsAllysLand } from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
 import { botAtWar, botHasMetPlayers, botLedger } from './strategy.ts';
 import { aPaddingOrder } from './the-bots-record-of-their-choices-per-realm-per-turn-kept-outside-the-save.ts';
-import { theMapsColumnsAndRows, theSmitingAsTheComputerRealmKnowsIt } from './intel.ts';
+import {
+  theBeastsAreYoursAsTheComputerRealmKnowsIt,
+  theMapsColumnsAndRows,
+  theSmitingAsTheComputerRealmKnowsIt,
+} from './intel.ts';
 /** R-043: the provinces as the realm's view lists them, each with what its report shows of it. */
 function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): readonly (ProvinceAsSeen | Province)[] {
   return input.view().provinces;
@@ -2057,10 +2061,14 @@ export function botScanTargets(
     let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
     effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units); // 1.5–2× against a general
     if (theForceThatWasBeatenThereLastTurn(input, N) > 0) effMargin = Math.max(effMargin, 1); // even odds at the least (B-50g)
-    // (its own host smites the holder, where its realm's creed does: B-09d, R-290)
+    // (its own host smites the holder, where its realm's creed does: B-09d, R-290; and wins the beasts of Creature
+    // country no realm holds over, where its creed does: B-09i, R-353)
     if (
       targetStr > 0 &&
-      strIn(terrain) * theSmitingAsTheComputerRealmKnowsIt(input, pi, owner) < targetStr * effMargin
+      strIn(terrain) *
+        theSmitingAsTheComputerRealmKnowsIt(input, pi, owner) *
+        theBeastsAreYoursAsTheComputerRealmKnowsIt(input, N) <
+        targetStr * effMargin
     ) {
       theKingIsStronger ||= hasItWordOfAKingIn(input, N.id);
       continue;
@@ -2250,7 +2258,13 @@ export function botDistantStrike(
           tStr += ride.force * BOT_DEF_BONUS; // 2026-11: the owner's hosts beside it ride in
           let effMargin = ec.hasKing ? margin * theMarch.theShareOfTheMarginAHostFacesWhenTheFoeHasAKing : margin;
           effMargin = botHostMargin(effMargin, ec.units + rem.units + ride.units);
-          if (tStr > 0 && strIn(theLand) * theSmitingAsTheComputerRealmKnowsIt(input, pi, theHolder) < tStr * effMargin)
+          if (
+            tStr > 0 &&
+            strIn(theLand) *
+              theSmitingAsTheComputerRealmKnowsIt(input, pi, theHolder) *
+              theBeastsAreYoursAsTheComputerRealmKnowsIt(input, X) <
+              tStr * effMargin
+          )
             continue;
           const terrainEdge =
             plainStr > 0

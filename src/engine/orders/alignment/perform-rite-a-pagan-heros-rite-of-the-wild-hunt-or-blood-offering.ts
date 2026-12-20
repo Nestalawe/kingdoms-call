@@ -49,6 +49,7 @@ import { resolveMoveOrder } from '../move-order-marches-voyages-and-battles-on-a
 import { areAllied } from '../../realms/relations-and-captures.ts';
 import { discoverFeat } from '../../sight/heroes-in-sight-features-discovered-and-army-size-bands.ts';
 import type { TheFactOfTheExploreAndSearchOrdersLine } from '../the-facts-the-explore-and-search-orders-lines-record.ts';
+import { noteTheStepAlongTheLeyAHeroTook } from '../../world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts';
 
 /** The Rite of Supplanting (B-09j item 3, R-371): the hero takes over the woken ritual site of the province he stands in,
  *  his realm's, sacred to another Pagan realm that is not its ally, for the row's price; the site is then sacred to his
@@ -265,6 +266,8 @@ function resolveTheRiteOfTheLey(
   prov._riteTurn = G.turn; // the province's one rite this turn is spent: the one he left
   turnContext.movePoints[c.id] = 0; // he marches no further this turn
   turnContext.seaMovePoints[c.id] = 0;
+  // his realm keeps the step it was told of, for a computer realm to plan its next turn from (R-462)
+  noteTheStepAlongTheLeyAHeroTook(G, c.player, { t: G.turn, h: c.id, p: theEnd.id });
   const theEndsSite = (asItsGuardReadsIt(theEnd.features) ?? []).find((f) => f.ritualSite);
   emit(turnContext, {
     type: 'move',

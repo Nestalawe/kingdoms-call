@@ -667,6 +667,10 @@ export const RealmSchema = z.object({
       }),
     )
     .optional(),
+  // R-462: the steps along the ley this realm's heroes took in the turn just played, as its report told them
+  // (AStepAlongTheLey, in src/engine/world/the-steps-along-the-ley-a-realms-heroes-took-in-the-turn-just-played.ts).
+  // Optional, so an older save meets it
+  _theStepsAlongTheLeyItsHeroesTook: z.array(z.object({ t: z.number(), h: z.number(), p: z.number() })).optional(),
   // the battles between two realms this realm fought, as its report told them, kept as the world keeps their news (R-242)
   _botBattlesItFought: z
     .array(

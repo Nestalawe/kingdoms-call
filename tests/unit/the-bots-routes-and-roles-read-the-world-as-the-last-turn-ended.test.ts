@@ -183,8 +183,10 @@ describe("marching and the border read a computer realm's own land from its view
     const { b } = stage();
     const nearX = new Set([b.X, ...b.ring1].map((p) => p.id));
     const lost = b.must(
-      b.G.world.provinces.find((p) => !nearX.has(p.id) && !b.nbrs(p).some((q) => nearX.has(q.id))),
-      'a province whose neighbours are all out of sight',
+      b.G.world.provinces.find(
+        (p) => p.terrain !== 'sea' && !nearX.has(p.id) && !b.nbrs(p).some((q) => nearX.has(q.id)),
+      ),
+      'a land province whose neighbours are all out of sight',
     );
     const memory: Record<string, unknown> = {};
     [lost, ...b.nbrs(lost)].forEach((p) => {

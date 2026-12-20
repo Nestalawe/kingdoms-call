@@ -22,6 +22,8 @@ function theMuster(opts: { creed: string; budget: number; elsewhere?: boolean })
   const b = aBotBoard(SEED);
   Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: opts.creed, race: 'Human', gold: opts.budget });
   b.own(b.X, 0);
+  // the middle province raises Human levies, whatever the seed's world made it
+  Object.assign(b.X, { race: 'Human', tax: 4, armyTypes: ['Men-at-Arms', 'Archers'] });
   const hero = b.hero({ player: 0, at: b.X, troops: 1 });
   const where = opts.elsewhere ? b.must(b.ring2[0], 'a province two steps off') : b.X;
   b.G['mercenaries'] = [{ ...A_BAND, location: where.id, isSea: false }];

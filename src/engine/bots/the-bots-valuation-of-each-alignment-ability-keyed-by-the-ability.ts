@@ -184,12 +184,21 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
     whereTheBotsWeighIt:
       "botFervourMult (intel.ts): a host's or a garrison's strength in the estimates, at its factor on the battle's " +
-      'ground (B-09i, R-352)',
+      'ground (B-09i, R-352); and botEffForce (intel.ts), the quick estimate, where its caller hands it the ground (R-463)',
   },
-  // the province's folk are no part of the bots' estimates (as Dominion of the Pits'): its factor never counts
-  'the-beasts-are-yours': NOT_VALUED_YET,
+  'the-beasts-are-yours': {
+    how: "asked of the rule's runner, weighed by its kind",
+    theRunner: theStrengthsARealmsAlignmentGivesASidesWholeForce,
+    whereTheBotsWeighIt:
+      'botScanTargets (specialists.ts), through theBeastsAreYoursAsTheComputerRealmKnowsIt (intel.ts): a host attacking a ' +
+      'Creature province its map shows no realm holds, at its factor',
+  },
   // the battle applies it, and the bots' estimate asks the same rule (botBattleForce, intel.ts)
-  'beast-mastery': THE_TURN_APPLIES_IT,
+  'beast-mastery': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      'botBattleForce and botEffForce (intel.ts), the battle and the quick estimates, through theDruidFactorsOfACompanyAsTheBotsWeighThem (R-463)',
+  },
   'druidic-alignment-skill': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
@@ -220,8 +229,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt: "botUpkeep (strategy.ts), through the rule's own test",
   },
-  // B-09i item 8: the bots' treasury forecasts don't count Healers' fees yet (as Grave Goods)
-  'healers-fees': NOT_VALUED_YET,
+  'healers-fees': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botLedger (strategy.ts): the realm's income counts each of its heroes' fees where he stands, through theHealersFeeAHeroEarns",
+  },
   'green-healing': THE_TURN_APPLIES_IT,
   // B-09j item 2: a computer Pagan hero wakes the ritual site of a province his realm holds when the treasury pays it
   'the-rite-of-awakening': {
@@ -366,8 +378,11 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: a hero who is not the king and leads no companies, in a province neither his realm nor its ally holds where its view shows no Terror, spreads dread there (R-312); theRoundOfTerrorOfAHeroAlone (the lone heroes' pass asks it): every such hero with no other job walks to the land of a realm at war first, then of any not an ally (R-426)`,
   },
-  // never given by the bots (R-312): the choice of a night's strike is harder, for later
-  'night-attack': NOT_VALUED_YET,
+  'night-attack': {
+    how: 'chosen by a pass of the plan',
+    thePass:
+      "theNightAttackOnceTheMarchIsPlanned (movement.ts asks it after the rites): the king's first step of the turn into a neighbouring province held by a realm at war with his, or by no realm, given as a Night Attack in place of its Move (R-464)",
+  },
   'bind-the-bones': {
     how: 'chosen by a pass of the plan',
     thePass: `${THE_SIGNATURE_ORDER}: the king binds the bones once a turn when he can pay for every skeletal company with him that may rise and still meet the wages (R-329)`,
@@ -408,12 +423,12 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   'the-vow-of-mercy': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
-      'botSignaturePre (missions.ts) never swears a vow whose bond forbids companies for the king or a hero who leads some; no plan sends a hero to stand beside the wounded, and a Recruit or Pick Up the plan writes for him is refused',
+      'botSignaturePre (missions.ts) never swears a vow whose bond forbids companies for the king or a hero who leads some; no plan sends a hero to stand beside the wounded, and a Recruit to his own column or a Pick Up the plan writes for him is dropped and refilled by runBotOrderHygiene (economy.ts), which asks theVowWhoseBondForbidsTheOrder',
   },
   'the-vow-of-the-lore': {
     ...THE_TURN_APPLIES_IT,
     whereTheBotsReadIt:
-      'botSignaturePre (missions.ts) swears it for a hero whose best skill is a school of magic; the plan reads his magic through effStat, the boon in it, and a Practice it writes for him of another skill is refused',
+      'botSignaturePre (missions.ts) swears it for a hero whose best skill is a school of magic; the plan reads his magic through effStat, the boon in it, and a Practice it writes for him of another skill is dropped and refilled by runBotOrderHygiene (economy.ts), which asks theVowWhoseBondForbidsTheOrder',
   },
   'loyal-hearts': {
     how: "asked of the rule's runner, weighed by its kind",

@@ -215,56 +215,55 @@ describe('the competence bar', () => {
     ]);
   });
 
-  const rite: AFigureTodaysBotsMiss[] = [{ ability: 'perform-rite', mode: 'normal', row: 'KD-587' }];
+  const embargo: AFigureTodaysBotsMiss[] = [{ ability: 'embargo', mode: 'normal', row: 'KD-822' }];
   test('a listed figure passes below its bar unless clearly worse than the version it replaces', () => {
     expect(
-      theBarOf({ old: { 'perform-rite': inNormalGames(30) }, new: { 'perform-rite': inNormalGames(30) } }, rite)
-        .verdict,
+      theBarOf({ old: { embargo: inNormalGames(30) }, new: { embargo: inNormalGames(30) } }, embargo).verdict,
     ).toBe('passes');
-    expect(
-      theBarOf({ old: { 'perform-rite': inGames(100) }, new: { 'perform-rite': inNormalGames(30) } }, rite).failures,
-    ).toEqual([expect.stringMatching(/listed \(KD-587\), but clearly worse than the version it replaces/)]);
+    expect(theBarOf({ old: { embargo: inGames(100) }, new: { embargo: inNormalGames(30) } }, embargo).failures).toEqual(
+      [expect.stringMatching(/listed \(KD-822\), but clearly worse than the version it replaces/)],
+    );
   });
 
   test('a listed figure whose 99% range reaches below its bar stays listed and passes; one whose whole range meets it fails until it leaves', () => {
     const inBoth = (n: number) => ({
-      old: { 'perform-rite': inNormalGames(n) },
-      new: { 'perform-rite': inNormalGames(n) },
+      old: { embargo: inNormalGames(n) },
+      new: { embargo: inNormalGames(n) },
     });
-    expect(theBarOf(inBoth(60), rite).failures).toEqual([]);
-    expect(theBarOf(inBoth(90), rite).failures).toEqual([
-      expect.stringMatching(/it clearly meets its bar, so it leaves the list \(KD-587\)/),
+    expect(theBarOf(inBoth(60), embargo).failures).toEqual([]);
+    expect(theBarOf(inBoth(90), embargo).failures).toEqual([
+      expect.stringMatching(/it clearly meets its bar, so it leaves the list \(KD-822\)/),
     ]);
   });
 
-  const goodsWins: AFigureTodaysBotsMiss[] = [{ winShareOf: 'Good', mode: 'normal', row: 'KD-597' }];
-  const goodNeverWins: NeverWins = { alignment: 'Good', inMode: 'normal' };
+  const divinesWins: AFigureTodaysBotsMiss[] = [{ winShareOf: 'Divine', mode: 'normal', row: 'KD-826' }];
+  const divineNeverWins: NeverWins = { alignment: 'Divine', inMode: 'normal' };
   test('a listed win share passes beyond the margin unless the new version is clearly worse on it', () => {
-    const listed = theBarOf({ old: {}, new: {} }, goodsWins, 'full', goodNeverWins);
-    expect(listed.winShares.find((w) => w.alignment === 'Good' && w.mode === 'normal')).toMatchObject({
+    const listed = theBarOf({ old: {}, new: {} }, divinesWins, 'full', divineNeverWins);
+    expect(listed.winShares.find((w) => w.alignment === 'Divine' && w.mode === 'normal')).toMatchObject({
       judgement: 'fails',
-      listed: 'KD-597',
+      listed: 'KD-826',
     });
     expect(listed.failures).toEqual([]);
     expect(listed.verdict).toBe('passes');
-    const worse = theBarOf({ old: {}, new: {} }, goodsWins, 'full', goodNeverWins, null);
+    const worse = theBarOf({ old: {}, new: {} }, divinesWins, 'full', divineNeverWins, null);
     expect(worse.failures).toEqual([
       expect.stringMatching(
-        /^The Good bots win 0\.0 games in 100 in normal games.*listed \(KD-597\), but clearly worse than the version it replaces/,
+        /^The Divine bots win 0\.0 games in 100 in normal games.*listed \(KD-826\), but clearly worse than the version it replaces/,
       ),
     ]);
   });
 
   test('a listed win share whose 99% range reaches beyond the margin stays listed; one clearly within it fails until it leaves', () => {
-    const someWins: NeverWins = { ...goodNeverWins, butIn: (j) => j < 30 };
-    const reaching = theBarOf({ old: {}, new: {} }, goodsWins, 'full', someWins);
-    const good = reaching.winShares.find((w) => w.alignment === 'Good' && w.mode === 'normal');
-    expect(good?.range[0]).toBeLessThan(-0.1);
-    expect(good?.range[1]).toBeGreaterThanOrEqual(-0.1);
+    const someWins: NeverWins = { ...divineNeverWins, butIn: (j) => j < 30 };
+    const reaching = theBarOf({ old: {}, new: {} }, divinesWins, 'full', someWins);
+    const divine = reaching.winShares.find((w) => w.alignment === 'Divine' && w.mode === 'normal');
+    expect(divine?.range[0]).toBeLessThan(-0.1);
+    expect(divine?.range[1]).toBeGreaterThanOrEqual(-0.1);
     expect(reaching.failures).toEqual([]);
-    expect(theBarOf({ old: {}, new: {} }, goodsWins).failures).toEqual([
+    expect(theBarOf({ old: {}, new: {} }, divinesWins).failures).toEqual([
       expect.stringMatching(
-        /^The Good bots win 15\.0 games in 100 in normal games.*clearly within the margin, so it leaves the list \(KD-597\)/,
+        /^The Divine bots win 15\.0 games in 100 in normal games.*clearly within the margin, so it leaves the list \(KD-826\)/,
       ),
     ]);
   });

@@ -144,6 +144,19 @@ describe('the Rite of the Ley (R-380, R-381)', () => {
   });
 });
 
+describe("his realm's record of the turn (R-462)", () => {
+  test('keeps the step he took, and not one turned back', () => {
+    const r = hollowmere();
+    ley(r);
+    expect(r.realm['_theStepsAlongTheLeyItsHeroesTook']).toEqual([{ t: r.G.turn, h: r.odo.id, p: r.elderHowe.id }]);
+    const turnedBack = hollowmere();
+    own(turnedBack.G, turnedBack.elderHowe, 1);
+    Object.assign(turnedBack.elderHowe, { features: [aRitualSite('Blood Altar', 0)] });
+    ley(turnedBack);
+    expect(turnedBack.realm['_theStepsAlongTheLeyItsHeroesTook'] ?? []).toEqual([]);
+  });
+});
+
 describe('refused, Odo where he was, the rite not spent (R-380, R-381)', () => {
   const refused = (r: Hollowmere, target?: string) => {
     const step = ley(r, target);

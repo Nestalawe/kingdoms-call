@@ -97,10 +97,7 @@ export type AFigureTodaysBotsMiss = (
   readonly row: `KD-${number}`;
 };
 /** The figures today's bots miss: a list that only shrinks (a maintainer's answers of 2 and 3 December). */
-export const THE_FIGURES_TODAYS_BOTS_MISS: readonly AFigureTodaysBotsMiss[] = [
-  { ability: 'perform-rite', mode: 'normal', row: 'KD-587' },
-  { ability: 'perform-rite', mode: 'hostile', row: 'KD-587' },
-];
+export const THE_FIGURES_TODAYS_BOTS_MISS: readonly AFigureTodaysBotsMiss[] = [];
 
 /** A gap's judgement against the margin: it fails only when its whole range at the bar's level lies beyond. */
 export type AGapsJudgement = 'passes' | 'fails' | 'too few to tell';

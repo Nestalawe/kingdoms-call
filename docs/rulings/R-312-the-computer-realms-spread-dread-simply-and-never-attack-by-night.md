@@ -1,4 +1,4 @@
-# R-312: The computer realms spread dread simply, and never attack by night
+# R-312: The computer realms spread dread simply
 
 - **Decided:** 2026-12-11, a maintainer
 - **Status:** Confirmed
@@ -8,7 +8,7 @@
 A computer Evil realm's hero with nothing better to do spreads dread: one who is not the king and leads no companies,
 standing in a province his realm doesn't hold where his realm sees no Terror. Two of its heroes never pick the same
 province in a turn. How far its heroes go to do it, and where first:
-[R-426](R-426-every-lone-hero-of-an-evil-computer-realm-lays-terror-its-enemies-land-first.md). The computer realms never give Night Attack. Example: a computer Grimholt's idle hero in
+[R-426](R-426-every-lone-hero-of-an-evil-computer-realm-lays-terror-its-enemies-land-first.md). When a computer Evil king gives Night Attack: [R-464](R-464-a-computer-evil-kings-first-step-into-land-he-attacks-is-a-night-attack.md), which replaces this ruling's "never". Example: a computer Grimholt's idle hero in
 Esterhold's Brackmoor, free of Terror, spreads dread there.
 
 In the maintainer's words: "yes"

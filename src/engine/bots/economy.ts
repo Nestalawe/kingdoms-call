@@ -36,6 +36,8 @@ import {
   theRansomOfACaptive,
 } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
 import { botOrderLocs, botPickupOrder } from './missions.ts';
+import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
+import { theVowWhoseBondForbidsTheOrder } from '../rules/the-registry-of-alignment-abilities.ts';
 import { botFillOrders, botPracticeFallback } from './spellcraft.ts';
 import { unitBaseStrength } from '../rules-on-plain-values/unit-types-and-base-strength.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
@@ -875,6 +877,34 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         }
       });
     }
+    // ── 6. VOWS: an order a sworn hero's own vow forbids, as the turn's runner reads it, is refused by the turn
+    // and his phase lost: dropped and refilled, last, so no refill or lesson above gives him one; a refill his bond
+    // forbids too is a Hold
+    const hisVowForbids = (c: Character, x: AnOrderAsThePassesReadIt): boolean => {
+      const theVow = theVowAHeroHolds(c);
+      return (
+        theVow !== null &&
+        x != null &&
+        theVowWhoseBondForbidsTheOrder({
+          theVow,
+          theOrdersKind: x.action,
+          theTarget: x.target,
+          theExtra: x.extra,
+        }) !== null
+      );
+    };
+    mine.forEach((c) => {
+      const plan = thePlanOf(input, c);
+      for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
+        if (!hisVowForbids(c, plan[p])) continue;
+        bump('vowForbids');
+        plan[p] = null;
+        const refill = filler(c, p);
+        plan[p] = hisVowForbids(c, refill)
+          ? aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' })
+          : refill;
+      }
+    });
     // the realm's record of the turn closes on its heroes' plans as the hygiene leaves them (where a page asked)
     if (theBotsRecordIsOpen(input))
       theBotsRecordClosesARealmsTurn(

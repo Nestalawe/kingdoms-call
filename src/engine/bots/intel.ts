@@ -1575,32 +1575,76 @@ function theCreedARealmFightsWithAsTheComputerRealmKnowsIt(
 ): string {
   return theCreedOfARealmAsTheComputerRealmKnowsIt(input, j) ?? theAlignmentARealmReadsAs(undefined);
 }
+/** A company's two Druid factors as both estimates weigh them (R-463): the Druid shortfall's (druIdPenaltyMult) and
+ *  Beast mastery's lift of a beast its Druid leads above its need (B-09i, R-355: the row's share a level for his
+ *  realm's creed as the computer realm knows it, to +100%). A check that fails counts the company whole (KD-674). */
+function theDruidFactorsOfACompanyAsTheBotsWeighThem(
+  input: TheInputAComputerRealmPlansFrom,
+  c: ACommanderAsTheEstimatesReadHim,
+  asKnown: ReturnType<typeof aCommanderAsTheViewerKnowsHim>,
+  theRealm: ReturnType<typeof theCommandersRealmAsTheViewerKnowsItsDiscoveries>,
+  align: string,
+  a: AUnitAsTheEstimatesWeighIt,
+): { readonly theShortfall: number; readonly theMastery: number } {
+  try {
+    const tamed = aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type });
+    const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
+    const theShortfall = druIdPenaltyMult(asKnown, a, align, tamed, beside);
+    const theMastery = theDruidMasteryLiftsAUnitOfThisType(a.type, a._isSkeletal)
+      ? 1 +
+        druidMasteryGainOver(
+          druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(asKnown, beside, align)),
+          druidLevelALeaderNeeds(a.type, tamed),
+          align,
+        )
+      : 1;
+    return { theShortfall, theMastery };
+  } catch {
+    return { theShortfall: 1, theMastery: 1 };
+  }
+}
+/** The quick estimate of a host: each company's strength, its Druid shortfall and its Beast mastery; and, where the
+ *  caller hands the battle's ground, Home of the Wild (B-09i, R-352: a Druidic force's factor in forest and jungle,
+ *  asked of the whole-force runner; R-463, none where the ground is not known). */
 export function botEffForce(
   input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim | null | undefined,
   armies: TheUnitsAsTheEstimatesWeighThem,
   viewerPi: number | null | undefined,
+  theGround?: string | null,
 ) {
   if (!c) return botForceStrength(armies);
   const align = theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, c.player);
   const theRealm = theCommandersRealmAsTheViewerKnowsItsDiscoveries(input, c, viewerPi);
   const asKnown = aCommanderAsTheViewerKnowsHim(input, c, viewerPi);
-  return (armies ?? c.armies ?? []).reduce((s, a) => {
-    if (!a) return s;
-    let m: number;
-    try {
-      m = druIdPenaltyMult(
-        asKnown,
-        a,
-        align,
-        aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown),
-      );
-    } catch {
-      m = 1;
-    }
-    return s + theBaseStrengthTheBotsWeighACompanyAt(a) * m;
+  const theUnits = (armies ?? c.armies ?? []).filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a));
+  const theForce = theUnits.reduce((s, a) => {
+    const { theShortfall, theMastery } = theDruidFactorsOfACompanyAsTheBotsWeighThem(
+      input,
+      c,
+      asKnown,
+      theRealm,
+      align,
+      a,
+    );
+    return s + theBaseStrengthTheBotsWeighACompanyAt(a) * theShortfall * theMastery;
   }, 0);
+  if (theGround == null) return theForce;
+  const theHomeOfTheWild = THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['home-of-the-wild']
+    .theRunner(align, {
+      isItAttacking: false,
+      theForce: theUnits,
+      theProvince: {
+        terrain: theGround,
+        isItHeldByNoRealm: false,
+        isItHeldByTheSidesRealm: false,
+        doesItHoldARitualSite: false,
+      },
+      theFavourOfTheSidesRealm: 0,
+    })
+    .filter((s) => s.theAbility === 'home-of-the-wild')
+    .reduce((m, s) => m * s.theFactor, 1);
+  return theForce * theHomeOfTheWild;
 }
 // BATTLE MODEL: mirror of the engine's land-battle arithmetic so a bot's estimate is honest:
 // per-unit Druid penalty, the terrain battle lines (shared BATTLE_FRONT_RANGE / battleGrid at the middle
@@ -1781,28 +1825,11 @@ export function botBattleForce(
   const rows = armies
     .filter((a): a is AUnitAsTheEstimatesWeighIt => Boolean(a))
     .map((a) => {
-      let m = 1;
-      // Beast mastery (B-09i, R-355): the battle's lift of a beast his Druid leads above its need, the row's share a
-      // level for his realm's creed as the computer realm knows it, to +100%
-      let theMastery = 1;
-      if (c && asKnown) {
-        try {
-          const tamed = aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type });
-          const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
-          m = druIdPenaltyMult(asKnown, a, align, tamed, beside);
-          if (theDruidMasteryLiftsAUnitOfThisType(a.type, a._isSkeletal))
-            theMastery =
-              1 +
-              druidMasteryGainOver(
-                druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(asKnown, beside, align)),
-                druidLevelALeaderNeeds(a.type, tamed),
-                align,
-              );
-        } catch {
-          m = 1;
-          theMastery = 1;
-        }
-      }
+      // the Druid shortfall and Beast mastery (B-09i, R-355), as the quick estimate weighs them too
+      const { theShortfall: m, theMastery } =
+        c && asKnown
+          ? theDruidFactorsOfACompanyAsTheBotsWeighThem(input, c, asKnown, theRealm, align, a)
+          : { theShortfall: 1, theMastery: 1 };
       const fly = BOT_AERIAL_TYPES.has(a.type),
         sea = BOT_SEA_ALL.has(a.type);
       // Tactical / Naval folded in before battleLineTotal sorts — same reason as the NPC defender.
@@ -1876,6 +1903,33 @@ export function botBattleForce(
     theSmitingAsTheComputerRealmKnowsIt(input, theDefendingRealm, opts.theRealmItFights) *
     theHolyGround
   );
+}
+/** The beasts are yours (B-09i, R-353): the factor the computer realm's host fights at attacking province `N`,
+ *  asked of the whole-force runner with the province as the realm's view gives it: no holder on its map, its folk and
+ *  its beasts. 1 for none: a realm of another creed, a province a realm holds or whose holder it doesn't know, or other
+ *  country. Only this ability's factor: the rest of the runner's answer is weighed where the battle estimate asks it. */
+export function theBeastsAreYoursAsTheComputerRealmKnowsIt(
+  input: TheInputAComputerRealmPlansFrom,
+  N: AProvinceTheBotsNameByItsId,
+): number {
+  const seen = theProvinceInTheRealmsView(input, input.seat, N.id);
+  const now = theProvinceAsTheRealmSeesItNow(input, input.seat, N);
+  if (!seen || now.owner !== null) return 1;
+  return THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY['the-beasts-are-yours']
+    .theRunner(theCreedARealmFightsWithAsTheComputerRealmKnowsIt(input, input.seat), {
+      isItAttacking: true,
+      theForce: [],
+      theProvince: {
+        terrain: now.terrain,
+        race: seen.race ?? null,
+        armyTypes: now.armyTypes,
+        isItHeldByNoRealm: true,
+        isItHeldByTheSidesRealm: false,
+      },
+      theFavourOfTheSidesRealm: 0,
+    })
+    .filter((s) => s.theAbility === 'the-beasts-are-yours')
+    .reduce((m, s) => m * s.theFactor, 1);
 }
 /** Smite the Unholy and a crusade (B-09d, R-285, R-290): the factor a host or a garrison of realm `theRealm` fights at
  *  against realm `theFoe`, as the computer realm knows it: the rule's best factor for the two realms' creeds, and for

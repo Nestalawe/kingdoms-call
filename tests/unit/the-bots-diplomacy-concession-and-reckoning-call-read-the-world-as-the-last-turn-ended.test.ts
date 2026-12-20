@@ -309,7 +309,7 @@ describe("the bots' diplomacy, concession and Reckoning's call read the world as
       0,
     ]);
   });
-  // last in its file: it plays a board of its own after the others (KD-636)
+  // last in its file: it plays a board of its own after the others
   test('a creed it courts, where no turn kept the world: as the view its input makes on the spot shows it, met or not (B-17cg, F-5)', () => {
     const { b, realm } = stage();
     realm(0)['alignment'] = 'Divine';
