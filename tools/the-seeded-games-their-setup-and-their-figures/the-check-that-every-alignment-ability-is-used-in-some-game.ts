@@ -47,6 +47,7 @@ export type AScenarioThatShowsARareAbility =
   | 'an-undead-realms-skeletons-garrison-a-barrow-it-holds'
   | 'an-undead-king-slain-in-a-duel-rises-at-a-barrow-his-realm-holds'
   | 'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul'
+  | 'an-undead-realms-hero-raises-a-fallen-hero-who-rises-undead'
   | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount'
   | 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary';
 
@@ -210,6 +211,12 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   'the-soul-is-taken': {
     why: 'shown by its scenario',
     scenario: 'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul',
+  },
+  // batch C item 8 (R-489): it needs an Undead realm's mage to stand over a body it may raise, which the games may show
+  // in few or none
+  'the-fallen-rise-undead': {
+    why: 'shown by its scenario',
+    scenario: 'an-undead-realms-hero-raises-a-fallen-hero-who-rises-undead',
   },
   'zeal-of-an-undead-realm': {
     why: 'cannot act',

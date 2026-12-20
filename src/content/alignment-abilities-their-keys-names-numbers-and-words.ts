@@ -490,6 +490,9 @@ export const ALIGNMENT_ABILITIES = {
   // blow or spell, is bound until the Undead king falls; Divine Grace and every Resurrect pass him by meanwhile. Read in
   // src/engine/rules-on-plain-values/. The books state no number for it
   'the-soul-is-taken': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
+  // the fallen rise Undead (batch C item 8, R-489): a fallen hero any hero of an Undead realm raises by Resurrect rises
+  // Undead, whatever his creed was. Read in src/engine/rules-on-plain-values/. The books state no number for it
+  'the-fallen-rise-undead': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
   // Desecrate (B-09h item 9, R-349): a consecrated province an Undead realm takes is never holy again, by any route, and
   // one living company of the host that took it, drawn by lot, rises a tier. Read in src/engine/rules-on-plain-values/.
   // The books state no number for it

@@ -147,6 +147,9 @@ interface ADivineReturnForeseen {
   readonly theTurnHeReturns: number;
   /** The holy province the return would raise him on if the turn began now (none: no holy ground left for him). */
   readonly theProvinceHeWouldRiseOn: Province | null;
+  /** With none left for him, whether the realm holds holy ground all the same, which heroes who fell before him take
+   *  first. */
+  readonly theHolyGroundGoesToTheEarlierFallen: boolean;
 }
 /** Each fallen hero of realm `pi` Divine Grace waits to return, the longest dead first, with the turn he returns and
  *  the holy province the return would raise him on if the turn began now: as the turn's start (7d) chooses, the
@@ -157,6 +160,8 @@ export function theDivineReturnsARealmAwaits(state: GameState, pi: number): ADiv
   const theReturn = theReturnARealmsAlignmentGivesItsFallen(theRealm?.alignment);
   if (!theRealm || theReturn === null) return [];
   let theHolyGroundLeft: number[] = [...(asItsGuardReadsIt(theRealm.consecratedProvIds) ?? [])];
+  // whether the realm holds any holy ground at all, as the return reads it, before any is spent
+  let itHoldsHolyGround: boolean | undefined;
   return (asItsGuardReadsIt(state.heroGraveyard) ?? [])
     .filter((g) => g.player === pi && doesDivineGraceAwaitThisGrave(state, g) && !g._divineLost)
     .sort((a, b) => (a.killedOnTurn || 0) - (b.killedOnTurn || 0))
@@ -167,13 +172,16 @@ export function theDivineReturnsARealmAwaits(state: GameState, pi: number): ADiv
         ...state,
         players: state.players.map((p, i) => (i === pi ? { ...p, consecratedProvIds: theHolyGroundLeft } : p)),
       };
-      const there = nearestConsecratedProv(asItWouldBe, pi, asItsGuardReadsIt(grave.location) ?? hero.location) ?? null;
+      const whereHeLies = asItsGuardReadsIt(grave.location) ?? hero.location;
+      itHoldsHolyGround ??= nearestConsecratedProv(state, pi, whereHeLies) != null;
+      const there = nearestConsecratedProv(asItWouldBe, pi, whereHeLies) ?? null;
       if (there) theHolyGroundLeft = theHolyGroundLeft.filter((id) => id !== there.id);
       return [
         {
           id: grave.id,
           theTurnHeReturns: Math.max(theTurnDivineGraceReturnsHim(state, grave, theReturn), (state.turn || 1) + 1),
           theProvinceHeWouldRiseOn: there,
+          theHolyGroundGoesToTheEarlierFallen: there === null && itHoldsHolyGround,
         },
       ];
     });

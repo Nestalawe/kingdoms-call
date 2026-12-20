@@ -627,6 +627,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: "a Divine hero's soul is taken by an Undead realm's hero", realm: 'its actor' }],
   },
+  // batch C item 8, R-489: each fallen hero an Undead realm's hero raises, who rises Undead (in his own creed already, or
+  // made so), the caster's realm
+  'the-fallen-rise-undead': {
+    by: "a line's kind",
+    lines: [{ kind: 'a fallen hero rises to serve the realm', realm: 'its actor' }],
+  },
   // B-09h item 9, R-349: each holy province an Undead realm takes and desecrates, its realm
   desecrate: {
     by: "a line's kind",

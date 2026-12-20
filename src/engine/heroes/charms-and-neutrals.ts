@@ -53,6 +53,10 @@ export function noteServedRealm(c: Pick<Character, '_servedRealms'> | null | und
   if (!Array.isArray(c._servedRealms)) c._servedRealms = [];
   if (!c._servedRealms.includes(pi)) c._servedRealms.push(pi);
 }
+/** A hero's own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's (B-09d item 10). */
+export function theRealmAHeroIsHisOwn(c: Pick<Character, 'player' | '_charmTempControl' | '_charmOriginalPlayer'>) {
+  return c._charmTempControl && c._charmOriginalPlayer != null ? c._charmOriginalPlayer : c.player;
+}
 /** Keeps on a fallen hero's record the realm whose hero slew him (batch C item 3, R-486, R-487): raised by that realm,
  *  he serves it at double wages. The record starts with the update that brought it: older deaths count for no realm. */
 export function noteTheRealmWhoseHeroSlewHim(

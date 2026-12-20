@@ -68,6 +68,7 @@ import {
   botHomeId,
   botIsValuable,
   botLandReach,
+  botCanAfford,
   botLedger,
   botLiftable,
   botMoveOrder,
@@ -293,6 +294,8 @@ export function botResurrectErrands(
   targets.forEach(({ g, loc, theWageHeWouldDraw }) => {
     const X = theProvincesItsViewLists(input)[loc];
     if (!X || X.terrain === 'sea') return;
+    // the wages spent so far this turn, these raisings' among them, still leave room for his (R-488)
+    if (theWageHeWouldDraw && !botCanAfford(botLedger(input), 0, theWageHeWouldDraw)) return;
     let best: { c: Character; path: (number | undefined)[] } | null = null;
     for (const c of all) {
       if (assigned.has(c.id) || c._isHeir || (Number(theSkillsOf(c).white) || 0) < 1) continue;

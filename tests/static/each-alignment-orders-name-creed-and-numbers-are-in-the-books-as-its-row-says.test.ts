@@ -591,6 +591,7 @@ test("the abilities' numbers are the ones the books state today", () => {
     'grave-goods': { theGoldOfABlightedProvince: 5 },
     lichdom: { theTurnsUntilTheRise: 1, theShareOfHealthHeRisesWith: 0.5 },
     'the-soul-is-taken': {},
+    'the-fallen-rise-undead': {},
     desecrate: {},
     'shield-of-the-realm': {
       theShareOfTheWagePaid: 0.5,

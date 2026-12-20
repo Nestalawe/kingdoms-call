@@ -112,8 +112,15 @@ type AFallenHeroAsTheListReadsHim = NonNullable<TheReportTheFormHolds['visibleDe
   readonly theCreedBarsYourResurrect?: unknown;
   readonly risesAs?: string | null | undefined;
   readonly inVisibleProv?: unknown;
-  /** Its own fallen whom Divine Grace waits to return: the turn, and the holy province he most likely rises on (R-493). */
-  readonly divineReturn?: { readonly onTurn: number; readonly atProvinceName: string | null } | undefined;
+  /** Its own fallen whom Divine Grace waits to return: the turn, and the holy province he most likely rises on (R-493);
+   *  with none, whether the realm's holy ground goes to heroes who fell before him. */
+  readonly divineReturn?:
+    | {
+        readonly onTurn: number;
+        readonly atProvinceName: string | null;
+        readonly theHolyGroundGoesToTheEarlierFallen?: boolean | undefined;
+      }
+    | undefined;
 };
 /** A reading of a province's graves, as the Graveyards Known list reads it. */
 type AGraveReadingAsTheListReadsIt = NonNullable<NonNullable<TheReportTheFormHolds['graveIntel']>[number]> & {
@@ -632,12 +639,15 @@ async function theReportOpened(gamePlayerId: string) {
 }
 
 /** The line of a fallen hero's card that foresees his return by Divine Grace (R-493): the turn, and the holy province
- *  he most likely rises on, which may change; with no holy ground held, that he won't return unless some is made. */
+ *  he most likely rises on, which may change; with no holy ground left for him, that he won't return unless more is
+ *  made: the realm holds none, or every holy province it holds goes to heroes who fell before him. */
 function theDivineReturnForeseen(h: AFallenHeroAsTheListReadsHim): APartOfACard {
   const r = h.divineReturn;
   if (!r) return [];
-  return r.atProvinceName !== null
-    ? kcHtml`<br><span style="font-size:.72rem;color:#5a4a00">✨ ${h.name} returns by Divine Grace at the start of turn ${r.onTurn}, most likely at ${r.atProvinceName}. This may change if your realm wins, loses or consecrates holy ground before then.</span>`
+  if (r.atProvinceName !== null)
+    return kcHtml`<br><span style="font-size:.72rem;color:#5a4a00">✨ ${h.name} returns by Divine Grace at the start of turn ${r.onTurn}, most likely at ${r.atProvinceName}. This may change if your realm wins, loses or consecrates holy ground before then.</span>`;
+  return r.theHolyGroundGoesToTheEarlierFallen
+    ? kcHtml`<br><span style="font-size:.72rem;color:#701010">✨ ${h.name} is due to return by Divine Grace at the start of turn ${r.onTurn}, but every holy province your realm holds will be spent on heroes who fell before ${h.name}: ${h.name} won’t return unless your realm consecrates another province first.</span>`
     : kcHtml`<br><span style="font-size:.72rem;color:#701010">✨ ${h.name} is due to return by Divine Grace at the start of turn ${r.onTurn}, but your realm holds no holy ground: ${h.name} won’t return unless your realm consecrates a province first.</span>`;
 }
 

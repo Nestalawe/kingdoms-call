@@ -5,7 +5,7 @@ import { unitBaseStrength } from './rules-on-plain-values/unit-types-and-base-st
 import { whereACompanyThatLeavesNoGraveReturns } from './rules-on-plain-values/a-company-that-leaves-no-grave-a-summoned-elemental-a-groves-ents-or-a-wild-hunts-beast.ts';
 import { effSkillOf, theAlignmentOfTheRealmAHeroServes } from './heroes/skills-and-hp.ts';
 import { armyUnitName } from './dice-and-army-names.ts';
-import { noteServedRealm } from './heroes/charms-and-neutrals.ts';
+import { noteServedRealm, theRealmAHeroIsHisOwn } from './heroes/charms-and-neutrals.ts';
 import { whatARealmsDiscoveriesAddToAFallenUnitsFlightHome } from './rules/the-registry-of-discovery-effects.ts';
 import { theFlightHomeTheGiftsOfItsRealmsRaceGiveAFallenCompany } from './rules/the-registry-of-the-race-gifts.ts';
 import { doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest } from './rules/the-registry-of-alignment-abilities.ts';
@@ -290,8 +290,7 @@ export function recordHeroGrave(
   if (G.heroGraveyard.find((h) => h.id === hero.id)) return;
   // his own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's (B-09d item 10), so the
   // charmer neither buries nor raises him and is not among the realms he served
-  const hisOwnRealm =
-    hero._charmTempControl && hero._charmOriginalPlayer != null ? hero._charmOriginalPlayer : hero.player;
+  const hisOwnRealm = theRealmAHeroIsHisOwn(hero) ?? null;
   G.heroGraveyard.push({
     id: hero.id,
     name: hero.name.replace(' (wandering)', ''),

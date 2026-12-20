@@ -735,6 +735,14 @@ describe("Divine Grace's forecast: when each fallen hero of its own returns, and
     expect(theForecastOf(v, 31)).toEqual({ onTurn: 5, atProvinceId: null, atProvinceName: null });
   });
 
+  test('holy ground held but all of it spent on the longer dead: the forecast names no province, and says the holy ground goes to them', () => {
+    const v = playerView(aDivineRealmsFallen([7]).state, 0, itsLines);
+    expect([theForecastOf(v, 30), theForecastOf(v, 31)]).toEqual([
+      { onTurn: TURN + 1, atProvinceId: 7, atProvinceName: 'Province 7' },
+      { onTurn: 5, atProvinceId: null, atProvinceName: null, theHolyGroundGoesToTheEarlierFallen: true },
+    ]);
+  });
+
   test('none for a soul bound, a grace already lost, or a realm Divine Grace does not serve', () => {
     const { state, s } = aDivineRealmsFallen();
     Object.assign(must(s.heroGraveyard.find((g) => g['id'] === 30)), { _soulBoundBy: 1 });

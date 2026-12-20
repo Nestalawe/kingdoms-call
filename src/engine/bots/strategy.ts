@@ -24,10 +24,10 @@ import {
   heroHireWage,
   mayARealmRaiseAFallenHeroOfThisCreed,
   theAlignmentPartOfARaisedHerosWage,
-  theCreedAFallenHeroRisesIn,
   theWageOfAHeroInService,
   theWageOfAHeroToTheRealmHeServes,
 } from '../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theCreedAFallenHeroRisesIn } from '../rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { theWageOfACompany } from '../rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-company-draws-before-its-cuts.ts';
@@ -1395,7 +1395,7 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
   const theRealmsAlignment = theAlignmentARealmReadsAs(p?.alignment);
   // the fallen it knows of as its report's dead list them (B-17cg, R-043): its own, and any other realm's or none's
   // (R-485, R-488)
-  return input
+  const theBodies = input
     .view()
     .theDeadItKnowsOf.flatMap((g) => {
       const id = g.id,
@@ -1423,10 +1423,6 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
               }),
               g.slainByItsRealm,
             );
-      if (theWageHeWouldDraw > 0) {
-        theLedger ??= botLedger(input);
-        if (!botCanAfford(theLedger, 0, theWageHeWouldDraw)) return [];
-      }
       return [
         {
           g: {
@@ -1447,6 +1443,16 @@ export function botRaiseTargets(input: TheInputAComputerRealmPlansFrom) {
       ];
     })
     .sort((a, b) => b.val - a.val);
+  // the wages add up (R-488): the strongest first, each body whose wage the realm must find raised only if the chest can
+  // bear it on top of the wages of the bodies before him
+  let theWagesSoFar = 0;
+  return theBodies.filter(({ theWageHeWouldDraw = 0 }) => {
+    if (theWageHeWouldDraw <= 0) return true;
+    theLedger ??= botLedger(input);
+    if (!botCanAfford(theLedger, 0, theWagesSoFar + theWageHeWouldDraw)) return false;
+    theWagesSoFar += theWageHeWouldDraw;
+    return true;
+  });
 }
 // ── Spellcraft: the casts a bot hero may make in a school this turn, the Cast Spell order's rule (R-123) ──
 // `practised`: Practice orders on this school earlier in the turn. Like the player's order form

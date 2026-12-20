@@ -13,8 +13,8 @@ import { TM } from '../../titles/perks.ts';
 import {
   mayARealmRaiseAFallenHeroOfThisCreed,
   theAlignmentPartOfARaisedHerosWage,
-  theCreedAFallenHeroRisesIn,
 } from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theCreedAFallenHeroRisesIn } from '../../rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { applyPendingSynthPlan } from '../../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABless } from '../../rules/the-registry-of-discovery-effects.ts';
@@ -136,9 +136,9 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     });
     return false;
   }
-  // THE CASTER'S CREED (R-489, R-490): a hero of a realm at the unholy end of the gulf (Undead) raises the fallen in its
-  // creed; a realm the risen hero's creed stands the full gulf from (a Divine realm, an Undead hero) cannot raise him at
-  // all, as no such hero serves it for hire.
+  // THE CASTER'S CREED (R-489, R-490): a hero of a realm whose creed raises the fallen in it (the fallen rise Undead, its
+  // row) raises him in that creed; a realm the risen hero's creed stands the full gulf from (a Divine realm, an Undead
+  // hero) cannot raise him at all, as no such hero serves it for hire.
   const theRaisingRealmsAlignment = theAlignmentARealmReadsAs(player?.alignment);
   const theCreedHeRisesIn = theCreedAFallenHeroRisesIn(theRaisingRealmsAlignment, grave.alignment);
   if (!mayARealmRaiseAFallenHeroOfThisCreed(theRaisingRealmsAlignment, theCreedHeRisesIn)) {

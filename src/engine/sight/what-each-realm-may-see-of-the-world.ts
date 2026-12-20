@@ -218,8 +218,14 @@ export interface GraveAsKnown {
   /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (B-09h, R-345). */
   soulBound: boolean;
   /** Its own fallen only, whom Divine Grace waits to return (R-493): the turn he returns at whose start, and the holy
-   *  province he would rise on if the turn began now (none: no holy ground left for him). */
-  divineReturn?: { onTurn: number; atProvinceId: number | null; atProvinceName: string | null };
+   *  province he would rise on if the turn began now (none: no holy ground left for him; then, set, the realm holds
+   *  holy ground that heroes who fell before him take first). */
+  divineReturn?: {
+    onTurn: number;
+    atProvinceId: number | null;
+    atProvinceName: string | null;
+    theHolyGroundGoesToTheEarlierFallen?: true;
+  };
 }
 
 /** Another realm as this realm knows it (P1-12b5). */
@@ -1324,6 +1330,12 @@ function theForecastOfItsOwn(
   if (r === undefined) return {};
   const at = r.theProvinceHeWouldRiseOn;
   return {
-    divineReturn: { onTurn: r.theTurnHeReturns, atProvinceId: at?.id ?? null, atProvinceName: at?.name ?? null },
+    divineReturn: {
+      onTurn: r.theTurnHeReturns,
+      atProvinceId: at?.id ?? null,
+      atProvinceName: at?.name ?? null,
+      // none for him, though the realm holds holy ground: the heroes who fell before him take it first
+      ...(r.theHolyGroundGoesToTheEarlierFallen ? { theHolyGroundGoesToTheEarlierFallen: true } : {}),
+    },
   };
 }

@@ -18,10 +18,8 @@ import {
   THE_ALIGNMENT_ORDERS,
 } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
-import {
-  mayARealmRaiseAFallenHeroOfThisCreed,
-  theCreedAFallenHeroRisesIn,
-} from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { mayARealmRaiseAFallenHeroOfThisCreed } from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theCreedAFallenHeroRisesIn } from '../engine/rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
@@ -972,9 +970,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       locationId: g.location,
       isOwn: g.player === playerIndex,
       isKing: !!g.isKing,
-      // 2026-09-27 (Toby item 10): the realm that held this hero WHEN THEY FELL (null = neutral) reaches the map
-      // tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised by
-      // it he serves at double wages (R-486). Another realm's kills are never shown.
+      // 2026-09-27 (a maintainer, item 10): the realm that held this hero WHEN THEY FELL (null = neutral) reaches the
+      // map tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised
+      // by it he serves at double wages (R-486). Another realm's kills are never shown.
       slainByYourRealm: g.slainByItsRealm,
       // this realm's creed bars its Resurrect from him (R-490), or changes the creed he would rise in (R-489)
       theCreedBarsYourResurrect: !g._monarch && theRealmsCreedBarsHim(g),

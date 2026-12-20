@@ -33,7 +33,7 @@ const { workResurrect } =
 const { recalcHeroPay } = await import('../../src/engine/heroes/effective-skills-and-hidden-heroes.ts');
 const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
 const { buildTurnReport } = await import('../../src/views/turn-report.ts');
-const { botRaiseTargets } = await import('../../src/engine/bots/strategy.ts');
+const { botLedger, botRaiseTargets } = await import('../../src/engine/bots/strategy.ts');
 const { theInputAComputerRealmPlansFrom } =
   await import('../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts');
 
@@ -91,6 +91,21 @@ describe("the record of a hero's slayers (R-486, R-487)", () => {
     const s = stage();
     slain(s, s.aldo, null);
     expect([s.aldo['_slainByRealms'] ?? [], theGraveOf(s)?.slainBy]).toEqual([[], []]);
+  });
+  test("under Grimholt's Charm, his own Esterhold's hero slays him: no realm is kept; Grimholt's hero slays him: Grimholt is kept", () => {
+    // Grimholt Evil here: a Good realm's companions would carry him off the field alive (Fellowship of the Table)
+    const underGrimholtsCharm = (s: Stage) => {
+      Object.assign(must(s.b.G.players[0], 'realm 0'), { alignment: 'Evil' });
+      Object.assign(s.aldo, { player: 0, _charmTempControl: true, _charmOriginalPlayer: 1 });
+    };
+    const byHisOwn = stage();
+    underGrimholtsCharm(byHisOwn);
+    const ser = Object.assign(hero(byHisOwn.b, { player: 1, at: byHisOwn.varnsFord, hp: 30 }), { name: 'Ser Brann' });
+    slain(byHisOwn, byHisOwn.aldo, ser);
+    const byTheCharmer = stage();
+    underGrimholtsCharm(byTheCharmer);
+    slain(byTheCharmer, byTheCharmer.aldo, byTheCharmer.vesk);
+    expect([byHisOwn.aldo['_slainByRealms'] ?? [], byTheCharmer.aldo['_slainByRealms'] ?? []]).toEqual([[], [0]]);
   });
   test('each realm sees only whether its own hero slew him', () => {
     const s = stage();
@@ -160,5 +175,20 @@ describe('the computer realms raise any body they can afford (R-488)', () => {
     slain(s, s.aldo, s.vesk);
     Object.assign(must(s.b.G.players[0], 'realm 0'), { gold: 0 });
     expect(theBodiesGrimholtWouldRaise(s)).toEqual([]);
+  });
+  test('the wages add up: of two bodies it could each afford alone, it raises only the stronger when both would break its ceiling', () => {
+    const s = stage();
+    // Ser Brann of Esterhold (Evil, 5 skill points) falls beside Sir Aldo to Captain Vesk: 4g and 1g, doubled, as Sir Aldo's
+    const brann = Object.assign(
+      hero(s.b, { player: 1, at: s.varnsFord, skills: { melee: 2, tactical: 2, march: 1 } }),
+      { name: 'Ser Brann' },
+    );
+    Object.assign(brann, { alignment: 'Evil', _hireAlignWage: 1 });
+    slain(s, s.aldo, s.vesk);
+    slain(s, brann, s.vesk);
+    const input = theInputAComputerRealmPlansFrom(s.b.G as never, 0);
+    // Grimholt's ledger: no wages yet, a ceiling of 15g, gold enough: each body's 10g fits alone, both together don't
+    Object.assign(botLedger(input), { upkeep: 0, upkeepCap: 15, budget: 500, theGoldTheWagesLeave: undefined });
+    expect(botRaiseTargets(input).map((t) => [t.g.id, t.theWageHeWouldDraw ?? 0])).toEqual([[s.aldo.id, 10]]);
   });
 });

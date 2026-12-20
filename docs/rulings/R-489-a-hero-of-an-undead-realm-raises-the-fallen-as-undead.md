@@ -8,8 +8,11 @@
 A fallen hero raised by Resurrect cast by any hero serving an Undead realm (the realm's alignment, as
 [R-260](R-260-a-good-hero-is-every-hero-serving-a-good-realm.md) reads a creed) rises Undead: his own creed becomes
 Undead, even if he was Divine. He is undead in personal combat from then on
-([R-322](R-322-the-risen-dead-follow-only-the-undead-and-an-undead-hero-is-undead-in-personal-combat.md)), and the creed part of his wage is worked out for his
-new creed ([R-486](R-486-a-realm-that-slew-a-hero-pays-him-double-while-he-serves-it.md)). A caster of any other realm
+([R-322](R-322-the-risen-dead-follow-only-the-undead-and-an-undead-hero-is-undead-in-personal-combat.md)). A hero raised
+from another realm, or from none, has the creed part of his wage worked out for his new creed
+([R-486](R-486-a-realm-that-slew-a-hero-pays-him-double-while-he-serves-it.md)); one of the Undead realm's own fallen
+keeps the creed part he had, as a realm's own fallen always do
+([R-427](R-427-a-hero-keeps-the-alignment-part-of-his-wage-however-he-joined.md)). A caster of any other realm
 leaves the risen hero's creed as it was. The spell's line, the Resurrect list and the Fallen Heroes card say when a
 hero would rise Undead.
 

@@ -8,7 +8,10 @@
 A fallen hero of a Divine realm rises on the realm's consecrated province nearest to where he fell, and his return
 spends that province's consecration: it is ordinary ground again, and loses its Tithes and Holy defence until a hero
 consecrates it anew. One holy province restores one fallen hero, the longest dead first; a hero left with no holy
-ground loses the grace ([R-009](R-009-divine-return-needs-holy-ground.md)). Example: Sir Aldo falls at Varn's ford;
-at the next turn's start he rises at holy Ashvale, and Ashvale is holy ground no longer.
+ground loses the grace ([R-009](R-009-divine-return-needs-holy-ground.md)). Example: Sir Aldo falls at Varn's ford
+in turn 6; at the start of turn 8 he rises at holy Ashvale, and Ashvale is holy ground no longer.
+
+**Note:** Batch C (2026-12-21): a hero who isn't king returns at the start of the second turn after his fall, a king
+at the next turn's start ([R-491](R-491-a-divine-hero-returns-at-the-start-of-the-second-turn-after-his-fall-and-a-divine-king-at-the-next.md)).
 
 In the maintainer's words: "Yes Grace should use up the holy ground they rise on"
