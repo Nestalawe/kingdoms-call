@@ -26,6 +26,35 @@ export function theCreedsThatMayNotAlly(): string {
   return `a ${theRow.alignment} realm never allies with an ${theRow.theCreedsItActsAgainst.join(' or ')} realm`;
 }
 
+/** What an alliance with a Good realm gives (R-476), from the rows: told to a realm of its alliance with `other`, whose
+ *  hosts ride out on Defend and fight the just war are the Good realm's (the other's, the reader's, or each). */
+export function theBondsOfAnAllianceWithAGoodRealm(
+  other: string,
+  theGoodRealmIs: 'the other' | 'the reader' | 'both',
+): string {
+  const theReach = ALIGNMENT_ABILITIES['shield-of-the-realm'].theNumbers.theProvincesADefendRidesOut.value;
+  const theDefence =
+    ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-fight-harder-defending-each-others-land'].theNumbers
+      .theStrengthDefendingTheAllysLand.value;
+  const theGifts = ALIGNMENT_ABILITIES['a-good-realm-and-its-ally-exchange-gifts-of-friendship'];
+  const theJustWar =
+    ALIGNMENT_ABILITIES['a-good-realm-fights-a-just-war-against-the-realm-that-declared-it'].theNumbers
+      .theStrengthInAJustWar.value;
+  const goodHosts =
+    theGoodRealmIs === 'the other'
+      ? `the hosts of ${other}`
+      : theGoodRealmIs === 'the reader'
+        ? 'your hosts'
+        : 'the hosts of each of you';
+  const theOthersLand =
+    theGoodRealmIs === 'the other'
+      ? 'your provinces'
+      : theGoodRealmIs === 'the reader'
+        ? `the provinces of ${other}`
+        : "each other's provinces";
+  return `🛡 Your alliance with ${other} is bound by the ${theGifts.alignment} creed: you and ${other} share your sight of a realm you are both at war with and have met; ${goodHosts} on Defend ride out to ${theOthersLand} under attack, as far as ${String(theReach)} provinces away; your hosts and those of ${other} fight at ×${String(theDefence)} in the defence of each other's provinces; each of you earns ${String(theGifts.theNumbers.theGiftOfTheFirstAlliedTurn.value)}g its first turn allied, rising ${String(theGifts.theNumbers.theRiseEachAlliedTurn.value)}g each turn after, with no limit; and ${goodHosts} fight at ×${String(theJustWar)} against a realm that declared war on either of you.`;
+}
+
 /** A share of the world, as the line shows it: a percentage rounded down (dispFloor). */
 function aShareShown(fraction: number): string {
   return String(dispFloor(fraction * 100));
@@ -46,6 +75,8 @@ export function theWordsOfADiplomacyOrVictoryLine(fact: TheFactOfADiplomacyOrVic
       return `${theRealmsNameOrItsNumber(fact.realm)}'s overture of ${fact.ofPeace ? 'peace' : 'alliance'} to ${theRealmsNameOrItsNumber(fact.otherRealm)} went unanswered this year — relations are unchanged.`;
     case 'war now stands between two realms':
       return `⚔ War now stands between ${theRealmsNameOrItsNumber(fact.first)} and ${theRealmsNameOrItsNumber(fact.second)}. Their armies may cross the frontier and give battle.`;
+    case 'an alliance with a Good realm is bound by its creed':
+      return theBondsOfAnAllianceWithAGoodRealm(theRealmsNameOrItsNumber(fact.other), fact.theGoodRealmIs);
     case 'two realms are now allied':
       return `🤝 ${theRealmsNameOrItsNumber(fact.first)} and ${theRealmsNameOrItsNumber(fact.second)} are now ALLIED — your armies may pass freely through one another's lands and will never come to blows.`;
     case 'an alliance is broken and two realms are neutral once more': {

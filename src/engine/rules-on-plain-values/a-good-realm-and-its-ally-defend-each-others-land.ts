@@ -20,3 +20,15 @@ export const doesAHostJoinTheDefenceOfItsAllyBetweenTheseAlignments = (
   theHostsAlignment: unknown,
   theOwnersAlignment: unknown,
 ): boolean => theHostsAlignment === theRow().alignment || theOwnersAlignment === theRow().alignment;
+
+/** Whose creed binds an alliance with the Good creed's bonds, as a realm of the reader's alignment is told of its
+ *  alliance with a realm of the other's (R-476): the other's, the reader's, both or neither (null), by the row's
+ *  alignment. */
+export function whoseCreedBindsAnAllianceWithTheGoodCreedsBonds(
+  theReadersAlignment: unknown,
+  theOthersAlignment: unknown,
+): 'the other' | 'the reader' | 'both' | null {
+  const theReaders = theReadersAlignment === theRow().alignment;
+  const theOthers = theOthersAlignment === theRow().alignment;
+  return theReaders && theOthers ? 'both' : theOthers ? 'the other' : theReaders ? 'the reader' : null;
+}

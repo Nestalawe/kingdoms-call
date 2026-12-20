@@ -44,6 +44,7 @@ import type { TheFactOfADiplomacyOrVictoryLine } from './the-facts-diplomacy-and
 import type { ARealmsStanding } from '../titles/reckoning.ts';
 import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import { mayRealmsOfTheseAlignmentsBeAllied } from '../rules-on-plain-values/the-creeds-that-war-without-warning-and-the-creeds-that-may-not-ally.ts';
+import { whoseCreedBindsAnAllianceWithTheGoodCreedsBonds } from '../rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';
 import type { Character, Realm } from '../../schemas/saved-game-state.ts';
 import {
   THE_STATE_A_PAIR_WITH_NO_ENTRY_STANDS_IN,
@@ -343,6 +344,30 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           system: true,
         });
+        // R-476: each realm of a new alliance with a Good realm is told what binds them, after its alliance line
+        if (next === THE_STATES_TWO_REALMS_STAND_IN.allied)
+          for (const [reader, other] of [
+            [a, b],
+            [b, a],
+          ] as const) {
+            const theGoodRealmIs = whoseCreedBindsAnAllianceWithTheGoodCreedsBonds(
+              G.players[reader]?.alignment,
+              G.players[other]?.alignment,
+            );
+            if (theGoodRealmIs === null) continue;
+            emit(turnContext, {
+              type: 'system',
+              fact: {
+                kind: 'an alliance with a Good realm is bound by its creed',
+                other: { realmName: (G.players[other]?.name ?? '') || null, seat: other },
+                theGoodRealmIs,
+              },
+              audience: { actor: null, realms: [reader] },
+              hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
+              phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
+              system: true,
+            });
+          }
         // WAR FRONTS: hosts already standing on the new enemy's ground (or beside his host) will turn
         // on that province at the END of next Spring unless they leave — both sides are told now,
         // while they can still write orders for it (see resolveWarFronts).
