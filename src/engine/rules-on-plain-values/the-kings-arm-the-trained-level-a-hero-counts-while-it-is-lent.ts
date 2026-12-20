@@ -9,7 +9,8 @@
 // add to it as before. So does every other rule that reads a skill's level for its effect (skillLevel, titles/perks.ts,
 // and theSkillsAHeroCounts below: research, a spell's level and the spells a school allows, a spy's contest, the order
 // heroes act in, the discoveries); only the masteries, perks and mastery-gated orders read the save's `skills` (R-261:
-// theTrainedLevelAMasteryReads, titles/perks.ts).
+// theTrainedLevelAMasteryReads and perkTier for the masteries and perks, theTrainedLevelTheSaveHolds for the mastery
+// orders: titles/perks.ts).
 // The engine's rules of plain values live in this folder (src/engine/rules-on-plain-values/): this one imports a type of
 // content alone.
 import type { KC_SKILLS } from '../../content/kingdoms-call-data.ts';

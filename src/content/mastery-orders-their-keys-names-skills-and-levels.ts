@@ -8,7 +8,7 @@
 // target and hint are its own). Each row joins its hero order's row by key (THE_HERO_ORDERS, src/content/the-hero-
 // orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts: the names the turn reads it by, its tier), and
 // the engine checks each row's key is a kind of order (army-tables.ts). Each resolver
-// reads its level here (P1-11d11: `skillLevel(c, …) < THE_MASTERY_ORDERS.<key>.level`); tests/unit/order-dispatch-called-
+// reads its level here (`theTrainedLevelTheSaveHolds(c, …) < THE_MASTERY_ORDERS.<key>.level`, titles/perks.ts); tests/unit/order-dispatch-called-
 // directly.test.ts pins each level as a number, a hero one level below each and one at it.
 import type { KC_SKILLS } from './kingdoms-call-data.ts';
 

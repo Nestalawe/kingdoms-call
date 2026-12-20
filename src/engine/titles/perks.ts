@@ -250,6 +250,12 @@ export function skillLevel(c: SkillsAsTheseRead, stat: string) {
 export function theTrainedLevelAMasteryReads(c: SkillsAsTheseRead, stat: string) {
   return theTrainedLevelOfASkill(c?.skills?.[stat]);
 }
+/** A hero's trained level in a skill as the save holds it (up to 9), which a lent King's Arm never changes: what a
+ *  mastery order's level is checked against (THE_MASTERY_ORDERS: Challenge, Assassinate, Forced March…), and what a
+ *  skill's rise is measured on. */
+export function theTrainedLevelTheSaveHolds(c: SkillsAsTheseRead, stat: string) {
+  return theTrainedLevelOfASkill(c?.skills?.[stat]);
+}
 export function perkTier(c: SkillsAsTheseRead, stat: string) {
   return theMasteryTierATrainedLevelGives(c?.skills?.[stat]);
 }
@@ -258,6 +264,11 @@ export function perkTier(c: SkillsAsTheseRead, stat: string) {
  *  (Druidic's), to 9; nothing from items. */
 export function theDruidAMasteryReadsOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
   return theDruidAMasteryReads(theTrainedLevelAMasteryReads(c, 'druid'), theAlignmentOfHisRealm);
+}
+/** A hero's Druid as a mastery order's level is checked against it (Awaken Grove, Wild Calling: R-356): his trained
+ *  level as the save holds it (theTrainedLevelTheSaveHolds) and the levels his realm's alignment skill adds, to 9. */
+export function theDruidAMasteryOrderReadsOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
+  return theDruidAMasteryReads(theTrainedLevelTheSaveHolds(c, 'druid'), theAlignmentOfHisRealm);
 }
 /** The Druid mastery tier a hero holds (Druid 6 is tier 1, Druid 8 tier 3), his Druid read as theDruidAMasteryReadsOf. */
 export function theDruidMasteryTierOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
