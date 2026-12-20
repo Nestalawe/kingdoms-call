@@ -13,7 +13,7 @@ import {
 import { beastCommandCount, beastCommandRoom } from '../world/tables.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { d100 } from '../dice-and-army-names.ts';
-import { TM, theDruidAMasteryReadsOf, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { theDruidAMasteryOrderReadsOf, theTrainedLevelTheSaveHolds, TM } from '../titles/perks.ts';
 import {
   emit,
   logSplit,
@@ -106,7 +106,7 @@ export function resolveAwakenGroveOrder(
   prov: Province | undefined,
 ) {
   if (
-    theDruidAMasteryReadsOf(c, theAlignmentOfTheRealmAHeroServes(turnContext.G.players, c)) <
+    theDruidAMasteryOrderReadsOf(c, theAlignmentOfTheRealmAHeroServes(turnContext.G.players, c)) <
     THE_MASTERY_ORDERS.awaken_grove.level
   ) {
     emit(turnContext, {
@@ -177,7 +177,8 @@ export function resolveWildCallingOrder(
   // beasts — defects on THE_CHANCE_IN_A_HUNDRED_EACH_BEAST_ANSWERS_A_WILD_CALLING (an even chance) and falls in
   // behind the caller. Humanoid troops, fleets, machines and the walking dead are deaf to it.
   if (
-    theDruidAMasteryReadsOf(c, theAlignmentOfTheRealmAHeroServes(G.players, c)) < THE_MASTERY_ORDERS.wild_calling.level
+    theDruidAMasteryOrderReadsOf(c, theAlignmentOfTheRealmAHeroServes(G.players, c)) <
+    THE_MASTERY_ORDERS.wild_calling.level
   ) {
     emit(turnContext, {
       type: 'system',
@@ -302,7 +303,7 @@ export function resolveWildCallingOrder(
 // Grand Design (Sage 9, once a realm): the Wonder of the realm's alignment, raised in the province he stands in.
 export function resolveGrandDesignOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
-  if (theTrainedLevelAMasteryReads(c, 'sage') < THE_MASTERY_ORDERS.grand_design.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'sage') < THE_MASTERY_ORDERS.grand_design.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Sage mastery to realise a Grand Design', heroName: c.name },

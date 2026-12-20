@@ -12,7 +12,7 @@ import { d100, rng } from '../dice-and-army-names.ts';
 import { aHitAfterTheHalfCap } from '../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { dispFloor } from '../rules-on-plain-values/a-number-shown-to-a-player-rounded-down.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
-import { TM, noteEspionage, perkTier, skillLevel, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { noteEspionage, perkTier, skillLevel, theTrainedLevelTheSaveHolds, TM } from '../titles/perks.ts';
 import {
   theChanceARealmsDiscoveriesKeepASpysSuccessQuiet,
   whatARealmsDiscoveriesAddToASpysChance,
@@ -937,7 +937,7 @@ export function resolveStealOrder(
 // Sabotage (Spy 7): an enemy province yields no tax this turn, and one company of its garrison is put to the torch.
 export function resolveSabotageOrder(turnContext: TurnContext, c: Character, target: string) {
   const { G } = turnContext;
-  if (theTrainedLevelAMasteryReads(c, 'spy') < THE_MASTERY_ORDERS.sabotage.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'spy') < THE_MASTERY_ORDERS.sabotage.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Spy mastery to attempt Sabotage', heroName: c.name },
@@ -1012,7 +1012,7 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
   // • CAUGHT — a failed heist is noticed unless the thief slips away (Thief × 20%, cap 95%).
   // If a hero of the robbed realm is standing here they run the thief down (a duel, unless
   // their stance is Refuse); otherwise the garrison guards beat him off.
-  if (theTrainedLevelAMasteryReads(c, 'thief') < THE_MASTERY_ORDERS.grand_heist.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'thief') < THE_MASTERY_ORDERS.grand_heist.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Thief mastery for a Grand Heist', heroName: c.name },
@@ -1261,7 +1261,7 @@ export function resolveAssassinateOrder(
   prov: Province | undefined,
 ) {
   const { G } = turnContext;
-  if (theTrainedLevelAMasteryReads(c, 'spy') < THE_MASTERY_ORDERS.assassinate.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'spy') < THE_MASTERY_ORDERS.assassinate.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Spy mastery to Assassinate', heroName: c.name },
@@ -1411,7 +1411,7 @@ export function resolveAssassinateOrder(
 // Vanish (Thief 9): for the rest of the turn nothing can bring him to bay or harm him.
 export function resolveVanishOrder(turnContext: TurnContext, c: Character, prov: Province | undefined) {
   const { G } = turnContext;
-  if (theTrainedLevelAMasteryReads(c, 'thief') < THE_MASTERY_ORDERS.vanish.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'thief') < THE_MASTERY_ORDERS.vanish.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Thief mastery to Vanish', heroName: c.name },

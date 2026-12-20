@@ -11,7 +11,7 @@ import {
   botPracticeSkill,
 } from './the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts';
 import { provOf } from '../world/map-helpers.ts';
-import { theDruidAMasteryReadsOf, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { theDruidAMasteryOrderReadsOf, theTrainedLevelTheSaveHolds } from '../titles/perks.ts';
 import { theAlignmentOfTheRealmAHeroServes } from '../heroes/skills-and-hp.ts';
 import { areEnemies } from '../realms/relations-and-captures.ts';
 import { isCharmedNow } from '../heroes/charms-and-neutrals.ts';
@@ -380,7 +380,7 @@ export function processOrder(
   // phase. Remap it to the move handler (keeping the once-per-turn charge above) and flag the
   // slip locally.
   if (action === THE_HERO_ORDERS.forced_march.key) {
-    if (theTrainedLevelAMasteryReads(c, 'march') < THE_MASTERY_ORDERS.forced_march.level) {
+    if (theTrainedLevelTheSaveHolds(c, 'march') < THE_MASTERY_ORDERS.forced_march.level) {
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'a hero lacks the March mastery for a Forced March', heroName: c.name },
@@ -430,7 +430,7 @@ function heHasTheMasterysLevel(G: TurnContext['G'], c: Character, action: string
   if (theRow === undefined) return true;
   const hisLevel =
     theRow.skill === 'druid'
-      ? theDruidAMasteryReadsOf(c, theAlignmentOfTheRealmAHeroServes(G.players, c))
-      : theTrainedLevelAMasteryReads(c, theRow.skill);
+      ? theDruidAMasteryOrderReadsOf(c, theAlignmentOfTheRealmAHeroServes(G.players, c))
+      : theTrainedLevelTheSaveHolds(c, theRow.skill);
   return hisLevel >= theRow.level;
 }

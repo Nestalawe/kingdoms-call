@@ -26,7 +26,7 @@ import { RUMOUR_COST_BY_POWER, applyItemMaxHp, noteLairRumour, pcLearnWeakness }
 import { d100, rng } from '../dice-and-army-names.ts';
 import { markProvinceCombat } from '../world/the-mark-a-personal-combat-leaves-on-its-province-this-turn.ts';
 import { getNeighborsP } from '../world/map-helpers.ts';
-import { TM, creditMapped, perkTier, theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { creditMapped, perkTier, theTrainedLevelTheSaveHolds, TM } from '../titles/perks.ts';
 import {
   theFactorARealmsDiscoveriesMultiplyExploringBy,
   theShareARealmsDiscoveriesMapAroundAnExplorer,
@@ -1053,7 +1053,7 @@ export function resolveChartTheUnknownOrder(
   // Explorer L7: the survey may be run on the province the character stands in OR any
   // province adjacent to it — a cartographer works a horizon, not just the ground under their
   // boots. An empty or unrecognised target still means "here".
-  if (theTrainedLevelAMasteryReads(c, 'explorer') < THE_MASTERY_ORDERS.chart_unknown.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'explorer') < THE_MASTERY_ORDERS.chart_unknown.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Explorer mastery to Chart the Unknown', heroName: c.name },
@@ -1138,7 +1138,7 @@ export function resolveDiscoverLostRuinOrder(
   // — and lays bare EVERY lair of that class in this province and in each province bordering
   // it. A ritual site counts as its own class ('Ritual'), a barrow as its own ('Barrow', never named). A rival's Hide Lairs glamour still
   // holds against it; those lairs stay concealed.
-  if (theTrainedLevelAMasteryReads(c, 'explorer') < THE_MASTERY_ORDERS.discover_ruin.level) {
+  if (theTrainedLevelTheSaveHolds(c, 'explorer') < THE_MASTERY_ORDERS.discover_ruin.level) {
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'a hero lacks the Explorer mastery to Discover a Lost Ruin', heroName: c.name },

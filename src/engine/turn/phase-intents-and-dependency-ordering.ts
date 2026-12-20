@@ -20,7 +20,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { normaliseAction } from '../rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { THE_MASTERY_ORDERS } from '../../content/mastery-orders-their-keys-names-skills-and-levels.ts';
-import { theTrainedLevelAMasteryReads } from '../titles/perks.ts';
+import { theTrainedLevelTheSaveHolds } from '../titles/perks.ts';
 import { theVowAHeroHolds } from '../rules-on-plain-values/the-vow-a-hero-holds-and-the-vows-still-free-among-his-realms-heroes.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
@@ -163,7 +163,7 @@ function aForcedMarchHeMayGive(
         theExtra: order?.extra ?? '',
       }) === null) &&
     theMasteriesUsed[key] !== turnContext.G.turn &&
-    theTrainedLevelAMasteryReads(c, 'march') >= THE_MASTERY_ORDERS.forced_march.level
+    theTrainedLevelTheSaveHolds(c, 'march') >= THE_MASTERY_ORDERS.forced_march.level
   );
 }
 
