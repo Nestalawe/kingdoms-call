@@ -14,7 +14,8 @@
 // - an item whose tier was stamped by an older table has today's;
 // - an old world's lairs are renamed once, and the upgrade returns how many (P1-15f1: the turn ran it before);
 // - an old world's guardians are made 5 HP frailer once, their undamaged HP too, never below 5, and the upgrade returns
-//   how many (a property: any HP, or none); a gap among the provinces or the features is passed over;
+//   how many (a property: any HP, or none); a gap among the features is passed over (a gap among the provinces never
+//   reaches it: the item tiers' pass before it reads every province);
 // - a guardian's brute strength in an older build's words is given its kind's words (R-137, P1-11e1); its other perks,
 //   one with a second rider and one whose number is missing, keep theirs;
 // - the retired Library (sd30) is struck from a realm's discoveries, with any gap in its list; a realm with no list
@@ -753,12 +754,9 @@ describe("a saved game's old shapes are mended before the turn (upgradeGameState
     );
   });
 
-  test("the guardians' cut passes over gaps among the provinces and the features, and marks the world done", () => {
+  test("the guardians' cut passes over gaps among the features, and marks the world done", () => {
     const s = copy(WORLD);
     delete loose(s)['_guardianHpV2'];
-    const ps = s.world.provinces as unknown as (Loose | null)[];
-    const bare = ps.findIndex((p) => p && !(p['features'] as unknown[] | undefined)?.length);
-    ps[bare] = null;
     must(
       s.world.provinces.find((p) => p.features.length > 0),
       'province with features',
@@ -812,14 +810,12 @@ describe("a saved game's old shapes are mended before the turn (upgradeGameState
     expect([realm['consecratedProvIds'], realm['_itemsFoundByCat']]).toEqual([[homeOf(s, 1).id], { combat: 2 }]);
   });
 
-  test('the repairs pass over gaps among the provinces and the garrisons', () => {
+  test('the repairs pass over gaps among the garrisons', () => {
     const s = copy(WORLD);
     const named = must(realmsHeroes(s)[0], 'a realm hero');
     const name = named.name;
     named.name = `${name} (wandering)`;
     homeOf(s, 0).garrisonArmies.push(null as never);
-    const ps = s.world.provinces as unknown as (Loose | null)[];
-    ps[ps.findIndex((p) => p && !(p['features'] as unknown[] | undefined)?.length)] = null;
     expect(upgradeGameState(s).heroesInARealmsServiceWhoseWanderingTagWasTakenOff).toBe(1);
     expect(named.name).toBe(name);
   });
