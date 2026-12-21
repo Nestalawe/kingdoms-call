@@ -156,7 +156,7 @@ test('a seeded world of every creed: the kings start with their creed’s skill 
   const druidicWanderers = w.characters.filter((c) => c.player === null && c.alignment === 'Druidic');
   expect(druidicWanderers.length).toBeGreaterThan(0);
   expect(druidicWanderers.filter((c) => !c.skills['druid'])).toEqual([]);
-  // the ritual stones: with a Pagan in the game, in every wild land province; with none, nowhere
+  // the ritual stones: with a Pagan in the game, in a fifth of the land (R-501); with none, nowhere
   const stones = (world: typeof w) => world.world.provinces.filter((p) => p.features.some((f) => f.ritualSite)).length;
   expect(stones(w)).toBeGreaterThan(1);
   expect(stones(noPagan)).toBe(0);

@@ -861,7 +861,7 @@ export const THE_WORLDS_MAKINGS_FUNCTIONS_AND_TABLES: readonly (readonly [file: 
   ['src/engine/world/tables.ts', 'LAND_TERRAINS_GEN'],
   ['src/engine/world/tables.ts', 'HUMANOID_FLEET_TYPES'],
   ['src/engine/bots/setup.ts', 'BOT_SKILL_BUILD'],
-  ['src/engine/bots/setup.ts', 'BOT_KINGDOM_NAME_UNIT'],
+  ['src/engine/bots/setup.ts', 'BOT_KINGDOM_NAMES'],
   ['src/engine/bots/setup.ts', 'botKingdomName'],
   ['src/engine/bots/setup.ts', 'pickBotAlignmentBalanced'],
   ['src/engine/bots/setup.ts', 'generateBotSetups'],

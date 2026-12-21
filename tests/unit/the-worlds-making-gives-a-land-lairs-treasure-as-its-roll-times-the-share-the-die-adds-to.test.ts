@@ -22,7 +22,6 @@ function theLairsTreasuresOnTheDie(die: number) {
     everyProvinceMadeItsTerrainTaxArmiesAndLairs({
       ...setUp,
       seaTarget: 0,
-      hasPaganPlayer: false,
       pickLand: () => 'plain',
       constraint: {},
       SEA_BASE_RATE: 0,

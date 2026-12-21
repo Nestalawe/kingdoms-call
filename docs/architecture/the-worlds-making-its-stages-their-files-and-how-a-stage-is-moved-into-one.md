@@ -29,6 +29,14 @@ counts' list read their stages from the list's text. This file is the shape ever
   province wild later (S9, S10) ask `two-wild-provinces-of-a-kind-never-touch.ts` before they choose a cell. Two
   exceptions (R-441): S9 gives a home its wild neighbour and turns the same-kind province it would touch into a
   people's; S10, where nothing else qualifies, changes the kind of the ring's one wild province.
+- **The picking farthest first**, `src/engine/world/the-cells-picked-farthest-first-none-beside-another-of-its-kind.ts`,
+  is the one rule that spreads a kind of place as evenly as the map allows: each pick is the cell, of those that may
+  take one, farthest in steps from every one placed so far. S3's wild country pass, the ritual sites and the barrows
+  each call it with their own test of a cell that may take one (R-253, R-501, R-502).
+- **The ritual sites and the barrows** are passes of their own, in files beside the stages' folder, which S17 calls:
+  the ritual sites first, once the homes and the wild country are final (`the-ritual-sites-placed-in-a-world-with-a-pagan-realm.ts`,
+  the Pagan home's neighbour site from S9 counted first, R-227), the barrows once the lairs are stocked
+  (`the-barrows-placed-in-a-world-with-an-undead-realm.ts`). Each draws no die in a world without its creed.
 - **A stage's file never imports `generate.ts`**: that would be an import cycle, which `npm run lint:arch` refuses. So
   a helper of `generate.ts`'s top level that a stage calls moves to a file of its own beside the stages, and
   `generate.ts` re-exports it for its other callers (the sea share the GM picks, `normSeaPct`, which S0 reads).

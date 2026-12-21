@@ -160,7 +160,9 @@ longer fits the game, and a new hash would hide it.
 - **The hash moves with play.** An engine change that changes any seeded game changes the replay's end too, as it
   changes the matrix's baselines: `npm run balance:update` rewrites it with them (after the baselines, it runs
   `npm run claude-turn:update`, `--replay` on the committed recording with `--update`), and the PR commits it. The
-  orders are never rewritten.
+  orders are never rewritten. When a change moves the world so far that the replay reports a misfit (a hero renamed,
+  say), the hash can't be updated: the recording is played again with [the skill](#the-skill-that-plays-a-realm),
+  same game, seed and turns, in the same pull request.
 - **Its time here:** under a second to replay the six turns; a few seconds for a command that records and boots the
   form.
 - **Its code:** the recording and its replay are

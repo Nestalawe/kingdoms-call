@@ -17,3 +17,5 @@ becomes an ordinary Human province.
 **Note:** Adds to [R-018](R-018-world-generation-guarantees.md).
 
 **Note:** Two exceptions near a Druidic or an Evil home: [R-441](R-441-a-druidic-or-evil-homes-wild-neighbour-wins-over-a-wild-province-of-its-kind-further-out.md).
+
+**Note:** The ritual sites and the barrows are spread by the same rule, and no two of a kind touch: [R-501](R-501-ritual-sites-go-in-a-fifth-of-the-land-spread-out-and-never-side-by-side.md), [R-502](R-502-barrows-go-in-a-fifth-of-the-land-spread-out-and-never-side-by-side.md). A wild province may hold no ritual site.

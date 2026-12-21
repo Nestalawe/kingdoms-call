@@ -2,9 +2,9 @@
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): PHASE 3, every province made. The
 // Creature / Monster parity and the race deck, the terrain pre-pass (the tailored cells' terrain, the clustered fill,
 // the sea share made exact), the wild country pre-pass (the wild cells spread out, two of a kind never touching:
-// R-253), then each cell's province: its tax, whether it is wild, its people, its army pool, its
-// features and lairs, a ritual site where a Pagan realm plays, and its neutral defenders, pushed onto the provinces'
-// list in place.
+// R-253, through the shared picking farthest first), then each cell's province: its tax, whether it is wild, its
+// people, its army pool, its features and lairs, and its neutral defenders, pushed onto the provinces' list in place.
+// The ritual sites are placed later, once the wild country is final (S17, batch E item 18).
 import { MONSTERS_P, THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS } from '../../../content/kingdoms-call-data.ts';
 import {
   THE_WILD_CREATURES_BY_TERRAIN,
@@ -22,7 +22,7 @@ import {
 import { PRIMAL_LAND_CHANCE, RACES_P, buildHumanoidPool, provincePoolSize } from '../tables.ts';
 import { shuffleP } from '../../battle/fortune.ts';
 import { SEA_GUARDIAN_NAMES } from '../../names.ts';
-import { FEATURE_POOLS_P, RITUAL_SITE_CHANCE_HUMANOID, RITUAL_SITE_NAMES } from '../../items/tiers-and-hoards.ts';
+import { FEATURE_POOLS_P } from '../../items/tiers-and-hoards.ts';
 import { neutralDefCount, rP } from '../../units/drill-and-spoils.ts';
 import { armyUnitName } from '../../dice-and-army-names.ts';
 import { LAIR_TIER_ROLL } from '../../chances-and-lair-grades.ts';
@@ -37,9 +37,10 @@ import {
 } from './what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
 import { type TheWildBeastsOnTheMap, theBeastDealtLeastSoFar } from './the-wild-beasts-dealt-the-least-dealt-first.ts';
 import type { AKindOfTheWild } from './two-wild-provinces-of-a-kind-never-touch.ts';
+import { theCellsPickedFarthestFirst } from '../the-cells-picked-farthest-first-none-beside-another-of-its-kind.ts';
 
 /** What every province's making reads: the set-up's (S0's) map size, provinces' list, sea share (as the GM gave it and
- *  as a fraction), Pagan flag, content tables, neighbours of a cell and pickLand, and each home's ring (S2): the
+ *  as a fraction), content tables, neighbours of a cell and pickLand, and each home's ring (S2): the
  *  tailored cells and the seas' fill rates; and the count of the wild beasts on the map (S0's, R-252), which it adds
  *  to. */
 export interface WhatEveryProvincesMakingReads {
@@ -48,7 +49,6 @@ export interface WhatEveryProvincesMakingReads {
   readonly provinces: AProvinceAsTheWorldIsMadeIt[];
   readonly seaPct: number;
   readonly seaTarget: number;
-  readonly hasPaganPlayer: boolean;
   readonly humanoidRaces: ReadonlySet<string | null | undefined>;
   readonly primalDefs: Readonly<Partial<Record<string, { readonly race?: string | undefined }>>>;
   readonly armiesByTerrainAndRace: Readonly<
@@ -71,7 +71,6 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
   provinces,
   seaPct,
   seaTarget,
-  hasPaganPlayer,
   humanoidRaces,
   primalDefs,
   armiesByTerrainAndRace,
@@ -172,52 +171,35 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
     }
     const _wanted = Math.round(PRIMAL_LAND_CHANCE * _landIds.length);
     const _free = shuffleP(_landIds.filter((id) => !constraint[id]?.isHome && !constraint[id]?.taxBand));
-    const _stepsToTheNearestWild = new Array<number>(rows * cols).fill(Infinity);
     const _ringsWithAWild = new Set<number>();
     const _placed = { creature: 0, monster: 0 };
     const _fits = (id: number, kind: AKindOfTheWild) => !_nbrIds(id).some((n) => _wildKindOf.get(n) === kind);
-    while (_wildKindOf.size < _wanted) {
-      let farthest: number | undefined,
-        itsSteps = -Infinity;
-      for (const id of _free) {
-        if (_wildKindOf.has(id)) continue;
-        if ((_homesWhoseRingHolds.get(id) ?? []).some((h) => _ringsWithAWild.has(h))) continue;
-        if (!_fits(id, 'creature') && !_fits(id, 'monster')) continue;
-        const steps = _stepsToTheNearestWild[id] ?? Infinity;
-        if (steps > itsSteps) {
-          farthest = id;
-          itsSteps = steps;
-        }
-      }
-      if (farthest === undefined) break; // no free cell left: the rest of the wild country stays humanoid (R-253)
-      const creatureFits = _fits(farthest, 'creature'),
-        monsterFits = _fits(farthest, 'monster');
-      let kind: AKindOfTheWild;
-      if (creatureFits && monsterFits) {
-        if (_placed.creature === _placed.monster) {
-          kind = _primalCreatureNext ? 'creature' : 'monster';
-          _primalCreatureNext = !_primalCreatureNext;
-        } else kind = _placed.creature < _placed.monster ? 'creature' : 'monster';
-      } else kind = creatureFits ? 'creature' : 'monster';
-      _wildKindOf.set(farthest, kind);
-      _placed[kind]++;
-      (_homesWhoseRingHolds.get(farthest) ?? []).forEach((h) => _ringsWithAWild.add(h));
-      // the steps from the new wild cell, across land and sea, wherever they are fewer than before
-      _stepsToTheNearestWild[farthest] = 0;
-      let front = [farthest],
-        steps = 0;
-      while (front.length > 0) {
-        steps++;
-        const next: number[] = [];
-        for (const id of front)
-          for (const n of _nbrIds(id))
-            if (steps < (_stepsToTheNearestWild[n] ?? Infinity)) {
-              _stepsToTheNearestWild[n] = steps;
-              next.push(n);
-            }
-        front = next;
-      }
-    }
+    // each wild cell in turn the free cell farthest from every wild cell placed so far (the steps across land and sea)
+    theCellsPickedFarthestFirst({
+      cellCount: rows * cols,
+      neighboursOf: _nbrIds,
+      candidates: _free,
+      wanted: _wanted,
+      mayTake: (id) =>
+        !_wildKindOf.has(id) &&
+        !(_homesWhoseRingHolds.get(id) ?? []).some((h) => _ringsWithAWild.has(h)) &&
+        (_fits(id, 'creature') || _fits(id, 'monster')),
+      // when none may take one, the rest of the wild country stays humanoid (R-253)
+      onPick: (farthest) => {
+        const creatureFits = _fits(farthest, 'creature'),
+          monsterFits = _fits(farthest, 'monster');
+        let kind: AKindOfTheWild;
+        if (creatureFits && monsterFits) {
+          if (_placed.creature === _placed.monster) {
+            kind = _primalCreatureNext ? 'creature' : 'monster';
+            _primalCreatureNext = !_primalCreatureNext;
+          } else kind = _placed.creature < _placed.monster ? 'creature' : 'monster';
+        } else kind = creatureFits ? 'creature' : 'monster';
+        _wildKindOf.set(farthest, kind);
+        _placed[kind]++;
+        (_homesWhoseRingHolds.get(farthest) ?? []).forEach((h) => _ringsWithAWild.add(h));
+      },
+    });
   }
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
@@ -358,28 +340,7 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
             ),
           });
         }
-        // ── PAGAN: ritual sites ── Standing stones of the old gods, where Pagan characters may
-        // Perform Rites. Weighted heavily toward Primal country — the old faith lingers where the
-        // wild things rule — which gives Pagans a reason to want the one terrain nobody else does.
-        // ritualSite features carry NO guardian monster and are never "cleared"; discovery works
-        // like any other feature
-        // (Explore thresholds). Non-Pagans can find them; only Pagans can use them. Skipped entirely
-        // when no player is Pagan, so a Pagan-less game is never littered with unusable sites.
-        // 2026-09-07 batch 3: EVERY primal (creature or monster) land province holds a ritual site
-        // — both rites can be performed there. 25% of humanoid land provinces also hold one, but
-        // with no wild creatures to bind only the Blood Offering is possible there (the Wild Hunt
-        // option is gated on the province's primal armyTypes in both the order form and the
-        // engine).
-        if (hasPaganPlayer && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID)) {
-          features.push({
-            name: theOneMadeSure(RITUAL_SITE_NAMES[Math.floor(kcRng() * RITUAL_SITE_NAMES.length)]),
-            ritualSite: true,
-            monster: null,
-            discovered: false,
-            cleared: false,
-            treasure: 0,
-          });
-        }
+        // Ritual sites are placed in a pass of their own once the wild country is final (S17, batch E item 18: R-501).
       }
       // Neutral defenders
       const neutralDefenders: Army[] = [];

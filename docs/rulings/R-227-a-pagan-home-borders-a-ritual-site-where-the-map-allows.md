@@ -10,3 +10,5 @@ neighbour is ([R-018](R-018-world-generation-guarantees.md)). In a world with mu
 for one, and the world is made without it. Example: in a made-up world three parts sea, the Pagan king of Ashgrove
 opens with four seas round his capital and no ritual site beside it. Below 60% sea, every
 measured Pagan home had one.
+
+**Note:** This site is placed first, and counts among the fifth of the land that holds a ritual site: [R-501](R-501-ritual-sites-go-in-a-fifth-of-the-land-spread-out-and-never-side-by-side.md).

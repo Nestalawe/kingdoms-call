@@ -302,7 +302,6 @@ describe('a coast where nothing else qualifies: the wild-country pass called dir
       everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         ...setUp,
         seaTarget: 0,
-        hasPaganPlayer: false,
         pickLand: () => 'plain',
         constraint,
         SEA_BASE_RATE: 0,

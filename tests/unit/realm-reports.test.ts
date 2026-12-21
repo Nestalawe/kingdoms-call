@@ -930,6 +930,8 @@ describe("one realm's report on a world staged for it", () => {
       const S = world();
       const theWorld = S as unknown as { turn: number };
       theWorld.turn = Math.max(theWorld.turn, TITLES_PUBLIC_FROM_TURN);
+      // each call makes a new world on the dice so far, so realm 0's creed is staged: one that lifts no Sage
+      realmOf(S, 0).alignment = 'Druidic';
       const king = kingOf(S, 0) as Hero & { skills: Record<string, number> };
       king.skills = { ...king.skills, sage: 3 };
       const view = playerView(S, 0) as View & { titles: { minor: Record<string, { charId: number }> | null } };

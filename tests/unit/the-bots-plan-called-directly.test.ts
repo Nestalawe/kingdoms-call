@@ -176,7 +176,8 @@ const thePersonalCombat = await import('../../src/engine/personal-combat/resolve
 const thePlansAndCombatants = await import('../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts');
 const theTerrain = await import('../../src/engine/battle/terrain-and-unit-strength.ts');
 const { COMBAT_ONLY_TACTICS } = await import('../../src/engine/army-tables.ts');
-const { ARMY_UNIT_NAMES } = await import('../../src/content/kingdoms-call-data.ts');
+const { THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE } =
+  await import('../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts');
 const { THE_HERO_ORDERS } =
   await import('../../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts');
 const { THE_STATES_TWO_REALMS_STAND_IN } =
@@ -1360,25 +1361,21 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       thrown(() => gameVisibility({ game_state: 'null' })),
     ]).toEqual(['TypeError', 'TypeError']);
   });
-  test("a bot realm's name: its race's pool, Free Lances' for a race of none, each name once, then a numeral", () => {
+  test("a bot realm's name: its creed's and race's list, a realm of none's for a creed and race of none, each name once, then a numeral", () => {
     const botKingdomName = fn('botKingdomName');
-    const pool = ARMY_UNIT_NAMES['Free Lances'].slice();
-    const elven = ARMY_UNIT_NAMES['Elven Bowmen'].slice();
+    const names = THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE;
+    const pool = names.Neutral.Human.slice();
     const used = [..._usedBotKingdomNames];
     _usedBotKingdomNames.clear();
-    const capped = (n: string) => n.replace(/^the\b/, 'The');
-    const names = pool.map(() => botKingdomName('Nonesuch') as string);
-    const more = [botKingdomName('Nonesuch'), botKingdomName('Nonesuch')] as string[];
-    const anElf = botKingdomName('Elven') as string;
+    const named = pool.map(() => botKingdomName('Nonesuch', 'Nonesuch') as string);
+    const more = [botKingdomName('Nonesuch', 'Nonesuch'), botKingdomName('Nonesuch', 'Nonesuch')] as string[];
+    const anElf = botKingdomName('Druidic', 'Elven') as string;
     _usedBotKingdomNames.clear();
     used.forEach((n) => _usedBotKingdomNames.add(n));
-    expect([...names].sort()).toEqual(pool.map(capped).sort());
-    expect(more.map((n) => / (II|III)$/.test(n) && pool.map(capped).includes(n.replace(/ (II|III)$/, '')))).toEqual([
-      true,
-      true,
-    ]);
+    expect([...named].sort()).toEqual([...pool].sort());
+    expect(more.map((n) => / (II|III)$/.test(n) && pool.includes(n.replace(/ (II|III)$/, '')))).toEqual([true, true]);
     expect(more[0]).not.toBe(more[1]);
-    expect(elven.map(capped)).toContain(anElf);
+    expect(names.Druidic.Elven).toContain(anElf);
   });
   test('the alignments: an unused one first, never a second Divine or Undead, the fewest taken among ties', () => {
     const pick = fn('pickBotAlignment');

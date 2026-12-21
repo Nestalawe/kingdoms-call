@@ -217,7 +217,6 @@ describe('a map staged so it cannot allow it: the province pass called directly'
       everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         ...setUp,
         seaTarget: 0,
-        hasPaganPlayer: false,
         pickLand: () => 'plain',
         constraint,
         SEA_BASE_RATE: 0,
@@ -278,7 +277,6 @@ describe('how much of the land is wild: the province pass called directly on an 
         everyProvinceMadeItsTerrainTaxArmiesAndLairs({
           ...setUp,
           seaTarget: 0,
-          hasPaganPlayer: false,
           pickLand: () => 'plain',
           constraint,
           SEA_BASE_RATE: 0,
@@ -331,7 +329,6 @@ describe("the home's wild neighbour wins: the homes' pass called directly on a s
       everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         ...setUp,
         seaTarget: 0,
-        hasPaganPlayer: false,
         pickLand: () => 'plain',
         constraint,
         SEA_BASE_RATE: 0,

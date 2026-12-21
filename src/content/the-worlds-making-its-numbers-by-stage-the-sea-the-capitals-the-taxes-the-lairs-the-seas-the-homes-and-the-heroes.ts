@@ -148,17 +148,24 @@ export const THE_PROVINCE_POOLS_AND_THEIR_CHANCES = {
   theShareOfCoastsThatOfferAFleet: 0.8,
 } as const;
 
-/** The bots' realms (src/engine/bots/setup.ts): the tries for a realm's name not yet taken before it takes a numeral;
- *  the cost an alignment already in play adds for each realm that holds it. */
+/** The bots' realms (src/engine/bots/setup.ts): the cost an alignment already in play adds for each realm that holds it
+ *  (their names: THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE). */
 export const THE_BOTS_REALMS = {
-  theTriesForANameNotYetTaken: 400,
   theCostOfEachRealmOfAnAlignmentInPlay: 0.25,
 } as const;
 
-/** The barrows (B-09h, R-331 to R-334): placed only when an Undead realm plays, after the world is named (the same rule
- *  places them in a running world, by its save's upgrade to version 4). The share of the land provinces that hold one
- *  (rounded), the nearest and farthest hexes from the Undead capital the first is placed at, and the names a barrow is
- *  given by lot. */
+/** The ritual sites (batch E item 18, R-501): placed only when a Pagan realm plays, once the wild country is final (S17),
+ *  spread as evenly as the map allows, no two side by side and none in a capital (R-500); the Pagan home's neighbour site
+ *  (S9, R-227) counts first. The share of the land provinces that hold one (rounded), where the map allows. */
+export const THE_RITUAL_SITES = {
+  theShareOfTheLandProvinces: 0.2,
+} as const;
+
+/** The barrows (B-09h, R-331 to R-334, R-502): placed only when an Undead realm plays, after the world is named, spread
+ *  as evenly as the map allows, no two side by side and none in a capital (R-500); a running world given them by its
+ *  save's upgrade to version 4 keeps the rule of that day (R-331). The share of the land provinces that hold one
+ *  (rounded, where the map allows), the nearest and farthest hexes from the Undead capital the first is placed at, and
+ *  the names a barrow is given by lot. */
 export const THE_BARROWS = {
   theShareOfTheLandProvinces: 0.2,
   theHexesFromTheUndeadCapital: { theNearest: 1, theFarthest: 2 },
@@ -171,4 +178,12 @@ export const THE_BARROWS = {
 export const THE_GRAVES_SEEDED = {
   theShareThatHoldNoneOneAndTwo: [0.25, 0.5, 0.25],
   theQualityOfTheirDead: 'Average',
+} as const;
+
+/** The mercenary bands seeded at the world's making (batch E item 14, R-498): every humanoid province of a new world
+ *  but the capitals holds no band or one, after the graves, in every world. The share of the provinces that hold none
+ *  and one (a die under the first gives none, else one), and the quality of each band. */
+export const THE_MERCENARY_BANDS_SEEDED = {
+  theShareThatHoldNoneAndOne: [0.5, 0.5],
+  theQualityOfTheBands: 'Average',
 } as const;
