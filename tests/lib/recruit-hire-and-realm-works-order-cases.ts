@@ -1578,6 +1578,20 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
+    // the case above reads the words after the name: this one, the king the line names (KD-253)
+    name: 'Broker: the line of an order naming no target names the king who gave it',
+    stage(b) {
+      creed(b, 'Neutral');
+      return { hero: king(b), here: b.X, orders: plan(order('broker')) };
+    },
+    check(o, { hero: h }) {
+      return {
+        got: { told: says(o, `${char(o, h).name}: Broker requires a target`) },
+        want: { told: true },
+      };
+    },
+  },
+  {
     name: 'Broker: only a Neutral crown keeps brokers',
     stage(b) {
       return { hero: king(b), here: b.X, orders: plan(order('broker', `spy:${String(b.X.id)}`)) };
