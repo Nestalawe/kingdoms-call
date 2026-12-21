@@ -15,7 +15,8 @@
 //   globalsLists(page)           the two lists in the page's globals.ts, each name with the file its comment names
 //
 // What counts as reaching a page (only in a file that opens one: it boots a page with bootJsdom, bootScenario, JSDOM,
-// playGame or page.goto, and the pages are the ones it names, or the GM portal for bootScenario and playGame):
+// playGame or page.goto, or imports a helper that does, and the pages are the ones it names, or the GM portal for
+// bootScenario and playGame):
 // - the code handed to `.eval(…)`, `.evaluate(…)`, `.evaluateHandle(…)`, `.waitForFunction(…)` or `.addInitScript(…)`
 //   on anything but `vm`: a string, a template (each `${…}` read as a name of its own), a function, a constant of the file holding one
 //   of those, or the argument of a one-argument wrapper of the file that hands its parameter on (`ev=x=>w.eval(x)`);
@@ -340,9 +341,10 @@ const LIKE_A_WINDOW = /^(W|w|win|window|P|PP\w*|GM\w*|pw|pageWindow)$/;
 const THE_VM = /\b(scenarioInTheVm|loadEngine|createContext)\b/;
 const CODE_IN_EVERY_STRING = new Set(['tests/lib/screens.ts']);
 
-/** The pages a test file opens itself (see the top of this file); none if it opens no page. */
-export function pagesOpenedBy(text: string): ScriptPage[] {
-  if (!OPENS_A_PAGE.test(text)) return [];
+/** The pages a test file opens itself (see the top of this file), or through a helper it imports that opens a page
+ *  (`throughAHelper`); none if it opens no page. */
+export function pagesOpenedBy(text: string, throughAHelper = false): ScriptPage[] {
+  if (!throughAHelper && !OPENS_A_PAGE.test(text)) return [];
   const named = SCRIPT_PAGE_NAMES.filter((p) => text.includes(p) || text.includes(p.replace(/\.html$/, '')));
   if (named.length) return named;
   return OPENS_THE_GM_PAGE.test(text) ? ['kingdoms-call-gm-portal.html'] : [];
@@ -369,7 +371,10 @@ export function pagesReachedByFile(texts: ReadonlyMap<string, string>): Map<stri
       importers.set(imported, [...(importers.get(imported) ?? []), file]);
   const out = new Map<string, ScriptPage[]>();
   const reached = (file: string, seen: Set<string>): ScriptPage[] => {
-    const own = pagesOpenedBy(texts.get(file) ?? '');
+    const throughAHelper = localImportsOf(file, texts.get(file) ?? '', files).some((f) =>
+      OPENS_A_PAGE.test(texts.get(f) ?? ''),
+    );
+    const own = pagesOpenedBy(texts.get(file) ?? '', throughAHelper);
     if (own.length || seen.has(file)) return own;
     seen.add(file);
     return [...new Set((importers.get(file) ?? []).flatMap((f) => reached(f, seen)))];
