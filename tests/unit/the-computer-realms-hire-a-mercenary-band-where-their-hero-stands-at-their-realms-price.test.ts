@@ -16,8 +16,8 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const A_BAND = { id: 'merc_case', type: 'Gilded Lances', quality: 'Veteran', race: 'Human', unitName: 'The Lances' };
 
 /** Realm 0 (of the creed given) holds the middle province, where its hero stands; the band roams `where` (the middle
- *  unless `elsewhere`); its ledger holds `budget` gold to spend and room for any wage. The hero's muster: its tokens
- *  and the gold the ledger has left. */
+ *  unless `elsewhere`); its ledger holds `budget` gold to spend and room for any wage, whatever land (and so income)
+ *  the seed's world left the realm. The hero's muster: its tokens and the gold the ledger has left. */
 function theMuster(opts: { creed: string; budget: number; elsewhere?: boolean }) {
   const b = aBotBoard(SEED);
   Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: opts.creed, race: 'Human', gold: opts.budget });
@@ -30,7 +30,15 @@ function theMuster(opts: { creed: string; budget: number; elsewhere?: boolean })
   const G = b.state();
   const input = theInputAComputerRealmPlansFrom(G, 0);
   const L = botLedger(input);
-  Object.assign(L, { budget: opts.budget, upkeep: 0, upkeepCap: 99, defReserve: 0, navReserve: 0, airReserve: 0 });
+  Object.assign(L, {
+    budget: opts.budget,
+    upkeep: 0,
+    upkeepCap: 99,
+    theGoldTheWagesLeave: 99,
+    defReserve: 0,
+    navReserve: 0,
+    airReserve: 0,
+  });
   const theHero = G.characters.find((h) => h.id === hero.id);
   if (!theHero) throw new Error('the staged hero is not in the world');
   const tokens = botFieldRecruitTokens(input, theHero, b.X, L);
