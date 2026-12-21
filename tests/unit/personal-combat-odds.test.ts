@@ -5,7 +5,9 @@
 // - Properties (fast-check) of the chances every fight rolls, for any heroes and guardians and any penalties,
 //   bonuses and wards on them: a melee blow lands from 5% to 80%, and never above 80% less the defender's guard
 //   (pcHitChance); an arrow from 5% to 80% (pcArrowHitChance); a flight from 5% to 95% (pcFleeChance); a change of
-//   range from 10% to 90% (pcMoveCheck). Each is a whole number.
+//   range from 10% to 90% (pcMoveCheck). Each is a whole number. Each bound is written here as the rulebook states it,
+//   never read from the engine; and at the bounds, a master of Melee 9 and Archery 9 lands at 80%, a novice under
+//   every penalty at 5%.
 // Level 1 (unit): each function is called on the engine's modules (tests/lib/personal-combat.ts) on combatants built by them.
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
@@ -18,10 +20,11 @@ const RUNS = fc.readConfigureGlobal().numRuns ?? 100;
 
 const { call, base, MON } = await personalCombatEngine();
 const { TEMPERS_P, temperOf } = await import('../../src/engine/world/tables.ts');
-const { PC_HIT_MIN, PC_HIT_MAX } = await import('../../src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts');
 const TEMPERS = TEMPERS_P;
-const HIT_MIN = PC_HIT_MIN as number;
-const HIT_MAX = PC_HIT_MAX as number;
+/** The bounds of a blow's and an arrow's chance, as the rulebook states them: written here as numbers, not read from
+ *  the engine, so a bound the engine moves turns these red. */
+const HIT_MIN = 5;
+const HIT_MAX = 80;
 const guardOf = (temper: unknown) =>
   Math.max(0, (temperOf as (t: unknown) => { defence?: number })(temper).defence ?? 0);
 
@@ -112,6 +115,22 @@ describe('the chances every fight rolls', () => {
     return c;
   };
   const pair = fc.tuple(fighterArb, statusArb, fighterArb, statusArb);
+  const noStatus = { hitPenalty: 0, hitPenaltyFixed: 0, auraPenalty: 0, hitBonus: 0, toHitReduce: 0 };
+
+  test('at the bounds: a master of Melee 9 and Archery 9 lands at 80%, a novice under every penalty at 5%', () => {
+    const master = fighter({ hero: { skills: { melee: 9, archery: 9 }, temper: 'Brave' } }, noStatus);
+    const novice = fighter({ hero: { skills: { melee: 0, archery: 0 }, temper: 'Brave' } }, { hitPenalty: 60 });
+    const guardian = fighter({ guardian: 0 }, noStatus);
+    expect(guardOf(guardian['temper'])).toBe(0);
+    expect([call('pcHitChance', master, guardian), call('pcArrowHitChance', master, guardian)]).toEqual([
+      HIT_MAX,
+      HIT_MAX,
+    ]);
+    expect([call('pcHitChance', novice, guardian), call('pcArrowHitChance', novice, guardian)]).toEqual([
+      HIT_MIN,
+      HIT_MIN,
+    ]);
+  });
 
   test(
     'a melee blow lands from 5% to 80%, and never above 80% less the defender’s guard',
