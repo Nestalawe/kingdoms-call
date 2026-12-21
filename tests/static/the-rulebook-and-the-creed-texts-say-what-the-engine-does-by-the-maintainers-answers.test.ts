@@ -284,7 +284,7 @@ test("answer 95, the tax floor: no land province is worth less than 2, but Catac
 test('ritual sites: only where a Pagan realm plays, in most wild provinces, none from a starting neighbour or the wild-country pass', () => {
   const making = (stage: string) => source(`src/engine/world/the-worlds-making/${stage}`);
   expect(making('s03-every-province-made-its-terrain-tax-armies-and-lairs.ts')).toContain(
-    'if (hasPaganPlayer && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID))',
+    'if (hasPaganPlayer && !con?.isHome && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID))',
   );
   expect(making('s09-each-home-tailored-and-its-king-and-heroes-made.ts')).toContain(
     'if (_besideTheStones && !cand.features.some((f) => f.ritualSite))',

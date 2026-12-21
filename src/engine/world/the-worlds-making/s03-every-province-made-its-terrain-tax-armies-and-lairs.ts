@@ -369,8 +369,8 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         // — both rites can be performed there. 25% of humanoid land provinces also hold one, but
         // with no wild creatures to bind only the Blood Offering is possible there (the Wild Hunt
         // option is gated on the province's primal armyTypes in both the order form and the
-        // engine).
-        if (hasPaganPlayer && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID)) {
+        // engine). A home never holds one (batch E item 17, R-500): its cell draws no die for it.
+        if (hasPaganPlayer && !con?.isHome && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID)) {
           features.push({
             name: theOneMadeSure(RITUAL_SITE_NAMES[Math.floor(kcRng() * RITUAL_SITE_NAMES.length)]),
             ritualSite: true,

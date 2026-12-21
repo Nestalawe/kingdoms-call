@@ -2,7 +2,7 @@
 // A barrow is a site with no guardian (as a Pagan ritual site): hidden until a realm finds it by exploring (its
 // province's holder always knows it), never cleared, never searched. Placed only when an Undead realm plays (R-332):
 // first, for each Undead realm, one a land province one or two hexes from its capital, never a capital, one no realm
-// holds if there is one (R-334); then others by lot among the rest of the land, never in an Undead capital, until a
+// holds if there is one (R-334); then others by lot among the rest of the land, never in any capital (R-500), until a
 // fifth of the land provinces hold one (the row's share, rounded). The world's making places them once it is named
 // (S17, on the turn's dice); a running world is given them once by its save's upgrade to version 4, on a stream seeded
 // by the world itself (theSeedOfAWorldsBarrows), so two copies of one save gain the same barrows (R-331). A world that
