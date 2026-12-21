@@ -146,7 +146,9 @@ export function theBarrowsPlaced(
 /** The barrows as the save's upgrade to version 4 placed them in a running world (R-331), kept as they were the day
  *  it went live, so an older save still gains exactly the barrows it gained then (R-502): the one near each Undead
  *  capital, then the rest by lot among the land that is no capital, until the share holds one. In place, drawing from
- *  `dice`; returns how many it placed. A new world's are placed by theBarrowsPlaced. */
+ *  `dice`; returns how many it placed. A new world's are placed by theBarrowsPlaced.
+ *  It still reads THE_BARROWS (the share, the hexes, the names): a change to that row changes what an old save gains,
+ *  which the version-4 test of the barrows (its pinned list) catches. */
 export function theBarrowsPlacedAsVersion4PlacedThem(
   world: AWorldAsTheBarrowsAreLaidIn,
   realms: readonly (ARealmAsTheBarrowsRead | null | undefined)[],

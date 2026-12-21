@@ -97,7 +97,8 @@ describe('the seeding, its dice fixed', () => {
   });
 });
 
-const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
+// the seed pinned, not the run's KC_SEED: the world must hold one band at least, which only the dice make so
+const engine = await loadTheEngineOnItsModules({ seed: 1 });
 const world = JSON.parse(botWorld(engine, 3, { cols: 10, rows: 8 })) as {
   world: { provinces: AProvince[] };
   players: { homeProvinceId: number }[];

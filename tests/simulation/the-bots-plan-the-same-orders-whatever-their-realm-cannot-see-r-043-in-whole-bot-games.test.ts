@@ -36,7 +36,8 @@ import { THE_DIPLOMACY_LADDER } from '../../src/content/the-diplomacy-ladder-a-m
 // least 12 times in them (a hero killed out of sight, the rarest, 12 times), and a planted read of the whole world's
 // dead heroes in the plan is found. A third game (normal again) took the test from about 44 s to about 67 s alone for
 // at least 15 tries each (B-48d, measured 9 December 2026); fewer turns would leave the late game's variations
-// 5 tries or fewer.
+// 5 tries or fewer. The pinned games hold no war in their twelve turns, so B-17h (1) and (3), which need one, stage it
+// on both copies with a realm the bot has met (aWarStagedIfNone).
 const GAMES = 2;
 const TURNS = 12;
 const FIRST_TURN = 3;
@@ -158,13 +159,19 @@ const aRealmAtWarWith = (G: State, r: number) =>
     (p, j) =>
       j !== r && !p.eliminated && G.relations[`${String(Math.min(r, j))}-${String(Math.max(r, j))}`] === 'enemy',
   );
-/** A war staged on realm `r` where it is at war with no realm: with the first other realm standing, declared by it last
- *  turn (false: no other realm stands). The worlds a game makes may hold no war in the turns played, so the variations
- *  that need one stage it, on both copies, whatever the game's course. */
-const aWarStagedIfNone = (G: State, r: number): boolean => {
+/** A war staged on realm `r` where it is at war with no realm: with the first realm it met before the turn (the only
+ *  rivals the bots' diplomacy reads: `_botEncounteredAtStart`) that still stands and hasn't conceded, declared by it last
+ *  turn (false: none). The worlds a game makes may hold no war in the turns played, so the variations that need one
+ *  stage it, on both copies, whatever the game's course. */
+const aWarStagedIfNone = (tc: Context, r: number): boolean => {
+  const { G } = tc;
   if (aRealmAtWarWith(G, r) >= 0) return true;
-  const j = G.players.findIndex((p, i) => i !== r && !p.eliminated);
-  if (j < 0) return false;
+  const metAtStart = (tc['_botEncounteredAtStart'] ?? {}) as Record<number, readonly (number | null)[] | undefined>;
+  const j = (metAtStart[r] ?? []).find((i): i is number => {
+    const p = i == null ? undefined : G.players[i];
+    return i != null && i !== r && p != null && !p.eliminated && !p['conceded'];
+  });
+  if (j === undefined) return false;
   const key = `${String(Math.min(r, j))}-${String(Math.max(r, j))}`;
   G.relations[key] = 'enemy';
   const declared = (G['theRealmsThatDeclaredEachWar'] ?? {}) as Record<string, { by: number[]; inTheTurn: number }>;
@@ -372,7 +379,7 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17h (1)',
     row: 'B-17h',
     at: ['diplomacy'],
-    stage: ({ G }, s) => aWarStagedIfNone(G, s.realm),
+    stage: (tc, s) => aWarStagedIfNone(tc, s.realm),
     apply: (tc, s) => theDeclarationsOfTheOtherRealms(tc, s, true, 'treat'),
   },
   {
@@ -387,8 +394,9 @@ const VARIATIONS: readonly AVariation[] = [
     name: 'B-17h (3)',
     row: 'B-17h',
     at: ['diplomacy'],
-    stage: ({ G }, s) => {
-      if (!aWarStagedIfNone(G, s.realm)) return false;
+    stage: (tc, s) => {
+      if (!aWarStagedIfNone(tc, s.realm)) return false;
+      const { G } = tc;
       const me = G.players[s.realm] as Record<string, unknown> | undefined;
       const books = (me?.['_botWar'] ?? {}) as Record<string, { since?: number; peaceAt?: number }>;
       const foes = G.players.flatMap((p, j) =>

@@ -2,8 +2,9 @@
 // the Pagan home's own neighbour site (R-227) lies beside it, not in it, and the barrow near the Undead capital lies
 // one or two hexes from it (R-334).
 // Staged on worlds made by the engine from fixed seeds, of three to six bot realms (one Pagan and one Undead, so both
-// ritual sites and barrows are placed), on three map sizes, four seeds each: no realm's capital holds either. A "never":
-// it holds by construction, whatever the dice.
+// ritual sites and barrows are placed), on four map sizes (one too cramped for capitals four hexes apart, where an
+// earlier Pagan home's neighbour site could reach a later capital), four seeds each: no realm's capital holds either.
+// A "never": it holds by construction, whatever the dice.
 // Level 1 (unit): world generation called directly, no turn played. Not lower: where the sites fall is worked out inside
 // the world's making, across its stages. Not higher: no turn is needed.
 import '../lib/the-whole-engine.ts';
@@ -30,6 +31,7 @@ const SIZES = [
   [3, 10, 8],
   [4, 14, 10],
   [6, 20, 12],
+  [6, 7, 6],
 ] as const;
 
 /** A world of `realms` bot realms from `seed`, realm 0 Pagan and realm 1 Undead. */

@@ -8,9 +8,11 @@
 When the game starts, the computer realms are named after the players' realms are known. No computer realm is given a
 name a player's realm holds (a difference only in capital letters, or in spaces at either end, counts as the same
 name), and no computer king is given a first name or an epithet a player's king holds. The names the GM drew up for an
-earlier game in the same sitting are forgotten first, so the same dice and the same players give the same names.
+earlier game in the same sitting are forgotten first, so the same dice and the same players give the same names. The
+epithet is a builder's reading: the answer names first names, and the world's making already keeps back both a king's
+first name and his epithet for every king.
 
-Example: a player's realm is called "the greenwood concord", and his king is Rowan the Fair. A Druidic Elven computer
+Example: a player's realm is called "the greenwood concord", and its king is Rowan the Fair. A Druidic Elven computer
 realm in that game takes another name from its list, and no computer king is called Rowan.
 
 In the maintainer's words: "Go as recommended"
