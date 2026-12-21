@@ -152,10 +152,10 @@
 // same skill, of any level. Since P1-21n (each red on its mutant of the 2026-11-07 session): the march-in share of an
 // Explorer counting above his trained level, the Send Item field's Mithril suit greyed however its items are ticked, the
 // army card's half beast wage and Druid 8 quality read from his trained Druid, and the ledger's wage of a beast mustered
-// to a comrade read from the comrade's column. Since B-31's sweep: the Recruit field's Creature and Monster tags (KD-252);
+// to a comrade read from the comrade's column. Since B-31's sweep: the Recruit field's Creature and Monster tags;
 // the Move field with no way into a hex the map holds no province in, and the Cast Spell rows after a Psychic practice:
-// its spells offered, the Warlock's extra cast in the school it makes his best (KD-245); the army card's sea note on
-// half a hull and an airborne column, and its upkeep of a company with no wage given (KD-246).
+// its spells offered, the Warlock's extra cast in the school it makes his best; the army card's sea note on
+// half a hull and an airborne column, and its upkeep of a company with no wage given.
 // Level 1: pure functions on values; no page is needed, and a static test can't compare what two functions answer.
 // Planted faults: in the PRs (P1-11a2, P1-11a4, P1-11b1, P1-11b2, P1-11b3, P1-11b4, P1-11c1, P1-11c4, P1-11d1, P1-11d2,
 // P1-11d3, P1-11d4, P1-11d14)
@@ -819,7 +819,7 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
     ]);
   });
 
-  test("the army card's sea note rounds half a hull up, and says nothing of hulls for an airborne column (KD-246)", () => {
+  test("the army card's sea note rounds half a hull up, and says nothing of hulls for an airborne column", () => {
     // No case needed half a hull, and every staged hero's sea speed was 0, so no column was airborne. Three Shieldwall
     // Levies (half a hull each) need 2 hulls, not 1. Eagle Riders carrying Household Knights with a sea speed fly over
     // the sea: the card's air note says so, and its sea note is dropped (with no sea speed, the hulls are counted).
@@ -837,7 +837,7 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
     ]);
   });
 
-  test("the army card's upkeep reads a company with no wage given as 2g (KD-246)", () => {
+  test("the army card's upkeep reads a company with no wage given as 2g", () => {
     // Every staged company had its wage: here two Men-at-Arms with none under a hero of no Druid, 2g each.
     const hero = {
       race: 'Human',
@@ -951,7 +951,7 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
         ).toBeGreaterThan(0);
   });
 
-  // The Cast Spell rows of a hero who practises Psychic Magic in the first season, read in the second (KD-245): no
+  // The Cast Spell rows of a hero who practises Psychic Magic in the first season, read in the second: no
   // case or tour stages a Practice before a Cast, so the hero and his fields are staged.
   const afterAPsychicPractice = (skills: Record<string, number>, warlock: boolean) =>
     theForm().castSpellRows(
@@ -965,7 +965,7 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
     );
   const theSchoolOfARow = (row: { label: string }) => /\((\w+) Magic/.exec(row.label)?.[1];
 
-  test('the Cast Spell field offers the spells of a school practised earlier in the turn, before the hero knows it (KD-245)', () => {
+  test('the Cast Spell field offers the spells of a school practised earlier in the turn, before the hero knows it', () => {
     // A White 2 hero practising Psychic Magic in the first season may cast Charm in the second if it lands: the field
     // lists the Psychic spells, marked as a practice that may unlock them.
     const rows = afterAPsychicPractice({ white: 2 }, false);
@@ -974,7 +974,7 @@ describe('the order form’s Cast Spell tables and checks, and the army card’s
     expect(psychic.filter((r) => !r.label.includes('practising, may unlock'))).toEqual([]);
   });
 
-  test("the Warlock's extra cast goes to the school his practice makes his best, by its trained level (KD-245)", () => {
+  test("the Warlock's extra cast goes to the school his practice makes his best, by its trained level", () => {
     // White 2 and Psychic 2, the Warlock: a Psychic practice in the first season makes Psychic his best school (3), so
     // the second season's rows give Psychic his extra cast (2 and 1: 3) and White none (1). Read from the levels before
     // the practice, the two would tie and White would have it too (2).
@@ -1125,7 +1125,7 @@ describe('the march: where the order form says a hero will stand, and what march
     expect(theCoastBesideASeaTheReportShowsNoGroundOf(copies)).toEqual({ forecast: 0, turn: 5 });
   });
 
-  test('the Move field offers no way into a hex the map holds no province in (KD-245)', () => {
+  test('the Move field offers no way into a hex the map holds no province in', () => {
     // No staged map has a gap, so a map of 4 by 4 is staged with the hex east of the hero's left out: the field offers
     // the other five ways, each by its province, and none east.
     const provinces = Array.from({ length: 16 }, (_, id) => ({
@@ -1192,7 +1192,7 @@ describe('the orders: what the order form offers a hero, and what the creed orde
     expect(list.map((x) => [x.kind, fromTheRows(x)])).toEqual(list.map((x) => [x.kind, x.rows]));
   });
 
-  test('the Recruit field tags a Creature and a Monster each by its own word, and a company of soldiers by none (KD-252)', () => {
+  test('the Recruit field tags a Creature and a Monster each by its own word, and a company of soldiers by none', () => {
     // No matrix game offers a beast for recruiting, so the province is staged: Thunderbirds (a Creature), Cave Trolls (a
     // Monster) and Men-at-Arms. With the two sets swapped, the Cave Trolls read [Creature].
     const hero = { id: 'h-1', name: 'Odric Vane', player: 0, locationId: 7 };

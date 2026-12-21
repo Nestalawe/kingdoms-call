@@ -1578,7 +1578,7 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // the case above reads the words after the name: this one, the king the line names (KD-253)
+    // the case above reads the words after the name: this one, the king the line names
     name: 'Broker: the line of an order naming no target names the king who gave it',
     stage(b) {
       creed(b, 'Neutral');
