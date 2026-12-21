@@ -152,7 +152,7 @@
 // same skill, of any level. Since P1-21n (each red on its mutant of the 2026-11-07 session): the march-in share of an
 // Explorer counting above his trained level, the Send Item field's Mithril suit greyed however its items are ticked, the
 // army card's half beast wage and Druid 8 quality read from his trained Druid, and the ledger's wage of a beast mustered
-// to a comrade read from the comrade's column.
+// to a comrade read from the comrade's column. Since B-31's sweep: the Recruit field's Creature and Monster tags (KD-252).
 // Level 1: pure functions on values; no page is needed, and a static test can't compare what two functions answer.
 // Planted faults: in the PRs (P1-11a2, P1-11a4, P1-11b1, P1-11b2, P1-11b3, P1-11b4, P1-11c1, P1-11c4, P1-11d1, P1-11d2,
 // P1-11d3, P1-11d4, P1-11d14)
@@ -1098,6 +1098,28 @@ describe('the orders: what the order form offers a hero, and what the creed orde
     const fromTheRows = (x: (typeof list)[number]) =>
       Object.fromEntries(Object.keys(x.rows).map((k) => [k, (x.copy as Record<string, unknown>)[k]]));
     expect(list.map((x) => [x.kind, fromTheRows(x)])).toEqual(list.map((x) => [x.kind, x.rows]));
+  });
+
+  test('the Recruit field tags a Creature and a Monster each by its own word, and a company of soldiers by none (KD-252)', () => {
+    // No matrix game offers a beast for recruiting, so the province is staged: Thunderbirds (a Creature), Cave Trolls (a
+    // Monster) and Men-at-Arms. With the two sets swapped, the Cave Trolls read [Creature].
+    const hero = { id: 'h-1', name: 'Odric Vane', player: 0, locationId: 7 };
+    const report = {
+      characters: [{ ...hero, locationName: 'Ashfold' }],
+      provinceOrderData: {
+        7: {
+          name: 'Ashfold',
+          canRecruit: true,
+          armyTypes: ['Thunderbirds', 'Cave Trolls', 'Men-at-Arms'].map((type) => ({ type, maxPerTurn: 1, cost: 5 })),
+        },
+      },
+    };
+    const field = String(copies.theTargetFieldOn(report, {}, hero, 0, { action: 'Recruit Armies', target: '' }));
+    const tagOf = (type: string) =>
+      /^\[(\w+)\]$/.exec(
+        (new RegExp(`1× ${type} \\([^)]*\\)(.*?)</label>`, 's').exec(field)?.[1] ?? '').replace(/<[^>]*>/g, '').trim(),
+      )?.[1] ?? '';
+    expect(['Thunderbirds', 'Cave Trolls', 'Men-at-Arms'].map(tagOf)).toEqual(['Creature', 'Monster', '']);
   });
 });
 
