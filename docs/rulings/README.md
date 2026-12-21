@@ -139,7 +139,7 @@ at once.
 | [R-066](R-066-dispatches.md) | Dispatches between players | 2026-09-27 | Confirmed | no test yet |
 | [R-067](R-067-ships-ashore-hold-the-ground.md) | Ships left ashore contest the province | 2026-09-27 | Confirmed | no test yet |
 | [R-068](R-068-archive-a-game.md) | Archive a game instead of deleting it | 2026-09-27 | To confirm (open question) | [`the-gm-pages-start-up-sign-in-and-turn-mode-on-the-values-handed-them`](../../tests/unit/the-gm-pages-start-up-sign-in-and-turn-mode-on-the-values-handed-them.test.ts), [`the-gm-pages-forget-deleted-games-button-forgets-only-the-games-with-no-games-row`](../../tests/page/the-gm-pages-forget-deleted-games-button-forgets-only-the-games-with-no-games-row.test.ts) |
-| [R-069](R-069-advance-and-strike.md) | A fighter who steps into range strikes in the same action | 2026-09-27 | Confirmed | [`fuzz-personal-combat`](../../tests/unit/fuzz-personal-combat.test.ts) |
+| [R-069](R-069-advance-and-strike.md) | A fighter who steps into range strikes in the same action | 2026-09-27 | Confirmed | [`a-fighter-who-steps-into-range-strikes-in-the-same-action`](../../tests/unit/a-fighter-who-steps-into-range-strikes-in-the-same-action.test.ts), [`fuzz-personal-combat`](../../tests/unit/fuzz-personal-combat.test.ts) |
 | [R-070](R-070-hall-of-fame-is-public.md) | The Hall of Fame is public | 2026-09-27 | To confirm | no test yet |
 | [R-071](R-071-safe-start.md) | Safe Start games | 2026-09-29 | To confirm | no test yet |
 | [R-072](R-072-guardian-strength.md) | Guardian hit points by grade | 2026-09-29 | Confirmed | no test yet |
