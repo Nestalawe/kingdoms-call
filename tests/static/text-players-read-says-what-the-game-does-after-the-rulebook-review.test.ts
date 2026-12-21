@@ -80,9 +80,11 @@ test('a broken watch: this turn, not this year', timeLimitForTheWork({ everyFile
 });
 
 test('the Wildwarden counts Creatures only; the riders are soldiers', () => {
-  const wild = JSON.stringify((TITLE_DEFS as { key: string }[]).find((t) => t.key === 'wild') ?? '');
-  expect(wild.length > 0, 'the Wildwarden title was found').toBe(true);
-  expect(!/griffons|eagles/i.test(wild), 'the Wildwarden no longer names griffons or eagles').toBe(true);
+  const wild = TITLE_DEFS.find((t) => t.key === 'wild');
+  expect(wild, 'the Wildwarden title was found').toBeDefined();
+  const words = `${wild?.name ?? ''} ${wild?.req ?? ''} ${wild?.perk ?? ''}`;
+  expect(words, 'the Wildwarden counts Creatures').toMatch(/Creature/);
+  expect(!/griffons|eagles/i.test(words), 'the Wildwarden no longer names griffons or eagles').toBe(true);
 });
 
 test('Dragon Taming names the flying beasts it covers, and no rider', () => {
