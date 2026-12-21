@@ -13,6 +13,9 @@
 // The passes covered: the bots' diplomacy (called once a turn, before the phases), then every pass of the plan in its
 // order (the concessions, the movement, the muster, the economy, the actions, Spring's orders, the order hygiene and
 // the Reckoning's call); each general variation is made before both. Each copy has that realm as its only bot.
+// Each copy's bots plan from a kept world, as a real turn keeps it: the world as the last turn ended, before this turn's
+// start acted, with the same variation made to it (since B-31's sweep), so a read of a field the turn's start resets
+// is tested on the world it would really read, not on the reset one.
 // The known list (THE_ROWS_WHOSE_VARIATIONS_STILL_CHANGE_A_PLAN): the variations that still change a plan today, each
 // under the row that fixes it (B-17g to k). A listed row's variations must still change some plan (once its fix makes
 // them hold, its row empties the entry); every other variation must change none. The list only shrinks: a static case
@@ -646,14 +649,16 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
       const run = (pass: Pass, tc: Context, r: number, ...changes: ((copy: Context) => boolean)[]): string | null => {
         const copy = structuredClone(tc);
         copy._botPlayerIdx = new Set([r]);
-        for (const change of changes) if (!theChangesOfTheTurnsStart.has(change) && !change(copy)) return null;
-        // the copy plans from a kept world of its own: the copy, changed, as the realm's report showed it (B-17bh), so a
-        // change reaches the view its bots read; a change of the turn's start comes after, as in a real turn
-        theKeptWorld.keepTheWorldTheComputerRealmsPlanFrom(
-          copy.G as never,
-          playerView,
-          asEachReportWasBuilt.theWorldAsItsReportShowed(copy.G, r) as never,
-        );
+        // the copy plans from a kept world of its own, as a real turn keeps it (B-17bh): the world as the last turn
+        // ended, before this turn's start acted, with the same changes made to it, so a change reaches the view its bots
+        // read; a change of the turn's start comes after, on the copy alone, as in a real turn
+        if (theWorldAsTheLastTurnEnded?.turn !== tc.G.turn)
+          throw new Error('no world as the last turn ended, for this turn');
+        const kept = structuredClone(tc);
+        kept.G = structuredClone(theWorldAsTheLastTurnEnded);
+        for (const change of changes)
+          if (!theChangesOfTheTurnsStart.has(change) && (!change(copy) || !change(kept))) return null;
+        theKeptWorld.keepTheWorldTheComputerRealmsPlanFrom(copy.G as never, playerView, kept.G as never);
         for (const change of changes) if (theChangesOfTheTurnsStart.has(change) && !change(copy)) return null;
         const was = kcRng.use(kcRngStream(SEED * 7919 + tc.G.turn * 31 + r));
         try {
@@ -663,6 +668,9 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
         }
         return whatTheRealmPlanned(copy, r);
       };
+      /** The world each turn starts from, as the last turn ended (saved), before the turn plays: the world a real turn
+       *  keeps for its computer realms to plan from. */
+      let theWorldAsTheLastTurnEnded: State | null = null;
       /** Each realm's world as its last report was built (the world each turn starts from is read before it plays). */
       const asEachReportWasBuilt = theWorldsAsEachRealmsReportWasBuilt();
       /** What realm `r` may see of `G`: its view of the world as its last report read it. */
@@ -808,6 +816,7 @@ describe("R-043: a bot plans the same orders whatever its realm can't see", () =
           let state = JSON.stringify(made);
           for (let t = 1; t <= TURNS; t++) {
             asEachReportWasBuilt.beforeTheTurnPlays(JSON.parse(state) as State);
+            theWorldAsTheLastTurnEnded = JSON.parse(state) as State;
             state = JSON.stringify(sc.play(state, rows).S2);
           }
         }
