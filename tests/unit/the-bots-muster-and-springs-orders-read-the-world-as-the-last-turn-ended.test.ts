@@ -110,6 +110,8 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
 
   test('a hero leaving a province its view shows as its own raises its garrison', () => {
     const { b } = stage();
+    // Human people, whatever the seed gave the middle: Orcish people raise no Human company for a realm not Neutral
+    b.X['race'] = 'Human';
     b.X['armyTypes'] = ['Shieldwall Levies', 'Yeoman Longbows'];
     const leaving = b.hero({ player: 0, at: b.X, troops: 2 });
     b.must(b.G.players[0], 'realm 0')['gold'] = 120;
