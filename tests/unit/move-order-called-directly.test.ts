@@ -923,6 +923,13 @@ describe('a battle fought on arrival is kept by each commander’s realm', () =>
     ['a province’s guard', null],
   ])('against %s', (_, theFoesRealm) => {
     const b = board(engine, world, 0);
+    // Both realms' alignments and races set, not the ones the dice dealt the world: a Good realm's host would hold its
+    // own ground at ×1.5 more (Shield of the Realm), and a realm's race sets its host's kinship. A Good, Human column
+    // against a Neutral, Human realm's host holds at least a 6.6× edge before the fortune of battle, which turns no
+    // edge over 4× (its curve ends at a swing of 4): the attacker wins whatever the dice.
+    const ofRealm = (pi: number) => must(b.G.players[pi], 'realm ' + String(pi));
+    Object.assign(ofRealm(0), { alignment: 'Good', race: 'Human' });
+    Object.assign(ofRealm(1), { alignment: 'Neutral', race: 'Human' });
     const to = ring1(b, 0);
     b.own(to, theFoesRealm);
     const attacker = column(b, 0, b.X);
