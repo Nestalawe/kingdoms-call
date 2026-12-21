@@ -51,7 +51,7 @@ interface Character {
 }
 interface World {
   relations?: Record<string, string>;
-  players: { provinces: number[] }[];
+  players: { gold: number; provinces: number[] }[];
   characters: Character[];
   world: { cols: number; rows: number; provinces: Province[] };
 }
@@ -77,6 +77,11 @@ test("a garrison or leaderless company a beaten fleet sends overland is in the s
     seaPct: 35,
     prepare(S) {
       S.relations = { ...(S.relations ?? {}), '0-1': 'enemy' };
+      // gold for a turn's wages: a realm that can't pay them loses its greenest companies at the turn's end, the very
+      // ones the fleet sent overland
+      S.players.forEach((pl) => {
+        pl.gold = 1000;
+      });
       const nb = (p: Province) =>
         (getNeighborsP(p, S.world.cols, S.world.rows, S.world.provinces) as (Province | null)[]).filter(
           (q): q is Province => q != null && q.id !== p.id,
