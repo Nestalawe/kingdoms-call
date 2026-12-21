@@ -124,8 +124,9 @@ describe("a Neutral computer realm's hero buys a rival's land only where its vie
 
 describe("a Neutral computer realm buys an ally's land only when no unclaimed land is in reach (R-395)", () => {
   /** Realm 0, Neutral, holds the middle province (its home) where its lone hero stands, allied to realm 1 (Good), which
-   *  holds a Human province of tax 6 beside it, with `garrison` companies. The ring's other provinces are no realm's,
-   *  their people beasts, but for one Human province of tax 3 when `unclaimed`. The hero's orders from the march. */
+   *  holds a Human province of tax 6 beside it, with `garrison` companies. Every province no realm holds, in the ring and
+   *  beyond it, is beasts' country, but for one Dwarven province of tax 3 beside him when `unclaimed`. The hero's orders
+   *  from the march. */
   function theOrdersOfTheHero(opts: { unclaimed: boolean; garrison?: number; gold?: number }) {
     const b = aBotBoard(SEED);
     b.G.turn = 12;
@@ -138,6 +139,10 @@ describe("a Neutral computer realm buys an ally's land only when no unclaimed la
     b.own(b.X, 0);
     b.X['race'] = 'Human';
     b.X['armyTypes'] = [];
+    // no humanoid land the seed's world left unclaimed further off, which he could walk to and buy (B-50d)
+    b.G.world.provinces.forEach((p) => {
+      if (p.owner === null) Object.assign(p, { race: 'Primal:beast', armyTypes: [] });
+    });
     b.ring1.forEach((p) => {
       Object.assign(p, { race: 'Primal:beast', tax: 4, armyTypes: [] });
     });
