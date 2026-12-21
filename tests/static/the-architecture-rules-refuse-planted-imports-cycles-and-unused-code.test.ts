@@ -22,7 +22,9 @@
 // re-exported as a type, the rule registry reading the rules on plain values and the content, the prose reading a facts
 // file's code and a type from `turn/`, the views a type from `turn/`, and the GM page reading the engine. A violation
 // planted and recorded in the list as known (the list holds none since P1-13z), then fixed but left in it, is found,
-// and `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. knip (`npm run knip`, `knip.ts`) finds
+// and `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
+// the copy's own `node_modules/…`, whether dependency-cruiser gives a path up the same drive or, with the copy on
+// another drive than the clone (as on GitHub's Windows computer), a full path. knip (`npm run knip`, `knip.ts`) finds
 // a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by three. Red
 // with the cycle rule counting type-only imports, with the engine's rule taken out, with either of P1-13l's rules taken
 // out or counting type-only imports, with the prose's counting the facts files, or with knip told to skip unused files.
@@ -139,8 +141,10 @@ interface Cruise {
 }
 
 // A package is found through the copy's link to this repository's node_modules, which dependency-cruiser names by its
-// real path (../../…/node_modules/…): named here as the copy's own node_modules/… (supabase-js, installed since P1-17b).
-const packageInTheCopy = (to: string) => to.replace(/^(?:\.\.\/)+(?:[^/]+\/)*?node_modules\//, 'node_modules/');
+// real path (../../…/node_modules/…, or D:/…/node_modules/… with the copy on another drive): named here as the
+// copy's own node_modules/… (supabase-js, installed since P1-17b).
+const packageInTheCopy = (to: string) =>
+  to.replace(/^(?:(?:\.\.\/)+|[A-Za-z]:\/)(?:[^/]+\/)*?node_modules\//, 'node_modules/');
 
 function cruise(dir: string): Cruise {
   const dc = depcruise(['src', '--ignore-known', '--output-type', 'json']);
@@ -170,6 +174,18 @@ const knownList = (dir: string): unknown[] =>
   JSON.parse(fs.readFileSync(path.join(dir, KNOWN_ARCHITECTURE_VIOLATIONS_FILE), 'utf8')) as unknown[];
 
 describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () => {
+  // On a Windows computer whose clone is on D: and whose temporary folder is on C:, no path leads from the copy
+  // to the clone's node_modules, so dependency-cruiser names the package by its full path, drive and all
+  test('names a package as the copy’s own node_modules/…, by a path up the same drive or on another drive', () => {
+    const supabaseJs = 'node_modules/@supabase/supabase-js/dist/index.cjs';
+    expect(
+      [
+        `../../../../Users/someone/kingdoms-call/${supabaseJs}`,
+        `D:/a/kingdoms-call/kingdoms-call/${supabaseJs}`,
+        'src/db/the-client.ts',
+      ].map(packageInTheCopy),
+    ).toEqual([supabaseJs, supabaseJs, 'src/db/the-client.ts']);
+  });
   test('passes on this tree, and finds every known violation still there', timeLimitForTheWork({ toolRuns: 2 }), () => {
     expect(lintArch(ROOT)).toBe(0);
     const now = cruise(ROOT);
