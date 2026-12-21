@@ -154,7 +154,8 @@
 // army card's half beast wage and Druid 8 quality read from his trained Druid, and the ledger's wage of a beast mustered
 // to a comrade read from the comrade's column. Since B-31's sweep: the Recruit field's Creature and Monster tags (KD-252);
 // the Move field with no way into a hex the map holds no province in, and the Cast Spell rows after a Psychic practice:
-// its spells offered, the Warlock's extra cast in the school it makes his best (KD-245).
+// its spells offered, the Warlock's extra cast in the school it makes his best (KD-245); the army card's sea note on
+// half a hull and an airborne column, and its upkeep of a company with no wage given (KD-246).
 // Level 1: pure functions on values; no page is needed, and a static test can't compare what two functions answer.
 // Planted faults: in the PRs (P1-11a2, P1-11a4, P1-11b1, P1-11b2, P1-11b3, P1-11b4, P1-11c1, P1-11c4, P1-11d1, P1-11d2,
 // P1-11d3, P1-11d4, P1-11d14)
@@ -816,6 +817,36 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
       ' · ⚓ Sea transport: needs 2 hulls, has 1 — 2 units left ashore: more fleet units or flyers to carry the whole force',
       ' · ⚓ Sea transport: needs 1 hull, has 1 — can put to sea',
     ]);
+  });
+
+  test("the army card's sea note rounds half a hull up, and says nothing of hulls for an airborne column (KD-246)", () => {
+    // No case needed half a hull, and every staged hero's sea speed was 0, so no column was airborne. Three Shieldwall
+    // Levies (half a hull each) need 2 hulls, not 1. Eagle Riders carrying Household Knights with a sea speed fly over
+    // the sea: the card's air note says so, and its sea note is dropped (with no sea speed, the hulls are counted).
+    const words = (hero: Record<string, unknown>) =>
+      String(copies.armyCardSeaNote(hero['armies'], hero)).replace(/<[^>]*>/g, '');
+    const airborne = aStagedHeroLeading(['Eagle Riders', 'Household Knights'], 0);
+    expect([
+      words(aStagedHeroLeading(['Galleon Fleet', ...Array<string>(3).fill('Shieldwall Levies')], 0)),
+      words({ ...airborne, effectiveSeaSpeed: 1 }),
+      words(airborne),
+    ]).toEqual([
+      ' · ⚓ Sea transport: needs 2 hulls, has 1 — 1 unit left ashore: more fleet units or flyers to carry the whole force',
+      '',
+      ' · ⚓ Sea transport: needs 1 hull, has 0, and the flyers carry the rest — can put to sea',
+    ]);
+  });
+
+  test("the army card's upkeep reads a company with no wage given as 2g (KD-246)", () => {
+    // Every staged company had its wage: here two Men-at-Arms with none under a hero of no Druid, 2g each.
+    const hero = {
+      race: 'Human',
+      alignment: 'Neutral',
+      skills: {},
+      armies: [{ type: 'Men-at-Arms', quality: 'Average' }],
+    };
+    const report = { kingdom: { alignment: 'Neutral', race: 'Human' } };
+    expect(copies.armyCardUpkeep([...hero.armies, ...hero.armies], hero, report)).toBe(4);
   });
 });
 
