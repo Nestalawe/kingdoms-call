@@ -3,7 +3,10 @@
 // realm's army wages and its Orcish discount (the wages the turn charged, `_lastWages`) are whole numbers, never below
 // nothing. In the second, after every turn each realm's report is built from what it may see, and its titles name no
 // realm it hasn't met and no hero of one (the ruling R-046; the check is
-// tests/lib/the-names-of-unmet-realms-and-their-heroes-a-realms-titles-show.ts).
+// tests/lib/the-names-of-unmet-realms-and-their-heroes-a-realms-titles-show.ts); and every realm's report, as the shell
+// writes it (bots' too), holds no "NaN" or "undefined" in any of its words: a sum gone wrong, written into a line a
+// player reads. The invariants (tests/lib/invariants.ts) look for those words in the saved world and the GM's log only,
+// and a line a realm reads is not the GM's.
 //
 // Level 3 (simulation): it plays whole seeded games, as the shell plays them (resolveTurn, then the reports), on the
 // engine's modules imported directly (tests/lib/a-staged-turn-on-the-engines-modules.ts's play), and the faults it looks
@@ -42,6 +45,17 @@ interface Realm extends ARealmAsTheTitlesCheckReadsIt {
 }
 type Saved = World & TheWorldAsTheTitlesCheckReadsIt & { players: Realm[] };
 
+/** "NaN" or "undefined" as a word: a sum that went wrong, written into prose. */
+const NAN_OR_UNDEFINED = /\bNaN\b|\bundefined\b/;
+/** Each string in `value` (a report, walked whole) that reads NaN or undefined, with where it is. */
+function theWordsThatReadNaNOrUndefined(value: unknown, at = ''): string[] {
+  if (typeof value === 'string') return NAN_OR_UNDEFINED.test(value) ? [`${at || '.'}: "${value.slice(0, 120)}"`] : [];
+  if (Array.isArray(value)) return value.flatMap((v, i) => theWordsThatReadNaNOrUndefined(v, `${at}[${String(i)}]`));
+  if (value && typeof value === 'object')
+    return Object.entries(value).flatMap(([k, v]) => theWordsThatReadNaNOrUndefined(v, `${at}.${k}`));
+  return [];
+}
+
 /** What `make` returns, with the console's warnings quiet while it runs (the world's own: a sea share it can't reach,
  *  say), as on the page. */
 function quietly<T>(make: () => T): T {
@@ -56,11 +70,13 @@ function quietly<T>(make: () => T): T {
 /** Plays GAMES whole all-bot games on fresh modules, as the scripts did, and hands `afterEachTurn` each world the turns
  *  leave. What goes wrong in a run goes into `runs`. */
 async function playTheGames(
-  { oneRealmOrcish }: { oneRealmOrcish: boolean },
+  { oneRealmOrcish, reportEveryRealm = false }: { oneRealmOrcish: boolean; reportEveryRealm?: boolean },
   runs: string[],
-  afterEachTurn: (S2: Saved, where: string) => void,
+  afterEachTurn: (S2: Saved, where: string, reports: Readonly<Record<number, unknown>>) => void,
 ) {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
+  // an all-bot game writes no reports, as the shell builds them for the realms people play: one for every realm
+  if (reportEveryRealm) sc.reportEveryRealm();
   const { generateBotSetups } = await import('../../src/engine/bots/setup.ts');
   const { generateNewGame } = await import('../../src/engine/world/generate.ts');
   const errors: string[] = [];
@@ -97,15 +113,17 @@ async function playTheGames(
       for (let t = 1; t <= TURNS; t++) {
         const where = `game ${String(g)} turn ${String(t)}`;
         errors.length = 0;
-        let S2: Saved;
+        let S2: Saved, reports: Readonly<Record<number, unknown>>;
         try {
-          S2 = sc.play(state, rows).S2 as Saved;
+          const played = sc.play(state, rows);
+          S2 = played.S2 as Saved;
+          reports = played.reports;
         } catch (e) {
           runs.push(`${where}: the turn threw: ${e instanceof Error ? (e.stack ?? e.message) : String(e)}`);
           break;
         }
         for (const error of errors) runs.push(`${where}: on the error console: ${error.split('\n')[0] ?? ''}`);
-        afterEachTurn(S2, where);
+        afterEachTurn(S2, where, reports);
         state = JSON.stringify(S2);
       }
     }
@@ -149,12 +167,19 @@ describe(`the wages of ${String(GAMES)} whole all-bot games of ${String(TURNS)} 
 describe(`the titles of ${String(GAMES)} whole all-bot games of ${String(TURNS)} turns`, () => {
   const runs: string[] = [];
   const leaks: string[] = [];
+  const badWords: string[] = [];
   let reportsChecked = 0;
+  let shellReportsRead = 0;
   beforeAll(
     async () => {
       const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
       const { buildTurnReport } = await import('../../src/views/turn-report.ts');
-      await playTheGames({ oneRealmOrcish: false }, runs, (S2, where) => {
+      await playTheGames({ oneRealmOrcish: false, reportEveryRealm: true }, runs, (S2, where, reports) => {
+        for (const [pi, report] of Object.entries(reports)) {
+          shellReportsRead++;
+          for (const words of theWordsThatReadNaNOrUndefined(report))
+            badWords.push(`${where}: realm ${pi}'s report: ${words}`);
+        }
         S2.players.forEach((_, pi) => {
           let titles: ARealmsTitles | undefined;
           try {
@@ -175,6 +200,10 @@ describe(`the titles of ${String(GAMES)} whole all-bot games of ${String(TURNS)}
 
   test("no turn throws or writes to the error console, and every realm's report is built", () => {
     expect(runs.join('\n')).toBe('');
+  });
+  test('no realm\'s report, as the shell writes it, reads "NaN" or "undefined" anywhere', () => {
+    expect(badWords.join('\n')).toBe('');
+    expect(shellReportsRead, 'a report for every realm every turn').toBe(GAMES * TURNS * REALMS);
   });
   test("no realm's titles name a realm it hasn't met, or a hero of one", () => {
     expect(leaks.join('\n')).toBe('');
