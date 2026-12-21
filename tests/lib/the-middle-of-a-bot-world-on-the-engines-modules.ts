@@ -2,7 +2,7 @@
 // modules.ts), made on the engine's modules, imported
 // directly, with no vm: for unit tests of the bots' passes and judgements, which take the world (G) and nothing else.
 // Three bot realms on a 10×8 map the engine makes from a seed; the province at row 4, column 5 (X), its six
-// neighbours (ring1) and theirs (ring2) are open plain, unowned, with no garrison, guard or lair; nobody stands
+// neighbours (ring1) and theirs (ring2) are open plain, unowned and unvisited, with no garrison, guard or lair; nobody stands
 // anywhere and nobody has orders. Realms 0 and 1 are at war, 0 and 2 allied, 1 and 2 at peace.
 //
 //   const b = aBotBoard(SEED);
@@ -181,6 +181,8 @@ export function aBotBoard(seed: number) {
       garrisonArmies: [],
       neutralDefenders: [],
       npcArmies: 0,
+      // visited by no realm: a visit the seed's world left there would put the ring beside it in that realm's sight
+      visitedBy: [],
     }),
   );
   G.players.forEach((pl) => {

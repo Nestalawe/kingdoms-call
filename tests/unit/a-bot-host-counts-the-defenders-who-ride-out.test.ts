@@ -27,6 +27,11 @@ function stage(besideIt: number | null, remembered?: 1 | 2, allyAtWar = false) {
   const b = aBotBoard(SEED);
   b.G.turn = 10;
   if (allyAtWar) b.G.relations['1-2'] = 'enemy';
+  // Dwarven and Neutral, whatever the seed dealt it: six companies of a Human realm count for more, enough to take the
+  // target with the owner's host beside it
+  const realm0 = b.must(b.G.players[0], 'realm 0');
+  realm0['race'] = 'Dwarven';
+  realm0['alignment'] = 'Neutral';
   b.own(b.X, 0);
   b.ring1.forEach((p) => {
     p.tax = 1;
@@ -46,8 +51,7 @@ function stage(besideIt: number | null, remembered?: 1 | 2, allyAtWar = false) {
   if (remembered != null) {
     b.G.relations['0-2'] = 'enemy';
     const host = b.hero({ player: remembered, at: beside, troops: 8 });
-    const me = b.must(b.G.players[0], 'realm 0');
-    me['_botIntel'] = {
+    realm0['_botIntel'] = {
       generals: {
         [String(host.id)]: {
           turn: 10,

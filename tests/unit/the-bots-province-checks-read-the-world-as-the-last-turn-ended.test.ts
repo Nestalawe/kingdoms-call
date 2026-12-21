@@ -179,6 +179,9 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const { b, G } = stage();
     const explored = { name: 'A Mapped Cave', cleared: false, discoveredBy: [] as number[] };
     const rite = { name: 'A Standing Stone', cleared: false, ritualSite: true, discoveredBy: [] as number[] };
+    G.world.provinces.forEach((p) => {
+      p.features = []; // no other lair anywhere: the search reaches past the middle, to lairs the seed's world left
+    });
     b.X['features'] = [explored, rite];
     b.X['exploredBy'] = { '0': 100 };
     const hero = b.hero({ player: 0, at: b.X });
