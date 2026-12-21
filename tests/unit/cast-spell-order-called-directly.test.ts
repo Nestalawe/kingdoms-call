@@ -42,6 +42,9 @@
 // check before the roll, the spell and a fizzled Charm's backlash: a mark that names no hero finds none, so Oratory and Phantasmal Armies land on
 // their caster, never on the game's first hero (id 0); a mark of 0 still names him, and province 0; a hero named by a
 // pre-order reference standing elsewhere is refused before the roll.
+// Since B-31's sweep, where a skill gain follows a cast: one roll in its school when the spell is worked, none when its
+// work ends the cast, for every outcome of Cataclysm, Dominate, Divine Judgment, Death's Dominion, Resurrect, the Veil,
+// Charm and Phantasmal Armies that a cast can reach.
 import fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
 import { CAST_SPELL_ORDER_CASES, LANDS, stageCase, type CastSpellOrderCase } from '../lib/cast-spell-order-cases.ts';
@@ -1472,5 +1475,211 @@ describe('Cast Spell, called directly: the details', () => {
     expect(fn('effStat')(b.tc, h, 'necromancy')).toBe(7);
     rolls([1], () => casts(b, h, "Death's Dominion"));
     expect([h.armies.length, (b.X['battleGraves'] as Unit[]).length]).toEqual([5, 2]);
+  });
+});
+
+// ── Where a skill gain follows a cast ────────────────────────────────────────────────────────────────────────────
+// A cast whose spell is worked gives the caster one experience roll in its school; one the spell's own work ends (a mark
+// out of reach, a refusal, nothing to work on) gives none. Each outcome of the eight spells whose work no other case
+// reads for it: each spell's work returns whether it was worked, and the roll follows from that alone. The rolls are
+// counted as they start (recording), so a caster at the skill cap counts as one below it would.
+describe('where a skill gain follows a cast: one roll in its school when the spell is worked, none when its work ends the cast', () => {
+  /** The experience rolls `h` starts in `school` while `body` plays, the casting roll a 1 (it lands). */
+  const lessons = (h: Character, school: string, body: () => unknown, d100s = [1]) =>
+    recording(() => rolls(d100s, body)).xp.filter((x) => x.id === h.id && x.skill === school).length;
+  /** A mark that names no hero: a spell's mark out of the province is refused before the roll, so only a mark that
+   *  names nobody reaches the first guard of a spell's work. */
+  const nobody = { id: '' } as const;
+  const beyond = (b: Board) =>
+    must(
+      b.G.world.provinces.find((p) => !b.near.includes(p) && p.terrain !== 'sea'),
+      'a province beyond the middle',
+    );
+
+  test('Cataclysm: on a province beyond his reach, none; on the one beside him, one', () => {
+    const cataclysm = (where: (b: Board) => { id: number }) => {
+      const b = fresh();
+      const h = at(b, { elemental: 9 });
+      return lessons(h, 'elemental', () => casts(b, h, 'Cataclysm', where(b).id));
+    };
+    expect([cataclysm(beyond), cataclysm((b) => ring1(b, 0))]).toEqual([0, 1]);
+  });
+
+  test("Dominate: a mark that names no hero, his own realm's hero, a rival leading no troops: none; a rival's host here: one", () => {
+    const dominate = (mark: (b: Board) => Character | typeof nobody) => {
+      const b = fresh();
+      const m = mark(b);
+      const h = at(b, { psychic: 9 });
+      return lessons(h, 'psychic', () => casts(b, h, 'Dominate', m.id));
+    };
+    expect([
+      dominate(() => nobody),
+      dominate((b) => at(b, {}, { troops: 4 })),
+      dominate((b) => rival(b)),
+      dominate((b) => rival(b, { troops: 4 })),
+    ]).toEqual([0, 0, 0, 1]);
+  });
+
+  test("Divine Judgment: a mark that names no hero, his own realm's hero: none; a rival here: one", () => {
+    const judgment = (mark: (b: Board) => Character | typeof nobody) => {
+      const b = fresh();
+      const m = mark(b);
+      const h = at(b, { white: 9 });
+      return lessons(h, 'white', () => casts(b, h, 'Divine Judgment', m.id));
+    };
+    expect([
+      judgment(() => nobody),
+      judgment((b) => at(b, { melee: 3 })),
+      judgment((b) => rival(b, { hp: 40 })),
+    ]).toEqual([0, 0, 1]);
+  });
+
+  test("Death's Dominion: where a neutral realm's host stands, or no army fell, none; over a field of graves, one", () => {
+    const dominion = (stage: (b: Board) => void) => {
+      const b = fresh();
+      stage(b);
+      const h = at(b, { necromancy: 9 });
+      return lessons(h, 'necromancy', () => casts(b, h, "Death's Dominion"));
+    };
+    const graves = (b: Board) => {
+      b.X['battleGraves'] = companies(3, 'Men-at-Arms', 'Average', 'Dead');
+    };
+    expect([
+      dominion((b) => {
+        graves(b);
+        b.G.relations = { ...b.G.relations, '0-1': 'neutral' };
+        rival(b, { troops: 2 });
+      }),
+      dominion((b) => {
+        b.own(b.X, 0);
+      }),
+      dominion((b) => {
+        b.own(b.X, 0);
+        graves(b);
+      }),
+    ]).toEqual([0, 0, 1]);
+  });
+
+  test('Veil: drawn over his host, one', () => {
+    const b = fresh();
+    const h = at(b, { illusory: 9 }, { troops: 2 });
+    expect(lessons(h, 'illusory', () => casts(b, h, 'Veil'))).toBe(1);
+  });
+
+  test('Phantasmal Armies: on a hero of his realm elsewhere, or a host of no humanoid company, none; on his own men, one', () => {
+    const phantoms = (stage: (b: Board, h: Character) => string | number) => {
+      const b = fresh();
+      const h = at(b, { illusory: 3 }, { troops: 3 });
+      const mark = stage(b, h);
+      return lessons(h, 'illusory', () => casts(b, h, 'Phantasmal Armies', mark));
+    };
+    expect([
+      phantoms((b) => at(b, {}, { at: ring1(b, 0), troops: 3 }).id),
+      phantoms((_, h) => {
+        h.armies = companies(2, 'Great Bears', 'Average');
+        return '';
+      }),
+      phantoms(() => ''),
+    ]).toEqual([0, 0, 1]);
+  });
+
+  test('Resurrect: each body it cannot raise, none; a fallen hero of his realm lying here, one', () => {
+    const resurrect = (stage: (b: Board) => string | number, alignment = 'Neutral') => {
+      const b = fresh();
+      realm(b)['alignment'] = alignment;
+      const mark = stage(b);
+      const h = at(b, { white: 3 });
+      return lessons(h, 'white', () => casts(b, h, 'Resurrect', mark));
+    };
+    expect([
+      // nobody lies here
+      resurrect(() => ''),
+      // a fallen monarch of another realm
+      resurrect((b) => fallen(b, { player: 1 }, { _monarch: true, player: 1 }).id),
+      // his own realm's fallen monarch, but not the last to fall
+      resurrect((b) => fallen(b, {}, { _monarch: true }).id),
+      // a king's grave
+      resurrect((b) => fallen(b, {}, { isKing: true }).id),
+      // a soul an Undead realm holds bound
+      resurrect((b) => fallen(b, {}, { _soulBoundBy: 1 }).id),
+      // a hero of the creed across the gulf from his realm's
+      resurrect((b) => fallen(b, {}, { alignment: 'Undead' }).id, 'Divine'),
+      // a body already raised this turn
+      resurrect((b) => {
+        const d = fallen(b);
+        G_(b)['_resurrectedThisTurn'] = [d.id];
+        return d.id;
+      }),
+      // a grave whose hero is nowhere in the world
+      resurrect((b) => {
+        const d = fallen(b);
+        b.G.characters = b.G.characters.filter((ch) => ch.id !== d.id);
+        return d.id;
+      }),
+      // a hero who is a king, though his grave does not say so
+      resurrect((b) => fallen(b, { king: true }).id),
+      // raised
+      resurrect((b) => fallen(b).id),
+    ]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+  });
+
+  test('Charm: each mind it cannot sway, none; a lone rival hero swayed, one', () => {
+    const charm = (stage: (b: Board) => Character | typeof nobody, d100s = [1], alignment = 'Neutral') => {
+      const b = fresh();
+      realm(b)['alignment'] = alignment;
+      const m = stage(b);
+      const h = at(b, { psychic: 3 });
+      return lessons(h, 'psychic', () => casts(b, h, 'Charm', m.id), d100s);
+    };
+    /** The rolls a failed Charm's backlash, a duel, draws after `first`. */
+    const theBacklash = (first: number[]) => [...first, ...Array.from({ length: 40 }, () => 50)];
+    const wanderer = (b: Board, alignment = 'Neutral') => {
+      const w = at(b, {}, { player: null });
+      w['alignment'] = alignment;
+      return w;
+    };
+    expect([
+      // a mark that names no hero
+      charm(() => nobody),
+      // his own realm's hero
+      charm((b) => at(b)),
+      // a king
+      charm((b) => rival(b, { king: true })),
+      // a hero of a Good realm: a loyal heart
+      charm((b) => {
+        realm(b, 1)['alignment'] = 'Good';
+        return rival(b);
+      }),
+      // a mind swayed lately
+      charm(
+        (b) => {
+          const m = rival(b);
+          m['_charmImmuneTurn'] = b.G.turn;
+          return m;
+        },
+        theBacklash([1]),
+      ),
+      // a mind that resists: its resistance rolled under
+      charm(
+        (b) => {
+          const w = wanderer(b);
+          w['_charmResist'] = 60;
+          return w;
+        },
+        theBacklash([1, 1]),
+      ),
+      // a hero leading troops
+      charm((b) => rival(b, { troops: 2 })),
+      // a wanderer his realm dismissed this turn
+      charm((b) => {
+        const w = wanderer(b);
+        Object.assign(w, { _releasedTurn: b.G.turn, _releasedBy: 0 });
+        return w;
+      }),
+      // a wanderer across the gulf from his realm's creed
+      charm((b) => wanderer(b, 'Undead'), [1], 'Divine'),
+      // swayed
+      charm((b) => rival(b)),
+    ]).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
   });
 });

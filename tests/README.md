@@ -206,9 +206,6 @@ applies: updating it to the confirmed behaviour is fine, loosening it until it p
 | Test | Level | Why |
 |---|---|---|
 
-**A running test that can't fail on its own findings:** `tests/unit/the-home-placement-gives-each-king-a-cell-of-their-own-off-the-edge-rows-and-prints-the-spacing.test.ts` prints `FAIL` for a too-close capital but
-fails only on a duplicate home cell or a home on an edge row. It is kept as written (KD-276).
-
 ## Code-anchor hooks
 
 None. No test reaches inside a page by matching its source lines: each calls the function on the engine's modules or

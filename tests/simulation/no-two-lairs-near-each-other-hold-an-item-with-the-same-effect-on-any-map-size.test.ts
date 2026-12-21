@@ -12,11 +12,11 @@
 // (src/engine/world/generate.ts); the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED, and read with the modules' lairItemTier and
 // hexDistP (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts). The checks hold on any world, by
-// the stocking's construction, but one guard that counts what the dice deal, which world generation doesn't
-// guarantee (KD-413): each world holds more than 50 lairs.
+// the stocking's construction, and so does the guard that they read something (since B-31's sweep): each world holds
+// at least two lairs a land province, as the province pass deals each two to four.
 //
 // Until plan P1-14z this was tests/lair-effects-spread.test.js, on the booted GM page; each world check is kept as it
-// was, a test a world.
+// was (but its count of what the dice dealt, above), a test a world.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { theLairsItems, type ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';
@@ -32,7 +32,7 @@ const SIZES: readonly (readonly [realms: number, cols: number, rows: number, spr
   [10, 20, 12, 1],
 ];
 
-const found: ReturnType<typeof theLairsItems>[] = [];
+const found: (ReturnType<typeof theLairsItems> & { land: number })[] = [];
 
 // The five worlds of 2 to 10 realms took about 1.5 s on a laptop; 30 s leaves room for a slow runner.
 beforeAll(async () => {
@@ -42,7 +42,8 @@ beforeAll(async () => {
   for (const [realms, cols, rows, spread] of SIZES) {
     // `as`: the engine's world, as the checks read it
     const S = sc.world({ realms, cols, rows, seaPct: 25 }).S as unknown as ANewWorld;
-    found.push(theLairsItems(S, cols, spread, { lairItemTier, hexDistP }));
+    const land = S.world.provinces.filter((p) => p != null && p.terrain !== 'sea').length;
+    found.push({ ...theLairsItems(S, cols, spread, { lairItemTier, hexDistP }), land });
   }
 }, timeLimitGivenAsANumber(30_000).timeout);
 
@@ -55,7 +56,8 @@ describe.each(SIZES.map(([realms, cols, rows, spread], i) => ({ realms, cols, ro
       return w;
     };
     test('every lair holds exactly one item', () => {
-      expect(theWorld().lairs).toBeGreaterThan(50);
+      expect(theWorld().lairs + theWorld().notOne).toBeGreaterThanOrEqual(2 * theWorld().land);
+      expect(theWorld().land).toBeGreaterThan(0);
       expect(theWorld().notOne).toBe(0);
     });
     // (not on the largest map, which runs some tiers dry and falls back to another tier, as it always has)

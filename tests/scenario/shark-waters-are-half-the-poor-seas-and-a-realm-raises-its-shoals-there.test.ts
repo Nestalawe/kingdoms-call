@@ -12,11 +12,14 @@
 // Level 2 (scenario): the sea pass lives inside generateNewGame and the recruit path inside resolveTurn, so only worlds
 // and a turn reach them. Played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on worlds
 // made from KC_SEED; the turn's waters are staged whatever the world. The worlds' checks hold on any world by the sea
-// pass's construction (each poor sea dealt the one of the two held least so far, R-252), but for one: that the three worlds dealt at least six poor seas,
-// a guard that the checks read something (at 40% sea on 14×8, about 18 poor seas are dealt).
+// pass's construction (each poor sea dealt the one of the two held least so far, R-252). That poor seas of both kinds
+// are dealt is held whatever the dice on a staged map
+// (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts): since B-31's sweep
+// no check here counts what the three worlds' dice dealt.
 //
-// Until plan P1-14z this was tests/shark-waters.test.js, on the GM page (lib/scenario.ts); each check is kept as it
-// was, the three worlds' checks each one test over the three, and its page-errors check went with the page.
+// Until plan P1-14z this was tests/shark-waters.test.js, on the GM page (lib/scenario.ts); each check is kept as it was
+// (but its count of what the dice dealt, above), the three worlds' checks each one test over the three, and its
+// page-errors check went with the page.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 
@@ -159,9 +162,6 @@ describe('the seas of three worlds', () => {
   });
   test('every shark sea has a name', () => {
     for (const w of worlds) expect(w.sharks.every((p) => typeof p.name === 'string' && p.name.length > 0)).toBe(true);
-  });
-  test('the three worlds dealt enough poor seas to mean something', () => {
-    expect(worlds.reduce((n, w) => n + w.whales.length + w.sharks.length, 0)).toBeGreaterThanOrEqual(6);
   });
 });
 

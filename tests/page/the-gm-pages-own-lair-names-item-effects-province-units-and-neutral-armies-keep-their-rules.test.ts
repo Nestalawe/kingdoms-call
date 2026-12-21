@@ -21,12 +21,13 @@
 // of. The worlds' checks over every map size are the simulation tests on the engine's modules
 // (tests/simulation/no-province-of-a-new-world-…, no-two-lairs-near-each-other-…, every-neutral-province-fields-… and
 // an-ordinary-province-offers-…); this world's checks are the same functions'
-// (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts), and hold on any world. The rulebook is read
-// from the built site, as the script read it.
+// (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts), and hold on any world, as do the guards that
+// they read something (since B-31's sweep): at least two lairs a land province, and every neutral province of a people
+// scored. The rulebook is read from the built site, as the script read it.
 //
 // Until plan P1-14z these were checks of tests/lair-province-unique.test.js, tests/lair-effects-spread.test.js,
-// tests/neutral-best-mix.test.js and tests/province-pools.test.js, on the booted GM page; each is kept as it was, with
-// the scripts' page-errors check.
+// tests/neutral-best-mix.test.js and tests/province-pools.test.js, on the booted GM page; each is kept as it was, but
+// its counts of what the dice dealt (above), with the scripts' page-errors check.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
@@ -86,7 +87,10 @@ let neutralArmies: ReturnType<typeof theNeutralArmies> = {
   band: [],
   foreign: [],
   guard: [],
+  unscored: [],
 };
+/** The land provinces of the page's world. */
+let landProvinces = 0;
 
 // Booted as the scripts booted it: the errors its scripts throw are kept, its console is silenced, and it is given
 // 0.5 s; then its world of 2 realms (about 0.3 s on a laptop).
@@ -135,6 +139,7 @@ beforeAll(async () => {
   });
   // `as`: the page's world, as the checks read it
   const S = plain(made) as ANewWorld;
+  landProvinces = S.world.provinces.filter((p) => p != null && p.terrain !== 'sea').length;
   const lairItemTier = aPageFunction(W['lairItemTier'], 'lairItemTier');
   const hexDistP = aPageFunction(W['hexDistP'], 'hexDistP');
   lairItems = theLairsItems(S, 8, 3, {
@@ -209,7 +214,8 @@ test("the rulebook's table of units by terrain and race matches the game's list"
 });
 
 test("the page's world: every lair holds exactly one item, of its guardian's own tier", () => {
-  expect(lairItems.lairs).toBeGreaterThan(0);
+  expect(landProvinces).toBeGreaterThan(0);
+  expect(lairItems.lairs + lairItems.notOne).toBeGreaterThanOrEqual(2 * landProvinces);
   expect(lairItems.notOne).toBe(0);
   expect(lairItems.wrongTier).toBe(0);
 });
@@ -217,7 +223,7 @@ test("the page's world: no two lairs within 3 provinces hold the same effect", (
   expect(lairItems.close).toEqual([]);
 });
 test("the page's world: every neutral province fields its most effective mix", () => {
-  expect(neutralArmies.checked).toBeGreaterThan(0);
+  expect(neutralArmies.unscored).toEqual([]);
   expect(neutralArmies.weak).toEqual([]);
 });
 test("the page's world: every neutral province keeps its wealth band's number of units", () => {

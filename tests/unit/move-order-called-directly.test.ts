@@ -33,6 +33,8 @@
 // Since the fix of 19 December 2026, a friend who has already stepped or fought this phase joins no assault (no roll is made for him), and
 // one who joins carries the marks a march leaves (the province he stepped into, the ground he came from).
 // Since B-50g, each commander's realm keeps the battle he led: the companies he marched in with, and how many are gone.
+// Since B-31's sweep, a column that Orcish Longships put ashore is marked for the landing (Reaver Crews' +25%) and its
+// realm told; one put ashore by other ships is not.
 import { describe, expect, test, vi } from 'vitest';
 import {
   board,
@@ -580,6 +582,28 @@ describe('what a battle on arrival leaves', () => {
     move(b, A, to.id);
     expect({ owner: to.owner, theirs: owner['gold'], ours: raider['gold'] }).toEqual({ owner: 0, theirs: 15, ours: 5 });
     expect(textOf(b, A)).toContain(`${A.name}'s coastal raid sacks ${to.name} — 5g plundered`);
+  });
+  // Reaver Crews: a column whose longships put it ashore is marked for the landing (the mark the battle's strength reads
+  // for its +25%), and its realm is told; one that comes ashore from other ships is not
+  const aLanding = (ships: string) => {
+    const b = board(engine, world, 0);
+    b.X.terrain = 'sea';
+    const to = ring1(b, 0);
+    b.own(to, 0);
+    const A = hero(b, { player: 0, at: b.X });
+    A.armies = [...units(2, ships), ...units(2, 'Orc Berserkers')];
+    startTheTurn(b);
+    move(b, A, to.id);
+    return { at: A.location === to.id, marked: A['_amphibiousAssault'] === true, text: textOf(b, A), A, to };
+  };
+  test('Reaver Crews: a column put ashore by Orcish Longships is marked for the landing, and told so', () => {
+    const { at, marked, text, A, to } = aLanding('Orcish Longships');
+    expect({ at, marked }).toEqual({ at: true, marked: true });
+    expect(text).toContain(`${A.name}'s longships drive onto the shingle at ${to.name}`);
+  });
+  test('a column put ashore by other ships carries no landing mark', () => {
+    const { at, marked } = aLanding('Galleon Fleet');
+    expect({ at, marked }).toEqual({ at: true, marked: false });
   });
 });
 

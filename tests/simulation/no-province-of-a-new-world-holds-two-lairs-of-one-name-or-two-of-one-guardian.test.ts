@@ -7,15 +7,18 @@
 // Level 3 (simulation): world generation is one long function (generateNewGame, src/engine/world/generate.ts), and the
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED. The two checks of names and guardians hold
-// on any world, by the picker's construction. Two guards count what the dice deal, and world generation guarantees
-// neither (KD-413): the worlds hold more than 500 lairs, and some name is place-qualified.
+// on any world, by the picker's construction. So do the two guards that the checks read something (since B-31's
+// sweep): every land province holds at least two lairs (the province pass deals each two to four), and a world whose
+// land lairs outnumber every land lair name there is (each category's and each guardian's own) holds some
+// place-qualified names, since no unqualified name is given twice in a world.
 //
 // Until plan P1-14z this was tests/lair-province-unique.test.js, on the booted GM page; each world check is kept as it
-// was.
+// was, but its counts of what the dice dealt (above).
 import { beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type { AFeature, ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';
 import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
+import { LAIR_POOLS_CAT_P, LAIR_POOLS_MONSTER_P } from '../../src/content/kingdoms-call-data.ts';
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 /** Realms, columns and rows: a world each. */
@@ -49,8 +52,15 @@ const baseOf = (name: string, province: string) => {
   return b;
 };
 
-let lairs = 0;
-let qualified = 0;
+/** Every land lair name there is: each category's land names and each guardian's own. */
+const theLandLairNames = new Set<string>([
+  ...Object.values(LAIR_POOLS_CAT_P).flatMap((pools) => pools.land),
+  ...Object.values(LAIR_POOLS_MONSTER_P).flat(),
+]);
+/** Each land province holding fewer than two lairs. */
+const fewerThanTwo: string[] = [];
+/** Each world: its land lairs, and how many of them are place-qualified. */
+const theWorlds: { size: string; lairs: number; qualified: number }[] = [];
 const nameDup: string[] = [];
 const guardDup: string[] = [];
 
@@ -60,26 +70,35 @@ beforeAll(async () => {
   for (const [realms, cols, rows] of SIZES) {
     // `as`: the engine's world, as the checks read it
     const S = sc.world({ realms, cols, rows, seaPct: 25 }).S as unknown as ANewWorld;
+    const theWorld = { size: `${String(realms)} realms, ${String(cols)}×${String(rows)}`, lairs: 0, qualified: 0 };
+    theWorlds.push(theWorld);
     for (const p of S.world.provinces) {
       if (!p) continue;
       const L = (p.features ?? []).filter(
         (f): f is AFeature => f !== null && f.ritualSite !== true && Boolean(f.monster),
       );
-      lairs += L.length;
+      if (p.terrain !== 'sea') {
+        if (L.length < 2) fewerThanTwo.push(`${p.name}: ${String(L.length)}`);
+        theWorld.lairs += L.length;
+        theWorld.qualified += L.filter((f) => baseOf(f.name, p.name) !== f.name).length;
+      }
       const bases = L.map((f) => baseOf(f.name, p.name));
       const guardians = L.map((f) => f.monster?.name);
-      qualified += L.filter((f) => baseOf(f.name, p.name) !== f.name).length;
       if (new Set(bases).size !== bases.length) nameDup.push(`${p.name}: ${L.map((f) => f.name).join(' / ')}`);
       if (new Set(guardians).size !== guardians.length) guardDup.push(`${p.name}: ${guardians.join(' / ')}`);
     }
   }
 }, timeLimitGivenAsANumber(30_000).timeout);
 
-test('the worlds hold enough lairs to matter', () => {
-  expect(lairs).toBeGreaterThan(500);
+test('every land province holds at least two lairs', () => {
+  expect(fewerThanTwo).toEqual([]);
 });
-test('the largest worlds run the name pools dry, so place-qualified names appear', () => {
-  expect(qualified).toBeGreaterThan(0);
+test('a world whose land lairs outnumber the land lair names runs the pools dry, so place-qualified names appear', () => {
+  const dry = theWorlds.filter((w) => w.lairs > theLandLairNames.size);
+  expect(
+    dry.filter((w) => w.qualified === 0).map((w) => w.size),
+    `${String(theLandLairNames.size)} names; ${theWorlds.map((w) => `${w.size}: ${String(w.lairs)} lairs`).join(', ')}`,
+  ).toEqual([]);
 });
 test('no province holds two lairs with one base name', () => {
   expect(nameDup).toEqual([]);
