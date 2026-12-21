@@ -3,14 +3,15 @@
 //   The winged riders are no longer Creatures or Monsters, and a race-keyed discovery reaches them.
 // - Item 2: Gyrocopters need no Druid; the winged riders need Druid 1, as racial troops; the Whale Cohort keeps 3; the
 //   Druid 4 and 5 rungs, and humanoid foot at Druid 1, are as they were.
-// - Items 8 and 9: the Orc war-spoils halving, as the wage pass runs it (the test's own copy, orcsWageBill: KD-410): the
+// - Items 8 and 9: the Orc war-spoils halving, as the wage pass runs it (its own halving, theWageOfACompanyThisTurn,
+//   the economy's registry's, each company of the bill taking the war-spoils, the half golds carried): the
 //   reported 16g bill pays 8g and saves 8g; and on any bill, never below the 1g floor a company, never above the
 //   undiscounted bill, a whole number, and never more than a gold off an exact half (unit by unit, the floor kept).
 //
-// Level 1 (unit): discUnitIs, discUnitMatch and getDruidLevel called on plain values, on the engine's modules
-// (tests/lib/the-whole-engine.ts first); the halving as a property test (fast-check, seeded from KC_SEED as every
-// property test is: tests/setup/fast-check.ts). Not lower: each is a computed answer. The property holds on every
-// bill by construction, so the outcome is the same on every seed.
+// Level 1 (unit): discUnitIs, discUnitMatch, getDruidLevel and the wage's halving called on plain values, on the
+// engine's modules (tests/lib/the-whole-engine.ts first); the halving as a property test (fast-check, seeded from
+// KC_SEED as every property test is: tests/setup/fast-check.ts). Not lower: each is a computed answer. The property
+// holds on every bill by construction, so the outcome is the same on every seed.
 //
 // Until plan P1-14z this was tests/druid-and-war-spoils.test.js, which cut the three files' tables and functions out
 // of src/ by their syntax tree and ran them in a vm of its own, and tried 20,000 bills drawn from an unseeded
@@ -25,6 +26,7 @@ import {
   discUnitIs,
   discUnitMatch,
 } from '../../src/engine/rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
+import { theWageOfACompanyThisTurn } from '../../src/engine/rules/the-registry-of-the-economys-rules.ts';
 import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 
 const FLYERS = ['Eagle Riders', 'Noble Griffons', 'Gnomish Gyrocopters', 'Wyvern Riders'];
@@ -132,26 +134,18 @@ describe('item 2: the Druid ladder', () => {
   });
 });
 
-/** The Orc war-spoils halving, exactly as the wage pass runs it: each company's wage halved and rounded down, at least
- *  1g; the halves' fractions carried, and a whole gold added when they reach one. */
+/** The Orc war-spoils halving on a bill, as the wage pass runs it (Early Winter's wages): its own halving of each
+ *  company that took the war-spoils this turn (theWageOfACompanyThisTurn), the half golds handed from company to
+ *  company. */
 function orcsWageBill(costs: readonly number[]): { total: number; saved: number } {
-  let frac = 0,
+  let theHalfGoldsCarried = 0,
     total = 0,
     saved = 0;
-  for (const w0 of costs) {
-    const half = w0 * 0.5;
-    let w = Math.floor(half);
-    if (w < 1) {
-      w = 1;
-    } else {
-      frac += half - w;
-      if (frac >= 1 - 1e-9) {
-        w += 1;
-        frac -= 1;
-      }
-    }
-    total += w;
-    saved += w0 - w;
+  for (const theWage of costs) {
+    const paid = theWageOfACompanyThisTurn({ theWage, itTookTheWarSpoilsThisTurn: true, theHalfGoldsCarried });
+    theHalfGoldsCarried = paid.theHalfGoldsCarried;
+    total += paid.theWage;
+    saved += theWage - paid.theWage;
   }
   return { total, saved };
 }
