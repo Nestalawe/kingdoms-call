@@ -12,8 +12,8 @@
 //   importsOf(file, src)        the files a module imports for its code, in its order, relative to src/ (an `import type`
 //                               or `export type … from` brings no code, so it isn't one; a package's isn't a file of
 //                               src/)
-//   engineEntryFiles(src)       the files of the engine (plan P1-18c): the data file, then the files under engine/ and
-//                               views/ the GM portal's entry imports, in its order, then any other file there
+//   engineEntryFiles(src)       the files of the engine (plan P1-18c): the data file and the files under engine/ and
+//                               views/, in the order the GM portal runs them, then any other file there
 //
 // It imports nothing but Node's own modules and TypeScript (its parser reads a file's imports).
 import fs from 'node:fs';
@@ -128,19 +128,17 @@ function filesUnder(dir: string): string[] {
 /** The GM portal's entry: the page that runs the turns, whose engine the tests load (tests/lib/engine.ts). */
 export const GM_PAGE = 'kingdoms-call-gm-portal.html';
 
-/** The GM portal's entry, which imports its files in the order they ran as classic scripts until P1-09d. */
-export const GM_ENTRY = 'ui/gm/page.ts';
-
-/** The engine's files (plan P1-18c, P1-09's Decision 11): the data file, then each file the GM portal's entry imports
- *  from engine/ or views/, in its order (the order the page ran them as classic scripts: engineFiles() of P1-05's
- *  manifest), then any other file under those two folders (none today: tests/static/pages-build.test.ts checks that
- *  every file under src/ is in a page). So what the files do as they load (the item tables built, then re-tiered)
- *  happens in the same order in the engine's bundle as on the page. */
+/** The engine's files (plan P1-18c, P1-09's Decision 11): the data file and each file under engine/ and views/, in the
+ *  order the GM portal runs them (pageModules: each file after the files it imports), then any other file under those
+ *  two folders (none today: tests/static/pages-build.test.ts checks that every file under src/ is in a page). Each
+ *  comes after the files it imports, so the engine's bundle, whose entry imports them in this order, runs them in it
+ *  too: what the files do as they load (the item tables built, then re-tiered) happens in the same order in the
+ *  engine's bundle as on the page (tests/static/pages-build.test.ts checks it). */
 export function engineEntryFiles(src = SRC): string[] {
   const isEngine = (f: string) => /^(engine|views)\//.test(f) && /\.[cm]?[jt]s$/.test(f);
-  const fromPage = importsOf(GM_ENTRY, src).filter(isEngine);
+  const fromPage = pageModules(GM_PAGE, src).filter((f) => f === DATA_FILE || isEngine(f));
   const rest = ['engine', 'views']
     .flatMap((dir) => filesUnder(path.join(src, dir)).map((f) => `${dir}/${f}`))
     .filter((f) => isEngine(f) && !fromPage.includes(f));
-  return [DATA_FILE, ...fromPage, ...rest];
+  return [...fromPage, ...rest];
 }
