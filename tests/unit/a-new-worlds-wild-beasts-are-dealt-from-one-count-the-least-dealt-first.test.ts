@@ -5,7 +5,9 @@
 // realms to the largest size, 4 worlds a size (12 under KC_FULL), the dice seeded from KC_SEED, one realm Pagan and the
 // others Druidic or Evil, so the creed's neighbour (S9) and the wild country near the two crowns (S10) deal too. On every
 // world, whatever the dice:
-//   - the dealer is reached, for the land and for the seas;
+//   - the dealer is reached for the land, and for the seas on each world whose seas the dice made primal or poor waters
+//     (each sea is open water on 6 dice in 10, S6, so a small world's seas can all be open water, with no sea beast to
+//     deal: what S6 made of each sea is read from a spy on its entry in the stages' list, which generateNewGame calls);
 //   - every deal of one world reads and adds to one count (the stages hand it on);
 //   - every deal takes a beast the fewest provinces hold, of those offered (so every beast appears before any twice,
 //     wherever the terrain allows: the dealer's own case is
@@ -16,7 +18,8 @@
 // Monsters and the primal seas (the greatest gap over its worlds), a figure the terrain shapes, not a check.
 //
 // Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played, with a spy on the dealer
-// (vi.spyOn, which reaches its calls from the stages' files) that records each deal and calls the real one. Not lower:
+// (vi.spyOn, which reaches its calls from the stages' files) that records each deal and calls the real one, and one on
+// S6's entry in the stages' list that calls the real stage and counts the seas it gave a beast. Not lower:
 // that every stage deals from the one count, and gives back what it takes off, shows only on a whole world.
 import path from 'node:path';
 import { beforeAll, describe, expect, test, vi } from 'vitest';
@@ -55,11 +58,13 @@ interface ADeal {
   dealt: string;
   count: Map<string, number>;
 }
-/** What one world shows. */
+/** What one world shows: its deals, its provinces once made, and how many seas S6 made primal or poor waters (unset
+ *  if S6's spy wasn't reached). */
 interface AWorldsDeals {
   size: string;
   deals: ADeal[];
   provinces: Province[];
+  seasGivenABeast: number | undefined;
 }
 
 const made: AWorldsDeals[] = [];
@@ -82,6 +87,9 @@ beforeAll(async () => {
     await from<typeof import('../../src/engine/world/generate.ts')>('engine/world/generate.ts');
   const { generateBotSetups } = await from<typeof import('../../src/engine/bots/setup.ts')>('engine/bots/setup.ts');
   const { kcRng } = await from<typeof import('../../src/engine/rng.ts')>('engine/rng.ts');
+  const { THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN } = await from<
+    typeof import('../../src/engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts')
+  >('engine/world/the-worlds-making/the-stages-in-the-order-they-run.ts');
   const { KC_UNIT_CLASS } = await from<typeof import('../../src/content/kingdoms-call-data.ts')>(
     'content/kingdoms-call-data.ts',
   );
@@ -100,6 +108,15 @@ beforeAll(async () => {
     deals.push({ offered: [...offered], before, dealt, count });
     return dealt;
   });
+  // S6, the seas by kind (the list's seventh entry: its type says so), the real stage, then the seas it gave a beast
+  // (primal or poor waters) counted
+  const theSeasByKind = THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN[6];
+  const theRealSeasByKind = theSeasByKind.run;
+  let seasGivenABeast: number | undefined;
+  vi.spyOn(theSeasByKind, 'run').mockImplementation((read) => {
+    theRealSeasByKind(read);
+    seasGivenABeast = read.provinces.filter((p) => p.terrain === 'sea' && p.armyTypes.length > 0).length;
+  });
   const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   try {
@@ -113,11 +130,13 @@ beforeAll(async () => {
           name: b.kingdomName,
         }));
         deals = [];
+        seasGivenABeast = undefined;
         const S = generateNewGame(setup, { cols, rows }, 999, { seaPct: 25 }) as unknown as World;
         made.push({
           size: `${String(realms)} realms, ${String(cols)}x${String(rows)}`,
           deals,
           provinces: S.world.provinces,
+          seasGivenABeast,
         });
       }
   } finally {
@@ -139,16 +158,19 @@ function theBeastsOnTheMap(provinces: readonly Province[]): Map<string, number> 
 const withoutTheNones = (count: ReadonlyMap<string, number>) =>
   new Map([...count].filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b)));
 
-test('enough worlds were made, and the dealer was reached for the land and for the seas on each', () => {
+test('enough worlds were made, and the dealer was reached for the land on each, and for the seas on each whose seas the dice made primal or poor waters', () => {
   expect(made).toHaveLength(SIZES.length * WORLDS_A_SIZE);
-  for (const { size, deals } of made) {
+  for (const { size, deals, seasGivenABeast } of made) {
+    expect(seasGivenABeast, `${size}: the seas by kind (S6) seen`).toBeDefined();
     expect(
       deals.some((d) => landCreatures.has(d.dealt) || landMonsters.has(d.dealt)),
       `${size}: a land beast dealt`,
     ).toBe(true);
+    // a world whose seas the dice all made open water has no sea beast to deal
     expect(
-      deals.some((d) => primalSeas.includes(d.dealt) || d.dealt === 'Whale Cohort' || d.dealt === 'Shark Shoals'),
-      `${size}: a sea beast dealt`,
+      seasGivenABeast === 0 ||
+        deals.some((d) => primalSeas.includes(d.dealt) || d.dealt === 'Whale Cohort' || d.dealt === 'Shark Shoals'),
+      `${size}: ${String(seasGivenABeast)} seas made primal or poor waters, and a sea beast dealt`,
     ).toBe(true);
   }
 });
