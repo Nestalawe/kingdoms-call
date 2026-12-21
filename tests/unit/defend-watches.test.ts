@@ -1297,8 +1297,12 @@ describe('the ambush of a hero with no troops on watch (runDefendAmbush)', () =>
 
   test('a sprung ambush closes on the quarry and forces the fight; the watch is done', () => {
     const s = stageAmbush(5, [{ player: 1, at: 'B' }]);
-    firstDie(0, () => {
-      runDefendAmbush(s.b.tc, PH);
+    s.B.visitedBy = []; // (in some worlds it lies beside another realm's home, which has visited it)
+    // every die after the ambush's own is a middling one: neither hero flees the fight (he who flees runs next door)
+    allDice(0.5, () => {
+      firstDie(0, () => {
+        runDefendAmbush(s.b.tc, PH);
+      });
     });
     const e = must(s.es[0], 'foe');
     expect(s.b.lines().map((l) => l.text)).toContain(
