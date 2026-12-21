@@ -677,7 +677,9 @@ describe('a Good host on Defend rides out to a host raised in place up to 2 prov
   type InPlace = 'a host raised there' | 'a host standing there';
   /** Realm 0 of the creed given, on watch at the middle with the land points given; P, two provinces away, is realm
    *  0's (or, with `theAllysLand`, realm 2's, its ally); a host of realm 1 appears in P as `answer` says. With
-   *  `blocked`, a host of realm 1 stands in every province between. */
+   *  `blocked`, a host of realm 1 stands in every province between. He gives battle to a host standing there as he
+   *  arrives, and a beaten host falls back: he leads 12 companies against 2 and every die is a middling one, so he wins
+   *  in any world, and stands where he rode. */
   const theRideToAHostInPlace = (
     alignment: string,
     answer: InPlace,
@@ -691,11 +693,14 @@ describe('a Good host on Defend rides out to a host raised in place up to 2 prov
     const P = must(b.ring2[0], 'a province two from the middle');
     b.own(P, theAllysLand ? 2 : 0);
     const between = b.ring1.filter((m) => b.nbrs(m).includes(P));
-    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land });
+    const d = hero(b, { player: 0, at: b.X, troops: 12, watch: true, land });
     if (blocked) for (const m of between) hero(b, { player: 1, at: m, troops: 1 });
     const foe = hero(b, { player: 1, at: P, troops: 2 });
     if (answer === 'a host raised there') defendAnswerUnitGain(b.tc, foe, P, PH);
-    else runDefendMaterializedReactions(b.tc, PH);
+    else
+      allDice(0.5, () => {
+        runDefendMaterializedReactions(b.tc, PH);
+      });
     return { b, d, P, between, rode: d.location === P.id };
   };
   const IN_PLACE: readonly InPlace[] = ['a host raised there', 'a host standing there'];
