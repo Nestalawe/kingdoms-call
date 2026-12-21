@@ -40,7 +40,7 @@ interface Province {
 }
 interface World {
   turn: number;
-  players: { name: string; homeProvinceId: number; provinces?: number[] }[];
+  players: { name: string; homeProvinceId: number; provinces: number[] }[];
   characters: Character[];
   world: { cols: number; rows: number; provinces: Province[] };
 }
@@ -60,7 +60,8 @@ const army = (n: number): Unit[] =>
   Array.from({ length: n }, () => ({ type: 'Shieldwall Levies', quality: 'Average' }));
 
 /** Realm 0 holds only its capital, with every hero of its own there; realm 1's hero stands in a land province next to
- *  it (`beside`), which realm 0 neither holds nor spied; `farther` is a land province two off realm 0's land. */
+ *  it (`beside`), which realm 0 neither holds nor spied; `farther` is a land province two off realm 0's land. Both are
+ *  picked by where they lie alone, and made open plain that nobody holds, so every world has them. */
 async function stage() {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
   const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
@@ -80,18 +81,22 @@ async function stage() {
   const home0 = P[G.players[0]?.homeProvinceId ?? -1];
   const theirs = G.characters.find((c) => c.alive && c.player === 1);
   if (!home0 || !theirs) throw new Error("could not stage: realm 0's capital and a hero of realm 1's");
-  const held = new Set(P.filter((p) => p.owner === 0).map((p) => p.id));
-  const nextToHeld = new Set(
-    P.filter((p) => held.has(p.id))
-      .flatMap((p) => near(p))
-      .filter((p) => !held.has(p.id))
-      .map((p) => p.id),
-  );
-  const beside = near(home0).find((p) => p.terrain !== 'sea' && !held.has(p.id));
-  const farther = beside
-    ? near(beside).find((p) => p.terrain !== 'sea' && !held.has(p.id) && !nextToHeld.has(p.id))
-    : undefined;
-  if (!beside || !farther) throw new Error("could not stage: land next to realm 0's capital, and land two off it");
+  const nobodys = (p: Province) => {
+    G.players.forEach((pl) => {
+      pl.provinces = pl.provinces.filter((id) => id !== p.id);
+    });
+    p.owner = null;
+  };
+  P.filter((p) => p.owner === 0 && p !== home0).forEach(nobodys);
+  const nextToHome = near(home0);
+  const twoOff = (p: Province) => near(p).find((q) => q !== home0 && !nextToHome.includes(q));
+  const beside = nextToHome.find((p) => twoOff(p));
+  const farther = beside && twoOff(beside);
+  if (!beside || !farther) throw new Error("could not stage: a province next to realm 0's capital, and one two off it");
+  for (const p of [beside, farther]) {
+    nobodys(p);
+    p.terrain = 'plain';
+  }
   G.characters
     .filter((c) => c.alive && c.player === 0)
     .forEach((c) => {
