@@ -26,3 +26,8 @@ Example: on a map with 112 land provinces, 22 hold a ritual site, about half as 
 Cave Trolls with no stones of its own, beside a humanoid province's Blood Altar, still feeds the Wild Hunt there.
 
 In the maintainer's words: "Go as recommended"
+
+**Note (2026-12-21, a maintainer):** the balance report for this ruling showed Pagan computer realms winning 10% of
+their games instead of 42%, because a capital no longer holds a ritual site and the sites are half as many. The owner
+keeps the sites as this ruling places them, to be tried in games with human players, in the owner's words: "Keep the
+ritual sites as they are currently are, we will test them in games with human players".
