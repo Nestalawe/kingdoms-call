@@ -2,7 +2,8 @@
 // modules.ts), made on the engine's modules, imported
 // directly, with no vm: for unit tests of the bots' passes and judgements, which take the world (G) and nothing else.
 // Three bot realms on a 10×8 map the engine makes from a seed; the province at row 4, column 5 (X), its six
-// neighbours (ring1) and theirs (ring2) are open plain, unowned and unvisited, with no garrison, guard or lair; nobody stands
+// neighbours (ring1) and theirs (ring2) are open plain, unowned and unvisited, with no garrison, guard or lair, and no
+// realm's home (one the seed's world put there stands far from the middle instead); nobody stands
 // anywhere and nobody has orders. Realms 0 and 1 are at war, 0 and 2 allied, 1 and 2 at peace.
 //
 //   const b = aBotBoard(SEED);
@@ -20,7 +21,7 @@ import { _usedBotKingdomNames, generateBotSetups } from '../../src/engine/bots/s
 import { _usedHeroEpithets, _usedHeroFirsts, _usedHeroNames } from '../../src/engine/names.ts';
 import { _usedArmyUnitNames } from '../../src/engine/dice-and-army-names.ts';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
-import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';
+import { getNeighborsP, hexDistP } from '../../src/engine/world/map-helpers.ts';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 
 export interface Unit {
@@ -173,6 +174,19 @@ export function aBotBoard(seed: number) {
   const ring1 = nbrs(X);
   const ring2 = [...new Set(ring1.flatMap(nbrs))].filter((p) => p !== X && !ring1.includes(p));
   const near = [X, ...ring1, ...ring2];
+  // no province there is a realm's home: a home can't be bought by Trade Pact nor blighted, whoever holds it. A realm
+  // whose home the seed's world put there has it, held by nobody, on the free land furthest from the middle
+  const howFar = (p: Province): number => hexDistP(X, p, G.world.cols);
+  G.players.forEach((pl) => {
+    if (!near.some((p) => p.id === pl['homeProvinceId'])) return;
+    const theHomesNow = G.players.map((other) => other['homeProvinceId']);
+    pl['homeProvinceId'] = must(
+      ps
+        .filter((p) => !near.includes(p) && p.owner === null && p.terrain !== 'sea' && !theHomesNow.includes(p.id))
+        .sort((a, b) => howFar(b) - howFar(a) || a.id - b.id)[0],
+      'free land beyond the rings for a home',
+    ).id;
+  });
   near.forEach((p) =>
     Object.assign(p, {
       terrain: 'plain',
