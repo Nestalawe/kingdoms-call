@@ -8,8 +8,8 @@
 //   same header, THE_HEADER.
 // - An open row's Status is one of ⬜, 🟦 and ⏸.
 // - No id is an open row twice, or an open row and in a finished list ("- P1-13a: …", or dropped: "B-02, on 2026-…").
-// - No open row is a parent beside its own open rows (P1-16 beside P1-16q), and no row's What says only that its rows
-//   follow: such a step is a group, a heading, not a row.
+// - No open row is a parent beside its own open rows (P1-16 beside P1-16q, B-06 beside B-06s), and no row's What says
+//   only that its rows follow: such a step is a group, a heading, not a row.
 // Not checked: that a row's status is the right one (the backlog's statuses test checks it against its PR column).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,11 +60,12 @@ function theFinishedIdsIn(text: string): string[] {
     ]);
 }
 
-/** Whether `child` is one of `parent`'s own rows: P1-16 → P1-16q, P1-16o2; P1-16o → P1-16o2; P1-23a ↛ P1-23aa. */
+/** Whether `child` is one of `parent`'s own rows: P1-16 → P1-16q, P1-16o2; B-06 → B-06s; P1-16o → P1-16o2; P1-23a ↛
+ * P1-23aa. */
 function isOneOfItsRows(parent: string, child: string): boolean {
   if (child === parent || !child.startsWith(parent)) return false;
   const rest = child.slice(parent.length);
-  if (/^P\d-\d{2}$/.test(parent)) return /^[a-z]/.test(rest);
+  if (/^(?:P\d-|B-)\d{2}$/.test(parent)) return /^[a-z]/.test(rest);
   return /[a-z]$/.test(parent) && /^\d/.test(rest);
 }
 
@@ -108,12 +109,14 @@ describe('the backlog tracks each item one way', () => {
       '| KD-782 | The same defect again | – | – | – | – | ⬜ | | |',
       '| B-02 | Dropped, and still open | – | – | – | – | ⬜ | | |',
       '| B-48d | Finished, and still open | – | – | – | – | ⬜ | | |',
+      '| B-06 | A step beside its lettered row | – | – | – | – | ⬜ | | |',
+      '| B-06s | A lettered row | – | – | – | – | ⬜ | | |',
       '',
       '| Id | What | Status | PR |',
       '|---|---|---|---|',
     ].join('\n');
     const { wrongHeaders, rows } = theTablesIn('sample.md', sample);
-    expect(wrongHeaders).toEqual(['sample.md:12']);
+    expect(wrongHeaders).toEqual(['sample.md:14']);
     expect(rows.map((r) => r.id)).toEqual([
       'P1-16',
       'P1-16q',
@@ -123,6 +126,8 @@ describe('the backlog tracks each item one way', () => {
       'KD-782',
       'B-02',
       'B-48d',
+      'B-06',
+      'B-06s',
     ]);
     expect(rows[1]?.status).toBe('⬜');
     const finished = new Set(
@@ -137,6 +142,7 @@ describe('the backlog tracks each item one way', () => {
       'sample.md:9 B-02: open and finished',
       'sample.md:10 B-48d: open and finished',
       'sample.md:3 P1-16: a parent beside its own rows',
+      'sample.md:11 B-06: a parent beside its own rows',
       'sample.md:3 P1-16: its rows follow',
     ]);
   });
