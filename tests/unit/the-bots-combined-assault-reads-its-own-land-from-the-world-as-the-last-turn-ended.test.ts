@@ -19,6 +19,14 @@ import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
+/** Realm 0 staged Dwarven and Neutral, whatever the seed dealt it: a hero of one company of a Human realm takes the
+ *  target alone (each Human company counts for more), so the planner would leave it to him and send no pair. */
+function aRealmWhoseHeroesTakeNoProvinceAlone(b: ReturnType<typeof aBotBoard>) {
+  const realm0 = b.must(b.G.players[0], 'realm 0');
+  realm0['race'] = 'Dwarven';
+  realm0['alignment'] = 'Neutral';
+}
+
 /** Realm 0 (a computer realm), at war with realm 1 and holding no land yet; two of its heroes of one company each stand
  *  in the middle province, beside a province of realm 1 held by a small seen host: together they could take it, alone
  *  neither. */
@@ -35,6 +43,7 @@ function stage() {
   // (realm 1 of no creed that strengthens its defence: a Good realm's host on its own province fights ×1.5 since
   // B-09b, Shield of the Realm, and the two would no longer be enough)
   b.must(b.G.players[1], 'realm 1')['alignment'] = 'Neutral';
+  aRealmWhoseHeroesTakeNoProvinceAlone(b);
   const target = b.must(b.ring1[0], 'a province beside the middle');
   b.own(target, 1);
   b.hero({ player: 0, at: target }); // its own hero there: the host is in sight
@@ -56,6 +65,7 @@ function aRivalsLandRememberedBesideTwoHeroes(remembered: readonly (readonly [nu
       b.own(p, null);
     });
   b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
+  aRealmWhoseHeroesTakeNoProvinceAlone(b);
   b.must(b.G.players[0], 'realm 0')['_provMemory'] = Object.fromEntries(
     remembered.map(([at, tax]) => [
       String(b.must(b.ring1[at], 'a province beside the middle').id),
