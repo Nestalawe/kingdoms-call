@@ -61,6 +61,8 @@ const brackmoor = (creed = 'Neutral') => {
     _leaderlessDefenders: true,
   });
   Object.assign(hollowmeres, { race: 'Human', tax: 4 });
+  // no band stands in Ashvale or Fenmark before the pact (a new world starts with some: R-498)
+  G.mercenaries = G.mercenaries.filter((m) => m.location !== ashvale.id && m.location !== fenmark.id);
   place(G, hale, ashvale);
   return { G, realm, hale, ashvale, fenmark, roff, hollowmeres, sea, tc: theTurnsContext(G, 1) };
 };

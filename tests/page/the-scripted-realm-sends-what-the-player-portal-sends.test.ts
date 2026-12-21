@@ -62,6 +62,7 @@ import {
   SCRIPTED_REALM,
 } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import {
+  heroesBesideHim,
   planFor,
   scriptedChoices,
   type State,
@@ -140,7 +141,7 @@ function withSpareHeroesStaged(S: State, atLeast: number, name: string): void {
 /** `from` with what the two scripted games don't reach staged on the scripted realm (a research pair only after a
  *  discovery, an heir is crowned only when a king falls, no scripted realm reorders its column, no scripted hero
  *  reaches a mastery's level, and a world may give the realm no thief): a research pair, an heir with points to spend,
- *  the column arranged in another order than the world's, its last hero at Tactical 7 (Feigned Retreat), and Thief 1 for
+ *  the column arranged in another order than the world's, its last hero at Tactical 7 (Feigned Retreat), moved where no one stands beside him if anyone does, and Thief 1 for
  *  the first hero whose plan this turn takes the Steal tactic (a plan is the hero's id and the turn's, no dice); its
  *  report built by the views. */
 function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) => Report): AState {
@@ -159,8 +160,21 @@ function withWhatTheGamesDontReachStaged(from: AState, reportOn: (state: State) 
     },
   ];
   Object.assign(heir, { _isHeir: true, _pendingSkillAllocation: 4 });
+  // the master: the last hero but the king, moved to the first land province where no one stands beside him if anyone
+  // does where he is (a hero beside him is spied on first, whatever his level)
   const master = mine.filter((c) => !c.isKing).at(-1);
-  if (master) master.skills = { ...master.skills, tactical: 7 };
+  if (!master) throw new Error(`${from.name}: no hero but the king to stage a master on`);
+  for (const to of [master.location, ...S.world.provinces.filter((p) => p.terrain !== 'sea').map((p) => p.id)]) {
+    const was = S.world.provinces[master.location];
+    if (was?.characters) was.characters = was.characters.filter((id) => id !== master.id);
+    const now = S.world.provinces[to];
+    if (now) now.characters = [...(now.characters ?? []), master.id];
+    master.location = to;
+    if (heroesBesideHim(S, SCRIPTED_REALM, master).length === 0) break;
+  }
+  if (heroesBesideHim(S, SCRIPTED_REALM, master).length > 0)
+    throw new Error(`${from.name}: no land province where no one stands beside the master`);
+  master.skills = { ...master.skills, tactical: 7 };
   const thief = mine.find((c) => planFor({ ...c, skills: { ...c.skills, thief: 1 } }, S.turn).tactics.includes('ST'));
   if (!thief) throw new Error(`${from.name}: no hero whose plan on turn ${String(S.turn)} takes the Steal tactic`);
   thief.skills = { ...thief.skills, thief: 1 };
