@@ -443,6 +443,8 @@ describe('Search Lair, called directly: what follows the fight', () => {
 
   test("a thief's haul: a tenth of the hoard as it first stood for each Thief level, never more than is left", () => {
     const { b, h, f } = searchOne(lair('Drowned Mill', 'Weak', { gold: 30 }), { skills: skilled({ thief: 2 }) });
+    // a creed that leaves his Thief as trained: a Neutral realm's heroes count it a level higher (Guilds, B-09l)
+    realm0(b)['alignment'] = 'Druidic';
     f['_hoardGoldOrig'] = 40;
     fightEndsIn({ stole: true }, () => {
       play(b, h, o('search', '0'));
