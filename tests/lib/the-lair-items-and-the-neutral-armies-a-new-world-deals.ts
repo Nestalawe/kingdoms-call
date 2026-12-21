@@ -109,7 +109,7 @@ export function theLairsItems(S: ANewWorld, cols: number, spread: number, rules:
 }
 
 /** Every neutral humanoid province: how many with a choice of two or more land units were scored, how many of those
- *  field more than one type, and each one that fields a weaker mix than its best, a number of units outside its wealth
+ *  field more than one type, each one left unscored (fewer than two land units, or no defender), and each one that fields a weaker mix than its best, a number of units outside its wealth
  *  band, a unit it doesn't offer (a garrison or a ship among them), or a guard not leading exactly its units. "Best" is
  *  the test's own: every mix of the province's land units, of its defenders' qualities, scored by botBattleForce. */
 export function theNeutralArmies(S: ANewWorld, rules: TheNeutralArmyRules) {
@@ -151,6 +151,7 @@ export function theNeutralArmies(S: ANewWorld, rules: TheNeutralArmyRules) {
   const band: string[] = [];
   const foreign: string[] = [];
   const guard: string[] = [];
+  const unscored: string[] = [];
   for (const p of S.world.provinces) {
     if (!p || p.owner != null || p.terrain === 'sea' || (p.race ?? '').startsWith('Primal')) continue;
     const defs = p.neutralDefenders ?? [];
@@ -161,7 +162,10 @@ export function theNeutralArmies(S: ANewWorld, rules: TheNeutralArmyRules) {
     const g = S.characters.find((c) => c?.player == null && c?.location === p.id && (c.armies ?? []).length > 0);
     if (!g || sortedTypes(g.armies ?? []) !== sortedTypes(defs)) guard.push(p.name);
     const first = defs[0];
-    if (types.length < 2 || !first) continue;
+    if (types.length < 2 || !first) {
+      unscored.push(`${p.name}: ${String(types.length)} land units, ${String(defs.length)} defenders`);
+      continue;
+    }
     checked++;
     if (new Set(defs.map((x) => x.type)).size > 1) mixed++;
     const quals = defs.map((x) => (x.quality === undefined || x.quality === '' ? 'Average' : x.quality));
@@ -175,5 +179,5 @@ export function theNeutralArmies(S: ANewWorld, rules: TheNeutralArmyRules) {
         `${p.name} (${p.terrain}): ${defs.map((x) => x.type).join(' + ')} scores ${have.toFixed(1)}, best ${best.toFixed(1)}`,
       );
   }
-  return { checked, mixed, weak, band, foreign, guard };
+  return { checked, mixed, weak, band, foreign, guard, unscored };
 }

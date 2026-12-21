@@ -11,11 +11,14 @@
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED, and read with the modules' botBattleForce
 // and neutralDefBand (tests/lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts). The four checks of each
-// province hold on any world, by the deal's construction. Two guards count what the dice deal, and world generation
-// guarantees neither (KD-413): at least 150 provinces with a choice were scored, and some field more than one type.
+// province hold on any world, by the deal's construction, and so does the guard that they read something (since B-31's
+// sweep): every neutral province of a people was scored, as each people's list offers at least two land units and
+// each wealth band at least one defender. That a neutral province can field a mix of types is held whatever the dice
+// on a staged province (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts).
 //
-// Until plan P1-14z this was tests/neutral-best-mix.test.js, on the booted GM page; each check is kept as it was. The
-// count of provinces that field more than one type, which the script printed, is the last test's message.
+// Until plan P1-14z this was tests/neutral-best-mix.test.js, on the booted GM page; each check is kept as it was, but
+// its counts of what the dice dealt (above). The count of provinces that field more than one type, which the script
+// printed, is the first test's message.
 import { beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { theNeutralArmies, type ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';
@@ -37,6 +40,7 @@ const weak: string[] = [];
 const band: string[] = [];
 const foreign: string[] = [];
 const guard: string[] = [];
+const unscored: string[] = [];
 
 // The five worlds and their scoring took about 1.5 s on a laptop; 30 s leaves room for a slow runner.
 beforeAll(async () => {
@@ -54,11 +58,12 @@ beforeAll(async () => {
     band.push(...w.band);
     foreign.push(...w.foreign);
     guard.push(...w.guard);
+    unscored.push(...w.unscored);
   }
 }, timeLimitGivenAsANumber(30_000).timeout);
 
-test('enough neutral provinces with a choice were checked', () => {
-  expect(checked).toBeGreaterThanOrEqual(150);
+test('every neutral province of a people was scored', () => {
+  expect(unscored, `${String(mixed)} of ${String(checked)} provinces field more than one type`).toEqual([]);
 });
 test('every neutral province fields its most effective mix', () => {
   expect(weak).toEqual([]);
@@ -71,7 +76,4 @@ test('every unit is one the province itself offers, never a garrison or a ship',
 });
 test("each neutral guard leads exactly the province's units", () => {
   expect(guard).toEqual([]);
-});
-test('some provinces field a genuine mix of unit types', () => {
-  expect(mixed, `${String(mixed)} of ${String(checked)} provinces field more than one type`).toBeGreaterThan(0);
 });

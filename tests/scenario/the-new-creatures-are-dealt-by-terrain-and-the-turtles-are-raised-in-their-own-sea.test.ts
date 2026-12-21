@@ -1,8 +1,8 @@
 // 2026-10-13 (the maintainers, Creatures and Monsters IV): the four new Creatures, Great Bears, Unicorn Herd, Mammoth
 // Host and Great Turtles, in the world and in a turn.
 //   - three worlds: every Creature province's beast is in its terrain's pool; every prosperous sea holds Sea Giants,
-//     Eldritch Kraken or Great Turtles with its beast's race, tax 4–6 and its own defenders, and the turtles do appear;
-//     no sea holds a land Creature;
+//     Eldritch Kraken or Great Turtles with its beast's race, tax 4–6 and its own defenders; no sea holds a land
+//     Creature;
 //   - a turn: a Neutral king at Druid 4 recruits a Great Turtles company in his own prosperous sea, with a company name,
 //     and is not stranded.
 // (Awaken the Wild was removed on 2026-10-12, item 22: tests/scenario/call-from-the-pit-and-awaken-the-wild-given-in-a-
@@ -12,13 +12,14 @@
 // Level 2 (scenario): the wild pools' deal and the sea pass live inside generateNewGame, and the recruit path inside
 // resolveTurn, so only worlds and a turn reach them. Played on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) on worlds made from KC_SEED; the turn's scene is staged whatever
-// the world. Two checks count what three worlds dealt, as the old script did: that the turtles appear in the prosperous
-// seas (about twenty prosperous seas over three worlds, a third of them turtles: the odds of none are below one in a
-// thousand) and that at least ten Creature provinces were dealt, a guard that the checks read something.
+// the world. Each world check holds on any world, by the deal's construction. That the turtles are dealt, and that
+// Creature provinces are, is held whatever the dice on staged maps
+// (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts): since B-31's sweep
+// no check here counts what the three worlds' dice dealt.
 //
 // Until plan P1-14z this was tests/new-creatures.test.js, on the GM page (lib/scenario.ts); each check is kept as it
-// was, the three worlds' checks each one test over the three, and its page-errors check went with the page. The values
-// its turn staged and never checked (two companies' costs) went.
+// was (but its counts of what the dice dealt, above), the three worlds' checks each one test over the three, and its
+// page-errors check went with the page. The values its turn staged and never checked (two companies' costs) went.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { THE_WILD_CREATURES_BY_TERRAIN } from '../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
@@ -60,7 +61,7 @@ interface World {
   world: { cols: number; rows: number; provinces: (Province | null)[] };
 }
 
-const worlds: { land: Province[]; seas: Province[]; seaWithALandBeast: boolean; seasRaceIsTheirBeasts: boolean }[] = [];
+const worlds: { land: Province[]; seaWithALandBeast: boolean; seasRaceIsTheirBeasts: boolean }[] = [];
 /** The Creature pool, by terrain (content's). */
 const POOL: Readonly<Record<string, readonly string[] | undefined>> = THE_WILD_CREATURES_BY_TERRAIN;
 let turtles: Unit[] = [];
@@ -89,7 +90,6 @@ beforeAll(async () => {
     const seas = wild.filter((p) => p.terrain === 'sea' && RICH.has(beastOf(p)));
     worlds.push({
       land: wild.filter((p) => p.terrain !== 'sea' && KC_UNIT_CLASS.creature.includes(beastOf(p))),
-      seas,
       seasRaceIsTheirBeasts: seas.every(
         (p) =>
           p.race === 'Primal:' + String(DEFS[beastOf(p)]?.race) &&
@@ -196,14 +196,6 @@ describe('three worlds', () => {
   });
   test('no sea holds a land Creature', () => {
     for (const w of worlds) expect(w.seaWithALandBeast).toBe(false);
-  });
-  test('the Great Turtles appear in the prosperous seas', () => {
-    expect(
-      worlds.reduce((n, w) => n + w.seas.filter((p) => (p.armyTypes ?? [])[0] === 'Great Turtles').length, 0),
-    ).toBeGreaterThanOrEqual(1);
-  });
-  test('the three worlds dealt enough Creature provinces to mean something', () => {
-    expect(worlds.reduce((n, w) => n + w.land.length, 0)).toBeGreaterThanOrEqual(10);
   });
 });
 

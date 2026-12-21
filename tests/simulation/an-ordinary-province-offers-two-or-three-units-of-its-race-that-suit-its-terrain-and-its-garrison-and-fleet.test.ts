@@ -9,14 +9,14 @@
 // Level 3 (simulation): world generation is one long function (generateNewGame, src/engine/world/generate.ts), and the
 // property is over whole worlds; the worlds are made on the engine's modules
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world) from KC_SEED. Four checks of each province hold on any
-// world, by the deal's construction. Two count what the dice deal, which world generation doesn't guarantee (KD-413):
-// at least 1,000 provinces were checked (about 1,200 on the seeds tried: five worlds a size since R-253 made
-// more of the land wild, where four gave about 960), and the share of those that
-// could offer three and do lies between 15% and 35% (25% is the rule: on some 950 provinces the bounds are about seven
-// standard deviations wide).
+// world, by the deal's construction, and so does the guard that they read something (since B-31's sweep): the
+// provinces checked are every land province of a people no realm holds, counted a second, plainer way (every land
+// province that isn't the wild's). The one-in-four chance of three is held whatever the dice on a staged map, the die
+// fixed either side of it (tests/unit/the-worlds-making-deals-each-beast-and-each-provinces-units-on-a-staged-map.test.ts),
+// in place of the share the worlds' dice dealt.
 //
 // Until plan P1-14z this was the world half of tests/province-pools.test.js, on the booted GM page, its size (4, or 10)
-// given it by the old runner's list; each check is kept as it was.
+// given it by the old runner's list; each check is kept as it was, but its counts of what the dice dealt (above).
 import { beforeAll, expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type { ANewWorld } from '../lib/the-lair-items-and-the-neutral-armies-a-new-world-deals.ts';
@@ -42,8 +42,8 @@ const FLEET: Readonly<Record<string, string>> = {
 };
 
 let n = 0;
-let three = 0;
-let roomy = 0;
+/** The land provinces no realm holds that aren't the wild's, counted apart from the checks. */
+let ofAPeople = 0;
 const off: string[] = [];
 const badCount: string[] = [];
 const noGarrison: string[] = [];
@@ -64,6 +64,9 @@ beforeAll(
         // `as`: the engine's world, as the checks read it
         const S = sc.world({ realms, cols, rows, seaPct: 25 }).S as unknown as ANewWorld;
         const P = S.world.provinces;
+        ofAPeople += P.filter(
+          (p) => p != null && p.terrain !== 'sea' && p.owner == null && !(p.race ?? '').startsWith('Primal'),
+        ).length;
         for (const p of P) {
           if (!p || p.terrain === 'sea' || !HUMANOID.has(p.race ?? '') || p.owner != null) continue;
           const race = p.race ?? '';
@@ -75,10 +78,6 @@ beforeAll(
           const want = cell.length >= 3 ? [2, 3] : [cell.length];
           if (!want.includes(own.length))
             badCount.push(`${p.terrain} ${race}: ${String(own.length)} of ${String(cell.length)}`);
-          if (cell.length >= 3) {
-            roomy++;
-            if (own.length === 3) three++;
-          }
           if (!types.some((u) => /garrison/i.test(u))) noGarrison.push(p.name);
           const coastal = getNeighborsP(p, cols, rows, P).some((q) => q.terrain === 'sea');
           if (coastal && !types.includes(FLEET[race] ?? '')) badFleet.push(p.name);
@@ -88,18 +87,14 @@ beforeAll(
   timeLimitGivenAsANumber(SIZES.length * N * 3_750).timeout,
 );
 
-test('enough provinces were checked', () => {
-  expect(n).toBeGreaterThanOrEqual(1000);
+test('every land province of a people no realm holds was checked', () => {
+  expect(n).toBe(ofAPeople);
 });
 test("every unit offered suits the province's terrain and race", () => {
   expect(off).toEqual([]);
 });
 test('every province offers 2 or 3 of its own units, or both of a two-unit list', () => {
   expect(badCount).toEqual([]);
-});
-test('about one in four provinces that could offer three does', () => {
-  const share = roomy ? three / roomy : 0;
-  expect(share > 0.15 && share < 0.35, `${(100 * share).toFixed(1)}% of ${String(roomy)}`).toBe(true);
 });
 test("every province offers its race's garrison", () => {
   expect(noGarrison).toEqual([]);
