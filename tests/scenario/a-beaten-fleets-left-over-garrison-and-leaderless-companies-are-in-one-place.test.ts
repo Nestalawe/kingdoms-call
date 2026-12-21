@@ -7,11 +7,12 @@
 // split hands the companies it sent overland back to its caller, which takes them off those lists, as it already takes
 // off the ships left ashore.
 // The scene: C, a coastal province of realm 0's beside a sea province of its own (friendly water) and a land province
-// of its own, L (the shore to fall back to); E, beside C, realm 1's (at war). In C: realm 0's hero leading one Galleon
-// Fleet and two Gilded Lances, C's garrison of one Shieldwall Levies (Green), and a fallen hero's leaderless host of one
-// Shieldwall Levies (Green), the weakest, so the first the hull can't carry. Realm 1's king marches from E on C in
-// Spring with twelve Elite Gilded Lances. Every company's fate roll is made to spare it (a stand-in hands the real roll
-// dice that never fall under a threshold), so the outcome is the rule's, not the dice's.
+// of its own, L (the shore to fall back to); E, beside C, realm 1's (at war); every other province beside C nobody's,
+// so L is the only shore. In C: realm 0's hero leading one Galleon Fleet and two Gilded Lances, C's garrison of one
+// Shieldwall Levies (Green), and a fallen hero's leaderless host of one Shieldwall Levies (Green), the weakest, so the
+// first the hull can't carry. Realm 1's king marches from E on C in Spring with twelve Elite Gilded Lances. Every
+// company's fate roll is made to spare it (a stand-in hands the real roll dice that never fall under a threshold), so
+// the outcome is the rule's, not the dice's.
 // Level 2 (scenario): the garrison and the leaderless host rally inside the Move order, and the caller puts them back
 // after the battle, so only a played turn holds all of it; on the engine's modules (tests/lib/a-staged-turn-on-the-
 // engines-modules.ts). The split retreat's own part is tests/unit/a-beaten-fleets-companies-sent-overland-leave-every-
@@ -96,12 +97,12 @@ test("a garrison or leaderless company a beaten fleet sends overland is in the s
       const { C, W, L, E } = pick;
       const near = new Set([C, W, L, E, ...nb(C), ...nb(L), ...nb(E)].map((p) => p.id));
       S.characters = S.characters.filter((c) => !(c.alive !== false && near.has(c.location) && c.player == null));
-      const own = (p: Province, pi: number) => {
+      const own = (p: Province, pi: number | null) => {
         S.players.forEach((pl) => {
           pl.provinces = pl.provinces.filter((id) => id !== p.id);
         });
         p.owner = pi;
-        S.players[pi]?.provinces.push(p.id);
+        if (pi != null) S.players[pi]?.provinces.push(p.id);
         Object.assign(p, { neutralDefenders: [], npcArmies: 0, features: [], garrisonArmies: [], characters: [] });
         if (land(p)) p.terrain = 'plain';
       };
@@ -109,6 +110,10 @@ test("a garrison or leaderless company a beaten fleet sends overland is in the s
       own(W, 0);
       own(L, 0);
       own(E, 1);
+      const others = nb(C).filter((p) => ![W.id, L.id, E.id].includes(p.id));
+      others.forEach((p) => {
+        own(p, null);
+      });
       const place = (c: Character, p: Province) => {
         S.world.provinces.forEach((q) => {
           q.characters = (q.characters ?? []).filter((id) => id !== c.id);
