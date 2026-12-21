@@ -66,6 +66,7 @@ test("the defenders of a realm's home province, held by the realm, fight at ×1.
   const { field, from } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });
   const realm0 = G.players[0] as World['players'][number] & { homeProvinceId?: number };
   realm0.homeProvinceId = field.id;
+  realm0.alignment = 'Neutral'; // a Good realm's own ground is held at ×1.5 more (Shield of the Realm)
   own(G, field, 0);
   own(G, from, 1);
   field.garrisonArmies = companies('Men-at-Arms', 4, 'Veteran');
@@ -88,6 +89,7 @@ test("an attacker's Siege Engines cut a realm's home ground with the defenders' 
   const { field, from } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });
   const realm0 = G.players[0] as World['players'][number] & { homeProvinceId?: number };
   realm0.homeProvinceId = field.id;
+  realm0.alignment = 'Neutral'; // a Good realm's own ground is held at ×1.5 more (Shield of the Realm)
   own(G, field, 0);
   own(G, from, 1);
   field.neutralDefenders = companies('Men-at-Arms', 4, 'Veteran');
