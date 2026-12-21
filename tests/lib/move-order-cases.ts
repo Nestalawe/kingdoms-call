@@ -79,6 +79,16 @@ const beyond = (b: Board, p: Province) =>
 const column = (b: Board, player: number, at: Province) =>
   hero(b, { player, at, troops: 8, type: 'Heavy Infantry', quality: 'Veteran' });
 const ring1 = (b: Board, i: number) => must(b.ring1[i], 'a neighbour of the middle');
+/** Sets realm `realm`'s alignment, whatever the seed dealt it. */
+const aligned = (b: Board, realm: number, alignment: string) => {
+  must(b.G.players[realm], 'realm ' + String(realm))['alignment'] = alignment;
+};
+/** Sets realms 0 and 2 Neutral: a Good realm's alliance with an Evil or Undead one ends as the turn starts, so their
+ *  alliance holds only where the case sets both alignments. */
+const alliesThatStayAllied = (b: Board) => {
+  aligned(b, 0, 'Neutral');
+  aligned(b, 2, 'Neutral');
+};
 
 export const MOVE_ORDER_CASES: MoveOrderCase[] = [
   {
@@ -297,6 +307,7 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
     stage(b) {
       b.G.relations['0-1'] = 'neutral';
       b.G.relations['1-2'] = 'neutral';
+      alliesThatStayAllied(b);
       const to = ring1(b, 0);
       b.own(to, 2);
       column(b, 1, to);
@@ -359,6 +370,7 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
   {
     name: "a column walks into an ally's province: no battle, and the province stays the ally's",
     stage(b) {
+      alliesThatStayAllied(b);
       const to = ring1(b, 0);
       b.own(to, 2);
       const mover = column(b, 0, b.X);
@@ -427,6 +439,8 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
   {
     name: 'an enemy hero holding the province is beaten: he falls back to his own province next door, and it is taken',
     stage(b) {
+      // a Neutral realm's hero takes a beaten commander captive (Ransom), who then falls back nowhere
+      aligned(b, 0, 'Druidic');
       const to = ring1(b, 0);
       const other = beyond(b, to);
       b.own(to, 1);

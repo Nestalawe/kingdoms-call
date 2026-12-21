@@ -6,6 +6,8 @@
 // emptied of every other character: C, a coastal province of realm 0's, made plain; L, a land neighbour of C's, of
 // realm 0's, made plain; E, beside L and neither C nor beside it, realm 1's (at war with realm 0), made plain. The
 // admiral leads two Galleon Fleets and two Heavy Infantry; the enemy king two Light Infantry, from E (A) or in L (B).
+// Realm 0 is Neutral: a Good realm's general rides out up to two provinces (R-470), so its admiral may sail to L by a
+// sea that touches both C and L, which is no ride overland.
 // The rule they share, canStepBetween (a column that leads ships never steps from land to land), is called directly
 // in tests/unit/a-column-that-leads-ships-never-steps-from-one-land-province-to-another.test.ts.
 //
@@ -69,6 +71,7 @@ async function aTurnOnTheCoast(enemyIn: boolean) {
     cols: 10,
     rows: 6,
     seaPct: 35,
+    alignments: ['Neutral'],
     prepare(S) {
       S.relations = { ...(S.relations ?? {}), '0-1': 'enemy' };
       const nb = (p: Province) =>
