@@ -55,9 +55,9 @@ test("the set-up keeps a realm's king's name back: whole, his first name and his
 });
 
 test("a computer king never takes the wanderer's first name, even when it is the last one free", () => {
-  _usedHeroFirsts.clear();
-  ALL_HERO_FIRSTS.filter((first) => first !== 'Garreth').forEach((first) => _usedHeroFirsts.add(first));
+  // every other first name is a player king's, which the bots' set-up keeps back (R-495)
+  const players = ALL_HERO_FIRSTS.filter((first) => first !== 'Garreth').map((first) => ({ kingName: first }));
   kcRng.seed(SEED);
-  const [bot] = generateBotSetups([], 1, 0);
+  const [bot] = generateBotSetups(players, 1, players.length);
   expect(bot?.kingName.split(' ')[0]).not.toBe('Garreth');
 });

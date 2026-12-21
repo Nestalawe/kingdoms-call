@@ -148,10 +148,9 @@ export const THE_PROVINCE_POOLS_AND_THEIR_CHANCES = {
   theShareOfCoastsThatOfferAFleet: 0.8,
 } as const;
 
-/** The bots' realms (src/engine/bots/setup.ts): the tries for a realm's name not yet taken before it takes a numeral;
- *  the cost an alignment already in play adds for each realm that holds it. */
+/** The bots' realms (src/engine/bots/setup.ts): the cost an alignment already in play adds for each realm that holds it
+ *  (their names: THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE). */
 export const THE_BOTS_REALMS = {
-  theTriesForANameNotYetTaken: 400,
   theCostOfEachRealmOfAnAlignmentInPlay: 0.25,
 } as const;
 
