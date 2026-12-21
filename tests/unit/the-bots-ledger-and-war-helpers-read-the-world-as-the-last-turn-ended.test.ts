@@ -42,6 +42,10 @@ function stage() {
   const realm = (pi: number) => b.must(b.G.players[pi], 'realm ' + String(pi));
   realm(0)['_encountered'] = [1, 2];
   realm(0)['gold'] = 120;
+  // Dwarven and Neutral, whatever the seed dealt it: the kinds of troops it may raise, and so whether its economy
+  // musters any, follow its race and its creed
+  realm(0)['race'] = 'Dwarven';
+  realm(0)['alignment'] = 'Neutral';
   return { b, realm };
 }
 
