@@ -1,6 +1,7 @@
 // S17 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the world named and handed on. The
-// naming pass, the kings' and heroes' empty turn orders, the new game's state (the realms all at peace), the dwarves'
+// ritual sites placed where a Pagan realm plays (batch E item 18, R-501: once the wild country is final), the naming
+// pass, the kings' and heroes' empty turn orders, the new game's state (the realms all at peace), the dwarves'
 // mithril, the lairs' grades, names and hoards, the barrows and the graves seeded (B-09h), every hero's hit points, the
 // save's marks, and whether the game may only declare war (R-255: begun with three realms or fewer, computer realms
 // counted).
@@ -13,6 +14,7 @@ import { grantMithrilToDwarves } from '../../personal-combat/helpers.ts';
 import { assignLairGrades } from '../../chances-and-lair-grades.ts';
 import { kcRng } from '../../rng.ts';
 import { theBarrowsPlaced } from '../the-barrows-placed-in-a-world-with-an-undead-realm.ts';
+import { theRitualSitesPlaced } from '../the-ritual-sites-placed-in-a-world-with-a-pagan-realm.ts';
 import { theGravesSeededInEveryHumanoidProvince } from '../the-graves-seeded-in-every-humanoid-province-at-the-worlds-making.ts';
 import {
   theMercenaryBandsSeededInEveryHumanoidProvince,
@@ -43,7 +45,7 @@ export interface WhatTheWorldNamedAndHandedOnReads {
   readonly allChars: AHeroAsTheWorldMakesHim[];
 }
 
-/** S17, the world named and handed on: the provinces named and the heroes pointed at their names, the turn orders,
+/** S17, the world named and handed on: the ritual sites placed, the provinces named and the heroes pointed at their names, the turn orders,
  *  the state, the mithril, the lairs graded, named and stocked, the hit points; it returns the new game's state. */
 export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   sz,
@@ -56,6 +58,9 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   players,
   allChars,
 }: WhatTheWorldNamedAndHandedOnReads) {
+  // the ritual sites, once the homes (S9) and the wild country (S10) are final, only when a Pagan realm plays (R-501:
+  // with none, no die is drawn); the Pagan home's neighbour site (S9, R-227) counts first
+  theRitualSitesPlaced({ cols, rows, provinces }, players, kcRng);
   // ── THEMATIC NAMING PASS ── Every province now has its final terrain, race and army pool
   // (including king home provinces), so name them all thematically here, then point each
   // character's stored location name at the freshly-named province they occupy.

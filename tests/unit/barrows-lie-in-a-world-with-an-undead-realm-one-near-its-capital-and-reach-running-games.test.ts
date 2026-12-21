@@ -4,12 +4,16 @@
 // realm holds if there is one (R-334). A barrow is a site with no guardian, hidden until found, never cleared (R-333);
 // its province's holder always knows it. A save of version 3 is given its barrows once by the upgrade's step to version
 // 4, drawn from a stream seeded by the world itself, so two copies of one save gain the same barrows, and a second
-// upgrade adds none (R-331).
+// upgrade adds none (R-331). The upgrade keeps the rule of the day it went live, by lot (R-502): the version-3 save
+// fixture, its first realm made Undead, gains exactly the barrows it gained before batch E spread a new world's out (a
+// pinned list; a new world's rule would give others).
 // Staged on worlds of three bot realms made by the engine from fixed seeds (realm 0 made Undead, or Good when the case
 // wants no Undead realm); the upgrade called on a copy with its barrows taken away and its version set to 3.
 // Level 1 (unit): world generation, the realm's view and the upgrade, called directly. Not lower: the placing reads a
 // whole map and its capitals. Not higher: no turn is needed.
 import '../lib/the-whole-engine.ts';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { THE_BARROWS } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../../src/engine/rng.ts';
@@ -137,5 +141,28 @@ describe('a running game (a save of version 3) is upgraded to version 4', () => 
     kcRng.seed(7);
     upgradeGameState(G);
     expect([G.schemaVersion, theBarrowProvinces(G).length, kcRng()]).toEqual([5, 0, before]);
+  });
+});
+
+describe("version 4's step keeps the rule of the day it went live (R-502)", () => {
+  test('the version-3 save fixture, its first realm made Undead, gains exactly the barrows it gained before', () => {
+    const G = JSON.parse(
+      fs.readFileSync(path.resolve(import.meta.dirname, '../fixtures/saves/version-3.json'), 'utf8'),
+    ) as GameState;
+    Object.assign(G.players[0] ?? {}, { alignment: 'Undead' });
+    upgradeGameState(G);
+    expect(
+      theBarrowProvinces(G).map((p) => [p.id, p.features.find((f) => (f as { barrow?: boolean }).barrow)?.name]),
+    ).toEqual([
+      [5, 'Howe of the Fallen'],
+      [7, 'Barrow of the Nameless'],
+      [10, 'Howe of the Fallen'],
+      [14, 'Howe of the Fallen'],
+      [17, 'Barrow of the Old Kings'],
+      [21, 'Howe of the Fallen'],
+      [30, 'Grave Mound'],
+      [41, 'Grave Mound'],
+      [50, 'Howe of the Fallen'],
+    ]);
   });
 });

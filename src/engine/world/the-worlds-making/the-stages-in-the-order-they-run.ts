@@ -53,7 +53,7 @@ export const THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN = [
   },
   {
     stage: 'S3',
-    inGameTerms: 'every province made: its terrain, tax, armies, features, lairs and ritual sites',
+    inGameTerms: 'every province made: its terrain, tax, armies, features and lairs',
     run: everyProvinceMadeItsTerrainTaxArmiesAndLairs,
   },
   {
@@ -117,7 +117,7 @@ export const THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN = [
   {
     stage: 'S17',
     inGameTerms:
-      "the world named, its turn orders, the game's state, the dwarves' mithril, the lairs graded, named and stocked, and every hero's hit points",
+      "the ritual sites placed, the world named, its turn orders, the game's state, the dwarves' mithril, the lairs graded, named and stocked, and every hero's hit points",
     run: theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn,
   },
 ] as const satisfies readonly AStageOfTheWorldsMakingInItsList[];

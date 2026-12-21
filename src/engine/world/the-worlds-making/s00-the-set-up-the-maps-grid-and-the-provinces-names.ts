@@ -1,6 +1,6 @@
 // S0 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the set-up. Fresh hero-name pools
-// with Garreth's name kept back, the Pagan flag, the content's tables by any name, the map's grid and its helpers,
+// with Garreth's name kept back, the content's tables by any name, the map's grid and its helpers,
 // pickLand, the naming pools and functions, which the naming pass (S17) runs once the map is whole, and the count of
 // the wild beasts on the map (R-252), none yet, which every stage that deals or takes off a beast reads. It draws no
 // dice of its own: pickLand and the naming functions draw when a later stage calls them.
@@ -25,7 +25,6 @@ import {
   theWildsSubRaceOf,
 } from '../../rules-on-plain-values/whether-a-race-is-the-wilds-or-one-of-its-sub-races.ts';
 import { HUMANOID_RACES_GEN } from '../tables.ts';
-import { doTheRitualStonesStandWithARealmOf } from '../../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import {
   THE_WANDERERS_NAME,
   _usedHeroEpithets,
@@ -76,11 +75,6 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
     if (kingsName) keepAHerosNameBack(kingsName);
   });
 
-  // Ritual sites (the old faith's standing stones) are only usable by a Pagan realm's Perform Rite.
-  // With no Pagan player in the game they are dead weight — nobody can ever use them — so we
-  // suppress them entirely at world gen. See the ritual-site block in the feature pass below.
-  // (the sites' table holds the alignment that must be in the game: P1-19ay1)
-  const hasPaganPlayer = setupPlayers.some((sp) => doTheRitualStonesStandWithARealmOf(sp.alignment));
   // the content's tables by any name: the humanoid races, the primal units' rows, the land armies by terrain and race,
   // the features by terrain, the units' names by type
   const humanoidRaces: ReadonlySet<string | null | undefined> = HUMANOID_RACES_GEN;
@@ -191,7 +185,6 @@ export function theSetUpTheMapsGridAndTheProvincesNames({ setupPlayers, sz, genO
     provinces,
     seaPct,
     seaTarget,
-    hasPaganPlayer,
     humanoidRaces,
     primalDefs,
     armiesByTerrainAndRace,

@@ -1,15 +1,23 @@
-// ── THE BARROWS, PLACED IN A WORLD WITH AN UNDEAD REALM (B-09h item 1, R-331 to R-334) ────
+// ── THE BARROWS, PLACED IN A WORLD WITH AN UNDEAD REALM (B-09h item 1, R-331 to R-334; batch E item 18, R-502) ────
 // A barrow is a site with no guardian (as a Pagan ritual site): hidden until a realm finds it by exploring (its
 // province's holder always knows it), never cleared, never searched. Placed only when an Undead realm plays (R-332):
 // first, for each Undead realm, one a land province one or two hexes from its capital, never a capital, one no realm
-// holds if there is one (R-334); then others by lot among the rest of the land, never in any capital (R-500), until a
-// fifth of the land provinces hold one (the row's share, rounded). The world's making places them once it is named
-// (S17, on the turn's dice); a running world is given them once by its save's upgrade to version 4, on a stream seeded
-// by the world itself (theSeedOfAWorldsBarrows), so two copies of one save gain the same barrows (R-331). A world that
-// holds a barrow already is given none, and one with no Undead realm draws no die.
+// holds if there is one (R-334); then, until a fifth of the land provinces hold one (the row's share, rounded), each
+// new barrow on the land farthest in steps from every barrow so far (the picking farthest first, as the wild country is
+// spread: R-253), never in any capital (R-500) and never beside another barrow; when no province may take one, placing
+// stops short. Ritual sites are spread on their own, so a barrow may share a province with one or stand beside it
+// (R-503). The world's making places them once it is named (S17, on the turn's dice). A running world is given them
+// once by its save's upgrade to version 4, on a stream seeded by the world itself (theSeedOfAWorldsBarrows), so two
+// copies of one save gain the same barrows (R-331); that upgrade keeps the rule of the day it went live
+// (theBarrowsPlacedAsVersion4PlacedThem, by lot, R-502). A world that holds a barrow already is given none, and one with
+// no Undead realm draws no die.
 import { THE_BARROWS } from '../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { doTheBarrowsLieWithARealmOf } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import { getNeighborsP } from './map-helpers.ts';
+import {
+  theCellsDealtByTheDice,
+  theCellsPickedFarthestFirst,
+} from './the-cells-picked-farthest-first-none-beside-another-of-its-kind.ts';
 
 /** A site as the placing reads and writes it. */
 export interface ASiteAsTheBarrowsAreLaid {
@@ -71,8 +79,75 @@ function theLandNear(
   return theOrder;
 }
 
-/** Places the world's barrows, in place, drawing from `dice`; returns how many it placed. */
+/** Places a new world's barrows, in place, drawing from `dice`; returns how many it placed. */
 export function theBarrowsPlaced(
+  world: AWorldAsTheBarrowsAreLaidIn,
+  realms: readonly (ARealmAsTheBarrowsRead | null | undefined)[],
+  dice: () => number,
+): number {
+  const theUndead = realms.filter((r): r is ARealmAsTheBarrowsRead => !!r && doTheBarrowsLieWithARealmOf(r.alignment));
+  if (theUndead.length === 0) return 0;
+  const { cols, rows, provinces } = world;
+  const theLand = provinces.filter((p): p is AProvinceAsTheBarrowsAreLaidIn => !!p && p.terrain !== 'sea');
+  if (theLand.some((p) => p.features.some(isABarrow))) return 0;
+  const theCapitals = new Set(realms.map((r) => r?.homeProvinceId));
+  const theNames = THE_BARROWS.theirNames;
+  const pick = <T>(list: readonly T[]): T | undefined => list[Math.floor(dice() * list.length)];
+  const holdsABarrow = (p: AProvinceAsTheBarrowsAreLaidIn | null | undefined): boolean => !!p?.features.some(isABarrow);
+  const neighboursOf = (id: number): number[] => {
+    const p = provinces[id];
+    return p ? getNeighborsP(p, cols, rows, provinces).map((q) => q.id) : [];
+  };
+  const besideABarrow = (id: number): boolean => neighboursOf(id).some((n) => holdsABarrow(provinces[n]));
+  const placed: number[] = [];
+  const lay = (p: AProvinceAsTheBarrowsAreLaidIn): void => {
+    p.features.push({
+      name: pick(theNames) ?? theNames[0],
+      barrow: true,
+      monster: null,
+      discovered: false,
+      cleared: false,
+      treasure: 0,
+      discoveredBy: [],
+    });
+    placed.push(p.id);
+  };
+  const isFree = (p: AProvinceAsTheBarrowsAreLaidIn): boolean => !theCapitals.has(p.id) && !holdsABarrow(p);
+  // the barrow near each Undead capital first (R-334): one no realm holds, if there is one
+  for (const realm of theUndead) {
+    const home = provinces[realm.homeProvinceId];
+    if (!home) continue;
+    const near = theLandNear(world, home).filter(isFree);
+    const unheld = near.filter((p) => p.owner == null);
+    const p = pick(unheld.length > 0 ? unheld : near);
+    if (p) lay(p);
+  }
+  // the rest, each the land farthest from every barrow so far, never beside one, until the share of the land holds one
+  // or none may take one (R-502)
+  const theCount = Math.round(theLand.length * THE_BARROWS.theShareOfTheLandProvinces);
+  theCellsPickedFarthestFirst({
+    cellCount: provinces.length,
+    neighboursOf,
+    candidates: theCellsDealtByTheDice(
+      theLand.filter(isFree).map((p) => p.id),
+      dice,
+    ),
+    alreadyPlaced: [...placed],
+    wanted: theCount - placed.length,
+    mayTake: (id) => !holdsABarrow(provinces[id]) && !besideABarrow(id),
+    onPick: (id) => {
+      const p = provinces[id];
+      if (p) lay(p);
+    },
+  });
+  return placed.length;
+}
+
+/** The barrows as the save's upgrade to version 4 placed them in a running world (R-331), kept as they were the day
+ *  it went live, so an older save still gains exactly the barrows it gained then (R-502): the one near each Undead
+ *  capital, then the rest by lot among the land that is no capital, until the share holds one. In place, drawing from
+ *  `dice`; returns how many it placed. A new world's are placed by theBarrowsPlaced. */
+export function theBarrowsPlacedAsVersion4PlacedThem(
   world: AWorldAsTheBarrowsAreLaidIn,
   realms: readonly (ARealmAsTheBarrowsRead | null | undefined)[],
   dice: () => number,

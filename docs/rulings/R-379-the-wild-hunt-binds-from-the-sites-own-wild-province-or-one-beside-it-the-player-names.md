@@ -13,4 +13,6 @@ gives nothing, and nothing is spent. The beasts take that province's people.
 Example: Huntsman Odo at the Circle of the Old Gods in the Grey Ring, a plains province, may bind two Great Bears
 from Elder Howe or two Cave Trolls from Cragmaw, both beside it.
 
+**Note:** A wild province may hold no ritual site of its own ([R-501](R-501-ritual-sites-go-in-a-fifth-of-the-land-spread-out-and-never-side-by-side.md)); its beasts are still bound from a site next to it.
+
 In the maintainer's words: "Go with all your recommendations".

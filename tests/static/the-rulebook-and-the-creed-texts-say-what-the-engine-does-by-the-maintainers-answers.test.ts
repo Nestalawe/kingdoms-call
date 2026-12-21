@@ -280,12 +280,11 @@ test("answer 95, the tax floor: no land province is worth less than 2, but Catac
   expect(FULL).not.toContain('no land province is ever worth less than 2)');
 });
 
-// The maintainers' answers of 24 November (Run 3's scoping, #756), each a case below.
-test('ritual sites: only where a Pagan realm plays, in most wild provinces, none from a starting neighbour or the wild-country pass', () => {
+// Batch E's answers to questions 439 to 443 (21 December 2026, R-500 to R-503).
+test('ritual sites: only where a Pagan realm plays, a fifth of the land spread out, none in a capital or beside another, the Pagan neighbour first', () => {
   const making = (stage: string) => source(`src/engine/world/the-worlds-making/${stage}`);
-  expect(making('s03-every-province-made-its-terrain-tax-armies-and-lairs.ts')).toContain(
-    'if (hasPaganPlayer && !con?.isHome && (isPrimal || kcRng() < RITUAL_SITE_CHANCE_HUMANOID))',
-  );
+  // the province pass and the wild country pass place none; the homes' pass places the Pagan's neighbour; S17 the rest
+  expect(making('s03-every-province-made-its-terrain-tax-armies-and-lairs.ts')).not.toContain('ritualSite: true');
   expect(making('s09-each-home-tailored-and-its-king-and-heroes-made.ts')).toContain(
     'if (_besideTheStones && !cand.features.some((f) => f.ritualSite))',
   );
@@ -294,12 +293,17 @@ test('ritual sites: only where a Pagan realm plays, in most wild provinces, none
     .filter((file) => file.startsWith('s10-'));
   expect(pass).toHaveLength(1);
   expect(making(pass[0] ?? '')).not.toMatch(/ritual/i);
-  expect(FULL).toContain(
-    "Ritual sites stand only in a world where a Pagan realm plays. There, most wild (Creature or Monster) land provinces hold one, where both rites can be performed: every one made wild when the world is laid out, but none is added to those made wild later to give a Druidic or Evil king his starting neighbour or his wild country near home (a Pagan king's own wild neighbour always holds one);",
+  expect(making('s17-the-world-named-its-realms-states-lairs-and-hit-points-set-and-handed-on.ts')).toContain(
+    'theRitualSitesPlaced({ cols, rows, provinces }, players, kcRng);',
   );
+  expect(FULL).toContain(
+    "There, about one land province in five holds one (fewer where the map has no room), spread across the map as evenly as it allows: no two ritual sites are ever side by side, and no capital holds one, any realm's.",
+  );
+  expect(FULL).not.toContain('most wild (Creature or Monster) land provinces hold one');
   expect(FULL).not.toContain('Every wild (Creature or Monster) land province holds a ritual site');
 });
 
+// The maintainers' answers of 24 November (Run 3's scoping, #756), each a case below.
 test('a neutral guard hero stands in every unclaimed land province and every guarded sea', () => {
   expect(
     source(

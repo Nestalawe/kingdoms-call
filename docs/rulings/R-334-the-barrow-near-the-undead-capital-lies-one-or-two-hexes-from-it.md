@@ -7,4 +7,6 @@
 
 Of the barrows (about one land province in five), one lies in a land province one or two hexes from each Undead capital, never in a capital, chosen by lot among those no realm holds if there is one. No barrow lies in an Undead capital. Example: Grimholt's capital is Gravenhold; the barrow lies at Barrowmere, two hexes off, held by no one.
 
+**Note:** This barrow is placed first; the rest are spread out from it: [R-502](R-502-barrows-go-in-a-fifth-of-the-land-spread-out-and-never-side-by-side.md).
+
 In the maintainer's words: "Go, as recommended"

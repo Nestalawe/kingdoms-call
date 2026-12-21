@@ -43,7 +43,6 @@ export function guardianCanUseItem(m: Parameters<typeof monsterCat>[0], it: Item
 }
 // ── PAGAN TUNING ──
 export const RITUAL_SITE_NAMES = ['Standing Stones', 'Blood Altar', 'Circle of the Old Gods'];
-export const RITUAL_SITE_CHANCE_HUMANOID = 0.25; // share of humanoid land provinces with one (Blood Offering only there)
 export const WILD_HUNT_COST = KC_THE_PRICE_OF_A_WILD_HUNT_WHOSE_BEAST_THE_TABLE_DOES_NOT_PRICE; // fallback price if a bound type is missing from ARMY_COST_MASTER (content's, B-06f)
 export const WILD_HUNT_UNITS = THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.theWildHuntsBeasts.value; // units bound per rite (its row's)
 // the rite is priced at the cost of ONE of the beasts bound, however many answer the horn — bind
