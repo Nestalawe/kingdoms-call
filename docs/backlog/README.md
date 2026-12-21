@@ -69,9 +69,11 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 
 ### 1. The overnight runs pass
 
-Both overnight runs, the full run at a random seed and the run on Windows, were red on each of six nights (15 to 20
-December), so a red night told the maintainers nothing. One row is left, in
-[its own file](the-top-group-1-the-overnight-runs-pass.md): a slow test, whose fix is a refactor of the engine.
+The full overnight run, at a random seed, has been red every night since 5 December, so a red night tells the
+maintainers nothing; the run on Windows is green again since 21 December. Ten rows are left, in
+[their own file](the-top-group-1-the-overnight-runs-pass.md): nine tests that hold only on some seeds' worlds, which
+together turn about six nights in ten red, in the order of how many nights each turns red; then a slow test, whose fix
+is a refactor of the engine.
 
 **Why here** (a maintainer's answer of 21 December): an overnight check that can be trusted comes before a faster
 one; the alignment work it waited for is done.

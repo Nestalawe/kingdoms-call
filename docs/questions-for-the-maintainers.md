@@ -52,3 +52,18 @@ open way.
 on Fernwick, two provinces away; two march on Highmoor, next door. Does he ride to Highmoor?
 
 *Touches:* R-470, R-471 (how far he rides, and when he stays)
+
+## 445. When the Weak items run low, may two lairs side by side give the same effect?
+
+Found on 2026-12-22 (KD-859, a sweep of new seeds). *Unlocks:* KD-859: the stocking or its test follows the answer.
+R-052 lets nearby lairs repeat an effect only once the treasury has "nothing else to give"; it doesn't say whether an
+item of another kind counts.
+
+1. **The effect repeats once the Weak items run low (as built).** Each lair keeps the kind of item its stocking gave it.
+2. **A Weak item of another kind comes first.** Lairs side by side differ while any Weak item is left.
+3. **A Moderate item comes first.** They differ too, but a Weak lair holds fighting kit, which R-051 keeps for last.
+
+*Assessment:* (2), neighbours differ and no Weak lair gets stronger. *Example:* on a map of ten realms, a hero finds
+Thief +2 in the Clockwork Ruin, then again in the Wolf Den next door.
+
+*Touches:* R-052, R-051 (what each lair grade holds)
