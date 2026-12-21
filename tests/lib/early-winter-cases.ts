@@ -1041,6 +1041,8 @@ export const WAGE_CASES: EarlyWinterCase[] = [
       gold(b, 0, 40);
       realm(b, 0)['alignment'] = 'Druidic';
       b.X.terrain = 'forest';
+      // humanoid folk, whose healing earns the Healers' fee below
+      b.X['race'] = 'Human';
       // trained Druid 5 counts 6 in a Druidic realm (R-356): his Great Bears pay half (2g of 4), once
       const mossa = paid(b, 0, [unit('Bears', 'Great Bears')], { king: true, skills: { druid: 5 } });
       return { orders: [], hero: mossa, there: b.X };
