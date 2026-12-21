@@ -118,6 +118,8 @@ test('and is saved: the game is on turn 2', () => {
   expect(S.tables.games[0]?.['turn']).toBe(2);
 });
 test('nothing wrote the missing column', () => {
+  // the fake refuses such a write and notes it, so this reads what the page sent, not only what landed
+  expect(S.writesOfAMissingColumn).toEqual([]);
   expect(S.tables.games[0] ?? {}).not.toHaveProperty('meta');
 });
 test('no page errors', () => {
