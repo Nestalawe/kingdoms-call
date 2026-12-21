@@ -6,8 +6,8 @@
 // the pairs at that distance, the mean distance to a king's nearest neighbour, and the layouts closer than 4 hexes,
 // then "ALL OK" or "FAIL: n layouts below the floor".
 //
-// A layout closer than 4 hexes is printed, not failed, as the old script did (tests/README.md, "A running test that
-// can't fail on its own findings"; KD-268 and KD-276 are the change that makes it fail, each its own pull request).
+// A layout closer than 4 hexes fails its size's test (the floor is the maintainers' rule, item 1 of 27 September), once
+// the size's line is in the printed table, so the table still shows how close it came.
 //
 // Level 1 (unit): the statements from the one declaring cellIdRC through the one declaring cellDistRC (the set-up, S0),
 // and from eligibleCells through homeCells (S1), cut out of their stages' functions by their syntax tree
@@ -124,7 +124,7 @@ afterAll(() => {
 
 describe.each(Object.entries(SIZES))('%s', (size, [cols, rows, realms]) => {
   test(
-    `${String(RUNS)} layouts of ${String(realms)} realms on a ${String(cols)}×${String(rows)} map: each king a cell of their own, none on an edge row`,
+    `${String(RUNS)} layouts of ${String(realms)} realms on a ${String(cols)}×${String(rows)} map: each king a cell of their own, none on an edge row, no two closer than ${String(THE_FLOOR)} hexes`,
     () => {
       const closest: number[] = [],
         nearestMean: number[] = [],
@@ -164,6 +164,7 @@ describe.each(Object.entries(SIZES))('%s', (size, [cols, rows, realms]) => {
       theTable.push(
         `${size.padEnd(8)} ${String(cols).padStart(4)} x ${String(rows).padStart(2)}  ${String(realms).padStart(6)} ${String(RUNS).padStart(5)}   ${String(Math.min(...closest))}/${average(closest)}/${String(Math.max(...closest))}          ${average(pairsAtTheClosest).padStart(6)}        ${average(nearestMean).padStart(5)}   ${String(bad).padStart(6)}   ${msARun.toFixed(1)}`,
       );
+      expect(bad, `${size}: layouts with two capitals closer than ${String(THE_FLOOR)} hexes`).toBe(0);
     },
     A_LIMIT_FOR_A_SIZE,
   );
