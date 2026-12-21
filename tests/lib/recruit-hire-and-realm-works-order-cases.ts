@@ -1487,14 +1487,15 @@ export const BROKER_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     name: "Broker: a king's order refused for its target still counts as given this turn (R-256)",
     stage(b) {
       creed(b, 'Neutral');
-      const unseen = ring1(b, 3);
+      const there = ring1(b, 3);
+      unseen(there);
       const yonder = ring1(b, 0);
       yonder['exploredBy'] = { 0: 10 };
       return {
         hero: king(b),
         here: b.X,
-        there: unseen,
-        orders: plan(order('broker', `spy:${String(unseen.id)}`), order('broker', `spy:${String(yonder.id)}`)),
+        there,
+        orders: plan(order('broker', `spy:${String(there.id)}`), order('broker', `spy:${String(yonder.id)}`)),
       };
     },
     check(o) {
