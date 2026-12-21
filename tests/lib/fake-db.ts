@@ -628,11 +628,11 @@ export function makeAFakeDbHoldingTheOverlordsWorld(version: string, world: TheO
   return { db, calls };
 }
 
-/** A change the Hall of Fame's page sent (a table's `update` or `delete`, with its change), or a function it called
- *  (`rpc`, with its arguments as the database takes them): what a test reads back. */
+/** A change the Hall of Fame's page sent (a table's `update`, `upsert` or `delete`, with its change), or a function it
+ *  called (`rpc`, with its arguments as the database takes them): what a test reads back. */
 export interface AChangeTheHallOfFameSent {
   readonly table?: string;
-  readonly op?: 'update' | 'delete';
+  readonly op?: 'update' | 'upsert' | 'delete';
   readonly payload?: unknown;
   readonly rpc?: string;
   readonly args?: Readonly<Record<string, unknown>>;
@@ -700,6 +700,10 @@ export function makeAFakeDbHoldingTheHallOfFame(version: string, world: TheHallO
         error: null,
         status: 200,
       })),
+      // A name written straight to an account's profile is noted, so a test can see the page never sends one.
+      giveThisAccountItsName: answering('from:profiles', (id: string, name: string) =>
+        noted({ table: 'profiles', op: 'upsert', payload: { id, name } }),
+      ),
     },
     theHallOfFamesGames: {
       ...fake.db.theHallOfFamesGames,
@@ -1308,7 +1312,7 @@ export type TheGameMastersTables = Record<
 /** What the GM page reads and changes, held by the fake (plan P1-17q2): who is signed in (`me`, else no one: gm1, a
  *  Game Master, unless a test says otherwise), the tables, the columns an older database lacks (`missingColumns`,
  *  "table.column") and the tables it lacks (`missingTables`), each refused in the database's words when a query names
- *  it, the calls that fail (`failing`, "table.op" or "rpc.name": that call answers that error), and every call made
+ *  it (a write that sends a missing column is noted too, in `writesOfAMissingColumn`, "table.column"), the calls that fail (`failing`, "table.op" or "rpc.name": that call answers that error), and every call made
  *  (`calls`, "table.op" or "rpc.name", in order). Each function answers as its query asks (its filters, order, limit
  *  and single row), never by the access rules; a change is made to the rows held. The player page's functions answer on
  *  the same tables (plan P1-17t, the player's screen tour): the Game Master offer's answer, and get_game_slots, as
@@ -1318,6 +1322,7 @@ export interface TheGameMastersWorld {
   readonly tables: TheGameMastersTables;
   readonly missingColumns: Set<string>;
   readonly missingTables: Set<string>;
+  readonly writesOfAMissingColumn: string[];
   readonly failing: Record<string, { readonly message: string; readonly code?: string }>;
   readonly calls: string[];
 }
@@ -1344,6 +1349,7 @@ export function aGameMastersWorld(): TheGameMastersWorld {
     },
     missingColumns: new Set(),
     missingTables: new Set(),
+    writesOfAMissingColumn: [],
     failing: {},
     calls: [],
   };
@@ -1367,10 +1373,15 @@ interface AQuery {
   readonly onConflict?: string;
 }
 
-/** The GM's world as a spec hands it to Chromium, as data: its sets as lists. */
-export type TheGameMastersWorldAsData = Omit<TheGameMastersWorld, 'missingColumns' | 'missingTables'> & {
+/** The GM's world as a spec hands it to Chromium, as data: its sets as lists, and its writes of a missing column
+ *  (none, if left out). */
+export type TheGameMastersWorldAsData = Omit<
+  TheGameMastersWorld,
+  'missingColumns' | 'missingTables' | 'writesOfAMissingColumn'
+> & {
   readonly missingColumns: readonly string[];
   readonly missingTables: readonly string[];
+  readonly writesOfAMissingColumn?: string[];
 };
 
 /** A fake database, up to date at `version`, holding the GM's `world` (plan P1-17q2). */
@@ -1449,6 +1460,7 @@ export function makeAFakeDbHoldingTheGameMastersWorld(version: string, world: Th
         status: 404,
       };
     const missing = missingColumnOf(q);
+    if (missing !== undefined && q.payload !== undefined) world.writesOfAMissingColumn.push(`${q.table}.${missing}`);
     if (missing !== undefined)
       return q.payload === undefined
         ? { data: null, error: { message: `column ${q.table}.${missing} does not exist`, code: '42703' }, status: 400 }
@@ -2321,8 +2333,10 @@ export function makeAFakeDbHoldingAWorldHandedAsData(
     const sets = {
       missingColumns: new Set(theListUnder(handed, 'missingColumns').map(String)),
       missingTables: new Set(theListUnder(handed, 'missingTables').map(String)),
+      writesOfAMissingColumn: theListUnder(handed, 'writesOfAMissingColumn').map(String),
     };
-    // the rest of the world as handed (its tables, `me`, `failing`, `calls`), its two lists made sets
+    // the rest of the world as handed (its tables, `me`, `failing`, `calls`), its two lists made sets, and its writes
+    // of a missing column a list
     const world = Object.assign(handed, sets) as TheGameMastersWorld;
     return { fake: makeAFakeDbHoldingTheGameMastersWorld(version, world), world };
   }

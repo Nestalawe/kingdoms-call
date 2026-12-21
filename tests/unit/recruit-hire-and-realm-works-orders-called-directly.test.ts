@@ -28,7 +28,8 @@
 // (a die of 50 wins, 51 loses) with the room it leaves and each place it tears beasts from named once (the settling of
 // the province after it stood in for), the onlookers told the realm by name, and the Grand Design's Wonder by creed,
 // once (P1-10b20 added the cases its proof asked for), Call to Arms refused as an order no more (B-09b), and Mithril Armour on a hire and on the Broker's for a Dwarven
-// hero of a Dwarven realm only (B-06af).
+// hero of a Dwarven realm only (B-06af). Since B-31's sweep: a column's pace after a muster or a band hired,
+// and the king named in a Broker order's line when it names no target.
 // 192 planted faults in the functions and their calls: 191 turn at least one of the two tests red, and every test goes
 // red for at least one; the one left can't change the game (the Wild Calling's own-realm guard, which the next guard
 // covers)
@@ -371,6 +372,27 @@ describe('Recruit Armies, called directly', () => {
       bands: ['merc_test'],
       gold: 2,
     });
+  });
+
+  test('a column takes the pace of the companies it musters or the band it hires', () => {
+    // A hero alone with 9 points of movement left: Shieldwall Levies mustered to him bring his pace to theirs (2), a
+    // band of Free Lances hired to theirs (4), each his points left and his most.
+    const pace = (order: Order, stage: (b: Board) => void = () => undefined) => {
+      const b = fresh();
+      holds(b, b.X);
+      stage(b);
+      const h = at(b, { land: 9 });
+      play(b, h, order);
+      const pools = b.tc as unknown as Record<string, Record<number, number>>;
+      return { left: pools['movePoints']?.[h.id], most: pools['moveMax']?.[h.id] };
+    };
+    expect([
+      pace(o('recruit', 'Shieldwall Levies|1')),
+      pace(o('recruit', 'merc:merc_test'), (b) => band(b, b.X)),
+    ]).toEqual([
+      { left: 2, most: 2 },
+      { left: 4, most: 4 },
+    ]);
   });
 
   test('a band is named as the order form names it, or by its old id, kind or name; the League’s half stops at 1g, a tier higher (Veteran to Crack)', () => {
