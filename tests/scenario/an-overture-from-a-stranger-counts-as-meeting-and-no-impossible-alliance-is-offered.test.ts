@@ -35,11 +35,13 @@ interface Report {
   diplomacy?: { known?: Known[] };
 }
 
-/** One turn of a game of `n` realms, realms 0 and 1 human, `relation` between them; realm 0 sends a Treat. A game
- *  `begunBefore` R-255 holds no mark (as every game saved before it): a small one keeps its peace. */
+/** One turn of a game of `n` realms, realms 0 and 1 human and Neutral, `relation` between them; realm 0 sends a Treat.
+ *  A game `begunBefore` R-255 holds no mark (as every game saved before it): a small one keeps its peace. */
 async function play(n: number, relation: string, begunBefore = false) {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
-  const { S, setup } = sc.world({ realms: n, cols: 16, rows: 9, seaPct: 30 });
+  // both Neutral: a Good realm and an Evil or Undead one may not ally, so an offer between them would not be sent
+  const alignments = ['Neutral', 'Neutral'];
+  const { S, setup } = sc.world({ realms: n, cols: 16, rows: 9, seaPct: 30, alignments });
   const G = S as unknown as World;
   if (begunBefore) delete G.diplomacyWarOnly;
   const [p0, p1] = G.players;
