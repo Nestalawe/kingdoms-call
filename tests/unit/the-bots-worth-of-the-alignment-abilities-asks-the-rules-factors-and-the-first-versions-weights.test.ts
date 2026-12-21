@@ -92,7 +92,8 @@ describe("botFervourMult: the rules' factors, with the bot's own conditions", ()
 describe("Shield of the Realm in the bots' estimates: as both battles count it, on a province the defending realm owns, garrisons too", () => {
   /** Realm 1, Human and of the alignment given: a garrison of two companies holds Ashwick (realm 1's, where realm 0's king
    *  stands, so in his sight); a host of realm 1's stands in realm 2's province beside
-   *  it, and another in Fenmoor, realm 1's too. Returns, as realm 0 weighs them, each defence as the share of the same companies attacking: the
+   *  it, and another in Fenmoor, realm 1's too. Realm 0 is Neutral, so a Divine realm 1 has no unholy foe to smite (its
+   *  Smiting counts against an Evil or an Undead realm). Returns, as realm 0 weighs them, each defence as the share of the same companies attacking: the
    *  garrison's (botTargetDefence of Ashwick, past the defender's edge), the host's on the other realm's province, the
    *  host's on its own. */
   const theShareADefenceAdds = (alignment: string) => {
@@ -108,6 +109,7 @@ describe("Shield of the Realm in the bots' estimates: as both battles count it, 
     b.own(fenmoor, 1);
     b.own(anotherRealms, 2);
     b.hero({ player: 0, at: ashwick, king: true });
+    Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: 'Neutral', race: 'Human' });
     Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment, race: 'Human' });
     const theGarrison = [
       { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Watch of the Gate' },
