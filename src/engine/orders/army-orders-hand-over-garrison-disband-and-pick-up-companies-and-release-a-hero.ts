@@ -421,6 +421,7 @@ export function resolveReleaseHeroOrder(
   c._releasedTurn = G.turn;
   c._releasedBy = _relPi;
   delete c._hireAlignWage;
+  delete c._paysDoubleTo; // the double wage of a realm that slew him ends with his service to it (R-486)
   c.pay = theWageOfAHeroInService(KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, c); // wandering default; the real asking price is rebuilt at the hire desk (alignment + skill premium)
   const hisOrders = G.turnOrders[c.id];
   if (hisOrders) for (let p2 = ph + 1; p2 < 5; p2++) hisOrders[p2] = null;

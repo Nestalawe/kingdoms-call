@@ -14609,7 +14609,7 @@ export const SPELL_DEFS_P = {
     target: 'character',
     encounter: false,
     phase: true,
-    desc: "Action: bring a slain hero back to life at full health — without their possessions. The body must lie in your province and must not already have been raised this turn. Your own most recently fallen KING may be recalled this way (his body is borne home), and reclaims the throne; a rival's king never can.",
+    desc: "Action: bring a slain hero back to life at full health — without their possessions. The body must lie in your province and must not already have been raised this turn. Any fallen hero but a king may be raised, whichever realm he served, and he serves yours; one a hero of your realm ever slew serves you at double wages. A hero of an Undead realm raises the fallen as Undead; a Divine realm cannot raise a hero of the Undead creed. Your own most recently fallen KING may be recalled this way (his body is borne home), and reclaims the throne; a rival's king never can.",
     fn: 'white_resurrect',
   },
   'Part Sea': {
@@ -16127,12 +16127,14 @@ export const KC_THE_GOLD_A_SAGE_MASTERS_NEW_DISCOVERY_BRINGS = 5;
 // A hero's wage in service (by theWageOfAHeroInService, B-06d): what his allegiance was bargained at (a hero never
 // hired, a founding or a wandering one: 1g), plus his skill premium (a gold for every 4 skill points, rounded up, less
 // the 1g a starting hero's skills already earn, never below nothing), never below 1g. The hire desk quotes the same
-// premium on top of the alignment's price (heroHireWage).
+// premium on top of the alignment's price (heroHireWage). A realm whose hero ever slew him, having raised him with
+// Resurrect, pays his whole wage twice over while he serves it (R-486).
 export const KC_A_HEROS_WAGE_IN_SERVICE = {
   theAllegianceOfAHeroNeverHired: 1,
   theSkillPointsForEachGold: 4,
   theGoldTheSkillPremiumTakesOff: 1,
   theLeastWage: 1,
+  theTimesARealmThatSlewHimPaysHisWage: 2,
 } as const;
 export const KC_UNIT_Q_MULT = { Green: 1, Average: 2, Veteran: 3, Crack: 4, Elite: 5 };
 export const KC_QUALITY_TIERS = ['Green', 'Average', 'Veteran', 'Crack', 'Elite'] as const;

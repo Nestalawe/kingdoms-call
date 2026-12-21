@@ -115,7 +115,7 @@ today's hooks (there is no "hero's fate" hook). Each runner gives the first abil
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: the next turn's start and half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
+| `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: a hero two turns on, a king one (R-491), half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
 | `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror (B-09f) | both battles, after any victory: whether it lays Terror (`spreadTerror`) |
@@ -148,8 +148,9 @@ The line "declares war without warning" chooses its words ("the dead keep no tru
 (`doesAnAlignmentDeclareWarWithoutWarningAsTheDead`).
 
 Taking consecrated land raises one company by lot for an Evil column (Casting down the altars) or an Undead one
-(Desecrate, R-349: never holy again). Lichdom (R-342, R-343) and the soul taken (R-344 to R-348) are read at a hero's
-death and the new turn. All three: `rules-on-plain-values/`, empty entries; a unit case pins each.
+(Desecrate, R-349). Lichdom (R-342, R-343) and the soul taken (R-344 to R-348) are read at a hero's death and the new
+turn, the fallen rise Undead (R-489) at Resurrect. All four: `rules-on-plain-values/`, empty entries; a unit case pins
+each.
 
 **The world**: world creation asks its rows once, at no stage of a turn, through `rules-on-plain-values/`'s
 `the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts` (empty entries; the join
@@ -238,8 +239,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
 
 The rule says what, the bot says how much, as for
 [the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
-and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md#the-bots-worth-of-a-title)
-(P1-19bb8). The bots ask the rules what a realm's alignment gives, never its name:
+and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md#the-bots-worth-of-a-title). The bots ask the rules what a realm's alignment gives, never its name:
 
 - **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's

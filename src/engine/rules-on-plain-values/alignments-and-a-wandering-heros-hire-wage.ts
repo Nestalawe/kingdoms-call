@@ -47,6 +47,33 @@ export function heroSkillWage(ch: HeroOfSkills | null | undefined): number {
 export function theWageOfAHeroInService(theAllegianceHeWasBargainedAt: number, hero: HeroOfSkills): number {
   return Math.max(KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage, theAllegianceHeWasBargainedAt + heroSkillWage(hero));
 }
+/** A hero's wage in service to a realm that slew him (R-486): his whole wage, doubled; any other realm's, as it is. */
+export function theWageOfAHeroToTheRealmHeServes(theWageAsItIs: number, theRealmThatSlewHimPaysIt: boolean): number {
+  return theRealmThatSlewHimPaysIt
+    ? theWageAsItIs * KC_A_HEROS_WAGE_IN_SERVICE.theTimesARealmThatSlewHimPaysHisWage
+    : theWageAsItIs;
+}
+/** The alignment part of the wage of a hero raised from another realm, or from none (R-486): worked out afresh for the
+ *  raising realm's alignment, from his creed as he rises, as a hire's is; the gulf between Divine and Undead is
+ *  waived, for he is raised, not hired. Never below the least wage. */
+export function theAlignmentPartOfARaisedHerosWage(theRaisingRealmsAlignment: string, hisCreed: string): number {
+  return Math.max(
+    KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage,
+    heroHireWage(theRaisingRealmsAlignment, hisCreed, true) ?? KC_A_HEROS_WAGE_IN_SERVICE.theLeastWage,
+  );
+}
+/** Whether a realm of this alignment may raise a fallen hero who would rise in this creed (R-490): never across the full
+ *  gulf, as no hero of that creed serves it for hire either. Only a Divine realm and an Undead hero stand so far apart,
+ *  for an Undead realm raises a Divine hero as Undead (the fallen rise Undead, R-489). */
+export function mayARealmRaiseAFallenHeroOfThisCreed(
+  theRaisingRealmsAlignment: string,
+  theCreedHeRisesIn: string,
+): boolean {
+  return (
+    alignDistP(theRaisingRealmsAlignment, theCreedHeRisesIn) <
+    THE_LADDER_OF_THE_ALIGNMENTS.theNumbers.theStepsOfTheGulf.value
+  );
+}
 /** The alignment part of a wandering hero's hire wage: the wage he was taken on at less his skill premium, never below
  *  1g. He keeps it for life, however he joined (hired, brokered or charmed into service: R-427), so recalcHeroPay adds
  *  his skill premium to it at each rise. */

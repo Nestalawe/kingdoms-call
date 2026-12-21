@@ -109,6 +109,7 @@ function aCaptiveIsReleasedWhereHeStands(turnContext: TurnContext, captive: Char
   captive._releasedTurn = G.turn;
   if (hisRealm != null) captive._releasedBy = hisRealm;
   delete captive._hireAlignWage;
+  delete captive._paysDoubleTo; // the double wage of a realm that slew him ends with his service to it (R-486)
   captive.pay = theWageOfAHeroInService(KC_A_HEROS_WAGE_IN_SERVICE.theAllegianceOfAHeroNeverHired, captive);
 }
 

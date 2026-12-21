@@ -10,7 +10,12 @@ import { noteGraveIntel } from '../../graves.ts';
 import { claimWandererName } from '../../heroes/fame-and-consecration.ts';
 import { getNeighborsP } from '../../world/map-helpers.ts';
 import { TM } from '../../titles/perks.ts';
-import { graveServedOther } from '../../heroes/charms-and-neutrals.ts';
+import {
+  mayARealmRaiseAFallenHeroOfThisCreed,
+  theAlignmentPartOfARaisedHerosWage,
+} from '../../rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theCreedAFallenHeroRisesIn } from '../../rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
+import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { applyPendingSynthPlan } from '../../discoveries.ts';
 import { whatARealmsDiscoveriesAddToABless } from '../../rules/the-registry-of-discovery-effects.ts';
 import {
@@ -114,12 +119,14 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
     return false;
-  } else if (graveServedOther(grave, c.player)) {
-    // 2026-09-23 (Toby): a hero who ever served ANOTHER realm cannot be raised into yours.
+  }
+  // (any realm may raise any fallen hero but a king, whichever realms he served: R-485, which supersedes R-028)
+  // a soul an Undead realm's hero bound is beyond every realm's Resurrect until its king falls (B-09h, R-345)
+  if (grave._soulBoundBy != null) {
     emit(turnContext, {
       type: 'system',
       fact: {
-        kind: 'a fallen hero sworn to another crown will not answer',
+        kind: 'Resurrect cannot reach a soul an Undead realm holds bound',
         heroName: c.name,
         fallenName: grave.name,
       },
@@ -129,14 +136,20 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     });
     return false;
   }
-  // a soul an Undead realm's hero bound is beyond every realm's Resurrect until its king falls (B-09h, R-345)
-  if (grave._soulBoundBy != null) {
+  // THE CASTER'S CREED (R-489, R-490): a hero of a realm whose creed raises the fallen in it (the fallen rise Undead, its
+  // row) raises him in that creed; a realm the risen hero's creed stands the full gulf from (a Divine realm, an Undead
+  // hero) cannot raise him at all, as no such hero serves it for hire.
+  const theRaisingRealmsAlignment = theAlignmentARealmReadsAs(player?.alignment);
+  const theCreedHeRisesIn = theCreedAFallenHeroRisesIn(theRaisingRealmsAlignment, grave.alignment);
+  if (!mayARealmRaiseAFallenHeroOfThisCreed(theRaisingRealmsAlignment, theCreedHeRisesIn)) {
     emit(turnContext, {
       type: 'system',
       fact: {
-        kind: 'Resurrect cannot reach a soul an Undead realm holds bound',
+        kind: "Resurrect cannot raise a hero of the creed across the gulf from the caster's realm",
         heroName: c.name,
         fallenName: grave.name,
+        theRealmsCreed: theRaisingRealmsAlignment,
+        hisCreed: theCreedHeRisesIn,
       },
       audience: { actor: c.player, realms: [c.player] },
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
@@ -184,6 +197,8 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   deadHero._justDefeated = false;
   deadHero.items = [];
   deadHero.armies = []; // raised without possessions
+  const hisCreedChanges = deadHero.alignment !== theCreedHeRisesIn;
+  deadHero.alignment = theCreedHeRisesIn; // an Undead realm's hero raises him Undead (R-489)
   if (grave._monarch) {
     // The rightful king returns to his own throne. The body was borne home, so he is raised
     // ONLY by his own realm (guarded above) and reclaims the crown. Any reigning king or
@@ -220,10 +235,22 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     deadHero.isKing = false;
     claimWandererName(deadHero); // a raised wanderer now serves this crown
   }
+  // HIS WAGE (R-486): a realm's own fallen keep the creed part of their wage (R-427); one raised from another realm, or
+  // from none, has it worked out afresh for the raising realm, from his creed as he rises, as a hire's is. A realm whose
+  // hero ever slew him pays his whole wage twice over while he serves it.
+  const hisOwnRealmRaisesHim = grave.player === c.player;
+  const theRealmThatSlewHimRaisesHim = !grave._monarch && (deadHero._slainByRealms ?? []).includes(c.player);
+  if (!grave._monarch) {
+    if (!hisOwnRealmRaisesHim) {
+      deadHero._hireAlignWage = theAlignmentPartOfARaisedHerosWage(theRaisingRealmsAlignment, deadHero.alignment);
+    }
+    deadHero._paysDoubleTo = theRealmThatSlewHimRaisesHim ? c.player : null;
+    recalcHeroPay(deadHero);
+  }
   if (!prov.characters.includes(deadHero.id)) prov.characters.push(deadHero.id);
   G.heroGraveyard = (asItsGuardReadsIt(G.heroGraveyard) ?? []).filter((g) => g.id !== grave.id);
   G._resurrectedThisTurn.push(grave.id);
-  const wasEnemy = grave.player != null && grave.player !== c.player;
+  const wasEnemy = grave.player != null && !hisOwnRealmRaisesHim;
   if (grave._monarch) {
     emit(turnContext, {
       type: 'explore',
@@ -247,6 +274,9 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
         restoredName: deadHero.name,
         realmName: theCastersRealmsName(player),
         wasAFoe: wasEnemy,
+        atDoubleWages: theRealmThatSlewHimRaisesHim,
+        wage: deadHero.pay,
+        theCreedHeRisesIn: hisCreedChanges ? theCreedHeRisesIn : null,
       },
       audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,

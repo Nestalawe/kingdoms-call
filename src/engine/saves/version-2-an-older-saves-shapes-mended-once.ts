@@ -10,7 +10,7 @@
 //   4. a lair's items left by the fallen (`lairItems`) go into its hoard, as the stocking (ensureLairHoard) moves them;
 //      a stocked lair's cached clearing gold (`_clearGold`, never read once the hoard is stocked) goes;
 //   5. a stocked lair with no record of its first hoard (`_hoardGoldOrig`) is given its hoard, as a theft reads it;
-//   6. a fallen hero's grave with no list of the realms he served (`served`) is given an empty one (graveServedOther);
+//   6. a fallen hero's grave with no list of the realms he served (`served`) is given an empty one;
 //   7. every item in a hero's pack or a lair's hoard: with no lore, given its lore as itemLore reads it; its race under
 //      an old name (Elf, Dwarf, …) given today's (itemRaceOf); an inline slot another rule beats (an old 'consumable',
 //      a shield's) given the slot that wins (itemSlot);

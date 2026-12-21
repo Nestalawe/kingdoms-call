@@ -62,7 +62,9 @@
 // unit-strength effects of its own discoveries in its report's kingdom (its own, in the order it holds them, no other
 // kind's, an empty list with none), and never another realm's. B-06bx's: for a realm of each creed and of none, the
 // province part only some creeds read (`THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ`), in its view and its report's map,
-// and the report's own ask of it on a view that holds it; and its books' three Wonders, raised and held. Level 1
+// and the report's own ask of it on a view that holds it; and its books' three Wonders, raised and held. Batch C's (R-493):
+// Divine Grace's forecast of its own fallen (the turn, and the holy province the return would pick now, each taking
+// one; none with no holy ground, a bound soul or a lost grace), written nowhere, and in no rival's view or report. Level 1
 // because the function is called on a world made in the test; the every-realm half of `npm run balance` checks the
 // report built from it. Each case is red on a sight fault planted in the view (16 plants in P1-12b4, 19 in P1-12b5,
 // one or more cases each); several of P1-12b5's change no report, because the report's own sections still ask the
@@ -224,7 +226,7 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
       discoveries: [],
     },
   ];
-  const grave = (id: number, player: number | null, location: number) => ({
+  const grave = (id: number, player: number | null, location: number, slainBy: number[] = []) => ({
     id,
     name: `Grave ${String(id)}`,
     player,
@@ -236,11 +238,12 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
     killedOnTurn: 2,
     location,
     served: player == null ? [] : [player],
+    slainBy,
     _releasedBy: null,
   });
   const heroGraveyard = [
-    grave(20, 0, 0), // its own, where it doesn't see
-    grave(21, 1, 21), // realm 1's, in the province it spied
+    grave(20, 0, 0, [1]), // its own, where it doesn't see, slain by realm 1's hero
+    grave(21, 1, 21, [0]), // realm 1's, in the province it spied, slain by its own hero
     grave(22, 1, 3), // realm 1's, in one it once visited: not seen now
     grave(23, 1, 0), // realm 1's, which it has known of
     grave(24, null, 0), // a wanderer's, whose fall it saw this turn
@@ -582,14 +585,14 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
     expect([...view.heroesItHasSeenAliveAndServingARealm]).toEqual([2]);
   });
 
-  test('the dead it knows of: its own, one it has known of, one whose fall it saw, one lying where it sees now', () => {
+  test('the dead it knows of: its own, one it has known of, one whose fall it saw, one lying where it sees now; whether its own hero slew each', () => {
     expect(ids(view.theDeadItKnowsOf)).toEqual([20, 21, 23, 24]);
     expect(view.theDeadItKnowsOf[0]).toMatchObject({
       locationName: 'Province 0',
-      servedOther: false,
+      slainByItsRealm: false, // another realm's kill is never shown (R-486)
       skills: { melee: 4 },
     });
-    expect(view.theDeadItKnowsOf[1]).toMatchObject({ locationName: 'Province 21', servedOther: true });
+    expect(view.theDeadItKnowsOf[1]).toMatchObject({ locationName: 'Province 21', slainByItsRealm: true });
   });
 
   test('the mercenaries where it sees now: its own land and the province it spied, not next to it or once visited', () => {
@@ -677,6 +680,105 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
       realmColor: '#00a',
       isNeutralGuard: undefined,
     });
+  });
+});
+
+/** The world with realm 0 Divine, holding holy ground at `holy` (7: tax 5; 2: tax 3), and two fallen heroes of its
+ *  own: Sir Aldo (30), fallen in turn 2 at 1, a hex from both 7 and 2, and Dame Elin (31), fallen in turn 3 at 0, a hex
+ *  from 7 and two from 2 (listed first in the graveyard). Realm 1 has known of Sir Aldo's body. */
+function aDivineRealmsFallen(holy: number[] = [7, 2]) {
+  const { state } = world();
+  const s = state as unknown as {
+    players: Record<string, unknown>[];
+    characters: Record<string, unknown>[];
+    heroGraveyard: Record<string, unknown>[];
+  };
+  Object.assign(must(s.players[0]), { alignment: 'Divine', consecratedProvIds: holy });
+  Object.assign(must(s.players[1]), { knownDeadHeroIds: [30] });
+  s.characters.push(
+    hero(30, 0, 1, { name: 'Sir Aldo', alive: false }),
+    hero(31, 0, 0, { name: 'Dame Elin', alive: false }),
+  );
+  const grave = (id: number, name: string, location: number, killedOnTurn: number) => ({
+    id,
+    name,
+    player: 0,
+    race: 'Human',
+    alignment: 'Divine',
+    temper: 'Brave',
+    skills: { melee: 4 },
+    isKing: false,
+    killedOnTurn,
+    location,
+    served: [0],
+    _releasedBy: null,
+  });
+  s.heroGraveyard.push(grave(31, 'Dame Elin', 0, 3), grave(30, 'Sir Aldo', 1, 2));
+  return { state, s };
+}
+const must = <T>(x: T | undefined): T => {
+  if (x === undefined) throw new Error('missing');
+  return x;
+};
+const theForecastOf = (v: PlayerView, id: number) =>
+  (v.theDeadItKnowsOf.find((g) => g.id === id) as { divineReturn?: unknown } | undefined)?.divineReturn;
+
+describe("Divine Grace's forecast: when each fallen hero of its own returns, and where he most likely rises (R-493)", () => {
+  test('the longest dead takes the nearest holy ground (of two as near, the richer); the next the next nearest; each at the turn he is due, never before the next', () => {
+    const v = playerView(aDivineRealmsFallen().state, 0, itsLines);
+    expect(theForecastOf(v, 30)).toEqual({ onTurn: TURN + 1, atProvinceId: 7, atProvinceName: 'Province 7' });
+    expect(theForecastOf(v, 31)).toEqual({ onTurn: 5, atProvinceId: 2, atProvinceName: 'Province 2' });
+  });
+
+  test('with no holy ground held, the forecast names no province', () => {
+    const v = playerView(aDivineRealmsFallen([]).state, 0, itsLines);
+    expect(theForecastOf(v, 31)).toEqual({ onTurn: 5, atProvinceId: null, atProvinceName: null });
+  });
+
+  test('holy ground held but all of it spent on the longer dead: the forecast names no province, and says the holy ground goes to them', () => {
+    const v = playerView(aDivineRealmsFallen([7]).state, 0, itsLines);
+    expect([theForecastOf(v, 30), theForecastOf(v, 31)]).toEqual([
+      { onTurn: TURN + 1, atProvinceId: 7, atProvinceName: 'Province 7' },
+      { onTurn: 5, atProvinceId: null, atProvinceName: null, theHolyGroundGoesToTheEarlierFallen: true },
+    ]);
+  });
+
+  test('none for a soul bound, a grace already lost, or a realm Divine Grace does not serve', () => {
+    const { state, s } = aDivineRealmsFallen();
+    Object.assign(must(s.heroGraveyard.find((g) => g['id'] === 30)), { _soulBoundBy: 1 });
+    Object.assign(must(s.heroGraveyard.find((g) => g['id'] === 31)), { _divineLost: true });
+    const v = playerView(state, 0, itsLines);
+    expect([theForecastOf(v, 30), theForecastOf(v, 31)]).toEqual([undefined, undefined]);
+    const good = aDivineRealmsFallen();
+    Object.assign(must(good.s.players[0]), { alignment: 'Good' });
+    expect(theForecastOf(playerView(good.state, 0, itsLines), 30)).toBeUndefined();
+  });
+
+  test('its report carries the forecast on its own fallen in the Fallen Heroes list', () => {
+    const report = buildTurnReport(playerView(aDivineRealmsFallen().state, 0, itsLines));
+    const aldo = (report.visibleDeadHeroes as { id: unknown; divineReturn?: unknown }[]).find((g) => g.id === 30);
+    expect(aldo?.divineReturn).toEqual({ onTurn: TURN + 1, atProvinceId: 7, atProvinceName: 'Province 7' });
+  });
+
+  test('the forecast spends nothing: the frozen world is the same after', () => {
+    const { state } = aDivineRealmsFallen();
+    const before = JSON.stringify(state);
+    const freeze = (v: unknown): void => {
+      if (v && typeof v === 'object' && !Object.isFrozen(v)) {
+        Object.freeze(v);
+        Object.values(v).forEach(freeze);
+      }
+    };
+    freeze(state);
+    expect(theForecastOf(playerView(state, 0, itsLines), 31)).toMatchObject({ atProvinceId: 2 });
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  test('the leak: a rival realm that knows of the body sees no forecast, in its view or anywhere in its report', () => {
+    const v = playerView(aDivineRealmsFallen().state, 1, itsLines);
+    expect(v.theDeadItKnowsOf.map((g) => g.id)).toContain(30);
+    expect(theForecastOf(v, 30)).toBeUndefined();
+    expect(JSON.stringify(buildTurnReport(v))).not.toContain('divineReturn');
   });
 });
 

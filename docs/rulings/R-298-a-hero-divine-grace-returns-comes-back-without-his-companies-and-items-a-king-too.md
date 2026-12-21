@@ -7,7 +7,8 @@
 
 A hero Divine Grace returns comes back alone and empty-handed: his companies stay where he fell, and his items go to
 his killer when he falls, as for any fallen hero. A Divine king returns the same way, and no heir is crowned while he
-waits for it. A hero already dead when the grace's new timing went live returns by it, at the next turn's start.
+waits for it. A hero already dead when the grace's timing changes returns by the timing in force when his turn comes
+([R-491](R-491-a-divine-hero-returns-at-the-start-of-the-second-turn-after-his-fall-and-a-divine-king-at-the-next.md)).
 Example: King Odo falls in Spring; at the next turn's start he rises at Ashvale, still king, without the sword his
 slayer now carries.
 

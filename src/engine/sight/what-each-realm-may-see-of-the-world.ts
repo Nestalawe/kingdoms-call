@@ -31,7 +31,7 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import { discTaxAdd, realmBaseTax, taxBonusCap, theWonderServesTheRealm } from '../discoveries.ts';
 import { gdActiveFor, homeFounderOf, homeProvinceIdFor, mapCentreColFor } from '../grand-design.ts';
 import { graveIntelFor } from '../graves.ts';
-import { graveServedOther } from '../heroes/charms-and-neutrals.ts';
+import { theDivineReturnsARealmAwaits } from '../heroes/fame-and-consecration.ts';
 import {
   isBlighted,
   isDesecrated,
@@ -198,7 +198,8 @@ export interface OtherHeroAsSeen {
 
 /** A fallen hero this realm knows of (P1-12b5): its own, one whose fall it saw this turn, one it has ever known of, or
  *  one whose body lies where it sees now (its own land, a hero of its own there, spied). As the graveyard records him,
- *  with the name of the province he lies in and whether he ever served another realm (graveServedOther). */
+ *  with the name of the province he lies in and whether this realm's hero ever slew him (R-486: raised by it, he serves at
+ *  double wages). Another realm's kills are never shown. */
 export interface GraveAsKnown {
   id: AsItIs<number>;
   name: AsItIs<string>;
@@ -212,9 +213,19 @@ export interface GraveAsKnown {
   _monarch: AsItIs<boolean>;
   location: AsItIs<number>;
   locationName: AsItIs<string>;
-  servedOther: unknown;
+  /** Whether a hero of this realm ever slew him (R-486), never whether another realm did. */
+  slainByItsRealm: boolean;
   /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (B-09h, R-345). */
   soulBound: boolean;
+  /** Its own fallen only, whom Divine Grace waits to return (R-493): the turn he returns at whose start, and the holy
+   *  province he would rise on if the turn began now (none: no holy ground left for him; then, set, the realm holds
+   *  holy ground that heroes who fell before him take first). */
+  divineReturn?: {
+    onTurn: number;
+    atProvinceId: number | null;
+    atProvinceName: string | null;
+    theHolyGroundGoesToTheEarlierFallen?: true;
+  };
 }
 
 /** Another realm as this realm knows it (P1-12b5). */
@@ -828,6 +839,8 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   const seenDeadThisTurn = new Set<unknown>(player.seenDeadHeroIds ?? []);
   const deadKnownEver = new Set<unknown>(player.knownDeadHeroIds ?? []);
   const inSightNow = theProvincesInSightNow(sightSources);
+  // R-493: when Divine Grace returns each of its own fallen, and where (its own report alone)
+  const theReturnsItAwaits = new Map(theDivineReturnsARealmAwaits(state, realm).map((r) => [r.id, r]));
   const theDeadItKnowsOf: GraveAsKnown[] = (world.heroGraveyard ?? [])
     .filter((g) => {
       const r = asSaved(g);
@@ -840,7 +853,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     })
     .map((g) => {
       const r = asSaved(g);
-      const servedOther: unknown = graveServedOther(g, realm);
+      const slainByItsRealm = (r.slainBy ?? []).includes(realm);
       return {
         id: r.id,
         name: r.name,
@@ -854,8 +867,9 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         _monarch: r._monarch,
         location: r.location,
         locationName: r.location != null ? asSaved(provinces[r.location])?.name : undefined,
-        servedOther,
+        slainByItsRealm,
         soulBound: r._soulBoundBy != null,
+        ...theForecastOfItsOwn(r.player === realm ? theReturnsItAwaits.get(Number(r.id)) : undefined),
       };
     });
   const mercenariesItSees = (world.mercenaries ?? [])
@@ -1305,6 +1319,23 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
           realmColor: c.player != null ? realmsAsSaved[c.player]?.color : undefined,
           isNeutralGuard: asSaved(c)._isNeutralGuard,
         })),
+    },
+  };
+}
+
+/** The forecast its report shows of one of its own fallen Divine Grace waits to return (R-493), none for any other. */
+function theForecastOfItsOwn(
+  r: ReturnType<typeof theDivineReturnsARealmAwaits>[number] | undefined,
+): Pick<GraveAsKnown, 'divineReturn'> {
+  if (r === undefined) return {};
+  const at = r.theProvinceHeWouldRiseOn;
+  return {
+    divineReturn: {
+      onTurn: r.theTurnHeReturns,
+      atProvinceId: at?.id ?? null,
+      atProvinceName: at?.name ?? null,
+      // none for him, though the realm holds holy ground: the heroes who fell before him take it first
+      ...(r.theHolyGroundGoesToTheEarlierFallen ? { theHolyGroundGoesToTheEarlierFallen: true } : {}),
     },
   };
 }

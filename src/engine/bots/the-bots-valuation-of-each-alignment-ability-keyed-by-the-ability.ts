@@ -115,6 +115,14 @@ export const THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY = {
   lichdom: THE_TURN_APPLIES_IT,
   // B-09h item 8, R-344 to R-348: the hero's death binds the soul by itself; the bots don't yet hunt Divine heroes for it
   'the-soul-is-taken': THE_TURN_APPLIES_IT,
+  // batch C item 8, R-489: Resurrect changes the risen hero's creed by itself; the bots read it only for his wage and
+  // R-490's bar, and don't yet seek Divine bodies for it
+  'the-fallen-rise-undead': {
+    ...THE_TURN_APPLIES_IT,
+    whereTheBotsReadIt:
+      "botRaiseTargets (strategy.ts): the creed a body rises in, for the wage he would draw and whether the realm's " +
+      'creed bars the raising',
+  },
   // B-09h item 9, R-349: the capture desecrates by itself; the bots don't yet seek holy ground to take for it
   desecrate: THE_TURN_APPLIES_IT,
   // its factor defending (the runner named); its half wages are asked of their own runner,

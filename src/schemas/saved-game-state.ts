@@ -198,6 +198,12 @@ export const CharacterSchema = z.object({
   _isNeutralGuard: z.boolean().optional(),
   _itemsAtTurnStart: z.array(z.string()).optional(),
   _servedRealms: z.array(z.number()).optional(),
+  // the realms whose hero ever slew him, counted from batch C's update (R-486, R-487): copied onto his grave. Optional,
+  // so an older save meets it
+  _slainByRealms: z.array(z.number()).optional(),
+  // the realm that raised him and slew him once, which pays his whole wage twice over while he serves it (R-486). Optional,
+  // so an older save meets it
+  _paysDoubleTo: z.number().nullable().optional(),
   // the vow a hero of a Good realm swore by Swear a Vow (B-09b): 'quest', 'banner', 'champion', 'mercy' or 'lore'
   // (THE_VOWS), kept until he dies, when it is cleared. Optional, so an older save meets it
   vow: z.string().optional(),
@@ -798,6 +804,8 @@ export const GraveSchema = z.object({
   killedOnTurn: z.number(),
   location: ProvinceIdSchema,
   served: z.array(z.number()),
+  // the realms whose hero ever slew him, as his record held them when he fell (R-486). Optional, so an older save meets it
+  slainBy: z.array(z.number()).optional(),
   // (P1-15b2) the realm that released the hero, if one did
   _releasedBy: z.number().nullable(),
   _monarch: z.boolean().optional(),

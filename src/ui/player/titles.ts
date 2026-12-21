@@ -146,6 +146,10 @@ interface AFallenHeroTheTargetFieldLists {
   readonly wasOwnHero?: unknown;
   readonly player?: unknown;
   readonly killedOnTurn?: number | null | undefined;
+  /** A hero of the realm once slew him: raised by it, he serves at double wages (R-486). */
+  readonly slainByYourRealm?: unknown;
+  /** The creed he rises in, raised by the realm, when its creed changes his (R-489). */
+  readonly risesAs?: string | null | undefined;
 }
 /** A hero the spells' target field lists. */
 interface AHeroTheTargetFieldLists {
@@ -704,7 +708,7 @@ export function spellSecondaryHtml(
             : ` ⚔ (${x.player != null ? String(realmNameP(x.player, report)) + ' hero' : 'wandering hero'})`;
         if (!x._r)
           return kcHtml`<option value="" disabled>${x.isMonarch ? '👑 ' : ''}${x.name} — cannot be raised: ${x._w}</option>`;
-        return kcHtml`<option value="${x.id}"${x.wasOwnHero ? '' : realmOptStyleP(x.player, report)} ${extra == x.id ? 'selected' : ''}>${x.isMonarch ? '👑 ' : ''}${x.name}${who} — died turn ${Number(x.killedOnTurn) || '?'}</option>`;
+        return kcHtml`<option value="${x.id}"${x.wasOwnHero ? '' : realmOptStyleP(x.player, report)} ${extra == x.id ? 'selected' : ''}>${x.isMonarch ? '👑 ' : ''}${x.name}${who} — died turn ${Number(x.killedOnTurn) || '?'}${x.slainByYourRealm ? ' — your realm slew him: he serves at double wages' : ''}${x.risesAs ? ` — he rises ${x.risesAs}` : ''}</option>`;
       });
       if (!charOpts.length)
         charOpts = kcHtml`<option value="" disabled>No fallen hero lies in ${(casterHereName ?? '') || 'this province'} — only bodies in the caster's province can be raised; move there first</option>`;

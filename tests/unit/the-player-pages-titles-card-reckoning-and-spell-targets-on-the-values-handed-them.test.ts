@@ -354,6 +354,16 @@ describe("titles.ts: the spells' target field", () => {
       { id: 42, name: 'Monarch', locationId: 1, isKing: true, isMonarch: true, killedOnTurn: 4 },
       { id: 43, name: 'Foreign', locationId: 1, player: 1, raisable: 0, whyNot: '' },
       { id: 44, name: 'Stray', locationId: 1, player: null, raisable: 1 },
+      { id: 47, name: 'Slain Foe', locationId: 1, player: null, raisable: 1, slainByYourRealm: true },
+      { id: 48, name: 'Risen Foe', locationId: 1, player: null, raisable: 1, risesAs: 'Undead' },
+      {
+        id: 49,
+        name: 'Grave Foe',
+        locationId: 1,
+        player: null,
+        raisable: 0,
+        whyNot: 'a Divine realm cannot raise a hero of the Undead creed',
+      },
       { id: 45, name: 'Elsewhere', locationId: 4 },
       { id: 46, name: 'Old Report', locationName: 'Home Vale' },
     ],
@@ -405,8 +415,11 @@ describe("titles.ts: the spells' target field", () => {
       'Fallen — died turn ?',
       '👑 Monarch 👑 (your fallen monarch — reclaims the throne) — died turn 4',
       '* Stray ⚔ (wandering hero) — died turn ?',
+      'Slain Foe ⚔ (wandering hero) — died turn ? — your realm slew him: he serves at double wages',
+      'Risen Foe ⚔ (wandering hero) — died turn ? — he rises Undead',
       'Old King — cannot be raised: kings cannot be resurrected',
       'Foreign — cannot be raised: not a legal target',
+      'Grave Foe — cannot be raised: a Divine realm cannot raise a hero of the Undead creed',
     ]);
     const old = {
       ...report,

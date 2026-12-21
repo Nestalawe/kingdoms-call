@@ -18,6 +18,8 @@ import {
   THE_ALIGNMENT_ORDERS,
 } from '../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theAlignmentARealmReadsAs } from '../engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
+import { mayARealmRaiseAFallenHeroOfThisCreed } from '../engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
+import { theCreedAFallenHeroRisesIn } from '../engine/rules-on-plain-values/the-fallen-rise-undead-a-hero-of-an-undead-realm-raises-the-fallen-in-its-creed.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import {
   doAlliesOfTheseAlignmentsExchangeGiftsOfFriendship,
@@ -937,6 +939,14 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
   // - Others only if: this player saw them die this turn (seenDeadHeroIds)
   // OR had a spy/explore in that province this turn
   // (the view holds the fallen it knows of: its own, witnessed, ever known, or lying where it sees now)
+  // the creed a fallen hero would rise in, raised by this realm, and whether its creed bars the raising (R-489, R-490)
+  const theRealmsCreed = theAlignmentARealmReadsAs(view.me.alignment);
+  const theCreedHeWouldRiseIn = (g: { readonly alignment?: string | null | undefined }) =>
+    theCreedAFallenHeroRisesIn(theRealmsCreed, theAlignmentARealmReadsAs(g.alignment));
+  const theRealmsCreedBarsHim = (g: { readonly alignment?: string | null | undefined }) =>
+    !mayARealmRaiseAFallenHeroOfThisCreed(theRealmsCreed, theCreedHeWouldRiseIn(g));
+  const theCreedHeWouldRiseInIfItChanges = (g: { readonly alignment?: string | null | undefined }) =>
+    theCreedHeWouldRiseIn(g) !== theAlignmentARealmReadsAs(g.alignment) ? theCreedHeWouldRiseIn(g) : null;
   const seenThisTurn: ReadonlySet<unknown> = new Set(view.me.seenDeadHeroIds ?? []);
   const knownEver: ReadonlySet<number | null | undefined> = new Set(view.me.knownDeadHeroIds ?? []);
   const visibleDeadHeroes = view.theDeadItKnowsOf
@@ -960,12 +970,15 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       locationId: g.location,
       isOwn: g.player === playerIndex,
       isKing: !!g.isKing,
-      // 2026-09-27 (Toby item 10): the realm that held this hero WHEN THEY FELL (null = neutral), and
-      // whether that puts them beyond this realm's Resurrect. `player` was already on the graveyard
-      // record and on the Resurrect dropdown's own list; it simply never reached the map tooltip or the
-      // Fallen Heroes card, so a player could not tell whose body they were looking at.
-      servedOther: g.servedOther,
+      // 2026-09-27 (a maintainer, item 10): the realm that held this hero WHEN THEY FELL (null = neutral) reaches the
+      // map tooltip and the Fallen Heroes card through `player`; and whether this realm's hero ever slew him, so raised
+      // by it he serves at double wages (R-486). Another realm's kills are never shown.
+      slainByYourRealm: g.slainByItsRealm,
+      // this realm's creed bars its Resurrect from him (R-490), or changes the creed he would rise in (R-489)
+      theCreedBarsYourResurrect: !g._monarch && theRealmsCreedBarsHim(g),
+      risesAs: g._monarch ? null : theCreedHeWouldRiseInIfItChanges(g),
       inVisibleProv: visibleProvIds.has(g.location),
+      ...(g.divineReturn ? { divineReturn: g.divineReturn } : {}), // R-493: its own fallen alone
     }));
   // Dead heroes this player knows of (for Resurrect targeting). 2026-09-12: the list and the MAP
   // must never disagree again. Anything the map shows as a body (visibleDeadHeroes) is listed here
@@ -1001,9 +1014,9 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       } else if (g.isKing) {
         raisable = false;
         whyNot = 'kings cannot be resurrected';
-      } else if (g.servedOther) {
+      } else if (theRealmsCreedBarsHim(g)) {
         raisable = false;
-        whyNot = 'once served another realm — only heroes who never served a rival crown may be raised';
+        whyNot = `a ${theRealmsCreed} realm cannot raise a hero of the ${theCreedHeWouldRiseIn(g)} creed`;
       }
       return {
         id: g.id,
@@ -1021,6 +1034,10 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
         whyNot,
         player: g.player ?? null, // the realm the body served, so the form can name it
         wasOwnHero: g.player === playerIndex,
+        // raised by this realm, which once slew him, he serves at double wages (R-486)
+        slainByYourRealm: !g._monarch && g.slainByItsRealm,
+        // raised by this realm, the creed he rises in, when its creed changes his (R-489)
+        risesAs: g._monarch ? null : theCreedHeWouldRiseInIfItChanges(g),
       };
     });
 
@@ -1701,7 +1718,7 @@ export function buildTurnReport(view: PlayerView, itsLines: WhatItsLinesShowTheR
       return Object.values(m);
     })(),
     // Dead heroes — from persistent graveyard (any turn) for Resurrect targeting Any dead hero
-    // visible to this player can be resurrected — except (2026-09-23) a body that ever served another realm (graveServedOther)
+    // visible to this player can be resurrected, whichever realms he served (R-485), but a king
     deadHeroes: view.theDeadItKnowsOf
       .filter((g) => g.player === playerIndex || (visibleProvIds.has(g.location) && !g._monarch))
       .map((g) => {

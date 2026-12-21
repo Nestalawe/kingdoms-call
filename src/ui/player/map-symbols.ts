@@ -815,7 +815,7 @@ export function popupKnownChars(
   // 2026-09-17: the map's own ☠ in the map's own crimson, not a purple \u{1F480}.
   // 2026-09-27 (Toby item 10): name the realm the body served when it fell (or say it served none),
   // so a player reading the map can tell at a glance whose dead they are looking at — Resurrect
-  // raises only your own fallen and heroes who never served a rival crown.
+  // may raise any fallen hero but a king (R-485).
   if (dead.length) {
     const _dc = _tintForDarkTooltip(MAP_SYM.dead.fill);
     dead.forEach((d) =>

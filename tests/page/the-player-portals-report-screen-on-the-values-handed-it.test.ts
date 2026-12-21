@@ -546,11 +546,20 @@ const THE_OTHER_CARDS = {
       locationName: 'Fen',
       killedOnTurn: 2,
       topSkill: { skill: 'melee', level: 3 },
-      servedOther: false,
+      slainByYourRealm: false,
       inVisibleProv: true,
     },
-    { name: 'Ysolde', locationName: 'Ford', killedOnTurn: 1, topSkill: { skill: 'mystery', level: 1 }, player: 1 },
+    {
+      name: 'Ysolde',
+      locationName: 'Ford',
+      killedOnTurn: 1,
+      topSkill: { skill: 'mystery', level: 1 },
+      player: 1,
+      slainByYourRealm: true,
+    },
     { name: 'Wynn', race: 'Human', alignment: 'Good', locationName: 'Crag', killedOnTurn: 3 },
+    { name: 'Morn', alignment: 'Undead', locationName: 'Crag', killedOnTurn: 3, theCreedBarsYourResurrect: true },
+    { name: 'Tam', alignment: 'Divine', locationName: 'Fen', killedOnTurn: 3, risesAs: 'Undead', inVisibleProv: true },
   ],
   graveIntel: [
     null,
@@ -747,8 +756,10 @@ describe('the read-only view: the other cards', () => {
     const other = textOf('report-other-forces');
     for (const part of [
       'Edric (dead) (Elf) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 2) renowned for Melee 💀 A hero with the Resurrect spell can raise them from this province.',
-      'Ysolde (dead) — a hero of another realm when they fell — body lies in Ford (fell turn 1) renowned for mystery ⛔ Sworn to another crown in life',
+      'Ysolde (dead) — a hero of another realm when they fell — body lies in Ford (fell turn 1) renowned for mystery ⚔ A hero of your realm slew them: raised by your Resurrect, they serve you at double wages. Last known location',
       'Wynn (dead) (Human, Good) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills Last known location',
+      "Morn (dead) (Undead) — a neutral hero, sworn to no crown when they fell — body lies in Crag (fell turn 3) No notable skills ⛔ Of the Undead creed — your realm's Resurrect cannot raise them.",
+      'Tam (dead) (Divine) — a neutral hero, sworn to no crown when they fell — body lies in Fen (fell turn 3) No notable skills Raised by your Resurrect, they rise Undead. 💀 A hero with the Resurrect spell can raise them from this province.',
       '💀 Graveyards Known Marsh (seen on turn 4) The dead: at least 3× Spearmen — Grave-sight names only the crack and elite; lesser dead may lie here unseen. (read turn 5) Older knowledge',
       'Ridge (seen on turn 2) The dead: 1× Archers Older knowledge',
       'Moor (seen on turn ?) The dead: 2× Pikes Older knowledge',
@@ -760,6 +771,35 @@ describe('the read-only view: the other cards', () => {
     ])
       expect(other).toContain(part);
     expect(other).not.toContain('Hollow');
+  });
+  test('a fallen hero Divine Grace waits to return: his card says the turn he returns and where he most likely rises, or that he won’t with no holy ground left for him (R-493)', () => {
+    const fallen = (name: string, atProvinceName: string | null, theHolyGroundGoesToTheEarlierFallen = false) => ({
+      name,
+      locationName: 'Fen',
+      killedOnTurn: 3,
+      player: 0,
+      divineReturn: {
+        onTurn: 5,
+        atProvinceId: atProvinceName === null ? null : 4,
+        atProvinceName,
+        ...(theHolyGroundGoesToTheEarlierFallen ? { theHolyGroundGoesToTheEarlierFallen: true } : {}),
+      },
+    });
+    theViewOf({
+      ...THE_OTHER_CARDS,
+      visibleDeadHeroes: [fallen('Aldo', 'Ashvale'), fallen('Elin', null), fallen('Mae', null, true)],
+    });
+    const other = textOf('report-other-forces');
+    expect(other).toContain(
+      '✨ Aldo returns by Divine Grace at the start of turn 5, most likely at Ashvale. This may change if your realm wins, loses or consecrates holy ground before then.',
+    );
+    expect(other).toContain(
+      '✨ Elin is due to return by Divine Grace at the start of turn 5, but your realm holds no holy ground: Elin won’t return unless your realm consecrates a province first.',
+    );
+    expect(other).toContain(
+      '✨ Mae is due to return by Divine Grace at the start of turn 5, but every holy province your realm holds will be spent on heroes who fell before Mae: Mae won’t return unless your realm consecrates another province first.',
+    );
+    expect(other).not.toContain('Mae is due to return by Divine Grace at the start of turn 5, but your realm holds no');
   });
   test("the province reports by province and season, the spied provinces' heroes, and the spies' watch", () => {
     theViewOf(THE_OTHER_CARDS);

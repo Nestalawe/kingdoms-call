@@ -892,6 +892,7 @@ export function earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill(tur
             if (anUnpaidHeroDeserts({ theDie: kcRng() })) {
               noteServedRealm(h, h.player);
               h.player = null;
+              delete h._paysDoubleTo; // the double wage of a realm that slew him ends with his service to it (R-486)
               h.name = h.name.replace(' (wandering)', '') + ' (wandering)';
               deficit -= h.pay || 0;
               p.heroes = (p.heroes ?? []).filter((id) => id !== h.id);
