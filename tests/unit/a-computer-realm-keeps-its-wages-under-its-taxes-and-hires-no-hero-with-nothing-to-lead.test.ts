@@ -21,8 +21,10 @@ import { theInputsOfTheComputerRealms } from '../../src/engine/bots/the-input-a-
 
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
-/** Realm 0 (Good) holds the middle province, its capital, of the tax given, which raises no company; no other land. It is
- *  at peace with realm 1, the one realm it has met. */
+/** Realm 0 (Good, Dwarven) holds the middle province, its capital, of the tax given, which raises no company; no other
+ *  land. It is at peace with realm 1, the one realm it has met. The capital's people are Human, not the realm's own: a
+ *  capital of its realm's race is given every troop kind of that race before the turn (backfillHomeRosters), and the
+ *  king would spend the gold on companies. */
 function stage(opts: { gold: number; tax: number }) {
   const b = aBotBoard(SEED);
   b.G.turn = 12;
@@ -36,6 +38,7 @@ function stage(opts: { gold: number; tax: number }) {
   Object.assign(b.X, { race: 'Human', tax: opts.tax, armyTypes: [] });
   Object.assign(b.must(b.G.players[0], 'realm 0'), {
     alignment: 'Good',
+    race: 'Dwarven',
     homeProvinceId: b.X.id,
     gold: opts.gold,
     _encountered: [1],
