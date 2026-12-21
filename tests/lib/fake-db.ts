@@ -628,11 +628,11 @@ export function makeAFakeDbHoldingTheOverlordsWorld(version: string, world: TheO
   return { db, calls };
 }
 
-/** A change the Hall of Fame's page sent (a table's `update` or `delete`, with its change), or a function it called
- *  (`rpc`, with its arguments as the database takes them): what a test reads back. */
+/** A change the Hall of Fame's page sent (a table's `update`, `upsert` or `delete`, with its change), or a function it
+ *  called (`rpc`, with its arguments as the database takes them): what a test reads back. */
 export interface AChangeTheHallOfFameSent {
   readonly table?: string;
-  readonly op?: 'update' | 'delete';
+  readonly op?: 'update' | 'upsert' | 'delete';
   readonly payload?: unknown;
   readonly rpc?: string;
   readonly args?: Readonly<Record<string, unknown>>;
@@ -700,6 +700,10 @@ export function makeAFakeDbHoldingTheHallOfFame(version: string, world: TheHallO
         error: null,
         status: 200,
       })),
+      // A name written straight to an account's profile is noted, so a test can see the page never sends one.
+      giveThisAccountItsName: answering('from:profiles', (id: string, name: string) =>
+        noted({ table: 'profiles', op: 'upsert', payload: { id, name } }),
+      ),
     },
     theHallOfFamesGames: {
       ...fake.db.theHallOfFamesGames,
