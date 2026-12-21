@@ -61,9 +61,11 @@ function theKingOf(G: World, pi: number): Character {
   return king;
 }
 
-/** Realm 0's king attacking realm 1's, on a plain realm 1 holds, the two realms at war. */
+/** Realm 0's king attacking realm 1's, on a plain realm 1 holds, the two realms at war. Realm 1 is Neutral: a Good
+ *  realm's own ground is held at ×1.5 more (Shield of the Realm). */
 function aBattleOfTwoKingsOnAPlain(G: World): { attacker: Character; defender: Character; field: Province } {
   G.relations['0-1'] = 'enemy';
+  Object.assign(G.players[1] ?? {}, { alignment: 'Neutral' });
   const { field, from } = aFieldAndTheGroundBesideIt(G, { terrain: 'plain' });
   own(G, field, 1);
   own(G, from, 0);
