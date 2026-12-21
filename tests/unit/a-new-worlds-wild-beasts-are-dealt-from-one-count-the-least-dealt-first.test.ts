@@ -5,9 +5,11 @@
 // realms to the largest size, 4 worlds a size (12 under KC_FULL), the dice seeded from KC_SEED, one realm Pagan and the
 // others Druidic or Evil, so the creed's neighbour (S9) and the wild country near the two crowns (S10) deal too. On every
 // world, whatever the dice:
-//   - the dealer is reached for the land, and for the seas on each world whose seas the dice made primal or poor waters
-//     (each sea is open water on 6 dice in 10, S6, so a small world's seas can all be open water, with no sea beast to
-//     deal: what S6 made of each sea is read from a spy on its entry in the stages' list, which generateNewGame calls);
+//   - the dealer is reached for the land on every world, and for the seas on every world where S6 left at least one
+//     sea holding a beast (a primal sea or poor waters). S6 rolls each sea's kind, and open water, which holds no beast,
+//     is its likeliest roll, three in five; a small map has few seas, so all of them may roll it, and then no sea beast
+//     is dealt. How many seas S6 gave a beast is read from a spy on S6's entry in the stages' list (the entry's own id
+//     checked to be S6, so a reordered list turns the case red), which generateNewGame calls;
 //   - every deal of one world reads and adds to one count (the stages hand it on);
 //   - every deal takes a beast the fewest provinces hold, of those offered (so every beast appears before any twice,
 //     wherever the terrain allows: the dealer's own case is
@@ -58,8 +60,8 @@ interface ADeal {
   dealt: string;
   count: Map<string, number>;
 }
-/** What one world shows: its deals, its provinces once made, and how many seas S6 made primal or poor waters (unset
- *  if S6's spy wasn't reached). */
+/** What one world shows: its deals, its provinces once made, and how many seas S6 gave a beast, a primal sea or poor
+ *  waters (unset if S6's spy wasn't reached). */
 interface AWorldsDeals {
   size: string;
   deals: ADeal[];
@@ -68,6 +70,8 @@ interface AWorldsDeals {
 }
 
 const made: AWorldsDeals[] = [];
+/** The id of the stages' list entry the seas' spy is on: S6, unless the list was reordered. */
+let theStageSpiedOn: string | undefined;
 let primalSeas: readonly string[] = [];
 let landCreatures = new Set<string>(),
   landMonsters = new Set<string>();
@@ -108,9 +112,10 @@ beforeAll(async () => {
     deals.push({ offered: [...offered], before, dealt, count });
     return dealt;
   });
-  // S6, the seas by kind (the list's seventh entry: its type says so), the real stage, then the seas it gave a beast
-  // (primal or poor waters) counted
+  // S6, the seas by kind (the list's seventh entry: its type says so, and the first case checks its id), the real
+  // stage, then the seas it gave a beast counted
   const theSeasByKind = THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN[6];
+  theStageSpiedOn = theSeasByKind.stage;
   const theRealSeasByKind = theSeasByKind.run;
   let seasGivenABeast: number | undefined;
   vi.spyOn(theSeasByKind, 'run').mockImplementation((read) => {
@@ -158,19 +163,20 @@ function theBeastsOnTheMap(provinces: readonly Province[]): Map<string, number> 
 const withoutTheNones = (count: ReadonlyMap<string, number>) =>
   new Map([...count].filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b)));
 
-test('enough worlds were made, and the dealer was reached for the land on each, and for the seas on each whose seas the dice made primal or poor waters', () => {
+test('enough worlds were made, and the dealer was reached for the land on every world, and for the seas on every world where S6 left a sea holding a beast', () => {
   expect(made).toHaveLength(SIZES.length * WORLDS_A_SIZE);
+  expect(theStageSpiedOn, "the seas' spy is on S6's entry in the stages' list").toBe('S6');
   for (const { size, deals, seasGivenABeast } of made) {
     expect(seasGivenABeast, `${size}: the seas by kind (S6) seen`).toBeDefined();
     expect(
       deals.some((d) => landCreatures.has(d.dealt) || landMonsters.has(d.dealt)),
       `${size}: a land beast dealt`,
     ).toBe(true);
-    // a world whose seas the dice all made open water has no sea beast to deal
+    // where S6 rolled open water for every sea, no sea holds a beast, so none is dealt
     expect(
       seasGivenABeast === 0 ||
         deals.some((d) => primalSeas.includes(d.dealt) || d.dealt === 'Whale Cohort' || d.dealt === 'Shark Shoals'),
-      `${size}: ${String(seasGivenABeast)} seas made primal or poor waters, and a sea beast dealt`,
+      `${size}: ${String(seasGivenABeast)} seas S6 gave a beast, and a sea beast dealt`,
     ).toBe(true);
   }
 });
