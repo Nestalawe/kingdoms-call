@@ -296,21 +296,7 @@ describe('a fault planted in a copy of src/ turns it red', () => {
       before: 'activePlayers',
     },
   };
-  const originals = Object.fromEntries(
-    Object.values(AT).map(({ file }) => [file, fs.readFileSync(path.join(copy, file), 'utf8')]),
-  );
   const world = newWorld(pureEngine().engine);
-  // The engine from the copy, with `line` planted before that statement in `file` (and `imports` at its top: a module
-  // reaches another's table only by importing it), and every other file as it was.
-  const planted = (
-    { file, fn, before }: { file: string; fn: string; before: string },
-    line: string,
-    imports = '',
-  ): Engine => {
-    for (const [name, text] of Object.entries(originals)) fs.writeFileSync(path.join(copy, name), text);
-    fs.writeFileSync(path.join(copy, file), imports + plantBefore(originals[file] ?? '', file, fn, before, line));
-    return pureEngine(copy);
-  };
   // Each fault uses what it reads: the bundler leaves out a call it knows has no effect when nothing reads its result
   // (`Date.now();` on its own), as it would any such call in the engine.
   const FAULTS = [
@@ -319,17 +305,58 @@ describe('a fault planted in a copy of src/ turns it red', () => {
     ['document', 'document.title;', 'document is not defined'],
     ['sb', "sb.from('games');", 'sb is not defined'],
   ] as const;
+  const A_TABLE_AND_A_GLOBAL = 'a write to a table, and a new global';
+  // Every fault is planted in the one copy, so its engine is bundled once, not once a fault; each lies behind a switch
+  // of its own (a global its test sets, once the engine has loaded), so a test runs its own fault and no other.
+  const SWITCH = 'kcTheFaultSwitchedOn';
+  const switched = (place: keyof typeof AT, fault: string, line: string) =>
+    `if (globalThis.${SWITCH} === ${JSON.stringify(`${place}: ${fault}`)}) { ${line} }`;
+  const everyFaultIn = (place: keyof typeof AT) =>
+    FAULTS.map(([reach, line]) => switched(place, reach, line)).join('\n');
+  const plant = (place: keyof typeof AT, lines: string, imports = '') => {
+    const { file, fn, before } = AT[place];
+    const code = fs.readFileSync(path.join(copy, file), 'utf8');
+    // (`imports` at the file's top: a module reaches another's table only by importing it)
+    fs.writeFileSync(path.join(copy, file), imports + plantBefore(code, file, fn, before, lines));
+  };
+  beforeAll(() => {
+    plant(
+      'resolution',
+      `${everyFaultIn('resolution')}\n${switched('resolution', A_TABLE_AND_A_GLOBAL, 'SKILL_LABELS.planted=1; globalThis.kcPlanted=1;')}`,
+      "import { SKILL_LABELS } from './army-tables.ts';\n",
+    );
+    plant('reports', everyFaultIn('reports'));
+    pureEngine(copy);
+  });
+  /** The planted copy's engine, fresh, with that one fault switched on (or none). */
+  const planted = (place: keyof typeof AT, fault: string): Engine => {
+    const e = pureEngine(copy);
+    vm.runInContext(`globalThis.${SWITCH} = ${JSON.stringify(`${place}: ${fault}`)}`, e.engine);
+    return e;
+  };
+  /** One turn resolved, and its reports built. */
+  const aTurnAndItsReports = (e: Engine) => {
+    const resolved = e.resolveTurn(world, slotRows(e.engine, world, 1), 1);
+    resolved.spyStealthAndInvisibilityStampedForTheReports();
+    e.buildReports(resolved.whatTheReportsRead());
+  };
+
+  test('with none switched on, the copy reaches nothing: each red below is its own fault’s', () => {
+    const e = planted('resolution', 'none');
+    aTurnAndItsReports(e);
+    expect(e.reaches).toEqual([]);
+  });
 
   // A tripwire on a global name can be read more than once for one reach (node:vm looks the name up on its global
   // object), so the reaches are compared as a set.
-  test.each(FAULTS)('planted %s in the resolution', (reach, line, error) => {
-    const e = planted(AT.resolution, line);
+  test.each(FAULTS)('planted %s in the resolution', (reach, _line, error) => {
+    const e = planted('resolution', reach);
     expect(() => e.resolveTurn(world, slotRows(e.engine, world, 1), 1)).toThrow(error);
     expect(new Set(e.reaches)).toEqual(new Set([reach]));
   });
 
-  test.each(FAULTS)('planted %s in the reports', (reach, line, error) => {
-    const e = planted(AT.reports, line);
+  test.each(FAULTS)('planted %s in the reports', (reach, _line, error) => {
+    const e = planted('reports', reach);
     const resolved = e.resolveTurn(world, slotRows(e.engine, world, 1), 1);
     resolved.spyStealthAndInvisibilityStampedForTheReports();
     expect(() => e.buildReports(resolved.whatTheReportsRead())).toThrow(error);
@@ -337,17 +364,11 @@ describe('a fault planted in a copy of src/ turns it red', () => {
   });
 
   test('planted a write to a table, and a new global: the turn changes the one and adds the other', () => {
-    const e = planted(
-      AT.resolution,
-      'SKILL_LABELS.planted=1; globalThis.kcPlanted=1;',
-      "import { SKILL_LABELS } from './army-tables.ts';\n",
-    );
+    const e = planted('resolution', A_TABLE_AND_A_GLOBAL);
     const snapshot = snapshotOf(e, engineVariables());
     const globals = vm.runInContext('()=>Object.getOwnPropertyNames(globalThis)', e.engine) as () => string[];
     const [was, had] = [snapshot(), new Set(globals())];
-    const resolved = e.resolveTurn(world, slotRows(e.engine, world, 1), 1);
-    resolved.spyStealthAndInvisibilityStampedForTheReports();
-    e.buildReports(resolved.whatTheReportsRead());
+    aTurnAndItsReports(e);
     const now = snapshot();
     expect(Object.keys(now).filter((n) => now[n] !== was[n] && !RESEEDED.includes(n))).toEqual(['SKILL_LABELS']);
     expect(globals().filter((n) => !had.has(n))).toEqual(['kcPlanted']);
