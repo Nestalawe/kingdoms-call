@@ -171,3 +171,11 @@ export const THE_GRAVES_SEEDED = {
   theShareThatHoldNoneOneAndTwo: [0.25, 0.5, 0.25],
   theQualityOfTheirDead: 'Average',
 } as const;
+
+/** The mercenary bands seeded at the world's making (batch E item 14, R-498): every humanoid province of a new world
+ *  but the capitals holds no band or one, after the graves, in every world. The share of the provinces that hold none
+ *  and one (a die under the first gives none, else one), and the quality of each band. */
+export const THE_MERCENARY_BANDS_SEEDED = {
+  theShareThatHoldNoneAndOne: [0.5, 0.5],
+  theQualityOfTheBands: 'Average',
+} as const;
