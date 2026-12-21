@@ -72,8 +72,7 @@ The bots' improvement machinery (B-17) works end to end: its finished rows are i
 Both overnight runs, the full run at a random seed and the run on Windows, were red on each of the last six nights (15
 to 20 December), so a red night tells the maintainers nothing. Most of the red is tests that hold only on the world
 the default seed makes; on Windows, one test that can't work across two drives. Its rows are long, so they have
-[their own file](the-top-group-1-the-overnight-runs-pass.md), in order; their fixes are to tests, but KD-723's may be
-to the game.
+[their own file](the-top-group-1-the-overnight-runs-pass.md), in order; their fixes are to tests.
 
 **Why here** (a maintainer's answer of 21 December): an overnight check that can be trusted comes before a faster
 one; the alignment work it waited for is done.

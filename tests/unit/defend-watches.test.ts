@@ -7,11 +7,15 @@
 // - defendBattleLocked: a hero is held only where a battle is unresolved and an armed foe (an enemy, a neutral host or
 //   a leaderless one) still stands with him.
 // - defendAnswerUnitGain: when an enemy raises a host in a province of a realm, the generals of that realm on watch next
-//   door ride in, each once, if they lead troops, have a point of movement of the right kind, can make the crossing and
-//   are held by no battle; "would he answer?" (the dry run) names the same generals and changes nothing.
-// - runDefendReactions: a general rides out at most once a phase, only into a province of his realm next door that an
-//   enemy column is marching into, the heaviest such threat, spending one point; one whose own province is the
-//   target holds it.
+//   door (a Good realm's, up to 2 provinces away: R-470) ride in, each once, if they lead troops, have a point of
+//   movement of the right kind for each province of the way, can make each crossing, pass through no province where an
+//   enemy host stands and are held by no battle; "would he answer?" (the dry run) names the same generals and changes
+//   nothing.
+// - runDefendReactions: a general rides out at most once a phase, only into a province of his realm next door (a Good
+//   realm's, up to 2 provinces away: R-470) that an enemy column is marching into, the heaviest such threat, spending a
+//   point for each province of the way; one whose own province is the target holds it.
+//   Each of the two properties gives the realms their creeds, and always plays a few boards of its own first, so that
+//   each kind of ride is played at every seed.
 // - runReinforcementArrivals: a column marching into its own province, which an enemy column will reach first, is
 //   hurried in ahead of it, spending one point; a faster column is left to march as it would.
 // - Good's Defend answers the ally's land (R-277), staged: a Good general rides out to his ally's province next door at
@@ -94,7 +98,7 @@ interface Character {
 interface World {
   turn: number;
   relations: Record<string, string>;
-  players: { provinces: number[] }[];
+  players: { provinces: number[]; alignment?: string }[];
   characters: Character[];
   turnOrders: Record<number, ({ action: string; target?: string } | null)[]>;
   world: { cols: number; rows: number; provinces: Province[] };
@@ -384,17 +388,64 @@ describe('the watch zone and the battle that holds a general', () => {
   );
 });
 
-// ── A host raised in the watch: the generals next door ride in at once ────
+// ── The ways a general on Defend may ride, as the rules write them (the two properties' model of the ride) ────
+/** What a column holds: companies that march on land, ships, or both. */
+interface AColumn {
+  readonly landCompanies: boolean;
+  readonly ships: boolean;
+}
+/** Whether a march takes the column from one province into the next (the rulebook's Defend section, "Ground he cannot
+ *  cross"): only a fleet takes to the sea or leaves it (a land host on flooded ground is stranded), ships alone can't
+ *  land, and no column with ships goes from land to land. */
+const aMarchMayGo = (column: AColumn, from: Province, to: Province) =>
+  column.ships === (from.terrain === 'sea' || to.terrain === 'sea') && (to.terrain === 'sea' || column.landCompanies);
+/** The ways a general on Defend may ride from `from` to another province: straight there from next door; with none, a
+ *  Good realm's also through one province where no host of a realm at war with his stands (R-470: up to 2 provinces, as
+ *  a march). Each way is the provinces after `from`, the last the one he rides to; empty: he may not ride there. */
+function theWaysHeMayRide(
+  b: Board,
+  o: {
+    readonly from: Province;
+    readonly to: Province;
+    readonly creed: string;
+    readonly column: AColumn;
+    readonly anEnemyHostStandsIn: (p: Province) => boolean;
+  },
+): Province[][] {
+  if (o.from === o.to) return [];
+  const next = b.nbrs(o.from);
+  if (next.includes(o.to) && aMarchMayGo(o.column, o.from, o.to)) return [[o.to]];
+  if (o.creed !== 'Good') return [];
+  return next
+    .filter(
+      (m) =>
+        m !== o.to &&
+        b.nbrs(m).includes(o.to) &&
+        aMarchMayGo(o.column, o.from, m) &&
+        aMarchMayGo(o.column, m, o.to) &&
+        !o.anEnemyHostStandsIn(m),
+    )
+    .map((m) => [m, o.to]);
+}
+/** What a way costs (R-470): a point for each province of it, a sea point for a step that leaves or enters the sea. */
+function theCostOfAWay(from: Province, way: readonly Province[]): { land: number; sea: number } {
+  const bySea = way.filter((p, i) => p.terrain === 'sea' || (way[i - 1] ?? from).terrain === 'sea').length;
+  return { land: way.length - bySea, sea: bySea };
+}
+/** The province he comes in from at the end of a way: the last he rides through, or the one he stood in. */
+const theProvinceHeComesInFrom = (from: Province, way: readonly Province[]) => (way[way.length - 2] ?? from).id;
+
+// ── A host raised in the watch: the generals within reach ride in at once ────
 const watcher = fc.record({
   player: fc.constantFrom(0, 0, 0, 2),
-  where: fc.constantFrom('ring1', 'ring1', 'ring1', 'X', 'ring2'),
+  where: fc.constantFrom('ring1', 'ring1', 'ring1', 'X', 'ring2', 'ring2', 'ring2'),
   slot: fc.nat(17),
   watch: fc.constantFrom(true, true, true, false),
   troops: fc.constantFrom(0, 1, 1, 2),
   naval: fc.constantFrom(false, false, true),
   seaGround: fc.constantFrom(false, false, false, true),
-  land: fc.nat(2),
-  sea: fc.nat(1),
+  land: fc.constantFrom(0, 1, 2, 2),
+  sea: fc.constantFrom(0, 1, 2, 2),
   reacted: fc.constantFrom(false, false, false, false, true),
   fledInMercy: fc.constantFrom(false, false, false, false, false, true),
   heldByBattle: fc.constantFrom(false, false, false, false, true),
@@ -402,11 +453,29 @@ const watcher = fc.record({
 const raising = fc.record({
   raiser: fc.constantFrom(1, 1, 1, 1, 2, 0),
   veiled: fc.constantFrom(false, false, false, false, true),
+  creed: fc.constantFrom('Good', 'Good', 'Neutral'),
   watchers: fc.array(watcher, { minLength: 1, maxLength: 5 }),
 });
 type Raising = typeof raising extends fc.Arbitrary<infer T> ? T : never;
+/** A general of a Good realm on watch with 2 points of each kind, next door or two provinces away; `bySea`, he leads a
+ *  fleet on the sea, and the middle is under water too, held by a host of his realm with no watch. */
+const aGoodGeneral = (where: 'ring1' | 'ring2', { bySea = false } = {}): [Raising] => {
+  const plain = { reacted: false, fledInMercy: false, heldByBattle: false };
+  const his = { player: 0, slot: 0, troops: 1, naval: bySea, seaGround: bySea, land: 2, sea: 2, ...plain } as const;
+  const watchers: Raising['watchers'] = [{ ...his, where, watch: true }];
+  if (bySea) watchers.push({ ...his, where: 'X', watch: false });
+  return [{ raiser: 1, veiled: false, creed: 'Good', watchers }];
+};
+/** The boards the property plays before the seed's own, at every seed, so that each kind of ride is always played. */
+const THE_BOARDS_ALWAYS_RAISED = [aGoodGeneral('ring1'), aGoodGeneral('ring2'), aGoodGeneral('ring2', { bySea: true })];
+/** A host of `raiser` raised in the middle province, realm 0's as all round it is; realm 0 of the creed given, the
+ *  others Neutral; the watchers given stand round it. */
 function stageRaising(r: Raising) {
   const b = board();
+  b.G.players.forEach((pl, i) => {
+    pl.alignment = i === 0 ? r.creed : 'Neutral';
+  });
+  b.X.visitedBy = [];
   b.own(b.X, 0);
   b.near
     .filter((p) => p !== b.X)
@@ -440,8 +509,8 @@ function stageRaising(r: Raising) {
 }
 
 describe('a host raised in the watch (defendAnswerUnitGain)', () => {
-  test('the generals next door who can answer ride in, each once; the dry run names them and changes nothing', () => {
-    const seen = { rode: 0, stayed: 0 };
+  test('the generals within reach who can answer ride in, each once: from next door, a Good realm’s from up to 2 provinces away (R-470); the dry run names them and changes nothing', () => {
+    const seen = { rodeFromNextDoor: 0, rodeAcrossOneProvince: 0, rodeAcrossOneProvinceBySea: 0, stayed: 0 };
     fc.assert(
       fc.property(raising, (r) => {
         const { b, raiser, ws } = stageRaising(r);
@@ -453,37 +522,57 @@ describe('a host raised in the watch (defendAnswerUnitGain)', () => {
         const raisable = r.raiser === 1 && !r.veiled;
         const startsAt = new Map(ws.map((d) => [d.id, must(b.G.world.provinces[d.location], 'his province')]));
         const startPts = new Map(ws.map((d) => [d.id, points(b, d)]));
+        const theirHosts = new Set(
+          b.G.characters.filter((e) => e.player === 1 && e.armies.length > 0).map((e) => e.location),
+        );
+        // the ways each may ride there with the points he has
+        const ways = new Map(
+          ws.map((d, i) => {
+            const w = must(r.watchers[i], 'watcher');
+            const from = must(startsAt.get(d.id), 'his province');
+            const all = theWaysHeMayRide(b, {
+              from,
+              to: b.X,
+              creed: r.creed,
+              column: { landCompanies: w.troops > 0, ships: w.naval },
+              anEnemyHostStandsIn: (p) => theirHosts.has(p.id),
+            });
+            const covered = all.filter((way) => {
+              const cost = theCostOfAWay(from, way);
+              return cost.land <= w.land && cost.sea <= w.sea;
+            });
+            return [d.id, covered] as const;
+          }),
+        );
         const can = ws.filter((d, i) => {
           const w = must(r.watchers[i], 'watcher');
-          const here = must(startsAt.get(d.id), 'his province');
-          const bySea = here.terrain === 'sea' || b.X.terrain === 'sea';
           return (
             raisable &&
             w.player === 0 &&
             w.watch &&
-            w.troops + (w.naval ? 1 : 0) > 0 && // only a general leading a column rides
-            (b.X.terrain === 'sea' ? w.naval : w.troops > 0) && // only a fleet takes to the sea; ships alone can't land
-            w.where === 'ring1' &&
             !w.reacted &&
             !w.fledInMercy &&
-            !here._battleUnresolved && // held by the battle where he stands (an enemy column is staged with it)
-            !(w.naval && !bySea) && // ships never cross land
-            !(here.terrain === 'sea' && !(w.naval && w.sea > 0)) && // stranded on drowned ground
-            (bySea ? w.sea : w.land) > 0
+            !must(startsAt.get(d.id), 'his province')._battleUnresolved && // held by the battle where he stands (an enemy column is staged with it)
+            must(ways.get(d.id), 'his ways').length > 0
           );
         });
         const rode = defendAnswerUnitGain(b.tc, raiser, b.X, PH).map((d) => d.id);
         expect(rode).toEqual(can.map((d) => d.id));
         expect(asked).toEqual(rode);
-        // each rider is in the province, listed there and no longer where he stood, has spent one point of the right
-        // kind and is told once; everyone else is where he was, with his points
+        // each rider is in the province, listed there and no longer where he stood, came in by a way he may ride, has
+        // spent a point of the right kind a province of it and is told once; everyone else is where he was, with his
+        // points
         const told = (d: Character) => linesOf(b, d).filter((l) => l.text.startsWith(`🛡 ${d.name} is standing watch`));
         const after = (d: Character) => {
           const from = must(startsAt.get(d.id), 'his province');
+          const cameIn = d._attackedFrom;
+          const hisWays = must(ways.get(d.id), 'his ways');
           return {
             at: d.location,
             listed: [b.X.characters.filter((id) => id === d.id).length, from.characters.includes(d.id)],
-            from: d._attackedFrom,
+            from: hisWays.some((way) => theProvinceHeComesInFrom(from, way) === cameIn)
+              ? 'by a way he may ride'
+              : cameIn,
             reacted: d._defendReactedPhase,
             points: points(b, d),
             told: told(d).length,
@@ -502,27 +591,33 @@ describe('a host raised in the watch (defendAnswerUnitGain)', () => {
               points: was,
               told: 0,
             };
-          const bySea = from.terrain === 'sea' || b.X.terrain === 'sea';
+          const way = must(ways.get(d.id)?.[0], 'his way'); // (of two ways, each costs the same)
+          const cost = theCostOfAWay(from, way);
+          seen[
+            way.length === 1
+              ? 'rodeFromNextDoor'
+              : cost.sea > 0
+                ? 'rodeAcrossOneProvinceBySea'
+                : 'rodeAcrossOneProvince'
+          ]++;
           return {
             at: b.X.id,
             listed: [1, false],
-            from: from.id,
+            from: 'by a way he may ride',
             reacted: PH,
-            points: bySea ? { ...was, sea: was.sea - 1 } : { ...was, land: was.land - 1 },
+            points: { land: was.land - cost.land, sea: was.sea - cost.sea },
             told: 1,
           };
         };
         expect(ws.map(after)).toEqual(ws.map(expected));
         expect(b.X.visitedBy?.includes(0) ?? false).toBe(rode.length > 0);
-        seen.rode += rode.length;
         seen.stayed += ws.length - rode.length;
         // once each: a second call in the same phase sends nobody more
         expect(defendAnswerUnitGain(b.tc, raiser, b.X, PH)).toEqual([]);
       }),
-      { numRuns: 300 },
+      { numRuns: 300, examples: THE_BOARDS_ALWAYS_RAISED },
     );
-    expect(seen.rode).toBeGreaterThan(0);
-    expect(seen.stayed).toBeGreaterThan(0);
+    for (const [what, times] of Object.entries(seen)) expect({ what, seen: times > 0 }).toEqual({ what, seen: true });
   });
 
   test('a general with ships and troops on the sea next door answers by sea, with a sea point', () => {
@@ -545,17 +640,53 @@ const column = fc.record({
   to: fc.nat(5),
   troops: fc.constantFrom(1, 1, 2, 3),
   march: fc.nat(3),
-  land: fc.constantFrom(0, 1, 1, 2),
-  watch: fc.constantFrom(false, false, true),
+  land: fc.constantFrom(0, 1, 1, 2, 2, 3),
+  watch: fc.boolean(),
 });
+const creed = fc.constantFrom('Good', 'Good', 'Neutral');
 const marching = fc.record({
+  creeds: fc.tuple(creed, creed, creed),
   columns: fc.array(column, { minLength: 2, maxLength: 7 }),
   owners: fc.array(fc.constantFrom<number | null>(0, 0, 0, 1, 2, null), { minLength: 25, maxLength: 25 }),
 });
 type Marching = typeof marching extends fc.Arbitrary<infer T> ? T : never;
-/** Columns of the three realms around the middle: each on a Move to a neighbour, or on a Defend watch, standing. */
+// Where the column of the boards below marches from the first province beside the middle: that province's neighbours in
+// the map's order, by their place in it.
+const INTO_THE_MIDDLE = 5;
+const INTO_A_PROVINCE_BESIDE_THE_MIDDLE = 3;
+const INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE = 0;
+/** All the land realm 0's, a Good realm: its general on watch in the middle with `land` points, and realm 1's column
+ *  marching from the first province beside him, `to` one of the places above. */
+const aGoodGeneralAndAColumn = (land: 1 | 2, to: number): [Marching] => [
+  {
+    creeds: ['Good', 'Neutral', 'Neutral'],
+    columns: [
+      { player: 0, where: 'X', slot: 0, to: 0, troops: 1, march: 0, land, watch: true },
+      { player: 1, where: 'ring1', slot: 0, to, troops: 1, march: 0, land: 1, watch: false },
+    ],
+    owners: Array.from({ length: 25 }, () => 0),
+  },
+];
+/** The boards the property plays before the seed's own, at every seed, so that each kind of answer is always played: he
+ *  holds his gate, rides next door, rides across one province, and stays for want of a second point. */
+const THE_BOARDS_ALWAYS_MARCHED = [
+  aGoodGeneralAndAColumn(2, INTO_THE_MIDDLE),
+  aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_BESIDE_THE_MIDDLE),
+  aGoodGeneralAndAColumn(2, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE),
+  aGoodGeneralAndAColumn(1, INTO_A_PROVINCE_TWO_FROM_THE_MIDDLE),
+];
+/** Columns of the three realms, each of the creed given, around the middle: each on a Move to a neighbour, or on a
+ *  Defend watch, standing. The world beyond the near provinces is unowned plain. */
 function stageMarching(m: Marching) {
   const b = board();
+  b.G.players.forEach((pl, i) => {
+    pl.alignment = must(m.creeds[i], 'a creed');
+    pl.provinces = [];
+  });
+  b.G.world.provinces.forEach((p) => {
+    p.terrain = 'plain';
+    p.owner = null;
+  });
   b.near.forEach((p, i) => {
     b.own(p, m.owners[i % m.owners.length] ?? null);
   });
@@ -677,7 +808,9 @@ describe('a Good host on Defend rides out to a host raised in place up to 2 prov
   type InPlace = 'a host raised there' | 'a host standing there';
   /** Realm 0 of the creed given, on watch at the middle with the land points given; P, two provinces away, is realm
    *  0's (or, with `theAllysLand`, realm 2's, its ally); a host of realm 1 appears in P as `answer` says. With
-   *  `blocked`, a host of realm 1 stands in every province between. */
+   *  `blocked`, a host of realm 1 stands in every province between. He gives battle to a host standing there as he
+   *  arrives, and a beaten host falls back: he leads 12 companies against 2 and every die is a middling one, so he wins
+   *  in any world, and stands where he rode. */
   const theRideToAHostInPlace = (
     alignment: string,
     answer: InPlace,
@@ -691,11 +824,14 @@ describe('a Good host on Defend rides out to a host raised in place up to 2 prov
     const P = must(b.ring2[0], 'a province two from the middle');
     b.own(P, theAllysLand ? 2 : 0);
     const between = b.ring1.filter((m) => b.nbrs(m).includes(P));
-    const d = hero(b, { player: 0, at: b.X, troops: 2, watch: true, land });
+    const d = hero(b, { player: 0, at: b.X, troops: 12, watch: true, land });
     if (blocked) for (const m of between) hero(b, { player: 1, at: m, troops: 1 });
     const foe = hero(b, { player: 1, at: P, troops: 2 });
     if (answer === 'a host raised there') defendAnswerUnitGain(b.tc, foe, P, PH);
-    else runDefendMaterializedReactions(b.tc, PH);
+    else
+      allDice(0.5, () => {
+        runDefendMaterializedReactions(b.tc, PH);
+      });
     return { b, d, P, between, rode: d.location === P.id };
   };
   const IN_PLACE: readonly InPlace[] = ['a host raised there', 'a host standing there'];
@@ -888,8 +1024,10 @@ describe('Call the Mist bars a rival’s Defend from the provinces it covers (B-
 });
 
 describe('the ride-out before the marches (runDefendReactions)', () => {
-  test('a general rides at most once, into his realm’s province next door that the heaviest enemy column enters', () => {
-    const seen = { rode: 0, held: 0, stayed: 0 };
+  // The rule as the rulebook's Defend section and R-470 write it. In the relations staged no realm is at war with two
+  // that are allied, so no one rides to an ally's land here (R-471): it has its own cases above.
+  test('a general rides at most once, into his realm’s province within his reach that the heaviest enemy column enters: next door, a Good realm’s up to 2 provinces away (R-470)', () => {
+    const seen = { rodeNextDoor: 0, rodeAcrossOneProvince: 0, held: 0, stayed: 0, stayedForNoWay: 0 };
     fc.assert(
       fc.property(marching, (m) => {
         const { b, cs } = stageMarching(m);
@@ -903,38 +1041,46 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
           );
         const start = new Map(cs.map((c) => [c.id, { at: c.location, pts: points(b, c) }]));
         runDefendReactions(b.tc, PH, intents);
-        for (const c of cs) {
+        cs.forEach((c, i) => {
           const s = must(start.get(c.id), 'start');
           const here = must(b.G.world.provinces[s.at], 'his province');
-          const onWatch = !!c._defend?.active;
-          const hasPoint = s.pts.land > 0;
-          const near = b.nbrs(here).map((p) => p.id);
-          const cands = [...threat.keys()].filter((id) => {
-            const P = must(b.G.world.provinces[id], 'province');
-            return (
-              id !== here.id &&
-              near.includes(id) &&
-              P.owner === c.player &&
-              !invasions.some((inv) => inv.toId === id && inv.player === c.player)
+          // the generals ride one after another, in the order they are listed: those before him have ridden
+          const anEnemyHostStandsIn = (p: Province) =>
+            cs.some(
+              (e, j) =>
+                b.G.relations[[c.player, e.player].sort().join('-')] === 'enemy' &&
+                (j < i ? e.location : start.get(e.id)?.at) === p.id,
             );
-          });
-          const heaviest = Math.max(...cands.map((id) => threat.get(id) ?? 0));
-          const kind =
-            !onWatch || !hasPoint || invasions.length === 0
-              ? 'idle'
-              : threat.has(here.id)
-                ? 'holds' // his own province is the target: he holds it, and that is his reaction
-                : cands.length > 0
-                  ? 'rides'
-                  : 'idle';
+          // the provinces of his realm that others' columns march into, within his reach, and the ways he may ride there
+          // with the points he has (whoever marches: he rides out to a column of a realm at peace with his too, KD-850)
+          const within = (P: Province) =>
+            b.nbrs(here).some((n) => n === P || (m.creeds[c.player ?? -1] === 'Good' && b.nbrs(n).includes(P)));
+          const threatened = [...threat.keys()]
+            .map((id) => must(b.G.world.provinces[id], 'province'))
+            .filter(
+              (P) =>
+                P !== here &&
+                within(P) &&
+                P.owner === c.player &&
+                !invasions.some((inv) => inv.toId === P.id && inv.player === c.player),
+            )
+            .map((P) => ({
+              P,
+              str: threat.get(P.id) ?? 0,
+              ways: theWaysHeMayRide(b, {
+                from: here,
+                to: P,
+                creed: m.creeds[c.player ?? -1] ?? '',
+                column: { landCompanies: true, ships: false },
+                anEnemyHostStandsIn,
+              }).filter((way) => theCostOfAWay(here, way).land <= s.pts.land),
+            }));
+          const heCanRideTo = threatened.filter((t) => t.ways.length > 0);
+          const theHeaviestOf = (ts: typeof threatened) => Math.max(...ts.map((t) => t.str));
           const now = must(b.G.world.provinces[c.location], 'where he is');
+          const holds = linesOf(b, c).filter((l) => l.text.includes(` holds ${here.name} rather than march`)).length;
           const got = {
-            at:
-              c.location === s.at
-                ? 'where he stood'
-                : cands.includes(c.location) && threat.get(c.location) === heaviest
-                  ? 'the heaviest threat next door'
-                  : 'elsewhere',
+            at: c.location,
             reacted: c._defendReactedPhase,
             points: points(b, c),
             from: c._attackedFrom,
@@ -942,40 +1088,52 @@ describe('the ride-out before the marches (runDefendReactions)', () => {
               ? [c._defendRideOut.ph, c._defendRideOut.provId === c.location, c._defendRideOut.fromId]
               : null,
             listed: [now.characters.includes(c.id), here.characters.includes(c.id)],
-            holds: linesOf(b, c).filter((l) => l.text.includes(` holds ${here.name} rather than march`)).length,
+            holds,
           };
           const stays = {
-            at: 'where he stood',
-            reacted: undefined,
+            at: s.at,
+            reacted: undefined as number | undefined,
             points: s.pts,
-            from: undefined,
-            rideOut: null,
+            from: undefined as number | undefined,
+            rideOut: null as unknown,
             listed: [true, true],
             holds: 0,
           };
-          const want =
-            kind === 'rides'
-              ? {
-                  at: 'the heaviest threat next door',
-                  reacted: PH,
-                  points: { ...s.pts, land: s.pts.land - 1 },
-                  from: s.at,
-                  rideOut: [PH, true, s.at],
-                  listed: [true, false],
-                  holds: 0,
-                }
-              : kind === 'holds'
-                ? { ...stays, reacted: PH, holds: 1 }
-                : stays;
-          expect(got).toEqual(want);
-          seen[kind === 'rides' ? 'rode' : kind === 'holds' ? 'held' : 'stayed']++;
-        }
+          /** Each ride to the heaviest of the threats he can ride to: the province, the way in and what it cost. */
+          const rides = heCanRideTo
+            .filter((t) => t.str === theHeaviestOf(heCanRideTo))
+            .flatMap((t) =>
+              t.ways.map((way) => ({
+                at: t.P.id,
+                reacted: PH,
+                points: { ...s.pts, land: s.pts.land - theCostOfAWay(here, way).land },
+                from: theProvinceHeComesInFrom(here, way),
+                rideOut: [PH, true, s.at],
+                listed: [true, false],
+                holds: 0,
+              })),
+            );
+          const onWatch = !!c._defend?.active && s.pts.land > 0 && invasions.length > 0;
+          // his own province is the target: he holds it, and that is his reaction
+          const holdsHisGate = onWatch && threat.has(here.id);
+          const mayRide = onWatch && !holdsHisGate && rides.length > 0;
+          // the heaviest threat in his watch is one he can't ride to, a lighter one is: no rule says whether he stays or
+          // rides to the lighter (question 444), so either is right; nothing else is
+          const noRuleSays = mayRide && theHeaviestOf(threatened) > theHeaviestOf(heCanRideTo);
+          const want = holdsHisGate
+            ? [{ ...stays, reacted: PH, holds: 1 }]
+            : mayRide
+              ? [...rides, ...(noRuleSays ? [stays] : [])]
+              : [stays];
+          expect(want).toContainEqual(got);
+          if (holdsHisGate) seen.held++;
+          else if (c.location === s.at) seen[onWatch && threatened.length > 0 ? 'stayedForNoWay' : 'stayed']++;
+          else seen[b.nbrs(here).includes(now) ? 'rodeNextDoor' : 'rodeAcrossOneProvince']++;
+        });
       }),
-      { numRuns: 400 },
+      { numRuns: 400, examples: THE_BOARDS_ALWAYS_MARCHED },
     );
-    expect(seen.rode).toBeGreaterThan(0);
-    expect(seen.held).toBeGreaterThan(0);
-    expect(seen.stayed).toBeGreaterThan(0);
+    for (const [what, times] of Object.entries(seen)) expect({ what, seen: times > 0 }).toEqual({ what, seen: true });
   });
 
   test('a general on drowned ground without a fleet is told he is stranded, and stays', () => {
@@ -1297,8 +1455,12 @@ describe('the ambush of a hero with no troops on watch (runDefendAmbush)', () =>
 
   test('a sprung ambush closes on the quarry and forces the fight; the watch is done', () => {
     const s = stageAmbush(5, [{ player: 1, at: 'B' }]);
-    firstDie(0, () => {
-      runDefendAmbush(s.b.tc, PH);
+    s.B.visitedBy = []; // (in some worlds it lies beside another realm's home, which has visited it)
+    // every die after the ambush's own is a middling one: neither hero flees the fight (he who flees runs next door)
+    allDice(0.5, () => {
+      firstDie(0, () => {
+        runDefendAmbush(s.b.tc, PH);
+      });
     });
     const e = must(s.es[0], 'foe');
     expect(s.b.lines().map((l) => l.text)).toContain(

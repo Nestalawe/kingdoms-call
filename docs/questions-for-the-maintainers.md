@@ -38,3 +38,17 @@ the question (for example "2026-11-20: (1)"). Then click **Commit changes**.
 
 Also open: the one point each ruling marked "(open question)" in [the rulings' index](rulings/README.md) leaves, in its
 "Open" line. For example, [R-082](rulings/R-082-run-them-down.md) leaves open whether +15% is the right figure.
+
+## 444. A Good general on Defend can't reach the strongest column in his watch: does he ride to a weaker one he can?
+
+Found on 2026-12-21 (#1127, reading the Defend rules for the tests of the ride). *Unlocks:* the test holds him to one
+answer; today it takes either. The rules send him to the strongest column, and say he stays with too few points or no
+open way.
+
+1. **He rides to the strongest he can reach (as built).** He saves what he can.
+2. **He stays.** A strong column he can't reach pins him, and a province next door falls unmet.
+
+*Assessment:* (1), a watch is there to save what it can. *Example:* Sir Aldric has one point left. Six companies march
+on Fernwick, two provinces away; two march on Highmoor, next door. Does he ride to Highmoor?
+
+*Touches:* R-470, R-471 (how far he rides, and when he stays)
