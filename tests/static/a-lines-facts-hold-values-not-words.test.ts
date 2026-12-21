@@ -382,13 +382,14 @@ function theAssignmentsOf(sf: ts.SourceFile): Map<ts.Symbol, ts.BinaryExpression
 }
 
 /** Every expression a variable is given before a place in a file: the declaration its name resolves to in its scope
- *  (a parameter's is unseen), and every assignment (= or +=) to it after that declaration and before the place. */
+ *  (a parameter's is unseen), if it gives one, and every assignment (= or +=) to it after that declaration and before
+ *  the place (`let chance;` then `chance = …`: its assignments only). */
 function whatAVariableIsGiven(sf: ts.SourceFile, symbol: ts.Symbol, before: number): ts.Expression[] {
   const declaration = symbol.valueDeclaration;
-  if (!declaration || !ts.isVariableDeclaration(declaration) || !declaration.initializer) return [];
+  if (!declaration || !ts.isVariableDeclaration(declaration)) return [];
   const from = declaration.getStart(sf);
   return [
-    declaration.initializer,
+    ...(declaration.initializer ? [declaration.initializer] : []),
     ...(theAssignmentsOf(sf).get(symbol) ?? [])
       .filter((a) => a.getStart(sf) < before && a.getStart(sf) > from)
       .map((a) => a.right),
@@ -660,5 +661,18 @@ test('the rule reads a name in its own scope', () => {
   expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
     'aLocal',
     'theOuterOne',
+  ]);
+});
+
+// A variable declared with no value is read by its later assignments (B-31's sweep): `let chance;`, then `chance = …`.
+test('the rule reads what a variable declared with no value is given later', () => {
+  const kinds = new Set(['a planted line']);
+  const planted = `
+    let theChance, theOdds;
+    theChance = \`\${n}%\`;
+    theOdds = n;
+    narrate(narrative, { kind: 'a planted line', givenWordsLater: theChance, givenAValueLater: theOdds });`;
+  expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
+    'givenWordsLater',
   ]);
 });
