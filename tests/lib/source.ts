@@ -41,6 +41,30 @@ import { DATA_FILE, importsOf, pageEntries, pageModules } from '../../tools/the-
 
 export const SRC = path.join(ROOT, 'src');
 
+// What is asked of every node of every file, bound once: Vitest hands TypeScript over behind a proxy, so each `ts.…`
+// read in a walk costs a call of its own (a walk of all of src/ took about four times as long).
+const {
+  forEachChild,
+  isArrowFunction,
+  isBinaryExpression,
+  isGetAccessorDeclaration,
+  isIdentifier,
+  isJSDoc,
+  isMethodDeclaration,
+  isNewExpression,
+  isNoSubstitutionTemplateLiteral,
+  isNumericLiteral,
+  isParenthesizedExpression,
+  isPartiallyEmittedExpression,
+  isPropertyAssignment,
+  isPropertyDeclaration,
+  isSetAccessorDeclaration,
+  isStringLiteral,
+  isTemplateExpression,
+  visitEachChild,
+  SyntaxKind,
+} = ts;
+
 /** The files every script page shares, which it loaded beside it until the module switch (P1-09d): a page's own code is
  *  the rest. */
 const SHARED_FILES = new Set([DATA_FILE, 'ui/shared/kc-safe.ts', 'db/kc-db-guard.ts']);
@@ -126,16 +150,14 @@ function asJavaScript(file: string, code: string, tree?: ts.SourceFile): string 
   return out;
 }
 
-function stripped(code: string): string {
-  return ts.transpileModule(code, {
-    compilerOptions: {
-      target: ts.ScriptTarget.ESNext,
-      module: ts.ModuleKind.ESNext,
-      verbatimModuleSyntax: false,
-      alwaysStrict: false,
-    },
-  }).outputText;
-}
+/** How the types are stripped: nothing else about the code changes. */
+const STRIPPED: ts.CompilerOptions = {
+  target: ts.ScriptTarget.ESNext,
+  module: ts.ModuleKind.ESNext,
+  verbatimModuleSyntax: false,
+  alwaysStrict: false,
+};
+const stripped = (code: string): string => ts.transpileModule(code, { compilerOptions: STRIPPED }).outputText;
 
 // TypeScript's parser marks every node that holds TypeScript's own syntax (ContainsTypeScript, in each node's
 // transformFlags, gathered up to the file's): what its transpiler reads to know whether there are types to strip. Not
@@ -276,7 +298,7 @@ function* nodesUnder(node: ts.Node): Generator<ts.Node> {
     if (!n) break;
     yield n;
     const children: ts.Node[] = [];
-    ts.forEachChild(n, (c) => {
+    forEachChild(n, (c) => {
       children.push(c);
     });
     for (let i = children.length - 1; i >= 0; i--) {
@@ -352,54 +374,74 @@ const LOGICAL = new Set([
   ts.SyntaxKind.AmpersandAmpersandToken,
   ts.SyntaxKind.QuestionQuestionToken,
 ]);
-// The canonical trees already made in this process, by the JavaScript they were made from.
+
+/** The brackets made canonical in a tree: every bracket around an expression is taken out, and TypeScript's own printer
+ *  puts back those the grouping needs (`(a||[]).length`, `(function(){})()`), and only those. So a bracket a formatter
+ *  adds for clarity (`(a && b) || c`) or takes out (`return (x);`) doesn't count. A chain of one logical operator is
+ *  grouped from the left (a || (b || c) reads as a || b || c: the same values, read in the same order; Prettier writes
+ *  it so). */
+const theBracketsMadeCanonical: ts.TransformerFactory<ts.SourceFile> = (context) => (root) => {
+  const { factory } = context;
+  const visit = (n: ts.Node): ts.Node => {
+    // (a type stripped leaves its expression in a node of its own, which prints as the expression alone)
+    if (isParenthesizedExpression(n) || isPartiallyEmittedExpression(n)) return visit(n.expression);
+    const out = visitEachChild(n, visit, context);
+    if (!isBinaryExpression(out) || !LOGICAL.has(out.operatorToken.kind)) return out;
+    // a || (b || c) is (a || b) || c: the same values, read in the same order (Prettier writes it so)
+    // (the factory puts back a bracket it thinks the right side needs: look inside it)
+    const inner = (e: ts.Expression) => (isParenthesizedExpression(e) ? e.expression : e);
+    const op = out.operatorToken.kind;
+    let left = out.left;
+    let right = inner(out.right);
+    if (!isBinaryExpression(right) || right.operatorToken.kind !== op) return out;
+    while (isBinaryExpression(right) && right.operatorToken.kind === op) {
+      left = factory.createBinaryExpression(left, op, inner(right.left));
+      right = inner(right.right);
+    }
+    return factory.createBinaryExpression(left, op, right);
+  };
+  return visit(root) as ts.SourceFile;
+};
+
+// The canonical trees already made in this process, by the code they were made from (JavaScript, or a TypeScript file's).
 const canonicalTrees = new Map<string, ts.SourceFile>();
 
-/** The tree of `js` (JavaScript) with its brackets made canonical: every bracket around an expression is taken out,
- *  and TypeScript's own printer puts back those the grouping needs (`(a||[]).length`, `(function(){})()`), and only
- *  those. So a bracket a formatter adds for clarity (`(a && b) || c`) or takes out (`return (x);`) doesn't count. The
- *  A chain of one logical operator is grouped from the left (a || (b || c) reads as a || b || c: the same values,
- *  read in the same order; Prettier writes it so). The tree is the printed code's, parsed again; comments are gone.
- *  compact reads it. */
-function canonicalTree(js: string): ts.SourceFile {
-  const kept = canonicalTrees.get(js);
+/** The tree `print` makes of `code`, parsed from what it prints, made once for each `code`. */
+function canonicalTreePrintedBy(print: (code: string) => string, code: string): ts.SourceFile {
+  const kept = canonicalTrees.get(code);
   if (kept) return kept;
-  const tree = treeOf('canonical.js', js);
-  const result = ts.transform(tree, [
-    (context) => (root) => {
-      const { factory } = context;
-      const visit = (n: ts.Node): ts.Node => {
-        if (ts.isParenthesizedExpression(n)) return visit(n.expression);
-        const out = ts.visitEachChild(n, visit, context);
-        if (!ts.isBinaryExpression(out) || !LOGICAL.has(out.operatorToken.kind)) return out;
-        // a || (b || c) is (a || b) || c: the same values, read in the same order (Prettier writes it so)
-        // (the factory puts back a bracket it thinks the right side needs: look inside it)
-        const inner = (e: ts.Expression) => (ts.isParenthesizedExpression(e) ? e.expression : e);
-        const op = out.operatorToken.kind;
-        let left = out.left;
-        let right = inner(out.right);
-        if (!ts.isBinaryExpression(right) || right.operatorToken.kind !== op) return out;
-        while (ts.isBinaryExpression(right) && right.operatorToken.kind === op) {
-          left = factory.createBinaryExpression(left, op, inner(right.left));
-          right = inner(right.right);
-        }
-        return factory.createBinaryExpression(left, op, right);
-      };
-      return visit(root) as ts.SourceFile;
-    },
-  ]);
-  const [transformed] = result.transformed;
-  if (!transformed) throw new Error('tests/lib/source.ts: the transform gave no tree');
-  const printed = ts.createPrinter({ removeComments: true }).printFile(transformed);
-  result.dispose();
-  const out = ts.createSourceFile('canonical.js', printed, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
-  canonicalTrees.set(js, out);
+  const out = ts.createSourceFile('canonical.js', print(code), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  canonicalTrees.set(code, out);
   return out;
 }
 
-/** The canonical tree (canonicalTree) of `file`, its types stripped first. */
-const canonicalTreeOf = (file: string, opts: SourceOptions = {}) =>
-  canonicalTree(asJavaScript(file, read(file, opts).text, read(file, opts).tree));
+/** The tree of `js` (JavaScript) with its brackets made canonical (theBracketsMadeCanonical). The tree is the printed
+ *  code's, parsed again; comments are gone. compact reads it. */
+const canonicalTree = (js: string): ts.SourceFile =>
+  canonicalTreePrintedBy((code) => {
+    const result = ts.transform(treeOf('canonical.js', code), [theBracketsMadeCanonical]);
+    const [transformed] = result.transformed;
+    if (!transformed) throw new Error('tests/lib/source.ts: the transform gave no tree');
+    const printed = ts.createPrinter({ removeComments: true }).printFile(transformed);
+    result.dispose();
+    return printed;
+  }, js);
+
+/** The canonical tree (canonicalTree) of `file`, its types stripped. TypeScript's are stripped and its brackets made
+ *  canonical in one pass, printed once: the same tree as canonicalTree's of the stripped code, for one print and one
+ *  parse the fewer (tests/unit/the-source-read-by-its-syntax-tree.test.ts compares the two on real files). */
+function canonicalTreeOf(file: string, opts: SourceOptions = {}): ts.SourceFile {
+  const { text, tree } = read(file, opts);
+  if (!isTypeScript(file) || !hasTypeScriptSyntax(text, tree)) return canonicalTree(text);
+  return canonicalTreePrintedBy(
+    (code) =>
+      ts.transpileModule(code, {
+        compilerOptions: { ...STRIPPED, removeComments: true },
+        transformers: { after: [theBracketsMadeCanonical] },
+      }).outputText,
+    text,
+  );
+}
 
 /** `code` (JavaScript) in compact's canonical layout. */
 export function compactCode(code: string): string {
@@ -427,12 +469,12 @@ export function initializersOf(file: string, name: string, opts: SourceOptions =
  *  is quoted is layout (Prettier unquotes keys that need no quotes), so stringsOf leaves keys out; entriesOf reads
  *  them. */
 const isKey = (n: ts.Node) =>
-  (ts.isStringLiteral(n) || ts.isNumericLiteral(n) || ts.isIdentifier(n)) &&
-  (ts.isPropertyAssignment(n.parent) ||
-    ts.isMethodDeclaration(n.parent) ||
-    ts.isPropertyDeclaration(n.parent) ||
-    ts.isGetAccessorDeclaration(n.parent) ||
-    ts.isSetAccessorDeclaration(n.parent)) &&
+  (isStringLiteral(n) || isNumericLiteral(n) || isIdentifier(n)) &&
+  (isPropertyAssignment(n.parent) ||
+    isMethodDeclaration(n.parent) ||
+    isPropertyDeclaration(n.parent) ||
+    isGetAccessorDeclaration(n.parent) ||
+    isSetAccessorDeclaration(n.parent)) &&
   n.parent.name === n;
 
 /** Every string `file` holds, in its order: each string literal's value and each template literal's text with `${…}`
@@ -443,8 +485,8 @@ export function stringsOf(file: string, opts: SourceOptions = {}): string[] {
   const out: string[] = [];
   for (const n of nodesUnder(tree)) {
     if (isKey(n)) continue;
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) out.push(n.text);
-    else if (ts.isTemplateExpression(n))
+    if (isStringLiteral(n) || isNoSubstitutionTemplateLiteral(n)) out.push(n.text);
+    else if (isTemplateExpression(n))
       out.push(n.head.text + n.templateSpans.map((s) => '${…}' + s.literal.text).join(''));
   }
   return out;
@@ -584,18 +626,16 @@ export function compact(node: ts.Node, tree: ts.SourceFile): string {
   };
   const isLoneParameter = (n: ts.ArrowFunction) => {
     const [p] = n.parameters;
-    return (
-      n.parameters.length === 1 && !!p && ts.isIdentifier(p.name) && !p.type && !p.initializer && !p.dotDotDotToken
-    );
+    return n.parameters.length === 1 && !!p && isIdentifier(p.name) && !p.type && !p.initializer && !p.dotDotDotToken;
   };
   const leaves = (n: ts.Node): void => {
-    if (ts.isJSDoc(n) || n.kind === ts.SyntaxKind.EmptyStatement) return;
-    if (ts.isStringLiteral(n)) {
+    if (isJSDoc(n) || n.kind === SyntaxKind.EmptyStatement) return;
+    if (isStringLiteral(n)) {
       if (isKey(n) && /^[A-Za-z_$][\w$]*$/.test(n.text)) push(n.text);
       else push(`'${n.text.replace(/['\\]/g, '\\$&').replace(/\n/g, '\\n')}'`);
       return;
     }
-    if (ts.isNumericLiteral(n)) {
+    if (isNumericLiteral(n)) {
       push(String(Number(n.text.replace(/_/g, ''))));
       return;
     }
@@ -604,18 +644,18 @@ export function compact(node: ts.Node, tree: ts.SourceFile): string {
       push(n.getText(tree));
       return;
     }
-    if (ts.isArrowFunction(n) && isLoneParameter(n)) {
+    if (isArrowFunction(n) && isLoneParameter(n)) {
       // `(o) =>`, `(o,) =>` and `o =>` alike: the parameter alone, then the rest from the arrow on
       for (const m of ts.getModifiers(n) ?? []) leaves(m);
       const [p] = n.parameters;
       if (p) leaves(p);
-      for (const c of children.slice(children.findIndex((x) => x.kind === ts.SyntaxKind.EqualsGreaterThanToken)))
+      for (const c of children.slice(children.findIndex((x) => x.kind === SyntaxKind.EqualsGreaterThanToken)))
         leaves(c);
       return;
     }
     for (const c of children) leaves(c);
-    if (ts.isNewExpression(n) && !n.arguments) parts.push('()');
-    if (ENDS_WITH_SEMICOLON.has(n.kind) && n.getLastToken(tree)?.kind !== ts.SyntaxKind.SemicolonToken) parts.push(';');
+    if (isNewExpression(n) && !n.arguments) parts.push('()');
+    if (ENDS_WITH_SEMICOLON.has(n.kind) && n.getLastToken(tree)?.kind !== SyntaxKind.SemicolonToken) parts.push(';');
   };
   leaves(node);
   return parts.join('');

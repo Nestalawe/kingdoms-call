@@ -3,13 +3,15 @@
 // written and once Prettier has laid it out otherwise (lines a half as long and the other quotes: unlike the
 // repository's own settings, which P1-09c applies to src/, it changes every file, before that row and after), and so
 // is each helper's answer on a few real files. A declaration with `export` in front, and a TypeScript file, read as the
-// classic script they will be after the module switch (P1-09d) and the rename (P1-09e).
+// classic script they will be after the module switch (P1-09d) and the rename (P1-09e). A TypeScript file's canonical
+// layout is the one its JavaScript has.
 // Level 1 (unit): the helpers on src/ and on copies of it made here, in a temporary folder.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import * as prettier from 'prettier';
+import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
 import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
 import {
@@ -51,7 +53,7 @@ await Promise.all(
     fs.writeFileSync(path.join(copy, f), await prettier.format(text, { ...options, filepath: f }));
   }),
 );
-const pretty = { src: copy };
+const pretty: { src?: string } = { src: copy };
 
 // Each of the two checks below reads every file twice: about 2 s here and 4 to 8 s on a CI runner, so they have time
 // enough of their own (Vitest's default, 5 s, failed on a slow runner).
@@ -160,6 +162,37 @@ describe('each helper gives the same answer on both layouts', () => {
   });
   test('sourceFrom gives the functions it names', () => {
     expect(reads[1]?.[1]({})).toBe('function');
+  });
+});
+
+// compactOf strips a file's types and makes its brackets canonical in one pass; compactCode reads JavaScript already
+// stripped: the two give one answer. Checked on a file or two of each kind (content, engine, prose, a page's own, the
+// database's), in both layouts, and on a made-up one.
+describe('a TypeScript file reads in the canonical layout its JavaScript has', () => {
+  const OF_EACH_KIND = [
+    'content/kingdoms-call-data.ts',
+    'engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts',
+    'engine/bots/missions.ts',
+    'views/prose/the-words-of-each-line.ts',
+    'ui/player/order-targets.ts',
+    'db/the-pages-database-client.ts',
+  ];
+  const itsJavaScript = (text: string) => {
+    const compilerOptions = { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, alwaysStrict: false };
+    return ts.transpileModule(text, { compilerOptions }).outputText;
+  };
+  test.each(OF_EACH_KIND)('%s', (file) => {
+    for (const o of [{}, pretty])
+      expect(compactOf(file, o)).toBe(
+        compactCode(itsJavaScript(fs.readFileSync(path.join(o.src ?? SRC, file), 'utf8'))),
+      );
+  });
+  test('brackets a type stripped leaves behind, and a chain grouped from the right', () => {
+    const text = 'const a: string = x || ((y || z) as string);\nconst b = ((x as string[])).length;\n';
+    const file = path.join(copy, 'types-and-brackets.ts');
+    fs.writeFileSync(file, text);
+    expect(compactOf(file)).toBe('const a=x||y||z;const b=x.length;');
+    expect(compactCode(itsJavaScript(text))).toBe('const a=x||y||z;const b=x.length;');
   });
 });
 
