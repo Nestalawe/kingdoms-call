@@ -5768,12 +5768,7 @@ export const LAIR_POOLS_CAT_P = {
 // never found in a name a Dire Rat might also be sitting in.
 export const LAIR_POOLS_MONSTER_P = {
   'Elder Dragon': ['Hoard of the Elder Wyrm', 'The Cindered Peak', 'Vault of Melted Gold', 'Throat of the Mountain'],
-  'Ancient Wyrm': [
-    'Den of the Ancient Wyrm',
-    'The Slagged Halls',
-    'Nest of Blackened Bone',
-    'Hoard Beneath the Roots',
-  ],
+  'Ancient Wyrm': ['Den of the Ancient Wyrm', 'The Slagged Halls', 'Nest of Blackened Bone', 'Hoard Beneath the Roots'],
   Dracolich: ['Crypt of the Bone Wyrm', 'Hoard of Cold Ashes', 'The Rattling Vault', 'Sepulchre of Scale and Dust'],
   'Lich Sovereign': [
     'Black Spire of the Sovereign',
