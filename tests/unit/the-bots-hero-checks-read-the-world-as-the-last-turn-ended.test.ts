@@ -666,7 +666,14 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     const duellist = b.hero({ player: 0, at: b.X, skills: { melee: 4, march: 1 } });
     const there = b.must(b.ring1[0], 'a province beside the middle');
     // a general seen there last turn leading realm 1's host, at war with it; he serves its ally, realm 2, now
-    const general = b.hero({ player: 2, at: b.must(b.ring2[0], 'a province two away'), troops: 4 });
+    const twoAway = b.must(b.ring2[0], 'a province two away');
+    // out of its sight: the land beside him beyond the board's rings neither held nor visited by the realm (its home,
+    // held or visited there, would show him)
+    for (const p of b.nbrs(twoAway).filter((p) => p !== b.X && !b.ring1.includes(p) && !b.ring2.includes(p))) {
+      if (p.owner === 0) b.own(p, null);
+      p['visitedBy'] = [];
+    }
+    const general = b.hero({ player: 2, at: twoAway, troops: 4 });
     me['_botIntel'] = {
       generals: {
         [String(general.id)]: {
