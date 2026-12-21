@@ -49,6 +49,12 @@ function aBoard(): ABoard {
   return b;
 }
 
+/** Realm 0 Druidic, whatever creed the seed dealt it: the heroes of a Neutral realm who lead no companies buy unclaimed
+ *  land by Trade Pact before any other errand (B-50d). */
+function itsHeroesBuyNoLand(b: ABoard): void {
+  b.must(b.G.players[0], 'realm 0')['alignment'] = 'Druidic';
+}
+
 /** Realm 0's orders from the march on `G`, after the turn kept its world; with `lost`, the saved game has then taken
  *  all its land. */
 function theOrders(b: ABoard, G: GameState, lost: boolean, duel: boolean) {
@@ -173,14 +179,18 @@ describe("the march reads a computer realm's own land from the world as the last
 
   test('an unarmed hero in land of its own with no levies walks to raise them in a province of its own', () => {
     const both = theOrdersBothWays((b) => {
+      itsHeroesBuyNoLand(b);
       b.G.relations = {};
       b.must(b.ring1[2], 'a province beside the middle')['armyTypes'] = LEVIES;
       b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
       b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 2 } });
       b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 1 } });
+      const there = b.must(b.ring1[0], 'r');
+      // beasts' country: a rival's first capital, where the seed put it here, would be given its race's levies
+      there['race'] = 'Primal:beast';
       const tripper = b.hero({
         player: 0,
-        at: b.must(b.ring1[0], 'r'),
+        at: there,
         skills: { melee: 0, tactical: 0, march: 0, spy: 0 },
       });
       tripper.hp = 10; // wounded: no specialist's work this year
@@ -193,6 +203,7 @@ describe("the march reads a computer realm's own land from the world as the last
 
   test('a fighter in a province of its own runs down an unarmed rival there', () => {
     const both = theOrdersBothWays((b) => {
+      itsHeroesBuyNoLand(b);
       const there = b.must(b.ring1[0], 'r');
       b.hero({ player: 0, at: b.X, troops: 3, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
       b.hero({ player: 0, at: b.X, skills: { melee: 0, tactical: 0, march: 0, spy: 0, elemental: 2 } });
