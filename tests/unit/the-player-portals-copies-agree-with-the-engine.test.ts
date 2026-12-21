@@ -824,16 +824,19 @@ describe('the copies that read the realm, the report’s shape or the world (P1-
     // Levies (half a hull each) need 2 hulls, not 1. Eagle Riders carrying Household Knights with a sea speed fly over
     // the sea: the card's air note says so, and its sea note is dropped (with no sea speed, the hulls are counted).
     const words = (hero: Record<string, unknown>) =>
-      String(copies.armyCardSeaNote(hero['armies'], hero)).replace(/<[^>]*>/g, '');
+      String(copies.armyCardSeaNote(hero['armies'], hero))
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     const airborne = aStagedHeroLeading(['Eagle Riders', 'Household Knights'], 0);
     expect([
       words(aStagedHeroLeading(['Galleon Fleet', ...Array<string>(3).fill('Shieldwall Levies')], 0)),
       words({ ...airborne, effectiveSeaSpeed: 1 }),
       words(airborne),
     ]).toEqual([
-      ' · ⚓ Sea transport: needs 2 hulls, has 1 — 1 unit left ashore: more fleet units or flyers to carry the whole force',
+      '· ⚓ Sea transport: needs 2 hulls, has 1 — 1 unit left ashore: more fleet units or flyers to carry the whole force',
       '',
-      ' · ⚓ Sea transport: needs 1 hull, has 0, and the flyers carry the rest — can put to sea',
+      '· ⚓ Sea transport: needs 1 hull, has 0, and the flyers carry the rest — can put to sea',
     ]);
   });
 
@@ -1209,7 +1212,7 @@ describe('the orders: what the order form offers a hero, and what the creed orde
     const field = String(copies.theTargetFieldOn(report, {}, hero, 0, { action: 'Recruit Armies', target: '' }));
     const tagOf = (type: string) =>
       /^\[(\w+)\]$/.exec(
-        (new RegExp(`1× ${type} \\([^)]*\\)(.*?)</label>`, 's').exec(field)?.[1] ?? '').replace(/<[^>]*>/g, '').trim(),
+        (new RegExp(`1× ${type} \\([^)]*\\)(.*?)</label>`, 's').exec(field)?.[1] ?? '').replace(/<[^>]*>/g, ' ').trim(),
       )?.[1] ?? '';
     expect(['Thunderbirds', 'Cave Trolls', 'Men-at-Arms'].map(tagOf)).toEqual(['Creature', 'Monster', '']);
   });
