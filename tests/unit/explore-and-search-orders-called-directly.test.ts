@@ -239,6 +239,8 @@ describe('Explore, called directly', () => {
       withFeatures(b.X);
       b.X.terrain = ground;
       delete b.X['exploredBy'];
+      // a creed that leaves his Explorer as trained: a Pagan realm's heroes count it a level higher (R-385)
+      realm0(b)['alignment'] = 'Druidic';
       const h = at(b, { skills: skilled({ explorer }) });
       if (holds) (b.G as unknown as Record<string, unknown>)['_minorHolders'] = { trailblazer: { charId: h.id } };
       play(b, h, o('explore'));
