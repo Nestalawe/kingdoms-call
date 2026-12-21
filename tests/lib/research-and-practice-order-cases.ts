@@ -6,8 +6,9 @@
 // time. A case stages its world and the heroes' orders; after them, it reads what it needs from the world and the log
 // (`got`) beside what must be so (`want`), and the test compares the two. Every outcome is certain: a case reads the
 // chance a roll was made at, or checks that what the roll decided holds together (a discovery and the line that tells
-// it), never what the dice gave. A realm that knows every discovery of the hidden fields (Heroic and Special) can't
-// make an unlooked-for find, so its Research always reaches the ordinary roll.
+// it), never what the dice gave; a case that needs a roll to fail fixes its dice (`dice`). A realm that knows every
+// discovery of the hidden fields (Heroic and Special) can't make an unlooked-for find, so its Research always reaches
+// the ordinary roll.
 import {
   hero,
   must,
@@ -15,6 +16,7 @@ import {
   plan,
   type Board,
   type Character,
+  type Dice,
   type HeroSpec,
   type Line,
   type Order,
@@ -48,6 +50,9 @@ export interface ResearchAndPracticeOrderCase {
   /** Plays only in a whole turn: processOrder refuses the order before the order's own function runs (a mastery once
    *  a turn), or the turn's end tells it (a hero who does nothing). */
   wholeTurnOnly?: boolean;
+  /** The dice for all the case plays, when an outcome it checks is theirs to decide (by default, as the seed deals
+   *  them). */
+  dice?: Dice;
   stage(b: Board): Staged;
   /** What the case found after the orders, and what it should have found: the same keys. */
   check(o: Outcome, s: Staged): { got: Record<string, unknown>; want: Record<string, unknown> };
@@ -591,6 +596,9 @@ export const PRACTICE_ORDER_CASES: ResearchAndPracticeOrderCase[] = [
   },
   {
     name: 'Practice Skill: beside a comrade better at it, at the same drill that phase, the rise is certain, and the comrade’s line names his pupil, one sentence even when he fails',
+    // every d100 at 100: the comrade's own practice, at 10 in a hundred, fails, and the pupil's rise is certain on the
+    // worst roll there is
+    dice: { roll: 100, die: 0.99999 },
     stage(b) {
       const h = elf(b, { spy: 1 });
       const m = elf(b, { spy: 3 });

@@ -37,6 +37,7 @@ import {
   must,
   quietEngineLog,
   recordExperienceRolls,
+  withCaseDice,
   withDice,
   withThesePercentileRollsInTurn,
   type Board,
@@ -163,10 +164,12 @@ describe.each(RESEARCH_AND_PRACTICE_ORDER_CASES)('the %s order, called directly:
       const s = stageCase(b, c);
       // the orders as the turn holds them once read: Practice looks there for comrades at the same drill
       b.G.turnOrders = Object.fromEntries(s.orders.map(([h, os]) => [h.id, os]));
-      for (let ph = 0; ph < 5; ph++) {
-        startPhase(b, ph);
-        for (const [h, os] of s.orders) play(b, h, must(os[ph], 'an order'), ph);
-      }
+      withCaseDice(engine, c.dice, () => {
+        for (let ph = 0; ph < 5; ph++) {
+          startPhase(b, ph);
+          for (const [h, os] of s.orders) play(b, h, must(os[ph], 'an order'), ph);
+        }
+      });
       const { got, want } = c.check({ world: b.G, lines: linesOf(b, s.hero), all: b.lines(), turn: b.G.turn }, s);
       expect(got).toEqual(want);
     },

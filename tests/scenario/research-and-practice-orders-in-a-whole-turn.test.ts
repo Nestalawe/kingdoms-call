@@ -12,8 +12,8 @@
 // Research, Practice Skill, Rest and Research Breakthrough (P1-08j4), played through a whole turn as the Move's are
 // (`playTurn`, from plain realms: `stageCase`): each case of `lib/research-and-practice-order-cases.ts`, in game terms,
 // never what the dice gave (a case reads the chance a roll was made at, or checks that what the roll decided holds
-// together with the line that tells it; a realm that knows every Heroic and Special discovery makes no unlooked-for
-// find). Research: refused without Sage; five in a hundred a level, no more past Sage 5; no Neutral double (B-09k);
+// together with the line that tells it, and one that needs a roll to fail fixes the turn's dice; a realm that knows
+// every Heroic and Special discovery makes no unlooked-for find). Research: refused without Sage; five in a hundred a level, no more past Sage 5; no Neutral double (B-09k);
 // Open Archives and Lich Lore (own creed's field only); a hidden field can't be named; a spent field turns to another
 // before the roll, and with every field spent (the hidden ones are no field to turn to) there is nothing to research;
 // two discoveries to choose between, keyed by the phase, or the last one outright; Perseverance, ×1.2 a failure, reset
@@ -41,6 +41,7 @@ import {
   plan,
   playTurn,
   quietEngineLog,
+  withCaseDice,
   type Line,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 
@@ -56,7 +57,9 @@ describe.each(RESEARCH_AND_PRACTICE_ORDER_CASES)('the %s order, in a whole turn'
   test.each(cases.map((c) => [c.name, c] as const))('%s', (_name, c) => {
     const b = board(engine, world, 0);
     const s = stageCase(b, c);
-    const { after, lines } = playTurn(b, Object.fromEntries(s.orders.map(([h, os]) => [h.id, os])));
+    const { after, lines } = withCaseDice(engine, c.dice, () =>
+      playTurn(b, Object.fromEntries(s.orders.map(([h, os]) => [h.id, os]))),
+    );
     const { got, want } = c.check(
       { world: after, lines: lines.filter((l) => l.charId === s.hero.id), all: lines, turn: b.G.turn },
       s,
