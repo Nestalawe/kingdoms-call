@@ -100,7 +100,7 @@ export const FEATURE_POOLS_P = {
     'Dark Elf Camp',
     'Wolf Den',
     "Witch's Hut",
-    'Overgrown Barrow',
+    'Overgrown Cairn',
     'Treant Hollow',
     'Bandit Cave',
     'Ruined Monastery',

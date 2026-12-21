@@ -5561,7 +5561,7 @@ export const MONSTERS_P = [
 // LAND lairs must exclude all of them. Giant Barnacle) leaked onto land groves.
 // ── THEMATIC LAIR NAMES ────
 // Names are now drawn from pools that belong to the GUARDIAN: every beast gets a den, every undead
-// a barrow, every dragon a hoard, and the named great powers get signature lairs of their own. Each
+// a crypt, every dragon a hoard, and the named great powers get signature lairs of their own. Each
 // guardian has at least three names it could be found in; pools are shared by category, so two
 // different beasts may both be found in a "Blood-Slick Warren" — which is the intent.
 //
@@ -5602,7 +5602,7 @@ export const LAIR_POOLS_CAT_P = {
   undead: {
     land: [
       'Old Graveyard',
-      'Barrow of the Nameless',
+      'Crypt of the Nameless',
       'Weeping Crypt',
       'Bone Orchard',
       'Plague Village',
@@ -5769,7 +5769,7 @@ export const LAIR_POOLS_CAT_P = {
 export const LAIR_POOLS_MONSTER_P = {
   'Elder Dragon': ['Hoard of the Elder Wyrm', 'The Cindered Peak', 'Vault of Melted Gold', 'Throat of the Mountain'],
   'Ancient Wyrm': [
-    'Barrow of the Ancient Wyrm',
+    'Den of the Ancient Wyrm',
     'The Slagged Halls',
     'Nest of Blackened Bone',
     'Hoard Beneath the Roots',
@@ -5798,9 +5798,9 @@ export const LAIR_POOLS_MONSTER_P = {
   Sphinx: ['Riddle Gate', 'Hall of the Unanswered Question', 'Sunken Sphinx Court', 'Tomb of Seven Riddles'],
   Kraken: ['The Devouring Deep', 'Coil-Marked Abyss', 'Graveyard of Whole Fleets', 'Maw Beneath the Charts'],
   'Vampire Lord': ['Red Chapel', 'Coffin Hall', 'Manor of Shuttered Windows', 'Crypt of Pale Hands'],
-  'Death Knight': ['Barrow of the Black Oath', 'Hall of the Broken Vow', 'Tomb of the Iron Vigil'],
+  'Death Knight': ['Crypt of the Black Oath', 'Hall of the Broken Vow', 'Tomb of the Iron Vigil'],
   'Bone Colossus': ['Cairn of Piled Dead', 'The Heaped Ossuary', 'Mound of Ten Thousand Bones'],
-  Banshee: ['Weeping Tower', 'Hollow of Endless Grief', 'The Keening Barrow'],
+  Banshee: ['Weeping Tower', 'Hollow of Endless Grief', 'The Keening Cairn'],
   Medusa: ['Garden of Statues', 'Hall of Staring Stone', 'Court of the Petrified'],
   Chimera: ['Three-Throated Cave', 'Beast-Maker\u2019s Ruin', 'Lair of Mismatched Bones'],
   'Stone Golem': ['Hall of Still Guardians', 'The Rune-Cut Gate', 'Mason\u2019s Silent Workshop'],
