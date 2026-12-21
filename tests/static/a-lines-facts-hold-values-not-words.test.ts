@@ -30,7 +30,9 @@
 // monsterCatLabel, fmtRoll, hpGainLine, _pct, forceLabel, realmTag, unitRef, ownedUnitName, aAn (a word's article),
 // n0 (a number rounded for reading: P1-12d3); or join, or toFixed),
 // through a table of words written in the same file, or through a variable of the same file, by the declaration its
-// name resolves to in its own scope (the compiler's binder, on that file alone) and a later assignment (= or +=). A string that is a call's argument or a comparison's operand is not the value's words.
+// name resolves to in its own scope (the compiler's binder, on that file alone) and a later assignment (= or +=), or
+// through a call of a function the same file declares, by what it returns. A string that is a call's argument or a
+// comparison's operand is not the value's words.
 // The scoping's scanner (P1-12d) counted every string inside a field's expression, so it counted numbers (a damage
 // dealt by a call that names its spell) and missed a field handed a variable that a template built.
 //
@@ -298,6 +300,10 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // an heir's name, as the engine names him and the world then holds it (nextHeroName; its fallbacks, "Heir of …" and
   // "The New Monarch", are the name the world would hold too): a name, not the line's words (P1-12d15)
   heirName: ['an heir is crowned'],
+  // a realm as the Hierophant's and the Spymaster's lines record it (theRealmIfHeHasMetIt, a helper the rule reads
+  // through): a record, or the slug 'a realm the holder has not met' (ARealmTheHolderHasNotMet, R-046) the prose reads
+  realm: ["the Hierophant's holder hears what a fallen hero knew"],
+  agentsRealm: ["the Spymaster's holder learns of an act of espionage against his lands"],
   // a battle's outcome by sense (P1-12d26): which battle ('between two hosts', …), the winner's role ('the attacker',
   // 'the defender'), which contest for a province ('a host gathered in the province', …), what becomes of the province
   // ('seized', 'still held', …) and by whom it is still held ('its guard', …): slugs the prose reads
@@ -396,6 +402,30 @@ function whatAVariableIsGiven(sf: ts.SourceFile, symbol: ts.Symbol, before: numb
   ];
 }
 
+/** What a function the file declares returns: an arrow function's body, or each return of a function declaration or
+ *  expression (not those of a function inside it). None for a function the file imports. */
+function whatAFunctionReturns(symbol: ts.Symbol): ts.Expression[] {
+  const declaration = symbol.valueDeclaration;
+  const fn =
+    declaration && ts.isFunctionDeclaration(declaration)
+      ? declaration
+      : declaration &&
+          ts.isVariableDeclaration(declaration) &&
+          declaration.initializer &&
+          (ts.isArrowFunction(declaration.initializer) || ts.isFunctionExpression(declaration.initializer))
+        ? declaration.initializer
+        : undefined;
+  if (!fn?.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found: ts.Expression[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isReturnStatement(node) && node.expression) found.push(node.expression);
+    if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(fn.body, visit);
+  return found;
+}
+
 /** Every kind the facts modules declare: a record's kind among them is the record's name, not words (its literal is
  *  read as a kind of its module: P1-12d6, where the companies muster). */
 let THE_KINDS_THE_FACTS_MODULES_DECLARE: ReadonlySet<string> | undefined;
@@ -480,7 +510,15 @@ function whyItHoldsWords(
     if (name === 'String' && value.arguments[0]) return inner(value.arguments[0]);
     if (WRITE_WORDS.has(name) && ts.isPropertyAccessExpression(callee)) return `words written by ${name}`;
     if (ON_ITS_STRING.has(name) && ts.isPropertyAccessExpression(callee)) return inner(callee.expression);
-    return WORD_HELPER.test(name) ? `the word helper ${name}` : null;
+    if (WORD_HELPER.test(name)) return `the word helper ${name}`;
+    const helper = ts.isIdentifier(callee) ? theSymbolOf(sf, callee) : undefined;
+    if (!helper || seen.has(helper)) return null;
+    const inside = new Set([...seen, helper]);
+    for (const returned of whatAFunctionReturns(helper)) {
+      const why = whyItHoldsWords(sf, returned, returned.getStart(sf), inside);
+      if (why) return `${name}(), returning ${why}`;
+    }
+    return null;
   }
   const symbol = ts.isIdentifier(value) ? theSymbolOf(sf, value) : undefined;
   if (ts.isIdentifier(value) && symbol && !seen.has(symbol)) {
@@ -674,5 +712,33 @@ test('the rule reads what a variable declared with no value is given later', () 
     narrate(narrative, { kind: 'a planted line', givenWordsLater: theChance, givenAValueLater: theOdds });`;
   expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
     'givenWordsLater',
+  ]);
+});
+
+// A call of a function the same file declares is what it returns (B-31's sweep): an arrow function's body, or each
+// return of a function declaration or expression (not the returns of a function inside it).
+test('the rule reads what a local function returns', () => {
+  const kinds = new Set(['a planted line']);
+  const planted = `
+    const provinceNameOf = (id) => provs[id]?.name || 'unknown';
+    const idOf = (p) => p.id;
+    function theOdds(n) {
+      const inner = () => 'not its return';
+      if (n > 1) return n;
+      return \`\${n}%\`;
+    }
+    const theSide = function (s) {
+      return s.realmId;
+    };
+    narrate(narrative, {
+      kind: 'a planted line',
+      anArrowsWords: provinceNameOf(id),
+      anArrowsValue: idOf(p),
+      aDeclarationsWords: theOdds(n),
+      anExpressionsValue: theSide(s),
+    });`;
+  expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
+    'anArrowsWords',
+    'aDeclarationsWords',
   ]);
 });
