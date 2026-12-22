@@ -6,7 +6,8 @@
 //   base's committed reports.json, set A (P1-12a1).
 // - Where the changed games first differ: up to 12 of them are replayed on both sides, each only up to the first turn
 //   that differs, keeping that turn's GM log. The base's side plays a copy of the base's site (git archive, built if
-//   it has src/: sides.ts, withSiteAt; through KC_SITE); this side plays this site, built from src/ (or KC_SITE's). A replay that doesn't match its own baseline is left
+//   it has src/: sides.ts, withSiteAt; through KC_SITE), running none of this checkout's checks, which may be
+//   stricter than the base's code meets (its baseline already holds its game); this side plays this site, built from src/ (or KC_SITE's). A replay that doesn't match its own baseline is left
 //   out, with a note (a pull request that changes the runner can do that).
 // Options: --out DIR (default balance-report/: report.md and report.json), --jobs N (default one per core).
 // With GITHUB_STEP_SUMMARY set, it adds the report to the job's summary too.
@@ -27,7 +28,7 @@ import {
   type KeptGame,
   type ReportsGame,
 } from './baseline.ts';
-import { matrix } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
+import { matrix, type GameSpec } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import type { GameResult } from './play.ts';
 import {
   buildReport,
@@ -41,6 +42,7 @@ import {
   type FirstDiff,
 } from './report.ts';
 import { playAll } from './run.ts';
+import type { Job } from './worker.ts';
 import { buildSite, withSiteAt } from '../the-seeded-games-their-setup-and-their-figures/sides.ts';
 
 const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 64 << 20 });
@@ -51,6 +53,21 @@ export interface ReportFile {
   class: string;
   verdict: string;
   markdown: string;
+}
+
+/** The replays' jobs on each side: up to each replay's turn; the base's side unchecked, because its code is the
+ *  base's and this branch's checks may be stricter (one that fixes a known breach would stop the base's replay on
+ *  it), while its baseline already holds its game. */
+export function theReplaysJobs(
+  replays: readonly { id: string; turn: number }[],
+  specs: readonly GameSpec[],
+): { onBase: Job[]; onHead: Job[] } {
+  const byId = new Map(specs.map((s) => [s.id, s]));
+  const onHead = replays.flatMap((r): Job[] => {
+    const spec = byId.get(r.id);
+    return spec ? [{ spec, untilTurn: r.turn }] : [];
+  });
+  return { onBase: onHead.map((j) => ({ ...j, unchecked: true })), onHead };
 }
 
 async function main(): Promise<number> {
@@ -90,16 +107,12 @@ async function main(): Promise<number> {
   const replayNotes: string[] = [];
   if (replays.length) {
     const t0 = performance.now();
-    const specs = new Map(matrix('A').map((s) => [s.id, s]));
-    const jobsFor = replays.flatMap((r) => {
-      const spec = specs.get(r.id);
-      return spec ? [{ spec, untilTurn: r.turn }] : [];
-    });
+    const jobsFor = theReplaysJobs(replays, matrix('A'));
     buildSite();
     const [onBase, onHead] = await withSiteAt(values.base, (site) =>
       Promise.all([
-        playAll(jobsFor, Math.max(1, Math.floor(jobs / 2)), site),
-        playAll(jobsFor, Math.max(1, Math.ceil(jobs / 2))),
+        playAll(jobsFor.onBase, Math.max(1, Math.floor(jobs / 2)), site),
+        playAll(jobsFor.onHead, Math.max(1, Math.ceil(jobs / 2))),
       ]),
     );
     const baseById = byId(base);

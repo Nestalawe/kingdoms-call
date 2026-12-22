@@ -34,6 +34,8 @@ import { formatBaseline, parseBaseline, type KeptGame, type ReportsGame } from '
 import { TURN_COLUMNS, type TurnColumn } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import { BASE_LABELS, labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';
 import type { LogEntry } from '../../tools/balance/play.ts';
+import { theReplaysJobs } from '../../tools/balance/report-run.ts';
+import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { CLASSES } from '../../tools/github/balance-comment.ts';
 import {
   buildReport,
@@ -208,6 +210,16 @@ describe("a replay matches its side's game up to its last turn", () => {
   test('a replay whose turns differ, or a game the side lacks, does not', () => {
     expect(theReplayMatchesItsGame({ turns: ['t1', 'X'] }, kept(['t1', 't2', 't3']))).toBe(false);
     expect(theReplayMatchesItsGame({ turns: ['t1'] }, undefined)).toBe(false);
+  });
+});
+
+// B-31's sweep: the base's side replayed its own code under this branch's checks, so a branch that fixes a known
+// breach stopped the base's replay on it and lost that game's first difference.
+describe("the replays' jobs", () => {
+  test("each side plays to the replay's turn; only the branch's side runs this checkout's checks", () => {
+    const { onBase, onHead } = theReplaysJobs([{ id: 'scripted-03', turn: 7 }], matrix('A'));
+    expect(onHead.map((j) => [j.spec.id, j.untilTurn, j.unchecked])).toEqual([['scripted-03', 7, undefined]]);
+    expect(onBase.map((j) => [j.spec.id, j.untilTurn, j.unchecked])).toEqual([['scripted-03', 7, true]]);
   });
 });
 

@@ -12,11 +12,9 @@ export type Reply = { ok: true; result: GameResult } | { ok: false; id: string; 
 
 const html = readPage('kingdoms-call-gm-portal.html');
 const reply = (r: Reply) => process.send?.(r);
-process.on('message', (job: Job) => {
-  const options: PlayOptions = job.untilTurn == null ? {} : { untilTurn: job.untilTurn };
-  playGame(job.spec, html, options).then(
+process.on('message', ({ spec, ...options }: Job) => {
+  playGame(spec, html, options).then(
     (result) => reply({ ok: true, result }),
-    (e: unknown) =>
-      reply({ ok: false, id: job.spec.id, error: e instanceof Error ? (e.stack ?? e.message) : String(e) }),
+    (e: unknown) => reply({ ok: false, id: spec.id, error: e instanceof Error ? (e.stack ?? e.message) : String(e) }),
   );
 });

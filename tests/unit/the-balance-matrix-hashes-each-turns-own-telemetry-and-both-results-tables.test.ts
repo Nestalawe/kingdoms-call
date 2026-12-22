@@ -11,9 +11,11 @@
 // finished on turn 2. The page saves the made-up version-1 save (tests/fixtures/saves/version-1.json) unchanged, so the
 // runner's checks (the invariants, the save's check) pass on it. The real GM portal would take minutes to finish a
 // game, and its rows can't be known ahead. The bots' statistics and results (B-17d, B-17ax) are read from the same game.
+// A game played unchecked (the base's side of a replay) runs none of the runner's checks, as a stricter one, mocked,
+// shows.
 import fs from 'node:fs';
 import path from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   playHash,
   TURN_COLUMNS,
@@ -22,6 +24,21 @@ import {
 import type { GameSpec } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { playGame } from '../../tools/balance/play.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import type * as TheInvariants from '../lib/invariants.ts';
+
+// A check stricter than the game meets, turned on by one test: as when a branch drops a known breach the base's code
+// still has.
+const aStricterCheck = vi.hoisted(() => ({ on: false }));
+vi.mock('../lib/invariants.ts', async (importOriginal) => {
+  const theModule = await importOriginal<typeof TheInvariants>();
+  return {
+    ...theModule,
+    checkTurn: (...theArguments: Parameters<typeof theModule.checkTurn>) =>
+      aStricterCheck.on
+        ? [{ check: 'a stricter check', what: ['a breach the base still has'] }]
+        : theModule.checkTurn(...theArguments),
+  };
+});
 
 const SAVE = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/saves/version-1.json'), 'utf8');
 
@@ -152,5 +169,22 @@ test(
     expect(stats['bots: won the game | by alignment: Neutral'], 'a game not ended has no winner').toEqual([0, 3]);
     expect(stats['bots: still in the game at turn 10 | by alignment: Neutral'], 'realm 0 alone').toEqual([1, 3]);
     expect(stats['bots: won the game | by alignment and mode: Neutral, normal'], 'by mode').toEqual([0, 3]);
+  },
+);
+
+// B-31's sweep: the base's side of a replay (report-run.ts) plays the base's code, so this checkout's checks, which may
+// be stricter, aren't run on it: its baseline already holds its game.
+test(
+  "a game played unchecked runs none of this checkout's checks; the same game checked stops on them",
+  timeLimitForTheWork({ matrixGamesPlayed: 2 }),
+  async () => {
+    aStricterCheck.on = true;
+    try {
+      await expect(playGame(A_BOT_GAME, aMadeUpGmPage())).rejects.toThrow('an invariant broke');
+      const { turns } = await playGame(A_BOT_GAME, aMadeUpGmPage(), { unchecked: true });
+      expect(turns, 'both turns played').toHaveLength(2);
+    } finally {
+      aStricterCheck.on = false;
+    }
   },
 );

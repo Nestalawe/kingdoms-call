@@ -98,6 +98,10 @@ export interface LogEntry {
 export interface PlayOptions {
   /** Stop after this turn and keep its GM log lines (a replay, to find where two runs part). */
   untilTurn?: number;
+  /** Run none of this checkout's checks on the game (the invariants, the leak checks, the save's check): the base's
+   *  side of a replay (report-run.ts), whose game passed the base's own checks when its baseline was made. Its code is
+   *  the base's, and this checkout's checks may be stricter (a known breach this branch fixes). */
+  unchecked?: true;
 }
 
 function setupGame(W: PageWindow, spec: GameSpec, DB: TheGameMastersTables): void {
@@ -234,18 +238,20 @@ export async function playGame(
       const rows = DB.turn_logs.slice(nLogs);
       const log = rows.filter((l) => l['player_index'] === -1).flatMap((l) => l['entries'] as LogEntry[]);
       const telemetry = DB.turn_events.slice(nEvents);
-      const breaches = checkTurn({
-        before,
-        after: state,
-        gmLog: log,
-        telemetry,
-        players: DB.game_players,
-        reports: rows
-          .filter((l) => Number(l['player_index']) >= 0)
-          .map((l) => ({ realm: Number(l['player_index']), report: l['entries'] as RealmReport['report'] })),
-      });
+      const breaches = options.unchecked
+        ? []
+        : checkTurn({
+            before,
+            after: state,
+            gmLog: log,
+            telemetry,
+            players: DB.game_players,
+            reports: rows
+              .filter((l) => Number(l['player_index']) >= 0)
+              .map((l) => ({ realm: Number(l['player_index']), report: l['entries'] as RealmReport['report'] })),
+          });
       if (breaches.length) throw fail('an invariant broke\n' + describeBreaches(`turn ${String(t)}`, breaches));
-      const places = whatTheSaveCheckFoundInATurnsLog(log);
+      const places = options.unchecked ? [] : whatTheSaveCheckFoundInATurnsLog(log);
       if (places.length) throw fail(`the save's check, turn ${String(t)}: ${places.join('; ')}`);
       const report = scripted && me ? (JSON.parse(String(me['turn_report'])) as Record<string, unknown>) : null;
       turns.push(turnHashes({ state, gmLog: log, telemetry, report, writes: calls.splice(0) }));
@@ -269,7 +275,7 @@ export async function playGame(
     }
 
     const lastSave = String(game()['game_state']);
-    const placesInTheLastSave = whatTheSaveCheckFindsOnTheLastSave(lastSave);
+    const placesInTheLastSave = options.unchecked ? [] : whatTheSaveCheckFindsOnTheLastSave(lastSave);
     if (placesInTheLastSave.length)
       throw fail(
         `the save's check, the last save (after turn ${String(turns.length)}): ${placesInTheLastSave.join('; ')}`,
