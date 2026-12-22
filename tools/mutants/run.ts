@@ -26,7 +26,10 @@
 //   the access layer's only on a patch that changes src/db/ or supabase/, when the local database was up at the start
 //   (its API's port answered; the control ran them green), and "skipped" otherwise; the balance only when every stage
 //   before it is green, and is "skipped" otherwise (it can't change the verdict then: P1-21l). **Caught**: any stage
-//   red, or stopped at its time limit ("timed out"). **Survived**: every stage green or skipped. Prettier, the ratchet and knip judge how a
+//   red, or stopped at its time limit ("timed out"). **Survived**: every stage green or skipped. A lint red whose only
+//   ESLint findings are rules its files already suppress (eslint-suppressions.json: a count gone one over) or
+//   suppressions left unused, with the import rules green, still reads caught, its reason saying it may be the
+//   patch's style, not its fault (lintRedForItsStyle). Prettier, the ratchet and knip judge how a
 //   change is written, not what it does: not stages.
 // - The control run comes first: the same stages on the base with no patch. Any red, and it stops (on a red base every
 //   mutant would read "caught"). Each stage's time limit is five times its time there, and at least a minute.
@@ -237,6 +240,47 @@ export function filesAPatchMayNotChange(
   };
 }
 
+const UNUSED_SUPPRESSIONS = 'There are suppressions left that do not occur anymore';
+/** A file ESLint names (its stylish output): a line that is a whole path, from the root of a disk. */
+const A_FILE = /^(?:[\\/]|[A-Za-z]:[\\/]).*\S$/;
+/** A finding: "  12:5  error  <message>  <rule>". */
+const A_FINDING = /^\s+\d+:\d+\s+error\s+.*\s{2}(@?[\w-]+(?:\/[\w-]+)?)$/;
+const AN_ERROR = /^\s+\d+:\d+\s+error\s/;
+
+/** Why a lint red may be a patch's style, not its fault: ESLint's output (`npm run lint`'s, in a worktree at `root`)
+ *  holds only findings of rules their files already suppress (`suppressions`, eslint-suppressions.json: a count went
+ *  one over) or says suppressions are left unused. Null when any other error is there, or none. */
+export function lintRedForItsStyle(eslintOutput: string, root: string, suppressions: unknown): string | null {
+  let file = '';
+  const suppressed = new Map<string, Set<string>>();
+  for (const line of eslintOutput.split(/\r?\n/)) {
+    if (A_FILE.test(line)) {
+      file = path.relative(root, line.trim()).split(path.sep).join('/');
+      continue;
+    }
+    if (!AN_ERROR.test(line)) continue;
+    const rule = A_FINDING.exec(line)?.[1];
+    const count: unknown =
+      rule === undefined ? undefined : fieldOf(fieldOf(fieldOf(suppressions, file), rule), 'count');
+    if (rule === undefined || typeof count !== 'number' || count < 1) return null;
+    suppressed.set(file, (suppressed.get(file) ?? new Set()).add(rule));
+  }
+  if (suppressed.size) {
+    const named = [...suppressed].map(([f, rules]) => `${f}: ${[...rules].join(', ')}`).join('; ');
+    return `its only lint findings are rules its files already suppress (${named}): maybe its style, not its fault`;
+  }
+  return eslintOutput.includes(UNUSED_SUPPRESSIONS)
+    ? 'its only lint finding is suppressions it left unused: maybe its style, not its fault'
+    : null;
+}
+
+/** A field of a JSON value, or undefined. */
+function fieldOf(value: unknown, name: string): unknown {
+  return typeof value === 'object' && value !== null && Object.hasOwn(value, name)
+    ? Reflect.get(value, name)
+    : undefined;
+}
+
 const vitestReport = z.object({
   testResults: z.array(
     z.object({
@@ -301,8 +345,10 @@ let currentWorktree: { root: string; dir: string } | undefined;
 export async function runStage(
   commands: readonly (readonly string[])[],
   o: { cwd: string; env: NodeJS.ProcessEnv; logFile: string; limitMs: number },
-): Promise<{ outcome: Outcome; ms: number }> {
+): Promise<{ outcome: Outcome; ms: number; ran: ('green' | 'red')[] }> {
   const started = performance.now();
+  // Each command's result, in order.
+  const ran: ('green' | 'red')[] = [];
   fs.mkdirSync(path.dirname(o.logFile), { recursive: true });
   fs.writeFileSync(o.logFile, '');
   let outcome: Outcome = 'green';
@@ -342,11 +388,12 @@ export async function runStage(
     fs.closeSync(fd);
     if (result === 'timed out') {
       fs.appendFileSync(o.logFile, `\nStopped: past the stage's limit of ${String(o.limitMs)} ms.\n`);
-      return { outcome: 'timed out', ms: Math.round(performance.now() - started) };
+      return { outcome: 'timed out', ms: Math.round(performance.now() - started), ran };
     }
+    ran.push(result === 'exited 0' ? 'green' : 'red');
     if (result === 'exited non-zero') outcome = 'red';
   }
-  return { outcome, ms: Math.round(performance.now() - started) };
+  return { outcome, ms: Math.round(performance.now() - started), ran };
 }
 
 function git(cwd: string, args: string[]): { ok: boolean; out: string; err: string } {
@@ -420,8 +467,9 @@ async function inWorktree(
     /** Why the access layer's tests are skipped (null: they run). */
     skipTheDbStage: string | null;
   },
-): Promise<{ refused: string } | { stages: StageResult[]; failedTests: string[] }> {
+): Promise<{ refused: string } | { stages: StageResult[]; failedTests: string[]; lintForItsStyle: string | null }> {
   const dir = makeWorktree(root, commit, tmp);
+  let lintForItsStyle: string | null = null;
   try {
     if (patchFile) {
       const applied = git(dir, ['apply', patchFile]);
@@ -447,19 +495,26 @@ async function inWorktree(
         stages.push({ stage, outcome: 'skipped', ms: 0 });
         continue;
       }
-      const { outcome, ms } = await runStage(stageCommands(stage, o.logDir), {
+      const { outcome, ms, ran } = await runStage(stageCommands(stage, o.logDir), {
         cwd: dir,
         env: o.env,
         logFile,
         limitMs,
       });
       stages.push({ stage, outcome, ms });
+      // ESLint red, the import rules green: ESLint's own output (before the import rules' command) may show its style.
+      if (stage === 'lint' && ran.join() === 'red,green') {
+        const eslintOutput = fs.readFileSync(logFile, 'utf8').split(/^\$ npm run lint:arch$/m)[0] ?? '';
+        const file = path.join(dir, 'eslint-suppressions.json');
+        const suppressions: unknown = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+        lintForItsStyle = lintRedForItsStyle(eslintOutput, dir, suppressions);
+      }
       // A patch the build refuses is broken: its other stages would say nothing about the tests.
       if (stage === 'build' && outcome !== 'green' && patchFile) break;
     }
     const report = path.join(o.logDir, 'vitest.json');
     const failedTests = fs.existsSync(report) ? failedTestsIn(fs.readFileSync(report, 'utf8'), dir) : [];
-    return { stages, failedTests };
+    return { stages, failedTests, lintForItsStyle };
   } finally {
     removeWorktree(root, dir);
     currentWorktree = undefined;
@@ -722,7 +777,10 @@ async function scoreOne(
   if (build?.outcome !== 'green') return broken(`the build failed (${build?.outcome ?? 'not run'})`, ran.stages);
   const { result, redStages } = verdictOf(ran.stages);
   const why = redStages
-    .map((s) => (ran.stages.find((r) => r.stage === s)?.outcome === 'timed out' ? `${s} timed out` : s))
+    .map((s) => {
+      if (ran.stages.find((r) => r.stage === s)?.outcome === 'timed out') return `${s} timed out`;
+      return s === 'lint' && ran.lintForItsStyle !== null ? `lint (${ran.lintForItsStyle})` : s;
+    })
     .join(', ');
   return { ...base, result, why, redStages, failedTests: ran.failedTests, stages: ran.stages };
 }

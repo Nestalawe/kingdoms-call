@@ -18,6 +18,9 @@
 // - The access layer's tests (npm run test:db) are a stage (B-31's sweep): run on a patch that changes src/db/ (or
 //   supabase/) when the local database is up, and catching what they catch; skipped on any other patch, and on every
 //   one when the database isn't up at the start (the control's db stage skipped too).
+// - A lint red whose only ESLint findings are rules the file already suppresses (eslint-suppressions.json: a count gone
+//   one over), or suppressions left unused, still reads caught, but says it may be the patch's style (B-31's sweep);
+//   any other finding, or a red from the import rules, says nothing more.
 // - The time limit, at function level: a stage that never ends is stopped, with what it started, and reads "timed
 //   out", against a limit about forty times what an ordinary stage takes here (a Node process: about 50 ms); what a
 //   command leaves running when it ends is stopped with it.
@@ -31,6 +34,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
   filesAPatchMayNotChange,
+  lintRedForItsStyle,
   runStage,
   scoreMutants,
   STAGES,
@@ -61,6 +65,15 @@ const marked = fs.readdirSync('src', { recursive: true }).filter((f) => fs.statS
 if (marked.length) { console.log('Type error in ' + marked.join(', ')); process.exit(1); }
 `,
   'scripts/ok.js': `console.log('ok');\n`,
+  // ESLint's stylish output: one finding of a rule src/unused.js already suppresses, on a planted STYLE-ONLY.
+  'scripts/lint.js': `const fs = require('fs'), path = require('path');
+if (!fs.readFileSync('src/unused.js', 'utf8').includes('STYLE-ONLY')) process.exit(0);
+console.log('\\n' + path.join(process.cwd(), 'src', 'unused.js') + '\\n  1:20  error  Unexpected function expression  prefer-arrow-callback\\n\\n✖ 1 problem (1 error, 0 warnings)\\n');
+process.exit(1);
+`,
+  'scripts/lint-arch.js': `const fs = require('fs');
+process.exit(fs.readFileSync('src/unused.js', 'utf8').includes('ARCH') ? 1 : 0);
+`,
   // Two tests; given Vitest's --bail 1, it stops at the first that fails, and the one after it is skipped.
   'scripts/test.js': `const fs = require('fs');
 const { sum } = require('../src/sum.js');
@@ -129,14 +142,15 @@ function makeRepository(baseline = hashOf('north wins')): string {
       scripts: {
         build: 'node scripts/build.js',
         typecheck: 'node scripts/typecheck.js',
-        lint: 'node scripts/ok.js',
-        'lint:arch': 'node scripts/ok.js',
+        lint: 'node scripts/lint.js',
+        'lint:arch': 'node scripts/lint-arch.js',
         test: 'node scripts/test.js',
         'test:db': 'node scripts/db.js',
         balance: 'node scripts/balance.js',
       },
     }),
     '.gitignore': 'node_modules/\nignored-mutants/\n',
+    'eslint-suppressions.json': JSON.stringify({ 'src/unused.js': { 'prefer-arrow-callback': { count: 1 } } }),
     'baseline.txt': `${baseline}\n`,
     ...SCRIPTS,
     ...SOURCES,
@@ -595,6 +609,76 @@ describe("the access layer's tests: the db stage", () => {
       /the local database wasn't up/,
     );
   });
+});
+
+describe("a lint red that may be the patch's style", () => {
+  const root = path.join(path.sep, 'work', 'kc-mutant-abc');
+  const at = (file: string) => path.join(root, ...file.split('/'));
+  const suppressions = {
+    'src/engine/a.ts': { '@typescript-eslint/prefer-optional-chain': { count: 5 } },
+    'src/views/b.ts': { '@typescript-eslint/no-unnecessary-type-conversion': { count: 1 } },
+  };
+  const eslint = (...files: [string, string[]][]) =>
+    files
+      .map(
+        ([file, rules]) =>
+          `\n${at(file)}\n${rules.map((rule, i) => `  ${String(i + 12)}:5  error  A message, with  two spaces  ${rule}`).join('\n')}\n`,
+      )
+      .join('') + '\n✖ problems\n';
+
+  test('only rules its files already suppress: said, naming them', () => {
+    const out = eslint(
+      ['src/engine/a.ts', ['@typescript-eslint/prefer-optional-chain', '@typescript-eslint/prefer-optional-chain']],
+      ['src/views/b.ts', ['@typescript-eslint/no-unnecessary-type-conversion']],
+    );
+    expect(lintRedForItsStyle(out, root, suppressions)).toBe(
+      'its only lint findings are rules its files already suppress (src/engine/a.ts: @typescript-eslint/prefer-optional-chain; src/views/b.ts: @typescript-eslint/no-unnecessary-type-conversion): maybe its style, not its fault',
+    );
+  });
+
+  test('suppressions left unused: said', () => {
+    const out =
+      'There are suppressions left that do not occur anymore. Consider re-running the command with `--prune-suppressions`.\n';
+    expect(lintRedForItsStyle(out, root, suppressions)).toBe(
+      'its only lint finding is suppressions it left unused: maybe its style, not its fault',
+    );
+  });
+
+  test('a rule its file does not suppress, a finding with no rule, or no finding: nothing said', () => {
+    expect(lintRedForItsStyle(eslint(['src/engine/a.ts', ['no-undef']]), root, suppressions)).toBeNull();
+    expect(
+      lintRedForItsStyle(eslint(['src/views/b.ts', ['@typescript-eslint/prefer-optional-chain']]), root, suppressions),
+    ).toBeNull();
+    expect(
+      lintRedForItsStyle(`\n${at('src/engine/a.ts')}\n  1:1  error  Parsing error: ';' expected\n`, root, suppressions),
+    ).toBeNull();
+    expect(lintRedForItsStyle('', root, suppressions)).toBeNull();
+  });
+
+  test(
+    'a patch scored: caught by lint, its reason saying so; a red from the import rules says nothing more',
+    SCORER_RUN,
+    async () => {
+      const repo = makeRepository();
+      const folder = path.join(tmp, 'lint-style');
+      writePatches(folder, {
+        '01-style-only.patch': patchOf(repo, { 'src/unused.js': `exports.unused = () => 1; // STYLE-ONLY\n` }),
+        '02-style-and-arch.patch': patchOf(repo, { 'src/unused.js': `exports.unused = () => 1; // STYLE-ONLY ARCH\n` }),
+      });
+      const { code, out } = await score(repo, [folder]);
+      expect(code, out).toBe(0);
+      const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+        patches: PatchResult[];
+      };
+      expect(results.patches.map((p) => [p.result, p.why])).toEqual([
+        [
+          'caught',
+          'lint (its only lint findings are rules its files already suppress (src/unused.js: prefer-arrow-callback): maybe its style, not its fault)',
+        ],
+        ['caught', 'lint'],
+      ]);
+    },
+  );
 });
 
 describe('--may-change: the folders besides src/ a patch may change', () => {
