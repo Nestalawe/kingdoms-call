@@ -207,7 +207,7 @@ export const linesInWords = (b: Board, log: unknown): Line[] =>
 export interface HeroSpec {
   player: number | null;
   at: Province;
-  /** Companies of `type` (default Men-at-Arms) of `quality` (default Regular). */
+  /** Companies of `type` (default Men-at-Arms) of `quality` (default Average). */
   troops?: number;
   type?: string;
   quality?: string;
@@ -224,7 +224,7 @@ export function hero(b: Board, s: HeroSpec): Character {
   const type = s.type ?? 'Men-at-Arms';
   const armies: Unit[] = Array.from({ length: s.troops ?? 0 }, (_, k) => ({
     type,
-    quality: s.quality ?? 'Regular',
+    quality: s.quality ?? 'Average',
     race: 'Human',
     unitName: `${type} #${String(id)}.${String(k)}`,
   }));

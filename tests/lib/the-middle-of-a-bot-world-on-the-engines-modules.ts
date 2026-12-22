@@ -69,7 +69,7 @@ export interface World {
 export interface HeroSpec {
   player: number | null;
   at: Province;
-  /** Companies of Men-at-Arms, Regular, Human. */
+  /** Companies of Men-at-Arms, Average, Human. */
   troops?: number;
   king?: boolean;
   skills?: Record<string, number>;
@@ -227,7 +227,7 @@ export function aBotBoard(seed: number) {
       aptitude: {},
       armies: Array.from({ length: s.troops ?? 0 }, (_, k) => ({
         type: 'Men-at-Arms',
-        quality: 'Regular',
+        quality: 'Average',
         race: 'Human',
         unitName: `Men-at-Arms #${String(id)}.${String(k)}`,
       })),
