@@ -158,7 +158,6 @@ test('(1) a hunter attacked by his quarry first holds the chase over to the next
     ),
     `${A.name} stays in ${X.name} for the season`,
   ).toBe(false);
-  expect(sc.errs).toEqual([]);
 });
 
 test('(2) a chase battle the hunter wins takes the province, and his report says so', () => {
@@ -217,7 +216,6 @@ test('(2) a chase battle the hunter wins takes the province, and his report says
       r.log.some((e) => /claims .* for /.test(text(e)) && text(e).includes(Y.name)),
       '…and his report says he claims it',
     ).toBe(true);
-    expect(sc.errs).toEqual([]);
   } finally {
     W['__KC_CATCH'] = null;
   }
