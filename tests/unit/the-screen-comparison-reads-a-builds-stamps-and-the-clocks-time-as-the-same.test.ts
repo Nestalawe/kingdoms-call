@@ -3,6 +3,7 @@
 // - a build stamp, and a footer's build line, with a commit or "unknown";
 // - the GM page's Hall of Fame and telemetry build field ("GM <commit> lb3", "GM <commit> tel2") and the build its
 //   Hall of Fame tab names ("<commit> lb3"), a commit against "unknown" (B-31's sweep);
+// - the clock time the GM watcher's paused game retries at, a minute apart (B-31's sweep);
 // - the text around each is kept, and another seven letters are not read as a build.
 // Level 1 (unit): plain text through one function. Static can't: it runs code.
 import { describe, expect, test } from 'vitest';
@@ -27,5 +28,19 @@ describe("a build's stamps", () => {
     expect(same('build: GM 3f2a9c1 lb3', 'build: GM 3f2a9c1 lb4')).toBe(false);
     expect(same('build: GM 3f2a9c1 lb3', 'build: GM 3f2a9c1 tel3')).toBe(false);
     expect(same('Recorded by Defaced lb3', 'Recorded by unknown lb3')).toBe(false);
+  });
+});
+
+describe("the clock's time", () => {
+  const paused = (at: string) => `Northmarch: Turn 3 — paused after a failed run, retrying ${at}`;
+
+  test("the GM watcher's retry time, a minute apart", () => {
+    expect(same(paused('Sat, Nov 7, 01:42 PM'), paused('Sat, Nov 7, 01:43 PM'))).toBe(true);
+  });
+
+  test('the game and its turn are kept', () => {
+    expect(same(paused('Sat, Nov 7, 01:42 PM'), paused('Sat, Nov 7, 01:42 PM').replace('Turn 3', 'Turn 4'))).toBe(
+      false,
+    );
   });
 });
