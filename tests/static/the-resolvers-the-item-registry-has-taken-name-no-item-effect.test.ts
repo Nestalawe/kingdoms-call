@@ -13,7 +13,8 @@
 // effects find what an item carries by the key the content's row gives, in src/engine/rules/. Each row of the family
 // adds the functions it takes. With them, the ratchet's count of the engine's checks of an item outside the registry
 // (tools/the-ratchet/ratchet.ts's itemEffectChecksInEngine, by its helper itemEffectChecksByFunction: a string of the vocabulary
-// compared with an item's key or name, switched on, or passed to hasItemBase, has or itemStat), so that count only
+// compared with an item's key or name, switched on, passed to hasItemBase, has or itemStat, or held in a list one is
+// tested against with .has or .includes), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
 //
 // Red on its row's base by design (armStr held 9 checks, and read `fleetStr` and `landFullAtSea`, on P1-19m's base; the
@@ -492,6 +493,20 @@ test("the ratchet's helper counts each check of an item's effect or an item, and
     nested: 1,
     nestedNamed: 1,
   });
+});
+
+// And an item's word held in a list counts where an item's key or name is tested against the list with .has or
+// .includes (B-31's sweep): the list written in place, or held by a name (an array, or a Set made from one); a list
+// tested against something else, or never tested, doesn't count, nor a skill's name in the list.
+test("the ratchet's helper counts an item's word in a list an item's key or name is tested against", () => {
+  const planted = `
+    const KIT = ['cavBonus', 'heal', 'melee'], SHIELDS = new Set(['Golden Spur'] as const);
+    const UNREAD = new Set(['taxBonus']), OTHER = ['undeadBonus'];
+    export function planted(it, e, x) {
+      const inPlace = ['armyBonus', 'drain'].includes(e.use);
+      return KIT.includes(it.effect.stat) || SHIELDS.has(it.name) || inPlace || OTHER.includes(x.kind) || UNREAD.size;
+    }`;
+  expect(Object.fromEntries(itemEffectChecksByFunction('planted.ts', planted))).toEqual({ '(top)': 3, planted: 2 });
 });
 
 test('every string naming an item effect or an item, and every read of an item field of its own, is found', () => {

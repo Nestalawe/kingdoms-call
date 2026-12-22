@@ -193,8 +193,8 @@ export function unitNameChecksInEngine(codeFiles: readonly (readonly [file: stri
 // and Choice 4): a string naming an item's effect key (a `stat` that isn't a skill, a `use`, a `ward` or a rider's
 // `pc.ward`) or an item (its name, or a second name of it), read from the content's tables, Mithril Armour added (a
 // dwarven birthright in no table), that the code compares with a `stat`, `use`, `ward` or `st`, a `.name` or
-// `_ITEM_ALT_BASE` (===, !==, ==, !=), switches on one of those, or passes to hasItemBase, has or itemStat, counted by
-// syntax tree in the files of src/engine/ outside src/engine/rules/. The items' registry takes them out row by row (an
+// `_ITEM_ALT_BASE` (===, !==, ==, !=), switches on one of those, passes to hasItemBase, has or itemStat, or holds in a list one of those is tested
+// against with .has or .includes (B-31's sweep), counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The items' registry takes them out row by row (an
 // effect is found by the key a held copy carries, in src/engine/rules/), so the count only falls.
 // tests/static/the-resolvers-the-item-registry-has-taken-name-no-item-effect.test.ts counts the functions the registry
 // has taken, with itemEffectChecksByFunction, at 0 each. The vocabulary is the content's tables as written: the engine's
@@ -236,22 +236,76 @@ function isAnItemEffectCheck(node: ts.StringLiteral | ts.NoSubstitutionTemplateL
     AN_ITEMS_LOOKUPS.has(p.expression.getText())
   );
 }
+/** The lists an item's key or name is tested against: `.has` or `.includes` called on a list, with an argument read as
+ *  an item's key or name (`it.effect.stat`, `item.name`); each such list is the array itself, or the name it is
+ *  held by (an array, or a Set made from one). B-31's sweep: `ITEM_COMBAT_STATS` held 7 item effects the count missed. */
+function theListsAnItemsKeyIsTestedAgainst(source: ts.SourceFile): { names: Set<string>; arrays: Set<ts.Node> } {
+  const names = new Set<string>(),
+    arrays = new Set<ts.Node>();
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ['has', 'includes'].includes(node.expression.name.text) &&
+      node.arguments.some((argument) => AN_ITEMS_KEY_OR_NAME.test(argument.getText()))
+    ) {
+      const list = theListWithin(node.expression.expression);
+      if (ts.isIdentifier(list)) names.add(list.text);
+      else if (ts.isArrayLiteralExpression(list)) arrays.add(list);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return { names, arrays };
+}
+/** A list as written, out of the brackets, `as const`s and `new Set(…)` around it. */
+function theListWithin(node: ts.Expression): ts.Expression {
+  if (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isSatisfiesExpression(node))
+    return theListWithin(node.expression);
+  if (ts.isNewExpression(node) && node.expression.getText() === 'Set' && node.arguments?.[0])
+    return theListWithin(node.arguments[0]);
+  return node;
+}
+/** Whether a string of the items' vocabulary is a word of a list an item's key or name is tested against. */
+function isAWordOfAListAnItemsKeyIsTestedAgainst(
+  node: ts.StringLiteral | ts.NoSubstitutionTemplateLiteral,
+  lists: { names: Set<string>; arrays: Set<ts.Node> },
+): boolean {
+  if (!ITEM_EFFECT_VOCABULARY.has(node.text) || !ts.isArrayLiteralExpression(node.parent)) return false;
+  const array = node.parent;
+  if (lists.arrays.has(array)) return true;
+  // the array held by a name: climb out of the Set, the as const and the brackets to the variable it is given to
+  let holder: ts.Node = array.parent;
+  while (
+    ts.isParenthesizedExpression(holder) ||
+    ts.isAsExpression(holder) ||
+    ts.isSatisfiesExpression(holder) ||
+    (ts.isNewExpression(holder) && holder.expression.getText() === 'Set')
+  )
+    holder = holder.parent;
+  return ts.isVariableDeclaration(holder) && ts.isIdentifier(holder.name) && lists.names.has(holder.name.text);
+}
 /** Each function of a file, by its name, with the item-effect checks in it (0 for a function with none); a check
  *  inside a nested function that has no name counts for the named one around it, and one outside any function for
  *  '(top)'. */
 export function itemEffectChecksByFunction(file: string, text: string): Map<string, number> {
   const counts = new Map<string, number>();
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const listsRead = theListsAnItemsKeyIsTestedAgainst(source);
   const visit = (node: ts.Node, inside: string): void => {
     const named = nameOfAFunction(node);
     if (named) counts.set(named, counts.get(named) ?? 0);
     const fn = named ?? inside;
-    if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) && isAnItemEffectCheck(node))
+    if (
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+      (isAnItemEffectCheck(node) || isAWordOfAListAnItemsKeyIsTestedAgainst(node, listsRead))
+    )
       counts.set(fn, (counts.get(fn) ?? 0) + 1);
     ts.forEachChild(node, (child) => {
       visit(child, fn);
     });
   };
-  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true), '(top)');
+  visit(source, '(top)');
   return counts;
 }
 /** The item-effect checks in the files of src/engine/ outside src/engine/rules/ (the files unitNameChecksInEngine
