@@ -21,10 +21,12 @@
 //   run that was killed leaves one the next run removes. One patch at a time: each stage already uses every core, and a
 //   test timed out by load would read as "caught".
 // - The stages: npm run build (red means broken), then the compiler (npm run typecheck), lint (npm run lint and npm run
-//   lint:arch), the tests (npm test, with Vitest's JSON report, stopping at the first failing test: --bail 1) and the
-//   balance matrix (npm run balance). The first four run on every patch; the balance only when every stage before it
-//   is green, and is "skipped" otherwise (it can't change the verdict then: P1-21l). **Caught**: any stage red, or
-//   stopped at its time limit ("timed out"). **Survived**: all five green. Prettier, the ratchet and knip judge how a
+//   lint:arch), the tests (npm test, with Vitest's JSON report, stopping at the first failing test: --bail 1), the
+//   access layer's tests (npm run test:db) and the balance matrix (npm run balance). The first four run on every patch;
+//   the access layer's only on a patch that changes src/db/ or supabase/, when the local database was up at the start
+//   (its API's port answered; the control ran them green), and "skipped" otherwise; the balance only when every stage
+//   before it is green, and is "skipped" otherwise (it can't change the verdict then: P1-21l). **Caught**: any stage
+//   red, or stopped at its time limit ("timed out"). **Survived**: every stage green or skipped. Prettier, the ratchet and knip judge how a
 //   change is written, not what it does: not stages.
 // - The control run comes first: the same stages on the base with no patch. Any red, and it stops (on a red base every
 //   mutant would read "caught"). Each stage's time limit is five times its time there, and at least a minute.
@@ -41,6 +43,7 @@
 import { spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -48,9 +51,9 @@ import { z } from 'zod';
 import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 import { startStoppable, stopWithAllItStarted } from '../starting-a-program/stopping-a-program-and-all-it-started.ts';
 
-export type StageName = 'build' | 'compiler' | 'lint' | 'tests' | 'balance';
+export type StageName = 'build' | 'compiler' | 'lint' | 'tests' | 'db' | 'balance';
 /** The stages in the order they run. The build first: red there means the patch is broken. */
-export const STAGES: readonly StageName[] = ['build', 'compiler', 'lint', 'tests', 'balance'];
+export const STAGES: readonly StageName[] = ['build', 'compiler', 'lint', 'tests', 'db', 'balance'];
 /** A stage's time limit: this many times its time in the control run… */
 export const LIMIT_TIMES_THE_CONTROL = 5;
 /** …and never less than this, so a stage the control ran in a moment isn't read as hung on a busy machine. */
@@ -60,7 +63,8 @@ export const ENVIRONMENT_LEFT_OUT = ['KC_SITE', 'KC_FULL', 'KC_JOBS', 'KC_SEED']
 /** The worktrees' names start with this, in the system's temporary folder. */
 export const WORKTREE_PREFIX = 'kc-mutant-';
 
-/** "skipped": the balance, not run because a stage before it is red or timed out. */
+/** "skipped": the balance, not run because a stage before it is red or timed out; the access layer's tests, not run
+ *  because the patch changes nothing they test or the local database wasn't up. */
 export type Outcome = 'green' | 'red' | 'timed out' | 'skipped';
 export interface StageResult {
   stage: StageName;
@@ -151,8 +155,9 @@ function savedRunToResume(file: string, commit: string): { run: SavedRun; limits
   const limits = new Map<StageName, number>();
   for (const stage of STAGES) {
     const ms = run.limits[stage];
-    if (ms === undefined) throw new Stop(`${file} has no limit for ${stage}: run without --resume.`);
-    limits.set(stage, ms);
+    // A run scored before the db stage was added has no limit for it, and its control didn't run it: it stays skipped.
+    if (ms === undefined && stage !== 'db') throw new Stop(`${file} has no limit for ${stage}: run without --resume.`);
+    limits.set(stage, ms ?? LEAST_LIMIT_MS);
   }
   return { run, limits };
 }
@@ -183,6 +188,8 @@ export function stageCommands(stage: StageName, logDir: string): string[][] {
           `--outputFile.json=${path.join(logDir, 'vitest.json')}`,
         ],
       ];
+    case 'db':
+      return [['npm', 'run', 'test:db']];
     case 'balance':
       return [['npm', 'run', 'balance']];
   }
@@ -256,6 +263,30 @@ export function failedTestsIn(reportText: string, root: string): string[] {
     if (failed.length || file.status !== 'failed') return failed;
     const firstLine = (file.message ?? '').split('\n')[0] ?? '';
     return [`${path.relative(root, file.name)}: ${firstLine}`.trim()];
+  });
+}
+
+/** Whether the access layer's tests test a patch's files: one under src/db/ or supabase/. */
+export const theAccessTestsTest = (files: readonly string[]): boolean =>
+  files.some((f) => f.startsWith('src/db/') || f.startsWith('supabase/'));
+
+/** Whether the local database is up: its API's port (supabase/config.toml's 54321) answers within a second. */
+export function theLocalDatabaseIsUp(port = 54321): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host: '127.0.0.1', port });
+    const done = (up: boolean) => {
+      socket.destroy();
+      resolve(up);
+    };
+    socket.setTimeout(1_000, () => {
+      done(false);
+    });
+    socket.once('connect', () => {
+      done(true);
+    });
+    socket.once('error', () => {
+      done(false);
+    });
   });
 }
 
@@ -382,7 +413,13 @@ async function inWorktree(
   commit: string,
   tmp: string,
   patchFile: string | undefined,
-  o: { env: NodeJS.ProcessEnv; logDir: string; limits?: Map<StageName, number> },
+  o: {
+    env: NodeJS.ProcessEnv;
+    logDir: string;
+    limits?: Map<StageName, number>;
+    /** Why the access layer's tests are skipped (null: they run). */
+    skipTheDbStage: string | null;
+  },
 ): Promise<{ refused: string } | { stages: StageResult[]; failedTests: string[] }> {
   const dir = makeWorktree(root, commit, tmp);
   try {
@@ -397,6 +434,11 @@ async function inWorktree(
       const logFile = path.join(o.logDir, `${stage}.log`);
       // The balance once a stage before it is red: the verdict is "caught" already, whatever it would say.
       const redBefore = stages.filter((s) => isRed(s.outcome)).map((s) => `${s.stage} ${s.outcome}`);
+      if (stage === 'db' && o.skipTheDbStage !== null) {
+        fs.writeFileSync(logFile, `Skipped: ${o.skipTheDbStage}.\n`);
+        stages.push({ stage, outcome: 'skipped', ms: 0 });
+        continue;
+      }
       if (stage === 'balance' && redBefore.length) {
         fs.writeFileSync(
           logFile,
@@ -476,6 +518,8 @@ export interface ScorerOptions {
   log: (line: string) => void;
   /** Where the worktrees go (default: the system's temporary folder). */
   tmp?: string;
+  /** Whether the local database is up, asked once at the start (default: theLocalDatabaseIsUp). */
+  databaseIsUp?: () => Promise<boolean>;
 }
 
 /** The scorer: returns its exit code. */
@@ -562,8 +606,15 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       `Base: ${commit}. Carrying on the run in results.json (${String(scored)} of these ${String(patches.length)} patches scored before): the control isn't run again.`,
     );
   } else {
-    o.log(`Base: ${commit}. The control run (no patch)…`);
-    const control = await inWorktree(root, commit, tmp, undefined, { env, logDir: path.join(logs, 'control') });
+    const up = await (o.databaseIsUp ?? theLocalDatabaseIsUp)();
+    o.log(
+      `Base: ${commit}. The local database is ${up ? "up: the access layer's tests run on a patch that changes src/db/ or supabase/" : "not up: the access layer's tests are skipped"}. The control run (no patch)…`,
+    );
+    const control = await inWorktree(root, commit, tmp, undefined, {
+      env,
+      logDir: path.join(logs, 'control'),
+      skipTheDbStage: up ? null : "the local database wasn't up at the start",
+    });
     if ('refused' in control) throw new Stop('the control run applied a patch.');
     const times = control.stages.map((s) => `${s.stage} ${(s.ms / 1000).toFixed(1)} s`).join(', ');
     o.log(`Control: ${times}.`);
@@ -599,7 +650,13 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       continue;
     }
     const logDir = path.join(logs, patch.replace(/\.patch$/, ''));
-    const result = await scoreOne(root, commit, tmp, file, patchSha256, { env, logDir, limits, mayChange });
+    const result = await scoreOne(root, commit, tmp, file, patchSha256, {
+      env,
+      logDir,
+      limits,
+      mayChange,
+      dbRanInTheControl: controlStages.some((st) => st.stage === 'db' && st.outcome === 'green'),
+    });
     results.push(result);
     saved.set(patch, result);
     save();
@@ -619,7 +676,13 @@ async function scoreOne(
   tmp: string,
   file: string,
   patchSha256: string,
-  o: { env: NodeJS.ProcessEnv; logDir: string; limits: Map<StageName, number>; mayChange: readonly string[] },
+  o: {
+    env: NodeJS.ProcessEnv;
+    logDir: string;
+    limits: Map<StageName, number>;
+    mayChange: readonly string[];
+    dbRanInTheControl: boolean;
+  },
 ): Promise<PatchResult> {
   const patch = path.basename(file);
   const header = headerOf(fs.readFileSync(file, 'utf8'));
@@ -648,7 +711,12 @@ async function scoreOne(
     );
   if (testsOrBaselines.length) return broken(`it changes a test file or a baseline: ${testsOrBaselines.join(', ')}`);
 
-  const ran = await inWorktree(root, commit, tmp, file, o);
+  const skipTheDbStage = !o.dbRanInTheControl
+    ? "the local database wasn't up at the start"
+    : theAccessTestsTest(files)
+      ? null
+      : 'the patch changes nothing under src/db/ or supabase/';
+  const ran = await inWorktree(root, commit, tmp, file, { ...o, skipTheDbStage });
   if ('refused' in ran) return broken(`git apply refused it: ${ran.refused}`);
   const build = ran.stages.find((s) => s.stage === 'build');
   if (build?.outcome !== 'green') return broken(`the build failed (${build?.outcome ?? 'not run'})`, ran.stages);

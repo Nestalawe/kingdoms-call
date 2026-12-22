@@ -120,19 +120,21 @@ the same noise rule, labels and words as the report. Run by hand, not in CI, exc
 figures (P1-15e2b, `requires`): every `npm run balance` plays it first, on this site only, and fails if it misses one, so
 CI's balance job plays it whenever it plays the matrix. Today four, each a case the matrix's games meet only by luck or
 never ([the list](the-balance-matrix.md)), about 3 s each.
-**The mutant scorer** (`npm run mutants -- <folder>`, `tools/mutants/run.ts`, P1-21a) measures the tests themselves:
-"if the code were wrong, would we notice?". A mutant is a small fault in `src/`, written as a patch by a mutation
-session ([its routine](../ways-of-working/a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)), with an `Area:` and an `Imitates:` line (the real bug it imitates) before the diff. The
-scorer first runs every stage on the checkout's `HEAD` with no patch (the control run; the tree must be clean, and any
-red stops it), then each patch, one at a time, in a throwaway worktree (`node_modules` copied in without its caches): `npm run build` (red means the patch is broken), then the compiler, lint
-(with the import rules), `npm test` (stopping at its first failing test: `--bail 1`) and the balance matrix, which runs
-only once every stage before it is green (else it reads `skipped`: it can't change the verdict). A mutant is **caught**
+**The mutant scorer** (`npm run mutants -- <folder>`, `tools/mutants/run.ts`, P1-21a) measures the tests themselves.
+A mutant is a small fault in `src/`, written as a patch by a mutation session
+([its routine](../ways-of-working/a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)), with an
+`Area:` and an `Imitates:` line. The scorer first runs every stage on the checkout's `HEAD` with no patch (the control
+run: the tree must be clean; any red stops it), then each patch, one at a time, in a throwaway worktree
+(`node_modules` copied in without its caches): `npm run build` (red: the patch is broken), then the compiler, lint
+(with the import rules), `npm test` (stopping at its first failure: `--bail 1`), `npm run test:db` (on a patch to
+`src/db/` or `supabase/` when the local database is up, else `skipped`) and the balance matrix, which runs only once
+every stage before it is green (else `skipped`: it can't change the verdict). A mutant is **caught**
 when any stage goes red or runs past five times its control time (at least a minute), **survived** when all are green,
 and **broken** (the mutator's mistake, never "survived") when it has no header, changes a file outside `src/` (and the
 folders `--may-change` names, e.g. `tests/lib/`; a test or a baseline never), doesn't apply or doesn't build.
 It prints a table, and writes each stage's log beside the patches, and `results.json` after the control run and each
-patch, so a run that stops carries on with `--resume`: on the same base commit, it runs no control and skips each
-patch already scored whose file is unchanged.
+patch, so a stopped run carries on with `--resume`: on the same base commit, it runs no control and skips each
+patch scored whose file is unchanged.
 About 2.5 minutes a mutant the tests miss, at most 1.7 one they catch.
 Local only, never in CI: it stops when `CI` is set, and `harness` checks no workflow runs it. The patches say where the
 tests are weak, so they never enter this repository: the scorer refuses a folder git would commit.
