@@ -4,7 +4,8 @@
 // repository's own settings, which P1-09c applies to src/, it changes every file, before that row and after), and so
 // is each helper's answer on a few real files. A declaration with `export` in front, and a TypeScript file, read as the
 // classic script they will be after the module switch (P1-09d) and the rename (P1-09e). A TypeScript file's canonical
-// layout is the one its JavaScript has.
+// layout is the one its JavaScript has. A page's scripts (pageScripts, and so pageStrings, compactPage and
+// fileDeclaring) are every file the page runs but the files every page shares, not only those its entry names.
 // Level 1 (unit): the helpers on src/ and on copies of it made here, in a temporary folder.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -14,6 +15,7 @@ import * as prettier from 'prettier';
 import ts from 'typescript';
 import { afterAll, describe, expect, test } from 'vitest';
 import { filesUnder, ROOT } from '../../tools/building-the-site/build.ts';
+import { pageModules, pageNames } from '../../tools/the-sites-pages/pages.ts';
 import {
   callsTo,
   compactCode,
@@ -21,10 +23,12 @@ import {
   compactOf,
   entriesOf,
   initializersOf,
+  pageScripts,
   plantAtStart,
   plantBefore,
   replaceInitializer,
   scriptOf,
+  SHARED_FILES,
   sourceFrom,
   sourceOf,
   SRC,
@@ -266,5 +270,14 @@ describe('the planting helpers put the line in the same place in either layout',
     const out = replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', '_freeNbrs', '[]');
     fs.writeFileSync(path.join(copy, 'generate.ts'), out);
     expect(initializersOf(path.join(copy, 'generate.ts'), '_freeNbrs')).toEqual(['([])']);
+  });
+});
+
+// A check of a page's code reads every file the page runs (B-31's sweep): the GM page's entry names 184 files, while the
+// page runs every engine file the turn reaches, the world's making's stages among them.
+describe("a page's scripts are every file it runs", () => {
+  test.for(pageNames())('%s', (page) => {
+    const read = pageScripts(page);
+    expect(pageModules(page).filter((f) => !read.includes(f) && !SHARED_FILES.has(f))).toEqual([]);
   });
 });

@@ -29,8 +29,10 @@
 // Note, Names, Tag, Verb, Plural, Text, Roll or Icon; or describeArmy, pcSkillLabel, pcWardWord, pcPerkWord,
 // monsterCatLabel, fmtRoll, hpGainLine, _pct, forceLabel, realmTag, unitRef, ownedUnitName, aAn (a word's article),
 // n0 (a number rounded for reading: P1-12d3); or join, or toFixed),
-// through a table of words written in the same file, or through a variable of the same file, by its declaration or a
-// later assignment (= or +=). A string that is a call's argument or a comparison's operand is not the value's words.
+// through a table of words written in the same file, or through a variable of the same file, by the declaration its
+// name resolves to in its own scope (the compiler's binder, on that file alone) and a later assignment (= or +=), or
+// through a call of a function the same file declares, by what it returns. A string that is a call's argument or a
+// comparison's operand is not the value's words.
 // The scoping's scanner (P1-12d) counted every string inside a field's expression, so it counted numbers (a damage
 // dealt by a call that names its spell) and missed a field handed a variable that a template built.
 //
@@ -298,6 +300,10 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // an heir's name, as the engine names him and the world then holds it (nextHeroName; its fallbacks, "Heir of …" and
   // "The New Monarch", are the name the world would hold too): a name, not the line's words (P1-12d15)
   heirName: ['an heir is crowned'],
+  // a realm as the Hierophant's and the Spymaster's lines record it (theRealmIfHeHasMetIt, a helper the rule reads
+  // through): a record, or the slug 'a realm the holder has not met' (ARealmTheHolderHasNotMet, R-046) the prose reads
+  realm: ["the Hierophant's holder hears what a fallen hero knew"],
+  agentsRealm: ["the Spymaster's holder learns of an act of espionage against his lands"],
   // a battle's outcome by sense (P1-12d26): which battle ('between two hosts', …), the winner's role ('the attacker',
   // 'the defender'), which contest for a province ('a host gathered in the province', …), what becomes of the province
   // ('seized', 'still held', …) and by whom it is still held ('its guard', …): slugs the prose reads
@@ -326,54 +332,98 @@ const ON_ITS_STRING = new Set(['toLowerCase', 'toUpperCase', 'trim', 'slice', 'r
 /** Calls that write words of what they are given. */
 const WRITE_WORDS = new Set(['join', 'toFixed', 'concat', 'repeat']);
 
-/** Every declaration (with a value) and every assignment (= or +=) to each name in a file, in the file's order: read
- *  once a file, for every field of every area (the rule runs over the whole engine for each area). */
-const THE_NAMES_OF_EACH_FILE = new WeakMap<
-  ts.SourceFile,
-  Map<string, { declarations: ts.VariableDeclaration[]; assignments: ts.BinaryExpression[] }>
->();
-function theNamesOf(sf: ts.SourceFile) {
-  let names = THE_NAMES_OF_EACH_FILE.get(sf);
-  if (names) return names;
-  const found = new Map<string, { declarations: ts.VariableDeclaration[]; assignments: ts.BinaryExpression[] }>();
-  const of = (name: string) => {
-    let entry = found.get(name);
-    if (!entry) found.set(name, (entry = { declarations: [], assignments: [] }));
-    return entry;
+/** Each file's binder, from a program of that file alone (nothing it imports is read): it resolves a name to the
+ *  declaration of its own scope, as the compiler does, so a parameter or a local is never read as a declaration of the
+ *  same name elsewhere in the file. Built once a file, for every field of every area. */
+const THE_CHECKER_OF_EACH_FILE = new WeakMap<ts.SourceFile, ts.TypeChecker>();
+function theCheckerOf(sf: ts.SourceFile): ts.TypeChecker {
+  let checker = THE_CHECKER_OF_EACH_FILE.get(sf);
+  if (checker) return checker;
+  const host: ts.CompilerHost = {
+    getSourceFile: () => sf,
+    getDefaultLibFileName: () => 'lib.d.ts',
+    writeFile: () => undefined,
+    getCurrentDirectory: () => '',
+    getCanonicalFileName: (f) => f,
+    useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n',
+    fileExists: () => true,
+    readFile: () => undefined,
   };
+  checker = ts.createProgram([sf.fileName], { noLib: true, noResolve: true, types: [] }, host).getTypeChecker();
+  THE_CHECKER_OF_EACH_FILE.set(sf, checker);
+  return checker;
+}
+
+/** The symbol a name stands for in its scope (a shorthand field's name: the variable it copies). */
+function theSymbolOf(sf: ts.SourceFile, name: ts.Identifier): ts.Symbol | undefined {
+  const checker = theCheckerOf(sf);
+  return ts.isShorthandPropertyAssignment(name.parent) && name.parent.name === name
+    ? checker.getShorthandAssignmentValueSymbol(name.parent)
+    : checker.getSymbolAtLocation(name);
+}
+
+/** Every assignment (= or +=) in a file, by the symbol it assigns to, in the file's order: read once a file. */
+const THE_ASSIGNMENTS_OF_EACH_FILE = new WeakMap<ts.SourceFile, Map<ts.Symbol, ts.BinaryExpression[]>>();
+function theAssignmentsOf(sf: ts.SourceFile): Map<ts.Symbol, ts.BinaryExpression[]> {
+  let assignments = THE_ASSIGNMENTS_OF_EACH_FILE.get(sf);
+  if (assignments) return assignments;
+  const found = new Map<ts.Symbol, ts.BinaryExpression[]>();
   const visit = (node: ts.Node): void => {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer)
-      of(node.name.text).declarations.push(node);
     if (
       ts.isBinaryExpression(node) &&
       ts.isIdentifier(node.left) &&
       (node.operatorToken.kind === ts.SyntaxKind.EqualsToken ||
         node.operatorToken.kind === ts.SyntaxKind.PlusEqualsToken)
-    )
-      of(node.left.text).assignments.push(node);
+    ) {
+      const symbol = theSymbolOf(sf, node.left);
+      if (symbol) found.set(symbol, [...(found.get(symbol) ?? []), node]);
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
-  names = found;
-  THE_NAMES_OF_EACH_FILE.set(sf, names);
-  return names;
+  assignments = found;
+  THE_ASSIGNMENTS_OF_EACH_FILE.set(sf, assignments);
+  return assignments;
 }
 
-/** Every expression a variable is given before a place in a file: its last declaration before the place, and every
- *  assignment (= or +=) to it after that declaration and before the place. */
-function whatAVariableIsGiven(sf: ts.SourceFile, name: string, before: number): ts.Expression[] {
-  const names = theNamesOf(sf).get(name);
-  if (!names) return [];
-  let declaration: ts.VariableDeclaration | undefined;
-  for (const node of names.declarations)
-    if (node.getStart(sf) < before && (!declaration || node.getStart(sf) > declaration.getStart(sf)))
-      declaration = node;
-  if (!declaration?.initializer) return [];
+/** Every expression a variable is given before a place in a file: the declaration its name resolves to in its scope
+ *  (a parameter's is unseen), if it gives one, and every assignment (= or +=) to it after that declaration and before
+ *  the place (`let chance;` then `chance = …`: its assignments only). */
+function whatAVariableIsGiven(sf: ts.SourceFile, symbol: ts.Symbol, before: number): ts.Expression[] {
+  const declaration = symbol.valueDeclaration;
+  if (!declaration || !ts.isVariableDeclaration(declaration)) return [];
   const from = declaration.getStart(sf);
   return [
-    declaration.initializer,
-    ...names.assignments.filter((a) => a.getStart(sf) < before && a.getStart(sf) > from).map((a) => a.right),
+    ...(declaration.initializer ? [declaration.initializer] : []),
+    ...(theAssignmentsOf(sf).get(symbol) ?? [])
+      .filter((a) => a.getStart(sf) < before && a.getStart(sf) > from)
+      .map((a) => a.right),
   ];
+}
+
+/** What a function the file declares returns: an arrow function's body, or each return of a function declaration or
+ *  expression (not those of a function inside it). None for a function the file imports. */
+function whatAFunctionReturns(symbol: ts.Symbol): ts.Expression[] {
+  const declaration = symbol.valueDeclaration;
+  const fn =
+    declaration && ts.isFunctionDeclaration(declaration)
+      ? declaration
+      : declaration &&
+          ts.isVariableDeclaration(declaration) &&
+          declaration.initializer &&
+          (ts.isArrowFunction(declaration.initializer) || ts.isFunctionExpression(declaration.initializer))
+        ? declaration.initializer
+        : undefined;
+  if (!fn?.body) return [];
+  if (!ts.isBlock(fn.body)) return [fn.body];
+  const found: ts.Expression[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isReturnStatement(node) && node.expression) found.push(node.expression);
+    if (!ts.isFunctionLike(node)) ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(fn.body, visit);
+  return found;
 }
 
 /** Every kind the facts modules declare: a record's kind among them is the record's name, not words (its literal is
@@ -394,7 +444,7 @@ function whyItHoldsWords(
   sf: ts.SourceFile,
   value: ts.Expression,
   place: number,
-  seen: ReadonlySet<string>,
+  seen: ReadonlySet<ts.Symbol>,
 ): string | null {
   const inner = (e: ts.Expression): string | null => whyItHoldsWords(sf, e, place, seen);
   const first = (es: readonly ts.Expression[]): string | null => {
@@ -445,8 +495,9 @@ function whyItHoldsWords(
   if (ts.isElementAccessExpression(value) || ts.isPropertyAccessExpression(value)) {
     let table: ts.Expression = value.expression;
     while (ts.isParenthesizedExpression(table)) table = table.expression;
-    if (ts.isIdentifier(table) && !seen.has(table.text)) {
-      const given = whatAVariableIsGiven(sf, table.text, place);
+    const symbol = ts.isIdentifier(table) ? theSymbolOf(sf, table) : undefined;
+    if (symbol && !seen.has(symbol)) {
+      const given = whatAVariableIsGiven(sf, symbol, place);
       table = given.length === 1 && given[0] ? given[0] : table;
     }
     return ts.isObjectLiteralExpression(table) || ts.isArrayLiteralExpression(table)
@@ -459,11 +510,20 @@ function whyItHoldsWords(
     if (name === 'String' && value.arguments[0]) return inner(value.arguments[0]);
     if (WRITE_WORDS.has(name) && ts.isPropertyAccessExpression(callee)) return `words written by ${name}`;
     if (ON_ITS_STRING.has(name) && ts.isPropertyAccessExpression(callee)) return inner(callee.expression);
-    return WORD_HELPER.test(name) ? `the word helper ${name}` : null;
+    if (WORD_HELPER.test(name)) return `the word helper ${name}`;
+    const helper = ts.isIdentifier(callee) ? theSymbolOf(sf, callee) : undefined;
+    if (!helper || seen.has(helper)) return null;
+    const inside = new Set([...seen, helper]);
+    for (const returned of whatAFunctionReturns(helper)) {
+      const why = whyItHoldsWords(sf, returned, returned.getStart(sf), inside);
+      if (why) return `${name}(), returning ${why}`;
+    }
+    return null;
   }
-  if (ts.isIdentifier(value) && !seen.has(value.text)) {
-    const inside = new Set([...seen, value.text]);
-    for (const given of whatAVariableIsGiven(sf, value.text, place)) {
+  const symbol = ts.isIdentifier(value) ? theSymbolOf(sf, value) : undefined;
+  if (ts.isIdentifier(value) && symbol && !seen.has(symbol)) {
+    const inside = new Set([...seen, symbol]);
+    for (const given of whatAVariableIsGiven(sf, symbol, place)) {
       const why = whyItHoldsWords(sf, given, given.getStart(sf), inside);
       if (why) return `${value.text}, given ${why}`;
     }
@@ -617,5 +677,68 @@ test('the rule refuses every way of handing words, and lets every value through'
     'inARecord',
     '',
     'aRecordOfNoDeclaredKind',
+  ]);
+});
+
+// A name is the declaration it resolves to in its own scope, not the last one of that name above it in the file (B-31's
+// sweep): a parameter named like another function's words is a value to the rule, and words declared in an outer scope
+// are words though another function declares the same name, with a value, nearer the fact.
+test('the rule reads a name in its own scope', () => {
+  const kinds = new Set(['a planted line']);
+  const planted = `
+    const tone = 'a loud word';
+    function settle() {
+      const why = 'the words of a reason';
+      narrate(narrative, { kind: 'a planted line', aLocal: why });
+    }
+    function strand(why) {
+      const tone = 0;
+      narrate(narrative, { kind: 'a planted line', aParameter: why, aLocalNamedLikeAnOuterOne: tone });
+    }
+    narrate(narrative, { kind: 'a planted line', theOuterOne: tone });`;
+  expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
+    'aLocal',
+    'theOuterOne',
+  ]);
+});
+
+// A variable declared with no value is read by its later assignments (B-31's sweep): `let chance;`, then `chance = …`.
+test('the rule reads what a variable declared with no value is given later', () => {
+  const kinds = new Set(['a planted line']);
+  const planted = `
+    let theChance, theOdds;
+    theChance = \`\${n}%\`;
+    theOdds = n;
+    narrate(narrative, { kind: 'a planted line', givenWordsLater: theChance, givenAValueLater: theOdds });`;
+  expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
+    'givenWordsLater',
+  ]);
+});
+
+// A call of a function the same file declares is what it returns (B-31's sweep): an arrow function's body, or each
+// return of a function declaration or expression (not the returns of a function inside it).
+test('the rule reads what a local function returns', () => {
+  const kinds = new Set(['a planted line']);
+  const planted = `
+    const provinceNameOf = (id) => provs[id]?.name || 'unknown';
+    const idOf = (p) => p.id;
+    function theOdds(n) {
+      const inner = () => 'not its return';
+      if (n > 1) return n;
+      return \`\${n}%\`;
+    }
+    const theSide = function (s) {
+      return s.realmId;
+    };
+    narrate(narrative, {
+      kind: 'a planted line',
+      anArrowsWords: provinceNameOf(id),
+      anArrowsValue: idOf(p),
+      aDeclarationsWords: theOdds(n),
+      anExpressionsValue: theSide(s),
+    });`;
+  expect(fieldsHoldingWords('planted.ts', planted, kinds).map((f) => f.split(':')[0]?.split(' ').pop())).toEqual([
+    'anArrowsWords',
+    'aDeclarationsWords',
   ]);
 });

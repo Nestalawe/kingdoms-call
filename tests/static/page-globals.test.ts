@@ -39,6 +39,7 @@ import {
   namesTestsReachOnPages,
   pageDeclarations,
   pagesOpenedBy,
+  pagesReachedByFile,
   reachOfTestFile,
   SCRIPT_PAGE_NAMES,
   type PageReach,
@@ -232,6 +233,20 @@ describe('what a test reaches on a page is read from its code', () => {
     expect(pagesOpenedBy(GM_BOOT)).toEqual(['kingdoms-call-gm-portal.html']);
     expect(pagesOpenedBy('const sc=await bootScenario();')).toEqual(['kingdoms-call-gm-portal.html']);
     expect(pagesOpenedBy("const sc=scenarioInTheVm({seed:1}); readPage('kingdoms-call-gm-portal.html');")).toEqual([]);
+  });
+
+  test('a file that names a page and boots it through a helper it imports opens that page', () => {
+    const files = new Map([
+      ['tests/lib/boot-a-page.ts', 'export const bootAPage = (page) => bootJsdom(readPage(page));'],
+      [
+        'tests/page/planted.test.ts',
+        "import { bootAPage } from '../lib/boot-a-page.ts';\nconst W = bootAPage('kingdoms-call-overlord.html');",
+      ],
+      ['tests/page/names-a-page-only.test.ts', "const page = 'kingdoms-call-overlord.html';"],
+    ]);
+    const reached = pagesReachedByFile(files);
+    expect(reached.get('tests/page/planted.test.ts')).toEqual(['kingdoms-call-overlord.html']);
+    expect(reached.get('tests/page/names-a-page-only.test.ts')).toEqual([]);
   });
 
   test('a string, a template, a function and a constant handed to eval or evaluate', () => {

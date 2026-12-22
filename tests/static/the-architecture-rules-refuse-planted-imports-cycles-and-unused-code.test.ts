@@ -22,7 +22,8 @@
 // re-exported as a type, the rule registry reading the rules on plain values and the content, the prose reading a facts
 // file's code and a type from `turn/`, the views a type from `turn/`, and the GM page reading the engine. A violation
 // planted and recorded in the list as known (the list holds none since P1-13z), then fixed but left in it, is found,
-// and `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
+// `npm run check`'s import rules refuse it (tools/checking-the-code/check.ts's lintArch, run in the copy), and
+// `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
 // the copy's own `node_modules/…`, whether dependency-cruiser gives a path up the same drive or, with the copy on
 // another drive than the clone (as on GitHub's Windows computer), a full path. knip (`npm run knip`, `knip.ts`) finds
 // a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by three. Red
@@ -36,6 +37,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest';
+import { lintArch as theChecksImportRules } from '../../tools/checking-the-code/check.ts';
 import { npm, packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { KNOWN_ARCHITECTURE_VIOLATIONS_FILE, unusedCode } from '../../tools/the-ratchet/ratchet.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
@@ -379,9 +381,9 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
   );
 
   test(
-    'finds a known violation that was fixed but left in the list, and the shrink-only command takes it out',
-    timeLimitForTheWork({ toolRuns: 5 }),
-    () => {
+    'finds a known violation that was fixed but left in the list, npm run check refuses it, and the shrink-only command takes it out',
+    timeLimitForTheWork({ toolRuns: 7 }),
+    async () => {
       // The list holds no finding since P1-13z, so the test plants one: the prose's import of the engine's item tiers
       // (the last finding the list held), recorded in the list as a known one, then fixed.
       const dir = theCopy;
@@ -397,10 +399,12 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
       expect(cruise(dir)).toEqual({ found: [], known: before + 1, stale: 0 });
       plant(dir, file, text);
       expect(cruise(dir)).toEqual({ found: [], known: before, stale: 1 });
+      expect((await theChecksImportRules(dir)).ok, "npm run check's import rules refuse the stale entry").toBe(false);
       const shrink = depcruise(['src', '--baseline', '--baseline-mode', 'shrink-only']);
       execFileSync(shrink.file, shrink.args, { cwd: dir, stdio: 'ignore' });
       expect(knownList(dir).length).toBe(before);
       expect(cruise(dir)).toEqual({ found: [], known: before, stale: 0 });
+      expect((await theChecksImportRules(dir)).ok, "npm run check's import rules pass once it's out").toBe(true);
     },
   );
 });

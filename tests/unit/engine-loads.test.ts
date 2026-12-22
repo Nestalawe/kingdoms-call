@@ -3,7 +3,8 @@
 // - It loads, and resolveTurn is a function in it, but not runTurn, the turn's shell in src/ui/gm/ (P1-18d); the dice
 //   are seeded from the seed given, not from crypto.
 // - The context is bare: none of the page's or the browser's names are in it.
-// - A file that reaches the screen or the database as it loads stops the loader (a copy of src/ with one planted).
+// - A file that reaches the screen or the database as it loads stops the loader (a copy of src/ with one planted), and
+//   so do two files that export one name: the bundle's entry re-exports every file, and would drop that name.
 // - The engine's modules, imported directly with the whole engine loaded (tests/lib/the-whole-engine.ts, plan P1-14a),
 //   hold what the bundle holds: every export of the data file, src/engine/ and src/views/ is the same name's value in
 //   the vm (deeply; a Set or a Map by its kind, though the two are made in different realms; a function by being one).
@@ -19,7 +20,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { afterAll, describe, expect, test } from 'vitest';
 import { seededRandom } from '../lib/boot.ts';
-import { botWorld, DATA_FILE, loadEngine } from '../lib/engine.ts';
+import { botWorld, buildEngineBundle, DATA_FILE, loadEngine } from '../lib/engine.ts';
 import {
   botWorld as theBotWorldOnTheModules,
   loadTheEngineOnItsModules,
@@ -65,6 +66,18 @@ describe('a file that reaches the screen or the database as it loads stops the l
   ])('planted %s', (name, line) => {
     fs.writeFileSync(names, `${original}${line}\n`);
     expect(() => loadEngine({ seed: 1, src: copy })).toThrow(`${name} is not defined`);
+  });
+
+  test('two files that export one name', timeLimitForTheWork({ everyFileReads: 1 }), async () => {
+    const rng = path.join(copy, 'engine', 'rng.ts');
+    const itsOriginal = fs.readFileSync(rng, 'utf8');
+    fs.writeFileSync(names, `${original}export const A_NAME_TWO_FILES_EXPORT = 1;\n`);
+    fs.writeFileSync(rng, `${itsOriginal}export const A_NAME_TWO_FILES_EXPORT = 2;\n`);
+    try {
+      await expect(buildEngineBundle(copy)).rejects.toThrow('A_NAME_TWO_FILES_EXPORT');
+    } finally {
+      fs.writeFileSync(rng, itsOriginal);
+    }
   });
 });
 

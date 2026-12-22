@@ -43,10 +43,10 @@ interface Ran {
   out: string;
 }
 
-function run({ file, args }: Command): Promise<Ran> {
+function run({ file, args }: Command, cwd = ROOT): Promise<Ran> {
   return new Promise((resolve) => {
     let out = '';
-    const child = spawn(file, args, { cwd: ROOT, env: process.env });
+    const child = spawn(file, args, { cwd, env: process.env });
     child.stdout.on('data', (d: Buffer) => {
       out += d.toString();
     });
@@ -142,12 +142,43 @@ export const format = (files: string[]) =>
   });
 
 // The layers and cycles (plan P1-13, .dependency-cruiser.mts): every file of src/, since an import anywhere can make a
-// cycle; the known violations are let through.
-export const lintArch = () =>
+// cycle; the known violations are let through. And no known violation is left on the list once it is fixed
+// (dependency-cruiser only warns of one; npm test's architecture test refuses it too, so CI does): `dir` is the
+// repository's root, or a copy of it with a fault planted.
+export const lintArch = (dir = ROOT) =>
   step('import rules', async () => {
-    const r = await run(npm(['run', '--silent', 'lint:arch']));
-    return { ok: r.code === 0, out: r.code === 0 ? '' : r.out };
+    const r = await run(npm(['run', '--silent', 'lint:arch']), dir);
+    if (r.code !== 0) return { ok: false, out: r.out };
+    const report = await run(
+      packageProgram(ROOT, 'dependency-cruiser', 'depcruise', ['src', '--ignore-known', '--output-type', 'json']),
+      dir,
+    );
+    const stale = theStaleKnownViolationsIn(report.out);
+    if (Number.isNaN(stale)) return { ok: false, out: `dependency-cruiser's report can't be read:\n${report.out}` };
+    return stale === 0
+      ? { ok: true, out: '' }
+      : {
+          ok: false,
+          out: `${String(stale)} known violation(s) of the import rules no longer found: take them off the list with
+  npx depcruise src --baseline --baseline-mode shrink-only`,
+        };
   });
+
+/** How many entries of the known violations' list dependency-cruiser's JSON report no longer finds (NaN: no report). */
+function theStaleKnownViolationsIn(report: string): number {
+  try {
+    const parsed: unknown = JSON.parse(report);
+    const stale: unknown =
+      typeof parsed === 'object' && parsed !== null && 'summary' in parsed && typeof parsed.summary === 'object'
+        ? parsed.summary !== null && 'baselineStale' in parsed.summary
+          ? parsed.summary.baselineStale
+          : undefined
+        : undefined;
+    return typeof stale === 'number' ? stale : Number.NaN;
+  } catch {
+    return Number.NaN;
+  }
+}
 
 export const ratchet = () =>
   step('ratchet', () => {

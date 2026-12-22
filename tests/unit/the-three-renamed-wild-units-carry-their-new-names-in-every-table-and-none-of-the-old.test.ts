@@ -40,14 +40,10 @@ import {
   THE_WILD_CREATURES_BY_TERRAIN,
   THE_WILD_MONSTERS_BY_TERRAIN,
 } from '../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
-import { compactOf, compactPage } from '../lib/source.ts';
+import { compactPage } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
 
 const GM = 'kingdoms-call-gm-portal.html';
-/** The seas by kind (S6 of the world's making), in a file of its own since B-06x: the GM page's list of its files doesn't
- *  name the stages' files (KD-457), so the sea pass is read from it beside the page's code. */
-const THE_SEAS_BY_KIND_STAGE =
-  'engine/world/the-worlds-making/s06-the-seas-by-kind-primal-poor-waters-and-open-water.ts';
 const OLD = Object.keys(RENAMED);
 const NEW = [...new Set(Object.values(RENAMED))];
 
@@ -199,10 +195,10 @@ describe("the world's land pools and the sea pass", () => {
     THE_WILD_MONSTERS_BY_TERRAIN,
   };
   let theGmPagesCode = '';
-  // Every script of the GM page read by its syntax tree (the one layout), and the seas by kind's stage (S6).
+  // Every script of the GM page read by its syntax tree (the one layout): the seas by kind's stage (S6) among them.
   beforeAll(
     () => {
-      theGmPagesCode = compactPage(GM) + '\n' + compactOf(THE_SEAS_BY_KIND_STAGE);
+      theGmPagesCode = compactPage(GM);
     },
     timeLimitForTheWork({ everyFileReads: 1 }).timeout,
   );

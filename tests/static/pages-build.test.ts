@@ -21,8 +21,9 @@
 //   bring code, and leaves out a type-only one (P1-10a2: engine/turn/context.ts imports the schemas' types), in every
 //   form, and a package's (P1-15d: Zod), whose files aren't under src/ (planted).
 // - The engine's files (tools/the-sites-pages/pages.ts's engineEntryFiles, which tests/lib/engine.ts bundles) are the data file and
-//   every file under src/engine/ and src/views/, each in the GM page's bundle, in the order the page's entry lists them,
-//   the dice and the clock first.
+//   every file under src/engine/ and src/views/, each in the GM page's bundle, the dice and the clock first; the
+//   engine's bundle runs them in the order the GM page runs them (each file after the files it imports), so what they
+//   do as they load happens in the same order in both.
 // - The build writes only what changed and removes what it no longer makes.
 // - Each page's version (P1-06c): the four pages whose footer has the marker get the build line ("build <commit> ·
 //   <date and time, New Zealand>"); every page gets the metas kc-build and kc-page-version; version.json names every
@@ -58,6 +59,7 @@ import {
   importsOf,
   pageEntries,
   pageFiles,
+  pageModules,
   pageNames,
 } from '../../tools/the-sites-pages/pages.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
@@ -385,11 +387,27 @@ describe("the engine's files", () => {
     expect(files.slice(1, 3)).toEqual(['engine/rng.ts', 'engine/clock.ts']);
   });
 
-  test("each is in the GM page's bundle, in the order the page's entry lists them", () => {
+  test("each is in the GM page's bundle", () => {
     const inBundle = built.modules[GM] ?? [];
     expect(files.filter((f) => !inBundle.includes(f))).toEqual([]);
-    const listed = importsOf('ui/gm/page.ts');
-    expect(files.filter((f) => listed.includes(f))).toEqual(listed.filter((f) => files.includes(f)));
+  });
+
+  test("the engine's bundle runs them in the order the GM page runs them", () => {
+    // The order a bundle runs its modules in: each file after the files it imports, in the order it imports them, from
+    // each entry in turn (the bundle's entry imports the engine's files in their list's order).
+    const theOrderTheyRun = (entries: readonly string[]): string[] => {
+      const order: string[] = [];
+      const seen = new Set<string>();
+      const visit = (file: string): void => {
+        if (seen.has(file)) return;
+        seen.add(file);
+        for (const imported of importsOf(file)) visit(imported);
+        order.push(file);
+      };
+      for (const entry of entries) visit(entry);
+      return order.filter((f) => files.includes(f));
+    };
+    expect(theOrderTheyRun(files)).toEqual(pageModules(GM).filter((f) => files.includes(f)));
   });
 });
 

@@ -52,6 +52,9 @@ export const engineBundlePath = (src = SRC): string =>
 export async function buildEngineBundle(src = SRC): Promise<string> {
   const { build } = await import('vite');
   const ENTRY = '\0kc-engine-entry';
+  // Two files that export one name: the entry's `export *` would drop it with a warning only (NAMESPACE_CONFLICT), and
+  // a test reading it from the vm would get undefined. The build stops instead.
+  const conflicts: string[] = [];
   const entry = engineEntryFiles(src)
     .map((f) => `export * from ${JSON.stringify(path.join(src, f))};`)
     .join('\n');
@@ -78,10 +81,15 @@ export async function buildEngineBundle(src = SRC): Promise<string> {
         ...KEEP_THE_CODE,
         input: ENTRY,
         preserveEntrySignatures: 'strict',
+        onLog: (level, log, handler) => {
+          if (log.code === 'NAMESPACE_CONFLICT') conflicts.push(log.message);
+          else handler(level, log);
+        },
         output: { format: 'es' },
       },
     },
   });
+  if (conflicts.length) throw new Error(`two engine files export one name:\n${conflicts.join('\n')}`);
   const outputs = (Array.isArray(result) ? result : [result]).flatMap((r) => ('output' in r ? r.output : []));
   const chunks = outputs.filter((o) => o.type === 'chunk');
   if (chunks.length !== 1) throw new Error(`the engine's bundle is ${String(chunks.length)} chunks, not one`);

@@ -13,7 +13,8 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The harness checks itself (P1-01b): every strict compiler flag is on, and the compiler checks every file of `src/`
 // with the browser's types, and lint refuses the ts-nocheck line (planted first in a file of `src/`, `tests/` and
-// `tools/`, with its reason and without: P1-16v); the shared lint rules are at full
+// `tools/`, with its reason and without: P1-16v), and a Set read as a list or a list read as a Set is refused in `src/`
+// (planted: the compiler on typed values, lint on untyped ones); the shared lint rules are at full
 // strength on the tests, the tools and the configs, typescript-eslint's stylistic type-aware set among them (P1-13b),
 // with only `non-nullable-type-assertion-style` off (it asks for the `!` that `no-non-null-assertion` forbids), and
 // `no-undef` is on for every module of `src/` (the engine's with none of the page's names, the rest with the
@@ -340,6 +341,41 @@ describe('the lint rules', () => {
       const [result] = await eslint.lintText(code, { filePath: path.join(ROOT, file) });
       const found = (result?.messages ?? []).filter((m) => m.ruleId === '@typescript-eslint/prefer-nullish-coalescing');
       expect(found.map((m) => m.severity)).toEqual([2]);
+    },
+  );
+  // A Set read as a list (`.includes`) or a list read as a Set (`.has`) is refused in src/ (B-31's sweep: the
+  // report-only scan that looked for them is gone, P1-14z): the compiler refuses each on a typed value, planted in a file
+  // of src/ and compiled with tsconfig.json's settings; and lint refuses each call on a value of no type (JSON.parse's).
+  test(
+    'a Set read as a list, or a list read as a Set, is refused in src/',
+    timeLimitForTheWork({ typeScriptPrograms: 2 }),
+    async () => {
+      const file = 'src/engine/clock.ts';
+      const where = path.join(ROOT, file);
+      const parsed = ts.getParsedCommandLineOfConfigFile(
+        path.join(ROOT, 'tsconfig.json'),
+        {},
+        { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined },
+      );
+      if (!parsed) throw new Error("tsconfig.json can't be read");
+      const host = ts.createCompilerHost(parsed.options);
+      const readIt = host.getSourceFile.bind(host);
+      const planted = `${read(file)}\nexport const planted = (s: Set<string>, a: string[]) => [s.includes('x'), a.has('x')];\n`;
+      host.getSourceFile = (name, language, ...rest) =>
+        path.resolve(name) === where ? ts.createSourceFile(name, planted, language) : readIt(name, language, ...rest);
+      const program = ts.createProgram([where], parsed.options, host);
+      const refused = ts
+        .getPreEmitDiagnostics(program, program.getSourceFile(where))
+        .map((d) =>
+          /Property '(\w+)' does not exist on type '([^']+)'/.exec(ts.flattenDiagnosticMessageText(d.messageText, ' ')),
+        )
+        .map((m) => (m ? `${m[1] ?? ''} on ${m[2] ?? ''}` : 'another error'));
+      expect(refused).toEqual(['includes on Set<string>', 'has on string[]']);
+      const untyped = "\nexport const plantedToo = (text: string): boolean => JSON.parse(text).has('x');\n";
+      const [result] = await eslint.lintText(read(file) + untyped, { filePath: where });
+      expect(
+        (result?.messages ?? []).filter((m) => m.ruleId === '@typescript-eslint/no-unsafe-call').map((m) => m.severity),
+      ).toEqual([2]);
     },
   );
   const GENERATED_TYPES_FORMS = [
@@ -1306,7 +1342,7 @@ describe('the Claude Code hooks', () => {
     expect(read('tools/checking-the-code/check.ts')).toMatch(
       /typecheck\(\), lint\(files\), format\(files\), lintArch\(\), ratchet\(\)/,
     );
-    expect(read('tools/checking-the-code/check.ts')).toContain("await run(npm(['run', '--silent', 'lint:arch']))");
+    expect(read('tools/checking-the-code/check.ts')).toContain("await run(npm(['run', '--silent', 'lint:arch']), dir)");
     expect(read('tools/checking-the-code/check.ts')).toContain('await runQuickCheck(files)');
     expect(read('tools/checking-the-code/check.ts')).toContain('await tests(files)');
     expect(CHECK_LEVELS).toEqual(['static', 'unit', 'scenario', 'simulation']);
