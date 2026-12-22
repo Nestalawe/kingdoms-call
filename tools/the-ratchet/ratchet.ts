@@ -113,8 +113,8 @@ export function vmLoaderTests(all: string[]): number {
 }
 
 // The engine's checks of a unit by its type's name (plan P1-19, Decision 7): a string naming a unit type of
-// KC_UNIT_TYPE that the code compares (===, !==, ==, !=, a case), looks up by (a table's ['…']) or passes to has,
-// get, includes or indexOf, counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The rule
+// KC_UNIT_TYPE that the code compares (===, !==, ==, !=, a case), looks up by (a table's ['…']) or passes to a helper
+// (a function, has, get, includes, indexOf or any other method but a string's own: B-31's sweep), counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The rule
 // registry takes them out family by family (an effect asks its content row, by slug), so the count only falls.
 // tests/static/the-resolvers-the-registry-has-taken-name-no-unit-type.test.ts counts the functions the registry has
 // taken, with unitNameChecksByFunction, at 0 each.
@@ -126,6 +126,8 @@ const COMPARISONS = new Set([
   ts.SyntaxKind.ExclamationEqualsToken,
 ]);
 const LOOKUPS = new Set(['has', 'get', 'includes', 'indexOf']);
+/** The methods every string has (`replace`, `startsWith`, …): a name passed to one is read as words, not checked. */
+const A_STRINGS_OWN_METHODS: ReadonlySet<string> = new Set(Object.getOwnPropertyNames(String.prototype));
 /** Whether a string literal is a check of a unit by its type's name (above). */
 function isAUnitNameCheck(node: ts.StringLiteral): boolean {
   if (!UNIT_TYPE_NAMES.has(node.text)) return false;
@@ -134,8 +136,15 @@ function isAUnitNameCheck(node: ts.StringLiteral): boolean {
     (ts.isBinaryExpression(p) && COMPARISONS.has(p.operatorToken.kind)) ||
     ts.isCaseClause(p) ||
     (ts.isElementAccessExpression(p) && p.argumentExpression === node) ||
-    (ts.isCallExpression(p) && ts.isPropertyAccessExpression(p.expression) && LOOKUPS.has(p.expression.name.text))
+    (ts.isCallExpression(p) && p.arguments.some((argument) => argument === node) && isAHelper(p.expression))
   );
+}
+/** Whether a call's callee is a helper a unit's name can be checked through: a function called by its name, a lookup
+ *  (has, get, includes, indexOf), or any other method but a string's own (a `.replace` of a name checks no unit). */
+function isAHelper(callee: ts.Expression): boolean {
+  if (ts.isIdentifier(callee)) return true;
+  if (!ts.isPropertyAccessExpression(callee)) return false;
+  return LOOKUPS.has(callee.name.text) || !A_STRINGS_OWN_METHODS.has(callee.name.text);
 }
 /** The name a function is declared by (a function or a method, or a variable an arrow or a function is given to). */
 function nameOfAFunction(node: ts.Node): string | null {

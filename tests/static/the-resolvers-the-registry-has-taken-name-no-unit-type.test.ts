@@ -1,6 +1,6 @@
 // The resolvers the rule registry has taken name no unit type (plan P1-19, Decision 7 and Choice 3): each function the
 // registry's rows have taken holds no string naming a unit type of KC_UNIT_TYPE that it compares, looks up by or passes
-// to has, get, includes or indexOf; its effects ask their content rows, by slug, in src/engine/rules/. Each row of
+// to a helper (a function, or any method but a string's own); its effects ask their content rows, by slug, in src/engine/rules/. Each row of
 // P1-19 adds the functions it takes. Counted by syntax tree with the ratchet's helper (tools/the-ratchet/ratchet.ts's
 // unitNameChecksByFunction), which also counts the engine's checks outside the registry (unitNameChecksInEngine), so
 // that count only falls. And, beside it (plan P1-19's second slice, Decision 9: P1-19f), each such function holds no
@@ -197,11 +197,12 @@ test('the helper counts each check of a unit by its name, and nothing else', () 
       const y = ['Stone Giants'].includes(t) + [t].indexOf('Unicorn Herd');
       const inside = [t].some((u) => u === 'Titan Warbeasts'), nested = () => t === 'Great Bears';
       const notChecks = ['Orc Berserkers', 'Warg Riders'], label = 'Thunderbirds', notAUnit = t === 'Garrison';
-      return x + y + inside + nested() + notChecks.length + label.length + notAUnit;
+      const helped = isHalfOrMore(a, 'Yeoman Longbows') + a.countOf('Gilded Lances'), words = t.replace('Elven Bowmen', '');
+      return x + y + inside + nested() + notChecks.length + label.length + notAUnit + helped + words.length;
     }
     const nestedNamed = function named() { return 'Dread Hydras' === t; };`;
   const counts = unitNameChecksByFunction('planted.ts', planted);
-  expect(Object.fromEntries(counts)).toEqual({ planted: 10, nested: 1, nestedNamed: 1 });
+  expect(Object.fromEntries(counts)).toEqual({ planted: 12, nested: 1, nestedNamed: 1 });
 });
 
 // And every string naming a unit in a taken function is found, whatever it does (Decision 9): a name passed to any
@@ -226,6 +227,7 @@ test('every unit name in a function is found, whatever the code does with it', (
     'Great Bears',
   ]);
   expect(everyUnitNameIn('planted.ts', planted, 'absent')).toBeNull();
-  // The ratchet's helper sees only the nested comparison, and gives it to the nested function, not to planted.
-  expect(unitNameChecksByFunction('planted.ts', planted).get('planted')).toBe(0);
+  // The ratchet's helper sees the name passed to a helper (B-31's sweep) and the nested comparison, which it gives to
+  // the nested function, not to planted; a template or a name held in a list it doesn't count.
+  expect(unitNameChecksByFunction('planted.ts', planted).get('planted')).toBe(1);
 });
