@@ -238,6 +238,8 @@ describe("the specialists' helpers read a computer realm's own land from the wor
     const b = aBotBoard(SEED);
     b.G.turn = 12;
     const graves = b.must(b.ring1[0], 'a province beside the middle');
+    // a creed not Undead: an Undead realm's necromancers walk to the dead by a walk of their own, "To the dead" (B-50m)
+    b.must(b.G.players[0], 'realm 0')['alignment'] = 'Divine';
     b.must(b.G.players[0], 'realm 0')['_graveIntel'] = {
       [String(graves.id)]: { turn: 11, detail: null, detailTurn: null, detailPartial: false },
     };
