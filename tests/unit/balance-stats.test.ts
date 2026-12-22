@@ -5,7 +5,8 @@
 // The balance matrix's statistics from a small made-up game worked out by hand: battles counted once, the leading unit
 // type, lairs, deaths, spells by caster, realms at turns 10 and 20 (a shorter game with its last turn), chases (the GM
 // log's lines read by the kind each is stored with, not by their words); a missing slice is a zero only for counts per
-// game. TypeScript, in `unit/`
+// game; the scripted cases of a turn, each read from its own hero's lines, a waited chase once a turn. TypeScript, in
+// `unit/`
 import { describe, expect, test } from 'vitest';
 import {
   aStoredLineOfOneOfTheKinds,
@@ -13,6 +14,7 @@ import {
   isShare,
   THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM,
   leadingUnit,
+  theScriptedCasesOfATurn,
   valueOf,
   type Battle,
   type GameRecord,
@@ -214,7 +216,9 @@ describe('realms and the game', () => {
 describe('chases', () => {
   test('orders from the telemetry, catches and waits from the GM log', () => {
     expect(s['chases: Encounter orders']).toEqual([1, 1]);
-    expect(s['chases: Pursue orders']).toEqual([1, 1]);
+    // B-31's sweep: no game gives a Pursue order (the bots never do, and the form offers none), so its figure read 0
+    // in every game and couldn't move: the matrix counts none.
+    expect(s['chases: Pursue orders']).toBeUndefined();
     expect(s['chases: caught']).toEqual([1, 2]);
     expect(s['chases: waited for a battle']).toEqual([2, 1]);
   });
@@ -243,6 +247,28 @@ describe('chases', () => {
         chaseStart,
       ),
     ).toBe(false);
+  });
+});
+
+// B-31's sweep: the scripted-case counter was a closure inside the matrix's game, reachable only by a whole game.
+describe("the scripted cases of a turn, read from the scripted realm's heroes' lines", () => {
+  const plan = { chaser: { heroId: 7 }, battleChases: [{ heroId: 8 }, { heroId: 9 }] };
+  const sets = { charId: 7, kind: 'a hunter sets out to run down his quarry' };
+  const waits = (charId: number) => ({ charId, kind: 'a chaser with a battle on his hands holds the chase over' });
+
+  test("the chaser's setting out is an Encounter; each hero whose chase waited counts once, however many lines", () => {
+    expect(theScriptedCasesOfATurn([sets, waits(8), waits(8), waits(9)], plan)).toEqual({
+      encounter: 1,
+      battleChase: 2,
+    });
+  });
+
+  test("another hero's lines count for nothing", () => {
+    expect(theScriptedCasesOfATurn([{ ...sets, charId: 3 }, waits(3)], plan)).toEqual({ encounter: 0, battleChase: 0 });
+    expect(theScriptedCasesOfATurn([sets], { chaser: null, battleChases: [] })).toEqual({
+      encounter: 0,
+      battleChase: 0,
+    });
   });
 });
 

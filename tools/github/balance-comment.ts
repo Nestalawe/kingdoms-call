@@ -20,7 +20,14 @@ import path from 'node:path';
 export const MARKER = '<!-- balance-report -->';
 export const WARNING_MARKER = '<!-- what-changes-in-play -->';
 /** The balance report's classes (tools/balance/report.ts's CHANGE_CLASSES: a test checks they agree). */
-export const CLASSES = ['no change', 'wording only', 'writes only', 'reshape', 'rule change'] as const;
+export const CLASSES = [
+  'no change',
+  'wording only',
+  'statistics only',
+  'writes only',
+  'reshape',
+  'rule change',
+] as const;
 export type ChangeClass = (typeof CLASSES)[number];
 /** GitHub refuses a comment over 65,536 characters. */
 export const MAX_REPORT = 60000;
@@ -80,7 +87,11 @@ export function whatChangesInPlay(description: string | null | undefined): strin
 /** The warning is needed: the report says play or words changed and the section is missing or empty. With "writes
  *  only", nothing players see changed, so there is nothing for the section to say. */
 export const needsWarning = (cls: ChangeClass | null, description: string | null | undefined): boolean =>
-  cls != null && cls !== 'no change' && cls !== 'writes only' && !whatChangesInPlay(description);
+  cls != null &&
+  cls !== 'no change' &&
+  cls !== 'writes only' &&
+  cls !== 'statistics only' &&
+  !whatChangesInPlay(description);
 
 export const WARNING_BODY =
   `${WARNING_MARKER}\n**⚠️ What changes in play.** The balance report says this pull request changes the games, ` +

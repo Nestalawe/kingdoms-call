@@ -4,8 +4,8 @@
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name, so
 // the check no longer hangs on the games' luck for it (a maintainer's answer of 1 December).
 //
-// The scene: two Human realms at war, realm 0 Undead, realm 1 Neutral. Realm 0's king, with 4 Veteran Heavy Infantry,
-// stands in a province of his own; realm 1's hero, with 4 Veteran Heavy Infantry, holds the province beside it. The
+// The scene: two Human realms at war, realm 0 Undead, realm 1 Neutral. Realm 0's king, with 4 Veteran Shieldwall Levies,
+// stands in a province of his own; realm 1's hero, with 4 Veteran Shieldwall Levies, holds the province beside it. The
 // king marches on him in Spring. The king's duel stance is "challenge", the hero's "accept". No items; Melee 1,
 // Tactical 1 for both; every other hero of the two realms unarmed.
 //
@@ -86,7 +86,7 @@ const scenario: Scenario = {
           h.items = [];
           h.skills = { melee: 1, tactical: 1 };
           h.encounterPlan = { tactics: [], duelStance };
-          h.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
+          h.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
         }
         return { king, field };
       },

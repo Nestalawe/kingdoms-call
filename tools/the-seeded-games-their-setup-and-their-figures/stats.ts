@@ -25,7 +25,6 @@ export const PER_GAME = new Set([
   'items: gained',
   'titles: held at the end',
   'chases: Encounter orders',
-  'chases: Pursue orders',
   'chases: waited for a battle',
 ]);
 export const baseOf = (key: string): string => key.split(' | ')[0] ?? key;
@@ -134,6 +133,37 @@ export function aStoredLineOfOneOfTheKinds(
 ): boolean {
   const theKinds: ReadonlySet<unknown> = kinds;
   return theKinds.has(line.kind);
+}
+
+/** How often each scripted case happened in a game: what bots never do, or too rarely to measure. The balance run (tools/balance/run.ts) fails
+ *  a run in which a case never happened, unless a required scenario gives it (run.ts's CASES_A_REQUIRED_SCENARIO_GIVES). */
+export interface Cases {
+  /** The scripted chaser set out after an enemy on an Encounter Character order. */
+  encounter: number;
+  /** A scripted chase held by an unresolved battle where the chaser stood or caught up (advancePursuit's "must
+   *  wait"): 0 times in 144 bot games at scoping. Counted and printed, but required of the named scenario
+   *  `a-chase-held-by-an-unresolved-battle` (P1-15e2b), not of the games: they meet it only by luck. */
+  battleChase: number;
+}
+export const CASE_NAMES: Record<keyof Cases, string> = {
+  encounter: 'Encounter Character',
+  battleChase: 'a chase held by an unresolved battle',
+};
+
+/** The scripted cases one turn's GM log `log` meets for the scripted realm's plan (scripted.ts): Encounter, its
+ *  chaser setting out; and a chase held by a battle, once a turn for each hero whose chase waited (a held chase is
+ *  logged again in each phase it waits). Each read from a line of its hero, by the line's kind. */
+export function theScriptedCasesOfATurn(
+  log: readonly { charId?: unknown; kind?: unknown }[],
+  plan: { chaser: { heroId: number } | null; battleChases: readonly { heroId: number }[] },
+): Cases {
+  const by = (id: number, kinds: ReadonlySet<TheKindOfAStoredLine>) =>
+    log.some((e) => e.charId === id && aStoredLineOfOneOfTheKinds(e, kinds));
+  const { chaseStart, chaseWaited } = THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM;
+  return {
+    encounter: plan.chaser && by(plan.chaser.heroId, chaseStart) ? 1 : 0,
+    battleChase: [plan.chaser, ...plan.battleChases].filter((c) => c && by(c.heroId, chaseWaited)).length,
+  };
 }
 
 /** The most common unit type in an army, ties to the one met first; 'none' for no army. */
@@ -259,7 +289,6 @@ export function gameStats(g: GameRecord): Stats {
     Object.values(r.orders?.chars ?? {}).flatMap((c) => (c.ph ?? []).map((p) => p?.a)),
   );
   perGame('chases: Encounter orders', actions.filter((a) => a === 'encounter').length);
-  perGame('chases: Pursue orders', actions.filter((a) => a === 'pursue').length);
   const ofTheKinds = (kinds: ReadonlySet<TheKindOfAStoredLine>) =>
     g.gmLog.filter((e) => aStoredLineOfOneOfTheKinds(e, kinds)).length;
   const rolls = ofTheKinds(THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM.chaseRoll);

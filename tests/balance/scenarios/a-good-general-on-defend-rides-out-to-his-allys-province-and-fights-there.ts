@@ -8,7 +8,7 @@
 // The scene: four Human realms (alliances need more than three), realm 0 Good, the rest Neutral, all held by people.
 // Realms 0 and 1 are allied, and realm 2 is at war with both. Three provinces of land: the field, realm 1's, with no
 // host in it; beside it, realm 0's, where its king stands on Defend; and beside it, realm 2's. Realm 2's king marches
-// into the field in Spring. Each king leads 6 Veteran Heavy Infantry; every other hero of a realm leads none.
+// into the field in Spring. Each king leads 6 Veteran Shieldwall Levies; every other hero of a realm leads none.
 //
 // Why it can't miss: a host on Defend rides out by rule, with no die (R-264, R-277), with the line "a defender rides out
 // to his ally's province under attack"; and as the sides are set up, before any die, the battle writes "the defender's
@@ -111,7 +111,7 @@ const scenario: Scenario = {
           h.items = [];
           h.skills = { melee: 1, tactical: 1 };
           h.encounterPlan = { tactics: [], duelStance: 'refuse' };
-          h.armies = companies('Heavy Infantry', 'Veteran', 6, 'Human');
+          h.armies = companies('Shieldwall Levies', 'Veteran', 6, 'Human');
         }
         return { defender, attacker, field };
       },

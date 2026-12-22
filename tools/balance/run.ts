@@ -13,8 +13,11 @@
 // command since B-17bb, so the matrix doesn't use Claude's tools).
 //
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
-// one per core), --only id,id (some games; no baseline check of the scripted cases), --out FILE (also write this run
-// in the baseline's form, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
+// one per core), --only id,id (some games; no baseline check of the scripted cases), --against FILE (compare with
+// another run of the same set written with --out, every game in full, not with the baseline: set B's keeps only the
+// statistics, so a refactor plays set B on its base's site with --out, then on its own with --against), --out FILE (also write this run
+// in the baseline's form, every game in full and labelled with its set, e.g. to compare two runs; the games that played
+// even when one fails). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
 // nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
 // another copy of the site instead, as it is. A game fails on the save's check (P1-15e1, play.ts): with KC_SITE, its
@@ -23,9 +26,10 @@
 // options --base REF, --runs N, --jobs N).
 // Then its second half, every realm's report (every-realm.ts, P1-12a1): the same games in the engine's vm, with a report
 // for every realm every turn, against tests/balance/baseline/reports.json, the leak checks run on every report; it
-// fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. It reads src/, not
+// fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. A game of it that
+// runs past its time limit (THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S) is stopped and named, as a game that failed. It reads src/, not
 // KC_SITE, so with KC_SITE it isn't played (its fail-first proof is a planted copy of the branch). With --out FILE, it
-// writes its run beside FILE, as every-realm.json.
+// writes its run beside FILE, as every-realm-A.json (or -B).
 // Not part of npm test or npm run check: it takes about 50 s on 14 cores, too slow for every edit. CI's balance job runs
 // it when an engine path changed (engine-paths.ts); it stops first if its page loads a file that isn't on that list,
 // because CI wouldn't play the matrix when that file changed.
@@ -43,15 +47,18 @@ import {
   compareReports,
   describeReportsDiff,
   diffGame,
+  everyRealmFile,
   formatReports,
   readBaseline,
   readReports,
   REPORTS_FILE,
   reportsIn,
+  parseBaseline,
   totalCases,
   writeBaseline,
   writeReports,
   writeRun,
+  type GameDiff,
   type KeptGame,
   type ReportsResult,
 } from './baseline.ts';
@@ -68,11 +75,13 @@ import {
   readParts,
   theScenariosShare,
   theShare,
+  whyThePartsCantBeRead,
   writePart,
   type RequiredScenarios,
   type Shard,
 } from './parts.ts';
-import { CASE_NAMES, type Cases, type GameResult } from './play.ts';
+import type { GameResult } from './play.ts';
+import { CASE_NAMES, type Cases } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { show, showDiff, showRange, theBotsStatisticsInBrief } from './report.ts';
 import { playRuns, playScenario } from './scenario-run.ts';
 import { scenarioFile, scenarioNames, whatAScenariosRunsMissed, type Scenario } from './scenario.ts';
@@ -110,6 +119,10 @@ export async function playAll(
   return { results: all.flatMap((g) => done.get(g.spec.id) ?? []), errors };
 }
 
+/** How long one game of the every-realm half may run before it is stopped and named (once, one hung for 20 minutes,
+ *  silent, where the whole half takes about 25 s): far beyond any game's time, on a loaded machine too. */
+export const THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S = 300;
+
 /** What an every-realm worker sends back for a game (every-realm-worker.ts). */
 export type EveryRealmReply = { ok: true; result: ReportsResult } | { ok: false; id: string; error: string };
 
@@ -132,7 +145,15 @@ export async function playAllEveryRealm(
   const queue = [...games].sort((a, b) => b.realms - a.realms);
   const done = new Map<string, ReportsResult>();
   const errors: string[] = [];
-  for (const r of await forkPool<EveryRealmReply>(EVERY_REALM_WORKER, queue, jobs)) {
+  const timeLimit = {
+    ms: THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S * 1000,
+    replyFor: (g: GameSpec): EveryRealmReply => ({
+      ok: false,
+      id: g.id,
+      error: `ran past its time limit of ${String(THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S)} s (the whole half takes about 25 s on 14 cores), so it was stopped`,
+    }),
+  };
+  for (const r of await forkPool<EveryRealmReply, GameSpec>(EVERY_REALM_WORKER, queue, jobs, undefined, timeLimit)) {
     if (r.ok) done.set(r.result.id, r.result);
     else errors.push(`${r.id}: ${r.error}`);
   }
@@ -245,6 +266,11 @@ const keep = (r: GameResult): KeptGame => {
 // Set B's baseline keeps only the statistics.
 const statsOnly = (g: KeptGame): KeptGame => ({ id: g.id, turns: [], results: '', stats: g.stats });
 
+/** How a game differs from its base: in full in set A, or against another run (`againstARun`, --against, which keeps
+ *  every game in full); in its statistics alone against set B's baseline, which keeps nothing else. */
+export const theDifference = (set: SeedSet, base: KeptGame, game: KeptGame, againstARun: boolean): GameDiff | null =>
+  set === 'A' || againstARun ? diffGame(base, game) : diffGame(statsOnly(base), statsOnly(game));
+
 /** The statistics that moved beyond the noise, by group, biggest first (clear, then possible). */
 export function describeChanges(group: string, changes: Change[]): string[] {
   const moved = changes.filter((c) => c.verdict === 'clear change' || c.verdict === 'possible change');
@@ -282,6 +308,7 @@ async function main(): Promise<number> {
       jobs: { type: 'string' },
       only: { type: 'string' },
       out: { type: 'string' },
+      against: { type: 'string' },
       shard: { type: 'string' },
       join: { type: 'string' },
     },
@@ -290,6 +317,10 @@ async function main(): Promise<number> {
   const sets: SeedSet[] = values.update ? ['A', 'B'] : [values.set === 'B' ? 'B' : 'A'];
   const only = values.only?.split(',');
   const [set = 'A'] = sets;
+  if (values.against != null && (values.update || values.shard != null)) {
+    console.log('--against compares a run with another: not with --update or --shard.');
+    return 1;
+  }
   if ((values.shard != null || values.join != null) && (values.update || only || positionals.length)) {
     console.log('--shard and --join play or join one set of games: not with --update, --only or a named scenario.');
     return 1;
@@ -382,6 +413,11 @@ async function playAPart(shard: Shard, set: SeedSet, jobs: number, out: string |
 /** The parts in `dir` judged as one run of set `set` (parts.ts): 1 if it fails. */
 async function joinTheParts(dir: string, set: SeedSet, out: string | undefined): Promise<number> {
   const games = matrix(set);
+  const cantBeRead = whyThePartsCantBeRead(dir);
+  if (cantBeRead) {
+    console.log(cantBeRead);
+    return 1;
+  }
   const parts = readParts(dir);
   const join = joinParts(
     parts,
@@ -411,7 +447,7 @@ async function joinTheParts(dir: string, set: SeedSet, out: string | undefined):
 
 /** One set's games, played on the page (`results`, and `errors` for those that failed), and how to get every realm's
  *  report of them: played now, or a joined run's (null: not played, KC_SITE). */
-interface PlayedSet {
+export interface PlayedSet {
   set: SeedSet;
   results: GameResult[];
   errors: string[];
@@ -420,16 +456,24 @@ interface PlayedSet {
   everyRealm: () => Promise<{ results: ReportsResult[]; errors: string[]; secs: number } | null>;
 }
 
-/** One set's games judged, as one run does: 'a game failed' (then nothing else is judged), or whether it fails. With
- *  `update`, the baselines rewritten instead of compared. */
-async function judgeTheSet(
+/** One set's games judged, as one run does: 'a game failed' (then nothing else is judged, but with `out` the games
+ *  that played are written), or whether it fails. With `update`, the baselines rewritten instead of compared. */
+export async function judgeTheSet(
   { set, results, errors, line, everyRealm: playEveryRealm }: PlayedSet,
-  values: { update: boolean; out?: string | undefined; only: string[] | undefined },
+  values: { update: boolean; out?: string | undefined; against?: string | undefined; only: string[] | undefined },
 ): Promise<'a game failed' | boolean> {
   let failed = false;
   console.log(line);
   if (errors.length) {
     console.log(`\n${String(errors.length)} game(s) failed:\n${errors.join('\n')}`);
+    // With --out, the games that played are written still (every realm's half too), so a planted fault that crashes
+    // one game still shows which other games it changed (npm run proof:plant reads the run).
+    if (values.out) {
+      const played = await playEveryRealm();
+      writeRun(values.out, set, theGamesWithTheBotsStatisticsJoined(set, results, played?.results ?? null).map(keep));
+      if (played) fs.writeFileSync(everyRealmFile(values.out, set), formatReports({ [set]: played.results }));
+      console.log(`Wrote the ${String(results.length)} games that played to ${values.out}.`);
+    }
     return 'a game failed';
   }
   const cases = totalCases(results);
@@ -452,30 +496,44 @@ async function judgeTheSet(
   for (const line of theBotsStatisticsInBrief(joined)) console.log(line);
   if (!values.only) failed = theAbilityCheck(joined, played != null) || failed;
   const kept = joined.map(keep);
-  if (values.out) writeRun(values.out, kept);
+  if (values.out) writeRun(values.out, set, kept);
   if (values.update) {
     writeBaseline(set, kept);
     console.log(`Rewrote ${path.relative(process.cwd(), BASELINE_FILE[set])}: commit it with the change.\n`);
     return everyRealm(set, results, played, values) || failed;
   }
 
-  // Game by game against the baseline.
-  // Without the vm half (KC_SITE), the abilities' figures aren't there to compare.
-  const baseline = readBaseline(set).map((g) =>
-    played ? g : { ...g, stats: Object.fromEntries(Object.entries(g.stats).filter(([k]) => !isAnAbilitysFigure(k))) },
-  );
+  // Game by game against the baseline, or with --against, against another run of the same set, in full.
+  const against = values.against != null ? parseBaseline(fs.readFileSync(values.against, 'utf8')) : null;
+  if (against && against.set !== set) {
+    console.log(`\n${values.against ?? ''} is a run of set ${against.set}, not set ${set}: it can't be compared.`);
+    return true;
+  }
+  const baseFile = values.against ?? path.relative(process.cwd(), BASELINE_FILE[set]);
+  // Without the vm half (KC_SITE) on either side, the abilities' figures aren't there to compare.
+  const withoutTheAbilities = (games: KeptGame[]) =>
+    games.map((g) => ({
+      ...g,
+      stats: Object.fromEntries(Object.entries(g.stats).filter(([k]) => !isAnAbilitysFigure(k))),
+    }));
+  const vmOnBothSides =
+    played != null && (!against || against.games.some((g) => Object.keys(g.stats).some(isAnAbilitysFigure)));
+  const baseline = vmOnBothSides
+    ? (against?.games ?? readBaseline(set))
+    : withoutTheAbilities(against?.games ?? readBaseline(set));
+  const compared = vmOnBothSides ? kept : withoutTheAbilities(kept);
   const notKept = columnsNotKept(baseline);
   if (notKept.length) {
     console.log(
-      `\n${path.relative(process.cwd(), BASELINE_FILE[set])} has no ${notKept.join(', ')} column, so this run can't be compared with it in full: npm run balance:update, and commit the baseline.`,
+      `\n${baseFile} has no ${notKept.join(', ')} column, so this run can't be compared with it in full: npm run balance:update, and commit the baseline.`,
     );
     failed = true;
   }
   const base = new Map(baseline.map((g) => [g.id, g]));
-  const diffs = kept.flatMap((g) => {
+  const diffs = compared.flatMap((g) => {
     const b = base.get(g.id);
     if (!b) return [{ id: g.id, line: 'not in the baseline' }];
-    const d = set === 'A' ? diffGame(b, g) : diffGame(statsOnly(b), statsOnly(g));
+    const d = theDifference(set, b, g, against != null);
     if (!d) return [];
     const parts = [
       d.firstTurn != null ? `from turn ${String(d.firstTurn)}` : '',
@@ -492,7 +550,7 @@ async function judgeTheSet(
     return [{ id: g.id, line: parts.join('; ') }];
   });
   console.log(
-    `\nCompared with ${path.relative(process.cwd(), BASELINE_FILE[set])}: ${String(kept.length - diffs.length)} of ${String(kept.length)} games identical.`,
+    `\nCompared with ${baseFile}${against ? ' in full' : ''}: ${String(kept.length - diffs.length)} of ${String(kept.length)} games identical.`,
   );
   for (const d of diffs) console.log(`  ${d.id}: ${d.line}`);
   if (diffs.length) {
@@ -578,8 +636,7 @@ function everyRealm(
     );
     failed = true;
   }
-  if (values.out)
-    fs.writeFileSync(path.join(path.dirname(values.out), 'every-realm.json'), formatReports({ [set]: results }));
+  if (values.out) fs.writeFileSync(everyRealmFile(values.out, set), formatReports({ [set]: results }));
   const file = path.relative(process.cwd(), REPORTS_FILE);
   if (values.update) {
     if (failed) return true;

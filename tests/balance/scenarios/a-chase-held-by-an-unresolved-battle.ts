@@ -4,9 +4,9 @@
 //
 // The scene: three Human realms, realms 0 and 1 at war, 1 and 2 at war, 0 and 2 allied (so the hunter's host may ride
 // onto realm 2's ground where realm 2's host stands: R-250 turns back only a realm merely neutral with it). Realm 1's king, the quarry, with
-// 12 Elite Heavy Infantry, besieges a province of realm 2's, held by realm 2's king and a hero with one Green Light
-// Infantry each; the province is flagged as an unresolved battle, as a siege left from last turn. Every land province
-// beside it is realm 0's, so neither side has a road out. Realm 0's king, the hunter, with 4 Veteran Heavy Infantry,
+// 12 Elite Shieldwall Levies, besieges a province of realm 2's, held by realm 2's king and a hero with one Green
+// Shieldwall Levies each; the province is flagged as an unresolved battle, as a siege left from last turn. Every land province
+// beside it is realm 0's, so neither side has a road out. Realm 0's king, the hunter, with 4 Veteran Shieldwall Levies,
 // stands in one of them and sets out after the quarry (Encounter Character) in Spring. No items; Melee 1, Tactical 1,
 // Spy 0 for all four; every duel stance "refuse"; every other hero of the three realms unarmed.
 //
@@ -118,9 +118,9 @@ const scenario: Scenario = {
         place(S, hunter, start);
         place(S, quarry, field);
         for (const h of holders) place(S, h, field);
-        hunter.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
-        quarry.armies = companies('Heavy Infantry', 'Elite', 12, 'Human');
-        for (const h of holders) h.armies = companies('Light Infantry', 'Green', 1, 'Human');
+        hunter.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
+        quarry.armies = companies('Shieldwall Levies', 'Elite', 12, 'Human');
+        for (const h of holders) h.armies = companies('Shieldwall Levies', 'Green', 1, 'Human');
         field._battleUnresolved = true;
         return { hunter, quarry, field };
       },

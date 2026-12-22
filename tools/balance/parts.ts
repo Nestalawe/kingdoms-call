@@ -73,6 +73,14 @@ export function writePart(file: string, part: Part): void {
 }
 
 /** Every part in `dir` (its .json files); it throws on a file that isn't one. */
+/** Why the parts in `dir` can't be read, in a sentence (no folder there: CI's download step makes it); null if they
+ *  can. */
+export function whyThePartsCantBeRead(dir: string): string | null {
+  return fs.existsSync(dir) && fs.statSync(dir).isDirectory()
+    ? null
+    : `No folder ${dir}: the parts weren't downloaded.`;
+}
+
 export function readParts(dir: string): Part[] {
   return fs
     .readdirSync(dir)

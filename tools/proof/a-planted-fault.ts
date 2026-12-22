@@ -17,6 +17,7 @@ import {
   compareReports,
   describeReportsDiff,
   diffGame,
+  everyRealmFile,
   parseBaseline,
   parseReports,
   type GameDiff,
@@ -129,7 +130,7 @@ export function playASet(copy: string, set: SeedSet, results: string): ASetsOutc
   const exit = run(copy, ['run', 'balance', '--', '--set', set, '--out', path.join(dir, 'matrix.json')], log);
   const notes = notesIn(fs.readFileSync(log, 'utf8'));
   const runFile = path.join(dir, 'matrix.json');
-  const reportsFile = path.join(dir, 'every-realm.json');
+  const reportsFile = everyRealmFile(runFile, set);
   if (!fs.existsSync(runFile))
     return { exit, games: [], reports: [], notes: [...notes, `the set's run wrote no games (its log: ${log})`] };
   const baselines = path.join(copy, 'tests', 'balance', 'baseline');

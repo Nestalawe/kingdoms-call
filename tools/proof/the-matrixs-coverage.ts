@@ -127,7 +127,10 @@ export function theEnginesCoverageIn(v8File: unknown, bundle: string): { result:
 interface FileCoverage {
   statementMap: Record<string, { start: { line: number }; end: { line: number } }>;
   s: Record<string, number>;
-  branchMap: Record<string, { loc: { start: { line: number }; end: { line: number } } }>;
+  branchMap: Record<
+    string,
+    { loc: { start: { line: number; column?: number }; end: { line: number; column?: number } } }
+  >;
   b: Record<string, number[]>;
 }
 
@@ -138,6 +141,9 @@ export interface LinesOfAFile {
   /** The lines the games ran on which a block they never ran starts or ends (the right of a `??`, an `else`, a case),
    *  in order. */
   partly: number[];
+  /** Each such line's blocks the games never ran, by their columns on it: [from, to), from 0 (the part of a block that
+   *  runs on from the line, or into it, to or from the line's end or start). Missing in a lines.json from before. */
+  blocks?: Record<string, [number, number][]>;
 }
 
 /** A line with no code: blank, or only a comment (`//`, or a line of a block comment). */
@@ -162,11 +168,29 @@ export function linesOf(
       for (let l = st.start.line; l <= st.end.line; l++)
         if (!NO_CODE.test(text[l - 1] ?? '')) counts[l] = Math.max(counts[l] ?? 0, fc.s[id] ?? 0);
     const partly = new Set<number>();
+    const blocks = new Map<number, [number, number][]>();
+    const lengthOf = (l: number) => (text[l - 1] ?? '').length;
     for (const [id, br] of Object.entries(fc.branchMap)) {
       if ((fc.b[id] ?? []).some((n) => n > 0)) continue;
-      for (const l of [br.loc.start.line, br.loc.end.line]) if ((counts[l] ?? 0) > 0) partly.add(l);
+      const { start, end } = br.loc;
+      const onTheLines: [number, number, number][] =
+        start.line === end.line
+          ? [[start.line, start.column ?? 0, end.column ?? lengthOf(end.line)]]
+          : [
+              [start.line, start.column ?? 0, lengthOf(start.line)],
+              [end.line, 0, end.column ?? lengthOf(end.line)],
+            ];
+      for (const [l, from, to] of onTheLines)
+        if ((counts[l] ?? 0) > 0) {
+          partly.add(l);
+          blocks.set(l, [...(blocks.get(l) ?? []), [from, Math.min(to, lengthOf(l))]]);
+        }
     }
-    files[name] = { counts, partly: [...partly].sort((a, b) => a - b) };
+    files[name] = {
+      counts,
+      partly: [...partly].sort((a, b) => a - b),
+      ...(blocks.size ? { blocks: Object.fromEntries(blocks) } : {}),
+    };
   }
   return files;
 }

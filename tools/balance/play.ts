@@ -43,13 +43,12 @@ import {
 } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { scriptedOrders, type Plan, type State } from '../the-seeded-games-their-setup-and-their-figures/scripted.ts';
 import {
-  aStoredLineOfOneOfTheKinds,
   gameStats,
-  THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM,
+  theScriptedCasesOfATurn,
+  type Cases,
   type GameOver,
   type Stats,
   type TelemetryRow,
-  type TheKindOfAStoredLine,
 } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { recordTheWritesAtTheDbsCalls } from './writes.ts';
 import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
@@ -66,21 +65,6 @@ import type { TheBotsRecordOfARealmsTurn } from '../../src/engine/bots/the-bots-
 /** How long the page is given to boot. A fixed wait until a "boot finished" condition is found that doesn't depend on
  *  load; any replacement is proved by identical hashes at 1 and many games side by side. */
 export const BOOT_WAIT_MS = 900;
-
-/** How often each scripted case happened in a game: what bots never do, or too rarely to measure. run.ts fails a run
- *  in which a case never happened, unless a required scenario gives it (run.ts's CASES_A_REQUIRED_SCENARIO_GIVES). */
-export interface Cases {
-  /** The scripted chaser set out after an enemy on an Encounter Character order. */
-  encounter: number;
-  /** A scripted chase held by an unresolved battle where the chaser stood or caught up (advancePursuit's "must
-   *  wait"): 0 times in 144 bot games at scoping. Counted and printed, but required of the named scenario
-   *  `a-chase-held-by-an-unresolved-battle` (P1-15e2b), not of the games: they meet it only by luck. */
-  battleChase: number;
-}
-export const CASE_NAMES: Record<keyof Cases, string> = {
-  encounter: 'Encounter Character',
-  battleChase: 'a chase held by an unresolved battle',
-};
 
 export interface GameResult {
   id: string;
@@ -114,6 +98,10 @@ export interface LogEntry {
 export interface PlayOptions {
   /** Stop after this turn and keep its GM log lines (a replay, to find where two runs part). */
   untilTurn?: number;
+  /** Run none of this checkout's checks on the game (the invariants, the leak checks, the save's check): the base's
+   *  side of a replay (report-run.ts), whose game passed the base's own checks when its baseline was made. Its code is
+   *  the base's, and this checkout's checks may be stricter (a known breach this branch fixes). */
+  unchecked?: true;
 }
 
 function setupGame(W: PageWindow, spec: GameSpec, DB: TheGameMastersTables): void {
@@ -250,18 +238,20 @@ export async function playGame(
       const rows = DB.turn_logs.slice(nLogs);
       const log = rows.filter((l) => l['player_index'] === -1).flatMap((l) => l['entries'] as LogEntry[]);
       const telemetry = DB.turn_events.slice(nEvents);
-      const breaches = checkTurn({
-        before,
-        after: state,
-        gmLog: log,
-        telemetry,
-        players: DB.game_players,
-        reports: rows
-          .filter((l) => Number(l['player_index']) >= 0)
-          .map((l) => ({ realm: Number(l['player_index']), report: l['entries'] as RealmReport['report'] })),
-      });
+      const breaches = options.unchecked
+        ? []
+        : checkTurn({
+            before,
+            after: state,
+            gmLog: log,
+            telemetry,
+            players: DB.game_players,
+            reports: rows
+              .filter((l) => Number(l['player_index']) >= 0)
+              .map((l) => ({ realm: Number(l['player_index']), report: l['entries'] as RealmReport['report'] })),
+          });
       if (breaches.length) throw fail('an invariant broke\n' + describeBreaches(`turn ${String(t)}`, breaches));
-      const places = whatTheSaveCheckFoundInATurnsLog(log);
+      const places = options.unchecked ? [] : whatTheSaveCheckFoundInATurnsLog(log);
       if (places.length) throw fail(`the save's check, turn ${String(t)}: ${places.join('; ')}`);
       const report = scripted && me ? (JSON.parse(String(me['turn_report'])) as Record<string, unknown>) : null;
       turns.push(turnHashes({ state, gmLog: log, telemetry, report, writes: calls.splice(0) }));
@@ -278,17 +268,14 @@ export async function playGame(
         for (const [k, list] of sections) list.push(now[k]?.join('/') ?? '-');
       }
       if (plan) {
-        const by = (id: number, kinds: ReadonlySet<TheKindOfAStoredLine>) =>
-          log.some((e) => e.charId === id && aStoredLineOfOneOfTheKinds(e, kinds));
-        const { chaseStart, chaseWaited } = THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM;
-        if (plan.chaser && by(plan.chaser.heroId, chaseStart)) cases.encounter++;
-        // Counted once a turn per hero: a held chase is logged again in each phase it waits.
-        for (const c of [plan.chaser, ...plan.battleChases]) if (c && by(c.heroId, chaseWaited)) cases.battleChase++;
+        const turnsCases = theScriptedCasesOfATurn(log, plan);
+        cases.encounter += turnsCases.encounter;
+        cases.battleChase += turnsCases.battleChase;
       }
     }
 
     const lastSave = String(game()['game_state']);
-    const placesInTheLastSave = whatTheSaveCheckFindsOnTheLastSave(lastSave);
+    const placesInTheLastSave = options.unchecked ? [] : whatTheSaveCheckFindsOnTheLastSave(lastSave);
     if (placesInTheLastSave.length)
       throw fail(
         `the save's check, the last save (after turn ${String(turns.length)}): ${placesInTheLastSave.join('; ')}`,

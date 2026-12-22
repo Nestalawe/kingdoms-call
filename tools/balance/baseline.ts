@@ -13,8 +13,8 @@ import path from 'node:path';
 import type { AlignmentAbilitySlug } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { TURN_COLUMNS, type TurnColumn } from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
 import type { SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
-import type { Cases, GameResult } from './play.ts';
-import type { Stat, Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
+import type { GameResult } from './play.ts';
+import type { Cases, Stat, Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 export const BASELINE_DIR = path.resolve(import.meta.dirname, '..', '..', 'tests', 'balance', 'baseline');
 export const BASELINE_FILE: Record<SeedSet, string> = {
@@ -39,14 +39,19 @@ const ABOUT: Record<SeedSet, string> = {
   B: 'The noise baseline: the balance matrix on main, set B (other seeds), statistics only. Rewritten by npm run balance:update.',
 };
 
-/** The baseline file's text: one game per line, so a change shows game by game. */
-export function formatBaseline(set: SeedSet, games: KeptGame[]): string {
+/** What a run written with --out says of itself: every game in full, whichever set was played. */
+const aRunsAbout = (set: SeedSet) =>
+  `A run of the balance matrix, set ${set} (npm run balance -- --out FILE): every game in full, to compare with another run.`;
+
+/** The baseline file's text: one game per line, so a change shows game by game. A baseline of set B keeps only the
+ *  statistics; `aRun` (--out) keeps every game in full, whichever set. */
+export function formatBaseline(set: SeedSet, games: KeptGame[], aRun = false): string {
   const statNames = [...new Set(games.flatMap((g) => Object.keys(g.stats)))].sort();
   const kept = games.map((g) => {
     const stats = statNames.map((k) => g.stats[k] ?? null);
-    return set === 'A' ? { ...g, stats } : { id: g.id, stats };
+    return set === 'A' || aRun ? { ...g, stats } : { id: g.id, stats };
   });
-  const head = { about: ABOUT[set], set, columns: TURN_COLUMNS, statNames };
+  const head = { about: aRun ? aRunsAbout(set) : ABOUT[set], set, columns: TURN_COLUMNS, statNames };
   const top = JSON.stringify(head, null, 2).replace(/\n}$/, '');
   return `${top},\n  "games": [\n${kept.map((g) => '    ' + JSON.stringify(g)).join(',\n')}\n  ]\n}\n`;
 }
@@ -91,11 +96,16 @@ export function writeBaseline(set: SeedSet, games: KeptGame[]): void {
   fs.writeFileSync(BASELINE_FILE[set], formatBaseline(set, games));
 }
 
-/** A run in set A's form (npm run balance -- --out FILE), its folder made if missing. */
-export function writeRun(file: string, games: KeptGame[]): void {
+/** A run of set `set` (npm run balance -- --out FILE), every game in full, its folder made if missing. */
+export function writeRun(file: string, set: SeedSet, games: KeptGame[]): void {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, formatBaseline('A', games));
+  fs.writeFileSync(file, formatBaseline(set, games, true));
 }
+
+/** Where a run written to `file` keeps every realm's report of set `set`: beside it, one file a set, so a run of
+ *  the other set in the same folder doesn't overwrite it. */
+export const everyRealmFile = (file: string, set: SeedSet): string =>
+  path.join(path.dirname(file), `every-realm-${set}.json`);
 
 /** How one game differs between two runs; null if it doesn't. */
 export interface GameDiff {

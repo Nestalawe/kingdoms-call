@@ -6,12 +6,14 @@
 // (nothing is played: npm run balance plays them).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The baselines' file form (and a run written into a folder that doesn't exist yet, as CI's `--out` does) and the
+// The baselines' file form (and a run, labelled with its set and every game in full, written into a folder that doesn't exist yet, as CI's `--out` does) and the
 // game-by-game comparison (first turn and columns that differ, a longer game, results, report sections, statistics);
 // and the committed baselines: every game of the matrix, every scripted case at least once but one a required scenario
 // gives (the run's own check, P1-15e2b), set A and set B paired game by game in both groups, every statistic compared
 // (whether chance alone moves nothing: balance-paired.test.ts, on made-up games), and every hash column there
-// (P1-02c); a baseline from before a column was added reads with it not kept, which is never a difference. Every
+// (P1-02c); a baseline from before a column was added reads with it not kept, which is never a difference. Set B
+// against its baseline compares the statistics alone, and against another run (--against) every game in full. A run
+// in which a game failed still writes the games that played, and still fails. Every
 // realm's report (`reports.json`, P1-12a1): its file form (one game a line; rewriting one set keeps the other), the
 // comparison (the first turn, the realms and the sections that differ, words apart; a longer game, a realm missing, a
 // game not in the baseline), and the committed file: written as its code writes it, every game of both sets in order,
@@ -26,6 +28,7 @@ import {
   describeReportsDiff,
   diffGame,
   diffReportsGame,
+  everyRealmFile,
   formatBaseline,
   formatReports,
   parseBaseline,
@@ -43,7 +46,7 @@ import {
 import { TURN_COLUMNS } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { compareRuns } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
-import { theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
+import { judgeTheSet, theDifference, theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
 
 const t = (...cols: string[]) => cols.join(' ');
 const game: KeptGame = {
@@ -70,8 +73,46 @@ describe('the file form', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-out-'));
     try {
       const file = path.join(dir, 'balance-report', 'played.json');
-      writeRun(file, [game]);
+      writeRun(file, 'A', [game]);
       expect(parseBaseline(fs.readFileSync(file, 'utf8'))).toEqual({ set: 'A', games: [game] });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // B-31's sweep: a set B run was labelled set A, and both sets' every-realm runs shared one file beside it.
+  test('a run of set B says set B and keeps every game in full; each set has its own every-realm file', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-out-'));
+    try {
+      const file = path.join(dir, 'b.json');
+      writeRun(file, 'B', [game]);
+      const text = fs.readFileSync(file, 'utf8');
+      expect(parseBaseline(text)).toEqual({ set: 'B', games: [game] });
+      expect(text).not.toContain('set A');
+      expect(everyRealmFile(file, 'B')).not.toBe(everyRealmFile(file, 'A'));
+      expect(path.dirname(everyRealmFile(file, 'B'))).toBe(dir);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // B-31's sweep: a run in which one game failed wrote nothing, so a plant that crashed one game hid the others.
+  test('a run in which a game failed still writes the games that played, and still fails', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-out-'));
+    try {
+      const file = path.join(dir, 'played.json');
+      const judged = await judgeTheSet(
+        {
+          set: 'A',
+          results: [{ ...game, ms: 1 }],
+          errors: ['scripted-01: a planted throw'],
+          line: 'Balance matrix, set A: 1 game',
+          everyRealm: () => Promise.resolve(null),
+        },
+        { update: false, out: file, only: undefined },
+      );
+      expect(judged).toBe('a game failed');
+      expect(parseBaseline(fs.readFileSync(file, 'utf8')).games).toEqual([game]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -112,6 +153,17 @@ describe('the comparison, game by game', () => {
 });
 
 // P1-02c added the `writes` column: the base branch's baseline, read by the balance report, can be from before it.
+// B-31's sweep: set B's run compared only the statistics, so a refactor that changed set B's saves passed it.
+describe('set B against another run (--against)', () => {
+  const written = { ...game, turns: [t('a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'CHANGED'), game.turns[1] ?? ''] };
+  test("against set B's baseline, only the statistics count", () => {
+    expect(theDifference('B', game, written, false)).toBeNull();
+  });
+  test('against a run of set B, a changed write counts', () => {
+    expect(theDifference('B', game, written, true)).toMatchObject({ firstTurn: 1, columns: [TURN_COLUMNS[6]] });
+  });
+});
+
 describe('a baseline from before a column was added', () => {
   const full: KeptGame = {
     ...game,

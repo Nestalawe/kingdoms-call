@@ -5,8 +5,8 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The balance report's comment (P1-03a): the "What changes in play" section (missing, a comment or "None" is empty; up
-// to the next section, with "Not expected"); when the warning is needed (not for "writes only"); the report file's
-// shape; the class kept in the comment, markers the report can't fake, a long report cut short; no report, with why;
+// to the next section, with "Not expected"); when the warning is needed (not for "writes only" or "statistics only");
+// the report file's shape ("statistics only" known before the report gives it); the class kept in the comment, markers the report can't fake, a long report cut short; no report, with why;
 // and the script itself in plain Node (no npm imports) against a stand-in for GitHub's API: posts the report and
 // warning once, deletes the warning when the section is written, says "no report" only where a report was, leaves alone
 // another head commit, a cancelled run and a person's comment, and only warns on an API failure. TypeScript, in `unit/`
@@ -48,7 +48,7 @@ describe('the description\'s "What changes in play" section', () => {
     expect(whatChangesInPlay('## What changes in play\nFewer lairs fall.\n---\n## Tests')).toBe('Fewer lairs fall.');
   });
 
-  test('the warning: for any report but "no change" or "writes only", while the section is missing or empty', () => {
+  test('the warning: for any report but "no change", "writes only" or "statistics only", while the section is missing or empty', () => {
     const written = '## What changes in play\n\nFewer lairs fall.';
     expect(needsWarning('rule change', '')).toBe(true);
     expect(needsWarning('reshape', '')).toBe(true);
@@ -56,6 +56,8 @@ describe('the description\'s "What changes in play" section', () => {
     expect(needsWarning('rule change', written)).toBe(false);
     expect(needsWarning('no change', '')).toBe(false);
     expect(needsWarning('writes only', ''), 'nothing in play changed: nothing for the section to say').toBe(false);
+    // B-31's sweep: a change to the bots' statistics alone was called "wording only", which asks for the section.
+    expect(needsWarning('statistics only', ''), 'nothing in play or in the words changed').toBe(false);
     expect(needsWarning(null, '')).toBe(false);
     expect(WARNING_BODY.startsWith(WARNING_MARKER)).toBe(true);
   });
@@ -69,6 +71,11 @@ describe('the report comment', () => {
     });
     expect(readReport(JSON.stringify({ version: 1, class: 'writes only', verdict: 'v', markdown: 'm' }))).toEqual({
       class: 'writes only',
+      markdown: 'm',
+    });
+    // Known to main's copy of this script before the report gives it (B-31's sweep): main's copy posts the comment.
+    expect(readReport(JSON.stringify({ version: 1, class: 'statistics only', verdict: 'v', markdown: 'm' }))).toEqual({
+      class: 'statistics only',
       markdown: 'm',
     });
     for (const bad of [

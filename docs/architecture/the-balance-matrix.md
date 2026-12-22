@@ -82,7 +82,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   hashes each report, play and words apart, against `balance/baseline/reports.json` (both sets: about 5,800 reports a
   set). A difference names the game, the first turn, the realms and the report sections. It reads `src/`, so with
   `KC_SITE` it isn't played: its fail-first proof is a planted copy of the branch. `--out FILE` writes its run beside
-  FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
+  FILE (`every-realm-A.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
   B-17c): the every-realm half counts, per realm per game, the uses of each of the 89 alignment abilities, by one typed
@@ -128,8 +128,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     scripted realm's report structure), and only words differ (if the database writes changed too, it says so);
   - **writes only**: every game played out the same, in the same words, and only what the turns wrote to the
     database differs. Nothing in play changed; it lists the games and the first turn that wrote differently, and
-    replays nothing. That's expected only of a change to how the game saves: a move of these writes that keeps what
-    they send must come out "no change";
+    replays nothing. Only a change to saving does it; a move of these writes keeping what they send must come out "no
+    change";
   - **a reshape:** at least 90% of the games played out differently (`RESHAPE_SHARE`), as when the order of the dice
     changes, counting the games still being played at the first turn any game differs (a change from turn 18 can't
     reach a game that ended at 15). Every game differs, so it's judged as a whole, by the strict overall answer, which
@@ -140,9 +140,9 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 
   Then: where the changed games first played out differently (up to 12, replayed on both sides to their first
   differing turn: the base's side on a copy of its site from `git archive`, through `KC_SITE`), the figures that
-  moved, biggest first, each with one fixed label (`labels.ts`), the slices that moved, and how sure
-  each is. With no report (no engine path changed, or the job stopped first) the posting workflow says so in an
-  earlier report's comment, and posts nothing on a pull request that never had one. It also warns (never blocking)
+  moved, biggest first, each with one fixed label (`labels.ts`), the slices that moved, how sure each is, and the
+  scripted cases' counts. With no report (no engine path changed, or the job stopped first) the posting workflow says
+  so in an earlier report's comment, and posts nothing on a pull request that never had one. It also warns (never blocking)
   while a pull request whose report isn't "no change" or "writes only" has no "What changes in play" section. A base
   baseline without a column is compared on the rest, and the report says what wasn't compared.
 - **Named scenarios** (`npm run balance -- <scenario>`, `tools/balance/scenario.ts`, P1-03c). A scenario measures one

@@ -55,7 +55,6 @@ export const BASE_LABELS: Readonly<Record<string, string>> = {
   'game: ended': 'Games over within 30 turns',
   'game: length in turns': 'Game length, in turns',
   'chases: Encounter orders': 'Encounter orders, per game',
-  'chases: Pursue orders': 'Pursue orders, per game',
   'chases: caught': 'Chases that caught their quarry',
   'chases: waited for a battle': 'Chases held up by a battle, per game',
 };

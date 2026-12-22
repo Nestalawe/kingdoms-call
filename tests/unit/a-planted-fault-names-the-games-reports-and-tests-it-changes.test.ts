@@ -74,7 +74,7 @@ const set = process.argv[process.argv.indexOf('--set') + 1], out = process.argv[
 const planted = fs.readFileSync('src/rule.txt', 'utf8').includes('PLANT') ? 'planted' : 'unplanted';
 console.log('node_modules/a-package: ' + fs.existsSync('node_modules/a-package/index.js'));
 fs.copyFileSync('runs/' + set + '-' + planted + '.json', out);
-fs.copyFileSync('runs/' + set + '-' + planted + '-every-realm.json', path.join(path.dirname(out), 'every-realm.json'));
+fs.copyFileSync('runs/' + set + '-' + planted + '-every-realm.json', path.join(path.dirname(out), 'every-realm-' + set + '.json'));
 if (planted === 'planted') console.log('A leak check broke in 1 game(s), first in:');
 process.exit(planted === 'planted' ? 1 : 0);
 `,

@@ -6,7 +6,7 @@
 //
 // The scene: two Human realms at war, realm 0 Neutral, realm 1 Good, neither with a discovery. Each realm has 64 heroes
 // (its king, its two heroes, and copies of one of them), no items, Melee 1, Tactical 1 and the duel stance "refuse".
-// Each of realm 0's leads 6 Elite Heavy Infantry, each of realm 1's 6 Green Heavy Infantry. They stand in 64 pairs of
+// Each of realm 0's leads 6 Elite Shieldwall Levies, each of realm 1's 6 Green Shieldwall Levies. They stand in 64 pairs of
 // land provinces side by side, a hero of each realm in each pair, on its own realm's ground; no province of a pair is
 // beside another pair's, so each fight is its own. Each of realm 0's heroes marches on the Good hero beside him in
 // Spring.
@@ -145,8 +145,8 @@ const scenario: Scenario = {
             h.skills = { melee: 1, tactical: 1 };
             h.encounterPlan = { tactics: [], duelStance: 'refuse' };
           }
-          attacker.armies = companies('Heavy Infantry', 'Elite', 6, 'Human');
-          defender.armies = companies('Heavy Infantry', 'Green', 6, 'Human');
+          attacker.armies = companies('Shieldwall Levies', 'Elite', 6, 'Human');
+          defender.armies = companies('Shieldwall Levies', 'Green', 6, 'Human');
           return { attacker, field };
         });
         return { fights };

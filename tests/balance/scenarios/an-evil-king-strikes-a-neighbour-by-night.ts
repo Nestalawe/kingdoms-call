@@ -3,7 +3,7 @@
 // (run.ts): the ability check (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by
 // this scenario, by its name.
 //
-// The scene: two Human realms at war, realm 0 Evil, realm 1 Neutral. Realm 0's king, with 4 Veteran Heavy Infantry,
+// The scene: two Human realms at war, realm 0 Evil, realm 1 Neutral. Realm 0's king, with 4 Veteran Shieldwall Levies,
 // stands in a province of his own; the province beside it is realm 1's, empty. The king gives Night Attack on it in
 // Spring; every other hero of the two realms is unarmed.
 //
@@ -73,7 +73,7 @@ const scenario: Scenario = {
         if (king.alignment !== 'Evil')
           throw new Error(`could not stage: realm 0's king is ${String(king.alignment)}, not Evil`);
         place(S, king, start);
-        king.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
+        king.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
         return { king, field };
       },
       orders: (_S, x) => ({ [x.king.id]: plan(order('night_attack', x.field.id)) }),

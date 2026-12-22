@@ -31,6 +31,7 @@ import {
   describeReportsDiff,
   diffGame,
   reportsIn,
+  totalCases,
   type KeptGame,
   type ReportsGame,
 } from './baseline.ts';
@@ -47,7 +48,14 @@ import {
   type Verdict,
 } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import type { LogEntry } from './play.ts';
-import { baseOf, isShare, valueOf, type Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
+import {
+  baseOf,
+  CASE_NAMES,
+  isShare,
+  valueOf,
+  type Cases,
+  type Stats,
+} from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { whatIsNotMeasuredYet } from '../the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
   ABILITY_STAND_IN,
@@ -85,7 +93,14 @@ const SHOWN = 3;
 const SHOWN_ROWS = 10;
 
 /** The classes of change; the comment's script (tools/github/balance-comment.ts) keeps the same list. */
-export const CHANGE_CLASSES = ['no change', 'wording only', 'writes only', 'reshape', 'rule change'] as const;
+export const CHANGE_CLASSES = [
+  'no change',
+  'wording only',
+  'statistics only',
+  'writes only',
+  'reshape',
+  'rule change',
+] as const;
 export type ChangeClass = (typeof CHANGE_CLASSES)[number];
 
 export const show = (key: string, v: number): string => (isShare(key) ? (100 * v).toFixed(1) + '%' : v.toFixed(2));
@@ -257,6 +272,11 @@ export function classify(changes: GameChange[], base: KeptGame[]): ChangeClass {
   return played >= RESHAPE_SHARE * running ? 'reshape' : 'rule change';
 }
 
+/** Whether a replay matches its side's game up to the replay's last turn (the replay stops there; the game may play
+ *  on), so its GM log is the one that was hashed. No game on that side: it doesn't. */
+export const theReplayMatchesItsGame = (replay: { turns: readonly string[] }, game: KeptGame | undefined): boolean =>
+  game?.turns.slice(0, replay.turns.length).join() === replay.turns.join();
+
 /** The games to replay to find where they first differ: those that played out differently (or, for wording only,
  *  those whose words differ), MAX_REPLAYS at most, in matrix order. None for writes only: the GM log is the same. */
 export function gamesToReplay(changes: GameChange[], cls: ChangeClass): { id: string; turn: number }[] {
@@ -393,6 +413,19 @@ export function firstDifference(id: string, turn: number, base: LogEntry[], head
   };
 }
 
+/** Each scripted case's count over `base`'s games and over `head`'s, by its name, in CASE_NAMES' order. */
+export function theScriptedCasesCounted(
+  base: KeptGame[],
+  head: KeptGame[],
+): { name: string; base: number; head: number }[] {
+  const [b, h] = [totalCases(base), totalCases(head)];
+  return Object.entries(CASE_NAMES).map(([k, name]) => ({
+    name,
+    base: b[k as keyof Cases],
+    head: h[k as keyof Cases],
+  }));
+}
+
 /** One figure in the report. */
 export interface Line {
   key: string;
@@ -434,6 +467,9 @@ export interface Report {
   tooFew: string[];
   /** The scripted games' figures beyond the noise. */
   scripted: Line[];
+  /** Each scripted case's count over all the games, the base's and the branch's: shown, never failed (run.ts fails a
+   *  set only where a case is 0), so a count that falls is seen. */
+  scriptedCases: { name: string; base: number; head: number }[];
   /** The strict overall answer (paired.ts): the headline figures that moved once the bar is raised for their number. */
   meaningful: Line[];
   /** Statistics that changed though every game played out the same (they read the log's lines by their kind:
@@ -562,6 +598,9 @@ export function buildReport(input: {
     case 'wording only':
       verdict = `Wording only: the words changed in ${String(changes.length)} of ${String(total)} games, and every game played out exactly as before.`;
       break;
+    case 'statistics only':
+      verdict = `Nothing in play changed, nor any game's words: only the figures the matrix counts did, in ${String(changes.length)} of ${String(total)} games.`;
+      break;
     case 'writes only':
       verdict = `Nothing in play changed, but what the game writes to the database did, in ${String(changes.length)} of ${String(total)} games. Every game played out exactly as before, in the same words.`;
       break;
@@ -604,6 +643,7 @@ export function buildReport(input: {
     slices: all.filter(isSlice).sort(biggestFirst),
     tooFew,
     scripted,
+    scriptedCases: theScriptedCasesCounted(base, head),
     meaningful,
     statsFromWords,
     baselineStale: input.baselineStale ?? false,
@@ -902,6 +942,12 @@ function theComparison(r: Report, form: ReportForm): string {
         : [
             "No figure of the 12 games with a scripted realm moved beyond the noise (they're few: see the slices above).",
           ]),
+      '',
+      'Each scripted case, counted over all the games (a count that falls is shown here, not failed):',
+      '',
+      '| Scripted case | Base | This branch |',
+      '|---|---:|---:|',
+      ...r.scriptedCases.map((c) => `| ${c.name} | ${String(c.base)} | ${String(c.head)} |`),
       '',
     );
   }
