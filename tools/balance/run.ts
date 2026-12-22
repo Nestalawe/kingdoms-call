@@ -26,7 +26,8 @@
 // options --base REF, --runs N, --jobs N).
 // Then its second half, every realm's report (every-realm.ts, P1-12a1): the same games in the engine's vm, with a report
 // for every realm every turn, against tests/balance/baseline/reports.json, the leak checks run on every report; it
-// fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. It reads src/, not
+// fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. A game of it that
+// runs past its time limit (THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S) is stopped and named, as a game that failed. It reads src/, not
 // KC_SITE, so with KC_SITE it isn't played (its fail-first proof is a planted copy of the branch). With --out FILE, it
 // writes its run beside FILE, as every-realm-A.json (or -B).
 // Not part of npm test or npm run check: it takes about 50 s on 14 cores, too slow for every edit. CI's balance job runs
@@ -118,6 +119,10 @@ export async function playAll(
   return { results: all.flatMap((g) => done.get(g.spec.id) ?? []), errors };
 }
 
+/** How long one game of the every-realm half may run before it is stopped and named (once, one hung for 20 minutes,
+ *  silent, where the whole half takes about 25 s): far beyond any game's time, on a loaded machine too. */
+export const THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S = 300;
+
 /** What an every-realm worker sends back for a game (every-realm-worker.ts). */
 export type EveryRealmReply = { ok: true; result: ReportsResult } | { ok: false; id: string; error: string };
 
@@ -140,7 +145,15 @@ export async function playAllEveryRealm(
   const queue = [...games].sort((a, b) => b.realms - a.realms);
   const done = new Map<string, ReportsResult>();
   const errors: string[] = [];
-  for (const r of await forkPool<EveryRealmReply>(EVERY_REALM_WORKER, queue, jobs)) {
+  const timeLimit = {
+    ms: THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S * 1000,
+    replyFor: (g: GameSpec): EveryRealmReply => ({
+      ok: false,
+      id: g.id,
+      error: `ran past its time limit of ${String(THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S)} s (the whole half takes about 25 s on 14 cores), so it was stopped`,
+    }),
+  };
+  for (const r of await forkPool<EveryRealmReply, GameSpec>(EVERY_REALM_WORKER, queue, jobs, undefined, timeLimit)) {
     if (r.ok) done.set(r.result.id, r.result);
     else errors.push(`${r.id}: ${r.error}`);
   }

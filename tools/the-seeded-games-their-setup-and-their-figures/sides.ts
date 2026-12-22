@@ -8,45 +8,64 @@ import path from 'node:path';
 import { build, ROOT } from '../building-the-site/build.ts';
 import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 
+/** A time limit on each job of a pool: a job that runs past `ms` gets `replyFor`'s reply (naming it), its worker is
+ *  stopped, and a fresh one takes the jobs left. */
+export interface TheTimeLimitOfAJob<R, J> {
+  ms: number;
+  replyFor: (job: J) => R;
+}
+
 /** Sends each job to one of `n` worker processes running `worker` (a .ts file, forked with tsx), one job at a time
  *  each, in the order given, and returns the replies as they came. `site` plays another copy of the site: the
- *  workers get it as KC_SITE (tests/lib/boot.ts reads it as it loads). */
-export async function forkPool<R>(
+ *  workers get it as KC_SITE (tests/lib/boot.ts reads it as it loads). With `timeLimit`, a job that hangs reads as its
+ *  own reply instead of a silence. */
+export async function forkPool<R, J extends Serializable = Serializable>(
   worker: string,
-  jobs: readonly Serializable[],
+  jobs: readonly J[],
   n: number,
   site?: string,
+  timeLimit?: TheTimeLimitOfAJob<R, J>,
 ): Promise<R[]> {
   const queue = [...jobs];
   const replies: R[] = [];
   const env = site ? { ...process.env, KC_SITE: site } : process.env;
-  await Promise.all(
-    Array.from(
-      { length: Math.max(1, Math.min(n, jobs.length)) },
-      () =>
-        new Promise<void>((resolve, reject) => {
-          const child = fork(worker, {
-            execArgv: ['--import', 'tsx'],
-            env,
-            stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
-          });
-          const next = () => {
-            const job = queue.shift();
-            if (job != null) child.send(job);
-            else child.disconnect();
-          };
-          child.on('message', (r: R) => {
-            replies.push(r);
-            next();
-          });
-          child.on('exit', (code) => {
-            if (code) reject(new Error(`a balance worker stopped (exit ${String(code)})`));
-            else resolve();
-          });
-          next();
-        }),
-    ),
-  );
+  const aWorker = (): Promise<void> =>
+    new Promise<void>((resolve, reject) => {
+      const child = fork(worker, {
+        execArgv: ['--import', 'tsx'],
+        env,
+        stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
+      });
+      let timer: NodeJS.Timeout | undefined;
+      let timedOut = false;
+      const next = () => {
+        clearTimeout(timer);
+        const job = queue.shift();
+        if (job == null) {
+          child.disconnect();
+          return;
+        }
+        child.send(job);
+        if (timeLimit)
+          timer = setTimeout(() => {
+            timedOut = true;
+            replies.push(timeLimit.replyFor(job));
+            child.kill();
+          }, timeLimit.ms);
+      };
+      child.on('message', (r: R) => {
+        replies.push(r);
+        next();
+      });
+      child.on('exit', (code) => {
+        clearTimeout(timer);
+        if (timedOut) (queue.length ? aWorker() : Promise.resolve()).then(resolve, reject);
+        else if (code) reject(new Error(`a balance worker stopped (exit ${String(code)})`));
+        else resolve();
+      });
+      next();
+    });
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(n, jobs.length)) }, aWorker));
   return replies;
 }
 
