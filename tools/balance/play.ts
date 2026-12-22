@@ -43,13 +43,11 @@ import {
 } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { scriptedOrders, type Plan, type State } from '../the-seeded-games-their-setup-and-their-figures/scripted.ts';
 import {
-  aStoredLineOfOneOfTheKinds,
   gameStats,
-  THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM,
+  theScriptedCasesOfATurn,
   type GameOver,
   type Stats,
   type TelemetryRow,
-  type TheKindOfAStoredLine,
 } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { recordTheWritesAtTheDbsCalls } from './writes.ts';
 import { THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER } from '../../src/ui/gm/the-name-the-league-hands-the-page-the-seats-under.ts';
@@ -278,12 +276,9 @@ export async function playGame(
         for (const [k, list] of sections) list.push(now[k]?.join('/') ?? '-');
       }
       if (plan) {
-        const by = (id: number, kinds: ReadonlySet<TheKindOfAStoredLine>) =>
-          log.some((e) => e.charId === id && aStoredLineOfOneOfTheKinds(e, kinds));
-        const { chaseStart, chaseWaited } = THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM;
-        if (plan.chaser && by(plan.chaser.heroId, chaseStart)) cases.encounter++;
-        // Counted once a turn per hero: a held chase is logged again in each phase it waits.
-        for (const c of [plan.chaser, ...plan.battleChases]) if (c && by(c.heroId, chaseWaited)) cases.battleChase++;
+        const turnsCases = theScriptedCasesOfATurn(log, plan);
+        cases.encounter += turnsCases.encounter;
+        cases.battleChase += turnsCases.battleChase;
       }
     }
 

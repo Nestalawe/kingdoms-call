@@ -136,6 +136,22 @@ export function aStoredLineOfOneOfTheKinds(
   return theKinds.has(line.kind);
 }
 
+/** The scripted cases one turn's GM log `log` meets for the scripted realm's plan (scripted.ts): Encounter, its
+ *  chaser setting out; and a chase held by a battle, once a turn for each hero whose chase waited (a held chase is
+ *  logged again in each phase it waits). Each read from a line of its hero, by the line's kind. */
+export function theScriptedCasesOfATurn(
+  log: readonly { charId?: unknown; kind?: unknown }[],
+  plan: { chaser: { heroId: number } | null; battleChases: readonly { heroId: number }[] },
+): { encounter: number; battleChase: number } {
+  const by = (id: number, kinds: ReadonlySet<TheKindOfAStoredLine>) =>
+    log.some((e) => e.charId === id && aStoredLineOfOneOfTheKinds(e, kinds));
+  const { chaseStart, chaseWaited } = THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM;
+  return {
+    encounter: plan.chaser && by(plan.chaser.heroId, chaseStart) ? 1 : 0,
+    battleChase: [plan.chaser, ...plan.battleChases].filter((c) => c && by(c.heroId, chaseWaited)).length,
+  };
+}
+
 /** The most common unit type in an army, ties to the one met first; 'none' for no army. */
 export function leadingUnit(units: { t: string }[] | undefined): string {
   const counts = new Map<string, number>();
