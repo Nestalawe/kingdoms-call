@@ -6,6 +6,7 @@
 // card's line and the battle agree on it. The file imports only the content, so the test imports it as it is, with no
 // engine loaded.
 // Level 1 (unit): a function of a number and three races.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt as kin } from '../../src/engine/rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 

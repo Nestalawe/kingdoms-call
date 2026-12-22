@@ -9,6 +9,7 @@
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states, the dice seeded (kcRng). Not lower:
 // a static test can't run them, and what a realm of none reads as is what they hand on.
+import '../lib/the-whole-engine.ts';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type * as TheLadderAndTheHireWage from '../../src/engine/rules-on-plain-values/alignments-and-a-wandering-heros-hire-wage.ts';
 import { kcRng } from '../../src/engine/rng.ts';

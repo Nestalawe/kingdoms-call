@@ -9,6 +9,7 @@
 // companies of 1g to 8g.
 // Level 1 (unit): the runners are functions on plain values; a static test can't run them, and Early Winter's cases
 // (tests/lib/early-winter-cases.ts) and the report's (tests/unit/realm-reports.test.ts) hold the callers.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   theCompanyWagesUnderTheHostLeader,

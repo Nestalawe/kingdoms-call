@@ -9,6 +9,7 @@
 // Level 1 (unit): the engine's functions called on a staged state. Not lower: the rule is the registry's runner handed
 // the realm's alignment by effStat's caller, which no static check can run. Not higher: a turn adds nothing the rule
 // reads (the Research case of tests/lib/research-and-practice-order-cases.ts plays it through a turn).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { effStat } from '../../src/engine/heroes/effective-skills-and-hidden-heroes.ts';
 import { skillBonusBreakdown } from '../../src/engine/heroes/skills-and-hp.ts';

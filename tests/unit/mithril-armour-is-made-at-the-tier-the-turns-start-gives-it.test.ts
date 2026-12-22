@@ -6,6 +6,7 @@
 //
 // Level 1 (unit): the suit as made (MITHRIL_ARMOUR, which grantMithrilTo copies) and migrateItemTiers called on a
 // staged state holding a copy in a hero's items. Not lower: the floor is the upgrade's. No dice.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { MITHRIL_ARMOUR } from '../../src/engine/heroes/fame-and-consecration.ts';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';

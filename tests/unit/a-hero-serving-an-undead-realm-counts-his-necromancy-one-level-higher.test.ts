@@ -8,6 +8,7 @@
 // Level 1 (unit): the engine's functions called on a staged state. Not lower: the rule is the registry's runner handed
 // the realm's alignment by effStat's caller, which no static check can run. Not higher: a turn adds nothing the rule
 // reads.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { castChanceFor } from '../../src/engine/chances-and-lair-grades.ts';
 import { skeletalRaiseCount } from '../../src/engine/graves.ts';

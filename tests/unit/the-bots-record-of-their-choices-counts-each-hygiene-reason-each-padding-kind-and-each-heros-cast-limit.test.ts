@@ -10,6 +10,7 @@
 // Level 1 (unit): the engine's modules on a world the engine makes from the run's seed
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts's world()); no turn is played, so no lower level holds a hero.
 // The checks read only what the test sets (the hero's Psychic, his items and his orders), so any seed's world does.
+import '../lib/the-whole-engine.ts';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';

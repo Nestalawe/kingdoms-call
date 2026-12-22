@@ -5,6 +5,7 @@
 // from-its-rows.ts) gives the runner's answer for every creed and a realm of none.
 // Level 1 (unit): titles.ts imports in Node (P1-13e8); its spell field is called on a staged report, written into a
 // jsdom document set as the page's own. A page test would boot the whole page to reach the one field.
+import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';

@@ -4,6 +4,7 @@
 // among them, and a slug the content doesn't hold throws, whatever it is (one that is only a name, one of an object's
 // own words). The file imports only the content, so the test imports it as it is, with no engine loaded.
 // Level 1 (unit): one function of the content's tables; a bot's turn, which calls it, is run by every matrix game.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { SPELL_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
 import {

@@ -6,6 +6,7 @@
 // feed it the same. The file imports only the content and its folder, so the test imports it as it is, with no engine
 // loaded.
 // Level 1 (unit): a function of a ground, a level, a title and a factor.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   theShareOfAProvinceAnExploreOrderMaps as share,

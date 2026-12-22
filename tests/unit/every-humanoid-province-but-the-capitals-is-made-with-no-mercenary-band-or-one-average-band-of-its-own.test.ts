@@ -6,6 +6,7 @@
 // Level 1 (unit): the seeding on a small world made in the test with its dice fixed; and a whole new world made on the
 // engine's modules (generateNewGame, seeded), read for what the rule promises of every province. Not higher: no turn
 // runs. The new world's outcome is read whole, not one die's: every province, whatever the seed draws.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   botWorld,

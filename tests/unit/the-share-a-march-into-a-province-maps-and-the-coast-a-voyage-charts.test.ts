@@ -10,6 +10,7 @@
 // on the values the Move order hands them. A lower level can't run a function. The matrix reaches the march in, but a
 // fault planted in a shared function moves every caller at once, so these cases pin each factor's value: each figure
 // below differs from what a fault in one factor would give.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   aProvinceBesideTheSeaIsACoastAVoyageCharts,

@@ -7,6 +7,7 @@
 // Level 1 (unit): theNamesALineRecords and whereEachNameStandsInTheWords are pure, on a fact, its words (written by
 // theWordsOf, the words pass's own) and a made-up world's who-is-who; no lower level exists, and nothing else of the
 // turn is needed.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   theNamesALineRecords,

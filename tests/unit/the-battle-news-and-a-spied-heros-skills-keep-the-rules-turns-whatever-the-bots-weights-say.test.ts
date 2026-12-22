@@ -14,6 +14,7 @@
 // Level 1 (unit): the two rules called directly on small synthetic states, the weights module a vi.mock stand-in (the
 // battle news's number was read when the war's module loaded, so only a stand-in made before it loads can change it).
 // Not lower: a static test can't call the rules, and the question is what they answer.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test, vi } from 'vitest';
 import type * as TheWeightsModule from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';

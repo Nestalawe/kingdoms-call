@@ -18,6 +18,7 @@
 //
 // Until plan P1-14z this was tests/home-placement.test.js, which drew its dice from an unseeded Math.random and took
 // its run count from the old runner's list (RUNS). Its checks and its printed table are here, as they were.
+import '../lib/the-whole-engine.ts';
 import vm from 'node:vm';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { THE_CAPITALS } from '../../src/content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';

@@ -9,6 +9,7 @@
 // Level 1 (unit): the rules' values on staged realms, and the room against the turn's own wages on the same account.
 // Not lower: a static test can't run them. The parity test's ledger cases compare the ledger with the turn, but a fault
 // planted in a shared rule moves both sides, so these cases pin its values.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom } from '../../src/engine/rules/the-registry-of-discovery-effects.ts';
 import { discHeroWage } from '../../src/engine/discoveries.ts';

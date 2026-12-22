@@ -7,6 +7,7 @@
 // Level 1 (unit): the turn's cut on plain values, a staged Human realm holding Admiralty alone, every company's wage
 // 3 gold and the ceiling wide, then the row's text. Not lower: a static test can't run the cut, and the cut is the rule
 // the text must follow. No dice.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { KC_EACH_UNIT_TYPES_PRICE_AND_WAGE, SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';
 import { THE_CORSAIR_FLEET_RETIRED_FROM_THE_POOLS } from '../../src/content/the-corsair-fleet-retired-from-the-pools-and-the-unit-in-its-place.ts';

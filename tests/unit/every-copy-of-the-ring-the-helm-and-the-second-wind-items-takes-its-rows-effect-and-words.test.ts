@@ -6,6 +6,7 @@
 // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), called on a staged state holding an old copy of each item
 // (its effect and its words as #846's base had them) in a hero's items, a lair's hoard and an older save's vault. Not lower:
 // the pass is the re-stamp. No dice.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';

@@ -20,6 +20,7 @@
 // Until plan P1-14e this was part of tests/island-back.test.js, which read the tables and called the functions in the
 // engine's bare vm, and read the blurb from src/ by its syntax tree (tests/lib/source.ts). Its checks are kept as they
 // were; "KC_CARRIER_BERTHS is defined" is the import, and the blurb is the content's own value, not its source text.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_CARRIER_BERTHS, KC_UNIT_CLASS, PRIMAL_ARMY_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
 import { UNIT_ABILITIES } from '../../src/content/unit-abilities-their-names-numbers-and-words.ts';

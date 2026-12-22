@@ -18,6 +18,7 @@
 // on a figure the report leaves out, a hero's wage cut by his alignment, a seized enemy hero's mastery and a hire's wage
 // on a report of no creed, each red on its plant; since B-06b, a company the province doesn't offer at the report's
 // table's price, or the price rule's 2g where the table leaves it out (not the content's), red on its plant.
+import '../lib/the-whole-engine.ts';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
   ACTION_DISPLAY_ORDER,

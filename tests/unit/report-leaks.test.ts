@@ -36,6 +36,7 @@
 // line for everyone, the realm its hero joined, no events recorded. Level 1: a lower
 // level can't run a check; the turn fuzz, simulation/every-realms-report-… and the matrix (every realm's report, since P1-12a1; with the
 // audience check, since P1-12b3) run them over games. TypeScript, in `unit/`
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { checkLeaks, checkTurn, type SavedState, type Turn } from '../lib/invariants.ts';
 import { THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE } from '../../src/engine/turn/events-and-their-audiences.ts';

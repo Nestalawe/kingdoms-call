@@ -7,6 +7,7 @@
 // Level 1 (unit): the grave is written by one function on plain values, and the grace read by another; a whole turn
 // would need a Charm that lands and a death in the same turn, which no seed promises. Red on its base: the grave named
 // the charmer's realm, and served him.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { kcRng } from '../../src/engine/rng.ts';

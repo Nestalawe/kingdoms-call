@@ -9,6 +9,7 @@
 // engine makes from the run's seed (tests/lib/a-staged-turn-on-the-engines-modules.ts's world()); no turn is played.
 // Any world does: the bot king's Psychic and items are set before the checks. Until plan P1-14z this was the first
 // half of tests/cast-practice-assumed.test.js, which made its world on the booted GM page.
+import '../lib/the-whole-engine.ts';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import type * as TheBotsEconomy from '../../src/engine/bots/economy.ts';

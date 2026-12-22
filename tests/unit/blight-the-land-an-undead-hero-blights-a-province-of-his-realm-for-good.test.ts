@@ -6,6 +6,7 @@
 // modules (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts), so the order's row, its resolver
 // and who may give it are reached as a turn reaches them; and the Consecrate checks on plain values. Not lower: the
 // order is the dispatch's, its row's and the resolver's together. No dice.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   board,

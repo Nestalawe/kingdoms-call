@@ -14,6 +14,7 @@
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and which creed each answers for is what they hand on.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test, vi } from 'vitest';
 import { theRitesOnceTheMarchIsPlanned } from '../../src/engine/bots/the-rites-of-a-pagan-realm-its-sites-woken-before-its-companies-a-lone-heros-hunt-and-its-mist-for-an-attack.ts';
 import { botConsecrateOK, botRitePre, botSignaturePre } from '../../src/engine/bots/missions.ts';

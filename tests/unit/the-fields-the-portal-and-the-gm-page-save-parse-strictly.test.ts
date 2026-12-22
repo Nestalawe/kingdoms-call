@@ -26,6 +26,7 @@
 // save is still refused where it leaked (`_flakTargeted` on a company, `_tacticalMult` on a hero). Red on its base
 // (P1-15a: 14 of 14, the schema named none of these). Level 1: one turn by direct import and values parsed, about 1 s;
 // a static test can't parse a save. TypeScript, in `unit/`
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { resolveTurn } from '../../src/engine/run-turn.ts';

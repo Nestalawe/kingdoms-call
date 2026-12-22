@@ -7,6 +7,7 @@
 // Level 1 (unit): the formula and recalcHeroPay are functions on plain values; a static test can't run them. The
 // release's own case is in tests/lib/item-and-army-order-cases.ts ("his asking price is a wanderer's"); the world's
 // making is in every game.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   heroSkillWage,

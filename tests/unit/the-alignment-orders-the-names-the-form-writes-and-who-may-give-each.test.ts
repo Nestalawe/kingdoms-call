@@ -10,6 +10,7 @@
 // Each kind of king's order is given once a turn (R-256, B-09a): the check of a realm's record of the turn each was last
 // given, and the king's orders the form's once-a-turn list names.
 // Level 1 (unit): three functions of a row and a creed, a rank or a realm's record, and the form's names.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_ORDERS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';

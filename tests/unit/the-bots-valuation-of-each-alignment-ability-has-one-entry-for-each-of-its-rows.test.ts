@@ -7,6 +7,7 @@
 //
 // Level 1 (unit): the table and the registry read directly. Not lower: a static test reads the text, not which
 // function an entry holds.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from '../../src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';

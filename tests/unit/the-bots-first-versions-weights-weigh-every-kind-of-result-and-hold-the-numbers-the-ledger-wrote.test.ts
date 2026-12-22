@@ -26,6 +26,7 @@
 //
 // Level 1 (unit): the weights module and its schema are imported, its numbers read and parsed; its types are the
 // compiler's (`npm run check`), which a lower level can't run.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import type { AKindOfResultABotWeighs } from '../../src/engine/bots/intel.ts';
 import { THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION } from '../../src/engine/bots/the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';

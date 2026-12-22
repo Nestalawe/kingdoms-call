@@ -21,6 +21,7 @@
 // are checked by the compiler (`expectTypeOf`): a hero's id is not a province's. Fails on its base (no `src/schemas/`);
 // planted in the engine (a field of the wrong kind, an unnamed key, a missing field), each turns every turn's state
 // red. Level 1: one game's states parsed, about 1 s; a static test can't play a game. TypeScript, in `unit/`
+import '../lib/the-whole-engine.ts';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { resolveTurn } from '../../src/engine/run-turn.ts';

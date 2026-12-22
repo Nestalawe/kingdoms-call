@@ -8,6 +8,7 @@
 // rarely take a consecrated province, and never after the phases with no phase given.
 // R-291 (B-09d): only the province taken loses its holiness; the realm's holy ground beyond it stays holy, even cut off
 // from the capital (this was already so: the case pins it).
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { setProvinceOwner } from '../../src/engine/realms/relations-and-captures.ts';

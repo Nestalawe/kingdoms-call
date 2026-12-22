@@ -8,6 +8,7 @@
 // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), on a staged state holding an old copy (its words as they
 // were before P1-23u) in a hero's items, a lair's hoard and an older save's vault. Not lower: the row and the pass are
 // the texts and the re-stamp. No dice.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
 import { itemLore } from '../../src/engine/items/tiers-and-hoards.ts';

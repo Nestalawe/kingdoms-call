@@ -10,6 +10,7 @@
 //
 // Until plan P1-14e the rule was checked only through those turns (tests/defend-naval-overland.test.js); this case is
 // the conversion's lower half, the same fault seen one level down.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { canStepBetween } from '../../src/engine/units/movement-pools.ts';
 

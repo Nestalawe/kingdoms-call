@@ -12,6 +12,7 @@
 // callers (in the vm) as properties. Beside it, aProvinceIsSafePassageForARealmsColumn (the far march's filter): the
 // realm's own ground, an ally's, and unowned ground with no armed guard are safe passage; a Neutral realm's, a foe's
 // and a guarded wild are not (B-06ar: an ally's is the relations' content state).
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   aProvinceIsSafePassageForARealmsColumn,

@@ -5,6 +5,7 @@
 // Level 1 (unit): after the phases, called as resolveTurn calls it, on the middle of a bot world made on the engine's
 // modules (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts); and the rule on plain values.
 // Not lower: the crumbling is the stage's, the rule the row's. No dice.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   board,

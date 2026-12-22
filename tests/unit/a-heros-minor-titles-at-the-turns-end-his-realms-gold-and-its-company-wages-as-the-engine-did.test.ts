@@ -13,6 +13,7 @@
 // public) hold the callers.
 // Level 1 (unit): the runners are functions of what they are handed; a static test can't run them, and the matrix may
 // never give a realm a lone Champion of the People. No die is drawn.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   MINOR_TITLES,

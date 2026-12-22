@@ -5,6 +5,7 @@
 // card's line and the battle agree on it. The file imports only the content and its folder, so the test imports it as it
 // is, with no engine loaded.
 // Level 1 (unit): a function of a unit's type and whether it is a skeleton.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { theDruidMasteryLiftsAUnitOfThisType as lifts } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 

@@ -9,6 +9,7 @@
 //
 // Level 1 (unit): the weights module and its schema are imported, the reads compared and the overlays parsed; no game
 // is played, and no lower level reads a module.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import {

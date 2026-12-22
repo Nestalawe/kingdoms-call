@@ -7,6 +7,7 @@
 // above 0.4, and his loyalty holds on one at or below it. Each old line is written here as it was.
 // Level 1 (unit): the runners are functions on plain values; a static test can't run them, and Early Winter's cases
 // (tests/lib/early-winter-cases.ts, tests/unit/early-winter-called-directly.test.ts) hold the caller and its dice.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   aCompanyIsSparedDisbandingUnpaid,

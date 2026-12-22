@@ -69,6 +69,7 @@
 // report built from it. Each case is red on a sight fault planted in the view (16 plants in P1-12b4, 19 in P1-12b5,
 // one or more cases each); several of P1-12b5's change no report, because the report's own sections still ask the
 // same of what they read: only this test sees what the view holds beyond what the report reads
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import {

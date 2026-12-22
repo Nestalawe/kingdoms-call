@@ -9,6 +9,7 @@
 // and whether a race is one of the wild's sub-races, the wild's race alone not (as each reader's
 // `.startsWith('Primal:')` gave).
 // Level 1 (unit): one function of a value.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   KC_HUMANOID_RACES,

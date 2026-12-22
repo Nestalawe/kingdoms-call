@@ -25,6 +25,7 @@
 // the line emitters called directly on the engine's modules (`lib/personal-combat.ts`; P1-08e: it was a code-anchor
 // test that ran a turn on the GM portal first), reading the context's log in words (`theTurnsLinesInWords`: the rise in
 // a fight records a fact since P1-12c4)
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   THE_HERO_WHOSE_ORDER_IS_RESOLVING,

@@ -5,6 +5,7 @@
 //
 // Level 1 (unit): the board's rule called directly on a staged world of two realms; nothing else runs. The spy's copy
 // of a secret, the other place a saved discovery's name reaches a line, is a case of lib/espionage-order-cases.ts.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_EACH_REALMS_HEROES_AND_LORE } from '../../src/engine/rules/the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
 

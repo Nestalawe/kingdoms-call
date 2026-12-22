@@ -11,6 +11,7 @@
 // Level 1 (unit): bestNeutralMix called directly on plain values, the bots' module a vi.mock stand-in that counts the
 // estimate's calls and hands each to the real one. Not lower: a static test can't run the score, and the question is
 // which mix it picks.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test, vi } from 'vitest';
 import type * as TheBotsIntel from '../../src/engine/bots/intel.ts';
 import { botBattleForce } from '../../src/engine/bots/intel.ts';

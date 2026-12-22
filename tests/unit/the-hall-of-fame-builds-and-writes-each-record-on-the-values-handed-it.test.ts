@@ -17,6 +17,7 @@
 // And the builder's half of the script leaderboard-realm-bests (until plan P1-14z): each realm's own best for each
 // record (ruling R-087), a fallen hero's peaks and a title held then lost, on the game of tests/lib/a-finished-game-of-
 // two-realms-each-holding-its-own-best.ts; its board is a page test's.
+import '../lib/the-whole-engine.ts';
 import { beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { bootJsdom, DB_VERSION } from '../lib/boot.ts';
 import { aGameMastersWorld, makeAFakeDbHoldingTheGameMastersWorld } from '../lib/fake-db.ts';

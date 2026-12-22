@@ -10,6 +10,7 @@
 // on made-up items. A lower level can't run a function. A fault planted in a shared function moves every caller at once
 // (the turn and, later, the card alike), so these cases pin its answers; armStr's own cases on the content's items are
 // in tests/unit/the-commanders-items-no-matrix-game-carries-keep-their-values.test.ts.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   THE_COMMANDERS_ITEMS,

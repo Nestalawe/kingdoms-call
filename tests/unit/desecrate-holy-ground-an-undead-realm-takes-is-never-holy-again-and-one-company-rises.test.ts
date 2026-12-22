@@ -8,6 +8,7 @@
 // Level 1 (unit): setProvinceOwner (src/engine/realms/relations-and-captures.ts) called on a context made in the test,
 // the die fixed (kcRng.use), and the Consecrate order's shared check on its facts. Not lower: the capture reads the
 // realms and the world and writes the mark. A whole turn would add only the battle before the capture.
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';

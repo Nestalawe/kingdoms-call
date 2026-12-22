@@ -7,6 +7,7 @@
 //
 // Level 1 (unit): the bots' functions called directly with small synthetic states. Not lower: a static test can't run
 // them, and the weights and the bar are what they hand on.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { botTuning } from '../../src/engine/bots/intel.ts';
 import { botWarAssess } from '../../src/engine/bots/war.ts';

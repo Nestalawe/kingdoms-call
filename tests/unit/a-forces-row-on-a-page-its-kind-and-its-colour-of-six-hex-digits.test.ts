@@ -6,6 +6,7 @@
 // - every colour the game deals a realm is of the form.
 // Level 1 (unit): the function called on plain values; no page runs (the page cases, in tests/page/, show each page
 // drawing the default grey from it).
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   REALM_COLOURS,

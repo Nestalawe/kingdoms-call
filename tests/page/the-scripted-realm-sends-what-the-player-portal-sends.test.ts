@@ -46,6 +46,7 @@
 // (8) or the hire card (2), and a planted portal without the same three (9, 8; the card's line `Defend`: 2); on the
 // base it can't load (no copy). Level 4: the payload is assembled from the form's DOM; about 0.1 s a state. TypeScript,
 // in `page/`
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { DISC_BY_ID } from '../../src/engine/discoveries.ts';
 import { relKeyOf } from '../../src/engine/rules-on-plain-values/how-two-realms-stand-the-key-of-the-pair-and-the-state-its-entry-holds.ts';

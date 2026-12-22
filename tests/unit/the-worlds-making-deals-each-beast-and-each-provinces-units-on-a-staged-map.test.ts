@@ -20,6 +20,7 @@
 //
 // Level 1 (unit): each stage called directly on the set-up's (S0's) tables, every cell's terrain staged and the dice
 // fixed (kcRng.use); bestNeutralMix draws no dice. Not lower: what a stage deals is worked out inside it.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { KC_UNIT_CLASS, PROVINCE_ARMIES_P } from '../../src/content/kingdoms-call-data.ts';

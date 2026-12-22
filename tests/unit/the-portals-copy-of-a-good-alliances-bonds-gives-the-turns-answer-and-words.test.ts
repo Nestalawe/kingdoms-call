@@ -6,6 +6,7 @@
 //
 // Level 1 (unit): the two functions and the two rules, called on plain values; no page and no turn (the note's markup is
 // read as text by jsdom's parser, tests/lib/boot.ts's bootJsdom, as a browser reads it).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { whoseCreedBindsAnAllianceWithTheGoodCreedsBonds } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-defend-each-others-land.ts';

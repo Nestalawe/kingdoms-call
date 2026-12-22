@@ -6,6 +6,7 @@
 // Level 1 (unit): one world made by direct import and values parsed, about 1 s; a static test can't parse a save. Red on
 // its base (P1-23bn): the schema took a maximum of 0, and the telemetry's shape took a hero with none (the "or missing"
 // checks already held there: the schema required a number).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { kcRng } from '../../src/engine/rng.ts';

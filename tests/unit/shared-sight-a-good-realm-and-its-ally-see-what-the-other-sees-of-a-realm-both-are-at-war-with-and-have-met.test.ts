@@ -11,6 +11,7 @@
 // (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED, the realms' relations, the realms each has met and
 // the heroes staged by the test; the rule called on plain values. Not lower: what a realm sees is computed from the
 // whole world.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { theRealmsAnAllysSightShows } from '../../src/engine/rules-on-plain-values/a-good-realm-and-its-ally-share-their-sight-of-the-realms-both-are-at-war-with-and-have-met.ts';
