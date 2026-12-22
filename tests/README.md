@@ -153,9 +153,9 @@ What each runs and counts: [the toolchain](../docs/architecture/the-toolchain-th
 - **The quick check** (`npm run check`, `tools/checking-the-code/check.ts`): the type check, ESLint and Prettier on the files this
   branch changes, the import rules over all of `src/`, the ratchet, then the tests; page and the browser specs run in
   CI. A change of types can raise a lint finding in a file it didn't touch, so the checks before a push
-  ([CLAUDE.md's commands](../CLAUDE.md#commands)) run `npm run lint` over the whole tree, without the cache (KD-288).
+  ([CLAUDE.md's commands](../CLAUDE.md#commands)) run `npm run lint` over the whole tree, without the cache.
   The check throws its lint cache away when any TypeScript has changed since it was written. While working,
-  `npm run lint:cached` lints the whole tree from that cache: about 2 s once warm.
+  `npm run lint:cached` lints the whole tree from that cache, by the same rule: about 2 s once warm.
 - **The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`): no count in `ratchet.json` may rise. When one falls, lower
   it in the same PR (`npm run ratchet -- --update` only lowers). `harness` runs the same comparison, so `npm test`
   fails too.

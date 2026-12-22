@@ -1,4 +1,4 @@
-// npm run mutants -- <folder> [--only <patch>,…] [--resume]: the mutant scorer (plan P1-21a). A script, so the score
+// npm run mutants -- <folder> [--only <patch>,…] [--resume] [--may-change <folder>,…]: the mutant scorer (plan P1-21a). A script, so the score
 // is the same whoever runs it: no agent judges. Each mutant is a small fault written as a patch, and the question is
 // "would the checks notice it?".
 //
@@ -13,16 +13,23 @@
 // - A patch is a `git diff` of files under src/, after a header with an `Area:` line and an `Imitates:` line (the real
 //   bug it imitates). git apply skips the header. A patch is **broken** (the mutator's mistake, never "survived") when
 //   it has no header, changes a file outside src/ (a test, a tool, a baseline or a config changed could let any fault
-//   "survive"), git apply refuses it, or npm run build fails on it.
+//   "survive"), git apply refuses it, or npm run build fails on it. --may-change names other folders a session's
+//   patches may change too (the fake, tests/lib/; a tool, tools/); a test file (*.test.*, *.spec.*) or a balance
+//   baseline (tests/balance/baseline/) is still broken there.
 // - Each patch is scored in a throwaway git worktree of the base (in the system's temporary folder, kc-mutant-…), with
 //   node_modules copied in copy-on-write without its caches; the worktree is removed afterwards, on Ctrl-C too, and a
 //   run that was killed leaves one the next run removes. One patch at a time: each stage already uses every core, and a
 //   test timed out by load would read as "caught".
 // - The stages: npm run build (red means broken), then the compiler (npm run typecheck), lint (npm run lint and npm run
-//   lint:arch), the tests (npm test, with Vitest's JSON report, stopping at the first failing test: --bail 1) and the
-//   balance matrix (npm run balance). The first four run on every patch; the balance only when every stage before it
-//   is green, and is "skipped" otherwise (it can't change the verdict then: P1-21l). **Caught**: any stage red, or
-//   stopped at its time limit ("timed out"). **Survived**: all five green. Prettier, the ratchet and knip judge how a
+//   lint:arch), the tests (npm test, with Vitest's JSON report, stopping at the first failing test: --bail 1), the
+//   access layer's tests (npm run test:db) and the balance matrix (npm run balance). The first four run on every patch;
+//   the access layer's only on a patch that changes src/db/ or supabase/, when the local database was up at the start
+//   (its API's port answered; the control ran them green), and "skipped" otherwise; the balance only when every stage
+//   before it is green, and is "skipped" otherwise (it can't change the verdict then: P1-21l). **Caught**: any stage
+//   red, or stopped at its time limit ("timed out"). **Survived**: every stage green or skipped. A lint red whose only
+//   ESLint findings are rules its files already suppress (eslint-suppressions.json: a count gone one over) or
+//   suppressions left unused, with the import rules green, still reads caught, its reason saying it may be the
+//   patch's style, not its fault (lintRedForItsStyle). Prettier, the ratchet and knip judge how a
 //   change is written, not what it does: not stages.
 // - The control run comes first: the same stages on the base with no patch. Any red, and it stops (on a red base every
 //   mutant would read "caught"). Each stage's time limit is five times its time there, and at least a minute.
@@ -39,6 +46,7 @@
 import { spawnSync, type ChildProcess } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -46,9 +54,9 @@ import { z } from 'zod';
 import { npm } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 import { startStoppable, stopWithAllItStarted } from '../starting-a-program/stopping-a-program-and-all-it-started.ts';
 
-export type StageName = 'build' | 'compiler' | 'lint' | 'tests' | 'balance';
+export type StageName = 'build' | 'compiler' | 'lint' | 'tests' | 'db' | 'balance';
 /** The stages in the order they run. The build first: red there means the patch is broken. */
-export const STAGES: readonly StageName[] = ['build', 'compiler', 'lint', 'tests', 'balance'];
+export const STAGES: readonly StageName[] = ['build', 'compiler', 'lint', 'tests', 'db', 'balance'];
 /** A stage's time limit: this many times its time in the control run… */
 export const LIMIT_TIMES_THE_CONTROL = 5;
 /** …and never less than this, so a stage the control ran in a moment isn't read as hung on a busy machine. */
@@ -58,7 +66,8 @@ export const ENVIRONMENT_LEFT_OUT = ['KC_SITE', 'KC_FULL', 'KC_JOBS', 'KC_SEED']
 /** The worktrees' names start with this, in the system's temporary folder. */
 export const WORKTREE_PREFIX = 'kc-mutant-';
 
-/** "skipped": the balance, not run because a stage before it is red or timed out. */
+/** "skipped": the balance, not run because a stage before it is red or timed out; the access layer's tests, not run
+ *  because the patch changes nothing they test or the local database wasn't up. */
 export type Outcome = 'green' | 'red' | 'timed out' | 'skipped';
 export interface StageResult {
   stage: StageName;
@@ -149,8 +158,9 @@ function savedRunToResume(file: string, commit: string): { run: SavedRun; limits
   const limits = new Map<StageName, number>();
   for (const stage of STAGES) {
     const ms = run.limits[stage];
-    if (ms === undefined) throw new Stop(`${file} has no limit for ${stage}: run without --resume.`);
-    limits.set(stage, ms);
+    // A run scored before the db stage was added has no limit for it, and its control didn't run it: it stays skipped.
+    if (ms === undefined && stage !== 'db') throw new Stop(`${file} has no limit for ${stage}: run without --resume.`);
+    limits.set(stage, ms ?? LEAST_LIMIT_MS);
   }
   return { run, limits };
 }
@@ -181,6 +191,8 @@ export function stageCommands(stage: StageName, logDir: string): string[][] {
           `--outputFile.json=${path.join(logDir, 'vitest.json')}`,
         ],
       ];
+    case 'db':
+      return [['npm', 'run', 'test:db']];
     case 'balance':
       return [['npm', 'run', 'balance']];
   }
@@ -208,6 +220,65 @@ export function headerOf(patchText: string): { area: string; imitates: string } 
   const area = /^Area:[ \t]*(\S.*)$/m.exec(header)?.[1]?.trim();
   const imitates = /^Imitates:[ \t]*(\S.*)$/m.exec(header)?.[1]?.trim();
   return area && imitates ? { area, imitates } : null;
+}
+
+/** A test file or a balance baseline: what no patch may change, whatever --may-change names. */
+const isATestOrABaseline = (file: string): boolean =>
+  /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file) || file.startsWith('tests/balance/baseline/');
+
+/** The files of a patch it may not change: those outside src/ and the folders `mayChange` names, and the test files
+ *  and balance baselines anywhere but src/. */
+export function filesAPatchMayNotChange(
+  files: readonly string[],
+  mayChange: readonly string[],
+): { outside: string[]; testsOrBaselines: string[] } {
+  const folders = ['src/', ...mayChange.map((f) => (f.endsWith('/') ? f : `${f}/`))];
+  const inside = (file: string) => folders.some((folder) => file.startsWith(folder));
+  return {
+    outside: files.filter((f) => !inside(f)),
+    testsOrBaselines: files.filter((f) => inside(f) && !f.startsWith('src/') && isATestOrABaseline(f)),
+  };
+}
+
+const UNUSED_SUPPRESSIONS = 'There are suppressions left that do not occur anymore';
+/** A file ESLint names (its stylish output): a line that is a whole path, from the root of a disk. */
+const A_FILE = /^(?:[\\/]|[A-Za-z]:[\\/]).*\S$/;
+/** A finding: "  12:5  error  <message>  <rule>". */
+const A_FINDING = /^\s+\d+:\d+\s+error\s+.*\s{2}(@?[\w-]+(?:\/[\w-]+)?)$/;
+const AN_ERROR = /^\s+\d+:\d+\s+error\s/;
+
+/** Why a lint red may be a patch's style, not its fault: ESLint's output (`npm run lint`'s, in a worktree at `root`)
+ *  holds only findings of rules their files already suppress (`suppressions`, eslint-suppressions.json: a count went
+ *  one over) or says suppressions are left unused. Null when any other error is there, or none. */
+export function lintRedForItsStyle(eslintOutput: string, root: string, suppressions: unknown): string | null {
+  let file = '';
+  const suppressed = new Map<string, Set<string>>();
+  for (const line of eslintOutput.split(/\r?\n/)) {
+    if (A_FILE.test(line)) {
+      file = path.relative(root, line.trim()).split(path.sep).join('/');
+      continue;
+    }
+    if (!AN_ERROR.test(line)) continue;
+    const rule = A_FINDING.exec(line)?.[1];
+    const count: unknown =
+      rule === undefined ? undefined : fieldOf(fieldOf(fieldOf(suppressions, file), rule), 'count');
+    if (rule === undefined || typeof count !== 'number' || count < 1) return null;
+    suppressed.set(file, (suppressed.get(file) ?? new Set()).add(rule));
+  }
+  if (suppressed.size) {
+    const named = [...suppressed].map(([f, rules]) => `${f}: ${[...rules].join(', ')}`).join('; ');
+    return `its only lint findings are rules its files already suppress (${named}): maybe its style, not its fault`;
+  }
+  return eslintOutput.includes(UNUSED_SUPPRESSIONS)
+    ? 'its only lint finding is suppressions it left unused: maybe its style, not its fault'
+    : null;
+}
+
+/** A field of a JSON value, or undefined. */
+function fieldOf(value: unknown, name: string): unknown {
+  return typeof value === 'object' && value !== null && Object.hasOwn(value, name)
+    ? Reflect.get(value, name)
+    : undefined;
 }
 
 const vitestReport = z.object({
@@ -239,6 +310,30 @@ export function failedTestsIn(reportText: string, root: string): string[] {
   });
 }
 
+/** Whether the access layer's tests test a patch's files: one under src/db/ or supabase/. */
+export const theAccessTestsTest = (files: readonly string[]): boolean =>
+  files.some((f) => f.startsWith('src/db/') || f.startsWith('supabase/'));
+
+/** Whether the local database is up: its API's port (supabase/config.toml's 54321) answers within a second. */
+export function theLocalDatabaseIsUp(port = 54321): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = net.connect({ host: '127.0.0.1', port });
+    const done = (up: boolean) => {
+      socket.destroy();
+      resolve(up);
+    };
+    socket.setTimeout(1_000, () => {
+      done(false);
+    });
+    socket.once('connect', () => {
+      done(true);
+    });
+    socket.once('error', () => {
+      done(false);
+    });
+  });
+}
+
 // The stage running now, so Ctrl-C can stop it and remove its worktree.
 let running: ChildProcess | undefined;
 let currentWorktree: { root: string; dir: string } | undefined;
@@ -250,8 +345,10 @@ let currentWorktree: { root: string; dir: string } | undefined;
 export async function runStage(
   commands: readonly (readonly string[])[],
   o: { cwd: string; env: NodeJS.ProcessEnv; logFile: string; limitMs: number },
-): Promise<{ outcome: Outcome; ms: number }> {
+): Promise<{ outcome: Outcome; ms: number; ran: ('green' | 'red')[] }> {
   const started = performance.now();
+  // Each command's result, in order.
+  const ran: ('green' | 'red')[] = [];
   fs.mkdirSync(path.dirname(o.logFile), { recursive: true });
   fs.writeFileSync(o.logFile, '');
   let outcome: Outcome = 'green';
@@ -291,11 +388,12 @@ export async function runStage(
     fs.closeSync(fd);
     if (result === 'timed out') {
       fs.appendFileSync(o.logFile, `\nStopped: past the stage's limit of ${String(o.limitMs)} ms.\n`);
-      return { outcome: 'timed out', ms: Math.round(performance.now() - started) };
+      return { outcome: 'timed out', ms: Math.round(performance.now() - started), ran };
     }
+    ran.push(result === 'exited 0' ? 'green' : 'red');
     if (result === 'exited non-zero') outcome = 'red';
   }
-  return { outcome, ms: Math.round(performance.now() - started) };
+  return { outcome, ms: Math.round(performance.now() - started), ran };
 }
 
 function git(cwd: string, args: string[]): { ok: boolean; out: string; err: string } {
@@ -362,9 +460,16 @@ async function inWorktree(
   commit: string,
   tmp: string,
   patchFile: string | undefined,
-  o: { env: NodeJS.ProcessEnv; logDir: string; limits?: Map<StageName, number> },
-): Promise<{ refused: string } | { stages: StageResult[]; failedTests: string[] }> {
+  o: {
+    env: NodeJS.ProcessEnv;
+    logDir: string;
+    limits?: Map<StageName, number>;
+    /** Why the access layer's tests are skipped (null: they run). */
+    skipTheDbStage: string | null;
+  },
+): Promise<{ refused: string } | { stages: StageResult[]; failedTests: string[]; lintForItsStyle: string | null }> {
   const dir = makeWorktree(root, commit, tmp);
+  let lintForItsStyle: string | null = null;
   try {
     if (patchFile) {
       const applied = git(dir, ['apply', patchFile]);
@@ -377,6 +482,11 @@ async function inWorktree(
       const logFile = path.join(o.logDir, `${stage}.log`);
       // The balance once a stage before it is red: the verdict is "caught" already, whatever it would say.
       const redBefore = stages.filter((s) => isRed(s.outcome)).map((s) => `${s.stage} ${s.outcome}`);
+      if (stage === 'db' && o.skipTheDbStage !== null) {
+        fs.writeFileSync(logFile, `Skipped: ${o.skipTheDbStage}.\n`);
+        stages.push({ stage, outcome: 'skipped', ms: 0 });
+        continue;
+      }
       if (stage === 'balance' && redBefore.length) {
         fs.writeFileSync(
           logFile,
@@ -385,19 +495,26 @@ async function inWorktree(
         stages.push({ stage, outcome: 'skipped', ms: 0 });
         continue;
       }
-      const { outcome, ms } = await runStage(stageCommands(stage, o.logDir), {
+      const { outcome, ms, ran } = await runStage(stageCommands(stage, o.logDir), {
         cwd: dir,
         env: o.env,
         logFile,
         limitMs,
       });
       stages.push({ stage, outcome, ms });
+      // ESLint red, the import rules green: ESLint's own output (before the import rules' command) may show its style.
+      if (stage === 'lint' && ran.join() === 'red,green') {
+        const eslintOutput = fs.readFileSync(logFile, 'utf8').split(/^\$ npm run lint:arch$/m)[0] ?? '';
+        const file = path.join(dir, 'eslint-suppressions.json');
+        const suppressions: unknown = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+        lintForItsStyle = lintRedForItsStyle(eslintOutput, dir, suppressions);
+      }
       // A patch the build refuses is broken: its other stages would say nothing about the tests.
       if (stage === 'build' && outcome !== 'green' && patchFile) break;
     }
     const report = path.join(o.logDir, 'vitest.json');
     const failedTests = fs.existsSync(report) ? failedTestsIn(fs.readFileSync(report, 'utf8'), dir) : [];
-    return { stages, failedTests };
+    return { stages, failedTests, lintForItsStyle };
   } finally {
     removeWorktree(root, dir);
     currentWorktree = undefined;
@@ -456,6 +573,8 @@ export interface ScorerOptions {
   log: (line: string) => void;
   /** Where the worktrees go (default: the system's temporary folder). */
   tmp?: string;
+  /** Whether the local database is up, asked once at the start (default: theLocalDatabaseIsUp). */
+  databaseIsUp?: () => Promise<boolean>;
 }
 
 /** The scorer: returns its exit code. */
@@ -474,10 +593,11 @@ export async function scoreMutants(argv: readonly string[], o: ScorerOptions): P
 async function score(argv: readonly string[], o: ScorerOptions): Promise<number> {
   const { values, positionals } = parseArgs({
     args: [...argv],
-    options: { only: { type: 'string' }, resume: { type: 'boolean' } },
+    options: { only: { type: 'string' }, resume: { type: 'boolean' }, 'may-change': { type: 'string' } },
     allowPositionals: true,
   });
-  if (positionals.length !== 1) throw new Stop('usage: npm run mutants -- <folder> [--only <patch>,…] [--resume]');
+  if (positionals.length !== 1)
+    throw new Stop('usage: npm run mutants -- <folder> [--only <patch>,…] [--resume] [--may-change <folder>,…]');
   if (o.env['CI']) throw new Stop('CI is set: the scoring run is never in CI (plan P1-21).');
 
   const top = git(o.cwd, ['rev-parse', '--show-toplevel']);
@@ -489,6 +609,15 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       `the tree has uncommitted changes (commit them, or stash them): the base is HEAD as committed.\n${dirty}`,
     );
   const commit = git(root, ['rev-parse', 'HEAD']).out.trim();
+  const mayChange = (values['may-change'] ?? '')
+    .split(',')
+    .map((f) => f.trim())
+    .filter(Boolean);
+  for (const f of mayChange) {
+    const rel = path.posix.normalize(f.replace(/\\/g, '/'));
+    if (path.posix.isAbsolute(rel) || rel === '.' || rel === './' || rel.startsWith('..'))
+      throw new Stop(`--may-change names a folder outside the repository: ${f}`);
+  }
 
   const given = path.resolve(o.cwd, positionals[0] ?? '');
   if (!fs.existsSync(given) || !fs.statSync(given).isDirectory()) throw new Stop(`no folder ${given}.`);
@@ -532,8 +661,15 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       `Base: ${commit}. Carrying on the run in results.json (${String(scored)} of these ${String(patches.length)} patches scored before): the control isn't run again.`,
     );
   } else {
-    o.log(`Base: ${commit}. The control run (no patch)…`);
-    const control = await inWorktree(root, commit, tmp, undefined, { env, logDir: path.join(logs, 'control') });
+    const up = await (o.databaseIsUp ?? theLocalDatabaseIsUp)();
+    o.log(
+      `Base: ${commit}. The local database is ${up ? "up: the access layer's tests run on a patch that changes src/db/ or supabase/" : "not up: the access layer's tests are skipped"}. The control run (no patch)…`,
+    );
+    const control = await inWorktree(root, commit, tmp, undefined, {
+      env,
+      logDir: path.join(logs, 'control'),
+      skipTheDbStage: up ? null : "the local database wasn't up at the start",
+    });
     if ('refused' in control) throw new Stop('the control run applied a patch.');
     const times = control.stages.map((s) => `${s.stage} ${(s.ms / 1000).toFixed(1)} s`).join(', ');
     o.log(`Control: ${times}.`);
@@ -569,7 +705,13 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       continue;
     }
     const logDir = path.join(logs, patch.replace(/\.patch$/, ''));
-    const result = await scoreOne(root, commit, tmp, file, patchSha256, { env, logDir, limits });
+    const result = await scoreOne(root, commit, tmp, file, patchSha256, {
+      env,
+      logDir,
+      limits,
+      mayChange,
+      dbRanInTheControl: controlStages.some((st) => st.stage === 'db' && st.outcome === 'green'),
+    });
     results.push(result);
     saved.set(patch, result);
     save();
@@ -589,7 +731,13 @@ async function scoreOne(
   tmp: string,
   file: string,
   patchSha256: string,
-  o: { env: NodeJS.ProcessEnv; logDir: string; limits: Map<StageName, number> },
+  o: {
+    env: NodeJS.ProcessEnv;
+    logDir: string;
+    limits: Map<StageName, number>;
+    mayChange: readonly string[];
+    dbRanInTheControl: boolean;
+  },
 ): Promise<PatchResult> {
   const patch = path.basename(file);
   const header = headerOf(fs.readFileSync(file, 'utf8'));
@@ -611,16 +759,28 @@ async function scoreOne(
   const files = filesOf(root, file);
   if (files === null) return broken('git apply cannot read it');
   if (!files.length) return broken('it changes no file');
-  const outside = files.filter((f) => !f.startsWith('src/'));
-  if (outside.length) return broken(`it changes a file outside src/: ${outside.join(', ')}`);
+  const { outside, testsOrBaselines } = filesAPatchMayNotChange(files, o.mayChange);
+  if (outside.length)
+    return broken(
+      `it changes a file outside src/${o.mayChange.length ? ` and ${o.mayChange.join(', ')}` : ''}: ${outside.join(', ')}`,
+    );
+  if (testsOrBaselines.length) return broken(`it changes a test file or a baseline: ${testsOrBaselines.join(', ')}`);
 
-  const ran = await inWorktree(root, commit, tmp, file, o);
+  const skipTheDbStage = !o.dbRanInTheControl
+    ? "the local database wasn't up at the start"
+    : theAccessTestsTest(files)
+      ? null
+      : 'the patch changes nothing under src/db/ or supabase/';
+  const ran = await inWorktree(root, commit, tmp, file, { ...o, skipTheDbStage });
   if ('refused' in ran) return broken(`git apply refused it: ${ran.refused}`);
   const build = ran.stages.find((s) => s.stage === 'build');
   if (build?.outcome !== 'green') return broken(`the build failed (${build?.outcome ?? 'not run'})`, ran.stages);
   const { result, redStages } = verdictOf(ran.stages);
   const why = redStages
-    .map((s) => (ran.stages.find((r) => r.stage === s)?.outcome === 'timed out' ? `${s} timed out` : s))
+    .map((s) => {
+      if (ran.stages.find((r) => r.stage === s)?.outcome === 'timed out') return `${s} timed out`;
+      return s === 'lint' && ran.lintForItsStyle !== null ? `lint (${ran.lintForItsStyle})` : s;
+    })
     .join(', ');
   return { ...base, result, why, redStages, failedTests: ran.failedTests, stages: ran.stages };
 }

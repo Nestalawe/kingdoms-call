@@ -57,7 +57,7 @@ hands each to ESLint's API under the same block, a handler with its page's handl
 
 The harness runs itself. Claude Code hooks, committed in `.claude/settings.json`, check each edited file
 (`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run the quick check before an agent may
-finish (`tools/hooks/before-stop.ts`), if its session edited a file of the repository with an edit tool: a conductor,
+finish (`tools/hooks/before-stop.ts`), if its session edited a file git keeps with an edit tool: a conductor,
 or a session that only reads, stops without it. `npm run check` (`tools/checking-the-code/check.ts`) is the quick check
 (the type check, ESLint and Prettier on the changed files, the import rules over all of `src/` with `npm run lint:arch`,
 and the ratchet: seconds), then the tests of what the branch changes: the TypeScript tests that import a changed file
@@ -66,8 +66,8 @@ engine in ways imports don't show. Its header gives the times, and the files it 
 hook runs the quick check alone; the tests run before a push (`npm test`) and in CI.
 ESLint leaves out what git ignores (`.gitignore` and the clone's `.git/info/exclude`: the private plan's folder, the
 test reports). The edit hook, the check and `npm run lint:cached` share one cache (`node_modules/.cache/kc/eslint`,
-keyed on each file's text): about 2 s for the whole tree once warm. The check deletes it when any TypeScript has changed
-since; `npm run lint:cached` can still replay a stale finding (KD-288), so `npm run lint` and CI lint without it.
+keyed on each file's text): about 2 s for the whole tree once warm. The check and `npm run lint:cached` delete it when
+any TypeScript has changed since (a lint after a code edit starts afresh); `npm run lint` and CI lint without it.
 
 **The ratchet** (`npm run ratchet`, `tools/the-ratchet/ratchet.ts`) lets the harness only get stronger. It counts what weakens
 the harness, or what a step of the backlog is still taking out: switched-off checks, allowlist entries, JavaScript
@@ -120,20 +120,22 @@ the same noise rule, labels and words as the report. Run by hand, not in CI, exc
 figures (P1-15e2b, `requires`): every `npm run balance` plays it first, on this site only, and fails if it misses one, so
 CI's balance job plays it whenever it plays the matrix. Today four, each a case the matrix's games meet only by luck or
 never ([the list](the-balance-matrix.md)), about 3 s each.
-**The mutant scorer** (`npm run mutants -- <folder>`, `tools/mutants/run.ts`, P1-21a) measures the tests themselves:
-"if the code were wrong, would we notice?". A mutant is a small fault in `src/`, written as a patch by a mutation
-session ([its routine](../ways-of-working/a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)), with an `Area:` and an `Imitates:` line (the real bug it imitates) before the diff. The
-scorer first runs every stage on the checkout's `HEAD` with no patch (the control run; the tree must be clean, and any
-red stops it), then each patch, one at a time, in a throwaway git worktree in the system's temporary folder with
-`node_modules` copied in without its caches: `npm run build` (red means the patch is broken), then the compiler, lint
-(with the import rules), `npm test` (stopping at its first failing test: `--bail 1`) and the balance matrix, which runs
-only once every stage before it is green (else it reads `skipped`: it can't change the verdict). A mutant is **caught**
+**The mutant scorer** (`npm run mutants -- <folder>`, `tools/mutants/run.ts`, P1-21a) measures the tests themselves.
+A mutant is a small fault in `src/`, written as a patch by a mutation session
+([its routine](../ways-of-working/a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md)), with an
+`Area:` and an `Imitates:` line. The scorer first runs every stage on the checkout's `HEAD` with no patch (the control
+run: the tree must be clean; any red stops it), then each patch, one at a time, in a throwaway worktree
+(`node_modules` copied in without its caches): `npm run build` (red: the patch is broken), then the compiler, lint
+(with the import rules), `npm test` (stopping at its first failure: `--bail 1`), `npm run test:db` (on a patch to
+`src/db/` or `supabase/` when the local database is up, else `skipped`) and the balance matrix, which runs only once
+every stage before it is green (else `skipped`: it can't change the verdict). A mutant is **caught**
 when any stage goes red or runs past five times its control time (at least a minute), **survived** when all are green,
-and **broken** (the mutator's mistake, never "survived") when it has no header, changes a file outside `src/`, doesn't
-apply or doesn't build. It prints a table, and writes each stage's log and `results.json` beside the patches. It
-writes `results.json` after the control run and again after each patch, so a run that stops carries on with
-`--resume`: on the same base commit, it runs no control and skips each patch already scored whose file is unchanged.
-About 2.5 minutes a mutant the tests miss, up to about 1.7 one they catch.
+and **broken** (the mutator's mistake, never "survived") when it has no header, changes a file outside `src/` (and the
+folders `--may-change` names, e.g. `tests/lib/`; a test or a baseline never), doesn't apply or doesn't build.
+It prints a table, and writes each stage's log beside the patches, and `results.json` after the control run and each
+patch, so a stopped run carries on with `--resume`: on the same base commit, it runs no control and skips each
+patch scored whose file is unchanged.
+About 2.5 minutes a mutant the tests miss, at most 1.7 one they catch.
 Local only, never in CI: it stops when `CI` is set, and `harness` checks no workflow runs it. The patches say where the
 tests are weak, so they never enter this repository: the scorer refuses a folder git would commit.
 
@@ -146,9 +148,9 @@ checks the database's functions, the generated types' freshness and the access l
 lock file and `.npmrc`; `npm ci` runs only on a miss, and the cache is saved straight after it, before a tool can write
 its own caches into `node_modules`. The job named `ci` passes only when every job but `db` passed; `ci` and `db` are
 the checks `main` requires. `deploy.yml` runs the same workflow before it publishes.
-A pull request has one CI run at a time: a push, or a label added or removed, cancels its run still going (the
-workflow's `concurrency` group, keyed on the pull request's number), so read the newest run on the head commit. A
-cancelled run's `ci` job fails, and staging's wait for CI reads the newest run alone. Deploy's call has a group of
+A pull request has one CI run at a time (the workflow's `concurrency` group, keyed on its number): a push cancels
+its run still going; a label's run waits for it, so read the newest run on the head commit. A cancelled run's `ci`
+job fails; staging's wait for CI reads the newest run once it has ended, or an older one that passed. Deploy's call has a group of
 its own, its run's id, so it is never cancelled.
 Every night `.github/workflows/nightly.yml` runs `npm run test:full` (the fuzz, the invariants, the leak check
 and the property tests at full size) with a random seed it prints, and, beside it on Windows, what CI runs on Linux:

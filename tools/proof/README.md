@@ -95,7 +95,7 @@ line's unit case.
 
 `npm run proof:plants -- <plants.json>` ([many-planted-faults-on-their-tests.ts](many-planted-faults-on-their-tests.ts))
 is the tier-1 proof of a row (each changed line no game reaches, red on a fault planted in it): many plants, each run on
-the tests that guard its line, with no build and no matrix. A plant is a text replaced in one file:
+the tests that guard its line, with no matrix (and no build, but for a browser spec). A plant is a text replaced in one file:
 
 ```json
 { "tests": ["tests/unit/the-gms-statistics-tab-….test.ts"],
@@ -111,7 +111,12 @@ case, or a reason by name), **missing** (the old text isn't there), **broken** (
 ran) or **timed out** (only time limits failed, or it ran past `--limit`, 300 s by default). A plant that timed out isn't
 caught: run it again with `--jobs 1`; the runner never runs a plant twice by itself. It prints a line a plant as each
 ends, then the counts, and keeps `result.json` and each plant's log in the folder it names. The copies are removed
-after (`--keep` keeps them). A test that reads the built site (`site/` isn't in a copy) or plays the matrix needs
+after (`--keep` keeps them).
+
+A plant whose tests are browser specs (`tests/browser/*.spec.ts`) builds its copy's site with the plant in it (`npm run
+build`; a plant that stops the build is **broken**), then runs `playwright test <its specs>` on that site (`KC_SITE`),
+each copy serving it on a port of its own (`KC_PORT`, from 4300): about 6 s a plant on a short spec. One plant's tests
+are all Vitest's or all browser specs. A Vitest test that reads the built site, or one that plays the matrix, needs
 `proof:plant`.
 
 ## 3. The GM logs, byte for byte

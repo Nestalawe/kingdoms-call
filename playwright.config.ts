@@ -10,7 +10,8 @@ import { DEFAULT_SEED, FIXED } from './tests/setup/fixed.mts';
 
 // Set before the workers start, so they start with them (tests/lib/boot.ts reads KC_SEED when it loads).
 Object.assign(process.env, FIXED, { KC_SEED: (process.env['KC_SEED'] ?? '') || DEFAULT_SEED });
-const PORT = 4173;
+// The port the site is served on: 4173, or KC_PORT's (the planted-faults runner gives each copy of the tree its own).
+const PORT = Number(process.env['KC_PORT'] ?? '') || 4173;
 
 export default defineConfig({
   testDir: 'tests/browser',

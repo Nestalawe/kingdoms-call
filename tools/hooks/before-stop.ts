@@ -11,13 +11,14 @@
 // and at each new turn (a stop that isn't the agent carrying on after a block). A check that passed is not run again
 // until the files change.
 //
-// It checks only a session that edited a file of this repository with an edit tool (Edit, Write, MultiEdit or
-// NotebookEdit, read from its transcript). A session that edited none (a conductor whose rows' agents do the work, a
-// session that only reads) stops without the check: the changes in the tree are another session's, and the whole
-// check would slow that session's own tests. A session whose transcript can't be read is checked. An edit made only
-// through a shell command isn't seen, as the edit hook doesn't see it: the tests before a push, and CI, still run.
+// It checks only a session that edited a file of this repository, one git doesn't ignore, with an edit tool (Edit,
+// Write, MultiEdit or NotebookEdit, read from its transcript). A session that edited none (a conductor whose rows'
+// agents do the work, a session that only reads, one that wrote only a note git ignores) stops without the check:
+// the changes in the tree are another session's, and the whole check would slow that session's own tests. A session
+// whose transcript can't be read is checked. An edit made only through a shell command isn't seen, as the edit hook
+// doesn't see it: the tests before a push, and CI, still run.
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
@@ -66,24 +67,43 @@ function parsedOrNull(line: string): unknown {
   }
 }
 
-/** Whether a session's transcript (Claude Code's, one JSON entry a line) shows an edit tool used on a file inside
- *  `root`. A line that isn't JSON, or an entry of another shape, is passed over. */
-export function theSessionEditedTheRepository(transcript: string, root: string): boolean {
-  const inside = (file: string | undefined) => {
-    if (!file) return false;
-    const rel = path.relative(root, path.resolve(root, file));
-    return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
-  };
-  return transcript.split('\n').some((line) => {
-    if (!line.includes('"tool_use"')) return false;
-    const entry = anEntry.safeParse(parsedOrNull(line));
-    if (!entry.success) return false;
-    return entry.data.message.content.some((block) => {
-      const use = aToolUse.safeParse(block);
-      if (!use.success || !EDIT_TOOLS.has(use.data.name)) return false;
-      return inside(use.data.input.file_path) || inside(use.data.input.notebook_path);
-    });
+/** The files of `files` (from `root`) that git ignores, by one `git check-ignore`. None when git can't tell (not a
+ *  repository, or git missing): then every edit counts, the safe side. */
+function theFilesGitIgnores(root: string, files: readonly string[]): Set<string> {
+  if (!files.length) return new Set();
+  const r = spawnSync('git', ['check-ignore', '--stdin', '-z'], {
+    cwd: root,
+    input: files.join('\0'),
+    encoding: 'utf8',
   });
+  // 0: some are ignored; 1: none is; anything else: git couldn't tell.
+  if (r.status !== 0) return new Set();
+  return new Set(r.stdout.split('\0').filter(Boolean));
+}
+
+/** Whether a session's transcript (Claude Code's, one JSON entry a line) shows an edit tool used on a file inside
+ *  `root` that git doesn't ignore (a note in the private plan's folder isn't an edit of the repository). A line that
+ *  isn't JSON, or an entry of another shape, is passed over. */
+export function theSessionEditedTheRepository(transcript: string, root: string): boolean {
+  const inside = (file: string | undefined): string[] => {
+    if (!file) return [];
+    const rel = path.relative(root, path.resolve(root, file));
+    return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel) ? [rel.split(path.sep).join('/')] : [];
+  };
+  const edited = new Set(
+    transcript.split('\n').flatMap((line) => {
+      if (!line.includes('"tool_use"')) return [];
+      const entry = anEntry.safeParse(parsedOrNull(line));
+      if (!entry.success) return [];
+      return entry.data.message.content.flatMap((block) => {
+        const use = aToolUse.safeParse(block);
+        if (!use.success || !EDIT_TOOLS.has(use.data.name)) return [];
+        return [...inside(use.data.input.file_path), ...inside(use.data.input.notebook_path)];
+      });
+    }),
+  );
+  const ignored = theFilesGitIgnores(root, [...edited]);
+  return [...edited].some((f) => !ignored.has(f));
 }
 
 /** Whether this stop runs the check: unless the session's transcript is read and shows no edit of the repository. */

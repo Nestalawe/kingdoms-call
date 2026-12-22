@@ -14,8 +14,8 @@
 #
 # Only for PRs from this repo (a fork gets no secrets). Nothing is published until CI has passed on this
 # commit: the job doesn't run the tests itself (CI's ci and db jobs run them on the same commit at the same
-# time), it waits for the verdict of CI's newest run on it (.github/scripts/staging.ts wait-ci, up to 20
-# minutes; CI keeps one run per pull request, and the label that starts this run cancels CI's run still going)
+# time), it waits for CI's verdict on it (its newest run, or an older one that passed: staging.ts wait-ci, up to 20
+# minutes; CI keeps one run per pull request at a time, and the label that starts this run queues one behind it)
 # and stops if CI failed. The site is pushed to the staging repo with a deploy key (secret STAGING_DEPLOY_KEY), with a
 # kc-config.js pointing at the staging database (variables STAGING_SUPABASE_URL, STAGING_SUPABASE_KEY),
 # all in the "staging" environment. That kc-config.js also names the PR and commit, which every page's
@@ -81,7 +81,8 @@ jobs:
     needs: build
     if: contains(github.event.pull_request.labels.*.name, 'staging') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # CI's wait (up to 20 minutes) and GitHub Pages' (up to 3), with the rest.
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write
@@ -171,8 +172,10 @@ jobs:
           echo "previous=$prev" >> "$GITHUB_OUTPUT"
           rm -f ~/.ssh/staging_key
 
-      # The comment names the pull request's last commit (the staging line in each footer) and the commit the build job
-      # built, GitHub's test merge of it into its base (github.sha: the build line in each footer).
+      # The comment waits until the staging site names the commit (GitHub Pages builds the push after this job's push,
+      # up to 84 s was seen), for up to 3 minutes, and says so if it hasn't. It names the pull request's last commit
+      # (the staging line in each footer) and the commit the build job built, GitHub's test merge of it into its base
+      # (github.sha: the build line in each footer).
       - name: Comment on the pull requests
         run: node .github/scripts/staging.ts comment "${{ steps.publish.outputs.previous }}"
         env:

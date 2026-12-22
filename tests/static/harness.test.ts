@@ -1447,6 +1447,29 @@ describe('CI', () => {
   const runs = (id: string) => [...(jobs.get(id) ?? '').matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1] ?? '');
   const ids = [...jobs.keys()];
 
+  // The db job's local database takes fixed ports (supabase/config.toml). Linux gives a connection going out a free port
+  // of its own, and its range (32768 to 60999) holds them: a download before `supabase start` could hold the database's
+  // port, and the start failed with "address already in use" (B-31's sweep). The job's first step reserves them.
+  function portsLeftOpen(ciText: string, config: string): string[] {
+    const db = ciText.split(/^ {2}db:\n/m)[1]?.split(/^ {2}[\w-]+:\n/m)[0] ?? '';
+    const first = /^ {6}- (?:[^\n]*\n)*?(?= {6}- |$)/m.exec(db.split(/^ {4}steps:\n/m)[1] ?? '')?.[0] ?? '';
+    const reserved = /sysctl -w net\.ipv4\.ip_local_reserved_ports=(\d+)-(\d+)/.exec(first);
+    const ports = [...config.matchAll(/^(?:shadow_)?port = (\d+)$/gm)].map((m) => Number(m[1]));
+    const [low, high] = [Number(reserved?.[1] ?? 0), Number(reserved?.[2] ?? -1)];
+    return ports.filter((p) => p < low || p > high).map(String);
+  }
+  test("the db job's first step reserves the local database's ports before anything goes out", () => {
+    const config = read('supabase/config.toml');
+    expect(config).toMatch(/^port = 54322$/m);
+    expect(portsLeftOpen(ci, config)).toEqual([]);
+    // Planted: no reservation; one that leaves the database's port out.
+    const none = ci.replace(/^ {6}- name: [^\n]*ports[^\n]*\n(?: {8}[^\n]*\n)+/m, '');
+    expect(portsLeftOpen(none, config)).toContain('54322');
+    expect(
+      portsLeftOpen(ci.replace(/ip_local_reserved_ports=\d+-\d+/, 'ip_local_reserved_ports=54323-54329'), config),
+    ).toContain('54322');
+  });
+
   test('the required checks keep their names, ci and db', () => {
     expect(field('ci', 'name')).toBe('ci');
     expect(field('db', 'name')).toBe('db');
@@ -1654,13 +1677,17 @@ describe('CI', () => {
     expect(ci).toMatch(/^on:\n {2}pull_request:\n {4}types: \[opened, synchronize, reopened, labeled, unlabeled\]\n/m);
   });
 
-  // One run per pull request (#181 had two on one commit, from `opened` and `labeled`, and `gh pr checks` showed only
-  // one): a new event on a pull request cancels its run still going. deploy.yml calls this workflow before it
+  // One run per pull request at a time (#181 had two on one commit, from `opened` and `labeled`, and `gh pr checks`
+  // showed only one): a new push to a pull request cancels its run still going, which checked the commit before it. A
+  // label added or removed doesn't: its run waits for the one going, on the same commit, so no cancelled run's failed
+  // "ci" is left on the commit beside the passing one, where main's ruleset reads it and refuses the merge (B-31's sweep). deploy.yml calls this workflow before it
   // publishes; that run has no pull request, so its group is its own run's id, which no other run shares: it is never
   // cancelled, never queued behind another run and never replaced while it waits. Deploy's own group ("pages") orders
   // the deploys. No job sets a group of its own, which would apply inside Deploy's run too.
   const ONE_RUN_PER_PULL_REQUEST =
     "${{ github.event_name == 'pull_request' && format('ci-pull-request-{0}', github.event.pull_request.number) || format('ci-run-{0}', github.run_id) }}";
+  const CANCELLED_BY_A_NEW_PUSH_ALONE =
+    "${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}";
   function concurrencyProblems(text: string): string[] {
     const [head = '', body = ''] = text.replace(/^\s*#.*$/gm, '').split(/^jobs:\n/m);
     const problems: string[] = [];
@@ -1671,15 +1698,15 @@ describe('CI', () => {
       problems.push(`the group is not the pull request's number, or a run's own id: ${String(group)}`);
     }
     const cancel = /^ {2}cancel-in-progress: (.+)$/m.exec(block ?? '')?.[1];
-    if (block !== undefined && cancel !== "${{ github.event_name == 'pull_request' }}") {
-      problems.push(`cancel-in-progress is not for pull requests alone: ${String(cancel)}`);
+    if (block !== undefined && cancel !== CANCELLED_BY_A_NEW_PUSH_ALONE) {
+      problems.push(`cancel-in-progress is not for a new push to a pull request alone: ${String(cancel)}`);
     }
     if (/^ {4}concurrency:/m.test(body)) problems.push('a job sets a concurrency group of its own');
     return problems;
   }
-  test("a pull request has one CI run at a time, and deploy.yml's run is never cancelled", () => {
+  test("a pull request has one CI run at a time, a label's run never cancels another, and deploy.yml's run is never cancelled", () => {
     expect(concurrencyProblems(ci)).toEqual([]);
-    // Planted copies: without the group; cancelling every run (Deploy's too); one group for every run on a branch (two
+    // Planted copies: without the group; cancelling every run (Deploy's too); cancelling on any pull request event; one group for every run on a branch (two
     // deploys in a row would share it, and the second would replace the first while it waits); a job's own group.
     const without = ci.replace(/^concurrency:\n(?: {2}.+\n)+/m, '');
     expect(without).not.toBe(ci);
@@ -1687,7 +1714,14 @@ describe('CI', () => {
       'no concurrency group: each event on a pull request starts another run',
     ]);
     const always = ci.replace(/^( {2}cancel-in-progress: ).+$/m, '$1true');
-    expect(concurrencyProblems(always)).toEqual(['cancel-in-progress is not for pull requests alone: true']);
+    expect(concurrencyProblems(always)).toEqual([
+      'cancel-in-progress is not for a new push to a pull request alone: true',
+    ]);
+    // Any event on a pull request cancelling, a label's among them: the cancelled run's "ci" fails on the same commit.
+    const anyEvent = ci.replace(/^( {2}cancel-in-progress: ).+$/m, "$1${{ github.event_name == 'pull_request' }}");
+    expect(concurrencyProblems(anyEvent)).toEqual([
+      "cancel-in-progress is not for a new push to a pull request alone: ${{ github.event_name == 'pull_request' }}",
+    ]);
     const perBranch = ci.replace(/^( {2}group: ).+$/m, '$1ci-${{ github.ref }}');
     expect(concurrencyProblems(perBranch)).toEqual([
       "the group is not the pull request's number, or a run's own id: ci-${{ github.ref }}",

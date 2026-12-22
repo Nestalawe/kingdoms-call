@@ -3,7 +3,8 @@
 // session that only reads, stops without the whole check on a tree another session is changing.
 // - made-up transcripts: an edit inside the repository (absolute or relative, a notebook too) is seen; one outside it, a
 //   folder whose name only starts like the repository's, a read, a shell command, a tool's result or a line that isn't
-//   JSON is not;
+//   JSON is not; nor is an edit of a file git ignores (a note in the private plan's folder: B-31's sweep), and where
+//   git can't tell (not a repository), every edit counts;
 // - a transcript that can't be read, or none named, is checked (the safe side);
 // - the hook itself, handed a transcript with no edit, ends with nothing to say, having decided before it reads the
 //   files' state or runs the check.
@@ -65,6 +66,25 @@ describe('an edit of the repository, read from the transcript', () => {
     ['a line that is not JSON', '{"tool_use" Edit file_path'],
   ])('is not seen: %s', (_, line) => {
     expect(theSessionEditedTheRepository(transcript(line), repo)).toBe(false);
+  });
+});
+
+describe('an edit of a file git ignores', () => {
+  // A made-up repository that ignores a folder, as this one ignores the private plan's.
+  const ignoring = path.join(tmp, 'ignoring');
+  fs.mkdirSync(ignoring, { recursive: true });
+  execFileSync('git', ['init', '-q'], { cwd: ignoring });
+  fs.writeFileSync(path.join(ignoring, '.gitignore'), 'plan/\n');
+
+  test('is not seen: a note in a folder git ignores', () => {
+    const note = use('Write', { file_path: path.join(ignoring, 'plan', 'notes.md'), content: 'x' });
+    expect(theSessionEditedTheRepository(transcript(note), ignoring)).toBe(false);
+  });
+
+  test('is seen beside an edit of a file git keeps', () => {
+    const note = use('Write', { file_path: path.join(ignoring, 'plan', 'notes.md'), content: 'x' });
+    const kept = use('Edit', { file_path: path.join(ignoring, 'src', 'x.ts') });
+    expect(theSessionEditedTheRepository(transcript(note, kept), ignoring)).toBe(true);
   });
 });
 

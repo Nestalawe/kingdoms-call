@@ -60,5 +60,4 @@ pull request's top half. The main session's model is the person's choice (`/mode
 ## The levers not yet taken
 
 The backlog's group [speeding up the work](../backlog/README.md#2-speeding-up-the-work) holds the rows still open (the
-slowest static tests, among them). Known faults that cost time are rows of their own: the lint cache that can keep a
-finding stale (KD-288).
+slowest static tests, among them). Known faults that cost time are rows of their own.

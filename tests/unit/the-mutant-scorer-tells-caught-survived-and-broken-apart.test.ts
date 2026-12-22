@@ -13,6 +13,14 @@
 // - --resume (P1-21k): a run stopped after its first patch has written results.json with that patch (and no
 //   half-written file beside it); carried on, it runs no control and scores only the rest; a patch changed since is
 //   scored again, and a result outside --only stays; another base commit, or no results.json, refuses it.
+// - --may-change names the folders besides src/ a patch may change (B-31's sweep): a fault in one is scored; a test
+//   file or a balance baseline is still refused, there too; and a folder outside the repository is refused.
+// - The access layer's tests (npm run test:db) are a stage (B-31's sweep): run on a patch that changes src/db/ (or
+//   supabase/) when the local database is up, and catching what they catch; skipped on any other patch, and on every
+//   one when the database isn't up at the start (the control's db stage skipped too).
+// - A lint red whose only ESLint findings are rules the file already suppresses (eslint-suppressions.json: a count gone
+//   one over), or suppressions left unused, still reads caught, but says it may be the patch's style (B-31's sweep);
+//   any other finding, or a red from the import rules, says nothing more.
 // - The time limit, at function level: a stage that never ends is stopped, with what it started, and reads "timed
 //   out", against a limit about forty times what an ordinary stage takes here (a Node process: about 50 ms); what a
 //   command leaves running when it ends is stopped with it.
@@ -25,6 +33,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
+  filesAPatchMayNotChange,
+  lintRedForItsStyle,
   runStage,
   scoreMutants,
   STAGES,
@@ -47,14 +57,23 @@ const SCRIPTS = {
 console.log('node_modules/.cache: ' + fs.existsSync('node_modules/.cache'));
 console.log('node_modules/a-package: ' + fs.existsSync('node_modules/a-package/index.js'));
 console.log('KC_SEED: ' + (process.env.KC_SEED ?? 'unset'));
-const marked = fs.readdirSync('src').filter((f) => fs.readFileSync('src/' + f, 'utf8').includes('BUILD-BREAKS'));
+const marked = fs.readdirSync('src', { recursive: true }).filter((f) => fs.statSync('src/' + f).isFile() && fs.readFileSync('src/' + f, 'utf8').includes('BUILD-BREAKS'));
 if (marked.length) { console.log('The build failed: ' + marked.join(', ')); process.exit(1); }
 `,
   'scripts/typecheck.js': `const fs = require('fs');
-const marked = fs.readdirSync('src').filter((f) => fs.readFileSync('src/' + f, 'utf8').includes('TYPE-ERROR'));
+const marked = fs.readdirSync('src', { recursive: true }).filter((f) => fs.statSync('src/' + f).isFile() && fs.readFileSync('src/' + f, 'utf8').includes('TYPE-ERROR'));
 if (marked.length) { console.log('Type error in ' + marked.join(', ')); process.exit(1); }
 `,
   'scripts/ok.js': `console.log('ok');\n`,
+  // ESLint's stylish output: one finding of a rule src/unused.js already suppresses, on a planted STYLE-ONLY.
+  'scripts/lint.js': `const fs = require('fs'), path = require('path');
+if (!fs.readFileSync('src/unused.js', 'utf8').includes('STYLE-ONLY')) process.exit(0);
+console.log('\\n' + path.join(process.cwd(), 'src', 'unused.js') + '\\n  1:20  error  Unexpected function expression  prefer-arrow-callback\\n\\n✖ 1 problem (1 error, 0 warnings)\\n');
+process.exit(1);
+`,
+  'scripts/lint-arch.js': `const fs = require('fs');
+process.exit(fs.readFileSync('src/unused.js', 'utf8').includes('ARCH') ? 1 : 0);
+`,
   // Two tests; given Vitest's --bail 1, it stops at the first that fails, and the one after it is skipped.
   'scripts/test.js': `const fs = require('fs');
 const { sum } = require('../src/sum.js');
@@ -73,6 +92,13 @@ const report = { testResults: [{ name: process.cwd() + '/tests/sum.test.js', sta
 if (out) fs.writeFileSync(out.slice('--outputFile.json='.length), JSON.stringify(report));
 process.exit(failed ? 1 : 0);
 `,
+  // The access layer's tests (npm run test:db): they check src/db/read.js.
+  'scripts/db.js': `const { mine } = require('../src/db/read.js');
+const rows = [{ id: 1, owner: 'a' }, { id: 2, owner: 'b' }];
+const ok = JSON.stringify(mine(rows, 'a')) === JSON.stringify([{ id: 1, owner: 'a' }]);
+console.log(ok ? 'the access layer holds' : 'a row of another realm was read');
+process.exit(ok ? 0 : 1);
+`,
   'scripts/balance.js': `const crypto = require('crypto');
 const fs = require('fs');
 const { play } = require('../src/play.js');
@@ -86,6 +112,8 @@ const SOURCES = {
   'src/sum.js': `exports.sum = (a, b) => a + b;\n`,
   'src/play.js': `exports.play = () => 'north wins';\n`,
   'src/unused.js': `exports.unused = () => 1;\n`,
+  'lib/helper.js': `exports.helper = () => 1;\n`,
+  'src/db/read.js': `exports.mine = (rows, owner) => rows.filter((r) => r.owner === owner);\n`,
   'tests/sum.test.js': `// sum adds two numbers (run by scripts/test.js)\n`,
 };
 const hashOf = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
@@ -114,13 +142,15 @@ function makeRepository(baseline = hashOf('north wins')): string {
       scripts: {
         build: 'node scripts/build.js',
         typecheck: 'node scripts/typecheck.js',
-        lint: 'node scripts/ok.js',
-        'lint:arch': 'node scripts/ok.js',
+        lint: 'node scripts/lint.js',
+        'lint:arch': 'node scripts/lint-arch.js',
         test: 'node scripts/test.js',
+        'test:db': 'node scripts/db.js',
         balance: 'node scripts/balance.js',
       },
     }),
     '.gitignore': 'node_modules/\nignored-mutants/\n',
+    'eslint-suppressions.json': JSON.stringify({ 'src/unused.js': { 'prefer-arrow-callback': { count: 1 } } }),
     'baseline.txt': `${baseline}\n`,
     ...SCRIPTS,
     ...SOURCES,
@@ -182,7 +212,13 @@ const env = (extra: Record<string, string> = {}): NodeJS.ProcessEnv => ({
 
 /** Runs the scorer in this process. `stopAt`: the run stops (throws) once it logs a line that starts so, as a run
  *  killed between two patches stops. */
-async function score(repo: string, args: string[], extraEnv: Record<string, string> = {}, stopAt?: string) {
+async function score(
+  repo: string,
+  args: string[],
+  extraEnv: Record<string, string> = {},
+  stopAt?: string,
+  databaseIsUp = true,
+) {
   const lines: string[] = [];
   const worktrees = path.join(tmp, `worktrees-of-${path.basename(repo)}`);
   fs.mkdirSync(worktrees, { recursive: true });
@@ -194,6 +230,7 @@ async function score(repo: string, args: string[], extraEnv: Record<string, stri
       if (stopAt !== undefined && line.startsWith(stopAt)) throw new Error(`stopped at: ${line}`);
     },
     tmp: worktrees,
+    databaseIsUp: () => Promise.resolve(databaseIsUp),
   });
   return { code, out: lines.join('\n'), worktrees };
 }
@@ -254,6 +291,7 @@ describe('a run over eight patches', () => {
       ['compiler', 'green'],
       ['lint', 'green'],
       ['tests', 'red'],
+      ['db', 'skipped'],
       ['balance', 'skipped'],
     ]);
     const logOf = (stage: string) =>
@@ -264,8 +302,22 @@ describe('a run over eight patches', () => {
 
   test('a mutant the compiler catches has its balance skipped too; one the tests miss has it run', () => {
     const outcomes = (patch: string) => of(patch).stages.map((s) => s.outcome);
-    expect(outcomes('03-only-the-compiler-catches.patch')).toEqual(['green', 'red', 'green', 'green', 'skipped']);
-    expect(outcomes('02-only-the-balance-catches.patch')).toEqual(['green', 'green', 'green', 'green', 'red']);
+    expect(outcomes('03-only-the-compiler-catches.patch')).toEqual([
+      'green',
+      'red',
+      'green',
+      'green',
+      'skipped',
+      'skipped',
+    ]);
+    expect(outcomes('02-only-the-balance-catches.patch')).toEqual([
+      'green',
+      'green',
+      'green',
+      'green',
+      'skipped',
+      'red',
+    ]);
   });
 
   test('a mutant only the balance catches: caught by the balance alone', () => {
@@ -278,10 +330,10 @@ describe('a run over eight patches', () => {
     expect([r.result, r.redStages]).toEqual(['caught', ['compiler']]);
   });
 
-  test('a mutant every stage lets through: survived, every stage green', () => {
+  test('a mutant every stage lets through: survived, every stage green (the db stage skipped: no src/db/ change)', () => {
     const r = of('04-survives.patch');
     expect([r.result, r.redStages]).toEqual(['survived', []]);
-    expect(r.stages.map((s) => [s.stage, s.outcome])).toEqual(STAGES.map((s) => [s, 'green']));
+    expect(r.stages.map((s) => [s.stage, s.outcome])).toEqual(STAGES.map((s) => [s, s === 'db' ? 'skipped' : 'green']));
   });
 
   test('broken, never survived: no header, a file outside src/, a patch that does not apply, a build that fails', () => {
@@ -508,6 +560,180 @@ test('--only scores the patches named, from a folder the repository ignores', SC
   };
   expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['08-the-build-fails.patch', 'broken']]);
   expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['08-the-build-fails', 'control']);
+});
+
+describe("the access layer's tests: the db stage", () => {
+  const patches = (repo: string) => ({
+    '01-reads-every-realms-rows.patch': patchOf(repo, { 'src/db/read.js': `exports.mine = (rows) => rows;\n` }),
+    '02-survives.patch': patchesFor(repo)['04-survives.patch'] ?? '',
+  });
+  const run = async (databaseIsUp: boolean, name: string) => {
+    const repo = makeRepository();
+    const folder = path.join(tmp, name);
+    writePatches(folder, patches(repo));
+    const ran = await score(repo, [folder], {}, undefined, databaseIsUp);
+    const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+      control: StageResult[];
+      patches: PatchResult[];
+    };
+    const db = (stages: StageResult[]) => stages.find((st) => st.stage === 'db')?.outcome;
+    return { ran, results, folder, db };
+  };
+
+  test(
+    'with the database up: a fault in src/db/ that the access tests catch is caught by them alone',
+    SCORER_RUN,
+    async () => {
+      const { ran, results, folder, db } = await run(true, 'db-up');
+      expect(ran.code, ran.out).toBe(0);
+      expect(db(results.control)).toBe('green');
+      const [reads, survives] = results.patches;
+      expect([reads?.result, reads?.redStages]).toEqual(['caught', ['db']]);
+      expect(reads && db(reads.stages)).toBe('red');
+      expect(survives && db(survives.stages)).toBe('skipped');
+      expect(fs.readFileSync(path.join(folder, 'logs', '01-reads-every-realms-rows', 'db.log'), 'utf8')).toMatch(
+        /^\$ npm run test:db\n[\s\S]*a row of another realm was read/,
+      );
+    },
+  );
+
+  test('with the database down: the db stage is skipped, the control’s too, and says why', SCORER_RUN, async () => {
+    const { ran, results, folder, db } = await run(false, 'db-down');
+    expect(ran.code, ran.out).toBe(0);
+    expect(db(results.control)).toBe('skipped');
+    expect(results.patches.map((p) => [p.result, db(p.stages)])).toEqual([
+      ['survived', 'skipped'],
+      ['survived', 'skipped'],
+    ]);
+    expect(fs.readFileSync(path.join(folder, 'logs', '01-reads-every-realms-rows', 'db.log'), 'utf8')).toMatch(
+      /the local database wasn't up/,
+    );
+  });
+});
+
+describe("a lint red that may be the patch's style", () => {
+  const root = path.join(path.sep, 'work', 'kc-mutant-abc');
+  const at = (file: string) => path.join(root, ...file.split('/'));
+  const suppressions = {
+    'src/engine/a.ts': { '@typescript-eslint/prefer-optional-chain': { count: 5 } },
+    'src/views/b.ts': { '@typescript-eslint/no-unnecessary-type-conversion': { count: 1 } },
+  };
+  const eslint = (...files: [string, string[]][]) =>
+    files
+      .map(
+        ([file, rules]) =>
+          `\n${at(file)}\n${rules.map((rule, i) => `  ${String(i + 12)}:5  error  A message, with  two spaces  ${rule}`).join('\n')}\n`,
+      )
+      .join('') + '\n✖ problems\n';
+
+  test('only rules its files already suppress: said, naming them', () => {
+    const out = eslint(
+      ['src/engine/a.ts', ['@typescript-eslint/prefer-optional-chain', '@typescript-eslint/prefer-optional-chain']],
+      ['src/views/b.ts', ['@typescript-eslint/no-unnecessary-type-conversion']],
+    );
+    expect(lintRedForItsStyle(out, root, suppressions)).toBe(
+      'its only lint findings are rules its files already suppress (src/engine/a.ts: @typescript-eslint/prefer-optional-chain; src/views/b.ts: @typescript-eslint/no-unnecessary-type-conversion): maybe its style, not its fault',
+    );
+  });
+
+  test('suppressions left unused: said', () => {
+    const out =
+      'There are suppressions left that do not occur anymore. Consider re-running the command with `--prune-suppressions`.\n';
+    expect(lintRedForItsStyle(out, root, suppressions)).toBe(
+      'its only lint finding is suppressions it left unused: maybe its style, not its fault',
+    );
+  });
+
+  test('a rule its file does not suppress, a finding with no rule, or no finding: nothing said', () => {
+    expect(lintRedForItsStyle(eslint(['src/engine/a.ts', ['no-undef']]), root, suppressions)).toBeNull();
+    expect(
+      lintRedForItsStyle(eslint(['src/views/b.ts', ['@typescript-eslint/prefer-optional-chain']]), root, suppressions),
+    ).toBeNull();
+    expect(
+      lintRedForItsStyle(`\n${at('src/engine/a.ts')}\n  1:1  error  Parsing error: ';' expected\n`, root, suppressions),
+    ).toBeNull();
+    expect(lintRedForItsStyle('', root, suppressions)).toBeNull();
+  });
+
+  test(
+    'a patch scored: caught by lint, its reason saying so; a red from the import rules says nothing more',
+    SCORER_RUN,
+    async () => {
+      const repo = makeRepository();
+      const folder = path.join(tmp, 'lint-style');
+      writePatches(folder, {
+        '01-style-only.patch': patchOf(repo, { 'src/unused.js': `exports.unused = () => 1; // STYLE-ONLY\n` }),
+        '02-style-and-arch.patch': patchOf(repo, { 'src/unused.js': `exports.unused = () => 1; // STYLE-ONLY ARCH\n` }),
+      });
+      const { code, out } = await score(repo, [folder]);
+      expect(code, out).toBe(0);
+      const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+        patches: PatchResult[];
+      };
+      expect(results.patches.map((p) => [p.result, p.why])).toEqual([
+        [
+          'caught',
+          'lint (its only lint findings are rules its files already suppress (src/unused.js: prefer-arrow-callback): maybe its style, not its fault)',
+        ],
+        ['caught', 'lint'],
+      ]);
+    },
+  );
+});
+
+describe('--may-change: the folders besides src/ a patch may change', () => {
+  test('a file in a folder named may change; a test file or a baseline never, nor any file outside them', () => {
+    const files = [
+      'src/engine/a.ts',
+      'tests/lib/fake-db.ts',
+      'tools/proof/runner.ts',
+      'tests/lib/a.test.ts',
+      'tests/browser/a.spec.ts',
+      'tests/balance/baseline/bots-12.json',
+      'tests/unit/b.test.ts',
+      'package.json',
+    ];
+    expect(filesAPatchMayNotChange(files, [])).toEqual({
+      outside: files.filter((f) => !f.startsWith('src/')),
+      testsOrBaselines: [],
+    });
+    expect(filesAPatchMayNotChange(files, ['tests/lib', 'tools/', 'tests/'])).toEqual({
+      outside: ['package.json'],
+      testsOrBaselines: [
+        'tests/lib/a.test.ts',
+        'tests/browser/a.spec.ts',
+        'tests/balance/baseline/bots-12.json',
+        'tests/unit/b.test.ts',
+      ],
+    });
+  });
+
+  test(
+    'a fault in a folder named is scored; a test file there is broken; a folder outside the repository stops it',
+    SCORER_RUN,
+    async () => {
+      const repo = makeRepository();
+      const folder = path.join(tmp, 'may-change');
+      writePatches(folder, {
+        '01-in-lib.patch': patchOf(repo, { 'lib/helper.js': `exports.helper = () => 2;\n` }),
+        '02-a-test-file.patch': patchOf(repo, { 'tests/sum.test.js': `// skipped\n` }),
+      });
+      const { code, out } = await score(repo, [folder, '--may-change', 'lib/,tests/']);
+      expect(code, out).toBe(0);
+      const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+        patches: PatchResult[];
+      };
+      expect(results.patches.map((p) => [p.patch, p.result, p.why])).toEqual([
+        ['01-in-lib.patch', 'survived', ''],
+        ['02-a-test-file.patch', 'broken', 'it changes a test file or a baseline: tests/sum.test.js'],
+      ]);
+      const outside = await score(repo, [folder, '--may-change', '../elsewhere']);
+      expect([outside.code, outside.out]).toEqual([
+        1,
+        expect.stringMatching(/--may-change names a folder outside the repository: \.\.\/elsewhere/),
+      ]);
+    },
+  );
 });
 
 test("the table keeps a header's backslashes and bars inside their cell", () => {

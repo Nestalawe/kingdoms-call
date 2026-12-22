@@ -17,7 +17,8 @@ survivors and no faults. If the person doesn't say which, ask. Never both in one
 2. **Read** `CLAUDE.md`, [docs/traps.md](../traps.md), the [rulings](../rulings/README.md) for the area, and the
    area's code in `src/engine/` (and `src/views/` for what a realm sees and the words of its report). The person names
    the area; if not, ask.
-3. **Write about 20 mutants**, one fault each, as patches of files under `src/` only, in a folder git never commits
+3. **Write about 20 mutants**, one fault each, as patches of files under `src/` (or a folder the session scores with
+   `--may-change`, such as the fake, `tests/lib/`, or a tool; never a test file or a baseline), in a folder git never commits
    (outside the repository, or ignored in it): **the patches show where the tests are weak, and the repository is
    public.** Each patch starts with an `Area:` line, an `Imitates:` line (the real bug it imitates: a trap, a ruling
    broken, a past regression, a likely slip) and a line on why a player would notice. Aim for the faults this project
@@ -31,9 +32,11 @@ survivors and no faults. If the person doesn't say which, ask. Never both in one
    - an iteration order that changes a random draw;
    - a past regression rewritten against today's code.
 
-   Avoid faults that crash at once (anything catches those) and faults that change nothing (equivalent).
+   Avoid faults that crash at once (anything catches those) and faults that change nothing (equivalent). Write each
+   in its file's checked style (`a?.b`, not `a && a.b`): a rule the file already has findings of in
+   `eslint-suppressions.json` fails lint on one more, and the scorer then says "maybe its style, not its fault".
 4. **Score them:** `npm run mutants -- <folder>`. A broken patch is the mutator's mistake: fix it and score it again
-   with `--only <patch>`. A run that stops carries on with `--resume`.
+   with `--only <patch>`; so is one caught by lint for its style: rewrite it and score it again. A run that stops carries on with `--resume`.
 5. **Report to a maintainer:** caught, survived and broken, and which were caught by the balance matrix alone (a weaker catch
    than a red test: a real pull request would read "play changed" and could be waved through with a new baseline).
    **Read the counts from the scorer's table and `results.json`, never from prose.** For each survivor, a view: a

@@ -224,6 +224,9 @@ own follows the merge.
 Code's background command), and the session is woken when CI ends; never a loop of `sleep` and `gh`. Meanwhile the
 session goes on with its next step, or ends its turn saying CI is running. When CI ends, its result, the review
 comments and the code-scanning alerts are read before it is called green
-([traps.md](../traps.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge)).
+([traps.md](../traps.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge)): the pull request's own
+(`gh api "repos/<owner>/<repo>/code-scanning/alerts?ref=refs/pull/<N>/head&state=open"`) and `main`'s
+(`ref=refs/heads/main`), which a pull request's list leaves out; an alert open on `main` that wasn't when the work
+began is reported.
 
 Agents never merge: a maintainer does ([who merges](../ways-of-working/who-does-what-the-roles-the-review-by-kind-and-the-owners-keys.md#who-merges)).

@@ -16,11 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { compare, measure, readBaseline } from '../the-ratchet/ratchet.ts';
 import { type Command, npm, packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
-import {
-  keepTheLintCacheOnlyWhileNoTypeScriptHasChanged,
-  reachesTheTypes,
-  theMarkOfTheTypeScript,
-} from './the-lint-cache-is-kept-only-while-no-typescript-has-changed.ts';
+import { keepTheLintCacheOnlyWhileTheRepositorysTypeScriptIsUnchanged } from './the-lint-cache-is-kept-only-while-no-typescript-has-changed.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 // Git-ignored (inside node_modules/): the type check's and ESLint's caches, the Stop hook's counts.
@@ -110,11 +106,7 @@ export const lint = (files: string[]) =>
     if (!ts.length) return { ok: true, out: 'nothing ESLint lints changed' };
     // A cached result is a file's own; the rules that read types depend on the files it imports too. So the cache is
     // thrown away when any TypeScript in the repository (committed or not) has changed since it was written.
-    const all = await git('ls-files', '--cached', '--others', '--exclude-standard');
-    keepTheLintCacheOnlyWhileNoTypeScriptHasChanged(
-      path.join(CACHE, 'eslint'),
-      theMarkOfTheTypeScript(ROOT, all.filter(reachesTheTypes)),
-    );
+    keepTheLintCacheOnlyWhileTheRepositorysTypeScriptIsUnchanged(ROOT, path.join(CACHE, 'eslint'));
     const r = await run(
       program('eslint', 'eslint', [
         '--cache',

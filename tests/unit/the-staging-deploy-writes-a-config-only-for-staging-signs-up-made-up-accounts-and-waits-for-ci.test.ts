@@ -7,7 +7,8 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The staging deploy's logic: the `kc-config.js` it writes (staging address only, never the live one, no stray
 // characters; the pull request number and full commit it deploys, refused unless they're exactly that), its "on
-// staging" / "replaced by" comments, and the test accounts (made up, on a reserved domain; signed up then signed in
+// staging" / "replaced by" comments (the first once the site's staging.json names the commit, or saying GitHub Pages
+// hasn't put it up after the wait: B-31's sweep), and the test accounts (made up, on a reserved domain; signed up then signed in
 // with the shared password; one that exists is skipped; a failure stops the deploy without printing the password; the
 // staging seed uses only their addresses); staging goes only once CI's ci and db jobs have passed on the commit (other
 // checks don't count, the newest run of a job decides, a failure stops it, the time limit gives up with a message).
@@ -110,6 +111,56 @@ describe("staging's comments on a pull request", () => {
     expect(body).toMatch(/staging database/);
     expect(body).toMatch(/rebuilt for it/);
     expect(body).toMatch(/test accounts/);
+  });
+
+  // The comment waits for GitHub Pages to build the staging repository's push (up to 84 s was seen), reading the
+  // commit the site's staging.json names (B-31's sweep).
+  test('the comment waits until the staging site names the commit, then says it is live', async () => {
+    const sha = 'abcdef1234567890abcdef1234567890abcdef12';
+    const seen = [null, { pr: 20, sha: '1234567890abcdef1234567890abcdef12345678' }, { pr: 21, sha }];
+    let t = 0;
+    let calls = 0;
+    const live = await staging.waitForThePages({
+      sha,
+      fetchDeployed: () => Promise.resolve(seen[Math.min(calls++, seen.length - 1)] ?? null),
+      sleep: (ms: number) => {
+        t += ms;
+        return Promise.resolve();
+      },
+      now: () => t,
+      log: () => undefined,
+    });
+    expect([live, calls]).toEqual([true, 3]);
+    expect(onStagingBody({ pr: 21, sha, built: sha, live })).toMatch(/ is live on https:/);
+  });
+
+  test("the comment says the site isn't live yet when GitHub Pages hasn't built it in time", async () => {
+    const sha = 'abcdef1234567890abcdef1234567890abcdef12';
+    let t = 0;
+    const log: string[] = [];
+    const live = await staging.waitForThePages({
+      sha,
+      fetchDeployed: () => Promise.reject(new Error('the site answered 404')),
+      sleep: (ms: number) => {
+        t += ms;
+        return Promise.resolve();
+      },
+      now: () => t,
+      log: (m: string) => log.push(m),
+    });
+    expect(live).toBe(false);
+    expect(t).toBeGreaterThanOrEqual(staging.PAGES_WAIT_MS);
+    expect(log.join('\n')).toMatch(/404/);
+    const body = onStagingBody({ pr: 21, sha, built: sha, live });
+    expect(body).not.toMatch(/ is live on /);
+    expect(body).toMatch(/GitHub Pages/);
+  });
+
+  test("the staging site's staging.json is read for its pull request and full commit, or nothing", () => {
+    const sha = 'abcdef1234567890abcdef1234567890abcdef12';
+    expect(staging.deployedIn({ pr: 21, sha, at: '2026-12-23T00:00:00Z' })).toEqual({ pr: 21, sha });
+    expect(staging.deployedIn({ pr: 21, sha: 'abcdef1' })).toBeNull();
+    expect(staging.deployedIn('<!doctype html>')).toBeNull();
   });
 
   test('the "replaced" comment says which pull request took its place', () => {

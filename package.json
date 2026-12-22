@@ -15,7 +15,7 @@
     "test:db": "KC_DB=1 vitest run --project db",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --concurrency=auto .",
-    "lint:cached": "eslint --cache --cache-strategy content --cache-location node_modules/.cache/kc/eslint .",
+    "lint:cached": "tsx tools/checking-the-code/lint-the-whole-tree-from-its-cache.ts",
     "lint:arch": "depcruise src --ignore-known --output-type err",
     "knip": "knip",
     "format": "prettier --write .",

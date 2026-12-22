@@ -230,7 +230,7 @@
   screens (P1-16a: 10 runs, none differ).
 - **`tests/tools/same-dom.ts`** (run by hand, not in `npm test`): every screen of a tour, with ordinary names, on two copies of
   the site (e.g. `main`'s and the branch's), compared as parsed DOM; a string in a handler is compared by its value, however
-  it's quoted, and a footer's build line reads as the stamp it replaced. A pull request that converts a page shows its output.
+  it's quoted, and what a build or the clock writes (a build line, the GM records' build, a retry time) reads the same. A pull request that converts a page shows its output.
 - **`lib/fake-db.ts`** is the tests' one fake of the database, a small in-memory `Db`: a page test hands it to the
   page; it answers each query as asked and never imitates the access rules, which the access layer's tests check
   against the local Supabase ([the access layer](the-database-and-what-it-holds.md#the-access-layer-srcdb)).
