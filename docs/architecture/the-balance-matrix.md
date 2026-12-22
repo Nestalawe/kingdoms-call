@@ -125,25 +125,23 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   `tools/github/balance-comment.ts`, never the pull request's code). The report first names the **class of change**:
   - **no change:** every game identical (a pure refactor);
   - **wording only:** every game played out the same (the state, the log's structure, the telemetry, the results, the
-    scripted realm's report structure), and only words differ (if the database writes changed too, it says so);
+    scripted report's structure), and only words differ (if the database writes changed too, it says so);
   - **writes only**: every game played out the same, in the same words, and only what the turns wrote to the
-    database differs. Nothing in play changed; it lists the games and the first turn that wrote differently, and
-    replays nothing. Only a change to saving does it; a move of these writes keeping what they send must come out "no
-    change";
+    database differs. It lists the games and the first turn that wrote differently, and replays nothing. Only a
+    change to saving does it; a move of these writes keeping what they send must come out "no change";
+  - **statistics only:** only figures differ, nothing else: it names each, its games, and where it is counted;
   - **a reshape:** at least 90% of the games played out differently (`RESHAPE_SHARE`), as when the order of the dice
-    changes, counting the games still being played at the first turn any game differs (a change from turn 18 can't
-    reach a game that ended at 15). Every game differs, so it's judged as a whole, by the strict overall answer, which
-    must be "no meaningful change";
+    changes, counting the games still being played at the first turn any game differs. Every game differs, so it's
+    judged as a whole, by the strict overall answer, which must be "no meaningful change";
   - **a rule change:** fewer games played out differently, and the rest are identical. It's judged by where the
-    changed games first differ and by every figure and slice beyond the noise, so a change confined to one slice
-    still shows in the verdict.
+    changed games first differ and by every figure and slice beyond the noise.
 
   Then: where the changed games first played out differently (up to 12, replayed on both sides to their first
   differing turn: the base's side on a copy of its site from `git archive`, through `KC_SITE`), the figures that
   moved, biggest first, each with one fixed label (`labels.ts`), the slices that moved, how sure each is, and the
   scripted cases' counts. With no report (no engine path changed, or the job stopped first) the posting workflow says
   so in an earlier report's comment, and posts nothing on a pull request that never had one. It also warns (never blocking)
-  while a pull request whose report isn't "no change" or "writes only" has no "What changes in play" section. A base
+  while a pull request whose report isn't "no change", "writes only" or "statistics only" has no "What changes in play" section. A base
   baseline without a column is compared on the rest, and the report says what wasn't compared.
 - **Named scenarios** (`npm run balance -- <scenario>`, `tools/balance/scenario.ts`, P1-03c). A scenario measures one
   rule's direct effect in one staged scene; the matrix, the knock-on effects in whole games. Each is a file in
