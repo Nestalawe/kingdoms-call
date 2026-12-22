@@ -13,6 +13,7 @@
 // merge, the bots' diplomacy, the report); scenario/a-game-begun-with-three-realms-or-fewer-may-only-declare-war plays
 // the same rule through a whole turn, and page/the-player-portals-order-form-in-a-war-only-game-offers-only-declare-war
 // the form.
+import '../lib/the-whole-engine.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';

@@ -9,6 +9,7 @@
 // (`recruit-hire-and-realm-works-orders-called-directly`), its fade as the season closes (`after-the-phases-called-directly`),
 // its spend at a Divine return (`new-turn-war-academy-to-the-final-reconcile-called-directly`), Enslave's read and fade
 // (`lib/early-winter-cases.ts`), Terror's three stacks (`terror-three-stacks`).
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { spreadTerror, weakenTheDefendersByTheTerrorThere } from '../../src/engine/battle/evil-terror.ts';

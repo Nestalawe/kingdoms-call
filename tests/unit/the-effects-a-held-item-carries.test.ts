@@ -8,6 +8,7 @@
 // copies of items. A lower level can't run a function. A fault planted in a shared function moves every caller at once
 // (each of the registry's runners, and later the card), so these cases pin its answers; each item's own effects, found
 // this way, are pinned in tests/unit/each-magic-item-states-the-numbers-its-effect-has.test.ts.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   BY_EFFECT_FIELD,

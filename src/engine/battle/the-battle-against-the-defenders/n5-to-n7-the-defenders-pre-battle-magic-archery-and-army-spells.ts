@@ -43,9 +43,9 @@ import type { ASideAsABattlesReportLinesNameIt } from '../the-facts-a-battles-li
 import type { AnEnemyUnitStruck } from '../../rules/the-registry-of-content-effects.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
 import type { AUnitInTheBattleAgainstTheDefenders } from './n0-to-n2-the-set-up-the-duel-and-the-sides-to-the-home-ground.ts';
-import {
-  type WhatTheSetUpOfTheBattleAgainstTheDefendersHandsOn,
-  type theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders,
+import type {
+  WhatTheSetUpOfTheBattleAgainstTheDefendersHandsOn,
+  theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders,
 } from './n3-to-n4-the-attackers-pre-battle-magic-army-spells-archery-flak-and-breach.ts';
 import { theLineThisCopyOfTheBattleWrites } from './the-line-a-copy-of-the-battle-writes.ts';
 

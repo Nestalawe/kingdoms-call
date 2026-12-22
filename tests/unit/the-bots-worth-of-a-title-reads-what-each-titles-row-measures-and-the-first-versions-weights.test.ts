@@ -8,6 +8,7 @@
 // his best school, in another, and held by another hero. Each figure is the one the bots chose before T7.
 //
 // Level 1 (unit): the bots' functions are called on small worlds made here; a lower level can't run them.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { botCastLimit } from '../../src/engine/bots/strategy.ts';
 import { botTurnCache } from '../../src/engine/bots/intel.ts';

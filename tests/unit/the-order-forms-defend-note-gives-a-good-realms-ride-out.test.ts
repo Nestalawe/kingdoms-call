@@ -7,6 +7,7 @@
 // land too, at the watch's next door and at the longer ride-out, and the note says so; another creed's doesn't.
 // Level 1 (unit): order-targets.ts imports in Node (P1-13e8); its target field is called on a staged report and hero,
 // written into a jsdom document set as the page's own. A page test would boot the whole page to reach the one note.
+import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';

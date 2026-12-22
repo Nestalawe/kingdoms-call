@@ -65,9 +65,9 @@ import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignmen
 import { THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY } from './the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts';
 import { theBattlesItsHeroesLedIn } from '../world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts';
 import type { TheInputAComputerRealmPlansFrom } from './the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
-import {
-  type TheKeyOfAGameTheBotsKeepTheirMemoryBy,
-  type WhereTheBotsKeepTheirMemoryOfATurn,
+import type {
+  TheKeyOfAGameTheBotsKeepTheirMemoryBy,
+  WhereTheBotsKeepTheirMemoryOfATurn,
 } from './the-key-of-a-game-the-bots-keep-their-memory-of-a-turn-by.ts';
 /** B-17cg: a province as the bots name it to a shared helper: its id. The saved game's province and the view's
  *  (`ProvinceAsSeen`) are both one, so a helper is handed either and reads the rest from the realm's view. */

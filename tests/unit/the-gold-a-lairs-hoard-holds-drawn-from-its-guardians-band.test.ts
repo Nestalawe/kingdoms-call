@@ -9,6 +9,7 @@
 // level can't run a function. No matrix game reaches a band's ends on purpose, nor a power the table doesn't list (every
 // guardian a world makes has one of the four), so these cases pin them; the Research order's cases hold the Sage's 5g at
 // its three finds, the explore and search orders' cases the two call sites, and the matrix the worlds' hoards.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   KC_THE_GOLD_A_LAIRS_HOARD_HOLDS_BY_ITS_GUARDIANS_POWER,

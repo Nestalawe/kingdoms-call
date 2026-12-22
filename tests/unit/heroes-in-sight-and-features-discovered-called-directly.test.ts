@@ -13,6 +13,7 @@
 //   item, or none, he is not (plan P1-19am: no test saw it, and no matrix game holds a Cloak).
 // Level 1 (unit): each function is called on plain values made in the test; no turn runs. A lower level can't run it.
 // refactor-only: each case passes on the base and is red on the fault it was written for (npm run mutants --only).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import type { GameState, ProvinceFeature } from '../../src/schemas/saved-game-state.ts';
 import {

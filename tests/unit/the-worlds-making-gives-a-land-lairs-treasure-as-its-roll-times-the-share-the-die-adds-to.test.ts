@@ -8,6 +8,7 @@
 // Level 1 (unit): the stage is called directly on the set-up's (S0's) tables, on a one-province map of plain land, with
 // every die fixed (kcRng.use), so the treasure each lair gets is known; nothing is left to the test's seed. Not lower:
 // the treasure is worked out inside the stage, from its dice.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { theSetUpTheMapsGridAndTheProvincesNames } from '../../src/engine/world/the-worlds-making/s00-the-set-up-the-maps-grid-and-the-provinces-names.ts';

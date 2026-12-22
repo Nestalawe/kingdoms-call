@@ -8,6 +8,7 @@
 // its words and its tier as a lair dealt it before 12 September 2026, b0d972a3^) in a hero's items and in a lair's hoard (today's save has no vault). Not
 // lower: the pass is the re-stamp. No dice. That the re-stamped Stone is worked the same turn, the living raised and
 // the dead left, is the whole turn's case in lib/item-and-army-order-cases.ts (scenario: the turn's start runs first).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';

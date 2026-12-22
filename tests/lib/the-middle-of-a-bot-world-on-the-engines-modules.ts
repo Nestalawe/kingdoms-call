@@ -69,7 +69,7 @@ export interface World {
 export interface HeroSpec {
   player: number | null;
   at: Province;
-  /** Companies of Men-at-Arms, Regular, Human. */
+  /** Companies of Men-at-Arms, Average, Human. */
   troops?: number;
   king?: boolean;
   skills?: Record<string, number>;
@@ -148,7 +148,7 @@ export function aBotBoard(seed: number) {
   // a game begun before R-255 (no mark): its three realms keep their diplomacy, which the cases staged on it pin; R-255's
   // own tests mark it (unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war)
   Reflect.deleteProperty(G, 'diplomacyWarOnly');
-  G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'peace' };
+  G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'neutral' };
   // the three realms have met, as their relations say: a card each for the other two (a realm reads one it never met as
   // neutral, B-17bv)
   G.players.forEach((p, i) => {
@@ -227,7 +227,7 @@ export function aBotBoard(seed: number) {
       aptitude: {},
       armies: Array.from({ length: s.troops ?? 0 }, (_, k) => ({
         type: 'Men-at-Arms',
-        quality: 'Regular',
+        quality: 'Average',
         race: 'Human',
         unitName: `Men-at-Arms #${String(id)}.${String(k)}`,
       })),

@@ -7,6 +7,7 @@
 //
 // Level 1 (unit): a plain function on a staged state. No game reaches the pinned mark: no bot or scripted realm pins
 // an order, and the tests of the turn's start stand this function in.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { telOrdersFor } from '../../src/engine/turn/log-line-helpers.ts';
 import { THE_KIND_A_BLANK_OR_UNKNOWN_ORDER_READS_AS } from '../../src/content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';

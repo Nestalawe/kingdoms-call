@@ -4,6 +4,7 @@
 // names (the names given before are forgotten); no computer realm takes a player's realm name (its case aside), and no
 // computer king a player king's first name. The dice are scripted, so no case rests on luck.
 // Level 1 (unit): generateBotSetups and botKingdomName called on the engine's modules; nothing lower reaches the set-up.
+import '../lib/the-whole-engine.ts';
 import { afterEach, expect, test } from 'vitest';
 import { kcRng } from '../../src/engine/rng.ts';
 import { botKingdomName, generateBotSetups, _usedBotKingdomNames } from '../../src/engine/bots/setup.ts';

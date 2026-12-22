@@ -6,7 +6,7 @@
 // the stage's order, each effect of its stage; the caller hands it what it must ask (who holds a title, a mastery or a
 // Wonder), as before. No effect draws a die. How to add one:
 // docs/architecture/the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md.
-import { type TheEconomysRuleSlug } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
+import type { TheEconomysRuleSlug } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
 import {
   A_PROVINCES_TAX_FROM_THE_REALMS_WONDER,
   A_PROVINCES_TAX_THIS_TURN,

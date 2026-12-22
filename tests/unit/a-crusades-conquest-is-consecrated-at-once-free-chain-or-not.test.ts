@@ -6,6 +6,7 @@
 // crusade's record are not.
 // Level 1 (unit): setProvinceOwner is called on a context made in the test; nothing else of the turn runs. A whole
 // turn would add only the battle before the capture, which tests/unit/a-divine-realms-hosts-in-battle-… covers.
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { setProvinceOwner } from '../../src/engine/realms/relations-and-captures.ts';

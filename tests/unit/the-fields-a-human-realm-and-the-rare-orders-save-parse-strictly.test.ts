@@ -31,6 +31,7 @@
 // old-shapes-…`). Red on its base (P1-15c: 27 of 35; the 7 mastery orders the
 // bots give and the matrix's turn itself pass). Level 1: three turns by direct import and values parsed, about 2 s; a
 // static test can't parse a save. TypeScript, in `unit/`
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';
 import { resolveTurn } from '../../src/engine/run-turn.ts';

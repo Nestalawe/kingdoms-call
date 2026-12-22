@@ -9,6 +9,7 @@
 // price-and-wage-a-druid-or-a-host-leader-cuts.ts on made-up levels, prices and companies. A lower level can't run a
 // function. A fault planted in a shared function moves every caller at once (the turn and the report alike), so these
 // cases pin its answers; the practice, recruit and Early Winter tests check the engine's calls in whole turns.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   THE_PERCENT_CHANCE_A_PRACTICE_ALONE_RAISES_A_SKILL_FROM_EACH_LEVEL,

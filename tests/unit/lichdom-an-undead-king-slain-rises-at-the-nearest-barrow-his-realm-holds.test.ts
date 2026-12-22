@@ -8,6 +8,7 @@
 // the middle of a bot world made on the engine's modules (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-
 // engines-modules.ts); and the barrow chosen, on plain values. Not lower: the death marks the king, the new turn's
 // succession and return read the mark. No die decides what is checked.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   board,

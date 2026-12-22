@@ -8,6 +8,7 @@
 // as it is, with no engine loaded. The whole-turn cases (lib/cast-spell-order-cases.ts, "the casting limits,
 // at each level") show the Cast Spell order and personal combat read these limits.
 // Level 1 (unit): two functions of a number.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { SPELL_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
 import {

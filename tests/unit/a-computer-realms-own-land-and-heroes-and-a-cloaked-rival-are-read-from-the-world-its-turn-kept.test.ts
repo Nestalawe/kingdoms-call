@@ -104,7 +104,7 @@ function theWorldAsTheTurnLoadsIt(): GameState {
     world: { cols: COLS, rows: ROWS, provinces },
     players: [esterhold, realm(1, 'Varn', 29)],
     characters,
-    relations: { '0-1': 'war' },
+    relations: { '0-1': 'neutral' },
     turnOrders: {},
     heroGraveyard: [],
     mercenaries: [],

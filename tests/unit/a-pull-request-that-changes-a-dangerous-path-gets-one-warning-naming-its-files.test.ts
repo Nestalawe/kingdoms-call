@@ -14,33 +14,21 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import * as dangerousPaths from '../../.github/scripts/dangerous-paths.ts';
+import type { AChangedFile } from '../../.github/scripts/dangerous-paths.ts';
 
 const { match, commentBody, parsePaths, isDangerous, MARKER } = dangerousPaths;
 
 const GLOBS = ['supabase/**', '.github/**', 'site/vendor/**'];
-interface AChangedFile {
-  filename: string;
-  previous_filename?: string;
-  status?: string;
-}
 /** A changed file as GitHub's API lists it; a renamed one carries its old name. */
 const file = (filename: string, previousFilename?: string): AChangedFile =>
-  previousFilename === undefined ? { filename } : { filename, previous_filename: previousFilename, status: 'renamed' };
+  previousFilename === undefined ? { filename } : { filename, previous_filename: previousFilename };
 
 /** The globs of the real paths file, .github/dangerous-paths. */
 function theRealPathsFilesGlobs(): string[] {
   const text = fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', '.github', 'dangerous-paths'), 'utf8');
-  const parsed: unknown = parsePaths(text);
-  const globs = theStringsIn(parsed);
+  const globs = parsePaths(text);
   expect(globs.length, 'the paths file has globs').toBeGreaterThan(0);
   return globs;
-}
-
-/** The list, checked to be a list of strings as the test reads it (KD-421: the typed script makes it so). */
-function theStringsIn(list: unknown): string[] {
-  if (!Array.isArray(list) || !list.every((x) => typeof x === 'string'))
-    throw new Error(`not a list of strings: ${JSON.stringify(list)}`);
-  return list;
 }
 
 describe('which changed files count as dangerous', () => {

@@ -8,6 +8,7 @@
 // Level 1 (unit): the spells' effects and their runners are plain functions, called directly on staged companies. Not
 // lower: the answer is what the code computes, which a syntax tree can't evaluate. The order's own copy is a case of
 // tests/unit/cast-spell-order-called-directly.test.ts, which stages the hero it is cast on.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   aBattleSpellHasSomethingToStrike,

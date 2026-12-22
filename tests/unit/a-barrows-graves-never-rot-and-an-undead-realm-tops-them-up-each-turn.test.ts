@@ -6,6 +6,7 @@
 // The rule on plain values (doTheGravesOfAProvinceRot, theGravesOfTheBarrowsRefilled) called with staged provinces
 // and a fixed die; the rot step's loop asks the first, so the rule is the step's.
 // Level 1 (unit): plain functions on staged values. Not higher: a turn adds only the rot's dice, which the rule skips.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {

@@ -10,6 +10,7 @@
 //     no cell may take one;
 //   - the dice's dealing: a shuffle of a copy, one die a cell but the first.
 // Level 1 (unit): the function called directly on plain values. Not lower: it is behaviour, not a shape.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { kcRngStream } from '../../src/engine/rng.ts';
 import { getNeighborsP } from '../../src/engine/world/map-helpers.ts';

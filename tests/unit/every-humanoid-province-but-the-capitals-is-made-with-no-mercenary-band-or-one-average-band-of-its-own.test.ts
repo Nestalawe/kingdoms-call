@@ -6,6 +6,7 @@
 // Level 1 (unit): the seeding on a small world made in the test with its dice fixed; and a whole new world made on the
 // engine's modules (generateNewGame, seeded), read for what the rule promises of every province. Not higher: no turn
 // runs. The new world's outcome is read whole, not one die's: every province, whatever the seed draws.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   botWorld,
@@ -98,7 +99,9 @@ describe('the seeding, its dice fixed', () => {
 });
 
 // the seed pinned, not the run's KC_SEED: the world must hold one band at least, which only the dice make so
-const engine = await loadTheEngineOnItsModules({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const engine = await loadTheEngineOnItsModules({ seed: SEED });
 const world = JSON.parse(botWorld(engine, 3, { cols: 10, rows: 8 })) as {
   world: { provinces: AProvince[] };
   players: { homeProvinceId: number }[];

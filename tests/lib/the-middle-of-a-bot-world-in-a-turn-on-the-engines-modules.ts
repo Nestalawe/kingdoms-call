@@ -40,6 +40,7 @@ import {
   type ExperienceRoll,
   type Line,
   type Order,
+  plainRealms,
   type Province,
   type World,
 } from './the-board-a-case-is-staged-on-either-way.ts';
@@ -339,7 +340,7 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
   // a game begun before R-255 (no mark): its three realms keep their diplomacy, which the cases staged on it pin; R-255's
   // own tests mark it (unit/a-game-begun-with-three-realms-or-fewer-may-only-declare-war)
   Reflect.deleteProperty(G, 'diplomacyWarOnly');
-  G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'peace' };
+  G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'neutral' };
   G.characters = [];
   G.turnOrders = {};
   G.mercenaries = [];
@@ -370,6 +371,8 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
   G.players.forEach((pl) => {
     pl.provinces = pl.provinces.filter((id) => !near.some((p) => p.id === id));
   });
+  // the realms made plain, so a case leans on nothing the seed dealt them (lib/the-board-a-case-is-staged-on-either-way.ts)
+  plainRealms({ G, near });
   const own = (p: Province, pi: number | null) => {
     G.players.forEach((pl) => {
       pl.provinces = pl.provinces.filter((id) => id !== p.id);

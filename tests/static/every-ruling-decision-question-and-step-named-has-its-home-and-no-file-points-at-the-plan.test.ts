@@ -16,10 +16,10 @@
 //   which no reader can look up (before this check, 37 lines did).
 // - No file git keeps names NEXT.md, PARKED.md or STATUS.md, or a path inside plan/ (naming the folder itself, as
 //   .gitignore and the copies of the tree do, is fine). One file is let off, with its reason (THE_PLANS_FOLDER_ON_PURPOSE).
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const THIS_FILE = path
@@ -41,11 +41,13 @@ const filesIn = (folder: string): string[] =>
 const TEXT = /\.(md|ts|mts|js|mjs|cjs|json|sql|ya?ml|html|css|toml|txt|sh)$|^\.gitignore$|dangerous-paths$/;
 
 /** The files git keeps (and new ones it doesn't ignore): what the public repository holds. */
-const THE_PUBLIC_FILES: string[] = execFileSync(
-  'git',
-  ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
-  { cwd: ROOT, encoding: 'utf8' },
-)
+const THE_PUBLIC_FILES: string[] = gitInThisCheckout(ROOT, [
+  'ls-files',
+  '-z',
+  '--cached',
+  '--others',
+  '--exclude-standard',
+])
   .split('\0')
   .filter((f) => f !== '' && TEXT.test(path.basename(f)) && fs.existsSync(path.join(ROOT, f)))
   .sort();

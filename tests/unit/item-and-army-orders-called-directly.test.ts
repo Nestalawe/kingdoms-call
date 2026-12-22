@@ -32,6 +32,7 @@
 // no item and never moves Mithril; Leave/Transfer Army and Pick Up Army lose no company but the dead refused, and give
 // no hero beasts beyond his Druid; each company disbanded is one band; no slot holds more than its limit, the first
 // named of a slot worn. Planted faults: in the PR (P1-08j5)
+import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import {

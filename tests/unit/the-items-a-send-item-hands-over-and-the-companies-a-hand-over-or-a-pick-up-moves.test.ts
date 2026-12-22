@@ -10,6 +10,7 @@
 // on made-up packs, columns and garrisons. A lower level can't run a function. A fault planted in a shared function
 // moves every caller at once, so these cases pin its answers; tests/unit/item-and-army-orders-called-directly.test.ts
 // checks the orders that call them (in the vm), and the balance matrix the orders the bots give.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { unitAsItsRealmSeesIt } from '../../src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-druid-each-unit-needs.ts';
 import {

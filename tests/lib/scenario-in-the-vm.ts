@@ -260,7 +260,7 @@ export function scenarioInTheVm(opts: { seed?: number; src?: string } = {}) {
     };
     return plain(perceptionOfTheTurn(forTheReports.turnLog, wordsOfEachLine, forTheReports.sight));
   }
-  return { engine, W, turn, play, reportEveryRealm, recordTheEvents, errs: [] as string[] };
+  return { engine, W, turn, play, reportEveryRealm, recordTheEvents };
 }
 
 /** One phase's order: `order('move', 12)`. */

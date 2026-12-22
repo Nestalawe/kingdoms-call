@@ -117,7 +117,8 @@ fix the world: any change that adds or removes a random draw shifts every draw a
   `Math.random` are seeded from it. A page's clock is pinned only when a test asks (`bootJsdom(html, {seed, now})`).
 - **Refused:** a test set to retry or repeat fails, and so does a `.only`; ESLint refuses a `retry`, `retries` or
   `repeats` in any test file (`harness` checks both). A test that logs with `console.error` or leaves a rejected
-  promise unhandled fails, unless it says it expects that with `vi.spyOn(console, 'error')` (`setup/each.ts`).
+  promise unhandled fails, unless it says it expects that with `vi.spyOn(console, 'error')` (`setup/each.ts`); an
+  error logged in a `beforeAll` or `afterAll` hook, or by the file itself, fails a test of the file too.
 - **The same tests on every computer:** no test is skipped on one operating system (a `skipIf` or `runIf` on the
   platform). A tool a test runs is made to run on Windows, macOS and Linux alike (`tools/starting-a-program/` starts
   and stops programs the same way on each); `static/no-test-is-skipped-on-one-operating-system` checks it.

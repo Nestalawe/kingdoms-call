@@ -9,6 +9,7 @@
 //
 // Level 1 (unit): the bots' function and table read directly with small synthetic heroes. Not lower: a static test
 // can't run them, and the figures are what they hand on.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { botDuelRating } from '../../src/engine/bots/spellcraft.ts';
 import { BOT_WAR } from '../../src/engine/bots/war.ts';

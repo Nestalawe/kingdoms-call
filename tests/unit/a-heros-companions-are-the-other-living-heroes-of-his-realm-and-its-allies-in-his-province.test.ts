@@ -8,6 +8,7 @@
 // heroes.
 // Level 1 (unit): the functions called on staged values. Not lower: a static test can't run the helper. Not higher: a
 // turn adds nothing the helper reads (each part's own test, items 2 to 5, runs it inside its stage).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { theCompanionsOfAHero } from '../../src/engine/rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';
 import { theCompanionsOfAHeroAsTheTurnStands } from '../../src/engine/realms/relations-and-captures.ts';

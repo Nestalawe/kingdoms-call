@@ -1,10 +1,8 @@
-import { type ARealmAsTheSetUpHandsIt } from './the-worlds-making/what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
+import type { ARealmAsTheSetUpHandsIt } from './the-worlds-making/what-every-stage-shares-the-shapes-it-hands-on-and-its-two-checks.ts';
 import { THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN } from './the-worlds-making/the-stages-in-the-order-they-run.ts';
 
 export {
   SEA_PCT_DEFAULT,
-  SEA_PCT_MAX,
-  SEA_PCT_MIN,
   normSeaPct,
 } from './the-worlds-making/the-sea-share-the-gm-picks-from-the-least-to-the-most.ts';
 export function generateNewGame(

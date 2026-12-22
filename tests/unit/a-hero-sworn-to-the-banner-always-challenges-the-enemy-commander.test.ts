@@ -5,6 +5,7 @@
 // host ×1.5 attacking outside his realm's land), are the-sides-and-the-defenders-of-a-battle-…'s cases.
 // Level 1 (unit): plain functions called on plain values. Not lower: the rule is the content row's bond read by the
 // engine's function, which no static check can run.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { duelStanceOf } from '../../src/engine/personal-combat/speed-encounter-plans-and-combatants.ts';
 import { theDuelStanceAVowsBondHoldsAHeroTo } from '../../src/shared/the-engines-rules-the-player-portal-shares.ts';

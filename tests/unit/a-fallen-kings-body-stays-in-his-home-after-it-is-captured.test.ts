@@ -12,6 +12,7 @@
 // checks are kept, two of them stricter: the map's record of the body and the older list's were checked only if
 // present, so a report that dropped the body passed; both must now hold it, in the home. "page errors 0" is "throws
 // nothing": a console.error fails the test (tests/setup/each.ts).
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';

@@ -36,6 +36,7 @@
 // `emitNarrLine` and `emitBattle` against copies of the code before `emit`, for any input; it went in P1-12a4 with
 // `log()` and the copies (Decision 5), once every caller was converted. Level 1: each function is called on a context
 // made in the test
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import { emitBattle } from '../../src/engine/battle/battle-report-lines-and-force-markers.ts';

@@ -7,6 +7,7 @@
 // his-items-each-name-once.ts on made-up levels and items. A lower level can't run a function. A fault planted in a
 // shared function moves every caller at once (the turn and the report alike), so these cases pin its answers;
 // skillBonusBreakdown's own cases check the engine's call.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   FULL_RANGE_SKILLS,

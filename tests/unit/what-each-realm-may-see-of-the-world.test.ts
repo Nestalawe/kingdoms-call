@@ -69,6 +69,7 @@
 // report built from it. Each case is red on a sight fault planted in the view (16 plants in P1-12b4, 19 in P1-12b5,
 // one or more cases each); several of P1-12b5's change no report, because the report's own sections still ask the
 // same of what they read: only this test sees what the view holds beyond what the report reads
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import {
@@ -255,7 +256,7 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
     world: { cols: COLS, rows: ROWS, provinces },
     players,
     characters,
-    relations: { '0-1': 'war' },
+    relations: { '0-1': 'neutral' },
     heroGraveyard,
     mercenaries,
     _minorHolders: { swift: { charId: 1, playerIndex: 0 }, seawolf: { charId: 2, playerIndex: 1 } },
@@ -622,7 +623,7 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
       conceded: undefined,
       concededTurn: undefined,
       eliminated: undefined,
-      relation: 'war',
+      relation: 'neutral',
     });
     const over = viewOf(0, { gameOver: true });
     expect(over.realms[1]).toEqual({ index: 1, met: true, name: 'Varn', color: '#00a' });

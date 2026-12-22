@@ -6,6 +6,7 @@
 // a realm of none but the heir's case (tests/unit/new-turn-succession-and-summons-called-directly.test.ts), so a wrong
 // constant is seen here. The file imports only the content, so the test imports it as it is, with no engine loaded.
 // Level 1 (unit): one function of a value.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';

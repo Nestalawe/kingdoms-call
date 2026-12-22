@@ -652,8 +652,8 @@ async function thePagesTurn(world: string, seats?: unknown, madeOnThePage?: (W: 
 }
 
 /** The same turn played by the engine alone, on fresh modules, its dice started from the page's turn seed `seed`, on
- *  the same world and slot rows, with the same seats, if any: its output (engineOutput). Its console quiet but for
- *  warnings and errors, which are noted, as the page's are. */
+ *  the same world and slot rows, with the same seats, if any: its output (engineOutput), and the warnings and errors
+ *  its console was given (`said`), which each test checks are none. Its console is quiet. */
 async function theEngineAlonesTurn(world: string, seed: number, seats?: unknown) {
   vi.resetModules();
   await import('../lib/the-whole-engine.ts');
@@ -697,17 +697,21 @@ async function theEngineAlonesTurn(world: string, seed: number, seats?: unknown)
   // The GM's log in words, as the views write it for the shell to save (P1-12c3).
   const { reports, gmLog } = buildReports(resolved.whatTheReportsRead());
   for (const spy of theConsoleQuiet) spy.mockRestore();
-  return engineOutput(
-    resolved.state,
-    gmLog,
-    new Map(reports.map(({ gp, report }) => [gp['player_index'], JSON.stringify(report)])),
-  );
+  return {
+    ...engineOutput(
+      resolved.state,
+      gmLog,
+      new Map(reports.map(({ gp, report }) => [gp['player_index'], JSON.stringify(report)])),
+    ),
+    said,
+  };
 }
 
 test('the page plays the turn the engine plays from the seed the shell returns', async () => {
   const world = await newWorldOnFreshEngineModules(GAME.seed);
   const { page, seed } = await thePagesTurn(world);
   const alone = await theEngineAlonesTurn(world, seed);
+  expect(alone.said, 'the engine alone warns and errs nowhere in the turn').toEqual([]);
 
   expect(
     page.reports.map(([realm]) => realm),
@@ -743,6 +747,7 @@ test('with seats handed the page, the page plays the turn the engine plays with 
   const { page, seed } = await thePagesTurn(world, seats);
   const seated = await theEngineAlonesTurn(world, seed, seats);
   const unseated = await theEngineAlonesTurn(world, seed);
+  expect([...seated.said, ...unseated.said], 'the engine alone warns and errs nowhere in either turn').toEqual([]);
 
   expect(firstDifference(page.state, seated.state), 'the world after the turn').toBe('');
   expect(firstDifference(page.log, seated.log), "the GM's log").toBe('');

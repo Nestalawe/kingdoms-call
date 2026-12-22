@@ -9,6 +9,7 @@
 // Level 1 (unit): plain values and the stage's function called directly. Not lower: the step is a function of a map
 // no static check can run. Not higher: a whole turn adds nothing the turn's end doesn't read (its cases play it whole
 // too, in tests/scenario/).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   theStepAMercenaryBandTakesTowardTheLeague,

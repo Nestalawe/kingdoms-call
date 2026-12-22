@@ -8,6 +8,7 @@
 // registry's runner on a realm holding the content's own discoveries. A lower level can't run a function. A fault
 // planted in a shared function moves every caller at once (the turn and, later, the card alike), so these cases pin
 // its answers; an effect with no share (`pct`) is on no content row and in no matrix game (proof:unreached).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import type { TheEffectOfADiscovery } from '../../src/content/discovery-effects-their-kinds-numbers-and-words.ts';
 import {

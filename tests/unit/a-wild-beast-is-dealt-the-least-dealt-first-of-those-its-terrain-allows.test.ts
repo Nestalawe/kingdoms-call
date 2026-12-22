@@ -7,6 +7,7 @@
 // more than one, whatever the dice: the ruling's own example, five wild mountain provinces, is a case below.
 // Level 1 (unit): one function of plain values and a die the test hands it. The whole worlds' deal is
 // tests/unit/a-new-worlds-wild-beasts-are-dealt-from-one-count-the-least-dealt-first.test.ts.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { THE_WILD_CREATURES_BY_TERRAIN } from '../../src/content/the-worlds-making-its-name-pools-sea-features-wild-beasts-fleets-skill-pools-and-the-bots-realms.ts';
 import {

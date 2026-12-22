@@ -15,6 +15,7 @@
 // called on the values the turn hands them. A lower level can't run a function. The matrix's games reach the border's
 // refusal, but no game stages a lone hero at a neutral border, and a fault planted in the shared function moves the
 // Move order and any caller at once, so these cases pin its values.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {
   aColumnIsTurnedBackAtANeutralRealmsBorder,

@@ -170,6 +170,8 @@ async function boot(worlds: TheWorlds, page: string, user: string): Promise<ABoo
       w.console.log = () => undefined;
       w.console.error = (...a) => errs.push(a.map(String).join(' '));
       w['alert'] = (m: unknown) => errs.push(`alert: ${String(m)}`);
+      // jsdom lays nothing out, so a scroll does nothing; its own "Not implemented" would be logged as an error
+      w['scrollTo'] = () => undefined;
     },
   });
   await wait(900);

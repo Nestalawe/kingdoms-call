@@ -8,6 +8,7 @@
 // Level 1 (unit): the parser and the slot called directly, and resolveTurn refusing the seats before the save; a whole
 // game would test the passes, which B-17ad1's unit test and the simulation's seated games cover
 // (simulation/every-seat-on-changed-weights-plays-as-the-newest-weights-edited-to-them-in-whole-bot-games.test.ts).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { resolveTurn } from '../../src/engine/run-turn.ts';
 import {

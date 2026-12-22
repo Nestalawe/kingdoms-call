@@ -9,6 +9,7 @@
 // company-draws-before-its-cuts.ts on real and made-up types. A lower level can't run a function. No matrix game reaches
 // the 2g (every unit a game raises has a price) nor a table handed in (the order form's ledger is the player page's),
 // so these cases pin them; the matrix and every realm's report check the turn's and the report's calls in whole games.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   KC_EACH_UNIT_TYPES_PRICE_AND_WAGE,

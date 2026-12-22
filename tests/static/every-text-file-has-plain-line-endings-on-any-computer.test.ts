@@ -7,13 +7,12 @@
 // - Every tracked file gets git's line-ending attributes: `text` is `auto` (git decides what is text, so an image is
 //   left alone) and `eol` is `lf`.
 // - No tracked file is stored with Windows line endings, so the rule above has nothing to undo.
-import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
-const git = (args: string[], input?: string): string =>
-  execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', input, maxBuffer: 64 * 1024 * 1024 });
+const git = (args: string[], input?: string): string => gitInThisCheckout(ROOT, args, input);
 
 const TRACKED = git(['ls-files', '-z']).split('\0').filter(Boolean);
 

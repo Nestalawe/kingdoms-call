@@ -231,7 +231,7 @@ function board() {
   tc._currentPhase = PH;
   tc._logCtx.phase = PH;
   const G = tc.G as unknown as World;
-  G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'peace' };
+  G.relations = { '0-1': 'enemy', '0-2': 'allied', '1-2': 'neutral' };
   G.characters = [];
   G.turnOrders = {};
   const ps = G.world.provinces;
@@ -981,7 +981,7 @@ describe('Call the Mist bars a rival’s Defend from the provinces it covers (B-
       (pl as { alignment?: string }).alignment = i === 2 ? 'Pagan' : 'Neutral';
       if (i === 2 && !o.noMist) (pl as { _mistThisTurn?: boolean })._mistThisTurn = true;
     });
-    b.G.relations = { '0-1': 'enemy', '0-2': o.toThePagan ?? 'peace', '1-2': 'enemy' };
+    b.G.relations = { '0-1': 'enemy', '0-2': o.toThePagan ?? 'neutral', '1-2': 'enemy' };
     const A = must(b.ring1[0], 'A');
     b.own(A, 0);
     const B = must(
@@ -1358,7 +1358,7 @@ describe('a host standing in the watch (runDefendMaterializedReactions)', () => 
         'a realm at peace',
         (s) => {
           hero(s.b, { player: 1, at: s.B, troops: 2 });
-          s.b.G.relations['0-1'] = 'peace';
+          s.b.G.relations['0-1'] = 'neutral';
         },
       ],
       [

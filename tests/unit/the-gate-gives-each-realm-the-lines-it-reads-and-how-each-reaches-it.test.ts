@@ -27,6 +27,7 @@
 // spy line; its every-realm reports cover the rest in play.
 // Level 1 (unit): emit (emitBattle too), the words pass and the gate are called on a context made in the test; nothing
 // else of the turn runs.
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import {

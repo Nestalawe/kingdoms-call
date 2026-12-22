@@ -12,6 +12,7 @@
 // Level 1 (unit): the effects and runners are plain functions, called directly. Not lower: the values are what the
 // code computes, which a syntax tree can't evaluate. It reads the registries' runners, which the code before P1-19u
 // doesn't have.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 import {

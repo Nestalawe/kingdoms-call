@@ -108,7 +108,7 @@
 // the rules exactly the plan's, the cycle rule counting only imports that bring code, type-only imports read and no
 // file of `src/` left out; knip starts from every page's entries and the balance scenarios, and leaves out only the
 // quarantine; both configs are type-checked and get the strict lint rules. TypeScript, in `static/`
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -151,6 +151,7 @@ import { ALLOWANCE_MS, timeLimitForPropertyRuns, timeLimitForTheWork } from '../
 import { THE_COVERAGE_RUNS_CEILING_MS } from '../lib/the-coverage-runs-ceiling.mts';
 import { testFilesAtOnce } from '../lib/the-test-files-at-once.mts';
 import { theLintConfigEslintGivesAFile } from '../lib/the-lint-config-eslint-gives-a-file.ts';
+import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -331,6 +332,30 @@ describe('the lint rules', () => {
       ).toEqual(['1 2']);
     }
   });
+  // An import of types alone written `import { type X } from …` is an error in a file of src/ (B-31's sweep): under
+  // verbatimModuleSyntax the build keeps it as a bare import, which runs the file, though dependency-cruiser reads it as
+  // type-only. Written `import type { X } from …`, it isn't. ESLint builds the program first: over 4 s on CI.
+  test.for(['src/engine/clock.ts', 'src/ui/gm/start.ts'])(
+    '%s: a planted import of types alone in braces is an error',
+    timeLimitForTheWork({ typeScriptPrograms: 1 }),
+    async (file) => {
+      const from =
+        "'" +
+        path
+          .relative(path.dirname(file), 'src/content/the-economys-rules-their-keys-names-and-numbers.ts')
+          .replaceAll('\\', '/') +
+        "'";
+      const found = async (line: string) => {
+        const [result] = await eslint.lintText(line + '\n' + read(file), { filePath: path.join(ROOT, file) });
+        expect(fatalOf(result)).toEqual([]);
+        return (result?.messages ?? [])
+          .filter((m) => m.ruleId === '@typescript-eslint/no-import-type-side-effects')
+          .map((m) => `${String(m.line)} ${String(m.severity)}`);
+      };
+      expect(await found(`import { type TheEconomysRuleSlug } from ${from};`)).toEqual(['1 2']);
+      expect(await found(`import type { TheEconomysRuleSlug } from ${from};`)).toEqual([]);
+    },
+  );
   // A planted finding of a type-aware rule (a `||` that should be `??`: it needs the value's type) is an error in a file
   // of src/. ESLint builds the program first: over 4 s on CI.
   test.for(['src/engine/clock.ts'])(
@@ -812,8 +837,7 @@ describe('the lint rules', () => {
   // No rule is at warn (plan P1-13, Decision 13): a warning passes the lint run, so every finding is an error, held
   // only in ESLint's suppressions. Read from every file ESLint lints.
   test('no rule is at warn, in any file ESLint lints', timeLimitForTheWork({ toolRuns: 1 }), async () => {
-    const linted = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT })
-      .toString()
+    const linted = gitInThisCheckout(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
       .split('\0')
       .filter((f) => (/\.(ts|mts)$/.test(f) || /^public\/[^/]+\.js$/.test(f)) && fs.existsSync(path.join(ROOT, f)));
     expect(linted.length).toBeGreaterThan(300);
@@ -1022,7 +1046,7 @@ describe('the test run', () => {
     expect(global).toContain("npm(['run', '--silent', 'build'])");
     expect(global).toContain("if (!process.env['KC_SITE'])");
     expect(read('.gitignore')).toMatch(/^\/site\/$/m);
-    expect(execFileSync('git', ['ls-files', 'site'], { cwd: ROOT, encoding: 'utf8' }), 'site/ is in git').toBe('');
+    expect(gitInThisCheckout(ROOT, ['ls-files', 'site']), 'site/ is in git').toBe('');
   });
 
   test('a test fails on a retry or repeat, on console.error and on an unhandled rejection', () => {
@@ -1033,10 +1057,65 @@ describe('the test run', () => {
       'console.error = ',
       "process.on('unhandledRejection'",
       'afterEach(',
+      'afterAll(',
     ]) {
       expect(each, piece).toContain(piece);
     }
   });
+
+  // B-31's sweep: a console.error logged outside a test (a beforeAll hook, the file's own code, an afterAll hook) fails
+  // too, not only one logged in a test. Vitest, run with setup/each.ts on planted test files in a scratch folder.
+  test(
+    'a console.error logged in a beforeAll, an afterAll or the file itself fails, planted',
+    () => {
+      const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-each-logged-outside-a-test-'));
+      try {
+        const each = path.join(ROOT, 'tests', 'setup', 'each.ts').replaceAll('\\', '/');
+        const planted = {
+          'in-a-before-all': "beforeAll(() => { console.error('planted'); });\ntest('logs nothing', () => {});\n",
+          'in-an-after-all': "afterAll(() => { console.error('planted'); });\ntest('logs nothing', () => {});\n",
+          'in-the-file-itself': "console.error('planted');\ntest('logs nothing', () => {});\n",
+          'in-a-test': "test('logs', () => { console.error('planted'); });\n",
+          nowhere: "beforeAll(() => {});\ntest('logs nothing', () => {});\ntest('nor this', () => {});\n",
+        };
+        for (const [name, code] of Object.entries(planted))
+          fs.writeFileSync(path.join(scratch, `${name}.test.mjs`), code);
+        fs.writeFileSync(
+          path.join(scratch, 'vitest.config.mjs'),
+          `export default { test: { globals: true, include: ['*.test.mjs'], setupFiles: [${JSON.stringify(each)}] } };\n`,
+        );
+        const out = path.join(scratch, 'results.json');
+        const vitest = packageProgram(ROOT, 'vitest', 'vitest', [
+          'run',
+          '--root',
+          scratch,
+          '--config',
+          path.join(scratch, 'vitest.config.mjs'),
+          '--reporter=json',
+          `--outputFile=${out}`,
+        ]);
+        // The child's own run: none of this run's Vitest settings handed down.
+        const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('VITEST')));
+        spawnSync(vitest.file, vitest.args, { cwd: scratch, env, encoding: 'utf8' });
+        const results = z
+          .object({ testResults: z.array(z.object({ name: z.string(), status: z.string() })) })
+          .parse(JSON.parse(fs.readFileSync(out, 'utf8')));
+        const statusOf = Object.fromEntries(
+          results.testResults.map((r) => [path.basename(r.name, '.test.mjs'), r.status]),
+        );
+        expect(statusOf).toEqual({
+          'in-a-before-all': 'failed',
+          'in-an-after-all': 'failed',
+          'in-the-file-itself': 'failed',
+          'in-a-test': 'failed',
+          nowhere: 'passed',
+        });
+      } finally {
+        fs.rmSync(scratch, { recursive: true, force: true });
+      }
+    },
+    timeLimitForTheWork({ toolRuns: 1 }).timeout,
+  );
 
   // Each time limit a test or hook in `file` gives (an argument of test, it, describe or a hook after the first that
   // isn't its function, followed through the file's consts) that doesn't come from tests/lib/time-limits.ts, and

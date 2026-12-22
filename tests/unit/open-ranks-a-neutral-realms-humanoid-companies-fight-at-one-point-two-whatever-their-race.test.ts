@@ -8,6 +8,7 @@
 // Level 1 (unit): functions of a staged unit, hero and realm. Not lower: the factor is asked by the battle's functions
 // of the realm's alignment, which no static check can run. Not higher: a whole battle adds nothing these rows don't
 // read (both battles build each company's row with ladderRow).
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt as kin } from '../../src/engine/rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 import { kinNarrative, ladderRow } from '../../src/engine/battle/terrain-and-unit-strength.ts';

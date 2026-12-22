@@ -22,6 +22,7 @@
 // stored as it is, with no kind. Red on the
 // plants of the row's PR (a force's words without `guard`, the tally always last, every tier `'k'`). Level 1:
 // `forceMarker`, `emitBattle` and the words pass on a context made in the test
+import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { createTurnContext, type TurnContext } from '../../src/engine/turn/context.ts';
 import {

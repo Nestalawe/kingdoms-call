@@ -12,6 +12,7 @@
 //
 // Level 1 (unit): theInputAComputerRealmPlansFrom and theInputsOfTheComputerRealms called directly; no turn runs and no die is cast. Not lower: the
 // input is the lowest thing that holds these.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   theInputAComputerRealmPlansFrom,

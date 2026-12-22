@@ -4,6 +4,7 @@
 // Level 1 (unit): order-targets.ts imports in Node (P1-13e8); its functions called on a staged report and hero, the
 // order form's fields written into a jsdom document set as the page's own. A page test would boot the whole page to
 // reach each one.
+import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
 import {

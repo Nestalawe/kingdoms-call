@@ -7,6 +7,7 @@
 // kind or by its name. They are two facts that share a word, so each is held on its own. The label's file imports only
 // the content, so the test imports it as it is, with no engine loaded.
 // Level 1 (unit): a value and one function of a value; a static read can't run the reader.
+import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { MONSTER_CAT_LABELS } from '../../src/content/kingdoms-call-data.ts';

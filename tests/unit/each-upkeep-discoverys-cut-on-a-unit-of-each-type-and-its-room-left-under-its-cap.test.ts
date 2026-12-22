@@ -8,6 +8,7 @@
 // Level 1 (unit): the runner's values on staged realms, against the turn's own cuts on the same account. Not lower: a
 // static test can't run the runner. The rows the content doesn't write (an upkeep effect written second, one with no
 // `max`) are planted in the table of the discoveries by id for their case, and taken out after.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
   DISC_BY_ID,

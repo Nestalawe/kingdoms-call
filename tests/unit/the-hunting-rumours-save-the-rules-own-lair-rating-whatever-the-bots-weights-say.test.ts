@@ -15,6 +15,7 @@
 // board, lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts; the read-backs on small synthetic worlds),
 // the weights in play set by the seat module (B-17ad1). Not lower: a static test can't call the order or the bots, and
 // the question is what they save and answer. Not higher: no game needs to be played to see one saved field.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { lair, type Feature } from '../lib/explore-and-search-order-cases.ts';
 import {

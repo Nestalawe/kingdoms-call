@@ -89,6 +89,7 @@
 // kept by the order check, walked to by an unarmed king and ridden to by an idle host; without it, none of these.
 // Then a province weighed on the bot's realm's own map (B-17j2, R-043): a scout's target, a war's prize, a host's far
 // strike, a slayer's lessons and a spy's enemy capital, each a province the realm remembers as it last saw it.
+import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import type { GameState } from '../../src/schemas/saved-game-state.ts';
 import { keepTheWorldTheComputerRealmsPlanFrom } from '../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts';

@@ -7,6 +7,7 @@
 // count, as the cast order and the report hand it) and theBarrowsARealmHolds, on staged made-up heroes and provinces.
 // Level 1 (unit): the engine's functions called on a staged state. Not lower: the rule is the registry's runner handed
 // the realm's barrows by effStat's caller. Not higher: a turn adds nothing the rule reads.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { castChanceFor } from '../../src/engine/chances-and-lair-grades.ts';
 import { skeletalRaiseCount } from '../../src/engine/graves.ts';

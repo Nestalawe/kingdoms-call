@@ -8,6 +8,7 @@
 // are, with no engine loaded. The whole-turn cases (lib/cast-spell-order-cases.ts, "a mark gone before the spell is
 // shaped") show the Cast Spell order asks the mark check.
 // Level 1 (unit): functions of the content's tables.
+import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { SPELL_DEFS_P } from '../../src/content/kingdoms-call-data.ts';
 import {
