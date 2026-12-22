@@ -1,4 +1,4 @@
-// npm run mutants -- <folder> [--only <patch>,…] [--resume]: the mutant scorer (plan P1-21a). A script, so the score
+// npm run mutants -- <folder> [--only <patch>,…] [--resume] [--may-change <folder>,…]: the mutant scorer (plan P1-21a). A script, so the score
 // is the same whoever runs it: no agent judges. Each mutant is a small fault written as a patch, and the question is
 // "would the checks notice it?".
 //
@@ -13,7 +13,9 @@
 // - A patch is a `git diff` of files under src/, after a header with an `Area:` line and an `Imitates:` line (the real
 //   bug it imitates). git apply skips the header. A patch is **broken** (the mutator's mistake, never "survived") when
 //   it has no header, changes a file outside src/ (a test, a tool, a baseline or a config changed could let any fault
-//   "survive"), git apply refuses it, or npm run build fails on it.
+//   "survive"), git apply refuses it, or npm run build fails on it. --may-change names other folders a session's
+//   patches may change too (the fake, tests/lib/; a tool, tools/); a test file (*.test.*, *.spec.*) or a balance
+//   baseline (tests/balance/baseline/) is still broken there.
 // - Each patch is scored in a throwaway git worktree of the base (in the system's temporary folder, kc-mutant-…), with
 //   node_modules copied in copy-on-write without its caches; the worktree is removed afterwards, on Ctrl-C too, and a
 //   run that was killed leaves one the next run removes. One patch at a time: each stage already uses every core, and a
@@ -208,6 +210,24 @@ export function headerOf(patchText: string): { area: string; imitates: string } 
   const area = /^Area:[ \t]*(\S.*)$/m.exec(header)?.[1]?.trim();
   const imitates = /^Imitates:[ \t]*(\S.*)$/m.exec(header)?.[1]?.trim();
   return area && imitates ? { area, imitates } : null;
+}
+
+/** A test file or a balance baseline: what no patch may change, whatever --may-change names. */
+const isATestOrABaseline = (file: string): boolean =>
+  /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file) || file.startsWith('tests/balance/baseline/');
+
+/** The files of a patch it may not change: those outside src/ and the folders `mayChange` names, and the test files
+ *  and balance baselines anywhere but src/. */
+export function filesAPatchMayNotChange(
+  files: readonly string[],
+  mayChange: readonly string[],
+): { outside: string[]; testsOrBaselines: string[] } {
+  const folders = ['src/', ...mayChange.map((f) => (f.endsWith('/') ? f : `${f}/`))];
+  const inside = (file: string) => folders.some((folder) => file.startsWith(folder));
+  return {
+    outside: files.filter((f) => !inside(f)),
+    testsOrBaselines: files.filter((f) => inside(f) && !f.startsWith('src/') && isATestOrABaseline(f)),
+  };
 }
 
 const vitestReport = z.object({
@@ -474,10 +494,11 @@ export async function scoreMutants(argv: readonly string[], o: ScorerOptions): P
 async function score(argv: readonly string[], o: ScorerOptions): Promise<number> {
   const { values, positionals } = parseArgs({
     args: [...argv],
-    options: { only: { type: 'string' }, resume: { type: 'boolean' } },
+    options: { only: { type: 'string' }, resume: { type: 'boolean' }, 'may-change': { type: 'string' } },
     allowPositionals: true,
   });
-  if (positionals.length !== 1) throw new Stop('usage: npm run mutants -- <folder> [--only <patch>,…] [--resume]');
+  if (positionals.length !== 1)
+    throw new Stop('usage: npm run mutants -- <folder> [--only <patch>,…] [--resume] [--may-change <folder>,…]');
   if (o.env['CI']) throw new Stop('CI is set: the scoring run is never in CI (plan P1-21).');
 
   const top = git(o.cwd, ['rev-parse', '--show-toplevel']);
@@ -489,6 +510,15 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       `the tree has uncommitted changes (commit them, or stash them): the base is HEAD as committed.\n${dirty}`,
     );
   const commit = git(root, ['rev-parse', 'HEAD']).out.trim();
+  const mayChange = (values['may-change'] ?? '')
+    .split(',')
+    .map((f) => f.trim())
+    .filter(Boolean);
+  for (const f of mayChange) {
+    const rel = path.posix.normalize(f.replace(/\\/g, '/'));
+    if (path.posix.isAbsolute(rel) || rel === '.' || rel === './' || rel.startsWith('..'))
+      throw new Stop(`--may-change names a folder outside the repository: ${f}`);
+  }
 
   const given = path.resolve(o.cwd, positionals[0] ?? '');
   if (!fs.existsSync(given) || !fs.statSync(given).isDirectory()) throw new Stop(`no folder ${given}.`);
@@ -569,7 +599,7 @@ async function score(argv: readonly string[], o: ScorerOptions): Promise<number>
       continue;
     }
     const logDir = path.join(logs, patch.replace(/\.patch$/, ''));
-    const result = await scoreOne(root, commit, tmp, file, patchSha256, { env, logDir, limits });
+    const result = await scoreOne(root, commit, tmp, file, patchSha256, { env, logDir, limits, mayChange });
     results.push(result);
     saved.set(patch, result);
     save();
@@ -589,7 +619,7 @@ async function scoreOne(
   tmp: string,
   file: string,
   patchSha256: string,
-  o: { env: NodeJS.ProcessEnv; logDir: string; limits: Map<StageName, number> },
+  o: { env: NodeJS.ProcessEnv; logDir: string; limits: Map<StageName, number>; mayChange: readonly string[] },
 ): Promise<PatchResult> {
   const patch = path.basename(file);
   const header = headerOf(fs.readFileSync(file, 'utf8'));
@@ -611,8 +641,12 @@ async function scoreOne(
   const files = filesOf(root, file);
   if (files === null) return broken('git apply cannot read it');
   if (!files.length) return broken('it changes no file');
-  const outside = files.filter((f) => !f.startsWith('src/'));
-  if (outside.length) return broken(`it changes a file outside src/: ${outside.join(', ')}`);
+  const { outside, testsOrBaselines } = filesAPatchMayNotChange(files, o.mayChange);
+  if (outside.length)
+    return broken(
+      `it changes a file outside src/${o.mayChange.length ? ` and ${o.mayChange.join(', ')}` : ''}: ${outside.join(', ')}`,
+    );
+  if (testsOrBaselines.length) return broken(`it changes a test file or a baseline: ${testsOrBaselines.join(', ')}`);
 
   const ran = await inWorktree(root, commit, tmp, file, o);
   if ('refused' in ran) return broken(`git apply refused it: ${ran.refused}`);

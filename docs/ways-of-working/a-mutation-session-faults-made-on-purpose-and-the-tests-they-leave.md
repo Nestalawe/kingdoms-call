@@ -17,7 +17,8 @@ survivors and no faults. If the person doesn't say which, ask. Never both in one
 2. **Read** `CLAUDE.md`, [docs/traps.md](../traps.md), the [rulings](../rulings/README.md) for the area, and the
    area's code in `src/engine/` (and `src/views/` for what a realm sees and the words of its report). The person names
    the area; if not, ask.
-3. **Write about 20 mutants**, one fault each, as patches of files under `src/` only, in a folder git never commits
+3. **Write about 20 mutants**, one fault each, as patches of files under `src/` (or a folder the session scores with
+   `--may-change`, such as the fake, `tests/lib/`, or a tool; never a test file or a baseline), in a folder git never commits
    (outside the repository, or ignored in it): **the patches show where the tests are weak, and the repository is
    public.** Each patch starts with an `Area:` line, an `Imitates:` line (the real bug it imitates: a trap, a ruling
    broken, a past regression, a likely slip) and a line on why a player would notice. Aim for the faults this project

@@ -13,6 +13,8 @@
 // - --resume (P1-21k): a run stopped after its first patch has written results.json with that patch (and no
 //   half-written file beside it); carried on, it runs no control and scores only the rest; a patch changed since is
 //   scored again, and a result outside --only stays; another base commit, or no results.json, refuses it.
+// - --may-change names the folders besides src/ a patch may change (B-31's sweep): a fault in one is scored; a test
+//   file or a balance baseline is still refused, there too; and a folder outside the repository is refused.
 // - The time limit, at function level: a stage that never ends is stopped, with what it started, and reads "timed
 //   out", against a limit about forty times what an ordinary stage takes here (a Node process: about 50 ms); what a
 //   command leaves running when it ends is stopped with it.
@@ -25,6 +27,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
+  filesAPatchMayNotChange,
   runStage,
   scoreMutants,
   STAGES,
@@ -86,6 +89,7 @@ const SOURCES = {
   'src/sum.js': `exports.sum = (a, b) => a + b;\n`,
   'src/play.js': `exports.play = () => 'north wins';\n`,
   'src/unused.js': `exports.unused = () => 1;\n`,
+  'lib/helper.js': `exports.helper = () => 1;\n`,
   'tests/sum.test.js': `// sum adds two numbers (run by scripts/test.js)\n`,
 };
 const hashOf = (s: string) => crypto.createHash('sha256').update(s).digest('hex');
@@ -508,6 +512,61 @@ test('--only scores the patches named, from a folder the repository ignores', SC
   };
   expect(results.patches.map((p) => [p.patch, p.result])).toEqual([['08-the-build-fails.patch', 'broken']]);
   expect(fs.readdirSync(path.join(folder, 'logs')).sort()).toEqual(['08-the-build-fails', 'control']);
+});
+
+describe('--may-change: the folders besides src/ a patch may change', () => {
+  test('a file in a folder named may change; a test file or a baseline never, nor any file outside them', () => {
+    const files = [
+      'src/engine/a.ts',
+      'tests/lib/fake-db.ts',
+      'tools/proof/runner.ts',
+      'tests/lib/a.test.ts',
+      'tests/browser/a.spec.ts',
+      'tests/balance/baseline/bots-12.json',
+      'tests/unit/b.test.ts',
+      'package.json',
+    ];
+    expect(filesAPatchMayNotChange(files, [])).toEqual({
+      outside: files.filter((f) => !f.startsWith('src/')),
+      testsOrBaselines: [],
+    });
+    expect(filesAPatchMayNotChange(files, ['tests/lib', 'tools/', 'tests/'])).toEqual({
+      outside: ['package.json'],
+      testsOrBaselines: [
+        'tests/lib/a.test.ts',
+        'tests/browser/a.spec.ts',
+        'tests/balance/baseline/bots-12.json',
+        'tests/unit/b.test.ts',
+      ],
+    });
+  });
+
+  test(
+    'a fault in a folder named is scored; a test file there is broken; a folder outside the repository stops it',
+    SCORER_RUN,
+    async () => {
+      const repo = makeRepository();
+      const folder = path.join(tmp, 'may-change');
+      writePatches(folder, {
+        '01-in-lib.patch': patchOf(repo, { 'lib/helper.js': `exports.helper = () => 2;\n` }),
+        '02-a-test-file.patch': patchOf(repo, { 'tests/sum.test.js': `// skipped\n` }),
+      });
+      const { code, out } = await score(repo, [folder, '--may-change', 'lib/,tests/']);
+      expect(code, out).toBe(0);
+      const results = JSON.parse(fs.readFileSync(path.join(folder, 'results.json'), 'utf8')) as {
+        patches: PatchResult[];
+      };
+      expect(results.patches.map((p) => [p.patch, p.result, p.why])).toEqual([
+        ['01-in-lib.patch', 'survived', ''],
+        ['02-a-test-file.patch', 'broken', 'it changes a test file or a baseline: tests/sum.test.js'],
+      ]);
+      const outside = await score(repo, [folder, '--may-change', '../elsewhere']);
+      expect([outside.code, outside.out]).toEqual([
+        1,
+        expect.stringMatching(/--may-change names a folder outside the repository: \.\.\/elsewhere/),
+      ]);
+    },
+  );
 });
 
 test("the table keeps a header's backslashes and bars inside their cell", () => {

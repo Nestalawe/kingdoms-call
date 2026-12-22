@@ -4,7 +4,7 @@ Measures the tests themselves. It makes small faults in `src/` on purpose, one a
 
 ## Its command
 
-- `npm run mutants -- <folder>`.
+- `npm run mutants -- <folder>` (`--only`, `--resume`, `--may-change <folder>,…`).
 
 ## What it uses, and what uses it
 
