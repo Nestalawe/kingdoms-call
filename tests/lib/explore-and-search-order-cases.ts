@@ -207,6 +207,8 @@ export const EXPLORE_ORDER_CASES: ExploreAndSearchOrderCase[] = [
     name: "Explore: lairs come to light in turn as the map fills: at 70% of two, only the first (Explorer 1, twice the plain's rate)",
     stage(b) {
       withFeatures(b.X, lair('Drowned Mill', 'Weak'), lair('Old Sluice', 'Weak'));
+      // a creed that leaves his Explorer as trained: a Pagan realm's heroes count it a level higher (R-385)
+      must(b.G.players[0], 'realm 0')['alignment'] = 'Druidic';
       return { hero: at(b, { skills: skilled({ explorer: 1 }) }), here: b.X, orders: plan(order('explore')) };
     },
     check(o, { here }) {

@@ -239,6 +239,8 @@ describe('Explore, called directly', () => {
       withFeatures(b.X);
       b.X.terrain = ground;
       delete b.X['exploredBy'];
+      // a creed that leaves his Explorer as trained: a Pagan realm's heroes count it a level higher (R-385)
+      realm0(b)['alignment'] = 'Druidic';
       const h = at(b, { skills: skilled({ explorer }) });
       if (holds) (b.G as unknown as Record<string, unknown>)['_minorHolders'] = { trailblazer: { charId: h.id } };
       play(b, h, o('explore'));
@@ -441,6 +443,8 @@ describe('Search Lair, called directly: what follows the fight', () => {
 
   test("a thief's haul: a tenth of the hoard as it first stood for each Thief level, never more than is left", () => {
     const { b, h, f } = searchOne(lair('Drowned Mill', 'Weak', { gold: 30 }), { skills: skilled({ thief: 2 }) });
+    // a creed that leaves his Thief as trained: a Neutral realm's heroes count it a level higher (Guilds, B-09l)
+    realm0(b)['alignment'] = 'Druidic';
     f['_hoardGoldOrig'] = 40;
     fightEndsIn({ stole: true }, () => {
       play(b, h, o('search', '0'));
