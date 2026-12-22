@@ -20,31 +20,21 @@ import path from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import * as migrations from '../../.github/scripts/migrations.ts';
 
-const { parseNameStatus, classify, mixedChange, planSummary, cliError, resetGuard, connectHint, resetSummary, reset } =
-  migrations;
-// The test names some functions' arguments and answers here (`as`: the function is the script's own, called as the
-// script's callers call it). The script's own types would do (KD-421).
-const decide = migrations.decide as (arg: {
-  list: { local: string; remote: string; time: string }[];
-  expected: string[];
-  hasGames?: boolean | undefined;
-  bootstrapped?: boolean;
-}) => ADecision;
-const applySummary = migrations.applySummary as (arg: {
-  target: string;
-  decision: ADecision;
-  applied?: string[];
-  bootstrapped?: string;
-}) => string;
-const scrub = migrations.scrub as (text: string, url: string) => string;
-const migrationKind = migrations.migrationKind as (sql: string) => { kind: string; reasons: string[] };
-
-interface ADecision {
-  action: string;
-  pending?: string[];
-  version?: string;
-  reason?: string;
-}
+const {
+  parseNameStatus,
+  classify,
+  mixedChange,
+  planSummary,
+  cliError,
+  resetGuard,
+  connectHint,
+  resetSummary,
+  reset,
+  decide,
+  applySummary,
+  scrub,
+  migrationKind,
+} = migrations;
 
 const D = 'supabase/migrations/';
 const BASE = '20261010054853';
@@ -167,13 +157,13 @@ describe('what each database gets', () => {
   test('a pending migration the maintainer was not shown is refused, so nothing unseen is applied', () => {
     const d = decide({ list: [m(BASE, BASE), m(NEXT, ''), m(LATER, '')], expected: [LATER] });
     expect(d.action).toBe('refuse');
-    expect(d.reason).toMatch(new RegExp(NEXT));
+    expect(d.action === 'refuse' ? d.reason : '').toMatch(new RegExp(NEXT));
   });
 
   test('a database with migrations the repo lacks is refused', () => {
     const d = decide({ list: [m(BASE, BASE), m('', NEXT)], expected: [] });
     expect(d.action).toBe('refuse');
-    expect(d.reason).toMatch(/by hand/);
+    expect(d.action === 'refuse' ? d.reason : '').toMatch(/by hand/);
   });
 
   test('a database that predates the pipeline has its baseline recorded, never run', () => {
