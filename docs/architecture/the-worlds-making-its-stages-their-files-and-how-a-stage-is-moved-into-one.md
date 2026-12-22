@@ -91,6 +91,6 @@ The world proof's stage table and the counts' list read the new entry by themsel
 3. **A test that cuts or reads `generateNewGame`'s statements by name** reads them in the stage's function instead
    (`statementsBetween(<the stage's file>, <its function>, …)`), with every assertion and its seed kept. Cut code that
    used a function from a file's top level gets it handed in (`sourceOf(<the file>, ['theOneMadeSure'])`), as it gets
-   the content rows it reads. A test that reads the moved code in the GM page's code (`compactPage`) reads the
-   stage's file instead (`compactOf`): the page's entry doesn't name the stages' files (KD-457). Its line in [the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)
+   the content rows it reads. A test that reads the moved code in the GM page's code (`compactPage`) still finds
+   it: the page's scripts are every file the page runs, the stages' files among them. Its line in [the list of tests](../../tests/every-test-its-level-and-what-it-checks.md)
    follows.

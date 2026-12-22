@@ -19,7 +19,8 @@
 //   stringsOf(file)              every string a file holds (each literal's value; a template's text with ${…}), not keys
 //   pageScripts(page), pageStrings(page), pageText(page)
 //                                the script files under src/ that make a published page (its prose under views/prose/
-//                                too), their strings, and those with the page's template: every word the page can show
+//                                too, and every module it runs), their strings, and those with the page's template:
+//                                every word the page can show
 //   pageSource(page)             the files that make a page (template, styles, scripts) as written: comments too
 //   fileDeclaring(page, name)    the one script file of a page that declares `name` at top level
 //   statementsFollowing(page, re, count)   the statement holding a matching message and the next `count`
@@ -67,7 +68,7 @@ const {
 
 /** The files every script page shares, which it loaded beside it until the module switch (P1-09d): a page's own code is
  *  the rest. */
-const SHARED_FILES = new Set([DATA_FILE, 'ui/shared/kc-safe.ts', 'db/kc-db-guard.ts']);
+export const SHARED_FILES: ReadonlySet<string> = new Set([DATA_FILE, 'ui/shared/kc-safe.ts', 'db/kc-db-guard.ts']);
 /** The folder of the views' prose: the words of every line the engine records as a fact (plan P1-12c3 to c6). A page
  *  reaches its files through views/, never from its entry. */
 const PROSE_FOLDER = 'views/prose/';
@@ -526,9 +527,12 @@ export function entriesOf(file: string, name: string, opts: SourceOptions = {}):
 
 /** The script files under src/ that make the published page `page` (e.g. 'kingdoms-call-gm-portal.html'), in its
  *  order: its own code, not the files every page shares (the data file, kc-safe.ts, kc-db-guard.ts), then the prose
- *  files under views/prose/ its code imports. */
+ *  files under views/prose/ its code imports, then every other module the page runs, in the order it runs them (the
+ *  engine's files the GM page's entry doesn't name: the world's making's stages, a battle's): so a check of the page's
+ *  code (pageStrings, compactPage, fileDeclaring) reads all of it. pageSource reads the page's own files only. */
 export function pageScripts(page: string): string[] {
-  return sourcesOf(page).filter((f) => /\.[cm]?[jt]s$/.test(f));
+  const own = sourcesOf(page).filter((f) => /\.[cm]?[jt]s$/.test(f));
+  return [...own, ...pageModules(page).filter((f) => !own.includes(f) && !SHARED_FILES.has(f))];
 }
 
 /** Every string the page's scripts hold (stringsOf each of pageScripts), in order. */

@@ -18,10 +18,8 @@
 // `unit/xp-naval-passenger.test.ts`: `rollNavalVoyage` called directly on the engine's modules (P1-14m; the bare `vm`
 // from P1-08c; before, a code-anchor test that ran a turn first) (batch 2026-10-14)
 import '../lib/the-whole-engine.ts';
-import fs from 'node:fs';
-import path from 'node:path';
 import { afterAll, expect, test } from 'vitest';
-import { SRC, callsTo, pageScripts } from '../lib/source.ts';
+import { callsTo, pageScripts } from '../lib/source.ts';
 import {
   aFreshTurnsContextOnTheWorld,
   botWorld,
@@ -35,18 +33,8 @@ import { timeLimitGivenAsANumber } from '../lib/time-limits.ts';
 // Every experience roll for Naval in the GM portal's code, read by its syntax tree (tests/lib/source.ts, plan P1-09a:
 // the lines of the built page were matched until then), as the function it is made in and what it is handed: the
 // battles' rolls (won or lost, at sea), the Naval 7/9 orders' (Blockade, Raid the Coast) and rollNavalVoyage's own.
-// Each battle makes its rolls in its last stage's file (B-06bd, B-06bj), which the page's entry doesn't name (KD-457),
-// so the two battles' stages' files are read beside the page's.
-const THE_STAGES_OF_THE_TWO_BATTLES = [
-  'engine/battle/the-battle-against-the-defenders',
-  'engine/battle/the-battle-between-heroes',
-];
-const THE_STAGES_FILES = THE_STAGES_OF_THE_TWO_BATTLES.flatMap((folder) =>
-  fs
-    .readdirSync(path.join(SRC, folder))
-    .sort()
-    .map((f) => `${folder}/${f}`),
-);
+// Each battle makes its rolls in its last stage's file (B-06bd, B-06bj), which the page's entry doesn't name:
+// pageScripts reads every file the page runs, those too.
 const NAVAL_ROLLS = [
   "resolveBlockadeOrder(turnContext,c,'naval',SKILLGAIN_STD)",
   "resolveRaidTheCoastOrder(turnContext,c,'naval',SKILLGAIN_STD)",
@@ -65,7 +53,7 @@ const EVERY_FILE_MS = timeLimitGivenAsANumber(60_000).timeout;
 test(
   'no voyage rolls Naval outside rollNavalVoyage',
   () => {
-    const rolls = [...pageScripts('kingdoms-call-gm-portal.html'), ...THE_STAGES_FILES]
+    const rolls = pageScripts('kingdoms-call-gm-portal.html')
       .flatMap((f) => callsTo(f, 'trySkillGain'))
       .filter((c) => c.args.slice(2, 3).some((a) => a.includes("'naval'")))
       .map((c) => `${String(c.within)}(${c.args.join(',')})`)
