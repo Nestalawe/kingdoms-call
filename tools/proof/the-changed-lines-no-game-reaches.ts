@@ -10,7 +10,8 @@
 // Each changed line with code is one of:
 //   not reached     no game ran it
 //   partly reached  the games ran it, but a block on it they never ran starts or ends there: the right of a `??` or
-//                   `||`, a branch of `? :`, an `else`, a case
+//                   `||`, a branch of `? :`, an `else`, a case; printed with that block's text and columns on the
+//                   line (lines.json keeps them, from c8's ranges), so the reader needn't find it by hand
 //   reached         the games ran it, every block of it
 // and a part of the diff that only takes lines out is listed by where it was, for a reader to judge by the base's code.
 import { execFileSync } from 'node:child_process';
@@ -60,6 +61,8 @@ export interface ChangedLine {
   file: string;
   line: number;
   text: string;
+  /** A partly reached line's blocks no game ran: their columns (from 1, both ends in) and their text. */
+  blocks?: { from: number; to: number; text: string }[];
 }
 /** The changed lines of the counted folders, sorted by how the games reached them. */
 export interface Unreached {
@@ -103,8 +106,15 @@ export function theChangedLinesNoGameReaches(
       const at = { file, line, text: (text[line - 1] ?? '').trim() };
       if (count === undefined) out.noCode++;
       else if (count === 0) out.notReached.push(at);
-      else if (partly.has(line)) out.partlyReached.push(at);
-      else out.reached++;
+      else if (partly.has(line)) {
+        const raw = text[line - 1] ?? '';
+        const blocks = (coverage.blocks?.[line] ?? []).map(([from, to]) => ({
+          from: from + 1,
+          to,
+          text: raw.slice(from, to).trim(),
+        }));
+        out.partlyReached.push(blocks.length ? { ...at, blocks } : at);
+      } else out.reached++;
     }
   }
   for (const file of Object.keys(changed.takenOut).filter(counted).sort())
@@ -114,7 +124,13 @@ export function theChangedLinesNoGameReaches(
 
 /** What the list prints. */
 export function describeUnreached(u: Unreached, base: string): string[] {
-  const each = (list: ChangedLine[]) => list.map((l) => `  ${l.file}:${String(l.line)}  ${l.text.slice(0, 140)}`);
+  const columns = (b: { from: number; to: number }) =>
+    b.from === b.to ? `column ${String(b.from)}` : `columns ${String(b.from)} to ${String(b.to)}`;
+  const each = (list: ChangedLine[]) =>
+    list.flatMap((l) => [
+      `  ${l.file}:${String(l.line)}  ${l.text.slice(0, 140)}`,
+      ...(l.blocks ?? []).map((b) => `      no game ran: ${b.text.slice(0, 100)} (${columns(b)})`),
+    ]);
   return [
     `The lines this branch changed in ${COUNTED.join(' and ')} since ${base}: ${String(u.notReached.length)} not reached, ${String(u.partlyReached.length)} partly reached, ${String(u.reached)} reached (and ${String(u.noCode)} with no code).`,
     ...(u.notReached.length ? ['', 'Not reached by any game (each needs a unit case):', ...each(u.notReached)] : []),
