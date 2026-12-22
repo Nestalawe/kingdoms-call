@@ -41,7 +41,13 @@ const filesIn = (folder: string): string[] =>
 const TEXT = /\.(md|ts|mts|js|mjs|cjs|json|sql|ya?ml|html|css|toml|txt|sh)$|^\.gitignore$|dangerous-paths$/;
 
 /** The files git keeps (and new ones it doesn't ignore): what the public repository holds. */
-const THE_PUBLIC_FILES: string[] = gitInThisCheckout(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
+const THE_PUBLIC_FILES: string[] = gitInThisCheckout(ROOT, [
+  'ls-files',
+  '-z',
+  '--cached',
+  '--others',
+  '--exclude-standard',
+])
   .split('\0')
   .filter((f) => f !== '' && TEXT.test(path.basename(f)) && fs.existsSync(path.join(ROOT, f)))
   .sort();
