@@ -70,7 +70,7 @@ Thief +2 in the Clockwork Ruin, then again in the Wolf Den next door.
 
 ## 446. Does a Pagan realm's ancestors' watch meet the realms whose land it shows?
 
-Found on 2026-12-22 (KD-864, a sweep of new seeds). *Unlocks:* KD-864: the engine follows the answer. Today neither
+Found on 2026-12-22 (KD-866, a sweep of new seeds). *Unlocks:* KD-866: the engine follows the answer. Today neither
 holds: the watch shows a province's owner by name, but the realm doesn't count as met, which R-046 forbids.
 
 1. **The watch meets them, as a hero standing there would.** The realm may then treat with them.
