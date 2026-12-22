@@ -74,6 +74,7 @@ import {
   readParts,
   theScenariosShare,
   theShare,
+  whyThePartsCantBeRead,
   writePart,
   type RequiredScenarios,
   type Shard,
@@ -398,6 +399,11 @@ async function playAPart(shard: Shard, set: SeedSet, jobs: number, out: string |
 /** The parts in `dir` judged as one run of set `set` (parts.ts): 1 if it fails. */
 async function joinTheParts(dir: string, set: SeedSet, out: string | undefined): Promise<number> {
   const games = matrix(set);
+  const cantBeRead = whyThePartsCantBeRead(dir);
+  if (cantBeRead) {
+    console.log(cantBeRead);
+    return 1;
+  }
   const parts = readParts(dir);
   const join = joinParts(
     parts,
