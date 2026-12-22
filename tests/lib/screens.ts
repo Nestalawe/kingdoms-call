@@ -2438,6 +2438,10 @@ export async function runJsdom(
           },
         }
       : { createClient: () => ({}) };
+    // A page staged not to start: the error its client throws is in errs (the page's error event), and jsdom reports it
+    // on the console too, which the case expects (Vitest's spy isn't here: the browser specs import this file too).
+    const theConsolesError = console.error;
+    if (m.bootError) console.error = () => undefined;
     const dom = bootJsdom(readPage(path.join(site, tour.page)), {
       supabase,
       ...(made ? { db: made.fake.db } : {}),
@@ -2449,8 +2453,11 @@ export async function runJsdom(
         w.console.error = (...a) => errs.push('console.error: ' + a.map(String).join(' '));
         w.console.warn = () => undefined;
         w.console.log = () => undefined;
+        // jsdom lays nothing out, so a scroll does nothing; its own "Not implemented" would be logged as an error
+        w['scrollTo'] = () => undefined;
       },
     });
+    console.error = theConsolesError;
     // `as`: the page's window has its document (PageWindow names only what most tests read)
     const w = dom.window as ATourWindow;
     await wait(tour.bootWait ?? 400);
