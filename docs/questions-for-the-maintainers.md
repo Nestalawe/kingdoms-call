@@ -67,3 +67,16 @@ item of another kind counts.
 Thief +2 in the Clockwork Ruin, then again in the Wolf Den next door.
 
 *Touches:* R-052, R-051 (what each lair grade holds)
+
+## 446. Does a Pagan realm's ancestors' watch meet the realms whose land it shows?
+
+Found on 2026-12-22 (KD-866, a sweep of new seeds). *Unlocks:* KD-866: the engine follows the answer. Today neither
+holds: the watch shows a province's owner by name, but the realm doesn't count as met, which R-046 forbids.
+
+1. **The watch meets them, as a hero standing there would.** The realm may then treat with them.
+2. **The watch shows the land, not whose it is,** until the realm meets them another way.
+
+*Assessment:* (1), R-384 says the watch sees "as if a hero of its own stood" there. *Example:* Hollowmere has never met
+Varn. Its map names Varn on the sea beside its fallen huntsman's grave, yet it can't offer Varn a treaty.
+
+*Touches:* R-384, R-046 (unmet realms are nameless)
