@@ -11,7 +11,8 @@
 // and the committed baselines: every game of the matrix, every scripted case at least once but one a required scenario
 // gives (the run's own check, P1-15e2b), set A and set B paired game by game in both groups, every statistic compared
 // (whether chance alone moves nothing: balance-paired.test.ts, on made-up games), and every hash column there
-// (P1-02c); a baseline from before a column was added reads with it not kept, which is never a difference. Every
+// (P1-02c); a baseline from before a column was added reads with it not kept, which is never a difference. Set B
+// against its baseline compares the statistics alone, and against another run (--against) every game in full. Every
 // realm's report (`reports.json`, P1-12a1): its file form (one game a line; rewriting one set keeps the other), the
 // comparison (the first turn, the realms and the sections that differ, words apart; a longer game, a realm missing, a
 // game not in the baseline), and the committed file: written as its code writes it, every game of both sets in order,
@@ -44,7 +45,7 @@ import {
 import { TURN_COLUMNS } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { compareRuns } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
-import { theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
+import { theDifference, theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
 
 const t = (...cols: string[]) => cols.join(' ');
 const game: KeptGame = {
@@ -129,6 +130,17 @@ describe('the comparison, game by game', () => {
 });
 
 // P1-02c added the `writes` column: the base branch's baseline, read by the balance report, can be from before it.
+// B-31's sweep: set B's run compared only the statistics, so a refactor that changed set B's saves passed it.
+describe('set B against another run (--against)', () => {
+  const written = { ...game, turns: [t('a1', 'b1', 'c1', 'd1', 'e1', 'f1', 'CHANGED'), game.turns[1] ?? ''] };
+  test("against set B's baseline, only the statistics count", () => {
+    expect(theDifference('B', game, written, false)).toBeNull();
+  });
+  test('against a run of set B, a changed write counts', () => {
+    expect(theDifference('B', game, written, true)).toMatchObject({ firstTurn: 1, columns: [TURN_COLUMNS[6]] });
+  });
+});
+
 describe('a baseline from before a column was added', () => {
   const full: KeptGame = {
     ...game,

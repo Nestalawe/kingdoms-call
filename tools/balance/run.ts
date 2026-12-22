@@ -13,7 +13,9 @@
 // command since B-17bb, so the matrix doesn't use Claude's tools).
 //
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
-// one per core), --only id,id (some games; no baseline check of the scripted cases), --out FILE (also write this run
+// one per core), --only id,id (some games; no baseline check of the scripted cases), --against FILE (compare with
+// another run of the same set written with --out, every game in full, not with the baseline: set B's keeps only the
+// statistics, so a refactor plays set B on its base's site with --out, then on its own with --against), --out FILE (also write this run
 // in the baseline's form, every game in full and labelled with its set, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
 // nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
@@ -49,10 +51,12 @@ import {
   readReports,
   REPORTS_FILE,
   reportsIn,
+  parseBaseline,
   totalCases,
   writeBaseline,
   writeReports,
   writeRun,
+  type GameDiff,
   type KeptGame,
   type ReportsResult,
 } from './baseline.ts';
@@ -246,6 +250,11 @@ const keep = (r: GameResult): KeptGame => {
 // Set B's baseline keeps only the statistics.
 const statsOnly = (g: KeptGame): KeptGame => ({ id: g.id, turns: [], results: '', stats: g.stats });
 
+/** How a game differs from its base: in full in set A, or against another run (`againstARun`, --against, which keeps
+ *  every game in full); in its statistics alone against set B's baseline, which keeps nothing else. */
+export const theDifference = (set: SeedSet, base: KeptGame, game: KeptGame, againstARun: boolean): GameDiff | null =>
+  set === 'A' || againstARun ? diffGame(base, game) : diffGame(statsOnly(base), statsOnly(game));
+
 /** The statistics that moved beyond the noise, by group, biggest first (clear, then possible). */
 export function describeChanges(group: string, changes: Change[]): string[] {
   const moved = changes.filter((c) => c.verdict === 'clear change' || c.verdict === 'possible change');
@@ -283,6 +292,7 @@ async function main(): Promise<number> {
       jobs: { type: 'string' },
       only: { type: 'string' },
       out: { type: 'string' },
+      against: { type: 'string' },
       shard: { type: 'string' },
       join: { type: 'string' },
     },
@@ -291,6 +301,10 @@ async function main(): Promise<number> {
   const sets: SeedSet[] = values.update ? ['A', 'B'] : [values.set === 'B' ? 'B' : 'A'];
   const only = values.only?.split(',');
   const [set = 'A'] = sets;
+  if (values.against != null && (values.update || values.shard != null)) {
+    console.log('--against compares a run with another: not with --update or --shard.');
+    return 1;
+  }
   if ((values.shard != null || values.join != null) && (values.update || only || positionals.length)) {
     console.log('--shard and --join play or join one set of games: not with --update, --only or a named scenario.');
     return 1;
@@ -425,7 +439,7 @@ interface PlayedSet {
  *  `update`, the baselines rewritten instead of compared. */
 async function judgeTheSet(
   { set, results, errors, line, everyRealm: playEveryRealm }: PlayedSet,
-  values: { update: boolean; out?: string | undefined; only: string[] | undefined },
+  values: { update: boolean; out?: string | undefined; against?: string | undefined; only: string[] | undefined },
 ): Promise<'a game failed' | boolean> {
   let failed = false;
   console.log(line);
@@ -460,23 +474,37 @@ async function judgeTheSet(
     return everyRealm(set, results, played, values) || failed;
   }
 
-  // Game by game against the baseline.
-  // Without the vm half (KC_SITE), the abilities' figures aren't there to compare.
-  const baseline = readBaseline(set).map((g) =>
-    played ? g : { ...g, stats: Object.fromEntries(Object.entries(g.stats).filter(([k]) => !isAnAbilitysFigure(k))) },
-  );
+  // Game by game against the baseline, or with --against, against another run of the same set, in full.
+  const against = values.against != null ? parseBaseline(fs.readFileSync(values.against, 'utf8')) : null;
+  if (against && against.set !== set) {
+    console.log(`\n${values.against ?? ''} is a run of set ${against.set}, not set ${set}: it can't be compared.`);
+    return true;
+  }
+  const baseFile = values.against ?? path.relative(process.cwd(), BASELINE_FILE[set]);
+  // Without the vm half (KC_SITE) on either side, the abilities' figures aren't there to compare.
+  const withoutTheAbilities = (games: KeptGame[]) =>
+    games.map((g) => ({
+      ...g,
+      stats: Object.fromEntries(Object.entries(g.stats).filter(([k]) => !isAnAbilitysFigure(k))),
+    }));
+  const vmOnBothSides =
+    played != null && (!against || against.games.some((g) => Object.keys(g.stats).some(isAnAbilitysFigure)));
+  const baseline = vmOnBothSides
+    ? (against?.games ?? readBaseline(set))
+    : withoutTheAbilities(against?.games ?? readBaseline(set));
+  const compared = vmOnBothSides ? kept : withoutTheAbilities(kept);
   const notKept = columnsNotKept(baseline);
   if (notKept.length) {
     console.log(
-      `\n${path.relative(process.cwd(), BASELINE_FILE[set])} has no ${notKept.join(', ')} column, so this run can't be compared with it in full: npm run balance:update, and commit the baseline.`,
+      `\n${baseFile} has no ${notKept.join(', ')} column, so this run can't be compared with it in full: npm run balance:update, and commit the baseline.`,
     );
     failed = true;
   }
   const base = new Map(baseline.map((g) => [g.id, g]));
-  const diffs = kept.flatMap((g) => {
+  const diffs = compared.flatMap((g) => {
     const b = base.get(g.id);
     if (!b) return [{ id: g.id, line: 'not in the baseline' }];
-    const d = set === 'A' ? diffGame(b, g) : diffGame(statsOnly(b), statsOnly(g));
+    const d = theDifference(set, b, g, against != null);
     if (!d) return [];
     const parts = [
       d.firstTurn != null ? `from turn ${String(d.firstTurn)}` : '',
@@ -493,7 +521,7 @@ async function judgeTheSet(
     return [{ id: g.id, line: parts.join('; ') }];
   });
   console.log(
-    `\nCompared with ${path.relative(process.cwd(), BASELINE_FILE[set])}: ${String(kept.length - diffs.length)} of ${String(kept.length)} games identical.`,
+    `\nCompared with ${baseFile}${against ? ' in full' : ''}: ${String(kept.length - diffs.length)} of ${String(kept.length)} games identical.`,
   );
   for (const d of diffs) console.log(`  ${d.id}: ${d.line}`);
   if (diffs.length) {
