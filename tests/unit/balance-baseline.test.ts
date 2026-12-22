@@ -12,7 +12,8 @@
 // gives (the run's own check, P1-15e2b), set A and set B paired game by game in both groups, every statistic compared
 // (whether chance alone moves nothing: balance-paired.test.ts, on made-up games), and every hash column there
 // (P1-02c); a baseline from before a column was added reads with it not kept, which is never a difference. Set B
-// against its baseline compares the statistics alone, and against another run (--against) every game in full. Every
+// against its baseline compares the statistics alone, and against another run (--against) every game in full. A run
+// in which a game failed still writes the games that played, and still fails. Every
 // realm's report (`reports.json`, P1-12a1): its file form (one game a line; rewriting one set keeps the other), the
 // comparison (the first turn, the realms and the sections that differ, words apart; a longer game, a realm missing, a
 // game not in the baseline), and the committed file: written as its code writes it, every game of both sets in order,
@@ -45,7 +46,7 @@ import {
 import { TURN_COLUMNS } from '../../tools/the-seeded-games-their-setup-and-their-figures/hash.ts';
 import { matrix } from '../../tools/the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import { compareRuns } from '../../tools/the-seeded-games-their-setup-and-their-figures/paired.ts';
-import { theDifference, theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
+import { judgeTheSet, theDifference, theScriptedCasesThatNeverHappened } from '../../tools/balance/run.ts';
 
 const t = (...cols: string[]) => cols.join(' ');
 const game: KeptGame = {
@@ -90,6 +91,28 @@ describe('the file form', () => {
       expect(text).not.toContain('set A');
       expect(everyRealmFile(file, 'B')).not.toBe(everyRealmFile(file, 'A'));
       expect(path.dirname(everyRealmFile(file, 'B'))).toBe(dir);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // B-31's sweep: a run in which one game failed wrote nothing, so a plant that crashed one game hid the others.
+  test('a run in which a game failed still writes the games that played, and still fails', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-out-'));
+    try {
+      const file = path.join(dir, 'played.json');
+      const judged = await judgeTheSet(
+        {
+          set: 'A',
+          results: [{ ...game, ms: 1 }],
+          errors: ['scripted-01: a planted throw'],
+          line: 'Balance matrix, set A: 1 game',
+          everyRealm: () => Promise.resolve(null),
+        },
+        { update: false, out: file, only: undefined },
+      );
+      expect(judged).toBe('a game failed');
+      expect(parseBaseline(fs.readFileSync(file, 'utf8')).games).toEqual([game]);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

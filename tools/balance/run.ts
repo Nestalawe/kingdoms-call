@@ -16,7 +16,8 @@
 // one per core), --only id,id (some games; no baseline check of the scripted cases), --against FILE (compare with
 // another run of the same set written with --out, every game in full, not with the baseline: set B's keeps only the
 // statistics, so a refactor plays set B on its base's site with --out, then on its own with --against), --out FILE (also write this run
-// in the baseline's form, every game in full and labelled with its set, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
+// in the baseline's form, every game in full and labelled with its set, e.g. to compare two runs; the games that played
+// even when one fails). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
 // nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
 // another copy of the site instead, as it is. A game fails on the save's check (P1-15e1, play.ts): with KC_SITE, its
@@ -426,7 +427,7 @@ async function joinTheParts(dir: string, set: SeedSet, out: string | undefined):
 
 /** One set's games, played on the page (`results`, and `errors` for those that failed), and how to get every realm's
  *  report of them: played now, or a joined run's (null: not played, KC_SITE). */
-interface PlayedSet {
+export interface PlayedSet {
   set: SeedSet;
   results: GameResult[];
   errors: string[];
@@ -435,9 +436,9 @@ interface PlayedSet {
   everyRealm: () => Promise<{ results: ReportsResult[]; errors: string[]; secs: number } | null>;
 }
 
-/** One set's games judged, as one run does: 'a game failed' (then nothing else is judged), or whether it fails. With
- *  `update`, the baselines rewritten instead of compared. */
-async function judgeTheSet(
+/** One set's games judged, as one run does: 'a game failed' (then nothing else is judged, but with `out` the games
+ *  that played are written), or whether it fails. With `update`, the baselines rewritten instead of compared. */
+export async function judgeTheSet(
   { set, results, errors, line, everyRealm: playEveryRealm }: PlayedSet,
   values: { update: boolean; out?: string | undefined; against?: string | undefined; only: string[] | undefined },
 ): Promise<'a game failed' | boolean> {
@@ -445,6 +446,14 @@ async function judgeTheSet(
   console.log(line);
   if (errors.length) {
     console.log(`\n${String(errors.length)} game(s) failed:\n${errors.join('\n')}`);
+    // With --out, the games that played are written still (every realm's half too), so a planted fault that crashes
+    // one game still shows which other games it changed (npm run proof:plant reads the run).
+    if (values.out) {
+      const played = await playEveryRealm();
+      writeRun(values.out, set, theGamesWithTheBotsStatisticsJoined(set, results, played?.results ?? null).map(keep));
+      if (played) fs.writeFileSync(everyRealmFile(values.out, set), formatReports({ [set]: played.results }));
+      console.log(`Wrote the ${String(results.length)} games that played to ${values.out}.`);
+    }
     return 'a game failed';
   }
   const cases = totalCases(results);
