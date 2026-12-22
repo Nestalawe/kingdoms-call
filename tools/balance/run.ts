@@ -79,7 +79,8 @@ import {
   type RequiredScenarios,
   type Shard,
 } from './parts.ts';
-import { CASE_NAMES, type Cases, type GameResult } from './play.ts';
+import type { GameResult } from './play.ts';
+import { CASE_NAMES, type Cases } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { show, showDiff, showRange, theBotsStatisticsInBrief } from './report.ts';
 import { playRuns, playScenario } from './scenario-run.ts';
 import { scenarioFile, scenarioNames, whatAScenariosRunsMissed, type Scenario } from './scenario.ts';

@@ -13,8 +13,8 @@ import path from 'node:path';
 import type { AlignmentAbilitySlug } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { TURN_COLUMNS, type TurnColumn } from '../the-seeded-games-their-setup-and-their-figures/hash.ts';
 import type { SeedSet } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
-import type { Cases, GameResult } from './play.ts';
-import type { Stat, Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
+import type { GameResult } from './play.ts';
+import type { Cases, Stat, Stats } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 
 export const BASELINE_DIR = path.resolve(import.meta.dirname, '..', '..', 'tests', 'balance', 'baseline');
 export const BASELINE_FILE: Record<SeedSet, string> = {

@@ -23,7 +23,8 @@
 // reshape), while the state, the length, the results or the scripted cases are; every
 // statistic in the baselines has its own label; the comment's script knows every class; every realm's report in one
 // line under the verdict (identical, with its count; where it differs, game by game; not compared when the base has no
-// baseline of it; not played) (P1-12a1); a replay matches its side's game up to its own last turn, not beyond.
+// baseline of it; not played) (P1-12a1); a replay matches its side's game up to its own last turn, not beyond; each
+// scripted case's count, base and branch.
 // TypeScript, in `unit/`
 import fs from 'node:fs';
 import path from 'node:path';
@@ -300,6 +301,21 @@ describe('the comment', () => {
     const md = renderReport(buildReport({ base: BASE, head, firstDiffs }), 'with the lines');
     expect(md).toContain('  - a ʼʼʼb');
     expect(md.match(/```/g)).toHaveLength(2);
+  });
+
+  // B-31's sweep: a set fails only where a case is 0, so a case's count could fall a long way unseen.
+  test('each scripted case is counted, base and branch, so a count that falls is seen', () => {
+    const withCases =
+      (encounter: number) =>
+      (g: KeptGame): KeptGame =>
+        g.id.startsWith('scripted') ? { ...g, cases: { encounter, battleChase: 0 } } : g;
+    const base = BASE.map(withCases(3));
+    const head = base.map((g, i) =>
+      i === 50 ? { ...alter(g, ['state']), cases: { encounter: 1, battleChase: 0 } } : g,
+    );
+    const md = renderReport(buildReport({ base, head }));
+    expect(md).toContain('| Encounter Character | 36 | 34 |');
+    expect(md).toContain('| a chase held by an unresolved battle | 0 | 0 |');
   });
 
   test('no change: one line and nothing else to read', () => {
