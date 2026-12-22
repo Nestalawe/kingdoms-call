@@ -275,11 +275,12 @@ export function ciVerdict(checkRuns: readonly (AJob | null | undefined)[] | unde
   }
   return { state: 'go', why: 'CI passed on this commit' };
 }
-// The jobs of CI's newest run on the commit (the highest run id), or none before CI has started. CI keeps one run
-// per pull request (ci.yml's concurrency group): a new event on the pull request, such as a label added (the
-// "staging" label too), cancels the run still going, whose ci job then fails. Read across every run on the commit,
-// that failed ci would be the newest job named ci until the newer run's own ci starts, minutes later, and staging
-// would stop on it; so only the newest run counts. A re-run keeps its run's id: jobsOf gives its newest attempt's jobs.
+// The jobs that decide: those of CI's newest run on the commit (the highest run id) once it has ended, or none before CI
+// has started. While it waits or runs, an older run on the commit that passed decides instead: a label's run (the
+// "staging" label's too) waits behind the run going on the same commit (ci.yml's concurrency group: only a new push
+// cancels), and two CI runs in a row can take longer than the wait. A run cancelled by a new push failed its ci job,
+// and a run on another commit isn't listed; read across every run, a failed ci would stop staging, so a run that
+// didn't pass never decides but as the newest. A re-run keeps its run's id: jobsOf gives its newest attempt's jobs.
 export async function newestRunsJobs({
   runs,
   jobsOf,
@@ -287,9 +288,16 @@ export async function newestRunsJobs({
   runs: readonly ({ id: number } | null | undefined)[] | undefined;
   jobsOf: (id: number) => Promise<AJob[]>;
 }): Promise<AJob[]> {
-  let newest: { id: number } | null = null;
-  for (const r of runs ?? []) if (r && (!newest || r.id > newest.id)) newest = r;
-  return newest ? jobsOf(newest.id) : [];
+  const ids = [...new Set((runs ?? []).flatMap((r) => (r ? [r.id] : [])))].sort((a, b) => b - a);
+  const [newestId, ...older] = ids;
+  if (newestId === undefined) return [];
+  const newest = await jobsOf(newestId);
+  if (ciVerdict(newest).state !== 'wait') return newest;
+  for (const id of older) {
+    const jobs = await jobsOf(id);
+    if (ciVerdict(jobs).state === 'go') return jobs;
+  }
+  return newest;
 }
 // Polls ciVerdict until CI has passed (returns), failed (throws), or the time limit runs out (throws).
 export async function waitForCi({

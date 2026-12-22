@@ -146,9 +146,9 @@ checks the database's functions, the generated types' freshness and the access l
 lock file and `.npmrc`; `npm ci` runs only on a miss, and the cache is saved straight after it, before a tool can write
 its own caches into `node_modules`. The job named `ci` passes only when every job but `db` passed; `ci` and `db` are
 the checks `main` requires. `deploy.yml` runs the same workflow before it publishes.
-A pull request has one CI run at a time: a push, or a label added or removed, cancels its run still going (the
-workflow's `concurrency` group, keyed on the pull request's number), so read the newest run on the head commit. A
-cancelled run's `ci` job fails, and staging's wait for CI reads the newest run alone. Deploy's call has a group of
+A pull request has one CI run at a time (the workflow's `concurrency` group, keyed on its number): a push cancels
+its run still going; a label's run waits for it, so read the newest run on the head commit. A cancelled run's `ci`
+job fails; staging's wait for CI reads the newest run once it has ended, or an older one that passed. Deploy's call has a group of
 its own, its run's id, so it is never cancelled.
 Every night `.github/workflows/nightly.yml` runs `npm run test:full` (the fuzz, the invariants, the leak check
 and the property tests at full size) with a random seed it prints, and, beside it on Windows, what CI runs on Linux:

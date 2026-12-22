@@ -14,8 +14,8 @@
 #
 # Only for PRs from this repo (a fork gets no secrets). Nothing is published until CI has passed on this
 # commit: the job doesn't run the tests itself (CI's ci and db jobs run them on the same commit at the same
-# time), it waits for the verdict of CI's newest run on it (.github/scripts/staging.ts wait-ci, up to 20
-# minutes; CI keeps one run per pull request, and the label that starts this run cancels CI's run still going)
+# time), it waits for CI's verdict on it (its newest run, or an older one that passed: staging.ts wait-ci, up to 20
+# minutes; CI keeps one run per pull request at a time, and the label that starts this run queues one behind it)
 # and stops if CI failed. The site is pushed to the staging repo with a deploy key (secret STAGING_DEPLOY_KEY), with a
 # kc-config.js pointing at the staging database (variables STAGING_SUPABASE_URL, STAGING_SUPABASE_KEY),
 # all in the "staging" environment. That kc-config.js also names the PR and commit, which every page's
