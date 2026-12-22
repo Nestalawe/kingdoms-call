@@ -85,7 +85,14 @@ const SHOWN = 3;
 const SHOWN_ROWS = 10;
 
 /** The classes of change; the comment's script (tools/github/balance-comment.ts) keeps the same list. */
-export const CHANGE_CLASSES = ['no change', 'wording only', 'writes only', 'reshape', 'rule change'] as const;
+export const CHANGE_CLASSES = [
+  'no change',
+  'wording only',
+  'statistics only',
+  'writes only',
+  'reshape',
+  'rule change',
+] as const;
 export type ChangeClass = (typeof CHANGE_CLASSES)[number];
 
 export const show = (key: string, v: number): string => (isShare(key) ? (100 * v).toFixed(1) + '%' : v.toFixed(2));
@@ -566,6 +573,9 @@ export function buildReport(input: {
       break;
     case 'wording only':
       verdict = `Wording only: the words changed in ${String(changes.length)} of ${String(total)} games, and every game played out exactly as before.`;
+      break;
+    case 'statistics only':
+      verdict = `Nothing in play changed, nor any game's words: only the figures the matrix counts did, in ${String(changes.length)} of ${String(total)} games.`;
       break;
     case 'writes only':
       verdict = `Nothing in play changed, but what the game writes to the database did, in ${String(changes.length)} of ${String(total)} games. Every game played out exactly as before, in the same words.`;
