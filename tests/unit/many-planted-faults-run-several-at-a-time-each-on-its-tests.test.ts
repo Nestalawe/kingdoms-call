@@ -4,15 +4,18 @@
 // - each plant gets its verdict (red, GREEN, missing, broken, timed out), in the plants' order, from copies working
 //   side by side; each plant's file is put back before the next plant in its copy, so a plant never sees another's
 //   change; a run that never ends is stopped at the limit; the working tree is left as it was, and the copies removed;
+// - a runner ended from outside, as Vitest's --bail ends a test's process, leaves no run of its tests behind: the
+//   made-up run that never ends ends once its runner is gone (B-31's sweep; on Windows Node ends it with its parent);
 // - the plants file: shared tests, a plant's own tests winning, and every fault named;
 // - a plant's text replaced at the occurrence named, and the verdict read from Vitest's JSON report (a time limit as
 //   Vitest 5 writes it, its error's name first, reads timed out: B-31's sweep).
 // Level 1 (unit): it runs the runner on a made-up repository and a small script; no real test runs. Static can't: it
 // runs code and processes.
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
   planted,
@@ -51,7 +54,14 @@ const report = (status, assertionResults, message) => ({ testResults: files.map(
   name: path.join(process.cwd(), f), status, message, assertionResults })) });
 const done = (r, code) => { fs.writeFileSync(out, JSON.stringify(r)); process.exit(code); };
 const one = (status, failureMessages) => [{ fullName: 'the rule holds', status, failureMessages }];
-if (src.includes('HANG')) setInterval(() => {}, 1000);
+// A run that never ends while its runner lives: once the runner is gone (ended from outside, as Vitest's --bail ends a
+// test's process), it ends too, so no test run leaves one behind. Its runner's id: its parent's when it started.
+const runner = process.ppid;
+const runnerGone = () => { try { process.kill(runner, 0); return process.ppid !== runner; } catch { return true; } };
+if (src.includes('HANG')) {
+  fs.writeFileSync(process.env.KC_FAKE_VITEST_LOG + '.hang', String(process.pid));
+  setInterval(() => { if (runnerGone()) process.exit(1); }, 200);
+}
 else if (!files.length) done({ testResults: [] }, 1);
 else if (src.includes('BROKEN')) done(report('failed', [], 'Transform failed with 1 error:\\nsrc/rule.js:1:5: ERROR'), 1);
 else if (src.includes('SLOW')) done(report('failed', one('failed', ['Error: Test timed out in 5000ms.\\nIf this is'])), 1);
@@ -137,6 +147,56 @@ describe('the runner', () => {
       expect(summaryOf(results).split('\n')[0]).toBe('red 2 of 11');
     },
   );
+});
+
+describe('a runner stopped from outside', () => {
+  // Vitest's --bail (the mutant scorer's tests stage) ends the test's process while its runner waits on a run that never
+  // ends: the made-up vitest it started must not be left running (B-31's sweep). The runner runs in a process of its
+  // own, its copies in a temporary folder of the test's, and that process is ended at once, as Vitest ends it.
+  const alive = (pid: number) => {
+    try {
+      process.kill(pid, 0);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const until = async (ok: () => boolean, ms: number) => {
+    const end = performance.now() + ms;
+    while (!ok() && performance.now() < end) await new Promise((resolve) => setTimeout(resolve, 100));
+    return ok();
+  };
+
+  test('leaves no run of its tests behind', timeLimitForTheWork({ toolRuns: 1 }), async () => {
+    const own = path.join(tmp, 'stopped-from-outside');
+    fs.mkdirSync(own, { recursive: true });
+    const log = path.join(own, 'runs.log');
+    const runner = path.join(own, 'runner.mts');
+    const tools = path.resolve(import.meta.dirname, '../../tools/proof/many-planted-faults-on-their-tests.ts');
+    fs.writeFileSync(
+      runner,
+      `import { runThePlants } from ${JSON.stringify(pathToFileURL(tools).href)};
+await runThePlants({ repo: ${JSON.stringify(repo)}, here: ${JSON.stringify(path.join(own, 'results'))}, jobs: 1,
+  limitS: 600, plants: [${JSON.stringify(plant('a run that never ends', 'rule = 1', 'rule = HANG'))}] });\n`,
+    );
+    const child = spawn(process.execPath, ['--import', 'tsx', runner], {
+      cwd: path.resolve(import.meta.dirname, '../..'),
+      env: { ...process.env, KC_FAKE_VITEST_LOG: log, TMPDIR: own, TEMP: own, TMP: own },
+      stdio: ['ignore', fs.openSync(path.join(own, 'runner.log'), 'w'), fs.openSync(path.join(own, 'runner.log'), 'a')],
+    });
+    const said = () => fs.readFileSync(path.join(own, 'runner.log'), 'utf8');
+    let hung = 0;
+    try {
+      expect(await until(() => fs.existsSync(`${log}.hang`), 15_000), said()).toBe(true);
+      hung = Number(fs.readFileSync(`${log}.hang`, 'utf8'));
+      expect(alive(hung)).toBe(true);
+      child.kill('SIGKILL');
+      expect(await until(() => !alive(hung), 3_000)).toBe(true);
+    } finally {
+      child.kill('SIGKILL');
+      if (hung && alive(hung)) process.kill(hung, 'SIGKILL');
+    }
+  });
 });
 
 describe('the plants file', () => {
