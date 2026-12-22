@@ -125,8 +125,9 @@ const neighbours = (G: World, p: Province) =>
   );
 
 /** The field and the ground beside it: the first province of no realm's (a sea province for `atSea`, else land) where
- *  no realm's hero stands, beside a land province of no realm's where none stands either. Everyone else in the two is
- *  taken off the map; the field is cleared of defenders, garrison and features and given the terrain asked for. */
+ *  no realm's hero stands, beside a land province of no realm's where none stands either. Everyone else in the two has
+ *  fallen (kept in the world's list, where his id finds him); the field is cleared of defenders, garrison and
+ *  features and given the terrain asked for. */
 export function aFieldAndTheGroundBesideIt(
   G: World,
   { terrain, atSea = false }: { terrain?: string; atSea?: boolean } = {},
@@ -137,9 +138,11 @@ export function aFieldAndTheGroundBesideIt(
   const field = G.world.provinces.find((p) => (p.terrain === 'sea') === atSea && free(p) && fromOf(p) !== undefined);
   const from = field && fromOf(field);
   if (!field || !from) throw new Error(`could not stage: no free ${atSea ? 'sea' : 'land'} province beside free land`);
-  G.characters = G.characters.filter((c) => c.player != null || (c.location !== field.id && c.location !== from.id));
-  for (const p of [field, from])
-    p.characters = (p.characters ?? []).filter((id) => G.characters.some((c) => c.id === id));
+  // Fallen and off the two provinces' lists, as a death leaves them, but kept in the world's list: the engine finds a
+  // character by his place in it (`G.characters[id]`), so taking one out would move every one after him.
+  const taken = G.characters.filter((c) => c.player == null && (c.location === field.id || c.location === from.id));
+  for (const c of taken) c.alive = false;
+  for (const p of [field, from]) p.characters = (p.characters ?? []).filter((id) => !taken.some((c) => c.id === id));
   Object.assign(field, { neutralDefenders: [], npcArmies: 0, features: [], garrisonArmies: [] });
   if (terrain) field.terrain = terrain;
   return { field, from };
