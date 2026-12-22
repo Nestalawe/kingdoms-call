@@ -72,8 +72,10 @@ let ts: typeof import('../../src/ui/gm/turn-shell.ts');
 let tz: typeof import('../../src/ui/gm/turn-zero.ts');
 let signIn: typeof import('../../src/ui/gm/sign-in.ts');
 let startup: typeof import('../../src/ui/gm/startup.ts');
-let world: typeof import('../../src/engine/world/generate.ts');
-let rng: typeof import('../../src/engine/rng.ts');
+// what the test reads of the engine, named: a module held whole hides its unused exports from knip (B-31's sweep)
+let generateNewGame: (typeof import('../../src/engine/world/generate.ts'))['generateNewGame'];
+let kcRng: (typeof import('../../src/engine/rng.ts'))['kcRng'];
+let kcRngStream: (typeof import('../../src/engine/rng.ts'))['kcRngStream'];
 /** The page's declared globals, as the GM page's files read them by their bare names. */
 const G = globalThis as unknown as Record<string, unknown>;
 const warned: string[] = [];
@@ -105,8 +107,12 @@ beforeAll(async () => {
   tz = await import('../../src/ui/gm/turn-zero.ts');
   signIn = await import('../../src/ui/gm/sign-in.ts');
   startup = await import('../../src/ui/gm/startup.ts');
-  world = await import('../../src/engine/world/generate.ts');
-  rng = await import('../../src/engine/rng.ts');
+  // a module bound to a const and read by its members: knip follows it (assigned to an outer let, it reads it as held whole)
+  const theWorld = await import('../../src/engine/world/generate.ts');
+  generateNewGame = theWorld.generateNewGame;
+  const theDice = await import('../../src/engine/rng.ts');
+  kcRng = theDice.kcRng;
+  kcRngStream = theDice.kcRngStream;
 });
 
 const PAGE = `<meta name="kc-build" content="0123456789abcdef0123456789abcdef01234567"><section id="sec-auth"></section><section id="sec-games"></section><section id="sec-game-detail"></section>
@@ -174,7 +180,7 @@ beforeEach(async () => {
   G['_autoRunBusy'] = false;
   G['_pendingTurn0'] = null;
   at._autoFailUntil.clear();
-  theDiceWere = rng.kcRng.use(rng.kcRngStream(20261117));
+  theDiceWere = kcRng.use(kcRngStream(20261117));
   vi.spyOn(console, 'warn').mockImplementation((...a: unknown[]) => {
     warned.push(a.map(String).join(' '));
   });
@@ -185,7 +191,7 @@ beforeEach(async () => {
   calls.length = 0;
 });
 afterEach(() => {
-  rng.kcRng.use(theDiceWere);
+  kcRng.use(theDiceWere);
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -235,7 +241,7 @@ function aWorldOnTurnOne(): string {
     temper: 'Brave',
     skills: { melee: 1, tactical: 1, march: 1 },
   }));
-  const made = Object.assign(world.generateNewGame(setups, { cols: 8, rows: 7 }, 0, { seaPct: 20 }), {
+  const made = Object.assign(generateNewGame(setups, { cols: 8, rows: 7 }, 0, { seaPct: 20 }), {
     turnMode: { mode: 'manual', time: '20:00', everyDays: 1, nextDeadlineAt: null, turnRanAt: null },
     botDifficulty: 'hard',
     botDiplomacy: 'normal',
@@ -393,13 +399,13 @@ describe("the watcher's tick", () => {
     answers['theTurnAsTheGameMasterRunsIt.everyRealmOfThisGame'] = { data: [aRealm(0), aRealm(1)], error: null };
     answers['theTurnAsTheGameMasterRunsIt.clearTheOrdersOfEveryRealmOfThisGame'] = { data: null, error: null };
     answers['theTurnAsTheGameMasterRunsIt.putBackThisRealmsOrders'] = { data: null, error: null };
-    const was = rng.kcRng.use(() => {
+    const was = kcRng.use(() => {
       throw new Error('');
     });
     try {
       await at.autoTurnTick();
     } finally {
-      rng.kcRng.use(was);
+      kcRng.use(was);
     }
     expect(words('auto-turn-status')).toMatch(/Ashfall: ⚠ Turn 3 failed \(see console\) — paused for 15 min$/);
     expect(G['currentGame']).toEqual({

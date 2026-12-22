@@ -26,7 +26,8 @@
 // `npx depcruise src --baseline --baseline-mode shrink-only` takes it out. A package the copy reaches is named as
 // the copy's own `node_modules/…`, whether dependency-cruiser gives a path up the same drive or, with the copy on
 // another drive than the clone (as on GitHub's Windows computer), a full path. knip (`npm run knip`, `knip.ts`) finds
-// a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by three. Red
+// a planted unused file, export and dependency, and nothing else, and the ratchet's `unusedCode` rises by each; an export planted
+// in the dice's module and the world's making's is found too. Red
 // with the cycle rule counting type-only imports, with the engine's rule taken out, with either of P1-13l's rules taken
 // out or counting type-only imports, with the prose's counting the facts files, or with knip told to skip unused files.
 // Level 0: the two tools read the sources of a temporary copy and nothing runs (a few seconds a test). TypeScript, in
@@ -443,7 +444,7 @@ describe('knip: unused files, exports and dependencies (npm run knip), counted b
 
   // knip twice on the planted copy (unusedCode runs it too)
   test(
-    'finds a planted unused file, export and dependency, and unusedCode rises by three',
+    'finds a planted unused file, export and dependency, and unusedCode rises by each',
     timeLimitForTheWork({ toolRuns: 2 }),
     () => {
       expect(unusedHere).toBe(before.length);
@@ -451,6 +452,9 @@ describe('knip: unused files, exports and dependencies (npm run knip), counted b
       plant(dir, 'src/engine/planted-file-nothing-imports.ts', 'export const planted = 1;\n');
       const clock = fs.readFileSync(path.join(dir, 'src/engine/clock.ts'), 'utf8');
       plant(dir, 'src/engine/clock.ts', clock + '\nexport function plantedNothingCalls(): number {\n  return 1;\n}\n');
+      // the dice and the world's making too, which a test that held either module whole hid (B-31's sweep)
+      for (const file of ['src/engine/rng.ts', 'src/engine/world/generate.ts'])
+        plant(dir, file, fs.readFileSync(path.join(dir, file), 'utf8') + '\nexport const plantedNothingReads = 1;\n');
       const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
         devDependencies: Record<string, string>;
       };
@@ -460,9 +464,11 @@ describe('knip: unused files, exports and dependencies (npm run knip), counted b
       expect(after.filter((f) => !before.includes(f)).sort()).toEqual([
         'devDependencies package.json left-pad',
         'exports src/engine/clock.ts plantedNothingCalls',
+        'exports src/engine/rng.ts plantedNothingReads',
+        'exports src/engine/world/generate.ts plantedNothingReads',
         'files src/engine/planted-file-nothing-imports.ts src/engine/planted-file-nothing-imports.ts',
       ]);
-      expect(unusedCode(dir)).toBe(unusedHere + 3);
+      expect(unusedCode(dir)).toBe(unusedHere + 5);
     },
   );
 });
