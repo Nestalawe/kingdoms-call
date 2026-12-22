@@ -129,7 +129,8 @@ const vitestReport = z.object({
   ),
 });
 
-const TIMED_OUT = /^(?:Error: )?(?:Test|Hook) timed out in \d+ms/;
+// A time limit, as Vitest writes it: its error's name first (TestTimeoutError, HookTimeoutError; Error before Vitest 5).
+const TIMED_OUT = /^(?:(?:Test|Hook)TimeoutError: |Error: )?(?:Test|Hook) timed out in \d+ms/;
 const DOES_NOT_COMPILE = /Transform failed|SyntaxError|Failed to parse|Unexpected token|Expected .* but found/;
 
 /** The JSON in `text`, or null when there is no text or it isn't JSON. */

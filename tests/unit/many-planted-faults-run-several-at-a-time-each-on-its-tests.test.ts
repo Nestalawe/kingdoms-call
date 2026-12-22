@@ -5,7 +5,8 @@
 //   side by side; each plant's file is put back before the next plant in its copy, so a plant never sees another's
 //   change; a run that never ends is stopped at the limit; the working tree is left as it was, and the copies removed;
 // - the plants file: shared tests, a plant's own tests winning, and every fault named;
-// - a plant's text replaced at the occurrence named, and the verdict read from Vitest's JSON report.
+// - a plant's text replaced at the occurrence named, and the verdict read from Vitest's JSON report (a time limit as
+//   Vitest 5 writes it, its error's name first, reads timed out: B-31's sweep).
 // Level 1 (unit): it runs the runner on a made-up repository and a small script; no real test runs. Static can't: it
 // runs code and processes.
 import { execFileSync } from 'node:child_process';
@@ -192,6 +193,16 @@ describe('the verdict from a run', () => {
     expect(verdictOf(mixed, 1, false, '/copy')).toEqual({ verdict: 'red', red: ['case 0'], note: '1 timed out too' });
     const limits = file('failed', [{ status: 'failed', failureMessages: ['Error: Hook timed out in 10000ms.'] }]);
     expect(verdictOf(limits, 1, false, '/copy').verdict).toBe('timed out');
+  });
+
+  test("a time limit as Vitest writes it (its error's name first) reads timed out, never red", () => {
+    // Vitest 5 names the error TestTimeoutError or HookTimeoutError, at the start of the failure message.
+    const test = file('failed', [
+      { status: 'failed', failureMessages: ['TestTimeoutError: Test timed out in 5000ms.'] },
+    ]);
+    expect(verdictOf(test, 1, false, '/copy')).toEqual({ verdict: 'timed out', red: [], note: 'case 0' });
+    const hook = file('failed', [], 'HookTimeoutError: Hook timed out in 10000ms.');
+    expect(verdictOf(hook, 1, false, '/copy').verdict).toBe('timed out');
   });
 
   test('red when the file fails to load for another reason; broken when it does not compile or nothing reports', () => {
