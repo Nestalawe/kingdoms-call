@@ -6,7 +6,7 @@
 // (nothing is played: npm run balance plays them).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The baselines' file form (and a run written into a folder that doesn't exist yet, as CI's `--out` does) and the
+// The baselines' file form (and a run, labelled with its set and every game in full, written into a folder that doesn't exist yet, as CI's `--out` does) and the
 // game-by-game comparison (first turn and columns that differ, a longer game, results, report sections, statistics);
 // and the committed baselines: every game of the matrix, every scripted case at least once but one a required scenario
 // gives (the run's own check, P1-15e2b), set A and set B paired game by game in both groups, every statistic compared
@@ -26,6 +26,7 @@ import {
   describeReportsDiff,
   diffGame,
   diffReportsGame,
+  everyRealmFile,
   formatBaseline,
   formatReports,
   parseBaseline,
@@ -70,8 +71,24 @@ describe('the file form', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-out-'));
     try {
       const file = path.join(dir, 'balance-report', 'played.json');
-      writeRun(file, [game]);
+      writeRun(file, 'A', [game]);
       expect(parseBaseline(fs.readFileSync(file, 'utf8'))).toEqual({ set: 'A', games: [game] });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  // B-31's sweep: a set B run was labelled set A, and both sets' every-realm runs shared one file beside it.
+  test('a run of set B says set B and keeps every game in full; each set has its own every-realm file', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-balance-out-'));
+    try {
+      const file = path.join(dir, 'b.json');
+      writeRun(file, 'B', [game]);
+      const text = fs.readFileSync(file, 'utf8');
+      expect(parseBaseline(text)).toEqual({ set: 'B', games: [game] });
+      expect(text).not.toContain('set A');
+      expect(everyRealmFile(file, 'B')).not.toBe(everyRealmFile(file, 'A'));
+      expect(path.dirname(everyRealmFile(file, 'B'))).toBe(dir);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

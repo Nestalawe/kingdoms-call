@@ -2,7 +2,7 @@
 // base branch's. Run by CI's balance job on a pull request, after npm run balance (which wrote FILE with --out); the
 // job uploads the report and a separate workflow posts it as the pull request's comment (balance-report.yml).
 // - The base's games are its committed baseline (git show REF:tests/balance/baseline/matrix.json): never played. Every
-//   realm's report likewise: the branch's run (every-realm.json, written beside FILE by npm run balance) against the
+//   realm's report likewise: the branch's run (every-realm-A.json, written beside FILE by npm run balance) against the
 //   base's committed reports.json, set A (P1-12a1).
 // - Where the changed games first differ: up to 12 of them are replayed on both sides, each only up to the first turn
 //   that differs, keeping that turn's GM log. The base's side plays a copy of the base's site (git archive, built if
@@ -18,7 +18,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { BASELINE_FILE, diffGame, parseBaseline, parseReports, type KeptGame, type ReportsGame } from './baseline.ts';
+import {
+  BASELINE_FILE,
+  diffGame,
+  everyRealmFile,
+  parseBaseline,
+  parseReports,
+  type KeptGame,
+  type ReportsGame,
+} from './baseline.ts';
 import { matrix } from '../the-seeded-games-their-setup-and-their-figures/matrix.ts';
 import type { GameResult } from './play.ts';
 import {
@@ -121,7 +129,7 @@ async function main(): Promise<number> {
   }
 
   // Every realm's report: the branch's run, if npm run balance played it, against the base's baseline, if it has one.
-  const headRun = path.join(path.dirname(values.head), 'every-realm.json');
+  const headRun = everyRealmFile(values.head, 'A');
   const headReports = fs.existsSync(headRun) ? (parseReports(fs.readFileSync(headRun, 'utf8')).A ?? null) : null;
   // (A base from before P1-12a1 has none.)
   const REPORTS = 'tests/balance/baseline/reports.json';

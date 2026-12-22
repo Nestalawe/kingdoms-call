@@ -82,7 +82,7 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   hashes each report, play and words apart, against `balance/baseline/reports.json` (both sets: about 5,800 reports a
   set). A difference names the game, the first turn, the realms and the report sections. It reads `src/`, so with
   `KC_SITE` it isn't played: its fail-first proof is a planted copy of the branch. `--out FILE` writes its run beside
-  FILE (`every-realm.json`), and the balance report says in one line whether every realm's report is identical to the
+  FILE (`every-realm-A.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
   B-17c): the every-realm half counts, per realm per game, the uses of each of the 89 alignment abilities, by one typed

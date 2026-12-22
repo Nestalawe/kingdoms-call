@@ -14,7 +14,7 @@
 //
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
 // one per core), --only id,id (some games; no baseline check of the scripted cases), --out FILE (also write this run
-// in the baseline's form, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
+// in the baseline's form, every game in full and labelled with its set, e.g. to compare two runs). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
 // nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
 // another copy of the site instead, as it is. A game fails on the save's check (P1-15e1, play.ts): with KC_SITE, its
@@ -25,7 +25,7 @@
 // for every realm every turn, against tests/balance/baseline/reports.json, the leak checks run on every report; it
 // fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. It reads src/, not
 // KC_SITE, so with KC_SITE it isn't played (its fail-first proof is a planted copy of the branch). With --out FILE, it
-// writes its run beside FILE, as every-realm.json.
+// writes its run beside FILE, as every-realm-A.json (or -B).
 // Not part of npm test or npm run check: it takes about 50 s on 14 cores, too slow for every edit. CI's balance job runs
 // it when an engine path changed (engine-paths.ts); it stops first if its page loads a file that isn't on that list,
 // because CI wouldn't play the matrix when that file changed.
@@ -43,6 +43,7 @@ import {
   compareReports,
   describeReportsDiff,
   diffGame,
+  everyRealmFile,
   formatReports,
   readBaseline,
   readReports,
@@ -452,7 +453,7 @@ async function judgeTheSet(
   for (const line of theBotsStatisticsInBrief(joined)) console.log(line);
   if (!values.only) failed = theAbilityCheck(joined, played != null) || failed;
   const kept = joined.map(keep);
-  if (values.out) writeRun(values.out, kept);
+  if (values.out) writeRun(values.out, set, kept);
   if (values.update) {
     writeBaseline(set, kept);
     console.log(`Rewrote ${path.relative(process.cwd(), BASELINE_FILE[set])}: commit it with the change.\n`);
@@ -578,8 +579,7 @@ function everyRealm(
     );
     failed = true;
   }
-  if (values.out)
-    fs.writeFileSync(path.join(path.dirname(values.out), 'every-realm.json'), formatReports({ [set]: results }));
+  if (values.out) fs.writeFileSync(everyRealmFile(values.out, set), formatReports({ [set]: results }));
   const file = path.relative(process.cwd(), REPORTS_FILE);
   if (values.update) {
     if (failed) return true;
