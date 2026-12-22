@@ -558,6 +558,12 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # The local database's ports (54320 to 54329: supabase/config.toml) are in the range Linux gives a connection
+      # going out, so a download before supabase start could hold one, and the start failed ("address already in
+      # use"). Reserved first, before anything goes out: no connection is given them.
+      - name: Reserve the local database's ports
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false

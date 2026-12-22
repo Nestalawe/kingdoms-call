@@ -1447,6 +1447,29 @@ describe('CI', () => {
   const runs = (id: string) => [...(jobs.get(id) ?? '').matchAll(/^ +(?:- )?run: (.+)$/gm)].map((m) => m[1] ?? '');
   const ids = [...jobs.keys()];
 
+  // The db job's local database takes fixed ports (supabase/config.toml). Linux gives a connection going out a free port
+  // of its own, and its range (32768 to 60999) holds them: a download before `supabase start` could hold the database's
+  // port, and the start failed with "address already in use" (B-31's sweep). The job's first step reserves them.
+  function portsLeftOpen(ciText: string, config: string): string[] {
+    const db = ciText.split(/^ {2}db:\n/m)[1]?.split(/^ {2}[\w-]+:\n/m)[0] ?? '';
+    const first = /^ {6}- (?:[^\n]*\n)*?(?= {6}- |$)/m.exec(db.split(/^ {4}steps:\n/m)[1] ?? '')?.[0] ?? '';
+    const reserved = /sysctl -w net\.ipv4\.ip_local_reserved_ports=(\d+)-(\d+)/.exec(first);
+    const ports = [...config.matchAll(/^(?:shadow_)?port = (\d+)$/gm)].map((m) => Number(m[1]));
+    const [low, high] = [Number(reserved?.[1] ?? 0), Number(reserved?.[2] ?? -1)];
+    return ports.filter((p) => p < low || p > high).map(String);
+  }
+  test("the db job's first step reserves the local database's ports before anything goes out", () => {
+    const config = read('supabase/config.toml');
+    expect(config).toMatch(/^port = 54322$/m);
+    expect(portsLeftOpen(ci, config)).toEqual([]);
+    // Planted: no reservation; one that leaves the database's port out.
+    const none = ci.replace(/^ {6}- name: [^\n]*ports[^\n]*\n(?: {8}[^\n]*\n)+/m, '');
+    expect(portsLeftOpen(none, config)).toContain('54322');
+    expect(
+      portsLeftOpen(ci.replace(/ip_local_reserved_ports=\d+-\d+/, 'ip_local_reserved_ports=54323-54329'), config),
+    ).toContain('54322');
+  });
+
   test('the required checks keep their names, ci and db', () => {
     expect(field('ci', 'name')).toBe('ci');
     expect(field('db', 'name')).toBe('db');
