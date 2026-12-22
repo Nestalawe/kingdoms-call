@@ -487,7 +487,7 @@ describe("titles.ts: the spells' target field", () => {
     allKingdoms: [...report.allKingdoms, { index: 2, name: 'Green Realm', color: '#30a030' }],
     diplomacy: {
       known: [
-        { index: 1, relation: 'war' },
+        { index: 1, relation: 'enemy' },
         { index: 2, relation: 'allied' },
       ],
     },

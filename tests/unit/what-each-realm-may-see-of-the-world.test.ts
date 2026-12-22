@@ -256,7 +256,7 @@ function world({ turn = TURN, encountered = [] as number[], gameOver = false } =
     world: { cols: COLS, rows: ROWS, provinces },
     players,
     characters,
-    relations: { '0-1': 'war' },
+    relations: { '0-1': 'neutral' },
     heroGraveyard,
     mercenaries,
     _minorHolders: { swift: { charId: 1, playerIndex: 0 }, seawolf: { charId: 2, playerIndex: 1 } },
@@ -623,7 +623,7 @@ describe('what realm 0 sees of the heroes and the realms (P1-12b5)', () => {
       conceded: undefined,
       concededTurn: undefined,
       eliminated: undefined,
-      relation: 'war',
+      relation: 'neutral',
     });
     const over = viewOf(0, { gameOver: true });
     expect(over.realms[1]).toEqual({ index: 1, met: true, name: 'Varn', color: '#00a' });

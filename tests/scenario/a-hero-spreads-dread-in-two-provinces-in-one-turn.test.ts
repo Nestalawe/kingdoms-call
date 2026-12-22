@@ -64,7 +64,7 @@ test('a hero of Grimholt spreads dread in Fernwick, then in Brackmoor, in one tu
       if (!grimholt || !esterhold) throw new Error('could not stage: the world has fewer than two realms');
       grimholt.name = 'Grimholt';
       esterhold.name = 'Esterhold';
-      S.relations = { ...S.relations, '0-1': 'peace' };
+      S.relations = { ...S.relations, '0-1': 'neutral' };
       // only Captain Mord on either province; neither holds a garrison or a guard, and both are Esterhold's
       S.characters = S.characters.filter(
         (c) => c === mord || (c.location !== fernwick.id && c.location !== brackmoor.id),

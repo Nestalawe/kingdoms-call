@@ -156,7 +156,7 @@ function stagedWorld({ aThirdHeroOfItsOwn = false, watchFires = false } = {}): G
     world: { cols: COLS, rows: ROWS, provinces },
     players,
     characters,
-    relations: { '0-1': watchFires ? 'enemy' : 'war' },
+    relations: { '0-1': watchFires ? 'enemy' : 'neutral' },
     heroGraveyard: [grave(30, 7), grave(31, 12), grave(32, 14), grave(33, 21), grave(34, 0)],
     mercenaries: [],
   };
