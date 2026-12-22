@@ -846,14 +846,16 @@ describe("the bots' hero checks read the world as the last turn ended", () => {
     theRival.armies = [];
     expect(botDuelStance(input(), hisOwn, null), 'with a general of a realm at war near').not.toBe('challenge');
   });
-  /** Realm 0 (Divine) holds the middle and the province beside it, where a wanderer stands whom its report, as the
-   *  last turn ended, offers at a wage; since, he has turned Undead. The orders of its hero in the middle, who leads
-   *  `troops` companies. */
+  /** Realm 0 (Divine) holds the middle, which raises no levies, and the province beside it, where a wanderer stands
+   *  whom its report, as the last turn ended, offers at a wage; since, he has turned Undead. The orders of its hero in
+   *  the middle, who leads `troops` companies. */
   const theOrdersOfASeekerOfAWanderer = (troops: number, andTheWorld?: (b: ReturnType<typeof stage>['b']) => void) => {
     const { b, me } = stage();
     andTheWorld?.(b);
     me['alignment'] = 'Divine';
     me['gold'] = 50;
+    // no levies in the middle, whatever the seed gave it: where it has some, he raises companies there and stays
+    b.X['armyTypes'] = [];
     const beside = b.must(b.ring1[0], 'a province beside the middle');
     b.own(beside, 0);
     const seeker = b.hero({ player: 0, at: b.X, skills: { melee: 1, march: 1 }, troops });
