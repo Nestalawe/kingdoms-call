@@ -3,9 +3,10 @@
 // ESLint's cache (--cache-strategy content) keeps a file's result while that file's own text is unchanged. Its rules
 // that read types (no-unsafe-argument and the like) also depend on every file the linted one imports, so a result
 // could outlive a change to a type: the check replayed an old error after the type was fixed, or could miss a new one.
-// So the check records a mark of all the TypeScript beside the cache, and deletes the cache when the mark has changed.
+// So the check (and npm run lint:cached, lint-the-whole-tree-from-its-cache.ts) records a mark of all the TypeScript beside the cache, and deletes the cache when the mark has changed.
 // A check after a code edit lints its changed files afresh (about 15 s on a Windows computer); a second check with
 // nothing changed, or after an edit to the docs only, reads the cache (about 3 s).
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,4 +39,17 @@ export function keepTheLintCacheOnlyWhileNoTypeScriptHasChanged(cache: string, m
   fs.mkdirSync(path.dirname(cache), { recursive: true });
   fs.writeFileSync(madeFrom, mark);
   return false;
+}
+
+/** keepTheLintCacheOnlyWhileNoTypeScriptHasChanged, the mark made from every file of the repository at `root` that
+ *  can change a type (committed or not, but those git ignores). Returns whether the cache was kept. */
+export function keepTheLintCacheOnlyWhileTheRepositorysTypeScriptIsUnchanged(root: string, cache: string): boolean {
+  const listed = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
+    cwd: root,
+    encoding: 'utf8',
+    maxBuffer: 1 << 30,
+  });
+  if (listed.status !== 0) throw new Error(`git ls-files failed in ${root}: ${listed.stderr}`);
+  const files = listed.stdout.split('\n').filter((f) => f && reachesTheTypes(f));
+  return keepTheLintCacheOnlyWhileNoTypeScriptHasChanged(cache, theMarkOfTheTypeScript(root, files));
 }

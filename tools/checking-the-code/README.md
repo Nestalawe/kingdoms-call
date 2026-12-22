@@ -5,6 +5,7 @@ The quick check before an agent finishes. On what the branch changes, it runs th
 ## Its command
 
 - `npm run check`.
+- `npm run lint:cached` (`lint-the-whole-tree-from-its-cache.ts`): ESLint over the whole tree from the check's cache, which it throws away first by the check's rule.
 
 ## What it uses, and what uses it
 
