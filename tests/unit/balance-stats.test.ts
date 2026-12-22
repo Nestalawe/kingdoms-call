@@ -216,7 +216,9 @@ describe('realms and the game', () => {
 describe('chases', () => {
   test('orders from the telemetry, catches and waits from the GM log', () => {
     expect(s['chases: Encounter orders']).toEqual([1, 1]);
-    expect(s['chases: Pursue orders']).toEqual([1, 1]);
+    // B-31's sweep: no game gives a Pursue order (the bots never do, and the form offers none), so its figure read 0
+    // in every game and couldn't move: the matrix counts none.
+    expect(s['chases: Pursue orders']).toBeUndefined();
     expect(s['chases: caught']).toEqual([1, 2]);
     expect(s['chases: waited for a battle']).toEqual([2, 1]);
   });

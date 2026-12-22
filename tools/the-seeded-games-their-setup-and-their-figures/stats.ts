@@ -25,7 +25,6 @@ export const PER_GAME = new Set([
   'items: gained',
   'titles: held at the end',
   'chases: Encounter orders',
-  'chases: Pursue orders',
   'chases: waited for a battle',
 ]);
 export const baseOf = (key: string): string => key.split(' | ')[0] ?? key;
@@ -290,7 +289,6 @@ export function gameStats(g: GameRecord): Stats {
     Object.values(r.orders?.chars ?? {}).flatMap((c) => (c.ph ?? []).map((p) => p?.a)),
   );
   perGame('chases: Encounter orders', actions.filter((a) => a === 'encounter').length);
-  perGame('chases: Pursue orders', actions.filter((a) => a === 'pursue').length);
   const ofTheKinds = (kinds: ReadonlySet<TheKindOfAStoredLine>) =>
     g.gmLog.filter((e) => aStoredLineOfOneOfTheKinds(e, kinds)).length;
   const rolls = ofTheKinds(THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM.chaseRoll);
