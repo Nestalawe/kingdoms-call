@@ -20,16 +20,15 @@ of `src/` gets typescript-eslint's two type-aware sets too, `strictTypeChecked` 
 tests and tools do: TypeScript checks every file, since `ban-ts-comment`, as those sets set it, refuses the line that
 switches its check off (`// @ts-nocheck`) in every TypeScript file, with a reason or without. Only one rule of those
 sets is off: `non-nullable-type-assertion-style`, which asks for `x!` where `no-non-null-assertion` forbids it.
-**Every rule is an error; none warns**. What the rules found when they came in (what the site's tier found as
-the code became TypeScript, what the type-aware sets found, and P1-13c's reads of the database) is listed in
+**Every rule is an error; none warns**. What the rules found when they came in is listed in
 `eslint-suppressions.json`, ESLint's own bulk suppressions, per file and rule with a count. The command line reads it
 (`npm run lint`, `npm run check`, the edit hook): a new finding fails, and a listed one that no longer occurs fails too
 until it is taken out of the list (`npx eslint --prune-suppressions`,
 [traps.md](../traps.md#a-fixed-lint-finding-must-leave-the-suppressions)). The ratchet counts the list
-(`eslintSuppressions`), so it only falls. Three rules are the site's own. `consistent-type-assertions` (no `as` but `as const`) and
+(`eslintSuppressions`), so it only falls. Four rules are the site's own. `consistent-type-assertions` (no `as` but `as const`) and
 `no-non-null-assertion` (since P1-10a1): no claim the compiler takes on trust. And `no-undef` (since P1-09d): a file
-that reads a name it neither imports nor declares fails the lint, not the page that first runs it (P1-08a began it for
-the engine). The engine
+that reads a name it neither imports nor declares fails the lint, not the page that first runs it. And `no-import-type-side-effects`: types alone are imported
+with `import type`, which the build drops (`import { type X }` would run the file). The engine
 (`src/engine/`, `src/views/`, the data file) may read only JavaScript's own names and `console`; the rest of `src/` the
 browser's names too, `KC_CONFIG` and `supabase` (the page's classic scripts'), and its declared globals, which
 `eslint.config.js` works out from the files' `globalThis.<name> = …` lines.

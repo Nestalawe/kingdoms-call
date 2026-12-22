@@ -332,6 +332,30 @@ describe('the lint rules', () => {
       ).toEqual(['1 2']);
     }
   });
+  // An import of types alone written `import { type X } from …` is an error in a file of src/ (B-31's sweep): under
+  // verbatimModuleSyntax the build keeps it as a bare import, which runs the file, though dependency-cruiser reads it as
+  // type-only. Written `import type { X } from …`, it isn't. ESLint builds the program first: over 4 s on CI.
+  test.for(['src/engine/clock.ts', 'src/ui/gm/start.ts'])(
+    '%s: a planted import of types alone in braces is an error',
+    timeLimitForTheWork({ typeScriptPrograms: 1 }),
+    async (file) => {
+      const from =
+        "'" +
+        path
+          .relative(path.dirname(file), 'src/content/the-economys-rules-their-keys-names-and-numbers.ts')
+          .replaceAll('\\', '/') +
+        "'";
+      const found = async (line: string) => {
+        const [result] = await eslint.lintText(line + '\n' + read(file), { filePath: path.join(ROOT, file) });
+        expect(fatalOf(result)).toEqual([]);
+        return (result?.messages ?? [])
+          .filter((m) => m.ruleId === '@typescript-eslint/no-import-type-side-effects')
+          .map((m) => `${String(m.line)} ${String(m.severity)}`);
+      };
+      expect(await found(`import { type TheEconomysRuleSlug } from ${from};`)).toEqual(['1 2']);
+      expect(await found(`import type { TheEconomysRuleSlug } from ${from};`)).toEqual([]);
+    },
+  );
   // A planted finding of a type-aware rule (a `||` that should be `??`: it needs the value's type) is an error in a file
   // of src/. ESLint builds the program first: over 4 s on CI.
   test.for(['src/engine/clock.ts'])(

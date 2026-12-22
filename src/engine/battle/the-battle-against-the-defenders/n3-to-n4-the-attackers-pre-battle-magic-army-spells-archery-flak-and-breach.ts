@@ -86,9 +86,9 @@ import type { TurnContext } from '../../turn/context.ts';
 import type { HeroInABattle, ProvinceInABattle } from '../../army-tables.ts';
 import type { AnEnemyUnitStruck } from '../../rules/the-registry-of-content-effects.ts';
 import { asItsGuardReadsIt } from '../../rules-on-plain-values/a-guarded-value-read-as-it-is-and-a-skill-held-above-nothing.ts';
-import {
-  type AUnitInTheBattleAgainstTheDefenders,
-  type theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders,
+import type {
+  AUnitInTheBattleAgainstTheDefenders,
+  theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders,
 } from './n0-to-n2-the-set-up-the-duel-and-the-sides-to-the-home-ground.ts';
 import { theLineThisCopyOfTheBattleWrites } from './the-line-a-copy-of-the-battle-writes.ts';
 

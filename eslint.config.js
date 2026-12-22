@@ -96,6 +96,9 @@ const siteRules = {
   'no-undef': 'error',
   '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
   '@typescript-eslint/no-non-null-assertion': 'error',
+  // `import { type X } from …` keeps a bare import under verbatimModuleSyntax, which runs the file, though
+  // dependency-cruiser reads it as type-only: written `import type { X } from …`, it is dropped, as lint:arch reads it.
+  '@typescript-eslint/no-import-type-side-effects': 'error',
 };
 // The type-aware sets (above), with the one rule they disagree on off (Decision 6).
 const typedSets = atError([...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked]);
