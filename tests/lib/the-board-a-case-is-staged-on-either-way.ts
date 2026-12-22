@@ -88,6 +88,25 @@ const must = <T>(x: T | undefined | null, what: string): T => {
 };
 export { must };
 
+/** Makes the realms plain: the bot world's realms differ from seed to seed (creed, folk, discoveries, treasury, home, and
+ *  what each has seen of the middle), so each becomes Divine, Human, with no discoveries and 20g, its home away from the
+ *  middle (a province of its own there, or, if the board took them all, the first province beyond the middle), and no
+ *  realm has visited or explored a province of the middle. The turn's board does it as it is made; a case then stages
+ *  what it needs. */
+export const plainRealms = (b: Pick<Board, 'G' | 'near'>): void => {
+  const beyond = must(
+    b.G.world.provinces.find((p) => !b.near.includes(p)),
+    'a province beyond the middle',
+  );
+  b.G.players.forEach((pl) => {
+    Object.assign(pl, { alignment: 'Divine', race: 'Human', discoveries: [], gold: 20 });
+    pl['homeProvinceId'] = pl.provinces[0] ?? beyond.id;
+  });
+  b.near.forEach((p) => {
+    Object.assign(p, { visitedBy: [], exploredBy: {} });
+  });
+};
+
 /** The engine's functions and tables a case reads or stands in by name, through its board. */
 export const THE_ENGINES_FUNCTIONS_AND_TABLES_A_CASE_READS = [
   // the turn, its reports and its lines in words

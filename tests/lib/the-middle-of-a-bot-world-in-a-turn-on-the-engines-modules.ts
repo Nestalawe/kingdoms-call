@@ -40,6 +40,7 @@ import {
   type ExperienceRoll,
   type Line,
   type Order,
+  plainRealms,
   type Province,
   type World,
 } from './the-board-a-case-is-staged-on-either-way.ts';
@@ -370,6 +371,8 @@ export function board(engine: TheEngineOnItsModules, world: string, ph: number) 
   G.players.forEach((pl) => {
     pl.provinces = pl.provinces.filter((id) => !near.some((p) => p.id === id));
   });
+  // the realms made plain, so a case leans on nothing the seed dealt them (lib/the-board-a-case-is-staged-on-either-way.ts)
+  plainRealms({ G, near });
   const own = (p: Province, pi: number | null) => {
     G.players.forEach((pl) => {
       pl.provinces = pl.provinces.filter((id) => id !== p.id);

@@ -13,6 +13,7 @@ import {
   hero,
   must,
   order,
+  plainRealms,
   plan,
   type Board,
   type Character,
@@ -23,6 +24,9 @@ import {
   type Unit,
   type World,
 } from './the-board-a-case-is-staged-on-either-way.ts';
+
+// (made plain by the board itself as it is made; the cases that call it again change nothing)
+export { plainRealms };
 
 export interface Staged {
   /** The hero whose orders are played. */
@@ -2178,19 +2182,6 @@ export const GRAND_DESIGN_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
   },
 ];
 
-/** Makes the realms plain: the bot world's realms differ from seed to seed (creed, folk, discoveries, treasury, home),
- *  so each becomes Divine, Human, with no discoveries and 20g, and its home is away from the middle (a province of its
- *  own there, or, if the board took them all, the first province beyond the middle). A case then stages what it needs. */
-export const plainRealms = (b: Board) => {
-  const beyond = must(
-    b.G.world.provinces.find((p) => !b.near.includes(p)),
-    'a province beyond the middle',
-  );
-  b.G.players.forEach((pl) => {
-    Object.assign(pl, { alignment: 'Divine', race: 'Human', discoveries: [], gold: 20 });
-    pl['homeProvinceId'] = pl.provinces[0] ?? beyond.id;
-  });
-};
 /** Stages `c` on `b`, from plain realms. */
 export const stageCase = (b: Board, c: RecruitHireAndWorksOrderCase): Staged => {
   plainRealms(b);

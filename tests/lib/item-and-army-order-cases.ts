@@ -22,7 +22,7 @@ import {
   type Unit,
   type World,
 } from './the-board-a-case-is-staged-on-either-way.ts';
-import { plainRealms } from './recruit-hire-and-realm-works-order-cases.ts';
+import { plainRealms } from './the-board-a-case-is-staged-on-either-way.ts';
 
 export interface Staged {
   /** The hero whose orders the case is about. */
