@@ -7,7 +7,7 @@
 //
 // The scene: two realms at war, realm 0 Orcish and Neutral, realm 1 Human and Good. Realm 0 holds War Chants (ro07),
 // realm 1 no discovery. Each realm has 64 heroes (its king, its two heroes, and copies of one of them), each with 4
-// Veteran Heavy Infantry, no items, Melee 1, Tactical 1 and the duel stance "refuse". They stand in 64 pairs of land
+// Veteran Shieldwall Levies, no items, Melee 1, Tactical 1 and the duel stance "refuse". They stand in 64 pairs of land
 // provinces side by side, a hero of each realm in each pair, on its own realm's ground; no province of a pair is beside
 // another pair's, so each fight is its own. Each of realm 0's heroes marches on the Good hero beside him in Spring.
 //
@@ -177,7 +177,7 @@ const scenario: Scenario = {
             h.items = [];
             h.skills = { melee: 1, tactical: 1 };
             h.encounterPlan = { tactics: [], duelStance: 'refuse' };
-            h.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
+            h.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
           }
           return { attacker, field };
         });

@@ -4,7 +4,7 @@
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.
 //
 // The scene: two Human realms at war, realm 0 Undead, realm 1 Divine, neither holding a discovery. Realm 1 holds a
-// land province where its hero stands; realm 0's hero holds the province beside it. Each has 4 Veteran Heavy Infantry,
+// land province where its hero stands; realm 0's hero holds the province beside it. Each has 4 Veteran Shieldwall Levies,
 // no items, Melee 1 and Tactical 1; the Divine hero's duel stance is "accept", the Undead hero's "challenge"; the
 // Divine hero is Brave and enters the turn at 0 HP. Every other hero of the two realms is unarmed. The Undead hero
 // marches on the Divine hero in Spring; the Divine hero practises Spy all turn (a Rest, every unordered hero's, would
@@ -119,7 +119,7 @@ const scenario: Scenario = {
           h.items = [];
           h.skills = { melee: 1, tactical: 1 };
           h.encounterPlan = { tactics: [], duelStance };
-          h.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
+          h.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
         }
         Object.assign(fallen, { temper: THE_FALLENS_TEMPER, hp: 0 });
         return { slayer, fallen, field };

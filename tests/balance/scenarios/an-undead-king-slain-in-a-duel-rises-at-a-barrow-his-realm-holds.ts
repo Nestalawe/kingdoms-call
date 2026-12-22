@@ -5,7 +5,7 @@
 //
 // The scene: two Human realms at war, realm 0 Undead, realm 1 Neutral, neither holding a discovery. Realm 0 holds a
 // land province where its king stands, and another, apart from the fight, with a barrow in it. Realm 1's hero holds
-// the province beside the king's. Each has 4 Veteran Heavy Infantry, no items, Melee 1 and Tactical 1; the king's duel
+// the province beside the king's. Each has 4 Veteran Shieldwall Levies, no items, Melee 1 and Tactical 1; the king's duel
 // stance is "accept", the hero's "challenge"; the king is Brave and enters the turn at 0 HP. Every other hero of the
 // two realms is unarmed. Realm 1's hero marches on the king in Spring; the king practises Spy all turn (a Rest, every
 // unordered hero's, would heal him before the fight).
@@ -138,7 +138,7 @@ const scenario: Scenario = {
           h.items = [];
           h.skills = { melee: 1, tactical: 1 };
           h.encounterPlan = { tactics: [], duelStance };
-          h.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
+          h.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
         }
         Object.assign(king, { temper: THE_KINGS_TEMPER, hp: 0 });
         return { king, foe, start, barrow };

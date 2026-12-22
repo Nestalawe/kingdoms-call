@@ -180,7 +180,7 @@ const scenario: Scenario = {
             h.items = [];
             h.skills = { melee: 1, tactical: 1 };
             h.encounterPlan = { tactics: [], duelStance: 'refuse' };
-            h.armies = companies('Heavy Infantry', 'Veteran', 4, 'Human');
+            h.armies = companies('Shieldwall Levies', 'Veteran', 4, 'Human');
           }
           return { attacker, field };
         });

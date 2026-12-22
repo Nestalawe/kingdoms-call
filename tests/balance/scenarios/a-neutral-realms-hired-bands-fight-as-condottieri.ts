@@ -4,8 +4,8 @@
 // (the-check-that-every-alignment-ability-is-used-in-some-game.ts) lists it as shown by this scenario, by its name.
 //
 // The scene: two Human realms at war, realm 0 Neutral, realm 1 Good, neither with a discovery. Realm 0's hero leads 2
-// Veteran Heavy Infantry the League hired (each carrying its mark, as a hire by a Neutral realm leaves it), realm 1's
-// hero 2 Veteran Heavy Infantry; they stand in two land provinces side by side, each on his realm's own ground, with no
+// Veteran Shieldwall Levies the League hired (each carrying its mark, as a hire by a Neutral realm leaves it), realm 1's
+// hero 2 Veteran Shieldwall Levies; they stand in two land provinces side by side, each on his realm's own ground, with no
 // other host armed. Realm 0's hero marches on realm 1's in Spring.
 //
 // Why it can't miss (src/engine/battle/the-battle-between-heroes/h0-to-h2-the-set-up-the-duel-and-the-sides-to-the-front.ts):
@@ -94,9 +94,9 @@ const scenario: Scenario = {
           h.items = [];
           h.skills = { melee: 1, tactical: 1 };
           h.encounterPlan = { tactics: [], duelStance: 'refuse' };
-          h.armies = companies('Heavy Infantry', 'Veteran', 2, 'Human');
+          h.armies = companies('Shieldwall Levies', 'Veteran', 2, 'Human');
         }
-        attacker.armies = companies('Heavy Infantry', 'Veteran', 2, 'Human').map((a) => ({
+        attacker.armies = companies('Shieldwall Levies', 'Veteran', 2, 'Human').map((a) => ({
           ...a,
           hiredByTheLeague: true,
         }));

@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Scenario as Page, Turn } from '../../tests/lib/scenario.ts';
+import type { UnitType } from '../../src/content/kingdoms-call-data.ts';
 import { label } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
 import { compareRuns, figureRange, type Verdict } from '../the-seeded-games-their-setup-and-their-figures/paired.ts';
 import { show, showDiff, showRange } from './report.ts';
@@ -171,8 +172,9 @@ export function own(S: World, p: Province, pi: number): void {
 }
 
 /** `n` companies of one type, quality and race (each company a save holds has its race: the GM page's stop refuses a
- *  save with one missing, P1-15f8). */
-export const companies = (type: string, quality: string, n: number, race: string): Unit[] =>
+ *  save with one missing, P1-15f8). The type is one the game has (UnitType), so a scenario can't fight with a made-up
+ *  one on the fallback figures. */
+export const companies = (type: UnitType, quality: string, n: number, race: string): Unit[] =>
   Array.from({ length: n }, (_, i) => ({ type, quality, race, unitName: `${type} ${String(i + 1)}` }));
 
 /** Two realms at war. */
