@@ -30,7 +30,9 @@ import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 // ms an input, so npm test's 100 keep Vitest's 5 s and KC_FULL's 1,000 get 50 s (tests/lib/time-limits.ts).
 const RUNS = fc.readConfigureGlobal().numRuns ?? 100;
 
-const engine = await loadTheEngineOnItsModules({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const engine = await loadTheEngineOnItsModules({ seed: SEED });
 const restoreLog = quietEngineLog(engine);
 afterAll(restoreLog);
 const tc = aFreshTurnsContextOnTheWorld(engine, botWorld(engine, 2, { cols: 10, rows: 6 }));

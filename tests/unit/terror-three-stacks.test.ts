@@ -21,7 +21,9 @@ import {
   quietEngineLog,
 } from '../lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts';
 
-const engine = await loadTheEngineOnItsModules({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const engine = await loadTheEngineOnItsModules({ seed: SEED });
 const restoreLog = quietEngineLog(engine);
 // (the engine's own modules, fresh with it)
 const { theWordsOf: theWordsOfAsItsModuleExportsIt } = await import('../../src/views/prose/the-words-of-each-line.ts');

@@ -50,7 +50,9 @@ interface World {
   world: { cols: number; rows: number; provinces: Province[] };
 }
 
-const sc = scenarioInTheVm({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const sc = scenarioInTheVm({ seed: SEED });
 const W = sc.W;
 // The catch is made certain for case (2), as the old hook did: a missed catch would leave the two armies in a
 // stand-off, fought as an ordinary resumed battle instead.

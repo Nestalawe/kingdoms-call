@@ -283,7 +283,9 @@ test("a battle's merit: ashore the Grand Marshal's count, at sea the Sea Lord's;
   );
 });
 
-const engine = await loadTheEngineOnItsModules({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const engine = await loadTheEngineOnItsModules({ seed: SEED });
 quietEngineLog(engine);
 const tc = aFreshTurnsContextOnTheWorld(engine, botWorld(engine, 2, { cols: 10, rows: 6 }, { seaPct: 10 }));
 // (the engine's own modules, fresh with it)

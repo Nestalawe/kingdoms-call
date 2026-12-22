@@ -232,7 +232,9 @@ describe('what a test reaches on a page is read from its code', () => {
   test('the pages a file opens', () => {
     expect(pagesOpenedBy(GM_BOOT)).toEqual(['kingdoms-call-gm-portal.html']);
     expect(pagesOpenedBy('const sc=await bootScenario();')).toEqual(['kingdoms-call-gm-portal.html']);
-    expect(pagesOpenedBy("const sc=scenarioInTheVm({seed:1}); readPage('kingdoms-call-gm-portal.html');")).toEqual([]);
+    expect(pagesOpenedBy("const sc=scenarioInTheVm({seed:SEED}); readPage('kingdoms-call-gm-portal.html');")).toEqual(
+      [],
+    );
   });
 
   test('a file that names a page and boots it through a helper it imports opens that page', () => {
@@ -270,7 +272,7 @@ describe('what a test reaches on a page is read from its code', () => {
 
   test("the engine's vm is not a page, and code that can't be read is reported", () => {
     const vmOnly = reached(
-      "const sc=scenarioInTheVm({seed:1}); const V=sc.W; const P=sc.W; P.trySkillGain=null; P.eval('d100()');",
+      "const sc=scenarioInTheVm({seed:SEED}); const V=sc.W; const P=sc.W; P.trySkillGain=null; P.eval('d100()');",
     );
     expect(vmOnly.reads).not.toContain('trySkillGain');
     expect(vmOnly.reads).not.toContain('d100');

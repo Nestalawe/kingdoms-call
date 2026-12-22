@@ -31,7 +31,8 @@ import { ROOT } from '../../tools/building-the-site/build.ts';
 const typeOf = (engine: vm.Context, name: string) => vm.runInContext(`typeof ${name}`, engine) as string;
 
 describe('the engine loads in a bare vm', () => {
-  const engine = loadEngine({ seed: 12345 });
+  const SEED = Number(process.env['KC_SEED']) >>> 0 || 12345;
+  const engine = loadEngine({ seed: SEED });
 
   test('resolveTurn is a function in it, and the shell runTurn is not', () => {
     expect(typeOf(engine, 'resolveTurn')).toBe('function');
@@ -39,7 +40,7 @@ describe('the engine loads in a bare vm', () => {
   });
 
   test("its dice are the seed's", () => {
-    const next = seededRandom(12345);
+    const next = seededRandom(SEED);
     const page = vm.runInContext('[kcRng(), kcRng(), kcRng()]', engine) as number[];
     expect(page).toEqual([next(), next(), next()]);
   });
@@ -126,7 +127,9 @@ describe("the engine's modules hold what its bundle holds", () => {
     timeLimitForTheWork({ everyFileReads: 1 }),
     async () => {
       await import('../lib/the-whole-engine.ts');
-      const engine = loadEngine({ seed: 1 });
+      // the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+      const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+      const engine = loadEngine({ seed: SEED });
       const differ: string[] = [];
       let compared = 0;
       for (const file of files) {

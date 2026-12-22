@@ -23,7 +23,9 @@ interface Realm {
   discoveries?: { id: string }[];
 }
 
-const engine = await loadTheEngineOnItsModules({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const engine = await loadTheEngineOnItsModules({ seed: SEED });
 // (the engine's own module, fresh with it)
 const theHpModule = await import('../../src/engine/heroes/skills-and-hp.ts');
 

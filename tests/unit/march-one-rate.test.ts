@@ -31,7 +31,9 @@ import { pageText } from '../lib/source.ts';
 import { theInputAComputerRealmPlansFrom } from '../../src/engine/bots/the-input-a-computer-realm-plans-from-its-view-its-realm-its-heroes-and-its-door.ts';
 
 const LADDER = [0, 0, 1, 1, 2, 3];
-const engine = await loadTheEngineOnItsModules({ seed: 1 });
+// the run's seed (npm test sets KC_SEED; the nightly varies it), 1 when none is set
+const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
+const engine = await loadTheEngineOnItsModules({ seed: SEED });
 const restoreLog = quietEngineLog(engine);
 afterAll(restoreLog);
 const world = botWorld(engine, 2, { cols: 10, rows: 6 }, { seaPct: 20 });
