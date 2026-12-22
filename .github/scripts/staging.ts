@@ -1,9 +1,11 @@
 // The staging deploy's logic (P0-13), run by .github/workflows/staging.yml.
 //   node .github/scripts/staging.ts config            writes the staging kc-config.js to stdout, saying which
 //                                                     pull request and commit it is (PR_NUMBER, PR_SHA)
-//   node .github/scripts/staging.ts comment <prev>    posts "on staging" on this PR (naming its last commit,
-//                                                     PR_SHA, and the commit built, BUILT_SHA), and marks the PR
-//                                                     that was on staging before (<prev>, may be empty) as replaced
+//   node .github/scripts/staging.ts comment <prev>    once the staging site names PR_SHA (GitHub Pages has built
+//                                                     it, up to 3 minutes), posts "on staging" on this PR (naming
+//                                                     its last commit, PR_SHA, and the commit built, BUILT_SHA),
+//                                                     and marks the PR that was on staging before (<prev>, may be
+//                                                     empty) as replaced
 // configFile(), onStagingBody() and replacedBody() are pure, and signUpTestAccounts() takes its fetch as an
 // argument; all are unit-tested in
 // tests/unit/the-staging-deploy-writes-a-config-only-for-staging-signs-up-made-up-accounts-and-waits-for-ci.test.ts.
@@ -83,21 +85,85 @@ export function onStagingBody({
   sha,
   built,
   site = SITE,
+  live = true,
 }: {
   pr?: string | number | undefined;
   sha: string | undefined;
   built: string | undefined;
   site?: string;
+  /** Whether the site was seen naming the commit (waitForThePages); false: GitHub Pages hadn't built it yet. */
+  live?: boolean;
 }): string {
   const short = (c: string | undefined) => `\`${String(c).slice(0, 7)}\``;
+  const where = live
+    ? `is live on ${site}`
+    : `was pushed to ${site}, but GitHub Pages hadn't put it up after ${String(PAGES_WAIT_MS / 60000)} minutes: reload it in a few minutes, and check the staging line names ${short(sha)}`;
   return (
-    `${MARKER}\n🧪 **On staging:** this pull request (commit ${short(sha)}) is live on ${site}, ` +
+    `${MARKER}\n🧪 **On staging:** this pull request (commit ${short(sha)}) ${where}, ` +
     `built as GitHub's merge of it into its base branch, commit ${short(built)}: each page's staging line names ` +
     `${short(sha)}, and the build line names ${short(built)}. It talks ` +
     `to the staging database (no real players), rebuilt for it: \`main\`'s migrations, then this pull ` +
     `request's own, with made-up games and the test accounts. Only one pull request is on staging at a time; ` +
     `this comment changes if another one replaces it (and staging's games and accounts start afresh).`
   );
+}
+
+/** How long the comment waits for GitHub Pages to build the staging repository's push (up to 84 s was seen). */
+export const PAGES_WAIT_MS = 3 * 60 * 1000;
+
+/** The pull request and full commit the staging site's staging.json names (the publish step writes it), or null when
+ *  the answer isn't that. */
+export function deployedIn(answer: unknown): { pr: number; sha: string } | null {
+  const pr = fieldOf(answer, 'pr'),
+    sha = fieldOf(answer, 'sha');
+  return typeof pr === 'number' && typeof sha === 'string' && /^[0-9a-f]{40}$/.test(sha) ? { pr, sha } : null;
+}
+
+/** Polls the staging site until its staging.json names `sha` (GitHub Pages has built the push): true; false once
+ *  PAGES_WAIT_MS has passed without it (the comment then says so). A read that fails counts as not yet. */
+export async function waitForThePages({
+  sha,
+  fetchDeployed,
+  sleep = (ms: number) =>
+    new Promise<void>((r) => {
+      setTimeout(r, ms);
+    }),
+  now = () => Date.now(),
+  everyMs = 10_000,
+  log = (line: string) => {
+    console.log(line);
+  },
+}: {
+  sha: string;
+  fetchDeployed: () => Promise<{ pr: number; sha: string } | null>;
+  sleep?: (ms: number) => Promise<unknown>;
+  now?: () => number;
+  everyMs?: number;
+  log?: (line: string) => unknown;
+}): Promise<boolean> {
+  const t0 = now();
+  let last: string | null = null;
+  for (;;) {
+    let said: string;
+    try {
+      const deployed = await fetchDeployed();
+      if (deployed?.sha === sha) {
+        log(`The staging site names ${sha.slice(0, 7)}.`);
+        return true;
+      }
+      said = deployed
+        ? `the staging site still names ${deployed.sha.slice(0, 7)}`
+        : "the staging site's staging.json can't be read";
+    } catch (e) {
+      said = `the staging site can't be read: ${messageOf(e)}`;
+    }
+    if (said !== last) {
+      log(`Waiting for GitHub Pages: ${said}.`);
+      last = said;
+    }
+    if (now() - t0 >= PAGES_WAIT_MS) return false;
+    await sleep(everyMs);
+  }
 }
 
 export function replacedBody({ by }: { by: string | number | undefined }): string {
@@ -376,8 +442,18 @@ async function main() {
       ['BUILT_SHA', built],
     ] as const)
       if (!/^[0-9a-f]{40}$/.test(c ?? '')) throw new Error(`comment needs ${name}, a full commit id`);
+    // GitHub Pages builds the staging repository's push after the publish step ends: the comment waits for it.
+    // A query of its own each time, so no cache between here and the site answers with an older copy.
+    const live = await waitForThePages({
+      sha: String(sha),
+      fetchDeployed: async () => {
+        const r = await fetch(`${SITE}staging.json?after=${String(sha)}-${String(Date.now())}`, { cache: 'no-store' });
+        if (!r.ok) throw new Error(`the site answered ${String(r.status)}`);
+        return deployedIn(await r.json());
+      },
+    });
     const root = `${orWhenEmpty(env['GITHUB_API_URL'], 'https://api.github.com')}/repos/${String(repo)}`;
-    await upsert(root, token, pr, onStagingBody({ pr, sha, built }));
+    await upsert(root, token, pr, onStagingBody({ pr, sha, built, live }));
     if (prev && prev !== String(pr)) await upsert(root, token, prev, replacedBody({ by: pr }));
     return;
   }

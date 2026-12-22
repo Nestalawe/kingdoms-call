@@ -81,7 +81,8 @@ jobs:
     needs: build
     if: contains(github.event.pull_request.labels.*.name, 'staging') && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    # CI's wait (up to 20 minutes) and GitHub Pages' (up to 3), with the rest.
+    timeout-minutes: 30
     permissions:
       contents: read
       pull-requests: write
@@ -171,8 +172,10 @@ jobs:
           echo "previous=$prev" >> "$GITHUB_OUTPUT"
           rm -f ~/.ssh/staging_key
 
-      # The comment names the pull request's last commit (the staging line in each footer) and the commit the build job
-      # built, GitHub's test merge of it into its base (github.sha: the build line in each footer).
+      # The comment waits until the staging site names the commit (GitHub Pages builds the push after this job's push,
+      # up to 84 s was seen), for up to 3 minutes, and says so if it hasn't. It names the pull request's last commit
+      # (the staging line in each footer) and the commit the build job built, GitHub's test merge of it into its base
+      # (github.sha: the build line in each footer).
       - name: Comment on the pull requests
         run: node .github/scripts/staging.ts comment "${{ steps.publish.outputs.previous }}"
         env:
