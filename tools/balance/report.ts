@@ -257,6 +257,11 @@ export function classify(changes: GameChange[], base: KeptGame[]): ChangeClass {
   return played >= RESHAPE_SHARE * running ? 'reshape' : 'rule change';
 }
 
+/** Whether a replay matches its side's game up to the replay's last turn (the replay stops there; the game may play
+ *  on), so its GM log is the one that was hashed. No game on that side: it doesn't. */
+export const theReplayMatchesItsGame = (replay: { turns: readonly string[] }, game: KeptGame | undefined): boolean =>
+  game?.turns.slice(0, replay.turns.length).join() === replay.turns.join();
+
 /** The games to replay to find where they first differ: those that played out differently (or, for wording only,
  *  those whose words differ), MAX_REPLAYS at most, in matrix order. None for writes only: the GM log is the same. */
 export function gamesToReplay(changes: GameChange[], cls: ChangeClass): { id: string; turn: number }[] {

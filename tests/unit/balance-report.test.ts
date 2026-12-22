@@ -23,7 +23,8 @@
 // reshape), while the state, the length, the results or the scripted cases are; every
 // statistic in the baselines has its own label; the comment's script knows every class; every realm's report in one
 // line under the verdict (identical, with its count; where it differs, game by game; not compared when the base has no
-// baseline of it; not played) (P1-12a1). TypeScript, in `unit/`
+// baseline of it; not played) (P1-12a1); a replay matches its side's game up to its own last turn, not beyond.
+// TypeScript, in `unit/`
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -45,6 +46,7 @@ import {
   PHASES,
   renderReport,
   RESHAPE_SHARE,
+  theReplayMatchesItsGame,
   theReportsOutputs,
 } from '../../tools/balance/report.ts';
 import { PER_GAME, type Stats } from '../../tools/the-seeded-games-their-setup-and-their-figures/stats.ts';
@@ -193,6 +195,18 @@ describe('the class decides how the change is judged', () => {
     const r = buildReport({ base: BASE, head });
     expect(r.meaningful.map((l) => l.key)).toEqual(['battles: attacker won']);
     expect(r.verdict).toContain('a meaningful change in Battles won by the attacker: 60.0% → 30.0% (clear change)');
+  });
+});
+
+// B-31's sweep: the replay check sat inside the report's main(), where no test reached it.
+describe("a replay matches its side's game up to its last turn", () => {
+  const kept = (turns: string[]): KeptGame => ({ id: 'scripted-00', turns, results: '', stats: {} });
+  test('a replay that stops before the game ends matches it', () => {
+    expect(theReplayMatchesItsGame({ turns: ['t1', 't2'] }, kept(['t1', 't2', 't3', 't4']))).toBe(true);
+  });
+  test('a replay whose turns differ, or a game the side lacks, does not', () => {
+    expect(theReplayMatchesItsGame({ turns: ['t1', 'X'] }, kept(['t1', 't2', 't3']))).toBe(false);
+    expect(theReplayMatchesItsGame({ turns: ['t1'] }, undefined)).toBe(false);
   });
 });
 
