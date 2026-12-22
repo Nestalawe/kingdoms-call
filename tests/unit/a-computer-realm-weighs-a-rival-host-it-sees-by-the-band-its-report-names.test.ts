@@ -694,9 +694,11 @@ describe('a computer realm weighs a rival host it sees by the band its report na
       'a sea three hexes out',
     );
     const theOtherShoresOfTheSeaBetween = b.nbrs(between).filter((p) => p !== beyond && !b.ring1.includes(p));
+    // the shores beyond the board's rings held by no realm and visited by none: the realm's home, held or visited
+    // there, would put the sea between in its sight
     for (const p of theOtherShoresOfTheSeaBetween.filter((p) => !b.ring2.includes(p) && p !== b.X)) {
       b.own(p, null);
-      Object.assign(p, { terrain: 'plain', neutralDefenders: [], garrisonArmies: [] });
+      Object.assign(p, { terrain: 'plain', neutralDefenders: [], garrisonArmies: [], visitedBy: [] });
     }
     for (const p of [...b.ring1, ...b.ring2, ...theOtherShoresOfTheSeaBetween]) p.tax = 1;
     for (const p of [near, between, beyond])
