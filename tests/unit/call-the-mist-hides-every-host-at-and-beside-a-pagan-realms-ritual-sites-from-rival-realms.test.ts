@@ -121,9 +121,10 @@ interface World {
 }
 
 /** Brackmoor (realm 0, Good) holds its capital alone, with every hero of its own there, at war with Hollowmere (realm
- *  1, Pagan); Huntsman Odo of Hollowmere leads 4 companies. The land provinces 1 and 2 off Brackmoor's land (`theRing`,
+ *  1, Pagan); Huntsman Odo of Hollowmere leads 4 companies. The provinces 1 and 2 off Brackmoor's land (`theRing`,
  *  holding the Grey Ring, a ritual site, and `fernholm`, beside it), both remembered by Brackmoor (its watch-fires
- *  reach the second); `elderHowe`, 1 off Brackmoor's land and 2 or more from the Grey Ring. */
+ *  reach the second); `elderHowe`, 1 off Brackmoor's land and 2 or more from the Grey Ring. Each is unowned, picked by
+ *  where it lies and made land (plains), so a seed whose sea lies there stages them too. */
 async function stage() {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });
   const { playerView } = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
@@ -166,12 +167,14 @@ async function stage() {
     });
     frontier = next;
   }
-  const land = (q: Province) => q.terrain !== 'sea' && q.owner == null;
-  const theRing = P.find((q) => distance.get(q.id) === 1 && land(q));
-  if (!theRing) throw new Error('could not stage: a land province beside Brackmoor');
-  const fernholm = near(theRing).find((q) => distance.get(q.id) === 2 && land(q));
-  const elderHowe = P.find((q) => distance.get(q.id) === 1 && land(q) && q !== theRing && !near(theRing).includes(q));
-  if (!fernholm || !elderHowe) throw new Error('could not stage: Fernholm and Elder Howe');
+  // Each is picked by where it lies, sea or land, and made land below: the seed's land and sea don't decide them.
+  const unowned = (q: Province, d: number) => distance.get(q.id) === d && q.owner == null;
+  const besideItTwoOff = (ring: Province) => near(ring).find((q) => unowned(q, 2));
+  const oneOffAwayFromIt = (ring: Province) => P.find((q) => unowned(q, 1) && q !== ring && !near(ring).includes(q));
+  const theRing = P.find((q) => unowned(q, 1) && besideItTwoOff(q) && oneOffAwayFromIt(q));
+  const fernholm = theRing && besideItTwoOff(theRing);
+  const elderHowe = theRing && oneOffAwayFromIt(theRing);
+  if (!theRing || !fernholm || !elderHowe) throw new Error('could not stage: the Grey Ring, Fernholm and Elder Howe');
   Object.assign(theRing, { name: 'Cragmaw' });
   Object.assign(fernholm, { name: 'Fernholm' });
   Object.assign(elderHowe, { name: 'Elder Howe' });
