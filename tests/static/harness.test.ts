@@ -1342,7 +1342,7 @@ describe('the Claude Code hooks', () => {
     expect(read('tools/checking-the-code/check.ts')).toMatch(
       /typecheck\(\), lint\(files\), format\(files\), lintArch\(\), ratchet\(\)/,
     );
-    expect(read('tools/checking-the-code/check.ts')).toContain("await run(npm(['run', '--silent', 'lint:arch']))");
+    expect(read('tools/checking-the-code/check.ts')).toContain("await run(npm(['run', '--silent', 'lint:arch']), dir)");
     expect(read('tools/checking-the-code/check.ts')).toContain('await runQuickCheck(files)');
     expect(read('tools/checking-the-code/check.ts')).toContain('await tests(files)');
     expect(CHECK_LEVELS).toEqual(['static', 'unit', 'scenario', 'simulation']);
