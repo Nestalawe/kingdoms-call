@@ -57,7 +57,7 @@ hands each to ESLint's API under the same block, a handler with its page's handl
 
 The harness runs itself. Claude Code hooks, committed in `.claude/settings.json`, check each edited file
 (`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run the quick check before an agent may
-finish (`tools/hooks/before-stop.ts`), if its session edited a file of the repository with an edit tool: a conductor,
+finish (`tools/hooks/before-stop.ts`), if its session edited a file git keeps with an edit tool: a conductor,
 or a session that only reads, stops without it. `npm run check` (`tools/checking-the-code/check.ts`) is the quick check
 (the type check, ESLint and Prettier on the changed files, the import rules over all of `src/` with `npm run lint:arch`,
 and the ratchet: seconds), then the tests of what the branch changes: the TypeScript tests that import a changed file
