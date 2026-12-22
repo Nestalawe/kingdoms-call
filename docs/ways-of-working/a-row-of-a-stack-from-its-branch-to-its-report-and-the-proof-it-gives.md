@@ -49,7 +49,7 @@ cases it leaves on code they don't. So each row gives the tier its change needs.
 
 **Planting, for tier 1:** list the row's faults in a plants file and run `npm run proof:plants -- <file>`
 ([how](../../tools/proof/README.md#many-plants-on-their-tests-only)): it plants each in a copy of the tree, never the
-row's own, several at a time, runs only the tests that guard its line, and puts the copy back. Don't write a planting
+row's own, several at a time, runs only the tests that guard its line (a browser spec on the copy's built site), and puts the copy back. Don't write a planting
 script of the row's own, and don't replay the balance matrix for a plant. A plant that stays green is never left silent
 ([tests/README.md](../../tests/README.md#proving-it-fails-first)). Plants in code the matrix reaches are covered by
 the stack's [mutation session](a-mutation-session-faults-made-on-purpose-and-the-tests-they-leave.md), not by the row.

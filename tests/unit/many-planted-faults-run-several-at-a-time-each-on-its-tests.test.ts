@@ -6,10 +6,14 @@
 //   change; a run that never ends is stopped at the limit; the working tree is left as it was, and the copies removed;
 // - a runner ended from outside, as Vitest's --bail ends a test's process, leaves no run of its tests behind: the
 //   made-up run that never ends ends once its runner is gone (B-31's sweep; on Windows Node ends it with its parent);
-// - the plants file: shared tests, a plant's own tests winning, and every fault named;
+// - a plant whose tests are browser specs: the copy's site built with the plant in it, then the specs run by Playwright
+//   on that site (KC_SITE), each copy on a port of its own; a plant that stops the build is broken (B-31's sweep);
+// - the plants file: shared tests, a plant's own tests winning, and every fault named (a plant mixing Vitest tests and
+//   browser specs too);
 // - a plant's text replaced at the occurrence named, and the verdict read from Vitest's JSON report (a time limit as
 //   Vitest 5 writes it, its error's name first, reads timed out: B-31's sweep).
-// Level 1 (unit): it runs the runner on a made-up repository and a small script; no real test runs. Static can't: it
+// Level 1 (unit): it runs the runner on a made-up repository and small scripts (vitest, playwright, the build); no real
+// test runs. Static can't: it
 // runs code and processes.
 import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -19,6 +23,7 @@ import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import {
   planted,
+  playwrightVerdictOf,
   runThePlants,
   summaryOf,
   thePlantsIn,
@@ -30,11 +35,15 @@ import { timeLimitForTheWork } from '../lib/time-limits.ts';
 const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'kc-proof-plants-test-')));
 const repo = path.join(tmp, 'repo');
 const runsLog = path.join(tmp, 'runs.log');
+const browserLog = path.join(tmp, 'browser-runs.log');
 const RULE = 'export const rule = 1;\nexport const other = 1;\n';
 const before = process.env['KC_FAKE_VITEST_LOG'];
+const beforeBrowser = process.env['KC_FAKE_PLAYWRIGHT_LOG'];
 afterAll(() => {
   if (before === undefined) delete process.env['KC_FAKE_VITEST_LOG'];
   else process.env['KC_FAKE_VITEST_LOG'] = before;
+  if (beforeBrowser === undefined) delete process.env['KC_FAKE_PLAYWRIGHT_LOG'];
+  else process.env['KC_FAKE_PLAYWRIGHT_LOG'] = beforeBrowser;
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 const write = (file: string, text: string) => {
@@ -69,16 +78,48 @@ else if (src.includes('RED')) done(report('failed', one('failed', ['AssertionErr
 else done(report('passed', one('passed', [])), 0);
 `;
 
+// The made-up build (`npm run build`): the site is src/ copied, and a source holding NOBUILD stops it.
+const FAKE_BUILD = `const fs = require('fs');
+const src = fs.readFileSync('src/rule.js', 'utf8');
+if (src.includes('NOBUILD')) { console.error('the build failed'); process.exit(1); }
+fs.mkdirSync('site', { recursive: true });
+fs.writeFileSync('site/rule.js', src);
+`;
+
+// The made-up `playwright test <specs> --workers=N --reporter=json`, its report in PLAYWRIGHT_JSON_OUTPUT_NAME: it reads
+// the site in KC_SITE, and writes down where it ran, the port it was given and the site it read.
+const FAKE_PLAYWRIGHT = `#!/usr/bin/env node
+const fs = require('fs'), path = require('path');
+const specs = process.argv.slice(2).filter((a) => a.startsWith('tests/') && fs.existsSync(a));
+const site = process.env.KC_SITE;
+fs.appendFileSync(process.env.KC_FAKE_PLAYWRIGHT_LOG, [process.cwd(), process.env.KC_PORT, site].join(' ') + '\\n');
+const page = fs.readFileSync(path.join(site, 'rule.js'), 'utf8');
+const status = page.includes('RED') ? 'failed' : page.includes('SLOW') ? 'timedOut' : 'passed';
+const error = status === 'failed' ? { message: 'Error: expect(locator).toHaveText(expected) failed' } : undefined;
+const suites = specs.map((s) => ({ title: s, specs: [{ title: 'the page shows the rule',
+  tests: [{ results: [{ status, error }] }] }] }));
+fs.writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_NAME, JSON.stringify({ suites, errors: [] }));
+process.exit(status === 'passed' ? 0 : 1);
+`;
+
 beforeAll(() => {
   write('src/rule.js', RULE);
   write('tests/rule.test.ts', '// the made-up test\n');
-  write('package.json', JSON.stringify({ private: true }));
-  write('.gitignore', 'node_modules/\n');
+  write('tests/browser/rule.spec.ts', '// the made-up browser spec\n');
+  write('scripts/build.js', FAKE_BUILD);
+  write('package.json', JSON.stringify({ private: true, scripts: { build: 'node scripts/build.js' } }));
+  write('.gitignore', 'node_modules/\nsite/\n');
+  write(
+    'node_modules/@playwright/test/package.json',
+    JSON.stringify({ name: '@playwright/test', bin: { playwright: 'cli.cjs' } }),
+  );
+  write('node_modules/@playwright/test/cli.cjs', FAKE_PLAYWRIGHT);
   // A package, as npm installs one: the runner starts its program as Node running the file its package.json names.
   write('node_modules/vitest/package.json', JSON.stringify({ name: 'vitest', bin: { vitest: 'vitest.cjs' } }));
   write('node_modules/vitest/vitest.cjs', FAKE_VITEST);
   execFileSync('git', ['init', '-q', repo]);
   process.env['KC_FAKE_VITEST_LOG'] = runsLog;
+  process.env['KC_FAKE_PLAYWRIGHT_LOG'] = browserLog;
 });
 
 const plant = (name: string, old: string, replacement: string, extra: Partial<APlant> = {}): APlant => ({
@@ -149,6 +190,51 @@ describe('the runner', () => {
   );
 });
 
+describe('a plant whose tests are browser specs', () => {
+  test(
+    "builds the copy's site with the plant in it and runs the specs on it, each copy on a port of its own",
+    timeLimitForTheWork({ toolRuns: 1 }),
+    async () => {
+      const spec = { tests: ['tests/browser/rule.spec.ts'] };
+      const plants = [
+        plant('a line the page shows', 'rule = 1', 'rule = 1 /* RED */', spec),
+        plant('a line no spec reads', 'other = 1', 'other = 2', spec),
+        plant('a plant that stops the build', 'rule = 1', 'rule = NOBUILD', spec),
+        plant('only a time limit failed in the browser', 'rule = 1', 'rule = SLOW', spec),
+      ];
+      const { results, copies } = await runThePlants({ repo, plants, here: path.join(tmp, 'browser'), jobs: 2 });
+      expect(results.map((r) => [r.name, r.verdict])).toEqual([
+        ['a line the page shows', 'red'],
+        ['a line no spec reads', 'GREEN'],
+        ['a plant that stops the build', 'broken'],
+        ['only a time limit failed in the browser', 'timed out'],
+      ]);
+      expect(results[0]?.red).toEqual(['tests/browser/rule.spec.ts › the page shows the rule']);
+      expect(results[2]?.note).toMatch(/^the site didn't build/);
+      // each run read its own copy's site, built after the plant, on its copy's port
+      const runs = fs
+        .readFileSync(browserLog, 'utf8')
+        .trim()
+        .split('\n')
+        .map((l) => l.split(' '));
+      expect(runs).toHaveLength(3);
+      for (const [cwd = '', , site = ''] of runs) expect(path.basename(path.dirname(site))).toBe(path.basename(cwd));
+      const portOf = new Map(runs.map(([cwd = '', port = '']) => [path.basename(cwd), port]));
+      expect(new Set(portOf.values()).size).toBe(portOf.size);
+      expect(copies.map((c) => path.basename(c))).toEqual(expect.arrayContaining([...portOf.keys()]));
+      expect(fs.readFileSync(path.join(repo, 'src/rule.js'), 'utf8')).toBe(RULE);
+    },
+  );
+
+  test('the verdict from Playwright: broken when the specs did not run or nothing reports', () => {
+    const report = (errors: string[]) => JSON.stringify({ suites: [], errors: errors.map((message) => ({ message })) });
+    expect(playwrightVerdictOf(report(['Error: No tests found']), 1, false).verdict).toBe('broken');
+    expect(playwrightVerdictOf(report([]), 1, false).note).toMatch(/^no test ran/);
+    expect(playwrightVerdictOf(null, 1, false).verdict).toBe('broken');
+    expect(playwrightVerdictOf(null, 1, true).verdict).toBe('timed out');
+  });
+});
+
 describe('a runner stopped from outside', () => {
   // Vitest's --bail (the mutant scorer's tests stage) ends the test's process while its runner waits on a run that never
   // ends: the made-up vitest it started must not be left running (B-31's sweep). The runner runs in a process of its
@@ -212,6 +298,13 @@ describe('the plants file', () => {
       { name: 'one', file: 'src/a.ts', old: 'x', new: 'y', occurrence: 0, tests: ['tests/a.test.ts'] },
       { name: 'two', file: 'src/a.ts', old: 'x', new: 'z', occurrence: 2, tests: ['tests/b.test.ts'] },
     ]);
+  });
+
+  test('names a plant that mixes Vitest tests and browser specs', () => {
+    const mixed = [
+      { name: 'p', file: 'src/a.js', old: 'a', new: 'b', tests: ['tests/a.test.ts', 'tests/browser/a.spec.ts'] },
+    ];
+    expect(() => thePlantsIn(JSON.stringify(mixed))).toThrow(/p: it mixes Vitest tests and browser specs/);
   });
 
   test('names every fault: no tests, a name twice, a file outside the repository, a plant that changes nothing', () => {

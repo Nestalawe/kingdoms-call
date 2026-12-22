@@ -18,15 +18,18 @@
 // The result is printed, a line a plant as each ends, and kept in result.json with each plant's log in a folder named
 // at the end. It is a list, not a gate: it exits 0 once every plant has a verdict, 1 when the plants file is wrong.
 //
-// A test that reads the built site (site/ is git-ignored, so not in a copy) or plays the matrix isn't for this runner:
-// npm run proof:plant builds and plays.
+// A plant whose tests are browser specs (tests/browser/*.spec.ts) builds the copy's site with the plant in it (npm run
+// build; a plant that stops the build is broken), then runs `playwright test <its specs>` on that site (KC_SITE), each
+// copy serving it on a port of its own (KC_PORT, read by playwright.config.ts). A plant's tests are all Vitest's or all
+// browser specs. A Vitest test that reads the built site, or one that plays the matrix, isn't for this runner: npm run
+// proof:plant builds and plays.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { ROOT } from '../building-the-site/build.ts';
-import { packageProgram } from '../starting-a-program/starting-a-program-on-any-computer.ts';
+import { npm, packageProgram, type Command } from '../starting-a-program/starting-a-program-on-any-computer.ts';
 import { startStoppable, stopWithAllItStarted } from '../starting-a-program/stopping-a-program-and-all-it-started.ts';
 import {
   aFolderForACopy,
@@ -40,6 +43,12 @@ import {
 export const DEFAULT_JOBS = Math.max(1, Math.floor(os.availableParallelism() / 4));
 /** How long one plant's tests may run, in seconds, before they are stopped (a plant can make a loop endless). */
 export const DEFAULT_LIMIT_S = 300;
+/** The port the first copy serves its site on for browser specs; the next copy the next port, so no two share one.
+ *  Not Playwright's own (4173), so a copy never meets the browser specs run from the checkout. */
+export const FIRST_PORT = 4300;
+
+/** Whether a test is a browser spec, which Playwright runs on the built site; every other test is Vitest's. */
+export const isABrowserSpec = (test: string): boolean => /\.spec\.[cm]?[jt]s$/.test(test);
 
 const aPlantInTheFile = z.object({
   name: z.string().min(1),
@@ -95,6 +104,8 @@ export function thePlantsIn(text: string): APlant[] {
     if (path.isAbsolute(p.file) || path.normalize(p.file).startsWith('..'))
       faults.push(`${p.name}: ${p.file} isn't inside the repository`);
     if (p.old === p.new) faults.push(`${p.name}: its new text is its old text`);
+    const specs = tests.filter(isABrowserSpec).length;
+    if (specs && specs < tests.length) faults.push(`${p.name}: it mixes Vitest tests and browser specs`);
     return { name: p.name, file: p.file, old: p.old, new: p.new, occurrence: p.occurrence ?? 0, tests };
   });
   if (!plants.length) faults.push('no plants');
@@ -183,34 +194,85 @@ export function verdictOf(
   return { verdict: 'GREEN', red: [], note: '' };
 }
 
-/** Runs `vitest run <tests>` in `copy`, its output in `log` and its JSON report in `json`, stopping it (and what it
- *  started) after `limitS` seconds. Vitest is started as Node running its own file, and stopped with all it started,
- *  on any computer (tools/starting-a-program/). */
-function runTheTests(
+interface APlaywrightSuite {
+  title: string;
+  specs?: { title: string; tests: { results: { status: string }[] }[] }[] | undefined;
+  suites?: APlaywrightSuite[] | undefined;
+}
+const aPlaywrightSuite: z.ZodType<APlaywrightSuite> = z.lazy(() =>
+  z.object({
+    title: z.string(),
+    specs: z
+      .array(
+        z.object({
+          title: z.string(),
+          tests: z.array(z.object({ results: z.array(z.object({ status: z.string() })) })),
+        }),
+      )
+      .optional(),
+    suites: z.array(aPlaywrightSuite).optional(),
+  }),
+);
+const playwrightReport = z.object({
+  suites: z.array(aPlaywrightSuite),
+  errors: z.array(z.object({ message: z.string().optional() })).optional(),
+});
+
+/** A plant's verdict from its browser specs' run: Playwright's JSON report (null when it wrote none), the run's exit
+ *  code, and whether the runner stopped it at its limit. A test is named by its file and its titles, joined by › as
+ *  Playwright names it. */
+export function playwrightVerdictOf(
+  reportText: string | null,
+  exit: number,
+  stopped: boolean,
+): { verdict: APlantsVerdict; red: string[]; note: string } {
+  if (stopped) return { verdict: 'timed out', red: [], note: 'stopped at the limit' };
+  const report = playwrightReport.safeParse(parsedOrNull(reportText));
+  if (!report.success) return { verdict: 'broken', red: [], note: `no report from Playwright (exit ${String(exit)})` };
+  const errors = (report.data.errors ?? []).map((e) => (e.message ?? '').split('\n')[0] ?? '');
+  if (errors.length) return { verdict: 'broken', red: [], note: `the specs didn't run: ${errors.join('; ')}` };
+  const red: string[] = [];
+  const timedOut: string[] = [];
+  let ran = 0;
+  const walk = (suite: APlaywrightSuite, titles: string[]) => {
+    for (const spec of suite.specs ?? [])
+      for (const t of spec.tests) {
+        const name = [...titles, spec.title].join(' › ');
+        const statuses = t.results.map((r) => r.status);
+        if (statuses.length) ran++;
+        if (statuses.some((s) => s === 'failed' || s === 'interrupted')) red.push(name);
+        else if (statuses.includes('timedOut')) timedOut.push(name);
+      }
+    for (const inner of suite.suites ?? []) walk(inner, [...titles, inner.title]);
+  };
+  for (const suite of report.data.suites) walk(suite, [suite.title]);
+  if (red.length)
+    return { verdict: 'red', red, note: timedOut.length ? `${String(timedOut.length)} timed out too` : '' };
+  if (!ran) return { verdict: 'broken', red: [], note: 'no test ran: are the spec files named right?' };
+  if (timedOut.length) return { verdict: 'timed out', red: [], note: timedOut.join('; ') };
+  if (exit) return { verdict: 'broken', red: [], note: `exit ${String(exit)} with every test passing: see its log` };
+  return { verdict: 'GREEN', red: [], note: '' };
+}
+
+/** Runs `command` in `copy`, its output added to the open file `out`, stopping it (and what it started) at `deadline`
+ *  (from performance.now()). */
+function runUntil(
+  command: Command,
   copy: string,
-  tests: string[],
-  { log, json, limitS, workers }: { log: string; json: string; limitS: number; workers: number },
+  { out, env, deadline }: { out: number; env: NodeJS.ProcessEnv; deadline: number },
 ): Promise<{ exit: number; stopped: boolean }> {
   return new Promise((resolve) => {
-    const out = fs.openSync(log, 'w');
-    const child = startStoppable(
-      packageProgram(copy, 'vitest', 'vitest', [
-        'run',
-        ...tests,
-        `--maxWorkers=${String(workers)}`,
-        '--reporter=json',
-        `--outputFile.json=${json}`,
-      ]),
-      { cwd: copy, stdio: ['ignore', out, out], env: process.env },
-    );
+    const child = startStoppable(command, { cwd: copy, stdio: ['ignore', out, out], env });
     let stopped = false;
-    const timer = setTimeout(() => {
-      stopped = true;
-      stopWithAllItStarted(child, 'SIGKILL');
-    }, limitS * 1000);
+    const timer = setTimeout(
+      () => {
+        stopped = true;
+        stopWithAllItStarted(child, 'SIGKILL');
+      },
+      Math.max(0, deadline - performance.now()),
+    );
     const done = (exit: number) => {
       clearTimeout(timer);
-      fs.closeSync(out);
       resolve({ exit, stopped });
     };
     child.on('error', () => {
@@ -220,6 +282,66 @@ function runTheTests(
       done(code ?? 1);
     });
   });
+}
+
+/** Builds `copy`'s site, then runs `playwright test <specs>` on it, serving it on `port`; the output of both in
+ *  `log`, Playwright's JSON report in `json`, and both stopped together after `limitS` seconds. */
+async function runTheBrowserSpecs(
+  copy: string,
+  specs: string[],
+  { log, json, limitS, workers, port }: { log: string; json: string; limitS: number; workers: number; port: number },
+): Promise<{ verdict: APlantsVerdict; red: string[]; note: string }> {
+  const deadline = performance.now() + limitS * 1000;
+  const out = fs.openSync(log, 'w');
+  try {
+    const built = await runUntil(npm(['run', 'build']), copy, { out, env: process.env, deadline });
+    if (built.stopped) return { verdict: 'timed out', red: [], note: 'stopped at the limit, while the site was built' };
+    if (built.exit)
+      return { verdict: 'broken', red: [], note: "the site didn't build with the plant in it: see its log" };
+    const env = {
+      ...process.env,
+      KC_SITE: path.join(copy, 'site'),
+      KC_PORT: String(port),
+      PLAYWRIGHT_JSON_OUTPUT_NAME: json,
+    };
+    const { exit, stopped } = await runUntil(
+      packageProgram(copy, '@playwright/test', 'playwright', [
+        'test',
+        ...specs,
+        `--workers=${String(workers)}`,
+        '--reporter=json',
+      ]),
+      copy,
+      { out, env, deadline },
+    );
+    const report = fs.existsSync(json) ? fs.readFileSync(json, 'utf8') : null;
+    return playwrightVerdictOf(report, exit, stopped);
+  } finally {
+    fs.closeSync(out);
+  }
+}
+
+/** Runs `vitest run <tests>` in `copy`, its output in `log` and its JSON report in `json`, stopping it (and what it
+ *  started) after `limitS` seconds. Vitest is started as Node running its own file, and stopped with all it started,
+ *  on any computer (tools/starting-a-program/). */
+async function runTheTests(
+  copy: string,
+  tests: string[],
+  { log, json, limitS, workers }: { log: string; json: string; limitS: number; workers: number },
+): Promise<{ exit: number; stopped: boolean }> {
+  const out = fs.openSync(log, 'w');
+  try {
+    const vitest = packageProgram(copy, 'vitest', 'vitest', [
+      'run',
+      ...tests,
+      `--maxWorkers=${String(workers)}`,
+      '--reporter=json',
+      `--outputFile.json=${json}`,
+    ]);
+    return await runUntil(vitest, copy, { out, env: process.env, deadline: performance.now() + limitS * 1000 });
+  } finally {
+    fs.closeSync(out);
+  }
 }
 
 /** The file `name` of the copy `copy`, resolved, and its text: null when it isn't a file inside the copy. */
@@ -262,7 +384,7 @@ export async function runThePlants({
   const workers = Math.max(1, Math.floor(os.availableParallelism() / copies.length));
   const results: APlantsResult[] = new Array<APlantsResult>(plants.length);
   let next = 0;
-  const work = async (copy: string) => {
+  const work = async (copy: string, port: number) => {
     for (let i = next++; i < plants.length; i = next++) {
       const plant = plants[i];
       if (!plant) continue;
@@ -281,14 +403,13 @@ export async function runThePlants({
         const base = path.join(here, `${String(i + 1).padStart(3, '0')}-${slug(plant.name)}`);
         fs.writeFileSync(found.file, text);
         try {
-          const { exit, stopped } = await runTheTests(copy, plant.tests, {
-            log: `${base}.log`,
-            json: `${base}.json`,
-            limitS,
-            workers,
-          });
-          const report = fs.existsSync(`${base}.json`) ? fs.readFileSync(`${base}.json`, 'utf8') : null;
-          result = verdictOf(report, exit, stopped, copy);
+          const run = { log: `${base}.log`, json: `${base}.json`, limitS, workers };
+          if (plant.tests.every(isABrowserSpec)) result = await runTheBrowserSpecs(copy, plant.tests, { ...run, port });
+          else {
+            const { exit, stopped } = await runTheTests(copy, plant.tests, run);
+            const report = fs.existsSync(run.json) ? fs.readFileSync(run.json, 'utf8') : null;
+            result = verdictOf(report, exit, stopped, copy);
+          }
         } finally {
           fs.writeFileSync(found.file, found.text);
         }
@@ -304,7 +425,7 @@ export async function runThePlants({
       linkNodeModules(repo, copy);
       commitTheCopy(copy);
     }
-    await Promise.all(copies.map(work));
+    await Promise.all(copies.map((copy, n) => work(copy, FIRST_PORT + n)));
   } finally {
     if (!keep) for (const copy of copies) removeTheCopy(copy);
   }
