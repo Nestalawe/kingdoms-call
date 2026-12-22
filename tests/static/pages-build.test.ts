@@ -63,6 +63,7 @@ import {
   pageNames,
 } from '../../tools/the-sites-pages/pages.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const SRC = path.join(ROOT, 'src');
 const PUBLIC = path.join(ROOT, 'public');
@@ -508,8 +509,8 @@ describe("each page's version (P1-06c)", () => {
     const v = versionOf(SITE);
     expect(Object.keys(v.pages)).toEqual(pages);
     for (const f of Object.values(v.pages)) expect(f).toMatch(/^[0-9a-f]{12}$/);
-    const git = spawnSync('git', ['log', '-1', '--format=%H%n%cI'], { cwd: ROOT, encoding: 'utf8' });
-    expect(`${v.commit}\n${String(v.time)}`).toBe(git.stdout.trim());
+    const git = gitInThisCheckout(ROOT, ['log', '-1', '--format=%H%n%cI']);
+    expect(`${v.commit}\n${String(v.time)}`).toBe(git.trim());
   });
 
   test('the build line: the commit, then its date and time in New Zealand', () => {

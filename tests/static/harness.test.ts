@@ -108,7 +108,7 @@
 // the rules exactly the plan's, the cycle rule counting only imports that bring code, type-only imports read and no
 // file of `src/` left out; knip starts from every page's entries and the balance scenarios, and leaves out only the
 // quarantine; both configs are type-checked and get the strict lint rules. TypeScript, in `static/`
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -151,6 +151,7 @@ import { ALLOWANCE_MS, timeLimitForPropertyRuns, timeLimitForTheWork } from '../
 import { THE_COVERAGE_RUNS_CEILING_MS } from '../lib/the-coverage-runs-ceiling.mts';
 import { testFilesAtOnce } from '../lib/the-test-files-at-once.mts';
 import { theLintConfigEslintGivesAFile } from '../lib/the-lint-config-eslint-gives-a-file.ts';
+import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -812,8 +813,7 @@ describe('the lint rules', () => {
   // No rule is at warn (plan P1-13, Decision 13): a warning passes the lint run, so every finding is an error, held
   // only in ESLint's suppressions. Read from every file ESLint lints.
   test('no rule is at warn, in any file ESLint lints', timeLimitForTheWork({ toolRuns: 1 }), async () => {
-    const linted = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT })
-      .toString()
+    const linted = gitInThisCheckout(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'])
       .split('\0')
       .filter((f) => (/\.(ts|mts)$/.test(f) || /^public\/[^/]+\.js$/.test(f)) && fs.existsSync(path.join(ROOT, f)));
     expect(linted.length).toBeGreaterThan(300);
@@ -1022,7 +1022,7 @@ describe('the test run', () => {
     expect(global).toContain("npm(['run', '--silent', 'build'])");
     expect(global).toContain("if (!process.env['KC_SITE'])");
     expect(read('.gitignore')).toMatch(/^\/site\/$/m);
-    expect(execFileSync('git', ['ls-files', 'site'], { cwd: ROOT, encoding: 'utf8' }), 'site/ is in git').toBe('');
+    expect(gitInThisCheckout(ROOT, ['ls-files', 'site']), 'site/ is in git').toBe('');
   });
 
   test('a test fails on a retry or repeat, on console.error and on an unhandled rejection', () => {

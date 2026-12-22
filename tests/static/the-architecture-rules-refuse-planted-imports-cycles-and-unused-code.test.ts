@@ -41,6 +41,7 @@ import { lintArch as theChecksImportRules } from '../../tools/checking-the-code/
 import { npm, packageProgram } from '../../tools/starting-a-program/starting-a-program-on-any-computer.ts';
 import { KNOWN_ARCHITECTURE_VIOLATIONS_FILE, unusedCode } from '../../tools/the-ratchet/ratchet.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';
+import { gitInThisCheckout } from '../lib/git-in-this-checkout.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const depcruise = (args: string[]) => packageProgram(ROOT, 'dependency-cruiser', 'depcruise', args);
@@ -79,8 +80,8 @@ afterAll(
 /** A copy of the files git knows (and new ones not yet added), with this repository's node_modules linked in. */
 function copyOfTheRepository(): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kc-architecture-rules-'));
-  const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT });
-  for (const f of listed.toString().split('\0').filter(Boolean)) {
+  const listed = gitInThisCheckout(ROOT, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
+  for (const f of listed.split('\0').filter(Boolean)) {
     if (!fs.existsSync(path.join(ROOT, f))) continue;
     fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
