@@ -23,7 +23,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { KEEP_THE_CODE, packagesFromTheRepository, ROOT } from '../../tools/building-the-site/build.ts';
+import { aBuildOf, KEEP_THE_CODE, packagesFromTheRepository, ROOT } from '../../tools/building-the-site/build.ts';
 import { DATA_FILE, engineEntryFiles } from '../../tools/the-sites-pages/pages.ts';
 
 export { DATA_FILE };
@@ -59,9 +59,9 @@ export async function buildEngineBundle(src = SRC): Promise<string> {
     .map((f) => `export * from ${JSON.stringify(path.join(src, f))};`)
     .join('\n');
   const result = await build({
-    configFile: false,
+    // the repository's TypeScript settings, for a copy of src/ outside it too
+    ...aBuildOf(src),
     logLevel: 'warn',
-    root: src,
     publicDir: false,
     plugins: [
       {

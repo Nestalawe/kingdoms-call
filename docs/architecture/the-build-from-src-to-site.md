@@ -280,3 +280,6 @@ an import). The harness reads `src/` as files, so a package needs two things:
   imported from outside the repository from the repository's root; from `src/` itself it changes nothing. A new
   builder of `src/` takes it too. A copy of the whole repository (`git archive`, `rsync`) links `node_modules` in
   instead.
+- **A copy of `src/` outside the repository builds with the repository's TypeScript settings.** Vite reads the ones that
+  change its code (`verbatimModuleSyntax`, the target) from the nearest `tsconfig.json`, and a planted copy has none
+  above it: the site's build and the engine's bundle start from `aBuildOf(src)`, which names it. A new builder does too.

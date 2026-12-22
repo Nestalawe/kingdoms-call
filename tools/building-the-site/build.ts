@@ -51,6 +51,15 @@ export const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SITE = path.join(ROOT, 'site');
 const SRC = path.join(ROOT, 'src');
 const PUBLIC = path.join(ROOT, 'public');
+/** The repository's TypeScript settings, handed to Vite by name: Vite reads the ones that change the code it writes
+ *  (verbatimModuleSyntax, the target) from the nearest tsconfig.json above a file, and a copy of src/ in the temporary
+ *  folder (the tests' planted copies) has none above it. */
+const TYPESCRIPT_SETTINGS = path.join(ROOT, 'tsconfig.json');
+
+/** What every Vite build of `src` (or a copy of it) starts from: no config file, `src` its root, and the repository's
+ *  TypeScript settings. The site's build and the engine's bundle (tests/lib/engine.ts) both do. */
+export const aBuildOf = (src: string) =>
+  ({ configFile: false, root: src, tsconfig: TYPESCRIPT_SETTINGS }) satisfies InlineConfig;
 
 /** The files under `dir`, as paths relative to it with "/" between folders, sorted. */
 export function filesUnder(dir: string): string[] {
@@ -163,8 +172,7 @@ export function supabaseJsFromItsPackage(): Plugin {
 /** Vite's options for the site, shared by the build (one page at a time) and the dev server (tools/the-dev-server/dev.ts). */
 export function siteOptions(src = SRC, pub = PUBLIC): InlineConfig {
   return {
-    configFile: false,
-    root: src,
+    ...aBuildOf(src),
     publicDir: pub,
     base: './',
     logLevel: 'warn',
