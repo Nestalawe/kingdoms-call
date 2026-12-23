@@ -1,4 +1,4 @@
-// Good's Defend answers the ally's land (B-09c2 item 10, R-277, R-264 widened): a host of a Good realm on the Defend
+// Good's Defend answers the ally's land (R-277, R-264 widened): a host of a Good realm on the Defend
 // order rides out to a province of a realm allied with it that an enemy column marches into, and fights there; and a
 // host of a Good realm or of its ally, standing in the other's province, joins its defence in the battle (as its
 // defender where the owner has no host there, else in its line). Only against a realm the joining host's realm is at

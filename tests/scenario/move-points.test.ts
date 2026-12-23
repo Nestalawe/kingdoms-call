@@ -1,19 +1,17 @@
-// What movement points a march costs (2026-10-08, item 6; moved down from the page test move-points.test.js in plan
-// P1-08k8, which hooked the point pools at their declaration inside resolveTurn: they are made by the stage before the
-// first phase now, and joined to the turn's context, which this reads):
-//   (A) Marching into an UNDEFENDED enemy province costs 1 point, like any other step (was 2).
+// What movement points a march costs (the point pools are made by the stage before the first phase, and joined to the
+// turn's context, which this reads):
+//   (A) Marching into an UNDEFENDED enemy province costs 1 point, like any other step.
 //   (B) A battle against neutral defenders that carries on into the next phase costs 1 point a phase if the attacker
-//       has one left, the same as a carry-on battle against another realm (was free). It is fought anyway when none
+//       has one left, the same as a carry-on battle against another realm. It is fought anyway when none
 //       are left.
-// Each case plays one real turn (resolveTurn, on the engine's modules since P1-14m) on a world of two realms the engine makes, both
+// Each case plays one real turn (resolveTurn, on the engine's modules) on a world of two realms the engine makes, both
 // players', every other order Rest, the dice fixed for the whole turn (every roll lands, every other die at its
 // highest). Level 2 (scenario): the cost is charged by the Move order and the stalled-battle sweep over a whole turn.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Taking an undefended enemy province costs 1 movement point; pressing on with a battle against neutral defenders costs
 // 1 a phase while points remain. TypeScript, in `scenario/`, one whole turn on the engine's modules, the dice fixed for
-// the turn (P1-08k8: it was a test script whose code-anchor hook handed back the point pools from their declaration in
-// `resolveTurn`; the pools are made by the stage before the first phase now and read from the turn's context)
+// the turn (the pools are made by the stage before the first phase and read from the turn's context)
 import { expect, test, vi } from 'vitest';
 import {
   botWorld,

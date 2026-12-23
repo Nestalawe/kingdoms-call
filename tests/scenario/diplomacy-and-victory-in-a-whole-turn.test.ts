@@ -1,17 +1,17 @@
-// Diplomacy resolution and victory in a whole turn (plan P1-08k4, two stages of resolveTurn's own body lifted out):
+// Diplomacy resolution and victory in a whole turn (two stages of resolveTurn's own body):
 // once the seasons are over, the declarations the realms sent with their orders take effect (overtures told, peace
 // made, alliances forged or broken, war declared, with war-front warnings for the hosts on the foe's ground); then the
 // Reckoning (a claim lodged, standing, collapsing or judged, the bar eroding while none stands), elimination and
 // concession decide whether the game is over, and the result is announced once. Each case of
 // lib/diplomacy-and-victory-cases.ts staged on the middle of a bot world of three realms (or four, where an alliance is
-// needed), from plain realms (`stageCase`), and played through resolveTurn on the engine's modules (since P1-14m; the
-// bare vm before; the two worlds made one after the other, as the vm made them), every realm human-held, every hero
+// needed), from plain realms (`stageCase`), and played through resolveTurn on the engine's modules (the
+// two worlds made one after the other), every realm human-held, every hero
 // Resting unless the case says otherwise, with the case's dice fixed for the whole turn. Level 2 (scenario): the stages are
 // what the turn does once the bots have spoken, reading what the realms sent with their orders, so only a whole turn
 // plays them as the game does. unit/diplomacy-and-victory-called-directly.test.ts calls the stages directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Diplomacy resolution and victory (P1-08k4, two stages taken out of `resolveTurn`'s own body), played through a whole
+// Diplomacy resolution and victory (two stages of `resolveTurn`'s own body), played through a whole
 // turn (`playTurn`, from plain realms: `stageCase`; each realm holding only its seat, so its share of the world is the
 // case's; what a realm sends beside its orders: `sends`), each case of `lib/diplomacy-and-victory-cases.ts`, in game
 // terms, on a world of three realms or four. Peace and war: a mutual Treat makes peace between enemies (each told, no

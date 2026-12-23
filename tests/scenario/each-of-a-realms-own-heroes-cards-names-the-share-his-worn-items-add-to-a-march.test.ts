@@ -1,8 +1,8 @@
 // Each of a realm's own heroes' cards in its turn report names the share of a province the items he wears add as he
-// marches into it (`theShareHisWornItemsAddToAMarchIn`, plan P1-11e8): the items' registry's runner on his worn
-// items, as the Move order asks it. The order form's Explore note will read it (P1-11e13); until then nothing reads
-// it. R-125: only a worn Traveller's Cloak (any of its names) adds its 20%; a spare one in his pack adds nothing.
-// Who sees what doesn't change (P1-11's Decision 6): the field is on a realm's own heroes' cards alone.
+// marches into it (`theShareHisWornItemsAddToAMarchIn`): the items' registry's runner on his worn
+// items, as the Move order asks it. No page reads it. R-125: only a worn Traveller's Cloak (any of its names) adds its
+// 20%; a spare one in his pack adds nothing.
+// Who sees what doesn't change: the field is on a realm's own heroes' cards alone.
 //
 // Level 2 (scenario): the report is built from a world after a turn, and the field is checked against the share the
 // turn's Move order maps; played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on a

@@ -1,9 +1,9 @@
-// 2026-10-15 (Toby, D2 and D9; R-111): what a Spy order shows.
+// What a Spy order shows (R-111).
 //   • Spying a province shows every character there and the army units each leads (type and quality), but no hero's
 //     skills; it also shows the characters in every neighbouring province, as a hero standing there would see them
 //     (name, realm, rough size).
 //   • Spying a hero shows all their skills, the magic items they carry and the army units they lead, in the turn
-//     report. That holds for a local chieftain as for another realm's hero (D9).
+//     report. That holds for a local chieftain as for another realm's hero.
 // The rulebook's words are static/the-rulebook-says-what-a-province-spy-and-a-hero-spy-reveal.test.ts.
 //
 // Level 2 (scenario): one real turn on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) from
@@ -14,11 +14,7 @@
 // roll decides it) and two of realm 1's; in Y a third of realm 1's. Y is land: a hero put at sea with no fleet leaves
 // his units ashore. A spy on a hero may still be caught (5% at the least), so the two spied on refuse a brawl (their
 // duel stance): none follows to kill either. The three of realm 1's are given names of their own, as the report lists
-// heroes by name and the world may deal two heroes the same one.
-//
-// Until plan P1-14h this was tests/spy-reveals.test.js, which played the turn on the booted GM page and searched the
-// map for a guarded province with a quiet neighbour. Its checks of the turn are kept as they were, its staging check
-// with them (the staging throws); the rulebook's four are the static test above.
+// heroes by name and the world may deal two heroes the same one. The staging throws when it can't set the scene.
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

@@ -1,23 +1,25 @@
-// The bots' plan in a whole turn (plan P1-08l2, lifted out of resolveTurn): the eight passes in which the bot realms
+// The bots' plan in a whole turn (called from resolveTurn): the eight passes in which the bot realms
 // decide their turn, in order, with what each is handed (the turn's world, the bot realms, the context, the muster's and
 // the Spring orders' words, the realms' Reckoning calls), the movement pass's two hooks (the duel forecast for its
 // hunters and each company's strength on each terrain), the forecast as the movement pass is handed it, what the passes
 // do in game terms (a landless bot concedes, a bot's heroes are given orders, a dominant bot king calls the Reckoning),
 // and the merge's collectors reaching the stages that read them. Each case of lib/the-bots-plan-cases.ts staged on the
 // middle of a bot world, from plain realms each holding only its seat with a living king there, and played through
-// resolveTurn on the engine's modules (since P1-14m; the bare vm before) with the slot rows the case sends (the realms
+// resolveTurn on the engine's modules with the slot rows the case sends (the realms
 // it makes bots' with no player), every die fixed for the whole turn; each pass is wrapped by a recorder (vi.spyOn on
 // its module) that still calls it. Level 2 (scenario): the plan runs between stages before the first phase, on what
 // the merge and those stages made, and only a whole turn makes all of it as the game does.
 // unit/the-bots-plan-called-directly.test.ts calls the plan and the forecast directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The bots' plan (P1-08l2,
-// `botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning` and the duel forecast
-// `botHuntersDuelForecastFoughtOnCopiesOfBothHeroes`, lifted out of `resolveTurn`), played through a whole turn from
+// The bots' plan
+// (`botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning` and the duel
+// forecast
+// `botHuntersDuelForecastFoughtOnCopiesOfBothHeroes`, in a module outside `resolveTurn`), played through a whole turn
+// from
 // slot rows each case writes (from plain realms each holding only its seat with a living king there, every realm having
 // met every other, the realms the case names bots', each case of `lib/the-bots-plan-cases.ts`, in game terms, the dice
-// fixed for the whole turn, its lines the GM's log in words: `theTurnsLinesInWords`, since P1-12d6); each pass is
+// fixed for the whole turn, its lines the GM's log in words: `theTurnsLinesInWords`); each pass is
 // wrapped by a recorder that still calls it, and the movement pass's recorder asks the forecast it is handed about
 // heroes the case stages. The passes: eight, in order (concessions, movement, the muster, the economy, actions, the
 // Spring orders, hygiene, the Reckoning), each handed the turn's own world and bot realms (one, two in seat order,

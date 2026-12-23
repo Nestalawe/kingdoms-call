@@ -1,18 +1,18 @@
-// The new turn's first part in a whole turn (plan P1-08k5a, a stage of resolveTurn's own body lifted out): once
+// The new turn's first part in a whole turn (a stage of resolveTurn's own body): once
 // diplomacy and victory are settled, the turn counter moves on; a Divine king awaiting his return loses it if his realm
 // holds no consecrated ground; a realm whose king has fallen crowns an heir in its wealthiest province, or, with no land
 // left, its dynasty ends; what was summoned for the turn leaves, a hero hired this turn acts from every phase, and the
 // one-turn spell marks end (Illusory Terrain and hidden lairs may fade, Part Sea and Flood give the land back); then the
 // Iron Throne's risen skeletons join their winners and the Grand Library gives a Neutral realm one Sage discovery. Each
 // case of lib/new-turn-succession-and-summons-cases.ts staged on the middle of a bot world, from plain realms each
-// holding only its seat with a living king there (`stageCase`), and played through resolveTurn on the engine's modules
-// (since P1-14m; the bare vm before), every realm human-held, every hero Resting unless the case says otherwise, with
+// holding only its seat with a living king there (`stageCase`), and played through resolveTurn on the engine's modules,
+// every realm human-held, every hero Resting unless the case says otherwise, with
 // the case's dice fixed for the whole turn. Level 2 (scenario): the stage is what the turn does once diplomacy and
 // victory are settled, before the rest of the turn's end, so only a whole turn plays it as the game does.
 // unit/new-turn-succession-and-summons-called-directly.test.ts calls the stage directly.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The new turn's first part (P1-08k5a, a stage taken out of `resolveTurn`'s own body), played through a whole turn
+// The new turn's first part (a stage of `resolveTurn`'s own body), played through a whole turn
 // (`playTurn`, from plain realms each holding only its seat with a living king there: `stageCase`), each case of
 // `lib/new-turn-succession-and-summons-cases.ts`, in game terms, with the dice fixed for the whole turn. The turn
 // counter moves on by one. A Divine king awaiting his return: his way back is lost when his realm holds no consecrated

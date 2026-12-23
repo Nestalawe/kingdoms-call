@@ -1,5 +1,5 @@
-// 2026-10-12 (Toby's batch, item 22): Evil's Call from the Pit and the Druids' Awaken the Wild are removed: they made
-// Creatures and Monsters too easy to come by. A save from before the change may still hold either order, so a turn is
+// Evil's Call from the Pit and the Druids' Awaken the Wild are removed: they made
+// Creatures and Monsters too easy to come by. An older save may still hold either order, so a turn is
 // played with both: an Evil king (Druid 3) in a wild province of his own, beside his capital, gives Call from the Pit
 // for Cave Trolls, and a Druidic king (Druid 3) in a forest of his own, beside his, gives Awaken the Wild for Forest
 // Ents, each with 60 gold. Nothing rises, nothing is paid, no summoning line is written, and each realm's report reads
@@ -11,10 +11,7 @@
 // shows what each realm reads; played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) on a
 // world made from KC_SEED. Each province is a land neighbour of its king's capital, made his and plain (its guard,
 // its lairs and its garrison gone), so the scene is set on every world.
-//
-// Until plan P1-14f this was tests/beast-calls-gone.test.js, a turn on the GM page (lib/scenario.js). Its seven checks
-// of the turn are kept as they were, and "the turn runs" is "throws nothing" (an unexpected console.error fails the
-// test: setup/each.ts).
+// An unexpected console.error fails the test (setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules, order, plan } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

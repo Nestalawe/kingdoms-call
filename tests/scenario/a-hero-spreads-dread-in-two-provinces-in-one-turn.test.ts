@@ -1,4 +1,4 @@
-// Spread Dread is not once a turn (B-09f item 3, R-311): Captain Mord of Grimholt (Evil) spreads dread in Fernwick in
+// Spread Dread is not once a turn (R-311): Captain Mord of Grimholt (Evil) spreads dread in Fernwick in
 // the first season, marches to Brackmoor beside it in the second and spreads dread there in the third. Both provinces
 // are Esterhold's (Neutral), at peace with Grimholt, and each ends the turn with one stack of Grimholt's Terror.
 // Level 2 (scenario): three seasons of one hero's orders in one turn, played on the engine's modules

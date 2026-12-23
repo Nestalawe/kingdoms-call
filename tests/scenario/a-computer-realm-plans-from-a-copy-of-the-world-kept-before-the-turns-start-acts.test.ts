@@ -1,4 +1,4 @@
-// A computer realm plans from a copy of the world kept before the turn's start acts (B-17bh, R-043): the view its bots
+// A computer realm plans from a copy of the world kept before the turn's start acts (R-043): the view its bots
 // read when they plan is worked out from the world as the turn loaded it, upgraded, not from the world the turn's start
 // has changed by then. (What the copy lacks of the report's world, the Spy-stealth and Shimmer stamps: R-448.)
 // One staged world, two realms: realm 0 (Neutral) a computer realm, realm 1 (Evil) held by a person. Last turn realm

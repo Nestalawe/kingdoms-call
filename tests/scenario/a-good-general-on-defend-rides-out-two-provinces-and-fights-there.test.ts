@@ -1,4 +1,4 @@
-// Shield of the Realm's ride-out (B-09b, R-264): a host of a Good realm on the Defend order rides out up to two
+// Shield of the Realm's ride-out (R-264): a host of a Good realm on the Defend order rides out up to two
 // provinces to a province of its realm an enemy column marches into, and fights it there as its defender; a host of a
 // realm of another creed, standing as far away, stays where it is, and the column takes the province unopposed.
 //

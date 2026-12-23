@@ -1,10 +1,10 @@
-// The checks processOrder makes before any hero's order, in a whole turn (plan P1-08j9, processOrder lifted out of
-// resolveTurn): a hero who joined another's assault superseded; the order's name as the order form or an old save
+// The checks processOrder makes before any hero's order, in a whole turn (processOrder, called from resolveTurn): a
+// hero who joined another's assault superseded; the order's name as the order form or an old save
 // writes it; a bot's Practice on a skill at 5 and a bot's Search (too hurt, talk not heard, written for another
 // province); the battle lock on a Move or an Encounter; a charmed enemy hero's refusals; a mastery once a turn; the
 // Forced March; a spell item's Use Item. Each case of lib/order-dispatch-cases.ts staged on the middle of a bot world,
-// from plain realms (`stageCase`), and played through resolveTurn on the engine's modules (since P1-14m; the bare vm
-// before), every realm human-held but the bots a case names (their heroes' orders written in as the bots' own, by a
+// from plain realms (`stageCase`), and played through resolveTurn on the engine's modules, every realm human-held but
+// the bots a case names (their heroes' orders written in as the bots' own, by a
 // stand-in for runBotOrderHygiene on its module), every hero without orders Resting, with the case's dice fixed for the
 // whole turn. Level 2 (scenario): the phase loop makes what most checks read (an assault a friend joins, a battle
 // joined earlier in the season, a skill risen in an earlier one, a mastery already spent), and the bots plan inside the
@@ -12,7 +12,7 @@
 // unit/order-dispatch-called-directly.test.ts calls processOrder itself on the same cases, one phase at a time.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The checks `processOrder` makes before any hero's order (P1-08j9, when it left `resolveTurn`), played through a whole
+// The checks `processOrder` makes before any hero's order (called from `resolveTurn`), played through a whole
 // turn (`playTurn`, from plain realms: `stageCase`): each case of `lib/order-dispatch-cases.ts`, in game terms, with
 // its dice fixed for the whole turn. A friend carried into another's assault has his own order superseded, told under
 // his name (and not when he misses the timing); an order the game doesn't know, or with no name, is a Defend; the order

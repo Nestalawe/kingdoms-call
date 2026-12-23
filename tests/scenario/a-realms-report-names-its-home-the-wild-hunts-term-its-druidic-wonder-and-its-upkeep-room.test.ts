@@ -1,5 +1,5 @@
-// A realm's turn report names facts of its own in its `kingdom` (plan P1-11e24; the hero-wage ones P1-11e30), each as
-// the turn counts it, for the order form's creed notes and treasury ledger to read (P1-11e25, e26, e29, e30, e34):
+// A realm's turn report names facts of its own in its `kingdom`, each as the turn counts it, for the order form's creed
+// notes and treasury ledger to read:
 // - `homeProvinceId`: its home province (homeProvinceIdFor: its founding capital, held or lost);
 
 // - `theTurnsAWildHuntServesBeyondThisOne`: the turns a Wild Hunt's beasts serve beyond the turn (and The Long Hunt's);
@@ -8,7 +8,7 @@
 //   its cap once the roster's wages have drawn on it (the cuts share the realm's 5%-of-base-tax cap, one at a time);
 // - `theHeroWageDiscoveriesCutsAndTheirRoom` and `theHeroWageDiscoveriesCeilingsAndTheirRoom`: each hero-wage
 //   discovery's cut on a hero of each alignment, or its ceiling, and its room left once the heroes' wages have drawn on it.
-// Who sees what doesn't change (P1-11's Decision 6): each is the realm's own, in its own report alone.
+// Who sees what doesn't change: each is the realm's own, in its own report alone.
 //
 // Level 2 (scenario): the report is built from a world after a turn, and each field is checked against the turn's own
 // rule on the world the turn left; played on the engine's modules (tests/lib/a-staged-turn-on-the-engines-modules.ts)
@@ -18,8 +18,7 @@
 // heroes stand, has built its Druidic Wonder there, and holds The Long Hunt, Quartermasters (infantry's wage, -1g),
 // Supply Depots (every unit's wage, -1g), Granaries (every hero's, -1g) and Inspiring Leadership (no hero above 3g); its king, White 0, leads one company of Shieldwall Levies (2g: Quartermasters
 // cuts it to 1g, so Supply Depots finds nothing left to cut); the province it holds is taxed 60, so the cap they share
-// (5% of its base tax) is above each row's own 1g. Realm 1 (Divine) holds no discovery. Every hero Rests. (The
-// consecrations a king might hold, and their cases, went in B-09d with Consecrate's limit: R-281, R-288.)
+// (5% of its base tax) is above each row's own 1g. Realm 1 (Divine) holds no discovery. Every hero Rests.
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

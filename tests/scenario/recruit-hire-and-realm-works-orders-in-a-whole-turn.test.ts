@@ -1,8 +1,8 @@
-// The recruit, hire and realm's works orders in a whole turn (plan P1-08j3, the third family of processOrder's orders
-// taken out of it): Recruit Armies, Hire Hero, Consecrate, Broker, Awaken Grove, Wild
+// The recruit, hire and realm's works orders in a whole turn (the third family of processOrder's orders): Recruit
+// Armies, Hire Hero, Consecrate, Broker, Awaken Grove, Wild
 // Calling, Grand Design, and the refusal of the removed Awaken the Wild, Call from the Pit and Call to Arms. Each case of
 // lib/recruit-hire-and-realm-works-order-cases.ts staged on the middle of a bot world, from plain realms (`stageCase`),
-// and played through resolveTurn on the engine's modules (since P1-14m; the bare vm before), every realm human-held,
+// and played through resolveTurn on the engine's modules, every realm human-held,
 // every other hero Resting (or, where a case gives them, playing the orders of a second hero of the realm); the orders
 // a realm writes for a hero it means to hire go in as it sends them (`hired_<hero>_via_<hirer>_ph<phase>`).
 // Level 2 (scenario): the order is read, checked (a mastery once a turn) and carried out inside resolveTurn, and some
@@ -11,7 +11,7 @@
 // and on the ones the dice decide.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Recruiting, hiring and the realm's works (P1-08j3), played through a whole turn as the Move's are (`playTurn`, from
+// Recruiting, hiring and the realm's works, played through a whole turn as the Move's are (`playTurn`, from
 // plain realms: `stageCase`): each case of `lib/recruit-hire-and-realm-works-order-cases.ts`, in game terms. Recruit
 // Armies raises the companies a held province offers, Average and paid for (one of a kind a season, two in the
 // founder's home and for garrison companies and Goblin Hordes, a third horde refused in a later season), to the recruiter, a comrade here (who is told) or the garrison (named in
@@ -21,7 +21,7 @@
 // unpaid or into a full column. Hire Hero swears a wanderer for 2g, 1g per two steps between the creeds and his skills'
 // worth, refused across the Divine–Undead gulf (unless Diplomatic Protocols), to a guard, a hero just driven home or
 // just released, or an empty treasury; a dwarf gets mithril; the orders written for him land after the hire.
-// Consecrate (B-09d: any hero of the creed, 5g, no Hierophant merit, a chain of two laid by two heroes in one turn) with
+// Consecrate (any hero of the creed, 5g, no Hierophant merit, a chain of two laid by two heroes in one turn) with
 // every refusal (creed, ground, the capital, beside neither the capital nor holy ground, the capital lost, White, gold),
 // and Broker with its own (crown, creed, once a turn, a refused one counting, seen provinces, gold); Awaken Grove (its Ents gone at the turn's end), Wild Calling and Grand Design with their masteries;
 // Awaken the Wild, Call from the Pit and Call to Arms refused in plain words. Garrison grades and a band left unhired are checked in
