@@ -202,8 +202,8 @@ describe('what a legal swap is', () => {
 });
 
 describe("the report's lines", () => {
-  // 2026-10-13 (item 17, a maintainer): the line names the better-explored side but never the exploration figures: a realm
-  // must not learn its rival's exploration of the province from a battle report.
+  // 2026-10-13 (item 17, a maintainer): the line names the better-explored side but never the exploration figures: a
+  // realm must not learn its rival's exploration of the province from a battle report.
   const quiet = { lineup: 0, moves: { scout: 0, other: 0 } };
 
   test('the scouting line: who, why, the width and the adjustments', () => {

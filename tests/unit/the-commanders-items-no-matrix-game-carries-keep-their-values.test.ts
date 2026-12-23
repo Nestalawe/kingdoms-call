@@ -11,10 +11,10 @@
 // tests/unit/the-unit-strength-lines-no-matrix-game-reaches-keep-their-values.test.ts.
 // And the battle's Druid check (druIdPenaltyMult, through armStr and the side's shortfall line) on the Druid every rule
 // counts (R-120, R-121): beside his king wearing the Crown of Command (in no matrix game), a Druid 3 commander's Cave
-// Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (a maintainer's proviso: a
-// cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two levels short,
-// ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does (R-159): his Druid 4,
-// his Titan Warbeasts ×0.8.
+// Trolls fight at full strength; with the Crown elsewhere, or its wearer gone by the battle's phase (a maintainer's
+// proviso: a cast then counts without it too), a level short; under a Curse spell (his Druid 4 halved to 2), two
+// levels short, ×0.6; and a battle's Curse halves a Druid 8 commander's whole Druid, as his Druid mastery does
+// (R-159): his Druid 4, his Titan Warbeasts ×0.8.
 // Level 1 (unit): armStr called directly on the engine's modules, with no turn played; no die is drawn.
 // The matrix meets none of the five, so no lower level and no game sees them (the Standard +3 and the
 // Spyglass +1 planted change 0 of 60 games). The items are the content's copies, after the engine's load-time pass.
