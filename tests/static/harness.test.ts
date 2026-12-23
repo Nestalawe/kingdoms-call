@@ -1655,7 +1655,7 @@ describe('CI', () => {
     expect(noLimits).not.toBe(ci);
     expect(coverageLimitsProblems(noLimits)).toEqual(['the join runs: npm test -- --merge-reports']);
     const noJoin = ci.replace(
-      /\n {2}# The coverage limits \(plan P1-10z\): the two coverage halves[\s\S]*?\n(?= {2}simulation:\n)/,
+      /\n {2}# The coverage limits: the two coverage halves[\s\S]*?\n(?= {2}simulation:\n)/,
       '\n',
     );
     expect(noJoin).not.toBe(ci);
