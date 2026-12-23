@@ -8,6 +8,8 @@ How to write, place, prove and run a test. Read it when you write a test; it is 
   fake database, the seed): [how-the-tests-reach-the-site.md](../docs/architecture/how-the-tests-reach-the-site.md).
 - **The balance matrix in full:** [the-balance-matrix.md](../docs/architecture/the-balance-matrix.md).
 - **The toolchain, the hooks and the ratchet:** [the-toolchain-the-checks-and-the-harness.md](../docs/architecture/the-toolchain-the-checks-and-the-harness.md).
+- **The proof tools** (`npm run proof:*`, local only), what a change does where the balance matrix can't show it:
+  [tools/proof/README.md](../tools/proof/README.md).
 
 Paths below without a folder in front (`lib/`, `setup/`, `browser/`, `balance/`) are under `tests/`.
 
@@ -23,15 +25,15 @@ npm run test:quarantine     # the quarantined tests below (none today)
 npm test -- -t fuzz         # only tests whose name matches "fuzz" (a regular expression)
 npm test -- --project unit  # one level: static, unit, scenario, simulation or page
 KC_JOBS=1 npm test          # one test file at a time (default: two fewer than the cores, 2 to 8 at once; 3 at most on Windows)
-KC_SEED=123 npm test        # another seed (the default, 20261001, is set in vitest.config.mts)
+KC_SEED=123 npm test        # another seed (the default, 20261001, is set in setup/fixed.mts)
 KC_SEED=123 npm test -- -t "^roster$"    # repeat one failure exactly (same seed and sizes): the footer prints this
-node tests/<name>.test.js   # one test script on its own, after npm run build (unseeded, its own default sizes)
 npx playwright test -g "map"           # only browser specs whose name matches "map"
 npx playwright show-trace test-results/<spec>/trace.zip   # step through a failed spec (kept on failure)
 npm run balance             # the balance matrix: 60 seeded games, and every realm's report, against the baseline (about 40 s): see below
 npm run balance:update      # rewrite the balance baselines, in the PR that changes play
-npm run balance -- battle   # a named scenario (battle, lair, encounter) on main's site and here (about 1 min)
+npm run balance -- battle   # a named scenario (a file in balance/scenarios/, e.g. battle, lair) on main's site and here (about 1 min)
 npm run balance:report -- --base main --head <file>   # the balance report of a run (from npm run balance -- --out <file>) against main
+npm run proof:coverage      # the proof tools, npm run proof:* (9 scripts, local only): what a change does where the matrix can't (tools/proof/README.md)
 npm run mutants -- <folder>  # score the mutant patches in <folder> (tools/mutants/run.ts): local only, never in CI
 npm run mutants -- <folder> --resume  # carry on a scoring run that stopped, from its results.json
 npm run dev                 # Vite's dev server of src/, against the local Supabase only (npm run dev -- config writes its kc-config.js)
@@ -40,8 +42,9 @@ npm run test:db             # the access layer's tests (tests/db/), against the 
 ```
 
 `npm test` is [Vitest](https://vitest.dev) (`vitest.config.mts`). It has one project per level: `static`, `unit`,
-`scenario`, `simulation` and `page`. **Test files run side by side**, one per core up to 8 (the fastest count measured at
-which no test came near its time limit), the slowest level first; within a file, up to one test script per core.
+`scenario`, `simulation` and `page`. **Test files run side by side**: two fewer than the cores, 2 to 8 at once, 3 at
+most on Windows (the counts measured at which no test came near its time limit: `vitest.config.mts`), the slowest
+level first; within a file, up to one concurrent test per core.
 
 ## The levels
 

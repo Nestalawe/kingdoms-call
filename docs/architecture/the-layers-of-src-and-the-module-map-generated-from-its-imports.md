@@ -12,8 +12,9 @@ in `npm run check`, with its rules in `.dependency-cruiser.mts`, every one an er
 - **`engine/rules/`**, the rule registry ([the rule registry](the-rule-registry-and-the-one-source-for-shared-rules.md#the-rule-registry)),
   imports only itself, `engine/rules-on-plain-values/` and `content/`: an effect reaches the dice, the turn's state, a
   report or a hero's items only through what its stage and its runner are handed. Each family's registry and its folder
-  are there (`unit-abilities/`, `magic-items/`, `spells/`, `discoveries/`, `guardian-perks/`, `alignment-abilities/`);
-  the discoveries' unit-class tests are in `engine/rules-on-plain-values/`.
+  are there (`unit-abilities/`, `magic-items/`, `spells/`, `discoveries/`, `guardian-perks/`, `alignment-abilities/`,
+  `race-gifts/`, `the-economy/`, `the-imperial-titles/`, `the-minor-titles/`); the discoveries'
+  unit-class tests are in `engine/rules-on-plain-values/`.
 - **`views/`** imports only `views/`, `engine/` and `content/`, and no file that resolves an order, a battle or a fight,
   plays a bot or a turn step, or holds the save code, the dice or the clock (`orders/`, `battle/`, `personal-combat/`,
   `bots/`, `turn/`, `saves/`, `run-turn.ts`, `rng.ts`, `clock.ts`, `world/generate.ts`) but their facts files; the
@@ -27,8 +28,8 @@ in `npm run check`, with its rules in `.dependency-cruiser.mts`, every one an er
 - **`db/`** imports only `db/` and `schemas/`, and only the pages' code (`ui/`) imports `db/`. Only `db/` may import
   `@supabase/supabase-js`, and imports only its types: each page makes its client and its `Db` through `db/`.
 - **A page's code** (`ui/<page>/`) imports no other page's but `ui/shared/`, which imports only itself. **Only the GM
-  page imports the engine** (it runs the turn and edits the world); the player portal, the Hall of Fame and the
-  Overlord page reach it only through `shared/` and `views/`.
+  page imports the engine** (it runs the turn and edits the world); the player portal, the Hall of Fame, the
+  Overlord page and the rulebooks' code (`rulebook/`) reach it only through `shared/` and `views/`.
 - **No cycle through imports that bring code**: a cycle of `import type` only is let through. Every import resolves.
 
 ## The known findings
@@ -38,13 +39,13 @@ What broke a rule when the rules came in is listed in `.dependency-cruiser-known
 no-cycle rule keeps it so. The ratchet counts the list (`knownArchitectureViolations`), so it only shrinks, and a static
 test fails while it holds a finding that no longer occurs.
 
-- **When you fix one,** remove it in the same pull request with `npx depcruise src --baseline --baseline-mode
-  shrink-only`. Never add a finding to the list.
+- **When you fix one,** remove it in the same pull request with `npx --no-install depcruise src --baseline
+  --baseline-mode shrink-only`. Never add a finding to the list.
 - **A cut that leaves part of a cycle** may make dependency-cruiser report some of the findings that stay along another
   path, which shrink-only mode can't follow (dependency-cruiser reports a cycle once, along one path, and matches a
-  known one by its set of files). Then rewrite the list with `npx depcruise src --baseline`, check that every entry it
-  adds is a cycle among the files still in the cycle and that every import on it was there before, and name in the
-  pull request any import the cut adds inside the cycle. A cut that ends a cycle needs only shrink-only mode.
+  known one by its set of files). Then rewrite the list with `npx --no-install depcruise src --baseline`, check that
+  every entry it adds is a cycle among the files still in the cycle and that every import on it was there before, and
+  name in the pull request any import the cut adds inside the cycle. A cut that ends a cycle needs only shrink-only mode.
 
 ## Unused code
 
