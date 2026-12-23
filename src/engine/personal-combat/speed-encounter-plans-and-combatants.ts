@@ -61,7 +61,7 @@ import type {
   TheRidersOfAnItemOrAPerk,
 } from './helpers.ts';
 
-// Its types (plan P1-10b11): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; the fighter both builders make is AFighterInAPersonalCombat (a-fighter-in-a-personal-combat-and-the-wards-he-
 // wears.ts), and a table read by any name is read through a typed local inside its function.
 /** A hero as the builder guards his hit points: a hero staged without them enters at his maximum. */
@@ -88,7 +88,7 @@ interface AnItemAsItsKindIsTested {
   readonly effect?: { readonly stat?: string | undefined } | null | undefined;
 }
 
-// ── PERSONAL COMBAT: SPEED, ENCOUNTER PLANS AND COMBATANTS (plan P1-08e: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: SPEED, ENCOUNTER PLANS AND COMBATANTS ────
 // The engine's overview, then who acts first and who can change range (speed), the plan an un-ordered character fights
 // by (autoEncounterPlan, ensureEncounterPlan) and their answer to a challenge (duelStanceOf), and the two combatant
 // builders: a character (pcCharCombatant) and a guardian (pcMonsterCombatant), with their passives and item riders.
@@ -124,7 +124,7 @@ interface AnItemAsItsKindIsTested {
 // Numeric speed decides who acts first each round and whether a combatant can change range
 // (advance to firing range, or break away from melee to fire).
 // monsters: fast 3 / medium 2 / slow 1 characters: 2 + any bonus (their figures are content's row,
-// KC_A_FIGHTERS_SPEED_IN_PERSONAL_COMBAT, B-06bo)
+// KC_A_FIGHTERS_SPEED_IN_PERSONAL_COMBAT)
 export function pcSpeedOf(cbt: AFighterAsHisSpeedIsRead | null | undefined) {
   if (!cbt) return KC_A_FIGHTERS_SPEED_IN_PERSONAL_COMBAT.theSpeedOfNoFighter;
   const speeds: Readonly<Partial<Record<string, number>>> =
@@ -152,7 +152,7 @@ export const ARCHERY_FIELDCRAFT_PCT =
   KC_THE_CHANCE_A_FIGHTER_CHANGES_RANGE_IN_PERSONAL_COMBAT.theRiseEachLevelOfHisRawArcheryGives;
 // Chance to change range. Advancing into firing range is a test of one's own speed; breaking back
 // out of melee is an opposed contest — a faster foe pins you in place. Its figures are content's row
-// (KC_THE_CHANCE_A_FIGHTER_CHANGES_RANGE_IN_PERSONAL_COMBAT, B-06bo).
+// (KC_THE_CHANCE_A_FIGHTER_CHANGES_RANGE_IN_PERSONAL_COMBAT).
 export function pcMoveCheck(actor: AFighterAsHisSpeedIsRead, foe: AFighterAsHisSpeedIsRead, mode: string) {
   const theRow = KC_THE_CHANCE_A_FIGHTER_CHANGES_RANGE_IN_PERSONAL_COMBAT;
   const a = pcSpeedOf(actor),
@@ -186,7 +186,8 @@ export function autoEncounterPlan(turnContext: Pick<TurnContext, 'G'>, ch: AHero
   const spellOfSchool: Readonly<Partial<Record<string, string>>> = NPC_SPELL_BY_SCHOOL;
   const melee = effStat(turnContext, ch, 'melee'),
     arch = effStat(turnContext, ch, 'archery');
-  // NOT a copy of KC_MAGIC_SCHOOLS/KC_SKILLS: this ORDER is the tie-break priority. Leave it hand-kept (2026-09-27).
+  // NOT a copy of KC_MAGIC_SCHOOLS/KC_SKILLS: this ORDER is the tie-break priority. Leave it hand-kept (a maintainer's
+  // decision of 27 September 2026).
   const schools = ['elemental', 'necromancy', 'psychic', 'white', 'illusory'];
   const bestSchool = schools.reduce(
     (b, sk) => (effStat(turnContext, ch, sk) > effStat(turnContext, ch, b) ? sk : b),
@@ -208,12 +209,11 @@ export function autoEncounterPlan(turnContext: Pick<TurnContext, 'G'>, ch: AHero
   const plan: string[] = [];
   // A CA: spell so they also cast in a personal encounter/duel (the plan-filter keeps CA:).
   if (magic > 0) plan.push(`CA:${String(spellOfSchool[bestSchool])}`);
-  // Sept 2026 (bot hunter tactics): a player-led (bot) character readies a SECOND spell — the
+  // A player-led (bot) character readies a SECOND spell — the
   // per-fight cap allows two from level 2 — from a second school they know.
-  // 2026-09-27 (Toby item 2): ONE ATTEMPT PER DISTINCT SPELL. The old line pushed the SAME spell
-  // a second time whenever the best school stood at 2+ ("Lightning Bolt, Lightning Bolt"), which
-  // is what Toby was seeing in bot plans. A second CA: entry is now added only when it is a
-  // DIFFERENT spell — the next school the hero actually knows — whatever the best school's level.
+  // ONE ATTEMPT PER DISTINCT SPELL: never the SAME spell twice when the best school stands at 2+ ("Lightning Bolt,
+  // Lightning Bolt"). A second CA: entry is added only when it is a DIFFERENT spell — the next school the hero actually
+  // knows — whatever the best school's level.
   if (ch.player != null && magic > 0) {
     const second = schools
       .filter((s) => s !== bestSchool && effStat(turnContext, ch, s) > 0)
@@ -221,7 +221,7 @@ export function autoEncounterPlan(turnContext: Pick<TurnContext, 'G'>, ch: AHero
     if (second && spellOfSchool[second] && spellOfSchool[second] !== spellOfSchool[bestSchool])
       plan.push(`CA:${spellOfSchool[second]}`);
   }
-  // Final guard on the spell slots (2026-09-27, Toby item 2): whatever built the list above, no
+  // Final guard on the spell slots: whatever built the list above, no
   // spell may be attempted twice in one plan. Done here, before the bow and blade actions fill
   // the budget, so a dropped duplicate frees a real action rather than leaving a short plan.
   {
@@ -250,7 +250,7 @@ export function autoEncounterPlan(turnContext: Pick<TurnContext, 'G'>, ch: AHero
   )
     plan.push('ME');
   // A wary NPC keeps an exit in hand — but at the END of the plan, not the start. Duel avoidance
-  // is the Duel Stance's job now; putting FL first here would make them bolt from every monster
+  // is the Duel Stance's job; putting FL first here would make them bolt from every monster
   // and character encounter on the opening action.
   if (avoids) plan.push('FL');
   // CS: entries lead (battle phase reads them first); the 6-action combat plan follows.
@@ -259,16 +259,16 @@ export function autoEncounterPlan(turnContext: Pick<TurnContext, 'G'>, ch: AHero
 // How a commander answers the call to single combat, set per character in the player portal.
 // 'challenge' — rides out and demands a duel 'accept' — will not initiate, but answers a
 // challenge 'refuse' — will not duel; costs their force 20% strength if challenged (a player's
-// default since 2026-10-13, Toby: a hero with no stance set no longer answers a challenge)
+// default, a maintainer's decision of 13 October 2026: a hero with no stance set doesn't answer a challenge)
 export const DUEL_STANCES_P = ['challenge', 'accept', 'refuse'];
 /** How a commander with no orders answers single combat by the temper he fights with (his temper's row); a temper of no
  *  stance of its own, or a name no row has, accepts. */
 function theDuelStanceOfAHeroWithNoOrdersByHisTemper(ch: AHeroAsAFightTakesHim) {
-  // (a name like an object's own key, `constructor`, also accepts, where before B-06ai it gave NaN: no temper is named so)
+  // (a name like an object's own key, `constructor`, also accepts: no temper is named so)
   return (theRowOfATemperByItsName(effTemper(ch))?.theDuelStanceOfAHeroWithNoOrders ?? '') || 'accept';
 }
 export function duelStanceOf(ch: Character | null | undefined) {
-  // B-09b: a vow whose bond holds him to a stance (the Vow of the Banner's Challenge) overrides any his orders set
+  // A vow whose bond holds him to a stance (the Vow of the Banner's Challenge) overrides any his orders set
   const theStanceHisVowHoldsHimTo = ch ? theDuelStanceAVowsBondHoldsAHeroTo(ch) : null;
   if (theStanceHisVowHoldsHimTo !== null) return theStanceHisVowHoldsHimTo;
   const v = ch?.encounterPlan?.duelStance;
@@ -290,14 +290,14 @@ export function ensureEncounterPlan(
   const stances: readonly (string | undefined)[] = DUEL_STANCES_P; // a stance that may be missing is looked up as it is
   const t = ch.encounterPlan?.tactics;
   // Auto-plan NEUTRAL characters (NPCs) — and BOT-controlled ones with no tactics, whose realm sends no
-  // auto plan through the portal's door (B-17o2). Without this a bot commander casts no battle magic and fights duels with
+  // auto plan through the portal's door. Without this a bot commander casts no battle magic and fights duels with
   // no tactics.
   const isBotCh = ch.player != null && _botPlayerIdx?.has(ch.player);
   if ((ch.player === null || isBotCh) && (!Array.isArray(t) || t.length === 0)) {
     const kept =
       ch.encounterPlan?._botStance && stances.includes(ch.encounterPlan.duelStance)
         ? ch.encounterPlan.duelStance
-        : null; // Sept 2026: a bot's own stance (botSetDuelStances) is a judgement, not a temper
+        : null; // a bot's own stance (botSetDuelStances) is a judgement, not a temper
     ch.encounterPlan = {
       tactics: autoEncounterPlan(turnContext, ch),
       notes: '',
@@ -309,7 +309,7 @@ export function ensureEncounterPlan(
   return ch.encounterPlan;
 }
 
-/** The line a sworn hero's vow writes as a personal combat begins, where it lifts his Melee or Archery in it (B-09b: a
+/** The line a sworn hero's vow writes as a personal combat begins, where it lifts his Melee or Archery in it (a
  *  vow's boon of the situation, the alignment abilities' registry): the levels more than he counts each anywhere else,
  *  or null when his vow lifts neither (no vow, a situation of no such boon, or the skill already at its ceiling). */
 export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
@@ -319,7 +319,7 @@ export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
 ): Extract<NarrativeLine, { kind: "a sworn hero's vow lifts his skills for the fight" }> | null {
   const theVow = theVowAHeroHolds(ch);
   if (theVow === null) return null;
-  // the levels his companions add there are theirs, not his vow's (Fellowship of the Table, B-09c1)
+  // the levels his companions add there are theirs, not his vow's (Fellowship of the Table)
   const more = (skill: string) =>
     effStat(turnContext, ch, skill, theSituation) -
     theLevelsAHerosCompanionsAddAsTheTurnStands(turnContext, ch, skill, theSituation) -
@@ -336,7 +336,7 @@ export function theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
   };
 }
 
-/** The line of a hero whose companions raise his Melee in a fight's situation (B-09c1: Fellowship of the Table against a
+/** The line of a hero whose companions raise his Melee in a fight's situation (Fellowship of the Table against a
  *  lair's guardians, R-270), or none when they raise it by nothing: the levels they add there, and the companion of
  *  the best Melee anywhere (the first of them among equals), whose Melee the rule reads, named unless Invisibility hides
  *  him from the hero's realm (an ally's hero: R-158, R-119); hidden, he counts all the same. */
@@ -397,7 +397,7 @@ function theVowThatForbidsHisSpellsIn(
   return theVow !== null && doesASwornHerosBondForbidHimSpellsInTheFight(theVow, theSituation) ? theVow : undefined;
 }
 
-/** Holy wrath (B-09e, R-299, R-301, R-302), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
+/** Holy wrath (R-299, R-301, R-302), as a personal combat opens (resolvePersonalCombat): each of two heroes whose
  *  realm's alignment fills him with wrath against the other (a hero serving a Divine realm, against a hero of a realm it
  *  crusades against) fights at the Melee he would without it, the levels higher, within 9, a hero trained past 5 too
  *  (R-433, an exception to R-261; his trained level unchanged), and his melee blows do the share more harm (pcMeleeDamage). Every fight between two heroes, the duel before a battle too. The
@@ -468,25 +468,23 @@ export function pcCharCombatant(
         : (theHeroAsHisHitPointsAreGuarded.hp ?? maxHp)) + rageHp,
     maxHp: maxHp + rageHp,
     // LEVEL 6+ SKILL PERKS — Champion (melee) / Master Archer (archery): +1 per level past 5.
-    // 2026-09-26 (Toby item 3) — THE CEILING OF 9 IS THE CEILING. effSkillOf already clamps
-    // training + items + aura to SKILL_MAX, but the minor titles (Duelist, Widowmaker, Relic
-    // Hunter) and sd37 Veteran Training were added AFTERWARDS and so rode straight past it: a
-    // Melee 4 hero with +5 of items and two of those bonuses fought at "Melee 11 (4 +7 bonus)".
-    // Every one of those figures now goes through pcSkillCap, so nothing a character carries or
+    // THE CEILING OF 9 IS THE CEILING. effSkillOf clamps training + items + aura to SKILL_MAX, and the minor titles
+    // (Duelist, Widowmaker, Relic Hunter) and sd37 Veteran Training come on top of it, so the sum goes through
+    // pcSkillCap, so nothing a character carries or
     // holds can put Melee or Archery above 9 in a duel — for the hit chance OR for the damage.
-    // The titles: the minor titles' registry's since B-06j (the Duelist, the Marksman, the Widowmaker, the Relic-Hunter).
+    // The titles: the minor titles' registry's (the Duelist, the Marksman, the Widowmaker, the Relic-Hunter).
     melee: pcSkillCap(
       effStat(turnContext, ch, 'melee', theSituation) +
         theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat('melee', heHoldsTheTitle) +
         (ch.player != null ? theLevelsARealmsDiscoveriesAddToAFightersSkills(turnContext.G.players[ch.player]) : 0),
-    ), // Veteran Training (the discoveries' registry's since plan P1-19ac)
+    ), // Veteran Training (the discoveries' registry's)
     archery: pcSkillCap(
       effStat(turnContext, ch, 'archery', theSituation) +
         theLevelsAHerosTitlesAddToHisSkillInAPersonalCombat('archery', heHoldsTheTitle) +
         (ch.player != null ? theLevelsARealmsDiscoveriesAddToAFightersSkills(turnContext.G.players[ch.player]) : 0),
-    ), // Veteran Training (the discoveries' registry's since plan P1-19ac)
+    ), // Veteran Training (the discoveries' registry's)
     // Damage scales on the raw 1–9 level (levels 6–9 exist above the effStat cap of 5) — but an
-    // item, aura or title that raises the skill now counts too, so a "+2 Melee" blade is felt in
+    // item, aura or title that raises the skill counts too, so a "+2 Melee" blade is felt in
     // the DAMAGE as well as the hit chance. Whichever is higher wins; nothing is lost either way.
     meleeRaw: pcSkillCap(
       Math.max(
@@ -523,19 +521,19 @@ export function pcCharCombatant(
     neverFlees: false,
     speedBonus: 0,
     specials: [],
-    mithril: theItemsMakeTheirBearerFightInMithril(activeItems(ch)), // −2 melee damage taken (the items' registry, plan P1-19q)
+    mithril: theItemsMakeTheirBearerFightInMithril(activeItems(ch)), // −2 melee damage taken (the items' registry)
     mithrilDR:
       theDamageAMithrilSuitTurnsAside() +
-      (ch.player != null ? whatARealmsDiscoveriesAddToAFightersMithril(turnContext.G.players[ch.player]) : 0), // the suit's 2 (the items' registry), and Mithril Craft's `extra` on top (the discoveries' registry, plan P1-19ac)
-    combatItems: dedupeItemsByName(activeItems(ch)).filter((it: AnItemAsItsKindIsTested) => anItemIsACombatItem(it)), // once-per-fight potions/scrolls (the items' registry, plan P1-19s)
+      (ch.player != null ? whatARealmsDiscoveriesAddToAFightersMithril(turnContext.G.players[ch.player]) : 0), // the suit's 2 (the items' registry), and Mithril Craft's `extra` on top (the discoveries' registry)
+    combatItems: dedupeItemsByName(activeItems(ch)).filter((it: AnItemAsItsKindIsTested) => anItemIsACombatItem(it)), // once-per-fight potions/scrolls (the items' registry)
     arm: pcArmourOf(activeItems(ch)), // worn armour wards (see pcArmourOf / pcTakeHit)
     status: pcNewStatus(),
     castSpells: [],
     castSchool: {}, // per-combat spell limits
-    // B-09b: the vow whose bond forbids him every spell in this fight (the Champion's, against another hero outside a
+    // the vow whose bond forbids him every spell in this fight (the Champion's, against another hero outside a
     // battle's duel; the alignment abilities' registry's runner, handed his vow), or none
     theVowThatForbidsHisSpells: theVowThatForbidsHisSpellsIn(ch, theSituation),
-    isUndead: isAHeroOfTheAlignmentUndeadInPersonalCombat(ch.alignment), // his own alignment's row (P1-19ax2)
+    isUndead: isAHeroOfTheAlignmentUndeadInPersonalCombat(ch.alignment), // his own alignment's row
     // ── LEVEL 6/8 SKILL PERKS (personal combat) ──
     // Math.max(raw, effStat+minors) versions above — "+2 Melee" items never reached the damage
     // roll.)
@@ -556,18 +554,18 @@ export function pcCharCombatant(
 // attack (archery > 0, or an explicit `ranged` flag), and each of their special abilities appears
 // in the plan as an MS: action — the monster equivalent of Cast. Plans run longer than a
 // character's six so the creature stays unpredictable; when it runs out it simply keeps swinging,
-// because monsters never flee. 2026-09-15: does this ability restore the guardian's OWN health?
+// because monsters never flee. pcSpecialHealsSelf: does this ability restore the guardian's OWN health?
 // Tested with the very same patterns pcMonsterSpecial parses the heal out of, so the detector and
 // the effect can never disagree — an ability this returns true for is exactly an ability that
 // would heal.
 // (A `drain` PASSIVE — Undying Thirst, Sanguine Feeding — is not an ability on the plan and is not
-// covered here; it leeches a share of each melee blow and is unchanged.)
+// covered here; it leeches a share of each melee blow.)
 export function pcSpecialHealsSelf(sp: Pick<AGuardiansSpecial, 'effect'> | null | undefined) {
   const eff = sp?.effect ?? '';
   return /heals half/i.test(eff) || /(?:regains|gains)\s*\+?\d+\s*HP/i.test(eff) || /heal|regenerat/i.test(eff);
 }
 export function pcMonsterPlan(m: Pick<AGuardianAsHisFighterIsBuilt, 'spells' | 'archery' | 'ranged'>) {
-  // A GUARDIAN DOES NOT OPEN BY HEALING. Now healing abilities are pulled out of the rotation
+  // A GUARDIAN DOES NOT OPEN BY HEALING. Healing abilities are pulled out of the rotation
   // entirely and appended ONCE at the very end of the plan, so a guardian reaches for them only
   // if the fight has run long. pcMonsterSpecial enforces the once-per-combat rule as well, so two
   // different heal abilities cannot both fire.
@@ -600,9 +598,9 @@ export function pcMonsterPlan(m: Pick<AGuardianAsHisFighterIsBuilt, 'spells' | '
 // A guardian's PERKS: each of `m.passives` = {name, fx, desc}. Ward-style fx (meleeDR, arrowDR, dodge,
 // regen, thorns, spellPct, cap, lowHp, secondWind, stunImmune, dotImmune) fold into the
 // combatant's `arm` table exactly like worn armour; aura / burn / drain / hitBonus / dmgBonus are
-// read by the engine directly. 2026-09-11: ONE applier for every fx table — guardian passives AND
-// the new items' `effect.pc` riders. Stacking: wards merge, aura/drain take the best,
-// burn/hitBonus/dmgBonus add: each ward's and each rider's effect in the items' registry (plan P1-19q).
+// read by the engine directly. ONE applier for every fx table — guardian passives AND
+// the items' `effect.pc` riders. Stacking: wards merge, aura/drain take the best,
+// burn/hitBonus/dmgBonus add: each ward's and each rider's effect in the items' registry.
 export function pcApplyFx(
   cbt: AFighterInAPersonalCombat | null | undefined,
   fx: TheRidersOfAnItemOrAPerk | null | undefined,
@@ -625,7 +623,7 @@ export function pcApplyFx(
   if (dmgBonus !== undefined) cbt.dmgBonus = dmgBonus;
 }
 export function pcApplyMonsterPassive(cbt: AFighterInAPersonalCombat, m: AGuardianAsHisFighterIsBuilt) {
-  // 2026-10-14 (batch item 7): every perk of the guardian, not just one. `passiveName` stays the
+  // every perk of the guardian, not just one. `passiveName` stays the
   // first (its signature perk); `_perkName` names the perk behind each effect for the narrative.
   const ps = guardianPassives(m);
   const first = ps[0];
@@ -704,7 +702,7 @@ export function pcMonsterCombatant(m: AGuardianAsHisFighterIsBuilt) {
     isUndead: monsterCat(m) === 'undead' || undeadWords.some((w) => nm.includes(w)),
     cat: monsterCat(m),
     weak: m.weak ? { ...m.weak } : null, // the flaw a player can learn and exploit
-    power: (m.power ?? '') || 'Weak', // 2026-09-26: read by the Spiritwrack shrug (Powerful / Legendary guardians)
+    power: (m.power ?? '') || 'Weak', // read by the Spiritwrack shrug (Powerful / Legendary guardians)
   };
   pcApplyMonsterPassive(cbt, m);
   // band-wide body cap — see GUARDIAN_BODY_CAP_PCT. Merged AFTER the creature's own passive so
@@ -713,7 +711,7 @@ export function pcMonsterCombatant(m: AGuardianAsHisFighterIsBuilt) {
   {
     const bodyCapOfGrade: Readonly<Partial<Record<string, number>>> = GUARDIAN_BODY_CAP_PCT;
     const _bandCap = Number(bodyCapOfGrade[String(m.power)]) || 0;
-    // the guardian perks' registry (plan P1-19ai): his own cap is read before the merge
+    // the guardian perks' registry: his own cap is read before the merge
     const _capped = whatAGuardiansGradesCapDoesBesideHisOwn({
       theCapOfHisGrade: _bandCap,
       theWardsHisPerksGaveHim: cbt.arm,

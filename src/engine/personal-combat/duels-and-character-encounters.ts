@@ -39,7 +39,7 @@ interface AFighterAsTheSpoilsReadHim {
   readonly ref: AHeroAsTheSpoilsReadHim;
 }
 
-// ── PERSONAL COMBAT: DUELS AND CHARACTER ENCOUNTERS (plan P1-08f: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: DUELS AND CHARACTER ENCOUNTERS ────
 // The magic items a fighter brings to bear (magicItemsLine), the item a character may drop when they break off a fight
 // with another character (duelFleeItemDrop), a duel between two commanders (resolveDuel) and a character's Encounter
 // with another character (resolveCharVsChar). duelFleeItemDrop, resolveDuel and resolveCharVsChar take the turn's
@@ -84,7 +84,7 @@ export function magicItemsLine(
 // has a DUEL_FLEE_DROP chance of dropping one magic item in the scramble; the character who held
 // the field keeps it. Mithril never drops (granted relic). Both ends are resolved on the REAL
 // character records since fights are often fought on pooled copies. Returns the item or null.
-export const DUEL_FLEE_DROP = KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES.theChanceAHeroWhoFleesDropsAnItem; // 2026-09-10 item 2: raised 30% → 50%; the same odds apply to a flight from a lair guardian (lairFleeItemDrop)
+export const DUEL_FLEE_DROP = KC_A_DUELS_AND_A_HEROS_ENCOUNTERS_FIGURES.theChanceAHeroWhoFleesDropsAnItem; // the same odds apply to a flight from a lair guardian (lairFleeItemDrop)
 export function duelFleeItemDrop(
   turnContext: TurnContext,
   runnerCbt: AFighterAsTheSpoilsReadHim | null | undefined,
@@ -143,7 +143,7 @@ export function duelFleeItemDrop(
   {
     const _gn = settleTheItemsAHeroGained(stayer, [it]);
     if (_gn) narrate(narrative, { kind: 'a gained item noted', theItemsHeGained: _gn });
-  } // item 10
+  }
   return it;
 }
 /** How a duel ends (resolveDuel's result): the runner and the one who held the field, the winner and the loser, or
@@ -168,7 +168,7 @@ export function resolveDuel(
   narrative: NarrativeLine[],
 ): HowADuelEnds {
   const _ia = magicItemsLine(atk),
-    _ib = magicItemsLine(def); // item 5
+    _ib = magicItemsLine(def);
   if (_ia) narrate(narrative, _ia);
   if (_ib) narrate(narrative, _ib);
   const A = pcCharCombatant(turnContext, atk, 'any'), // a battle's duel
@@ -176,7 +176,7 @@ export function resolveDuel(
   turnContext._duelFoes = new Map([
     [atk.id, (def.name || '').replace(/\s*\(wandering\)/i, '')],
     [def.id, (atk.name || '').replace(/\s*\(wandering\)/i, '')],
-  ]); // item 6
+  ]);
   let res: ReturnType<typeof resolvePersonalCombat>;
   try {
     res = resolvePersonalCombat(turnContext, A, B, {
@@ -251,7 +251,7 @@ export function resolveCharVsChar(
   });
   pushBattlecry(narrative, atk, def.name);
   pushBattlecry(narrative, def, atk.name);
-  // a sworn hero's vow that lifts his skills against another hero (B-09b: the Champion) says so, for each side
+  // a sworn hero's vow that lifts his skills against another hero (the Champion) says so, for each side
   for (const theHero of [atk, def]) {
     const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
       turnContext,

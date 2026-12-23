@@ -48,7 +48,7 @@ import type {
   AGuardiansSpecial,
 } from './helpers.ts';
 
-// Its types (plan P1-10b13): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; a fighter is AFighterInAPersonalCombat (helpers.ts). A fighter's hero or guardian, his foe or a field of his
 // that the code guards here but reads unguarded elsewhere is read through asItsGuardReadsIt
 // (to-hit-wounds-stuns-and-courage.ts).
@@ -103,14 +103,14 @@ type AGuardianAsTheTheftAndTheScoutReadHim = object & {
   readonly passive?: AGuardiansPerk | null | undefined;
 };
 
-/** A damage range as the dice read it (`dmg[0]`, `dmg[1]`): an element missing is NaN to the dice, as `undefined` was;
- *  an item of no range threw there, and still does, the same TypeError. */
+/** A damage range as the dice read it (`dmg[0]`, `dmg[1]`): an element missing is NaN to the dice, as `undefined` is;
+ *  an item of no range throws a TypeError. */
 function aDamageRangeAsTheDiceReadIt(range: readonly number[] | null | undefined): [low: number, high: number] {
   if (!range) throw new TypeError(`Cannot read properties of ${String(range)} (reading '0')`);
   return [Number(range[0]), Number(range[1])];
 }
 
-// ── PERSONAL COMBAT: TACTICS, COMBAT ITEMS AND EACH ACTION (plan P1-08e: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: TACTICS, COMBAT ITEMS AND EACH ACTION ────
 // What a combatant does once their plan is spent (Temper), the potions, scrolls and devices carried into a fight, and
 // one combatant's action against the foe (pcAct). pcTryCombatItem, pcUseCombatItem and pcAct take the turn's context
 // first (src/engine/turn/context.ts); the rest read no turn state.
@@ -149,7 +149,7 @@ export function pcNextTactic(actor: AFighterInAPersonalCombat, foe: AFighterInAP
 // into a personal fight. Each fires ONCE per fight (never consumed), costs the user's action, and
 // only when it makes sense — the trigger table below. Characters bring their equipped/active
 // combatUse items; a guardian brings the lair's items its category lets it wield.
-export const _CI_PRIORITY = theUsesOfTheCombatItemsInTheOrderAFighterReachesForThem(); // the items' registry's order (plan P1-19s)
+export const _CI_PRIORITY = theUsesOfTheCombatItemsInTheOrderAFighterReachesForThem(); // the items' registry's order
 export function pcCombatItemWanted(
   actor: AFighterAsHisItemsMomentIsWeighed,
   foe: AFoeAsAnItemsMomentIsWeighed,
@@ -159,7 +159,7 @@ export function pcCombatItemWanted(
   const e: ACombatItemsEffect = it.effect ?? {};
   const ratio = actor.hp / (actor.maxHp || KC_THE_MOST_HP_OF_A_FIGHTER_WHOSE_RECORD_HOLDS_NONE);
   const st: Partial<AFightersStatus> = actor.status ?? {};
-  // whether the item's moment has come: its use's effect in the items' registry (plan P1-19s)
+  // whether the item's moment has come: its use's effect in the items' registry
   return aFighterReachesForTheCombatItemNow(e, {
     theShareOfHisHpLeft: ratio,
     hisHp: actor.hp,
@@ -191,7 +191,7 @@ export function pcTryCombatItem(
   itemsUsed.add(pick.name);
   pcUseCombatItem(turnContext, actor, foe, pick, narrative, state);
   if (actor.kind === 'character' && actor.ref)
-    trySkillGain(turnContext, actor.ref, 'sage', SKILLGAIN_COMMON, narrative); // 2026-09-21: using a magic item may teach Sage (small chance)
+    trySkillGain(turnContext, actor.ref, 'sage', SKILLGAIN_COMMON, narrative); // using a magic item may teach Sage (small chance)
   return true;
 }
 export function pcUseCombatItem(
@@ -206,7 +206,7 @@ export function pcUseCombatItem(
   const nm = it.name;
   const st = actor.status;
   const fs = foe.status;
-  // The fighter as the lines' facts hold him (plan P1-12d25): the prose writes "The <name>" for a guardian.
+  // The fighter as the lines' facts hold him: the prose writes "The <name>" for a guardian.
   const who: AFighterOfAPersonalCombat = { name: actor.name, isAGuardian: actor.kind === 'monster' };
   const hurt = (d: number, label?: string) => {
     const dealt = pcTakeHit(turnContext, foe, d, narrative, actor.name, (label ?? '') || nm);
@@ -221,8 +221,8 @@ export function pcUseCombatItem(
     return dealt;
   };
   narrate(narrative, { kind: 'a fighter uses a combat item', who, nm });
-  // what the item's use does: its effect in the items' registry (plan P1-19s); the fight applies it, draws its dice
-  // where it drew them and tells its lines
+  // what the item's use does: its effect in the items' registry; the fight applies it, draws its dice
+  // and tells its lines
   const does = whatACombatItemDoesWhenUsed({ desc: it.desc, effect: e });
   if (!does) {
     narrate(narrative, { kind: 'but nothing happens' });
@@ -300,7 +300,7 @@ export function pcUseCombatItem(
       }
       if (stun && foe.hp > 0) {
         if (pcStunTurned(foe, narrative, { kind: "a combat item's daze", itemName: nm })) {
-          /* turned (batch item 3) */
+          /* turned */
         } else {
           pcDeferEffect(foe, () => {
             fs.stun = (fs.stun || 0) + stun;
@@ -341,7 +341,7 @@ export function pcUseCombatItem(
       break;
     }
     case 'blinds the foe': {
-      // an item that says "for the rest of the fight" no longer fades 5% a round
+      // an item that says "for the rest of the fight" doesn't fade 5% a round
       if (does.forTheRestOfTheFight) {
         fs.hitPenaltyFixed = (fs.hitPenaltyFixed || 0) + does.thePenalty;
         narrate(narrative, {
@@ -359,8 +359,8 @@ export function pcUseCombatItem(
       }
       break;
     }
-    // 2026-10-08 (item 2): a character's to-hit and damage read the RAW skill (meleeRaw /
-    // archeryRaw), so sap those too — lowering only `melee` did nothing to a hero.
+    // a character's to-hit and damage read the RAW skill (meleeRaw / archeryRaw), so sap those too: lowering only
+    // `melee` does nothing to a hero.
     case 'saps the foe': {
       const { theMelee, theArchery } = does;
       if (theMelee) {
@@ -416,7 +416,7 @@ export function pcUseCombatItem(
       break;
     }
     case 'sharpens his eye': {
-      // the items' registry's since plan P1-19ak: "personalCombat: a combat item adds to his bonus to hit"
+      // the items' registry's: "personalCombat: a combat item adds to his bonus to hit"
       st.hitBonus = hisBonusToHitOnceACombatItemAddsItsOwn({
         theBonusSoFar: st.hitBonus,
         theBonusAdded: does.theBonus,
@@ -608,10 +608,8 @@ function pcActUnstunned(
       // A Fire action means: get to firing range, then shoot. Speed decides whether the move
       // succeeds — closing the gap, or breaking back out of a melee the foe is holding.
       if (state.range === 'spell') {
-        // 2026-09-12b: a COWARDLY fighter's whole identity is the bow, and it was worth little
-        // because they still had to win a move check to reach firing range at all. Their FIRST
-        // move up to bow range in a fight simply succeeds — they were never going to close
-        // anyway.
+        // a COWARDLY fighter's whole identity is the bow, so their FIRST move up to bow range in a fight simply
+        // succeeds, with no move check: they were never going to close anyway.
         if (temperOf(actor.temper).openingShot && !actor._openingShotUsed) {
           actor._openingShotUsed = true;
           state.range = 'bow';
@@ -637,7 +635,7 @@ function pcActUnstunned(
         }
         state.range = 'bow';
       } else if (state.range === 'melee' && actor.kind === 'monster') {
-        // 2026-10-14 (batch item 2): a GUARDIAN never tries to back out of a melee to shoot — at
+        // a GUARDIAN never tries to back out of a melee to shoot — at
         // sword's length its Fire action is a blow (no break-away roll, so no round lost to one).
         pcMeleeStrike(turnContext, actor, foe, narrative);
         break;
@@ -672,7 +670,7 @@ function pcActUnstunned(
         pcAdvanceOrStrike(turnContext, actor, foe, narrative, state);
         break;
       }
-      // 2026-10-14 (batch item 1): a bound or fumbled special no longer COSTS the round — the
+      // a bound or fumbled special doesn't COST the round — the
       // guardian makes an ordinary attack instead, exactly as a hero whose spell fails does (no
       // side ever stands idle for a failed power; only a stun does that). It is still ONE action:
       // the special did nothing, so the attack is all the guardian does this round.
@@ -702,14 +700,14 @@ function pcActUnstunned(
     }
     case 'CA':
     case 'SPELL': {
-      // 2026-10-14 (batch item 1): a spell that cannot be cast (silenced, no skill, already cast,
+      // a spell that cannot be cast (silenced, no skill, already cast,
       // the school's limit reached) or that fizzles becomes an ordinary attack — the round is not lost.
       if (actor.status.silenceRounds > 0) {
         narrate(narrative, { kind: 'a fighter is silenced and cannot cast', actorName: actor.name });
         pcAdvanceOrStrike(turnContext, actor, foe, narrative, state);
         break;
       }
-      // B-09b: a sworn hero whose vow's bond forbids him spells in this fight (the Champion's) fights on instead
+      // a sworn hero whose vow's bond forbids him spells in this fight (the Champion's) fights on instead
       if (actor.theVowThatForbidsHisSpells !== undefined) {
         narrate(narrative, {
           kind: "a sworn hero's vow forbids him a spell, and he fights on",
@@ -748,8 +746,7 @@ function pcActUnstunned(
     case 'TA':
     case 'TALK': {
       // "take the Parley/Talk tactic out of the game for now. I may add it in again later." The
-      // mechanic below is intact and correct — it is simply switched off, the same way
-      // pcCourageChance was left in place at 109.1 when no guardian used it any more. A saved
+      // mechanic below is intact and correct — it is simply switched off. A saved
       // encounter plan from a live game may still carry 'TA', so this must not silently keep
       // working: with the flag off the tactic falls through to an ordinary attack, exactly as an
       // unusable tactic does. To restore: set PARLEY_ENABLED to true and drop `retired` from
@@ -792,10 +789,10 @@ function pcActUnstunned(
         break;
       }
       let bonus = temperOf(actor.temper).stealMod;
-      bonus += theChanceAThiefsSpellsAddToHisSteal(actor.castSpells); // Invisibility: +15% (the spells' registry, plan P1-19x)
+      bonus += theChanceAThiefsSpellsAddToHisSteal(actor.castSpells); // Invisibility: +15% (the spells' registry)
       const actorsHero: (object & AHeroAsHisItemsAreRead<AnItemAsTheSlotsReadIt>) | null | undefined =
         asItsGuardReadsIt(actor.ref);
-      if (actorsHero) bonus += theChanceAThiefsItemsAddToHisSteal(activeItems(actorsHero)); // Lock-Pick of Legends: +20% steal chance (the items' registry, plan P1-19s)
+      if (actorsHero) bonus += theChanceAThiefsItemsAddToHisSteal(activeItems(actorsHero)); // Lock-Pick of Legends: +20% steal chance (the items' registry)
       // Tougher guardians watch their hoard more closely — a flat penalty by tier. A master thief
       // can still rob a Legendary beast, but a novice has little hope of it.
       const STEAL_TIER_PENALTY: Readonly<Partial<Record<string, number>>> = { ...STEAL_TIER_PEN };
@@ -847,7 +844,7 @@ function pcActUnstunned(
       }
       const ex = actor.kind === 'character' ? effStat(turnContext, actor.ref, 'explorer') : 0;
       const b = ex * KC_A_PARLEY_A_THEFT_AND_A_SCOUTING_IN_PERSONAL_COMBAT.thePenaltyEachLevelOfExplorerLiftsAScouting;
-      // Scout is no longer a no-op — it reveals what the guardian is worth. It reports the
+      // Scout reveals what the guardian is worth. It reports the
       // guardian's identity/power and remaining HP, the gold hoard behind it, and the magic-item
       // outlook for clearing it (mirroring the clear-reward ladder by tier). Reading the ground
       // also still steadies the hand for the current exchange (Explorer × 5% off the hit
@@ -855,11 +852,11 @@ function pcActUnstunned(
       const feat = state.feature;
       if (feat && asItsGuardReadsIt(foe)?.kind === 'monster') {
         const foesGuardian: AGuardianAsTheTheftAndTheScoutReadHim | null | undefined = asItsGuardReadsIt(foe.ref);
-        const power = foesGuardian?.power ?? ''; // a grade '' or none: '', as before
+        const power = foesGuardian?.power ?? ''; // a grade '' or none: ''
         const curHp = Math.max(0, Math.round(asItsGuardReadsIt(foe.hp) ?? (Number(foesGuardian?.hp) || 0)));
         const fullHp = Math.round(foesGuardian?._hpFull ?? ((foesGuardian?.hp ?? 0) || curHp));
         // report the EXACT gold a clearer will take (rolled and locked now), plus only the
-        // magic-item outlook — no more double gold statement (a "hoard of about Xg" AND a "~3-8g"
+        // magic-item outlook — no double gold statement (a "hoard of about Xg" AND a "~3-8g"
         // range).
         ensureLairHoard(feat, G);
         const clearGold = encounterClearGold(feat);
@@ -878,7 +875,7 @@ function pcActUnstunned(
         if (foe.weak) {
           if (actor.player != null) pcLearnWeakness(G, actor.player, foe.name);
         }
-        // the Scout report no longer offers to talk a beast down — the Talk tactic is withdrawn
+        // the Scout report doesn't offer to talk a beast down — the Talk tactic is withdrawn
         // (PARLEY_ENABLED). The `pacifiable` trait itself is left on the creature data so nothing
         // has to be re-derived when it comes back.
         narrate(narrative, {
@@ -889,7 +886,7 @@ function pcActUnstunned(
           power,
           curHp,
           fullHp,
-          foeDesc: foesGuardian === null ? null : foesGuardian?.desc, // a hero or guardian of none: none, as before
+          foeDesc: foesGuardian === null ? null : foesGuardian?.desc, // a hero or guardian of none: none
           spellNames: theNamesAsTheLineTellsThem(
             spells.slice(0, KC_A_PARLEY_A_THEFT_AND_A_SCOUTING_IN_PERSONAL_COMBAT.theMostPowersAScoutingNames),
           ),
@@ -909,8 +906,7 @@ function pcActUnstunned(
           actorName: actor.name,
         });
       }
-      // Scout only ever CANCELLED fading to-hit penalties (it never added a bonus) — the line now
-      // says so.
+      // Scout only CANCELS fading to-hit penalties (it never adds a bonus), and the line says so.
       if (b > 0) {
         const _had = actor.status.hitPenalty || 0,
           _cut = Math.min(_had, b);
@@ -927,7 +923,7 @@ function pcActUnstunned(
     }
     // a 'CS' tactic is a battle-magic-phase school choice — it has NO place in personal combat
     // (vs guardians/other characters). The personal-combat plan-filter already drops CS:, so this
-    // is only a safety net; if one slips through it now falls through to a normal strike instead
+    // is only a safety net; if one slips through it falls through to a normal strike instead
     // of printing a meaningless "holds their battle-magic ready" line.
     case 'CS':
     default:

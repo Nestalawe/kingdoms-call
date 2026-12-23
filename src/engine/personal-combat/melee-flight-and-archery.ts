@@ -44,7 +44,7 @@ import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import type { AFighterInAPersonalCombat } from './helpers.ts';
 
-// Its types (plan P1-10b12): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays; a fighter is AFighterInAPersonalCombat (helpers.ts). A fighter's status, a foe or the state's range that the
 // code guards here but reads unguarded elsewhere is read through asItsGuardReadsIt (rules-on-plain-values/).
 /** A hero as his experience is rolled (pcCombatXP): as trySkillGain rolls it, the skill rises waiting to be drawn this
@@ -67,18 +67,17 @@ interface TheFightAsAnAdvanceReadsIt {
   range: string;
 }
 
-// ── PERSONAL COMBAT: MELEE, FLIGHT AND ARCHERY (plan P1-08e: lifted out of resolveTurn) ────
+// ── PERSONAL COMBAT: MELEE, FLIGHT AND ARCHERY ────
 // Experience from a hit, the riposte, a melee blow, flight and the free strike a failed flight gives, closing in, and
 // archery (volleys, arrow damage and to-hit, the parting shot). pcCombatXP, pcTryCounter, pcMeleeStrike, pcFreeStrike,
 // pcAttemptFlee, pcAdvanceOrStrike, pcFireShot, pcArrowHitChance and pcFireOne take the turn's context first
 // (src/engine/turn/context.ts); the rest read no turn state.
 // --- Shared attack routines -------------------------------------------------- MELEE L8
 // (Counterattack): when a foe MISSES this hero, a 50% chance to riposte with a free melee blow.
-// 2026-09-12b: a CAUTIOUS fighter ripostes too — 30% on a missed MELEE attack. Arrows cannot be
-// riposted — there is nobody within reach to answer — but the Melee L8 perk keeps its old
-// behaviour on both channels so nothing regresses. The two do not stack: the better chance is
-// used.
-// ── COMBAT EXPERIENCE (2026-09-29, Toby) ────
+// A CAUTIOUS fighter ripostes too — 30% on a missed MELEE attack. Arrows cannot be
+// riposted — there is nobody within reach to answer — but the Melee L8 perk works on both channels. The two do not
+// stack: the better chance is used.
+// ── COMBAT EXPERIENCE ────
 // A character rolls for experience on EVERY successful hit (melee blow, riposte, free strike,
 // arrow) and every successful spell cast, as it happens — not once at the end for the victor. The
 // first roll that succeeds ends it: no further experience rolls for that combatant in this fight.
@@ -123,12 +122,9 @@ export function pcTryCounter(
     hero._didMelee = true;
     pcCombatXP(turnContext, hero, 'melee', narrative);
     const dmg = pcMeleeDamage(hero, foe);
-    // 2026-09-23 (Toby item 8): announce the riposte BEFORE the blow is resolved. pcTakeHit
-    // writes any ward / armour / parry line as it computes the damage, so with the announcement
-    // coming after it, "🜏 Dracolich's Bone Plate turns aside 4 of the blow." sat directly under
-    // "Dracolich's shot flies wide." — reading as if the armour had stopped a missed arrow — and
-    // only then did the counterattack appear. Now: announce → armour → damage, the same order as
-    // an ordinary strike ("attacks … ✓" → armour → "strikes … for N").
+    // announce the riposte BEFORE the blow is resolved: pcTakeHit writes any ward / armour / parry line as it computes
+    // the damage, so an announcement after it would sit an armour line under the missed blow it answers. The order is
+    // announce → armour → damage, the same as an ordinary strike ("attacks … ✓" → armour → "strikes … for N").
     narrate(narrative, {
       kind: 'the hero seizes the opening and counterattacks',
       heroName: hero.name,
@@ -172,7 +168,7 @@ export function pcMeleeStrike(
     return;
   }
   const hit = pcHitChance(turnContext, actor, foe);
-  // Roll-display fix (Sept 2026): the shown target and the shown roll are BOTH the integers the
+  // The shown target and the shown roll are BOTH the integers the
   // engine actually compares (roll 1-100 <= rounded chance) — a displayed 82 vs target 82
   // succeeds.
   const hitI = dispFloor(hit),
@@ -197,10 +193,10 @@ export function pcMeleeStrike(
         dealt,
         foeHp: Math.max(0, Math.round(foe.hp)),
       });
-    // guardian passive (Undying Thirst, Sanguine Feeding…) 2026-09-15: the thirst fades with the
+    // guardian passive (Undying Thirst, Sanguine Feeding…): the thirst fades with the
     // fight, exactly as regeneration does — see pcSustainMult. A vampire drinks deep early and
     // runs dry if the duel is drawn out.
-    // (the items' registry's since plan P1-19ak: "personalCombat: a blow lands: his drain")
+    // (the items' registry's: "personalCombat: a blow lands: his drain")
     const _drunk = whatAStrikersDrainDrinksOfHisBlow({
       theRiders: actor,
       theDamageDealt: dealt,
@@ -231,7 +227,7 @@ export function pcMeleeStrike(
         actorHp: Math.max(0, Math.round(actor.hp)),
       });
     }
-    const _bite = dealt ? whatAFightersWardsBiteBackWith(foe.arm) : null; // each ward's effect in the items' registry (plan P1-19r)
+    const _bite = dealt ? whatAFightersWardsBiteBackWith(foe.arm) : null; // each ward's effect in the items' registry
     if (_bite) {
       // Thornwood Cuirass
       const _thorns = aHitHeldToHalfHisMostHp(actor, _bite.theHarm, narrative); // a hit, held to half (R-248)
@@ -253,10 +249,10 @@ export function pcMeleeStrike(
   }
 }
 // ── FLEE: ONE routine for both flight paths ────
-// Both now call pcAttemptFlee.
+// Both call pcAttemptFlee.
 // base 30% · vs a SLOW monster +25 / vs a FAST one −15 · + temper fleeMod ·
 // + fleeBonus (Invisibility, Smoke Bomb, Potion of Fleetness) − fleePenalty (Undertow Curse) ·
-// Charm doubles · clamped 5–95. Its figures are content's row (KC_THE_CHANCE_A_FIGHTER_FLEES_IN_PERSONAL_COMBAT, B-06bo).
+// Charm doubles · clamped 5–95. Its figures are content's row (KC_THE_CHANCE_A_FIGHTER_FLEES_IN_PERSONAL_COMBAT).
 // A FAILED escape turns the runner's back: the foe takes a bonus free melee attack. Only one flee
 // attempt per combatant per round — an action-phase attempt suppresses the end-of-round
 // break-off, so nobody eats two free strikes in one round.
@@ -410,8 +406,8 @@ export function pcAdvanceOrStrike(
       pcFireOne(turnContext, foe, actor, narrative);
       if (actor.hp <= 0) return;
     }
-    // ── ADVANCE AND STRIKE (2026-09-27, Toby item 7) ────────────────────────────────────────────
-    // Closing the distance is no longer the whole action. Once the step is taken, the attacker
+    // ── ADVANCE AND STRIKE ────────────────────────────────────────────
+    // Closing the distance is not the whole action. Once the step is taken, the attacker
     // attacks if the new range allows it: a charge that ends in melee lands its blow, and a
     // charge that ends at bow range looses a single snap shot if the attacker carries a bow.
     // (Spells and monster specials were never range-gated, so they never lost a round to moving;
@@ -447,7 +443,7 @@ export function pcAdvanceOrStrike(
 // same points on Melee (measured: equal-level archer duel win rate fell 8.5% → 0.3% across
 // levels 1–5). Archers also pay a positioning tax melee never does: a failed advance or a failed
 // withdrawal consumes the whole Fire action.
-export const ARCHERY_VOLLEY_AT = KC_AN_ARROW_IN_PERSONAL_COMBAT.theArcheryAVolleyNeeds; // arrows per Fire action becomes 2 at this skill level (content's row, KC_AN_ARROW_IN_PERSONAL_COMBAT, B-06bo)
+export const ARCHERY_VOLLEY_AT = KC_AN_ARROW_IN_PERSONAL_COMBAT.theArcheryAVolleyNeeds; // arrows per Fire action becomes 2 at this skill level (content's row, KC_AN_ARROW_IN_PERSONAL_COMBAT)
 // ARCHERY FIELDCRAFT and the PARTING SHOT. Measured, the bow's whole problem was positioning, not
 // damage — every fight opens at spell range, closing to bow range is a 60% roll and breaking out
 // of a melee a 40% one, and a failed roll eats the entire action. A fully-trained Bow got 4 shots
@@ -471,7 +467,7 @@ export function pcArrowDamage(cbt: Pick<AFighterInAPersonalCombat, 'archery' | '
       KC_AN_ARROW_IN_PERSONAL_COMBAT.theMostAnArrowsBaseRoll,
     ) + Math.ceil(_ask / KC_AN_ARROW_IN_PERSONAL_COMBAT.theNumberHisArcheryIsDividedByForWhatItAdds)
   );
-} // Sept 2026 redesign: was floor(Archery/3); raw skill (1–9) for characters · 2026-10-14 (Toby item 20): base 1–3, was 2–5
+} // the row's base roll, plus his RAW Archery (a character's 1–9) divided by the row's divisor, rounded up
 export function pcFireShot(
   turnContext: TurnContext,
   actor: AFighterInAPersonalCombat,
@@ -495,12 +491,11 @@ export function pcFireShot(
     });
   for (let v = 0; v < volley && foe.hp > 0; v++) pcFireOne(turnContext, actor, foe, narrative);
 }
-// ONE archery to-hit, the mirror of pcHitChance.
-// (a) ignored the target's Invisibility-type reduction (Invisibility, Potion of Invisibility, Grey Cloak Draught,
-// Potion of Fleetness…), so arrows went straight through "foe −25% to hit you"; (b) applied the
-// dodge multiplier AFTER the 5–95 clamp; and (c) rolled a hidden float, showing the chance only
-// on a miss. The defender's temper GUARD does not turn arrows — guard is a melee trait.
-// 2026-09-12: archery follows melee exactly — +5%/level past 5, modifiers off the real figure,
+// ONE archery to-hit, the mirror of pcHitChance: it takes the target's Invisibility-type reduction (Invisibility,
+// Potion of Invisibility, Grey Cloak Draught, Potion of Fleetness…), applies the dodge multiplier before the clamp,
+// and shows the chance and the roll it compares. The defender's temper GUARD does not turn arrows — guard is a melee
+// trait.
+// Archery follows melee exactly — +5%/level past 5, modifiers off the real figure,
 // hard 80% ceiling.
 export function pcArrowHitChance(
   turnContext: Pick<TurnContext, 'G'>,
@@ -509,7 +504,7 @@ export function pcArrowHitChance(
 ) {
   let chance = pcSkillHitPct(pcHitSkill(actor, 'archery'));
   chance += temperOf(actor.temper).archeryHit;
-  // the items' registry's since plan P1-19ak: "personalCombat: a blow's or an arrow's chance to hit: the aura's
+  // the items' registry's: "personalCombat: a blow's or an arrow's chance to hit: the aura's
   // penalty" and "… his bonus"
   chance -=
     (actor.status.hitPenalty || 0) +
@@ -519,7 +514,7 @@ export function pcArrowHitChance(
   chance -= Number(foe.status.toHitReduce) || 0;
   chance -= whatAFightersWardsTakeOffAChanceToHitHim(foe.arm);
   if (actor.player != null)
-    // the discoveries' registry's since plan P1-19ac: "personalCombat: a realm's discoveries steady a fighter's aim"
+    // the discoveries' registry's: "personalCombat: a realm's discoveries steady a fighter's aim"
     chance += whatARealmsDiscoveriesAddToAFightersAim(turnContext.G.players[actor.player], {
       whatTheFoeIs: foe.kind,
       theFoesKind: () => pcFoeCat(foe),
