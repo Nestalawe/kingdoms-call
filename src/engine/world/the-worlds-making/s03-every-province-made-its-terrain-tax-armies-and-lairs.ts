@@ -212,7 +212,7 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
         if (con.taxBand === 'poor')
           taxOverride = rP(THE_TAX_BANDS.thePoor.theLeast, THE_TAX_BANDS.thePoor.theMost); // Poor = 2-3 (2026-09-21: no province is ever tax 1)
         else if (con.taxBand === 'prosperous')
-          taxOverride = rP(THE_TAX_BANDS.theProsperous.theLeast, THE_TAX_BANDS.theProsperous.theMost); // Prosperous = 3-6; capped at 6 so this band never leaks into the Rich tier (tax>=7)
+          taxOverride = rP(THE_TAX_BANDS.theProsperous.theLeast, THE_TAX_BANDS.theProsperous.theMost); // Prosperous = 4-6; capped at 6 so this band never leaks into the Rich tier (tax>=7)
       }
       // all six terrains rolled, in this order, for a province no band decides (the dice read each roll)
       const _taxOf = EACH_PROVINCE.theTaxOfEachTerrain;
