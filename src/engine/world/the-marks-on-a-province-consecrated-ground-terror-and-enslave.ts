@@ -5,14 +5,18 @@ import {
 } from '../rules-on-plain-values/grave-goods-an-undead-realms-gold-from-the-blighted-land-it-holds.ts';
 import type { Province } from '../../schemas/saved-game-state.ts';
 
-// ── THE MARKS ON A PROVINCE (plan P1-19ay2) ────
-// The marks a realm's alignment leaves on a province, each read, laid, lifted and faded here, and each with its own
+// ── THE MARKS ON A PROVINCE ────
+// The marks a realm's alignment leaves on a province, each laid, lifted and faded here, and each with its own
 // wipe: consecrated ground (a Divine realm's, laid by its heroes: player.consecratedProvIds), wiped when its province
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
 // _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), which no battle spends: it lasts until the province changes
 // hands or a Vow of Mercy lifts it (B-09f, R-307, R-309); and Enslave (an older save's Evil conquest's, on the
 // province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
 // world.blightedProvIds), which nothing wipes (B-09h, R-340).
+// Most reads of a mark are here too, but Terror's stacks are also read where they act: the battle's weakening
+// (src/engine/battle/evil-terror.ts), the tribute of fear (src/engine/rules-on-plain-values/an-evil-realms-tribute-…),
+// the bots' choice of where to lay it (src/engine/bots/missions.ts and bots/the-terror-an-evil-realms-lone-heroes-…)
+// and the report's reading (terrorReadingOf, src/views/turn-report.ts).
 // The fields stay where the save keeps them. This module writes state, so it is not in src/engine/rules/; the rows that
 // say how much each mark gives are the alignment abilities' (src/content/alignment-abilities-…).
 
