@@ -1,5 +1,5 @@
 // The hints the order form shows below a Cast Spell order, one for each spell it offers that has one (src/ui/player/
-// titles.ts shows the chosen spell's). Moved here from src/ui/player/order-chances.ts (plan P1-11d13), so that a test can
+// titles.ts shows the chosen spell's). In their own file, not in src/ui/player/order-chances.ts, so that a test can
 // import the hints as the page shows them: that file starts the page as it loads.
 //
 // Where a hint states a number of a spell's effect as the content's row holds it (src/content/spell-effects-their-names-

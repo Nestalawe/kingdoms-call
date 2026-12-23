@@ -45,7 +45,7 @@ function theElementFound(el: HTMLElement | null): HTMLElement {
 // • While a report/orders screen is open it NEVER re-renders or navigates on its own (that would
 // blank out unsaved orders). It only reveals a "new turn resolved" banner offering a manual
 // Refresh, so the player decides when to reload — protecting any orders they are mid-way through.
-// A declared global (plan P1-09b): one binding the page's files and its tests share (ui/player/globals.ts says why).
+// A declared global: one binding the page's files and its tests share (ui/player/globals.ts says why).
 globalThis._pollTimer = null;
 export let _lastMyGamesSig: string | null = null;
 export const POLL_MS = 20000;
@@ -82,7 +82,7 @@ export async function pollForUpdates() {
 
     // Signature of everything the My Games cards show — cheap change-detection.
     const active = _activeSectionId();
-    // 2026-09-28 (Toby item 3): unread Dispatches are part of what the cards show, so they are part
+    // Unread Dispatches are part of what the cards show, so they are part
     // of the change signature — but only counted while the list is on screen.
     const _unread: Partial<Record<string, number>> =
       active === 'sec-games' ? await fetchUnreadDispatchCounts(mySlots, pollSlots) : {};
@@ -163,7 +163,7 @@ async function theListOfMyGamesLoaded(el: HTMLElement | null, accountId: string)
   allSlots.forEach((s) => {
     (slotsByGame[s.game_id] = slotsByGame[s.game_id] ?? []).push(s);
   });
-  // 2026-09-28 (Toby item 3): unread Dispatches per game, for the ✉ badge on each card.
+  // Unread Dispatches per game, for the ✉ badge on each card.
   const unreadByGame = await fetchUnreadDispatchCounts(mySlots, allSlots);
   const cardOf = (slot: ARealmForItsGameCard) => {
     const g = gamesById[slot.game_id];
@@ -182,7 +182,7 @@ async function theListOfMyGamesLoaded(el: HTMLElement | null, accountId: string)
         : g.status === 'setup'
           ? 'pill-green'
           : '';
-    // 2026-09-27 (Toby item 1): the GM can ARCHIVE a game — it is put away, not deleted. The card
+    // The GM can ARCHIVE a game — it is put away, not deleted. The card
     // still opens and the whole Chronicle is still readable; the pill just says no turn is coming.
     const _arch = gameArchivedP(g)
       ? kcHtml` <span class="pill" style="background:#e4d4b0;color:#4a3105">🗄 Archived by the GM</span>`
@@ -199,7 +199,7 @@ async function theListOfMyGamesLoaded(el: HTMLElement | null, accountId: string)
       ${deadline ? kcHtml`<div class="gc-meta" style="margin-top:3px">${deadline}</div>` : ''}
     </div>`;
   };
-  // 2026-09-28 (Toby item 2): archived games move to their own card below Open Games.
+  // Archived games move to their own card below Open Games.
   const _liveSlots = mySlots.filter((slot) => {
     const g = gamesById[slot.game_id];
     return !(g && gameArchivedP(g));
@@ -214,7 +214,7 @@ async function theListOfMyGamesLoaded(el: HTMLElement | null, accountId: string)
   theElementFound(el).innerHTML = theLiveCards;
   renderArchivedGamesCard(_archSlots.map(cardOf));
 }
-// ── ARCHIVED GAMES CARD (2026-09-28, Toby item 2) ────
+// ── ARCHIVED GAMES CARD ────
 // Minimised state is remembered per browser: once the player folds the card it stays folded on
 // every later visit until they open it again. localStorage can be unavailable (private windows,
 // blocked site data) — every access is wrapped, and the card then simply starts open.
@@ -260,7 +260,7 @@ export function toggleArchivedGamesCard() {
   }
   applyArchivedCardState();
 }
-// ── UNREAD DISPATCHES ON THE GAME CARDS (2026-09-28, Toby item 3) ────
+// ── UNREAD DISPATCHES ON THE GAME CARDS ────
 // The same rule the Dispatches panel uses (msgUnreadIn): a dispatch is unread when its id is above
 // the highest id this realm has marked seen in that dispatch's channel, and it was not sent by this
 // realm. Row-Level Security already limits game_messages to what this player may read (their own,
@@ -334,12 +334,12 @@ export function parseGameStateP(g: { readonly game_state?: unknown }): unknown {
     return {};
   }
 }
-// ── games.meta (Disk-IO fix, 2026-09-25) ────
+// ── games.meta ────
 // The GM portal writes a ~1 KB summary of each game beside its game_state: {v, turnMode,
-// exempt:[player indices], …}. My Games used to pull every game's full world (hundreds of KB per
-// game, on every page load) just to read the turn mode and which realms are exempt from orders;
-// it now reads the summary and only falls back to the world for a row that has none.
-// ARCHIVED (2026-09-27, Toby item 1). The GM portal writes `archived` onto game_state and mirrors it
+// exempt:[player indices], …}. My Games reads that summary for the turn mode and which realms are exempt from
+// orders, rather than every game's full world (hundreds of KB per game, on every page load), and falls back to
+// the world only for a row that has none.
+// ARCHIVED. The GM portal writes `archived` onto game_state and mirrors it
 // into meta; nothing is deleted, so an archived game still opens and still shows every past turn.
 export function gameArchivedP(g: { readonly meta?: unknown; readonly game_state?: unknown }) {
   const m = gameMetaOf(g);
@@ -480,10 +480,8 @@ export async function loadOpenGames() {
       gmNameById[pr.id] = pr.name;
     });
   }
-  // these keys were 'small'/'medium'/'large'/'huge' — a naming from before the map ladder became
-  // p2..p10, so SIZE_LABEL[cfg.mapSize] NEVER matched and every joinable game was advertised as
-  // "Medium (12×8)" whatever its real size. Keyed to the real mapSize values now, and the
-  // dimensions match the GM portal's sizemap (both must change together).
+  // Keyed to the real mapSize values (p2..p10), and the dimensions match the GM portal's sizemap (both must
+  // change together).
   // Each label is words, none empty: `?? '—'` gives what `|| '—'` gave.
   const SIZE_LABEL: Readonly<Partial<Record<string, string>>> = {
     p2: '2 realms (8×5)',
@@ -580,8 +578,8 @@ export async function loadAllGames() {
   await Promise.all([loadMyGames(), loadOpenGames(), loadGmOffer()]);
 }
 
-// ── GAME MASTER OFFER (P0-32c) ────
-// The Overlord offers an account Game Master (P0-32b): its own game_masters row, open while accepted_at is
+// ── GAME MASTER OFFER ────
+// The Overlord offers an account Game Master: its own game_masters row, open while accepted_at is
 // null. Accept and No thanks are database functions acting on the signed-in account's own offer. The banner
 // is an extra: if the read fails, it just stays hidden.
 export async function loadGmOffer() {

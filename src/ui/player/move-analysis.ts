@@ -104,7 +104,7 @@ export function poMoveModeNote(
   const destSea = destProv?.terrain === 'sea';
   const destKnown = Boolean(destProv?.terrain);
   // Where the column SETS OUT FROM at this phase — after any earlier move this turn, not where the
-  // hero stands now (2026-09-27, Toby item 6). Needed because the land→land ban on naval units only
+  // hero stands now. Needed because the land→land ban on naval units only
   // bites when the leg starts on land.
   const fromSea = fromProv?.terrain === 'sea';
   const fromKnown = Boolean(fromProv?.terrain);
@@ -133,11 +133,10 @@ export function poMoveModeNote(
     return good(
       kcHtml`🚶 <strong>Solo ride</strong> — ${theNameOfTheHero(ch)} leads no troops${where}, and travels by land or takes passage over water freely.`,
     );
-  // ── SHIPS CANNOT CROSS LAND (2026-09-27, Toby item 6) ───────────────────────────────────────────
+  // ── SHIPS CANNOT CROSS LAND ───────────────────────────────────────────
   // The engine refuses a land→land step outright while the column leads ANY naval unit — fleet or
-  // sea-beast, coastal or not ("cannot march overland while leading naval units"). The old note
-  // said only that the hulls "can only follow along a coast", which read as though a coast-to-coast
-  // march were legal; it is not, and the order was silently wasted. This is now a hard red warning,
+  // sea-beast, coastal or not ("cannot march overland while leading naval units"), so a
+  // coast-to-coast march by land is never legal and the order would be wasted. This is a hard red warning,
   // raised BEFORE every other verdict so it cannot be buried, and it names the way out.
   const _navalAboard = an.hulls + an.seaBeasts;
   // R-174: ships alone ordered to a coast not next door sail toward it by sea and land on it as on a coast next door
@@ -292,13 +291,12 @@ export function refreshAllMoveModeNotes() {
     }
   });
 }
-// ── The direction a Move order should DEFAULT to (2026-09-26, Toby item 2) ────
-// A fresh Move order opened North West every time, whatever the player had already ordered this
-// turn, so a column marching east had to be re-pointed in every phase. It now opens on the compass
+// ── The direction a Move order should DEFAULT to ────
+// A fresh Move order opens on the compass
 // direction of the most recent EARLIER move order this turn (the options carry absolute province
 // ids, so the direction is recovered by matching the target against the six neighbours of wherever
 // the character set out from). No earlier move — or that direction is off the map from here — and
-// the list simply opens as it always did.
+// the list opens on its first direction, North West.
 export function lastMoveDirOf(charId: unknown, beforePhase: number) {
   const report = currentReport;
   if (!report?.worldMeta) return null;

@@ -1,5 +1,5 @@
-// The page's side of the order form's forecasts (plan P1-11e41; since P1-11e42 its ledger, chance notes, order list and
-// magic levels too): the forecasts' file reads no field of the page, so the
+// The page's side of the order form's forecasts (its ledger, chance notes, order list and magic levels too): the
+// forecasts' file reads no field of the page, so the
 // page hands each forecast the report it shows (currentReport) and a snapshot of the orders its form holds, taken as the
 // forecast is asked: one snapshot for the forecast and everything it asks in turn. The page's files ask the forecasts
 // by these names; a test asks the forecasts' file with orders of its own.
@@ -150,12 +150,12 @@ export function projectedLedArmies(
 }
 
 // The orders the form holds for the hero `c` alone (a pre-order card's too, which the report may not list yet): the
-// snapshot read by what reads only his own orders (P1-11e42).
+// snapshot read by what reads only his own orders.
 function theOrdersTheFormHoldsForTheHero(c: unknown): TheOrdersTheFormHolds {
   return theOrdersTheFormHolds({ characters: [c] });
 }
 // The ledger, the note under an order that quotes its chance, the orders the form offers a hero and the levels of
-// magic his earlier practices may raise (P1-11e42), as the page's files ask them.
+// magic his earlier practices may raise, as the page's files ask them.
 export function computeOrderLedgerP(): ReturnType<typeof theTreasuryLedgerOnTheseOrders> {
   return theTreasuryLedgerOnTheseOrders(currentReport, theOrdersTheFormHolds(currentReport));
 }

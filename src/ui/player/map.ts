@@ -47,13 +47,13 @@ interface AProvinceTheMapDraws extends AProvinceThePopupReads {
   readonly tax?: number | null | undefined;
   readonly consecrated?: unknown;
   readonly blighted?: unknown;
-  /** Desecrated for good (B-09h, R-349): never consecrated again. */
+  /** Desecrated for good (R-349): never consecrated again. */
   readonly desecrated?: unknown;
   readonly hadBattle?: unknown;
   readonly battleUnresolved?: unknown;
   readonly hadCombat?: unknown;
   readonly isHomeCapitalOfOwner?: unknown;
-  /** The capital a realm founded, any realm's, whoever holds it now (B-09h, R-338): its own provinces. */
+  /** The capital a realm founded, any realm's, whoever holds it now (R-338): its own provinces. */
   readonly isAFoundingCapital?: unknown;
   readonly ownArmyHere?: unknown;
   readonly seenTurn?: number | null | undefined;
@@ -134,7 +134,7 @@ export interface TheRealmsSeatAsThePageHoldsIt {
   _liveTurn?: number | undefined;
 }
 
-// ── EVERY PROVINCE NAME IN THE REPORT IS A MAP LINK (2026-09-20, Toby) ── Rather than editing the
+// ── EVERY PROVINCE NAME IN THE REPORT IS A MAP LINK ── Rather than editing the
 // ~40 places the report prints a province name (Chronicle lines, Realm Events, Your Provinces, Known
 // Lairs, Graveyards Known, sightings, spy reports, titles…), one pass walks the report column's TEXT
 // NODES and wraps every known province name (report.worldMeta names + owned provinces) in a
@@ -802,7 +802,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       ctxt.setAttribute('class', 'sym-consec');
       symbolLayer.appendChild(ctxt);
     }
-    // UNDEAD — Blight the Land (B-09h): a 🥀 in the same corner marks blighted land, for every realm that sees it
+    // UNDEAD — Blight the Land: a 🥀 in the same corner marks blighted land, for every realm that sees it
     // (blighted land is never consecrated, so the two never share it)
     if (pd.blighted) {
       const btxt = document.createElementNS(svgNS, 'text');
@@ -826,11 +826,10 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
     // been nudged down the left flank, the hero markers sit top-right and the battle swords
     // top-middle.
     if (pd.isHomeCapitalOfOwner && pd.ownerColor) {
-      //HALF the old size (font 9 → 4.5) and a skinny WHITE border instead
-      // of the parchment one, so the realm's own colour reads cleanly against any hex fill. The
-      // baseline is left exactly where it was: a pointy-top hex narrows fast toward its top corner,
+      // A small crown (font 4.5) with a skinny WHITE border, so the realm's own colour reads cleanly
+      // against any hex fill. The baseline stays low: a pointy-top hex narrows fast toward its top corner,
       // and lifting the crown even 1.5px pushed the glyph's top edge outside the hex at this x
-      // (harness 0913a E10). The smaller crown therefore sits a shade lower in the same slot, still
+      // (harness 0913a E10). The crown therefore sits a shade low in its slot, still
       // clear of the prosperity dot on the left flank, the swords top-middle and the hero markers
       // top-right. paint-order:stroke puts the white ring OUTSIDE the glyph — at this size a
       // centred stroke would eat the crown itself — and the drop shadow is softened to 1px so it
@@ -886,7 +885,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
       vtxt.setAttribute('x', String(vx));
       vtxt.setAttribute('y', String(vy));
       vtxt.setAttribute('text-anchor', 'middle');
-      vtxt.setAttribute('font-size', '6.4'); // 80% of the old 8
+      vtxt.setAttribute('font-size', '6.4');
       vtxt.setAttribute('font-weight', '700');
       vtxt.setAttribute('stroke', '#000');
       vtxt.setAttribute('stroke-width', '0.3');
@@ -1014,7 +1013,7 @@ export function renderMapIntoSvg(svgEl: Element, report: TheReportAsTheMapDrawsI
           pd.armyTypes?.length
             ? pd.armyTypes.map((t) => kcHtml`<br>${unitEmoji(t)} ${t}`)
             : kcHtml`<br>${txtGlyph('\u2694')} <span style="opacity:.7;font-style:italic">No native recruitable armies</span>`;
-        // its standing lairs, one per line (2026-09-24, Toby item 9), and its ritual sites (item 4)
+        // its standing lairs, one per line, and its ritual sites
         const lairsAndRites = () => {
           const kf = (pd.features ?? []).filter((f) => !f.cleared);
           const lairs = kf.filter((f) => !f.ritualSite && !f.barrow),
@@ -1400,9 +1399,9 @@ export function moveHeroBlock(charId: unknown, dir: number): void {
   }
   void persistHeroOrder();
 }
-// 2026-10-08 (Toby item 5): "Group by location" puts heroes standing in the same province next to
+// "Group by location" puts heroes standing in the same province next to
 // each other. Provinces come in the order their first hero already appears (so the king's stays on
-// top), and heroes keep their old order inside each province. Each hero moves with the cards parked
+// top), and heroes keep their order inside each province. Each hero moves with the cards parked
 // under it, and the result is remembered exactly like a ▲▼ reorder.
 export function groupHeroesByLocation(): void {
   const blocks = heroBlocksP();

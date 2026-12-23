@@ -230,7 +230,7 @@ export async function onSignedIn() {
     return;
   }
   // Load profile
-  const { data: profile } = await thePagesDb.theAccountsNames.theNameOfThisAccount(currentUser.id); // never email (P0-31)
+  const { data: profile } = await thePagesDb.theAccountsNames.theNameOfThisAccount(currentUser.id); // never email
   // signed out while the profile was read (in another tab, say): the sign-in screen, and why (R-294)
   const account = theAccountSignedInNow();
   if (account === null) {

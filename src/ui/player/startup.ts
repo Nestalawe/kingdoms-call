@@ -1,6 +1,6 @@
 import { makeThePagesDatabase } from '../../db/the-pages-database-client.ts';
 
-// The oldest database this page works with (P0-34): a migration's version. kcDbGuard checks it before the
+// The oldest database this page works with: a migration's version. kcDbGuard checks it before the
 // first read. Raise it when this page needs a newer database change (docs/traps.md, "A site change that needs
 // a database change").
 export const KC_DB_MIN = '20261115103705';

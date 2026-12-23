@@ -98,7 +98,7 @@ export async function showJoinGame(
     if (UNIQUE_ALIGNS.includes(opt.value) && takenAlignments.has(opt.value)) {
       opt.disabled = true;
       opt.text = `${opt.value} (taken)`;
-      // the form's pick when the chosen alignment is taken is the alignment a realm of none reads as (B-06br): a
+      // the form's pick when the chosen alignment is taken is the alignment a realm of none reads as: a
       // change to that constant changes this default too
       if (alignSel.value === opt.value) alignSel.value = THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS;
       warningParts.push(opt.value);
@@ -221,7 +221,7 @@ export function adjustSkill(skill: string, delta: number) {
 export async function joinGame() {
   const kingName = theElementWithTheId('join-king-name', HTMLInputElement).value.trim();
   const kingdomName = theElementWithTheId('join-kingdom-name', HTMLInputElement).value.trim();
-  // the race, the alignment and the temper are read by doJoinGame; here only their boxes are looked up, as before
+  // the race, the alignment and the temper are read by doJoinGame; here only their boxes are looked up
   theElementWithTheId('join-race', HTMLSelectElement);
   theElementWithTheId('join-alignment', HTMLSelectElement);
   theElementWithTheId('join-temper', HTMLSelectElement);
@@ -247,20 +247,19 @@ export async function joinGame() {
 // "Make sure a player cannot sign up for the same game more than once." The OPEN GAMES list already
 // hides a game you are in (`myGameIds.has(g.id)`), but that is a view filter, not a guard — a stale
 // tab, a second window, the browser back button or a double-click on
-// the Join button all reach this function with the list's opinion out of date, and nothing here ever
-// re-checked it. Two guards, the same defence-in-depth pattern the alignment and private-visibility
+// the Join button all reach this function with the list's opinion out of date.
+// Two guards, the same defence-in-depth pattern the alignment and private-visibility
 // checks already use:
 // 1. `_joinInFlight` closes the double-click race, which no database round-trip can (both inserts
 // would be in flight before either returned).
 // 2. A submit-time read of game_players for this game AND this user, so a stale page cannot insert
 // a second realm however it got here.
-// 2026-09-16 UPDATE: Toby has now run
-// create unique index if not exists game_players_one_per_user on game_players (game_id, user_id);
+// The database has the unique index game_players_one_per_user on game_players (game_id, user_id),
 // so the database itself is the third and absolute guard — it covers anything talking to Supabase
 // directly, not just this portal. A violation comes back as Postgres error code 23505, which is
 // handled at the insert below and turned into the SAME sentence the portal-side check uses, so the
 // three guards never disagree in front of the player. The two portal guards are kept: they are
-// faster (no failed round-trip) and _joinInFlight still closes the double-click race that the
+// faster (no failed round-trip) and _joinInFlight closes the double-click race that the
 // database can only resolve AFTER both inserts have been sent.
 export let _joinInFlight = false;
 // One sentence for "you are already in this game", wherever it is detected — portal check or
@@ -371,7 +370,7 @@ export async function doJoinGame(gameId: string) {
     // to My Games, so a race the two portal guards cannot see still ends in a sensible place.
     // (Supabase surfaces the code on error.code; the message text is matched too in case a proxy or
     // a future client version drops the code field.)
-    // P0-20: game_players_one_per_number refuses a slot number someone took a moment ago: not a second realm.
+    // game_players_one_per_number refuses a slot number someone took a moment ago: not a second realm.
     if ((error.message || '').includes('one_per_number')) {
       theMessageBox(msg).innerHTML =
         '<div class="msg-error">Another player joined this game at the same moment. Please press Join again.</div>';
@@ -615,7 +614,7 @@ export function buildChronicle(
   // ── the Reckoning / endgame notice is pinned to the VERY TOP of the Chronicle for EVERY player,
   // above all phase events — it is the most consequential thing that can happen in a turn, and all
   // endgame updates belong in this one prominent place.
-  // 2026-09-28 (Toby item 6): the END-OF-GAME report (the "👑 THE RECKONING IS CALLED — …" and
+  // The END-OF-GAME report (the "👑 THE RECKONING IS CALLED — …" and
   // "🏆 THE GAME IS DECIDED — …" announcements and the numbered Legacy standings) is lifted OUT of
   // Realm Events and set directly under the Game-is-Decided banner, so it is the first thing every
   // player reads. The engine tags these lines gameEnd:true; older reports are matched by shape.
@@ -626,9 +625,9 @@ export function buildChronicle(
     !!e &&
     (Boolean(e.gameEnd) ||
       (_goActive && e.charId == null && (_GE_HEAD_RE.test(e.text ?? '') || _GE_STAND_RE.test(e.text ?? ''))));
-  // A line of report text with some runs marked up (P0-19): the text stays text. _markRuns splits every piece of
+  // A line of report text with some runs marked up: the text stays text. _markRuns splits every piece of
   // text, and the inside of every earlier mark but a name's (R-251: a name inside a name already tinted is never tinted
-  // again), at each match of `re`, as the old replace on the HTML string did; wrap(inner) is a match's markup, a name's.
+  // again), at each match of `re`; wrap(inner) is a match's markup, a name's.
   // _markNames marks the names a line records where they stand (R-251), each by its own markup, none for a name left
   // as it is (it still holds its place, so no shorter name is tinted inside it). _showRuns turns the pieces into a list
   // for kcHtml.
@@ -1060,11 +1059,11 @@ export function buildChronicle(
         return kcHtml`<div class="log-entry combat" style="${flex}border-left-width:4px;background:#fdf0f0;margin-top:6px;font-weight:600">${inner}</div>`;
       return kcHtml`<div class="log-entry ${e.type ?? ''}" style="${flex}${sub}">${inner}</div>`;
     }
-    // ── BATTLE FOLDING (2026-09-23d, Toby item 1) ── The engine tags every line of a battle with its
+    // ── BATTLE FOLDING ── The engine tags every line of a battle with its
     // battleId and a tier (k key · d detail · t losses tally · s onlookers' one-line summary). A run
     // of lines from one battle is drawn as a .battle-fold: the short account by default, the full
-    // report behind the side button. Reports from before this build carry no battleId and render
-    // exactly as they always did.
+    // report behind the side button. An older report's lines carry no battleId and render
+    // unfolded.
     function renderBattleGroup(g: readonly ALine[]) {
       const hasDetail = g.some((e) => e.bTier === 'd');
       if (!hasDetail) return g.filter((e) => e.bTier !== 't').map((e) => renderEntry(e)); // an onlooker's lone summary line
@@ -1212,8 +1211,8 @@ export function buildChronicle(
     // so this repeated the whole ladder a second time in another card.
     const hasIntel = Object.values(intelByPhase).some((a) => a.length > 0) || titleIntel.length > 0;
     // On the current-turn view the section ALWAYS renders: it also hosts the province / spy
-    // intelligence that used to have its own "Intelligence" card (filled by renderReportView into
-    // #report-intel). A past-turn view shows only that turn's logged intel.
+    // intelligence (filled by renderReportView into #report-intel). A past-turn view shows only that turn's
+    // logged intel.
     if (hasIntel || viewedTurn == null) {
       const html0 = html;
       html = [];

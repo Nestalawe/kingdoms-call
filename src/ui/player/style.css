@@ -14,19 +14,17 @@
   --item-ink: #523405;
   --item-desc: #2a2016;
 }
-/* 2026-09-26b (Toby item 9): second contrast pass — every ink darker again on parchment (--stone
-   #4a3a22 → #33270f, about 12:1), the light muted tone on dark panels lighter (#c0ab88 → #dccba8),
-   and the hard-coded muted greys/greens/browns in inline styles deepened to match. */
-/* ── CONTRAST PASS (2026-09-26, Toby item 6) ────────────────────────────────────────────────
-   Every ink on parchment is darker: --ink and --ink-light are near-black browns now, --crimson
-   and --forest are deepened so headings and buttons read at a glance, and --stone — the muted
-   tone used for labels, captions, hints and hairline borders all over both portals — drops from
-   #6b5a42 to #4a3a22 (about 8.5:1 on parchment, up from 4.6:1).
+/* ── CONTRAST ────────────────────────────────────────────────
+   Every ink on parchment is dark: --ink and --ink-light are near-black browns, --crimson and
+   --forest are deep enough that headings and buttons read at a glance, and --stone — the muted
+   tone used for labels, captions, hints and hairline borders all over both portals — is #33270f
+   (about 12:1 on parchment). The light muted tone on dark panels is --stone-dim (#dccba8), and the
+   hard-coded muted greys/greens/browns in inline styles match.
    --stone is ALSO used for muted text on the handful of DARK panels (the masthead strapline, the
    invite pickers, the turn-mode box). Darkening it there would make things worse, not better, so
    those surfaces redefine the variable for their own subtree back to a light --stone-dim. Custom
    properties inherit, so redefining --stone on an ancestor is enough — no call site changes.
-   The [style*="…"] selectors match the inline background colours those dark panels already carry. */
+   The [style*="…"] selectors match the inline background colours those dark panels carry. */
 .masthead .sub,
 .masthead,
 #spinner,
@@ -106,13 +104,12 @@ body {
    rules are OUTSIDE any media query so the bars are styled and always-visible on every platform —
    otherwise overlay-scrollbar systems (macOS, some mobile) hide them until hover, reading as "no
    scroll bars". `overflow:auto` on both axes; a corner box where they meet. */
-/* ANDROID MAP CORRUPTION (2026-09-23, Toby item 5). Icons drew cleanly but the hex background behind
-   them came out scrambled, intermittently, on an Android phone. The map SVG carried a CSS
-   drop-shadow() filter on every text icon (battles, characters, lairs, graves, labels, rich-province
-   glow) — often several hundred per map. Chrome for Android rasterises each filtered element as its
+/* ANDROID MAP CORRUPTION. The map SVG carries a CSS drop-shadow() filter on every text icon (battles,
+   characters, lairs, graves, labels, rich-province glow) — often several hundred per map. Chrome for
+   Android rasterises each filtered element as its
    own GPU texture; inside the 700px pinch-zoomed, touch-scrolled map panel that exhausts the GPU tile
    budget and the large background tiles are dropped or reused (garbage), while the small icon
-   textures survive — exactly "icons fine, background scrambled". Phones and touch screens now draw
+   textures survive: icons fine, background scrambled. Phones and touch screens draw
    the map without those shadows (the CSS filter property overrides the attribute); desktops keep them.
    Promoting the map to its own composited layer (contain:paint) also keeps the tile work bounded. */
 @media (max-width: 820px), (pointer: coarse) {
@@ -312,11 +309,11 @@ label:has(> input[type='radio']) {
   opacity: 0.4;
   cursor: not-allowed;
 }
-/* 2026-09-27 (Toby item 1): TOP TOOLBARS. The header rows sit directly on the near-black page
+/* TOP TOOLBARS. The header rows sit directly on the near-black page
    background (--bg #0e0a04), where a transparent ghost button and the deep crimson/forest fills
-   were all but invisible. Inside a .topbar every button takes a LIGHT fill with dark ink on it —
+   would be all but invisible. Inside a .topbar every button takes a LIGHT fill with dark ink on it —
    each colour class keeps a distinct hue so the row still reads as a set of different actions, but
-   every one of them now sits at roughly 10:1 against its own text. Scoped to .topbar so buttons on
+   every one of them sits at roughly 10:1 against its own text. Scoped to .topbar so buttons on
    parchment cards elsewhere are untouched. */
 .topbar .btn,
 .topbar a.btn {
@@ -940,8 +937,8 @@ section {
 }
 
 /* ═══ DISPATCHES (realm-to-realm messaging), 2026-09-27 ═══════════════════════════════════════════
-   Lives in #rp-msg-col — a fourth report column, shown on the LEFT desktop panel in place of the old
-   duplicate Report tab, and on its own phone tab. Dark ground like the map column, because it sits
+   Lives in #rp-msg-col — a fourth report column, shown on the LEFT desktop panel and on its own
+   phone tab. Dark ground like the map column, because it sits
    in the same panel. Three stacked parts: channel strip (fixed), thread (the only scroller),
    composer (fixed). */
 #msg-channels {
@@ -1216,7 +1213,7 @@ section {
 
 /* ─── MOBILE (≤820px): show ONE of Map / Report / Messages / Orders at a time, switched by a fixed bottom
    tab bar. Desktop (>820px) is completely unaffected — the tab bar is hidden and all three columns
-   render side by side exactly as before. Pure CSS + a tiny setMobileView() toggle; no engine touch. */
+   render side by side. Pure CSS + a tiny setMobileView() toggle; no engine touch. */
 #mobile-tabbar {
   display: none;
 }
@@ -1254,12 +1251,12 @@ section {
     box-sizing: border-box;
     padding-bottom: 66px !important; /* clear the fixed tab bar */
   }
-  /* 2026-09-18 (Toby): the report jump-bar was not sticky on phones. position:sticky sticks to the nearest
-     SCROLL CONTAINER, and on mobile the page is what scrolls — but three ancestors were still scroll
+  /* The report jump-bar sticks on phones too. position:sticky sticks to the nearest
+     SCROLL CONTAINER, and on mobile the page is what scrolls — so three ancestors must not be scroll
      containers that never move: the column's inline overflow-y:auto (height is auto here, so it never
      scrolls), and overflow-x:hidden on #rp-layout / #sec-report (hidden on one axis forces the other to
      auto). Make the column overflow-visible and swap the ancestors to overflow-x:clip, which clips
-     horizontally WITHOUT creating a scroll container, so the bar now sticks to the page viewport. */
+     horizontally WITHOUT creating a scroll container, so the bar sticks to the page viewport. */
   #rp-report-col {
     overflow: visible !important;
   }
@@ -1357,7 +1354,7 @@ section {
     font-size: 16px !important;
     padding: 9px 8px !important;
   }
-  /* 2026-10-08 (Toby item 11): Save Draft / Submit stay on screen while the orders are scrolled —
+  /* Save Draft / Submit stay on screen while the orders are scrolled —
      stuck just above the fixed tab bar (58px) rather than taken out of the sticky flow. */
   #orders-bottom {
     position: sticky !important;
@@ -1483,8 +1480,8 @@ section {
   .desk-body > #rp-map-col {
     overflow: hidden;
   }
-  /* 2026-10-09 (Toby item 4): on a short window the full legend (~250px) left the map a thin strip.
-     It takes at most a third of the panel and scrolls inside itself; the map keeps the rest. */
+  /* On a short window the full legend (~250px) would leave the map a thin strip, so it takes at most
+     a third of the panel and scrolls inside itself; the map keeps the rest. */
   .desk-body > #rp-map-col > #map-legend {
     flex: 0 1 auto;
     max-height: 33%;
@@ -1545,7 +1542,7 @@ section {
 }
 @media (max-width: 820px) {
   /* On mobile the panels are transparent pass-throughs — the mobile tab bar + mv-* classes drive the
-     view, so let the moved columns stack full-width just as before. */
+     view, so let the moved columns stack full-width. */
   #desk-left,
   #desk-right {
     display: contents;

@@ -1,11 +1,10 @@
 // ── L79_ORDERS: a constant read as the page loads ────
-// Moved here unchanged (plan P1-09b) from src/ui/player/items-and-heroes.ts, the file just after this one in the page.
-// src/ui/player/pre-orders.ts reads it as the page loads, and the two files are in one cycle of files that read each
-// other: once the page is made of modules (P1-09d), the file that runs second could meet it before its line has run. A
-// file that imports nothing of the page's cycle runs before every file that reads it (docs/traps.md, "Top-level
-// declaration order"): this one imports only the content's rows.
+// In its own file because src/ui/player/pre-orders.ts reads it as the page loads, and pre-orders.ts and
+// items-and-heroes.ts are in one cycle of files that read each other: declared in that cycle, it could be met by the
+// file that runs second before its line has run. A file that imports nothing of the page's cycle runs before every
+// file that reads it (docs/traps.md, "Top-level declaration order"): this one imports only the content's rows.
 // L7/L9 mastery ORDERS — gated by the hero's RAW skill level (past-5 comes from experience only). Each order's name,
-// skill and level are its row's (src/content/mastery-orders-their-keys-names-skills-and-levels.ts, P1-11d10), which the
+// skill and level are its row's (src/content/mastery-orders-their-keys-names-skills-and-levels.ts), which the
 // turn's set of the masteries reads too; its target and its hint are the form's own, below, by the row's key, in the
 // form's order.
 // target: 'none' (self/current province), 'province' (a seen province), or 'character' (an enemy
@@ -158,9 +157,8 @@ const THE_FORMS_FIELDS_OF_EACH_MASTERY_ORDER: readonly (readonly [
       hint: 'Druid 9: while standing in a wild (Creature or Monster) province, call its wild host to your banner — several of its beasts defect to you.',
     },
   ],
-  // 2026-09-27 (Toby item 3): the old hint promised "+1 tax in every province, forever" — an effect
-  // no Wonder has had for a long time. Each alignment raises a DIFFERENT Wonder (see GD_BY_ALIGNMENT
-  // below, and _GD_DEFS in the GM engine's 'grand_design' case), so the hint is rewritten for the
+  // Each alignment raises a DIFFERENT Wonder (see GD_BY_ALIGNMENT
+  // below, and _GD_DEFS in the GM engine's 'grand_design' case), so the hint is written for the
   // reader's OWN realm by gdHintFor() as the order form is drawn. This string is only the fallback
   // for a report that carries no alignment.
   [

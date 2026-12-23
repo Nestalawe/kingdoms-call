@@ -34,8 +34,8 @@ function thisOrElse(a: unknown, b: unknown): unknown {
 }
 
 // ══ THE NEW PLAYER'S BRIEFING — RACE, ALIGNMENT, TEMPER ═══════════════════════════════════
-// STANDING RULE (Toby, 2026-09-27): these three boxes are the ONLY thing most players read before
-// committing to a realm for a whole game, and they are the first thing that goes stale. Keep them
+// STANDING RULE (a maintainer's decision of 27 September): these three boxes are the ONLY thing most players
+// read before committing to a realm for a whole game, and they are the first thing that goes stale. Keep them
 // SHORT — the main things a newcomer needs to choose — and update them in the SAME change as any
 // rule they describe. The deep detail lives in the rulebook; this is the shop window.
 export function updateAlignmentDesc() {
@@ -74,15 +74,14 @@ export function unitAbilityText(type: string): string {
 // attaches `lore` (a short narrative that states the effect in plain words) to every item in the
 // report; hovering the item's name shows it, like a unit's ability tip.
 export function itemLoreTip<Inner>(it: unknown, inner: Inner): Inner {
-  // the description is printed after every item, so the hover pop-up is retired.
+  // the description is printed after every item, so the item shows no hover pop-up.
   return inner;
 }
-// ── "Acquired this turn" (2026-09-26, Toby item 3) ────
-// A pack says nothing about when each piece was won, so a relic taken from a lair this turn read
+// ── "Acquired this turn" ────
+// A pack says nothing about when each piece was won, so a relic taken from a lair this turn would read
 // exactly like one carried since the founding. The GM report flags every item that was not in the
 // character's pack when the turn began (buildTurnReport → acquiredThisTurn); this prints that flag
-// as a small badge at the START of the item's line (2026-09-26b: was a separate line under it, with ✨,
-// which the game already uses elsewhere — now 🆕), in the Chronicle and in the orders form alike.
+// as a small badge (🆕) at the START of the item's line, in the Chronicle and in the orders form alike.
 export function itemAcquiredTagP(it: unknown) {
   if (!it || !Reflect.get(Object(it), 'acquiredThisTurn')) return '';
   return kcHtml`<span title="Acquired this turn" style="display:inline-block;font-size:.7rem;color:#123008;background:#eaf5e2;border:1px solid #5d8a3c;border-radius:2px;padding:0 5px;margin-right:5px;vertical-align:1px;white-space:nowrap">🆕 Acquired this turn</span>`;
@@ -455,7 +454,7 @@ export async function doSubmitOrders(): Promise<void> {
   setMobileView('report');
 }
 
-/** The captives the form pays for (Pay the Ransom, B-09l): each hero whose tick box is ticked, by id, as the payload's
+/** The captives the form pays for (Pay the Ransom): each hero whose tick box is ticked, by id, as the payload's
  *  field; none ticked, no field. */
 function theRansomsTheFormPays(chars: readonly { readonly id: string | number }[]): { payRansoms?: string[] } {
   const payRansoms = chars
