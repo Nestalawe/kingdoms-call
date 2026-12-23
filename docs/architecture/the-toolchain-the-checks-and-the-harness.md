@@ -18,18 +18,17 @@ TypeScript and CSS in `src/` too (since P1-09c), and `public/`'s two scripts, bu
 whitespace is content. ESLint lints the site's modules (`src/**/*.ts`) in a tier of their own: ESLint's recommended rules and typescript-eslint's `strict` set, which read the code, not its types. Every file
 of `src/` gets typescript-eslint's two type-aware sets too, `strictTypeChecked` and `stylisticTypeChecked`, as the
 tests and tools do: TypeScript checks every file, since `ban-ts-comment`, as those sets set it, refuses the line that
-switches its check off (`// @ts-nocheck`) in every TypeScript file, with a reason or without. Only one rule of those
+switches its check off (`// @ts-nocheck`) in every TypeScript file. Only one rule of those
 sets is off: `non-nullable-type-assertion-style`, which asks for `x!` where `no-non-null-assertion` forbids it.
 **Every rule is an error; none warns**. What the rules found when they came in is listed in
 `eslint-suppressions.json`, ESLint's own bulk suppressions, per file and rule with a count. The command line reads it
 (`npm run lint`, `npm run check`, the edit hook): a new finding fails, and a listed one that no longer occurs fails too
 until it is taken out of the list (`npx eslint --prune-suppressions`,
-[traps.md](../traps.md#a-fixed-lint-finding-must-leave-the-suppressions)). The ratchet counts the list
-(`eslintSuppressions`), so it only falls. Four rules are the site's own. `consistent-type-assertions` (no `as` but `as const`) and
+[traps.md](../traps.md#a-fixed-lint-finding-must-leave-the-suppressions)). Four rules are the site's own. `consistent-type-assertions` (no `as` but `as const`) and
 `no-non-null-assertion` (since P1-10a1): no claim the compiler takes on trust. And `no-undef` (since P1-09d): a file
 that reads a name it neither imports nor declares fails the lint, not the page that first runs it. And `no-import-type-side-effects`: types alone are imported
 with `import type`, which the build drops (`import { type X }` would run the file). The engine
-(`src/engine/`, `src/views/`, the data file) may read only JavaScript's own names and `console`; the rest of `src/` the
+(`src/engine/`, `src/views/`, `src/content/`) may read only JavaScript's own names and `console`; the rest of `src/` the
 browser's names too, `KC_CONFIG` and `supabase` (the page's classic scripts'), and its declared globals, which
 `eslint.config.js` works out from the files' `globalThis.<name> = …` lines.
 
@@ -38,7 +37,7 @@ browser's names too, `KC_CONFIG` and `supabase` (the page's classic scripts'), a
 `localStorage`, `sessionStorage`, `fetch`, `navigator`, `location`, `setTimeout`, `setInterval`, `globalThis`), the
 time (`Date`), the browser's random source (`crypto`) or the database (`supabase`, `sb`): ESLint's
 `no-restricted-globals`, which catches a read behind `typeof` too. Three files are the reviewed exceptions, one name
-each, which `tests/static/harness.test.ts` pins: `engine/bots/economy.ts` reads `window` (the bots' two test hooks),
+each, which `tests/static/harness.test.ts` pins: `engine/bots/economy.ts` reads `window` (the bots' three test hooks),
 `engine/rng.ts` `crypto` (the dice's seed when no test gives one), `engine/clock.ts` `Date`. `Math.random` is refused
 in every file of `src/` but `engine/rng.ts`, and in the classic scripts, through `Math` (`no-restricted-properties`) or
 through any object's `Math`, as `window.Math.random` (`no-restricted-syntax`). Only `src/db/` may read `supabase`, the
@@ -49,11 +48,12 @@ doesn't count their unused helper types.
 **The project's own rules** are ESLint rules in TypeScript (`tools/eslint-rules/`, the plugin `kc`, P1-13c), each with
 its RuleTester test in `tests/unit/`: `kc/no-random-or-argument-less-sort-comparator` ([traps.md](../traps.md#a-sort-comparator-must-give-the-same-answer-every-time)),
 `kc/big-tables-and-profiles-are-read-by-named-columns` ([traps.md](../traps.md#select-on-big-tables)) and
-`kc/html-is-built-only-through-kc-html` (P1-13d, [the pages how a portal boots and how a page builds html](the-pages-how-a-portal-boots-and-how-a-page-builds-html.md#how-a-page-builds-html)). They run on
+`kc/html-is-built-only-through-kc-html` (P1-13d, [how a page builds HTML](the-pages-how-a-portal-boots-and-how-a-page-builds-html.md#how-a-page-builds-html)), which run on
 `src/` and on the classic scripts: `public/`'s two, which ESLint lints as classic scripts with its recommended rules
 (`kc-config.js` declares `KC_CONFIG`, the global the others read), and the templates' inline scripts and `on…="…"`
 handlers, which ESLint's command line doesn't read: `tests/static/the-templates-scripts-pass-the-sites-lint-rules.test.ts`
-hands each to ESLint's API under the same block, a handler with its page's handler names.
+hands each to ESLint's API under the same block, a handler with its page's handler names. Two more run on the engine
+and the views only: `kc/narrative-lines-go-through-emit` and `kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass`.
 
 The harness runs itself. Claude Code hooks, committed in `.claude/settings.json`, check each edited file
 (`tools/hooks/after-edit.ts`: type check, ESLint, Prettier, about 1 s) and run the quick check before an agent may
@@ -105,8 +105,8 @@ perception shows in every realm, not only the scripted one. It isn't part of `np
 CI plays it, in three `balance-part` jobs side by side that the `balance` job joins and judges as one run
 (`tools/balance/parts.ts`), when a pull request or a merge changes an engine path
 (`tools/balance/engine-paths.ts`: the files in `src/` that the GM portal's page is built from, the pages' templates,
-`public/`, the build itself and its page list, the balance code (with the games' library, the league and the tuning
-tool) and baselines, the test helpers it boots the page with, and `package-lock.json` and `.nvmrc`, since a jsdom or Node
+`public/`, the build itself and its page list, the balance code (with the games' library; not the league or the tuning
+tool) and baselines, `tsconfig.json`, the test helpers it boots the page with, and `package-lock.json` and `.nvmrc`, since a jsdom or Node
 bump can change the games), and fails if any game differs from the committed baseline.
 A pull request labelled `refactor-only` fails if it changes the baseline at all. On a pull request the job also
 makes the **balance report** (`tools/balance/report.ts`, P1-03a): the class of change (no change, wording only, statistics only, writes only, a
@@ -117,8 +117,8 @@ posts it as one comment with the default branch's `tools/github/balance-comment.
 ("how often do these archers beat those guards in the hills?"): a scene staged in `tests/balance/scenarios/` through
 `tests/lib/scenario.ts`, played 400 times on a copy of `main`'s site and on the branch, paired by seed and judged by
 the same noise rule, labels and words as the report. Run by hand, not in CI, except a scenario that **requires**
-figures (P1-15e2b, `requires`): every `npm run balance` plays it first, on this site only, and fails if it misses one, so
-CI's balance job plays it whenever it plays the matrix. Today four, each a case the matrix's games meet only by luck or
+figures (P1-15e2b, `requires`): every `npm run balance` plays it first, on this site or `KC_SITE`'s, and fails if it misses one, so
+CI's balance job plays it whenever it plays the matrix. Today 22, each a case the matrix's games meet only by luck or
 never ([the list](the-balance-matrix.md)), about 3 s each.
 **The mutant scorer** (`npm run mutants -- <folder>`, `tools/mutants/run.ts`, P1-21a) measures the tests themselves.
 A mutant is a small fault in `src/`, written as a patch by a mutation session
@@ -191,8 +191,8 @@ some silently. Now no test reads a page's source by line:
 A test that imports the engine's functions from their modules imports
 [tests/lib/the-whole-engine.ts](../../tests/lib/the-whole-engine.ts) first. Some files change other files' values as they
 load: `engine/items/equipment.ts` re-tiers two of the content's tables (`ALL_MAGIC_ITEMS_P` and `LEGENDARY_ITEMS_P`).
-A test that imports only the data file, or only the files one function reaches (`world/generate.ts` reaches 44 of the
-116 files of `src/engine/` and `src/views/`), reads those tables as they were before, which neither the GM page nor
+A test that imports only the data file, or only the files one function reaches (`world/generate.ts` reaches under half the
+files of `src/engine/` and `src/views/`), reads those tables as they were before, which neither the GM page nor
 the engine's bundle ever does. `tests/unit/engine-loads.test.ts` checks that, with the whole engine loaded, every
 export of the modules holds what the bundle holds.
 
@@ -224,9 +224,9 @@ hold. ESLint's command line reads it (`npm run lint`, `npm run check`, the edit 
 `tests/static/harness.test.ts` uses) doesn't. The ratchet counts the list (`eslintSuppressions`), so it only falls.
 
 - **A new finding fails**, even of a rule the file already has suppressed findings of. Once a file holds more than
-  its count, ESLint reports every finding of that rule in the file, not only the new one: `src/ui/gm/game-list.ts` may
-  hold five unused variables, and a sixth shows all six. Fix the new one.
-- **A fixed finding fails too, until it leaves the list.** Fix one of the five and lint stops with "There are
+  its count, ESLint reports every finding of that rule in the file, not only the new one: `src/engine/battle/ladder.ts`
+  may hold ten `prefer-nullish-coalescing` findings, and an eleventh shows all eleven. Fix the new one.
+- **A fixed finding fails too, until it leaves the list.** Fix one of the ten and lint stops with "There are
   suppressions left that do not occur anymore" (exit 2). Run `npx eslint --prune-suppressions`, which lowers the
   count, then `npm run ratchet -- --update`, and commit both with the fix. Never `--pass-on-unpruned-suppressions`.
 - **Moving code moves its findings.** A function moved to another file takes its findings with it: the old file
@@ -240,7 +240,7 @@ not a shuffle. How often the engine calls the comparator, and so the order it pr
 random numbers it uses, is up to the JavaScript engine. So the same seed can give a different world on a
 newer Node or Chrome.
 
-- To shuffle, use `shuffleP(arr, rnd)` (Fisher-Yates; `rnd` defaults to `Math.random`).
+- To shuffle, use `shuffleP(arr, rnd)` (Fisher-Yates; `rnd` defaults to `kcRng`).
 - To order randomly within ties, shuffle first, then sort by the real key alone: the sort is stable, so
   ties keep their shuffled order.
 - Lint refuses a random or argument-less comparator (`kc/no-random-or-argument-less-sort-comparator`, P1-13c), in
@@ -252,12 +252,12 @@ The repository's file map, one row a path; CLAUDE.md links it.
 
 | Path | What |
 |---|---|
-| `src/` | The site's source, TypeScript modules, each checked by the compiler (lint refuses `// @ts-nocheck`). `npm run build` (Vite) builds it into `site/` (git-ignored): what is published and what every test opens ([the build: `src/` becomes `site/`](the-build-from-src-to-site.md#the-build-src-becomes-site)). `*.html` (the pages' templates), `engine/` (the turn engine, bots, world generation; `engine/rules-on-plain-values/`: the rules of a hero, an army, an item or a number, which import only `src/content`; `engine/rules/`: the rule registry, each content effect's entry and its effects at the stages of the hook points, which import only that folder, the rules on plain values and `src/content`; `engine/saves/`: a saved game's version and its upgrade, run before every turn), `shared/` (the player portal's one door to them: it re-exports from that folder only), `views/` (every realm's turn report and the lines each realm reads; what it may see of the world, `playerView`, and the sight rules it applies are `engine/sight/`'s; `views/prose/`: the words of each line, which the engine records as a fact; with `engine/`, the engine: bundled and loaded alone in Node, `tests/lib/engine.ts`), `db/` (`kc-db-guard.ts`: the version guard; telemetry), `schemas/` (the world's types: the saved state's, the submitted orders' and the bots' weights' Zod schemas, and the orders form's choices as plain types; imported for code only by the save's upgrade, whose check at load parses with them), `content/kingdoms-call-data.ts` and `content/unit-abilities-their-names-numbers-and-words.ts` (the rows of the abilities the registry holds, and every unit's ability blurb, `UNIT_ABILITIES`, which the player portal shows), `ui/<page>/` (each page's styles and code; `page.ts`, its entry, imports its files in order, `globals.ts`, last, what it keeps on `window`), `ui/shared/` (`kc-safe.ts`: `kcHtml`/`kcEsc`, the one way a page builds HTML, [how a page builds HTML](the-pages-how-a-portal-boots-and-how-a-page-builds-html.md#how-a-page-builds-html)), `rulebook/`, `globals.d.ts` (the names the modules read without importing them). `public/`: copied as it is (`kc-config.js`: which database; `kc-staging-footer.js`); supabase-js comes from npm ([supabase-js: a copy served with the site](the-pages-how-a-portal-boots-and-how-a-page-builds-html.md#supabase-js-a-copy-served-with-the-site)) |
-| `public/` | Copied as it is into `site/`: `kc-config.js` (which database), `kc-staging-footer.js` |
+| `src/` | The site's source, TypeScript modules, each checked by the compiler (lint refuses `// @ts-nocheck`). `npm run build` (Vite) builds it into `site/` (git-ignored): what is published and what every test opens ([the build: `src/` becomes `site/`](the-build-from-src-to-site.md#the-build-src-becomes-site)). `*.html` (the pages' templates), `engine/` (the turn engine, bots, world generation; `engine/rules-on-plain-values/`: the rules of a hero, an army, an item or a number, which import only `src/content`; `engine/rules/`: the rule registry, each content effect's entry and its effects at the stages of the hook points, which import only that folder, the rules on plain values and `src/content`; `engine/saves/`: a saved game's version and its upgrade, run before every turn), `shared/` (the player portal's one door to them: it re-exports from that folder only), `views/` (every realm's turn report and the lines each realm reads; what it may see of the world, `playerView`, and the sight rules it applies are `engine/sight/`'s; `views/prose/`: the words of each line, which the engine records as a fact; with `engine/`, the engine: bundled and loaded alone in Node, `tests/lib/engine.ts`), `db/` (the version guard, the page's client, `Db` and the generated types), `schemas/` (the world's types: the saved state's, the submitted orders' and the bots' weights' Zod schemas, and the orders form's choices as plain types; imported for code only by the save's upgrade, whose check at load parses with them), `content/` (the data file and the content rows: abilities, spells, items, orders, titles, the world's making), `ui/<page>/` (each page's styles and code; `page.ts`, its entry, imports its files in order, `globals.ts`, last, what it keeps on `window`), `ui/shared/` (`kc-safe.ts`: `kcHtml`/`kcEsc`, the one way a page builds HTML, [how a page builds HTML](the-pages-how-a-portal-boots-and-how-a-page-builds-html.md#how-a-page-builds-html)), `rulebook/`, `globals.d.ts` (the names the modules read without importing them). |
+| `public/` | Copied as it is into `site/`: `kc-config.js` (which database), `kc-staging-footer.js`; supabase-js comes from npm ([a copy served with the site](the-pages-how-a-portal-boots-and-how-a-page-builds-html.md#supabase-js-a-copy-served-with-the-site)) |
 | `supabase/` | The database: `schemas/` (the desired structure, one file per table with its access rules), `migrations/` (generated from it, then reviewed), `config.toml`, `tests/` (the access-rule tests, pgTAP). How to change it: `supabase/README.md`. `.github/workflows/schema-pull.yml` reads the live structure |
-| `tests/` | `<level>/*.test.ts` (the tests: TypeScript, Vitest; the levels in `setup/the-test-levels.mts`), `browser/*.spec.ts` (browser specs: Playwright Test, Chromium), `setup/` (the run's checks and footer), `lib/boot.ts` (the one way to load a page), `lib/fake-db.ts` (the in-memory fake of the database), `lib/invariants.ts` and `lib/report-leaks.ts` (what must hold after every turn; what no report may show), `fixtures/saves/` (a made-up save of each version, `version-<n>.json`), `fixtures/the-games-claudes-tools-recorded-turn-by-turn/` (the recording Claude's tools replay), `quarantine/` (kept, not run) |
+| `tests/` | `<level>/*.test.ts` (the tests: TypeScript, Vitest; the levels in `setup/the-test-levels.mts`), `browser/*.spec.ts` (browser specs: Playwright Test, Chromium), `setup/` (the run's checks and footer), `lib/boot.ts` (the one way to load a page), `lib/fake-db.ts` (the in-memory fake of the database), `lib/invariants.ts` and `lib/report-leaks.ts` (what must hold after every turn; what no report may show), `fixtures/saves/` (a made-up save of each version, `version-<n>.json`), `fixtures/the-games-claudes-tools-recorded-turn-by-turn/` (the recording Claude's tools replay), `db/` (the access layer's tests, `npm run test:db`), `balance/` (the matrix's baselines and scenarios) |
 | `vitest.config.mts`, `playwright.config.ts`, `tsconfig.json`, `eslint.config.js`, `.dependency-cruiser.mts`, `knip.ts`, `.prettierrc.json`, `.nvmrc`, `.npmrc`, `.gitattributes`, `.claude/settings.json` | The toolchain: tests by level, browser specs, strict TypeScript, lint (every rule an error; what the rules found when they came in is listed in `eslint-suppressions.json`), the layers and no import cycle (dependency-cruiser; what broke a rule when it came in is listed in `.dependency-cruiser-known-violations.json`), unused code (knip, `npm run knip`), formatting, the exact Node version, plain line endings (LF) on any computer, Windows too, the Claude Code hooks |
 | `tools/` | The tools that build, check and study the game, one folder each with its README: [tools/README.md](../../tools/README.md) says what each is for and which uses which |
-| `.github/workflows/` | `ci.yml` (on every PR, jobs side by side: static checks, each test level (unit and scenario in two halves), the browser specs, the balance matrix in three parts, joined, and its report when an engine path changed, the database; `ci` and `db` are the required checks; `deploy.yml` calls it), `deploy.yml` (on `main`: test, migrate production once the owner approves, then build `site/` in a job that can only read, all history (for the rulebooks), and publish it to Pages from another), `balance-report.yml` (posts the balance report on a PR once CI finishes, and warns while "What changes in play" is missing), `dangerous-paths.yml` (warns on a PR that changes a dangerous path), `merges-into-main.yml` (red on a PR that would merge into a branch other than `main`, e.g. a stacked PR whose base hasn't merged yet), `overlord.yml` (sets the Overlord account on the live database; run by hand, the owner approves), `nightly.yml` (`npm run test:full` with a random seed every night, and every check and test on Windows; blocks nothing) |
-| `.github/dangerous-paths`, `.github/scripts/`, `.github/pull_request_template.md` | The dangerous-paths list; the scripts the workflows run with plain Node, in TypeScript (`dangerous-paths.ts`, the warning's logic, see below; `staging.ts`; `migrations.ts`); the PR template (fill in every section) |
+| `.github/workflows/` | `ci.yml` (on every PR, jobs side by side: static checks, each test level (unit and scenario in two halves), the browser specs, the balance matrix in three parts, joined, and its report when an engine path changed, the database; `ci` and `db` are the required checks; `deploy.yml` calls it), `deploy.yml` (on `main`: test, migrate production once the owner approves, then build `site/` in a job that can only read, all history (for the rulebooks), and publish it to Pages from another), `balance-report.yml` (posts the balance report on a PR once CI finishes, and warns while "What changes in play" is missing), `dangerous-paths.yml` (warns on a PR that changes a dangerous path), `merges-into-main.yml` (red on a PR that would merge into a branch other than `main`), `overlord.yml` (sets the Overlord account on the live database; run by hand, the owner approves), `staging.yml` (puts a PR labelled `staging` on the staging site), `nightly.yml` (`npm run test:full` with a random seed every night, and every check and test on Windows; blocks nothing) |
+| `.github/dangerous-paths`, `.github/scripts/`, `.github/pull_request_template.md` | The dangerous-paths list; the scripts the workflows run with plain Node, in TypeScript (`dangerous-paths.ts`, the warning's logic; `staging.ts`; `migrations.ts`); the PR template (fill in every section) |
 | `docs/` | Architecture, traps, how to try a change on staging (`staging.md`), the rulings (`rulings/`) |
