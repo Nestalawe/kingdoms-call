@@ -26,10 +26,10 @@ export function battleFortune(): FortuneOfABattle {
   }
   return { S: 0, atk: 1, def: 1 };
 }
-// unbiased Fisher-Yates shuffle (returns a NEW array; rnd defaults to kcRng). Every former
-// `.sort(()=>Math.random()-0.5)` now goes through here — that comparator is not a fair shuffle
-// (engine-dependent, and it leaves elements near their original positions far more often than
-// chance), which skewed "pick n at random" draws toward the front of the list.
+// unbiased Fisher-Yates shuffle (returns a NEW array; rnd defaults to kcRng). Use it, never
+// `.sort(()=>Math.random()-0.5)`: that comparator is not a fair shuffle (engine-dependent, and it
+// leaves elements near their original positions far more often than chance), which skews
+// "pick n at random" draws toward the front of the list.
 export function shuffleP<T>(arr: Iterable<T>, rnd: () => number = kcRng): T[] {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {

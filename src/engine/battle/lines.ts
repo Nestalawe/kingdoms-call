@@ -59,7 +59,7 @@ export interface GridPlace {
   why: WhyAUnitStandsWhereItDoes;
   face?: GridFacing;
 }
-/** A unit as a bots' estimate weighs it (plan P1-10b40): its type, quality and race, and a skeleton's mark. A neutral
+/** A unit as a bots' estimate weighs it: its type, quality and race, and a skeleton's mark. A neutral
  *  mix's unit (bestNeutralMix) holds no name: an estimate reads the grid's total alone, never a facing. */
 export interface AUnitAnEstimateWeighs {
   type: string;
@@ -133,15 +133,12 @@ export interface AFacedSide {
 export type BattleGrid = BattleGridCells & { units: GridUnit[]; total: number; face?: AFacedSide };
 
 // ── SKELETONS AND THE CASUALTY LOOPS ────
-// change quality" — skeletons cannot promote or demote — but the guard sat above the DEATH roll as
-// well, so a skeletal unit was immortal: in combatVsChar (all four branches, winner and loser
-// alike) it could never be destroyed at all, and in combatVsNPC it was immortal on the winning
-// side. That is why skeletal hosts "hardly ever die". The guard now sits on the QUALITY branches
-// only; skeletons roll for destruction at exactly the same rate as anyone else, and their line says
+// Skeletons cannot promote or demote, so the skeleton guard sits on the QUALITY branches only, never
+// above the DEATH roll: skeletons roll for destruction at exactly the same rate as anyone else, and their line says
 // their bones crumble to dust (they leave no grave — see recordBattleGraves).
 
 // ── BATTLE LINES — ONE source of truth for every battle site (NPC attack, NPC defence, PvP both
-// sides, the stay-or-retreat estimate, and the bots' battle model). 2026-10-11 (Toby): ROWS AND
+// sides, the stay-or-retreat estimate, and the bots' battle model). 2026-10-11 (the owner): ROWS AND
 // COLUMNS. The ground allows a front of so many units, rolled fresh for each battle (plains and
 // desert 6–8, forest and jungle 4–6, mountain 2–4, sea 8–10) and the same for both sides. Each side
 // is placed by unit TYPE (KC_UNIT_TYPE):
@@ -152,15 +149,14 @@ export type BattleGrid = BattleGridCells & { units: GridUnit[]; total: number; f
 //   • second line: a ranged unit standing behind a fighter in its own column shoots over it at FULL
 //     strength; anything else in the second line fights at ×0.5;
 //   • reserve: ×0.25 for the next `width` units, ×0.125 beyond (sd09 Flanking Tactics lifts the
-//     ×0.5 / ×0.25 / ×0.125 steps, as it always has);
+//     ×0.5 / ×0.25 / ×0.125 steps);
 //   • the winged riders and the flying beasts (KC_UNIT_CLASS.aerial) fight from the air and take no
 //     place: full strength up to the enemy's ground units in line plus their flyers (never fewer than 2),
-//     and ×0.5 beyond that. (2026-10-13, the beast abilities: the flying beasts used to hold a place like
-//     infantry. Archers still single out the riders only, and hit them twice as hard: FLYING_TYPES.)
+//     and ×0.5 beyond that. (Archers single out the riders only, and hit them twice as hard: FLYING_TYPES.)
 // At sea the hulls and sea-beasts take the front before any carried land unit, and there are no
 // flanks. Columns fill strongest-in-the-centre, so the grid a report prints is the grid that was
 // scored. Who faces whom is then read off the two grids (battleFacing, below the print helpers).
-// The grid's tables and limits are content's rows (B-06ay2): each name below is its row, or a figure of it.
+// The grid's tables and limits are content's rows: each name below is its row, or a figure of it.
 /** A ground's front: the fewest and the most units it allows. */
 type AGroundsFrontRange = [fewest: number, most: number];
 export const BATTLE_FRONT_RANGE = KC_EACH_GROUNDS_BATTLE_FRONT_ITS_FEWEST_AND_MOST_UNITS;
@@ -195,7 +191,7 @@ function isFourLineMultipliers(l: unknown): l is TheLinesMultipliers {
   return Array.isArray(l) && l.length === 4;
 }
 export function flankLineMults(): TheLinesMultipliers {
-  // the discoveries' registry's since plan P1-19ab: "strength: a realm's discoveries weight the lines behind the front"
+  // the discoveries' registry's: "strength: a realm's discoveries weight the lines behind the front"
   const l = theWeightsADiscoveryGivesTheLinesBehindTheFront();
   return isFourLineMultipliers(l) ? l : BATTLE_LINE_MULTS_FLANK;
 }
@@ -211,7 +207,7 @@ export function battleRole(row: BattleRow | null | undefined, terrain: string | 
   if (unitTypeOf(t) === 'ranged') return 'arc';
   return 'foot';
 }
-// (The grid's short unit codes, UNIT_SHORT and shortUnit, are the prose's since plan P1-12d4: src/views/prose/.)
+// (The grid's short unit codes, UNIT_SHORT and shortUnit, are the prose's: src/views/prose/.)
 // Place one side and score it. rows: [{a, base, fly, …}] with `base` the unit's FINAL per-unit
 // strength (every modifier and this battle's pre-battle damage already in). opts: {tac, flank,
 // enemy, enemyTac} — `enemy` is the other side's rows (or its placed grid), needed only for the
@@ -427,7 +423,7 @@ export function battleLineTotal(
 // ── The grid in the report ── one line names the ground, then two 📊 lines a side: cells five wide,
 // "·" for an empty place, the defender's second line above its front and the attacker's below, so the
 // two fronts meet in the middle. The portals draw a 📊 line that contains "│" in monospace. The lines hold the units
-// each place names, copied as they are told; the prose writes the cells and the ground's words (plan P1-12d4).
+// each place names, copied as they are told; the prose writes the cells and the ground's words.
 export function battleWidthLine(terrain: string, W: number): TheFactOfOneOfABattlesSentences {
   return { kind: 'the ground allows a front of a width', terrain, frontWidth: W };
 }
@@ -452,8 +448,8 @@ export function battleGridLines(
   const isALine = <L>(l: L | null): l is L => Boolean(l);
   return defender ? [l2, l1].filter(isALine) : [l1, l2].filter(isALine);
 }
-// (The ladder's Battle-lines stage, battleGridStage, is the prose's since plan P1-12d4: src/views/prose/.)
-// ── WHO FACES WHOM (Battle lines II, 2026-10-11, Toby) ── Once both grids stand, each unit's place is
+// (The ladder's Battle-lines stage, battleGridStage, is the prose's: src/views/prose/.)
+// ── WHO FACES WHOM (Battle lines II, 2026-10-11, the owner) ── Once both grids stand, each unit's place is
 // read against the enemy's. A front unit fights the enemy unit in its own column, and the matchup
 // counts (BATTLE_FACING.front: my role → the enemy's → multiplier). A second-line ranged unit shooting
 // over its fighter hits the enemy front unit in its column (BATTLE_FACING.back). Where one front is
@@ -464,8 +460,8 @@ export function battleGridLines(
 // ×0.75, unless infantry anchor both ends of their line. Each effect multiplies the unit's placed
 // strength; the ladder's "Who faces whom" stage names them, and every row is stamped _faced for the
 // report. Both fronts are centred blocks, so a column inside the enemy's span always has an enemy in
-// it. The matchup abilities of single unit types come with the Unit abilities PR.
-// The table is content's (KC_WHO_FACES_WHOM_IN_THE_BATTLE_LINE_AND_THE_FACTOR_IT_GIVES, B-06ay2), the same object.
+// it. The matchup abilities of single unit types: UNIT ABILITIES IN THE LINE, below.
+// The table is content's (KC_WHO_FACES_WHOM_IN_THE_BATTLE_LINE_AND_THE_FACTOR_IT_GIVES), the same object.
 export const BATTLE_FACING = KC_WHO_FACES_WHOM_IN_THE_BATTLE_LINE_AND_THE_FACTOR_IT_GIVES;
 /** A facing table (BATTLE_FACING.front): my role → the enemy's → the multiplier. */
 type AFacingTable = Readonly<Record<string, Readonly<Record<string, number | undefined>> | undefined>>;
@@ -480,13 +476,13 @@ export const backMult = (r: string) => {
   const m = BACK_MULT_OF[r];
   return typeof m === 'number' ? m : 1;
 };
-// ── UNIT ABILITIES IN THE LINE (2026-10-11, Toby) ── Every humanoid unit has a matchup ability, read here
+// ── UNIT ABILITIES IN THE LINE (2026-10-11, the owner) ── Every humanoid unit has a matchup ability, read here
 // when a unit meets another (faces, is met by, duels, guards) or shoots over its fighter, and one more
 // ability, some of which also live here (the flank slots and places above, which battleGrid and battleRegrid ask the
 // rule registry; the whole line's, which battleFaceSide asks the rule
 // registry: Shieldwall, Sergeants, Driven Before Them, Terror From Above, Dive on the Bowmen, Flak Gunners, …) and the
 // rest in the volley, fate and end-of-turn code. Each returns the multiplier and the abilities that moved it, by their
-// slugs, for the ladder and the report (the prose writes their names: plan P1-12d4). The tests
+// slugs, for the ladder and the report (the prose writes their names). The tests
 // tests/unit/the-<race>-units-abilities-on-the-battle-grid-….test.ts hold every one of them.
 /** A cell's unit type: any cell, or an empty place (null). */
 export const typeOfX = (
@@ -505,8 +501,7 @@ export const abilityHas = (
   );
 export const GRID_MONSTER_TYPES: ReadonlySet<string | undefined> = new Set(KC_UNIT_CLASS.monster);
 // The cavalry that may take the one flank slot rough ground allows: the rule registry's stage "a rider takes the flank
-// on rough ground" (Through the Trees and, since 2026-10-13, the beast abilities, Through the Glades in the woods; Crag
-// Charge in the mountains).
+// on rough ground" (Through the Trees and Through the Glades in the woods; Crag Charge in the mountains).
 export function abilityFlanksRough(x: GridCell, terrain: string | null) {
   return aRiderTakesTheFlankOnRoughGround({ theUnit: inTheLine(x), ground: terrain });
 }
@@ -525,7 +520,7 @@ export function abilityFront(
   meIsAtk: boolean,
 ): AMatchup {
   const et = typeOfX(e);
-  // The unit's ability, then the one met's (the rule registry's two stages, plan P1-19b): each sets or multiplies the
+  // The unit's ability, then the one met's (the rule registry's two stages): each sets or multiplies the
   // role matchup's multiplier and names itself.
   const moved = theStrengthOfAUnitMeetingAnother(
     {
@@ -541,7 +536,7 @@ export function abilityFront(
   return { m: moved.multiplier, abilities: moved.abilities };
 }
 // x, a second-line ranged unit, shoots e, an enemy front unit: the shooter's ability, then the target's (the rule
-// registry's two stages, plan P1-19b).
+// registry's two stages).
 export function abilityBack(x: GridCell, e: GridCell): AMatchup {
   const et = typeOfX(e);
   const moved = theStrengthOfAShooterOverTheLine(
@@ -662,7 +657,7 @@ export function battleFaceSide(
   const anchored =
     firstCol !== undefined && lastCol !== undefined && footish(me.front[firstCol]) && footish(me.front[lastCol]);
   const freeRiders = them.flanks.slice(theirs.duel + theirs.blocking.length);
-  // Free riders that turn even an anchored line (Battering Horns: a free Ram), by the rule registry (plan P1-19c): its
+  // Free riders that turn even an anchored line (Battering Horns: a free Ram), by the rule registry: its
   // slug, or none.
   const horns = theAbilityThatTurnsAnAnchoredLine({ theFreeEnemyRiders: freeRiders.map(inTheLine) });
   const turned = BATTLE_FLANK_TERRAINS.has(terrain) && freeRiders.length > 0 && (!anchored || horns !== null);
@@ -827,15 +822,15 @@ export function battleFacing(
   gD.face = battleFaceSide(gD, gA, E.D, E.A, terrain, false);
   return { atk: gA.face, def: gD.face };
 }
-// (The ladder's stage "who faces whom", battleFacingStage, is the prose's since plan P1-12d4: src/views/prose/.)
-// ── WHO EACH COMPANY FOUGHT (2026-10-12, Toby: the battle reports say who beat whom) ── From a faced grid, a
+// (The ladder's stage "who faces whom", battleFacingStage, is the prose's: src/views/prose/.)
+// ── WHO EACH COMPANY FOUGHT (2026-10-12, the owner: the battle reports say who beat whom) ── From a faced grid, a
 // map army → whom it faced, for the clause its fate line carries: "facing X", "shooting X over the line", "in a flank
 // duel with X", "guarding the end against X", "wrapping the line at X", "met at the end of the line by X", "riding
 // free round the flank", "fighting from the air", "in the second line", "in the reserve", "shooting at an empty
 // column", "with nobody opposite" — X the enemy company as ownedUnitName writes it (enemyOwner is that side's
-// record, or the defenders': since plan P1-12d28 the clause holds the company's record, and the prose writes it). Read
+// record, or the defenders': the clause holds the company's record, and the prose writes it). Read
 // it right after the deploy, while the rows still carry the deploy's facing: the stay-or-retreat estimate faces the
-// survivors afresh later. It reads the facing's kind, never its words (plan P1-12d4, P1-12's Decision 8).
+// survivors afresh later. It reads the facing's kind, never its words.
 export function battleFacedClauses(
   g: { readonly units?: (GridUnit | null | undefined)[] | null | undefined } | null | undefined,
   enemyOwner: TheOwnerOfABattlesUnits | null | undefined,
@@ -889,13 +884,13 @@ export function battleFacedClauses(
   });
   return m;
 }
-/** A unit of a battle's grid as a whole army (plan P1-10b40): only the bots' estimates weigh a unit of no name, and
+/** A unit of a battle's grid as a whole army: only the bots' estimates weigh a unit of no name, and
  *  they read the grid's total alone, so a battle's facings meet whole armies; for a unit of no name, a TypeError. */
 function theWholeArmyABattlesGridHolds(a: ArmyInABattle | AUnitAnEstimateWeighs): ArmyInABattle {
   if (a.unitName === undefined) throw new TypeError("a battle's grid holds a unit of no name");
   return a;
 }
-// ── THE SCOUT'S ADVANTAGE AND THE LINE-UP (Battle lines III, 2026-10-11, Toby) ── The side that knows
+// ── THE SCOUT'S ADVANTAGE AND THE LINE-UP (Battle lines III, 2026-10-11, the owner) ── The side that knows
 // the ground better (the higher exploration of the province; a province's own guard or garrison knows
 // it fully; ties go to the defender) takes the rolled front or one wider or narrower, whichever suits
 // it on the two default deployments, and lines up second: seeing the enemy's line, it may shift its own
@@ -903,8 +898,8 @@ function theWholeArmyABattlesGridHolds(a: ArmyInABattle | AUnitAnEstimateWeighs)
 // one swap per level of Tactical (counted to 5). A swap exchanges two places in the front or the second
 // line; it is legal only while the front stays one unbroken block holding the same kinds of unit it was
 // deployed with, so a line can be reordered, or a unit traded for one of its own kind behind it, but
-// never thinned or stiffened with archers. 2026-10-12 (Toby item 18): nor slid sideways so that the fronts
-// no longer meet — the narrower front must stand wholly within the wider front's span (battleFrontsMeet), so a
+// never thinned or stiffened with archers. 2026-10-12 (the owner): nor slid sideways so that the fronts
+// stop meeting — the narrower front must stand wholly within the wider front's span (battleFrontsMeet), so a
 // front unit stands with nobody opposite only once every enemy front unit already has someone opposite it.
 // Every swap is judged with both sides faced (battleFacing), as the mover would see it, and only an improving
 // swap is made. Nothing here is random.
@@ -929,7 +924,7 @@ export function battleLegal(g: BattleGridCells) {
       .join() === g.frontSet
   );
 }
-// The two fronts meet (item 18): the narrower stands within the wider's span; two fronts of one size hold the
+// The two fronts meet: the narrower stands within the wider's span; two fronts of one size hold the
 // same columns. The deploy's centred blocks always meet; a swap that would part them is not legal.
 export function battleFrontsMeet(g1: BattleGridCells, g2: BattleGridCells) {
   const sp = (g: BattleGridCells): [first: number, last: number, count: number] => {
@@ -1094,7 +1089,7 @@ export function battleScoutLine(
     o = atk ? defName : atkName,
     mine = atk ? explAtk : explDef,
     theirs = atk ? explDef : explAtk;
-  // 2026-10-13 (Toby, item 17): say WHICH side has explored the province more, never the figures —
+  // 2026-10-13 (the owner): say WHICH side has explored the province more, never the figures —
   // a battle report must not tell a realm its rival's exploration of the province.
   return {
     kind: 'the scouting side chooses the front',

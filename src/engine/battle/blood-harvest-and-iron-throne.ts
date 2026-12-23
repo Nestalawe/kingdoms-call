@@ -18,8 +18,8 @@ import type { TurnContext } from '../turn/context.ts';
 import type { Army } from '../../schemas/saved-game-state.ts';
 import type { TheLastRitesOfABattle } from '../graves.ts';
 
-// Its types (plan P1-10b9): each parameter typed as wide as the body's guards (plan P1-10b's Decision 3), so each guard
-// stays. A unit's type is any string, as the schema holds it (armyUnitName takes any, since plan P1-10b's later rows).
+// Its types: each parameter typed as wide as the body's guards, so each guard stays. A unit's type is any string, as
+// the schema holds it (armyUnitName takes any).
 /** A victor: his realm and id, each guarded. */
 interface AVictor {
   readonly id?: number | null | undefined;
@@ -42,8 +42,8 @@ function mayTheHarvestRaiseIt(a: ACompanyABloodHarvestMayRaise): boolean {
   return aBloodOfferingMayTakeTheCompany(unitAsItsRealmSeesIt(a)) && theTier > -1 && theTier < QUALITY_TIERS.length - 1;
 }
 
-// ── BLOOD HARVEST AND THE IRON THRONE (plan P1-08c: lifted out of resolveTurn) ────
-// What a victory gives back: a Pagan victor's gold from the fallen, and the rise of his own companies (B-09j, R-375),
+// ── BLOOD HARVEST AND THE IRON THRONE ────
+// What a victory gives back: a Pagan victor's gold from the fallen, and the rise of his own companies (R-375),
 // and an Evil realm's fallen foes rising as its skeletons (the Iron Throne of Skulls). Both take the turn's context
 // first (src/engine/turn/context.ts). `theVictorsCompanies`: the victor's own host still standing (an ally's never
 // rises), raised in place.
@@ -56,13 +56,13 @@ export function bloodHarvest(
 ) {
   const { G } = turnContext;
   if (winner?.player == null || !(destroyed > 0)) return;
-  // the Blood Harvest's gold for each foe (the alignment abilities' registry's since P1-19ax1: "fate: a realm's
+  // the Blood Harvest's gold for each foe (the alignment abilities' registry's: "fate: a realm's
   // alignment claims gold for each foe destroyed"), from its row
   const theClaim = whatARealmsAlignmentClaimsForEachFoeDestroyed(G.players[winner.player]?.alignment);
   if (theClaim === null) return;
   const _pl = G.players[winner.player];
   if (!_pl) return; // a Pagan realm: its alignment was read above
-  // + ap09 Skull Tithe (the discoveries' registry's since plan P1-19af: "fate: a realm's discoveries add to a blood
+  // + ap09 Skull Tithe (the discoveries' registry's: "fate: a realm's discoveries add to a blood
   // harvest")
   const _take = destroyed * (theClaim.theGold + whatARealmsDiscoveriesAddToABloodHarvest(_pl));
   _pl.gold = (_pl.gold || 0) + _take;

@@ -32,17 +32,17 @@ import {
   type TheForceABattlesHeaderNames,
 } from './the-facts-a-battles-lines-record.ts';
 
-// ── BATTLE REPORT LINES AND FORCE MARKERS (plan P1-08c: lifted out of resolveTurn) ────
+// ── BATTLE REPORT LINES AND FORCE MARKERS ────
 // The lines a battle report is built from: a force's header row (forceMarker), a unit's quality in words, a hero's
 // battlecry, a side's Druid shortfall and terrain notes, and emitBattle, which files a battle's lines in the GM's log
 // with its number (turnContext._battleSeq) and each line's tier. forceMarker, druidShortfallLine and emitBattle take the
 // turn's context first (src/engine/turn/context.ts); the rest read no turn state.
-// ── Structured battle-force marker (items 2 & 3) ── The fact of a single parseable log line the player
+// ── Structured battle-force marker ── The fact of a single parseable log line the player
 // Chronicle expands into: a header coloured in the owner's map colour (neutral = dark grey) + one
-// icon row per unit (same look as "Your Realm"). Since P1-12c3 it returns the fact, and the views write its words
+// icon row per unit (same look as "Your Realm"). It returns the fact, and the views write its words
 // ('⚑FORCE⚑' and the header as JSON: src/views/prose/the-words-of-a-battles-lines.ts).
-// theForce: the force the header names, as a record (P1-12d29: the prose writes its name). playerIdx null → neutral.
-// role: 'attacker' | 'defender'. howItComesOn: its header's verb as its values (P1-12d20: the prose writes the words),
+// theForce: the force the header names, as a record (the prose writes its name). playerIdx null → neutral.
+// role: 'attacker' | 'defender'. howItComesOn: its header's verb as its values (the prose writes the words),
 // or none for an empty verb.
 export function forceMarker(
   turnContext: TurnContext,
@@ -66,9 +66,9 @@ export function forceMarker(
     wildHunt: a._wildHuntUntilTurn != null,
     wildHuntUntil: a._wildHuntUntilTurn != null ? a._wildHuntUntilTurn : null,
   })); // Wild Hunt tag rides into battle rows too
-  // 2026-09-23 (Toby item 10): a host whose commander fell earlier in the battle series fights
+  // 2026-09-23 (the owner): a host whose commander fell earlier in the battle series fights
   // on under a captain (_leaderlessHost) — its header must not present the dead man as leading it. The check reads the
-  // name as the header writes it (P1-12d29: a copy of the prose's words, below), and the fact holds the fallen
+  // name as the header writes it (a copy of the prose's words, below), and the fact holds the fallen
   // commander it found; the prose writes "<his name>'s leaderless host".
   const _nm = theNameAForcesHeaderIsCheckedBy(theForce);
   let fallenCommandersName: string | null = null;
@@ -100,8 +100,7 @@ export function forceMarker(
 
 /** The name a force's header gives before the leaderless check, " (wandering)" cut: a copy of the prose's words
  *  (theNameOfTheForceAHeaderNames, src/views/prose/the-words-of-a-battles-lines.ts) for forceMarker's leaderless check
- *  alone, word for word as the battles composed it before P1-12d29 (the realm's brackets only for a hero who serves one:
- *  P1-23a). A unit case pins it to the prose's words over every form (the views test); it goes with the Parked fix of
+ *  alone, word for word (the realm's brackets only for a hero who serves one). A unit case pins it to the prose's words over every form (the views test); it goes with the Parked fix of
  *  the check (the battle telling forceMarker its side is leaderless). */
 export function theNameAForcesHeaderIsCheckedBy(theForce: TheForceABattlesHeaderNames): string {
   let name: string;
@@ -148,8 +147,8 @@ export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName
 // 'battle'). The one-line result summary (tier 's') reaches onlookers too: a realm with a
 // (non-fighting) hero in the province at the battle's phase reads it, and nothing else of the
 // battle, whoever fought it (R-138; the gate reads the tier).
-// Druid shortfall for one side — ONE line naming every under-led unit (2026-09-23d; was one line a
-// unit). Same test both paths used: a unit short of its Druid requirement whose penalty actually
+// Druid shortfall for one side — ONE line naming every under-led unit (2026-09-23d). The same test
+// both paths use: a unit short of its Druid requirement whose penalty actually
 // bites (skeletal / exempt / tamed units return 1.0 and are left out). Inside runTurn because
 // dragonTamed is.
 export function druidShortfallLine(
@@ -226,12 +225,11 @@ export function emitBattle(
     hero: opts.charId ?? THE_HERO_WHOSE_ORDER_IS_RESOLVING,
     heroes: opts.charIds || null,
   };
-  // 2026-09-23d (Toby item 1): every line is tagged with this battle's id and its tier, and a
+  // 2026-09-23d (the owner): every line is tagged with this battle's id and its tier, and a
   // losses tally is added (short view only) where the casualty sections begin — see
   // theTiersOfABattlesLines / theWordsOfABattlesLossesTally. The player portal folds the full report behind a button.
-  // Since P1-12c3 the tiers and the tally are worked out in the views, once the battle's lines are all filed (since
-  // P1-12d34 the tiers from the lines' kinds, since P1-12d35 the tally from their facts: theTurnsLinesInWords,
-  // src/views/prose/the-words-of-each-line.ts): each line is filed with its tier still to work out, and the tally's
+  // The tiers and the tally are worked out in the views, once the battle's lines are all filed (the tiers from the
+  // lines' kinds, the tally from their facts: theTurnsLinesInWords, src/views/prose/the-words-of-each-line.ts): each line is filed with its tier still to work out, and the tally's
   // place after them, with the fight's event (its audience, hero and place, as the tally had). A tally is made from lines for everyone in the fight (the casualty lists, a breach), so a battle with none
   // has no place for one.
   const _bid = ++turnContext._battleSeq;
@@ -248,7 +246,7 @@ export function emitBattle(
       fact: THE_PLACE_OF_A_BATTLES_LOSSES_TALLY,
       battle: { id: _bid, tier: 't' },
     });
-  // Read with an `if`, not `||` (P1-12d12): TypeScript can't reduce the union `||` makes of every kind of line.
+  // Read with an `if`, not `||`: TypeScript can't reduce the union `||` makes of every kind of line.
   let sTxt = opts.summaryText;
   if (!sTxt && battle) sTxt = battle.summaryText;
   if (sTxt) emit(turnContext, { ...fight, fact: sTxt, battle: { id: _bid, tier: 's' } });
@@ -257,8 +255,7 @@ export function emitBattle(
 /** Each pursuit's line over the beaten, in the registry's order (pursuitsOfTheBeaten), for the rout of both battles
  *  (R-166: the battle against a province's guards writes them as the battle between heroes does): as it bites, or, when
  *  a Shield Fort holds, the line by which it finds nothing to bite on. A pursuit that adds nothing to the beaten's death
- *  rolls writes no line. The winner and the loser: a side, or a province's defenders. (Moved as it was from the battle
- *  between heroes' last stage, h8-to-h10-…, where its kinds and words stay until plan P1-12d.) */
+ *  rolls writes no line. The winner and the loser: a side, or a province's defenders. */
 export function theLinesOfThePursuitsOfTheBeaten(
   pursuits: readonly APursuitOfTheBeaten[],
   sf: boolean,

@@ -1,4 +1,4 @@
-// A battle fought by night (B-09f item 6, R-314): an Evil king's Night Attack marks the province it falls on with the
+// A battle fought by night (R-314): an Evil king's Night Attack marks the province it falls on with the
 // turn, the phase and his realm (`_nightAttack`, the save's), and the battle his realm's host opens there in that phase
 // is fought by night: the defenders loose no volley before it (both battles' archery stages), and the commander of the
 // side it falls on counts the row's share of his Tactical, rounded down, wherever the battle reads it (each battle's

@@ -97,19 +97,19 @@ export interface CommandMultiplier {
   m: number;
 }
 
-// ── TERRAIN, SEA AND A UNIT'S STRENGTH (plan P1-08b: lifted out of resolveTurn) ────
+// ── TERRAIN, SEA AND A UNIT'S STRENGTH ────
 // What one unit is worth in a battle: the ground it fights on (terrainMod, illusory terrain, the sea penalty), arrows
 // and pre-battle damage, kinship, Druid mastery and every per-unit modifier (armStr), and the rows of the strength
 // ladder built from them (ladderRow, finishSide). bestCurseSkill, druidMasteryGain, armStr and ladderRow take the
 // turn's context first (src/engine/turn/context.ts); the rest read no turn state.
 // ── TERRAIN STRENGTH MODIFIERS ────
-// Each unit type's factor on each ground is content's table (KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND, B-06ax):
+// Each unit type's factor on each ground is content's table (KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND):
 // TERRAIN_MODS is the same object, not a copy, so terrainMod and the tests read one table. DO NOT re-inline a copy.
 export const TERRAIN_MODS = KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND;
 
 // Returns terrain modifier for a given army type in given terrain
 export function terrainMod(armyType: string, terrain: string | null | undefined) {
-  // flyers read their row like anyone (×1 unless listed: ×0.75 in forest and jungle since item 19, 2026-10-12)
+  // flyers read their row like anyone (×1 unless listed: ×0.75 in forest and jungle)
   if (SEA_TYPES.has(armyType)) return 1.0; // fleets and sea-beasts fight at 100% on land and sea alike
   if (terrain == null) return 1.0;
   const mods: Record<string, Record<string, number> | undefined> = TERRAIN_MODS;
@@ -123,9 +123,8 @@ export function terrainMod(armyType: string, terrain: string | null | undefined)
 // fights as though caught in the WORST possible ground for its kind, but always at LEAST a 15%
 // reduction. Returns the per-unit multiplier (≤0.85). Worst is taken over the land terrains only —
 // 'sea' is excluded (its land-army penalty is applied separately via seaPenalty, and it would
-// otherwise wrongly floor naval/flying units). Flyers' worst ground is now the woods (×0.75, item 19,
-// 2026-10-12), so the illusion takes them to ×0.75 (it was the 0.85 floor while they ignored terrain). Stacks on top of the real terrain penalty,
-// exactly as the old flat 20% did.
+// otherwise wrongly floor naval/flying units). Flyers' worst ground is the woods (×0.75), so the
+// illusion takes them to ×0.75. Stacks on top of the real terrain penalty.
 export const ILLUSORY_TERRAIN_KEYS = ['plain', 'desert', 'forest', 'jungle', 'mountain'];
 export function illusoryTerrainMult(armyType: string) {
   let worst = 1.0;
@@ -178,13 +177,13 @@ export function theBonusACommandersTacticalGivesHisHost(level: number, whereTact
       )
     : 1;
 }
-// Pre-battle missile "softening" (2026-09-24, Toby: simplified). A volley's damage comes from the
+// Pre-battle missile "softening" (2026-09-24, the owner). A volley's damage comes from the
 // SHOOTER, not the target: 30% of the firing unit's base strength (unit strength × quality — so a
 // veteran company hits harder than a green one), +10% per level of the commander's Archery,
 // × the firing unit's own ability (Woodland Volley, Bombardment, Raiders' Volley), rounded, minimum 1.
 // Winged riders take double and are shot first. What a TARGET can lose is capped: 40% of its own
 // base strength (80% for a winged rider; Ironwood Crossbows' Punch Through lifts both to 55% / 90% — see
-// missileCap). The 25% pre-battle floor below still applies on top. The figures are content's row (KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE, B-06ay2).
+// missileCap). The 25% pre-battle floor below still applies on top. The figures are content's row (KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE).
 export const MISSILE_SHOT_PCT =
     KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE.theShareOfTheShootersStrengthAVolleyStrikes,
   MISSILE_ARCH_PER_LVL =
@@ -208,14 +207,14 @@ export function missileShotDamage(
 }
 // PRE-BATTLE SOFTENING FLOOR. Archery is capped per-unit at MISSILE_CAP_FRACTION, but pre-battle
 // MAGIC and primal army strikes pour into _tempStrReduction with no cap of their own, so a unit hit
-// by several effects (e.g. Spiritwrack + Fireball + Choking Spores + arrows) could be softened to
-// zero before the real fighting began. This floor guarantees every unit still enters the melee with
+// by several effects (e.g. Spiritwrack + Fireball + Choking Spores + arrows) could otherwise be
+// softened to zero before the real fighting begins. This floor guarantees every unit still enters the melee with
 // at least this fraction of its (druid/terrain-adjusted) strength — no unit is ever softened away. Content's row
-// (KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN, B-06ay2).
+// (KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN).
 export const PREBATTLE_STR_FLOOR =
   KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN.theLeastShareAfterThePreBattleDamage;
 // Subtract a unit's pre-battle damage from a strength figure, never below PREBATTLE_STR_FLOOR of it.
-// Two steps, as before: this battle's damage, then any all-turn reduction.
+// Two steps: this battle's damage, then any all-turn reduction.
 export function applyPrebattleDamage(army: ArmyInABattle, str: number) {
   if (army._tempStrReduction) {
     const f = Math.max(1, Math.floor(str * PREBATTLE_STR_FLOOR));
@@ -235,7 +234,7 @@ export function applyMissileHit(
 ) {
   opts ??= {};
   // A unit immune to volleys (Armoured Hulls: plated warships; Shell Wall: the Great Turtles' shells), the rule
-  // registry's "may be shot at" (plan P1-19g): every shot glances off, with the line's words.
+  // registry's "may be shot at": every shot glances off, with the line's words.
   const why = whyEveryShotGlancesOff(target.type);
   if (why !== null) return { dmg: 0, isFly: false, capped: false, immune: true, why };
   const isFly = FLYING_TYPES.has(target.type);
@@ -257,7 +256,7 @@ export function applyMissileHit(
 }
 
 // Sea penalty for non-flying land units fighting in sea provinces ×0.75 = roughly one quality tier
-// lower (content's row: KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN, B-06ay2)
+// lower (content's row: KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN)
 export const SEA_LAND_PENALTY =
   KC_THE_STRENGTH_A_UNIT_KEEPS_AFTER_THE_PRE_BATTLE_DAMAGE_AT_SEA_AND_UNDER_ILLUSORY_TERRAIN.aLandUnitAtSea;
 
@@ -267,10 +266,10 @@ export function isAirborneAtSea(force: readonly ForceUnit[] | null | undefined) 
   if (f.some((a) => SEA_TYPES.has(a.type))) return false;
   return f.some((a) => !FLYING_TYPES.has(a.type) && !AERIAL_TYPES.has(a.type) && !SEA_TYPES.has(a.type));
 }
-// the race-affinity ("kin") bonus has always been applied inside armStr, but no battle line ever
-// said so, so players could not tell it was in effect. One line per side, before the force rows.
+// the race-affinity ("kin") bonus is applied inside armStr; this line tells players it is in
+// effect. One line per side, before the force rows.
 // ownerRace = race of the OWNING king (the province owner's for a leaderless garrison). theRealm = the side's realm
-// (none: a province of no realm's): where it holds Open ranks (B-09k, R-387, R-388), the line names them for its humanoid companies, and
+// (none: a province of no realm's): where it holds Open ranks (R-387, R-388), the line names them for its humanoid companies, and
 // no kinship (the kin rule gives way to them).
 export function kinNarrative(
   force: readonly ForceUnit[] | null | undefined,
@@ -301,7 +300,7 @@ export function kinNarrative(
     unitsOfTheirCommandersRace: leadOnly,
   };
 }
-// Condottieri (B-09k item 6, R-393): one line a side whose force holds a company the League hired, before the force
+// Condottieri (R-393): one line a side whose force holds a company the League hired, before the force
 // rows, naming how many and their factor against the foe's force (the ladder names it on each company).
 export function condottieriNarrative(
   force: readonly ForceUnit[] | null | undefined,
@@ -324,8 +323,7 @@ export function condottieriNarrative(
         againstBeasts,
       };
 }
-// ownedUnitName / unitRef moved to module level beside disbandLine (2026-10-11), so rollUnitFates and the
-// tests can reach them; since P1-13g they are the prose's (src/views/prose/the-words-of-a-unit-a-list-of-items-a-hit-
+// ownedUnitName / unitRef are the prose's (src/views/prose/the-words-of-a-unit-a-list-of-items-a-hit-
 // point-rise-and-a-mastery-order.ts).
 // a COASTAL province is a land province with at least one sea neighbour (used by Sea Giants' Tidal
 // Might). Module-level so every battle path and the bot model can share it.
@@ -338,9 +336,8 @@ export function provIsCoastal(G: TheStateAsProvIsCoastalReadsIt | null | undefin
 }
 export function seaPenalty(armyType: string, terrain: string | null | undefined) {
   if (terrain !== 'sea') return 1.0;
-  // 2026-09-23e (Toby): EVERY flyer fights normally at sea — the flying beasts (Thunderbirds,
-  // Manticore Pride, Crimson Rocs, Elder Dragons: AERIAL_TYPES) included. They were caught by the
-  // ×0.75 land-unit penalty because only the winged riders (FLYING_TYPES) were exempted.
+  // 2026-09-23e (the owner): EVERY flyer fights normally at sea — the winged riders (FLYING_TYPES) and
+  // the flying beasts (Thunderbirds, Manticore Pride, Crimson Rocs, Elder Dragons: AERIAL_TYPES) alike.
   if (AERIAL_TYPES.has(armyType) || SEA_TYPES.has(armyType)) return 1.0;
   return SEA_LAND_PENALTY;
 }
@@ -379,10 +376,10 @@ export function armStr(
   opts?: { deferDamage?: boolean } | null,
 ) {
   const { G } = turnContext;
-  const ARMY_STR = UNIT_BASE_STR; // alias → master (was a stale 6th copy of the strength table)
+  const ARMY_STR = UNIT_BASE_STR; // alias → master
   const Q_MULT = UNIT_Q_MULT; // alias → master
   // Strength-ladder trace (2026-09-23b): when the caller passes ctx.trace, every per-unit modifier
-  // that fires is recorded there, by why it fired (the prose names it: plan P1-12d4). Recording only — never changes
+  // that fires is recorded there, by why it fired (the prose names it). Recording only — never changes
   // the figure.
   const _tr = ctx && Array.isArray(ctx.trace) ? ctx.trace : null;
   // Oratory (Psychic): armies travelling with an inspired commander fight one quality tier
@@ -393,7 +390,7 @@ export function armStr(
     const _oN = (heroChar._oratoryBoost === true ? 1 : heroChar._oratoryBoost | 0) || 1;
     for (let _oi = 0; _oi < _oN; _oi++) effQuality = Q_UP[effQuality] ?? effQuality;
   } // PSYCHIC Oratory: +1 quality tier (+2 with Words of Awe, L6)
-  // DRUID L8 and NECROMANCY L6: one rule on plain values (plan P1-11e35), which the army card can ask too (Druid 8 as a
+  // DRUID L8 and NECROMANCY L6: one rule on plain values, which the army card can ask too (Druid 8 as a
   // mastery reads it: a Druidic realm's creed level counts, R-356)
   const _mastery = theQualityACommandersDruid8AndNecromancy6LiftAUnitTo(
     { unitType: army.type, quality: effQuality, isSkeletal: Boolean(army._isSkeletal) },
@@ -442,9 +439,9 @@ export function armStr(
   const _leaderRace = (heroChar?.race ?? '') || null;
   // ── HUMANOID RACE AFFINITY and RACIAL ANIMOSITY ── ×1.2 for the king's race, ×1.2 for the leader's (a king
   // personally leading his own-race troops → ×1.44), then ×0.8 under a commander of the RIVAL kin (Elves & Dwarves,
-  // Humans & Orcs), each rounded: one rule, which the army card on the player's report asks too (plan P1-11c5). A
+  // Humans & Orcs), each rounded: one rule, which the army card on the player's report asks too. A
   // realm whose alignment holds Open ranks gives its humanoid companies their factor instead, led or in a garrison
-  // (B-09k, R-387, R-388: `playerAlignment` is the leader's realm's, or the garrison's owner's).
+  // (R-387, R-388: `playerAlignment` is the leader's realm's, or the garrison's owner's).
   // the realm the company serves: its leader's (no guard of a province of no realm), or a garrison's owner's
   const _itsRealm = (heroChar ? heroChar.player != null && !heroChar._isNeutralGuard : ctx?.ownerPi != null)
     ? { alignment: playerAlignment }
@@ -460,7 +457,7 @@ export function armStr(
     if (_k) _tr.push({ reason: { kind: 'its kin', bothTheKingsAndTheLeaders: _k === 2 } });
     if (_kin.aLeaderOfItsRivalKinLeadsIt) _tr.push({ reason: { kind: 'a racial animosity' } });
   }
-  // CONDOTTIERI (B-09k item 6, R-393): a company the League hired, by its mark alone (whatever realm leads it now, led or
+  // CONDOTTIERI (R-393): a company the League hired, by its mark alone (whatever realm leads it now, led or
   // in a garrison), at its row's factor, more against a foe with a Creature or Monster company in it; its own rounded
   // step, multiplied with the rest (R-258)
   const _condottieri = theFactorTheLeaguesMarkGivesACompany(army, doesAForceHoldABeast(ctx?.enemyForce));
@@ -527,8 +524,8 @@ export function armStr(
       _tr.push({ reason: { kind: 'the ground', terrain, multiplier: terrainMultFinal } });
   }
   // ── THE RACE GIFTS ── ELVEN WOODLAND MASTERY: Elven armies of an Elven realm fight +50% in forest and jungle —
-  // their home ground. (Raised from +20% this session.) DWARVEN BULWARK: Dwarven armies of a Dwarven realm defend at
-  // ×1.5 in any battle (per-unit; applies only on the defending side). Each a row of the race gifts (B-06ae), its own
+  // their home ground. DWARVEN BULWARK: Dwarven armies of a Dwarven realm defend at
+  // ×1.5 in any battle (per-unit; applies only on the defending side). Each a row of the race gifts, its own
   // rounded step, in the registry's order (Woodland Mastery's, then the Bulwark's).
   for (const _gift of theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(_ownerRace, {
     theCompanysRace: _unitRace,
@@ -566,17 +563,17 @@ export function armStr(
     }
   }
   // EVIL TERROR (2026-09-24): a true strength MODIFIER (×(1−x)), set by weakenTheDefendersByTheTerrorThere at
-  // battle start. It used to be faked as pre-battle damage; now that damage lands after every modifier it
-  // would have shrunk below the advertised −10%/stack, so it is applied here as the multiplier it is.
+  // battle start. It is not pre-battle damage: that damage lands after every modifier, so as damage it
+  // would shrink below the advertised −10%/stack; it is applied here as the multiplier it is.
   if (army._terrorMult != null && army._terrorMult < 1) {
     str = Math.round(str * army._terrorMult);
     if (_tr) _tr.push({ reason: { kind: 'terror', multiplier: army._terrorMult } });
   }
-  // PRE-BATTLE DAMAGE (arrows, battle magic, primal strikes, flak). 2026-09-24 (Toby): in a battle
+  // PRE-BATTLE DAMAGE (arrows, battle magic, primal strikes, flak). 2026-09-24 (the owner): in a battle
   // the ladder calls armStr with opts.deferDamage and subtracts the damage in ladderRow AFTER every
   // unit and command modifier — modifiers are fixed when the lines form (after the duel, before
-  // magic and archery), and damage no longer gets multiplied by the target's Tactical, kinship,
-  // terrain, items… Other callers (intel estimates, bot model) keep the old in-line subtraction.
+  // magic and archery), and damage is never multiplied by the target's Tactical, kinship,
+  // terrain, items… Other callers (intel estimates, bot model) subtract it here, in line.
   if (!opts?.deferDamage) {
     const _preTemp = str;
     str = applyPrebattleDamage(army, str);
@@ -589,7 +586,7 @@ export function armStr(
     if (_tr) _tr.push({ reason: { kind: 'phantasmal armies', multiplier: 1 + heroChar._phantasmalBonus } });
   }
   // Magic-item army bonuses carried by the leading commander: the rule registry's "strength: the commander's items"
-  // (plan P1-19m), each effect his active items carry, in the stage's order, each step rounded as it goes.
+  // each effect his active items carry, in the stage's order, each step rounded as it goes.
   const _preItems = str;
   // (a hero may come without his list of items: the guard reads none then)
   const heroItems: readonly unknown[] | null | undefined = heroChar?.items;
@@ -612,7 +609,7 @@ export function armStr(
     str = Math.round(str * abilityM);
     if (_tr) _tr.push({ reason: { kind: "the unit's ability", unitType: army.type, multiplier: abilityM } });
   }
-  // (DRUIDIC — Home of the Wild is a factor of a Druidic realm's whole force in forest and jungle since B-09i, R-352:
+  // (DRUIDIC — Home of the Wild is a factor of a Druidic realm's whole force in forest and jungle, R-352:
   // each battle's force-wide factors, not a step here.)
   // ── LIVE TITLE PERK ── Grand Marshal (land) / Sea Lord (at sea): the title-holder's armies
   // +5%.
@@ -620,9 +617,7 @@ export function armStr(
     // Grand Marshal / Sea Lord combat bonuses removed — those titles are now end-of-turn intel
     // lines.
   }
-  // (2026-09-23d, Toby: the Druid "creature bond" — +5% per Druid level, to 5, on every Creature /
-  // Monster unit led — is RETIRED.)
-  // ── DRUID MASTERY (2026-09-24, Toby) ── A Creature or Monster unit fights +20% for every level of
+  // ── DRUID MASTERY (2026-09-24, the owner) ── A Creature or Monster unit fights +20% for every level of
   // Druid its commander holds OVER the minimum needed to lead it (the DRUID_ARMY_LEVELS_P table),
   // counting Druid all the way to 9, capped at +100%. Where the requirement is WAIVED — sd40 Dragon
   // Taming's winged beasts (no creed waives it: R-304, R-351) —
@@ -639,7 +634,7 @@ export function armStr(
   }
   // ── MINOR TITLE army perks ── Naturalist/Beastmaster: primal +5%; Cavalier: cavalry +5%;
   // Ironclad: heavy & fleet +5%.
-  // (the minor titles' registry's stage "strength: the commander's minor titles", B-06k: each title's row, on plain
+  // (the minor titles' registry's stage "strength: the commander's minor titles": each title's row, on plain
   // values, which the army card asks too)
   if (heroChar) {
     const _titles = theStrengthOfAUnitOnceItsCommandersMinorTitlesLiftIt(str, army.type, (title) =>
@@ -660,7 +655,7 @@ export function armStr(
 // unit's FINAL per-unit strength fed to battleLineTotal. The battle sites build their rows with
 // this, so the ladder and the real total are the same numbers. ctx must be a real object (a bare
 // {} would switch on ctx-gated unit abilities).
-// 2026-09-24 (Toby): BATTLE TIMING — every unit modifier (armStr) and command multiplier is applied
+// 2026-09-24 (the owner): BATTLE TIMING — every unit modifier (armStr) and command multiplier is applied
 // to the UNDAMAGED unit first; only then is this battle's pre-battle damage (arrows, battle magic,
 // primal strikes, flak) subtracted. `_cmdS` = the figure before damage, `_dmg` = what came off.
 export function ladderRow(
@@ -683,7 +678,7 @@ export function ladderRow(
   });
   return { a, base: s, s, fly: FLYING_TYPES.has(a.type), _u: u, _tr: tr, _cmd: applied, _cmdS: s, _dmg: 0 };
 }
-// 2026-09-24 (Toby): the WHOLE-FORCE multipliers (fanaticism, discoveries, morale, the defender's
+// 2026-09-24 (the owner): the WHOLE-FORCE multipliers (fanaticism, discoveries, morale, the defender's
 // position, home ground, orders, sanctuary, consecration) also land before any damage. Each unit's
 // undamaged figure (_cmdS) is multiplied by the side's force product F, THEN this battle's pre-battle
 // damage comes off (floored at 25% of that figure), THEN the battle lines weight the units. Returns

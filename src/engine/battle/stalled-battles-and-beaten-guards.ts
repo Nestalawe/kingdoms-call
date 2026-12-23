@@ -30,7 +30,7 @@ import type { Army, Character } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 import type { AFactNotForOneRealmAlone } from '../turn/events-and-their-audiences.ts';
 
-// ── STALLED BATTLES AND A BEATEN GUARD'S SURVIVORS (plan P1-08i3: lifted out of resolveTurn) ────
+// ── STALLED BATTLES AND A BEATEN GUARD'S SURVIVORS ────
 // A province where a battle was left unresolved (the loser could not retreat) is fought over again at the start of
 // each phase until one side is gone or breaks away (resolveStalledBattles, which resolveTurn's phase loop and
 // resolveWarFronts call). A beaten guard's survivors (erodeGuardSurvivors) are in hosts-gained-in-a-province.ts. It
@@ -79,8 +79,8 @@ export function resolveStalledBattles(
       return;
     prov._battleUnresolved = false; // clear — a fresh stall this phase will set it again
     // `ch.alive||ch._leaderlessHost` — a commander killed while pinned here keeps his host for
-    // the duration of the battle. Filtering on `alive` alone made that host invisible, so the
-    // contest looked one-sided and the province was handed over unopposed.
+    // the duration of the battle. Filtering on `alive` alone would make that host invisible, so the
+    // contest would look one-sided and the province be handed over unopposed.
     const armedHere = (asItsGuardReadsIt(G.characters) ?? []).filter(
       (ch) =>
         (ch.alive || ch._leaderlessHost) && ch.location === prov.id && (asItsGuardReadsIt(ch.armies) ?? []).length > 0,
@@ -90,8 +90,8 @@ export function resolveStalledBattles(
     if (playerForces.length === 0) return; // nobody left to press the fight
     // A resumed battle belongs to the character leading it, in the phase it happens — exactly
     // like a first-contact battle. resolveStalledBattles runs outside the per-character loop that
-    // normally sets _logCtx, so without this every resumed battle was filed with no character and
-    // no phase, which is what pushed them into the end-of-turn Realm Events block.
+    // normally sets _logCtx, so without this every resumed battle would be filed with no character
+    // and no phase, and land in the end-of-turn Realm Events block.
     // NOTE: _logCtx alone is NOT enough here. Resolving a stalled battle calls into combatVsNPC /
     // combatVsChar, which can reach processOrder (via resolveUnitGainInProvince) and that
     // CLOBBERS _logCtx — so any line logged after the fighting inherited a null context and fell
@@ -111,8 +111,8 @@ export function resolveStalledBattles(
       (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
     const aGuardsBattle = (!!guard || !!_leaderless) && prov.owner === null;
     // R-250 (c): a guard's battle is fought on only by the realm that began it and its allies, never by the strongest
-    // host present (a neutral realm's host standing there takes no part). A battle begun before the realm was recorded
-    // is pressed, as before, by the strongest host.
+    // host present (a neutral realm's host standing there takes no part). A battle whose save records no realm that
+    // began it is pressed by the strongest host.
     const theStarter = prov._battleBegunBy;
     const theForcesThatPressIt =
       aGuardsBattle && theStarter != null
@@ -132,10 +132,9 @@ export function resolveStalledBattles(
     // banner instead, matching the "stand-in captain" wording combatVsChar already uses below the
     // duel. combatVsNPC/combatVsChar handle the fine-grained battle text; this covers the
     // top-level lines resolveStalledBattles writes itself.
-    // A host as a line's fact holds it (plan P1-12d24): its commander's name and whether he fell; the prose writes the
-    // label (theLabelOfASide: "<name>'s leaderless host", or his name). Since P1-12d32 the sea lift's lines take it too,
-    // and forceLabel, which wrote the label here, is gone (its 'the host', for no force, no line ever met: every host
-    // these lines name is the attacker or the winner of a battle found here).
+    // A host as a line's fact holds it: its commander's name and whether he fell; the prose writes the label
+    // (theLabelOfASide: "<name>'s leaderless host", or his name). The sea lift's lines take it too. Every host these
+    // lines name is the attacker or the winner of a battle found here, so there is always a force to name.
     const theSideOfAForce = (f: Character) => ({
       heroName: f.name,
       leaderless: (f._leaderlessHost ?? false) || asItsGuardReadsIt(f.alive) === false,
@@ -163,7 +162,7 @@ export function resolveStalledBattles(
         phase: ph,
         province: prov.id,
       });
-      // 2026-10-08 (Toby item 6): pressing on against neutral defenders spends a movement point when
+      // 2026-10-08 (the owner): pressing on against neutral defenders spends a movement point when
       // one is left, exactly as a carry-on battle against another realm does (below); with none
       // left it is fought anyway.
       {
@@ -203,8 +202,8 @@ export function resolveStalledBattles(
         const np = G.world.provinces[attacker.location];
         if (np) attacker.locationName = np.name;
       }
-      if (battle.won) markOrcAttackWin(attacker, G, battle); // 2026-09-27 (Toby item 8): war-spoils on the stalled-battle re-fight too
-      emitBattle(turnContext, battle, prov, ph, [attacker.player], { actor: attacker.player, charId: _ctxCharId }); // item 5 (NPC/guard defender)
+      if (battle.won) markOrcAttackWin(attacker, G, battle); // 2026-09-27 (the owner): war-spoils on the stalled-battle re-fight too
+      emitBattle(turnContext, battle, prov, ph, [attacker.player], { actor: attacker.player, charId: _ctxCharId }); // an NPC or guard defender
       const liveGuard = !!guard && !_guardDiedNow;
       if (battle.won) {
         // Erode the survivors exactly as the first battle does — flee, demote, or disband.
@@ -296,8 +295,8 @@ export function resolveStalledBattles(
         if (!liveGuard) prov._leaderlessDefenders = (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
         if ((asItsGuardReadsIt(attacker.armies) ?? []).length > 0 && attacker.location === prov.id) {
           // Attacker repelled and still here: try to retreat, else stay pinned and fight again
-          const adj = retreatOptions(turnContext, attacker, prov, asItsGuardReadsIt(attacker.armies) ?? []); // 2026-09-23c: the one retreat rule (was own LAND only)
-          // 2026-09-27 (Toby item 3): a pinned column with ships tries the naval split first — the
+          const adj = retreatOptions(turnContext, attacker, prov, asItsGuardReadsIt(attacker.armies) ?? []); // 2026-09-23c: the one retreat rule
+          // 2026-09-27 (the owner): a pinned column with ships tries the naval split first — the
           // fleet sails for friendly water with what it can lift and the rest falls back or holds.
           const _nrLines: AFactNotForOneRealmAlone[] = [];
           const _nrRes = navalSplitRetreat(
@@ -420,7 +419,8 @@ export function resolveStalledBattles(
         }
       }
       if (!attacker) {
-        // no warring pair at all — the old pairing, which lapses just below
+        // no warring pair at all — the owner's force against another (or the strongest against the next), which
+        // lapses just below
         defender = ranked.find((f) => f.player === prov.owner);
         if (defender) {
           const theOwnersForce = defender;
@@ -458,14 +458,11 @@ export function resolveStalledBattles(
         });
         return;
       }
-      // AK [7.6] once read: "If the attackers still have a movement point for each army, they
-      // force another battle next phase; if not, both armies encamp." Item 4 RETIRES the encamp
-      // rule outright. Any province reaching here is already flagged _battleUnresolved — a fight
-      // that was joined and did NOT end. Encamping stalled it: with the attacker out of movement
-      // it simply paused, and because movement pools REFILL at the top of every turn, a single
-      // contest could drag across three or more turns. Now the fight grinds on EVERY phase until
-      // it resolves — combatVsChar retreats a beaten side to a friendly-adjacent province
-      //, and a trapped side
+      // No encamping (AK [7.6] has both armies encamp when the attackers are out of movement): any
+      // province reaching here is already flagged _battleUnresolved — a fight that was joined and did
+      // NOT end — and, as movement pools REFILL at the top of every turn, encamping would let a single
+      // contest drag across three or more turns. The fight grinds on EVERY phase until it resolves —
+      // combatVsChar retreats a beaten side to a friendly-adjacent province, and a trapped side
       // is worn down phase by phase within the turn. A movement point is still spent when one is
       // available; a zero-movement carry-on fights regardless.
       const atkSea = prov.terrain === 'sea';
@@ -524,7 +521,7 @@ export function resolveStalledBattles(
         actor: attacker.player,
         charId: _ctxCharId,
         charIds: [attacker.id, defender.id],
-      }); // item 5; 2026-09-09 item 1: both sections
+      }); // both sections
       const winner = battle.won ? attacker : defender;
       const enemyStillHere = (asItsGuardReadsIt(G.characters) ?? []).some(
         (ch) =>
@@ -533,7 +530,7 @@ export function resolveStalledBattles(
           (asItsGuardReadsIt(ch.armies) ?? []).length > 0 &&
           ch.player !== winner.player,
       );
-      // 2026-09-27 (Toby): hulls the beaten side left ashore hold the ground too — the winner does
+      // 2026-09-27 (the owner): hulls the beaten side left ashore hold the ground too — the winner does
       // not take a province their ships are still sitting in (see navalHeldIn).
       const _navalBlockSB = navalHeldIn(prov, winner.player);
       if (!enemyStillHere && _navalBlockSB.length > 0) {
