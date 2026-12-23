@@ -1,24 +1,22 @@
-// ── THE FACTS A BATTLE'S LINES RECORD (plan P1-12c3, c5 and c6: P1-12's Decisions of 2026-10-24, Decisions 2, 5 and 6) ──
+// ── THE FACTS A BATTLE'S LINES RECORD ──
 // A typed line records a fact, and the views write its words after perception (src/views/prose/the-words-of-a-
-// battles-lines.ts): the engine no longer writes those words itself. Each kind below is one sentence's sense, with the
-// fields its words are made from, and its audience (Decision 6: THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE, which
-// emitNarrLine reads). Rows c4 to c6 add the rest of the fights' lines: c5 every sentence of a battle between two
-// heroes' hosts and of the duel before a battle (battle/battles-between-heroes.ts, battle/pre-battle-duels.ts), c6 every
-// other sentence of battle/ (a battle against a province's own defenders, a host gained in a province, a stalled
-// battle, a war front, terror, the blood harvest, and the helpers that return a line: the kinship, Druid, eagle and
-// command lines, the ladder and grid rows, the scouting and tactics lines, the units' fates, the battlecries), one
-// kind per sentence, one field per value the sentence was written with, worked out where the line is told and in the
-// sentence's order, so the words are the same by construction (TheFactOfOneOfABattlesSentences). P1-12d3 (P1-12's
-// Decisions of 2026-10-26, Decisions 2 to 5) moved the words its fields held into the prose: a field holds plain values
-// (a number, a flag, a name as the world or the content holds it, a slug, and lists copied as the line is told by the
-// functions below), never a clause, a plural, a mark, a join or a number formatted for reading. What still holds words,
+// battles-lines.ts): the engine doesn't write those words itself. Each kind below is one sentence's sense, with the
+// fields its words are made from, and its audience (THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE, which emitNarrLine
+// reads). The kinds cover every sentence of a battle between two heroes' hosts and of the duel before a battle
+// (battle/battles-between-heroes.ts, battle/pre-battle-duels.ts), and every other sentence of battle/ (a battle
+// against a province's own defenders, a host gained in a province, a stalled battle, a war front, terror, the blood
+// harvest, and the helpers that return a line: the kinship, Druid, eagle and command lines, the ladder and grid rows,
+// the scouting and tactics lines, the units' fates, the battlecries), one kind per sentence, one field per value the
+// sentence was written with, worked out where the line is told and in the sentence's order, so the words are the same
+// by construction (TheFactOfOneOfABattlesSentences). A field holds plain values (a number, a flag, a name as the
+// world or the content holds it, a slug, and lists copied as the line is told by the functions below), never a clause,
+// a plural, a mark, a join or a number formatted for reading. What still holds words,
 // listed by the static test (tests/static/a-lines-facts-hold-values-not-words.test.ts): a side's, a guard's or a unit's
-// label (Decision 2: the facts-by-sense slice names a side). Since P1-12d20 no caller hands words in: a unit's fate's
-// verb is a flag, a force's header's verb its values, a battle's severity its band's slug.
-// P1-12d4 moved the strength ladder's and the grid's words into the prose too: their lines hold each modifier's reason,
-// each unit's place and facing, and whom a unit faced, as the records below (the registry's effects name an ability by
-// its slug, and the prose writes its name from the content's row). P1-12d5 made the lines a battle took as words from
-// another folder's helper kinds: a unit disbanding is a battle's (below; disbandLine moved into the prose), a sea trap,
+// label. No caller hands words in: a unit's fate's verb is a flag, a force's header's verb its values, a battle's
+// severity its band's slug. The strength ladder's and the grid's lines hold each modifier's reason, each unit's place
+// and facing, and whom a unit faced, as the records below (the registry's effects name an ability by its slug, and the
+// prose writes its name from the content's row). The lines a battle takes from another folder's helpers are their
+// folders' kinds: a unit disbanding is a battle's (below; the prose writes its words), a sea trap,
 // a naval hold and the naval split the sea lift's (units/the-facts-the-sea-lifts-battle-lines-record.ts), a hero's
 // death its own area's (heroes/the-facts-a-heros-death-lines-record.ts), the wanderer's escape his
 // (the-facts-the-wanderers-escape-line-records.ts).
@@ -33,7 +31,7 @@ import type { AnAbilityThatStrengthensASidesWholeForce } from '../rules/the-regi
 import type { UnitAbilitySlug } from '../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 
-// ── WHAT A BATTLE'S LINES READ, COPIED AS THE LINE IS TOLD (plan P1-12d3) ──
+// ── WHAT A BATTLE'S LINES READ, COPIED AS THE LINE IS TOLD ──
 // A fact holds a copy of the world's values, never a part of it: the units a line names change after it is told (they
 // die, rise a tier, leave), and its words are written at the turn's end.
 
@@ -66,10 +64,9 @@ export function theFortuneAsTheLineTellsIt(fortune: TheFortuneAsTheLineTellsIt):
   return { S: fortune.S, atk: fortune.atk, def: fortune.def };
 }
 
-// ── WHAT THE STRENGTH LADDER AND THE BATTLE GRID RECORD (plan P1-12d4: P1-12's Decisions of 2026-10-26, Decisions 2, 5
-// and 8, Choice 2) ── each reason a figure moved, and each unit a grid line or the ladder names, as plain values: a
-// slug, a number, a unit's type or name, copied as the line is told. The prose writes the words (the labels a battle
-// used to compose for them: armStr's, the commands', the whole force's, the grid's and the facing's).
+// ── WHAT THE STRENGTH LADDER AND THE BATTLE GRID RECORD ── each reason a figure moved, and each unit a grid line
+// or the ladder names, as plain values: a slug, a number, a unit's type or name, copied as the line is told. The prose
+// writes the words (the labels of armStr's, the commands', the whole force's, the grid's and the facing's).
 
 /** A unit as the battle grid names it (shortUnit, in the prose): its type, or its row's name where it has no unit (the
  *  bots' estimates). */
@@ -130,8 +127,8 @@ export interface WhyAUnitFacesAsItDoes {
   readonly marks: readonly AnAbilityAsTheLadderNamesIt[];
 }
 
-/** Whom a unit faced, as its fate's line tells it (battleFacedClauses): an enemy unit by its record (since plan
- *  P1-12d28 the record ownedUnitName's form is written from, its owner the enemy's side or the defenders) and how it met
+/** Whom a unit faced, as its fate's line tells it (battleFacedClauses): an enemy unit by its record (the
+ *  record ownedUnitName's form is written from, its owner the enemy's side or the defenders) and how it met
  *  it, or where it stood. */
 export type WhomAUnitFaced =
   | {
@@ -190,9 +187,9 @@ export type AUnitsModifierInTheLadder =
   | { readonly kind: "its commander's Druid falls short"; readonly multiplier: number }
   | { readonly kind: 'its kin'; readonly bothTheKingsAndTheLeaders: boolean }
   | { readonly kind: 'a racial animosity' }
-  // B-09k item 4: a Neutral realm's Open ranks, in place of the two above (R-387, R-388)
+  // a Neutral realm's Open ranks, in place of the two above (R-387, R-388)
   | { readonly kind: 'its open ranks'; readonly multiplier: number }
-  // B-09k item 6: a company the League hired (Condottieri, R-393), by its mark alone
+  // a company the League hired (Condottieri, R-393), by its mark alone
   | { readonly kind: 'condottieri'; readonly multiplier: number }
   | { readonly kind: 'the ground'; readonly terrain: string; readonly multiplier: number }
   | { readonly kind: 'elven woodland mastery' }
@@ -347,12 +344,11 @@ export function theForceWideModifiersAsTheLadderTellsThem(
 }
 
 /** How many verbs a victory is told with (the prose's WIN_VERBS): the engine draws which, the prose writes it
- *  (Decision 4: a die drawn for words stays where it is drawn, and the fact holds which). */
+ *  (a die drawn for words stays where it is drawn, and the fact holds which). */
 export const THE_NUMBER_OF_VERBS_A_VICTORY_IS_TOLD_WITH = 5;
 
 /** How many verbs an attack on a province's defenders is told with (the prose's verbs of an attack): the engine draws
- *  which, where it drew the verb before (Decision 4: a die drawn for words stays where it is drawn, and the fact holds
- *  which). */
+ *  which (a die drawn for words stays where it is drawn, and the fact holds which). */
 export const THE_NUMBER_OF_VERBS_AN_ATTACK_IS_TOLD_WITH = 6;
 /** The verb a hero's host attacks another hero's with, by its index in the verbs of an attack ("attacks"). */
 export const THE_VERB_A_HERO_ATTACKS_A_HEROS_HOST_WITH = 3;
@@ -363,7 +359,7 @@ export const THE_VERB_A_HERO_HOLDS_A_PROVINCE_WITH = 0;
  *  firm in"). */
 export const THE_VERB_A_PROVINCES_DEFENDERS_STAND_WITH = 1;
 
-/** How a force comes on, as its header's verb tells it (P1-12d20; the battle handed these words in before): the verb,
+/** How a force comes on, as its header's verb tells it: the verb,
  *  by its index in an attack's verbs or a defence's, the province, the force's strength, and its commander's Tactical
  *  level where the header names it. The prose writes "storms Highmoor — army strength 40, with". */
 export interface HowAForceComesOnInItsHeader {
@@ -379,21 +375,21 @@ export interface HowAForceComesOnInItsHeader {
   tacticalLevel: number | null;
 }
 
-/** A side of a battle between heroes, as its label is written from (plan P1-12d22: the battle slice's Decision 6): its
+/** A side of a battle between heroes, as its label is written from: its
  *  commander's name as the world holds it, and whether he fell before the lines joined, which makes the side "<name>'s
- *  leaderless host". Since P1-12d24 a host in a stalled battle and a hero's newly gathered host too. The prose writes
+ *  leaderless host", a host in a stalled battle and a hero's newly gathered host too. The prose writes
  *  the label (theLabelOfASide). */
 export interface ASideOfABattle {
   readonly heroName: string;
   readonly leaderless: boolean;
 }
 
-/** The defenders of a province, as a battle against them names them (plan P1-12d23: the battle slice's Decision 6):
+/** The defenders of a province, as a battle against them names them:
  *  led by their guard (his name as each place hands it, " (wandering)" cut or not: "Ulric", "Ulric and their forces",
  *  "Ulric and the local defenders"), or with no guard to lead them (none, or he fell before the lines joined): "the
  *  defenders of Highmoor" ("The defenders of Highmoor" where the place writes it so), "the garrison of Highmoor" (a
  *  realm's unled garrison), "Westmarch's garrison", "its neutral defenders"; or the realm that holds the province, by
- *  its name as the world holds it. Since P1-12d24 a stalled battle's defenders with no guard ("the leaderless garrison")
+ *  its name as the world holds it; and a stalled battle's defenders with no guard ("the leaderless garrison")
  *  and a beaten guard's with no name to give ("the defenders"). The prose writes the label (theLabelOfTheDefenders). */
 export type TheDefendersOfAProvince =
   | { readonly kind: 'the defenders led by their guard'; readonly guardName: string }
@@ -409,15 +405,14 @@ export type TheDefendersOfAProvince =
   | { readonly kind: 'defenders with no guard to name them' }
   | { readonly kind: 'the realm that holds the province'; readonly realmName: string | undefined };
 
-/** The owner of a battle's units, as their lines name him (plan P1-12d28: rollUnitFates' owner and battleFacedClauses'
+/** The owner of a battle's units, as their lines name him (rollUnitFates' owner and battleFacedClauses'
  *  enemy owner): a side of the battle, or a province's defenders. */
 export type TheOwnerOfABattlesUnits = ASideOfABattle | TheDefendersOfAProvince;
 
-/** A side as a battle's report lines name it (plan P1-12d30: the battle slice's Decision 6 of 2026-10-31; the battle
- *  handed these helpers its label in words before): a side (ASideOfABattle), a province's defenders
+/** A side as a battle's report lines name it: a side (ASideOfABattle), a province's defenders
  *  (TheDefendersOfAProvince), or a form only these lines write: a hero's host ("Aldric's host": the kinship line), a
  *  province's defenders whoever leads them ("the defenders of Highmoor": the kinship line), a province's guards with no
- *  guard to name them ("Guards": the battle grid). Since P1-12d31 the lines before the volleys too (Flak Screen and Eyes
+ *  guard to name them ("Guards": the battle grid); the lines before the volleys too (Flak Screen and Eyes
  *  of the Forest), and their form for a province's defenders with no guard to name them ("The defenders"). The prose
  *  writes the label (theLabelOfASideAsTheReportLinesNameIt). */
 export type ASideAsABattlesReportLinesNameIt =
@@ -437,7 +432,7 @@ interface TheValuesAUnitIsNamedFrom {
   readonly quality: string;
 }
 
-/** A unit as a line names it (plan P1-12d25: the battle slice's Decision 6), by which form names it: with its quality
+/** A unit as a line names it, by which form names it: with its quality
  *  ("Aldric's Veteran Free Lances", "the Red Hand (Aldric's Free Lances, Veteran)": unitRef), without it ("Aldric's
  *  Free Lances": ownedUnitName), or by its name, else its type, alone. The prose writes the label (theLabelOfAUnit). */
 export type AUnitAsALineNamesIt =
@@ -449,12 +444,12 @@ export type AUnitAsALineNamesIt =
  *  ("a pyrrhic battle", "an annihilating engagement"). */
 export type TheSeverityOfABattle = 'pyrrhic' | 'narrow' | 'clear' | 'decisive' | 'crushing' | 'annihilating';
 
-// ── A BATTLE'S OUTCOME, ONE KIND FOR EACH AUDIENCE (plan P1-12d26: P1-12's Decisions of 2026-10-31, Decision 2) ──
-// A battle's outcome was 22 kinds, one for each sentence; it is two, merged by sense within one audience: a battle is
+// ── A BATTLE'S OUTCOME, ONE KIND FOR EACH AUDIENCE ──
+// A battle's outcome is two kinds, merged by sense within one audience: a battle is
 // decided (the fight's: a battle between two hosts or against a province's defenders, told in the fight's narrative)
 // and a contest for a province is decided (its event's: a hero's newly gathered host, a stalled battle, each filed on
 // its own). Each holds which battle or contest it was, its sides, the winner's role or what becomes of the province, as
-// slugs, and the values its sentence is written from; the prose switches on them to the same 22 sentences
+// slugs, and the values its sentence is written from; the prose switches on them to its 22 sentences
 // (theWordsOfABattleDecided, theWordsOfAContestForAProvinceDecided). A reader of the outcome reads one kind for each
 // audience.
 
@@ -629,14 +624,14 @@ export type AContestForAProvinceIsDecided = { kind: 'a contest for a province is
     }
 );
 
-// ── A UNIT'S FATE, ONE KIND FOR EACH AUDIENCE (plan P1-12d27: P1-12's Decisions of 2026-10-31, Decision 4) ──
-// A unit's fate was 15 kinds, one for each sentence: 12 of the fight's (rollUnitFates' 6 and the 2 the rule registry
+// ── A UNIT'S FATE, ONE KIND FOR EACH AUDIENCE ──
+// A unit's fate has 15 sentences: 12 of the fight's (rollUnitFates' 6 and the 2 the rule registry
 // names, and the 4 a battle writes itself: a defending unit destroyed in the rout or in the fighting, a unit cut down
 // with no escape, an attacking unit cut down in the rout) and a beaten guard's surviving unit's 3 of its event's, beside
-// the disbanding it shared with rollUnitFates. It is two, merged by sense within one audience: a unit's fate in the
+// the disbanding it shares with rollUnitFates. It is two kinds, merged by sense within one audience: a unit's fate in the
 // battle (the fight's, told in the fight's narrative) and a beaten guard's surviving unit's fate (its event's: its
 // callers file it on its own; the disbanding goes with it). Each holds the unit's record, its fate as a slug and the
-// values its sentence is written from; the prose switches on them to the sentences the 15 kinds had
+// values its sentence is written from; the prose switches on them to those 15 sentences
 // (theWordsOfAUnitsFateInTheBattle, theWordsOfABeatenGuardsSurvivingUnitsFate). A reader of the fates reads one kind for
 // each audience.
 
@@ -760,8 +755,8 @@ export interface AUnitOfAForceDrawnUp {
   wildHuntUntil: number | null;
 }
 
-/** The force a battle's header names, as its name is written from (plan P1-12d29: the battle slice's Decision 5): a
- *  hero, with the realm he serves in brackets only when he serves one ("Aldric (Westmarch)", "Aldric": P1-23a), a
+/** The force a battle's header names, as its name is written from: a
+ *  hero, with the realm he serves in brackets only when he serves one ("Aldric (Westmarch)", "Aldric"), a
  *  province's guard ("The Chieftain of Greyford"), a realm's garrison at a province ("Westmarch's garrison at
  *  Greyford"), or a province's own defenders with no one to lead them ("The defenders of Greyford"). The prose writes
  *  the name (theNameOfTheForceAHeaderNames); the engine keeps a copy of its words for the leaderless check alone
@@ -783,11 +778,11 @@ export type TheForceABattlesHeaderNames =
  *  page and the GM page draw as the force's rows. Its audience: the fight's. */
 export interface AForceDrawnUpForBattle {
   kind: 'a force drawn up for battle';
-  /** The force its header names (plan P1-12d29). */
+  /** The force its header names. */
   theForce: TheForceABattlesHeaderNames;
   /** The commander who fell earlier in the battle series and whose host this is (forceMarker's leaderless check: his
-   *  name, " (wandering)" cut), or null: the header then names "<his name>'s leaderless host" (2026-09-23, Toby's
-   *  item 10). */
+   *  name, " (wandering)" cut), or null: the header then names "<his name>'s leaderless host" (2026-09-23, the
+   *  owner). */
   fallenCommandersName: string | null;
   color: string | null;
   neutral: boolean;
@@ -815,7 +810,7 @@ export interface TheClausesOfAShotThatWeakensItsTarget {
   softenedToTheLimit: boolean;
 }
 
-/** Why a commander's force is demoralised by the duel before a battle (preBattleDuel's demoralise; P1-12d11): a slug
+/** Why a commander's force is demoralised by the duel before a battle (preBattleDuel's demoralise): a slug
  *  the prose reads. */
 export type WhyACommandersForceIsDemoralised =
   'he refused the challenge' | 'he was driven from the field' | 'he fell in single combat' | 'he broke off the duel';
@@ -850,23 +845,23 @@ export type TheFactOfOneOfABattlesSentences =
       siegecraft: number;
     }
   | { kind: "the defender's host defends ground held justly"; defName: ASideOfABattle }
-  /** B-09d: Holy defence, a Divine realm's host defending its consecrated province (R-284). */
+  /** Holy defence, a Divine realm's host defending its consecrated province (R-284). */
   | { kind: "the defender's host defends holy ground"; defName: ASideOfABattle }
-  /** B-09c2 item 11: a host of a Good realm or of its ally defends the other's province. */
+  /** A host of a Good realm or of its ally defends the other's province. */
   | { kind: "the defender's host defends its ally's ground"; defName: ASideOfABattle; provName: string }
   | { kind: "the attacker's host fights a just war"; atkName: ASideOfABattle }
   | { kind: "the defender's host fights a just war"; defName: ASideOfABattle }
-  /** B-09d: Smite the Unholy, a Divine realm's host or garrison against the forces of an Evil or Undead realm (R-290):
+  /** Smite the Unholy, a Divine realm's host or garrison against the forces of an Evil or Undead realm (R-290):
    *  the foe's creed and the factor. */
   | { kind: "the attacker's host smites the unholy"; atkName: ASideOfABattle; theFoesCreed: string; theFactor: number }
   | { kind: "the defender's host smites the unholy"; defName: ASideOfABattle; theFoesCreed: string; theFactor: number }
   | { kind: "a realm's garrison smites the unholy"; provName: string; theFoesCreed: string; theFactor: number }
-  /** B-09d: a crusade, a Divine realm's host or garrison against the forces of the realm it crusades against, when its
+  /** A crusade, a Divine realm's host or garrison against the forces of the realm it crusades against, when its
    *  factor is the better of it and Smite's (R-285). */
   | { kind: "the attacker's host fights a crusade"; atkName: ASideOfABattle; theFactor: number }
   | { kind: "the defender's host fights a crusade"; defName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison fights a crusade"; provName: string; theFactor: number }
-  /** Fellowship of the Table (B-09c1, R-267): the companions beside a side's commander add these levels to the Tactical
+  /** Fellowship of the Table (R-267): the companions beside a side's commander add these levels to the Tactical
    *  he fights with (his Tactical in the battle less his Tactical anywhere else). */
   | { kind: "the attacker's companions stand beside him"; atkName: ASideOfABattle; levels: number }
   | { kind: "the defender's companions stand beside him"; defName: ASideOfABattle; levels: number }
@@ -886,18 +881,18 @@ export type TheFactOfOneOfABattlesSentences =
     }
   | { kind: "the attacker's siege mastery halves the defenders' fortifications"; atkName: ASideOfABattle }
   | { kind: 'the defenders fight on home ground' }
-  /** Savage Fury (B-09f, R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
+  /** Savage Fury (R-313): an Evil realm's host with a Monster in it, at its factor attacking or defending. */
   | { kind: "a side's monsters are driven to savage fury"; sideName: ASideOfABattle; theFactor: number }
-  /** Dominion of the Pits (B-09f): an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
+  /** Dominion of the Pits: an Evil realm's host in Monster country, attacking it unclaimed or defending its own. */
   | { kind: "a side's host fights in its dominion of the pits"; sideName: ASideOfABattle; theFactor: number }
-  /** Home of the Wild (B-09i, R-352): a Druidic realm's host in a forest or jungle province, attacking or defending. */
+  /** Home of the Wild (R-352): a Druidic realm's host in a forest or jungle province, attacking or defending. */
   | { kind: "a side's host fights in its home of the wild"; sideName: ASideOfABattle; theFactor: number }
   | { kind: "a side's host fights with the favour of the old gods"; sideName: ASideOfABattle; theFactor: number }
-  /** Ground of the Old Gods (B-09j, R-374): a Pagan realm's host defending a ritual-site province it holds. */
+  /** Ground of the Old Gods (R-374): a Pagan realm's host defending a ritual-site province it holds. */
   | { kind: "a side's host fights on the ground of the old gods"; sideName: ASideOfABattle; theFactor: number }
-  /** The beasts are yours (B-09i, R-353): a Druidic realm's host attacking a Creature province no realm holds. */
+  /** The beasts are yours (R-353): a Druidic realm's host attacking a Creature province no realm holds. */
   | { kind: "a side's host wins the beasts over"; sideName: ASideOfABattle; theFactor: number }
-  /** The dead fear nothing (B-09g, R-325): an Undead realm's host its king or a hero leads, its skeletal companies each
+  /** The dead fear nothing (R-325): an Undead realm's host its king or a hero leads, its skeletal companies each
    *  at the factor. */
   | { kind: "a side's dead fear nothing"; sideName: ASideOfABattle; theSkeletalCompanies: number; theFactor: number }
   | { kind: "the attacker's forces fight with fanatical zeal"; atkName: ASideOfABattle }
@@ -1025,7 +1020,7 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the defender's feigned retreat springs shut"; defName: ASideOfABattle }
   | { kind: 'the attacker storms ashore in a raid on the coast'; atkName: ASideOfABattle }
   | {
-      /** B-09b: the attacker's commander holds a vow whose boon strengthens the host he leads outside his realm's own
+      /** The attacker's commander holds a vow whose boon strengthens the host he leads outside his realm's own
        *  land (the Vow of the Banner), by the factor given. */
       kind: "a sworn commander's vow carries his host into land not his realm's";
       atkName: ASideOfABattle;
@@ -1170,9 +1165,9 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the attacker is cut down before the lines join, and the eldest captain takes command'; cName: string }
   | { kind: "the attacker's Tactical command does not apply at sea"; cName: ASideOfABattle }
   | { kind: 'the defenders of a province defend ground held justly'; provName: string }
-  /** B-09d: Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
+  /** Holy defence, a Divine realm's defenders of its consecrated province (R-284). */
   | { kind: 'the defenders of a province defend holy ground'; provName: string }
-  /** B-09e: the Last Rites, the companies killed in a battle on a Divine realm's holy ground laid to rest (R-303). */
+  /** The Last Rites, the companies killed in a battle on a Divine realm's holy ground laid to rest (R-303). */
   | { kind: 'the Last Rites lay the dead of a battle to rest'; provName: string; theCompanies: number }
   | { kind: 'the defenders fight on home soil' }
   | {
@@ -1301,13 +1296,13 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: 'the attacker unfolds a grand stratagem against the defenders'; cName: ASideOfABattle }
   | { kind: 'the attacker storms ashore in a raid on the coast against the defenders'; cName: ASideOfABattle }
   | { kind: "the attacker's monsters are driven to savage fury"; cName: ASideOfABattle; theFactor: number }
-  /** Savage Fury (B-09f, R-313): an Evil realm's garrison with a Monster in it and no hero, defending. */
+  /** Savage Fury (R-313): an Evil realm's garrison with a Monster in it and no hero, defending. */
   | { kind: "a realm's garrison's monsters are driven to savage fury"; provName: string; theFactor: number }
-  /** Dominion of the Pits (B-09f): an Evil realm's host attacking a Monster province no realm holds, or its garrison
+  /** Dominion of the Pits: an Evil realm's host attacking a Monster province no realm holds, or its garrison
    *  defending its own. */
   | { kind: "the attacker's host fights in its dominion of the pits"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison fights in its dominion of the pits"; provName: string; theFactor: number }
-  /** Home of the Wild (B-09i, R-352): a Druidic realm's host attacking, or its garrison with no hero defending, a forest
+  /** Home of the Wild (R-352): a Druidic realm's host attacking, or its garrison with no hero defending, a forest
    *  or jungle province. */
   | { kind: "the attacker's host fights in its home of the wild"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison fights in its home of the wild"; provName: string; theFactor: number }
@@ -1315,7 +1310,7 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "a realm's garrison fights with the favour of the old gods"; provName: string; theFactor: number }
   | { kind: "the attacker's host fights on the ground of the old gods"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison fights on the ground of the old gods"; provName: string; theFactor: number }
-  /** The beasts are yours (B-09i, R-353): a Druidic realm's host attacking a Creature province no realm holds (the
+  /** The beasts are yours (R-353): a Druidic realm's host attacking a Creature province no realm holds (the
    *  garrison's kind is never told: a garrison only defends). */
   | { kind: "the attacker's host wins the beasts over"; cName: ASideOfABattle; theFactor: number }
   | { kind: "a realm's garrison wins the beasts over"; provName: string; theFactor: number }
@@ -1375,12 +1370,12 @@ export type TheFactOfOneOfABattlesSentences =
       offeringsGold: number;
     }
   | {
-      // B-09j (R-375): the companies of the Pagan victor's own host the harvest raised, each with its new quality
+      // R-375: the companies of the Pagan victor's own host the harvest raised, each with its new quality
       kind: 'the blood harvest raises companies of the victor';
       theRisen: readonly { readonly unitName: string; readonly quality: string }[];
     }
   | {
-      // B-09b: a Good commander's Victor's Choice after the battle he won (theVictorsChoiceAfterABattleHeWon): Mercy
+      // A Good commander's Victor's Choice after the battle he won (theVictorsChoiceAfterABattleHeWon): Mercy
       // on a beaten company (it joins him at the quality it dropped to, for the gold; or is not taken, and why),
       // Parole (the companies counted and the gold), or Tend the Wounded (his fallen company, and the quality it
       // lives at). Which side won tells the count whose realm chose.
@@ -1392,7 +1387,7 @@ export type TheFactOfOneOfABattlesSentences =
   | { kind: "the iron throne of skulls raises the enemy's fallen as skeletons"; raisedCount: AValueInALinesWords }
   | {
       kind: 'terror radiates from a province after an evil victory';
-      /** The realm whose Terror it is, by its seat and its name (B-09f: the count reads the seat). */
+      /** The realm whose Terror it is, by its seat and its name (the count reads the seat). */
       realm: number;
       realmName: string;
       provName: string;
@@ -1403,7 +1398,7 @@ export type TheFactOfOneOfABattlesSentences =
     }
   | {
       kind: 'terror lingers in a province and its defenders fight demoralised';
-      /** The realm whose Terror it is, by its seat and its name (B-09f). */
+      /** The realm whose Terror it is, by its seat and its name. */
       realm: number;
       realmName: string;
       provName: string;
@@ -1645,14 +1640,14 @@ export type TheFactOfOneOfABattlesSentences =
       unitsOfTheKingsRace: number;
       unitsOfTheirCommandersRace: number;
     }
-  // B-09k item 4: a Neutral realm's side, its humanoid companies in Open ranks (in place of the kinship line)
+  // A Neutral realm's side, its humanoid companies in Open ranks (in place of the kinship line)
   | {
       kind: "a side's humanoid companies fight in open ranks";
       sideName: ASideAsABattlesReportLinesNameIt;
       humanoid: number;
       multiplier: number;
     }
-  // B-09k item 8: a beaten company that would disband deserts to the mercenary bands, the victor's realm a Neutral one
+  // A beaten company that would disband deserts to the mercenary bands, the victor's realm a Neutral one
   // (R-386); the realm whose victory it is, for the count
   | {
       kind: 'a beaten company deserts to the mercenary bands';
@@ -1661,7 +1656,7 @@ export type TheFactOfOneOfABattlesSentences =
       provName: string;
       theVictorsRealm: number;
     }
-  // B-09k item 6: a side's companies the League hired (Condottieri, R-393), and whether the foe fields a beast
+  // A side's companies the League hired (Condottieri, R-393), and whether the foe fields a beast
   | {
       kind: "a side's companies hired by the League fight as condottieri";
       sideName: ASideAsABattlesReportLinesNameIt;
@@ -1681,7 +1676,7 @@ export type TheFactOfOneOfABattlesSentences =
     };
 
 /** The facts a battle's lines record. */
-/** The Victor's Choice a Good commander took after a battle he won (B-09b), as its line records it: Mercy on the best
+/** The Victor's Choice a Good commander took after a battle he won, as its line records it: Mercy on the best
  *  beaten company (what became of it, the company, the quality it dropped to and its price), Parole (the companies
  *  counted and the gold), or Tend the Wounded (his fallen company, and the quality it lives at). */
 export type TheVictorsChoiceTaken =
@@ -1953,11 +1948,11 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
 };
 
 /** A battle's line whose tier ('k' key or 'd' detail) the views work out once the battle's lines are all filed, from
- *  each line's kind (since P1-12d34; theTurnsLinesInWords, src/views/prose/the-words-of-each-line.ts). The GM's log is
+ *  each line's kind (theTurnsLinesInWords, src/views/prose/the-words-of-each-line.ts). The GM's log is
  *  stored with the tier in its place. */
 export const A_TIER_WORKED_OUT_FROM_THE_WORDS_OF_THE_BATTLES_LINES = "worked out from the words of the battle's lines";
 
-/** Each kind's tier in a battle's lines (plan P1-12d34; TheTierOfAKindOfABattlesLine, src/engine/turn/events-and-their-
+/** Each kind's tier in a battle's lines (TheTierOfAKindOfABattlesLine, src/engine/turn/events-and-their-
  *  audiences.ts): what each kind's words gave when the views read the tiers from them, for the names a game writes.
  *  Every kind but the place of the losses tally, which takes its own ('t'). */
 export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
@@ -2209,7 +2204,7 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
   "a hero's host turns on a province it has shared with a realm at war": 'k',
 };
 
-// ── A BATTLE, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
+// ── A BATTLE, FOR THE STATISTICS ──
 // Not a line: the record the turn's statistics keep of each battle (ui/gm/hall-of-fame.ts writes it into turn_events,
 // and the balance matrix hashes those rows). Both battles file it through recordForTheStatistics
 // (turn/events-and-their-audiences.ts), never into the GM's log: it has no audience and no words.

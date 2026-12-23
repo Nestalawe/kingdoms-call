@@ -22,23 +22,19 @@ import {
   type TheFactOfOneOfABattlesSentences,
 } from './the-facts-a-battles-lines-record.ts';
 
-// ── STRENGTH LADDER (2026-09-23b) ── The Battle stats block used to print one figure per side plus an
-// "(incl. …)" list of SOME multipliers. Per-unit effects (kinship, terrain, Dwarven Bulwark, the Druid
-// creature bond, arrows…) were folded in silently, and Tactical was listed as if it lifted the whole
-// army when flyers and fleets never get it — so players could not reconcile the numbers. The ladder
-// prints three exact stages per side: Units (sum of every unit's armStr, with each per-unit modifier
-// named via armStr's ctx.trace) → Command & battle lines (Tactical / Archery / Naval / illusory per
-// unit, then the terrain-width lines) → Whole force (fanaticism, discoveries, morale, defender…).
-// Rows come from ladderRow() (inside runTurn, beside armStr) so the ladder and the real total are
+// ── STRENGTH LADDER (2026-09-23b) ── The Battle stats block prints each side's strength stage by stage, so
+// players can reconcile the numbers: every per-unit effect (kinship, terrain, Dwarven Bulwark, Druid
+// mastery, arrows…) is named via armStr's ctx.trace, and Tactical is shown lifting only the units it lifts.
+// Rows come from ladderRow() (beside armStr, in terrain-and-unit-strength.ts) so the ladder and the real total are
 // computed from the SAME figures. Module-level so every battle site can share it.
-// 2026-09-24 (Toby) — the stages, in the order the battle applies them: Units (every per-unit modifier)
+// 2026-09-24 (the owner) — the stages, in the order the battle applies them: Units (every per-unit modifier)
 // → Command (Tactical / Archery / Naval / illusory per unit) → Whole force (fanaticism, discoveries,
 // morale, the defender's position…) → Pre-battle damage (arrows, battle magic, primal strikes, flak —
 // taken off the FINISHED figure, never multiplied) → Battle lines (every unit's place) → Who faces whom
-// (each matchup, 2026-10-11) = strength.
-// Rows must have been through finishSide (runTurn). A stage that changes nothing is left out, except
+// (each matchup) = strength.
+// Rows must have been through finishSide (terrain-and-unit-strength.ts). A stage that changes nothing is left out, except
 // Whole force, which always prints so the reader sees it was checked. Each stage's line holds its figures and what
-// moved them, copied as the line is told; the prose names each modifier and groups them (plan P1-12d4).
+// moved them, copied as the line is told; the prose names each modifier and groups them.
 /** A unit's row in a side's ladder: ladderRow makes it, finishSide adds the whole-force stages and the damage
  *  (battle/terrain-and-unit-strength.ts). */
 export interface LadderRow {
@@ -90,7 +86,7 @@ export function ladderLines(
   const lineTot = opt.grid && isFinite(opt.grid.total) ? opt.grid.total : battleLineTotal(rows, width, flank);
   // The command stage is told when a unit took a command multiplier, or the side's Tactical lifts nobody or leaves
   // units out (the prose says which), or the figure moved. Tactical never lifts fleets or sea-beasts (they take Naval);
-  // since 2026-09-23c it lifts flyers exactly as it lifts land units (Toby).
+  // it lifts flyers exactly as it lifts land units.
   const tact = opt.tact && opt.tact.mult > 1 ? opt.tact : null;
   const anyCommand = rows.some((r) => (r._cmd || []).length > 0);
   const fm = (forceMods || []).filter((x) => x && Math.abs(x.m - 1) > 1e-9);
@@ -168,15 +164,12 @@ export function ladderLines(
   }
   return L;
 }
-// (Declared here at TRUE module level — the block at PREBATTLE_STR_FLOOR sits inside runTurn and the bot model cannot see it.)
-// ARCHERY IN ARMY BATTLES (2026-09-23b, Toby): the commander's Archery lifts every missile unit he
-// leads by +5% per level (Archery 5 = +25%; items count, as with every effStat). Until today the
-// rulebook and DEV_LOG said "no strength bonus" while both battle paths quietly applied +10%/level —
-// the NPC path even carried a comment claiming the bonus had been removed. One constant now: content's row
-// (KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE, B-06ay2).
+// ARCHERY IN ARMY BATTLES (2026-09-23b, the owner): the commander's Archery lifts every missile unit he
+// leads by +5% per level (Archery 5 = +25%; items count, as with every effStat). One constant for both battle
+// paths: content's row (KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE).
 export const ARCHERY_MISSILE_PCT =
   KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE.theRiseEachLevelOfTheCommandersArcheryGivesHisMissileUnits;
-// DRUID MASTERY (2026-09-24, Toby): its three constants are in engine/rules-on-plain-values/, with its sum (plan P1-11b2).
+// DRUID MASTERY (2026-09-24, the owner): its three constants are in engine/rules-on-plain-values/, with its sum.
 export const MISSILE_ARMIES_MASTER = new Set(KC_UNIT_CLASS.missile);
 
 // Add primal armies to ARMY_UNIT_NAMES

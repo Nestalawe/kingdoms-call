@@ -31,8 +31,7 @@ import type { EventButItsWordsForOneRealmAlone, NarrativeLine } from '../turn/ev
 import type { TurnContext } from '../turn/context.ts';
 import type { Character } from '../../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b32): each parameter typed from what its callers pass and as wide as the body's guards (plan
-// P1-10's Decision 2), so each guard stays.
+// Its types: each parameter typed from what its callers pass and as wide as the body's guards, so each guard stays.
 /** A skill rise waiting for the phase's draw: its skill, the province of the battle it was earned in, its phase, and
  *  the foe of the duel it was earned in (null: none of them). */
 interface ACandidateRise {
@@ -119,21 +118,21 @@ function aRollAsItIsTold(r: AnHpRollAsTheWinMarksIt): r is AnHpRollAsTheWinMarks
   return typeof r.maxHp === 'number';
 }
 
-// ── EXPERIENCE, SKILL RISES AND EARNED HP (plan P1-08c: lifted out of resolveTurn) ────
+// ── EXPERIENCE, SKILL RISES AND EARNED HP ────
 // A hero's chance to raise a skill by using it (trySkillGain, and rollNavalVoyage for a voyage), the one rise a phase
 // drawn from the candidates (resolvePendingSkillGain), the rise lines held back until the end of the phase
 // (flushDeferredSkillLogsFor; writeDeferredSkillLines, which places them in the GM's log, is in
 // turn/events-and-their-audiences.ts), and the maximum-HP roll after a fight (awardKillXP, awardWinHp,
-// awardHpRoll), and every hero's current HP kept in step with his maximum after each phase (syncAllMaxHp, plan
-// P1-08i3, below). Each takes the turn's context first (src/engine/turn/context.ts). The reassigned values they read,
+// awardHpRoll), and every hero's current HP kept in step with his maximum after each phase (syncAllMaxHp,
+// below). Each takes the turn's context first (src/engine/turn/context.ts). The reassigned values they read,
 // _deferredSkillLogs, _pcSimulating, _combatSkillProv, _chieftainDuelGain and _duelFoes, are read and written as
-// turnContext.<name>, as resolveTurn reads them. Every line they write is a fact (plan P1-12d12): a hero's experience
+// turnContext.<name>, as resolveTurn reads them. Every line they write is a fact: a hero's experience
 // lines' kinds (heroes/the-facts-a-heros-experience-lines-record.ts), and a hit-point rise in a fight personal
 // combat's; the prose writes the words.
 // ── SKILL GAIN THROUGH EXPERIENCE ────
-// Characters may improve a skill by performing the matching action. Base 10% at level 0, easing
-// off slightly as the skill rises. Common actions (move/explore) use a lower base because they
-// happen so often. Combat resolves on COPIES, so we award to the real character.
+// Characters may improve a skill by performing the matching action: standard experience 20% at
+// level 0 down to 10% at level 8, frequent actions (moves, explore, pursuit) 10% down to 5%
+// (trySkillGain). The two constants only mark which ramp a caller asks for. Combat resolves on COPIES, so we award to the real character.
 export const SKILLGAIN_STD = 0.1,
   SKILLGAIN_COMMON = 0.04;
 
@@ -146,7 +145,7 @@ export function flushDeferredSkillLogsFor(turnContext: TurnContext, charId: numb
       (r) => r && r.id === charId,
     );
     if (_pc && _pc._sgPending) resolvePendingSkillGain(turnContext, _pc);
-  } // 2026-09-26b: a falling hero's phase rise is settled first
+  } // 2026-09-26: a falling hero's phase rise is settled first
   if (charId == null || !turnContext._deferredSkillLogs.length) return;
   const mine = turnContext._deferredSkillLogs.filter(([, place]) => asItsGuardReadsIt(place)?.hero === charId);
   if (!mine.length) return;
@@ -156,7 +155,7 @@ export function flushDeferredSkillLogsFor(turnContext: TurnContext, charId: numb
   writeDeferredSkillLines(turnContext, mine, true);
 }
 
-// Its return type written for its typed callers (plan P1-10b12): every path returns nothing. `narr` (the fight's lines
+// Its return type written for its typed callers: every path returns nothing. `narr` (the fight's lines
 // its callers hand it) is read by nothing.
 export function trySkillGain(
   turnContext: TurnContext,
@@ -174,13 +173,11 @@ export function trySkillGain(
       ? (asItsGuardReadsIt<TheHeroesAsTheirRisesAreRolled>(G.characters) ?? []).find((r) => r && r.id === char.id)
       : undefined) ?? char; // 2026-09-21: match by id, never by array index — an index lookup could check a DIFFERENT character's alive flag
   if (!real.alive) return;
-  // 2026-09-26 (Toby): NEUTRALS MAY LEARN FROM BATTLE. Wandering heroes and chieftains were
-  // excluded from every experience path (`real.player==null` returned here), so their only growth
-  // was the idle 25% roll in progressNeutralHeroes. They now take the same checks a player's hero
-  // does, but ONLY inside a battle series (`_combatSkillProv!=null`, set by combatVsNPC /
-  // combatVsChar) — not from moves, exploration, orders or practice, none of which a neutral
-  // performs. A neutral who gains this way is stamped `_neutralXpTurn` when the rise is APPLIED,
-  // and progressNeutralHeroes skips them that turn: fighting replaces the idle roll, never stacks.
+  // 2026-09-26 (the owner): NEUTRALS MAY LEARN FROM BATTLE. Wandering heroes and chieftains take the same checks a
+  // player's hero does, but ONLY inside a battle series (`_combatSkillProv!=null`, set by combatVsNPC / combatVsChar) —
+  // not from moves, exploration, orders or practice, none of which a neutral performs. A neutral who gains this way is
+  // stamped `_neutralXpTurn` when the rise is APPLIED, and progressNeutralHeroes skips them that turn: fighting
+  // replaces the idle roll, never stacks.
   if (real.player == null && (real.isKing || turnContext._combatSkillProv == null)) return;
   const hisSkills = real.skills ?? {};
   const lvl = (hisSkills[skill] ?? 0) || 0;
@@ -195,7 +192,7 @@ export function trySkillGain(
   if (real._sgLog?.turn !== G.turn)
     real._sgLog = { turn: G.turn, phaseNo: null, phaseSkills: {}, provSkills: {}, turnGains: {}, turnSkills: {} };
   real._sgLog.turnSkills ??= {};
-  // 2026-09-27 (Toby item 5): ONE EXPERIENCE RISE PER SKILL PER HERO PER TURN. Once a skill has
+  // 2026-09-27 (the owner): ONE EXPERIENCE RISE PER SKILL PER HERO PER TURN. Once a skill has
   // risen through experience this turn, no further experience check is rolled for that skill for
   // the rest of the turn — not in a later phase, not in another battle, not from a move. The
   // PRACTICE order is deliberately outside this rule: it neither sets the lock nor is stopped by
@@ -206,7 +203,7 @@ export function trySkillGain(
     real._sgLog.phaseSkills = {};
   }
   if (real._sgLog.phaseSkills[skill]) return; // already raised this skill this phase
-  // 2026-09-26b (Toby item 7): one rise per phase. A pending candidate list left over from an
+  // 2026-09-26 (the owner): one rise per phase. A pending candidate list left over from an
   // earlier phase is settled first; then no further roll once this phase has already produced a
   // rise (e.g. a Practice success), and no second candidate for a skill already in the draw.
   if (real._sgPending && (real._sgPending.done || real._sgPending.turn !== G.turn)) real._sgPending = null; // stale (earlier turn) — dropped
@@ -223,8 +220,8 @@ export function trySkillGain(
   // toward the top. Two curves:
   // • STANDARD experience (SKILLGAIN_STD): 20% @ L0 → 10% @ L8 (linear).
   // • FREQUENT actions (SKILLGAIN_COMMON — moves, explore, pursuit, which roll several times a
-  // turn): now LIFTED to its own ramp of 10% @ L0 → 5% @ L8 — half the standard curve, so these
-  // train meaningfully faster than before (was 4% → 0.8%) while staying throttled below STD.
+  // turn): their own ramp of 10% @ L0 → 5% @ L8 — half the standard curve, so they stay throttled
+  // below STD.
   // Levels above 8 never reach here (level 9 is capped out above).
   const _b = base ?? SKILLGAIN_STD;
   const chance =
@@ -234,16 +231,16 @@ export function trySkillGain(
   // a Human character of a Human realm learns 50% faster — every skill, and every chance-based
   // experience path (experience, moves…) flows through here; Practice applies the same ×1.5 itself.
   // (his realm by his index, as JavaScript reads G.players[null] for a hero of none) Quick learners is a row of the
-  // race gifts (B-06af), asked through their runner.
+  // race gifts, asked through their runner.
   const hisRealm = real.player == null ? undefined : G.players[real.player];
   const _humanLearn =
     theFactorTheGiftsOfHisRealmsRaceQuickenAHerosLearningBy(hisRealm?.race, { theHerosRace: real.race }) *
-    (1 + whatARealmsDiscoveriesAddToASkillsRise(hisRealm, { theSkill: skill })); // skillGain discoveries (all skills, or a listed few: the discoveries' registry's since plan P1-19ac)
+    (1 + whatARealmsDiscoveriesAddToASkillsRise(hisRealm, { theSkill: skill })); // skillGain discoveries (all skills, or a listed few: the discoveries' registry's)
   // diminishing returns — every time this skill has ALREADY risen this turn, the next chance to
   // raise it through experience is ×0.8 (cumulative). Reset each turn with _sgLog.
   const _gainsThisTurn = (real._sgLog.turnGains?.[skill] ?? 0) || 0;
   const _diminish = Math.pow(0.8, _gainsThisTurn);
-  // Guilds (B-09l, R-399): the alignment of the realm he serves multiplies the chance of a rise in Spy or Thief, within
+  // Guilds (R-399): the alignment of the realm he serves multiplies the chance of a rise in Spy or Thief, within
   // the cap (never above certain); a wanderer serves none, so none multiplies his
   const theGuilds = hisRealm
     ? theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(hisRealm.alignment, { theSkill: skill })
@@ -252,8 +249,8 @@ export function trySkillGain(
     if (turnContext._chieftainDuelGain) turnContext._chieftainDuelGain.used = true; // this duel's single advance is spent
     // (the foes of the duels by a hero's id, looked up by any hero's id: a fight's copy's is words, and finds none)
     const theDuelFoes: ReadonlyMap<unknown, string> | null = turnContext._duelFoes;
-    // 2026-09-26b (Toby item 7): ONE skill rise per character per phase. A successful roll no
-    // longer raises the skill on the spot — it becomes a CANDIDATE for this phase. When the phase
+    // 2026-09-26 (the owner): ONE skill rise per character per phase. A successful roll does not
+    // raise the skill on the spot — it becomes a CANDIDATE for this phase. When the phase
     // ends (or the character falls, or the engine moves on to another phase) one candidate is
     // drawn at random and applied; the others are dropped silently, with no notice to anyone.
     real._sgPending.list.push({
@@ -261,7 +258,7 @@ export function trySkillGain(
       prov: turnContext._combatSkillProv,
       phase: _sgPh,
       duelWith: (theDuelFoes && real.id != null ? (theDuelFoes.get(real.id) ?? '') : '') || null,
-    }); // item 6: earned in a duel
+    }); // earned in a duel
   }
   // the acting object may be a SHALLOW battle copy whose keys syncLeaderCopy writes back —
   // mirror the (possibly replaced) bookkeeping objects so a write-back can never roll them back.
@@ -273,11 +270,10 @@ export function trySkillGain(
 // Draw ONE of the character's pending skill-rise candidates for the phase at random and apply it.
 // Rise lines go to the deferred (end-of-phase) log, private to the owner, in that character's
 // Chronicle section. The losing candidates are discarded without a word.
-// ── NAVAL FROM A VOYAGE (2026-10-14, batch item 9, Toby) ── a hero learns Naval at sea only when
+// ── NAVAL FROM A VOYAGE (2026-10-14, the owner) ── a hero learns Naval at sea only when
 // leading ships or sea beasts of their own; a passenger (carried in another's hulls, or riding out
 // by sea with no fleet) learns nothing from the voyage. Every voyage path rolls through here — a sea
-// move, a Defend ride-out by sea, a reinforcement or a pursuit step at sea. (From 2026-09-21 until
-// now a passenger rolled at the frequent-action rate.)
+// move, a Defend ride-out by sea, a reinforcement or a pursuit step at sea.
 export function rollNavalVoyage(
   turnContext: TurnContext,
   c: AHeroAsHisRisesAreRolled | null | undefined,
@@ -302,7 +298,7 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   if (real._sgLog?.turn !== G.turn)
     real._sgLog = { turn: G.turn, phaseNo: null, phaseSkills: {}, provSkills: {}, turnGains: {}, turnSkills: {} };
   real._sgLog.turnSkills ??= {};
-  // 2026-09-27 (Toby item 5): a candidate whose skill has already risen through experience this
+  // 2026-09-27 (the owner): a candidate whose skill has already risen through experience this
   // turn (a Practice-driven phase change, or a rise settled between the roll and the draw) is
   // dropped before the draw, so the lock cannot be slipped by a stale pending entry.
   const theSkillsDone = real._sgLog.turnSkills;
@@ -318,8 +314,8 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   const lvl = (hisSkills[skill] ?? 0) || 0;
   if (lvl >= 9) return;
   (real._sgLog.gainedPhases ?? (real._sgLog.gainedPhases = {}))[String(e.phase)] = true;
-  real._sgLog.turnSkills[skill] = true; // 2026-09-27 (Toby item 5): this skill is done with experience for the turn
-  // B-09b (item 11): the bond of his vow may forbid the skill to rise (the Vow of the Lore's: none but his magic and
+  real._sgLog.turnSkills[skill] = true; // 2026-09-27 (the owner): this skill is done with experience for the turn
+  // The bond of his vow may forbid the skill to rise (the Vow of the Lore's: none but his magic and
   // Sage). The rise he earned is lost, with a line to his realm, and it spends the phase's one rise.
   const theVowThatHoldsItBack = theVowWhoseBondForbidsASkillToRise(real, skill);
   if (theVowThatHoldsItBack !== null) {
@@ -361,7 +357,7 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   // A March/Naval rise increases pace immediately: recompute this character's move pool so the
   // extra reach is available for the rest of THIS turn (preserving points already spent).
   if (skill === 'march' || skill === 'naval') refreshMovePool(turnContext, real);
-  // 2026-10-13 (item 6, Toby): a rise earned in a battle says where, and one earned in a pre-battle
+  // 2026-10-13 (the owner): a rise earned in a battle says where, and one earned in a pre-battle
   // duel says against whom — the duel itself is folded inside the battle's full report, so a
   // player reading the short account would otherwise never learn why the skill went up.
   const _riseProv =
@@ -387,9 +383,9 @@ export function resolvePendingSkillGain(turnContext: TurnContext, real: AHeroAsH
   // adrift in Realm Events. (_logCtx holds the acting character + phase here.)
   const _skCharId = real.id,
     _skPhase = e.phase;
-  const _after = e.prov != null ? { afterBattleIn: e.prov } : {}; // item 6: reported straight after that battle
-  // a skill rise is the OWNER'S news — the deferred log is private to this realm. (2026-09-26b:
-  // battle-earned rises no longer go into the shared battle narrative; they are settled with the
+  const _after = e.prov != null ? { afterBattleIn: e.prov } : {}; // reported straight after that battle
+  // a skill rise is the OWNER'S news — the deferred log is private to this realm. (2026-09-26:
+  // battle-earned rises stay out of the shared battle narrative; they are settled with the
   // phase's single draw and reported at the end of the phase in the character's own section.)
   // A NEUTRAL's rise is nobody's private news (actor/targets would both be null, which no realm
   // reads): it is logged like the idle progression sweep, as a system line with no targets.
@@ -484,12 +480,9 @@ export function awardKillXP(
 ) {
   if (!killer || !victim || killer === victim || (Number(killer.hp) || 0) <= 0) return;
   if (victim.alive === true && !victim.killedThisTurn) return; // the victim was saved (Battlefield Surgery / unkillable) — no kill, no lesson
-  // Sept 2026 redesign: no permanent-HP reward. A kill is a hard lesson in the killer's fighting
-  // skill instead — one extra experience roll in Melee (or Archery for a bowman), weighted by how
-  // tough the fallen foe was. Skill drives max HP, so seasoned killers still end up the hardiest.
-  // 2026-09-10: the extra fighting-skill experience roll on a kill is DROPPED — a win now pays
-  // only the earned-HP gain below (skill still rises through ordinary fight experience and
-  // practice).
+  // A kill pays no extra fighting-skill experience roll: only the earned-HP gain below (skill rises
+  // through ordinary fight experience and practice). Skill drives max HP, so seasoned killers end up
+  // the hardiest.
   awardWinHp(turnContext, killer, narrative, 'kill'); // a slain enemy commander hardens the victor (earned HP)
 }
 // ── EARNED HP ── one combat win = one rollHpGain on the REAL character. Wins that count: lair
@@ -503,7 +496,7 @@ export function awardWinHp(
 ) {
   return awardHpRoll(turnContext, ch, narrative, why, true);
 }
-// 2026-10-08/09 (Toby item 16): one maximum-HP roll for a hero after a fight — for the WINNER (isWin)
+// 2026-10-08/09 (the owner): one maximum-HP roll for a hero after a fight — for the WINNER (isWin)
 // or for a hero who was wounded in it (resolvePersonalCombat). The roll sets the amount; a winner
 // gains the roll +1.
 export function awardHpRoll(
@@ -530,7 +523,7 @@ export function awardHpRoll(
     r.winBonus = 1;
   }
   r.wound = !isWin;
-  // the discoveries' registry's since plan P1-19ac: "experience: a realm's discoveries harden the king", its factor
+  // the discoveries' registry's: "experience: a realm's discoveries harden the king", its factor
   const _kingsFactor =
     r.gain > 0 && real.isKing
       ? theFactorARealmsDiscoveriesHardenTheKingBy(real.player == null ? undefined : G.players[real.player])
@@ -546,16 +539,15 @@ export function awardHpRoll(
     r.maxHp = real.maxHp;
     r.sd35 = true;
   }
-  // ── 2026-09-17 — THE HARDENING THAT UNDID ITSELF ────
+  // ── THE HARDENING THE WRITE-BACK WOULD UNDO ────
   // A battle (and its opening duel) is fought on a SHALLOW COPY of the commander, and
   // syncLeaderCopy writes every own key of that copy back onto the real character afterwards.
   // `hpEarned` is a NUMBER, so the copy holds a snapshot taken before the fight. rollHpGain
-  // raises real.hpEarned and real.maxHp; then the write-back restored the STALE hpEarned while
-  // leaving the raised maxHp in place. The next syncAllMaxHp recomputed maxHp from the reverted
-  // pool and reported "maximum HP falls by 3" — one fall per duel won. Mirroring every primitive
-  // the win touched onto the copy makes the write-back a no-op instead of a rollback. `pay` rides
-  // along for the same reason (a skill-rise wage recalculation was being reverted by the same
-  // mechanism).
+  // raises real.hpEarned and real.maxHp; the write-back would restore the STALE hpEarned while
+  // leaving the raised maxHp in place, and the next syncAllMaxHp would recompute maxHp from the
+  // reverted pool and report a fall — one per duel won. Mirroring every primitive the win touched
+  // onto the copy makes the write-back a no-op instead of a rollback. `pay` rides along for the
+  // same reason (the write-back would revert a skill-rise wage recalculation).
   if (ch !== real) {
     ch.hpEarned = real.hpEarned;
     ch.maxHp = real.maxHp;
@@ -564,7 +556,7 @@ export function awardHpRoll(
   }
   // A roll that gains nothing has no line (hpGainLine, which writes its words in the prose, writes none for it).
   const aRise = r.gain > 0;
-  // 2026-10-12 (Toby item 20): a hero's maximum-HP rise is his own realm's news. Inside a shared fight
+  // 2026-10-12 (the owner): a hero's maximum-HP rise is his own realm's news. Inside a shared fight
   // narrative it rides as a private line (emitNarrLine logs it to that realm alone, in its place in the
   // fight); a neutral's rise is nobody's, so it is not put in the shared report at all.
   if (!aRise) {
@@ -615,8 +607,8 @@ export function awardHpRoll(
 // maximum (turnContext._maxHpPartsLastTold: every hero's as the turn began, then as each line told it). An item
 // granted or lost has already been synced where it changed hands (applyItemMaxHp), so the change told is the parts',
 // not the sync's. A hero made during the turn has no parts told yet: what he has beyond his earned HP is the cause, if
-// it is the whole of the change. A change no part explains (none the game makes: a save edited by hand) is told as
-// before, with no cause.
+// it is the whole of the change. A change no part explains (none the game makes: a save edited by hand) is told
+// with no cause.
 export function syncAllMaxHp(turnContext: TurnContext) {
   const { G } = turnContext;
   const told = turnContext._maxHpPartsLastTold;
@@ -631,7 +623,7 @@ export function syncAllMaxHp(turnContext: TurnContext) {
     if (change.by === 0 && d !== 0) change = { by: d, gained: [], lost: [] };
     if (change.by === 0) return;
     const prov = asItsGuardReadsIt(ch.location) != null ? G.world.provinces[ch.location] : null;
-    // A rise and a fall are kinds for one realm alone: emit takes them only told to his realm (B-19).
+    // A rise and a fall are kinds for one realm alone: emit takes them only told to his realm.
     const toHisRealmAlone: EventButItsWordsForOneRealmAlone =
       ch.player == null
         ? {
@@ -679,7 +671,7 @@ export function syncAllMaxHp(turnContext: TurnContext) {
 }
 
 /** A maximum-HP line's list of causes (R-249), or nothing when it names none: a change with no cause found records
- *  neither list, as before R-249. */
+ *  neither list. */
 function theCausesIfAny(causes: readonly ACauseOfAHerosMaximumHp[]): readonly ACauseOfAHerosMaximumHp[] | undefined {
   return causes.length > 0 ? causes : undefined;
 }

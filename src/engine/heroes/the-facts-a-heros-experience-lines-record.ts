@@ -1,4 +1,4 @@
-// ── THE FACTS A HERO'S EXPERIENCE LINES RECORD (plan P1-12d12: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS A HERO'S EXPERIENCE LINES RECORD ──
 // The lines a hero's experience and hit points write (heroes/experience-skill-rises-and-earned-hp.ts): a skill rising
 // through experience (where and against whom it was earned, the level it counts at in play, the maximum HP it brings),
 // the mastery a rise crosses into, the wage a rise raises, a wandering hero learning from the fighting, a hero hardened
@@ -8,8 +8,7 @@
 // wage, a hit-point rise copied as the line tells it (aHitPointRiseAsTheLineTellsIt, personal combat's), and the skill
 // in play (theSkillInPlayAsALineTellsIt, heroes/effective-skills-and-hidden-heroes.ts); the prose writes every word
 // (src/views/prose/the-words-of-a-heros-experience-lines.ts). Each is filed with the audience its event names (its
-// event's), but the hardening and the maximum HP's rise and fall, his realm's alone (B-19: emit takes them told to it
-// alone).
+// event's), but the hardening and the maximum HP's rise and fall, his realm's alone (emit takes them told to it alone).
 // The skill rises held back to the end of the phase (turnContext._deferredSkillLogs) hold their facts until
 // writeDeferredSkillLines files them (turn/events-and-their-audiences.ts).
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
@@ -47,7 +46,7 @@ export type TheFactOfAHerosExperienceLine =
     }
   | { kind: 'a hero attains mastery of a skill'; heroName: string; skill: string; level: number }
   | {
-      /** B-09b: a rise he earned through experience that the bond of his vow forbids (the Vow of the Lore's): lost. */
+      /** A rise he earned through experience that the bond of his vow forbids (the Vow of the Lore's): lost. */
       kind: "a sworn hero's bond holds back a skill's rise";
       heroName: string;
       skill: string;

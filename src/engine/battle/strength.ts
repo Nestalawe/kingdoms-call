@@ -35,9 +35,9 @@ export interface UnitAbilityContext {
   readonly coastal?: boolean | null;
 }
 
-// ── Force-composition strength multipliers (applied inside armStr) ── The abilities are the rule registry's (plan
-// P1-19a): their effects at the stage "strength: the whole force", in src/engine/rules/unit-abilities/, and their
-// numbers in src/content/unit-abilities-their-names-numbers-and-words.ts.
+// ── Force-composition strength multipliers (applied inside armStr) ── The abilities are the rule registry's: their
+// effects at the stage "strength: the whole force", in src/engine/rules/unit-abilities/, and their numbers in
+// src/content/unit-abilities-their-names-numbers-and-words.ts.
 export function unitAbilityMult(
   army: ForceUnit,
   ctx: UnitAbilityContext | null | undefined,
@@ -57,7 +57,7 @@ export function unitAbilityMult(
 }
 
 // ── Archery-phase ability helpers ── Which units actually loose this phase, and in what order. The abilities are the
-// rule registry's (plan P1-19g): their effects at the stages of "volley", in
+// rule registry's: their effects at the stages of "volley", in
 // src/engine/rules/unit-abilities/the-volley-before-the-battle.ts, and their numbers in
 // src/content/unit-abilities-their-names-numbers-and-words.ts.
 export function abilityMissileUnits(
@@ -101,10 +101,10 @@ export function missileCapReached(target: ForceUnit, firer: ForceUnit): boolean 
   if (whyEveryShotGlancesOff(target.type) !== null) return true; // immune to volleys — never worth a shot
   return (target._archeryRed ?? 0) >= missileCap(target, firer);
 }
-// 2026-09-24 (Toby): targets are RANDOM. Every shot picks at random among the enemy's winged riders
+// 2026-09-24 (the owner): targets are RANDOM. Every shot picks at random among the enemy's winged riders
 // still below their arrow cap; only when none is left does it pick at random among ALL the other
-// enemy units below their cap (no "front row" any more). Shadow Archers stay hidden while anything
-// else is visible (Loosed From Cover). `frontWidth` is ignored — kept so old callers still work.
+// enemy units below their cap (no "front row"). Shadow Archers stay hidden while anything
+// else is visible (Loosed From Cover). `frontWidth` is ignored.
 export function missileTargetPool(
   enemyArmies: readonly ForceUnit[] | null | undefined,
   frontWidth: unknown,
@@ -138,8 +138,8 @@ export function archeryBlockedBy(
   });
 }
 // The line the report shows when the shooters see what hides and so lift a volley the force shot at would stop (Eyes
-// of the Forest lifts an Ambush; null when it does not apply). The shooters' side is a record (plan P1-12d31); the
-// prose writes its label.
+// of the Forest lifts an Ambush; null when it does not apply). The shooters' side is a record; the prose writes its
+// label.
 export function eyesOfTheForestLine(
   defenderForce: readonly ForceUnit[] | null | undefined,
   terrain: string | null | undefined,
@@ -157,8 +157,8 @@ export function eyesOfTheForestLine(
 }
 // Per-shot damage multipliers from the firing unit's ability (Woodland Volley, Bombardment, Raiders' Volley: the
 // registry's "a shot's damage"). isAtk: the firer's side attacks.
-// 2026-10-11 (Toby, the unit abilities): the Longbows' Massed Volley is retired (theirs are Bodkin Points
-// and Prepared Ground); the Black Arrows' Raiders' Volley arrives.
+// 2026-10-11 (the owner, the unit abilities): the Longbows have no Massed Volley (theirs are Bodkin Points
+// and Prepared Ground); the Black Arrows have Raiders' Volley.
 export function missileDamageMult(
   firer: ForceUnit,
   force: unknown,
@@ -184,25 +184,18 @@ export function abilityVolleys(firer: ForceUnit, isAtk: boolean): number {
 // the flying beasts alike (AERIAL_TYPES, the content's KC_UNIT_CLASS.aerial; R-146). A unit already
 // engaged by one gyrocopter cannot be picked again in the same battle, so N gyrocopters tie up N
 // distinct flyers. The rule registry's "strength: a flyer is harried before the battle" picks the
-// flyer and its loss, with the dice it is handed (plan P1-19i); this marks the flyer and writes the
-// lines. ── SHARED UNIT STRENGTH TABLES (MODULE TOP LEVEL — DO NOT MOVE INSIDE runTurn) ──
-// These were declared inside runTurn, where applyFlakScreen — a TOP-LEVEL function called from
-// combatVsNPC — could not see them. A top-level function's scope chain is [top level, global]; it
-// never includes runTurn's locals, however deep inside runTurn the CALL happens to originate. The
-// result was a hard ReferenceError that crashed the whole turn the first time a flak screen fired
-// in a battle against province defenders, so it only surfaced in games that actually saw combat.
-// Same trap as FLYING_TYPES and ITEMS_BY_TIER before it: shared lookup tables and the helpers that
-// read them live at module top level, always.
+// flyer and its loss, with the dice it is handed; this marks the flyer and writes the
+// lines. ── SHARED UNIT STRENGTH TABLES (MODULE TOP LEVEL) ── Shared lookup tables and the helpers that
+// read them live at module top level, always, so every top-level function that reads them (applyFlakScreen,
+// called from combatVsNPC) can see them.
 
 // 2026-09-27: `_flakTargeted` marks a flyer as already engaged so two gyrocopters cannot double up
-// on one target IN THE SAME BATTLE. It was set here and never cleared anywhere — not by the three
-// battle-end sweeps that wipe _tempStrReduction / _terrorMult / _archeryRed / _tacUp / _drumUp /
-// _laNoTerrain, and not by the snapshot copier — so it persisted on the army object, was serialised
-// with game state, and a flyer harried once was immune to Flak Screen for the rest of the
-// GAME. It is now deleted alongside those flags wherever they are. A new battle-only flag goes into
+// on one target IN THE SAME BATTLE. It is deleted wherever the battle-only marks (_tempStrReduction /
+// _terrorMult / _archeryRed / _tacUp / _drumUp / _laNoTerrain) are: left on the army object, it would be
+// saved with the game, and a flyer harried once would be immune to Flak Screen for the rest of the GAME. A new battle-only flag goes into
 // wipeABattlesMarksFromItsUnits (a-battles-marks-on-its-units-wiped-at-its-end.ts), the new turn's three sweeps (a
 // hero's companies, a province's neutral defenders, its garrison: new-turn-counter-….ts) and _survStr's clean copy
-// (h8-to-h10-the-casualties-the-rout-and-the-end.ts). The gyrocopters' side is a record (plan P1-12d31); the prose writes its
+// (h8-to-h10-the-casualties-the-rout-and-the-end.ts). The gyrocopters' side is a record; the prose writes its
 // label.
 export function applyFlakScreen(
   myForce: readonly ForceUnit[] | null | undefined,
@@ -216,11 +209,10 @@ export function applyFlakScreen(
   if (!flyers.length) return;
   const pool = flyers.slice();
   let engaged = 0;
-  // Item 4 FIX: build the flak lines LOCALLY. `narr` here is the SHARED battle narrative that
-  // already holds the "…moves into… a battle is initiated." line, so the old
-  // `narr.unshift(summary)` prepended the flyer-engage summary to the very TOP of the whole report
-  // (above "battle is initiated") while the harry details pushed to the end — scattering the
-  // sequence. Appending the summary then its details keeps the flak event in order, wherever this
+  // The flak lines are built LOCALLY. `narr` here is the SHARED battle narrative that already
+  // holds the "…moves into… a battle is initiated." line, so `narr.unshift(summary)` would put the
+  // flyer-engage summary at the very TOP of the whole report (above "battle is initiated") while the
+  // harry details went to the end. Appending the summary then its details keeps the flak event in order, wherever this
   // pre-battle call sits.
   const lines: NarrativeLine[] = [];
   (myForce ?? []).forEach((a) => {

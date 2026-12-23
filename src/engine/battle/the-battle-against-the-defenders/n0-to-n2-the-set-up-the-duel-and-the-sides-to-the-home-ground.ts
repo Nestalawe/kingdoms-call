@@ -1,17 +1,17 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
-// first stage, B-06az: the set-up (the negations, the tiers that fight, the deploy line, Terror; the battle proof's N0),
+// first stage: the set-up (the negations, the tiers that fight, the deploy line, Terror; the battle proof's N0),
 // the duel before the battle (N1) and the sides (N2: a slain commander, Tactical, the defender's edge and Siege,
-// Shield of the Realm, the items at the walls, home), moved here as they were, the same statements in the same order.
-// combatVsNPC calls it where they stood and takes, under the same names, what its later stages read. Nothing it hands
+// Shield of the Realm, the items at the walls, home). combatVsNPC calls it first and takes, under the same names,
+// what its later stages read. Nothing it hands
 // on is written after it (its three lets, tactSkill, defBonus and navalSkillAtk, are final here), so each is handed on
 // as a value. tactSkill and navalSkillAtk are the attacker's levels before the battle's magic: N8 counts them again
 // once a Curse has taken effect (R-162). The battle proof (tools/proof/README.md, section 8) finds N1's and N2's anchors in this file; the draws
 // above N1's (the tiers that fight, the attack's verb) have no anchor above them here, so they count under the caller's
-// line, N0, as they did.
+// line, N0.
 //
 // The battle's state, the lets its stages share (who writes each and who reads it), is written with its type in the
-// file of the first stage that writes it, n3-to-n4-the-attackers-pre-battle-magic-army-spells-archery-flak-and-breach.ts
-// (B-06ba).
+// file of the first stage that writes it:
+// n3-to-n4-the-attackers-pre-battle-magic-army-spells-archery-flak-and-breach.ts.
 import { isTheBattleFoughtByNight } from '../a-battle-fought-by-night.ts';
 import { theLastRitesOfABattleAsItBegins } from '../../graves.ts';
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
@@ -75,7 +75,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   neutralGuardHero: HeroInABattle | null | undefined,
 ) {
   const { G } = turnContext;
-  // the Last Rites (B-09e, R-303): whether the field is holy ground whose dead leave no grave, decided as the battle begins
+  // the Last Rites (R-303): whether the field is holy ground whose dead leave no grave, decided as the battle begins
   const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
   // the attacker and the province as the body's guards read them (each read unguarded below too)
   const theAttackerAsTheGuardsReadHim = asItsGuardReadsIt(c),
@@ -135,7 +135,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // commander) must not read like a neutral fight — name the crown that holds it and colour its
   // garrison as theirs.
   const _npcOwnersRealm = prov.owner != null ? G.players[prov.owner] : undefined;
-  // R-164 (B-09a): a realm's garrison with no hero to lead it fights with its realm's rules, as a hero's host would: the
+  // R-164: a realm's garrison with no hero to lead it fights with its realm's rules, as a hero's host would: the
   // realm it fights for (none for a province's neutral defenders, or defenders a guard leads)
   const theRealmOfTheGarrison =
     prov.owner != null && prov.owner !== c.player && !neutralGuardHero ? _npcOwnersRealm : undefined;
@@ -144,8 +144,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     ? { kind: 'the defenders led by their guard', guardName: neutralGuardHero.name.replace(' (wandering)', '') }
     : _npcOwnerName
       ? { kind: "a realm's garrison with no guard to lead it", ownerName: _npcOwnerName }
-      : { kind: 'neutral defenders with no guard to lead them' }; // the prose writes the label (plan P1-12d23)
-  // Items 6 & 11: the "moves into … a battle is initiated" line is ALWAYS the first line of a
+      : { kind: 'neutral defenders with no guard to lead them' }; // the prose writes the label
+  // The "moves into … a battle is initiated" line is ALWAYS the first line of a
   // battle report — before terror, flak or any other pre-battle note.
   if (!c._resumeBattle)
     narrate(narrative, {
@@ -157,7 +157,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       heldByName: _npcHeldBy,
     }); // same opener as PvP
   // Evil Terror: the Terror lying on this province demoralises its defenders, against its realm or that realm's ally
-  // (stacking; never spent: B-09f).
+  // (stacking; never spent).
   weakenTheDefendersByTheTerrorThere(turnContext, prov, defenders, c.player, narrative);
   narrate(narrative, { kind: 'the battle for a province begins', provName: prov.name });
   {
@@ -172,7 +172,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       { kind: "a hero's host in the battle", heroName: c.name },
       c.player != null ? { alignment: G.players[c.player]?.alignment } : null,
     );
-    if (_kA) narrate(narrative, _kA); // item 7
+    if (_kA) narrate(narrative, _kA);
     const _kD = kinNarrative(
       defenders,
       neutralGuardHero ?? null,
@@ -181,7 +181,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       prov.owner != null ? { alignment: G.players[prov.owner]?.alignment } : null,
     );
     if (_kD) narrate(narrative, _kD);
-    // Condottieri (B-09k item 6, R-393): each side's companies the League hired
+    // Condottieri (R-393): each side's companies the League hired
     const _cA = condottieriNarrative(armies, defenders, { kind: "a hero's host in the battle", heroName: c.name });
     if (_cA) narrate(narrative, _cA);
     const _cD = condottieriNarrative(defenders, armies, {
@@ -229,7 +229,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
         },
       ),
     ); // realm named, as in PvP
-    // 2026-09-24 (Toby item 2): the defending side's header carries its own post-modifier strength
+    // 2026-09-24 (the owner): the defending side's header carries its own post-modifier strength
     // in the SAME format as the attacker's (and as PvP) — terrain, kinship, abilities and the
     // chieftain's own bonuses all counted, before Tactical / battle lines / dice.
     const _dS = Math.round(
@@ -327,8 +327,9 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // command, not the fallen leader — the setup lines and the death notice above keep the name.
   const cName = atkCmdrSlain ? `${c.name}'s leaderless host` : c.name; // slain → the host acts, not the dead commander
   // The attacker's side as the facts hold it (plan P1-12d23): the record the label above is written from; the prose
-  // writes the label (theLabelOfASide). Since P1-12d30 the battle's report lines take it too, since P1-12d31 the lines
-  // before the volleys, and since P1-12d32 the sea lift's.
+  // writes the label (theLabelOfASide). The battle's report lines take it too, the lines before the volleys and the
+  // sea lift's. (The step id in this line's opening words stays: it is this stage's anchor, a string in
+  // the-stages-of-both-battles-in-the-order-they-run.ts.)
   const atkSide = { heroName: c.name, leaderless: atkCmdrSlain };
   // A slain commander's skills die with them: the stand-in provides no Tactical, Archery, Naval,
   // Druid or spellcraft for the rest of this battle.
@@ -340,12 +341,10 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
         theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, c, title));
   // Tactical applies only on land (AK 4.1.1), to ground units and flyers
   const isLandBattle = prov.terrain !== 'sea';
-  // 2026-09-23d: the "📊 X commands: Tactical N (×m to K land units)" line is gone — the Battle-stats
-  // ladder names Tactical on the units it reaches, and this line still counted only ground units
-  // (flyers take Tactical since 2026-09-23c), so the two disagreed. (Its count of the land units, read by nothing since,
-  // went with P1-10b24.)
+  // No line counts the land units Tactical reaches: the Battle-stats ladder names Tactical on the units it reaches,
+  // ground units and flyers.
   // (the line that his Tactical doesn't apply at sea is written in N8, once a Curse has taken effect: R-162)
-  // GOOD — Fellowship of the Table (B-09c1): the companions beside a living attacker add to his Tactical (counted in
+  // GOOD — Fellowship of the Table: the companions beside a living attacker add to his Tactical (counted in
   // tactSkill above, 'in a battle'); told on land, where Tactical counts. A guard serves no realm: none beside him.
   if (isLandBattle && !atkCmdrSlain && !c._tacticalNegated) {
     const _atkFellows = theTacticalACommandersCompanionsAddInABattle(turnContext, c);
@@ -357,14 +356,14 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // bonus
   // home ground belongs ONLY to the province's founding owner — their own garrison defending it
   // (×1.2, i.e. ×1.5 total with the defender's edge), or the founder attacking to win their
-  // captured capital back (×1.5). Any other holder gets nothing. R-164 (B-09a): the home's ×1.2 is folded into the
+  // captured capital back (×1.5). Any other holder gets nothing. R-164: the home's ×1.2 is folded into the
   // defenders' edge before the siege, as between heroes, so the attacker's siegecraft cuts it too.
   const _founderN = homeFounderOf(G, prov.id);
   const isHome = _founderN != null && prov.owner === _founderN;
   const atkHome = _founderN != null && c.player === _founderN && prov.owner !== _founderN;
   let defBonus: number =
     KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.theDefendersEdge *
-    (isHome ? KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.aRealmHoldingItsHomeProvince : 1); // sd03 Siege Engines is now an ordinary `siege` effect (below)
+    (isHome ? KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE.aRealmHoldingItsHomeProvince : 1); // sd03 Siege Engines is an ordinary `siege` effect (below)
   {
     const _sg = whatARealmsDiscoveriesAddToASiege(theAttackersRealm, {
       theAttackersUnits: asItsGuardReadsIt(c.armies) ?? [],
@@ -379,7 +378,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     }
   } // rd09 / ro10
   // GOOD — Shield of the Realm: ×1.5 to the defence of any province the Good player OWNS, a lone garrison's too (R-164),
-  // multiplied with the position's other factors (R-258). (the alignment abilities' registry's runner, P1-19au2; B-09b)
+  // multiplied with the position's other factors (R-258). (the alignment abilities' registry's runner)
   if (prov.owner != null && prov.owner !== c.player) {
     const _shieldOfTheRealm = theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
       G.players[prov.owner]?.alignment,
@@ -388,7 +387,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       defBonus *= _shieldOfTheRealm;
       narrate(narrative, { kind: 'the defenders of a province defend ground held justly', provName: prov.name });
     }
-    // DIVINE — Holy defence (B-09d, R-284): the defenders of a consecrated province of the owner's realm, a lone
+    // DIVINE — Holy defence (R-284): the defenders of a consecrated province of the owner's realm, a lone
     // garrison too (R-164), against any attacker, multiplied with the position's other factors (R-258)
     const theOwnersRealm = G.players[prov.owner];
     const _holyDefence = isConsecrated(theOwnersRealm, prov.id)
@@ -400,7 +399,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
     }
   }
   // The attacker's items at the defenders' fortifications: the items' registry's "strength: the defenders'
-  // fortifications" (plan P1-19n: his siege mastery). Against neutral guards no defender's items are read.
+  // fortifications" (his siege mastery). Against neutral guards no defender's items are read.
   {
     const _fort = theDefendersFortificationsAfterTheCommandersItems(
       { theDefendersFightAtTheirHome: false },
@@ -415,8 +414,8 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
           atkName: atkSide,
         });
   }
-  // (The Wyverns' cut to a neutral defence's bonus, Dread's stand-in here, was retired with the unit
-  // abilities, 2026-10-11: Terror From Above bears on the strongest front unit, in battleFaceSide.)
+  // (The Wyverns cut no neutral defence's bonus: their Terror From Above bears on the strongest front unit, in
+  // battleFaceSide.)
   // (the home ground, above, in the defenders' edge)
   if (isHome) narrate(narrative, { kind: 'the defenders fight on home soil' });
   if (atkHome)
@@ -450,7 +449,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
   // the skills' labels, read by any school a plan names
   const skillLabels: Readonly<Partial<Record<string, string>>> = SKILL_LABELS;
   const archSkillAtk = atkCmdrSlain ? 0 : effStat(turnContext, c, 'archery');
-  const archMissileBonus = 1 + archSkillAtk * ARCHERY_MISSILE_PCT; // 2026-09-23b (Toby): Archery lifts missile units +5%/level · sd07 Fire Arrows is a `unitStr` missile effect (armStr)
+  const archMissileBonus = 1 + archSkillAtk * ARCHERY_MISSILE_PCT; // 2026-09-23b (the owner): Archery lifts missile units +5%/level · sd07 Fire Arrows is a `unitStr` missile effect (armStr)
   const navalSkillAtk = atkCmdrSlain ? 0 : effStat(turnContext, c, 'naval'); // (a Curse withers it in N8, R-162)
   const _provCoastal = provIsCoastal(G, prov); // Sea Giants' Tidal Might
   const playerAlign = theAlignmentARealmReadsAs(theAttackersRealm?.alignment);

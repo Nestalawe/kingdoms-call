@@ -3,12 +3,12 @@ import type { HeroInABattle, ProvinceInABattle } from '../army-tables.ts';
 import { theBeatenCommanderIsTakenAfterABattle } from '../heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts';
 import { THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN } from './the-stages-of-both-battles-in-the-order-they-run.ts';
 
-// ── BATTLES BETWEEN TWO HEROES' HOSTS (plan P1-08h: lifted out of resolveTurn) ────
+// ── BATTLES BETWEEN TWO HEROES' HOSTS ────
 // The army battle between two commanders' hosts in one province (combatVsChar): the duel before it
 // (battle/pre-battle-duels.ts), the battle spells, the lines and volleys, the units' fates, the retreats and the
 // battle's report lines. It takes the turn's context first (src/engine/turn/context.ts). The battle against a
 // province's own defenders is combatVsNPC (battle/battles-against-province-defenders.ts), with the constants both read.
-// It is its five stages, each a file of the-battle-between-heroes/ (B-06bf to B-06bj), called in order; the first
+// It is its five stages, each a file of the-battle-between-heroes/, called in order; the first
 // file's head holds the battle's state, every let, the stage file that writes it and those that read it.
 // Returns {won, narrative:[strings]}
 export function combatVsChar(
@@ -28,7 +28,7 @@ export function combatVsChar(
     { run: sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBattleBetweenHeroes },
     { run: theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes },
   ] = THE_BATTLE_BETWEEN_HEROES_STAGES_IN_THE_ORDER_THEY_RUN;
-  // The stages, called in order (B-06bf to B-06bj: the-battle-between-heroes/, a file each), each handed the objects
+  // The stages, called in order (the-battle-between-heroes/, a file each), each handed the objects
   // the stages before it returned, as they are. The set-up, the duel and the sides, to the front's width and each
   // commander's Archery and Naval: what the later stages read, each final there but the front's width (the scout's
   // deploy changes it in the fourth stage) and the battle's state (the titles' merit tally, which _tallyLost writes).
@@ -74,11 +74,11 @@ export function combatVsChar(
     theArcheryFlakAndBreach,
     theLinesTheFortuneAndTheResult,
   );
-  // Ransom (B-09l item 4, R-402): the beaten commander is taken when the winner takes captives and he lost half or more
+  // Ransom (R-402): the beaten commander is taken when the winner takes captives and he lost half or more
   // of the companies he led into it
   if (theBattle.won) theBeatenCommanderIsTakenAfterABattle(turnContext, atk, def, theDefendersLedIn, theBattle.defLost);
   else theBeatenCommanderIsTakenAfterABattle(turnContext, def, atk, theAttackersLedIn, theBattle.atkLost);
-  // each side as it marched in and what is left of it, for the note its commander's realm keeps (B-50g)
+  // each side as it marched in and what is left of it, for the note its commander's realm keeps
   return {
     ...theBattle,
     theAttackersSide: {

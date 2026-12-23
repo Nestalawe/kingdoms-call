@@ -44,7 +44,7 @@ import type {
 } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import { normaliseEquipment } from '../rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts';
 
-// Its types (plan P1-10b10): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays. The load-time pass reads the content's rows through one wide shape (AnItemOfTheTreasury), and a table read by
 // any name is read through a typed local inside its function.
 /** A magic item of the content's tables (ALL_MAGIC_ITEMS_P, with the clones tiers-and-hoards.ts adds). */
@@ -165,8 +165,7 @@ export const LEGENDARY_NAMES_P = new Set(LEGENDARY_ITEMS_P.map((it) => it.name))
 // 3. TOP UP any (kind x tier) that is short, by minting further named versions of the designs
 // already in that band. Combat items and legendary relics are NEVER minted: one name each.
 //
-// Item count falls from ~860 to ~600 because a lair now takes one item instead of up to three.
-// ══ ITEM ROLE — what an item is FOR, the axis that gates its tier (Toby, 2026-09-24) ══
+// ══ ITEM ROLE — what an item is FOR, the axis that gates its tier (the owner, 2026-09-24) ══
 // Rule 1: a Weak (easy) lair holds nothing that helps a hero in a fight; it holds the kit of the heroes
 // doing OTHER jobs — leading armies, spying, thieving, exploring, running the purse. Rule 2: Moderate
 // holds the first rung of combat kit. Rule 3: Powerful the second rung. (Rule 4, legendary relics, is
@@ -182,11 +181,11 @@ export const LEGENDARY_NAMES_P = new Set(LEGENDARY_ITEMS_P.map((it) => it.name))
 //             and a +1 in psychic or necromancy (measured: worth less than the weakest ward in the game,
 //             and both are realm schools — the spy's and the army-raiser's) — but ONLY when that +1
 //             carries no pc rider of its own; a rider makes it combat whatever the stat (2026-09-27).
-// A combat item's floor is Moderate; a utility item may sit anywhere. Toby's ruling: a utility item in a
+// A combat item's floor is Moderate; a utility item may sit anywhere. The owner's ruling: a utility item in a
 // weapon/armour/shield slot (Boots of the Wind, Tyrant's Sceptre) stays eligible for Weak — giving up
 // the slot to carry it is the trade.
 // The role an item effect gives (maxHp, armour, mithrilArmour, pc, combatUse, temper, aura) is the items' registry's
-// (treasury, "an item's role": plan P1-19t); the skills' items' roles are these.
+// (treasury, "an item's role"); the skills' items' roles are these.
 export const ITEM_COMBAT_STATS = new Set(['melee', 'archery']);
 export const ITEM_DUEL_SCHOOLS = new Set(['elemental', 'white', 'illusory']);
 export const ITEM_FIELD_SCHOOLS = new Set(['psychic', 'necromancy']);
@@ -200,9 +199,9 @@ export function itemRole(it: AnItemAsItsWorthIsRead | null | undefined) {
   const itsEffectsRole = it ? theRoleAnItemsEffectsGiveIt(it) : null;
   if (itsEffectsRole) return itsEffectsRole;
   if (combatStats.has(s) || duelSchools.has(s)) return 'combat';
-  // A pc RIDER outranks the stat it rides on (2026-09-27). The field-schools test used to run first
-  // and return early, so a Necromancy +1 item carrying a duel effect - Rod of the Pale Court, a DR-2
-  // ward against undead and fiends - was filed utility and could sit in a Weak lair, against rule 1.
+  // A pc RIDER outranks the stat it rides on (2026-09-27): it is read before the field schools, so a
+  // Necromancy +1 item carrying a duel effect - Rod of the Pale Court, a DR-2 ward against undead and
+  // fiends - is combat and never sits in a Weak lair (rule 1).
   // The rider is read the same way pcCharCombatant reads it, so this cannot file anything as combat
   // for a power it does not have.
   if (e.pc) return 'combat';
@@ -216,10 +215,10 @@ export function itemTierFloor(it: AnItemAsItsWorthIsRead | null | undefined) {
 export function itemAllowedInTier(it: AnItemAsItsWorthIsRead | null | undefined, t: number) {
   return isLegendaryItem(it) ? t === 4 : t >= itemTierFloor(it) && t <= 3;
 }
-// Stock per kind, per tier, per ROLE: [utility, combat]. Weak is sized like the old 306-item tier
+// Stock per kind, per tier, per ROLE: [utility, combat]. Weak holds 288
 // (a ten-realm map seats ~240 Weak lairs and every name is unique game-wide), all of it utility;
 // Moderate and Powerful carry a utility minority (the +2 field skills, the big ledgers and horns) beside
-// the combat kit. Weapon at Powerful stays 25: every one is a hand-written design.
+// the combat kit. Weapon at Powerful is 25 combat: every one is a hand-written design.
 export const ITEM_TIER_TARGET: Readonly<
   Partial<Record<number, Readonly<Partial<Record<string, readonly [utility: number, combat: number]>>>>>
 > = {
@@ -273,17 +272,17 @@ export const ITEM_COMBAT_SCORE_FLOOR = { 3: 4.5, 2: 2.0 };
 // cannot score for a power it does not actually have.
 export function _wardScore(fx: AWardAsTheScoresReadIt | null | undefined) {
   if (!fx?.ward) return 0;
-  // the items' registry weighs each ward of its own (treasury, "an item's worth: a ward": plan P1-19t); a ward it holds
+  // the items' registry weighs each ward of its own (treasury, "an item's worth: a ward"); a ward it holds
   // no effect for is worth 2
   return theWorthOfAWard(fx) ?? 2;
 }
 export function _pcScore(pc: ARiderAsTheScoresReadIt | null | undefined) {
   if (!pc) return 0;
-  // the items' registry weighs each rider (treasury, "an item's worth: a rider": plan P1-19t), then the riders' ward
+  // the items' registry weighs each rider (treasury, "an item's worth: a rider"), then the riders' ward
   return theWorthOfAnItemsRiders(pc) + _wardScore(pc);
 }
 export function _useScore(e: AnEffectAsTheseRulesReadIt) {
-  // the items' registry weighs each combat use (treasury, "an item's worth: a combat use": plan P1-19t); a use it holds
+  // the items' registry weighs each combat use (treasury, "an item's worth: a combat use"); a use it holds
   // no effect for is worth 3
   return theWorthOfACombatUse(e) ?? 3;
 }
@@ -291,7 +290,7 @@ export function itemPowerScore(it: AnItemAsItsWorthIsRead | null | undefined) {
   if (!it) return 0;
   const e: AnEffectAsTheseRulesReadIt = it.effect ?? {};
   // The items' registry weighs an item by its kind (treasury, "an item's worth": a combat item its use, armour its ward
-  // and its bonus, a charm its spell, ... plan P1-19t); a skill's item, or one the registry holds no worth for, is worth
+  // and its bonus, a charm its spell, ...); a skill's item, or one the registry holds no worth for, is worth
   // so much a point of its bonus, or a one-off power with no number to read.
   let s =
     theWorthOfAnItemsEffect(it, e, { ofItsCombatUse: () => _useScore(e), ofItsWard: () => _wardScore(e) }) ??
@@ -324,7 +323,7 @@ export const _VARIANT_EPITHETS = [
   // the treasury and the relics through one wide shape (the same arrays), so the pass may write its marks on them
   const treasury: AnItemOfTheTreasury[] = ALL_MAGIC_ITEMS_P;
   const relics: readonly AnItemOfTheTreasury[] = LEGENDARY_ITEMS_P;
-  // the legendary tier is now the curated LEGENDARY_ITEMS_P list and nothing else. Any older entry
+  // the legendary tier is the curated LEGENDARY_ITEMS_P list and nothing else. Any other entry
   // bearing a relic's name (and any alt-named clone of one) is removed outright, so a relic's
   // effect exists exactly once in the whole treasury, and the relic itself is re-added from the
   // list below.
@@ -335,7 +334,7 @@ export const _VARIANT_EPITHETS = [
   curated.forEach((it) => {
     it.tier = it.tier === 3 || it.tier === 4 ? 2 : it.tier;
     treasury.push(it);
-  }); // drop the old tier-3 "legendary" hint
+  }); // a table's tier-3 or tier-4 "legendary" hint drops to 2
   relics.forEach((it) => treasury.push(it));
 
   const byCat: Partial<Record<string, AnItemOfTheTreasury[]>> = {};
@@ -563,7 +562,7 @@ function aTrueCopyOfItsRow(copy: AnItemAsTheUpgradeReadsIt, row: AnItemOfTheTrea
 // Items already sitting in a save carry whatever tier they were given when they were rolled.
 // Re-stamp them from the master table by name on load (a true copy's words always, R-457, and its effect for the
 // effects the list names), so a relic won three turns ago still scores as legendary and a Weak find still reads as Weak. Runs in
-// the save's upgrade at the head of every turn (engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a).
+// the save's upgrade at the head of every turn (engine/saves/upgrade-a-saved-game-and-check-it.ts).
 export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | null | undefined) {
   if (!gs) return;
   // a name that may be missing is looked up as Map.get does: no item is filed under it
@@ -571,7 +570,7 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
   ALL_MAGIC_ITEMS_P.forEach((it) => byName.set(it.name, it));
   // the labels read by any school's name
   const labels: Readonly<Partial<Record<string, string>>> = SKILL_LABELS;
-  // An item the treasury no longer carries (dropped from a band in a later re-cut) keeps its own tier,
+  // An item the treasury doesn't carry (one dropped from a band in a re-cut) keeps its own tier,
   // but never below its ROLE's floor - a healing draught in a pack is Moderate whatever it was rolled as.
   const fix = (it: AnItemAsTheUpgradeReadsIt | null | undefined) => {
     if (!it?.name) return;
@@ -599,7 +598,7 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
         if (typeof m.lore === 'string') it.lore = m.lore;
       }
     } else if (!isLegendaryItem(it) && ((it.tier ?? 0) || 1) < itemTierFloor(it)) it.tier = itemTierFloor(it);
-    // 2026-10-13 (item 7, Toby): an item rolled before the descriptions named their school with a
+    // 2026-10-13 (the owner): an item rolled before the descriptions named their school with a
     // capital ("casts Charm (Psychic Magic)") carries the old lower-case copy; mend it in place.
     if (typeof it.desc === 'string')
       it.desc = it.desc.replace(
@@ -623,11 +622,11 @@ export function migrateItemTiers(gs: TheStateAsTheItemsTiersUpgradeReadsIt | nul
 // normaliseEquipment, which puts a hero's items in order, is on plain values (the order form's replay shares it):
 // rules-on-plain-values/the-items-a-hero-wears-each-slots-room-and-what-an-equip-items-order-puts-on.ts.
 export { normaliseEquipment };
-// 2026-10-13 (Toby, item 10): every time a hero gains an item, the report says whether they put
+// 2026-10-13 (the owner): every time a hero gains an item, the report says whether they put
 // it on at once or have no room for it. Call it AFTER the items are in `ch.items`: a gained item's
 // old `equipped` flag (from its last owner) is dropped, normaliseEquipment re-slots it exactly as
 // every effect read will, and the record says what came of each (its words: theWordsOfTheItemsAHeroGained,
-// src/views/prose/the-words-of-the-items-a-hero-gained.ts, plan P1-12d21). Returns null when there is nothing to
+// src/views/prose/the-words-of-the-items-a-hero-gained.ts). Returns null when there is nothing to
 // say.
 /** How a hero carries an item he has just gained, as the line tells it (settleTheItemsAHeroGained): one of four ways,
  *  with the item's name, and for an item with no room its slot and the names of the items worn there. */
@@ -700,7 +699,7 @@ export function effTemper(
     | undefined,
 ) {
   if (!c) return THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH;
-  // the items' registry (plan P1-19p)
+  // the items' registry
   return (
     theTemperAHerosItemsGiveHim(activeItems(c)) ?? ((c.temper ?? '') || THE_TEMPER_A_HERO_OF_NO_TEMPER_FIGHTS_WITH)
   );

@@ -20,7 +20,7 @@ interface AHostOnAWarFront {
   facesEnemyHost: boolean;
 }
 
-// ── WAR FRONTS AND ENEMY STAND-OFFS (plan P1-08i3: lifted out of resolveTurn) ────
+// ── WAR FRONTS AND ENEMY STAND-OFFS ────
 // A province where the armed hosts of two warring realms stand together is flagged as a battle waiting to happen
 // (flagEnemyStandoffs). A host that stands on enemy ground, or beside an enemy host, when the turn begins gets Spring
 // to act (warFrontThreats; resolveTurn keeps the start-of-turn list, the context's _warFrontAtStart and
@@ -29,8 +29,8 @@ interface AHostOnAWarFront {
 // ── ENEMY STAND-OFF SWEEP ────
 // Any province where the armed, UNVEILED forces of two warring realms stand together is a battle
 // waiting to happen: flag it so resolveStalledBattles joins the fight and the province shows as
-// contested. It mends what was once an intermittent "holds armed forces of 2 players but is NOT flagged
-// _battleUnresolved" failure; tests/unit/stalled-battles-unit-gain-and-war-fronts.test.ts checks it.
+// contested. Without it a province could hold the armed forces of 2 players and not be flagged
+// _battleUnresolved; tests/unit/stalled-battles-unit-gain-and-war-fronts.test.ts checks it.
 export function flagEnemyStandoffs(turnContext: TurnContext, exceptProvIds?: ReadonlySet<number> | null): void {
   const { G } = turnContext;
   (asItsGuardReadsIt(G.world.provinces) ?? []).forEach((pv: Province | null | undefined) => {
@@ -56,12 +56,12 @@ export function flagEnemyStandoffs(turnContext: TurnContext, exceptProvIds?: Rea
   });
 }
 
-// ── WAR FRONTS (Toby 2026-09-19) ── Two realms find themselves at war at the start of a turn
+// ── WAR FRONTS (the owner, 2026-09-19) ── Two realms find themselves at war at the start of a turn
 // while one's host already stands on the other's ground (it came in under an alliance, or war was
 // declared with the columns side by side), or while both hosts share a province. Nothing marched,
-// so no move triggered a battle — and before this rule nothing happened at all (a column could sit
-// in enemy land indefinitely), or the co-located hosts clashed at the very top of Spring with no
-// chance to withdraw. Now the host gets Spring to act: withdraw, reinforce, or be reinforced. At
+// so no move triggers a battle: without this rule a column could sit in enemy land indefinitely, or
+// the co-located hosts would clash at the very top of Spring with no chance to withdraw. The host
+// gets Spring to act: withdraw, reinforce, or be reinforced. At
 // the END of Spring — after every order of the phase, the Defend step and all marches — any host
 // still standing where it stood at the start of the turn turns on the province: it is the
 // ATTACKER, exactly like a host raised there (resolveUnitGainInProvince), so the owner's
@@ -70,7 +70,7 @@ export function flagEnemyStandoffs(turnContext: TurnContext, exceptProvIds?: Rea
 // already fought over in Spring (a march into it, a raised host) is not fought over twice here;
 // anything still contested carries on through the ordinary stalled-battle sweep. Contests left
 // over from LAST turn (already flagged _battleUnresolved) are not war fronts — they resume at the
-// top of Spring as before.
+// top of Spring.
 export function warFrontThreats(turnContext: TurnContext): AHostOnAWarFront[] {
   const { G } = turnContext;
   const out: AHostOnAWarFront[] = [];

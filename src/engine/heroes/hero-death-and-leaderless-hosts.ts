@@ -111,7 +111,7 @@ function theMeritByAnyName(merit: NonNullable<Character['tm']>): Partial<Record<
   return merit;
 }
 
-// ── HERO DEATH AND LEADERLESS HOSTS (plan P1-08f: lifted out of resolveTurn) ────
+// ── HERO DEATH AND LEADERLESS HOSTS ────
 // What becomes of a dead commander's armies (disperseDeadCharArmies) and of the host a spared coward leaves behind
 // (abandonHostOnFlight), the one way a personal-combat death outside a battle is reported (reportHeroFall), and a
 // hero's death (handleHeroDeath). All four take the turn's context first (src/engine/turn/context.ts).
@@ -175,7 +175,7 @@ export function disperseDeadCharArmies(
   const deadArmies = (deadChar.armies ?? []).filter(
     (a) => !a._isSkeletal && !a._temporary && !isABeastOfTheWildHunt(a),
   );
-  // Who slew the commander (handleHeroDeath stamps it; 2026-10-12, Toby): the host's line says so.
+  // Who slew the commander (handleHeroDeath stamps it; 2026-10-12, the owner): the host's line says so.
   const _by = deadChar._slainBy ?? null;
   // Skeletal armies crumble with no necromancer to hold them, and leave no grave (R-326): they are dropped here
   if (deadArmies.length > 0 && prov) {
@@ -226,9 +226,9 @@ export function disperseDeadCharArmies(
         province: prov.id,
       });
     } else if (isOpenSea(prov) && prov.owner == null && !(asItsGuardReadsIt(prov.neutralDefenders) ?? []).length) {
-      // 2026-09-23c (Toby): a commander who falls at SEA leaves his host garrisoning the sea province
+      // 2026-09-23 (the owner): a commander who falls at SEA leaves his host garrisoning the sea province
       // itself. Own waters are the branch above; unowned, undefended water is claimed for the realm.
-      // (Another realm's or defended waters keep the old rule below.)
+      // (Another realm's or defended waters take the rule below.)
       setProvinceOwner(turnContext, prov, deadChar.player, null, turnContext._currentPhase);
       const _pl = G.players[deadChar.player];
       if (_pl) {
@@ -289,7 +289,7 @@ export function disperseDeadCharArmies(
   delete deadChar._slainBy;
 }
 
-// ── A SPARED COWARD LEAVES HIS HOST BEHIND (2026-09-26, Toby item 7) ────
+// ── A SPARED COWARD LEAVES HIS HOST BEHIND (2026-09-26, the owner) ────
 // A commander who throws down his sword and begs for his life does not then march his army home
 // in good order. Everything he was leading STAYS on the ground he fled from, in this order of
 // preference:
@@ -345,7 +345,7 @@ export function abandonHostOnFlight(
         o._mercyFledTurn !== G.turn,
     )
     .sort((a, b) => (effStat(turnContext, b, 'tactical') || 0) - (effStat(turnContext, a, 'tactical') || 0));
-  // B-09b: a comrade whose vow's bond forbids him companies (the Vow of Mercy) doesn't take the host up; when he would
+  // A comrade whose vow's bond forbids him companies (the Vow of Mercy) doesn't take the host up; when he would
   // have (the first by skill), a line says so
   const heir = theComradesBySkill.find((o) => theVowWhoseBondForbidsAHeroToLeadCompanies(o) === null);
   const theFirst = theComradesBySkill[0];
@@ -424,13 +424,13 @@ export function abandonHostOnFlight(
   return left.length;
 }
 
-// 2026-10-13 (Toby, item 19): the one way a personal-combat death outside a battle is reported.
+// 2026-10-13 (the owner): the one way a personal-combat death outside a battle is reported.
 // It resolves the death FIRST, then writes the line: "slain" only when the hero really died; "at
 // death's door, but not slain" when Battlefield Surgery saves them, with the surgery line
 // straight after it; nothing of its own when they vanished or escaped (those write their own
-// line). Fellowship of the Table's carrying off (B-09c1) is told as the surgeons' save is. Returns what handleHeroDeath
+// line). Fellowship of the Table's carrying off (R-269) is told as the surgeons' save is. Returns what handleHeroDeath
 // returns (false = they live). The caller hands the line's fact ("a hero is slain
-// outside a battle", the way he fell a value: P1-12d11) and its place (audience, hero, province), as notifyTarget does.
+// outside a battle", the way he fell a value) and its place (audience, hero, province), as notifyTarget does.
 export function reportHeroFall(
   turnContext: TurnContext,
   dead: AHeroAsHisDeathIsResolved,
@@ -546,12 +546,12 @@ export function handleHeroDeath(
     return false;
   }
   opts = opts ?? {};
-  // BATTLEFIELD SURGERY (sd36) — previously defined but never wired. A character of a realm
+  // BATTLEFIELD SURGERY (sd36). A character of a realm
   // holding it (kings included) has a 20% chance to survive any killing blow with 1 HP. Resolved
   // HERE, on the one real character record, so no copy can be left "dead" while
   // the real one lives: every caller that mirrors a death onto a battle copy checks the return
   // value (false = survived). Never fires for a corpse already dead this turn (no double saves).
-  // 2026-10-13 (Toby, item 19): a caller that writes its own "slain" line passes `opts.lines` (an
+  // 2026-10-13 (the owner): a caller that writes its own "slain" line passes `opts.lines` (an
   // array): the surgery lines are handed back there, as {type,text,place,priv}, instead of being
   // logged at once, so the caller can say "at death's door, but not slain" instead of "slain" and
   // put the surgery line straight after it (reportHeroFall; preBattleDuel's battle narrative).
@@ -573,7 +573,7 @@ export function handleHeroDeath(
     if (Array.isArray(opts.lines)) opts.lines.push({ type: 'combat', fact, place, priv });
     else emit(turnContext, { type: 'combat', fact, ...place });
   };
-  // FELLOWSHIP OF THE TABLE (B-09c1, R-269): a hero struck down in a fight with another hero, a companion beside him
+  // FELLOWSHIP OF THE TABLE (R-269): a hero struck down in a fight with another hero, a companion beside him
   // (R-268), is carried off the field by his realm's alignment ("fate: a realm's alignment carries a hero struck down
   // off the field", the alignment abilities' registry), losing magic items to the hero who struck him down. Asked here,
   // and taken after Battlefield Surgery's roll: if the surgeons save him he loses nothing, and if they fail his
@@ -585,7 +585,7 @@ export function handleHeroDeath(
           theCompanionsBesideHim: theCompanionsOfAHeroAsTheTurnStands(turnContext, deadChar).length,
         })
       : null;
-  // (the discoveries' registry's since plan P1-19ab: "fate: a realm's discoveries drag a hero from the field", its
+  // (the discoveries' registry's: "fate: a realm's discoveries drag a hero from the field", its
   // chance, or nothing if his realm holds none)
   const _bsChance =
     !opts.noSave && deadChar.player != null && asItsGuardReadsIt(deadChar.alive) !== false
@@ -696,7 +696,7 @@ export function handleHeroDeath(
     );
     return false;
   }
-  // RANSOM (B-09l item 4, R-401, R-403): a hero struck down in a fight between two heroes by a hero of a realm that takes
+  // RANSOM (R-401, R-403): a hero struck down in a fight between two heroes by a hero of a realm that takes
   // captives, set to take them, is taken alive instead (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts),
   // after Battlefield Surgery and Fellowship of the Table. A duel before a battle keeps his host on the field for it.
   if (
@@ -723,7 +723,7 @@ export function handleHeroDeath(
     _tm.duelKills = (Number(_tm.duelKills) || 0) + 1;
   } // MINOR TITLE — The Widowmaker
   // VICTORY (#3): a fallen character keeps a share of each count of his Title merit (content's
-  // KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS, B-06n), rounded: killing a rival's champion late can knock
+  // KC_THE_SHARE_OF_HIS_TITLE_MERIT_A_FALLEN_HERO_KEEPS), rounded: killing a rival's champion late can knock
   // them out of a Title race. (Applies to Kings and Heroes alike.)
   if (deadChar.tm) {
     const merit = theMeritByAnyName(deadChar.tm);
@@ -732,7 +732,7 @@ export function handleHeroDeath(
     }
   }
   const prov = G.world.provinces[deadChar.location];
-  // B-09f (R-308): a hero slain by an Evil realm's hero leaves one stack of that realm's Terror where he fell, unless
+  // Terror (R-308): a hero slain by an Evil realm's hero leaves one stack of that realm's Terror where he fell, unless
   // the slayer's own realm holds the province (R-317, R-321); told to the slayer's realm alone (only an Evil realm sees Terror: R-102)
   if (
     killerChar?.player != null &&
@@ -755,8 +755,8 @@ export function handleHeroDeath(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
     });
-  // Who slew them (2026-10-12, Toby: the battle reports say who beat whom): a record of the killer's name, or the one
-  // a caller gives (opts.slainBy: a lair's guardian and its province), TheOneWhoSlewAHero (P1-12d11). Read by
+  // Who slew them (2026-10-12, the owner: the battle reports say who beat whom): a record of the killer's name, or the
+  // one a caller gives (opts.slainBy: a lair's guardian and its province), TheOneWhoSlewAHero. Read by
   // disperseDeadCharArmies, which clears it.
   {
     const _by = killerChar?.name ? { killerName: killerChar.name.replace(' (wandering)', '') } : (opts.slainBy ?? null);
@@ -790,7 +790,7 @@ export function handleHeroDeath(
 
   // 2. Items: go to killer if there is one, else to the player's king
   // A Mithril suit is buried with its wearer — it is a granted relic, not spoils (see
-  // grantMithrilToDwarves). Passing it on was the route by which a second suit reached a king.
+  // grantMithrilToDwarves): passing it on would let a second suit reach a king.
   const deadItems = transferableItems(asItsGuardReadsIt(deadChar.items) ?? []);
   if (deadItems.length > 0) {
     let recipient =
@@ -806,13 +806,11 @@ export function handleHeroDeath(
       if (aliveHeroes.length > 0) recipient = aliveHeroes[Math.floor(kcRng() * aliveHeroes.length)];
     }
     if (recipient) {
-      // 2026-09-23c — ROOT CAUSE of "the report says he took the king's items but they are not in
-      // his pack": this was `recipient.items=(recipient.items||[]).concat(deadItems)`, a NEW array
-      // on the real killer. Pooled battles are fought on shallow copies that still hold the OLD
-      // array, and syncLeaderCopy then wrote the copy's `items` back over the real record — the loot
-      // was wiped the moment the battle ended. Now: loot goes to the REAL character, is pushed IN
-      // PLACE (a copy sharing the array sees it too), is mirrored onto a copy with its own array, and
-      // is marked so syncLeaderCopy keeps it whatever the copy holds.
+      // Pooled battles are fought on shallow copies that share the real record's `items` array, and
+      // syncLeaderCopy writes the copy's `items` back over the real record: a NEW array on the real
+      // killer would be wiped the moment the battle ended. So the loot goes to the REAL character, is
+      // pushed IN PLACE (a copy sharing the array sees it too), is mirrored onto a copy with its own
+      // array, and is marked so syncLeaderCopy keeps it whatever the copy holds.
       recipient.items = Array.isArray(recipient.items) ? recipient.items : [];
       deadItems.forEach((it) => {
         recipient.items.push(it);
@@ -865,7 +863,7 @@ export function handleHeroDeath(
             phase: turnContext._logCtx.phase ?? turnContext._currentPhase ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
             province: asItsGuardReadsIt(recipient.location) ?? undefined,
           });
-      } // item 10
+      }
     } else {
       emit(turnContext, {
         type: 'system',
@@ -878,13 +876,13 @@ export function handleHeroDeath(
   }
   deadChar.items = [];
 
-  // THE SOUL TAKEN (B-09h, R-344 to R-348): a hero of a realm Divine Grace returns, slain by a hero of another realm whose
+  // THE SOUL TAKEN (R-344 to R-348): a hero of a realm Divine Grace returns, slain by a hero of another realm whose
   // creed binds the souls it slays (Undead), is bound to the slayer's realm until its king falls; and Divine Grace never
   // reaches a hero slain on blighted land. Both are marked on his grave, below.
   const theFallensRealm = deadChar.player != null ? G.players[deadChar.player] : null;
   const theFallensRealmRaisesItsFallen = theReturnARealmsAlignmentGivesItsFallen(theFallensRealm?.alignment) !== null;
   const theSlayersRealm = killerChar?.player ?? null;
-  // THE SLAYERS (batch C item 3, R-486, R-487): the realm whose hero struck the killing blow or spell is kept on the
+  // THE SLAYERS (R-486, R-487): the realm whose hero struck the killing blow or spell is kept on the
   // fallen hero's record, and so on his grave; raised by that realm, he serves it at double wages. A lair's guardian, a
   // neutral guard or a hero of his own realm makes no realm his slayer: under an enemy's Charm, his own is the realm the
   // Charm took him from, as on his grave, so the charmer's hero is his slayer and his own realm's is not.
@@ -957,7 +955,7 @@ export function handleHeroDeath(
         province: asItsGuardReadsIt(deadChar.location) ?? undefined,
       });
     } else if (
-      // UNDEAD — Lichdom (B-09h, R-342, R-343): the king of a realm that holds land waits to rise at a barrow, not
+      // UNDEAD — Lichdom (R-342, R-343): the king of a realm that holds land waits to rise at a barrow, not
       // succeeded; whether a barrow is held is asked at the next turn's start
       pKing &&
       deadChar.player != null &&
@@ -977,7 +975,7 @@ export function handleHeroDeath(
     if (pKing && deadChar.player != null) {
       // (his realm's index is sure: his realm was found by it)
       // The previously-resurrectable monarch (whom this king's line replaced) passes beyond
-      // recall. His realm keeps where he lies, which its ancestors still watch (B-09j item 17, R-384).
+      // recall. His realm keeps where he lies, which its ancestors still watch (R-384).
       const theEarlierKing = pKing._resurrectableMonarchId;
       if (theEarlierKing != null && theEarlierKing !== deadChar.id) {
         const hisGrave = (asItsGuardReadsIt(G.heroGraveyard) ?? []).find((g) => g.id === theEarlierKing);
@@ -1005,7 +1003,7 @@ export function handleHeroDeath(
       if (!pKing.knownDeadHeroIds.includes(deadChar.id)) pKing.knownDeadHeroIds.push(deadChar.id);
     }
   }
-  // the soul taken, or the grace lost on blighted land, marked on his grave and told (B-09h, R-344, R-348)
+  // the soul taken, or the grace lost on blighted land, marked on his grave and told (R-344, R-348)
   if (theSoulIsTaken || theGraceIsLostOnBlight) {
     const theGrave = (asItsGuardReadsIt(G.heroGraveyard) ?? []).find((g) => g.id === deadChar.id);
     if (theGrave && theSoulIsTaken && theSlayersRealm != null) theGrave._soulBoundBy = theSlayersRealm;
@@ -1064,7 +1062,7 @@ export function handleHeroDeath(
   }
   deadChar.alive = false;
   deadChar.killedThisTurn = true;
-  // a vow is kept until its hero dies (B-09b, Swear a Vow): it is free to swear again, and a hero raised from the dead
+  // a vow is kept until its hero dies (Swear a Vow): it is free to swear again, and a hero raised from the dead
   // holds none
   delete deadChar.vow;
   try {

@@ -108,14 +108,14 @@ export function aHeroMayRaiseNoCompaniesHere(
   return true;
 }
 
-// ── A HOST GAINED IN A PROVINCE (plan P1-08i3: lifted out of resolveTurn) ────
+// ── A HOST GAINED IN A PROVINCE ────
 // When a character gains units in a province he doesn't own (raised, summoned, hired, taken over), the new host is
 // settled the same phase: a battle against any enemy or neutral armies there, or the province taken if none stand in
 // the way (resolveUnitGainInProvince). While the phase's non-moving orders are still resolving, a host a Defend general
 // would answer waits in the queue (the context's _tier0Open and _unitGainQueue, read and written as
 // turnContext.<name>, as resolveTurn reads them). Each time a neutral guard loses a battle, its survivors flee as
 // mercenaries, lose heart and drop a grade, or hold their ground (erodeGuardSurvivors, GUARD_FLIGHT_CHANCE,
-// GUARD_DEMOTE_CHANCE; plan P1-13e1 moved them here from stalled-battles-and-beaten-guards.ts). Both take the turn's
+// GUARD_DEMOTE_CHANCE). Both take the turn's
 // context first (src/engine/turn/context.ts).
 // when a character GAINS units in a province they don't own (Skeletal Armies, Elemental Summon,
 // action-phase Control Undead, mercenary hire, …), the new force is resolved the same
@@ -178,7 +178,7 @@ export function resolveUnitGainInProvince(
   // AT that general this phase (a spell, a column handed over, an item) has taken effect, and
   // before any army marches. He still arrives before the new host can take the ground; the
   // battle is simply fought a moment later in the same phase. With no general to answer, nothing
-  // is deferred and the old immediate resolution stands.
+  // is deferred: the host is settled on the spot.
   if (turnContext._tier0Open && defendAnswerUnitGain(turnContext, c, prov, ph, true).length > 0) {
     if (!turnContext._unitGainQueue.some((q) => q.c === c && q.prov === prov))
       turnContext._unitGainQueue.push({ c, prov });
@@ -372,7 +372,7 @@ export function resolveUnitGainInProvince(
         });
       if (_rbP.changed) _form.push(commandHandoverLine(theLeader, enemyChar, prov.name));
       if (_form.length) {
-        // The "Battle for …" header: a fact (P1-12c5), found by its kind.
+        // The "Battle for …" header: a fact, found by its kind.
         const _bi = theBattleFought.narrative.findIndex(
           (l) => asItsGuardReadsIt(l)?.kind === 'the battle for a province begins',
         );
@@ -382,7 +382,7 @@ export function resolveUnitGainInProvince(
     emitBattle(turnContext, theBattleFought, prov, ph, targets, {
       actor: c.player,
       charIds: [c.id, enemyChar.id, ...defReinf.map((d) => d.id)],
-    }); // item 5; 2026-09-09 item 1
+    });
     [enemyChar, ...defReinf]
       .filter((d) => d.id !== theLeader.id)
       .forEach((d) => {
@@ -416,7 +416,7 @@ export function resolveUnitGainInProvince(
       [enemyChar, ...defReinf].forEach((d) => {
         noteBattleLoss(turnContext, d.id, undefined);
       }); // every beaten defender's watch is broken
-    // 2026-09-27 (Toby): hulls the beaten defender left ashore (navalSplitRetreat) are sitting in
+    // 2026-09-27 (the owner): hulls the beaten defender left ashore (navalSplitRetreat) are sitting in
     // prov.garrisonArmies but are not the standing garrison — keep them out of the sweep below.
     const _navalHeldUG = navalHeldIn(prov);
     // ...and the companies a beaten fleet sent overland to a garrison elsewhere (the move handler's sweep says why)
@@ -525,24 +525,24 @@ export function resolveUnitGainInProvince(
       prov.npcArmies = (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length;
       prov._leaderlessDefenders = (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
     }
-    emitBattle(turnContext, battle, prov, ph, [c.player], { actor: c.player }); // item 5
+    emitBattle(turnContext, battle, prov, ph, [c.player], { actor: c.player });
   } else if (llDefs.length > 0) {
     // Leaderless neutral garrison — fights without commander skills, straight off the province.
     battle = combatVsNPC(turnContext, c, prov, null);
     creditBattle(turnContext, c, null, battle, prov); // a leaderless neutral guard still pays merit
     prov._leaderlessDefenders = (asItsGuardReadsIt(prov.neutralDefenders) ?? []).length > 0;
-    if (battle.won) markOrcAttackWin(c, G, battle); // 2026-09-27 (Toby item 8): war-spoils on the resumed leaderless fight
-    emitBattle(turnContext, battle, prov, ph, [c.player], { actor: c.player }); // item 5
+    if (battle.won) markOrcAttackWin(c, G, battle); // 2026-09-27 (the owner): war-spoils on the resumed leaderless fight
+    emitBattle(turnContext, battle, prov, ph, [c.player], { actor: c.player });
   } else {
     const _savedDefs = prov.neutralDefenders;
     prov.neutralDefenders = [...garrison];
-    // the Last Rites of the battle, decided as it begins, before the capture breaks the ground's holiness (B-09e, R-303):
+    // the Last Rites of the battle, decided as it begins, before the capture breaks the ground's holiness (R-303):
     // the garrison overwhelmed as the province falls is laid to rest too
     const theLastRites = theLastRitesOfABattleAsItBegins(G, prov);
     battle = combatVsNPC(turnContext, c, prov, null);
     creditBattle(turnContext, c, null, battle, prov); // breaking an enemy realm's garrison pays merit
     prov.neutralDefenders = _savedDefs;
-    if (battle.won) markOrcAttackWin(c, G, battle); // 2026-09-27 (Toby item 8): storming a rival's garrison is an attacking win and pays war-spoils
+    if (battle.won) markOrcAttackWin(c, G, battle); // 2026-09-27 (the owner): storming a rival's garrison is an attacking win and pays war-spoils
     emitBattle(
       turnContext,
       battle,
@@ -550,7 +550,7 @@ export function resolveUnitGainInProvince(
       ph,
       [c.player, prov.owner].filter((x) => x != null),
       { actor: c.player },
-    ); // item 5
+    );
     if (battle.won) {
       // combatVsNPC set._died (and narrated + graved) on the garrison units that fell IN the
       // fighting. Announce the overrun and grave only those not already recorded.
@@ -593,7 +593,7 @@ export function resolveUnitGainInProvince(
   delete c._openingClash;
   prov._hadBattleThisTurn = true;
   if (battle.won) {
-    // Neutral defenders are no longer annihilated on a loss — survivors hold the ground and the
+    // Neutral defenders are not annihilated on a loss — survivors hold the ground and the
     // province stays contested, exactly as a trapped player defender would.
     let llLeft = 0;
     if (neutralGuard?.alive) {
@@ -656,7 +656,7 @@ export function resolveUnitGainInProvince(
         d.player !== c.player,
     );
     // …as do hulls a beaten defender left ashore: an armed enemy force on the ground with no
-    // commander over it is still an armed enemy force (2026-09-27, Toby).
+    // commander over it is still an armed enemy force (2026-09-27, the owner).
     const _navalBlockUG = navalHeldIn(prov, c.player);
     if (guardLeft > 0) {
       prov._battleUnresolved = true;
@@ -809,13 +809,13 @@ export function resolveUnitGainInProvince(
 // Applied every time a guard loses a battle, not just the first. Each survivor either breaks away
 // as mercenaries (a skeletal one crumbles instead, R-215), drops a quality tier, or — if already Green — disbands entirely (no graves:
 // nobody died, the unit simply ceased to exist). The two chances are content's row
-// (KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES, B-06ay2).
+// (KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES).
 export const GUARD_FLIGHT_CHANCE = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachFleesAsMercenaries;
 // Of the survivors who hold their ground (don't flee), only SOME are bloodied down a quality
 // tier; the rest fight on unbowed.
 export const GUARD_DEMOTE_CHANCE = KC_A_BEATEN_GUARDS_SURVIVORS_CHANCES.theChanceEachThatHoldsLosesATier;
-// victor (2026-10-12, Toby: who beat whom): the name of the commander whose host beat them; each line says so.
-// Since P1-12d27 each survivor's line is one kind, a beaten guard's surviving unit's fate (its event's), its fate a
+// victor (2026-10-12, the owner: who beat whom): the name of the commander whose host beat them; each line says so.
+// Each survivor's line is one kind, a beaten guard's surviving unit's fate (its event's), its fate a
 // slug, the disbanding among them. theyHeldAShieldFort: whether the beaten defenders held a Shield Fort in the battle
 // (its result's theBeatenDefendersHeldAShieldFort). A survivor that would lose a tier keeps it behind the Shield Fort,
 // or under the Knightly Example (a Gilded Lances company in the beaten force as it fought, theForceAsItFought, the
@@ -833,15 +833,15 @@ export function erodeGuardSurvivors(
 ): Army[] {
   const { G } = turnContext;
   const kept: Army[] = [];
-  // The victor's name, " (wandering)" cut; the prose writes "<name>'s host" (plan P1-12d24).
+  // The victor's name, " (wandering)" cut; the prose writes "<name>'s host".
   const _vh = victor ? victor.replace(' (wandering)', '') : null;
   (survivors ?? []).forEach((a) => {
-    // The same guard as the lines' facts hold him (plan P1-12d24): by his name, or the defenders with none to give.
+    // The same guard as the lines' facts hold him: by his name, or the defenders with none to give.
     const theGuard: TheDefendersOfAProvince = guard?.name
       ? { kind: 'the defenders led by their guard', guardName: guard.name.replace(' (wandering)', '') }
       : { kind: 'defenders with no guard to name them' };
     if (kcRng() < GUARD_FLIGHT_CHANCE) {
-      // R-215, R-326 (B-09g): the risen dead never become mercenaries: a skeletal company that breaks ranks crumbles
+      // R-215, R-326: the risen dead never become mercenaries: a skeletal company that breaks ranks crumbles
       // where it stands, and leaves no grave
       if (a._isSkeletal) {
         tellASurvivingUnitsFate({

@@ -17,7 +17,7 @@ import type {
 } from '../heroes/the-facts-a-heros-death-lines-record.ts';
 import type { WhyACommandersForceIsDemoralised } from './the-facts-a-battles-lines-record.ts';
 
-// ── THE DUEL BEFORE A BATTLE (plan P1-08g: lifted out of resolveTurn) ────
+// ── THE DUEL BEFORE A BATTLE ────
 // The single combat between the two commanders before an army battle, and the morale each host carries into the battle
 // proper (preBattleDuel), for both battle paths: combatVsNPC (battle/battles-against-province-defenders.ts) and
 // combatVsChar (battle/battles-between-heroes.ts). It takes the turn's context first (src/engine/turn/context.ts).
@@ -55,7 +55,7 @@ export function preBattleDuel(
   ensureEncounterPlan(turnContext, def); // NPC commanders fall back on Temper
   let atkStance = duelStanceOf(atk),
     defStance = duelStanceOf(def);
-  // 2026-09-28 (Toby): a BOT commander never duels a LOCAL CHIEFTAIN (a neutral province guard). He issues
+  // 2026-09-28 (the owner): a BOT commander never duels a LOCAL CHIEFTAIN (a neutral province guard). He issues
   // no challenge and refuses one (his host takes the usual −20% for it), so the chieftain lives on as a
   // wanderer after the battle — more heroes left in the world to hire. Human players choose for themselves.
   const _botVsChief = (me: Character, foe: Character) =>
@@ -68,7 +68,7 @@ export function preBattleDuel(
       foe.player === null &&
       foe._isNeutralGuard
     );
-  // (a commander whose vow's bond holds him to a stance, the Vow of the Banner's, keeps it: B-09b)
+  // (a commander whose vow's bond holds him to a stance, the Vow of the Banner's, keeps it)
   if (_botVsChief(atk, def) && theDuelStanceAVowsBondHoldsAHeroTo(atk) === null) atkStance = 'refuse';
   if (_botVsChief(def, atk) && theDuelStanceAVowsBondHoldsAHeroTo(def) === null) defStance = 'refuse';
   if (atkStance !== 'challenge' && defStance !== 'challenge') return { atkMorale, defMorale };
@@ -107,8 +107,8 @@ export function preBattleDuel(
     // his host is NOT left leaderless; being driven from the field still shakes his troops.
     if (_escapesTheEnd(realLoser)) {
       narrate(narrative, _garrethEscapeLine(realLoser));
-      // this path left him at 0 HP (every other escape path clamps it), so his NEXT encounter
-      // ended before round 1 on the hp<=0 check and printed the escape line without a fight.
+      // he keeps at least 1 HP, as on every other escape path: at 0 his NEXT encounter would end
+      // before round 1 on the hp<=0 check and print the escape line without a fight.
       const _gHp = Math.max(
         1,
         realLoser.maxHp
@@ -126,16 +126,14 @@ export function preBattleDuel(
       demoralise(loser, 'he was driven from the field');
       return { atkMorale, defMorale };
     }
-    // alive===true, so its "saved victim" guard bailed and a pre-battle duel kill never paid out.
-    // It now runs after the death is confirmed, below.) keepArmies: the fallen commander's host
+    // keepArmies: the fallen commander's host
     // does NOT scatter before the battle — it fights on leaderless (demoralised, without the
     // commander's skills). The battle code disperses whatever survives afterwards.
     // Items/grave/death flags are handled here as normal.
-    // 2026-10-13 (Toby, item 19): the death is resolved FIRST and its lines go into this battle's
+    // 2026-10-13 (the owner): the death is resolved FIRST and its lines go into this battle's
     // own narrative, in order: "slain" only if the commander really died (then the surgeons'
     // "too late", to his own realm); if Battlefield Surgery saves him, "at death's door, but not
-    // slain" and the surgery line. Before, "slain" was written regardless and the surgery line
-    // was logged at once, so it came before the whole battle report.
+    // slain" and the surgery line.
     const _dOpts: {
       keepArmies: boolean;
       aFightBetweenTwoHeroes: boolean;
@@ -146,8 +144,8 @@ export function preBattleDuel(
       outcome?: string;
     } = { keepArmies: true, aFightBetweenTwoHeroes: true, lines: [] }; // a duel is a fight between two heroes (R-269)
     const _duelDied = handleHeroDeath(turnContext, realLoser, realWinner, _dOpts);
-    const _saved = _duelDied === false && (_dOpts.outcome === 'surgery' || _dOpts.outcome === 'carried off'); // Battlefield Surgery, or Fellowship of the Table (B-09c1)
-    // Ransom (B-09l item 4, R-401): taken captive, he is led off the field; his host fights on leaderless, as a slain
+    const _saved = _duelDied === false && (_dOpts.outcome === 'surgery' || _dOpts.outcome === 'carried off'); // Battlefield Surgery, or Fellowship of the Table
+    // Ransom (R-401): taken captive, he is led off the field; his host fights on leaderless, as a slain
     // commander's does, and the phase's end sends it home (its line, the capture's, below)
     const _taken = _duelDied === false && _dOpts.outcome === 'taken captive';
     if (!_taken)
@@ -176,7 +174,7 @@ export function preBattleDuel(
         loser.alive = true;
         loser.killedThisTurn = false;
         loser.hp = realLoser.hp;
-        loser.items = realLoser.items; // the item Fellowship of the Table cost him (B-09c1) gone from the copy too
+        loser.items = realLoser.items; // the item Fellowship of the Table cost him gone from the copy too
         loser.captive = realLoser.captive;
       }
       if (_taken) {

@@ -18,15 +18,14 @@ import type { TurnContext } from '../turn/context.ts';
 import type { NarrativeLine } from '../turn/events-and-their-audiences.ts';
 import { narrate } from '../turn/events-and-their-audiences.ts';
 
-// ── EVIL TERROR (plan P1-08c: lifted out of resolveTurn; B-09f: Terror in stacks) ────
+// ── EVIL TERROR, IN STACKS ────
 // Terror after an Evil victory: its spread to the battle province and its neighbours (spreadTerror), its stack where an
 // Evil realm's hero slays a hero (layTerrorWhereAnEvilRealmsHeroSlaysAHero), and its toll on the defenders there
 // (weakenTheDefendersByTheTerrorThere). Each takes the turn's context first (src/engine/turn/context.ts). The mark
-// itself (its stacks laid and lifted, and whose it is) is the marks' module's (src/engine/world/the-marks-on-a-province-…,
-// plan P1-19ay2).
+// itself (its stacks laid and lifted, and whose it is) is the marks' module's (src/engine/world/the-marks-on-a-province-…).
 // ── EVIL TERROR EFFECT ────
 // Every battle an Evil realm's host wins, attacking or defending, at any margin, terrorises the battle province AND
-// every adjacent province but the victor's own (B-09f: the builder's reading, R-307: a realm's Terror on its own ground
+// every adjacent province but the victor's own (R-307: a realm's Terror on its own ground
 // is never felt, and a capture wipes it). Terror lasts until the province changes hands (R-309): no battle spends it.
 // It weakens the defenders there only when the attacker is the realm whose Terror it is, or that realm's ally
 // (−10% strength per stack, at most 3 stacks: −30%); a save already holding more is read as 3. The two figures,
@@ -35,7 +34,7 @@ import { narrate } from '../turn/events-and-their-audiences.ts';
 // buildTurnReport reads them too (terrorReadingOf).
 
 /** A realm's share a stack: the base tenth, and what its discoveries add (ae03 Reign of Terror: the discoveries'
- *  registry's since plan P1-19af, "fate: a realm's discoveries add to the terror a victory leaves"). */
+ *  registry's: "fate: a realm's discoveries add to the terror a victory leaves"). */
 function theShareAStackOfARealmsTerror(turnContext: TurnContext, byPlayer: number): number {
   return TERROR_PCT_PER_STACK + whatARealmsDiscoveriesAddToTheTerrorAVictoryLeaves(turnContext.G.players[byPlayer]);
 }
@@ -73,7 +72,7 @@ export function spreadTerror(
   }
 }
 
-/** One stack of an Evil realm's Terror on the province where its hero slays a hero (B-09f, R-308), unless the slayer's
+/** One stack of an Evil realm's Terror on the province where its hero slays a hero (R-308), unless the slayer's
  *  own realm holds it (R-317, R-321: another Evil realm's province takes the stack). Whether it was laid. */
 export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   turnContext: TurnContext,
@@ -93,7 +92,7 @@ export function layTerrorWhereAnEvilRealmsHeroSlaysAHero(
   return true;
 }
 
-/** One stack of a realm's Terror on the province where its hero spreads dread (B-09f: Spread Dread), unless Terror
+/** One stack of a realm's Terror on the province where its hero spreads dread (Spread Dread), unless Terror
  *  already grips it. Whether it was laid. */
 export function spreadDreadWhereAHeroStands(turnContext: TurnContext, prov: Province, byPlayer: number): boolean {
   if (terrorLingersOnAProvince(prov)) return false;
@@ -123,7 +122,7 @@ export function weakenTheDefendersByTheTerrorThere(
   const theTerrorsRealm = prov._terrorisedBy;
   if (theTerrorsRealm === undefined || theTerrorsRealm === null) return false;
   // Terror never demoralises the forces of the very Evil realm that laid it: an older save's Terror on a province its
-  // realm now holds is lifted (no realm lays Terror on its own ground since B-09f, and a capture wipes it).
+  // realm now holds is lifted (no realm lays Terror on its own ground, and a capture wipes it).
   if (prov.owner === theTerrorsRealm) {
     liftTheTerrorFromAProvinceItsRealmHolds(prov);
     return false;

@@ -1,4 +1,4 @@
-// ── RANSOM: A CAPTIVE PAID FOR, FREED OR RELEASED (B-09l item 5, R-405, R-407, R-408) ────
+// ── RANSOM: A CAPTIVE PAID FOR, FREED OR RELEASED (R-405, R-407, R-408) ────
 // A captive's realm may pay his ransom in the three turns after the turn he was taken (R-407): the Pay the Ransom realm
 // order, sent with its turn's orders (`payRansoms`, his id), settles at the turn's start, before the first phase. Its
 // price, 1g for each trained skill level he holds, goes from his realm's treasury to his captor's realm; he stands in

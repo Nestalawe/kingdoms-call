@@ -1,16 +1,16 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
-// second stage, B-06ba: the attacker's pre-battle phases, his magic (the battle proof's N3), then his Flak and archery
-// (N4), moved here as they were, the same statements in the same order; Breach and Swamp is in n5-to-n7 (after both
+// second stage: the attacker's pre-battle phases, his magic (the battle proof's N3), then his Flak and archery
+// (N4); Breach and Swamp is in n5-to-n7 (after both
 // sides' volleys, R-163; this file keeps its name). His units' army spells strike in N5,
 // after their commander's battle spell (R-162), so after his archery here. combatVsNPC
-// calls it where they stood, after the set-up (n0-to-n2-…), and hands it what the set-up returned, as it is. It returns
+// calls it after the set-up (n0-to-n2-…), and hands it what the set-up returned, as it is. It returns
 // what the later stages read: the battle spells' names, the defenders' commander's Tactical (final once N3 is done)
 // and its bonus, and the battle's state below. The battle proof (tools/proof/README.md, section 8) finds N3's and N4's
 // anchors in this file; nothing above N3's draws a die.
 //
-// The battle's state, shared by its five stages (B-06az to B-06bd), each a file of this folder, called in order from
-// combatVsNPC. It is the type below and lives here, the file of the stage that makes it, made where its lets were
-// declared and handed back to combatVsNPC, which hands it on.
+// The battle's state, shared by its five stages, each a file of this folder, called in order from combatVsNPC. It is
+// the type below and lives here, the file of the stage that makes it, made here and handed back to combatVsNPC, which
+// hands it on.
 //
 // What a stage hands on: each value a later stage reads and no stage writes after it is handed on as a value, returned
 // by its stage in one object, which combatVsNPC hands on as it is and each later stage takes under the same names (the
@@ -37,7 +37,7 @@
 // | `atkOrdN` | n8-to-n10 (N8) | n8-to-n10 (N8) |
 //
 // So the state the stages share by reference: the defenders' two loss counts (from n3-to-n4 to the end); the two
-// fronts' widths are written and read in one stage file (n8-to-n10-…, B-06bc), so they stay its own lets; the rest are
+// fronts' widths are written and read in one stage file (n8-to-n10-…), so they stay its own lets; the rest are
 // values once their stage is done; n5-to-n7 and n11-to-n13 declare none a later stage reads. The objects the stages
 // share (the narrative, the two hosts, the province, the commanders) are handed on as they are, never copied.
 import {
@@ -93,8 +93,8 @@ import type {
 import { theLineThisCopyOfTheBattleWrites } from './the-line-a-copy-of-the-battle-writes.ts';
 
 /** The commander a battle spell strikes: the registry names an outcome on a commander only where one was handed it, so
- *  there is one; for none, a TypeError, as the first write to him threw. (Moved as it was from combatVsNPC's file,
- *  B-06ba: only this stage reads it.) */
+ *  there is one; for none, a TypeError, as the first write to him would throw. (Here, not in combatVsNPC's file:
+ *  only this stage reads it.) */
 function theCommanderTheSpellStrikesIsThere(hero: HeroInABattle | null): asserts hero is HeroInABattle {
   if (!hero) throw new TypeError("Cannot set properties of null (setting '_tacticalHalved')");
 }
@@ -175,11 +175,10 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
         castRoll,
       });
       if (castRoll <= castChance) {
-        // pre-battle magic no longer trains the school. Casting into a battle is not the same
-        // test as casting in a duel, and it was the cheapest experience in the game — one order,
-        // no risk, a roll every battle. In-duel casting (pcCastCombatSpell) still trains.
-        // What the spell does is the spells' registry's (plan P1-19u); this copy draws where it drew, applies it and
-        // writes its line.
+        // pre-battle magic doesn't train the school. Casting into a battle is not the same
+        // test as casting in a duel, and it would be the cheapest experience in the game — one order,
+        // no risk, a roll every battle. In-duel casting (pcCastCombatSpell) trains.
+        // What the spell does is the spells' registry's; this copy draws, applies it and writes its line.
         const done = whatABattleSpellDoesBeforeTheBattle(spellName, {
           theCopy: 'a hero against the guards',
           theCastersLevel: spellLvl,
@@ -365,13 +364,12 @@ export function theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(
       : 0,
   );
   const defTactBonus = theBonusACommandersTacticalGivesHisHost(defTactLvl, true); // cap ×2.0
-  // (The army and defender counts once kept here, read by nothing, went with P1-10b24.)
 
   // ════
   // PRE-BATTLE PHASE 2: ARCHERY Each attacker missile unit fires at a random defender Quiver of
   // Many Arrows = 2 volleys per unit
   // ════
-  // the items' registry's "volley: the commander adds volleys" (plan P1-19n: the Quivers)
+  // the items' registry's "volley: the commander adds volleys" (the Quivers)
   const _itemVolleys = theVolleysTheCommandersItemsLoose(activeItems(c));
   const hasQuiver = _itemVolleys.theLines.includes('each missile unit looses two volleys instead of one');
   const _manyArrows = _itemVolleys.theLines.includes('each missile unit looses one more shot'); // one extra shot per missile unit

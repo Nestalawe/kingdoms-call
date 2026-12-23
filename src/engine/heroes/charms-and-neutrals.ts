@@ -6,17 +6,17 @@ import type { Character, Province } from '../../schemas/saved-game-state.ts';
 // What an order names a hero by: his id, or a pre-order card's synthetic id (below), as the order carries it.
 type AHeroAsAnOrderNamesHim = string | number | null | undefined;
 
-// ── NEUTRAL HERO PROGRESSION (2026-09-17 (late), Toby item 1) ── see the end-of-turn call in
-// runTurn.
+// ── NEUTRAL HERO PROGRESSION (2026-09-17, the owner) ── see the end-of-turn call in
+// src/engine/turn/after-the-phases-stand-offs-the-dead-graves-couriers-mass-healing-cowards-and-location-names.ts.
 // Pure function of the game state plus an optional rng and line-teller, so the harness can fuzz it directly.
 // Returns the list of {id, skill, from, to, teacher} gains applied this call.
-// ── SERVICE HISTORY (2026-09-23, Toby item 2) ── Every realm a hero has ever served, kept on the
+// ── SERVICE HISTORY (2026-09-23, the owner) ── Every realm a hero has ever served, kept on the
 // character (c._servedRealms) and copied onto their grave. Any realm may raise any fallen hero but a
 // king, whichever realms he served (R-485); the realms whose hero slew him are kept beside it
 // (noteTheRealmWhoseHeroSlewHim, R-486).
-// ── PRE-ORDER HERO IDS AS RECIPIENTS (2026-09-23, Toby item 3) ── A hero on a hire / resurrect /
+// ── PRE-ORDER HERO IDS AS RECIPIENTS (2026-09-23, the owner) ── A hero on a hire / resurrect /
 // charm pre-order card has the synthetic id '<kind>_<heroId>_via_<caster>_ph<N>' in the player
-// portal, and may now be named as a recipient (Send Item, Transfer Army, Muster to, a friendly
+// portal, and may be named as a recipient (Send Item, Transfer Army, Muster to, a friendly
 // spell). isPreOrderRef tells the synthetic form apart; orderCharRef resolves either form to the
 // real character record (by id, never by array index) — or null. Every caller still checks the
 // hero is the orderer's own, so a hire that failed (or a rival's) is refused, never honoured.
@@ -27,7 +27,7 @@ export function isPreOrderRef(raw: AHeroAsAnOrderNamesHim) {
 // Either kind: an ENEMY whose command was seized for the season (`_charmTempControl`, reverts at the
 // Early Winter turn-end), or a WANDERER swayed into permanent service this very turn (`_charmedTurn`,
 // which stops mattering once the turn rolls over and they are an ordinary hero of the realm).
-// 2026-09-24 (Toby): an enchanter borrows a mind, not a quartermaster. Such a hero handles NO items —
+// 2026-09-24 (the owner): an enchanter borrows a mind, not a quartermaster. Such a hero handles NO items —
 // they may not be given one, may not use one, and may not send one to anybody. Their own gear is
 // untouched: they keep it, fight with it, and its passive magic still works. This predicate is the
 // single gate; the player portal hides the three orders, and these engine checks catch a stale or
@@ -53,12 +53,12 @@ export function noteServedRealm(c: Pick<Character, '_servedRealms'> | null | und
   if (!Array.isArray(c._servedRealms)) c._servedRealms = [];
   if (!c._servedRealms.includes(pi)) c._servedRealms.push(pi);
 }
-/** A hero's own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's (B-09d item 10). */
+/** A hero's own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's. */
 export function theRealmAHeroIsHisOwn(c: Pick<Character, 'player' | '_charmTempControl' | '_charmOriginalPlayer'>) {
   return c._charmTempControl && c._charmOriginalPlayer != null ? c._charmOriginalPlayer : c.player;
 }
-/** Keeps on a fallen hero's record the realm whose hero slew him (batch C item 3, R-486, R-487): raised by that realm,
- *  he serves it at double wages. The record starts with the update that brought it: older deaths count for no realm. */
+/** Keeps on a fallen hero's record the realm whose hero slew him (R-486, R-487): raised by that realm,
+ *  he serves it at double wages. A death the record doesn't hold counts for no realm. */
 export function noteTheRealmWhoseHeroSlewHim(
   c: Pick<Character, '_slainByRealms'> | null | undefined,
   pi: number | null | undefined,
@@ -68,11 +68,11 @@ export function noteTheRealmWhoseHeroSlewHim(
   if (!c._slainByRealms.includes(pi)) c._slainByRealms.push(pi);
 }
 export const NEUTRAL_PROG_FROM_TURN = 5; // first END OF TURN at which neutral heroes roll
-export const NEUTRAL_PROG_PCT = 25; // chance per neutral hero per turn of gaining one point (2026-09-23: was 50)
+export const NEUTRAL_PROG_PCT = 25; // chance per neutral hero per turn of gaining one point
 export const NEUTRAL_PROG_CAP = 5; // a neutral hero's own growth never lifts a skill past this (higher skills they already hold are kept)
-export const NEUTRAL_PROG_TOP_PCT = 75; // 2026-09-26 (Toby): when the idle roll lands, 75% it deepens their BEST skill, 25% a random other
-// Hex neighbours of a province, as ids. progressNeutralHeroes is module scope and cannot reach
-// runTurn's neighborInDir, so the offsets live here too — same even/odd row convention as the rest
+export const NEUTRAL_PROG_TOP_PCT = 75; // 2026-09-26 (the owner): when the idle roll lands, 75% it deepens their BEST skill, 25% a random other
+// Hex neighbours of a province, as ids. progressNeutralHeroes has no turn context, which
+// neighborInDir (src/engine/world/map-helpers.ts) takes, so the offsets live here too — same even/odd row convention as the rest
 // of the map code.
 export function _neutralAdjIds(
   gs: Pick<GameStateAsTheseRead, 'world'> | null | undefined,
@@ -106,17 +106,16 @@ export function _neutralAdjIds(
   return out;
 }
 // ── NEUTRAL HERO PROGRESSION ──────────────────────────────────────────────────────────────
-// 2026-09-26 (Toby), three changes:
-// • A neutral who already earned a skill this turn THROUGH BATTLE (trySkillGain now runs for
+// 2026-09-26 (the owner), three rules:
+// • A neutral who already earned a skill this turn THROUGH BATTLE (trySkillGain runs for
 //   neutrals inside a battle series, stamping `_neutralXpTurn`) does not also take the idle roll.
 //   Fighting replaces sitting still; it never stacks on top of it.
-// • Peer teaching now reaches ADJACENT provinces as well as the hero's own, and takes PRECEDENCE:
+// • Peer teaching reaches ADJACENT provinces as well as the hero's own, and takes PRECEDENCE:
 //   a teacher is looked for first, and only a hero with no reachable peer falls back to self-study.
-//   Same-province peers are still preferred over neighbours — a hero standing beside you teaches
+//   Same-province peers are preferred over neighbours — a hero standing beside you teaches
 //   you before one a province away.
-// • Self-study is no longer a flat random pick among their skills: 75% it deepens whichever skill
-//   they are already best at (a random one of them if several tie), 25% it goes to a different
-//   skill of theirs chosen at random. Falls back to the other branch when one has nothing legal.
+// • Self-study: 75% it deepens whichever skill they are already best at (a random one of them if several tie), 25% it
+//   goes to a different skill of theirs chosen at random. Falls back to the other branch when one has nothing legal.
 // The game's state as these read it: the turn's, or one a test stages, so a list or a field may be missing (the
 // guards below say so). Today's GameState passes.
 interface AProvinceAsTheseRead {

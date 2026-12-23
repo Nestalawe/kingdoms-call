@@ -68,13 +68,13 @@ function whetherItsBattleIsUnresolvedNow(prov: Pick<Province, '_battleUnresolved
  *  as nulls): by hero (or none), then by phase (or none). */
 type TheTurnsOrdersAsTheChaseReadsThem = Readonly<Partial<Record<string, readonly (TurnOrder | null | undefined)[]>>>;
 
-// ── PURSUITS AND THE CATCH ROLL (plan P1-08i3: lifted out of resolveTurn) ────
+// ── PURSUITS AND THE CATCH ROLL ────
 // A hero on a Pursue or Encounter Character order chases his quarry from province to province for the rest of the
 // turn (advancePursuit, called from processOrder and the phase loop), rolls to corner him once they stand together
 // (pursuitCatchChance), and fights or meets him when he does; endPursuit ends the chase. An unarmed challenger
 // reaching an armed quarry slips past the sentries on the ENC_BREAK_RANKS_* chance. pursuitCatchChance and
 // advancePursuit take the turn's context first (src/engine/turn/context.ts); endPursuit takes none. Every line the
-// chase writes is a fact (plan P1-12d12): a chase's kinds (heroes/the-facts-a-chases-lines-record.ts); the prose writes
+// chase writes is a fact: a chase's kinds (heroes/the-facts-a-chases-lines-record.ts); the prose writes
 // the words.
 // Encounter Character: an UNARMED challenger reaching an ARMED quarry (see advancePursuit).
 export const ENC_BREAK_RANKS_BASE = 60,
@@ -87,25 +87,21 @@ export const ENC_BREAK_RANKS_BASE = 60,
 // ── PURSUE (AK [3.16]) ────
 // "A character can be ordered to chase after another character for the rest of the turn… he will
 // keep moving from province to province until he arrives in the province occupied by the
-// targeted character." Chance of running the quarry down comes from the Spy Table: doubled if
-// the quarry leads an army (a column is easy to follow), divided by the distance between them,
-// and automatic if the quarry belongs to the pursuer's own realm.
-// the old AK Spy-table (50/100/150/200/250%) is retired. The catch roll is now a Spy CONTEST: 70%
-// base (50% until 2026-10-13, Toby item 11), +5% per Spy level of the pursuer, −5% per Spy level of the quarry. (2026-09-24, Toby: the
-// old doubling when the quarry leads an army is gone — leading troops no longer makes a character
-// twice as easy to corner.) The roll is only ever made once the two
-// stand in the same province (advancePursuit), so the old divide-by-distance was dead code.
+// targeted character." The catch roll is a Spy CONTEST, not AK's Spy Table: 70% base (2026-10-13, the owner),
+// +5% per Spy level of the pursuer, −5% per Spy level of the quarry. Leading an army doesn't make a quarry easier to
+// corner (2026-09-24, the owner). The roll is only ever made once the two stand in the same province
+// (advancePursuit), so distance plays no part.
 // Clamped 5–100. A friendly quarry is always caught (a rendezvous, not a hunt), and so is one the Hounds of God hunt.
 export function pursuitCatchChance(turnContext: Pick<TurnContext, 'G'>, c: Character, quarry: Character): number {
   if (quarry.player != null && quarry.player === c.player) return 100;
-  if (theHoundsOfGodRunHimDown(turnContext, c, quarry)) return 100; // B-09e (R-300): the roll is still drawn
+  if (theHoundsOfGodRunHimDown(turnContext, c, quarry)) return 100; // R-300: the roll is still drawn
   const spy = effStat(turnContext, c, 'spy'),
     qSpy = effStat(turnContext, quarry, 'spy');
-  const pct = 70 + 5 * spy - 5 * qSpy; // 2026-09-24: no ×2 for a quarry leading an army · 2026-10-13 (item 11): base 70%
+  const pct = 70 + 5 * spy - 5 * qSpy; // base 70% (2026-10-13), and no ×2 for a quarry leading an army (2026-09-24)
   return Math.max(5, Math.min(100, dispFloor(pct)));
 }
 
-/** The Hounds of God (B-09e, R-299, R-300): whether `c`, by the alignment of the realm he serves, always catches
+/** The Hounds of God (R-299, R-300): whether `c`, by the alignment of the realm he serves, always catches
  *  `quarry`, a hero of a realm his realm crusades against (the catch can't fail, and the quarry's Vanish doesn't stop
  *  him; the alignment abilities' registry). */
 export function theHoundsOfGodRunHimDown(
@@ -166,7 +162,7 @@ function theChaseGoesOnAStep(
   );
   const here = G.world.provinces[c.location];
   // R-119: a quarry whose Invisibility holds is beyond catching too, and the line names no one
-  // (a quarry taken captive meanwhile can't be hunted either: Ransom, B-09l item 4)
+  // (a quarry taken captive meanwhile can't be hunted either: Ransom, R-400 to R-406)
   if (
     !quarry ||
     !quarry.alive ||
@@ -184,10 +180,9 @@ function theChaseGoesOnAStep(
     endPursuit(c);
     return;
   }
-  // the old arms-matching rule (which ended a chase the moment one side was armed and the other
-  // was not) is retired — an Encounter can now run down a quarry whoever is travelling light. How
+  // An Encounter can run down a quarry whoever is travelling light, armed or not. How
   // the meeting resolves depends on arms at the moment of the catch (below): both leading columns
-  // fight a battle; otherwise it is a personal duel, and a quarry still at the head of a column
+  // fight a battle; otherwise it is a personal duel, and a quarry at the head of a column
   // refuses to break ranks for it.
   const meArmed = (asItsGuardReadsIt(c.armies) ?? []).length > 0,
     themArmed = (asItsGuardReadsIt(quarry.armies) ?? []).length > 0;
@@ -209,7 +204,7 @@ function theChaseGoesOnAStep(
     return;
   }
   // THIEF L9 Vanish: a Vanished character cannot be run down NOR brought to an Encounter — the
-  // chase simply ends, wherever in it we are; but not before the Hounds of God (B-09e, R-300).
+  // chase simply ends, wherever in it we are; but not before the Hounds of God (R-300).
   if (
     quarry._vanishTurn === G.turn &&
     quarry.player !== c.player &&
@@ -226,15 +221,15 @@ function theChaseGoesOnAStep(
     endPursuit(c);
     return;
   }
-  // 2026-09-29 (Toby): ONE BATTLE PER PHASE applies to a chase already under way. Stage 1b only
-  // cancels a Pursue/Encounter ORDER given this phase; a pursuit set in an EARLIER phase runs here
-  // and bypassed that check, so a pursuer who had just fought the resumed battle for a province at
-  // the top of the phase could "run his quarry to ground" and fight a second battle in the same
+  // 2026-09-29 (the owner): ONE BATTLE PER PHASE applies to a chase already under way. Stage 1b only
+  // cancels a Pursue/Encounter ORDER given this phase; a pursuit set in an EARLIER phase runs here,
+  // past that check, so without this a pursuer who had just fought the resumed battle for a province
+  // at the top of the phase could "run his quarry to ground" and fight a second battle in the same
   // phase. An army-leading pursuer who has already fought this phase, or who is still locked in an
   // unresolved battle where he stands, holds the chase over to the next phase (it stays live).
-  // 2026-10-08 (Toby item 7): …or who has fought ANY battle this phase. A chaser whose quarry turned
-  // and attacked him first (the quarry acts before his hunter) had defended a province, won, and
-  // then rode straight after the beaten foe into a second battle in the same phase.
+  // 2026-10-08 (the owner): …or who has fought ANY battle this phase, so a chaser whose quarry turned
+  // and attacked him first (the quarry acts before his hunter) can't defend a province, win, and
+  // then ride straight after the beaten foe into a second battle in the same phase.
   if (meArmed && (c._foughtStalledBattlePhase === ph || fieldBattlePhase[c.id] === ph || here?._battleUnresolved)) {
     emit(turnContext, {
       type: 'move',
@@ -375,7 +370,7 @@ function theChaseGoesOnAStep(
     if (!theRealmsThatVisited.includes(c.player)) theRealmsThatVisited.push(c.player);
     if ((asItsGuardReadsIt(c.armies) ?? []).length > 0 && !toSea)
       trySkillGain(turnContext, c, 'march', SKILLGAIN_COMMON);
-    if (toSea) rollNavalVoyage(turnContext, c, SKILLGAIN_COMMON); // a voyage trains Naval only for a hero leading ships (batch item 9)
+    if (toSea) rollNavalVoyage(turnContext, c, SKILLGAIN_COMMON); // a voyage trains Naval only for a hero leading ships
     trySkillGain(turnContext, c, 'spy', SKILLGAIN_STD); // AK [3.19]: Spy/Trail/Pursue trains Spy
     if (c.location !== quarry.location) {
       emit(turnContext, {
@@ -450,7 +445,7 @@ function theChaseGoesOnAStep(
     });
     return; // pursuit stays live into the next phase
   }
-  // the Hounds of God (B-09e): the hunter is told why his quarry could not escape him
+  // the Hounds of God (R-300): the hunter is told why his quarry could not escape him
   if (theHoundsOfGodRunHimDown(turnContext, c, quarry))
     emit(turnContext, {
       type: 'move',
@@ -600,9 +595,8 @@ function theChaseGoesOnAStep(
       }
     }
     prov._hadBattleThisTurn = true;
-    // 2026-10-08 (Toby item 7): A CHASE BATTLE WON IS GROUND TAKEN. The battle report already said the
-    // hunter "seized" the province, but nothing here ever changed its owner — the hunter won and the
-    // province stayed the enemy's. Now it is taken exactly as after a Move: only when nothing armed
+    // 2026-10-08 (the owner): A CHASE BATTLE WON IS GROUND TAKEN, as the battle report says the
+    // hunter "seized" the province. It is taken exactly as after a Move: only when nothing armed
     // and hostile is left standing in it. Survivors who held on, hulls left ashore, or the
     // province's own garrison (which did not fight in the chase) keep it contested, and the fight
     // for it resumes next phase.
@@ -692,14 +686,14 @@ function theChaseGoesOnAStep(
     // (only the both-armed case above becomes a battle). A King answers a challenge only if he set
     // out after the same man himself.
     //
-    // BREAKING RANKS. A quarry at the head of a column used to refuse the duel outright. Now the
+    // BREAKING RANKS. A quarry at the head of a column doesn't refuse the duel outright: the
     // unarmed challenger must get through the pickets to the commander's tent: one roll at
     // ENC_BREAK_RANKS_BASE, less ENC_BREAK_RANKS_PER_UNIT for every unit the quarry leads (a
     // bigger camp is a better-watched camp), plus ENC_BREAK_RANKS_SPY per level of the challenger's
     // Spy (slipping the sentries), less ENC_BREAK_RANKS_TAC per level of the quarry's Tactical (a
     // well-ordered camp), clamped 5–95. Success → the ordinary duel below. Failure → the sentries
     // turn the challenger away, the chase ends (no free re-roll next phase) and the quarry's realm
-    // is told who came for him. Kings are unchanged — the crown-only rules still apply after this.
+    // is told who came for him. The crown-only rules for kings apply after this.
     if (themArmed) {
       const _units = (asItsGuardReadsIt(quarry.armies) ?? []).filter(
         (a: ArmyInABattle | null | undefined) => !!a && !a._died && !a._disbanded && !a._phantom,
@@ -779,12 +773,10 @@ function theChaseGoesOnAStep(
       });
     }
     // A crowned head does not answer a challenge from a commoner. It DOES answer another crown:
-    // the order form already refuses a non-king who names a king, and the order-time gate above
-    // (`quarry.isKing && !c.isKing`) says the same — but this catch-time gate had no `!c.isKing`
-    // of its own, so a KING who ran a rival king to ground was turned away here too unless the
-    // rival happened to be hunting him back that same phase. That is the "my king cannot get at
-    // his king" report: the chase resolved, then silently ended in "the King rides on".
-    // 2026-09-21: king-on-king now goes to the duel; only a commoner is refused.
+    // the order form refuses a non-king who names a king, and the order-time gate above
+    // (`quarry.isKing && !c.isKing`) says the same. This catch-time gate has its own `!c.isKing`,
+    // so a KING who runs a rival king to ground gets his duel, not "the King rides on" (2026-09-21):
+    // only a commoner is refused.
     if (quarry.isKing && !c.isKing) {
       const turnOrders: TheTurnsOrdersAsTheChaseReadsThem = G.turnOrders;
       const _their = (turnOrders[quarry.id] ?? [])[ph];
@@ -858,9 +850,8 @@ function theChaseGoesOnAStep(
         heroes: _duelChars,
       });
     });
-    // a hero beaten to 0 HP in the duel DIES outright — the old "capitulates and survives at 1
-    // HP" reprieve is gone. atkKilled/defKilled still cover the explicit-slaying path; the hp<=0
-    // checks catch every other felling.
+    // a hero beaten to 0 HP in the duel DIES outright, with no reprieve at 1 HP. atkKilled/defKilled cover the
+    // explicit-slaying path; the hp<=0 checks catch every other felling.
     c.hp = Math.max(1, enc.atkHp);
     if (quarry.player !== null) quarry.hp = Math.max(1, enc.defHp);
     if (enc.atkKilled || enc.atkHp <= 0) {

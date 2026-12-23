@@ -1,4 +1,4 @@
-// ── The deserters a Neutral victory turns mercenary (B-09k item 8, R-386) ────
+// ── The deserters a Neutral victory turns mercenary (R-386) ────
 // When the victor's realm's alignment turns the beaten deserters mercenary (the registry's "fate: a realm's alignment
 // turns the beaten deserters mercenary": Neutral's deserters turn mercenary), each beaten company that disbands in the
 // beaten side's fates (a Green company that would drop a tier further) becomes a mercenary band in the battle's
@@ -17,7 +17,7 @@ import { newMercId } from '../turn/mercenary-ids-and-battle-records.ts';
 type TheFieldTheDesertersStandIn = Pick<Province, 'id' | 'name'>;
 
 /** What the beaten side's fates hand each company that disbands (rollUnitFates' aDeserterJoinsTheBands), or nothing
- *  when the victor's realm doesn't turn them mercenary (they vanish, as before). */
+ *  when the victor's realm doesn't turn them mercenary (they vanish). */
 export function theWayTheDesertersOfABattleJoinTheBands(
   turnContext: TurnContext,
   theVictorsRealm: number | null | undefined,

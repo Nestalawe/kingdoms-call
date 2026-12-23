@@ -1,9 +1,9 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
-// third stage, B-06bb: the defenders' pre-battle phases, their commander's magic, then the attacker's units' army
-// spells, moved here from N3 to strike once both sides' battle spells have taken effect (R-162), and so after his
+// third stage: the defenders' pre-battle phases, their commander's magic, then the attacker's units' army
+// spells, here to strike once both sides' battle spells have taken effect (R-162), and so after his
 // archery and Flak (N4: R-162) (the battle proof's N5), their archery with the Lightning Advance line and their Flak
 // Screen (N6), their units' army spells (N7), then Breach and Swamp for both sides at N7's end, after both volleys and
-// strikes (R-163). combatVsNPC calls it where they stood, after the attacker's pre-battle phases (n3-to-n4-…), and
+// strikes (R-163). combatVsNPC calls it after the attacker's pre-battle phases (n3-to-n4-…), and
 // hands it what the set-up and those phases returned, as they are. It returns nothing: it changes the objects it is
 // handed (the two hosts, the commanders, the province's list, the narrative) and the battle's state (its type and table
 // in n3-to-n4-…): Breach and Swamp writes `_npcSunkLost` and `_npcAtkSunkLost` there. The battle proof
@@ -145,8 +145,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
         });
         if (castRoll <= castChance) {
           // no school gain from pre-battle magic — see the attacker's cast above.
-          // What the spell does is the spells' registry's (plan P1-19u); this copy draws where it drew, applies it and
-          // writes its line.
+          // What the spell does is the spells' registry's; this copy draws, applies it and writes its line.
           const done = whatABattleSpellDoesBeforeTheBattle(defSpellName, {
             theCopy: "the guards' commander",
             theCastersLevel: defSpellLvl,
@@ -309,9 +308,9 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
   // cancels his Druid comes before his beasts strike (R-162), as between heroes.
   const druIdLvlMag = atkCmdrSlain || c._druidNegated ? 0 : effStat(turnContext, c, 'druid');
   armies.forEach((atk) => {
-    // What the unit's strike may do is the spells' registry's (plan P1-19v): its strikes are its type's, in the
-    // content's tables; its chance 30% + 10% per Druid level (the winged riders' one in two). This copy draws where it
-    // drew, rolls its chance, applies the blow and writes its lines.
+    // What the unit's strike may do is the spells' registry's: its strikes are its type's, in the content's tables;
+    // its chance 30% + 10% per Druid level (the winged riders' one in two). This copy draws, rolls its chance, applies
+    // the blow and writes its lines.
     const may = whatAUnitsStrikeMayDoBeforeTheBattle({
       theCopy: "a hero's units against the guards",
       theUnitsType: atk.type,
@@ -366,9 +365,9 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     }
   });
 
-  // DEFENDER ARCHERY — 2026-09-24 (Toby): moved OUT of the if(defHero) block, so a garrison with no
-  // commander still shoots back (at Archery 0). The Lightning Advance line and the defenders' Flak
-  // Screen came out with it — both had also been skipped for a leaderless garrison.
+  // DEFENDER ARCHERY — 2026-09-24 (the owner): outside the if(defHero) block, so a garrison with no
+  // commander shoots back too (at Archery 0); the Lightning Advance line and the defenders' Flak
+  // Screen apply to a leaderless garrison too.
   // DEFENDER ARCHERY: defending missile units fire at the attackers
   if (_cLA) {
     defenders.forEach((d: AUnitInTheBattleAgainstTheDefenders | null | undefined) => {
@@ -376,17 +375,16 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     });
     narrate(narrative, { kind: "the attacker's lightning advance catches the defenders unready", cName: c.name });
   }
-  // The defenders as the lines before the volleys name them (plan P1-12d31: a record; the prose writes the label): their
+  // The defenders as the lines before the volleys name them (a record; the prose writes the label): their
   // guard, or "The defenders" with no guard (or a guard with no name) to name them.
   const _defSideBeforeTheVolleys: ASideAsABattlesReportLinesNameIt = defHero?.name
     ? { kind: 'the defenders led by their guard', guardName: defHero.name }
     : { kind: "a province's defenders with no guard to name them, as the lines before the volleys name them" };
   applyFlakScreen(_cLA ? [] : defenders, armies, _defSideBeforeTheVolleys, narrative);
-  // ELF — Ambush, the other direction (2026-09-27, Toby): only the ATTACKER's volley was gated here,
-  // so Forest Wardens marching on a neutral garrison did not silence its archers, while the very
-  // same Wardens attacking another PLAYER did (the PvP path tests the OTHER side's force whichever
-  // way round it is). Both paths now agree: a force facing Wardens in forest or jungle loses its
-  // volley, attacking or defending.
+  // ELF — Ambush, the other direction (2026-09-27, the owner): Forest Wardens marching on a neutral
+  // garrison silence its archers, as they do another PLAYER's (the PvP path tests the OTHER side's force
+  // whichever way round it is): a force facing Wardens in forest or jungle loses its volley, attacking or
+  // defending.
   if (!_cLA) {
     const _eyes = eyesOfTheForestLine(armies, prov.terrain, defenders, _defSideBeforeTheVolleys);
     if (_eyes) narrate(narrative, _eyes);
@@ -454,13 +452,12 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
     });
   }
 
-  // DEFENDER ARMY SPELLS: primal/special defending units cast their innate battle spells. MOVED
-  // OUT of the if(defHero) guard: commanderless defenders (garrisons, guardian-less primal
-  // provinces, leaderless survivors) previously never rolled their strikes AT ALL — a Basilisk
-  // Brood defending without a hero was silently inert. No commander = druid 0 (20% base chance).
+  // DEFENDER ARMY SPELLS: primal/special defending units cast their innate battle spells, outside
+  // the if(defHero) guard: commanderless defenders (garrisons, guardian-less primal provinces,
+  // leaderless survivors) roll their strikes too. No commander = druid 0 (20% base chance).
   const defDruIdLvl = defHero && !defHero._druidNegated ? effStat(turnContext, defHero, 'druid') : 0;
   (_cLA ? [] : defenders).forEach((def) => {
-    // the spells' registry's "strength: a unit strikes before the battle" (plan P1-19v); this copy rolls as it rolled
+    // the spells' registry's "strength: a unit strikes before the battle"; this copy rolls
     const may = whatAUnitsStrikeMayDoBeforeTheBattle({
       theCopy: "the guards' units against a hero",
       theUnitsType: def.type,
@@ -503,7 +500,7 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
         });
       }
     } else if (may.theLineIfItMisses) {
-      // Primal strikes now announce a miss (standard units stay quiet to keep reports lean).
+      // Primal strikes announce a miss (standard units stay quiet to keep reports lean).
       narrate(narrative, {
         kind: theLineThisCopyOfTheBattleWrites(may.theLineIfItMisses, "a unit's power gathers but never strikes"),
         unitName: def.unitName || def.type,
@@ -516,8 +513,8 @@ export function theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(
 
   // PRIMAL — Breach and Swamp (N7's end): every side's whale cohorts roll the other side's hulls over, the attacker's
   // first, then the guards', after both sides' volleys and strikes and before the lines join, as between heroes
-  // (R-163). The rule registry's "fate: a hull is sunk before the battle" picks the hull, with the dice it is handed
-  // (plan P1-19i). A hull sunk is spliced out of its side's list and counted into its side's losses (the battle's state).
+  // (R-163). The rule registry's "fate: a hull is sunk before the battle" picks the hull, with the dice it is handed.
+  // A hull sunk is spliced out of its side's list and counted into its side's losses (the battle's state).
   armies.forEach((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => {
     if (!a) return;
     const hulls = defenders.filter(

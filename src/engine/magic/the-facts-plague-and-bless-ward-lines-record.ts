@@ -1,5 +1,4 @@
-// ── THE FACTS THE LINES OF THE PLAGUE AND THE BLESS WARD RECORD (plan P1-12d17: P1-12's Decisions of 2026-10-30,
-// Decision 2) ──
+// ── THE FACTS THE LINES OF THE PLAGUE AND THE BLESS WARD RECORD ──
 // The lines magic/plague-and-bless-ward.ts writes: a Bless ward turning an enemy spell aside, the Plague sickening a
 // realm's troops in a province (its garrison, or the troops a hero leads there), and the Plague spreading into a
 // neighbouring province. Each kind holds plain values: a hero's, a province's or a unit's name as the world holds it

@@ -1,4 +1,4 @@
-// The Victor's Choice after a battle he won (B-09b): both battles call it once both sides' fates are rolled and before
+// The Victor's Choice after a battle he won: both battles call it once both sides' fates are rolled and before
 // the graves, for the commander of the side that won (between heroes, the attacker or the defender; against a
 // province's defenders, the attacker: a province's defenders have no commander of a realm). It asks the alignment
 // abilities' registry ("fate: a realm's alignment gives its victor his choice after a battle") with the alignment of

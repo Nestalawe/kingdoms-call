@@ -1,8 +1,8 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts): the command stage's
 // builders, each unit's row on the ground with its commander's Archery, Naval or Tactical and Illusory Terrain, which
 // two of its stages share (H4, its archery, Flak and Breach, which makes them once Illusory Terrain's two flags are
-// set, and H9's stay-or-retreat check, which combatVsChar hands them to). Moved here as they were from combatVsChar
-// (B-06bh), the same statements: they read the set-up's values (each final there) and the two flags, as they did. A
+// set, and H9's stay-or-retreat check, which combatVsChar hands them to). They read the set-up's values (each final
+// there) and the two flags. A
 // helper the stages share, in a file of its own with no anchor of the battle proof (tools/proof/README.md, section 8):
 // it draws no die, and any draw below it would count under the stage that called it.
 import { tacMulted } from '../../units/movement.ts';
@@ -51,10 +51,10 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
     _pvpCoastal,
   } = theSetUp;
   const { _atkIllActiveP, _defIllActiveP } = theIllusoryTerrainsFlags;
-  // 2026-09-23b: pvpArmStr split into ctx + command-stage builders so the battle rows, the strength
+  // A ctx and command-stage builders, so the battle rows, the strength
   // ladder and the stay-or-retreat check all use ONE definition. Per unit: armStr (terrain, kin,
-  // Bulwark…) × Archery (missile units) × Naval (fleets) or Tactical (land and air units — flyers
-  // since 2026-09-23c; land battles only) × Illusory Terrain × the dead fear nothing (B-09g: a skeletal company of an
+  // Bulwark…) × Archery (missile units) × Naval (fleets) or Tactical (land and air units;
+  // land battles only) × Illusory Terrain × the dead fear nothing (a skeletal company of an
   // Undead realm's host, R-325).
   function _pvpCtx(isAtk: boolean, force: readonly ArmyInABattle[], enemy: readonly ArmyInABattle[]) {
     return {
@@ -95,7 +95,7 @@ export function theCommandStagesBuildersOfTheBattleBetweenHeroes(
       isAtk ? atkAlign2 : defAlign2,
       {
         isItSkeletal: Boolean(a._isSkeletal),
-        // (lifted by each blighted province the side's realm holds: B-09h item 6)
+        // (lifted by each blighted province the side's realm holds)
         theBlightedProvincesItsRealmHolds: theBlightedProvincesARealmHoldsInTheWorld(
           turnContext.G.world,
           (isAtk ? atk : def).player,
