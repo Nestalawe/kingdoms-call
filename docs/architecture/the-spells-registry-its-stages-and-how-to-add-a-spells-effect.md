@@ -11,7 +11,7 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
 
 - **A row** names the spell as `SPELL_DEFS_P` keys it (`'Fireball'`) and its `fn` (`'elemental_fireball'`), and holds
   the numbers the code writes for it, by use (`battleMagic`, `combat`), each with how the spell's texts write it (0.5
-  as "half"; 0.2 as `20%`; a quarter lost as `75%` kept; 3 rounds as "three rounds"; a range as `1–3`). `SPELL_DEFS_P` stays as it is: the player portal reads it, and the
+  as "half"; 0.2 as `20%`; a quarter lost as `75%` kept; 3 rounds as "three rounds"; a range as `1–3`). `SPELL_DEFS_P` is kept whole: the player portal reads it, and the
   player page doesn't import the rows.
 - **The registry** ends `satisfies Record<SpellSlug, SpellEffectEntry>`, both ways, as the unit abilities' and the
   items' do: a row with no entry, or an entry with no row, fails to compile. Its stages are the hook points' own (one
@@ -19,11 +19,11 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   `THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS`. One spell is cast at a time, so a stage's order is which spells it holds.
 - **A runner finds a spell's entry by its name** (a `Map` from the rows, built as the file loads, of the entries in the
   stage's order). A save names a spell by its name (an order's `target`, a spell charm's `effect.spell`), never by its
-  slug, so an old save works as it did, and no row changes the save's shape.
+  slug, so a save of any age reads the same, and no row changes the save's shape.
 
-## The stages written so far
+## The stages and their spells
 
-- **Battle magic** (P1-19u, `spells/battle-magic-cast-before-an-army-battle.ts`). `strength`'s **a battle spell is
+- **Battle magic** (`spells/battle-magic-cast-before-an-army-battle.ts`). `strength`'s **a battle spell is
   cast before the battle**, asked once the spell's roll is made by each of the battle code's three copies: a hero's
   between two heroes' hosts (`applyPreBattleMagic`), a hero's against a province's neutral guards, and the guards'
   commander's against him (both in `combatVsNPC`). It is handed:
@@ -35,7 +35,7 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   - whether at sea;
   - how many of the strongest units the caster's items let his Fireball strike.
 
-  The effect returns what the spell does and the line its copy writes. The copy draws where it drew before (Lightning
+  The effect returns what the spell does and the line its copy writes. The copy draws the dice (Lightning
   Bolt's units, Control Undead's unit), applies the rest and writes the line with the facts its kind records.
 - **A battle spell has something to strike** (`battleSpellUseful`, which the choice of a battle spell asks): handed the
   enemy commander's figures and the enemy's units. A spell with no effect at this stage strikes any enemy unit.
@@ -46,7 +46,7 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   (`magic-items/a-heros-items-and-his-battle-spell.ts`, keyed `{ field: 'emberTwo' }`: his Fireball strikes the two
   strongest units). Its runner, `theStrongestUnitsAHerosItemsLetHisFireballStrike`, is asked by the two copies a hero
   casts.
-- **The pre-battle strikes** (P1-19v, `spells/a-units-strike-before-an-army-battle.ts`). `strength`'s **a unit strikes
+- **The pre-battle strikes** (`spells/a-units-strike-before-an-army-battle.ts`). `strength`'s **a unit strikes
   before the battle**, asked after battle magic by the battle code's three copies: a hero's units' between two heroes'
   hosts (`applyArmyBattleSpells`, in the battle between heroes' stage `h3-…`), a hero's units' against a province's
   neutral guards, and the guards' own units' against him (both in the defenders' battle's stage `n5-to-n7-…`). The strikes are each unit's, in the content's tables (a
@@ -56,7 +56,7 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   as the copy counts it, and what his items add to the chance (asked only when the chance counts them). It returns
   the strikes to draw from (each with whom it strikes, its damage range and its line), the chance, and the lines its
   copy writes when it strikes and when it misses (a winged rider misses quietly). The copy draws the strike, rolls its
-  chance as it rolled it (`d100()` against the guards, `kcRng() * 100` in the other two), draws the unit struck and the
+  chance (`d100()` against the guards, `kcRng() * 100` in the other two), draws the unit struck and the
   damage, and writes its lines. The chance's numbers are the content's (`THE_CHANCE_OF_A_STRIKE_BEFORE_THE_BATTLE`: a
   beast's 30% and 10% a Druid level, to 90%; a flying unit's one in two, ruling R-093); `primalStrikeChance` asks the
   same rule (`theChanceOfAUnitsStrikeBeforeTheBattle`).
@@ -64,7 +64,7 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   (`magic-items/a-commanders-items-and-his-units-strikes.ts`: the Totem of the Thunderhead's `{ stat: 'primalStrike' }`
   and the Beastcaller's Warhorn's `{ field: 'primalStrike' }`, each the copy's own number). Its runner,
   `whatTheCommandersItemsAddToAStrikesChance`, is asked through `primalStrikeItemBonus`.
-- **The combat spells that harm** (P1-19w, `spells/a-combat-spell-that-harms-in-a-personal-combat.ts`).
+- **The combat spells that harm** (`spells/a-combat-spell-that-harms-in-a-personal-combat.ts`).
   `personalCombat`'s **a combat spell takes hold**, asked by `pcCastCombatSpell` once a fighter's cast roll holds and
   the weakness's lines are written: Lightning Bolt, Fireball, Holy Symbol, Spiritwrack, Psychic Blast, Telekinetic
   Storm and Hand of Death. It is handed the caster's level counted to 5, the weakness factor (×2 against a guardian
@@ -75,30 +75,29 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
   the HP the caster takes back as it lands and its line; a burn; a stun; a silence (Spiritwrack's binding, its own
   counter, `wrackRounds`: the target holds a spell, power or bow shot for later, counted in his own actions, R-478 and
   R-479); a cut to the target's aim; the caster's heal; or a chance, whose steps are worked out once it holds.
-  `applyTheStepsOfACombatSpell` applies each with the function the spell's case called (`pcTakeHit`, `pcPushDot`,
-  `pcLandStun`), rolls a chance as the case rolled it (`kcRng() * 100` under it), and writes each line with its fields
-  in the order the case wrote them.
-- **The other combat spells** (P1-19x, `spells/a-combat-spell-that-hinders-deceives-or-sways-in-a-personal-combat.ts`),
-  at the same stage: Mirror Image, Invisibility, Curse, Control Undead and Charm. Since P1-19x every combat spell is an
-  effect there, and `pcCastCombatSpell` names no spell. The stage also hands the target's HP now, whether he is undead,
+  `applyTheStepsOfACombatSpell` applies each with its function (`pcTakeHit`, `pcPushDot`,
+  `pcLandStun`), rolls a chance (`kcRng() * 100` under it), and writes each line with its fields
+  in a fixed order.
+- **The other combat spells** (`spells/a-combat-spell-that-hinders-deceives-or-sways-in-a-personal-combat.ts`),
+  at the same stage: Mirror Image, Invisibility, Curse, Control Undead and Charm. Every combat spell is an
+  effect there, and `pcCastCombatSpell` names no spell. The stage also hands the target's current HP, whether he is undead,
   his Melee, Archery and schools, his plan, what a Charm reads of him (a crowned hero, swayed this turn, his will), and
   the fight's Mirror Image (no fight, one fighting, or none). The steps it adds: a cut to the foes' aim at the caster; a
   flight bonus; the caster's flight doubled; a skill halved; an image conjured (the resolver builds the phantom from
   the HP, plan and rounds given); the images vanish; a will that may throw the spell off (the resolver rolls `d100()`
-  against it, as the Charm's case did); and a line alone. A stun now names what stuns, the blast or the caster's grip.
-- **A fighter's spell adds to his steal** (`personalCombat`, P1-19x): Invisibility's 15% to a thief's steal in the
+  against it); and a line alone. A stun names what stuns, the blast or the caster's grip.
+- **A fighter's spell adds to his steal** (`personalCombat`): Invisibility's 15% to a thief's steal in the
   fight he cast it in. Its runner, `theChanceAThiefsSpellsAddToHisSteal`, is asked by `pcAct`'s theft with the spells
   he has cast.
-- **A mirror image is disbelieved** (`personalCombat`, P1-19x): the chance a Mirror Image's victim sees through it,
+- **A mirror image is disbelieved** (`personalCombat`): the chance a Mirror Image's victim sees through it,
   each round it fights. It is handed the victim's skill levels if he is a hero, his Melee, and what the caster's items
-  change. Its runner, `theChanceAMirrorImageIsSeenThrough`, is asked by `resolvePersonalCombat`, which rolls it as
-  before.
+  change. Its runner, `theChanceAMirrorImageIsSeenThrough`, is asked by `resolvePersonalCombat`, which rolls it.
 - **The Dreamstone and the Death's Finger Ring** are the items' registry's: `personalCombat`'s **a hero's items change
   his combat spell** (`magic-items/a-heros-items-and-his-combat-spells.ts`, keyed by the item's base name: his Psychic
   Blast stuns a round longer, after any doubling; his Hand of Death bites ×1.1). Its runner,
-  `whatAHerosItemsChangeInHisCombatSpells`, is handed the caster's active items. Since P1-19x the **Mirror Shard** is
+  `whatAHerosItemsChangeInHisCombatSpells`, is handed the caster's active items. The **Mirror Shard** is
   there too: the chance his Mirror Image is seen through is halved.
-- **The Cast Spell order's checks** (P1-19y, `spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts`), seven of
+- **The Cast Spell order's checks** (`spells/the-checks-the-cast-spell-order-makes-of-a-spell.ts`), seven of
   the stages of `orderValidity`, each true where the spell's row sets its flag (`asAnOrder`), in the order
   `resolveCastSpellOrder` asks them:
   - **an item casts it on its wearer only** (as the order reads the hero named: a spell item's Invisibility names no
@@ -111,29 +110,29 @@ A **spell's effect** is one row in `src/content/spell-effects-their-names-number
     realm's report says stands (`kingdom.itsGrandCathedralStands`);
   - **a spell's mark must stand in the province** (before the cast roll: a mark gone is refused, no slot spent; so is a
     mark of another realm whose Invisibility holds, R-119, with a line that names no one: `isHiddenByInvisibilityFrom`).
-    Its effects ask `theMarkOfThisSpellMustStandInTheCastersProvince` (`engine/rules-on-plain-values/`, P1-11c2), which
-    reads the row's flag; the order form's target field asks the same function (through `src/shared/`, P1-11c4);
+    Its effects ask `theMarkOfThisSpellMustStandInTheCastersProvince` (`engine/rules-on-plain-values/`), which
+    reads the row's flag; the order form's target field asks the same function (through `src/shared/`);
   - **its mark may be an ally's hero** (once the cast lands: a friend's spell aimed at an ally's hero, which no Vanish,
     Veil or Cloak turns aside, R-480). Its effect asks `theMarkOfThisSpellMayBeAnAllysHero`
     (`engine/rules-on-plain-values/`), which the order form's target field asks too, to list the allies' heroes;
   - **a cloaked mark is shielded from it** (once the cast lands: Psychic Blast and Curse; the Cloak's own check,
-    `isHiddenChar`, is the items' `visibility` stage, P1-19am);
+    `isHiddenChar`, is the items' `visibility` stage);
   - **a Bless ward may turn it aside** (asked by `blessWardNegates`, before the ward's roll: Part Sea, Earthquake, Flood
-    and Plague, whose code still calls it where it did).
+    and Plague).
 
   Each runner takes the spell's name, as the order holds it. A row may hold `asAnOrder` alone (Bless Province, Part
-  Sea, …): what an action spell does stays in the order's code until the family's second slice.
-- **The Cast Spell order's spells** (P1-19z, `src/engine/orders/spells/`, outside the registry: a spell's work raises a
+  Sea, …): what an action spell does is in the order's code (below).
+- **The Cast Spell order's spells** (`src/engine/orders/spells/`, outside the registry: a spell's work raises a
   hero, floods a province, draws dice and writes lines, which an effect of the registry may not do). Each of the 30
-  action spells is its branch of `resolveCastSpellOrder`'s old chain, moved as it was into a function `work<Spell>`, in
-  the file of its school (the Charm's backlash with the psychic spells). It takes one object of the 14 names the branch
+  action spells is a function `work<Spell>`, called by `resolveCastSpellOrder`, in
+  the file of its school (the Charm's backlash with the psychic spells). It takes one object of the 14 names the work
   reads from the order (`TheNamesAnActionSpellIsHanded`) and returns false where the cast ends here (no skill gain), true
   where the spell is worked. `the-action-spells-the-cast-spell-order-works-by-slug.ts` is the table, `satisfies
   Record<ActionSpellSlug, …>`; `theWorkOfTheActionSpell` finds a work by the spell's `fn`. A spell with a row has its
   slug there; the 12 without an effect yet (`ACTION_SPELLS_THE_REGISTRY_HOLDS_NO_EFFECT_FOR`) have their slug, name and
-  `fn` in the same content file. A fizzled Charm's backlash is the Charm's `whenItFizzles`. The numbers stay in the
-  moved code: the family's second slice.
-- **The spell charm and the Wailing Phylactery** are the items' registry's (P1-19y): `orderOutcome`'s **an item's power
+  `fn` in the same content file. A fizzled Charm's backlash is the Charm's `whenItFizzles`. Their numbers are in the
+  works' code.
+- **The spell charm and the Wailing Phylactery** are the items' registry's: `orderOutcome`'s **an item's power
   used** gains a spell charm's (`'it casts the spell it holds'`, by `{ stat: 'castSpell' }`), which `processOrder` asks
   to make its Use Item a cast; and **a spell's cast cannot fail** (`{ stat: 'necroAuto' }`: the first Necromancy spell
   its bearer casts each turn), handed the spell's school and whether his sure cast is spent. Its runner,
