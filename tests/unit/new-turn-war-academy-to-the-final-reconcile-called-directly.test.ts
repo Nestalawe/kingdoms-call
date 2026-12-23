@@ -1,5 +1,5 @@
-// The new turn's second part (plan P1-08k5b: src/engine/turn/, a stage lifted out of resolveTurn's own body), called
-// directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The new turn's second part (src/engine/turn/, a stage of resolveTurn), called
+// directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn plays through a whole turn
 // (lib/new-turn-war-academy-to-the-final-reconcile-cases.ts), here played through the stage alone, as resolveTurn calls
@@ -17,13 +17,13 @@
 // the context resolveTurn hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile` (P1-08k5b), called
+// `newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile`, called
 // directly, the turn moved on first as the first part leaves it: the whole-turn cases through the stage alone (but
 // those only a whole turn stages: the save's repairs counted at the turn's start, a maximum raised by Royal Physicians,
 // an heir crowned, a summons gone, the titles); then, with its helpers stood in by recorders (vi.spyOn on each one's
 // module: the calls from other files), what each is handed: each realm's Academy, gardens, informants and Observatory
-// in turn, then the reconcile and the stranded guards; the Academy's chance asked once per realm (since P1-19ag; with
-// companies to drill, before); the gardens summed per wounded hero, the king's effects for the king; the Embalmers
+// in turn, then the reconcile and the stranded guards; the Academy's chance asked once per realm (before it looks
+// for companies to drill); the gardens summed per wounded hero, the king's effects for the king; the Embalmers
 // asked only on held ground; the holy ground measured from the body (or the hero) and spent from the realm's list. Then
 // what a whole turn can't stage: each company's, grave's, band's and wanderer's die in turn; a nameless company; a
 // fallen hero at home; heroes with no HP, or past their maximum; a captain standing nowhere; a province no realm
@@ -32,15 +32,15 @@
 // grave; a king with no ground left, or no longer marked king; a living hero with a stale grave of the turn before
 // ("raised": Parked); graves on a missing realm's ground, a grave-keeping effect with no rate; bands and wanderers
 // standing nowhere, no mercenary list; the repair counts (the retired discoveries' on the turn's context, as the save's
-// upgrade found them, since P1-15a); graves with no place; provinces with no list; guards bare, on a realm's land,
+// upgrade found them); graves with no place; provinces with no list; guards bare, on a realm's land,
 // holding, fallen. Properties (fast-check): the Academy drills exactly the companies at home that may rise and whose
 // die is under 7%, each told, or says none rose; the gardens mend each wounded hero by what his realm knows, to his
 // maximum; graves rot exactly at or under their ground's rate; each band retires (told once) or moves on to its own
 // kind of ground around it; each wanderer stays or drifts to land around him, listed only there; a Divine hero rises
 // only when due, on holy ground his realm held, spending it, each ground once; every province ends listing exactly the
-// heroes standing in it. Planted faults: in the PR (P1-08k5b) Since P1-23e (R-119): the Informant Network passes over a
-// captain whose Invisibility held this turn (the cases). Since P1-19ag the stage asks the discoveries' registry's
-// runners, not hasDisc, discParam, discEff and discSum (gone): the recorders stand in for the runners, each handed the
+// heroes standing in it. Planted faults: in the PR that made the stage. R-119: the Informant Network passes over a
+// captain whose Invisibility held this turn (the cases). The stage asks the discoveries' registry's
+// runners: the recorders stand in for the runners, each handed the
 // realm (shown by its place in the list), the Academy's chance asked once for each realm, before it looks for
 // companies; a grave-keeping row with no rate is planted in the table.
 import fc from 'fast-check';
@@ -122,7 +122,7 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 
 const tc = (b: Board) => b.tc as unknown as Raw & Board['tc'];
 const G = (b: Board) => b.G as unknown as Raw & Board['G'];
-/** What the save's upgrade found as the turn began, on the turn's context (plan P1-15a): the stage tells it. */
+/** What the save's upgrade found as the turn began, on the turn's context: the stage tells it. */
 const found = (b: Board) => tc(b)['whatTheSavesUpgradeFound'] as WhatTheSavesUpgradeFound;
 /** The stage, as resolveTurn calls it once the new turn's first part is done: the counter moved on, no phase current,
  *  every line filed after the phases, the log's context cleared. Gives back the turn that was played. */

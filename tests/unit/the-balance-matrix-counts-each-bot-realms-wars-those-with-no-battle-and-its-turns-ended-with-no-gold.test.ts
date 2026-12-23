@@ -1,4 +1,4 @@
-// The bots' wars and empty treasuries (B-50b, B-50c: theBotsWarsAndEmptyTreasuriesOfAGame, tools/the-seeded-games-their-setup-
+// The bots' wars and empty treasuries (theBotsWarsAndEmptyTreasuriesOfAGame, tools/the-seeded-games-their-setup-
 // and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts): the wars each bot realm was in (a run
 // of turns two realms end at war, whoever declared it), those in which the two never met in battle, and its turns that
 // ended with no gold while it held land; each summed by alignment, race and mode, labelled, and counted by the balance

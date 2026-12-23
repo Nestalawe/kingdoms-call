@@ -1,5 +1,4 @@
-// Routes and distances (lifted out of resolveTurn in plan P1-08i1), called directly on the engine's modules (since
-// P1-14m; the bare vm before):
+// Routes and distances, called directly on the engine's modules:
 // - provSafePassageFor (the balance matrix never runs it): a province a realm's column may pass through without a
 //   fight: its own, an ally's, or unowned ground with no living, armed neutral guard. Not a rival's, at war or not.
 // - stepTowardPreferSafe (the matrix never runs it either: its one caller, a Move order to a far province, isn't in the
@@ -12,7 +11,7 @@
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Routes and distances (P1-08i1), called directly on the engine's modules (P1-14m; the bare `vm` before): safe passage
+// Routes and distances, called directly on the engine's modules: safe passage
 // (`provSafePassageFor`, which the balance matrix never runs: a realm's own land or an ally's, or unowned ground with
 // no living, armed neutral guard; never a rival's, at war or at peace), and the route a far Move takes
 // (`stepTowardPreferSafe`, which the matrix never runs either: an equally short route over safe ground is taken instead

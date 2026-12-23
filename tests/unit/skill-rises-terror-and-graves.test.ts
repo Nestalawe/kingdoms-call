@@ -1,13 +1,12 @@
-// Helpers lifted out of resolveTurn in plan P1-08c, called directly on the engine's modules (since P1-14m; the bare vm
-// before):
+// Helpers of the turn, called directly on the engine's modules:
 // - qualityAdj (the balance matrix never runs it: nothing calls it): a unit's quality in words.
 // - spreadTerror (property, fast-check): however many Evil victories, the battle province and each neighbour the
 //   victor doesn't hold hold at most TERROR_MAX_STACKS stacks of Terror, one a victory up to that; its own hold none
-//   (B-09f, R-307).
+//   (R-307).
 // - resolvePendingSkillGain (property): the phase's draw raises at most one skill, one of the candidates, by exactly one
 //   level and never past 9, clears the hero's candidates, and closes that skill to experience for the rest of the turn.
 // - recordBattleGraves (property): a fallen unit leaves a grave or, in an Elven kingdom, slips away home, never both;
-//   skeletons and spectral doubles leave neither; and (a case) a company of no race leaves a Human grave (B-06ac).
+//   skeletons and spectral doubles leave neither; and (a case) a company of no race leaves a Human grave.
 // - takeBestGrave, senseGravesUnderfoot and graveIntelFor, where no matrix game goes: a gap among a province's graves,
 //   a necromancer handed no state, and a realm's lore of a province no map holds.
 // - skeletalRaiseCount (R-010): one Skeletal Armies cast raises 1 at effective Necromancy 1–2 (none counted reads as
@@ -235,7 +234,7 @@ describe('recordBattleGraves', () => {
   );
 
   // A company of no race (its race empty, or not given) is buried as the race content says one reads as
-  // (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS, Human: B-06ac); no seeded game holds one.
+  // (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS, Human); no seeded game holds one.
   test("a fallen company of no race leaves a Human grave, one of a race its own race's", () => {
     const owner = G.players[0];
     if (!owner) throw new Error('no realm 0');
@@ -261,7 +260,7 @@ describe('recordBattleGraves', () => {
   });
 });
 
-// What no matrix game reaches in the graves' own functions (plan P1-10b19): a gap among a province's graves, a
+// What no matrix game reaches in the graves' own functions: a gap among a province's graves, a
 // necromancer handed no state, and a realm's lore of a province no map holds.
 test('skeletalRaiseCount: 1 at Necromancy 1–2, 2 at 3–4, 3 at 5 or more (R-010)', () => {
   expect([0, 1, 2, 3, 4, 5, 6, 9].map((level) => theGraves.skeletalRaiseCount(level))).toEqual([

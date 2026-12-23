@@ -1,6 +1,6 @@
-// The research and practice orders' own functions (plan P1-08j4: src/engine/orders/, the fourth family taken out of
-// processOrder), called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot
-// world (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
+// The research and practice orders' own functions (src/engine/orders/, a family of processOrder's), called directly
+// on the engine's modules on the middle of a bot world
+// (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/research-and-practice-orders-in-a-whole-turn.test.ts plays through a whole turn
 // (lib/research-and-practice-order-cases.ts), here one phase at a time, with the skills of the start of each phase
 // noted as the turn notes them; then what the dice decide, with the rolls fixed (`rolls`: the d100s in turn, every
@@ -8,25 +8,25 @@
 // unlooked-for find and its bounds, the Loreseeker, a chance past a hundred, Research Breakthrough (no bot gives it),
 // the drills' dice and what they skip, the Colossus and the Iron Heart Talisman; and properties of each order.
 // Level 1: one function, called with what processOrder hands it.
-// Moved down here (plan P1-14), from tests that fixed the rolls through a hook on a line of the engine: the five
-// Research orders of research-persevere and the Human's practice of practice-human (now a whole-turn case).
+// Here too, the rolls fixed: the five Research orders of research-persevere.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The four functions (`resolveResearchOrder`, `resolvePracticeSkillOrder`, `resolveRestOrder`,
-// `resolveResearchBreakthroughOrder`, P1-08j4), called directly on the engine's modules on the same cases one phase at
+// `resolveResearchBreakthroughOrder`), called directly on the engine's modules on the same cases one phase at
 // a time (the skills of each phase's start noted as the turn notes them), then on what the dice decide, with the rolls
 // fixed (`rolls`: the
 // d100s in turn), and what the balance matrix never reaches: a named field, the unlooked-for find (first, instead of
 // the ordinary roll; a fifth of the chance, at most ten; 5g at Sage 6, a point of tax at Sage 8), the choice's two
 // (never the same, never hidden), the tax's limits, a roll exactly at the chance, the Loreseeker, a chance capped at a
-// hundred, the five Research orders of `research-persevere` (moved down), Perseverance of this turn only; Practice's
+// hundred, the five Research orders of `research-persevere`, Perseverance of this turn only; Practice's
 // boundary, Perseverance, the turn's tally and the phase closed by a rise, a comrade who rose earlier in the phase
 // still a peer, "Practice Skill" written either way, the drills' dice (Human folk doubled, the dead never drilled,
 // Naval for fleets, the new level); the Colossus and the Iron Heart Talisman; the Breakthrough's dice; lines no
-// matrix game reaches (P1-10b28): the field's last discovery's point of tax, a Human wanderer no quick learner, a
-// wanderer's Rest with no realm's blessing; a Divine realm's Rest heals as any other's since B-09d (P1-21t's case). Properties: a practice
+// matrix game reaches: the field's last discovery's point of tax, a Human wanderer no quick learner, a
+// wanderer's Rest with no realm's blessing; a Divine realm's Rest heals as any other's. Properties: a practice
 // raises a skill by one at most, never past 5, certainly beside a better comrade; a Rest never takes HP away or heals
-// past the maximum; a Breakthrough makes one discovery of the realm's table, never one it knew. Planted faults: in the PR (P1-08j4)
+// past the maximum; a Breakthrough makes one discovery of the realm's table, never one it knew. Planted faults: in the
+// PR that made the functions
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
 import {
@@ -150,8 +150,8 @@ interface Roll {
   skill: string;
   base: unknown;
 }
-// every experience roll, recorded as it starts by the board's recorder (a stand-in for trySkillGain on its module,
-// plan P1-08c): the orders call it from another file
+// every experience roll, recorded as it starts by the board's recorder (a stand-in for trySkillGain on its module):
+// the orders call it from another file
 const recording = recordExperienceRolls(engine);
 const rollsIn = (body: () => void): Roll[] => recording(body).xp;
 const sageRolls = (rs: Roll[]) => rs.filter((r) => r.skill === 'sage').map((r) => r.base);
@@ -239,8 +239,8 @@ describe('Research, called directly', () => {
     expect({
       sage5: [finds(5, 5), finds(5, 6)],
       sage1: [finds(1, 1), finds(1, 2)],
-      // Sage 5, the Loreseeker and Open Archives, after three failures this turn: 34 × 1.2³, 58 in a hundred, so a fifth
-      // would be 11 (a Neutral realm's scholars made it 59 with no failure before B-09k)
+      // Sage 5, the Loreseeker and Open Archives, after three failures this turn: 34 × 1.2³, 58 in a hundred, so a
+      // fifth would be 11
       capped: [finds(5, 10, lore) - 1, finds(5, 11, lore) - 1],
     }).toEqual({ sage5: [1, 0], sage1: [1, 0], capped: [1, 0] });
   });
@@ -415,7 +415,7 @@ describe('Research, called directly', () => {
     }).toEqual({ told: true, xp: [] });
   });
 
-  // moved down from research-persevere (its hooks on the two research rolls)
+  // research-persevere's Perseverance case, its two research rolls fixed here
   test('Perseverance: fail, fail, fail, find, fail: each failure ×1.2, cumulatively; the find resets it', () => {
     const b = fresh();
     knowsHidden(b);
@@ -457,7 +457,7 @@ describe('Research, called directly', () => {
     const b = fresh();
     knowsHidden(b);
     const h = scholar(b, 5);
-    // 25 × 1.2⁸ is 107 (a Neutral realm's scholars passed a hundred after five failures before B-09k)
+    // 25 × 1.2⁸ is 107
     h['_researchFailStreak'] = { turn: b.G.turn, n: 8 };
     rolls([100, 100], () => {
       play(b, h, o('research', 'any'));
@@ -801,8 +801,8 @@ describe('Rest, called directly', () => {
     expect({ healed: healed(b, h), hp: h.hp }).toEqual({ healed: 6, hp: 11 });
   });
 
-  // B-09d (item 1): the Divine Rest is gone, so a Divine realm's hero heals as any other (a rest of 3 is the smallest
-  // whose half again, the old rule's, wasn't whole)
+  // A Divine realm's hero heals as any other (a rest of 3 is the smallest whose half again isn't whole, so a bonus
+  // of half again would show)
   test('a Divine realm’s hero rests as any other: 3 hit points stay 3, as a Neutral’s', () => {
     const rests = (alignment: string) => {
       const b = fresh();
@@ -917,8 +917,8 @@ describe('Research Breakthrough, called directly', () => {
 });
 
 test("every order of the family is a function of its own, and its entry in the hero orders' registry only calls it", () => {
-  // read in one layout whatever the file's (tests/lib/source.ts, plan P1-09a); processOrder hands an order to its
-  // kind's entry (B-06ao), keyed by its row's key
+  // read in one layout whatever the file's (tests/lib/source.ts); processOrder hands an order to its
+  // kind's entry, keyed by its row's key
   const dispatch = compactDeclaration(DISPATCH, 'processOrder');
   const src = compactDeclaration(REGISTRY, 'THE_REGISTRY_OF_THE_HERO_ORDERS_RESOLVERS');
   for (const [key, name] of [

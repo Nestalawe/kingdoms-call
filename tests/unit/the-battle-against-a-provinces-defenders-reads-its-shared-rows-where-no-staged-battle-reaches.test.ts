@@ -1,14 +1,14 @@
-// The battle against a province's defenders reads its shared rows' figures where no staged battle reaches (B-06be: its
-// numbers moved to content's rows, src/content/kingdoms-call-data.ts, each named for its rule). The battle proof's grid
+// The battle against a province's defenders reads its shared rows' figures where no staged battle reaches (its
+// numbers are content's rows, src/content/kingdoms-call-data.ts, each named for its rule). The battle proof's grid
 // (npm run proof:battles) never fights on a realm's home province, never under a Grand Stratagem, and never has an
 // attacker lose to primal defenders with a Druid roll told, so a row's figure changed there leaves every staged battle
 // the same. Here, on a free plain: the defenders of realm 0's home province, held by realm 0, fight at ×1.2 for it
 // (KC_THE_DEFENDERS_EDGE_AND_A_REALMS_HOME_GROUND_IN_A_BATTLE's aRealmHoldingItsHomeProvince), folded into the defenders'
-// edge ×1.25 (×1.5 in all), which the attacker's Siege Engines cut as one, as between heroes (R-164, B-09a); realm 0's hero retaking his home province from its neutral guard fights at ×1.5
-// (aRealmRetakingItsHomeProvince); a hero who unfolds a Grand Stratagem this turn fights at ×1.2
-// (KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE's aGrandStratagem); each read from the battle's strength ladder, the
-// force-wide modifiers it tells. And a hero beaten by a guard's primal beasts rolls for Druid at half the chance
-// (KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS'
+// edge ×1.25 (×1.5 in all), which the attacker's Siege Engines cut as one, as between heroes (R-164); realm 0's hero
+// retaking his home province from its neutral guard fights at ×1.5 (aRealmRetakingItsHomeProvince); a hero who unfolds
+// a Grand Stratagem this turn fights at ×1.2 (KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE's aGrandStratagem); each read
+// from the battle's strength ladder, the force-wide modifiers it tells. And a hero beaten by a guard's primal beasts
+// rolls for Druid at half the chance (KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS'
 // theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt), the guard who holds at the full chance: each experience
 // roll recorded by a stand-in on trySkillGain (vi.spyOn on its module; the battle calls it from its own file), which
 // calls the real one, shown reached. The figures are written here as literals, so a row's figure changed fails a case.

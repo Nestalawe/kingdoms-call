@@ -1,11 +1,11 @@
-// Ransom: paid or released (B-09l item 5, R-405, R-407, R-408). A captive's realm may pay his ransom in the three turns
+// Ransom: paid or released (R-405, R-407, R-408). A captive's realm may pay his ransom in the three turns
 // after the turn he was taken (R-407): the Pay the Ransom order it sends settles at the turn's start; its price, 1g for
 // each trained skill level he holds, goes from his realm's treasury to his captor's; he stands in his realm's home
 // province, or its province nearest it over land when it lost it (R-408), with no orders left this turn. Too early, too
 // late, short of gold, or sent by another realm, nothing is paid. Unpaid at the end of the third turn, he is released
 // where he stands as a wanderer anyone may hire. If his captor dies, is taken himself or his realm falls, he is freed
 // home unpaid; if his own realm falls, he is released where he stands (R-405). A computer realm pays when its treasury
-// keeps its last wage bill after the price. The review of B-09l: a realm falls when it is out of the game, not when it
+// keeps its last wage bill after the price. Also: a realm falls when it is out of the game, not when it
 // holds no land; a captor charmed for the turn keeps his captive, one released frees him; a captive released at sea is
 // set ashore on the nearest land; a computer realm's ransom is its plan's choice from its view, which the door carries.
 // Level 1 (unit): the settling steps called directly on a world the engine makes from a fixed seed. Not lower: each step

@@ -1,4 +1,4 @@
-// The odds of personal combat, called directly (plan P1-08e lifted them out of resolveTurn):
+// The odds of personal combat, called directly:
 // - The courage test against terror (pcCourageChance), which the balance matrix never runs: no guardian's ability
 //   calls for it today. Its own comment's examples (a Melee 1 novice of Brave temper breaks on 40%, a Melee 9 master
 //   with White 2 on 10%), the creature's stature, and, as a property, a chance from 10% to 70% whoever faces whom.

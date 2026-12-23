@@ -1,4 +1,4 @@
-// The ancestors' watch (B-09j item 11, R-384): a Pagan realm sees the province where each hero who served it when he
+// The ancestors' watch (R-384): a Pagan realm sees the province where each hero who served it when he
 // died lies (his grave's place), and each province beside it, as if a hero of its own stood in each: the king too,
 // however he died. The watch holds while his grave does: it ends when he is raised (his grave leaves the world) or the
 // realm falls. Another creed's realm keeps no watch, and a grave of a hero who served another realm gives none.

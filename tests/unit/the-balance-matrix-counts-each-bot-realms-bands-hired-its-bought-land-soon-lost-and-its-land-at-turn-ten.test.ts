@@ -1,4 +1,4 @@
-// The bots' bands and bought land (B-50d to B-50f: theBotsBandsAndBoughtLandOfAGame, tools/the-seeded-games-their-setup-
+// The bots' bands and bought land (theBotsBandsAndBoughtLandOfAGame, tools/the-seeded-games-their-setup-
 // and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts): the mercenary bands each bot realm
 // hired, the provinces it bought with a Trade Pact and had lost again within three turns, and the land it holds at turn
 // 10; each summed by alignment, race and mode, labelled, and a first appearance where the base has none of them.

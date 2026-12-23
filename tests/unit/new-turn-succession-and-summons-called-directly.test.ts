@@ -1,5 +1,5 @@
-// The new turn's first part (plan P1-08k5a: src/engine/turn/, a stage lifted out of resolveTurn's own body), called
-// directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The new turn's first part (src/engine/turn/, a stage of resolveTurn), called
+// directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/new-turn-succession-and-summons-in-a-whole-turn plays through a whole turn
 // (lib/new-turn-succession-and-summons-cases.ts), here played through the stage alone, as resolveTurn calls it once
@@ -14,7 +14,7 @@
 // Level 1: one function, called with the context resolveTurn hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns` (P1-08k5a), called directly: the whole-turn cases
+// `newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns`, called directly: the whole-turn cases
 // through the stage alone (but the three only a whole turn stages); then, with the helpers it calls stood in by
 // recorders (vi.spyOn on each one's module: the calls from other files), what each is handed and when: the holy ground
 // of a fallen Divine king carrying the mark (only he), the heir's name asked of the realm's creed (or Neutral), each
@@ -32,7 +32,7 @@
 // other stays, one line of each kind a hero; a realm with land and no king, none awaiting his return, crowns exactly
 // one heir in its richest province, one with none ends its dynasty, one with a king crowns nobody; the Library gives
 // one discovery the realm may learn and doesn't know, never one forgotten or awaiting a choice, or says there is none;
-// the turn moves on by exactly one. Planted faults: in the PR (P1-08k5a)
+// the turn moves on by exactly one. Planted faults: in the PR that made the stage
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {

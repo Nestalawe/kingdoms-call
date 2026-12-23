@@ -1,4 +1,4 @@
-// The alignment a realm reads as (plan P1-19bb1: src/engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-
+// The alignment a realm reads as (src/engine/rules-on-plain-values/the-alignment-a-realm-reads-as-its-
 // own-or-the-one-a-realm-of-none-reads-as.ts), called directly on plain values. A realm of none (its alignment empty,
 // or not given) reads as Neutral, the content's THE_ALIGNMENT_A_REALM_OF_NONE_READS_AS, as each reader's
 // `|| 'Neutral'` gave before (the battles, a commander's score, the Broker's and the Charm's wage, a hero's hire, the

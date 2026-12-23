@@ -1,10 +1,11 @@
-// The bots' results (B-17ax: tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts): each bot
-// realm's win, the Reckoning's score, whether it is still in the game (the elimination rule: a province or a living
-// character, and not conceded) and still holds land at turns 10 and 20, and whether it used each ability
-// at all, each a [sum, count] figure a realm, summed by alignment, by race and by alignment in each mode (normal or
-// hostile bots); and the balance report, which counts these figures as a first appearance where the base has none.
-// Level 1 (unit): the sums are pure functions of a made-up game's end and telemetry, as a game in the vm or on the page
-// returns them; on real games a winner hangs on the seeds' luck, so no matrix game can pin which sum went wrong.
+// The bots' results
+// (tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts):
+// each bot realm's win, the Reckoning's score, whether it is still in the game (the elimination rule: a province or a
+// living character, and not conceded) and still holds land at turns 10 and 20, and whether it used each ability at all,
+// each a [sum, count] figure a realm, summed by alignment, by race and by alignment in each mode (normal or hostile
+// bots); and the balance report, which counts these figures as a first appearance where the base has none. Level 1
+// (unit): the sums are pure functions of a made-up game's end and telemetry, as a game in the vm or on the page returns
+// them; on real games a winner hangs on the seeds' luck, so no matrix game can pin which sum went wrong.
 import { describe, expect, test } from 'vitest';
 import type { KeptGame } from '../../tools/balance/baseline.ts';
 import { labelOf } from '../../tools/the-seeded-games-their-setup-and-their-figures/labels.ts';

@@ -1,4 +1,4 @@
-// Proclaim Crusade and End Crusade (B-09d item 8; R-285, R-286, R-287): a Divine realm's king names a realm his realm
+// Proclaim Crusade and End Crusade (R-285, R-286, R-287): a Divine realm's king names a realm his realm
 // is at war with. The crusade's price is 10% of the gold the realm collected at its last Early Winter, rounded up, paid
 // when it is proclaimed and at each Early Winter after; a proclaim the treasury can't pay is refused. Each is the king's
 // order for its phase, each kind once a turn (R-256). End Crusade ends one at once. At Early Winter a crusade ends by

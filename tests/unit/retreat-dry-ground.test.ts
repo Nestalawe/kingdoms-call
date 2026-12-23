@@ -1,9 +1,8 @@
 // A beaten force never falls back into a Flooded province, and onto sea laid dry by Part Sea only when no ordinary land
 // is open to it (2026-10-08, item 10; ruling R-084): foot, flyers, and the naval split's march inland.
-// Level 1 (unit): retreatOptions, bestRetreat and navalSplitRetreat (src/engine/units/sea-lift-stranding-and-retreats.ts,
-// plan P1-08b) are called directly on a world the engine makes on its modules (since P1-14m; the bare vm before), each
-// case staged on it. It was tests/retreat-dry-ground.test.js, which ran one turn on the GM portal for the anchor hook to hand the
-// functions back; the checks are the same.
+// Level 1 (unit): retreatOptions, bestRetreat and navalSplitRetreat
+// (src/engine/units/sea-lift-stranding-and-retreats.ts) are called directly on a world the engine makes on its modules,
+// each case staged on it.
 import '../lib/the-whole-engine.ts';
 import { afterAll, expect, test } from 'vitest';
 import {

@@ -1,18 +1,17 @@
 // 2026-10-14 (batch item 3) — "cannot be stunned" stops a stun the moment it lands, not at the start
-// of the next round. Before, a Psychic Blast or a holding scroll from a fighter with the initiative
-// still cost an "unstunnable" guardian (or a hero in a Helm of Iron Will) that round's action, and a
-// stun riding on a blow (Thunder Stone, a dazing special) took hold after the round-start check and
-// cost one more. Every stun source is checked: Psychic Blast, Control Undead, a stunning special,
-// a stun item and a stun riding on an item's blow.
-// Level 1 (unit): the functions called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a
-// script that took them from the "  // 4. Run all 5 phases" hook after a turn on the GM portal), the dice pinned.
+// of the next round: a Psychic Blast or a holding scroll from a fighter with the initiative
+// costs an "unstunnable" guardian (or a hero in a Helm of Iron Will) no action, nor does a stun riding
+// on a blow (Thunder Stone, a dazing special). Every stun source is checked: Psychic Blast, Control Undead, a stunning
+// special, a stun item and a stun riding on an item's blow.
+// Level 1 (unit): the functions called directly on the engine's modules (tests/lib/personal-combat.ts), the dice
+// pinned.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 3: a stun ward ("cannot be stunned") turns a stun the moment it lands: Psychic Blast and Control Undead cast
+// A stun ward ("cannot be stunned") turns a stun the moment it lands: Psychic Blast and Control Undead cast
 // with the initiative, a Scroll of Paralysis, a Thunder Stone's daze on the next round and a guardian's dazing special
 // each leave a warded fighter unstunned (`pcCastCombatSpell`, `pcUseCombatItem`, `pcMonsterSpecial`, `pcRoundStart`),
-// while an unwarded one is still held (batch 2026-10-14). `unit/stun-ward-lands.test.ts`: each called directly on the
-// engine's modules (`lib/personal-combat.ts`; P1-08e: it was a code-anchor test that ran a turn on the GM portal first)
+// while an unwarded one is still held. `unit/stun-ward-lands.test.ts`: each called directly on the
+// engine's modules (`lib/personal-combat.ts`)
 import { expect, test } from 'vitest';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';

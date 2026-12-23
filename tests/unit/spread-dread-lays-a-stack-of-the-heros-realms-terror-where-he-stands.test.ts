@@ -1,4 +1,4 @@
-// Spread Dread (B-09f item 3, R-311): a hero of an Evil realm lays one stack of his realm's Terror on the province he
+// Spread Dread (R-311): a hero of an Evil realm lays one stack of his realm's Terror on the province he
 // stands in, unless Terror already grips it, and never in a province his realm holds. Captain Mord of Grimholt (Evil)
 // stands in Fernwick, a province of Esterhold's; Grimholt's line names the realm whose Terror it is. Refused: where
 // Terror already grips Fernwick (its stacks stay as they were), in a province of Grimholt's own, and for a hero of a

@@ -1,12 +1,12 @@
-// Stalled battles, a host gained in a province, war fronts, enemy stand-offs and the max-HP resync (lifted out of
-// resolveTurn in plan P1-08i3: src/engine/battle/stalled-battles-and-beaten-guards.ts, hosts-gained-in-a-province.ts,
+// Stalled battles, a host gained in a province, war fronts, enemy stand-offs and the max-HP resync
+// (src/engine/battle/stalled-battles-and-beaten-guards.ts, hosts-gained-in-a-province.ts,
 // war-fronts-and-enemy-stand-offs.ts and syncAllMaxHp in heroes/experience-skill-rises-and-earned-hp.ts), called
-// directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world cleared for each
+// directly on the engine's modules on the middle of a bot world cleared for each
 // case (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts): realms 0 and 1 at war, 0 and 2
 // allied, 1 and 2 at peace.
 // - erodeGuardSurvivors: each survivor of a beaten guard flees as mercenaries, loses heart and drops a grade (a Green
-//   one disbands), or holds, on the dice; each is told once, naming the host that beat them (the checks that were
-//   battle-faced-turn's hook part, with fixed dice), and a property: every survivor has exactly one fate.
+//   one disbands), or holds, on the dice; each is told once, naming the host that beat them (with fixed dice), and a
+//   property: every survivor has exactly one fate.
 // - resolveStalledBattles, staged: nothing to resume; a contest between realms now at peace lapses; a veiled host
 //   suspends it; a lone host secures unowned or enemy ground but never an ally's; an enemy garrison still to be beaten;
 //   two warring hosts fight once each, the invader spending a point; a neutral guard pressed again, and an attacker
@@ -25,28 +25,26 @@
 //   attacks; on a third realm's land they fight each other and the owner keeps it.
 // - syncAllMaxHp (a property): every living hero's maximum HP is brought in line, each change told once; a second pass
 //   finds nothing. And a rise, in a province or in none, is told to his realm alone, its fact naming it (R-117); a
-//   hero of no realm's to none, nobody's deed (B-19).
+//   hero of no realm's to none, nobody's deed.
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The balance
 // matrix runs all of them, but never the war front's battle, a leaderless neutral garrison fighting on, a repelled
-// attacker's retreat, a contest between realms at peace, or a lone host on an ally's ground (V8 block coverage,
-// P1-08i3).
-// - The hosts and the defenders the lines name where no matrix game goes (P1-12d24, the battle stood in): a guard
+// attacker's retreat, a contest between realms at peace, or a lone host on an ally's ground (V8 block coverage).
+// - The hosts and the defenders the lines name where no matrix game goes (the battle stood in): a guard
 //   "(wandering)" and a leaderless garrison throwing a stalled battle's attacker back, who breaks off and retreats, or
-//   (P1-12d26) a leaderless garrison beaten again whose survivors, commanderless, still contest the province; war
+//   a leaderless garrison beaten again whose survivors, commanderless, still contest the province; war
 //   coming to shared ground; a host gained beating a leaderless garrison whose survivors hold, or a third realm's column
 //   while the garrison never fought; a beaten guard's survivors with no guard to name and a victor "(wandering)". Each
-//   with the host led and leaderless, its words read whole (passes on P1-12d24's base, as after). Since P1-12d32, a
+//   with the host led and leaderless, its words read whole. A
 //   stalled battle's winner whose realm has no name, held off by the beaten side's hulls left ashore: the hold names
-//   his host (passes on P1-12d32's base, as after).
-// - Since P1-10b26, the lines no game reaches in the three files freed of their ts-nocheck line, each read whole or by
+//   his host.
+// - The lines no game reaches in the three files, each read whole or by
 //   the value it writes: a hero fallen beside the defence's commander, hulls ashore, a garrison falling in, a guard
 //   slain before the battle, a stalled retreat's ground, the guard's count and intel, merit and an Evil conquest, a
-//   naval split's lines and their phase, a war front's realms, its second column and its one province (pass on
-//   P1-10b25's base, as after).
-// - Since the fix of 19 December 2026, a province claimed with no defender left is contested no longer, though the battle had pinned the
+//   naval split's lines and their phase, a war front's realms, its second column and its one province.
+// - A province claimed with no defender left is not contested, though the battle had pinned the
 //   survivors who then fled (a stalled battle, a host gained); a host of a realm at war with him there keeps it so.
-// - Since the fix of 19 December 2026, a garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
-// - Since P1-21h, a war front's second column assaults in its turn once the first is thrown back and the fight is
+// - A garrison company the raiser's Control Undead turns (the battle stood in) stands in his host alone.
+// - A war front's second column assaults in its turn once the first is thrown back and the fight is
 //   settled, not left hanging.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
@@ -85,7 +83,7 @@ const { syncAllMaxHp: syncAllMaxHpAsItsModuleExportsIt } =
   await import('../../src/engine/heroes/experience-skill-rises-and-earned-hp.ts');
 const { computeMaxHp: computeMaxHpAsItsModuleExportsIt } = await import('../../src/engine/heroes/skills-and-hp.ts');
 const { QUALITY_TIERS: theQualityTiers } = await import('../../src/engine/army-tables.ts');
-/** A line's words: its words, or a fact's, which the views write (theWordsOf, src/views/prose/, P1-12c6). */
+/** A line's words: its words, or a fact's, which the views write (theWordsOf, src/views/prose/). */
 const theWordsOf = theWordsOfAsItsModuleExportsIt as unknown as (fact: unknown) => string;
 const wordsOf = (line: unknown): string => (typeof line === 'string' ? line : theWordsOf(line));
 const WORLD = botWorld(engine, 3, { cols: 12, rows: 8 }, { seaPct: 20 });
@@ -749,8 +747,8 @@ describe('every hero’s maximum HP kept in step (syncAllMaxHp)', () => {
     },
   );
 
-  // R-117 (Toby, 2026-10-31): a rise is his own realm's alone, told to it (no deed, no sight), in a province or in none,
-  // and its fact names that realm (the leak check's "a line for one realm alone" reads it).
+  // R-117 (a maintainer, 2026-10-31): a rise is his own realm's alone, told to it (no deed, no sight), in a province or
+  // in none, and its fact names that realm (the leak check's "a line for one realm alone" reads it).
   test.each([
     ['in a province', true],
     ['in no province', false],
@@ -789,7 +787,7 @@ describe('every hero’s maximum HP kept in step (syncAllMaxHp)', () => {
     ]);
   });
 
-  // B-19: a rise of a hero of no realm is told to none, nobody's deed (the actor -1 its line has always kept), under no
+  // A rise of a hero of no realm is told to none, nobody's deed (the actor -1 its line keeps), under no
   // hero while no order resolves; its fact names no realm.
   test('a rise of a hero of no realm is told to none, and is nobody’s deed', () => {
     const b = fresh();
@@ -827,8 +825,8 @@ describe('every hero’s maximum HP kept in step (syncAllMaxHp)', () => {
   });
 });
 
-// ── The hosts and the defenders named in the lines no matrix game reaches (plan P1-12d24) ────
-// By the matrix's coverage of both sets (npm run proof:unreached on P1-12d24), no game reaches these lines; each is
+// ── The hosts and the defenders named in the lines no matrix game reaches ────
+// By the matrix's coverage of both sets (npm run proof:unreached), no game reaches these lines; each is
 // played with the host's commander alive and fallen, and its words read whole. The battle itself is stood in
 // (combatVsNPC, combatVsChar, creditBattle, emitBattle and markOrcAttackWin, each on its module, put back after each
 // case): a battle won or lost as the case needs, so that what follows it is staged directly.
@@ -1051,8 +1049,8 @@ describe('a beaten guard’s survivors with no guard to name, and a victor "(wan
   });
 });
 
-// ── The lines no matrix game reaches, freed of their ts-nocheck line (plan P1-10b26) ────
-// By npm run proof:unreached on P1-10b26, no game of either set runs these lines; each case stages what the line reads
+// ── The lines no matrix game reaches in the three files ────
+// By npm run proof:unreached, no game of either set runs these lines; each case stages what the line reads
 // (the battle stood in as above, or a callee the vm's globals hold) and reads what it writes.
 /** A line of the log whose words hold `words`. */
 const theLineThatSays = (b: Board, words: string) => b.lines().find((l) => l.text.includes(words));

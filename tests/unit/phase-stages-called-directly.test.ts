@@ -1,5 +1,5 @@
-// The four stages of a phase (plan P1-08k1: src/engine/turn/, lifted out of resolveTurn's phase loop), called directly
-// on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The four stages of a phase (src/engine/turn/, the stages of resolveTurn's phase loop), called directly
+// on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/phase-stages-in-a-whole-turn.test.ts plays through a whole turn (lib/phase-stage-cases.ts), here played
 // through the four stages one phase at a time, as the loop calls them; then, with the helpers each stage calls stood in
@@ -8,7 +8,7 @@
 // begins, the marks cleared, phantom companies stripped; the lock's conditions one by one, the order written for a
 // cancelled march, a Defend's watch from the season's start; the Defend step's place among the actors, a chase, a
 // coward, a fallen hero; skill rises told, a watch ended, a fallen commander's host kept while its battle lasts; a
-// world or a hero missing a list (P1-10b37). Properties (fast-check): Herbal Lore mends at least 1 and never past the
+// world or a hero missing a list. Properties (fast-check): Herbal Lore mends at least 1 and never past the
 // maximum; the Defend step runs once a phase, before the first march or Defend and after every order before it, and
 // every other actor's order is handed over once, in turn; every march cancelled in the second stage leaves a Defend in
 // its place.
@@ -16,7 +16,7 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The four functions (`startPhaseHealingSnapshotsAndStalledBattles`, `pinAndReactToPhaseIntents`,
-// `resolvePhaseOrdersInTwoTiersAroundTheDefendStep`, `endPhaseSkillRisesFallenCommandersAndProvinceMemory`, P1-08k1),
+// `resolvePhaseOrdersInTwoTiersAroundTheDefendStep`, `endPhaseSkillRisesFallenCommandersAndProvinceMemory`),
 // called directly: the whole-turn cases played through the four stages one phase at a time, as the loop calls them;
 // then, with the helpers each stage calls stood in by recorders on their modules, what each stage hands them and in what
 // order (the Defend step's place among the actors, which an ended chase doesn't open, the war fronts in Spring only,

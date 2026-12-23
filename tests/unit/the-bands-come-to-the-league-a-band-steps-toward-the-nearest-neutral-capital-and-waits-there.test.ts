@@ -1,8 +1,8 @@
-// The bands come to the League (B-09k item 7, R-390): when the mercenary bands move at the turn's end, a land band that
+// The bands come to the League (R-390): when the mercenary bands move at the turn's end, a land band that
 // does not retire steps one province along the shortest way over land toward the nearest held capital of a Neutral
 // realm, and waits there to be hired, by anyone. Two capitals as near go to the realm listed first, two provinces on
-// as short a way to the lower id: no die. With no Neutral realm, no way over land, or a band at sea, it takes the
-// random step as before. The 25% retire roll stays everywhere, the capital too (R-390).
+// as short a way to the lower id: no die. With no Neutral realm, no way over land, or a band at sea, it takes its
+// random step. The 25% retire roll stays everywhere, the capital too (R-390).
 // Called directly: the rule of the step on a map drawn by the test (rules-on-plain-values/), the registry's runner of
 // which realms draw the bands, and the turn's end (7f) through the new turn's cases
 // (tests/lib/new-turn-war-academy-to-the-final-reconcile-cases.ts, the mercenary bands).

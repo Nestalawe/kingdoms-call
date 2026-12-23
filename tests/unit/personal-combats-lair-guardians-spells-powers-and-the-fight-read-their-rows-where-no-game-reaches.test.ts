@@ -1,7 +1,7 @@
 // Personal combat's lair guardians, combat spells, a guardian's powers and the fight itself read their rows' figures
 // where no game of the matrix reaches, or where one reaches them but no case would tell a figure changed by a little
-// (B-06bp: the numbers of personal combat's lair guardians and the odds, its combat spells and guardian abilities, and
-// resolve-personal-combat.ts moved to content's rows, src/content/kingdoms-call-data.ts, each named for its rule). Each
+// (the numbers of personal combat's lair guardians and the odds, its combat spells and guardian abilities, and
+// resolve-personal-combat.ts are content's rows, src/content/kingdoms-call-data.ts, each named for its rule). Each
 // case is worked out by hand from the rule, and the figures are written here as literals, so a row's figure changed
 // fails a case:
 // - an undead's spell ×1.5 and arrow ×0.7, a fiend's spell ×1.3, a flyer's arrow ×1.4, an armoured guardian's blade

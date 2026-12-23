@@ -1,8 +1,8 @@
 // The Admiralty discovery's text names each fleet its upkeep cut reaches (R-147): the Galleon Fleets, and the old
-// Corsair Fleets raised before the Corsair Fleet was retired (R-109), which keep the cut. Before P1-23bn its text named
-// only the Galleons, though the turn cut the old Corsairs' wage too. The fleets are found as the turn finds them: a
-// company of each unit type the content prices, its wage handed to Early Winter's own cut (discUpkeepWage, which reads
-// the discoveries' registry and Admiralty's row), so a type added to or dropped from the row's list is read here too.
+// Corsair Fleets raised before the Corsair Fleet was retired (R-109), which keep the cut. The fleets are found as the
+// turn finds them: a company of each unit type the content prices, its wage handed to Early Winter's own cut
+// (discUpkeepWage, which reads the discoveries' registry and Admiralty's row), so a type added to or dropped from the
+// row's list is read here too.
 //
 // Level 1 (unit): the turn's cut on plain values, a staged Human realm holding Admiralty alone, every company's wage
 // 3 gold and the ceiling wide, then the row's text. Not lower: a static test can't run the cut, and the cut is the rule

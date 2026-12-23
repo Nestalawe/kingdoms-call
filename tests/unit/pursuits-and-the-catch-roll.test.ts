@@ -1,5 +1,5 @@
-// A chase (lifted out of resolveTurn in plan P1-08i3: src/engine/heroes/pursuits-and-the-catch-roll.ts), called directly
-// on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world cleared for each case
+// A chase (src/engine/heroes/pursuits-and-the-catch-roll.ts), called directly
+// on the engine's modules on the middle of a bot world cleared for each case
 // (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts): realms 0 and 1 at war, 0 and 2 allied, 1
 // and 2 at peace.
 // - pursuitCatchChance (a property): 70% + 5% a level of the hunter's Spy − 5% a level of the quarry's, 5–100%, and a
@@ -12,10 +12,10 @@
 //   and an unarmed hunter turned away by an armed quarry's sentries, slipping through them, or refused by a king.
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The balance
 // matrix runs every one of them, but never a rendezvous, a quarry not at war, the chase battle, a closing step with no
-// road or no points, or the sentries (V8 block coverage, P1-08i3). Whole turns: scenario/pursuit-one-battle.test.ts.
+// road or no points, or the sentries (V8 block coverage). Whole turns: scenario/pursuit-one-battle.test.ts.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// A chase (P1-08i3), called directly on the engine's modules (P1-14m; the bare `vm` before) on the middle of a bot
+// A chase, called directly on the engine's modules on the middle of a bot
 // world cleared for each case. The catch roll (`pursuitCatchChance`, a property): 70% + 5% a level of the hunter's
 // Spy − 5% a level of the quarry's (each counted to 5), 5–100%, his own realm's quarry always met. `advancePursuit`,
 // staged: a chase called off (the quarry dead, gone, veiled or Vanished; a veiled friend is still followed); held over
@@ -26,17 +26,17 @@
 // ground, the chase battle that takes the province (R-083) or leaves it contested with its garrison, the quarry's
 // companions pinned with him; an unarmed hunter turned away by the sentries, slipping through them, or refused by a
 // king. The balance matrix never runs a rendezvous, a quarry not at war, the chase battle, a closing step with no road
-// or no points, or the sentries. Of 56 faults planted in the lifted files, 55 turn this file, the next or
+// or no points, or the sentries. Of 56 faults planted in the chase's files, 55 turn this file, the next or
 // `encounter-seventy` red; the 56th, dropping the catch roll's 5% floor, can't be seen: a Spy counts to 5, so the
 // chance never falls below 45%
-// Since P1-23e (R-119): a quarry of another realm whose Invisibility holds is beyond catching (a line naming no one);
+// R-119: a quarry of another realm whose Invisibility holds is beyond catching (a line naming no one);
 // a realm that watches him by Clairvoyance, or his own, still follows.
-// Since P1-10b34 (the file freed of its ts-nocheck line), each line it changed that no matrix game reaches, on the value
-// it had before (every die pinned): the chase battle's defenders the quarry's and his companions' hosts, the losses
-// taken off each side, the beaten routing together, a quarry slain in the duel before it staying where he fell, ground
-// held by neutral defenders, a leaderless host or hulls left ashore (the line naming them), an Evil hunter's plunder;
-// the pickets counted without a spectral double, a hunter with no plan fighting with his sword, a neutral who escapes
-// the end living on at 1 HP, and a realm listed once among a province's visitors.
+// Each line of the chase that no matrix game reaches, on its value (every die pinned): the chase battle's defenders the
+// quarry's and his companions' hosts, the losses taken off each side, the beaten routing together, a quarry slain in
+// the duel before it staying where he fell, ground held by neutral defenders, a leaderless host or hulls left ashore
+// (the line naming them), an Evil hunter's plunder; the pickets counted without a spectral double, a hunter with no
+// plan fighting with his sword, a neutral who escapes the end living on at 1 HP, and a realm listed once among a
+// province's visitors.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
@@ -515,7 +515,7 @@ describe('an unarmed hunter and an armed quarry', () => {
   });
 });
 
-// ── P1-10b34: the lines of the chase no game of the balance matrix reaches, each on the value it had before ──
+// ── The lines of the chase no game of the balance matrix reaches, each on its value ──
 describe('the chase battle: the hosts, their losses, the rout and the ground (P1-10b34)', () => {
   /** Hunter (realm 0, Divine Dwarves, `mine` companies of `quality`) and quarry (realm `realm`, `theirs` Green ones) in
    *  X, which realm 1 (Pagan Orcs) holds, on the trail. The seed deals what the battle reads of the realms (a host of

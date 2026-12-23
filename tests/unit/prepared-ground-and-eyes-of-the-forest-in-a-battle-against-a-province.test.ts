@@ -1,19 +1,19 @@
-// 2026-10-11 (Toby, the unit abilities; R-095): two abilities only a battle shows, because their hooks sit inside it:
+// 2026-10-11 (a maintainer, the unit abilities; R-095): two abilities only a battle shows, because their hooks sit
+// inside it:
 //   Prepared Ground     defending Yeoman Longbows loose two pre-battle volleys (the attacker's loose one, with no
 //                       Prepared Ground in the header);
 //   Eyes of the Forest  Eagle Riders flying with the shooters spoil a Forest Wardens' Ambush in a forest, and the
 //                       report says so (🦅); without them the Ambush holds and the archers find no target.
 // Each is staged against a guard made by the test (no skill, no item) on a free province, one Elite company against
-// one other, so the volleys are the rule's whatever the dice do. Raiders' Muster, the third ability the old script
-// held, is tests/scenario/raiders-muster-draws-a-goblin-horde-to-an-orcish-provinces-garrison-at-turns-end.test.ts.
+// one other, so the volleys are the rule's whatever the dice do. Raiders' Muster, the third ability whose hook sits
+// in a battle, is
+// tests/scenario/raiders-muster-draws-a-goblin-horde-to-an-orcish-provinces-garrison-at-turns-end.test.ts.
 //
 // Level 1 (unit): combatVsNPC called directly (tests/lib/a-battle-called-directly.ts) on a world the engine makes from
 // KC_SEED; no turn is played. Not lower: the volleys are fired inside the battle, from the companies on the field.
 //
-// Until plan P1-14d this was the first half of tests/abilities-turn.test.js, turns on the GM page (lib/scenario.js)
-// that searched the map for a guard the world had. Its checks are kept, and two are stricter: a battle fought once
-// (no turn, so no stalled battle fought again next phase) shows exactly two defending volleys and exactly one
-// attacking one, where the old counted them per battle over the phases the turn fought.
+// A battle fought once (no turn, so no stalled battle fought again next phase) shows exactly two defending volleys
+// and exactly one attacking one.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {

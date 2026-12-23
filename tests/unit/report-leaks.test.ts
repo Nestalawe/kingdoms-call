@@ -1,22 +1,22 @@
-// The report-leak check (tests/lib/report-leaks.ts, P1-04c) on a small made-up turn: it passes, each planted leak
+// The report-leak check (tests/lib/report-leaks.ts) on a small made-up turn: it passes, each planted leak
 // breaks exactly the check meant to catch it, saying what leaked, and what the rules allow passes. The audience check
-// (P1-12b3; B-18g) on a made-up turn of its own, with the events it was emitted from and its sight: each line read that
+// on a made-up turn of its own, with the events it was emitted from and its sight: each line read that
 // the gate doesn't give the realm the way its part of the report needs is a breach, and what the gate gives passes;
-// and the check of the kinds for one realm alone (P1-12c4) on the same turn. Level 1 (unit): pure
+// and the check of the kinds for one realm alone on the same turn. Level 1 (unit): pure
 // functions on made-up values; the turn fuzz, simulation/every-realms-report-… and the balance matrix run the same checks over whole games
 // (level 3; the audience check where the turn's events are recorded: the matrix's every-realm half).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The report-leak check (`lib/report-leaks.ts`, P1-04c) on a small made-up turn that passes; each planted leak (an
+// The report-leak check (`lib/report-leaks.ts`) on a small made-up turn that passes; each planted leak (an
 // enemy hero's hit-point rise, the `af9c247` leak; a private line two realms read; an unmet realm named in a line or
 // another section; an invisible hero on the map, in the list of the reader's own provinces, in a sighting, in a line
-// later in the phase he cast it or after it, in spy activity; a private line in province events, P1-12a1) breaks only
+// later in the phase he cast it or after it, in spy activity; a private line in province events) breaks only
 // its own check, saying what leaked; what they allow (Clairvoyance, the phase an invisible hero leads a force into a battle (R-158), a line the reader is a party to, a realm met
 // through its hero, the game over, a Charm's caster, a namesake, the longest name first, lines before the cast, the
 // hero's deeds on the reader and what follows, title intelligence); in spy activity (R-118) another realm's hit-point
 // rise breaks it, as in the chronicle, and a rival's deed (his Call to Arms) doesn't, though two chronicles reading it
 // do; a line of the reader's own order naming an invisible hero breaks it as any other line does (R-119). The
-// audience check (P1-12b3; B-18g: it asks the gate, theLinesOfTheTurnTheRealmReads) on a made-up turn of its own,
+// audience check (it asks the gate, theLinesOfTheTurnTheRealmReads) on a made-up turn of its own,
 // with its events and sight, that passes: each line read that the gate doesn't give the realm breaks it alone (another
 // realm's private line; a line seen there where the reader had no eyes that phase; the public half of a pair by the
 // realm it excepts; a battle it didn't fight; a line no event wrote, or in another phase, its own or not; a province
@@ -28,14 +28,14 @@
 // whatever its audience; a line seen in a battle through a spy's lingering sight; an unmet realm read as "an unknown
 // realm"); with no events recorded it checks nothing; a spy's lingering sight (R-118) gives a rival's deed there, never
 // his realm's news or a line that excepts the reader, and a kind for one realm alone given a deed breaks the check of
-// a line for one realm alone. The check of a line for one realm alone (P1-12c4, P1-12's Decision 6; R-117, R-118) on the
-// same turn: it reads the five kinds the engine's table gives one realm alone (B-19); read by its own
+// a line for one realm alone. The check of a line for one realm alone (R-117, R-118) on the
+// same turn: it reads the five kinds the engine's table gives one realm alone; read by its own
 // realm, no breach; planted, each breaks it alone (the surgeons' word given the battle's audience and read across the
 // field, which the audience check admits; given the world, in province events; a maximum-HP rise outside a fight seen
 // there, read by the province's owner; in another realm's spy feed); let through: Clairvoyance, the same words from a
 // line for everyone, the realm its hero joined, no events recorded. Level 1: a lower
-// level can't run a check; the turn fuzz, simulation/every-realms-report-… and the matrix (every realm's report, since P1-12a1; with the
-// audience check, since P1-12b3) run them over games. TypeScript, in `unit/`
+// level can't run a check; the turn fuzz, simulation/every-realms-report-… and the matrix (every realm's report; with
+// the audience check) run them over games. TypeScript, in `unit/`
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { checkLeaks, checkTurn, type SavedState, type Turn } from '../lib/invariants.ts';
@@ -380,7 +380,7 @@ describe('what each leak check allows', () => {
   });
 });
 
-// R-118 (P1-23d; P1-12a1 checks every part of a report): a spy who stays in a province reads what rival heroes do
+// R-118 (the check reads every part of a report): a spy who stays in a province reads what rival heroes do
 // there, never their realm's own news. Another realm's hit-point rise in spy activity breaks the check, as in the
 // chronicle; a rival's deed read through the spy (his Call to Arms) is no private line, though two chronicles reading
 // it still are.
@@ -447,7 +447,7 @@ test('an invisible hero who leads a force into a battle is seen in that phase (R
   ]);
 });
 
-// ── THE AUDIENCE CHECK (P1-12b3) ────
+// ── THE AUDIENCE CHECK ────
 // The same three realms (Ashmark 0 and Brightvale 1 have met; neither has met Coldharbour 2), each owning one province:
 // Ashmark Wexby (0), Brightvale Fenwick (1), Coldharbour Coldmere (2). Nobody is invisible. Aldo (Ashmark) moves to
 // Fenwick in phase 1 and stands there through phase 2; he spies on Coldmere in phase 1. Brightvale watches Dorn
@@ -747,7 +747,7 @@ describe('the audience check: every line a realm reads comes from an event whose
         }),
       ),
     ).toEqual([`realm 0 reads a line its audience does not admit at spyActivity[0].lines[1]: "${CLASH}"`]);
-    // P1-12c1: a line filed under a hero is about him, whatever its audience, so the realm holding him as the report is
+    // A line filed under a hero is about him, whatever its audience, so the realm holding him as the report is
     // built reads it (Aldo's own line; his deed, a line told to Ashmark or one seen where he was, read by Brightvale had
     // he joined it that turn; a line of a hero who served no realm, by the realm he joined). emit files a line written
     // while his order resolved under him only when it reached his realm then (emit's own cases).
@@ -837,7 +837,7 @@ describe('the audience check: every line a realm reads comes from an event whose
     ]);
   });
 
-  // R-118 (P1-23d): a spy who stays reads what rival heroes do there (a deed) or anyone there could see, never their
+  // R-118: a spy who stays reads what rival heroes do there (a deed) or anyone there could see, never their
   // realm's news (a line told to it with no deed), or a line that excepts the reader. A kind for one realm alone given a
   // deed reaches the spy through the gate, as through the views: the check of a line for one realm alone catches it.
   test("a spy's lingering sight gives a rival's deed; not his realm's news or a line that excepts it", () => {
@@ -861,7 +861,7 @@ describe('the audience check: every line a realm reads comes from an event whose
     });
     expect(audienceCheck?.(news)).toEqual([notAdmitted(feels)]);
     expect(leaks(news)).toEqual(['a line its audience does not admit']);
-    // planted with a deed, as before R-118: the gate gives it to the spy; the kind for one realm alone breaks the check
+    // planted with a deed: the gate gives it to the spy; the kind for one realm alone breaks the check
     // of a line for one realm alone (and his hardening is another realm's private line)
     const oneRealms = perceived((_, r, p) => {
       p.events.push(
@@ -884,8 +884,8 @@ describe('the audience check: every line a realm reads comes from an event whose
   });
 });
 
-// ── A LINE FOR ONE REALM ALONE (P1-12c4) ────
-// P1-12's Decision 6: a fight's line of a kind that is its hero's realm's alone (the surgeons' word to a fallen duellist's
+// ── A LINE FOR ONE REALM ALONE ────
+// A fight's line of a kind that is its hero's realm's alone (the surgeons' word to a fallen duellist's
 // realm, a hero's hit-point rise) is read by that realm alone, whatever audience the engine gave it. On the audience
 // check's made-up turn: Aldo (Ashmark) falls in the duel of the battle for Fenwick, and the surgeons come too late.
 const SURGEONS = '🩹 Battlefield Surgery: the surgeons reach Aldo the Bold too late. (40% [roll 77 ✗])';
@@ -901,8 +901,8 @@ const surgeons = (audience: EventAsEmitted['audience']) =>
     factsRealm: 0,
   });
 
-/** R-117 (P1-23c): Aldo's maximum-HP rise outside a fight, as he stands in Fenwick in phase 2, recorded with `audience`
- *  (Ashmark's alone, or, planted, what anyone there sees, as before R-117). */
+/** R-117: Aldo's maximum-HP rise outside a fight, as he stands in Fenwick in phase 2, recorded with `audience`
+ *  (Ashmark's alone, or, planted, what anyone there sees). */
 const RISES = "💪 Aldo the Bold's maximum HP rises by 4 to 22 (current HP 15).";
 const rises = (audience: EventAsEmitted['audience']) =>
   ev(RISES, 2, audience, {

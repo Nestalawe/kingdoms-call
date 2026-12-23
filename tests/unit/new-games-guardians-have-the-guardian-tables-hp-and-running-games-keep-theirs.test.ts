@@ -1,7 +1,7 @@
 // R-145: a new game's guardians have the hit points the guardian table gives them, and a game already running keeps
-// its guardians as they are, even where they stand 5 HP below the table. Until P1-23l, world generation left a new
-// world unmarked, so the save's upgrade (upgradeGameState, src/engine/saves/upgrade-a-saved-game-and-check-it.ts) cut
-// every guardian of it by 5 HP on its first turn: a cut meant once for the games running on 15 September.
+// its guardians as they are, even where they stand 5 HP below the table. The save's upgrade
+// (upgradeGameState, src/engine/saves/upgrade-a-saved-game-and-check-it.ts) cuts every guardian of an unmarked world by
+// 5 HP on its first turn: a cut meant once for the games running on 15 September.
 // - A new world, as world generation makes it, holds each guardian at its table row's HP, and is marked as needing no
 //   cut; through the upgrade its first turn runs (a world of 2 realms and one of 4), every guardian keeps the table's
 //   HP, and the upgrade cuts none.
