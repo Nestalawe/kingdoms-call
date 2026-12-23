@@ -1,8 +1,8 @@
-// The boards of the Imperial Titles that read each rival realm as a whole (B-06, T7, the rules pulled out: its
-// Reckoning and titles family, row B-06o): the effects of two stages of `turnEnd`, each the title intelligence's block
-// of its title, moved as it was from imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy
-// (src/engine/titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts), and the facts their lines
-// record.
+// The boards of the Imperial Titles that read each rival realm as a whole (the Reckoning
+// and titles family): the effects of two stages of `turnEnd`, each the title intelligence's block of its title, which
+// imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy
+// (src/engine/titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts) asks, and the facts their
+// lines record.
 // - "turnEnd: the board an Imperial Title of the realm shows its holder": the Throne (each realm's share of the world
 //   tax base) and the Vaultkeeper (each realm's treasury).
 // - "turnEnd: the board a hero's Imperial Title shows his realm": the Cartographer (each realm's atlas), the Beastlord
@@ -11,7 +11,7 @@
 // whether the holder has met a realm, and returns its board, its lines' facts in the order the block wrote them; the
 // turn writes each line, for the holder's realm alone, and then the line for the realms he hasn't met. No effect draws
 // a die. The runner is in the-registry-of-the-imperial-titles-effects.ts.
-// The facts (plan P1-12d13): each kind holds plain values, a realm as the line names it, a hero's or a province's name
+// The facts: each kind holds plain values, a realm as the line names it, a hero's or a province's name
 // as the world holds it (null where it has none), counts and figures; the prose writes the words
 // (src/views/prose/the-words-of-the-title-intelligence-lines.ts). The other kinds of the title intelligence, and each
 // kind's audience, are in src/engine/titles/the-facts-the-title-intelligence-lines-record.ts, which joins these to them.
@@ -111,13 +111,13 @@ export function theRealmsAHolderHasNotMet(
 }
 
 /** The Imperial Title whose board tells its holder each met rival's treasury (the Vaultkeeper's, below): the bots ask
- *  it, as a player reads his board (B-17i1, R-043). */
+ *  it, as a player reads his board (R-043). */
 export const THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_TREASURY: AnImperialTitlesSlug = 'vault';
 /** "turnEnd: the board an Imperial Title of the realm shows its holder": the Throne's and the Vaultkeeper's. */
 export const THE_BOARD_AN_IMPERIAL_TITLE_OF_THE_REALM_SHOWS_ITS_HOLDER = {
   // THE THRONE — each rival's share of the world tax base. Uses the SAME denominator as the
   // Reckoning (STD.worldTax = every province, land AND sea), so these %s correlate across
-  // reports. 2026-09-09: every comparative title report now opens with the holder's OWN figure,
+  // reports. 2026-09-09: every comparative title report opens with the holder's OWN figure,
   // so the rivals' numbers can be read against something.
   throne: ({ theHoldersSeat: pi, theWorld: G, theStandings: STD, heHasMet: met }) => {
     const theLines: TheFactOfALineOfABoardOfRivalRealms[] = [];
