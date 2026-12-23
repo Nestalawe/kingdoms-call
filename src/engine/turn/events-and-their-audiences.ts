@@ -554,7 +554,7 @@ function theHeroWhoseOrderIsResolvingIfTheLineReachesHisRealm(
 /** Files an event in the GM's log of the turn: the one way a line enters it. */
 export function emit(turnContext: TurnContext, event: TurnEvent): void {
   const { audience } = event;
-  // Read as the engine may hand it: most callers are not type-checked yet (P1-10 and P1-16 type them).
+  // Read as handed, whatever its type says: an event that names no hero throws, never files a line with none.
   const heroAsHanded: unknown = event.hero;
   // Read as the engine may hand it, too: an event records a fact, never words, as its text or in its fact's
   // place (a fight's line handed to emitNarrLine as a string).
