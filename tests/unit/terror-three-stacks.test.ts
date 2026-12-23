@@ -7,8 +7,8 @@
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // Terror stacks at most three times (five victories leave
 // three stacks, three demoralise by −30%, a save holding five reads as three). `unit/terror-three-stacks.test.ts`:
-// `spreadTerror` and `consumeTerror` called directly on the engine's modules; it reads the Terror line's words
-// (`theWordsOf` on a fact)
+// `spreadTerror` and `weakenTheDefendersByTheTerrorThere` called directly on the engine's modules; it reads the
+// Terror line's words (`theWordsOf` on a fact)
 import '../lib/the-whole-engine.ts';
 import { afterAll, expect, test } from 'vitest';
 import {
