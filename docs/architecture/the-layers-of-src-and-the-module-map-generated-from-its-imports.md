@@ -38,13 +38,13 @@ What broke a rule when the rules came in is listed in `.dependency-cruiser-known
 no-cycle rule keeps it so. The ratchet counts the list (`knownArchitectureViolations`), so it only shrinks, and a static
 test fails while it holds a finding that no longer occurs.
 
-- **When you fix one,** remove it in the same pull request with `npx depcruise src --baseline --baseline-mode
-  shrink-only`. Never add a finding to the list.
+- **When you fix one,** remove it in the same pull request with `npx --no-install depcruise src --baseline
+  --baseline-mode shrink-only`. Never add a finding to the list.
 - **A cut that leaves part of a cycle** may make dependency-cruiser report some of the findings that stay along another
   path, which shrink-only mode can't follow (dependency-cruiser reports a cycle once, along one path, and matches a
-  known one by its set of files). Then rewrite the list with `npx depcruise src --baseline`, check that every entry it
-  adds is a cycle among the files still in the cycle and that every import on it was there before, and name in the
-  pull request any import the cut adds inside the cycle. A cut that ends a cycle needs only shrink-only mode.
+  known one by its set of files). Then rewrite the list with `npx --no-install depcruise src --baseline`, check that
+  every entry it adds is a cycle among the files still in the cycle and that every import on it was there before, and
+  name in the pull request any import the cut adds inside the cycle. A cut that ends a cycle needs only shrink-only mode.
 
 ## Unused code
 
