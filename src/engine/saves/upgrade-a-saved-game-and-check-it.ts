@@ -61,8 +61,8 @@
 //   16. a realm's tally of the items it found under the retired Consumable slot folded into the Combat Item's;
 //   17. a feature an older save discovered for everyone, with no list of who discovered it, known to every realm
 //       (_legacyAll) and given an empty list.
-// The numbered steps run between the passes and the check: version 1's the stamp alone, version 2's an older save's
-// shapes mended once (each the value its reader works out).
+// The numbered steps run between the passes and the check: each version's, 1 to 5, in THE_NUMBERED_STEPS_OF_THE_UPGRADE
+// (below).
 // ensureAllLairHoards stays in the turn: it draws dice every turn.
 import type { GameState } from '../../schemas/saved-game-state.ts';
 import { migrateLegacyUnitNames } from '../army-tables.ts';
