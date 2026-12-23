@@ -3,7 +3,7 @@
 //   comment, edited in place on later pushes. With no report (no engine path changed, or the job stopped before the
 //   report), it edits an earlier report comment to say so, and posts nothing on a pull request that never had one.
 // - warn: when a pull request's description is edited, and after each post, it posts a warning comment if the report
-//   changes play or words (not "no change" or "writes only") and the description has no "What changes in play"
+//   changes play or words (not "no change", "writes only" or "statistics only") and the description has no "What changes in play"
 //   section, and deletes it once there is one.
 // Neither blocks a merge: any problem is logged as a warning and the job still succeeds.
 //

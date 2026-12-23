@@ -5,6 +5,8 @@
 // - "no change": every game's hashes, results and statistics are identical (a pure refactor);
 // - "wording only": every game played out the same (state, log structure, telemetry, results, the scripted realm's
 //   report structure), and only words differ;
+// - "statistics only": every game played out the same, with the same words and writes, and only the figures the
+//   matrix counts differ: each is named with how many games and where it is counted;
 // - "writes only" (P1-02c): every game played out the same, with the same words, and only what the turns wrote to the
 //   database differs (the `writes` column: a filter, the save's `meta`, the order of the writes). Nothing in play
 //   changed, so it is judged by which games and turns wrote differently: expected only of a change to how the game
@@ -268,7 +270,12 @@ export function playedShare(
 export function classify(changes: GameChange[], base: KeptGame[]): ChangeClass {
   if (!changes.length) return 'no change';
   const { played, running } = playedShare(changes, base);
-  if (!played) return changes.some((c) => c.words) || !changes.some((c) => c.writes) ? 'wording only' : 'writes only';
+  if (!played) {
+    if (changes.some((c) => c.words)) return 'wording only';
+    // A game differs only in what it played, its words, its writes or its figures: with none of the first three, the
+    // figures alone.
+    return changes.some((c) => c.writes) ? 'writes only' : 'statistics only';
+  }
   return played >= RESHAPE_SHARE * running ? 'reshape' : 'rule change';
 }
 
@@ -475,6 +482,9 @@ export interface Report {
   /** Statistics that changed though every game played out the same (they read the log's lines by their kind:
    *  stats.ts THE_KINDS_OF_LINE_THE_CHASE_FIGURES_ARE_READ_FROM). */
   statsFromWords: string[];
+  /** For "statistics only": each figure that changed (its slices with it), in how many games, and whether it is one
+   *  of the bots' statistics (counted by key) or read from the GM log's kinds of line (stats.ts). */
+  figuresAlone: { figure: string; games: number; bots: boolean }[];
   /** The branch's games differ from its committed baseline (CI fails until it's updated). */
   baselineStale: boolean;
   /** The games whose writes to the database differ, with the first turn that does (any column). */
@@ -577,6 +587,14 @@ export function buildReport(input: {
     .map((c) => toLine(c, base, head, scriptedIds))
     .sort(biggestFirst);
   const statsFromWords = cls === 'wording only' ? [...new Set(changes.flatMap((c) => c.stats))].map(label) : [];
+  const figuresAlone =
+    cls === 'statistics only'
+      ? [...new Set(changes.flatMap((c) => c.stats.map(baseOf)))].sort().map((b) => ({
+          figure: label(b),
+          games: changes.filter((c) => c.stats.some((k) => baseOf(k) === b)).length,
+          bots: b.startsWith(THE_BOTS_STATISTICS),
+        }))
+      : [];
 
   const total = head.length;
   const stateChanged = changes.filter((c) => c.state).length;
@@ -628,7 +646,7 @@ export function buildReport(input: {
     class: cls,
     verdict,
     games: {
-      changed: cls === 'wording only' ? changes.length : played,
+      changed: cls === 'wording only' || cls === 'statistics only' ? changes.length : played,
       total,
       stateChanged,
       running: share.running,
@@ -646,6 +664,7 @@ export function buildReport(input: {
     scriptedCases: theScriptedCasesCounted(base, head),
     meaningful,
     statsFromWords,
+    figuresAlone,
     baselineStale: input.baselineStale ?? false,
     writes: changes.filter((c) => c.writes).map((c) => ({ id: c.id, firstTurn: c.firstTurn })),
     notCompared: columnsNotKept(base),
@@ -813,6 +832,23 @@ function theComparison(r: Report, form: ReportForm): string {
         'to change that, it is a mistake.',
       '',
       ...writesList(r.writes),
+    );
+    return out.join('\n') + '\n';
+  }
+  if (r.class === 'statistics only') {
+    const where = (f: { bots: boolean }) =>
+      f.bots
+        ? "the bots' statistics, counted by key in `tools/the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts`"
+        : "read from the GM log's kinds of line in `tools/the-seeded-games-their-setup-and-their-figures/stats.ts`";
+    out.push(
+      '### The figures that changed',
+      '',
+      'Every game played out the same, in the same words, so players see no difference. Only these figures, which ' +
+        'the matrix counts from each game, changed: expected of a change to how a figure is counted.',
+      '',
+      ...r.figuresAlone.map(
+        (f) => `- ${f.figure} (in ${String(f.games)} game${f.games === 1 ? '' : 's'}): ${where(f)}`,
+      ),
     );
     return out.join('\n') + '\n';
   }

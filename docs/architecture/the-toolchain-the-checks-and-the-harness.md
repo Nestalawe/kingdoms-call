@@ -109,7 +109,7 @@ CI plays it, in three `balance-part` jobs side by side that the `balance` job jo
 tool) and baselines, the test helpers it boots the page with, and `package-lock.json` and `.nvmrc`, since a jsdom or Node
 bump can change the games), and fails if any game differs from the committed baseline.
 A pull request labelled `refactor-only` fails if it changes the baseline at all. On a pull request the job also
-makes the **balance report** (`tools/balance/report.ts`, P1-03a): the class of change (no change, wording only, writes only, a
+makes the **balance report** (`tools/balance/report.ts`, P1-03a): the class of change (no change, wording only, statistics only, writes only, a
 reshape judged as a whole, or a rule change judged by where games first differ and by its slices), in game terms. The
 job can only read, so it uploads the report as data; `.github/workflows/balance-report.yml`, run when CI finishes,
 posts it as one comment with the default branch's `tools/github/balance-comment.ts`, never the pull request's code.

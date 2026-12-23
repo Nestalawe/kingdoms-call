@@ -7,6 +7,7 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The balance report (P1-03a) on made-up games: the class of change (identical: no change; words only: wording only;
+// the figures alone: statistics only, each figure named with where it is counted, nothing replayed (B-31's sweep);
 // the database writes alone: writes only, never a reshape, while the writes beside play or words are classed as before,
 // and a base baseline without the column is compared on the rest (P1-02c); any play hash, length, results, scripted
 // case or report section: a change to play; 54 of 60 changed: a reshape, 53: a rule change; counted over the games
@@ -501,6 +502,52 @@ describe("every realm's report", () => {
       "**Every realm's report:** 360 reports in 60 games; the base branch has no baseline of them yet, so they weren't compared.",
     );
     expect(line(null)).toBe("**Every realm's report:** not played in this run.");
+  });
+});
+
+// Only the figures the matrix counts differ, with every game's play, words and writes the same: "statistics only", never
+// "wording only" (B-31's sweep). Each figure is named with where it is counted: the bots' statistics by key, the
+// others from the GM log's kinds of line.
+describe('the figures alone', () => {
+  const BOTS = 'bots: ability used at all: a-druidic-home-is-forest-or-jungle';
+  const CHASE = 'chases: caught';
+  const counted = (bots: number, chase: number): Stats => ({ ...stats(), [BOTS]: [bots, 1], [CHASE]: [chase, 1] });
+  const base = IDS.map((id) => game(id, counted(1, 1)));
+  const head = base.map((g, i) =>
+    i === 2 || i === 9 ? game(g.id, counted(2, 1)) : i === 50 ? game(g.id, counted(1, 3)) : g,
+  );
+
+  test('only figures differ: statistics only, with nothing to replay', () => {
+    const changes = compareGames(base, head);
+    expect(changes).toHaveLength(3);
+    expect(changes.every((c) => !c.play && !c.words && !c.writes && c.stats.length)).toBe(true);
+    expect(classify(changes, base)).toBe('statistics only');
+    expect(gamesToReplay(changes, 'statistics only')).toEqual([]);
+  });
+
+  test('the report names each figure and where it is counted, with no warning and no words section', () => {
+    const r = buildReport({ base, head });
+    expect(r.class).toBe('statistics only');
+    expect(r.games.changed).toBe(3);
+    expect(r.verdict).toBe(
+      "Nothing in play changed, nor any game's words: only the figures the matrix counts did, in 3 of 60 games.",
+    );
+    const md = renderReport(r);
+    expect(md).toContain('### The figures that changed');
+    expect(md).toMatch(
+      /- .+ \(in 2 games\): the bots' statistics, counted by key in `tools\/the-seeded-games-their-setup-and-their-figures\/the-bots-statistics-by-realm-summed-by-alignment-and-race\.ts`/,
+    );
+    expect(md).toMatch(
+      /- .+ \(in 1 game\): read from the GM log's kinds of line in `tools\/the-seeded-games-their-setup-and-their-figures\/stats\.ts`/,
+    );
+    expect(md).not.toContain('⚠️');
+    expect(md).not.toContain('### Words that changed');
+    expect(md).not.toContain('No game was replayed');
+  });
+
+  test('the figures with the writes changed too: writes only, as before', () => {
+    const both = head.map((g, i) => (i === 2 ? alter(g, ['writes']) : g));
+    expect(classify(compareGames(base, both), base)).toBe('writes only');
   });
 });
 
