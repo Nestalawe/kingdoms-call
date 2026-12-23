@@ -1,19 +1,19 @@
-// ── The saved game state's schemas (plan P1-10a1) ────
+// ── The saved game state's schemas ────
 // What a game's saved state (games.state, the JSON resolveTurn takes and gives back) holds, as Zod schemas: the types
-// of the world come from them (z.infer), so one definition types the code, and later validates a save at load (P1-15)
-// and a database row at the edge (P1-17). On today's shape (plan P1-10, Decision 4): written from every saved state of
-// both balance matrix sets (120 games, 2,687 states, each folded into one tree), then tidied by hand: one schema for a
+// of the world come from them (z.infer), so one definition types the code and checks a save at load. Their shape comes
+// from every saved state of both balance matrix sets (120 games, 2,687 states, each folded into one tree), tidied by
+// hand: one schema for a
 // shape met in several places (an army in a hero's column, a garrison, a lair's guard or a battle's graves; a hero's
 // skill levels; an item held or in a hoard), a record for an object keyed by numbers or by a monster's name. A field
 // is optional where some states lack it and nullable where one holds null.
 //
-// What the matrix never writes isn't here yet: a field only some code reads, or an array the matrix holds only empty
-// (`z.unknown()` for its element). P1-10a3 and P1-10b add the fields each file they type reads; P1-15b the fields live
-// saves hold that the matrix's never do (the player portal's hero order, the GM page's fields, the marks the code keeps).
+// Beside what the matrix writes, they hold the fields the code reads and writes that the matrix's states don't hold,
+// and the fields live saves hold that the matrix's never do (the player portal's hero order, the GM page's fields, the
+// marks the code keeps). An array the matrix holds only empty has `z.unknown()` for its element.
 //
 // Objects are z.object, so a type has exactly the keys named and a misspelt field fails to compile. Parsing with them
 // drops a key they don't name; their strict version (the-strict-version-of-a-schema.ts) refuses it, for the tests
-// (tests/lib/strict-schema.ts) and for the check of a saved game at load (P1-15d: where-a-saved-game-differs-from-
+// (tests/lib/strict-schema.ts) and for the check of a saved game at load (where-a-saved-game-differs-from-
 // this-builds-schema.ts, which the save's upgrade calls; a save that differs still plays, and the GM is told). That is
 // the one value import of src/schemas/ from src/: every other is `import type` (tests/static/pages-build.test.ts,
 // .dependency-cruiser.mts).
@@ -138,18 +138,18 @@ export const ArmySchema = z.object({
   _died: z.boolean().optional(),
   _meritTallied: z.boolean().optional(),
   _garrisonOf: z.number().optional(),
-  // B-09k item 6 (Condottieri, R-393): a company a Neutral realm hired from a mercenary band, set by the hire (Recruit
+  // Condottieri (R-393): a company a Neutral realm hired from a mercenary band, set by the hire (Recruit
   // Armies) and kept for the rest of the game, whoever leads it; both battles read it. Absent on a company hired
-  // before (the game never recorded them) and on every other company.
+  // by a build that recorded none, and on every other company.
   hiredByTheLeague: z.boolean().optional(),
   // Fields the matrix's states don't hold, written by the code (each read by a type-checked file)
   // Evil terror: the strength a defending unit keeps while terror grips it, set as a battle starts
   _terrorMult: z.number().optional(),
   // an illusory unit (Illusory magic's phantom troops)
   _phantom: z.boolean().optional(),
-  // (P1-10b5: read by Wraith's Touch) a company of Wraiths raised by Raise Wraiths
+  // (read by Wraith's Touch) a company of Wraiths raised by Raise Wraiths
   _isWraith: z.boolean().optional(),
-  // Fields a human realm's orders and the orders no bot gives save (P1-15b2)
+  // Fields a human realm's orders and the orders no bot gives save
   // a wild beast that answered a Wild Calling and fell in behind the caller (written, never read)
   _pacified: z.boolean().optional(),
 });
@@ -204,7 +204,7 @@ export const CharacterSchema = z.object({
   // the realm that raised him and slew him once, which pays his whole wage twice over while he serves it (R-486). Optional,
   // so an older save meets it
   _paysDoubleTo: z.number().nullable().optional(),
-  // the vow a hero of a Good realm swore by Swear a Vow (B-09b): 'quest', 'banner', 'champion', 'mercy' or 'lore'
+  // the vow a hero of a Good realm swore by Swear a Vow: 'quest', 'banner', 'champion', 'mercy' or 'lore'
   // (THE_VOWS), kept until he dies, when it is cleared. Optional, so an older save meets it
   vow: z.string().optional(),
   encounterPlan: z
@@ -213,15 +213,15 @@ export const CharacterSchema = z.object({
       notes: z.string().optional(),
       _auto: z.boolean().optional(),
       // a realm's plan, as the player portal sends it and the merge keeps it, holds tactics, notes and a duel stance; an
-      // older save's Evil conquest doctrine (P1-15b2) is read and ignored (it went in B-09f); a bot's plan marks the
+      // older save's Evil conquest doctrine is read and ignored (no rule reads it); a bot's plan marks the
       // stance it chose itself
       duelStance: z.string().optional(),
       evilMode: z.string().optional(),
-      // a Good realm's hero's Victor's Choice (B-09b): 'mercy', 'parole' or 'tend-the-wounded'; none reads as Parole
+      // a Good realm's hero's Victor's Choice: 'mercy', 'parole' or 'tend-the-wounded'; none reads as Parole
       // (R-265). Optional, so an older save meets it
       victorsChoice: z.string().optional(),
       _botStance: z.boolean().optional(),
-      // a Neutral realm's hero's Take captives (B-09l item 4, R-400): false when his realm turned it off; none reads as
+      // a Neutral realm's hero's Take captives (R-400): false when his realm turned it off; none reads as
       // on. Optional, so an older save meets it
       takeCaptives: z.boolean().optional(),
       _botTactics: z.boolean().optional(),
@@ -281,7 +281,7 @@ export const CharacterSchema = z.object({
   _researchFailStreak: FailStreakSchema.optional(),
   _botLadder: z.object({ retryAt: z.number().optional() }).optional(),
   _botLairKills: z
-    // (P1-15b2) any realm's hero who clears a lair, of each grade
+    // any realm's hero who clears a lair, of each grade
     .object({
       Weak: z.number().optional(),
       Moderate: z.number().optional(),
@@ -292,7 +292,7 @@ export const CharacterSchema = z.object({
   _gravesSensedTurn: z.number().optional(),
   _gravesSensedIds: z.array(z.number()).optional(),
   _botPost: z.number().optional(),
-  // B-50g: a computer realm's host that lost half its companies is on its way home to raise more
+  // a computer realm's host that lost half its companies is on its way home to raise more
   _botGoesHomeToRaiseCompanies: z.boolean().optional(),
   _defendReactedPhase: z.number().optional(),
   _charmedTurn: z.number().optional(),
@@ -322,7 +322,7 @@ export const CharacterSchema = z.object({
       grand_stratagem: z.number().optional(),
       grand_heist: z.number().optional(),
       blockade: z.number().optional(),
-      // (P1-15b2) the order dispatch stamps each mastery order (MASTERY_ORDER_KEYS) before the hero's skill is checked
+      // the order dispatch stamps each mastery order (MASTERY_ORDER_KEYS) before the hero's skill is checked
       challenge: z.number().optional(),
       rampage: z.number().optional(),
       rain_of_arrows: z.number().optional(),
@@ -340,7 +340,7 @@ export const CharacterSchema = z.object({
     .optional(),
   _lightningAdvanceTurn: z.number().optional(),
   _divineReturn: z.boolean().optional(),
-  // an Undead king who fell waits to rise at a barrow his realm holds (B-09h, Lichdom: R-342, R-343)
+  // an Undead king who fell waits to rise at a barrow his realm holds (Lichdom: R-342, R-343)
   _lichReturn: z.boolean().optional(),
   _grandStratagemTurn: z.number().optional(),
   _grandHeistTurn: z.number().optional(),
@@ -361,7 +361,7 @@ export const CharacterSchema = z.object({
   _theArmHeLent: z.object({ skill: z.string(), turn: z.number() }).optional(),
   // the turn the hero ordered a Feigned Retreat (Tactical 7)
   _feignedRetreatTurn: z.number().optional(),
-  // Fields live saves hold that the matrix's never do, each kept by its writer (P1-15b)
+  // Fields live saves hold that the matrix's never do, each kept by its writer
   // the turn Mass Confusion took the commander's Tactical for his next battle
   _massConfusedTurn: z.number().optional(),
   // each mastery spell (a school's spells of level 7 and 9) the hero worked, and the turn: each once a turn
@@ -371,10 +371,10 @@ export const CharacterSchema = z.object({
   // Veil (Illusory 9): the turn and the phase the hero drew it, hidden for that phase and the next
   _veilTurn: z.number().optional(),
   _veilCastPhase: z.number().optional(),
-  // Fields a human realm's orders and the orders no bot gives save (P1-15b2)
+  // Fields a human realm's orders and the orders no bot gives save
   // the realm that released the hero into the wilds (Release Hero)
   _releasedBy: z.number().optional(),
-  // a hero held captive (B-09l, Ransom, R-400 to R-408): the realm and the hero holding him, and the turn he was taken.
+  // a hero held captive (Ransom, R-400 to R-408): the realm and the hero holding him, and the turn he was taken.
   // Cleared when he is ransomed, freed or released. Optional, so an older save meets it
   captive: z.object({ realm: RealmIndexSchema, captor: CharacterIdSchema, turn: z.number() }).optional(),
 });
@@ -448,17 +448,17 @@ export const ProvinceSchema = z.object({
         .record(z.string(), z.object({ turn: z.number(), charId: z.number(), band: z.number(), rating: z.number() }))
         .optional(),
       ritualSite: z.boolean().optional(),
-      // a woken ritual site (B-09j, R-368): the Pagan realm it is sacred to (its index), the realm that woke it or the
+      // a woken ritual site (R-368): the Pagan realm it is sacred to (its index), the realm that woke it or the
       // last to supplant it; none: not woken
       sacredTo: z.number().optional(),
-      // a barrow (B-09h, R-333): a site with no guardian, placed when an Undead realm plays; never cleared
+      // a barrow (R-333): a site with no guardian, placed when an Undead realm plays; never cleared
       barrow: z.boolean().optional(),
       _stolenItems: z.array(z.string()).optional(),
       _pickedCleanBy: z.array(z.number()).optional(),
       // Fields the matrix's states don't hold, written by the code (each read by a type-checked file)
       // a feature found before discoveries were kept by realm (an old save): every realm keeps it
       _legacyAll: z.boolean().optional(),
-      // Fields live saves hold that the matrix's never do, each kept by its writer (P1-15b)
+      // Fields live saves hold that the matrix's never do, each kept by its writer
       // a lair hidden by Hide Lairs, and the realm that hid it, until it fades (20% a turn)
       _hidden: z.boolean().optional(),
       _hiddenBy: z.number().optional(),
@@ -487,7 +487,7 @@ export const ProvinceSchema = z.object({
   _blessedMult: z.number().optional(),
   _combatPlayersThisTurn: z.array(z.number()).optional(),
   _takenByUnitGain: z.object({ turn: z.number(), ph: z.number(), from: z.number() }).optional(),
-  // (B-09f, R-314) the Night Attack an Evil king's order made on the province: the turn, the phase and his realm; the
+  // (R-314) the Night Attack an Evil king's order made on the province: the turn, the phase and his realm; the
   // battle his realm's host opens there in that phase is fought by night (src/engine/battle/a-battle-fought-by-night.ts)
   _nightAttack: z.object({ turn: z.number(), ph: z.number(), by: z.number() }).optional(),
   _plaguedTurn: z.number().optional(),
@@ -506,16 +506,16 @@ export const ProvinceSchema = z.object({
   // the realm of the hero who threw the Blockade (null for a hero who serves none; the matrix's states hold a number)
   _blockadeBy: z.number().nullable().optional(),
   _richSurveyed: z.boolean().optional(),
-  // Fields the matrix's states don't hold, written by the code (P1-12b4: read by the realm's view)
+  // Fields the matrix's states don't hold, written by the code (read by the realm's view)
   // the Wonder of the age raised here (the Grand Design order): its realm, its name, its alignment, the turn it rose
   grandDesign: z
     .object({ owner: RealmIndexSchema, name: z.string(), alignment: z.string(), builtTurn: z.number() })
     .optional(),
-  // (P1-12b5: read by the realm's view, for its tax forecast) the last turn of an Enslave's resentment (−1 tax)
+  // (read by the realm's view, for its tax forecast) the last turn of an Enslave's resentment (−1 tax)
   _enslavedUntil: z.number().optional(),
-  // (P1-12b5) the tax an earthquake still takes from the province
+  // the tax an earthquake still takes from the province
   _earthquakeTax: z.number().optional(),
-  // Fields live saves hold that the matrix's never do, each kept by its writer (P1-15b)
+  // Fields live saves hold that the matrix's never do, each kept by its writer
   // neutral defenders whose guard fell in a duel, fighting on unled until the province is taken
   _leaderlessDefenders: z.boolean().optional(),
   // Sanctuary (White 7): the turn the province was warded, and the realm that warded it
@@ -549,10 +549,10 @@ export const RealmSchema = z.object({
   _spiedProvincesThisTurn: z.array(z.number()).optional(),
   // the hero the realm watches with Clairvoyance this turn (the matrix's states hold only null)
   _clairCharThisTurn: z.number().nullable().optional(),
-  // Hidden Paths (B-09i, R-362): the king took the hidden paths this turn; the turn's start lifts it. Optional, so an
+  // Hidden Paths (R-362): the king took the hidden paths this turn; the turn's start lifts it. Optional, so an
   // older save meets it
   _hiddenPathsThisTurn: z.boolean().optional(),
-  // Call the Mist (B-09j, R-382): the king called the mist this turn; the turn's start lifts it. Optional, so an older
+  // Call the Mist (R-382): the king called the mist this turn; the turn's start lifts it. Optional, so an older
   // save meets it
   _mistThisTurn: z.boolean().optional(),
   _spiedHeroSkills: z
@@ -561,10 +561,10 @@ export const RealmSchema = z.object({
       z.object({
         name: z.string(),
         isKing: z.boolean(),
-        // (P1-10b17) null for a hero of no alignment or race on record (Clairvoyance writes `|| null`)
+        // null for a hero of no alignment or race on record (Clairvoyance writes `|| null`)
         alignment: z.string().nullable(),
         race: z.string().nullable(),
-        // (P1-15b2) a wandering hero's realm is null; Clairvoyance learns his skills alone, without items or companies
+        // a wandering hero's realm is null; Clairvoyance learns his skills alone, without items or companies
         kingdom: z.string().nullable(),
         skills: SkillLevelsSchema,
         items: z.array(z.string()).optional(),
@@ -595,9 +595,9 @@ export const RealmSchema = z.object({
             name: z.string(),
             cleared: z.boolean(),
             ritualSite: z.boolean(),
-            // a barrow (B-09h): a remembered province written before it holds none
+            // a barrow: a province remembered by a build without barrows holds none
             barrow: z.boolean().optional(),
-            // the realm a woken ritual site was sacred to when the province was last seen, by its name (B-09j, R-370)
+            // the realm a woken ritual site was sacred to when the province was last seen, by its name (R-370)
             sacredToRealmName: z.string().optional(),
             power: z.string(),
           }),
@@ -641,22 +641,22 @@ export const RealmSchema = z.object({
   heirPending: z.boolean().optional(),
   knownDeadHeroIds: z.array(z.number()).optional(),
   seenDeadHeroIds: z.array(z.unknown()).optional(),
-  // the turn the realm's king last gave a Call to Arms: written by builds before B-09a; read by nothing since (its
+  // the turn the realm's king last gave a Call to Arms: written by older builds; read by nothing (its
   // record is _theTurnEachKingsOrderWasLastGiven's)
   _calledToArmsTurn: z.number().optional(),
   // the turn the realm's king last gave each kind of king's order, by the order's key (R-256: each kind once a turn)
   _theTurnEachKingsOrderWasLastGiven: z.record(z.string(), z.number()).optional(),
-  // a Divine realm's crusades (B-09d, Proclaim Crusade: R-285 to R-287): each the realm it is against and the turn it was
+  // a Divine realm's crusades (Proclaim Crusade: R-285 to R-287): each the realm it is against and the turn it was
   // proclaimed in; and the gold the realm collected at its last Early Winter, a crusade's price is a share of. Optional,
   // so an older save meets them
   crusades: z.array(z.object({ against: z.number(), since: z.number() })).optional(),
   _goldCollectedAtTheLastEarlyWinter: z.number().optional(),
-  // B-09k item 9 (Embargo, R-391): the last turn whose Early Winter an Embargo laid on this realm covers. Optional, so an
+  // Embargo (R-391): the last turn whose Early Winter an Embargo laid on this realm covers. Optional, so an
   // older save meets it
   _embargoedUntil: z.number().optional(),
   _botStall: z.number().optional(),
   _botWar: z.record(z.string(), z.object({ since: z.number().optional(), peaceAt: z.number().optional() })).optional(),
-  // B-50g: the battles this realm's heroes led in the turn just played, as its report told them (ABattleAHeroLed, in
+  // the battles this realm's heroes led in the turn just played, as its report told them (ABattleAHeroLed, in
   // src/engine/world/the-news-the-world-keeps-of-each-battle-between-two-realms.ts)
   _theBattlesItsHeroesLed: z
     .array(
@@ -699,7 +699,7 @@ export const RealmSchema = z.object({
         category: z.string(),
         desc: z.string(),
         turnDiscovered: z.number(),
-        // (P1-15b2) the Grand Design's discovery: the province its Wonder stands in
+        // the Grand Design's discovery: the province its Wonder stands in
         provinceId: z.number().optional(),
         provinceName: z.string().optional(),
       }),
@@ -757,7 +757,7 @@ export const RealmSchema = z.object({
     .optional(),
   _resurrectableMonarchId: z.number().nullable().optional(),
   // where each of its kings lies who passed beyond recall when a later king fell (his grave left the graveyard): its
-  // ancestors still watch there (B-09j item 17, R-384); none in an older save, or while no king of it has passed so
+  // ancestors still watch there (R-384); none in an older save, or while no king of it has passed so
   _gravesOfItsKingsBeyondRecall: z.array(z.object({ id: CharacterIdSchema, location: ProvinceIdSchema })).optional(),
   conceded: z.boolean().optional(),
   concededTurn: z.number().optional(),
@@ -778,13 +778,13 @@ export const RealmSchema = z.object({
   botGrudges: z.array(z.number()).optional(),
   // a rival realm → the turn the bot let its grudge rest (the matrix holds it only empty)
   _botGrudgeTruce: z.record(z.string(), z.number()).optional(),
-  // Fields live saves hold that the matrix's never do, each kept by its writer (P1-15b)
+  // Fields live saves hold that the matrix's never do, each kept by its writer
   // the order of the realm's heroes on the player portal, as ids in text: the portal sends it with every submission
   // and the merge keeps it (the matrix's scripted realm never sends one)
   heroOrder: z.array(z.string()).optional(),
   // a realm the GM removed from the game in play (the GM page's removePlayer): it concedes
   _gmRemoved: z.boolean().optional(),
-  // Fields a human realm's orders and the orders no bot gives save (P1-15b2)
+  // Fields a human realm's orders and the orders no bot gives save
   // the realm's Grand Design: the province its Wonder stands in, and the Wonder's name
   gdProvinceId: z.number().optional(),
   gdName: z.string().optional(),
@@ -806,11 +806,11 @@ export const GraveSchema = z.object({
   served: z.array(z.number()),
   // the realms whose hero ever slew him, as his record held them when he fell (R-486). Optional, so an older save meets it
   slainBy: z.array(z.number()).optional(),
-  // (P1-15b2) the realm that released the hero, if one did
+  // the realm that released the hero, if one did
   _releasedBy: z.number().nullable(),
   _monarch: z.boolean().optional(),
   _divineLost: z.boolean().optional(),
-  // the realm whose hero took this Divine hero's soul, while it is bound (B-09h, the soul taken: R-344, R-345)
+  // the realm whose hero took this Divine hero's soul, while it is bound (the soul taken: R-344, R-345)
   _soulBoundBy: z.number().int().optional(),
   // the turn the soul was freed, his return counted from it as if he had just fallen (R-346, R-347)
   _soulFreedOnTurn: z.number().int().optional(),
@@ -848,7 +848,7 @@ export const MercenarySchema = ArmySchema.extend({ location: ProvinceIdSchema, i
 export type Mercenary = z.infer<typeof MercenarySchema>;
 
 export const GameStateSchema = z.object({
-  // the version of the save's shape (P1-15c): world generation writes it on a new world, and the upgrade
+  // the version of the save's shape: world generation writes it on a new world, and the upgrade
   // (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) on a save from before it, which holds none (version 0)
   schemaVersion: z.number(),
   world: z.object({
@@ -856,10 +856,10 @@ export const GameStateSchema = z.object({
     cols: z.number(),
     rows: z.number(),
     seaPct: z.number(),
-    // the provinces an Undead realm's hero has blighted, for good, whoever holds them (B-09h, R-338 to R-340): Blight
+    // the provinces an Undead realm's hero has blighted, for good, whoever holds them (R-338 to R-340): Blight
     // the Land adds to it; a world with none blighted holds none
     blightedProvIds: z.array(z.number()).optional(),
-    // the provinces an Undead realm took while consecrated, never holy again, whoever holds them (B-09h, R-349)
+    // the provinces an Undead realm took while consecrated, never holy again, whoever holds them (R-349)
     desecratedProvIds: z.array(z.number()).optional(),
   }),
   players: z.array(RealmSchema),
@@ -897,10 +897,10 @@ export const GameStateSchema = z.object({
     turnRanAt: z.string().nullable(),
   }),
   botDifficulty: z.string(),
-  // (P1-15f5) required: Turn 0 writes it since 26 September, and version 2's step gives an older save "normal", which
-  // every reader took when it was missing
+  // required: Turn 0 writes it, and version 2's step gives an older save without it "normal", what a game without it
+  // played as
   botDiplomacy: z.string(),
-  // (P1-12b5: read by the realm's view, for its diplomacy) Safe Start: no diplomacy before turn SAFE_START_TURN; the
+  // (read by the realm's view, for its diplomacy) Safe Start: no diplomacy before turn SAFE_START_TURN; the
   // matrix's games don't set it
   safeStart: z.boolean().optional(),
   // (R-255) world generation writes it on every new game: true when the game begins with three realms or fewer
@@ -1042,7 +1042,7 @@ export const GameStateSchema = z.object({
     })
     .optional(),
   _phSeq: z.number().optional(),
-  // (P1-10b22: read by the Grand Heist) the parcels Send Item puts on the road this turn, which the couriers deliver
+  // (read by the Grand Heist) the parcels Send Item puts on the road this turn, which the couriers deliver
   // after the phases (a save holds the list empty): whom each is bound for, its items and who sent it
   _itemDeliveries: z
     .array(z.object({ toId: CharacterIdSchema, items: z.array(ItemSchema), fromName: z.string().optional() }))
@@ -1059,7 +1059,7 @@ export const GameStateSchema = z.object({
     .optional(),
   gameOver: z
     .object({
-      // (P1-15b2) no winner when every realm conceded; a win by elimination is not by the Reckoning
+      // no winner when every realm conceded; a win by elimination is not by the Reckoning
       winner: z.number().nullable(),
       byReckoning: z.boolean().optional(),
       byElimination: z.boolean().optional(),
@@ -1092,7 +1092,7 @@ export const GameStateSchema = z.object({
       }),
     )
     .optional(),
-  // Fields live saves hold that the matrix's never do, each kept by its writer (P1-15b)
+  // Fields live saves hold that the matrix's never do, each kept by its writer
   // each Philosopher's Stone worked and gone from the world: its name, the turn, the hero and his realm
   _destroyedItems: z
     .array(z.object({ name: z.string(), turn: z.number(), by: z.string(), player: z.number() }))

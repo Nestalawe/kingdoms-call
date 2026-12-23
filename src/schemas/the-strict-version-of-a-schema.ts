@@ -1,4 +1,4 @@
-// ── The strict version of a schema (plan P1-10, Decision 4; here from tests/lib/ since P1-15d) ────
+// ── The strict version of a schema ────
 // The schemas of src/schemas/ use z.object, whose parse drops a key it doesn't name; the strict version refuses it, at
 // any depth, so a parse with it fails on a field the schemas don't know (a new field the engine writes, a misspelt
 // one, a battle's mark left on a company). The same schema otherwise: each object becomes z.strictObject with its

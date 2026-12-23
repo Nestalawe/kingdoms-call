@@ -1,4 +1,4 @@
-// ── What a realm chooses in the orders form, and the parts of the saved state the form reads (B-17n) ────
+// ── What a realm chooses in the orders form, and the parts of the saved state the form reads ────
 // The typed input of the player portal's payload (OrdersARealmSubmits, orders-a-realm-submits.ts): what a realm picks
 // in the form for one turn, and the parts of the saved state the form is built from. The copy of the form that turns
 // them into the payload is tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts, held to the portal by a page test
@@ -45,15 +45,15 @@ export interface AnOrderPicked {
   target: string;
 }
 /** A hero's plan as the player sets it: the tactics in order (the form's codes), the pre-battle school (`''` for none),
- *  the battle cry and the duel stance (an Evil realm's conquest doctrine went in B-09f). */
+ *  the battle cry and the duel stance. */
 export interface APlanSet {
   tactics: string[];
   school: string;
   notes: string;
   duelStance: string;
-  /** A Good realm's hero's Victor's Choice (B-09b). */
+  /** A Good realm's hero's Victor's Choice. */
   victorsChoice?: string;
-  /** A Neutral realm's hero's Take captives (B-09l item 4): false when the player turned it off. */
+  /** A Neutral realm's hero's Take captives (R-400): false when the player turned it off. */
   takeCaptives?: boolean;
 }
 /** What a realm chose in the form for one turn. */
