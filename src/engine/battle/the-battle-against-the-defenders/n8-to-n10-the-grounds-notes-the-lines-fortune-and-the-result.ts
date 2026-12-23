@@ -264,7 +264,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // (No standalone "Naval N grants +x%" line: the ladder names it.)
   // Defender missile bonus — mirrors the attacker's. If the defending force has a commander
   // (defHero — a leaderless garrison passes null), their Archery lifts the garrison's bow and
-  // crossbow units by +10% per level, exactly as it does for an attacker.
+  // crossbow units by +5% per level (ARCHERY_MISSILE_PCT), exactly as it does for an attacker.
   const archSkillDef = defHero ? effStat(turnContext, defHero, 'archery') : 0;
   const defArchMissileBonus = 1 + archSkillDef * ARCHERY_MISSILE_PCT; // +5%/level (2026-09-23b) · sd07 Fire Arrows via armStr
   // the defending commander's Naval lifts the fleets / sea-beasts they lead — land or sea —

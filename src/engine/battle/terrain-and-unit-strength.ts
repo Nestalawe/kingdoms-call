@@ -342,8 +342,8 @@ export function seaPenalty(armyType: string, terrain: string | null | undefined)
   return SEA_LAND_PENALTY;
 }
 
-// DRUID MASTERY gain for one unit under one commander → {gain (0‥1), lvl, min}. runTurn scope
-// (needs effStat / dragonTamed). Mirrors the player portal's "Armies leading" panel.
+// DRUID MASTERY gain for one unit under one commander → {gain (0‥1), lvl, min}. It takes the
+// turn's context (effStat and dragonTamed read it). Mirrors the player portal's "Armies leading" panel.
 export function druidMasteryGain(
   turnContext: TurnContext,
   heroChar: HeroInABattle | null | undefined,
@@ -611,11 +611,10 @@ export function armStr(
   }
   // (DRUIDIC — Home of the Wild is a factor of a Druidic realm's whole force in forest and jungle, R-352:
   // each battle's force-wide factors, not a step here.)
-  // ── LIVE TITLE PERK ── Grand Marshal (land) / Sea Lord (at sea): the title-holder's armies
-  // +5%.
+  // ── LIVE TITLE PERK ── none: Grand Marshal (land) / Sea Lord (at sea) give the title-holder's armies
+  // nothing in a battle; those titles are end-of-turn intel lines.
   if (heroChar) {
-    // Grand Marshal / Sea Lord combat bonuses removed — those titles are now end-of-turn intel
-    // lines.
+    // no battle bonus (above)
   }
   // ── DRUID MASTERY (2026-09-24, the owner) ── A Creature or Monster unit fights +20% for every level of
   // Druid its commander holds OVER the minimum needed to lead it (the DRUID_ARMY_LEVELS_P table),
@@ -646,8 +645,7 @@ export function armStr(
         _tr.push({ reason: { ...THE_LADDERS_NAME_OF_EACH_MINOR_TITLES_ARMY_PERK[perk] } });
       });
   }
-  // Evil Terror: province was terrorised last turn — defending armies -10%
-  // (prov is not available in armStr — terror is applied at the call site via _tempStrReduction)
+  // (Evil Terror is the _terrorMult step above, set by weakenTheDefendersByTheTerrorThere.)
   return str;
 }
 // One battle row for the strength ladder: `_u` = the unit's armStr (every per-unit modifier, recorded

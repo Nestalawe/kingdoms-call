@@ -6,7 +6,7 @@ import type { TurnContext } from '../turn/context.ts';
 // NAVAL L9 Raid the Coast (2026-09-23e, the owner): the +25% applies only to a battle for the land
 // province this commander came ashore in, from the sea, THIS turn (_seaLandingAt, set by the
 // coastal-landing move), not any battle in a province that merely borders the sea, so a raider who
-// marched overland to a coast doesn't get it. Inside runTurn so G is the live turn.
+// marched overland to a coast doesn't get it.
 // Pooled landings (2026-09-23f, the owner — as for Reaver Crews): when the raider lands with others
 // and another hero takes command, the pooled host carries the raid as `_raidCarriedAt` rather than
 // the raider's own order flag — syncLeaderCopy writes the copy's keys back onto the real commander,

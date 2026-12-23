@@ -149,8 +149,7 @@ export function pushBattlecry(narrative: NarrativeLine[], ch: Character, foeName
 // battle, whoever fought it (R-138; the gate reads the tier).
 // Druid shortfall for one side — ONE line naming every under-led unit (2026-09-23d). The same test
 // both paths use: a unit short of its Druid requirement whose penalty actually
-// bites (skeletal / exempt / tamed units return 1.0 and are left out). Inside runTurn because
-// dragonTamed is.
+// bites (skeletal / exempt / tamed units return 1.0 and are left out).
 export function druidShortfallLine(
   turnContext: TurnContext,
   sideName: ASideAsABattlesReportLinesNameIt,
@@ -179,7 +178,7 @@ export function druidShortfallLine(
 }
 // Terrain note for one side of a battle: "Free Lances +15%, 2× Forest Ents −40%" (2026-09-23d: both
 // battle paths share this — the PvP copy printed "Free Lances:+15%" and mixed both sides
-// together). Inside runTurn because terrainMod / seaPenalty are (despite their column-0 indent).
+// together).
 export function terrainNoteList(force: Army[] | null | undefined, terrain: string): AUnitTheTerrainMarks[] | null {
   const marked: AUnitTheTerrainMarks[] = [];
   (force || []).forEach((a) => {

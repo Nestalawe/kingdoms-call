@@ -25,14 +25,14 @@ import {
 // ── STRENGTH LADDER (2026-09-23b) ── The Battle stats block prints each side's strength stage by stage, so
 // players can reconcile the numbers: every per-unit effect (kinship, terrain, Dwarven Bulwark, Druid
 // mastery, arrows…) is named via armStr's ctx.trace, and Tactical is shown lifting only the units it lifts.
-// Rows come from ladderRow() (inside runTurn, beside armStr) so the ladder and the real total are
+// Rows come from ladderRow() (beside armStr, in terrain-and-unit-strength.ts) so the ladder and the real total are
 // computed from the SAME figures. Module-level so every battle site can share it.
 // 2026-09-24 (the owner) — the stages, in the order the battle applies them: Units (every per-unit modifier)
 // → Command (Tactical / Archery / Naval / illusory per unit) → Whole force (fanaticism, discoveries,
 // morale, the defender's position…) → Pre-battle damage (arrows, battle magic, primal strikes, flak —
 // taken off the FINISHED figure, never multiplied) → Battle lines (every unit's place) → Who faces whom
 // (each matchup) = strength.
-// Rows must have been through finishSide (runTurn). A stage that changes nothing is left out, except
+// Rows must have been through finishSide (terrain-and-unit-strength.ts). A stage that changes nothing is left out, except
 // Whole force, which always prints so the reader sees it was checked. Each stage's line holds its figures and what
 // moved them, copied as the line is told; the prose names each modifier and groups them.
 /** A unit's row in a side's ladder: ladderRow makes it, finishSide adds the whole-force stages and the damage
@@ -164,7 +164,6 @@ export function ladderLines(
   }
   return L;
 }
-// (Declared here at TRUE module level — the block at PREBATTLE_STR_FLOOR sits inside runTurn and the bot model cannot see it.)
 // ARCHERY IN ARMY BATTLES (2026-09-23b, the owner): the commander's Archery lifts every missile unit he
 // leads by +5% per level (Archery 5 = +25%; items count, as with every effStat). One constant for both battle
 // paths: content's row (KC_A_VOLLEYS_NUMBERS_AND_A_COMMANDERS_ARCHERY_IN_A_BATTLE).
