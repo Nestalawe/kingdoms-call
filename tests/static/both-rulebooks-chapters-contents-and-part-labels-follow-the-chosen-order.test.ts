@@ -7,8 +7,7 @@
 // Level 0 (static): both rulebooks as built (site/, or $KC_SITE's) read as HTML; nothing runs. The order of a book's
 // chapters needs no lower level.
 //
-// Moved from the old script tests/rulebook-order.test.js (P1-14z): each check kept, one test a book, with a guard that
-// each book has chapters and links that say "above" or "below".
+// One test a book, with a guard that each book has chapters and links that say "above" or "below".
 import fs from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';

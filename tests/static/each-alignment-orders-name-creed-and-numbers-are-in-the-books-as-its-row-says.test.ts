@@ -1,27 +1,26 @@
-// Each alignment order's name, creed and numbers are in the books as its row says (plan P1-19's alignment orders,
-// Decision 3): for every alignment order (THE_ALIGNMENT_ORDERS: since P1-19aw1 the rows given as an order in
-// src/content/alignment-abilities-their-keys-names-numbers-and-words.ts, the rows the turn's gate, the turn, the dispatch
-// and the bots read; its creed the row's alignment, the king's mark its "a king's order"), the rulebook's
-// orders table ("Your alignment's signature action") gives its name in its creed's row, with the "king" mark if and only
-// if the king alone gives it; the rulebook's creed section ("The Seven Alignments") has an entry of that name, marked
-// "(king" if and only if the king alone gives it, stating each of its numbers in the words its row gives; and the
-// intro's table "The seven alignments" gives its name as its creed's signature action (a creed of two, Good since
-// B-09c1, gives each on its own line of the cell), with the numbers its row says the intro states. Neither table names a signature order with no row. The player page's two texts of its creed (the
-// turn report's summary, ALIGNMENT_SUMMARIES; the join form's description, the alignment's DESCS, read by scan: the one
-// string that opens on the creed in bold) name it, and state each number in the words its row gives for that place
-// (P1-11d9). The GM's statistics label each of the four by its row's name (R-189). So a number, a name, a creed or the
-// king's mark changed in content, and not in the books or the page's texts (or there, and not in content), turns this
-// red. Since P1-19at1 each alignment ability's
-// numbers (the rows always on, in the same file) are held the same way: each stated in
-// the words its row gives in its creed's section of the rulebook, the rulebook's paragraph on gold, its creed's row of
-// the rulebook's orders table (since P1-19at2), its creed's row of the intro's table, and the page's two texts of its
-// creed, where its row says the place states it. Since P1-19av2 the alignments' ladder (THE_LADDER_OF_THE_ALIGNMENTS,
-// a table beside the rows) is held so too: its rungs are the seven alignments in the order both books list them, and
-// the content's own list of them (KC_ALIGNMENTS) in its order, so an alignment added to one alone turns this red (the
-// hire wage's spectrum, ALIGNMENTS_P, is the rungs: B-31's sweep); and
-// its numbers (the wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and
-// on hiring, and its entry on the Cowardly, in the words the table gives. Since the review of B-09l an order's numbers
-// are held in its row of the rulebook's orders table too, where its row says the table states them.
+// Each alignment order's name, creed and numbers are in the books as its row says: for every alignment order
+// (THE_ALIGNMENT_ORDERS: the rows given as an order in
+// src/content/alignment-abilities-their-keys-names-numbers-and-words.ts, the rows the turn's gate, the turn, the
+// dispatch and the bots read; its creed the row's alignment, the king's mark its "a king's order"), the rulebook's
+// orders table ("Your alignment's signature action") gives its name in its creed's row, with the "king" mark if and
+// only if the king alone gives it; the rulebook's creed section ("The Seven Alignments") has an entry of that name,
+// marked "(king" if and only if the king alone gives it, stating each of its numbers in the words its row gives; and
+// the intro's table "The seven alignments" gives its name as its creed's signature action (a creed of two, Good, gives
+// each on its own line of the cell), with the numbers its row says the intro states. Neither table names a signature
+// order with no row. The player page's two texts of its creed (the turn report's summary, ALIGNMENT_SUMMARIES; the join
+// form's description, the alignment's DESCS, read by scan: the one string that opens on the creed in bold) name it, and
+// state each number in the words its row gives for that place. The GM's statistics label each of the four by its row's
+// name (R-189). So a number, a name, a creed or the king's mark changed in content, and not in the books or the page's
+// texts (or there, and not in content), turns this red. Each alignment ability's numbers (the rows always on, in the
+// same file) are held the same way: each stated in the words its row gives in its creed's section of the rulebook, the
+// rulebook's paragraph on gold, its creed's row of the rulebook's orders table, its creed's row of the intro's table,
+// and the page's two texts of its creed, where its row says the place states it. The alignments' ladder
+// (THE_LADDER_OF_THE_ALIGNMENTS, a table beside the rows) is held so too: its rungs are the seven alignments in the
+// order both books list them, and the content's own list of them (KC_ALIGNMENTS) in its order, so an alignment added to
+// one alone turns this red (the hire wage's spectrum, ALIGNMENTS_P, is the rungs: B-31's sweep); and its numbers (the
+// wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and on hiring, and
+// its entry on the Cowardly, in the words the table gives. An order's numbers are held in its row of the rulebook's
+// orders table too, where its row says the table states them.
 // Level 0 (static): the content's rows imported (plain data), both books read as written in src/, the page's texts and
 // the GM's labels read by their syntax trees (tests/lib/source.ts); nothing runs.
 import fs from 'node:fs';
@@ -81,7 +80,7 @@ const theRowsOf = (table: string): string[][] =>
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const THE_TURN_IT_LASTS_UNTIL: Readonly<Record<number, string>> = { 1: 'the following turn', 2: 'the turn after next' };
 const THE_MULTIPLES: Readonly<Record<number, string>> = { 2: 'double' };
-/** A share as the books write it as a fraction (P1-19ax1: Divine grace's half health). */
+/** A share as the books write it as a fraction (Divine grace's half health). */
 const THE_FRACTIONS: Readonly<Record<number, string>> = { 0.5: 'half' };
 /** A number as the books write it, as its row says. */
 function written(n: ANumberOfAnAlignmentAbility | ANumberOfTheLadder): string {
@@ -150,7 +149,7 @@ function whatARowBreaks(row: AnAlignmentAbilityGivenAsAnOrder, b: TheBooks): str
   else {
     if (!asAReaderSeesIt(cells[0] ?? '').endsWith(` ${row.alignment}`)) broken.push("the orders table's creed");
     if ((cells[1] ?? '').includes(KING) !== theKingAlone(row)) broken.push("the orders table's king mark");
-    // each number its row says the orders table states (B-09l review: the table's copy held too)
+    // each number its row says the orders table states (the table's copy held too)
     for (const [what, n] of Object.entries(row.theNumbers)) {
       if (n.inTheRulebooksOrdersTable === undefined) continue;
       const words = n.inTheRulebooksOrdersTable.replace('{N}', written(n));
@@ -385,7 +384,7 @@ test('planted, a number, a king mark or a creed in a row alone, or a number in a
   ]);
 });
 
-// Planted (P1-11d9): another number ("3g") in each of the page's texts that states one, or a number or a name in a row
+// Planted: another number ("3g") in each of the page's texts that states one, or a number or a name in a row
 // alone; each is found, in the place it was planted.
 test('planted, a "3g" in each of the page\'s texts, or a number or a name in a row alone, are found', () => {
   const broker = THE_ALIGNMENT_ORDERS.broker;
@@ -432,11 +431,11 @@ test('planted, a "3g" in each of the page\'s texts, or a number or a name in a r
   ]);
 });
 
-// The words of the turn's rule the Evil and Pagan texts state (the intro's Evil row too), and the words they said
-// before, which none may (R-136, question 46 (d) and (f)): an Evil hero's conquest doctrine (Terror's plunder and
-// Enslave's garrison and tax cut) went in B-09f, so no Evil text may promise it; the Wild Hunt binds two creatures of a wild province
-// (since B-09j, R-379: the site's own or one beside it), as Veterans until the end of the following turn (its row's
-// numbers, above).
+// The words of the turn's rule the Evil and Pagan texts state (the intro's Evil row too), and words of rules the turn
+// doesn't have, which none may (R-136, question 46 (d) and (f)): an Evil hero's conquest brings no doctrine (no
+// Terror's plunder, no Enslave's garrison and tax cut), so no Evil text may promise it; the Wild Hunt binds two
+// creatures of a wild province (R-379: the site's own or one beside it), as Veterans until the end of the following
+// turn (its row's numbers, above).
 const THE_EVIL_BONUS_LINES = stringsOf(THE_REPORTS_SUMMARIES).filter((s) =>
   s.includes('<strong>Evil bonuses</strong>'),
 );
@@ -445,7 +444,7 @@ const WHAT_THE_EVIL_TEXTS_SAID = [
   'instant 50% loot',
   'your forces immediately plunder 50%',
   'conquering a province immediately yields',
-  // the conquest doctrine, gone in B-09f
+  // the conquest doctrine, which the turn doesn't have
   'plunders 50%',
   'Enslave',
   'free Green garrison unit',
@@ -749,8 +748,9 @@ test("planted, an ability's number in its row alone, or in each place that state
   ]);
 });
 
-// Planted (P1-19at2): the consecrated ground's 30% (Tithes, R-289) changed in its row alone, or in each of the six places alone (the
-// rulebook's creed section and orders table, the intro, the report's summary, the join form); each is found where planted.
+// Planted: the consecrated ground's 30% (Tithes, R-289) changed in its row alone, or in each of the six places alone
+// (the rulebook's creed section and orders table, the intro, the report's summary, the join form); each is found where
+// planted.
 test("planted, the consecrated ground's share in its row alone, or in each place that states it alone, is found", () => {
   const tax = ALIGNMENT_ABILITIES['consecrated-ground-tax'];
   const n = tax.theNumbers.theShareMoreTax;
@@ -799,7 +799,7 @@ test("planted, the consecrated ground's share in its row alone, or in each place
   ]);
 });
 
-// The alignments' ladder (P1-19av2): its rungs in the books' order, and each of its numbers in the words it gives.
+// The alignments' ladder: its rungs in the books' order, and each of its numbers in the words it gives.
 /** Each number of the ladder, by what it is (a rung's mercy by its alignment). */
 const theLaddersNumbers = (
   ladder: TheLadderOfTheAlignments,

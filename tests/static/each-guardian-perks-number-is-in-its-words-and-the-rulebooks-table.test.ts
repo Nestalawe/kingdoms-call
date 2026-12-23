@@ -1,8 +1,8 @@
-// Each guardian perk's number is in its words and the rulebook's table (plan P1-19's guardian perks, Decision 2 and its
-// row P1-19ai's tests). The perks' content rows (src/content/guardian-perks-their-kinds-numbers-and-words.ts) hold each
-// kind's value at each grade (the decided table), the form of its words and its row in the rulebook's table "Guardian
-// perks by grade" (src/kingdoms-call-rules.html). So:
-// - every perk of every guardian of MONSTERS_P reads its kind's form with its own number (its `pct`, `amt` or rider's,
+// Each guardian perk's number is in its words and the rulebook's table. The perks' content rows
+// (src/content/guardian-perks-their-kinds-numbers-and-words.ts) hold each kind's value at each grade (the decided
+// table), the form of its words and its row in the rulebook's table "Guardian perks by grade"
+// (src/kingdoms-call-rules.html). So: - every perk of every guardian of MONSTERS_P reads its kind's form with its own
+// number (its `pct`, `amt` or rider's,
 //   a share written as a percentage), a school's ward its school, and a second wind the share of his health the items'
 //   row says it waits for; a stun ward of 100 reads the full ward's words;
 // - each kind's value at each grade is in its row of the rulebook's table, in the cell's form (the full ward, "all");

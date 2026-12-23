@@ -1,121 +1,90 @@
-// A line's facts hold values, not words (plan P1-12d, P1-12's Decisions of 2026-10-26, Decisions 2 and 10): every fact
-// literal in src/engine/ whose kind an area of the list below declares holds plain values only (a number, a flag, an
-// id or a slug, a name as the world or the content holds it, a copy of a list or a record), never words the engine
-// composed (a clause, a plural, a mark, a join, a number formatted for reading). The views write every word
-// (src/views/prose/). And no facts module imports the world's types (src/schemas/): a fact never holds a part of the
-// world. P1-12d2 lists personal combat, P1-12d3 the battles, P1-12d4 the strength ladder and the grid, P1-12d5 the sea
-// lift's lines in a battle, a hero's death and the wanderer's escape, P1-12d6 five order families (Encounter and
-// Defend, the order dispatch, the item orders, Research and Practice, Recruit and Hire), P1-12d7 three more (the army
-// orders, the realm works, the war masteries), P1-12d8 two more (espionage, explore and search), P1-12d9 the Cast Spell
-// order, P1-12d10 the move order, P1-12d11 a hero slain outside a battle (reportHeroFall's 12 callers, in a hero's
-// death's area), P1-12d12 a chase and a hero's experience and hit points (and the equip note at a death), P1-12d13
-// the title intelligence, P1-12d14 the Defend watch, a stranding at sea and the war-spoils, P1-12d15 the lines before
-// the first phase, the new turn, a phase's stages and intents, the intrusion warnings, a Defend watch met in battle and a
-// silent hero's season, P1-12d16 the season's close (the lines after the phases, diplomacy's and victory's, and Early
-// Winter's: their records too, the crumbling companies, a title's perk of gold, a garrison company drilled), P1-12d17
-// the other folders (what a spy learns, relations and captures, the Plague and the Bless ward, a rallied garrison and
-// Wraith's Touch, a bot's concession, the Spy stealth's line). A facts
-// module's kinds include the kinds of the records its facts hold (P1-12d4: why a
-// unit stands or faces as it does, whom it faced, each modifier of the ladder; P1-12d6: why a practice's chance is what
-// it is, where companies muster, why a company was not raised; P1-12d7: why a hand-over at sea is refused, where a Wild
-// Calling tore beasts from; P1-12d8: what a thief was caught at; P1-12d9: why a charmed mind may turn on its enchanter,
-// a company a Telekinetic Storm strikes; P1-12d10: the troops that rally to a defender), so a record's literal is read
-// too, and a record's `kind` that a facts module declares
-// is the record's name, not words.
+// A line's facts hold values, not words: every fact literal in src/engine/ whose kind an area of the list below
+// declares holds plain values only (a number, a flag, an id or a slug, a name as the world or the content holds it, a
+// copy of a list or a record), never words the engine composed (a clause, a plural, a mark, a join, a number formatted
+// for reading). The views write every word (src/views/prose/). And no facts module imports the world's types
+// (src/schemas/): a fact never holds a part of the world. The areas: personal combat; the battles; the sea lift's lines
+// in a battle, a hero's death and the wanderer's escape; five order families (Encounter and Defend, the order dispatch,
+// the item orders, Research and Practice, Recruit and Hire); three more (the army orders, the realm works, the war
+// masteries); two more (espionage, explore and search); the Cast Spell order; the move order; a chase and a hero's
+// experience and hit points; the title intelligence, and the boards of the titles in their effects' files; the Defend
+// watch, a stranding at sea and the war-spoils; the lines before the first phase, the new turn, a phase's stages and
+// intents, the intrusion warnings, a Defend watch met in battle and a silent hero's season; the season's close (the
+// lines after the phases, diplomacy's and victory's, and Early Winter's); and the other folders (what a spy learns,
+// relations and captures, the Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's concession, the
+// Spy stealth's line). A facts module's kinds include the kinds of the records its facts hold (why a unit stands or
+// faces as it does, whom it faced, each modifier of the ladder; why a practice's chance is what it is, where companies
+// muster, why a company was not raised; why a hand-over at sea is refused, where a Wild Calling tore beasts from; what
+// a thief was caught at; why a charmed mind may turn on its enchanter, a company a Telekinetic Storm strikes; the
+// troops that rally to a defender), so a record's literal is read too, and a record's `kind` that a facts module
+// declares is the record's name, not words.
 //
 // The rule, by syntax tree: a field holds words when its value is, or holds, a string or a template with text in it,
 // reached as the value (through a conditional's two branches, +, ||, ??, &&, a template's placeholders, String(), an
 // array or an object), through a call to a word helper (its name ends in Line, Words, Word, Label, Clause, Narrative,
 // Note, Names, Tag, Verb, Plural, Text, Roll or Icon; or describeArmy, pcSkillLabel, pcWardWord, pcPerkWord,
-// monsterCatLabel, fmtRoll, hpGainLine, _pct, forceLabel, realmTag, unitRef, ownedUnitName, aAn (a word's article),
-// n0 (a number rounded for reading: P1-12d3); or join, or toFixed),
-// through a table of words written in the same file, or through a variable of the same file, by the declaration its
-// name resolves to in its own scope (the compiler's binder, on that file alone) and a later assignment (= or +=), or
-// through a call of a function the same file declares, by what it returns. A string that is a call's argument or a
-// comparison's operand is not the value's words.
-// The scoping's scanner (P1-12d) counted every string inside a field's expression, so it counted numbers (a damage
-// dealt by a call that names its spell) and missed a field handed a variable that a template built.
+// monsterCatLabel, fmtRoll, hpGainLine, _pct, forceLabel, realmTag, unitRef, ownedUnitName, aAn (a word's article), n0
+// (a number rounded for reading); or join, or toFixed), through a table of words written in the same file, or through a
+// variable of the same file, by the declaration its name resolves to in its own scope (the compiler's binder, on that
+// file alone) and a later assignment (= or +=), or through a call of a function the same file declares, by what it
+// returns. A string that is a call's argument or a comparison's operand is not the value's words.
 //
-// What it lets through, by kind and field (Decision 2): no label since P1-12d29 (until then the fighters', a battle's
-// side's, guard's, realm's or unit's labels, the last the force header's name), the order's
-// action (a slug: P1-12d6), five slugs or names a string literal gives
-// (a strike's class, its channel, a guardian's grade as the content names it, a school's name as the content names it,
-// a realm's alignment, a unit's quality, the line an ability places a unit in; since P1-12d11 the way a hero slain
-// outside a battle fell, `how`; since P1-12d15 an heir's name as the engine names him, `heirName`). It can't see words
-// handed in through a function's parameter, so those are typed as values: since P1-12d19 a daze's `what` and a
-// lingering harm's source are records (TheSourceOfADaze, TheSourceOfALingeringHarm), and since P1-12d20 a unit's fate's
-// verb is a flag (`inTheRout`, `hardenedByVictory`), a force's header's verb its values (HowAForceComesOnInItsHeader)
-// and a battle's severity its band's slug (TheSeverityOfABattle), so the compiler refuses words there from a typed
-// caller (the two battle files that call them are still untyped); since P1-12d21 how a hero carries the items he
-// gained is a record (TheItemsAHeroGained: settleTheItemsAHeroGained, src/engine/items/equipment.ts, in place of
-// gainedItemNote's words); since P1-12d22 a battle between heroes' side, in the kinds only that battle writes, is a
-// record (ASideOfABattle: the commander's name and whether he fell), and those kinds leave LABELS; since P1-12d23 so
-// is a hero's side in a battle against a province's defenders, and the defenders are a record too
-// (TheDefendersOfAProvince: their guard, or the province or the realm with no guard to lead them), in both battles'
-// kinds and in the battle-magic lines a spell's resolver gives the kind of; since P1-12d24 so are a stalled battle's hosts
-// and defenders, a hero's newly gathered host, and a beaten guard and his victor in his surviving units' lines; since
-// P1-12d28 the owner rollUnitFates and battleFacedClauses are handed is a record (TheOwnerOfABattlesUnits), and so are
-// a unit's reference in its fate's line and the enemy unit it faced (AUnitAsALineNamesIt), and a disbanding unit's
-// owner, so those two fields leave LABELS; since P1-12d29 the force a battle's header names is a record
+// What it lets through, by kind and field (NOT_WORDS): no label, and the slugs and names a string literal gives (a
+// strike's class, its channel, a guardian's grade as the content names it, a school's name as the content names it, a
+// unit's quality, the line an ability places a unit in, the order's action, a company raised's quality, type and name,
+// the class of lair Discover Lost Ruin names, the way a hero slain outside a battle fell, `how`, an heir's name as the
+// engine names him, `heirName`, and the others NOT_WORDS lists, each with why). It can't see words handed in through a
+// function's parameter, so those are typed as values: a daze's `what` and a lingering harm's source are records
+// (TheSourceOfADaze, TheSourceOfALingeringHarm); a unit's fate's verb is a flag (`inTheRout`, `hardenedByVictory`), a
+// force's header's verb its values (HowAForceComesOnInItsHeader) and a battle's severity its band's slug
+// (TheSeverityOfABattle), so the compiler refuses words there from a typed caller (the two battle files that call them
+// are untyped); how a hero carries the items he gained is a record (TheItemsAHeroGained: settleTheItemsAHeroGained,
+// src/engine/items/equipment.ts); a battle between heroes' side, in the kinds only that battle writes, is a record
+// (ASideOfABattle: the commander's name and whether he fell); so is a hero's side in a battle against a province's
+// defenders, and the defenders are a record too (TheDefendersOfAProvince: their guard, or the province or the realm
+// with no guard to lead them), in both battles' kinds and in the battle-magic lines a spell's resolver gives the kind
+// of; so are a stalled battle's hosts and defenders, a hero's newly gathered host, and a beaten guard and his victor in
+// his surviving units' lines; the owner rollUnitFates and battleFacedClauses are handed is a record
+// (TheOwnerOfABattlesUnits), and so are a unit's reference in its fate's line and the enemy unit it faced
+// (AUnitAsALineNamesIt), and a disbanding unit's owner; the force a battle's header names is a record
 // (TheForceABattlesHeaderNames: a hero and the realm he serves, a guard, a realm's garrison at a province, a province's
-// own defenders), and the fallen commander forceMarker's leaderless check found his name, so LABELS goes; since P1-12d30
-// the side the battle's report lines take is a record (ASideAsABattlesReportLinesNameIt); since P1-12d31 the side the
-// lines before the volleys take (the same record) and the pursuit lines' (ASideOfABattle); since P1-12d32 the sea lift's
-// (ASideOfABattle), and the hulls' hold's claimant (a realm's name or that record).
+// own defenders); the side the battle's report lines take is a record (ASideAsABattlesReportLinesNameIt), and so is the
+// side the lines before the volleys take (the same record), the pursuit lines' and the sea lift's (ASideOfABattle), and
+// the hulls' hold's claimant (a realm's name or that record).
 //
-// Red on its base by design (P1-12d2's base: 139 fields of personal combat's facts; P1-12d3's: 121
-// fields of the battles' facts; P1-12d4's: the 10 the list of the ladder's and the grid's let through; P1-12d5's,
-// P1-12d6's, P1-12d7's, P1-12d8's, P1-12d9's, P1-12d10's, P1-12d12's, P1-12d13's, P1-12d14's, P1-12d15's,
-// P1-12d16's and P1-12d17's: their areas' facts modules, which their
-// bases lack), as the static
-// tests of P1-19's
-// rows are: the one exception to refactor-only's rule that new tests pass before and after (Theo, 2026-10-25).
-// Level 0 (static): the files' syntax trees; nothing runs.
+// Red on its base by design (each area's base: the fields of its facts that held words, or its facts modules, which the
+// base lacks), as the static tests of the content's rows are: the one exception to refactor-only's rule that new tests
+// pass before and after (a maintainer's decision of 25 October 2026). Level 0 (static): the files' syntax trees;
+// nothing runs.
 //
-// In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// A line's facts hold values, not words (plan P1-12d, P1-12's Decisions of 2026-10-26, Decisions 2 and 10): every fact
-// literal in `src/engine/` of a kind an area of its list declares (P1-12d2: personal combat; P1-12d3: a battle;
-// P1-12d4: the strength ladder and the grid, whose records' kinds the facts module declares too; P1-12d5: the sea
-// lift's lines in a battle, a hero's death, the wanderer's escape; P1-12d6: the Encounter and Defend orders, the order
-// dispatch, the item orders, the Research and Practice orders, the Recruit and Hire orders; P1-12d7: the army orders,
-// the realm works orders, the war mastery orders; P1-12d8: the espionage orders, the explore and search orders;
-// P1-12d9: the Cast Spell order; P1-12d10: the move order; P1-12d12: a chase, a hero's experience and hit points;
-// P1-12d13: the title intelligence (since B-06o and B-06p, each board's kinds in its effects' file); P1-12d14: the
-// Defend watch, a stranding at sea, the war-spoils; P1-12d15: the lines before the first phase, the new turn, a
-// phase's stages and intents, the intrusion warnings, a Defend watch met in battle, a silent hero's season;
-// P1-12d16: the lines after the phases, diplomacy's and victory's, Early Winter's; P1-12d17: what a spy learns,
-// relations and captures, the Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's concession,
-// the Spy stealth's line) holds
-// no field whose value is, or holds, words: a string or
-// a template with text reached as the value (through a conditional's branches, `+`, `||`, `??`, `&&`, a placeholder,
-// `String()`, an array or a record), a word helper's call (by its name, `aAn` and `n0` since P1-12d3, or `join` and
-// `toFixed`), a table of words of the same file, or a variable of the same file by its declaration or a later
-// assignment (`=`, `+=`); a call's argument or a comparison's operand isn't the value's words. It lets through, by kind
-// and field, no label (until P1-12d25 the fighters', the realm's tag and the units' labels, now records; since
-// P1-12d22 to d24 no battle's side, guard, host or defenders, records; until P1-12d28 the enemy unit a unit faced,
-// `theEnemyUnit`, and a disbanding unit's owner, `ownerName`, and until P1-12d29 the force header's `name`, now
-// records), and seven slugs or names (`strikeClass`, `channel`, `tier`, `schoolLabel`, `attackersAlignment`, a unit's
-// `quality`, the line an ability places a unit in, `itsLine`; since P1-12d6 the order's `action`, a slug; since P1-12d7
-// a company raised's `quality`, `unitType` and `unitName` as the world or the content holds them, Call to Arms'
-// (since P1-12d17 an Evil conquest's enslaved folk's `unitType` too); since P1-12d8 the class
-// of lair Discover Lost Ruin names, `lairClass`; since P1-12d9 a skeletal company's `quality`, `unitType` and
-// `unitName` as the world holds them, Skeletal Armies', and the Wraiths' `unitName`, Raise Wraiths'; since P1-12d11
-// the way a hero slain outside a battle fell, `how`, each of reportHeroFall's 12 callers'; since P1-12d12 the realm's
-// tag of a challenger his quarry's realm learns of, `realmTag`; since P1-12d15 an heir's name as the engine names him,
-// `heirName`; an item's equip note, `gainedItemNote`, until P1-12d21 made it a record); a record's `kind`
-// that a facts module declares is the record's name, not words (P1-12d6: where the companies muster; P1-12d7: why a
-// hand-over at sea is refused, where a Wild Calling tore beasts from; P1-12d8: what a thief was caught at; P1-12d9: why
-// a charmed mind may turn on its enchanter, a company a Telekinetic Storm strikes; P1-12d10: the troops that rally to a
-// defender), and its literal is read as a kind of its module. And no facts module imports `src/schemas/`. Its own
-// planted file: 16 ways of handing words (and a spread) refused (a record of a kind no facts module declares among
-// them, P1-12d6), 10 values let through (a record of a declared kind). Red on its base by design (P1-12d2's base: 113
-// fields of personal combat's facts; P1-12d3's: 121 of a battle's; P1-12d4's: the 10 of the ladder and the grid it
-// listed; P1-12d5's: its three areas' facts modules, which the base lacks, and the disbanding kind; P1-12d6's: its five
-// areas' facts modules; P1-12d7's: its three; P1-12d8's: its two; P1-12d9's: its one; P1-12d12's: its two;
-// P1-12d13's: its one; P1-12d14's: its three; P1-12d15's: its six; P1-12d16's: its three; P1-12d17's: its six), the one
-// exception to
-// `refactor-only`'s rule (Theo, 2026-10-25). It can't see words handed in through a parameter. Level 0: syntax trees;
-// nothing runs. TypeScript, in `static/`
+// In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line): A line's facts hold
+// values, not words: every fact literal in `src/engine/` of a kind an area of its list declares (AREAS: personal
+// combat; a battle; the strength ladder and the grid, whose records' kinds the facts module declares too; the sea
+// lift's lines in a battle, a hero's death, the wanderer's escape; the Encounter and Defend orders, the order dispatch,
+// the item orders, the Research and Practice orders, the Recruit and Hire orders; the army orders, the realm works
+// orders, the war mastery orders; the espionage orders, the explore and search orders; the Cast Spell order; the move
+// order; a chase, a hero's experience and hit points; the title intelligence (each board's kinds in its effects' file);
+// the Defend watch, a stranding at sea, the war-spoils; the lines before the first phase, the new turn, a phase's
+// stages and intents, the intrusion warnings, a Defend watch met in battle, a silent hero's season; the lines after the
+// phases, diplomacy's and victory's, Early Winter's; what a spy learns, relations and captures, the Plague and the
+// Bless ward, a rallied garrison and Wraith's Touch, a bot's concession, the Spy stealth's line) holds no field whose
+// value is, or holds, words: a string or a template with text reached as the value (through a conditional's branches,
+// `+`, `||`, `??`, `&&`, a placeholder, `String()`, an array or a record), a word helper's call (by its name, `aAn` and
+// `n0` among them, or `join` and `toFixed`), a table of words of the same file, or a variable of the same file by its
+// declaration or a later assignment (`=`, `+=`); a call's argument or a comparison's operand isn't the value's words.
+// It lets through, by kind and field, no label, and the slugs and names NOT_WORDS lists (`strikeClass`, `channel`,
+// `tier`, `schoolLabel`, a unit's `quality`, the line an ability places a unit in, `itsLine`; the order's `action`, a
+// slug; a company raised's `quality`, `unitType` and `unitName` as the world or the content holds them, Call to Arms',
+// an Evil conquest's enslaved folk's `unitType` too; the class of lair Discover Lost Ruin names, `lairClass`; a
+// skeletal company's `quality`, `unitType` and `unitName` as the world holds them, Skeletal Armies', and the Wraiths'
+// `unitName`, Raise Wraiths'; the way a hero slain outside a battle fell, `how`, each of reportHeroFall's callers'; an
+// heir's name as the engine names him, `heirName`; and the others it lists); a record's `kind` that a facts module
+// declares is the record's name, not words (where the companies muster; why a hand-over at sea is refused, where a Wild
+// Calling tore beasts from; what a thief was caught at; why a charmed mind may turn on its enchanter, a company a
+// Telekinetic Storm strikes; the troops that rally to a defender), and its literal is read as a kind of its module. And
+// no facts module imports `src/schemas/`. Its own planted file: 16 ways of handing words (and a spread) refused (a
+// record of a kind no facts module declares among them), 10 values let through (a record of a declared kind). Red on
+// each area's base by design, the one exception to `refactor-only`'s rule (a maintainer's decision of 25 October 2026).
+// It can't see words handed in through a parameter. Level 0: syntax trees; nothing runs. TypeScript, in `static/`
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -274,16 +243,15 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // a magic school's name as the content names it (SKILL_LABELS), else its slug: 'elemental' for a spell with none
   schoolLabel: ['the defender casts a spell before the battle'],
   // the quality a unit fights at, as the world names it ('Average' when it has none): armStr's trace; and the quality of a
-  // company raised, as the world holds it (the grave's, or a tier up: Skeletal Armies, P1-12d9)
+  // company raised, as the world holds it (the grave's, or a tier up: Skeletal Armies)
   quality: ['it fights at another quality', 'a skeletal company rises from the graves'],
-  // the type of a company raised, as the content names it (the grave's: Skeletal Armies, P1-12d9; the province's first army type, else Shieldwall Levies, as the garrison then
-  // holds it: an Evil conquest's enslaved folk, P1-12d17)
+  // the type of a company raised, as the content names it (the grave's: Skeletal Armies; the province's first army
+  // type, else Shieldwall Levies, as the garrison then holds it: an Evil conquest's enslaved folk)
   unitType: [
     'a skeletal company rises from the graves',
     'an Evil conqueror presses the beaten folk into the garrison in chains',
   ],
-  // the name of a company raised, as the world holds it (Skeletal Armies' since P1-12d9, and Raise Wraiths'
-  // "Wraiths (…)")
+  // the name of a company raised, as the world holds it (Skeletal Armies', and Raise Wraiths' "Wraiths (…)")
   unitName: [
     'a skeletal company rises from the graves',
     'the dead are bound into Wraiths',
@@ -292,19 +260,19 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   // the line an ability places a unit in, 'front' or 'second': a slug the prose reads (battleRegrid)
   itsLine: ['its ability gives it its place'],
   // the class of lair Discover Lost Ruin names, as the order names it ('Weak', 'Moderate', 'Powerful', 'Legendary',
-  // 'Ritual'; 'Weak' when it names none): a slug the prose reads (P1-12d8)
+  // 'Ritual'; 'Weak' when it names none): a slug the prose reads
   lairClass: ['a hero finds no site of a class left to lay bare', 'a hero lays bare the sites of a class'],
   // the way a hero slain outside a battle fell, one for each caller of reportHeroFall ('in the duel', "a thief's end",
-  // …): a slug the prose reads (P1-12d11)
+  // …): a slug the prose reads
   how: ['a hero is slain outside a battle'],
   // an heir's name, as the engine names him and the world then holds it (nextHeroName; its fallbacks, "Heir of …" and
-  // "The New Monarch", are the name the world would hold too): a name, not the line's words (P1-12d15)
+  // "The New Monarch", are the name the world would hold too): a name, not the line's words
   heirName: ['an heir is crowned'],
   // a realm as the Hierophant's and the Spymaster's lines record it (theRealmIfHeHasMetIt, a helper the rule reads
   // through): a record, or the slug 'a realm the holder has not met' (ARealmTheHolderHasNotMet, R-046) the prose reads
   realm: ["the Hierophant's holder hears what a fallen hero knew"],
   agentsRealm: ["the Spymaster's holder learns of an act of espionage against his lands"],
-  // a battle's outcome by sense (P1-12d26): which battle ('between two hosts', …), the winner's role ('the attacker',
+  // a battle's outcome by sense: which battle ('between two hosts', …), the winner's role ('the attacker',
   // 'the defender'), which contest for a province ('a host gathered in the province', …), what becomes of the province
   // ('seized', 'still held', …) and by whom it is still held ('its guard', …): slugs the prose reads
   battle: ['a battle is decided'],
@@ -312,10 +280,10 @@ const NOT_WORDS: Readonly<Record<string, readonly string[]>> = {
   contest: ['a contest for a province is decided'],
   whatBecomesOfTheProvince: ['a battle is decided', 'a contest for a province is decided'],
   heldBy: ['a contest for a province is decided'],
-  // a unit's fate by sense (P1-12d27): what becomes of the unit ('dies', 'rises a tier', 'has had enough and disbands',
+  // a unit's fate by sense: what becomes of the unit ('dies', 'rises a tier', 'has had enough and disbands',
   // …), the fate the rule registry returns among them: a slug the prose reads
   fate: ["a unit's fate in the battle", "a beaten guard's surviving unit's fate"],
-  // the record a fact for the turn's statistics holds (P1-12d33: not a line, no prose reads it), whose slugs a string
+  // the record a fact for the turn's statistics holds (not a line: no prose reads it), whose slugs a string
   // literal gives: a battle's kind ('pvp', 'guard', 'garrison', 'neutral'), how a hero died ('character', 'neutral',
   // 'other'), a lair fight's tactics when the plan has none (['ME'])
   record: [
@@ -427,7 +395,7 @@ function whatAFunctionReturns(symbol: ts.Symbol): ts.Expression[] {
 }
 
 /** Every kind the facts modules declare: a record's kind among them is the record's name, not words (its literal is
- *  read as a kind of its module: P1-12d6, where the companies muster). */
+ *  read as a kind of its module: where the companies muster, say). */
 let THE_KINDS_THE_FACTS_MODULES_DECLARE: ReadonlySet<string> | undefined;
 function isTheKindOfADeclaredRecord(sf: ts.SourceFile, p: ts.ObjectLiteralElementLike): boolean {
   THE_KINDS_THE_FACTS_MODULES_DECLARE ??= new Set(FACTS_MODULES.flatMap((file) => [...kindsDeclaredIn(file)]));

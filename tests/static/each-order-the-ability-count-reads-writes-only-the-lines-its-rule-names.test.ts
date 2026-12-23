@@ -1,4 +1,4 @@
-// Each order the ability count reads writes only the lines its rule names (B-17ap; A14, a maintainer, 29 November: only
+// Each order the ability count reads writes only the lines its rule names (A14, a maintainer, 29 November: only
 // an order that takes effect is a use). The count (tools/the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts)
 // counts each such order by the lines it writes when it takes effect, and names the lines the turn writes when it
 // refuses it. Here each order's resolver is read: every kind of line it writes is one of the two, or a line written
@@ -47,7 +47,7 @@ const EACH_ORDER = [
     key: 'perform-rite',
     file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',
     fn: 'resolvePerformRiteOrder',
-    // the Rite of Awakening's own resolver, in the same file (B-09j item 2)
+    // the Rite of Awakening's own resolver, in the same file
     helpers: [
       {
         file: 'src/engine/orders/alignment/perform-rite-a-pagan-heros-rite-of-the-wild-hunt-or-blood-offering.ts',

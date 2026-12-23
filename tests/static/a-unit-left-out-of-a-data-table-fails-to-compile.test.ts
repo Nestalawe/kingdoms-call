@@ -1,11 +1,11 @@
-// The data file's tables keyed by unit type fail to compile when a unit is left out of one that must list it (plan
-// P1-10a2): src/content/kingdoms-call-data.ts ends each with `satisfies` on the part it covers (UnitType and its three
-// parts are declared there). TypeScript compiles copies of the file, each with one fault planted, and must refuse
-// each in the tables named, naming the unit:
+// The data file's tables keyed by unit type fail to compile when a unit is left out of one that must list it:
+// src/content/kingdoms-call-data.ts ends each with `satisfies` on the part it covers (UnitType and its three parts are
+// declared there). TypeScript compiles copies of the file, each with one fault planted, and must refuse each in the
+// tables named, naming the unit:
 // - a humanoid unit's base strength left out (KC_UNIT_BASE_STR), and an elemental's;
-// - a humanoid unit's price left out (KC_EACH_UNIT_TYPES_PRICE_AND_WAGE, since B-06b);
-// - a unit's factor left out of a ground's row that must list it (KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND, since
-//   B-06ax: the woods' rows list every unit type but the elementals, the open grounds' four flyers fewer);
+// - a humanoid unit's price left out (KC_EACH_UNIT_TYPES_PRICE_AND_WAGE);
+// - a unit's factor left out of a ground's row that must list it (KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND:
+//   the woods' rows list every unit type but the elementals, the open grounds' four flyers fewer);
 // - a new unit type with nothing else written for it (its base strength, its price, its names and its factor on each
 //   land ground are missing);
 // - a unit's names left out (ARMY_UNIT_NAMES with PRIMAL_UNIT_NAMES name every unit type);

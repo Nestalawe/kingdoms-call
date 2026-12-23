@@ -1,6 +1,6 @@
 // A test that reads git says it needs a git checkout (B-31's sweep). A trial copy made with `git archive` has no git,
-// so the static tests that ask git about this checkout (the files it keeps, the last commit, their attributes) failed
-// there with git's own "not a git repository", nine reds that looked like the trial's own. They now ask git through
+// so a static test that asks git about this checkout (the files it keeps, the last commit, their attributes) would fail
+// there with git's own "not a git repository", a red that looks like the trial's own. Each asks git through
 // `lib/git-in-this-checkout.ts`, which says what the test needs and how to give it.
 // Level 0 (static): it reads the static tests' text and runs git in a scratch folder; no game code runs.
 // - In a folder with no git checkout, the helper fails with its message (what to run), not git's.

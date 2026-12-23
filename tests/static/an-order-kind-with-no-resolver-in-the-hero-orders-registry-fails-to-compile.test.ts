@@ -1,4 +1,4 @@
-// A kind of order with no resolver in the hero orders' registry fails to compile, naming the kind (P1-10z, B-06ao).
+// A kind of order with no resolver in the hero orders' registry fails to compile, naming the kind.
 // processOrder (src/engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts) reads an order's
 // action as an OrderKind (src/engine/rules-on-plain-values/the-kind-of-order-each-name-of-an-order-reads-as.ts: the
 // hero orders' rows' keys, src/content/the-hero-orders-…), and hands it to its kind's entry in the registry

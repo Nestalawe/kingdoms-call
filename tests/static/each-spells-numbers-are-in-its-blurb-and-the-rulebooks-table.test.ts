@@ -1,32 +1,30 @@
-// Each spell's numbers are in its blurb and the rulebook's table (plan P1-19's spells family, Decision 2: the words
-// tests read the registry's rows, so a number has one source). For every row of the content's spells
-// (src/content/spell-effects-their-names-numbers-and-words.ts, the numbers the spells' registry reads), each number of
-// its battle magic is stated, as the spell's texts write it (a share lost as "half", "halved" or "halves", or as a
-// percentage, `20%`, or as the share kept, `75%`; a multiplier as "half", "halved" or "halves"; the strongest units
-// struck as "strongest unit" or "strongest enemy army unit"; the level counted to as "counted to 5"), in the "Battle
-// magic:" part of its blurb (SPELL_DEFS_P's `desc`, which the order form shows) and in the "Battle:" part of its row of
-// the rulebook's spell table (src/kingdoms-call-rules.html), whole (no digit or letter just before it, nor a digit, a
-// letter, a `%` or a decimal part just after). So a number changed in content, and not in the texts, turns this red,
-// and so does a text changed alone. Every spell whose blurb has a "Battle magic:" part has a row with its battle
-// magic, and its rulebook row the B pill; the rows with no number (a mark on the enemy commander, a unit turned) are
-// listed with why, so a number added to one is checked. Since P1-19w, each number of a row's combat (a percentage as
-// `10%`, rounds as "3 rounds" or "three rounds", rounds longer as "one round longer", the most rounds as "at most 3" or
-// "up to 3", the levels for each round more as "per two" or "every two", a share as "a quarter", a multiplier as
-// `×1.5` or "half as much again", a range of damage as `1–3`, a divisor as "halve", "halved" or "halves") is stated the
-// same way in the "Combat:" part of its blurb (up to its "Battle magic:") and of its rulebook row (from its "Combat:" or
-// "In combat:", up to its "Battle:"); since P1-19x, every spell whose blurb has a "Combat:" part has a row with its
-// combat, and the rows with no combat number are listed with why. The known gaps are listed by name, each with where
-// and why (a Parked entry where the text is at fault), and checked to be still gaps (so the exception leaves with the
-// fix).
-// Since P1-11d13, each number is stated the same way in the order form's hint for the spell (SPELL_HINTS, its "Battle:"
-// part, and its "Combat:" part up to its "Battle:" or "Action:"), where the hint also writes the most rounds as "max 3",
-// rounds longer as "1 round longer" and one strongest unit as "strongest enemy unit". Some hints read their numbers
-// from the row, the rest write them in words; each figure a hint reads, and its figures at a level ("12% at 1, 20% at 5",
-// its row's sums), stand in their places among its words.
-// A row whose spell has no hint is listed with why; a hint's known gaps are listed as the other texts' are.
-// Since P1-11e39 (R-136), the hints and blurbs of Telekinetic Storm, Plague, Lightning Bolt and Hand of Death say what
-// the turn does (question 46 (a) to (c)): each states the words of the turn's rule, and none the words it said
-// before.
+// Each spell's numbers are in its blurb and the rulebook's table (the words tests read the registry's rows, so a number
+// has one source). For every row of the content's spells (src/content/spell-effects-their-names-numbers-and-words.ts,
+// the numbers the spells' registry reads), each number of its battle magic is stated, as the spell's texts write it (a
+// share lost as "half", "halved" or "halves", or as a percentage, `20%`, or as the share kept, `75%`; a multiplier as
+// "half", "halved" or "halves"; the strongest units struck as "strongest unit" or "strongest enemy army unit"; the
+// level counted to as "counted to 5"), in the "Battle magic:" part of its blurb (SPELL_DEFS_P's `desc`, which the order
+// form shows) and in the "Battle:" part of its row of the rulebook's spell table (src/kingdoms-call-rules.html), whole
+// (no digit or letter just before it, nor a digit, a letter, a `%` or a decimal part just after). So a number changed
+// in content, and not in the texts, turns this red, and so does a text changed alone. Every spell whose blurb has a
+// "Battle magic:" part has a row with its battle magic, and its rulebook row the B pill; the rows with no number (a
+// mark on the enemy commander, a unit turned) are listed with why, so a number added to one is checked. Each number of
+// a row's combat (a percentage as `10%`, rounds as "3 rounds" or "three rounds", rounds longer as "one round longer",
+// the most rounds as "at most 3" or "up to 3", the levels for each round more as "per two" or "every two", a share as
+// "a quarter", a multiplier as `×1.5` or "half as much again", a range of damage as `1–3`, a divisor as "halve",
+// "halved" or "halves") is stated the same way in the "Combat:" part of its blurb (up to its "Battle magic:") and of
+// its rulebook row (from its "Combat:" or "In combat:", up to its "Battle:"); every spell whose blurb has a "Combat:"
+// part has a row with its combat, and the rows with no combat number are listed with why. The known gaps are listed by
+// name, each with where and why (a Parked entry where the text is at fault), and checked to be still gaps (so the
+// exception leaves with the fix).
+// Each number is stated the same way in the order form's hint for the spell (SPELL_HINTS, its "Battle:" part, and its
+// "Combat:" part up to its "Battle:" or "Action:"), where the hint also writes the most rounds as "max 3", rounds
+// longer as "1 round longer" and one strongest unit as "strongest enemy unit". Some hints read their numbers from the
+// row, the rest write them in words; each figure a hint reads, and its figures at a level ("12% at 1, 20% at 5", its
+// row's sums), stand in their places among its words. A row whose spell has no hint is listed with why; a hint's known
+// gaps are listed as the other texts' are.
+// The hints and blurbs of Telekinetic Storm, Plague, Lightning Bolt and Hand of Death say what the turn does (R-136,
+// question 46 (a) to (c)): each states the words of the turn's rule, and none the words it said before.
 // Level 0 (static): the content's spells, the hints' module (it imports only the content) and the rulebook's source are
 // files; nothing of the engine runs.
 import fs from 'node:fs';
@@ -414,7 +412,7 @@ test.for([
   expect(HINTS[name]).toContain(words);
 });
 
-// The words of the turn's rule each hint and blurb states, and the words it said before, which none may (R-136, plan
+// The words of the turn's rule each hint and blurb states, and the words it said before, which none may (R-136,
 // question 46 (a) to (c)): Telekinetic Storm shatters a skeletal unit and halves the Tactical bonus, on land and where
 // he has any; a unit that faced a Plague before rolls at half the chance; every effect counts the level to 5
 // (src/engine/orders/cast-spell-order-…ts, the effects' level; src/engine/magic/plague-and-bless-ward.ts, the half
@@ -444,7 +442,7 @@ test.for([
 
 // The rulebook's Charm row says what the turn shows the charmer, as the hint does (R-136, question 46 (e)): as the
 // Charm takes hold, his Chronicle lists the charmed hero's skills and magic items (src/engine/orders/spells/psychic-
-// spells-…ts, the Charm's line), and no longer that he never sees them.
+// spells-…ts, the Charm's line), not that he never sees them.
 test("the rulebook's Charm row says the Chronicle lists the charmed hero's skills and magic items (R-136)", () => {
   let row = theRulebooksRowOf('Charm') ?? '';
   for (let before = ''; before !== row;) {
