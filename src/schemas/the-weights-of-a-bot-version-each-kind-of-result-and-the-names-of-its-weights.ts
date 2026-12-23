@@ -8,7 +8,9 @@
 // in .dependency-cruiser.mts), so no page's bundle holds it.
 import { z } from 'zod';
 
-/** A gold: what the realm's ledger keeps in its chest, lets its wages take and holds back for its posts each turn. */
+/** A gold: what the realm's ledger keeps in its chest, lets its wages take and holds back for its posts and its
+ *  fleets each turn (botLedger and the fleets' caps, BOT_NAV_CAP_* and BOT_AIR_CAP_*, bots/strategy.ts). The wages
+ *  and the tax it weighs are the rules' (botUpkeep, botTaxIncome). */
 const TheWeightsOfAGoldSchema = z.object({
   /** An enemy host of more units than this puts the realm on a war footing, as a war does. */
   theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace: z.number(),
@@ -40,8 +42,11 @@ const TheWeightsOfAGoldSchema = z.object({
   theLeastWagesTheSkyGeneralsHostMayTake: z.number(),
 });
 
-/** An Imperial Title: which titles the realm chases, the skill each hero trains towards them and the specialists they
- *  want. */
+/** An Imperial Title: which titles the realm chases (botTargetTitles, bots/spellcraft.ts), the skill each hero
+ *  trains towards them (the table THE_WAYS_THE_BOTS_TRAIN_TOWARDS_AN_IMPERIAL_TITLE, bots/spellcraft.ts) and the
+ *  specialists they want (botSpecialistRoles, bots/specialists.ts). What a title measures is its row's
+ *  (`howTheHolderIsFound`); the skills the bots train towards it, and the role whose work earns its deeds, are the
+ *  bots' reading of the row. */
 const TheWeightsOfATitleSchema = z.object({
   /** From the standings: a title the realm holds is worth this to chase (to keep). */
   theWorthOfATitleTheRealmHolds: z.number(),
@@ -65,8 +70,10 @@ const TheWeightsOfATitleSchema = z.object({
   theSpecialistsMoreAChasedTitleWants: z.number(),
 });
 
-/** What an ability of a realm's alignment gives it: the heroes its court wants, the scholars it wants and the Sage
- *  level they work from. */
+/** What an ability of a realm's alignment gives it: the heroes its court wants (botHeroCap, bots/strategy.ts), and
+ *  the scholars it wants and the Sage level they work from (bots/specialists.ts). What each ability does is its
+ *  row's, asked through the rules; a host's fervour (botFervourMult, bots/intel.ts) and a recruit's
+ *  (botRecruitableTypes) are the rules' factors themselves, weighed at a point of strength a point. */
 const TheWeightsOfAnAlignmentAbilitySchema = z.object({
   /** A realm whose dearest wandering hero asks the least wage any realm's dearest asks (the ladder's middle) wants
    *  this many heroes more at court. */
@@ -76,7 +83,9 @@ const TheWeightsOfAnAlignmentAbilitySchema = z.object({
   theSageLevelFromWhichAnyOtherRealmsScholarResearches: z.number(),
 });
 
-/** What a gift of a realm's race gives it: its tuning's attack margins and the share of its income its wages take. */
+/** What a gift of a realm's race gives it: its tuning's attack margins and the share of its income its wages take
+ *  (botTuning, bots/intel.ts). What each gift does is its row's, asked through the race gifts' runners; a company's
+ *  strength in the estimates is the battle's own steps, weighed at a point of strength a point. */
 const TheWeightsOfARaceGiftSchema = z.object({
   /** A realm whose companies of its race defend at a gift's factor on any ground (it wins by being attacked) adds
    *  this to its king's attack margin, ... */
@@ -92,7 +101,10 @@ const TheWeightsOfARaceGiftSchema = z.object({
   theShareOfTheIncomeTheWagesMayTakeMoreInARealmThatTakesTheSpoilsOfABattleWonAttacking: z.number(),
 });
 
-/** What a temper gives a hero or a king: a hero's worth in a duel, and the bar a war of his realm's must clear. */
+/** What a temper gives a hero or a king: a hero's worth in a duel (botDuelRating, bots/spellcraft.ts), and the bar a
+ *  war of his realm's must clear, by its king's temper (the table BOT_WAR, which botWarAssess reads, bots/war.ts).
+ *  What each temper does in a fight is its row's (TEMPER_TRAITS); these are the bots' reading of the four tempers,
+ *  one weight a temper each. A temper none names, or none, adds nothing. */
 const TheWeightsOfATemperSchema = z.object({
   /** A Berserk hero's worth in a duel, added to his hit points, skills and items. */
   theDuelWorthOfABerserkHero: z.number(),
@@ -112,8 +124,10 @@ const TheWeightsOfATemperSchema = z.object({
   whatACowardlyKingAddsToTheBarForWar: z.number(),
 });
 
-/** A point of a host's strength: how the bots estimate a host and a defence, and the margin they want before they
- *  attack. */
+/** A point of a host's strength: how the bots estimate a host and a defence (botForceStrength, botBattleForce and
+ *  botGuessDefence, bots/intel.ts), and the margin they want before they attack (botMarginFor). What a battle does
+ *  is its rows', which the bots read; these are the bots' own reading beside them, where it differs from the
+ *  battle's or the battle has no rule. */
 const TheWeightsOfAPointOfAHostsStrengthSchema = z.object({
   /** The highest level of a commander's Tactical the bots weigh: his skills alone, no title's level (the battle
    *  counts every level, to its most). */
@@ -141,8 +155,10 @@ const TheWeightsOfAPointOfAHostsStrengthSchema = z.object({
 });
 
 /** A war between two realms: the bar the realm's strength against a rival's must clear before it declares war, what
- *  moves the bar, and when it sues for peace or accepts one (botWarAssess, bots/war.ts; the grudge's survival exception,
- *  bots/bot-diplomacy-…ts). */
+ *  moves the bar, and when it sues for peace or accepts one (botWarAssess, bots/war.ts: the table BOT_WAR reads
+ *  these; the grudge's survival exception, bots/bot-diplomacy-…ts); and the alignment steps within which a realm
+ *  courts another (BOT_ALLY_ALIGN_DIST, bots/intel.ts). What a war does is the rules'; these are the bots' judgement
+ *  of when to make one. A king's temper's share of the bar is the kind `temper`'s. */
 const TheWeightsOfAWarSchema = z.object({
   /** The bar: the realm declares war once its strength is this many times the rival's, before what moves it. */
   theBarTheRealmsStrengthAgainstARivalsMustClearForWar: z.number(),
@@ -199,8 +215,9 @@ const TheWeightsOfAWarSchema = z.object({
 });
 
 /** A lair's guardian: when a hero buys a rumour of a lair, when he goes in, how far he goes and when he moves up a
- *  grade (the slayer's ladder: botLairTiers, botSlayerOrders and their kin, bots/missions.ts; botRumourFor,
- *  bots/strategy.ts). The odds bands are the rumour's, which the bots read; these are the bots' reading of them. */
+ *  grade (the slayer's ladder: botLairTiers and the BOT_LAIR_* names, bots/missions.ts and bots/strategy.ts;
+ *  botRumourFor, bots/strategy.ts), and the gold set aside for each slayer's rumours (BOT_RUMOUR_FUND_PER_SLAYER).
+ *  The odds bands are the rumour's, which the bots read; these are the bots' reading of them. */
 const TheWeightsOfALairSchema = z.object({
   /** A Weak lair whose rumour tells odds from this band (but below the band that sends him in) is a risk he takes ... */
   theRumourBandFromWhichAHeroRisksAWeakLair: z.number(),
@@ -247,9 +264,10 @@ const TheWeightsOfALairSchema = z.object({
   theGoldSetAsideForEachSlayersRumours: z.number(),
 });
 
-/** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps and the
- *  share of its income its wages take, before its alignment's and its race's overlays (botTuning, bots/intel.ts: the
- *  tables BOT_TUNING and BOT_DIFFICULTY read these). Every bot realm plays at one strength (the old Hard). */
+/** A realm's tuning: the margins of strength its attacks want, the pull of a province's tax, the gold it keeps, the
+ *  share of its income its wages take and the fights a march chains in a turn, before its alignment's and its race's
+ *  overlays (botTuning, bots/intel.ts: the tables BOT_TUNING and BOT_DIFFICULTY read these; BOT_MAX_FIGHTS,
+ *  bots/specialists.ts). Every bot realm plays at one strength (the old Hard). */
 const TheWeightsOfARealmsTuningSchema = z.object({
   /** The strength a king's attack wants, as times the defence's (before the strength's factor below), ... */
   theStrengthRatioAKingsAttackWants: z.number(),
@@ -279,7 +297,9 @@ const TheWeightsOfARealmsTuningSchema = z.object({
 });
 
 /** A duel: the odds a bot's general wants before he accepts or challenges, on the duel's forecast (botDuelStance,
- *  bots/missions.ts: the tables BOT_DUEL and BOT_DUEL_WITHOUT_A_FORECAST read these). */
+ *  bots/missions.ts: the tables BOT_DUEL and BOT_DUEL_WITHOUT_A_FORECAST read these), and the fights the forecast
+ *  fights on copies (botHuntersDuelForecastFoughtOnCopiesOfBothHeroes, bots/bot-realms-plan-…ts). What a duel does
+ *  is the rules'. */
 const TheWeightsOfADuelSchema = z.object({
   /** A hero accepts a duel from this chance to win against each enemy general in reach, ... */
   theChanceToWinFromWhichAHeroAcceptsADuel: z.number(),
@@ -318,8 +338,9 @@ const TheWeightsOfTheSpringPassSchema = z.object({
   theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands: z.number(),
 });
 
-/** A rival's hero: the skills the bots' estimates assume of him by default (botSkillsFor, bots/intel.ts: the table
- *  BOT_ASSUMED_SKILLS reads these). */
+/** A rival's hero: the skills and hit points the bots' estimates assume of him by default (botSkillsFor,
+ *  bots/intel.ts: the table BOT_ASSUMED_SKILLS reads these; botAssumedChar and aRivalAsTheRealmsNoteGivesHim,
+ *  bots/strategy.ts). */
 const TheWeightsOfARivalsSkillsSchema = z.object({
   /** The Melee assumed, ... */
   theMeleeTheBotsAssumeOfARivalsHeroByDefault: z.number(),
@@ -385,7 +406,9 @@ const TheWeightsOfTheAptitudesOfASpecialistSchema = z.object({
   whatEachPointOfMagicTakesOffAnyOtherRolesCandidate: z.number(),
 });
 
-/** The work of a specialist's season: whom a hero trains with, where a scholar, scout, roaming hero and spy go, and what draws each there (bots/specialists.ts: botSpecialistRoles, botTrainOrders, botScholarOrders, botScoutTarget, botRoamOrders, botCloakPre, botSpyOrders). */
+/** The work of a specialist's season: whom a hero trains with, where a scholar, scout, roaming hero and spy go, and
+ *  what draws each there (bots/specialists.ts: botSpecialistRoles, botTrainOrders, botScholarOrders, botScoutTarget,
+ *  botScoutOrders, botRoamOrders, botSpyOrders). */
 const TheWeightsOfTheWorkOfASpecialistSchema = z.object({
   /** A thief of this skill level or more sets his encounter plan to steal and flee. */
   theThiefSkillFromWhichAThiefFightsByStealingAndFleeing: z.number(),
