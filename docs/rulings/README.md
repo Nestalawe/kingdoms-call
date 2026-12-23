@@ -49,7 +49,9 @@ at once.
    In the maintainer's words: "<the answer, if one was written>"
    ```
 
-2. A row in the index below, in its topic's group (one group only).
+2. A row in the index below, in its topic's group (one group only). If the row doesn't fit the index's budget
+   (`tests/the-docs-budgets.json`), the same pull request first splits the index into one file a topic, its
+   groups as they stand, each with a budget (a maintainer's answer, 23 December 2026); it never raises the budget.
 3. If it changes an earlier ruling, mark that one **Superseded** and name the new one in it.
 
 The tests that hold a ruling are named in its own file, under **Enforced by**; the index doesn't repeat them.
