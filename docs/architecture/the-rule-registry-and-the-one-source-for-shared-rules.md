@@ -24,7 +24,7 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   other units is found under each of them: Sergeants under the Levies). Where an effect needs what only the resolver's
   grid can say, the runner takes it from the resolver, never the effect: whether the enemy's line holds a unit, and the
   worth of each shot, worked out only for a shooter that picks its target.
-- **The stages written so far:** `strength: the whole force`, the unit's factor from its force (in `armStr`,
+- **The stages:** `strength: the whole force`, the unit's factor from its force (in `armStr`,
   through `unitAbilityMult`): Sheer Numbers, Reaver Crews, Shoal Swarm, Relentless Hunt, Stone Deterrent, Tidal Might,
   Deepwater Grasp, Wyrmscale and Air Superiority, in that order. Facing, four stages that take the multiplier
   so far and return a new one and the ability that set it, or nothing (`src/engine/rules/unit-abilities/a-unit-meeting-another-or-shooting-over-the-line.ts`):
@@ -44,7 +44,7 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   does** (Flak Gunners, from ×1). The fates, two stages in `rollUnitFates`
   (`src/engine/rules/unit-abilities/a-units-fate-after-a-battle.ts`), each returning the fate (a slug) by which a unit is
   spared, or nothing: **a beaten unit fails its death roll** (Regenerating Hide: the stage hands the dice, and the effect draws
-  its die only after a lost battle, where the code drew it before), then, for a beaten unit that fails its demotion roll
+  its die only after a lost battle), then, for a beaten unit that fails its demotion roll
   with no Shield Fort holding it, **a beaten unit fails its demotion roll** (Knightly Example, which reaches the Levies
   and the Men-at-Arms). The volley, the nine stages of `volley`, in the volley's helpers of
   `battle/strength.ts` and in `applyMissileHit` (`src/engine/rules/unit-abilities/the-volley-before-the-battle.ts`):
@@ -63,14 +63,14 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   and Through the Glades in the woods, Crag Charge in the mountains: `abilityFlanksRough` asks it), then, on open ground,
   **a flyer takes an open flank no rider fills** (Stoop on the Horses, a second stage in its entry); in `battleRegrid`,
   **its place in the line**, handed the line too (Brawling Archers in the front, Colossal Bulk in the second line where
-  it doesn't shoot over a fighter: the multiplier and its words, else the line's own). Before the battle (P1-19i,
-  `src/engine/rules/unit-abilities/a-flyer-harried-and-a-hull-sunk-before-the-battle.ts`), two stages that pick a
-  unit of the enemy's, each handed the dice and drawing them where the battle code drew them (none when nothing is
+  it doesn't shoot over a fighter: the multiplier and its words, else the line's own). Before the battle
+  (`src/engine/rules/unit-abilities/a-flyer-harried-and-a-hull-sunk-before-the-battle.ts`), two stages that pick a
+  unit of the enemy's, each handed the dice and drawing them (none when nothing is
   left to pick): `strength`'s **a flyer is harried before the battle** (Flak Screen, in `applyFlakScreen`, first of
   `strength`: handed the unit, the enemy's flyers not yet harried and the rule of a unit's base strength; the flyer's
   place and the strength it loses), and `fate`'s **a hull is sunk before the battle** (Breach and Swamp, first of
   `fate`, which both battles ask: handed the unit and the enemy's hulls afloat; the hull's place). The battle code
-  marks the unit and writes the line. The rout (P1-19j, `src/engine/rules/unit-abilities/the-rout-after-a-battle.ts`),
+  marks the unit and writes the line. The rout (`src/engine/rules/unit-abilities/the-rout-after-a-battle.ts`),
   three stages of `fate`, each handed the battle it follows (between heroes, a hero against neutral guards, or the
   guards against a hero) where it matters, and each effect looking for its unit in the force: **the beaten force
   holds** (Shield Fort, and Deep Halls counting a Dwarf Garrison as Guard in a front line placed: `shieldFortHolds`
@@ -81,13 +81,13 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   writes for it; handed the winning force, the ground and whether its commander carries the War-Horn of the Plains, asked
   only by an effect that needs it; `pursuitsOfTheBeaten`, `src/engine/units/movement.ts`, asks it for both battles,
   which add the fractions in order unless a Shield Fort holds, and `rideThemDownBonus` keeps Ride Them Down's share
-  alone); and **a force holds the sea lanes** (both battles' retreat asks it; no ability since R-147 took the retired
-  Corsair Fleet's two). The turn's end (P1-19k,
-  `src/engine/rules/unit-abilities/a-province-raises-a-unit-at-the-turns-end.ts`), `turnEnd`'s first stage, **a
+  alone); and **a force holds the sea lanes** (both battles' retreat asks it; no ability acts there: R-147
+  retired the Corsair Fleet's two). The turn's end
+  (`src/engine/rules/unit-abilities/a-province-raises-a-unit-at-the-turns-end.ts`), `turnEnd`'s first stage, **a
   province raises a unit** (Raiders' Muster): Early Winter asks it for each province a realm holds, after the wages,
   handed the province's race, the race of the realm that holds it and whether an orc realm won a battle there this turn
   (the mark both battles leave, which Early Winter reads and wipes); the effect returns the unit raised (its type,
-  quality and race) or nothing, and Early Winter names it (a die, as before), adds it to the garrison and writes the
+  quality and race) or nothing, and Early Winter names it (a die), adds it to the garrison and writes the
   line. Reaver Crews' landing mark, which the move order sets for a column its longships put ashore, asks the content
   row's unit (`reaver-crews`), with no stage of its own. Every stage of `strength`, `volley` and `fate`, and `turnEnd`'s
   one, has its signature (and the other families', below); every hook point has one.
@@ -105,12 +105,12 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
   (`UNIT_ABILITIES`, in the content file: the player portal imports it, and the player page's entry
   lists the file so that the words tests read it as the page's) and its roster row (the words test reads them). The hook points' types live in the registry's file, which holds code:
   a file only `import type` reaches is in no bundle ([traps.md](../traps.md#an-effect-reads-only-what-its-hook-hands-it)).
-- **The abilities a table holds:** 17 abilities stay in the tables the battle code
+- **The abilities a table holds:** 17 abilities are in the tables the battle code
   reads by the unit's type, and no resolver names them: the 15 pre-battle strikes (each beast's `spells` in
   `PRIMAL_ARMY_DEFS_P`, and the winged riders' Screech Dive and Acid Spit in `BATTLE_ARMY_SPELLS`, beside it in
   `src/content/kingdoms-call-data.ts`), Island Back (the Great Turtles' two berths, `KC_CARRIER_BERTHS`) and
   Forest Runners (the Stag Riders' forest and jungle cells of the ground's table, `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND`, in content).
-  Their casting is the spells' registry's (P1-19v). The words test reads each table: a strike's name and damage range (`2–4`, with
+  Their casting is the spells' registry's. The words test reads each table: a strike's name and damage range (`2–4`, with
   the books' en dash), Island Back's count with what it counts ("two land units"), Forest Runners' factors with their
   ground ("×1.1 in forest", "no penalty in jungle"). A bare "one" or "×1" would be
   in the books' words already ("where a fleet carries one", "×1.1"), so a table's number is matched with its words.
@@ -127,7 +127,7 @@ stages. A resolver (`unitAbilityMult`, for one) keeps its name and signature, an
 
 ### The items' registry
 
-A **magic item's effect** (from P1-19m) is one row in
+A **magic item's effect** is one row in
 `src/content/magic-item-effects-their-names-numbers-and-words.ts` and one entry in
 `src/engine/rules/the-registry-of-magic-item-effects.ts`, keyed by the same slug (`'cavalry-bonus'`); its effects are in
 `src/engine/rules/magic-items/`, a file per group of stages. Its stages are the hook points' own (one union,
@@ -136,21 +136,21 @@ A **magic item's effect** (from P1-19m) is one row in
 
 - **A held item is a copy** ([traps.md](../traps.md#live-saves-keep-copies)): a row names the key a copy carries the
   effect by (its `effect.stat`, a field of the item's own such as `fleetStr`, or its base name, a second name counting as
-  its base's, as `hasItemBase` reads it), and holds only the numbers the code wrote inline before (×1.25, +2) and the
-  units it reaches. The registry reads each copy's own key, never content's copy of the item, so an old save's
-  copy works as it did, and no row changes the save's shape. P1-20's item ids name a copy, not an effect: the registry
-  never reads them.
+  its base's, as `hasItemBase` reads it), and holds only its numbers (×1.25, +2) and the
+  units it reaches. The registry reads each copy's own key, never content's copy of the item, so a copy of
+  any age works the same, and no row changes the save's shape. An item's id names a copy, not an effect: the registry
+  never reads it.
 - **A runner finds the effects a hero's items carry once a call**, from the items the resolver hands it: his active
-  items (`activeItems`, in `src/engine/items/`, the one gate), by the index on plain values (`theEffectsAnItemCarries`:
-  P1-11e37b, `rules-on-plain-values/the-effects-a-held-item-carries.ts`). An effect reads its stage's facts and its row.
-- **The stages written so far** (P1-19m): `strength`'s **the commander's items**, in `armStr` after the unit's own
+  items (`activeItems`, in `src/engine/items/`, the one gate), by the index on plain values (`theEffectsAnItemCarries`,
+  `rules-on-plain-values/the-effects-a-held-item-carries.ts`). An effect reads its stage's facts and its row.
+- **The commander's stages:** `strength`'s **the commander's items**, in `armStr` after the unit's own
   modifiers: handed the unit (type, quality, skeletal) and the realm's alignment, each of ten effects returns a step
   (strength added, or a multiplier, over the unit's own tier's for the Kraken Figurehead's tier up), taken in the
   stage's order, each rounded as it goes (the ladder records their sum). Effects and product are on plain values
-  (P1-11e37, `rules-on-plain-values/the-strength-a-unit-has-after-the-steps-of-its-commanders-items.ts`): the runner
+  (`rules-on-plain-values/the-strength-a-unit-has-after-the-steps-of-its-commanders-items.ts`): the runner
   hands in those carried. And **a land unit at sea, led** (`magic-items/the-commanders-items-in-a-battle.ts`; the
   Tide-Caller's Horn waives the sea's penalty on the land units the bearer leads, as Naval 8 does).
-- **The battles' stages** (P1-19n, `magic-items/the-commanders-items-at-the-walls-the-volley-and-the-rout.ts`):
+- **The battles' stages** (`magic-items/the-commanders-items-at-the-walls-the-volley-and-the-rout.ts`):
   `strength`'s **the defenders' fortifications** (both battles, after the province's and the realm's own bonuses):
   handed the side whose commander carries the item and whether the defenders fight at their home, and the bonus so far,
   each effect returns the new bonus and its line, in the stage's order: the Banner of the Realm's ×1.25 for the defender
@@ -159,61 +159,61 @@ A **magic item's effect** (from P1-19m) is one row in
   them, as `activeItems` does), and against neutral guards it is handed no defender's items. `volley`'s **the commander
   adds volleys** (the Quiver of the Hawk's second volley, then the Quiver of Many Arrows' extra shot, each with the line
   the volley's opening records); `fate`'s **the commander's riders run the beaten down on any ground** (the War-Horn of
-  the Plains: the answer Ride Them Down is handed, asked only as before) and **the beaten force may retreat** (the
+  the Plains: the answer Ride Them Down is handed, asked only when an effect needs it) and **the beaten force may retreat** (the
   Shield-Wall Rune refuses it, in the battle against neutral guards' retreat).
-- **The turn's and the orders' stages** (P1-19o, `magic-items/a-heros-items-in-the-realms-tax-and-in-his-orders.ts`):
+- **The turn's and the orders' stages** (`magic-items/a-heros-items-in-the-realms-tax-and-in-his-orders.ts`):
   `turnEnd`'s **a hero's items add to the realm's tax** (Early Winter, after the provinces' own tax): handed each held
   copy, an effect returns gold (the Ring of Wealth and its kin: the copy's own `effect.bonus`) or gold for each province
   the realm holds (the Merchant's Ledger: 1); the runner sums the gold hero by hero, item by item, and counts the most
-  any one item gives for each province once, and `capItemTaxGold` caps the two as before. `orderOutcome`'s five, one per
+  any one item gives for each province once, and `capItemTaxGold` caps the two. `orderOutcome`'s five, one per
   order: **a spy's sure success** (the Crystal Orb, `spyAuto`), **a lair revealed when exploring** (the
-  Philosopher's Lens: the order still draws which lair), **a rest's heal** (the Iron Heart Talisman: a tenth of his
+  Philosopher's Lens: the order draws which lair), **a rest's heal** (the Iron Heart Talisman: a tenth of his
   maximum, rounded, once however many he carries), **a move's exploration** (the Traveller's Cloak: the copy's own
   `exploreMove`, every item's added) and **an item's power used** (the Philosopher's Stone, `promoteAll`:
   the Use Item order and the bots' plan both ask it, and the order does the promoting); a sixth, **a spell's cast
   cannot fail**, is in [the spells' file](the-spells-registry-its-stages-and-how-to-add-a-spells-effect.md). `visibility`'s **a hero's items
-  hide his face** (P1-19am, `magic-items/a-heros-items-in-what-a-realm-sees.ts`: the Cloak of Many Faces, `untargetable`),
+  hide his face** (`magic-items/a-heros-items-in-what-a-realm-sees.ts`: the Cloak of Many Faces, `untargetable`),
   for `isHiddenChar`, the Spy order and the Encounter.
-- **A hero's standing's stages** (P1-19p, `magic-items/a-heros-items-in-his-standing.ts`): `aHerosStanding`'s **maximum
+- **A hero's standing's stages** (`magic-items/a-heros-items-in-his-standing.ts`): `aHerosStanding`'s **maximum
   HP** (`itemMaxHpBonus`: handed each held copy, the Amulet of Fortitude and its kin give the copy's own `effect.bonus`;
   the runner counts two copies of one name once; `applyItemMaxHp` asks whether an item granted or lost carries an effect
   at this stage), **the temper he fights with** (`effTemper`: the copy's own `effect.temper`, from the first of his
   items that gives one, over his own) and **a skill's aura in the province** (`skillBonusBreakdown`: the Crown of
   Command's +1 to every skill, and the name his sources of a skill show it by, both the row's; the first hero of his
   realm in his province whose items spread one). The player portal's copy of the breakdown reads the report's.
-- **What a fighter wears** (P1-19q, `magic-items/what-a-fighter-wears-in-a-personal-combat.ts`): `personalCombat`'s
+- **What a fighter wears** (`magic-items/what-a-fighter-wears-in-a-personal-combat.ts`): `personalCombat`'s
   **what a fighter wears: a ward** (`pcArmourMerge`: handed the ward, his armour's or a rider's, and the wards he wears
   so far; returns the fields it sets: the 22 ward kinds an item carries, each its own row keyed `{ ward }`, an amount
   added, a percentage the best, a flag set; the buckler's 1 and 5, and the open guard's 2 hits and 50% for a copy that
   carries none, are the rows'), **a rider** (`pcApplyFx`: the aura and drain the best, the burn, hit bonus and damage
   bonus added, each carried above 0, keyed `{ rider }`) and **Mithril** (`pcCharCombatant`'s flag). `pcArmourOf` asks
-  whether an item is worn as armour, and `anItemIsTheMithrilSuit` (P1-19al) whether it is the suit: `itemLore`, a lair's
+  whether an item is worn as armour, and `anItemIsTheMithrilSuit` whether it is the suit: `itemLore`, a lair's
   keeping of a fallen hero's kit, the grant and `isMithril` ask it. A guardian's perk of the same ward or rider reaches the same effect (`pcApplyFx` is
   the one applier); a guardian's perks' own three wards (`stunWard`, `dotWard`, `schoolWard`) are the perks'
-  registry's (P1-19aj). The fighter's ward table, a ward and the riders (`TheWardsAFighterWears`,
+  registry's. The fighter's ward table, a ward and the riders (`TheWardsAFighterWears`,
   `AWardAsTheMergeReadsIt`, `TheRidersOfAnItemOrAPerk`) are this stage's types, in the registry's file, and
   `personal-combat/helpers.ts` exports them by the same names.
-- **What a ward does** (P1-19r, `magic-items/what-a-ward-does-in-a-personal-combat.ts`): `personalCombat`'s **a blow's
+- **What a ward does** (`magic-items/what-a-ward-does-in-a-personal-combat.ts`): `personalCombat`'s **a blow's
   chance to hit** (dodge); **a hit lands on a fighter** in `pcTakeHit`'s order: **before all else** (first hit, blocks,
   round ward, Mithril), **his wards cut it** (flat and spell cuts, low HP, open guard), **his wards cap it**, **a killing blow** (a ward's chance to shrug
   it off), **after it** (second wind); **a blow lands** (thorns); **a round starts**; **a stun or a terror takes hold**; **a spell's burn
-  takes hold**. Each is handed his wards and its moment and returns what it does; the fight applies it, rolls where it
-  rolled and tells the line. Low HP's half, the second wind's 30%, resist's half and Mithril's 2 are the rows'. A
+  takes hold**. Each is handed his wards and its moment and returns what it does; the fight applies it, rolls the
+  dice and tells the line. Low HP's half, the second wind's 30%, resist's half and Mithril's 2 are the rows'. A
   guardian's own wards are the perks' registry's.
-- **What a rider does** (P1-19ak, `magic-items/what-a-rider-does-in-a-personal-combat.ts`): seven stages of one effect
+- **What a rider does** (`magic-items/what-a-rider-does-in-a-personal-combat.ts`): seven stages of one effect
   each (the aura, the bonuses to hit and to damage, the burn, the drain), named in the perks' file.
-- **The combat items, a steal and a blow** (P1-19s, `magic-items/the-combat-items-a-steal-and-a-blow-in-a-personal-combat.ts`):
+- **The combat items, a steal and a blow** (`magic-items/the-combat-items-a-steal-and-a-blow-in-a-personal-combat.ts`):
   `personalCombat`'s **a fighter reaches for a combat item** (`pcCombatItemWanted`; its order is
   `pcTryCombatItem`'s), **a combat item is used** (`pcUseCombatItem`: 19 uses keyed `{ use }`, each
   returning what it does; the fight draws and applies it), **a combat item's blow lands** (bane's double, keyed
   `{ effectField: 'doubleVs' }`), **a guardian wields its hoard** (`pcBuildGuardian`: maximum HP, the gauntlets' flag),
   **a steal's chance** (the Lock-Pick's +20) and **a blow's damage** (the Warbringer Gauntlets' +2). A copy's own
   numbers act; the row's where it carries none.
-- **The treasury** (P1-19t, `magic-items/an-items-role-and-worth-in-the-treasury.ts`), read at load (each item's tier)
-  and by a bot choosing what to carry: `treasury`'s **an item's role** (`itemRole`; the skills' and riders' stay its)
+- **The treasury** (`magic-items/an-items-role-and-worth-in-the-treasury.ts`), read at load (each item's tier)
+  and by a bot choosing what to carry: `treasury`'s **an item's role** (`itemRole`; the skills' and riders' are its own)
   and **an item's worth** by kind (`itemPowerScore`; four kind rows keyed by a stat: armour, a combat item, riders
   alone, a spell charm), then **: a combat use**, **: a ward**, **: a rider**. The weights are each row's
-  `theWorthOfItInTheTreasury`; a key no row holds stays `equipment.ts`'s. `itemSlot` reads content's keys.
+  `theWorthOfItInTheTreasury`; a key no row holds is weighed by `equipment.ts`. `itemSlot` reads content's keys.
 - **What checks it:** the two registry tests above, each extended to the items' registry; each row's numbers in the
   desc and lore of every item in play that carries it (`tests/unit/each-magic-item-states-the-numbers-its-effect-has.test.ts`:
   the known gaps listed with their known
@@ -231,9 +231,9 @@ A **magic item's effect** (from P1-19m) is one row in
   (the words test reads them). A new stage's signature goes into `TheStagesOfEachHookPoint`, with its runner in the
   items' registry.
 
-**The spells' registry** (P1-19u): [its file](the-spells-registry-its-stages-and-how-to-add-a-spells-effect.md). **The
-discoveries'** (P1-19aa): [its file](the-discoveries-registry-its-stages-and-how-to-add-a-discoverys-effect.md). **The
-perks'** (P1-19ai): [its file](the-guardian-perks-registry-its-stages-and-how-to-add-a-perk.md).
+**The spells' registry**: [its file](the-spells-registry-its-stages-and-how-to-add-a-spells-effect.md). **The
+discoveries'**: [its file](the-discoveries-registry-its-stages-and-how-to-add-a-discoverys-effect.md). **The
+perks'**: [its file](the-guardian-perks-registry-its-stages-and-how-to-add-a-perk.md).
 
 ## `kingdoms-call-data.ts`: the one source for shared rules
 
@@ -259,9 +259,9 @@ It is bundled into each portal's script, not published as a file of its own.
   the casting limits, the beasts' sets and command, the Druid rule, the sea lift, the hex step and who may give an alignment order. So the player page loads no other engine file and runs none of the
   engine's set-up. `tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts`
   refuses a portal file that imports an engine or a views file, or declares one of the retired copies (`floorNumP`, …)
-  or a name `src/shared/` hands it. The copies left are
+  or a name `src/shared/` hands it. The portal's own copies are
   `the-player-portals-copies-agree-with-the-engine`'s.
-- **A few deliberate near-copies of `KC_MAGIC_SCHOOLS` and `KC_SKILLS` stay** (the bots' schools, the best school of a
+- **A few deliberate near-copies of `KC_MAGIC_SCHOOLS` and `KC_SKILLS` are kept** (the bots' schools, the best school of a
   guard's encounter plan, a neutral hero's skills), because the *order* is a tie-break priority (each is commented
   `NOT a copy`). Don't collapse them.
 
@@ -277,7 +277,7 @@ refuses the rest), so it can't draw a die (`kcRng`), read the turn's state or wr
 it. A set it needs is built from content (`KC_UNIT_CLASS`, a row's `counts`) or handed by the stage (whether the enemy
 fields ranged units, from the ladder's missile set), never imported from `battle/`. Another ability is asked about by
 its slug, never by a unit's name. A magic item's effect is found by the key its row gives, from the items the resolver
-hands the items' runner (`activeItems`, in `src/engine/items/`, stays the engine's one gate, P1-19m); the items'
+hands the items' runner (`activeItems`, in `src/engine/items/`, is the engine's one gate); the items'
 stages are listed [above](#the-items-registry). An effect that reads a copy's own number is
 handed the copy (its `effect.bonus` or `effect.temper`, its `exploreMove`), never the hero.
 
