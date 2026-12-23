@@ -1,8 +1,8 @@
-// The database access layer's one interface, Db (plan P1-17, Decision 4): one object of areas, each a few functions,
-// made from the page's client by makeTheDbFromItsClient. A page calls the database only through Db (its calls still on
-// `sb` move here area by area, P1-17's area rows); the tests hand a page their fake of it (tests/lib/fake-db.ts,
-// through the-pages-database-client.ts). A Db function sends the query the page sent before, and answers as
-// supabase-js does ({ data, error } and the status), so a page's error paths stay as they are. The client and the
+// The database access layer's one interface, Db: one object of areas, each a few functions, made from the page's
+// client by makeTheDbFromItsClient. A page calls the database through Db (a call not yet on Db goes through the
+// client, `sb`); the tests hand a page their fake of it (tests/lib/fake-db.ts, through
+// the-pages-database-client.ts). A Db function sends one query on the client, and answers as supabase-js does
+// ({ data, error } and the status), so a page's error paths read it as they read supabase-js. The client and the
 // tables are typed by the generated types (database.types.ts: npx supabase gen types typescript --local, then
 // Prettier; never edited by hand), so a misspelt table, column or function is a compiler error.
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -21,7 +21,7 @@ type AGamesChange = Omit<TheGeneratedTables['games']['Update'], 'meta'> & { meta
 /** A new game as the GM page makes it: its meta any value, as for a change (`AGamesChange`). */
 type ANewGame = Omit<TheGeneratedTables['games']['Insert'], 'meta'> & { meta?: unknown };
 
-/** A row the GM page writes to the Hall of Fame, the statistics (plan P1-16q) or the turns' logs (P1-16t): its JSON
+/** A row the GM page writes to the Hall of Fame, the statistics or the turns' logs: its JSON
  *  columns, and a bot's difficulty, any value (built from the world and the statistics as read, as a save of any age holds them), which
  *  supabase-js sends as JSON. */
 type AsTheGmPageWritesIt<
@@ -142,7 +142,7 @@ export interface ASignOutAnswer {
   readonly error: ASignInError | null;
 }
 
-/** An account's name, as profiles holds it (never its email: P0-31). */
+/** An account's name, as profiles holds it (never its email: a column privilege). */
 export interface AnAccountsName {
   readonly id: string;
   readonly name: string | null;
@@ -153,10 +153,10 @@ export interface AnAccountsNameAndJoiningDate extends AnAccountsName {
   readonly created_at: string | null;
 }
 
-/** The two answers to a Game Master offer (P0-32b): the database functions that give them. */
+/** The two answers to a Game Master offer: the database functions that give them. */
 export type AnAnswerToTheGameMasterOffer = 'gm_accept_offer' | 'gm_decline_offer';
 
-/** An account, as the Overlord's list of them gives it (overlord_accounts(), P0-32b and P0-32h): its sign-in's
+/** An account, as the Overlord's list of them gives it (overlord_accounts()): its sign-in's
  *  address, days and suspension, its name, its Game Master role ('game_master', 'offered' or 'none') and its games. */
 export interface AnAccountAsTheOverlordSeesIt {
   readonly user_id: string;
@@ -292,7 +292,7 @@ export type AGameInTheGameMastersList = Pick<
 /** A game, every column, with every column of its realms (the GM page's list without games.meta). */
 export type AGameWithItsRealms = AGame & { readonly game_players: ARealm[] };
 
-// The reads that took every column name the columns their readers use (plan P1-16u). A read whose row the page hands
+// A read names the columns its readers use. A read whose row the page hands
 // on whole (the game the GM has open, read all over the GM page) keeps every column a reader could read.
 
 /** A realm's columns the game screen and the Hall of Fame read on the game the GM has open: all but the days it was
@@ -346,9 +346,9 @@ export type ARealmAsTheTurnRunsIt = Pick<
 /** A realm as Turn 0 reads it: its id, place, account and kingdom's name, and its report (the setup it joined with). */
 export type ARealmAsTurnZeroReadsIt = Pick<ARealm, 'id' | 'user_id' | 'player_index' | 'display_name' | 'turn_report'>;
 
-/** The database, as the pages reach it: one area a row of P1-17. */
+/** The database, as the pages reach it, in areas. */
 export interface Db {
-  /** The version guard's (src/db/kc-db-guard.ts, P0-34). */
+  /** The version guard's (src/db/kc-db-guard.ts). */
   readonly theDatabasesVersion: {
     /** kc_db_version(): the newest migration the database has applied, its 14-digit version. */
     readonly askTheDatabaseItsVersion: () => PromiseLike<ADatabaseAnswer<string>>;
@@ -372,7 +372,7 @@ export interface Db {
     /** auth.updateUser(): the name kept with the sign-in (`display_name`), in step with the profile's. */
     readonly changeTheNameKeptWithTheSignIn: (name: string) => PromiseLike<AnAccountChangedAnswer>;
   };
-  /** The accounts' names (profiles: id, name and the day it joined, never the email, a column privilege: P0-31). */
+  /** The accounts' names (profiles: id, name and the day it joined, never the email, a column privilege). */
   readonly theAccountsNames: {
     /** The names of the accounts `ids`. */
     readonly theNamesOfTheseAccounts: (ids: readonly string[]) => PromiseLike<ADatabaseAnswer<AnAccountsName[]>>;
@@ -388,7 +388,7 @@ export interface Db {
      *  has none). */
     readonly giveThisAccountItsName: (id: string, name: string) => PromiseLike<ADatabaseAnswer<null>>;
   };
-  /** The signed-in account's roles (P0-32b): a Game Master, the Overlord, and the Game Master offer made to it. */
+  /** The signed-in account's roles: a Game Master, the Overlord, and the Game Master offer made to it. */
   readonly theRoles: {
     /** is_game_master(): an accepted offer. */
     readonly isTheSignedInAccountAGameMaster: () => PromiseLike<ADatabaseAnswer<boolean>>;
@@ -401,7 +401,7 @@ export interface Db {
     /** The signed-in account's answer to its own offer: gm_accept_offer() or gm_decline_offer(). */
     readonly answerTheGameMasterOffer: (answer: AnAnswerToTheGameMasterOffer) => PromiseLike<ADatabaseAnswer<unknown>>;
   };
-  /** The Overlord's accounts (P0-32b, P0-32h): each a database function that refuses anyone but the Overlord. */
+  /** The Overlord's accounts: each a database function that refuses anyone but the Overlord. */
   readonly theOverlordsAccounts: {
     /** overlord_accounts(): every account, oldest first. */
     readonly everyAccountAsTheOverlordSeesIt: () => PromiseLike<ADatabaseAnswer<AnAccountAsTheOverlordSeesIt[]>>;
@@ -418,7 +418,7 @@ export interface Db {
     /** gm_revoke(): the account `user` no longer a Game Master (refused while it runs an unfinished game). */
     readonly revokeThisAccountsGameMaster: (user: string) => PromiseLike<ADatabaseAnswer<unknown>>;
   };
-  /** The Overlord's games (P0-32e): every game, handing one over, and the realms' names of the games it lists. */
+  /** The Overlord's games: every game, handing one over, and the realms' names of the games it lists. */
   readonly theOverlordsGames: {
     /** Every game the signed-in account may read, newest first, its rows `from` to `to` (both counted, from 0): the
      *  light columns only. */
@@ -817,14 +817,14 @@ export interface Db {
   };
 }
 
-// The GM page's list's columns, held as the page held them (ui/gm/startup.ts's gamesListCols, until P1-17m): with the
+// The GM page's list's columns: with the
 // games.meta column, the light columns and the realms'; without it, every column of both, so a list read on a database
 // without that column loses nothing. A list of columns held in a constant isn't read by the column rule (Parked).
 const A_GAME_IN_THE_GAME_MASTERS_LIST =
   'id,name,gm_user_id,status,turn,max_players,max_turns,created_at,meta, game_players(id,game_id,user_id,player_index,display_name,orders_submitted)';
 const EVERY_COLUMN_OF_A_GAME_IN_THE_GAME_MASTERS_LIST = '*, game_players(*)';
 
-/** The page's Db, on its own client: each function sends the query the page sent on that client before. */
+/** The page's Db, on its own client: each function sends one query on that client. */
 export function makeTheDbFromItsClient(client: TheDatabaseClient): Db {
   return {
     theDatabasesVersion: {
