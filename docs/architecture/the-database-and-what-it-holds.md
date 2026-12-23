@@ -4,8 +4,9 @@
 
 The structure is in `supabase/`: `supabase/schemas/` is the desired state, one file per
 table with its access rules, and `supabase/migrations/` the changes that build it
-([supabase/README.md](../../supabase/README.md)). Merging a migration to `main` applies it to staging, then to
-production once the owner approves, and only then deploys the site
+([supabase/README.md](../../supabase/README.md)). Merging a migration to `main` applies it to production once the
+owner approves, and only then deploys the site; staging gets a migration only from a pull request put on it
+([below](#staging))
 ([supabase/README.md](../../supabase/README.md#how-a-migration-goes-live)). The GM portal carries no SQL. Each feature probes for its table or column first, degrades
 quietly while it's missing, and says so on the game list (`kcMissingMsg`).
 
@@ -115,7 +116,7 @@ Each page's version is in its HTML, filled in by `tools/building-the-site/build.
   files, so the fingerprint changes exactly when the page or one of its files does; the bundles never hold the commit.
 - **`version.json`**, beside the pages: `{ "commit", "time", "pages": { "<page>.html": "<fingerprint>", … } }`.
 - **Who reads them.** `KC_BUILD_STAMP` (`ui/gm/startup.ts`) and `runningBuildStamp()` (`ui/gm/sign-in.ts`) are the
-  meta's commit, 7 characters: telemetry rows (`GM 3f2a9c1 tel3`), Hall of Fame records (`lb3`), the Stats export and
+  meta's commit, 7 characters: telemetry rows (`GM 3f2a9c1 tel1`), Hall of Fame records (`lb3`), the Stats export and
   each report's `engineStamp` carry it. `src/ui/shared/a-newer-version-of-this-page.ts` compares this page's
   fingerprint with the one `version.json` names for it: another one counts once this page has known of it for 10
   minutes (GitHub's cache can hand out the old page for 10 minutes after a deploy). The decision itself is a function
@@ -236,7 +237,7 @@ Pages reach the database through one typed interface, `Db` (built area by area i
 
 ## A site change that needs a database change
 
-Every page that uses the database (both portals and the Hall of Fame) declares `KC_DB_MIN`, the oldest
+Every page that uses the database (both portals, the Hall of Fame and the Overlord page) declares `KC_DB_MIN`, the oldest
 database version it works with (a migration's 14-digit version), and starts through
 `kcDbGuard(thePagesDb, KC_DB_MIN)` (`src/db/kc-db-guard.ts`, P0-34). Before the first read, it asks the database for
 its version (`kc_db_version()`, the newest migration applied). On an older database, or one without the
