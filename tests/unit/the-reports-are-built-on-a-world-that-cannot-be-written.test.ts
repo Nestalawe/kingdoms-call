@@ -1,12 +1,11 @@
-// Views never write (plan P1-12b2, P1-12's Decision 9): building the reports reads the world and the GM's log, and
-// writes to neither. The two writes the reports used to make, the Spy-stealth rolls and the Invisibility re-stamp, are
-// an engine step of their own (spyStealthAndInvisibilityStampedForTheReports, src/engine/run-turn.ts) that the shell
-// calls after the save, before the reports. The battle flags are no longer cleared after the reports (the next turn's
-// start clears them), and a hero's items are read without a write (normaliseEquipment writes only a flag that changes,
-// and at report time none does). Since P1-12b3 the reports are the views' (buildReports,
+// Views never write: building the reports reads the world and the GM's log, and writes to neither. The Spy-stealth
+// rolls and the Invisibility re-stamp are an engine step of their own (spyStealthAndInvisibilityStampedForTheReports,
+// src/engine/run-turn.ts) that the shell calls after the save, before the reports. The battle flags are cleared by the
+// next turn's start, not after the reports, and a hero's items are read without a write (normaliseEquipment writes
+// only a flag that changes, and at report time none does). The reports are the views' (buildReports,
 // src/views/every-realms-report-and-the-lines-each-realm-reads.ts), built from what the turn hands over for them
 // (whatTheReportsRead), and are lent none of the turn's dice: they draw none.
-// One turn, staged so it reaches every one of the six things the old writes were about, by construction: on
+// One turn, staged so it reaches every one of the six things a report could write to, by construction: on
 // a free land province X beside free land Y, a neutral guard holds X; realm 0's spy (Spy 6, a Master Spy: his order
 // can't fail) spies X out in the first phase and wears an item; realm 0's mage (Psychic 3) casts Clairvoyance on realm
 // 1's hero, with an Invisibility cast stamped on him this turn; realm 1's hero marches from Y into X in the third phase
@@ -17,11 +16,10 @@
 // still seen; and on dice that count each draw. Then the same reports are built again, unguarded.
 // - No write; and every report the same as the unguarded build, so the guard changed nothing the reports show.
 // - No draw from the dice.
-// - The turn reaches what the old writes were about, so the test can't pass by not getting there.
+// - The turn reaches each of those things, so the test can't pass by not getting there.
 // - The reports can't be built before the Spy stealth is rolled.
-// Red on the base of P1-12b2 (the reports rolled the stealth, cleared the battle flags and normalised the items), and
-// on copies of src/ with each of the three writes put back (P1-12b2's PR shows them, on the matrix game the test
-// played then); each reach check red with its line of the staging taken out (the PR that staged it shows them).
+// Red on copies of src/ with each of the three writes put back in the reports (rolling the stealth, clearing the battle
+// flags, normalising the items); each reach check red with its line of the staging taken out.
 // Level 1 (unit): the engine alone, over a staged turn (tests/lib/a-staged-turn-on-the-engines-modules.ts's world, its
 // rows written here, so the test lends the turn and the stealth their own dice); the writes are made deep inside the
 // report's helpers, which only a turn reaches with the world they write to.

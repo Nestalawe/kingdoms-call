@@ -1,7 +1,7 @@
-// Each page's database client and its Db (plan P1-17, Decisions 3 and 8; src/db/the-pages-database-client.ts):
+// Each page's database client and its Db (src/db/the-pages-database-client.ts):
 // - the client is made from the `supabase` global with the page's own arguments, exactly (no options argument when the
 //   page has none; the Overlord page's options, the same object);
-// - the page's Db, made on that client, sends the query the page sent before: rpc('kc_db_version'), and hands back its
+// - the page's Db, made on that client, sends the page's query: rpc('kc_db_version'), and hands back its
 //   answer unchanged;
 // - a Db a test sets on the page's window under its name before the page's scripts run is the page's Db instead (the
 //   client is still made: every call not yet on Db is on it); a value without the version guard's area isn't taken.

@@ -1,5 +1,5 @@
-// The player page's lists, tags, skill row, army card and cast note on the values handed them (plan P1-16c): the lines
-// P1-16c changed that the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the
+// The player page's lists, tags, skill row, army card and cast note on the values handed them: the lines the screen
+// tours don't reach, or reach only in part (npm run proof:tours), each run here on the
 // value that reaches it, so a fault planted in one is red.
 // - items-and-heroes.ts: the heroes an order may name (the dead, a pre-order card before and after its phase, a
 //   charmed enemy), a realm by its index (from the report handed, else the page's own), an item's tier pill, its bound
@@ -11,10 +11,10 @@
 // - skills-and-projections.ts: a source of no known kind, the sign-aware fallback, the skill row from raw levels and
 //   from scoped extras (capped, a scope with no mark), the Druid a commander needs on the page's own report, the army
 //   card's figures with no kingdom and no items, its strength with the unit-strength effects its realm's report
-//   carries and on an older report without them (P1-11z2), a primal race's class, and the army label's short,
+//   carries and on an older report without them, a primal race's class, and the army label's short,
 //   humanoid, moving and Wild Hunt forms;
 // - pre-orders.ts: a hero hired this turn, whose stand-in has no hit points until the turn sets them (R-224).
-// Level 1 (unit): the page's three files import in Node (P1-13e8); their functions called on plain values, the
+// Level 1 (unit): the page's three files import in Node; their functions called on plain values, the
 // controls on a jsdom document set as the page's own. A page test would boot the whole page to reach each one.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';
@@ -363,8 +363,7 @@ describe('skills-and-projections.ts: the skill row, the Druid and the army card'
   test("the army card's strength counts the unit-strength effects its realm's report carries; an older report without them, none (P1-11z2)", () => {
     // Human Men-at-Arms under a Human hero of a Human realm: 12, and +44% for their kin, 17 (17.28, rounded); War Drums'
     // +4% makes 18 (17.97). A report stored before the report carried the effects, or with none, shows the strength
-    // before them, as the card did then. A Good realm: a realm of none reads as Neutral, whose Open ranks take the kin's
-    // place (B-09k item 4).
+    // without them. A Good realm: a realm of none reads as Neutral, whose Open ranks take the kin's place.
     const strength = (fields: Record<string, unknown>) =>
       theArmyCardsFiguresOfAColumn(
         [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human' }],

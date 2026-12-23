@@ -1,4 +1,4 @@
-// The mutant scorer (tools/mutants/run.ts, plan P1-21a) tells caught, survived and broken apart. It runs on a made-up
+// The mutant scorer (tools/mutants/run.ts) tells caught, survived and broken apart. It runs on a made-up
 // git repository in a temporary folder, whose package.json scripts are named like the real ones and are small Node
 // scripts: "test" checks a function in src/, "balance" compares a hash with a committed one, "typecheck" and "build"
 // look for a planted marker. Its node_modules holds a package and a .cache folder.
@@ -8,9 +8,9 @@
 // - --only scores the patches named; results.json and each stage's log are written; the worktrees are gone (a killed
 //   run's too) and the repository's worktree list and status are as before; node_modules is copied without .cache, and
 //   the stages run without KC_SEED; the table keeps a header's backslashes and bars inside their cell.
-// - The tests stop at their first failure (P1-21l: Vitest's --bail 1; the made-up "test" has two that a fault fails),
+// - The tests stop at their first failure (Vitest's --bail 1; the made-up "test" has two that a fault fails),
 //   and the balance is skipped once an earlier stage is red (a fault the tests or the compiler catch), run otherwise.
-// - --resume (P1-21k): a run stopped after its first patch has written results.json with that patch (and no
+// - --resume: a run stopped after its first patch has written results.json with that patch (and no
 //   half-written file beside it); carried on, it runs no control and scores only the rest; a patch changed since is
 //   scored again, and a result outside --only stays; another base commit, or no results.json, refuses it.
 // - --may-change names the folders besides src/ a patch may change (B-31's sweep): a fault in one is scored; a test

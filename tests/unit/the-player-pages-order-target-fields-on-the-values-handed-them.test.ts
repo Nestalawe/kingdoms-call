@@ -1,7 +1,7 @@
-// The player page's order target fields on the values handed them (plan P1-16f, P1-16h1): the lines they changed in
-// order-targets.ts that the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the
-// value that reaches it, so a fault planted in one is red.
-// Level 1 (unit): order-targets.ts imports in Node (P1-13e8); its functions called on a staged report and hero, the
+// The player page's order target fields on the values handed them: the lines in order-targets.ts that the screen
+// tours don't reach, or reach only in part (npm run proof:tours), each run here on the value that reaches it, so a
+// fault planted in one is red.
+// Level 1 (unit): order-targets.ts imports in Node; its functions called on a staged report and hero, the
 // order form's fields written into a jsdom document set as the page's own. A page test would boot the whole page to
 // reach each one.
 import '../lib/the-whole-engine.ts';
@@ -317,7 +317,7 @@ describe('order-targets.ts: the target field', () => {
     const besideTheCapital = [prov(7, { tier: 'owned', neighbors: [8] }), prov(8, { tier: 'owned' })];
     g['currentReport'] = report(besideTheCapital, { homeProvinceId: 8 });
     expect(say()).toContain('Consecrates P7 for 5g');
-    // the capital lost: its neighbour no longer grows holy ground
+    // the capital lost: its neighbour grows no holy ground
     g['currentReport'] = report([prov(7, { tier: 'owned', neighbors: [8] }), prov(8, { tier: 'enemy' })], {
       homeProvinceId: 8,
     });
@@ -361,7 +361,7 @@ describe('order-targets.ts: the target field', () => {
     ]);
   });
   test("the Perform Rite field: no site, and a saved offering's marks", () => {
-    // (a ritual site woken for the reader's realm, one wild province beside it: B-09j)
+    // (a ritual site woken for the reader's realm, one wild province beside it)
     const theGreyRing = {
       features: [{ ritualSite: true, name: 'the Grey Stones', sacredTo: 0 }],
       wildHuntSources: [{ id: 8, name: 'Elder Howe', type: 'Wolves', cost: 4 }],

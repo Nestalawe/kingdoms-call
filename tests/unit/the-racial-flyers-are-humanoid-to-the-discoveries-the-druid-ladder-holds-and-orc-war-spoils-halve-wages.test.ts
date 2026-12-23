@@ -1,8 +1,8 @@
 // 2026-09-27 (the maintainer's batch; the ruling R-065), with 2026-10-11 (the winged riders are soldiers of their race):
 // - Item 1: the four racial flyers count as humanoid for the discoveries; beasts, fleets and skeletal companies do not.
-//   The winged riders are no longer Creatures or Monsters, and a race-keyed discovery reaches them.
+//   The winged riders are not Creatures or Monsters, and a race-keyed discovery reaches them.
 // - Item 2: Gyrocopters need no Druid; the winged riders need Druid 1, as racial troops; the Whale Cohort keeps 3; the
-//   Druid 4 and 5 rungs, and humanoid foot at Druid 1, are as they were.
+//   Druid 4 and 5 rungs hold, and humanoid foot need Druid 1.
 // - Items 8 and 9: the Orc war-spoils halving, as the wage pass runs it (its own halving, theWageOfACompanyThisTurn,
 //   the economy's registry's, each company of the bill taking the war-spoils, the half golds carried): the
 //   reported 16g bill pays 8g and saves 8g; and on any bill, never below the 1g floor a company, never above the
@@ -11,13 +11,7 @@
 // Level 1 (unit): discUnitIs, discUnitMatch, getDruidLevel and the wage's halving called on plain values, on the
 // engine's modules (tests/lib/the-whole-engine.ts first); the halving as a property test (fast-check, seeded from
 // KC_SEED as every property test is: tests/setup/fast-check.ts). Not lower: each is a computed answer. The property
-// holds on every bill by construction, so the outcome is the same on every seed.
-//
-// Until plan P1-14z this was tests/druid-and-war-spoils.test.js, which cut the three files' tables and functions out
-// of src/ by their syntax tree and ran them in a vm of its own, and tried 20,000 bills drawn from an unseeded
-// Math.random. Its checks are here, one for one; the property tries the same 20,000 bills' worth, seeded. Its two
-// printed figures (the worst deviation seen, and the old rule's bill on the reported case) were never checked, and are
-// left out.
+// holds on every bill by construction, so the outcome is the same on every seed. The property tries 20,000 bills.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
 import { describe, expect, test } from 'vitest';
@@ -90,8 +84,8 @@ describe('item 1: the racial flyers count as humanoid; beasts and fleets still d
   test('a skeletal company is not humanoid', () => {
     expect(discUnitIs('humanoid', { type: 'Shieldwall Levies', _isSkeletal: true })).toBe(false);
   });
-  // 2026-10-11 (the maintainer, the winged riders are soldiers of their race): no longer Creatures or Monsters for the
-  // Druid and alignment rules (they were, from 2026-09-27 to 2026-10-11).
+  // 2026-10-11 (the maintainer, the winged riders are soldiers of their race): not Creatures or Monsters for the
+  // Druid and alignment rules.
   test('Eagle Riders and Noble Griffons are no longer Creatures', () => {
     expect(discUnitIs('creature', 'Eagle Riders', true)).toBe(false);
     expect(discUnitIs('creature', 'Noble Griffons', true)).toBe(false);
@@ -150,7 +144,7 @@ function orcsWageBill(costs: readonly number[]): { total: number; saved: number 
   return { total, saved };
 }
 
-/** As many bills as the old script tried: 1 to 12 companies, each at 1g to 8g. */
+/** The bills tried: 1 to 12 companies, each at 1g to 8g. */
 const THE_BILLS_TRIED = 20_000;
 /** A bill takes microseconds; 0.5 ms each is ample on a slow runner. */
 const A_LIMIT_FOR_THE_BILLS = timeLimitForPropertyRuns(THE_BILLS_TRIED, 0.5).timeout;

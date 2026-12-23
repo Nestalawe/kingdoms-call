@@ -1,7 +1,7 @@
 // The player page's Titles card, the Reckoning's control, the mastery card and the spells' target field on the values
-// handed them (plan P1-16e): the lines P1-16e changed in titles.ts that the screen tours don't reach, or reach only in
+// handed them: the lines in titles.ts that the screen tours don't reach, or reach only in
 // part (npm run proof:tours), each run here on the value that reaches it, so a fault planted in one is red.
-// Level 1 (unit): titles.ts imports in Node (P1-13e8); its functions called on plain values, the cards written into a
+// Level 1 (unit): titles.ts imports in Node; its functions called on plain values, the cards written into a
 // jsdom document set as the page's own. A page test would boot the whole page to reach each one.
 import { beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom } from '../lib/boot.ts';

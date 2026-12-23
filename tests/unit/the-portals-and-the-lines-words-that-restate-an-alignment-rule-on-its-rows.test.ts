@@ -1,6 +1,6 @@
-// The player portal's and the lines' words that restate an alignment rule, on its rows (B-06bt): each phrase, read
-// from the alignments' rows (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), is word for word
-// what the page and the turn's lines wrote before they read them. Bless Province's hint (SPELL_HINTS); the phrases the
+// The player portal's and the lines' words that restate an alignment rule, on its rows: each phrase, read from the
+// alignments' rows (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts), is word for word as this
+// file pins it. Bless Province's hint (SPELL_HINTS); the phrases the
 // player portal writes from the rows (src/ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-
 // from-its-rows.ts): consecrated ground in the Consecrate order's hint and in the map's tooltip, the Diplomacy card's
 // words on when its changes apply, the join form's notes on a king's first White Magic and Necromancy, and the creeds

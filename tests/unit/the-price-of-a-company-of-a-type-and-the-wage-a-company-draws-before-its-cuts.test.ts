@@ -1,8 +1,8 @@
-// The price of a company of a type and the wage a company draws before its cuts, on plain values (B-06b, T7: the rules
-// pulled out): the table's price (to raise it, and its wage each turn), content's one table (the humanoid units' and
+// The price of a company of a type and the wage a company draws before its cuts, on plain values: the table's
+// price (to raise it, and its wage each turn), content's one table (the humanoid units' and
 // the primal units', which the engine reads as ARMY_COST_MASTER, the same object), or a table its reader hands it (the
 // order form's ledger hands the report's); 2g for a type the table prices at nothing or not at all; a skeletal
-// company's flat 1g, whatever its type; a mercenary band's price after its cuts, never below 1g (B-06f), and the Wild
+// company's flat 1g, whatever its type; a mercenary band's price after its cuts, never below 1g, and the Wild
 // Hunt's and the Grand Heist's values (content's: the same values the engine's names hold).
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-price-of-a-company-of-a-type-and-the-wage-a-

@@ -1,10 +1,10 @@
 // The Shield-Wall Rune and the items like it say what the battle does (R-151): beaten by neutral guards, the whole host
-// their bearer leads stands its ground; against another realm's host it retreats as any host does. Before P1-23y
-// their texts said the Shieldwall Levies, or the infantry, never retreat. The items are found as the battle finds
+// their bearer leads stands its ground; against another realm's host it retreats as any host does. An older copy's
+// text says the Shieldwall Levies, or the infantry, never retreat. The items are found as the battle finds
 // them: each item in play handed, alone, to the beaten commander in the battle's own runner of "fate: the beaten force
 // may retreat" (theBeatenForceMayRetreatByTheCommandersItems, read only by the battle against neutral guards), so an
 // item that gains or loses the effect is read here too. The battle's line says the whole host stands. A copy already in
-// a running game takes its row's words at the turn's start (the path R-153 built, its list of effects now naming the
+// a running game takes its row's words at the turn's start (the path R-153 built, its list of effects naming the
 // rune's); a September Travelworn Surcoat, made then from another cloak, keeps its own (the true-copy rule, #902).
 //
 // Level 1 (unit): the battle's runner on plain values, the items in play, the line's words from its fact, then
@@ -68,7 +68,7 @@ describe("the battle's line says the whole host stands", () => {
   });
 });
 
-/** Each item as a copy dealt before P1-23y carried it (its effect, desc and lore; its slot and tier in play). */
+/** Each item as an older copy carries it (its effect, desc and lore; its slot and tier in play). */
 const RUNE_DESC = 'Shieldwall Levies you lead never retreat from a losing battle (stay and fight)';
 const RUNE_LORE =
   'A rune of the unbroken line painted on the innermost shield. Shieldwall Levies you lead never retreat from a losing battle; they stay and fight.';

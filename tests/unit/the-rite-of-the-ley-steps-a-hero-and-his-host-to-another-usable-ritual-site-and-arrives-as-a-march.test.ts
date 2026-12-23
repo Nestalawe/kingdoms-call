@@ -1,4 +1,4 @@
-// The Rite of the Ley (B-09j item 9; R-380, R-381). A hero of a Pagan realm, standing at a usable ritual site (woken,
+// The Rite of the Ley (R-380, R-381). A hero of a Pagan realm, standing at a usable ritual site (woken,
 // sacred to his realm or to an allied Pagan realm, while his realm's rites are open, in a province a realm holds), steps
 // with his host to another usable ritual site, whoever holds it (R-380), for no gold. He arrives as a march would
 // (R-381): into his own or an ally's land he simply arrives; into a realm's at war with his, or a province no realm

@@ -1,24 +1,21 @@
-// The Orcish units' abilities on the battle grid, in the whole force's strength and in the volley (2026-10-11, Toby,
-// the unit abilities, R-095; plan P1-14l, the old `abilities-orcish` script): each a matchup and one more.
+// The Orcish units' abilities on the battle grid, in the whole force's strength and in the volley (a maintainer's
+// decision of 11 October, the unit abilities, R-095): each a matchup and one more.
 //   Goblin Horde     Arrow Fodder (second-line archers shooting them ×0.75) · Sheer Numbers (+10% per other orc foot
-//                    unit in the force — Goblin Hordes, Berserkers, the Orc Garrison — to +30%; it counted Goblins
-//                    only)
+//                    unit in the force — Goblin Hordes, Berserkers, the Orc Garrison — to +30%)
 //   Orc Berserkers   Frenzy (×1.15 facing foot) · Driven Before Them (+10% per Goblin Horde beside them in the front)
 //   Black Arrows     Brawling Archers (full strength in the front line, where other archers fight ×0.75) · Raiders'
 //                    Volley (their pre-battle volley ×1.5 when attacking)
-//   Warg Riders      Wolves Panic Horses (×1.25 facing cavalry) · Run Them Down (unchanged)
-//   Wyvern Riders    Terror From Above (the enemy's strongest front-line unit fights ×0.85) · Acid Spit (unchanged) —
-//                    Dread, the −15% to enemy fanaticism, is gone (tests/static/skyward-retreat-and-dread-are-gone-…)
+//   Warg Riders      Wolves Panic Horses (×1.25 facing cavalry) · Run Them Down
+//   Wyvern Riders    Terror From Above (the enemy's strongest front-line unit fights ×0.85) · Acid Spit — no
+//                    Dread, the −15% to enemy fanaticism (tests/static/skyward-retreat-and-dread-are-gone-…)
 //   Orc Garrison     Bloodthirsty (×1.15 facing foot when defending) · Raiders' Muster (tests/scenario/raiders-muster-…)
 //                    No Hold the Gate (R-144): defending, hit from the side at a line's end (the Human units' file)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// old script's table; each unit's facing and place in words through the prose (theWordsOfWhyAUnitFacesAsItDoes and
-// theWordsOfWhyAUnitStandsWhereItDoes, since P1-12d4). unitAbilityMult and missileDamageMult are called on units made
-// by the test, each with a quality, a race and a name where the old gave its type alone (the types ask; neither reads
-// them). The old script booted the GM portal to call these as its globals; "the GM portal boots" is the imports now,
-// and any page error is this file throwing (an unexpected console.error fails it: tests/setup/each.ts). Each scene
-// also asks how many of a type it faced or placed, where the old asked only that every one it found was so (a scene
-// that faced none passed).
+// table below (BASE); each unit's facing and place in words through the prose (theWordsOfWhyAUnitFacesAsItDoes and
+// theWordsOfWhyAUnitStandsWhereItDoes). unitAbilityMult and missileDamageMult are called on units made by the test,
+// each with a quality, a race and a name (the types ask; neither reads them). Any page error is this file throwing (an
+// unexpected console.error fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced or placed,
+// so a scene that faces none fails.
 // Level 1 (unit): the grid, the facing and the force's strength are pure functions, called on the engine's modules.
 // Not static: they compute the figures. Not a scenario: nothing here needs a battle's dice.
 //
@@ -38,7 +35,7 @@ import {
 } from '../../src/views/prose/the-words-of-a-battles-lines.ts';
 import { fight as fightOnTheHandMadeTable, type AFacedGrid, type ASidesUnits } from '../lib/hand-made-battle-lines.ts';
 
-/** The units' final strengths in these scenes (the old script's table; a type it doesn't name is 8). */
+/** The units' final strengths in these scenes (a type it doesn't name is 8). */
 const BASE: Readonly<Record<string, number | undefined>> = {
   'Goblin Horde': 6,
   'Orc Berserkers': 12,
@@ -68,7 +65,7 @@ const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesA
 const whereWhy = (u: AFacedGrid['units'][number]) => theWordsOfWhyAUnitStandsWhereItDoes(u.why);
 /** A unit of a type as a force lists it. */
 const aUnit = (type: string): ArmyInABattle => ({ type, quality: 'Average', race: '', unitName: type });
-/** Within the old script's 1e-6. */
+/** Within 1e-6. */
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 test('Arrow Fodder: Longbows shooting Goblins from the second line ×0.9375', () => {

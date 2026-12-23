@@ -1,6 +1,6 @@
 // The rules the player portal takes through src/shared/ (the door: src/shared/the-engines-rules-the-player-portal-shares.ts)
-// answer alike on the report's value and on the state's it was made from (plan P1-11a2, P1-11a4, P1-11b3, P1-11b4; since
-// P1-11e43 apart from the copies' test): the report hands the portal what the engine reads.
+// answer alike on the report's value and on the state's it was made from: the report hands the portal what the engine
+// reads.
 // Level 1 (unit): pure functions on values, from a game played with the engine's modules imported directly and a world
 // staged through the report's own projection. No page is needed, and a static test can't compare what a function
 // answers on two values.
@@ -13,8 +13,8 @@
 // Wild Hunt; every column of one to three units of each kind, led with and without Naval 8 (and at Naval 7). For the 9
 // rules whose value the report makes from the state (`unitTypeOf`, `unitBaseStrength`, `isLegendaryItem`, `itemSlot`,
 // `itemRaceOf`, `itemUsableBy`, `topSkillOf` with `skillFameLabelM`, `isAirCarriable`, `getFlyCapability`), for
-// `countsAgainstBeastCommand` (P1-11b3: on the report's unit, its flags as the realm sees them, against
-// `beastCommandCount` on the state's) and for `seaLiftOfAColumn` (P1-11b4: on every column under its leader, against
+// `countsAgainstBeastCommand` (on the report's unit, its flags as the realm sees them, against
+// `beastCommandCount` on the state's) and for `seaLiftOfAColumn` (on every column under its leader, against
 // `getSeaCapability` on the state's), the engine's function on the report's value and on the state's: the same answer,
 // at 0 differences; the values reach every catalogue item and every unit type at every quality; and each function
 // leaves its input as it was (the values are frozen, so a write throws).

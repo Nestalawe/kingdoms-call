@@ -1,8 +1,8 @@
-// The Rite of Blood (the Blood Offering, renamed in what players read) at a usable ritual site (B-09j item 8; R-376 to
-// R-378): a hero of a Pagan realm makes it only while his realm's rites are open, at a woken site sacred to his realm
-// or an ally, in a province a realm holds. Another realm's company there doesn't stop it (that is the Wild Hunt's
-// check alone). Each refusal leaves the host and the province's rite as they were; the line players read names it the
-// Rite of Blood.
+// The Rite of Blood (the Blood Offering in the code; the Rite of Blood in what players read) at a usable ritual site
+// (R-376 to R-378): a hero of a Pagan realm makes it only while his realm's rites are open, at a woken site sacred to
+// his realm or an ally, in a province a realm holds. Another realm's company there doesn't stop it (that is the Wild
+// Hunt's check alone). Each refusal leaves the host and the province's rite as they were; the line players read names
+// it the Rite of Blood.
 // Staged on a world the engine makes from a fixed seed (tests/lib/a-battle-called-directly.ts): Hollowmere (realm 0,
 // Pagan) holds the Grey Ring with a ritual site; Seer Wenna stands there with four companies of Spearmen, marks the two
 // first to give and the two last to raise. No dice.

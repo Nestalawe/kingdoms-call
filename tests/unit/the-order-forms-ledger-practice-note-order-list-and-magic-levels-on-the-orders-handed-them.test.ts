@@ -1,9 +1,9 @@
 // The order form's treasury ledger, the note under an order that quotes its chance, the order list and the levels of
-// magic a hero's practices may raise (plan P1-11e42), imported and called as they are, with no vm: their file reads no
+// magic a hero's practices may raise, imported and called as they are, with no vm: their file reads no
 // page field and no currentReport, but the report and the orders the form holds handed to it. On a staged report (a
 // realm of two living heroes and a fallen one, a province with its prices, two wandering heroes and two lairs) and
 // orders written as the page's snapshot holds them, each answer is pinned; then the page's side, which asks them by the
-// page's old names on its own snapshot (a stand-in document): a pre-order card's own fields read though the report
+// page's own names on its own snapshot (a stand-in document): a pre-order card's own fields read though the report
 // doesn't list him. Level 1: functions on plain values; a page would test the same functions through the DOM.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line): the ledger's spend and
@@ -13,11 +13,10 @@
 // orders and a phase past the fifth not counted); the Practice Skill note's chance (a Human of a Human realm, a skill
 // at 5, none chosen) and the Spy note; the order list of a hero, a king, a realm whose Wonder stands and a charmed
 // card, in the display order; each school's level after the earlier practices, an item's bonus counted; a hire's wage
-// with the report's figure and without; each red on a fault planted in the line it reads (P1-11e42's PR; the march
-// before a recruit, P1-21o's mutation session); since P1-16b, which typed the file, the ledger's and the notes' fallbacks
-// on a figure the report leaves out, a hero's wage cut by his alignment, a seized enemy hero's mastery and a hire's wage
-// on a report of no creed, each red on its plant; since B-06b, a company the province doesn't offer at the report's
-// table's price, or the price rule's 2g where the table leaves it out (not the content's), red on its plant.
+// with the report's figure and without; the march before a recruit; the ledger's and the notes' fallbacks on a figure
+// the report leaves out, a hero's wage cut by his alignment, a seized enemy hero's mastery and a hire's wage on a
+// report of no creed; a company the province doesn't offer at the report's table's price, or the price rule's 2g where
+// the table leaves it out (not the content's). Each is red on a fault planted in the line it reads.
 import '../lib/the-whole-engine.ts';
 import { afterEach, describe, expect, test } from 'vitest';
 import {
@@ -186,7 +185,7 @@ describe('the treasury ledger, on the orders handed in', () => {
     expect(theTreasuryLedgerOnTheseOrders(aReport(), ordersOf({})).spend).toBe(0);
   });
   test('the fallbacks: a company priced nowhere at 2g, a band of no price at none, a lair of no grade at 1g, a realm of no treasury at 0g', () => {
-    // (P1-16b: each `|| n` of the ledger, on a value the report leaves out)
+    // (each `|| n` of the ledger, on a value the report leaves out)
     const report = {
       ...aReport(),
       kingdom: { alignment: 'Good', race: 'Human' },
@@ -214,7 +213,7 @@ describe('the treasury ledger, on the orders handed in', () => {
     expect(theTreasuryLedgerOnTheseOrders(withTheCuts, lances).cats.armies).toEqual({ g: 2, n: 1, wage: 2 });
   });
   test("a discovery's cut of a hero's wage is the one for the hero's alignment", () => {
-    // (P1-16b: the cut read by his alignment's name)
+    // (the cut read by his alignment's name)
     const report = {
       ...aReport(),
       kingdom: {
@@ -262,7 +261,7 @@ describe('the note under an order that quotes its chance', () => {
     expect(note(practising, 'Practice Skill', 'sage', elsewhere)).toContain(
       'Improvement: <strong>25%</strong> at Sage 2.',
     );
-    // (B-06ak) an Elven hero of a Human realm, or a hero of no race, is no quick learner: Quick learners' row asks
+    // an Elven hero of a Human realm, or a hero of no race, is no quick learner: Quick learners' row asks
     // both races
     expect(note({ ...practising, race: 'Elven' }, 'Practice Skill', 'sage')).toContain(
       'Improvement: <strong>25%</strong> at Sage 2.',
@@ -272,7 +271,7 @@ describe('the note under an order that quotes its chance', () => {
     expect(note(practising, 'Practice Skill', null)).toContain('Chance falls as mastery grows: 25% at 0, 20% at 1');
   });
   test('the Spy note of no Spy skill, the Research note at and below Sage 1, and the Assassinate note against a king', () => {
-    // (P1-16b: each `|| n` of the notes, on a figure the report leaves out)
+    // (each `|| n` of the notes, on a figure the report leaves out)
     const quoted = (orderChance: unknown, action: string) => note({ id: 1, orderChance }, action, null);
     expect(quoted({ spy: { level: 0 } }, 'Spy')).toContain('No Spy skill — <strong>20%</strong> at best.');
     expect(quoted({ research: { rawLevel: 0 } }, 'Research')).toContain('Research needs Sage 1+');
@@ -312,13 +311,13 @@ describe('the orders the form offers a hero', () => {
     const aldo = (report: ReturnType<typeof aReport>) => report.characters[0];
     const hero = theOrdersTheFormOffersAHero(aReport(), aldo(aReport()));
     expect(hero).toEqual([...hero].sort((a, b) => ACTION_DISPLAY_ORDER.indexOf(a) - ACTION_DISPLAY_ORDER.indexOf(b)));
-    // a Good realm's hero of no vow is offered Swear a Vow first, his creed's order (B-09b)
+    // a Good realm's hero of no vow is offered Swear a Vow first, his creed's order
     expect(hero.slice(0, 5)).toEqual(['Swear a Vow', 'Awaken Grove', 'Move', 'Practice Skill', 'Research']);
     expect(hero).toContain('Release Hero');
     expect(hero).not.toContain('Call to Arms');
     const kingsReport = aReport({ king: true });
     const kings = theOrdersTheFormOffersAHero(kingsReport, aldo(kingsReport));
-    // a Good king is offered Swear a Vow (any hero's), then his own Lend the King's Arm (B-09c1); Call to Arms is no more
+    // a Good king is offered Swear a Vow (any hero's), then his own Lend the King's Arm; no Call to Arms
     expect(kings.slice(0, 4)).toEqual(['Swear a Vow', "Lend the King's Arm", 'Awaken Grove', 'Move']);
     expect(hero).not.toContain("Lend the King's Arm");
     expect(kings).not.toContain('Call to Arms');
@@ -333,7 +332,7 @@ describe('the orders the form offers a hero', () => {
     expect(gdAlreadyBuiltP(null)).toBe(false);
   });
   test('an enemy hero whose command is seized for the turn is offered no mastery, though his levels are seen', () => {
-    // (P1-16b: the charm's check of the order's mastery row, read once)
+    // (the charm's check of the order's mastery row, read once)
     const seized = { ...aReport().characters[0], skills: { sage: 9 }, _charmEnemy: true };
     expect(theOrdersTheFormOffersAHero(aReport(), seized)).not.toContain('Grand Design');
   });
@@ -366,7 +365,7 @@ describe('the levels of magic a hero’s earlier practices may raise, and a hire
     expect(heroHireWageOfP({ alignment: 'Evil', hireWage: 9 }, aReport())).toBe(9);
     expect(heroHireWageOfP({ alignment: 'Evil' }, aReport())).toBe(4);
     expect(heroHireWageOfP({ alignment: 'Good' }, aReport())).toBe(2);
-    // (P1-16b: a report that gives no realm's creed reads it as Neutral)
+    // (a report that gives no realm's creed reads it as Neutral)
     expect(heroHireWageOfP({ alignment: 'Evil' }, {})).toBe(
       heroHireWageOfP({ alignment: 'Evil' }, { kingdom: { alignment: 'Neutral' } }),
     );

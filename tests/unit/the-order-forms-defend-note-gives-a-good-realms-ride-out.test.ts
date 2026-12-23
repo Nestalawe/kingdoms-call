@@ -1,11 +1,11 @@
-// The order form's Defend note gives a Good realm's ride-out (B-09b, item 4: Shield of the Realm, R-264). The turn lets
+// The order form's Defend note gives a Good realm's ride-out (Shield of the Realm, R-264). The turn lets
 // a Good realm's host on Defend ride out across up to its row's provinces to a province of its realm under attack
 // (theProvincesARealmsHostOnDefendRidesOutAcross, the registry's runner); the order form's note under a Defend order of
 // a hero leading companies says so for a Good realm, with the row's number, and not for another creed. The portal's
 // copy of the reach (src/ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts)
-// gives the runner's answer for every creed. Since B-09c2 item 10 (R-277), a Good realm's host answers its ally's
+// gives the runner's answer for every creed. By R-277, a Good realm's host answers its ally's
 // land too, at the watch's next door and at the longer ride-out, and the note says so; another creed's doesn't.
-// Level 1 (unit): order-targets.ts imports in Node (P1-13e8); its target field is called on a staged report and hero,
+// Level 1 (unit): order-targets.ts imports in Node; its target field is called on a staged report and hero,
 // written into a jsdom document set as the page's own. A page test would boot the whole page to reach the one note.
 import '../lib/the-whole-engine.ts';
 import { afterEach, beforeAll, describe, expect, test } from 'vitest';

@@ -1,7 +1,7 @@
-// The page's element with an id, of the kind asked for (src/ui/shared/the-pages-element-with-the-id.ts; plan P1-16, Open
-// choice 2): the one way a page's typed code reads an element it always holds.
+// The page's element with an id, of the kind asked for (src/ui/shared/the-pages-element-with-the-id.ts): the one way a
+// page's typed code reads an element it always holds.
 // - an element of the kind asked for is handed back, the same element (an input as an input, any element as HTMLElement);
-// - no element with the id throws a TypeError naming the id, as a property read on getElementById's null threw a TypeError;
+// - no element with the id throws a TypeError naming the id, as a property read on getElementById's null would;
 // - an element of another kind (a <div> asked for as an input) throws a TypeError naming the id and the tag it holds.
 // Level 1 (unit): the function called on a document jsdom builds from a few elements; no page's code runs (a page test
 // would boot a page to reach a lookup each of its handlers makes).
