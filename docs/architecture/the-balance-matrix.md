@@ -1,10 +1,12 @@
 # The balance matrix
 
-`npm run balance` (`tools/balance/`, P1-02a; its games and figures are in
+`npm run balance` (`tools/balance/`; its games and figures are in
 `tools/the-seeded-games-their-setup-and-their-figures/`, shared with the league and Claude's tools) plays 60 seeded games in the GM portal and compares them, game by game,
 with the committed baseline in `balance/baseline/`. It answers "did this engine change change anything, and how
 much?". Then it plays them again with every realm's report (below). It isn't part of `npm test` or `npm run check`: it
 took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page's 60 games, 102 s for every realm's report, about 9 s for each required scenario).
+
+## What a run plays and checks
 
 - **The games** (`matrix.ts`): 48 all-bot games (3 to 6 realms, each on its rung of the map ladder ×
   sea 20% or 50% × normal or hostile bots × 3 seeds, races and alignments rotating; up to 30 turns, which almost
@@ -14,7 +16,7 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   lists, a plan for every living hero, in the form's names, and only what the form offers. It does what bots don't:
   war on the nearest realm it has met, Encounter Character after the nearest enemy it sees (the armed king is the
   chaser, so the chase meets battles), a plan for every hero varied by hero and turn (tactics, a pre-battle school, a
-  battle cry, each duel stance), and, since P1-15e3, an order for every spare hero (one
+  battle cry, each duel stance), and an order for every spare hero (one
   who isn't chasing or recruiting) of those the form offers him where he stands, by hero and turn: Spy on a wandering
   hero or a rival beside him, Hire Hero (a wanderer who will serve, with his card and its plan), a mastery at its
   level, Search Lair (a Weak lair his realm knows there, with the province it was planned in), Research (Sage 1),
@@ -23,24 +25,24 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   (`the-orders-the-player-portal-sends.ts`), held to it by
   `page/the-scripted-realm-sends-what-the-player-portal-sends.test.ts`. Its report is hashed too: an all-bot game
   writes none. The run fails if Encounter Character never happens in a set's games. A chase held by an unresolved
-  battle is still counted in them and printed ("Scripted cases: …"), but the games meet it only by luck (none in
-  P1-15e3's), so since P1-15e2b it is required of a named scenario instead (below): every `npm run balance` plays
+  battle is still counted in them and printed ("Scripted cases: …"), but the games meet it only by luck, so it is
+  required of a named scenario instead (below): every `npm run balance` plays
   `a-chase-held-by-an-unresolved-battle` first, on this site or `KC_SITE`'s, and fails if it misses (not with
   `--only`, nor when a scenario is named).
-- **The invariants after every turn** (`lib/invariants.ts`, P1-04b), as in the turn fuzz (`simulation/whole-games-on-random-orders-…`), and the **report-leak check**
-  on the scripted realm's report (`lib/report-leaks.ts`, P1-04c): a breach fails the game with its turn, the check and
+- **The invariants after every turn** (`lib/invariants.ts`), as in the turn fuzz (`simulation/whole-games-on-random-orders-…`), and the **report-leak check**
+  on the scripted realm's report (`lib/report-leaks.ts`): a breach fails the game with its turn, the check and
   what broke ([how the tests reach the site](how-the-tests-reach-the-site.md#how-the-tests-reach-the-site)). They only read: the games are identical with them and without.
   The invariants add about 11 ms a turn (about 13 s of work over set A, 1 s on 14 cores).
-- **The save's check fails a game** (P1-15e1, `tools/balance/a-game-fails-on-the-save-check.ts`): after every turn,
-  a `[Save check]` line in its GM log (the check of the save the turn loaded, P1-15d: what the turn before wrote that
+- **The save's check fails a game** (`tools/balance/a-game-fails-on-the-save-check.ts`): after every turn,
+  a `[Save check]` line in its GM log (the check of the save the turn loaded: what the turn before wrote that
   the saved state's schema refuses) fails the game with `turn N:` and the places it names; after the last turn, so is
   the check of the last save, which no turn loads (`upgradeGameState` from `src/`, on a copy: a game's end is written
   by its last turn). With `KC_SITE` the line is that copy's and the last save's check this checkout's. Not an
   invariant: `checkTurn` also runs on the staged worlds of the turn fuzz and the fixtures test, which lack what Turn 0
   adds. A place found on `main` whose fix waits gets its backlog row and is let through by a narrow entry (one path and kind) in
-  its `KNOWN_PLACES_THE_SAVE_CHECK_FINDS`, empty today; its fix removes the entry. Since the scripted realm sends what
+  its `KNOWN_PLACES_THE_SAVE_CHECK_FINDS`, empty today; its fix removes the entry. As the scripted realm sends what
   the portal sends, the matrix also sees what a human realm's plans and orders save (a plan's duel stance,
-  with no bot's marks), but only for the orders it gives: since P1-15e3 those above, so also Release
+  with no bot's marks), but only for the orders it gives: those above, so also Release
   Hero's `_releasedBy` and a spied hero's entry. Not the orders it never gives (Cast Spell, the item orders, the
   masteries that need a target, the Grand Design, the raise and charm cards) nor a mastery no scripted hero reaches
   the level of.
@@ -51,8 +53,8 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
 - **Exact:** per game and turn, 12-character hashes (`hash.ts`) of the saved state without its prose,
   the prose on its own, the GM log's structure and its text, the telemetry, the scripted realm's report
   (structure and text apart; per section over the game), and **every write** the turn sends to the database
-  (`writes`, P1-02c: `tools/balance/writes.ts`). The games play on the typed fake of the GM's world
-  (`lib/fake-db.ts`, since P1-17s1), and that last hash is every call to the page's `Db` that writes or calls a
+  (`writes`: `tools/balance/writes.ts`). The games play on the typed fake of the GM's world
+  (`lib/fake-db.ts`), and that last hash is every call to the page's `Db` that writes or calls a
   database function, in order, with its area, function and arguments, so a changed argument (the turn a save waits
   on, a field dropped from the save's `meta`), a row left out or two writes swapped show even when nothing in play
   changed. The recorder wraps the `Db` the page is handed, before the page boots, and copies each write as it is
@@ -72,20 +74,20 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   the bar raised for their number. `balance/baseline/noise.json` is the same matrix on other seeds, set B. On made-up
   unrelated games (`unit/balance-paired.test.ts`) the rule must call a zero or tiny difference no change, find a real
   one, and measure their spread as it is worked out by hand; never on the committed games, whose answer hangs on luck.
-- **Every realm's report** (`tools/balance/every-realm.ts`, P1-12a1): beside the scripted realm's
+- **Every realm's report** (`tools/balance/every-realm.ts`): beside the scripted realm's
   report the page hashes, the second half plays the same games again in the engine's bare `vm` (`lib/engine.ts`, one
   worker process per core), each the matrix's own game (the set-up, seed, scripted orders and the shell's work around a
   turn: `lib/matrix-game.ts`), with a report for every realm every turn, bots' too (`lib/scenario-in-the-vm.ts`'s
   `reportEveryRealm`: built from copies of the slot rows, after the turn is saved). It checks that each turn's saved
   state hashes as the page's did (the turns are untouched), runs the leak checks on every realm's report (the audience
-  check among them, on the turn's events, as their lines keep them in memory: `recordTheEvents`, P1-12b3, B-18b), and
+  check among them, on the turn's events, as their lines keep them in memory: `recordTheEvents`), and
   hashes each report, play and words apart, against `balance/baseline/reports.json` (both sets: about 7,000 reports in set A,
   6,600 in set B). A difference names the game, the first turn, the realms and the report sections. It reads `src/`, so with
   `KC_SITE` it isn't played: its fail-first proof is a planted copy of the branch. `--out FILE` writes its run beside
   FILE (`every-realm-A.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
-- **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 107 alignment abilities, by one typed
+- **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`):
+  the every-realm half counts, per realm per game, the uses of each of the 107 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
   Terror's three lines, from the realm whose Terror it is, which their fact names), an
@@ -95,14 +97,17 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   dead's refusal, which only a realm that isn't Undead meets: any realm). It reads kinds, facts and state, never words (BOT-S6). None is "not countable yet" today (a kind
   kept for an ability whose use no line shows). The counts ride on each game's result (`abilityUses`);
   the bots' statistics (below) take them into the baselines.
-- **The bots' statistics** (B-17d, BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
+- **The bots' statistics** (BOT-S1 and S2: [below](#the-bots-statistics-by-alignment-and-race)): each bot
   realm's figures a game, summed by its alignment and by its race, as slices the noise rule judges.
 - `KC_SITE` plays another copy of the site. `-- --set B` plays the noise set; `-- --only bots-03,scripted-01` plays
   some games; `-- --out <file>` writes the run in the baseline's form (to compare runs).
 - When a change is meant to change play, or a realm's report, `npm run balance:update` rewrites the baselines (both
   sets, and both sets of `reports.json`), then `npm run claude-turn:update` rewrites the hash the recorded
   Claude game ends on; commit them with it.
-- **In CI** (the `balance-part` and `balance` jobs in `ci.yml`, P1-02b; `ci` needs both). Each job's first step,
+
+## In CI, and the balance report
+
+- **In CI** (the `balance-part` and `balance` jobs in `ci.yml`; `ci` needs both). Each job's first step,
   `tools/balance/engine-paths.ts`, runs in plain Node before `npm ci`. It compares the commit with a pull request's
   base, or, in `deploy.yml`'s run on `main`, with the commit before the push. If no **engine path** changed, the job ends
   there. The engine paths are what the matrix loads, and only that (a maintainer's decision of 3 December 2026): the GM
@@ -119,7 +124,7 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   files are byte for byte one unsplit run's. A pull request labelled `refactor-only` fails at the first step of each
   job if it changes `balance/baseline/` at all. CI plays
   only the branch: the base branch's figures are its committed baseline. Adding or removing a label runs CI again.
-- **The balance report** (`tools/balance/report.ts`, `npm run balance:report`, P1-03a). On a pull request the
+- **The balance report** (`tools/balance/report.ts`, `npm run balance:report`). On a pull request the
   `balance` job compares its games with the base branch's committed baseline, game by game, and writes the report CI
   posts as a comment (`.github/workflows/balance-report.yml`, run when CI finishes; it runs only the default branch's
   `tools/github/balance-comment.ts`, never the pull request's code). The report first names the **class of change**:
@@ -143,71 +148,76 @@ took 490 s on a 16-core Windows computer on 23 December 2026 (104 s for the page
   so in an earlier report's comment, and posts nothing on a pull request that never had one. It also warns (never blocking)
   while a pull request whose report isn't "no change", "writes only" or "statistics only" has no "What changes in play" section. A base
   baseline without a column is compared on the rest, and the report says what wasn't compared.
-- **Named scenarios** (`npm run balance -- <scenario>`, `tools/balance/scenario.ts`, P1-03c). A scenario measures one
-  rule's direct effect in one staged scene; the matrix, the knock-on effects in whole games. Each is a file in
-  `balance/scenarios/`: a scene staged through `lib/scenario.ts`, its number of runs (400), and the figures it
-  reports, named and labelled as the matrix's statistics. Run *n* plays on a fresh page with seed *n* and the matrix's
-  clock, so the base's runs and the branch's pair by seed and the noise rule judges them. The base's side plays a copy
-  of `main`'s site (`-- --base REF` for another; `git archive`, through `KC_SITE`), then this side plays this site
-  (or `KC_SITE`'s), each with every core. The result is a table to paste into a pull request: each figure before and
-  after with its own 95% range and the cases behind it, the change with its range and how sure it is, and the runs it
-  changed in. `-- --runs N` plays fewer runs. Not in CI or `npm test`: about 45 s a side on 14 cores.
-  A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
-  played by every `npm run balance` too, before the games (once with `--update`), on this site or `KC_SITE`'s, with every core,
-  and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
-  showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
-  with none are played by hand. Each below but the last three is required, and plays 20 runs:
-  - `a-chase-held-by-an-unresolved-battle`: an enemy king with 12 Elite Shieldwall Levies besieges a
-    province held by two hosts of one Green Shieldwall Levies each, in a ring of the hunter's realm's provinces; the
-    hunter, with 4 Veteran Shieldwall Levies, rides after him in Spring. The siege can't end in Spring (the fortune of
-    battle's bound; one holder fights a round), so the chase is held in Early Summer in every run, and on the catch
-    whenever the catch roll succeeds (70%). It checks its own staging.
-    Required: held in Early Summer in every run, held on the catch in some run;
-  - `a-neutral-realm-hires-a-mercenary-band-at-its-discount` (B-17e): a Neutral king stands where a
-    band of Veteran Gilded Lances roams, his treasury holding exactly the League's half price, and hires
-    it in Spring; no die;
-  - `a-neutral-realms-hired-bands-fight-as-condottieri` (R-393): 2 hired bands attack; no die;
-  - `a-neutral-realm-wins-on-many-fronts-…` (R-386): 64 fights, 6 Green companies beaten in each; a deserter in every run;
-  - `an-undead-king-fights-a-duel-before-a-battle` (B-17au): an Undead king who challenges marches
-    on an enemy hero who accepts; no die;
-  - `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (R-262): 30 fights, each
-    a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…`,
-    `an-orcish-evil-realm-…` and `an-orcish-neutral-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;
-  - `a-pagan-realm-supplants-…` (R-371): a Supplanting; no die;
-  - `a-pagan-hero-steps-along-the-ley-…` (R-380): a step along the ley; no die;
-  - `a-good-realm-refuses-an-evil-realms-alliance` (R-275): their alliance
-    ends in peace, their Treats refused; no die;
-  - `a-good-general-on-defend-rides-out-…` (R-277): to his ally's land; no die;
-  - `a-divine-realm-on-crusade-holds-its-holy-ground` (B-09d): a crusading Divine realm holds
-    holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
-    abilities its header names;
-  - `an-evil-king-strikes-a-neighbour-by-night` (B-09f): Night Attack, which bots never give; no die;
-  - `an-undead-realms-skeletons-garrison-a-barrow-it-holds` (B-09h): 2 skeletal
-    companies garrison a barrow, which bots never do; no die;
-  - `an-undead-king-slain-in-a-duel-rises-…` (R-342): an Undead king at 0 HP accepts a duel, falls and
-    rises at his barrow; `an-undead-hero-slays-a-divine-hero-…` (R-344): a Divine hero; no die;
-  - `an-evil-realms-hero-hands-his-risen-dead-…`: to a living comrade; `an-undead-realms-hero-raises-a-fallen-hero-…`
-    (R-489): he rises Undead; no die;
-  - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
-    plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
-  - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
-  - `encounter`: Encounter Character on an enemy hero in the same province, catch rolls by Spy level (0 or 3 each
-    side, 100 runs each).
+
+## Named scenarios
+
+`npm run balance -- <scenario>` (`tools/balance/scenario.ts`). A scenario measures one
+rule's direct effect in one staged scene; the matrix, the knock-on effects in whole games. Each is a file in
+`balance/scenarios/`: a scene staged through `lib/scenario.ts`, its number of runs (400), and the figures it
+reports, named and labelled as the matrix's statistics. Run *n* plays on a fresh page with seed *n* and the matrix's
+clock, so the base's runs and the branch's pair by seed and the noise rule judges them. The base's side plays a copy
+of `main`'s site (`-- --base REF` for another; `git archive`, through `KC_SITE`), then this side plays this site
+(or `KC_SITE`'s), each with every core. The result is a table to paste into a pull request: each figure before and
+after with its own 95% range and the cases behind it, the change with its range and how sure it is, and the runs it
+changed in. `-- --runs N` plays fewer runs. Not in CI or `npm test`: about 45 s a side on 14 cores.
+
+A scenario may also **require** figures (`requires`): each in every run or in some run. Such a scenario is
+played by every `npm run balance` too, before the games (once with `--update`), on this site or `KC_SITE`'s, with every core,
+and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
+showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
+with none are played by hand. Each below but the last three is required, and plays 20 runs:
+
+- `a-chase-held-by-an-unresolved-battle`: an enemy king with 12 Elite Shieldwall Levies besieges a
+  province held by two hosts of one Green Shieldwall Levies each, in a ring of the hunter's realm's provinces; the
+  hunter, with 4 Veteran Shieldwall Levies, rides after him in Spring. The siege can't end in Spring (the fortune of
+  battle's bound; one holder fights a round), so the chase is held in Early Summer in every run, and on the catch
+  whenever the catch roll succeeds (70%). It checks its own staging.
+  Required: held in Early Summer in every run, held on the catch in some run;
+- `a-neutral-realm-hires-a-mercenary-band-at-its-discount`: a Neutral king stands where a
+  band of Veteran Gilded Lances roams, his treasury holding exactly the League's half price, and hires
+  it in Spring; no die;
+- `a-neutral-realms-hired-bands-fight-as-condottieri` (R-393): 2 hired bands attack; no die;
+- `a-neutral-realm-wins-on-many-fronts-…` (R-386): 64 fights, 6 Green companies beaten in each; a deserter in every run;
+- `an-undead-king-fights-a-duel-before-a-battle`: an Undead king who challenges marches
+  on an enemy hero who accepts; no die;
+- `a-good-realm-with-righteous-fervour-is-attacked-on-many-fronts` (R-262): 30 fights, each
+  a 30% roll. Required: its zeal, every run; `a-divine-realm-with-sacred-oaths-…`,
+  `an-orcish-evil-realm-…` and `an-orcish-neutral-realm-…` alike, 64 at 15%; `a-druidic-realm-with-thornwalls-…` and `a-pagan-realm-with-blood-runes-…`, 64 in forest at 20%;
+- `a-pagan-realm-supplants-…` (R-371): a Supplanting; no die;
+- `a-pagan-hero-steps-along-the-ley-…` (R-380): a step along the ley; no die;
+- `a-good-realm-refuses-an-evil-realms-alliance` (R-275): their alliance
+  ends in peace, their Treats refused; no die;
+- `a-good-general-on-defend-rides-out-…` (R-277): to his ally's land; no die;
+- `a-divine-realm-on-crusade-holds-its-holy-ground`: a crusading Divine realm holds
+  holy ground against 8 Neutral hosts, 4 of its heroes hunt theirs; no die. Required, every run: the
+  abilities its header names;
+- `an-evil-king-strikes-a-neighbour-by-night`: Night Attack, which bots never give; no die;
+- `an-undead-realms-skeletons-garrison-a-barrow-it-holds`: 2 skeletal
+  companies garrison a barrow, which bots never do; no die;
+- `an-undead-king-slain-in-a-duel-rises-…` (R-342): an Undead king at 0 HP accepts a duel, falls and
+  rises at his barrow; `an-undead-hero-slays-a-divine-hero-…` (R-344): a Divine hero; no die;
+- `an-evil-realms-hero-hands-his-risen-dead-…`: to a living comrade; `an-undead-realms-hero-raises-a-fallen-hero-…`
+  (R-489): he rises Undead; no die;
+- `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
+  plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
+- `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
+- `encounter`: Encounter Character on an enemy hero in the same province, catch rolls by Spy level (0 or 3 each
+  side, 100 runs each).
 
 ## The bots' statistics, by alignment and race
 
-`the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` (B-17d) gives each game, for each bot realm
+`the-bots-statistics-by-realm-summed-by-alignment-and-race.ts` gives each game, for each bot realm
 (a scripted game's scripted realm is none), these figures, each a statistic in `stats.ts`'s form,
 its base starting `bots: `:
 - from the telemetry: the orders given, by kind (`bots: orders given: move`); the gold left unspent at each turn's end;
   with the saves' relations, its wars, those with no battle and its turns ended with no gold;
   bands hired, bought land soon lost, land at turn 10;
-- from the bots' record (B-17b): the orders the order hygiene dropped, in all and by reason (its changes, such as a
+- from the bots' record: the orders the order hygiene dropped, in all and by reason (its changes, such as a
   hand-over trimmed to the living, aren't drops); the heroes' phases with nothing else to do, in all, by each padding
   kind and left empty; the casts left unused: each hero's room under his cast limits as the hygiene applies them,
   summed over his schools, but no more than his phases padded or left empty;
   and beside it that room alone (`bots: room under the cast limits`);
-- from the count by key (B-17c): each ability's uses (`bots: ability used: consecrate`), and nothing for one not
+- from the count by key: each ability's uses (`bots: ability used: consecrate`), and nothing for one not
   countable yet.
 
 Each is sliced `| by alignment: Divine` and `| by race: Human`, a [sum, count] pair a game whose count is the realms of
@@ -232,19 +242,19 @@ base is judged where any slice's is, in "The slices that moved". Its limits:
 - a figure with under 20 cases in either run is "too few to tell";
 - each alignment's figures rest on its own games, about 30 of the 48 bot games.
 
-**The ability check** (`the-check-that-every-alignment-ability-is-used-in-some-game.ts`, B-17e,
+**The ability check** (`the-check-that-every-alignment-ability-is-used-in-some-game.ts`,
 BOT-S3): after the games, a run fails if an alignment ability is used in none of the set's games (by the bot realms
 of its alignment, or any for the risen dead's refusal; a set-up ability when the world is made with it), naming it,
 unless it is on the check's list (`THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW`): "cannot act" (an Undead realm's zeal, 0%:
-the maintainer's line is its reason, and the check fails if the number changes, or if its row no longer says its
+the maintainer's line is its reason, and the check fails if the number changes, or if its row stops saying its
 discoveries add none, R-213), which fails the run too if a game shows it used, so it only shrinks, meant to empty
 (A2), held by its test to the zeal alone (BOT-S3, A13); or
-**"shown by its scenario"** (B-17au, a maintainer's answer of 1 December): an ability the games show in only one or two
+**"shown by its scenario"** (a maintainer's answer of 1 December): an ability the games show in only one or two
 games, or none, with its required scenario, which must require the ability's own use in every run; it passes whether or not the games show it, names no row, and
 stays. Not with `--only`, nor with
 `KC_SITE` (it reads the vm half's count). The bots' section names each entry under "what isn't measured yet".
 
-**Each bot realm's results** (B-17ax, for BOT-L3 and A1): `theBotsResultsOfAGame` reads the game's end (`gameOver`'s
+**Each bot realm's results** (for BOT-L3 and A1): `theBotsResultsOfAGame` reads the game's end (`gameOver`'s
 `winner` and `standings`) and each turn's rows: won the game [0/1] (a game not ended by turn 30 has no winner), the
 Reckoning's score (none if unended), and at turns 10 and 20 (the last turn if sooner) still in the game, by the
 elimination rule (a province or a living character, not conceded), and still holding land (not sea). From the count by
@@ -255,12 +265,12 @@ The section's answer gives the win share by alignment and the games no one won.
 
 Two groups, the bots' results and the bots' other figures, are each added or retired as a whole when no game of one
 side has any of it: no game differs by it, and the report names how many (`theStatisticsOnlyOneSideHas`), so the pull
-requests that added them read "no change". Within a group nothing is added or retired: a kind that appears in, or goes
+requests that add them read "no change". Within a group nothing is added or retired: a kind that appears in, or goes
 from, every game is a change, judged.
 
 ## A weights file a seat (B-17ad2)
 
-A game can seat each bot realm on a weights file of its own (BOT-L1): the league's set-up does (B-17ae); no matrix game
+A game can seat each bot realm on a weights file of its own (BOT-L1): the league's set-up does; no matrix game
 does, so every bot realm plays the newest weights. A `GameSpec`'s `seats` (`matrix.ts`) give each bot realm's index its
 `weights` (the whole file, `TheWeightsOfABotVersionSchema`) and, if any, its `overlays` (each alignment's, by the
 overlay's schema), as plain data. The vm half (`every-realm.ts`) hands them to each turn's `resolveTurn`; the page half
