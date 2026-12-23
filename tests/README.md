@@ -8,6 +8,8 @@ How to write, place, prove and run a test. Read it when you write a test; it is 
   fake database, the seed): [how-the-tests-reach-the-site.md](../docs/architecture/how-the-tests-reach-the-site.md).
 - **The balance matrix in full:** [the-balance-matrix.md](../docs/architecture/the-balance-matrix.md).
 - **The toolchain, the hooks and the ratchet:** [the-toolchain-the-checks-and-the-harness.md](../docs/architecture/the-toolchain-the-checks-and-the-harness.md).
+- **The proof tools** (`npm run proof:*`, local only), what a change does where the balance matrix can't show it:
+  [tools/proof/README.md](../tools/proof/README.md).
 
 Paths below without a folder in front (`lib/`, `setup/`, `browser/`, `balance/`) are under `tests/`.
 
@@ -32,6 +34,7 @@ npm run balance             # the balance matrix: 60 seeded games, and every rea
 npm run balance:update      # rewrite the balance baselines, in the PR that changes play
 npm run balance -- battle   # a named scenario (battle, lair, encounter) on main's site and here (about 1 min)
 npm run balance:report -- --base main --head <file>   # the balance report of a run (from npm run balance -- --out <file>) against main
+npm run proof:coverage      # the proof tools, npm run proof:* (9 scripts, local only): what a change does where the matrix can't (tools/proof/README.md)
 npm run mutants -- <folder>  # score the mutant patches in <folder> (tools/mutants/run.ts): local only, never in CI
 npm run mutants -- <folder> --resume  # carry on a scoring run that stopped, from its results.json
 npm run dev                 # Vite's dev server of src/, against the local Supabase only (npm run dev -- config writes its kc-config.js)

@@ -58,7 +58,8 @@ make the check pass), that each ruling, decision, question and step named has it
 ## File map
 
 `src/` (the site's source: edit it; `npm run build` makes `site/`), `public/`, `supabase/` (the database), `tests/`,
-`tools/`, `.github/` and the configs at the root:
+`tools/` (the proof tools, which show what a change does where the matrix can't, are `tools/proof/`, `npm run proof:*`:
+[their README](tools/proof/README.md)), `.github/` and the configs at the root:
 [the file map](docs/architecture/the-toolchain-the-checks-and-the-harness.md#the-repositorys-files-folder-by-folder).
 
 ## Commands
