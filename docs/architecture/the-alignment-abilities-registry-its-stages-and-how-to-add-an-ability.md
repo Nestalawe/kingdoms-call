@@ -2,8 +2,6 @@
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
 This file is its part for a realm's alignment's abilities.
-The family is modelled on [the discoveries'](the-discoveries-registry-its-stages-and-how-to-add-a-discoverys-effect.md):
-its abilities belong to a realm and act all through the turn.
 Its trap: [A realm's alignment's rule is a row of its abilities](../traps.md#a-realms-alignments-rule-is-a-row-of-its-abilities).
 
 ## What an alignment ability is
@@ -19,24 +17,22 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   Each number is `{ value, writtenAs, inItsCreedsSection, … }`: how the books write it (as it is, as a word, as the turn
   it lasts until, as a percentage) and the words around it in each place that states it (the rulebook's creed section
   and its paragraph on gold, the intro's table, the report's summary, the join form). An effect reads its numbers from
-  its row, and keeps the code's sum (`income / (100 / 20)`, as `income / 5`; `income * 0.2` would drift by a gold).
+  its row, and keeps the code's sum (`income / (100 / 20)`, as `income / 5`, not `income * 0.2`).
 - **A row's key** is unique against the discoveries' names and their effects' slugs (a key may not read as a
   discovery's name). The sixteen alignment orders (`ALIGNMENT_ORDER_KEYS` names them) are rows given as an order (`howItIsUsed`: `"a king's order"` or `"a hero's order"`), each with its `key`, `name` and
   `theOtherNamesTheTurnReads`, and an entry at who may give it (below); what each does is its resolver's,
-  one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them
-  in the order of `ALIGNMENT_ORDER_KEYS` (one left out, or a row not given as an order, fails to compile), so the
-  order kinds are the five, never an always-on row's key. A removed order (Awaken the Wild, Call from the Pit, Call to
+  one file each in `src/engine/orders/alignment/`. `THE_ALIGNMENT_ORDERS` holds them (one left out, or a row not
+  given as an order, fails to compile), and `ALIGNMENT_ORDER_KEYS` is its keys, so an order kind is never an always-on
+  row's key. A removed order (Awaken the Wild, Call from the Pit, Call to
   Arms) has no row: its hero-orders row and its resolver refuse it in plain words.
 - **The registry** ends `satisfies Record<AlignmentAbilitySlug, AlignmentAbilityEntry>`, both ways, as the other
   registries do: a row with no entry, or an entry with no row, fails to compile. Its stages are the hook points' own
   (one union, `TheStagesOfEachHookPoint`, in `the-registry-of-content-effects.ts`); its orders are its own list,
-  `THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES`. Within a stage the effects run in the order the list gives,
-  and every multiply keeps today's order.
+  `THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES`. Within a stage the effects run in the order the list gives.
 - **A runner is handed the alignment the rule reads**: the realm's today; the leader's or the fighter's own where the
-  rule reads his (mercy), never another one. A rule gated by something else today is handed that
+  rule reads his (mercy), never another one. A rule gated otherwise is handed that
   instead (a sworn hero's bond: his vow), and no alignment: the consecrated tax is gated by the realm's consecration list. It asks, in the stage's order, the effects of the
-  abilities that alignment holds, and adds, multiplies or picks them as the old code did. The resolvers keep their
-  names and ask the runner.
+  abilities that alignment holds, and adds, multiplies or picks them. The resolvers ask the runner.
 - **No effect draws a die.** An effect that rolls returns its chance, and the resolver draws where it drew before.
 
 ## The stages written so far
@@ -47,15 +43,15 @@ in `src/engine/rules/alignment-abilities/`, a file per group of stages.
   collection and the report's forecast ask, both with the provinces' income after their own tax, the discoveries'
   and the Wonder's). It is handed the income, and returns the gold. The runner adds them.
 - `turnEnd`'s **a realm's consecrated ground raises a province's tax** (Divine's Tithes, +30%: R-289. Its
-  key stays `consecrated-ground-tax`, the slug the balance baseline's figures are keyed by; discovery ad04, once
-  "Tithes", is "Parish Dues"). Early Winter's collection and the
-  report's forecast ask it for a province the realm's consecration list holds (`isConsecrated`, as before), after Bless,
+  key stays `consecrated-ground-tax`, the slug the balance baseline's figures are keyed by; discovery ad04 is
+  "Parish Dues"). Early Winter's collection and the
+  report's forecast ask it for a province the realm's consecration list holds (`isConsecrated`), after Bless,
   an earthquake and Sabotage, and before Enslave and the discoveries. It is handed the tax so far and returns the new
   tax, `Math.round(t * (1 + 30 / 100))`; the caller notes the uplift.
 - **Shield of the Realm**'s `turnEnd` **a realm's alignment cuts the wage of a company on its own ground**: Early
   Winter asks it for each company in a province the realm owns, after the Druid's half, handing on the half golds (the
   forecast, `botUpkeep` and the portal ask the same). Its `movementCost` **a realm's alignment lengthens a Defend's
-  ride-out** (R-264): `runDefendReactions` and `botZoneOf`; none keeps next door.
+  ride-out** (R-264, `the-ride-out-of-a-realms-host-on-defend.ts`): `runDefendReactions` and `botZoneOf`; none keeps next door.
 
 **A side's zeal and fervour in a battle** (`alignment-abilities/a-sides-zeal-and-fervour-in-a-battle.ts`),
 asked by both battles (`combatVsChar`, `combatVsNPC`) where they read the old table and constants:
@@ -73,9 +69,11 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | `strength`: **a realm's alignment strengthens its defence of its own ground** | Good's Shield of the Realm | both battles, after the siegecraft and before the own-ground discoveries; `defBonus *=` the row's ×1.5 (R-258: they multiply) |
-| `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence (B-09d) | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
-| `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 (B-09d) | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
-| `strength`: **a realm's alignment strengthens a side's whole force** | Evil's Savage Fury and Dominion of the Pits (B-09f), Druidic's Home of the Wild and The beasts are yours (B-09i) | both battles, each side, a garrison too (R-313): each factor, among its whole-force factors; the ladder names each |
+| `strength`: **a realm's alignment strengthens its defence of its consecrated ground** | Divine's Holy defence | both battles, for the realm's consecrated province, after Shield of the Realm's; `defBonus *=` ×1.5 (R-284) |
+| `strength`: **a realm's alignment strengthens its defence of its ally's ground** | Good's | the battle between heroes, a defender on his ally's province; `defBonus *=` ×1.25 |
+| `strength`: **a realm's alignment strengthens its host in a just war** | Good's just war (R-279) | both battles, against the realm that declared war on it or its ally; ×1.25 |
+| `strength`: **a realm's alignment smites its foe** | Divine's Smite the Unholy and a crusade's ×1.5 | both battles, each side (a garrison too) by the foe's realm's creed (R-290) or the realm's crusade: the best factor, never a product (R-285), among its whole-force factors |
+| `strength`: **a realm's alignment strengthens a side's whole force** | Evil's Savage Fury and Dominion of the Pits, Druidic's Home of the Wild and The beasts are yours, Pagan's Favour and Ground of the Old Gods | both battles, each side, a garrison too (R-313): each factor, among its whole-force factors; the ladder names each |
 
 **Prices and the scholars** (`alignment-abilities/the-prices-and-the-scholars-of-a-realms-alignment.ts`):
 
@@ -85,14 +83,14 @@ always (even at 0, and when a fervour wins); against a province's defenders the 
 | **a realm's alignment lifts a hired band's quality** | The League hires best (a tier) | the hire; the tiers, added |
 | `turnStart`: **a realm's alignment draws the mercenary bands to its capital** | The bands come to the League (R-390) | the mercenaries' move; true or false |
 | **a realm's alignment marks a band it hires** | Condottieri (R-393) | the hire; both battles read the mark alone, whoever leads it later |
-| **a realm's alignment musters a recruit at a grade** | Divine's Blessed levies (B-09d) | the Recruit Armies order, for each company, before the Druidic Wonder and the discoveries' roll: Veteran for a humanoid company on the realm's consecrated ground, with no die; or null |
+| **a realm's alignment musters a recruit at a grade** | Divine's Blessed levies | the Recruit Armies order, for each company, before the Druidic Wonder and the discoveries' roll: Veteran for a humanoid company on the realm's consecrated ground, with no die; or null |
 
 Some rows are read in `src/engine/rules-on-plain-values/`, which the player portal shares and which may import only
 `src/content`; their entries have no stage (the registry's unit test lists them): `mayRealmsOfTheseAlignmentsBeAllied` (R-275: the turn, the bots, the Diplomacy card),
 `theRealmsAnAllysSightShows` (R-276: the view) `theTributeOfFearARealmTakes` (R-315: Early Winter, the report) `druidMasteryGainOver` (R-355: the battle, the army card, the bots) `doesTheWoodProvideForACompany` (R-358: the wages, the report, the army card, the ledger, the bots) `theHealersFeeAHeroEarns` (B-09i: Early Winter, the report), `doOpenRanksLeadACompanyOfThisRaceWithNoDruid` (R-387), Condottieri's factor (R-393), the Embargo's (R-391) and `theMostBeastsALeaderLeads` (R-304, R-357: the beast
-command, the order form, the hero card). The portal reads one more row from `src/content` (B-06bs): the beasts' guide names Home of the Wild's and Savage Fury's
+command, the order form, the hero card). The portal reads one more row from `src/content`: the beasts' guide names Home of the Wild's and Savage Fury's
 factors, for a realm of its row's alignment. The words that restate a
-creed's rule read its rows too (B-06bt): Bless Province's hint, consecrated ground's tax and cut, war without warning,
+creed's rule read its rows too: Bless Province's hint, consecrated ground's tax and cut, war without warning,
 the kings' first skills and the one Divine and one Undead realm a game in the portal
 (`ui/player/the-words-the-player-portal-writes-of-an-alignments-rule-read-from-its-rows.ts`), the battle lines' and
 the realm works' lines; a number written as a word ("twice") stays, held to its row by a static test.
@@ -110,15 +108,15 @@ who walks a ritual site is told "a Pagan may Perform Rites here" when his realm 
 (`aRealmOfThisCreedMayGiveTheAlignmentOrder` on its row).
 
 **The fallen, the Rest, the harvest and the conquests**
-(`alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts`): new stages on
-today's hooks (there is no "hero's fate" hook). Each runner gives the first ability's value, or null for none.
+(`alignment-abilities/the-fallen-the-rest-the-harvest-and-the-conquests-of-a-realms-alignment.ts`; the Victor's Choice and the carry-off have a file each, the Last Rites
+are the graves' file's). Each runner gives the first ability's value, or null for none.
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
 | `turnStart`: **a realm's alignment raises its fallen on holy ground** | Divine grace | the turn's start (7d), for each grave: a hero two turns on, a king one (R-491), half health; a monarch's death, 7a-bis and the succession (7b) ask only whether it gives one |
 | `orderOutcome`: **a realm's alignment multiplies a rest's whole heal** | Fellowship of the Table (×2) | `resolveRestOrder`, after every other raise and before his most HP holds it, handed his companions' count (R-271) |
 | `fate`: **a realm's alignment claims gold for each foe destroyed** | Pagan's Blood Harvest | `bloodHarvest`, both battles' victories; its 1g, before the discoveries add theirs |
-| `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror (B-09f) | both battles, after any victory: whether it lays Terror (`spreadTerror`) |
+| `fate`: **a realm's alignment lays terror after its victory** | Evil's Terror | both battles, after any victory: whether it lays Terror (`spreadTerror`) |
 | `fate`: **a realm's alignment gives its victor his choice after a battle** | Good's Victor's Choice | `theVictorsChoiceAfterABattleHeWon`, after each battle won |
 | `fate`: **a realm's alignment carries a hero struck down off the field** | Fellowship of the Table (1 HP, one magic item lost) | `handleHeroDeath`, after Battlefield Surgery's roll fails, handed whether the caller names a fight between two heroes (`aFightBetweenTwoHeroes`, R-269) and his companions' count |
 | `fate`: **a realm's alignment lays the dead of its holy ground to rest** | Divine's Last Rites | each battle's set-up (`theLastRitesOfABattleAsItBegins`); `recordBattleGraves` leaves no grave; true or false |
@@ -139,7 +137,7 @@ row, no number), each runner handed the alignment of the realm the hero serves (
 | `aHerosStanding`: **a realm's alignment shields its heroes from Charm** | Good's loyal hearts | `workCharm`, after the king's check: the Charm fails, with a line to the caster; the bots' `botCastPlan` picks no such lone enemy (by the creed it knows, through the valuation table); true or false |
 | `turnEnd`: **a realm's alignment keeps its unpaid heroes from deserting** | Good's loyal hearts | Early Winter, for each unpaid hero while the shortfall lasts, before his die: he stays, with a line, and draws no die; true or false |
 
-**A hero's skill as his realm's alignment raises it, the vows' boons and bonds** (B-09b), **and a crusade's heroes** (B-09e): [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
+**A hero's skill as his realm's alignment raises it, the vows' boons and bonds**, **and a crusade's heroes**: [their own part](the-alignment-abilities-a-heros-skill-his-realm-raises-and-the-vows-boons-and-bonds.md).
 
 War without warning (two rows: Evil, Undead) and the risen dead's hand-over are read in
 `src/engine/rules-on-plain-values/` (the player portal shares them through `src/shared/`: the march's forecast, the
@@ -194,7 +192,7 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   Wonder, the heir); a hero's name of an alignment with no name pools is drawn from its pools. The bots ask it too
   (their estimates, their hires and `botAlignOf`); a bot with no alignment left to take is dealt the
   constant, and an alignment with no first skills of its own takes the constant's. The player portal and the
-  reports' views ask the helper too (B-06br: turn zero's set-up, the order form's Perform Rite and Hire Hero fields,
+  reports' views ask the helper too (turn zero's set-up, the order form's Perform Rite and Hire Hero fields,
   a raised or charmed hero's card, the report screen, the ledger's hire wage, the views' two hire wages and a fallen
   hero in the turn report), and the join form falls back to the constant when the alignment chosen is taken. No game holds a realm
   of none: unit and page cases hold the constant, the bots' reads and the portal's.
@@ -214,10 +212,10 @@ A new mark is an optional field of the save, with its read, lay and wipe here.
   Every Wonder's rule asks it: the battles' and the orders' (the Standing Stones, the Iron Throne,
   the Grand Cathedral's Bless, the World-Tree Grove's Veterans, the Deathless Legion's raisings) and the turn's (the
   Grand Cathedral's ward, the Free City Charter's tax, the World-Tree Grove's half wages, the Deathless Legion never
-  disbanded unpaid, the Grand Library's discovery), and the reports' view (B-06bx: its books' three Wonders). No rule
+  disbanded unpaid, the Grand Library's discovery), and the reports' view (its books' three Wonders). No rule
   asks `gdActive` by a creed's name.
 - **The parts of the view only some creeds read** are `THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ`, a table beside
-  the rows (B-06bx): each part by its slug, named by the fields it holds, and the creeds whose realms read it. The view
+  the rows: each part by its slug, named by the fields it holds, and the creeds whose realms read it. The view
   and the turn's report ask `doesARealmOfTheAlignmentReadThePart` (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`).
   Good's `the-watch-fires` (R-274): the sight rule's `theWatchFiresShowHim` keeps a list a later hiding rule joins.
   With it, no function of the portal, the views or the shared rules names a creed (`alignmentChecksOutsideTheEngine`
@@ -241,12 +239,12 @@ The rule says what, the bot says how much, as for
 [the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
 and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md#the-bots-worth-of-a-title). The bots ask the rules what a realm's alignment gives, never its name:
 
-- **One table, keyed by the ability** (B-17p, BOT-V5): `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
+- **One table, keyed by the ability**: `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`
   (`src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts`) holds each ability's
   valuation today, of four kinds: asked of the registry's runner (read from the table), chosen by a pass of the plan,
   nothing to choose, and not valued yet (the bots' gaps); its test counts each kind.
   A new ability with no entry doesn't compile.
-- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is Savage Fury's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, no province given) and, where both battles give it (a realm defending a
+- **What the rules say:** a host's fervour in the bots' estimates (`botFervourMult`) is the whole-force runner's (`theStrengthsARealmsAlignmentGivesASidesWholeForce`, handed the ground, a ritual site and the Favour its view shows, no race: no Dominion of the Pits) and, where both battles give it (a realm defending a
   province it owns, a garrison too), Shield of the Realm's factor
   (`theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy`); a recruit's worth (`effOf`, in
   `botRecruitableTypes`) takes the fury the unit adds to its commander's host (Savage Fury's runner with the unit
@@ -256,7 +254,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   hire wage (`heroHireWage`) which realm's dearest wanderer asks the least (the ladder's middle, Neutral); a scholar's Sage
   is as his realm's skill counts it (`theSageAScholarCountsAt`), a spy's Spy and Thief by `theSkillASpecialistCountsAt`. The hire's price and tier are its runners'.
 - **What the bot says:** the `alignmentAbility` kind of the first version's weights: the heroes more such a court
-  wants, and the Sage level from which a realm's scholar researches (the same for every realm since B-09k). A point of strength is a point: the factors are the rules' own, with no weight.
+  wants, and the Sage level from which a realm's scholar researches. A point of strength is a point: the factors are the rules' own, with no weight.
 - **The bot's own conditions stay**, each a `KD-` row: the court's "capped at 3g" (KD-464); the estimate leaves out
   some battle rules (KD-465).
 
@@ -289,7 +287,7 @@ and [of a title](the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk
   `src/engine/rules/` only fall. None is left: any such name, a race's `'Undead'` among them, fails
   the ratchet.
 - `tests/unit/the-marks-on-a-province-each-read-laid-lifted-and-faded.test.ts`: each mark read, laid and lifted
-  through the turn's own callers (with the cases its header names, each read, lay, lift and fade).
+  through the turn's own callers.
 - `tests/unit/the-wonders-each-by-its-row-and-the-realm-it-serves.test.ts`: each Wonder's slug and alignment, one row
   for each Grand Design's text; `theWonderServesTheRealm` answers as `gdActive` by the row's alignment.
 
