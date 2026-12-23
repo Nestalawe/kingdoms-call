@@ -1,8 +1,8 @@
 // A game's entry in the Hall of Fame (`game_records`: one row a finished game, written by the GM page) as the board
-// reads it (plan P1-16j1). Four of its columns hold JSON (setup, standings, records, totals), which the board read as
-// `any` in its sums, sorts and words. Here they are read once, when the page loads them, into the views below: each
-// field of a view holds the value `x.field` gave on the JSON as parsed (a value of any kind, so `unknown`), and each
-// list the elements `(x || []).forEach(…)` met, so a `+`, a comparison or a sort on them gives what it gave before
+// reads it. Four of its columns hold JSON (setup, standings, records, totals), used in the board's sums, sorts and
+// words. Here they are read once, when the page loads them, into the views below: each field of a view holds the value
+// `x.field` gives on the JSON as parsed (a value of any kind, so `unknown`), and each list the elements
+// `(x || []).forEach(…)` meets, so a `+`, a comparison or a sort on them gives what JavaScript gives untyped
 // (through the readers in ../shared/a-value-of-any-kind-read-as-javascript-reads-it.ts). The forms:
 // docs/architecture/the-forms-that-keep-a-value-numbers-words-and-lists.md.
 import type { AHallOfFameEntry } from '../../db/the-db-interface-and-its-areas.ts';

@@ -1,7 +1,7 @@
-// The page's element with an id, of the kind the code reads it as (plan P1-16, Open choice 2): a page's typed code
+// The page's element with an id, of the kind the code reads it as: a page's typed code
 // looks an element up through this, not with `document.getElementById(id)` and a `!` or an `as` (lint refuses both in
-// `src/`). An element the page always holds is read through it, so a missing one still stops the handler there, as a
-// property read on the `null` that getElementById gave did, and the error names the id. An element the code checks
+// `src/`). An element the page always holds is read through it, so a missing one stops the handler there, as a
+// property read on the `null` from getElementById would, and the error names the id. An element the code checks
 // for (`if (!el) return;`) is still looked up with getElementById: its absence is a case the code meets.
 // The DOM forms: docs/architecture/the-forms-that-keep-a-value-the-pages-elements-and-events.md.
 

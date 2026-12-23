@@ -1,4 +1,4 @@
-// A newer version of this page (plan P1-06, Decisions 7 to 10): has a deploy since this page loaded changed it?
+// A newer version of this page: has a deploy since this page loaded changed it?
 // Each page carries its own version in its HTML, written by the build (tools/building-the-site/build.ts): <meta name="kc-build"> (the
 // commit it was built from) and <meta name="kc-page-version"> (its fingerprint: a hash of the page and the files it
 // names). Each deploy publishes version.json beside the pages: { commit, time, pages: { "<page>.html": fingerprint } }.
@@ -9,7 +9,7 @@
 // - A failed or missing version.json (the dev server, file://, jsdom, a network error) is no news, silently.
 // - watchForANewerVersion() checks every 5 minutes, and when the tab is shown again (at most once a minute).
 // The GM tab's reload before a due turn asks here (ui/gm/auto-turn.ts, refreshIfNewerBuild), and so does the reload
-// banner of the four pages that read the database (ui/shared/the-reload-banner.ts, P1-06d).
+// banner of the four pages that read the database (ui/shared/the-reload-banner.ts).
 
 /** The file each deploy publishes beside the pages. */
 export const VERSION_FILE = 'version.json';
@@ -32,7 +32,7 @@ export interface PublishedVersion {
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** `value` as version.json, or null if it isn't one. Read by hand: Zod isn't in the pages' bundles yet (P1-15). */
+/** `value` as version.json, or null if it isn't one. Read by hand: Zod isn't in the pages' bundles. */
 export function publishedVersionFrom(value: unknown): PublishedVersion | null {
   if (!isRecord(value) || typeof value['commit'] !== 'string' || !isRecord(value['pages'])) return null;
   const time = value['time'];

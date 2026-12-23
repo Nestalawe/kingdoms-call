@@ -1,4 +1,4 @@
-// kc-safe.ts: the one way a page builds HTML from data (P0-19). Each page's entry imports it first, before its other
+// kc-safe.ts: the one way a page builds HTML from data. Each page's entry imports it first, before its other
 // files.
 //
 //   kcHtml`<td>${v}</td>`  HTML in which every value is shown as text (kcEsc), unless it is itself kcHtml or kcRaw. A list
@@ -8,8 +8,8 @@
 //   kcRaw(s)               markup passed through unchanged. Only for markup no player can have written: each use says why.
 //   kcArg(v)               v as an argument inside an on…="…" handler: kcHtml`<button onclick="openGame(${kcArg(id)})">`.
 //
-// These four are the whole interface. Each page's bundle holds its own copy of this file (P1-09d) and is named by a hash
-// of its content (P1-06b), so a page always runs the copy it was built with: a change reaches every page at the deploy
+// These four are the whole interface. Each page's bundle holds its own copy of this file and is named by a hash
+// of its content, so a page always runs the copy it was built with: a change reaches every page at the deploy
 // that ships it, with no stamp on a <script src> tag (docs/traps.md, "HTML is built only through kcHtml").
 export function kcEsc(v: unknown): string {
   const shown: unknown = typeof v === 'undefined' || v === null ? '' : v;

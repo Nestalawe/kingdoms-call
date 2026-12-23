@@ -1,7 +1,7 @@
 import { $, doSignIn, doSignOut, loadAll, renderAccounts } from './main.ts';
 
-// ── The Overlord page's deliberate globals (plan P1-09b; P1-09's Decision 7) ────
-// The page's scripts are ES modules (P1-09d), so a top-level name belongs to its own file: an inline on…="…" handler, a
+// ── The Overlord page's deliberate globals ────
+// The page's scripts are ES modules, so a top-level name belongs to its own file: an inline on…="…" handler, a
 // test's W.eval or a browser spec's page.evaluate can't reach it. This file, the last one its entry (page.ts) imports,
 // puts on window the names they need, in two lists: first the names the page's inline handlers call (in its template
 // and in its kcHtml strings), then the names its tests reach. Each name says the file that declares it.
