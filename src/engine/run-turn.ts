@@ -101,7 +101,7 @@ import {
 //                     what the save's check found (engine/saves/, P1-15d): each place the save as loaded, upgraded,
 //                     differs from this build's schema, by its path and kind; the turn ran on it as it was, and the
 //                     shell's message tells the GM, as the GM's log does
-// The body keeps runTurn's two-space indent and names, so the code anchors in tests/README.md still match.
+// The body keeps runTurn's two-space indent and names.
 export function resolveTurn(
   save: unknown,
   freshPlayers: TheGamesSlotRow[],
