@@ -1,13 +1,10 @@
-// The magic items' effects at the stages of "personalCombat" where a ward a fighter wears acts (plan P1-19r): what each
-// ward does to a blow's chance to hit him, to a hit on him (before all else, the cut, the cap, after it), to whoever
-// lands a melee blow on him, as a round starts, to a stun or a terror, and to a spell's burn; and the Mithril suit on a
-// hit. Each reads the wards he wears (pcArmourMerge's table: each copy's own amount, percentage or hits, a guardian's
-// perk of the same ward among them), and content's numbers where the code wrote its own (Decision 2). Each returns
-// what it does: personal combat applies it, rolls where it rolled and tells the line. The items' runners
-// (the-registry-of-magic-item-effects.ts) run them in each stage's order. Until P1-19r they were written inline in
-// pcTakeHit, pcRoundStart, pcHitChance and pcStunWard (src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts),
-// pcMeleeStrike and pcArrowHitChance (melee-flight-and-archery.ts), and pcCastCombatSpell and pcMonsterSpecial
-// (combat-spells-and-guardian-abilities.ts).
+// The magic items' effects at the stages of "personalCombat" where a ward a fighter wears acts: what each ward does to
+// a blow's chance to hit him, to a hit on him (before all else, the cut, the cap, after it), to whoever lands a melee
+// blow on him, as a round starts, to a stun or a terror, and to a spell's burn; and the Mithril suit on a hit. Each
+// reads the wards he wears (pcArmourMerge's table: each copy's own amount, percentage or hits, a guardian's perk of the
+// same ward among them), and content's numbers where the code wrote its own (so an old save's copy keeps its numbers).
+// Each returns what it does: personal combat applies it, rolls and tells the line. The items' runners
+// (the-registry-of-magic-item-effects.ts) run them in each stage's order.
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

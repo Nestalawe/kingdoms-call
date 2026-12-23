@@ -1,11 +1,9 @@
-// The magic items' effects at the three stages of "personalCombat: what a fighter wears" (plan P1-19q): each ward's
-// merge into the wards a fighter wears (an amount adds, a percentage takes the best, a flag is set), each rider's, and
-// the Mithril suit; each with the held copy's own amount, percentage or hits (Decision 2), and content's numbers where
-// the code wrote its own (the buckler's, the open guard's for a copy that carries none). The items' runners
-// (the-registry-of-magic-item-effects.ts) find the effect a ward or a rider carries and apply them, in each stage's
-// order. A guardian's perk of the same ward or rider reaches the same effect. Until P1-19q they were written inline in
-// pcArmourMerge (src/engine/personal-combat/helpers.ts), pcApplyFx and pcCharCombatant
-// (src/engine/personal-combat/speed-encounter-plans-and-combatants.ts).
+// The magic items' effects at the three stages of "personalCombat: what a fighter wears": each ward's merge into the
+// wards a fighter wears (an amount adds, a percentage takes the best, a flag is set), each rider's, and the Mithril
+// suit; each with the held copy's own amount, percentage or hits (so an old save's copy keeps its numbers), and
+// content's numbers where the code wrote its own (the buckler's, the open guard's for a copy that carries none). The
+// items' runners (the-registry-of-magic-item-effects.ts) find the effect a ward or a rider carries and apply them, in
+// each stage's order. A guardian's perk of the same ward or rider reaches the same effect.
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

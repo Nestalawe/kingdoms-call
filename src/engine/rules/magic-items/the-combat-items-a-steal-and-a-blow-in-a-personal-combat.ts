@@ -1,11 +1,9 @@
-// The magic items' effects at the six stages of "personalCombat" plan P1-19s wrote: when a fighter reaches for a combat
-// item, what it does when used, a damaging item's blow against the kinds it names, what an item of a lair's hoard does
-// for the guardian who wields it, a steal's chance and a blow's damage. Each reads the held copy's own numbers (Decision
-// 2), and the content's row's where the copy carries none, or where the code wrote its own; each returns what it does,
-// and personal combat applies it, draws its dice where it drew them and tells its lines. The items' runners
-// (the-registry-of-magic-item-effects.ts) find which effects an item carries. Until P1-19s they were written inline in
-// pcCombatItemWanted, pcUseCombatItem and pcAct (src/engine/personal-combat/tactics-combat-items-and-actions.ts),
-// pcMeleeDamage (to-hit-wounds-stuns-and-courage.ts) and pcBuildGuardian (lair-guardians-and-the-odds.ts).
+// The magic items' effects at the six stages of "personalCombat" for the combat items: when a fighter reaches for a
+// combat item, what it does when used, a damaging item's blow against the kinds it names, what an item of a lair's
+// hoard does for the guardian who wields it, a steal's chance and a blow's damage. Each reads the held copy's own
+// numbers (so an old save's copy keeps its numbers), and the content's row's where the copy carries none, or where the
+// code wrote its own; each returns what it does, and personal combat applies it, draws its dice and tells its lines.
+// The items' runners (the-registry-of-magic-item-effects.ts) find which effects an item carries.
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type {
@@ -113,7 +111,7 @@ export const A_COMBAT_ITEM_IS_USED = {
   'combat-item-blinds': ({ desc, effect }) => ({
     does: 'blinds the foe',
     thePenalty: (effect.hitPen ?? 0) || ROWS['combat-item-blinds'].theNumbersOfACopyThatCarriesNone.hitPen,
-    // an item that says "for the rest of the fight" no longer fades 5% a round
+    // an item that says "for the rest of the fight" doesn't fade 5% a round
     forTheRestOfTheFight: /rest of the fight/i.test(desc ?? ''),
   }),
   'combat-item-weakens': ({ effect }) => ({ does: 'saps the foe', theMelee: effect.melee, theArchery: effect.archery }),

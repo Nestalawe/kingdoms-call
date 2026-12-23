@@ -1,10 +1,9 @@
-// The magic items' effects at the five stages of "treasury" (plan P1-19t): the role an item's effect gives it, and what
-// it is worth, by its kind, its combat use, its ward and its riders. Each reads the held copy's own numbers (Decision 2),
-// and its content row's where the copy carries none, and the numbers the treasury weighs it by (the row's
-// theWorthOfItInTheTreasury); the items' runners (the-registry-of-magic-item-effects.ts) find which effects an item
-// carries. Until P1-19t they were written inline in itemRole (its set of combat stats), itemPowerScore, _useScore,
-// _wardScore and _pcScore (src/engine/items/equipment.ts), which keep the skills' items, a key the registry holds no
-// effect for, and the rounding.
+// The magic items' effects at the five stages of "treasury": the role an item's effect gives it, and what it is worth,
+// by its kind, its combat use, its ward and its riders. Each reads the held copy's own numbers (so an old save's copy
+// keeps its numbers), and its content row's where the copy carries none, and the numbers the treasury weighs it by (the
+// row's theWorthOfItInTheTreasury); the items' runners (the-registry-of-magic-item-effects.ts) find which effects an
+// item carries; itemRole, itemPowerScore, _useScore, _wardScore and _pcScore (src/engine/items/equipment.ts) keep the
+// skills' items, a key the registry holds no effect for, and the rounding.
 import { SPELL_DEFS_P } from '../../../content/kingdoms-call-data.ts';
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';

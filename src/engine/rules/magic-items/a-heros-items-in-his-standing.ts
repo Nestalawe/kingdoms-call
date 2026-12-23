@@ -1,8 +1,7 @@
-// The magic items' effects at the three stages of "aHerosStanding" (plan P1-19p): each with its numbers from the
-// content's row, or the held copy's own where the copy carries them (Decision 2); the items' runners
-// (the-registry-of-magic-item-effects.ts) find which effects a hero's items carry and apply them, in each stage's order.
-// Until P1-19p they were written inline in itemMaxHpBonus and skillBonusBreakdown (src/engine/heroes/skills-and-hp.ts),
-// applyItemMaxHp (src/engine/personal-combat/helpers.ts) and effTemper (src/engine/items/equipment.ts).
+// The magic items' effects at the three stages of "aHerosStanding": each with its numbers from the content's row, or
+// the held copy's own where the copy carries them (so an old save's copy keeps its numbers); the items' runners
+// (the-registry-of-magic-item-effects.ts) find which effects a hero's items carry and apply them, in each stage's
+// order.
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

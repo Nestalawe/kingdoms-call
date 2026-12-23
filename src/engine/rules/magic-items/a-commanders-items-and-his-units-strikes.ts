@@ -1,8 +1,7 @@
-// The magic items' effects at the stage "strength: a commander's items add to a strike's chance" (plan P1-19's spells
-// family, row P1-19v): the totems' bonus to the pre-battle strikes of the units their bearer leads, each the held
-// copy's own number (Decision 2 of the items family: an old save's copy works as it did); the items' runner
-// (the-registry-of-magic-item-effects.ts) adds every item's. Until P1-19v they were read inline in primalStrikeItemBonus
-// (src/engine/chances-and-lair-grades.ts), which asks the runner now.
+// The magic items' effects at the stage "strength: a commander's items add to a strike's chance" (the spells' family):
+// the totems' bonus to the pre-battle strikes of the units their bearer leads, each the held copy's own number (so an
+// old save's copy keeps its numbers); the items' runner (the-registry-of-magic-item-effects.ts) adds every item's, and
+// primalStrikeItemBonus (src/engine/chances-and-lair-grades.ts) asks it.
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 
