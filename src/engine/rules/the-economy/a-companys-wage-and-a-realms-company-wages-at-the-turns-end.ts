@@ -1,12 +1,12 @@
-// A company's wage and a realm's company wages at the turn's end (B-06, T7, the rules pulled out: its economy family,
-// row B-06d): the effects of three stages of turnEnd, in the order Early Winter's wages reach them. A company's wage
+// A company's wage and a realm's company wages at the turn's end (the economy's family): the
+// effects of three stages of turnEnd, in the order Early Winter's wages reach them. A company's wage
 // this turn (the Orcish war-spoils' half, its half golds carried), then under its leader (the Druid's half), then,
 // after the upkeep discoveries (the discoveries' registry) and every company's wage, the realm's company wages under
-// its Host-Leader. A skeletal company's flat wage and a company that draws none are the caller's, before these, as
-// before (theWageOfACompany, aCompanyDrawsNoWage). Each is handed the facts of its stage and reads its numbers from
+// its Host-Leader. A skeletal company's flat wage and a company that draws none are the caller's, before these
+// (theWageOfACompany, aCompanyDrawsNoWage). Each is handed the facts of its stage and reads its numbers from
 // its row (src/content/the-economys-rules-their-keys-names-and-numbers.ts); the runners are in
 // the-registry-of-the-economys-rules.ts. Who took the war-spoils, who leads as a Druid and who holds the Host-Leader is
-// the caller's to ask, as before. No effect draws a die.
+// the caller's to ask. No effect draws a die.
 import {
   THE_ECONOMYS_RULES,
   type TheEconomysRuleSlug,
