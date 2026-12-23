@@ -28,7 +28,7 @@ plays it (`tools/balance/every-realm.ts`), up to turn 8, and writes what realm 2
 | `report.json` | The report the realm reads, as its slot holds it (50 to 400 KB a turn) |
 | `view.json` | What the realm may see of the world: `playerView`'s output (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`), from which the report is built. BOT-V1 decides what a bot reads; until it does, this is the view |
 | `offered.json` | Each hero's orders by name, with their targets, as the player portal's form offers them in his first phase |
-| `bot.json` | A bot realm only: the orders it gave on turn 9 (as the turn's statistics keep them) and the bots' record of their choices (B-17b) |
+| `bot.json` | A bot realm only: the orders it gave on turn 9 (as the turn's statistics keep them) and the bots' record of their choices |
 
 - `--game` takes any id of the matrix (`bots-00` to `bots-47`, `scripted-00` to `scripted-11`), on set A's seed (set B's ids are
   the same); `--seed N` plays the same set-up with other dice. The turn is 2 or later (the first turn's report is made

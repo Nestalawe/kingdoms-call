@@ -1,6 +1,6 @@
 # The league: two bot versions played seat for seat, and how to run it
 
-The league (B-17ae; BOT-L2, L5, L6, L7 in
+The league (BOT-L2, L5, L6, L7 in
 [the machinery's requirements](../explorations/the-bots-improvement-machinery-its-intent-its-outcome-and-its-requirements.md))
 plays two versions of the computer realms against each other on the same seeded games. Each version is a weights file:
 the league asks whether a change to the bots' weights plays better or worse than the weights it replaces. It runs
@@ -92,14 +92,14 @@ The output file (JSON) holds:
   and each version's figures.
 
 The figures are each realm's results from [the bots' statistics](the-balance-matrix.md#the-bots-statistics-by-alignment-and-race)
-(B-17ax: won the game, the Reckoning's score, still in the game and holding land at turns 10 and 20, each ability used
+(won the game, the Reckoning's score, still in the game and holding land at turns 10 and 20, each ability used
 at all) and the count of each ability's use, each by alignment, by race and by alignment and mode, and over every realm
 of the version (`| every realm`). A game in the vm writes no telemetry rows, so each turn's rows are built from its
 saved state (`theRowsOfAStateAsTheResultsReadThem`).
 
 ## The report: better, no different or worse
 
-Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md` for a pull request, and the same as
+Beside its file the league writes its report (BOT-L3): `league-report.md` for a pull request, and the same as
 `league-report.json`, for `--out league.json`. The console prints the report's answer.
 
 - **The figures:** for each version, alignment and mode (both modes together, normal, hostile), the win share, the
@@ -124,7 +124,7 @@ to show 5 points; the quick league shows about 9 points overall: judge a change 
 
 ## The competence bar
 
-The report ends with the competence bar (B-17ag, B-17ba; BOT-L4, A1): the new version's bots of each alignment held to
+The report ends with the competence bar (BOT-L4, A1): the new version's bots of each alignment held to
 the maintainers' figures, in normal and in hostile games apart. Every figure is judged "clearly": it fails only when
 its whole 99% range, from resampling the deals, lies beyond its bar. The figures, their date and the list are in one
 file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-maintainers-figures.ts`.
@@ -150,7 +150,7 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
 
 ## The tuning tool: a better weights file proposed
 
-The tuning tool (B-17ah; BOT-W4, A9) searches the weights a run names, from a fixed seed, and proposes the best
+The tuning tool (BOT-W4, A9) searches the weights a run names, from a fixed seed, and proposes the best
 weights file it finds, with its league's report. It runs locally only, like the league.
 
 ```sh

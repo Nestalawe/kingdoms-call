@@ -1,7 +1,9 @@
 # How the tests reach the site
 
+## A page, and the engine's bundle
+
 - **`lib/boot.ts`** is the one way to load a page from `site/`, which the run builds from `src/` before any test
-  (`setup/global.ts`, `npm run build`, Vite since P1-09d; not when `KC_SITE` names another copy). A test script run on
+  (`setup/global.ts`, `npm run build`; not when `KC_SITE` names another copy). A test script run on
   its own reads `site/` as last built:
   - `readPage` returns the page ready for jsdom, which runs no module script and loads no stylesheet: its bundle
     (`assets/<page>-<hash>.js`) as a classic script at the end of the body, `"use strict"` first (a module runs once the page
@@ -18,27 +20,29 @@
     `opts.dbVersion` sets another answer (an older version, `null` for a missing function, `'offline'`, or a
     list used in order) and `opts.dbCalls` records the page's database calls.
 - **`lib/engine.ts`** loads the engine's bundle in Node, for the tests left on it: `loadEngine({seed})` runs its
-  bundle (P1-09d: Vite's build of an entry that re-exports the data file and every file under `src/engine/` and
+  bundle (Vite's build of an entry that re-exports the data file and every file under `src/engine/` and
   `src/views/`, in the GM page's order, `tools/the-sites-pages/pages.ts`'s `engineEntryFiles`) in a bare `vm` context with nothing but
   the seed and `console`, and returns the context, where the bundle's top-level names are the globals. It reads
   `src/`, not the built site (`src` names another copy, built again whenever the copy changes). The run builds this
   checkout's bundle once (`setup/global.ts`, into `node_modules/.cache/kc/`, its path in `KC_ENGINE_BUNDLE`); another
   copy's is built the first time a process asks (about a second). Every other test reaches the engine on its modules
-  ("The engine's modules", next: P1-14m moved them). The ratchet counts the test files on the loader
+  ("The engine's modules", below). The ratchet counts the test files on the loader
   (`vmLoaderTests`), which only falls: `unit/engine-loads` (the bundle loads alone, and the modules hold what it
   holds), `unit/engine-purity` (a whole game with no screen and no database) and `scenario/pursuit-one-battle`
   (below: a question for the maintainers, in #691).
-  There the turn is `resolveTurn` (`src/engine/run-turn.ts`, P1-18d): give it the saved state (JSON), the slot rows
+  There the turn is `resolveTurn` (`src/engine/run-turn.ts`): give it the saved state (JSON), the slot rows
   and the turn, and it returns the new state, the GM's log, the Spy-stealth step and `whatTheReportsRead`, which the
   shell calls in that order after the save, then hands what the second returns to the views' `buildReports`
-  (P1-12b3; in the same bundle; `unit/engine-purity.test.ts` plays a whole game this way). `runTurn`, the shell that loads, saves and writes the reports, is the page's. To play a turn on
-  chosen dice, set them with `kcRng.use` around the call and give no seed; given a seed (as the shell gives one,
-  P1-08m), the turn and its Spy stealth play on the seed's dice and draw nothing from yours, and the reports draw none. `botWorld(engine, realms, size, opts)` makes a new world of bot realms there, as
+  (in the same bundle; `unit/engine-purity.test.ts` plays a whole game this way). `runTurn`, the shell that loads, saves and writes the reports, is the page's. To play a turn on
+  chosen dice, set them with `kcRng.use` around the call and give no seed; given a seed (as the shell gives one), the turn and its Spy stealth play on the seed's dice and draw nothing from yours, and the reports draw none. `botWorld(engine, realms, size, opts)` makes a new world of bot realms there, as
   JSON, and `quietEngineLog(engine)` quiets the line `emit` echoes to the console.
   **`lib/matrix-game.ts`** sets up one game of the balance matrix (`scripted-05`) for it: `newWorld(engine)` and the
   slot rows for a turn (`slotRows`, or `slotRowsJson` as JSON), for `engine-purity`; `newWorldOnFreshEngineModules(seed)`
   makes the same world on fresh modules, byte for byte (`turn-shell`'s same-result test, the old swords, the turn's
   own dice).
+
+## The engine's modules, and a case staged on them
+
 - **`lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts`** (the turn's board) is how a test stages a
   case for a helper lifted out of `resolveTurn`, on the engine's modules: the middle of a bot world, cleared (open
   plain, nobody there; realms 0 and 1 at war, 0 and 2 allied). `loadTheEngineOnItsModules({ seed })` gives fresh
@@ -49,8 +53,7 @@
   realms plain as it is made (`plainRealms`: the bot world deals them differently from seed to seed), so a case stages
   what it needs on top. **`lib/the-board-a-case-is-staged-on-either-way.ts`** is what the board gives a case: the
   types, `hero`, `playTurn`, `withCaseDice`, and the members that reach the engine (the dice, a function or table by
-  name, a stand-in, values made in the engine's realm); the case files (`lib/*-cases.ts`) import it, not the board (its
-  name is from when a vm board shared it). For a test that calls the engine itself, the board gives
+  name, a stand-in, values made in the engine's realm); the case files (`lib/*-cases.ts`) import it, not the board. For a test that calls the engine itself, the board gives
   `withCaseDice(engine, …)` and `recordExperienceRolls(engine)`; the recorder stands in `trySkillGain` on its module, so it misses the one call inside that file (a
   voyage's roll: `unit/xp-naval-passenger` pins the dice so the roll rises, and reads the rise it holds back). `withThesePercentileRollsInTurn` fixes a list of `d100` rolls, and
   `aFreshTurnsContextOnTheWorld(engine, state)` makes the turn's context as `resolveTurn` holds it before the first
@@ -82,20 +85,22 @@
     `reports`, `collected`, `text`, `extra`, `reportEveryRealm()`), with no `W`: its `prepare(S)` calls what it needs
     from the modules, and a test stands a function in by `vi.spyOn`. Each call gives fresh modules, the dice seeded as
     asked (`scenario/battlefield-surgery-lines-sit-inside-the-battle` seeds them from `KC_SEED`).
-  - **`lib/a-battle-called-directly.ts`** (P1-14d) fights one battle on the modules with no turn: `aWorld(seed)` (two
+  - **`lib/a-battle-called-directly.ts`** fights one battle on the modules with no turn: `aWorld(seed)` (two
     bot realms on a 10×6 map), `theTurnsContext(G)`, `aFieldAndTheGroundBesideIt` (a free province beside free land,
     cleared), `aGuardMadeByTheTest`, `attackFrom`, then `aBattleAgainstTheProvince` (`combatVsNPC`) or
     `aBattleBetweenHeroes` (`combatVsChar`), whose lines come back in words (`theWordsOf`). The modules are imported
     once a file, so a world made after another in the same file has the same dice but the name pools moved on.
-  - **`lib/hand-made-battle-lines.ts`** (P1-14j) makes the rows a side brings to the battle grid (`rows`, `aRow`, a
+  - **`lib/hand-made-battle-lines.ts`** makes the rows a side brings to the battle grid (`rows`, `aRow`, a
     table of strengths), places and faces two sides (`fight`), and feeds the width's roll planned dice that throw on
     a draw past their plan (`plannedDice`, `withTheDice`): the grid's pure functions, with no world and no turn.
+
+## The site's code, a turn in the vm, and a page's names
+
 - **`lib/source.ts`** is the one way a test reads the site's code: `src/`, by its syntax tree (TypeScript's
-  parser), never by its lines or layout, so a reformat, the module switch or the `.ts` rename
-  changes no answer. It gives a file's named declarations as one script (`sourceOf`, `sourceFrom`, `scriptOf`: `export`
+  parser), never by its lines or layout, so a reformat changes no answer. It gives a file's named declarations as one script (`sourceOf`, `sourceFrom`, `scriptOf`: `export`
   and types taken out), a stretch of a function (`statementsBetween`), the values a file declares (`initializersOf`,
   `pageInitializer`, `entriesOf`), the strings a file or a page holds (`stringsOf`, `pageStrings`, `pageText`: every word
-  the page can show, its template's too, and the words of the lines its code imports from `views/prose/`, P1-12d1), the
+  the page can show, its template's too, and the words of the lines its code imports from `views/prose/`), the
   files as written (`pageSource`, for a comment), its calls (`callsTo`), and its code in one canonical layout for a
   regular expression written in the dense style (`compactOf`, `compactPage`, `compactDeclaration`, `compactCode`,
   `statementsFollowing`). And copies: `plantedSrc` (for `loadEngine({src})`) and
@@ -109,12 +114,12 @@
   hands over), with `lib/scenario.ts`'s staging; `play(state,
   rows)` plays a saved world on slot rows of the test's own, and `reportEveryRealm()` has every realm reported, bots'
   too (an all-bot game writes no report otherwise), as on the modules. Its `log` (and `text()`) is the GM's
-  log in words, as the views write it for the shell to save (`buildReports`' `gmLog`, P1-12c3), and so is
+  log in words, as the views write it for the shell to save (`buildReports`' `gmLog`), and so is
   `lib/a-staged-turn-on-the-engines-modules.ts`' and the turn's board's `lines()`: a typed
   line has no words in the engine's own log. In either harness, `recordTheEvents()` has
   `play` return `perception` too: each event's line as the gate reads it, with its whole audience and its fact's kind
-  and realm, as the line keeps them in memory (B-18b; nothing stood in), with its
-  line's words as the views wrote them (a battle's tally place left empty is no event: P1-12c3), and the turn's sight, for the leak check's audience check. Its `W` is the engine's global scope,
+  and realm, as the line keeps them in memory (nothing stood in), with its
+  line's words as the views wrote them (a battle's tally place left empty is no event), and the turn's sight, for the leak check's audience check. Its `W` is the engine's global scope,
   where a top-level function can be stood in for the turn (`W.pursuitCatchChance = …`): `scenario/pursuit-one-battle`
   plays here, as its certain catch reaches a call no spy reaches and no staging can make (Spy counts to 5, so 95%).
 - **A page's own names**: its scripts are modules, so in a browser a test reaches only what the page
@@ -127,6 +132,9 @@
   nothing in a browser; stage what it reads, or call it on the engine's modules and stand it in by `vi.spyOn`). Name a
   page's function as code (`typeof f`), not in a string handed to `eval`, which it can't read. `lib/page-globals.ts`
   says how it reads them.
+
+## A staged turn, what must hold after it, and what no report may show
+
 - **`lib/scenario.ts`** stages one real turn on a small world for scenario tests: it boots the GM
   portal, lets the test edit a fresh world, gives every human-held
   character its orders (Rest by default), runs `runTurn` and returns the saved world and the GM's log.
@@ -142,7 +150,7 @@
   The turn fuzz (`simulation/whole-games-on-random-orders-…`) and the balance matrix run `checkTurn` after every turn: the invariants, then the leak checks.
   `KNOWN_BREACHES` lets through, in exactly its form, a breach known on `main` whose fix waits (a maintainer, 2026-10-17: no
   engine fixes during the refactor); the fix's pull request removes its entry. Today: none.
-- **Property tests** (fast-check, P1-04d; `unit/combat-properties.test.ts`, `scenario/turn-properties.test.ts`) state a
+- **Property tests** (fast-check; `unit/combat-properties.test.ts`, `scenario/turn-properties.test.ts`) state a
   rule and let fast-check make up the inputs: heroes, guardians, hits, small worlds, orders. Every dice roll in the
   page comes from a seed that is part of the input (the page's dice are reseeded, `kcRng.seed`, and its clock starts again,
   for each one), so an input plays the same every time. When one fails, fast-check shrinks it to the smallest input
@@ -150,7 +158,7 @@
   (`setup/fast-check.ts`), so the footer's command repeats it. Pin a counterexample found as an entry in that
   property's `examples` (fast-check's parameters), so every later run tries it first. A property tries 100 inputs
   unless it sets its own number (cheap ones more, whole turns fewer); `npm run test:full` tries ten times as many.
-- **The nightly run** (`.github/workflows/nightly.yml`, P1-04d) runs `npm run test:full` every night with a random
+- **The nightly run** (`.github/workflows/nightly.yml`) runs `npm run test:full` every night with a random
   `KC_SEED`, printed first in its log and summary (and, in a job beside it, every check and test on Windows:
   [tests/README.md](../../tests/README.md#what-each-level-is-for-and-what-the-tests-dont-do)). A red night blocks nothing: repeat it with that seed (locally, or
   Run workflow with the seed), then add a test at the lowest level that shows the problem, or, while the refactor
@@ -161,7 +169,7 @@
   - **another realm's private line**: a line on the `PRIVATE_LINES` list (a hit-point rise, a maximum-HP fall, a new
     reckoning of vigour, Invisibility, moving unseen, Call to Arms, Resurrect, Divine Resurrection, Phantasmal Armies,
     Phantom Host), in any part of the report
-    that holds lines (the chronicle, province events and spy activity: P1-12a1), read by a realm the hero it names
+    that holds lines (the chronicle, province events and spy activity), read by a realm the hero it names
     didn't serve this turn (his realm before or after it, or a Charm's caster), or, naming none, by two realms. In spy
     activity only the first three count (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his
     Resurrect among them (R-118). Clairvoyance's scried lines are allowed (the rulebook);
@@ -174,7 +182,7 @@
     Clairvoyance on him; title intelligence; and, from the phase he first acts on the reader, every line (acting on a
     realm reveals him to it: R-119, part 2). A line of the reader's own order naming him is a breach too: every order
     and reaction of another realm aimed at him finds no one (R-119);
-  - **a line its audience does not admit** (P1-12b3; B-18g, answer 84): every line a realm reads came through the
+  - **a line its audience does not admit** (answer 84): every line a realm reads came through the
     gate (`theLinesOfTheTurnTheRealmReads`, `src/views/`), asked on the turn's events, the world after it and its
     sight, by the way its part of the report needs: a line of the chronicle or the province events by told, its deed,
     its hero, the world, eyes there or the battle; a line of the spy feed by a spy's lingering sight in that province;
@@ -183,8 +191,8 @@
     matches by its words and phase, an unmet realm's name read as "an unknown realm"; one the gate gives only another
     way says which. It runs only where the harness records the turn's events (`Turn.perception`: the matrix's
     every-realm half, `simulation/every-realms-report-…`, the turn fuzz, a staged grove and a staged invisible hero);
-  - **a line for one realm alone** (P1-12c4): a line of a kind whose audience, in its table, is
-    its hero's realm's alone (`THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE`, read from the engine's tables, B-19: a
+  - **a line for one realm alone**: a line of a kind whose audience, in its table, is
+    its hero's realm's alone (`THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE`, read from the engine's tables: a
     hero's hit-point rise in a fight, the surgeons' word to a fallen duellist's realm, a hero's maximum-HP rise or fall outside
     a fight, R-117 and R-179, and a hero hardened after a fight outside one, R-118) is read by another realm than the one its fact names or one its hero served this turn,
     whatever audience the engine gave it (the recorder notes each event's kind and the realm its fact names).
@@ -195,19 +203,20 @@
   portal's name tables (`LOOKUP_TABLES`, for colouring names; until P2-06 trims a report to its reader); Spy stealth and the spotting roll in your own land (only Invisibility is checked); a name two heroes share.
   They read only the reports a harness has: the turn fuzz's human realms, the matrix's scripted realm, every realm in
   the matrix's every-realm half and in `simulation/every-realms-report-…`.
-- **`lib/strict-schema.ts`** is the one way a test parses with the schemas of `src/schemas/`: `strictIssues(schema, value)` lists where a value fails the schema's strict version, `strictVersionOf(schema)` (in `src/schemas/the-strict-version-of-a-schema.ts` since P1-15d, which moved it there for the check of a saved game at load): the same schema with every object `z.strictObject` (the schemas' `z.object` drops a key it doesn't name; this refuses it, at any depth). A kind of schema it doesn't know stops it.
-- **`lib/personal-combat.ts`** (P1-08e; on the engine's modules since P1-14b) gives a test personal combat:
+
+## The other helpers, the seed, and the copy of the site a test reads
+
+- **`lib/strict-schema.ts`** is the one way a test parses with the schemas of `src/schemas/`: `strictIssues(schema, value)` lists where a value fails the schema's strict version, `strictVersionOf(schema)` (in `src/schemas/the-strict-version-of-a-schema.ts`, for the check of a saved game at load too): the same schema with every object `z.strictObject` (the schemas' `z.object` drops a key it doesn't name; this refuses it, at any depth). A kind of schema it doesn't know stops it.
+- **`lib/personal-combat.ts`** (on the engine's modules) gives a test personal combat:
   `await personalCombatEngine()` gives it fresh modules, the dice seeded (1 unless asked), and a turn's context on a
   new bot world, the world the bare `vm` made from the same seed, byte for byte. `call(name, …)` calls an engine
   function by name, with that context first if it takes one; `base`, a living hero of a realm to build heroes from;
   `MON`, the guardian table; `pinned` fixes the engine's dice (`kcRng.use`) for one call; `wordsOf(narrative)` a
-  fight's lines in words, as the views write them (a personal combat's lines record facts since P1-12c4), and
+  fight's lines in words, as the views write them (a personal combat's lines record facts), and
   `wordsForEveryoneInTheFight(narrative)` those of the lines for everyone in it (not those for one realm alone). A table, `kcRng` or a function
   to stand in by `vi.spyOn` is imported after it (`await import(…)`), so it is the same fresh module the functions use
   (`bolt-damage` stands in `d100`; `xp-fight-win` and `xp-fled-fight`, `trySkillGain`). The context's fields come from
   `lib/the-fields-resolve-turn-adds-to-the-turns-context.ts`, the one list of them.
-  It replaced `lib/pc-hooks.js`, which booted the GM portal and ran a turn to take the functions from the
-  `  // 4. Run all 5 phases` hook.
 - **`lib/hostile.ts`** and **`lib/screens.ts`** are the hostile-name harness. `screens.ts` has one tour per
   page: a staged world whose player-chosen strings come from `names(kind)`, the page's modes (who is looking) and its
   screens, run in jsdom (`runJsdom`) or Chromium (`runChromium`, given a browser and a server's address, or a folder
@@ -217,8 +226,8 @@
   `failing["rpc.name"]`) and the fake as `kcTheDbATestHandsThePage` (a step may put its own answer in place of one of
   its functions, such as a refused sign-in). `hostile.ts` gives the
   names (`'hostile'`: every payload at once, with the field's name in front; `'ordinary'`: apostrophes, accents and
-  hyphens) and `inspect(document)`, which finds a value that became an element or code, or a handler that no longer
-  parses. `lib/each-screen-of-a-pages-tour-shows-hostile-names-as-text-in-jsdom.ts` makes a page's hostile-name tests
+  hyphens) and `inspect(document)`, which finds a value that became an element or code, or a handler that doesn't
+  parse. `lib/each-screen-of-a-pages-tour-shows-hostile-names-as-text-in-jsdom.ts` makes a page's hostile-name tests
   in jsdom (`page/the-*-hostile-names-show-as-text-…`); `browser/hostile-names.spec.ts` is the same in Chromium.
   Converting a page to `kcHtml` adds its tour. A tour
   may give its page longer to start (`bootWait`), and a mode with `bootError` is a page that can't start: its error is
@@ -227,7 +236,7 @@
   the player portal's orders mode queues them and runs them in order at the end of each step, so no screen is caught
   halfway; every player-portal mode holds the Dispatches poll. The report and Dispatches modes run the orders' running
   account's timers at once, and the GM watcher's failed run reads a fixed time, so two runs of one site show the same
-  screens (P1-16a: 10 runs, none differ).
+  screens (10 runs, none differ).
 - **`tests/tools/same-dom.ts`** (run by hand, not in `npm test`): every screen of a tour, with ordinary names, on two copies of
   the site (e.g. `main`'s and the branch's), compared as parsed DOM; a string in a handler is compared by its value, however
   it's quoted, and what a build or the clock writes (a build line, the GM records' build, a retry time) reads the same. A pull request that converts a page shows its output.
@@ -236,7 +245,7 @@
   against the local Supabase ([the access layer](the-database-and-what-it-holds.md#the-access-layer-srcdb)).
 - **Fixed seed.** `npm test` sets `KC_SEED`. `boot.ts` then replaces the test process's `Math.random` with a seeded
   generator (sfc32), and gives every jsdom page a seed (`KC_RNG_SEED`) before its scripts run. The page's dice,
-  `kcRng()` (`src/engine/rng.ts`, P1-07), are the same generator seeded the same way; the page's `Math.random` gets
+  `kcRng()` (`src/engine/rng.ts`), are the same generator seeded the same way; the page's `Math.random` gets
   the same seed, for anything outside `src/`. So a run's random choices repeat with the same seed. To fix dice in a
   page that has booted, use the page's own hook, never its `Math.random` (nothing in `src/` draws from it):
   `kcRng.seed(n)` starts again from seed `n` (the property tests, for each input), and `const was=kcRng.use(fn)` …
@@ -262,5 +271,14 @@
 ## CodeQL reads the tests too, and any alert fails the merge
 
 The rule, and what checks it, are in [traps.md](../traps.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge).
+The forms CodeQL calls safe in test code:
+
+- Strip a pattern until the text stops changing: `text = text.replace(…)` in a loop, the result flowing back into the
+  same name.
+- Replace every match (`/…/g`) and escape every special character, the backslash too.
+- Match a tag with the `i` flag, and an end tag like `<\/script\b[^>]*>`.
+- Resolve a path a test reads (`path.resolve(root, name)`), check it starts with `root + path.sep` in an `if`'s
+  condition, and read it in that branch (a check held in a variable isn't seen).
+
 CodeQL follows the value, not the meaning: `[was, text] = [text, text.replace(/<[^>]*>/g, '')]` in a loop is still an
 alert, and `was = text; text = text.replace(…)` is not.

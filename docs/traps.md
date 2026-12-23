@@ -103,7 +103,7 @@ full, with "Every event names its hero" and "A line for one realm alone inside a
 [a line of the turn](architecture/a-line-of-the-turn-emit-its-facts-and-the-reports.md). Checks: the lint rule
 `kc/narrative-lines-go-through-emit` (it also refuses an event with a `text` key and a string handed to `narrate`,
 `emitNarrLine`, `narrateAll` or `narrateAt`); `emit` throws on an event with no `hero` or no `phase`, or handed as
-words; `emit`'s type takes a kind for one realm alone only told to that realm (B-19);
+words; `emit`'s type takes a kind for one realm alone only told to that realm;
 `a-lines-facts-hold-values-not-words`; the report-leak check (`tests/lib/report-leaks.ts`).
 
 ## Views never write
@@ -158,11 +158,8 @@ the same commit; when a number moves, grep the old number in narrative strings a
 portal takes through `src/shared/` is written once; it is still restated in the portal's projections (its forecasts
 and the copies left), at order time and resolution time, in the balance matrix's scripted realm, and in the words
 players read. Checks: `the-player-portals-copies-agree-with-the-engine`, `the-order-forms-forecasts-agree-with-the-turn`,
-the scripted realm's page test and the `*-words` tests, for what they cover. Battle magic is one stage of the spells'
-registry, asked by three copies with one rule (R-126) and each its own lines; the units' strikes are another, asked by
-three copies that each keep their own roll. Veteran Training's +1 is one stage of the discoveries' registry, asked by
-the fight (`pcCharCombatant`) and the hero's card (`extraSkillBonuses`).
-[Where](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-rule-written-twice-must-change-twice).
+the scripted realm's page test and the `*-words` tests, for what they cover. A registry stage asked by several copies:
+its family's guide. [Where](architecture/adding-or-changing-content-units-orders-and-discoveries.md#a-rule-written-twice-must-change-twice).
 
 ## HTML is built only through `kcHtml`
 
@@ -177,9 +174,7 @@ see: [here](architecture/the-pages-how-a-portal-boots-and-how-a-page-builds-html
 `KC_*` arrays and object keys are walked for random picks, tie-breaks and dropdowns: append, never re-sort. Never
 reorder a character's `items` (Send Item addresses them by index). A stage of the rule registry runs its effects in the
 order of `THE_ORDER_OF_EACH_STAGE` (the items', `THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS`), not of the entries or the
-content's rows: the commander's items round each step as it goes, so the Battle Standard's +4 comes before the Golden
-Spur's ×1.25; the siege halves what home defence added, so the Banner of the Realm comes first; a fighter reaches for
-his combat items in the stage's order, a healing before a second wind. Checks: the balance matrix, when a game meets
+content's rows (a product of decimals and the ladder's words depend on it). Checks: the balance matrix, when a game meets
 the order; the commander's items' unit cases, the battles' items' scenario cases, the combat items' unit case.
 [Detail](architecture/adding-or-changing-content-units-orders-and-discoveries.md#order-is-data).
 
@@ -188,9 +183,9 @@ the order; the commander's items' unit cases, the battles' items' scenario cases
 An effect of the rule registry reads its stage's facts and its content row and returns a value; it imports only
 `src/engine/rules/`, `src/engine/rules-on-plain-values/` and `src/content/`, so it can't draw a die, read the turn's
 state or write a line. A set it needs is built from content or handed by the stage, and another ability is asked about
-by its slug, never a unit's name; an item's effect is found by its row's key, from the items the resolver hands the
-runner (`activeItems` stays the engine's), asked only where the battle code asked them (reading them tidies them); one that reads a copy's own number is handed the copy. A spell's effect is found by the spell's name and returns what it does and its line (a combat spell's, its steps); a discovery's, by its kind among the realm's discoveries, is handed one effect and returns its number; a guardian's perk's, by its row's ward or rider, takes the perk and returns what it turns or sets. The resolver draws and applies them. Hook points so far: all thirteen. Only `src/globals.d.ts` and `src/schemas/` may hold types alone
-(a file only `import type` reaches is in no bundle). Checks: `npm run lint:arch`; `pages-build`. Detail: [the rule registry](architecture/the-rule-registry-and-the-one-source-for-shared-rules.md#the-rule-registry).
+by its slug, never a unit's name. The resolver draws and applies what an effect returns (how each family finds its
+effects: its guide). Only `src/globals.d.ts` and `src/schemas/` may hold types alone (a file only `import type`
+reaches is in no bundle). Checks: `npm run lint:arch`; `pages-build`. Detail: [the rule registry](architecture/the-rule-registry-and-the-one-source-for-shared-rules.md#the-rule-registry).
 
 ## Dice come from `kcRng()`
 
@@ -227,11 +222,8 @@ the ratchet's `eslintSuppressions`.
 ## CodeQL reads the tests too, and any alert fails the merge
 
 GitHub's CodeQL scans every file a pull request into `main` changes, `tests/` and `tools/` too, and an alert in a test
-blocks the merge as one in `src/` does. Write test code in the form CodeQL calls safe: strip a pattern until the text
-stops changing (`text = text.replace(…)` in a loop: the result must flow back into the same name), replace every match
-(`/…/g`) and escape every special character, the backslash too; match a tag with the `i` flag and an end tag like
-`<\/script\b[^>]*>`; resolve a path a test reads (`path.resolve(root, name)`), check it starts with `root + path.sep` in
-an `if`'s condition, and read it in that branch (a check held in a variable isn't seen). Checks: the `main` ruleset's
+blocks the merge as one in `src/` does. Write test code in the forms CodeQL calls safe (the topic file lists them).
+Checks: the `main` ruleset's
 "Require code scanning results" rule (CodeQL, every alert); the pull request's CodeQL check lists each one, yet
 can pass with an alert open: a pull request is green only once its open code-scanning alerts and its review comments are read.
 [Detail](architecture/how-the-tests-reach-the-site.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge).
@@ -262,11 +254,10 @@ orders; a new path, nothing.
 
 ## Terror goes only when its province changes hands
 
-Terror is never spent by a battle (R-309): `weakenTheDefendersByTheTerrorThere` (`src/engine/battle/evil-terror.ts`)
-leaves the mark in place. Only `setProvinceOwner` (a change of hands, R-307), Vow of Mercy and a lift where Terror's own
-realm holds the province take it, each through the marks' module's `liftEveryStackOfTerrorFromAProvince`, which
-deletes `_terrorStacks`, `_terrorisedBy` and the rest. A new path that changes a province's owner goes through
-`setProvinceOwner`, or the Terror stays behind. Checks:
+A battle never spends Terror (R-309). Only `setProvinceOwner` (a change of hands, R-307), Vow of Mercy and a lift
+where Terror's own realm holds the province take it, each through the marks' module's
+`liftEveryStackOfTerrorFromAProvince`. A new path that changes a province's owner goes through `setProvinceOwner`, or
+the Terror stays behind. Checks:
 `terror-three-stacks`, `the-marks-on-a-province-each-read-laid-lifted-and-faded` and
 `an-evil-realms-report-reads-the-terror-gripping-each-province` and
 `terror-lasts-weakens-only-its-realms-attacks-and-goes-when-its-province-changes-hands`.
