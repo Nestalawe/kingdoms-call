@@ -1,5 +1,5 @@
-// The balance matrix's statistics (tools/the-seeded-games-their-setup-and-their-figures/stats.ts), from a small made-up game of two realms and two
-// turns whose figures are worked out by hand. Level 1 (unit): a pure function on a fixture.
+// The balance matrix's statistics (tools/the-seeded-games-their-setup-and-their-figures/stats.ts), from a small made-up
+// game of two realms and two turns whose figures are worked out by hand. Level 1 (unit): a pure function on a fixture.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The balance matrix's statistics from a small made-up game worked out by hand: battles counted once, the leading unit

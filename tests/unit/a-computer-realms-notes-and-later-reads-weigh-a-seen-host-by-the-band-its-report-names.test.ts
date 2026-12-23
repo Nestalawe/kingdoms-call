@@ -3,7 +3,8 @@
 // band's reckoning (theCompaniesOfAHostAsTheRealmSeesThem), never his companies as the world holds them. The
 // reads: botUpdateIntel's note (its count and strength, which botRivalPower, botRememberedHostAt, the spies and the
 // mages read back), botMaxEnemyStack, botRivalPower, botRaidTarget, botHomeThreat and the hosts beside a target that
-// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear). Each case stands a rival host in sight of three Green companies, then of five Elite: the report
+// ride to its defence. An ally's host beside a target is counted the same way (botAllyNear). Each case stands a rival
+// host in sight of three Green companies, then of five Elite: the report
 // names the same band for both, so each read gives the same answer; one that differs still counts his companies.
 // Level 1 (unit): the reads called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: they read a whole world and the realm's

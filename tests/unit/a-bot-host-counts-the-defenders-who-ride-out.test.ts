@@ -4,9 +4,9 @@
 // defending host does: counting only what stands in the province, it would break on provinces their owners' hosts ride
 // into. A host the bot only
 // remembers counts the same way, and only if it is the owner's: a third realm's host beside the target does not ride to
-// its defence (a maintainer's review). The target's score takes no account of whether the bot's ally (realm 2) is at war with
-// the target's owner: that war is between two other realms, not on the bot's Diplomacy card (R-043, the maintainers'
-// answer of 30 November).
+// its defence (a maintainer's review). The target's score takes no account of whether the bot's ally (realm 2) is at
+// war with the target's owner: that war is between two other realms, not on the bot's Diplomacy card (R-043, the
+// maintainers' answer of 30 November).
 // Level 1 (unit): botScanTargets called directly on the engine's modules, on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). A lower level can't hold the hosts and the ground
 // between them.

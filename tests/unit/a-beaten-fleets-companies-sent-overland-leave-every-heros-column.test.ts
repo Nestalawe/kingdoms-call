@@ -185,8 +185,8 @@ test('a company the beaten fleet sends overland to a garrison is led by no hero 
 });
 
 // The companies sent overland leave the battle's sides before its end, so the end's wipe of the battle's marks
-// (the strength its arrows and spells took, Terror, the tier-ups, Flak Screen's) doesn't reach them; the split wipes them
-// as the battle's end does, else a garrison keeps a battle's cuts into its next fight and into the save.
+// (the strength its arrows and spells took, Terror, the tier-ups, Flak Screen's) doesn't reach them; the split wipes
+// them as the battle's end does, else a garrison keeps a battle's cuts into its next fight and into the save.
 test("a company the beaten fleet sends overland to a garrison keeps none of the battle's marks", () => {
   const theBattlesMarks = {
     _tempStrReduction: 3,

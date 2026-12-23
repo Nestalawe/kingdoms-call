@@ -1,6 +1,6 @@
 // A bot king with no host, beside an enemy host stronger than his capital's defence, leaves in Spring (the phase-one
-// pass's evacuation, runBotPhaseOne, src/engine/bots/phase-one.ts). An enemy host that walks into a lightly held capital
-// takes it, so he first raises its
+// pass's evacuation, runBotPhaseOne, src/engine/bots/phase-one.ts). An enemy host that walks into a lightly held
+// capital takes it, so he first raises its
 // garrison in Spring (orders that don't move resolve before anyone marches), with the emergency levy past the wage
 // ceiling, and leaves in the second phase. Away from his capital or rich land, he leaves in Spring at once. With the
 // enemy host already in his capital he leaves in Spring too, with no levy first: that is the danger the evacuation is

@@ -43,7 +43,8 @@
 // The world staged on is a new one: world generation marks its guardians as needing no cut (R-145), so only a case
 // that stages an old world sees it. And a brand-new world through the upgrade changes nothing but what a known list
 // names: each entry is a known defect, fixed in its own pull request, whose fix removes it, so the list only shrinks
-// (it is empty: Mithril Armour is made at its floor, tier 2: unit/mithril-armour-is-made-at-the-tier-the-turns-start-gives-it).
+// (it is empty: Mithril Armour is made at its floor, tier 2:
+// unit/mithril-armour-is-made-at-the-tier-the-turns-start-gives-it).
 // Each staged case is certain on any world: it stages what it reads (a hero's items and his realm's discoveries, a
 // home's race), so no seed can miss it. Each pass, and each of version 2's mends, left out turns its cases red.
 // Level 1 (unit): world generation and the upgrade, called directly on the engine's modules; no turn is
@@ -72,9 +73,9 @@
 // upgrade then the reader: the treasure read and set, the perk read, the fallen's items stocked. Four new worlds (2 to 6 realms) change only by a known list (each entry
 // a known defect, whose fix removes it; empty), none of their guardians cut. Each pass or repair left
 // out turns its cases red (18 of 18), as does each mend of version 2's step (27 of 27: each staged on the version-1
-// fixture, which then parses strictly). What it compares is the passes' counts: the check's findings are its own test's,
-// since a world made by world generation alone isn't a save the GM page wrote (Turn 0 adds the turn mode and the bots'
-// settings)
+// fixture, which then parses strictly). What it compares is the passes' counts: the check's findings are its own
+// test's, since a world made by world generation alone isn't a save the GM page wrote (Turn 0 adds the turn mode and
+// the bots' settings)
 import fs from 'node:fs';
 import path from 'node:path';
 import fc from 'fast-check';

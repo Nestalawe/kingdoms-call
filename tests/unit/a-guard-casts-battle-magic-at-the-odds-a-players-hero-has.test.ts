@@ -5,8 +5,8 @@
 // when an item lifts the school to 7. And the defender's battle magic uses guardCastChance: a guard made by the test
 // (Elemental 3, a plan that opens with a cast of his school) holds a free plain against realm 0's king; a stand-in on
 // guardCastChance (vi.spyOn on its module; the battle calls it from its own file) calls the real one and is shown
-// reached, with the guard and his school, and the cast line's chance is what it gave (60%). The rulebook's words for the cast chance are
-// tests/static/the-rulebook-says-training-stops-cast-chance-at-80-and-items-carry-it-to-95.test.ts.
+// reached, with the guard and his school, and the cast line's chance is what it gave (60%). The rulebook's words for
+// the cast chance are tests/static/the-rulebook-says-training-stops-cast-chance-at-80-and-items-carry-it-to-95.test.ts.
 //
 // Level 1 (unit): guardCastChance and castChanceFor called on hand-made heroes, combatVsNPC called directly
 // (tests/lib/a-battle-called-directly.ts) on a world the engine makes from KC_SEED; no turn is played. Not lower: the

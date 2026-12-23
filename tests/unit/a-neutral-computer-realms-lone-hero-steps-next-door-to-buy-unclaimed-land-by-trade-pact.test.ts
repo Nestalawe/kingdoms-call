@@ -2,8 +2,8 @@
 // king), standing where he can buy nothing, steps into a neighbouring unclaimed province of humanoid people its view
 // shows, whose price (2g a point of its tax) the treasury pays beyond the wages, and makes the pact there in the next
 // phase; the richest such province first. Not when the treasury cannot pay, and never the king. Beyond the wages: the
-// gold it may spend, less what the year's wages take beyond the year's income (a chest less a whole year's wages would read
-// every Neutral realm of the balance games as broke, so none would buy). On a rival's land, a
+// gold it may spend, less what the year's wages take beyond the year's income (a chest less a whole year's wages would
+// read every Neutral realm of the balance games as broke, so none would buy). On a rival's land, a
 // host of the holder's its view shows there stops the pact (botSignaturePre called directly); a lone hero stops nothing.
 // An ally's land (R-395) the hero buys only when no unclaimed land beside him can be bought: by the same step next
 // door, or where he stands; never where his realm's view shows the ally's companies.

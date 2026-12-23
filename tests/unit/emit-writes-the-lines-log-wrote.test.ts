@@ -19,11 +19,13 @@
 // and the fact last; what each
 // part of an audience writes; every event names its hero: a hero left out throws and writes no line, `null`
 // is no hero (even while a hero's order resolves and the line reaches his realm), and
-// `THE_HERO_WHOSE_ORDER_IS_RESOLVING` takes the hero of the order resolving; `phase`, named `THE_PHASE_THE_LINE_IS_WRITTEN_IN` (or null, from a file not type-checked), takes the phase of the order resolving (else the phase resolving, else 99 once the phases are over) and `'none'` is a real null, and one left out throws and writes no line; the
-// hero of the order resolving only when the line already reaches his realm (told it, its deed, seen by the world or
-// there; a battle's line only by being told), else no hero, and a hero who serves no realm keeps his lines;
-// `narrate`, and `emitNarrLine` filing a fact of a kind for its hero's realm alone to that realm alone under its hero;
-// an event records its fact, never its words: a fact is
+// `THE_HERO_WHOSE_ORDER_IS_RESOLVING` takes the hero of the order resolving; `phase`, named
+// `THE_PHASE_THE_LINE_IS_WRITTEN_IN` (or null, from a file not type-checked), takes the phase of the order resolving
+// (else the phase resolving, else 99 once the phases are over) and `'none'` is a real null, and one left out throws and
+// writes no line; the hero of the order resolving only when the line already reaches his realm (told it, its deed, seen
+// by the world or there; a battle's line only by being told), else no hero, and a hero who serves no realm keeps his
+// lines; `narrate`, and `emitNarrLine` filing a fact of a kind for its hero's realm alone to that realm alone under its
+// hero; an event records its fact, never its words: a fact is
 // filed with no words yet and the fact last, an event with both, an event handed as words and a fight's line handed to
 // `emitNarrLine` as a string each throw and write no line, and `narrate` and `emitNarrLine` take a fact; the kind
 // decides its audience: a case that compiles only while each of the four kinds for one realm alone is taken
@@ -352,7 +354,8 @@ describe('every event names its hero', () => {
 });
 
 // An event records the fact its words are written from, and the
-// views write a fact's words (tests/unit/the-views-write-each-lines-words.test.ts), never its words: emit throws on an event handed as words, as on one with no hero.
+// views write a fact's words (tests/unit/the-views-write-each-lines-words.test.ts), never its words: emit throws on an
+// event handed as words, as on one with no hero.
 describe('an event records its fact, never its words', () => {
   const state: ContextState = { charId: 7, phase: 2, currentPhase: 2, afterPhases: false };
   const TALLY = { kind: "a battle's losses, tallied from its lines" } as const;

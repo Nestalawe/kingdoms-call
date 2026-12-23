@@ -1,4 +1,5 @@
-// Broadside, Armoured Hulls, Sea Archers, Punch Through and Bombardment act as the books say: five abilities of the volley that no race or beast test checks, and that the balance matrix sees
+// Broadside, Armoured Hulls, Sea Archers, Punch Through and Bombardment act as the books say: five abilities of the
+// volley that no race or beast test checks, and that the balance matrix sees
 // only as hashes that changed (a planted fault in each turns 17 to 39 of its 60 games, and nothing names the
 // ability). Each is checked here on plain values, through the functions that keep their names and signatures:
 // - Broadside: at sea a Galleon Fleet shoots in the volley, after the ranged units; on land it doesn't

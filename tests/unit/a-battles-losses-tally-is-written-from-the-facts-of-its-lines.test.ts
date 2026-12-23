@@ -1,5 +1,6 @@
-// A battle's losses tally is written from the facts of its lines: the views put "⚰ Losses — **<side>**: …" where the battle's casualty lists begin
-// (theWordsOfABattlesLossesTally, src/views/prose/the-words-of-a-battles-losses-tally.ts, called by theTurnsLinesInWords).
+// A battle's losses tally is written from the facts of its lines: the views put "⚰ Losses — **<side>**: …" where the
+// battle's casualty lists begin (theWordsOfABattlesLossesTally, src/views/prose/the-words-of-a-battles-losses-tally.ts,
+// called by theTurnsLinesInWords).
 // Each case is a staged battle filed by emitBattle and written by the words pass, so it reads the tally line the GM's
 // log stores.
 // - each company credited to the side whose casualty list's header names its owner (not the side of the company its

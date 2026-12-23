@@ -1,4 +1,5 @@
-// Each battle is fought by the stages its list holds (src/engine/battle/the-stages-of-both-battles-in-the-order-they-run.ts),
+// Each battle is fought by the stages its list holds
+// (src/engine/battle/the-stages-of-both-battles-in-the-order-they-run.ts),
 // in the list's order:
 // - what the battle proof reads from the list's syntax tree (tools/proof/the-stages-of-the-two-battles-and-the-lines-
 //   that-open-them.ts) is the list as it runs, stage by stage, each stage's function declared in the file it is

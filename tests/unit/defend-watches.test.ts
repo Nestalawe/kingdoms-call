@@ -34,7 +34,8 @@
 // a-general-on-defend-who-leads-ships-never-rides-overland stage some of them in whole turns.
 // R-119: the lone hero's ambush passes over a hero whose Invisibility holds, and falls on the next quarry;
 // a realm that watches him by Clairvoyance still lies in wait for him.
-// Each line of the watch that no matrix game reaches, on its value (every die pinned): a general held by an unresolved battle told of the province threatened, the lines
+// Each line of the watch that no matrix game reaches, on its value (every die pinned): a general held by an unresolved
+// battle told of the province threatened, the lines
 // of a phase filed in it, a hero with no crossing recorded going by land in all four passes, the column hurried in
 // (a realm listed once, a commander fallen since never marched), a host in the watch commanded by its better captain
 // and routing together, a beaten general's ships left on his own ground and their mark cleared, ground a host has just taken won back unless a leaderless host of it stands there, and an

@@ -1,4 +1,5 @@
-// The ability check (BOT-S3: tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
+// The ability check (BOT-S3:
+// tools/the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts):
 // after a run, every alignment ability is used in some game, or is on the list ("cannot act" with its reason, or
 // "shown by its scenario"); a missing one fails the run, naming it; "cannot act" seen used fails too, so it only
 // shrinks, while "shown by its scenario" stays whatever the games show. The risen dead's refusal counts for a realm

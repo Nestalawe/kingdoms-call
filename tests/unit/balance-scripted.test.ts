@@ -1,7 +1,9 @@
-// The scripted realm's choices (tools/the-seeded-games-their-setup-and-their-figures/scripted.ts; in the player portal's terms, sent as the
-// portal sends them, tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts), written from a saved state with no
-// randomness: war on the nearest realm met, the chase after the nearest enemy it sees (Encounter Character), the chase
-// into an unresolved battle, Recruit Armies, the spare heroes' orders (Spy, Hire Hero and its card, Search
+// The scripted realm's choices (tools/the-seeded-games-their-setup-and-their-figures/scripted.ts; in the player
+// portal's terms, sent as the portal sends them,
+// tools/the-seeded-games-their-setup-and-their-figures/the-orders-the-player-portal-sends.ts), written from a saved
+// state with no randomness: war on the nearest realm met, the chase after the nearest enemy it sees (Encounter
+// Character), the chase into an unresolved battle, Recruit Armies, the spare heroes' orders (Spy, Hire Hero and its
+// card, Search
 // Lair, a mastery, Research, Practice Skill, Explore, Rest, Release Hero), a plan for every living hero, an heir's
 // points, a research lead, and the payload's every field. A tiny made-up map, one case per kind of choice. Level 1 (unit): pure functions of a state.
 // That the portal sends the same for the same choices is the page test's

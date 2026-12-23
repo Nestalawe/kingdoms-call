@@ -1,7 +1,8 @@
 // Deserters turn mercenary (R-386): when a Neutral realm's side wins a battle (its hero's host, or its
 // garrison with no hero: R-164), each beaten company that would disband in defeat (a Green company that would drop a
 // tier further) becomes a mercenary band in the battle's province, at Green, that any realm may hire, and a line says
-// so. A skeletal company never does (R-215). When any other side wins, the beaten companies disband as they otherwise do.
+// so. A skeletal company never does (R-215). When any other side wins, the beaten companies disband as they
+// otherwise do.
 // Called directly: both battles (combatVsChar, combatVsNPC: tests/lib/a-battle-called-directly.ts) on a world the
 // engine makes from KC_SEED, their fates staged as the Victor's Choice's test stages them (no company dies, every
 // beaten company that can drop a step does, none rises), the world's bands read after.
