@@ -130,9 +130,7 @@ effects are in `src/engine/rules/discoveries/`, a file per group of stages.
 
 - `orderValidity`'s **a realm's discoveries waive the hiring ban** (Diplomatic Protocols, `alignmentHire`): yes or no.
   Asked by the Hire Hero order, the Broker, the Charm, `playerView` for the wages the report quotes, and the bots' hires: one rule.
-- `orderOutcome`'s **… add to the consecrations a crown may hold** (`consecrate`; Consecrate): handed the consecrator's
-  White skill. It returns its `cap` if he has the White its row needs (a row's 0, or none, is read as 1, as before).
-- **… cut a company's price** (`merc`, handed the band's type):
+- `orderOutcome`'s **… cut a company's price** (`merc`, handed the band's type):
   the gold it adds (a cut is less than 0). The runner adds them, for the order and for the report's prices.
 - **… cut a unit's price** (`recruitCost`; `realmRecruitCost`, which the report asks, and the order and the bots'
   recruits through `thePriceTheRecruitOrderChargesForACompany`): handed the unit's type and the price so far. Each
@@ -201,7 +199,7 @@ discoveries the board listed (B-17av), else none (B-17i1, R-043).
   `'explore'`) is listed beside its function. The count reads any `.kind` or `.type` compared with such words, whatever
   the object, so a new plain field compared with words is named otherwise (`action`).
 - `tests/static/each-discoverys-numbers-are-in-its-text.test.ts`: each number of each effect is in its discovery's
-  `desc` (365 of 368; the 3 gaps listed with why).
+  `desc` (360 of the 294 discoveries' 363; the 3 gaps listed with why).
 - `tests/unit/the-discovery-effects-no-matrix-game-meets-keep-their-values.test.ts`: the effects the matrix's games
   meet 0 times or can't show (the own ground, P1-19aa; Homeward Song, P1-19ab; an aim against the undead, Veteran
   Training in a fight and on the card, P1-19ac; each spy's, explorer's, scholar's and rester's effect on and off its

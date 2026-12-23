@@ -170,7 +170,8 @@ A **magic item's effect** (from P1-19m) is one row in
   Philosopher's Lens: the order still draws which lair), **a rest's heal** (the Iron Heart Talisman: a tenth of his
   maximum, rounded, once however many he carries), **a move's exploration** (the Traveller's Cloak: the copy's own
   `exploreMove`, every item's added) and **an item's power used** (the Philosopher's Stone, `promoteAll`:
-  the Use Item order and the bots' plan both ask it, and the order does the promoting). `visibility`'s **a hero's items
+  the Use Item order and the bots' plan both ask it, and the order does the promoting); a sixth, **a spell's cast
+  cannot fail**, is in [the spells' file](the-spells-registry-its-stages-and-how-to-add-a-spells-effect.md). `visibility`'s **a hero's items
   hide his face** (P1-19am, `magic-items/a-heros-items-in-what-a-realm-sees.ts`: the Cloak of Many Faces, `untargetable`),
   for `isHiddenChar`, the Spy order and the Encounter.
 - **A hero's standing's stages** (P1-19p, `magic-items/a-heros-items-in-his-standing.ts`): `aHerosStanding`'s **maximum
@@ -182,7 +183,7 @@ A **magic item's effect** (from P1-19m) is one row in
   realm in his province whose items spread one). The player portal's copy of the breakdown reads the report's.
 - **What a fighter wears** (P1-19q, `magic-items/what-a-fighter-wears-in-a-personal-combat.ts`): `personalCombat`'s
   **what a fighter wears: a ward** (`pcArmourMerge`: handed the ward, his armour's or a rider's, and the wards he wears
-  so far; returns the fields it sets: the 21 ward kinds an item carries, each its own row keyed `{ ward }`, an amount
+  so far; returns the fields it sets: the 22 ward kinds an item carries, each its own row keyed `{ ward }`, an amount
   added, a percentage the best, a flag set; the buckler's 1 and 5, and the open guard's 2 hits and 50% for a copy that
   carries none, are the rows'), **a rider** (`pcApplyFx`: the aura and drain the best, the burn, hit bonus and damage
   bonus added, each carried above 0, keyed `{ rider }`) and **Mithril** (`pcCharCombatant`'s flag). `pcArmourOf` asks
@@ -194,8 +195,8 @@ A **magic item's effect** (from P1-19m) is one row in
   `personal-combat/helpers.ts` exports them by the same names.
 - **What a ward does** (P1-19r, `magic-items/what-a-ward-does-in-a-personal-combat.ts`): `personalCombat`'s **a blow's
   chance to hit** (dodge); **a hit lands on a fighter** in `pcTakeHit`'s order: **before all else** (first hit, blocks,
-  round ward, Mithril), **his wards cut it** (flat and spell cuts, low HP, open guard), **his wards cap it**, **after
-  it** (second wind); **a blow lands** (thorns); **a round starts**; **a stun or a terror takes hold**; **a spell's burn
+  round ward, Mithril), **his wards cut it** (flat and spell cuts, low HP, open guard), **his wards cap it**, **a killing blow** (a ward's chance to shrug
+  it off), **after it** (second wind); **a blow lands** (thorns); **a round starts**; **a stun or a terror takes hold**; **a spell's burn
   takes hold**. Each is handed his wards and its moment and returns what it does; the fight applies it, rolls where it
   rolled and tells the line. Low HP's half, the second wind's 30%, resist's half and Mithril's 2 are the rows'. A
   guardian's own wards are the perks' registry's.
@@ -260,8 +261,9 @@ It is bundled into each portal's script, not published as a file of its own.
   refuses a portal file that imports an engine or a views file, or declares one of the retired copies (`floorNumP`, …)
   or a name `src/shared/` hands it. The copies left are
   `the-player-portals-copies-agree-with-the-engine`'s.
-- **A few deliberate near-copies stay in the GM portal**, because the *order* is a tie-break priority
-  (each is commented `NOT a copy`). Don't collapse them.
+- **A few deliberate near-copies of `KC_MAGIC_SCHOOLS` and `KC_SKILLS` stay** (the bots' schools, the best school of a
+  guard's encounter plan, a neutral hero's skills), because the *order* is a tie-break priority (each is commented
+  `NOT a copy`). Don't collapse them.
 
 **No stamp, no guard.** The data file is bundled into each page that uses it, so it can't be missing or older than the
 page, and a table a page imports that the data file lacks stops the build.
