@@ -1,4 +1,4 @@
-// A hero sworn to the Champion fights another hero two levels higher, and casts no spells there (B-09b item 9: the
+// A hero sworn to the Champion fights another hero two levels higher, and casts no spells there (the
 // Vow of the Champion; R-260, R-261). Its boon: a hero of a Good realm who holds the Vow of the Champion counts his
 // Melee and Archery 2 levels higher in a personal combat with another hero outside a battle's duel (an Encounter, a
 // Challenge, a pursuit, an ambush), as an item's bonus counts, within their ceiling of 9; at a lair, in a battle's duel
@@ -37,7 +37,7 @@ const ELSEWHERE = "in personal combat outside a battle's duel";
 
 /** Realm 1 (of the alignment given) and its first hero who isn't its king: Melee and Archery as given, no items,
  *  Cautious (no rage), his realm holding no discovery and no title, sworn to the vow given (none: no vow), with no hero of his realm beside him (no companion: Fellowship of the Table,
- *  B-09c1 item 4, would add to his Melee at a lair). */
+ *  would add to his Melee at a lair). */
 function aStagedHero(
   melee: number,
   archery: number,

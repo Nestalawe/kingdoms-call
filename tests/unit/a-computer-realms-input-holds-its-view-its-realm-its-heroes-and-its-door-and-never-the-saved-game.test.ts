@@ -1,8 +1,8 @@
-// A computer realm's input (B-17cf, R-043): what one realm may read and write as it plans. It gives its seat, the
+// A computer realm's input (R-043): what one realm may read and write as it plans. It gives its seat, the
 // turn, the game's difficulty and Safe Start settings, the map's size, its own record and its own living heroes as
 // they stand when asked, its door (its own living heroes' orders, by hero, every other hero refused, the turn's orders
 // read when asked), its view of the world its turn kept (made on the spot where no turn kept one), and never the saved
-// game itself (B-17ck). The inputs the plan hands its passes (B-17cg): one for each computer realm, by seat, in
+// game itself. The inputs the plan hands its passes: one for each computer realm, by seat, in
 // the order of the seats it is given; and a pass's loop over them
 // hands each realm its own input, in that order. A view asked through the input (intel.ts): its own realm's for its
 // seat, none for another realm. The key the bots keep their memory of the turn by: one

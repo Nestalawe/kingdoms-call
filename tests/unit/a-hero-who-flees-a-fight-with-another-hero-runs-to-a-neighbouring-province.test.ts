@@ -2,7 +2,7 @@
 // Defend ambush, a caught thief's brawl, a Charm turned to blows), or begs for his life and is spared, moves at once to
 // a neighbouring province, with the companies he leads: one his realm holds, chosen by the die in map order; else an
 // ally's; else any land he can enter (never flooded ground, R-084); else he stays. The duel before an army battle is
-// unchanged: its runner stays to lead his host.
+// another matter: its runner stays to lead his host.
 //
 // Level 1 (unit): each caller is called directly on the engine's modules, on the middle of a bot world cleared for each
 // case (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts: realms 0 and 1 at war, 0 and 2

@@ -1,4 +1,4 @@
-// Smite the Unholy where the computer realms choose (B-09d, R-290; the bots' estimates left it out): a Divine bot's
+// Smite the Unholy where the computer realms choose (R-290): a Divine bot's
 // host weighing an attack on a province (botScanTargets, src/engine/bots/specialists.ts) counts the rule's factor
 // against the province's holder, so it takes from an Undead realm what it leaves a Neutral realm holding; and a
 // Divine realm's garrison is weighed with the factor against the realm that would attack it (botTargetDefence,

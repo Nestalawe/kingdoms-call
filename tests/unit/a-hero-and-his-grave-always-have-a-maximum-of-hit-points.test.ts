@@ -3,9 +3,7 @@
 // code that builds a hero without one doesn't compile. Staged from a new world of the matrix's game scripted-05, made
 // on its own seed: its realm 0's first hero, and the grave `recordHeroGrave` writes for him. The type-level cases
 // (`expectTypeOf`) are checked by the compiler (`npm run check`), the others by Vitest.
-// Level 1 (unit): one world made by direct import and values parsed, about 1 s; a static test can't parse a save. Red on
-// its base (P1-23bn): the schema took a maximum of 0, and the telemetry's shape took a hero with none (the "or missing"
-// checks already held there: the schema required a number).
+// Level 1 (unit): one world made by direct import and values parsed, about 1 s; a static test can't parse a save.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';

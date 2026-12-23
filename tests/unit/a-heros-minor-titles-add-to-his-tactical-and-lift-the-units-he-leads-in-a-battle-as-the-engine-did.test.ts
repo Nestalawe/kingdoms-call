@@ -1,7 +1,7 @@
-// A hero's minor titles add to his Tactical and lift the units he leads in a battle, as the engine did (B-06k): the
+// A hero's minor titles add to his Tactical and lift the units he leads in a battle, as the engine did: the
 // Strategist's +1 Tactical, which commandScore, combatVsChar (each side) and combatVsNPC (the attacker and the guard who
 // leads the defenders) added themselves, and the Naturalist's, the Beastmaster's, the Cavalier's and the Ironclad's
-// ×1.05, which armStr and the army card asked of one rule on plain values, are now the effects of two stages of
+// ×1.05, which armStr and the army card asked of one rule on plain values, are the effects of two stages of
 // `strength` in the minor titles' registry, their numbers in the titles' rows.
 // - The army perks: for every set of the four titles a commander may hold (none, each alone, any two, three, all four),
 //   on a unit of each kind they lift (a Creature, a Monster, a cavalry unit, a Creature that is cavalry, a heavy unit, a
@@ -73,7 +73,7 @@ const THE_UNITS = [
   'Men-at-Arms',
 ];
 
-/** The old rule, as theStrengthAUnitsCommandersMinorTitlesLiftItTo wrote it before B-06k. */
+/** The old rule, as theStrengthAUnitsCommandersMinorTitlesLiftItTo wrote it before the registry held the titles. */
 function theOldRule(strength: number, unitType: string, holds: (title: AMinorTitleWithAnArmyPerk) => boolean) {
   let str = strength;
   const liftedBy: string[] = [];
@@ -92,7 +92,7 @@ function theOldRule(strength: number, unitType: string, holds: (title: AMinorTit
   }
   return { strength: str, liftedBy };
 }
-/** The ladder's words for each perk, as armStr wrote them before B-06k. */
+/** The ladder's words for each perk, as armStr wrote them before the registry held the titles. */
 const THE_OLD_LADDER: Readonly<Record<string, string>> = {
   'naturalist or beastmaster': "a naturalist's or beastmaster's title",
   cavalier: "a cavalier's title",

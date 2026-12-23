@@ -1,4 +1,4 @@
-// B-50m (U1, R-415, the maintainer's answers of 17 December 2026): a computer Undead realm's hero blights any land taxed 5
+// R-415 (the maintainer's answers of 17 December 2026): a computer Undead realm's hero blights any land taxed 5
 // or less where he stands, never richer land, and only once its garrison is raised and after every company raised there
 // this turn; and its necromancers raise the dead in their spare phases, the king too, where they stand or by a walk of
 // one or two provinces, a barrow first, within the wages the realm can pay.

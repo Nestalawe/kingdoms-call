@@ -14,7 +14,7 @@
 // named in the rise and the fall; two causes in one phase are both named; a cause told once is not told again; a
 // Practice that brings a hero his first level of Druid names Barkskin in its "Max HP" bracket, and the phase's end
 // tells nothing more; the Grand Library's discovery (Royal Physicians) and a new king's own discoveries are told at
-// the turn's end, naming the discovery; a rise no part explains is still told, as before, with no cause.
+// the turn's end, naming the discovery; a rise no part explains is still told, with no cause.
 import { describe, expect, test } from 'vitest';
 import { stageCase, library, kingFalls, kingOf, seatOf } from '../lib/new-turn-succession-and-summons-cases.ts';
 import {

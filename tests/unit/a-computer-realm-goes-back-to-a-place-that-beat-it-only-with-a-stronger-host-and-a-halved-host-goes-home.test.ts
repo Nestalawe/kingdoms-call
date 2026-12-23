@@ -1,4 +1,4 @@
-// B-50g (A4, the maintainer's answers of 17 December 2026): a computer realm learns from its last battle. Whoever beat its
+// A computer realm learns from its last battle (the maintainer's answers of 17 December 2026). Whoever beat its
 // host counts, for the next turn, as at least as strong as the host they beat, so it goes back there only with a stronger
 // one; the turn after, or once the land has changed hands, it judges them by what it sees again. A host that lost half
 // its companies in the turn goes to the nearest land of its own that raises companies, raises them there for one turn, and

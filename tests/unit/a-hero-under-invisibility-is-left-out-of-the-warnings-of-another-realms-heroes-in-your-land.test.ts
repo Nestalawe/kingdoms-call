@@ -1,18 +1,16 @@
-// 2026-10-15 (Toby): the warnings about another realm's hero in your land (or beside your heroes) no longer give away
-// a hero under Invisibility. A visible intruder is still reported.
+// The warnings about another realm's hero in your land (or beside your heroes) never give away a hero under
+// Invisibility. A visible intruder is reported.
 //
 // Level 1 (unit): the warnings (generateIntrusionNotifications at each phase's end, then flushIntrusionNotifications
 // after the phases: src/engine/turn/intrusion-warnings.ts) called as the turn calls them, on the turn's context, on a
 // world the engine makes on its modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED; their lines
-// in words through the views' theWordsOf, read as the old script read the turn's log: the lines for realm 0 that open
+// in words through the views' theWordsOf, read from the turn's log: the lines for realm 0 that open
 // "[Intelligence]". Two heroes of realm 1's, leading no troops and each given a name of its own (the lines are read by
 // name), stand in realm 0's capital all turn, one under Invisibility (stamped as if cast), so no roll decides it. Not
 // lower: the warnings are computed from the world. That a whole turn calls them in every season and tells them once
 // after is scenario/after-the-phases-in-a-whole-turn's ("an enemy hero in the realm all turn is told once, …").
 //
-// Until plan P1-14h this was tests/intrusion-invisible.test.js, which played one real turn on the booted GM page. Its
-// two checks are kept as they were; one is added (stricter: plan P1-14's Decision 2): the same hero without
-// Invisibility is warned of, so it is the Invisibility that hides him.
+// The same hero without Invisibility is warned of, so it is the Invisibility that hides him.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';

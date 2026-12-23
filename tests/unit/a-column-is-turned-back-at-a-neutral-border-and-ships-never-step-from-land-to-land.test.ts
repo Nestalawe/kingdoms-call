@@ -1,11 +1,11 @@
-// The march's two refusals, on plain values (plan P1-11e4 moved them out of the Move order so the order form's
-// forecast can ask the same rules): a hero who leads companies is turned back at the border of a realm his own is merely
+// The march's two refusals, on plain values (outside the Move order, so the order form's forecast can
+// ask the same rules): a hero who leads companies is turned back at the border of a realm his own is merely
 // neutral with (a lone hero, an ally's land, an enemy's, unowned ground and his own realm's are open), and a column that
 // leads ships never steps from one land province to another (it may put to sea, and land from it). canEnterTerrain, the
-// ground a column may enter, moved with them as it was: the sea only with ships enough (or Part Sea's mark, which
-// nothing sets yet: Parked), and land unless every company is a ship.
+// ground a column may enter, sits with them: the sea only with ships enough (or Part Sea's mark, which
+// nothing sets), and land unless every company is a ship.
 //
-// Since R-250, a hero who leads companies is also turned back from a province where the companies of a realm his own is
+// By R-250, a hero who leads companies is also turned back from a province where the companies of a realm his own is
 // neutral with stand, whoever owns it (nobody, or a realm), unless it is his own realm's ground or an ally's; a lone
 // hero walks in, but may raise no companies there (aNeutralRealmsHostStandsInTheWay).
 //

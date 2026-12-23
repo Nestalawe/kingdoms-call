@@ -1,23 +1,16 @@
-// 2026-10-15 (Toby, D7; R-115): a hero guarding a neutral province casts battle magic at the same odds as a player's
-// hero: 30% + 10% a level, the school counted as for anyone (training to 5, items on top), at most 95%. Before, a guard
-// cast at 30% + 15% a level, at most 90% (45/60/75/90% at levels 1 to 4, against 40/50/60/70%). So a guard casts at
+// R-115: a hero guarding a neutral province casts battle magic at the same odds as a player's
+// hero: 30% + 10% a level, the school counted as for anyone (training to 5, items on top), at most 95%. So a guard
+// casts at
 // 40/50/60/70/80% at Elemental 1 to 5 and 80% at a trained 7, as castChanceFor gives realm 0's first hero, and at 95%
 // when an item lifts the school to 7. And the defender's battle magic uses guardCastChance: a guard made by the test
 // (Elemental 3, a plan that opens with a cast of his school) holds a free plain against realm 0's king; a stand-in on
 // guardCastChance (vi.spyOn on its module; the battle calls it from its own file) calls the real one and is shown
-// reached, with the guard and his school, and the cast line's chance is what it gave (60%, where the old formula gave
-// 75%). The rulebook's words for the cast chance are
+// reached, with the guard and his school, and the cast line's chance is what it gave (60%). The rulebook's words for the cast chance are
 // tests/static/the-rulebook-says-training-stops-cast-chance-at-80-and-items-carry-it-to-95.test.ts.
 //
 // Level 1 (unit): guardCastChance and castChanceFor called on hand-made heroes, combatVsNPC called directly
 // (tests/lib/a-battle-called-directly.ts) on a world the engine makes from KC_SEED; no turn is played. Not lower: the
 // odds are computed values, and the cast is made inside the battle.
-//
-// Until plan P1-14d this was tests/guard-cast-chance.test.js, which booted the GM page (lib/scenario.js) to call its
-// globals on a copy of a guard the world had, and read the call site from the page's source by its text (a regex for
-// the call, and none for the old formula). Its checks are kept: "the GM portal declares guardCastChance" is the import;
-// the call site is the battle's own call, shown by the stand-in and the cast line's value (stricter: a battle that
-// read the old formula, or any other, writes another chance).
 import '../lib/the-whole-engine.ts';
 import { afterEach, expect, test, vi } from 'vitest';
 import * as chances from '../../src/engine/chances-and-lair-grades.ts';

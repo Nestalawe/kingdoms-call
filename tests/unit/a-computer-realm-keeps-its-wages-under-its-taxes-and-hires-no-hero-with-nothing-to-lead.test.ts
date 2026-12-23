@@ -1,4 +1,4 @@
-// B-50c: a computer realm keeps its wages under its taxes. Its court (botHeroCap) is four heroes, then one more for every
+// A computer realm keeps its wages under its taxes. Its court (botHeroCap) is four heroes, then one more for every
 // three companies its heroes lead, whatever its land or its gold. It buys nothing that would leave this winter's wages
 // unpaid, the new company's or hero's own wage among them: a hire costs its wage now and again in Early Winter. A hero
 // sets out to hire a wanderer only with the gold for it. Where the wages would fall short all the same (land

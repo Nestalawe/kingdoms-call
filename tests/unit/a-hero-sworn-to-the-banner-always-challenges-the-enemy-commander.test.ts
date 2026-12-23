@@ -1,4 +1,4 @@
-// A hero sworn to the Banner always challenges the enemy commander (B-09b item 8: the Vow of the Banner's bond). Whatever
+// A hero sworn to the Banner always challenges the enemy commander (the Vow of the Banner's bond). Whatever
 // stance his orders set (or none), the duel stance the battle reads of him is Challenge; a hero of another vow, or of
 // none, keeps the stance he was given. Read through duelStanceOf (the engine's) and the rule the order form shares
 // (theDuelStanceAVowsBondHoldsAHeroTo), on made-up heroes. The battle's own line of his challenge, and his boon (his

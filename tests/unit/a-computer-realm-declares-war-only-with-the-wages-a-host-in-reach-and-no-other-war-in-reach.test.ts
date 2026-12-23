@@ -1,4 +1,4 @@
-// B-50b: a computer realm declares no war without the means. Where its judgement of the war (botWarAssess) says war, it
+// A computer realm declares no war without the means. Where its judgement of the war (botWarAssess) says war, it
 // declares it only with a turn's wages in the chest, with a host that reaches the rival's land within two turns' march,
 // and with no other war standing in which its hosts reach that foe's land, or that foe's hosts its own, within the
 // same march; a war across a sea neither side can cross is no bar.

@@ -1,9 +1,9 @@
-// B-09l: the Neutral computer realms use Trade Pact in play. A Neutral bot's hero who leads no companies (not the
+// The Neutral computer realms use Trade Pact in play. A Neutral bot's hero who leads no companies (not the
 // king), standing where he can buy nothing, steps into a neighbouring unclaimed province of humanoid people its view
 // shows, whose price (2g a point of its tax) the treasury pays beyond the wages, and makes the pact there in the next
 // phase; the richest such province first. Not when the treasury cannot pay, and never the king. Beyond the wages: the
-// gold it may spend, less what the year's wages take beyond the year's income (a chest less a whole year's wages read
-// every Neutral realm of the balance games as broke, so none ever bought). The review of B-09l: on a rival's land, a
+// gold it may spend, less what the year's wages take beyond the year's income (a chest less a whole year's wages would read
+// every Neutral realm of the balance games as broke, so none would buy). On a rival's land, a
 // host of the holder's its view shows there stops the pact (botSignaturePre called directly); a lone hero stops nothing.
 // An ally's land (R-395) the hero buys only when no unclaimed land beside him can be bought: by the same step next
 // door, or where he stands; never where his realm's view shows the ally's companies.
@@ -40,7 +40,7 @@ function theOrdersOfTheHero(opts: { gold: number; king?: boolean; wages?: boolea
   b.own(b.X, 0);
   b.X['race'] = 'Human';
   b.X['armyTypes'] = [];
-  // no pact buys the land further off, which he could walk to as well (B-50d)
+  // no pact buys the land further off, which he could walk to as well
   b.G.world.provinces.forEach((p) => {
     if (p.owner === null) Object.assign(p, { race: 'Primal:beast', armyTypes: [] });
   });
@@ -139,7 +139,7 @@ describe("a Neutral computer realm buys an ally's land only when no unclaimed la
     b.own(b.X, 0);
     b.X['race'] = 'Human';
     b.X['armyTypes'] = [];
-    // no humanoid land the seed's world left unclaimed further off, which he could walk to and buy (B-50d)
+    // no humanoid land the seed's world left unclaimed further off, which he could walk to and buy
     b.G.world.provinces.forEach((p) => {
       if (p.owner === null) Object.assign(p, { race: 'Primal:beast', armyTypes: [] });
     });

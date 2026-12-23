@@ -1,4 +1,4 @@
-// A host of a Good realm or of its ally defending the other's province fights harder (B-09c2 item 11, beside R-277):
+// A host of a Good realm or of its ally defending the other's province fights harder (beside R-277):
 // in a battle between heroes, when the defending commander's realm is allied with the province's owner, one of the two
 // is Good and the attacker is at war with both, the defenders' position is multiplied by the row's ×1.25, with the
 // defender's edge and the battle's other factors (R-258), and a line of the battle says so. Shield of the Realm's ×1.5

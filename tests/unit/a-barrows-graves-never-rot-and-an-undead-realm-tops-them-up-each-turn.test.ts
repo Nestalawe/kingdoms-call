@@ -1,4 +1,4 @@
-// A barrow's graves never rot, and an Undead realm tops them up each turn (B-09h item 3, R-336, R-337). Graves never rot
+// A barrow's graves never rot, and an Undead realm tops them up each turn (R-336, R-337). Graves never rot
 // in a province that holds a barrow, whoever holds it. At the new turn each barrow a realm of the Undead creed holds
 // tops its graves up to the row's count (3 in a humanoid province, 1 in a creature or monster one), never taking any
 // away: each new grave an Average company of a kind drawn by lot from those its province recruits (garrisons and

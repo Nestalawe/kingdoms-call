@@ -1,6 +1,6 @@
-// 2026-10-09 (Toby item 5): a spell worked in a battle reaches the turn's statistics (and so the Hall of Fame's spell
-// records), and a hero who fell this turn is in his realm's end-of-turn snapshot. Only the Cast order logged a cast, so
-// pre-battle and duel magic never counted. That each realm's statistics row, as the GM page writes it, carries the
+// A spell worked in a battle reaches the turn's statistics (and so the Hall of Fame's spell
+// records), and a hero who fell this turn is in his realm's end-of-turn snapshot. A cast before a battle or in a
+// duel counts, as a Cast order's does. That each realm's statistics row, as the GM page writes it, carries the
 // battle cast and the Imperial Titles it holds is tests/page/the-gm-page-writes-each-realms-statistics-with-its-
 // battle-spells-and-titles.test.ts.
 //
@@ -9,12 +9,9 @@
 // world with a hero staged as fallen this turn. Not lower: the cast is made inside the battle, from its plan and its
 // dice. The battle: realm 0's king, an Elemental master (Elemental 5) whose battle plan opens with a cast of his school,
 // at the head of two Elite companies, against a guard made by the test (no skill, two Green companies) on a free
-// plain; the cast is attempted whatever its roll (the record keeps the roll's outcome). Since P1-21h, the same cast in a
+// plain; the cast is attempted whatever its roll (the record keeps the roll's outcome). The same cast in a
 // battle between two heroes' hosts (combatVsChar, tests/lib/a-battle-called-directly.ts) against realm 1's king, every
 // die 0.5: the record's chance and outcome are the cast line's (80%, a roll of 51: it works), never swapped.
-//
-// Until plan P1-14c this was the first half of tests/battle-spells-recorded.test.js, a whole turn in the engine's bare
-// vm (seed 1 only), which read the turn's statistics as buildReports handed them on.
 import '../lib/the-whole-engine.ts';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';

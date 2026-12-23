@@ -1,5 +1,5 @@
-// A hero's companions are the other living heroes of his realm and of its allies in his province (B-09c1 item 1;
-// R-268): Fellowship of the Table's four parts (a battle's Tactical, a duel's rescue, a lair's Melee, a Rest's heal)
+// A hero's companions are the other living heroes of his realm and of its allies in his province
+// (R-268): Fellowship of the Table's four parts (a battle's Tactical, a duel's rescue, a lair's Melee, a Rest's heal)
 // each ask the one helper who stands beside a Good hero. A companion serves his realm or a realm allied to it, stands in
 // his province and lives; the hero is never his own companion; a hero of a realm at peace or at war with his, a
 // wandering hero of no realm, a fallen hero, a hero held captive (Ransom) and a hero elsewhere are none; a captive has
@@ -7,7 +7,7 @@
 // relations, as the turn, the report and the bots each hold them) and through the turn's context, on staged made-up
 // heroes.
 // Level 1 (unit): the functions called on staged values. Not lower: a static test can't run the helper. Not higher: a
-// turn adds nothing the helper reads (each part's own test, items 2 to 5, runs it inside its stage).
+// turn adds nothing the helper reads (each part's own test runs it inside its stage).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { theCompanionsOfAHero } from '../../src/engine/rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts';

@@ -1,12 +1,11 @@
-// A hero who dies under an enemy's Charm is buried as his own realm's (B-09d item 10): the grave `recordHeroGrave` writes for
+// A hero who dies under an enemy's Charm is buried as his own realm's: the grave `recordHeroGrave` writes for
 // a Pagan realm's hero, charmed that turn by a Divine realm's caster (his command seized for the rest of the turn: the
 // Charm's `_charmTempControl`, his own realm in `_charmOriginalPlayer`), names the Pagan realm and leaves the Divine
 // charmer out of the realms he served, so the Divine grace the next turn reads in his grave's realm (its row:
 // `theReturnARealmsAlignmentGivesItsFallen`) gives him no return. Staged from a new world of the matrix's game
 // scripted-05, made on its own seed: its realm 1's first hero.
 // Level 1 (unit): the grave is written by one function on plain values, and the grace read by another; a whole turn
-// would need a Charm that lands and a death in the same turn, which no seed promises. Red on its base: the grave named
-// the charmer's realm, and served him.
+// would need a Charm that lands and a death in the same turn, which no seed promises.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { generateNewGame } from '../../src/engine/world/generate.ts';

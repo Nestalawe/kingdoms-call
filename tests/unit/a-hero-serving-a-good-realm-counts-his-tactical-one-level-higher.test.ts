@@ -1,4 +1,4 @@
-// A hero serving a Good realm counts his Tactical one level higher (B-09b item 2; R-260, R-261): every hero of a Good
+// A hero serving a Good realm counts his Tactical one level higher (R-260, R-261): every hero of a Good
 // realm, whatever his own creed, who has at least one trained level of Tactical counts it a level higher, as an item's
 // bonus counts, within Tactical's ceiling of 5. A hero with no Tactical gains nothing; a Neutral realm's hero gains
 // nothing. Read through effStat (the turn's every reader: battle Tactical, duels, lairs, spells, research) and

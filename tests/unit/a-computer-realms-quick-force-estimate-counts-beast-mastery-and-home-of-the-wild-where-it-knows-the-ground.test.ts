@@ -1,7 +1,7 @@
 // A computer realm's quick force estimate counts Beast mastery, and Home of the Wild where it knows the ground (R-463).
 // The quick estimate (botEffForce, bots/intel.ts), which several of the bots' plans read to weigh a host, asks the same
 // rules as the battle estimate (botBattleForce): the lift a Druid gives a beast he leads above its need (Beast mastery,
-// B-09i, R-355), always; and a Druidic force's ×1.5 in forest and jungle (Home of the Wild, B-09i, R-352) when its caller
+// R-355), always; and a Druidic force's ×1.5 in forest and jungle (Home of the Wild, R-352) when its caller
 // hands it the battle's ground (a maintainer's answer of 20 December 2026: none where the ground is not known).
 // Level 1 (unit): the estimate called on a made-up world of one computer realm, as the Beast mastery test stages the
 // battle estimate. A lower level can't run a function; a whole turn adds nothing the estimate reads.

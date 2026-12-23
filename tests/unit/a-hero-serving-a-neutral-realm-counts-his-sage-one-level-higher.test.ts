@@ -1,4 +1,4 @@
-// A hero serving a Neutral realm counts his Sage one level higher (B-09k item 3; as R-385 for Pagan's Explorer, R-330
+// A hero serving a Neutral realm counts his Sage one level higher (as R-385 for Pagan's Explorer, R-330
 // for Undead's Necromancy and R-260, R-261 for Good's Tactical): every hero of a Neutral realm, whatever his own creed,
 // who has at least one trained level of Sage counts it a level higher, as an item's bonus counts, in every reading of
 // the skill (a Research's chance), and never past the level a skill counts at (5). The king is no exception: his first

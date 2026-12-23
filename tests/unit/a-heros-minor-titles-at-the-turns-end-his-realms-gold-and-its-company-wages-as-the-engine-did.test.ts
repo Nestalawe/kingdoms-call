@@ -1,7 +1,7 @@
-// A hero's minor titles at the turn's end, as the engine did (B-06m): Early Winter's collection and wages, and the
+// A hero's minor titles at the turn's end, as the engine did: Early Winter's collection and wages, and the
 // report's forecast, asked by the title's key whether a hero held the Cutpurse, the Champion of the People or the
 // Castellan (each paying its rule of the economy's gold) and the Host-Leader (who cuts the company wages). Which title
-// gives each is now the minor titles' registry's, two stages of turnEnd, each entry naming its rule of the economy.
+// gives each is the minor titles' registry's, two stages of turnEnd, each entry naming its rule of the economy.
 // - The gold: for each title a hero may hold alone (and none), each rule of the economy's stage of a minor title's gold
 //   is his realm's exactly where the old lines gave it (the Cutpurse's gold for the Cutpurse, and so on), and whether
 //   he holds a title is asked only of the title whose entry names the rule.

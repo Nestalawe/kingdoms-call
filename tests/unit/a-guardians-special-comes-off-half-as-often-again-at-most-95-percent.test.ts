@@ -1,12 +1,11 @@
-// 2026-10-14 (batch item 4): a guardian's special comes off half as often again. Every special's chance is ×1.5 the
-// old figure, rounded, and never above 95%. Pinned on a spread of the old table (35 → 53, 45 → 68, 50 → 75, 60 → 90,
+// A guardian's special comes off half as often again. Every special's chance is ×1.5 its base figure, rounded, and
+// never above 95%. Pinned on a spread of base figures (35 → 53, 45 → 68, 50 → 75, 60 → 90,
 // 65 and 70 → 95), so the whole table is checked too: no special below 53% or above 95%. Running games take the new
 // odds at their next turn (GUARDIAN_TABLE_VER, migrateLairGuardiansV2): that check is on the booted GM page,
 // tests/page/the-gm-page-gives-a-running-games-guardian-the-new-special-odds-at-its-next-turn.test.ts, which says why.
 //
 // Level 1 (unit): the guardians' table (MONSTERS_P) is plain values on the engine's modules (tests/lib/the-whole-engine.ts
-// first); nothing needs a page or a turn. Until plan P1-14z this was
-// tests/guardian-special-odds.test.js, which booted the GM page to read the table.
+// first); nothing needs a page or a turn.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { MONSTERS_P } from '../../src/content/kingdoms-call-data.ts';

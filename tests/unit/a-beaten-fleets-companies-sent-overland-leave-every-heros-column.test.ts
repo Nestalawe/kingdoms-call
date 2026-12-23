@@ -1,10 +1,10 @@
 // A beaten force with ships sails what its hulls can carry, and the companies they can't carry fall back overland to a
 // garrison of the realm's (navalSplitRetreat, src/engine/units/sea-lift-stranding-and-retreats.ts). A battle fights on a
-// pooled COPY of the beaten side's column (the defender and the heroes who stood beside him), and the split took the
-// companies it sent overland off the copy only: the real heroes still led the very same companies. In one balance game
-// a company so sent was in a garrison and in a hero's column at once; it died with the garrison in the next phase, and
-// the hero's ships later put the same, dead, record ashore in another garrison, which the save's check refused. Now a
-// company the split garrisons overland leaves every hero's column, as the ships it leaves ashore already do; a company
+// pooled COPY of the beaten side's column (the defender and the heroes who stood beside him), so a company the split
+// garrisons overland must leave the real heroes' columns too, not only the copy's: else it is in a garrison and in a
+// hero's column at once, dies with the garrison in the next phase, and the hero's ships later put the same, dead,
+// record ashore in another garrison, which the save's check refuses. A company the split garrisons overland leaves
+// every hero's column, as the ships it leaves ashore already do; a company
 // that rallied into the battle from a garrison or a leaderless host loses the marks it carried there; and the split hands
 // the companies it sent overland back to its caller (the turn's _companiesSentOverland), which takes them off the
 // garrison and the leaderless hosts it keeps in lists of its own (that part: tests/scenario/a-beaten-fleets-left-over-
@@ -185,8 +185,8 @@ test('a company the beaten fleet sends overland to a garrison is led by no hero 
 });
 
 // The companies sent overland leave the battle's sides before its end, so the end's wipe of the battle's marks
-// (the strength its arrows and spells took, Terror, the tier-ups, Flak Screen's) never reached them, and a garrison kept
-// a battle's cuts into its next fight and into the save. The split now wipes them as the battle's end does.
+// (the strength its arrows and spells took, Terror, the tier-ups, Flak Screen's) doesn't reach them; the split wipes them
+// as the battle's end does, else a garrison keeps a battle's cuts into its next fight and into the save.
 test("a company the beaten fleet sends overland to a garrison keeps none of the battle's marks", () => {
   const theBattlesMarks = {
     _tempStrReduction: 3,

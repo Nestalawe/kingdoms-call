@@ -1,9 +1,9 @@
 // A minted item is named for its shape (R-458): the load-time pass fills a short band of the treasury with copies of an
-// item under new names, and boots and gloves sit in the armour's kind, so their copies were named from the body
-// armour's words ("Riveted Hauberk") while keeping the boots' story ("these boots eat the miles"). A copy of boots is
+// item under new names, and boots and gloves sit in the armour's kind, so named from the body armour's words
+// ("Riveted Hauberk") a copy of boots would keep the boots' story ("these boots eat the miles"). A copy of boots is
 // named as boots ("Riveted Striders"), a copy of gloves or gauntlets as gloves ("Blackened Gauntlets"); the copies'
-// powers and words are their seeds', as before. Only the copies of worlds made from now on change: a running game's copy
-// keeps its older name, which is read as the row it was minted from (its power, tier and words, R-457).
+// powers and words are their seeds'. A running game's copy minted under an older name keeps it, and is read as the row
+// it was minted from (its power, tier and words, R-457).
 //
 // Level 1 (unit): the treasury after the load-time pass (src/engine/items/equipment.ts), read directly, and the lookups that find an item by its name. Not lower: the
 // pass makes the names when the engine loads. No dice.

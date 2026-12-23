@@ -1,12 +1,12 @@
-// A deploy keeps the files a cached page still names (tools/deploy/keep-the-previous-deploys-files.ts, plan P1-06b).
-// Since P1-06b a page's bundle and stylesheet are named by their content, and GitHub Pages replaces the whole site on
+// A deploy keeps the files a cached page still names (tools/deploy/keep-the-previous-deploys-files.ts).
+// A page's bundle and stylesheet are named by their content, and GitHub Pages replaces the whole site on
 // each deploy while its cache can hand out the old page for 10 minutes more; the deploy's build job runs this script
 // between the build and the upload. Real builds of src/ and of planted copies, deployed in a row into temporary
 // folders:
 // - two and three deploys in a row: every file an older deploy's pages name is in the newer site, byte for byte; with
 //   the keep left out, the changed files are missing (the check can fail);
 // - the 24-hour window: a file that stopped being live is kept 24 hours, then dropped (the clock passed in);
-// - the first deploy from today's unhashed names, read from a local server standing in for the live site;
+// - the first deploy after a site of unhashed names, read from a local server standing in for the live site;
 // - a file the new build makes is never overwritten;
 // - it stops, writing nothing, when the previous site is missing, lacks a file it must hand on, names a file outside
 //   the site, or can't be read; run as the build job runs it, it exits 1 (so nothing is published).
@@ -14,13 +14,13 @@
 // tests/browser/a-page-opened-before-a-deploy-still-loads-its-files.spec.ts opens the pages). Static can't: it runs code.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The deploy's keep step (`tools/deploy/keep-the-previous-deploys-files.ts`, P1-06b), on real builds of `src/` and
+// The deploy's keep step (`tools/deploy/keep-the-previous-deploys-files.ts`), on real builds of `src/` and
 // planted copies (the GM page's code, the player portal's stylesheet, the Hall of Fame's code changed), deployed in a
 // row into temporary folders: a change renames exactly the files it changed; after two deploys every file the first
 // one's pages name is in the second, byte for byte (16 of 16), and with the keep left out 3 are missing; after three,
 // both older deploys' pages find all theirs; `published-files.json` lists every file, live ones `null`, kept ones with
 // when they stopped being live; a file that stopped being live is kept 24 hours, then dropped (the clock passed in);
-// the first deploy from today's unhashed names, read from a local server standing in for the live site, keeps 14 and
+// the first deploy after a site of unhashed names, read from a local server standing in for the live site, keeps 14 and
 // leaves none of the 16 missing (and the same from a folder); what a page and a stylesheet name (not another site, an
 // anchor or a page; `url()`s relative to the stylesheet; a planted font kept); a file the new build makes is never
 // overwritten; it stops, writing nothing, when the previous site is missing or has no page, lacks a file it must hand
@@ -129,7 +129,7 @@ const publishedFiles = (dir: string) =>
  *  when the bundle's hash sorts first), the names alone the second. */
 const unhash = (name: string) => name.replace(/-[A-Za-z0-9_-]{8}(\.(?:js|css))$/, '-*$1');
 
-/** The site as it is published today, before P1-06b: the same build with assets/<page>.js and assets/<page>.css. */
+/** A site of unhashed names: the same build with assets/<page>.js and assets/<page>.css. */
 function withoutHashes(built: string): string {
   const out = fresh('unhashed');
   fs.cpSync(built, out, { recursive: true });

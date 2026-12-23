@@ -1,4 +1,4 @@
-// A Druidic realm's heroes are Beast-friends (B-09i item 6, R-357): a hero of a Druidic realm with Druid 1 or more leads
+// A Druidic realm's heroes are Beast-friends (R-357): a hero of a Druidic realm with Druid 1 or more leads
 // 2 more Creature and Monster companies than his Druid allows, the one rule Evil's Beast-masters reads (R-304); a hero
 // with Druid 0 leads none. His Druid is the level it counts at, the creed's level included (R-356).
 // Level 1 (unit): the rule on plain values (theMostBeastsALeaderLeads), the engine's room and the line called on made-up

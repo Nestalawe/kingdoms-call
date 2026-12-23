@@ -2,9 +2,10 @@
 // a maintainer's answer of 20 December 2026). From afar its realm's view showed no garrison beside the far site; once
 // there, the host sees one it can't beat, declines, and would step again. Its realm's record of the turn just played
 // (the steps along the ley its heroes took, and the battles they led, as its report told them) holds it back; a host
-// that fought, and one that never stepped, step as before.
+// that fought, and one that never stepped, step as they otherwise would.
 // Level 1 (unit): the march (runBotMovement) called on the middle of a bot world (tests/lib/a-computer-realm-of-a-creed-…),
-// staged as B-50q's ley case is. Not lower: whether a host steps shows only in the plan the march writes.
+// staged as the ley case of a-computer-pagan-realm-wakes-its-sites-…-and-veils-only-for-a-fight.test.ts is. Not
+// lower: whether a host steps shows only in the plan the march writes.
 import { expect, test } from 'vitest';
 import {
   aCompany,

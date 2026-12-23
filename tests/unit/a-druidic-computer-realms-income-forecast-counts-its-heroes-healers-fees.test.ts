@@ -1,4 +1,4 @@
-// A Druidic computer realm's income forecast counts its heroes' Healers' fees (B-09i item 8). Each Early Winter,
+// A Druidic computer realm's income forecast counts its heroes' Healers' fees. Each Early Winter,
 // each hero of a Druidic realm standing in a province of a people earns his realm gold by his Druid; none on holy ground,
 // under Terror or on blighted land. The bots' ledger (botLedger, src/engine/bots/strategy.ts), whose income every
 // purchase of the turn is weighed against, asks the same rule (theHealersFeeAHeroEarns) for each of its own living heroes,

@@ -1,9 +1,9 @@
 // A battle called directly leaves every character where its id finds it (B-31's sweep). The engine finds a character
 // by its place in the world's list (`G.characters[id]`, the id a province's list gives), so the list must stay whole.
-// `aFieldAndTheGroundBesideIt` (tests/lib/a-battle-called-directly.ts) used to take the neutral characters off the
-// field and the ground beside it out of the list, and every character after one taken out sat a place below its id: a
-// staged Spy scene read the wrong hero's skills. It now marks them fallen and takes them off the two provinces' lists,
-// as a death does, and the list stays whole.
+// `aFieldAndTheGroundBesideIt` (tests/lib/a-battle-called-directly.ts) marks the neutral characters on the field and
+// the ground beside it fallen and takes them off the two provinces' lists, as a death does, so the list stays whole.
+// Were one taken out of the list, every character after it would sit a place below its id, and a staged Spy scene
+// would read the wrong hero's skills.
 // Level 1 (unit): the helper on a world the engine makes from KC_SEED; no turn is played. Not lower: the world's list
 // of characters is the engine's own, made by generateNewGame.
 // - Two neutral characters made by the test, one on the field and one elsewhere after it, then the field staged: each

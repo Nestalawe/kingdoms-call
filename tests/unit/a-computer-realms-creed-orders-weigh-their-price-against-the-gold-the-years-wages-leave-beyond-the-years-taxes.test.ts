@@ -1,7 +1,7 @@
 // A computer realm's creed orders that cost gold (Blight the Land, Grow the Wild, the Rites of Awakening and
 // Supplanting, Bind the Bones, Trade Pact) weigh their price against one figure: the gold it may spend, less what the
-// year's wages take beyond the year's taxes. Before, all but Trade Pact took the whole year's wages off the chest, so a
-// realm whose taxes paid its host read as broke and never gave them.
+// year's wages take beyond the year's taxes. Taking the whole year's wages off the chest instead, a realm whose taxes
+// pay its host would read as broke and never give them.
 // Level 1 (unit): the figure on a ledger's plain values, and the realm's signature order (botSignaturePre) called
 // directly on the middle of a bot world (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts). Not lower: the
 // order reads the realm's view of the province its hero stands in, and its ledger.
@@ -46,7 +46,7 @@ function theOrderOfTheHero(opts: { alignment: string; gold: number; wages: boole
   Object.assign(theField, { race: 'Human', tax: 3, terrain: 'plain', armyTypes: [], features: [] });
   const realm = b.must(b.G.players[0], 'realm 0');
   Object.assign(realm, { alignment: opts.alignment, homeProvinceId: b.X.id, gold: opts.gold });
-  // a host of three and an enemy's land two steps off: where a Druidic hero grows the wild (B-50p, R-422)
+  // a host of three and an enemy's land two steps off: where a Druidic hero grows the wild (R-422)
   const hero = b.hero({ player: 0, at: theField, troops: 3, ...(opts.skills ? { skills: opts.skills } : {}) });
   if (opts.wages) {
     b.ring2.slice(0, 6).forEach((p) => {

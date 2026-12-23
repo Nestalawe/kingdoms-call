@@ -1,14 +1,14 @@
 // A beaten guard's company that disbands leaves no mark in the province's defenders (met by set B's
-// `scripted-07` once P1-23ao, #907, moved the dice). A guard-led battle is fought on a copy of the guard's companies;
+// `scripted-07`, #907). A guard-led battle is fought on a copy of the guard's companies;
 // the battle's caller then puts back the province's own list of defenders, which holds the very same companies.
 // When the guard is beaten, erodeGuardSurvivors may wear a Green company below Green: it disbands, and the guard's
-// host drops it. Its `_disbanded` mark was left on the company, which the province's list still holds, so the save
-// kept a field its schema doesn't know, and the next turn's save check refused to run.
+// host drops it. Its `_disbanded` mark must leave the company too, which the province's list still holds: else the
+// save keeps a field its schema doesn't know, and the next turn's save check refuses to run.
 // Staged: a guard of two Warg Riders companies (one Green), the province's list holding the same two; the dice fed in
 // order (the Green one stays, is worn down and disbands; the other stays and holds). Checked: the guard keeps the
 // other company alone, the province's list parses strictly as the save's schema (no `_disbanded`), and the dice
 // drawn are the four given.
-// Why: the save check (P1-15f8) stops a live game's turn on such a field; no lower test reaches the mark, and the
+// Why: the save check stops a live game's turn on such a field; no lower test reaches the mark, and the
 // matrix meets it only in one game of set B.
 // Level 1 (unit): erodeGuardSurvivors called directly on a staged guard and province, the dice fed (kcRng.use); no turn
 // is played. Not lower: the mark is a value the code writes, which a syntax tree can't evaluate; not higher: the

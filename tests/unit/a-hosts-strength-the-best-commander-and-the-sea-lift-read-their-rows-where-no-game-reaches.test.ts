@@ -1,6 +1,6 @@
 // A host's strength, the best commander, the Wonders, the ground's note and the sea lift read their rows' figures where
-// no game of the matrix reaches, or where one reaches them but no case would tell a figure changed by a little (B-06bm:
-// the numbers of the battles' smaller files moved to content's rows, src/content/kingdoms-call-data.ts, each named for
+// no game of the matrix reaches, or where one reaches them but no case would tell a figure changed by a little (the
+// numbers of the battles' smaller files are content's rows, src/content/kingdoms-call-data.ts, each named for
 // its rule). Each case is worked out by hand from the rule, and the figures are written here as literals, so a row's
 // figure changed fails a case:
 // - a unit of a type and of a quality the tables don't hold is of base strength 4 and of quality factor 2
@@ -11,7 +11,7 @@
 // - the Standing Stones lift a Pagan realm's defenders in the woods ×1.25, and the Iron Throne raises a slain unit at a
 //   die below 0.2, not at 0.2 (KC_THE_WONDERS_FIGURES_IN_A_BATTLE);
 // - a Cursed commander's Druid counts halved in the Druid mastery, and the best commander's score halves a Cursed
-//   commander's Tactical and Naval and lifts by Tactical's +20% a level to ×2.0 and by Naval's +20% a level (B-06be's
+//   commander's Tactical and Naval and lifts by Tactical's +20% a level to ×2.0 and by Naval's +20% a level (the
 //   shared rows);
 // - a hero who escapes a pre-battle duel's killing blow is left with half his most HP, rounded
 //   (KC_A_PRE_BATTLE_DUELS_FIGURES);

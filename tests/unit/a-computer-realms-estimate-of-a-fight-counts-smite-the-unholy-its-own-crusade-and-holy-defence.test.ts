@@ -1,4 +1,4 @@
-// A computer realm's estimate of a fight counts Smite the Unholy, its own crusade and Holy defence (B-09d: R-284, R-285,
+// A computer realm's estimate of a fight counts Smite the Unholy, its own crusade and Holy defence (R-284, R-285,
 // R-290): botBattleForce asks the rule's runners for a Divine realm's host against an Evil or an Undead realm, for the
 // realm it crusades against while at war, and for a Divine realm defending its own consecrated province as the
 // viewer's map shows it. A rival's crusade is not counted: a realm's view doesn't name whom another realm crusades
@@ -7,7 +7,7 @@
 // Level 1 (unit): botBattleForce called directly on the middle of a bot world
 // (tests/lib/the-middle-of-a-bot-world-on-the-engines-modules.ts), one board a group of cases. Not lower: a static
 // test can't run the estimate. In a file of its own, apart from the bots' other worths: the test runner orders the
-// files by size, and the larger file ran beside the heaviest ones and past its tests' time limits.
+// files by size, and a larger file runs beside the heaviest ones and past its tests' time limits.
 import { describe, expect, test } from 'vitest';
 import { botBattleForce } from '../../src/engine/bots/intel.ts';
 import { aBotBoard } from '../lib/the-middle-of-a-bot-world-on-the-engines-modules.ts';
