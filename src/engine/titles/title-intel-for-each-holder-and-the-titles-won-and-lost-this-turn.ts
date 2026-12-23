@@ -30,7 +30,7 @@ import type {
 
 // ── THE TITLES AT THE TURN'S END ─────────
 // Once the new turn is done (new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-and-the-
-// final-reconcile.js: the final reconcile and the stranded guards), two stages, in this order, each once a turn:
+// final-reconcile.ts: the final reconcile and the stranded guards), two stages, in this order, each once a turn:
 //   1. the title intel: from turn 5 (TITLES_PUBLIC_FROM_TURN), or once the game is over, the realm holding each title
 //      is told what it shows of the realms it has met (the Throne, the Vaultkeeper, the Grand Marshal, the Sea Lord,
 //      the Monster-Bane, the Loremaster, who may copy one rival's fresh discovery, the Archmage, the Hierophant, the

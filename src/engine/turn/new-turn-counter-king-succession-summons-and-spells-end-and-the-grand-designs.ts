@@ -116,7 +116,7 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
 }
 
 // ── THE NEW TURN, FIRST PART ─────────────────────────
-// Once the turn's diplomacy and victory are settled (diplomacy-resolution-and-victory-….js), the turn counter moves on
+// Once the turn's diplomacy and victory are settled (diplomacy-resolution-and-victory-….ts), the turn counter moves on
 // and the new turn begins, in this order:
 //   1. the turn counter advances (G.turn);
 //   2. a Divine king awaiting his return loses it if his realm holds no consecrated ground;

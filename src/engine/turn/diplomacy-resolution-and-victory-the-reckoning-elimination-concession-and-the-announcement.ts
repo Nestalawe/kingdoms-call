@@ -54,7 +54,7 @@ import {
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
 // ── DIPLOMACY RESOLUTION AND VICTORY ────────────────
-// Once the turn has settled what its seasons left (after-the-phases-….js) and the bots have made any late declaration,
+// Once the turn has settled what its seasons left (after-the-phases-….ts) and the bots have made any late declaration,
 // two stages run, in this order:
 //   1. diplomacy resolution: the declarations the realms sent with this turn's orders take effect, so the new relations
 //      stand for next turn. A realm offered a Treat is told of the overture (and has now met the realm that sent it); a
