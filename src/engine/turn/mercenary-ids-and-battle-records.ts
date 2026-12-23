@@ -1,8 +1,8 @@
-// ── MERCENARY BAND IDS AND WHO FOUGHT (plan P1-08a: lifted out of resolveTurn) ────
+// ── MERCENARY BAND IDS AND WHO FOUGHT ────
 // A new band's id, and the turn's records of who fought where: the commanders of each battle, the phase each hero last
 // stood in a field battle, and the Defend watches a battle fulfils. Each takes the turn's context first
-// (src/engine/turn/context.ts). A watch's end is a fact (since P1-12d15: the-facts-a-defend-watch-met-in-battle-lines-
-// record.ts), its words written in the views.
+// (src/engine/turn/context.ts). A watch's end is a fact (the-facts-a-defend-watch-met-in-battle-lines-record.ts), its
+// words written in the views.
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from './context.ts';
 import type { NarrativeLine } from './events-and-their-audiences.ts';
@@ -49,8 +49,8 @@ export function noteFieldBattle(
   });
   return ids;
 }
-// 2026-10-08 (Toby item 15): A DEFEND ORDER IS DONE ONCE IT HAS BROUGHT ITS GENERAL TO BATTLE. Every
-// character who stood in the battle with a watch set — the general who rode out, one whose own
+// A DEFEND ORDER IS DONE ONCE IT HAS BROUGHT ITS GENERAL TO BATTLE (a maintainer's decision of 8 October 2026).
+// Every character who stood in the battle with a watch set — the general who rode out, one whose own
 // province was attacked, or one pooled in alongside — keeps no further watch, win or lose (a loss
 // already broke it: noteBattleLoss). Only a Defend order given for a LATER phase sets a new one; the
 // same phase's own Defend order, which resolves after the battle, must not re-arm it.
@@ -91,7 +91,7 @@ export function completeDefendWatches(
 export const defendSpentThisPhase = (turnContext: TurnContext, c: Character | null | undefined, ph: number) =>
   !!(c && c._defendSpent && c._defendSpent.turn === turnContext.G.turn && c._defendSpent.ph === ph);
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08c) ── a defeat breaks a general's Defend watch for the rest of the turn. It
+// ── A DEFEAT ENDS A WATCH ── a defeat breaks a general's Defend watch for the rest of the turn. It
 // takes the turn's context first (src/engine/turn/context.ts).
 export function noteBattleLoss(
   turnContext: TurnContext,

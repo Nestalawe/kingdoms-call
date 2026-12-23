@@ -10,16 +10,15 @@ import type { Character, GameState, Province, Realm, SkillLevels } from '../../s
 import { THE_TREAT_DECLARATION } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
-// ── THE SET-UP: THE TURN'S START REPAIRS AND THE MERGE OF THE REALMS' ORDERS (plan P1-08k7: two stages taken out of
-// the start of resolveTurn's own body; P1-08n: two lines of it before them) ──────────────────────────────────────────
+// ── THE SET-UP: THE TURN'S START REPAIRS AND THE MERGE OF THE REALMS' ORDERS ─────────────────────────────────────────
 // Each once a turn and before any line is logged (the turn's log isn't ready yet: what they have to tell is kept for later), in
 // this order:
-//   1. as the save is read, before the turn's context is made: last turn's crossed swords cleared from the map (plan
-//      P1-08n). It takes the save (G), as the save's upgrades beside its call do, and a failure in it is a save that
+//   1. as the save is read, before the turn's context is made: last turn's crossed swords cleared from the map. It
+//      takes the save (G), as the save's upgrades beside its call do, and a failure in it is a save that
 //      can't be read;
-//   2. once the context is made: every realm stamped a bot's or a human's from the slot rows (plan P1-08n);
+//   2. once the context is made: every realm stamped a bot's or a human's from the slot rows;
 //   3. the turn's start: how many heroes in a realm's service the save's upgrade took the " (wandering)" tag off
-//      (its four turn-start repairs, since P1-15f2) kept on the save, told at the turn's end; then the turn's orders
+//      (its four turn-start repairs) kept on the save, told at the turn's end; then the turn's orders
 //      and its scratch lists start empty, every living hero noting the realm he serves, and every living realm's hero
 //      starts with five empty phases (Defend, later);
 //   4. the merge of the realms' orders: each realm that sent orders has its hero order kept (its own living heroes, each
@@ -36,10 +35,10 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 //      at most his points.
 // But for the first, each takes the turn's context (src/engine/turn/context.ts) and nothing else: the merge makes the
 // collectors afresh each turn, joins them to the context (staleOrderWarnings, diploDeclarations, safeStartRefused,
-// discoveryChoicePicks, reckoningCalls, playerMessages), which later stages and the bots read there (they were declared
-// in resolveTurn until plan P1-08l2), then hands each realm that sent orders to its one-realm step (B-17o1), which takes
-// three: the turn's context, the realm's index (its slot row's player index) and the orders its row holds, and fills
-// the collectors. The first three bodies keep resolveTurn's indent (plan P1-08's Decisions).
+// discoveryChoicePicks, reckoningCalls, playerMessages), which later stages and the bots read there, then hands each
+// realm that sent orders to its one-realm step, which takes three: the turn's context, the realm's index (its slot
+// row's player index) and the orders its row holds, and fills the collectors. The first three bodies keep
+// resolveTurn's indent.
 
 /** The save as the swords' clearing reads it, as it is read (its world, its provinces' list or a province may be
  *  missing: the body's guards). */
@@ -103,8 +102,8 @@ export function lastTurnsBattleAndDuelSwordsClearedFromTheMap(G: TheSaveAsTheSwo
   // duel swords) were deleted at the very end of runTurn — but only AFTER game_state had been
   // saved, so the saved state still carried them and the next turn loaded last turn's fights,
   // reporting them a second time (the "duel icon that won't go away"). Clear them here, at the
-  // top of the turn, whatever the save held. (Since P1-12b2 this is the only place they are
-  // cleared: the reports write nothing to the world.)
+  // top of the turn, whatever the save held. (This is the only place they are cleared: the reports
+  // write nothing to the world.)
   (G.world?.provinces ?? []).forEach((p) => {
     if (p) {
       delete p._hadBattleThisTurn;
@@ -125,7 +124,7 @@ export function everyRealmStampedBotOrHumanFromTheBotSlotRows(turnContext: TurnC
 
 export function turnStartRepairsAndAFreshSlateOfOrdersForEveryHero(turnContext: TurnContext): void {
   const G: TheStateAsTheTurnsStartWritesIt = turnContext.G;
-  // the turn's start repairs are the save's upgrade's (src/engine/saves/, plan P1-15f2), after its check: a neutral
+  // the turn's start repairs are the save's upgrade's (src/engine/saves/), after its check: a neutral
   // hero's beast race, a stranded guard, a stranded hull's marker, a crowned hero's ' (wandering)' tag. How many tags it
   // took off is kept on the save here, where the repair wrote it, and the turn's end tells the GM.
   // SCOPE TRAP: `log` is a const arrow declared far below inside runTurn, so it is in its temporal dead zone here —
@@ -233,7 +232,7 @@ function theTacticsThePlanHolds(sent: readonly unknown[]): { tactics: string[]; 
 // the doctrine one of the two and the Victor's Choice one of the three (each else left out, so the hero does as with
 // none); with whether a part was set aside (a tactic, a stance, a doctrine or a Victor's Choice sent but not kept; a
 // battlecry is cut, not set aside). Null when what was sent is no
-// plan. A computer realm's plan (B-17o2) also keeps the bots' marks (each a yes or no), and its fields stay in the order
+// plan. A computer realm's plan also keeps the bots' marks (each a yes or no), and its fields stay in the order
 // they were sent (as the bots wrote the plan on their hero).
 function encounterPlanAsAPlanHasIt(
   plan: unknown,
@@ -254,11 +253,11 @@ function encounterPlanAsAPlanHasIt(
   const duelStance = sent['duelStance'];
   if (typeof duelStance === 'string' && DUEL_STANCES_P.includes(duelStance)) kept.duelStance = duelStance;
   else if (duelStance !== undefined && duelStance !== null) anySetAside = true;
-  // an older form's Evil conquest doctrine (`evilMode`) is read and ignored: the doctrine went in B-09f
+  // an older form's Evil conquest doctrine (`evilMode`) is read and ignored: there is no conquest doctrine (R-305)
   const victorsChoice = sent['victorsChoice'];
   if (isAVictorsChoice(victorsChoice)) kept.victorsChoice = victorsChoice;
   else if (victorsChoice !== undefined && victorsChoice !== null) anySetAside = true;
-  // a Neutral realm's hero's Take captives (B-09l item 4, R-400): kept only as true or false
+  // a Neutral realm's hero's Take captives (R-400): kept only as true or false
   const takeCaptives = sent['takeCaptives'];
   if (typeof takeCaptives === 'boolean') kept.takeCaptives = takeCaptives;
   else if (takeCaptives !== undefined && takeCaptives !== null) anySetAside = true;
@@ -272,7 +271,7 @@ function encounterPlanAsAPlanHasIt(
   for (const k of Object.keys(sent)) if (Object.hasOwn(kept, k)) Reflect.set(inTheOrderSent, k, Reflect.get(kept, k));
   return { plan: inTheOrderSent, anySetAside };
 }
-/** The bots' marks on a phase's order (B-17o2): a Search's least hit points, and the rumour's bands it waits on. The
+/** The bots' marks on a phase's order: a Search's least hit points, and the rumour's bands it waits on. The
  *  merge keeps them only on a computer realm's orders. */
 export const THE_BOTS_MARKS_ON_AN_ORDER = [
   '_botMinHp',
@@ -280,8 +279,8 @@ export const THE_BOTS_MARKS_ON_AN_ORDER = [
   '_botIfRumourLow',
   '_botIfRumourLowHp',
 ] as const;
-/** The bots' marks on a plan (B-17o2): the duel stance is the bots' own; the tactics are a thief's steal-and-flee,
- *  or a king's plan with no Flee (B-50j). */
+/** The bots' marks on a plan: the duel stance is the bots' own; the tactics are a thief's steal-and-flee, or a
+ *  king's plan with no Flee. */
 export const THE_BOTS_MARKS_ON_A_PLAN = ['_botStance', '_botTactics'] as const;
 /** A phase's order without the bots' marks (itself when it carries none). */
 function anOrderWithoutTheBotsMarks(o: unknown): unknown {
@@ -387,8 +386,8 @@ export function mergeTheRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     });
 }
 
-/** One realm's submitted orders merged into the turn, as the merge's loop hands them (B-17o1), and as the computer
- *  realms' door hands a computer realm's planned turn (B-17o2): `realmIndex` is the realm's place in the save's list of
+/** One realm's submitted orders merged into the turn, as the merge's loop hands them, and as the computer
+ *  realms' door hands a computer realm's planned turn: `realmIndex` is the realm's place in the save's list of
  *  realms (its slot row's player index), `payload` the orders its row holds (JSON text, or parsed), or the door's
  *  payload. It writes into the six collectors the merge made on `turnContext` (the stale lines, declarations,
  *  Safe Start's refusals, research picks, Reckoning calls and messages), and into the save: the heroes' orders and
@@ -449,7 +448,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     if (forThisTurn && choicesSent && typeof choicesSent === 'object') picksAsSent[realmIndex] = choicesSent;
     if (forThisTurn && raw['callReckoning'] === true && !G.players[realmIndex]?.conceded)
       reckoningCalls.add(realmIndex);
-    // Pay the Ransom (B-09l, R-407): the captives' ids it pays for, settled at the turn's start
+    // Pay the Ransom (R-407): the captives' ids it pays for, settled at the turn's start
     const ransomsSent = raw['payRansoms'];
     if (forThisTurn && Array.isArray(ransomsSent))
       turnContext.ransomsToPay.set(
@@ -480,7 +479,7 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
     return; // skip this player's stale orders entirely
   }
   const realmName = (G.players[realmIndex]?.name ?? '') || 'a player';
-  // A computer realm's orders come through the door after the bots' plan (B-17o2): they keep the bots' marks, and
+  // A computer realm's orders come through the door after the bots' plan: they keep the bots' marks, and
   // they make no conceded realm hold (a player's orders do, below; a conceded computer realm sends none).
   const aComputerRealm = turnContext._botPlayerIdx.has(realmIndex);
   // What the realm sent for heroes not in its service, set aside (the GM is told, once, below).
@@ -522,12 +521,11 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
       return;
     }
     // Handle synthetic hired hero IDs: 'hired_HEROID_via_CHARID_phPH'.
-    // 2026-09-21: these are now held as PENDING and written into turnOrders only inside the
-    // successful `case 'hire'` branch — never here. Previously they were committed to the REAL
-    // hero's turnOrders at ingestion, before any hire was attempted, so a player who LOST the
-    // race (a rival hired the same wandering hero first, or the offer was refused / unaffordable)
-    // still puppeted that hero for the rest of the turn, under the winner's banner. Resurrect and
-    // Charm were given exactly this protection; hire had the identical exposure and none of it.
+    // These are held as PENDING and written into turnOrders only inside the successful
+    // `case 'hire'` branch — never here. Written to the REAL hero's turnOrders at ingestion, before
+    // any hire is attempted, they would let a player who LOST the race (a rival hired the same
+    // wandering hero first, or the offer was refused / unaffordable) puppet that hero for the rest of
+    // the turn, under the winner's banner. Resurrect and Charm are held the same way.
     const hiredMatch = /^hired_(\d+)_via_(.+)_ph(\d+)$/.exec(charId); // the hirer may itself be a synthetic (nested-hire) id
     if (hiredMatch) {
       G._pendingHireOrders ??= [];
@@ -589,9 +587,9 @@ export function mergeOneRealmsSubmittedOrdersDeclarationsMessagesAndEncounterPla
   Object.entries(epObj).forEach(([charId, plan]) => {
     const syn = /^(?:hired|resurrect|charm)_(\d+)_via_.+_ph\d+$/.exec(charId); // allow synthetic (nested) caster id
     if (syn) {
-      // 2026-09-21: a plan on a card for a hero not yet in this realm's service is held until the
+      // A plan on a card for a hero not yet in this realm's service is held until the
       // hire/raise/charm actually lands (see applyPendingSynthPlan). An encounter plan persists
-      // turn to turn, so writing it here let a rival set a hero's combat stance for good.
+      // turn to turn, so writing it here would let a rival set a hero's combat stance for good.
       const kept = encounterPlanAsAPlanHasIt(plan);
       if (!kept) return;
       const heroId = parseInt(String(syn[1]));

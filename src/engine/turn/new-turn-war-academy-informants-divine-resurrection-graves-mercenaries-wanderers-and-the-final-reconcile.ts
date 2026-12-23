@@ -64,7 +64,7 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
   return above;
 }
 
-// ── THE NEW TURN, SECOND PART (plan P1-08k5b: one stage taken out of resolveTurn's own body) ────────────────────────
+// ── THE NEW TURN, SECOND PART ─────────────────────────────────────────────────────────────────────────────────────
 // Once the new turn's first part is done (new-turn-counter-king-succession-summons-and-spells-end-and-the-grand-designs.ts:
 // the counter moved on, heirs crowned, the turn's summons and spells ended), the rest of the new turn, in this order:
 //   1. the War Academy (sd08) may drill each company a realm's heroes keep in its home province up a grade;
@@ -73,10 +73,10 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 //      (sd39) charts in full one province the realm hasn't mapped;
 //   4. a Divine realm's hero fallen in the turn just resolved rises on the nearest consecrated ground the realm holds, spending
 //      it; with none, the grace is lost for good; a soul an Undead realm's hero bound waits until its king falls, and
-//      one slain on blighted land never rises (B-09h); an Undead realm's king awaiting his rise rises at the barrow it holds
-//      nearest where he fell (Lichdom, B-09h);
+//      one slain on blighted land never rises; an Undead realm's king awaiting his rise rises at the barrow it holds
+//      nearest where he fell (Lichdom);
 //   5. the battlefields' graves rot (less on an Undead realm's ground; never under the Embalmers, nor in a barrow
-//      province); then each barrow an Undead realm holds tops its graves up (B-09h);
+//      province); then each barrow an Undead realm holds tops its graves up;
 //   6. each mercenary band may retire, or moves on to a province around it;
 //   7. the clean-up: the "driven from home" mark cleared, wanderers made whole, the save's repairs told (names, retired
 //      discoveries, graves of the living), each realm noting the graves it can see, the dead seen this turn forgotten;
@@ -84,16 +84,16 @@ function theGradeAbove(tiers: readonly string[], idx: number): string {
 //   9. the turn's orders and scratch lists cleared, every province's list of heroes rebuilt from where each stands, and
 //      a neutral guard with no companies, or standing in a realm's land, made a wanderer.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's. The
-// body keeps resolveTurn's indent (plan P1-08's Decisions). Each line it writes is a fact (since P1-12d15: the-facts-the-
-// new-turns-lines-record.ts), its words written in the views (the save check's line among them: its words begin
-// "[Save check] ", which the balance matrix reads).
+// body keeps resolveTurn's indent. Each line it writes is a fact (the-facts-the-new-turns-lines-record.ts), its words
+// written in the views (the save check's line among them: its words begin "[Save check] ", which the balance matrix
+// reads).
 
 export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile(
   turnContext: TurnContext,
 ): void {
   const { G }: { readonly G: TheStateAsTheNewTurnClearsIt } = turnContext;
-  // 7d. sd08 War Academy: promote one random army in each player's home province (the discoveries' registry's since
-  // plan P1-19ag: "turnEnd: a realm's discoveries promote the capital's armies", its chance or nothing)
+  // 7d. sd08 War Academy: promote one random army in each player's home province (the discoveries' registry's:
+  // "turnEnd: a realm's discoveries promote the capital's armies", its chance or nothing)
   G.players.forEach((p, pi) => {
     const _waChance = theChanceARealmsDiscoveriesPromoteTheCapitalsArmies(G.players[pi]);
     if (_waChance === null) return;
@@ -142,7 +142,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   });
 
   // 7d-bis. `regen` discoveries (sd65 Physick Gardens): every wounded living character of the realm
-  // recovers a few HP at the end of the turn (the discoveries' registry's since plan P1-19ag: "turnEnd: a realm's
+  // recovers a few HP at the end of the turn (the discoveries' registry's: "turnEnd: a realm's
   // discoveries heal the wounded", whether it holds any, then for each wounded hero, the king's effects for the king).
   G.players.forEach((p, pi) => {
     if (!doARealmsDiscoveriesHealTheWounded(G.players[pi])) return;
@@ -178,7 +178,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
 
   // 7e. sd22 Informant Network: reveal one random enemy character location
   G.players.forEach((p, pi) => {
-    // (the discoveries' registry's since plan P1-19ag: "visibility: a realm's discoveries name an unseen captain")
+    // (the discoveries' registry's: "visibility: a realm's discoveries name an unseen captain")
     if (!doARealmsDiscoveriesNameAnUnseenCaptain(G.players[pi])) return;
     // Provinces the player can already see this turn: those they own, or that hold one of their
     // characters.
@@ -225,10 +225,10 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   });
-  // `return`s — so it only ever fired for a player who ALSO held sd22 and had an unseen enemy. It is
-  // now its own pass. The line is filed (no charId) so it lands in the player's Realm Events.
+  // The Arcane Observatory (sd39), a pass of its own. The line is filed (no charId) so it lands in the player's Realm
+  // Events.
   G.players.forEach((p, pi) => {
-    // (the discoveries' registry's since plan P1-19ag: "visibility: a realm's discoveries chart a province")
+    // (the discoveries' registry's: "visibility: a realm's discoveries chart a province")
     if (!doARealmsDiscoveriesChartAProvince(G.players[pi])) return;
     const _unseen = (asItsGuardReadsIt(G.world.provinces) ?? []).filter(
       (pv) => ((pv.exploredBy?.[pi] ?? 0) || 0) < 100,
@@ -267,7 +267,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
   // advanced (§7 above), so when a hero dies during turn N's resolution their grave carries killedOnTurn=N and G.turn is
   // now N+1: the king rises on this very pass, ready for turn N+1's orders; a hero waits for the pass that starts N+2.
   // A soul an Undead realm's hero bound waits until its king falls; freed, it returns as if just fallen, and a king
-  // freed returns as a hero of his realm, not its king, waiting as a hero does (B-09h, the soul taken: R-345 to R-348;
+  // freed returns as a hero of his realm, not its king, waiting as a hero does (the soul taken: R-345 to R-348;
   // R-492). The longest dead first. The realm's report foresees it (theDivineReturnsARealmAwaits, R-493).
   if (!asItsGuardReadsIt(G.heroGraveyard)) G.heroGraveyard = [];
   G.heroGraveyard
@@ -310,7 +310,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         hero.isKing = false;
         if (playerP?._resurrectableMonarchId === hero.id) delete playerP._resurrectableMonarchId;
       }
-      liftConsecratedGround(playerP, homeProv.id); // the return spends it (the marks' module, plan P1-19ay2)
+      liftConsecratedGround(playerP, homeProv.id); // the return spends it (the marks' module)
       // Resurrect — strip armies and items (divine gift, not a free ride)
       hero.alive = true;
       hero.hp = Math.floor(hero.maxHp * theReturn.theShareOfHealth) || 8;
@@ -333,14 +333,14 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
         audience: {
           actor: grave.player,
           realms: [grave.player],
-        }, // 2026-09-27 (Toby item 6): realm-private — never public
+        }, // realm-private, never public (a maintainer's decision of 27 September 2026)
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: homeProv.id,
       });
     });
 
-  // 7d-bis. Lichdom (B-09h, R-342, R-343): an Undead king who fell rises at the barrow his realm holds nearest where he
+  // 7d-bis. Lichdom (R-342, R-343): an Undead king who fell rises at the barrow his realm holds nearest where he
   // fell (a tie: the first in the world's order), as Divine Grace returns a hero: at the row's share of his most health,
   // without companies or items, still king. Part one took the mark from a king whose realm holds no barrow.
   // (a staged world may hold no roll of heroes)
@@ -387,18 +387,18 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
     });
 
   // 7e. Battlefield grave pool decay — ~10% of remaining graves rot each turn, on every realm's land (an Undead
-  // realm's too since B-09g).
+  // realm's too).
   G.world.provinces.forEach((p) => {
     if (!p.battleGraves || p.battleGraves.length === 0) return;
-    // a barrow's graves never rot, whoever holds it (B-09h, R-337)
+    // a barrow's graves never rot, whoever holds it (R-337)
     if (!doTheGravesOfAProvinceRot(p)) return;
     let decay = 0.1;
-    // az08 Embalmers (the discoveries' registry's since plan P1-19ag: "turnEnd: a realm's discoveries keep the graves",
+    // az08 Embalmers (the discoveries' registry's: "turnEnd: a realm's discoveries keep the graves",
     // the lowest rate)
     if (p.owner != null) decay = theRateARealmsDiscoveriesLetTheGravesRotAt(G.players[p.owner], decay);
     p.battleGraves = p.battleGraves.filter(() => kcRng() > decay);
   });
-  // ... and each barrow an Undead realm holds tops its graves up (B-09h, R-336), told to its holder
+  // ... and each barrow an Undead realm holds tops its graves up (R-336), told to its holder
   for (const told of theGravesOfTheBarrowsRefilled(G.world.provinces, G.players, kcRng)) {
     const p = G.world.provinces[told.provinceId];
     if (!p) continue;
@@ -431,7 +431,7 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       [1, 0],
       [1, 1],
     ];
-    // The bands come to the League (B-09k item 7): the held capitals that draw the land bands, in the realms' order
+    // The bands come to the League: the held capitals that draw the land bands, in the realms' order
     const theCapitalsOfTheLeague = G.players.flatMap((r, pi) =>
       doesARealmsAlignmentDrawTheBandsToItsCapital(r.alignment) && provinces[r.homeProvinceId]?.owner === pi
         ? [r.homeProvinceId]
@@ -535,8 +535,8 @@ export function newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWa
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
   }
-  // where the save differs from this build's schema (the save's check, engine/saves/, plan P1-15d): the turn ran on it
-  // as it was, and the GM alone is told, with each place's path and kind, never a value (Theo's Choice 1, tell now)
+  // where the save differs from this build's schema (the save's check, engine/saves/): the turn ran on it as it was,
+  // and the GM alone is told, with each place's path and kind, never a value (a maintainer's choice: tell now)
   const whereTheSaveDiffers = turnContext.whatTheSavesUpgradeFound.whereTheSaveDiffersFromThisBuildsSchema;
   if (whereTheSaveDiffers.length > 0) {
     emit(turnContext, {

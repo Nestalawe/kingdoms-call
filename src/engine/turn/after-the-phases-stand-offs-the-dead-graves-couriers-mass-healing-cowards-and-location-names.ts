@@ -36,12 +36,12 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { Army, Character, GameState, Province, Realm } from '../../schemas/saved-game-state.ts';
 import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 
-// ── AFTER THE PHASES (plan P1-08k3: the first stage taken out of resolveTurn's own body) ──────────────────────────
-// Once the turn's five phases are played (no phase is current any more, and every later line is filed after them),
+// ── AFTER THE PHASES ──────────────────────────
+// Once the turn's five phases are played (no phase is current, and every later line is filed after them),
 // the turn settles what the seasons left, in this order:
 //   1. a stand-off struck in the last phase is flagged, so the saved map shows the province contested;
 //   2. the dead need a master: skeletal companies led by a character with no Necromancy, or left in a garrison, crumble
-//      (but in a barrow or blighted province an Undead realm holds: the standing dead, B-09h);
+//      (but in a barrow or blighted province an Undead realm holds: the standing dead, R-341);
 //   3. graves underfoot: a necromancer who never moved senses the battlefield dead where he stands;
 //   4. neutral heroes may learn a skill; a consecrated province that has changed hands loses its blessing;
 //   5. couriers deliver the parcels sent across provinces; Elven companies that slipped a lost battle reach home;
@@ -53,8 +53,8 @@ import { THE_STATES_TWO_REALMS_STAND_IN } from '../../content/the-relations-betw
 //   8. a coward spared on the field makes his way home, his host left behind, and the provinces' lists are rebuilt;
 //   9. every hero's location name is brought up to date.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's.
-// Each line is a fact (since P1-12d16: the-facts-the-lines-after-the-phases-record.ts), its words written in the views.
-// The body keeps resolveTurn's indent (plan P1-08's Decisions).
+// Each line is a fact (the-facts-the-lines-after-the-phases-record.ts), its words written in the views.
+// The body keeps resolveTurn's indent.
 
 /** A parcel on the road as the couriers read it (a gap in the list is passed over). */
 type AParcelOnTheRoad = NonNullable<GameState['_itemDeliveries']>[number];
@@ -86,7 +86,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // picking it up in phase 3 is a legitimate manoeuvre, and an end-of-phase sweep would destroy the
   // host mid-handover.
   {
-    // playerIndex -> [ the companies that crumbled, each a record of where (since P1-12d16: the line's fact holds them) ]
+    // playerIndex -> [ the companies that crumbled, each a record of where (the line's fact holds them) ]
     const _crumbled: Record<number, SkeletalCompaniesThatCrumbled[]> = {};
     const _note = (pi: number | null | undefined, where: SkeletalCompaniesThatCrumbled) => {
       if (pi == null) return;
@@ -94,7 +94,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       _crumbled[pi] = here;
       here.push(where);
     };
-    // ... but in a barrow or blighted province an Undead realm holds, the dead stand with no master (B-09h, R-341)
+    // ... but in a barrow or blighted province an Undead realm holds, the dead stand with no master (R-341)
     const theDeadStandIn = (pv: Province | null | undefined, pi: number) =>
       !!pv &&
       doTheDeadStandThere({
@@ -149,8 +149,8 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // Every character with at least one level of Necromancy senses the battlefield dead of the ground
   // they stand on. They learn only THAT graves are there, never what lies in them — Control
   // Undead's province scan is what buys the roll of the dead, and it records its own richer entry
-  // when it is cast (see necromancy_control __scan__). Item 7: the reading now happens at EVERY
-  // march-in during the phase loop as well
+  // when it is cast (see necromancy_control __scan__). The reading also happens at EVERY
+  // march-in during the phase loop
   // (see senseGravesUnderfoot at the move choke-point), so a necromancer marching three provinces
   // reads all three, not only the one they stop in. This end-of-turn sweep therefore only catches
   // whoever never moved — senseGravesUnderfoot's own per-turn guard skips anyone already read here.
@@ -170,7 +170,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
     });
   });
 
-  // ── NEUTRAL HERO PROGRESSION (2026-09-17 (late), Toby item 1) ────
+  // ── NEUTRAL HERO PROGRESSION (a maintainer's decision of 17 September 2026) ────
   // Wandering heroes and local chieftains do not stand still while nobody commands them. From the
   // END of turn NEUTRAL_PROG_FROM_TURN onward, every living neutral hero (player===null — wanderers
   // and neutral-guard chieftains alike) rolls NEUTRAL_PROG_PCT once a turn. On a success, exactly
@@ -181,7 +181,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // Never more than one point per hero per turn, never past SKILL_MAX. A learner already at the cap
   // in the peer's best skill falls back to the alone rule rather than wasting the roll. Implemented
   // in progressNeutralHeroes (module scope) so the harness can drive it directly.
-  // 2026-09-23 (Toby): 25% a turn (was 50%), and never past level 5 by this route (NEUTRAL_PROG_CAP).
+  // 25% a turn, and never past level 5 by this route (NEUTRAL_PROG_CAP): a maintainer's decision of 23 September 2026.
   progressNeutralHeroes(G, (txt, pv) => {
     emit(turnContext, {
       type: 'system',
@@ -195,7 +195,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   });
 
   // ── DE-CONSECRATION ── A consecrated province that has passed out of the Divine king's hands
-  // this turn (captured by an enemy, or otherwise no longer owned) loses its blessing — which also
+  // this turn (captured by an enemy, or otherwise not owned) loses its blessing — which also
   // frees a slot so the king may hallow new ground next turn (up to his White skill level).
   (asItsGuardReadsIt(G.players) ?? []).forEach((pl: Realm | null | undefined, pi) => {
     if (!pl) return;
@@ -225,7 +225,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
               env: true,
             });
         });
-      keepOnlyTheConsecratedGroundARealmHolds(pl, kept); // the marks' module fades the rest (plan P1-19ay2)
+      keepOnlyTheConsecratedGroundARealmHolds(pl, kept); // the marks' module fades the rest
     }
   });
 
@@ -425,7 +425,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
     });
   }
 
-  // ── A SWORN HERO'S VOW TENDS HIS PROVINCE (B-09b: the Vow of Mercy) ── For each living hero who holds a vow, the
+  // ── A SWORN HERO'S VOW TENDS HIS PROVINCE (the Vow of Mercy) ── For each living hero who holds a vow, the
   // alignment abilities' registry gives what his vow does where he stands (the boon is his realm's: R-260): each
   // wounded friendly hero beside him (his realm's and its allies', as Mass Healing's friends are: R-266), he too, heals
   // up to its share of his full HP, rounded up; and the province loses every stack of Terror and this turn's plague.
@@ -487,7 +487,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
       });
   });
 
-  // ── GREEN HEALING (B-09i item 9, R-360) ── Each living hero of a Druidic realm who ends the turn in a forest or jungle
+  // ── GREEN HEALING (R-360) ── Each living hero of a Druidic realm who ends the turn in a forest or jungle
   // province regains half his most HP, rounded up, never past full: after every other healing of the turn, which it adds to.
   (asItsGuardReadsIt(G.characters) ?? []).forEach((c: Character | null | undefined) => {
     if (!c?.alive || c.player == null || asItsGuardReadsIt(c.location) == null) return;
@@ -567,7 +567,7 @@ export function afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAn
   // the wealthiest province still held if home has fallen). Done after all phases so it reads the
   // final ownership map. Characters with no land left (dynasty landless) simply stay where they
   // fled.
-  // 2026-09-26 (Toby item 7) — HE RUNS; THE HOST DOES NOT. A man who throws down his sword and begs
+  // A maintainer's decision of 26 September 2026 — HE RUNS; THE HOST DOES NOT. A man who throws down his sword and begs
   // for his life does not then lead his army home in good order. Whatever he was leading STAYS on
   // the ground he fled from: it falls in behind another commander of his realm still standing
   // there, or takes its place in the province garrison if the realm holds the ground, or — on

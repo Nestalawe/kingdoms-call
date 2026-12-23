@@ -1,4 +1,4 @@
-// ── THE FACTS THE LINES BEFORE THE FIRST PHASE RECORD (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS THE LINES BEFORE THE FIRST PHASE RECORD ──
 // The lines the turn writes before its first phase (turn/before-the-first-phase-war-without-warning-research-choices-
 // messages-move-pools-and-default-defend.ts): an alliance the creeds forbid ending in peace (R-275), a realm pursuing
 // one of the leads its scholars found last turn, an Evil or

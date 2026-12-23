@@ -1,4 +1,4 @@
-// ── THE FACTS A PHASE'S LINES RECORD (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS A PHASE'S LINES RECORD ──
 // The lines a phase's stages and its intents write (turn/phase-stages-start-intents-and-reactions-orders-in-two-tiers-
 // and-end.ts, turn/phase-intents-and-dependency-ordering.ts): the phase's heading, Herbal Lore dressing a hero's wounds,
 // a hero hired this phase, a march cancelled because the hero is locked in an unresolved battle or has fought one this

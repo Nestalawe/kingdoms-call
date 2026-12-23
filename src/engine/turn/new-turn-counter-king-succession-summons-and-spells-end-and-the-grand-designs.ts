@@ -115,24 +115,24 @@ function theRiseQueuedThere(queued: unknown): ARiseTheIronThroneQueued {
   throw new TypeError('the Iron Throne queues only the rises it writes');
 }
 
-// ── THE NEW TURN, FIRST PART (plan P1-08k5a: one stage taken out of resolveTurn's own body) ─────────────────────────
+// ── THE NEW TURN, FIRST PART ─────────────────────────
 // Once the turn's diplomacy and victory are settled (diplomacy-resolution-and-victory-….js), the turn counter moves on
 // and the new turn begins, in this order:
 //   1. the turn counter advances (G.turn);
 //   2. a Divine king awaiting his return loses it if his realm holds no consecrated ground;
-//   2b. an Undead king awaiting his rise loses it if his realm holds no barrow (Lichdom, B-09h);
+//   2b. an Undead king awaiting his rise loses it if his realm holds no barrow (Lichdom, R-343);
 //   3. a realm whose king has fallen crowns an heir in its wealthiest province (his skills to allocate), or, with no
 //      province left, its dynasty ends; a Divine king still awaiting his return, or an Undead one his rise, is not
 //      replaced;
 //   4. what was summoned for the turn leaves: temporary companies (on heroes, in garrisons, among the mercenaries) and
 //      Wild Hunt bindings past their last turn; a hero hired this turn acts from every phase; the one-turn spell marks on
 //      heroes, companies and provinces end (Illusory Terrain and hidden lairs may fade; Part Sea and Flood give the
-//      land back), and the King's Arm lent this turn comes back (B-09c1, R-473);
+//      land back), and the King's Arm lent this turn comes back (R-473);
 //   5. the Grand Designs: the Iron Throne's skeleton rises join their winners, and the Grand Library gives each Neutral
 //      realm that has it one Sage discovery.
 // It takes the turn's context (src/engine/turn/context.ts) and nothing else: it reads no value of the phase loop's. The
-// body keeps resolveTurn's indent (plan P1-08's Decisions). Each line it writes is a fact (since P1-12d15: the-facts-the-
-// new-turns-lines-record.ts), its words written in the views.
+// body keeps resolveTurn's indent. Each line it writes is a fact (the-facts-the-new-turns-lines-record.ts), its words
+// written in the views.
 
 export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns(turnContext: TurnContext): void {
   const { G } = turnContext;
@@ -159,7 +159,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       });
   });
 
-  // 7a-ter. Lichdom (B-09h, R-343): an Undead king awaiting his rise whose realm holds no barrow now cannot rise: the
+  // 7a-ter. Lichdom (R-343): an Undead king awaiting his rise whose realm holds no barrow now cannot rise: the
   // mark goes and 7b crowns an heir in this same pass.
   (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined, pi) => {
     if (!doesAKingOfThisAlignmentRiseByLichdom(p?.alignment)) return;
@@ -201,7 +201,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       p.heirPending = false;
       return;
     }
-    // an Undead king awaiting his rise at a barrow (Lichdom, B-09h: R-343) is not replaced either
+    // an Undead king awaiting his rise at a barrow (Lichdom, R-343) is not replaced either
     if (
       doesAKingOfThisAlignmentRiseByLichdom(p.alignment) &&
       (asItsGuardReadsIt(p.provinces) ?? []).length > 0 &&
@@ -242,7 +242,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     const deadKing = G.characters.find((c) => c.isKing && c.player === pi && !c.alive);
     if (deadKing) deadKing.isKing = false; // demote the fallen king so the realm has exactly one monarch
     const heirSkills: SkillLevels = { melee: 2, archery: 1, sage: 1 };
-    // his alignment's skill a level more, as the king's (its row: P1-19ay1)
+    // his alignment's skill a level more, as the king's (its row)
     const heirsSkill = theSkillAKingOfTheAlignmentStartsWith(p.alignment);
     if (heirsSkill) heirSkills[heirsSkill.theSkill] = (heirSkills[heirsSkill.theSkill] ?? 0) + heirsSkill.theLevelsMore;
     // (a test stands in an engine with no name-giver: tests/unit/new-turn-succession-and-summons-called-directly.test.ts)
@@ -279,7 +279,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     };
     // A computer realm sends no heir's choices, so only a player's order could take the mark off its new king, and the
     // bots leave a marked hero idle. For a computer realm the crowning takes it off at once and his 4 points are never
-    // spent: he keeps his crowned name, temper and skills, and the bots use him from the next turn (R-208, B-17cs).
+    // spent: he keeps his crowned name, temper and skills, and the bots use him from the next turn (R-208).
     if (turnContext._botPlayerIdx.has(pi)) {
       delete heir._isHeir;
       delete heir._pendingSkillAllocation;
@@ -338,8 +338,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       c.hiredInPhase = -1; // -1 = hired before this turn, fully active
     }
     if ((asItsGuardReadsIt(c.armies) ?? []).some((a: ACompanyAsTheNewTurnClearsIt) => a._temporary)) {
-      // Summoned elementals hold together only for the turn that called them. Previously they were
-      // filtered out silently and the player simply found them missing next turn.
+      // Summoned elementals hold together only for the turn that called them; the player is told they are gone.
       const _gone = c.armies.filter((a: ACompanyAsTheNewTurnClearsIt) => a._temporary);
       c.armies = c.armies.filter((a: ACompanyAsTheNewTurnClearsIt) => !a._temporary);
       emit(turnContext, {
@@ -356,8 +355,8 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
       });
     }
     // PAGAN: Wild Hunt bindings outlast elementals by WILD_HUNT_TURNS full turns, then break.
-    // G.turn has ALREADY been advanced (step 7 above) by the time this sweep runs, so the old `>=`
-    // released the beasts at the end of the very turn they were bound. `>` = they serve through the
+    // G.turn has ALREADY been advanced (step 7 above) by the time this sweep runs, so `>=` would
+    // release the beasts at the end of the very turn they were bound. `>` = they serve through the
     // whole of turn _wildHuntUntilTurn and are released only when that turn ends.
     if (
       (asItsGuardReadsIt(c.armies) ?? []).some((a) => a._wildHuntUntilTurn != null && G.turn > a._wildHuntUntilTurn)
@@ -398,7 +397,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     if (c._phantoms?.length) c._phantoms = []; // phantasmal armies fade as the turn ends
     delete c._curseHalveStat;
     delete c._necroAutoUsed;
-    // the King's Arm comes back (B-09c1, R-473: a lend lasts to the end of the turn it was lent in)
+    // the King's Arm comes back (R-473: a lend lasts to the end of the turn it was lent in)
     if (c._theKingsArm && c._theKingsArm.turn < G.turn) delete c._theKingsArm;
     if (c._theArmHeLent && c._theArmHeLent.turn < G.turn) delete c._theArmHeLent;
     // Units fully recover between turns — clear any lingering battle-scoped strength loss
@@ -467,7 +466,7 @@ export function newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesign
     if (p._tempStrReduction) delete p._tempStrReduction;
     if (p._turnStrReduction) delete p._turnStrReduction;
     // ...and on its garrison's companies: a company can reach a garrison still carrying a battle's marks (put ashore
-    // from a column at sea, a beaten force's hulls left on the shore), and the battle's end no longer reaches it there.
+    // from a column at sea, a beaten force's hulls left on the shore), where the battle's end doesn't reach it.
     (asItsGuardReadsIt(p.garrisonArmies) ?? []).forEach((a: ACompanyAsTheNewTurnClearsIt | null | undefined) => {
       if (!a) return; // a gap in the list is left as it is
       if (a._tempStrReduction) delete a._tempStrReduction;

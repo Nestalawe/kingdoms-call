@@ -1,4 +1,4 @@
-// ── THE FACT THE SPY STEALTH'S LINE RECORDS (plan P1-12d17: P1-12's Decisions of 2026-10-30, Decision 2) ──
+// ── THE FACT THE SPY STEALTH'S LINE RECORDS ──
 // Before any report is built, each hero with Spy skill (or the Shimmer of illusory magic) rolls once to slip out of
 // enemy sightings for the turn (run-turn.ts, spyStealthAndInvisibilityStampedForTheReports), and his realm is told when
 // he does. The fact holds the hero's name as the world holds it, his Spy level and a flag for the Shimmer (the clause

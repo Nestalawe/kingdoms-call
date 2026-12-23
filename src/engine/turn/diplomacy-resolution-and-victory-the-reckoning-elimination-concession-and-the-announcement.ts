@@ -53,7 +53,7 @@ import {
 } from '../../content/the-relations-between-two-realms-the-three-states-a-pair-stands-in-and-the-treat-declaration.ts';
 import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutual-treats-step-a-wars-step-the-overtures-kind-and-the-small-games-alliance-limit.ts';
 
-// ── DIPLOMACY RESOLUTION AND VICTORY (plan P1-08k4: two stages taken out of resolveTurn's own body) ────────────────
+// ── DIPLOMACY RESOLUTION AND VICTORY ────────────────
 // Once the turn has settled what its seasons left (after-the-phases-….js) and the bots have made any late declaration,
 // two stages run, in this order:
 //   1. diplomacy resolution: the declarations the realms sent with this turn's orders take effect, so the new relations
@@ -69,9 +69,9 @@ import { THE_DIPLOMACY_LADDER } from '../../content/the-diplomacy-ladder-a-mutua
 //      Legacy standings.
 // Each takes the turn's context (src/engine/turn/context.ts) and nothing else: they read no value of the phase loop's.
 // The realms' declarations and Reckoning calls are collected where the realms' orders are merged, in resolveTurn, and
-// read here from the context (turnContext.diploDeclarations, turnContext.reckoningCalls). Each line is a fact (since
-// P1-12d16: the-facts-diplomacy-and-victorys-lines-record.ts), its words written in the views. The bodies keep
-// resolveTurn's indent (plan P1-08's Decisions).
+// read here from the context (turnContext.diploDeclarations, turnContext.reckoningCalls). Each line is a fact
+// (the-facts-diplomacy-and-victorys-lines-record.ts), its words written in the views. The bodies keep resolveTurn's
+// indent.
 
 export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings(turnContext: TurnContext): void {
   const { G, diploDeclarations } = turnContext;
@@ -83,7 +83,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
   // nothing.
   {
     const np = (asItsGuardReadsIt(G.players) ?? []).length;
-    // 2026-10-08 (Toby item 3c): the overtures each realm received THIS turn, for its Diplomacy card
+    // The overtures each realm received THIS turn, for its Diplomacy card (a maintainer's decision of 8 October 2026)
     // (buildTurnReport → diplomacy.known[].offeredUs). Rebuilt every turn, so it is always last turn's.
     (asItsGuardReadsIt(G.players) ?? []).forEach((p: Realm | null | undefined) => {
       if (p) p._overturesIn = [];
@@ -107,7 +107,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
       // R-255: a game begun with three realms or fewer may only declare war: every Treat is refused, whoever sent it
       // (a computer realm, an old draft), so a pair at war stays at war and nobody is courted
       if (d === THE_TREAT_DECLARATION && G.diplomacyWarOnly === true) return null;
-      // 2026-10-08 (Toby item 3b): in a game of three realms or fewer no alliance can be forged, so
+      // In a game of three realms or fewer no alliance can be forged (a maintainer's decision of 8 October 2026), so
       // a Treat between two NEUTRAL realms can achieve nothing. The portal never offers it; a bot's
       // is dropped here, so nobody is asked to answer an offer that cannot be accepted.
       if (
@@ -118,7 +118,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         return null;
       return d;
     };
-    // R-275 (B-09c2 item 8): a Treat that would ally a Good realm with an Evil or Undead one (the pair at peace) is
+    // R-275: a Treat that would ally a Good realm with an Evil or Undead one (the pair at peace) is
     // refused, its creeds read from their rows: the realm it was sent to is not
     // courted, and the sender is told why. Peace between them (a Treat from war) is made as ever.
     const aTreatForAnAllianceTheCreedsForbid = (from: number, to: number) => {
@@ -158,8 +158,8 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         const noAlliances = G.players.length <= THE_DIPLOMACY_LADDER.theMostRealmsInAGameThatForgesNoAlliance;
         let next = cur,
           blockedAlliance = false;
-        // 2026-09-24 (Toby item 6): breaking an ALLIANCE drops the pair back to Neutral, not to
-        // war, whatever the crown that breaks it (R-305: Evil's and Undead's war went in B-09f).
+        // Breaking an ALLIANCE drops the pair back to Neutral, not to war, whatever the crown that breaks it
+        // (R-305; a maintainer's decision of 24 September 2026).
         let _brokenPact = false;
         if (da === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs || db === THE_DIPLOMACY_LADDER.aWarIsDeclaredAs) {
           if (cur === THE_STATES_TWO_REALMS_STAND_IN.allied) {
@@ -184,7 +184,7 @@ export function diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings
         // from the current relation (each line's fact holds a realm's name, or its seat where it has none).
         const _mutual = da === THE_TREAT_DECLARATION && db === THE_TREAT_DECLARATION;
         const _tellOffered = (to: number, from: number) => {
-          // 2026-10-08 (Toby item 3a/3c): being courted counts as MEETING the realm that sent it, so
+          // Being courted counts as MEETING the realm that sent it (a maintainer's decision of 8 October 2026), so
           // the courted realm can answer (only met realms are on the Diplomacy card, and only met
           // realms may be treated with). The offer is also kept for the Diplomacy card.
           const _tp = G.players[to];
@@ -698,8 +698,8 @@ export function victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnC
     // value is 'allied' — areAllied is the one reader — so the allied-bloc ending could never fire.
     const allAllied = live.length >= 2 && live.every((a) => live.every((b) => a === b || areAllied(turnContext, a, b)));
     if (live.length <= 1 || allAllied) {
-      // 2026-09-27 (Toby item 8): when everyone but one realm has conceded, the RECKONING IS CALLED
-      // AT ONCE — no grace period, no waiting for a claim. The survivor takes the crown, but the
+      // When everyone but one realm has conceded (a maintainer's decision of 27 September 2026), the RECKONING IS
+      // CALLED AT ONCE — no grace period, no waiting for a claim. The survivor takes the crown, but the
       // Legacy standings (titles and relics included) are still counted up and published exactly as
       // they would be at a contested Reckoning, so the game ends with a proper final table.
       delete G.reckoning; // any claim in its grace period is overtaken by this

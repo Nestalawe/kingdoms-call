@@ -1,4 +1,4 @@
-// ── THE FACTS THE NEW TURN'S LINES RECORD (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS THE NEW TURN'S LINES RECORD ──
 // The lines the new turn writes, in its two parts: the first (turn/new-turn-counter-king-succession-summons-and-spells-
 // end-and-the-grand-designs.ts): a Divine king who cannot return, a dynasty extinguished, an heir crowned, the summoned
 // elementals and the Wild Hunt's beasts released, the Grand Library's discovery or its end; the second
@@ -29,7 +29,7 @@ export type TheFactOfANewTurnsLine =
       kingName: string;
     }
   | {
-      /** B-09h (Lichdom, R-343): an Undead king waiting to rise finds no barrow held at the turn's start. */
+      /** Lichdom (R-343): an Undead king waiting to rise finds no barrow held at the turn's start. */
       kind: 'an Undead king cannot rise with no barrow held';
       kingName: string;
     }
@@ -117,19 +117,19 @@ export type TheFactOfANewTurnsLine =
       hp: number;
     }
   | {
-      /** B-09h (Lichdom, R-342): an Undead king rises at the barrow his realm holds nearest where he fell. */
+      /** Lichdom (R-342): an Undead king rises at the barrow his realm holds nearest where he fell. */
       kind: 'an Undead king rises at a barrow';
       kingName: string;
       provinceName: string;
       hp: number;
     }
   | {
-      /** B-09h, R-336: a barrow an Undead realm holds tops up its graves. */
+      /** R-336: a barrow an Undead realm holds tops up its graves. */
       kind: 'the barrow dead stir';
       provinceName: string;
       theGravesAdded: number;
     }
-  // B-09k item 7: a land band steps toward, or waits in, the nearest capital of the League (told to nobody; its actor
+  // A land band steps toward, or waits in, the nearest capital of the League (told to nobody; its actor
   // the realm whose capital draws it)
   | {
       kind: 'a mercenary band makes for a capital of the League';

@@ -1,4 +1,4 @@
-// ── EVERY LINE OF THE TURN, AND WHO MAY READ IT (plan P1-12a, Decisions 2 to 6) ────
+// ── EVERY LINE OF THE TURN, AND WHO MAY READ IT ────
 // The one door into the GM's log of the turn (turnContext.turnLog): emit(turnContext, event). An event says what
 // happened (its type, and the fact its words are written from), where and when (its province, its phase), whom it is
 // about (its hero, its heroes, its battle), and who may read it (its audience). Nothing else writes to turnLog: the
@@ -6,7 +6,7 @@
 // emit").
 //
 // The audience, as the reports read the line today (the gate, src/views/the-gate-that-says-which-lines-of-the-turn-
-// each-realm-reads-and-how-each-reaches-it.ts, B-18a):
+// each-realm-reads-and-how-each-reaches-it.ts):
 //   realms   these realms are told (a wage bill, a spell that hit them)
 //   actor    the realm whose deed it is
 //   seen     'world': every realm (it names no province: R-188); 'there': whoever has eyes in the province at that
@@ -17,35 +17,33 @@
 //   except   these realms never read it (the public half of logSplit: they read their own private half)
 // and a line about a hero a realm owns (hero, heroes) reaches that realm. An event with no grant is the GM's alone.
 //
-// Nothing stored changes in P1-12a and P1-12b (Decision 2): emit writes today's line forms, key for key and in the
-// same order: the 17 keys of the lines the old `log` helper wrote; the 14 of the lines that were pushed straight
-// into turnLog (form: 'bare', with no battle fields); and notFor after them when an `except` is given. P1-12c keeps it
-// (its Decision 3); the stored form changed once, declared (P1-12d39): the views store each line's kind after them.
+// The stored forms: emit writes each line key for key and in a fixed order: the full form's 17 keys; the bare form's
+// 14 (form: 'bare', with no battle fields); and notFor after them when an `except` is given. The views store each
+// line's kind after them.
 //
-// Every event names its hero (P1-12c2; docs/traps.md, "Every event names its hero"), and the phase falls back as the
-// old `log` helper's did:
+// Every event names its hero (docs/traps.md, "Every event names its hero"), and the phase falls back:
 //   hero   a hero's id; null: no hero; THE_HERO_WHOSE_ORDER_IS_RESOLVING: the hero whose order is resolving
 //          (turnContext._logCtx.charId), but only when the line already reaches his realm (it is told to it, is its
 //          deed, or is seen by the world or there; a battle's line reaches those who fought in it by being told),
-//          else no hero (P1-12c1). Left out, emit throws (and the lint rule refuses an event written without it)
+//          else no hero. Left out, emit throws (and the lint rule refuses an event written without it)
 //   phase  a number; THE_PHASE_THE_LINE_IS_WRITTEN_IN: the phase of that order, else the phase resolving, else 99 once
 //          the phases are over; 'none': no phase (the lines that were pushed straight into turnLog, which never had
-//          the 99). Every event names it (P1-12d37, P1-12d38): left out, emit throws (and the lint rule refuses an
+//          the 99). Every event names it: left out, emit throws (and the lint rule refuses an
 //          event written without it); an expression that may be null takes `?? THE_PHASE_THE_LINE_IS_WRITTEN_IN`
 //
 // A line records a fact (fact: one kind of LineFact, the union of every area's kinds, each typed in its area's module
-// beside its code; src/engine/battle/the-facts-a-battles-lines-record.ts is the first), never its words: since
-// P1-12d18 emit throws on an event handed as words, and the lint rule refuses one (a text key, a string narrated). The
+// beside its code; src/engine/battle/the-facts-a-battles-lines-record.ts is the first), never its words: emit
+// throws on an event handed as words, and the lint rule refuses one (a text key, a string narrated). The
 // views write a fact's words after the turn (src/views/prose/; docs/traps.md, "A line goes through emit"), and the GM's
 // log is stored with every line's words, in the form above: a fact never reaches the store, nor does the line's whole
-// audience, which it keeps beside its fact until then (B-18a). A battle's lines take their
+// audience, which it keeps beside its fact until then. A battle's lines take their
 // tiers from their kinds, and its losses tally its place and its words from their facts, in the views too (emitBattle).
 //
-// Each kind of fact has its audience, written once beside it in its area's module (Decision 6): the fight's, for most
+// Each kind of fact has its audience, written once beside it in its area's module: the fight's, for most
 // of a fight's lines; its hero's realm alone (THE_AUDIENCE_OF_EACH_KIND, which emitNarrLine reads); or, for a kind
 // filed on its own and not in a fight's narrative (a host gained in a province, a stalled battle), its event's: the
 // audience the event that files it names (its caller hands emit the fact); or its hero's realm alone, filed on its own
-// (a hero's maximum-HP rise, his hardening outside a fight). The kind decides its audience (B-19): emit's type takes a
+// (a hero's maximum-HP rise, his hardening outside a fight). The kind decides its audience: emit's type takes a
 // fact of a kind for one realm alone only told to that realm (no deed, no sight, no realm excepted), and the leak
 // check reads those kinds from the tables (THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE).
 //
@@ -216,8 +214,7 @@ import {
 } from './the-facts-the-spy-stealth-line-records.ts';
 
 /** An event's hero when the line is the deed of the hero whose order is resolving, whoever he is: emit files it under
- *  him only when the line already reaches his realm, else under no hero. The area rows of P1-12c replace it with the
- *  hero each fact names. */
+ *  him only when the line already reaches his realm, else under no hero. */
 export const THE_HERO_WHOSE_ORDER_IS_RESOLVING = 'the hero whose order is resolving';
 
 /** An event's phase when the line is written in the phase of the order resolving: emit takes that order's phase, else
@@ -225,17 +222,15 @@ export const THE_HERO_WHOSE_ORDER_IS_RESOLVING = 'the hero whose order is resolv
  *  a number, 'none', or this. */
 export const THE_PHASE_THE_LINE_IS_WRITTEN_IN = 'the phase the line is written in';
 
-/** Each area's facts, one per area, each typed beside its code (P1-12's Decisions of 2026-10-26, Decision 6): a
- *  battle's, personal combat's, the sea lift's in a battle, a hero's death's, the wanderer's escape's; since P1-12d6
- *  the Encounter and Defend orders', the order dispatch's, the item orders', the Research and Practice orders' and the
- *  Recruit and Hire orders'; since P1-12d7 the army orders', the realm works orders' and the war mastery orders'; since
- *  P1-12d8 the espionage orders' and the explore and search orders'; since P1-12d9 the Cast Spell order's; since
- *  P1-12d10 the move order's; since P1-12d12 a chase's and a hero's experience and hit points'; since P1-12d13 the
- *  title intelligence's; since P1-12d14 the Defend watch's, a stranding at sea's and the war-spoils'; since P1-12d15 the
- *  lines before the first phase, the new turn's, a phase's, the intrusion warnings', a Defend watch met in battle's and
- *  a silent hero's season's; since P1-12d16 the lines after the phases, diplomacy's and victory's, and Early Winter's;
- *  since P1-12d17 the other folders': what a spy learns, relations and captures, the Plague and the Bless ward, a
- *  rallied garrison and Wraith's Touch, a bot's concession, and the Spy stealth's line. */
+/** Each area's facts, one per area, each typed beside its code: a battle's, personal combat's, the sea lift's in a
+ *  battle, a hero's death's, the wanderer's escape's; the Encounter and Defend orders', the order dispatch's, the item
+ *  orders', the Research and Practice orders' and the Recruit and Hire orders'; the army orders', the realm works
+ *  orders' and the war mastery orders'; the espionage orders' and the explore and search orders'; the Cast Spell
+ *  order's; the move order's; a chase's and a hero's experience and hit points'; the title intelligence's; the Defend
+ *  watch's, a stranding at sea's and the war-spoils'; the lines before the first phase, the new turn's, a phase's, the
+ *  intrusion warnings', a Defend watch met in battle's and a silent hero's season's; the lines after the phases,
+ *  diplomacy's and victory's, and Early Winter's; the other folders': what a spy learns, relations and captures, the
+ *  Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's concession, and the Spy stealth's line. */
 type TheFactsOfEachArea = [
   TheFactOfABattlesLine,
   TheFactOfAPersonalCombatsLine,
@@ -352,7 +347,7 @@ const THE_AUDIENCE_OF_EACH_KIND = {
   ...THE_AUDIENCE_OF_EACH_KIND_OF_THE_SPY_STEALTH_LINE,
 } satisfies TheAudienceOfEachKindIfEachIsInOneArea;
 
-/** The kinds whose audience, in their area's table, is one realm's alone (B-19): emit takes a line of one only told to
+/** The kinds whose audience, in their area's table, is one realm's alone: emit takes a line of one only told to
  *  the realm its fact names (TheAudienceOfALineForOneRealmAlone). */
 export type TheKindsWhoseAudienceIsOneRealmsAlone = {
   [
@@ -388,7 +383,7 @@ export function isALineForEveryoneInTheFight(line: NarrativeLine): boolean {
   return !isForItsHerosRealmAlone(line);
 }
 
-/** The tier a kind of line takes in a battle's lines (plan P1-12d34), as its area's module says beside the kind: 'k'
+/** The tier a kind of line takes in a battle's lines, as its area's module says beside the kind: 'k'
  *  key (the short account and the full report) or 'd' detail (the full report only); a casualty list's header, 'd',
  *  where the battle's casualty lists begin (its losses tally goes there); a line of the casualty lists, 'd' once they
  *  have begun and 'k' before; or the fortune of the battle's, 'k' but 'd' when a side brings no strength. A kind no
@@ -486,7 +481,7 @@ export type EventButItsWordsForOneRealmAlone = TheRestOfAnEventButItsWords & {
 
 /** Something that happened this turn: the fact its words are written from (the views write them, src/views/prose/),
  *  never its words (emit throws on an event handed as words). A fact of a kind that is one realm's alone is filed
- *  only told to that realm (B-19: the kind decides its audience); any other with the audience its event names. */
+ *  only told to that realm (the kind decides its audience); any other with the audience its event names. */
 export type TurnEvent =
   | (FightLine & { fact: AFactNotForOneRealmAlone })
   | (EventButItsWordsForOneRealmAlone & { type: string; fact: AFactForOneRealmAlone });
@@ -516,11 +511,11 @@ export interface LogLine {
   /** The realms that never read it (audience.except). */
   notFor?: number[];
   /** Who may read it, whole (its event's audience: the realms told, the actor, seen by the world, there or in the
-   *  battle, the realms excepted), until the reports are built (never stored: B-18a). */
+   *  battle, the realms excepted), until the reports are built (never stored). */
   audience?: LineAudience;
   /** What a typed line records, until the views write its words (never stored). */
   fact?: LineFact;
-  /** Its fact's kind, as the GM's log stores it (theTurnsLinesInWords, since plan P1-12d39; emit writes none). */
+  /** Its fact's kind, as the GM's log stores it (theTurnsLinesInWords; emit writes none). */
   kind?: LineFact['kind'];
 }
 
@@ -540,7 +535,7 @@ export type NarrativeLine = Exclude<LineFact, { kind: TheKindsFiledOnTheirOwnFor
  *  reaches his realm by its audience (told to it, its deed, seen by the world or seen there; a battle's line reaches
  *  those who fought in it by being told). Otherwise no hero, so that filing it under him never shows his realm a line
  *  its audience keeps from it (playerEvents gives a realm every line filed under one of its heroes). A hero who serves
- *  no realm has no realm to reach: the line is filed under him as before. */
+ *  no realm has no realm to reach: the line is filed under him. */
 function theHeroWhoseOrderIsResolvingIfTheLineReachesHisRealm(
   turnContext: TurnContext,
   audience: LineAudience,
@@ -561,7 +556,7 @@ export function emit(turnContext: TurnContext, event: TurnEvent): void {
   const { audience } = event;
   // Read as the engine may hand it: most callers are not type-checked yet (P1-10 and P1-16 type them).
   const heroAsHanded: unknown = event.hero;
-  // Read as the engine may hand it, too: an event records a fact, never words (P1-12d18), as its text or in its fact's
+  // Read as the engine may hand it, too: an event records a fact, never words, as its text or in its fact's
   // place (a fight's line handed to emitNarrLine as a string).
   const factAsHanded: unknown = event.fact;
   const wordsAsHanded: unknown = 'text' in event ? event.text : undefined;
@@ -601,9 +596,9 @@ export function emit(turnContext: TurnContext, event: TurnEvent): void {
         ? theHeroWhoseOrderIsResolvingIfTheLineReachesHisRealm(turnContext, audience)
         : event.hero,
     charIds: event.heroes ?? null,
-    // 2026-09-23 (Toby item 10): a line logged DURING a phase but outside any character's order (the lone-defender
-    // ambush, Defend ride-outs, end-of-phase sweeps) had no phase at all, and the player's Chronicle files an unphased
-    // line under SPRING. _currentPhase is the phase being resolved, so it is the fallback; 99 is the End of Turn.
+    // A line logged DURING a phase but outside any character's order (the lone-defender ambush, Defend ride-outs,
+    // end-of-phase sweeps) names no phase of its own, and the player's Chronicle files an unphased line under SPRING.
+    // _currentPhase is the phase being resolved, so it is the fallback; 99 is the End of Turn.
     phase:
       event.phase === 'none'
         ? null
@@ -626,7 +621,7 @@ export function emit(turnContext: TurnContext, event: TurnEvent): void {
   console.log(`[${event.type}] ${event.fact.kind}`);
 }
 
-// ── THE TURN'S STATISTICS: THEIR ONE DOOR (plan P1-12d33: P1-12d's last slice, Decision 1) ────
+// ── THE TURN'S STATISTICS: THEIR ONE DOOR ────
 // What the turn's statistics record (ui/gm/hall-of-fame.ts writes it into turn_events, and the balance matrix hashes
 // those rows) is a fact of its own, typed in its area's module: a battle fought, a hero's death, a province changing
 // hands, a spell worked in a fight or cast by the order, a lair fought. Not a line: no audience, no words, no hero it
@@ -691,14 +686,14 @@ export function takeBackLinesFrom(narrative: NarrativeLine[], index: number): Na
 // commander has no way of knowing that the man across the field just got harder to kill, and
 // reading it told them for free.
 //
-// So such a line is a fact whose kind's audience is its hero's realm alone (P1-12c4; each area's
+// So such a line is a fact whose kind's audience is its hero's realm alone (each area's
 // module says so beside the kind), naming that realm and, if it has one, its hero. Every consumer of
 // a narrative array routes each entry through emitNarrLine(), which files such a line to that realm
 // alone (told to it alone, seen by nobody else, no heroes spill), under its hero (else the fight's),
 // and every other line with the fight's own event (FightLine: its audience, province, phase, heroes,
 // battle). Because it is filed in sequence with the rest of the narrative, the owner still reads it
 // exactly where it happened in the fight. A splice point (a battle's header) is found by its kind: every line of
-// battle/ is a fact (P1-12c5, c6).
+// battle/ is a fact.
 export function emitNarrLine(turnContext: TurnContext, line: NarrativeLine, fight: FightLine): void {
   if (!isForItsHerosRealmAlone(line)) {
     emit(turnContext, { ...fight, fact: line });
@@ -749,7 +744,7 @@ export function notifyTarget(
 // the same second-person sentence with no province in it. `logSplit` writes the caster's line
 // privately and a third-person line for everyone else who can see the province (notFor keeps the
 // caster from reading it twice). Both carry the province so the report can place them. Each half is the fact its words
-// are written from (since P1-12d7, Awaken Grove's and Wild Calling's; since P1-12d18, every line's).
+// are written from.
 export function logSplit(
   turnContext: TurnContext,
   type: string,
@@ -811,7 +806,7 @@ export function notifyProvinceOwner(
 // earned on the march that carried them INTO the battle — so at the moment of death every
 // deferred line of theirs is written out at once, i.e. before the battle narrative is emitted,
 // exactly where the march sits in the sequence of events.
-// Write out deferred skill lines. 2026-10-13 (item 6, Toby): a line earned in a battle
+// Write out deferred skill lines (a maintainer's decision of 13 October 2026): a line earned in a battle
 // (meta.afterBattleIn = that province) is placed straight after the last line of the most recent
 // battle report there in the same phase, rather than after everything else the phase brought —
 // the lines of one rise stay together and in order. With `inPlace` (a hero falling, whose battle

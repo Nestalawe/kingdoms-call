@@ -1,7 +1,7 @@
-// ── THE FACTS EARLY WINTER'S LINES RECORD (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACTS EARLY WINTER'S LINES RECORD ──
 // The lines of Early Winter's accounts (turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts):
 // a Charm fading, the tax collection's heading, each realm's treasury and the taxes it collects (with each bonus), its crusades paid or
-// ended (B-09d), the
+// ended, the
 // wages' heading, the wages owed (with each discount), paid or not, a company or a ship disbanded unpaid, ships kept for
 // the troops aboard, a hero deserting, Raiders' Muster, and a garrison's companies drilled a grade. Each kind holds plain
 // values: a realm's, a hero's, a province's or a company's name as the world holds it (a company's null where it has
@@ -58,7 +58,7 @@ export type TheFactOfAnEarlyWintersLine =
       taxationRecords: number;
       merchantsLedger: number;
       neutralTrade: number;
-      /** The gold an Embargo on the realm cut (B-09k item 9, R-391): none when none holds it. */
+      /** The gold an Embargo on the realm cut (R-391): none when none holds it. */
       embargo: number;
       guildsInterest: number;
       consecratedGround: number;
@@ -66,7 +66,7 @@ export type TheFactOfAnEarlyWintersLine =
       titlePerks: ATitlesPerkOfGold[];
       thiefNetwork: number;
     }
-  /** B-09d (R-287): a Divine realm pays a crusade's price; one it can't pay ends; one whose war is over, or whose foe has
+  /** R-287: a Divine realm pays a crusade's price; one it can't pay ends; one whose war is over, or whose foe has
    *  no realm left, ends (R-286). The foe's name as the world holds it. */
   | { kind: 'a realm pays for its crusade'; realmName: string; foeName: string; cost: number }
   | { kind: 'a crusade ends unpaid'; realmName: string; foeName: string; cost: number }
@@ -80,7 +80,7 @@ export type TheFactOfAnEarlyWintersLine =
       gold: number;
     }
   | {
-      /** B-09f (R-315): an Evil realm takes its Tribute of Fear from the provinces its Terror grips that it doesn't
+      /** R-315: an Evil realm takes its Tribute of Fear from the provinces its Terror grips that it doesn't
        *  hold. */
       kind: 'a realm takes its tribute of fear';
       realmName: string;
@@ -88,28 +88,28 @@ export type TheFactOfAnEarlyWintersLine =
       gold: number;
     }
   | {
-      /** B-09j item 2 (R-369): the woken ritual sites sacred to a realm pay it, whoever holds their provinces. */
+      /** R-369: the woken ritual sites sacred to a realm pay it, whoever holds their provinces. */
       kind: "a realm's woken ritual sites pay it";
       realmName: string;
       sites: number;
       gold: number;
     }
   | {
-      /** B-09i item 8: a hero of a Druidic realm earns it a Healers' fee in the province he stands in. */
+      /** A hero of a Druidic realm earns it a Healers' fee in the province he stands in. */
       kind: "a hero's healing earns a fee";
       heroName: string;
       provinceName: string;
       gold: number;
     }
   | {
-      /** B-09h item 6: an Undead realm takes its Grave Goods from the blighted provinces it holds. */
+      /** An Undead realm takes its Grave Goods from the blighted provinces it holds. */
       kind: 'a realm takes its grave goods';
       realmName: string;
       provinces: number;
       gold: number;
     }
   | {
-      /** B-09f (R-315): a realm pays an Evil realm's Tribute of Fear for its provinces under that realm's Terror (what
+      /** R-315: a realm pays an Evil realm's Tribute of Fear for its provinces under that realm's Terror (what
        *  its treasury holds, at most). */
       kind: 'a realm pays a tribute of fear';
       realmName: string;
@@ -136,7 +136,7 @@ export type TheFactOfAnEarlyWintersLine =
       /** Each discount the line names (none: no note). */
       hostLeader: number;
       orcishWarSpoils: number;
-      /** What Shield of the Realm saved on the companies on the realm's own ground (B-09b). */
+      /** What Shield of the Realm saved on the companies on the realm's own ground (R-472). */
       shieldOfTheRealm: number;
       heroWageDiscounts: number;
       armyUpkeepDiscoveries: number;
@@ -171,7 +171,7 @@ export type TheFactOfAnEarlyWintersLine =
       realmName: string;
     }
   | {
-      /** B-09b item 12, loyal hearts: an unpaid hero of a Good realm (R-260) stays, and draws no die. */
+      /** Loyal hearts: an unpaid hero of a Good realm (R-260) stays, and draws no die. */
       kind: 'a hero of a loyal heart stays unpaid';
       heroName: string;
       realmName: string;

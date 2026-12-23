@@ -1,4 +1,4 @@
-// ── EARLY WINTER: A DIVINE REALM'S CRUSADES PAID OR ENDED (B-09d item 8; R-286, R-287) ──
+// ── EARLY WINTER: A DIVINE REALM'S CRUSADES PAID OR ENDED (R-286, R-287) ──
 // Early Winter (turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-garrison-drill.ts) hands each realm here,
 // once its taxes and other income are collected and before its wages: the gold collected is kept as the realm's last
 // collection, which a crusade's price is a share of. Then each crusade the realm keeps, in the order it proclaimed them:
