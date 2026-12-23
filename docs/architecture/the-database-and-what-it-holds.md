@@ -13,8 +13,8 @@ quietly while it's missing, and says so on the game list (`kcMissingMsg`).
 | Table | Holds |
 |---|---|
 | `profiles` | One row per account: display name |
-| `games` | One row per game: settings, `turn`, `status`, `game_state` (the world), `meta` (below), `block_eliminated_msgs` (the GM's switch "Block eliminated realms from sending dispatches", P0-25; off by default). Created only by a Game Master, in their own name; never by the Overlord. The Overlord reads, saves and deletes any game, as Master GM; no save changes a game's GM: only `reassign_game` (Overlord only, to a Game Master) hands a game over |
-| `game_players` | One row per realm slot: who plays it (a bot slot has no `user_id`), its orders, `orders_submitted`, its latest `turn_report`. No slot is ever the Overlord's, but the Overlord reads, changes and removes any slot and adds bot slots, as Master GM; one realm per slot number in a game. Other realms' slots are seen through `get_game_slots()` (number, bot or not, orders in or not, alignment while in setup), never read directly (Unit B). `submit_orders()` saves orders for a realm's player, in a running game, for this turn, before its deadline (P2-05, R-184): the order form saves through it |
+| `games` | One row per game: settings, `turn`, `status`, `game_state` (the world), `meta` (below), `block_eliminated_msgs` (the GM's switch "Block eliminated realms from sending dispatches"; off by default). Created only by a Game Master, in their own name; never by the Overlord. The Overlord reads, saves and deletes any game, as Master GM; no save changes a game's GM: only `reassign_game` (Overlord only, to a Game Master) hands a game over |
+| `game_players` | One row per realm slot: who plays it (a bot slot has no `user_id`), its orders, `orders_submitted`, its latest `turn_report`. No slot is ever the Overlord's, but the Overlord reads, changes and removes any slot and adds bot slots, as Master GM; one realm per slot number in a game. Other realms' slots are seen through `get_game_slots()` (number, bot or not, orders in or not, alignment while in setup), never read directly (Unit B). `submit_orders()` saves orders for a realm's player, in a running game, for this turn, before its deadline (R-184): the order form saves through it |
 | `turn_logs` | Per-turn log and report snapshots (`player_index: -1` is the GM's full log). Written by the game's GM or the Overlord |
 | `turn_events` | Telemetry: one row per realm per resolved turn (orders, before/after snapshots, outcomes) |
 | `game_results` | One row per realm when a game ends |
@@ -33,7 +33,7 @@ Functions, would add a server runtime and deploy path, and isn't used):
   for **plain reads and writes of a row**: who may see which rows, who may insert, update or delete their own.
   Most tables work this way. Rules are normally permissive: a write is allowed if any one allows it. A
   **restrictive** rule is ANDed with them instead, so it narrows a write without rewriting the others ("only
-  Game Masters create games" on `games`, "the Overlord holds no realm" on `game_players`, P0-32d; "a save keeps the game's GM" on `games`, P0-32e; "GM writes need a Game Master" on every table a GM writes but players don't, P0-32i: a revoked GM keeps no write to their finished games).
+  Game Masters create games" on `games`, "the Overlord holds no realm" on `game_players`; "a save keeps the game's GM" on `games`; "GM writes need a Game Master" on every table a GM writes but players don't: a revoked GM keeps no write to their finished games).
 - **Database functions** that the page calls by name (`rpc`), on a table no API role may write. Use them for
   **actions with conditions**, which rules express badly:
   - the check spans other tables (`gm_revoke` is refused while that GM runs an unfinished game);
@@ -64,7 +64,7 @@ size, bot set-up, archived flag, …), built by `buildGameMeta` and written by e
 ([traps.md](../traps.md#select-on-big-tables)).
 
 **Telemetry, results and records** use `game_id` as text, with no foreign key, so they outlive a
-deleted game unless deleted explicitly. `deleteGame` now removes them; **Archive** (`setGameArchived`)
+deleted game unless deleted explicitly. `deleteGame` removes them; **Archive** (`setGameArchived`)
 keeps everything and hides the game from the active list and the watcher. Every telemetry hook in the
 turn path is wrapped in `try/catch`, so a telemetry bug can never cost a turn.
 
@@ -86,13 +86,13 @@ polls every 8 s while Dispatches is open (less often otherwise, never in a hidde
 messages newer than the last id seen. Unread markers compare message **ids**, not timestamps. Messaging
 is hidden in games with fewer than two human realms.
 
-A dispatch is at most 500 characters, 10 a minute and 300 a day per player per game (P0-23, enforced in the
+A dispatch is at most 500 characters, 10 a minute and 300 a day per player per game (enforced in the
 database). A private dispatch is read by the realms in the conversation and the Overlord. A player can
 **⚑ Report** a dispatch they received (`message_reports`); the game's GM sees reports on the game's screen
 (`gm_reported_messages`), unless the GM plays in that game, when only the Overlord does.
 
 Until the game is over, a realm that has conceded or been extinguished sends no private dispatches, and none at
-all while the game's `block_eliminated_msgs` switch is on (P0-25, R-075). The player portal decides this from the
+all while the game's `block_eliminated_msgs` switch is on (R-075). The player portal decides this from the
 realm's own turn report (`kingdom.conceded`, `kingdom.eliminated`) and the game's light row (`status`,
 `block_eliminated_msgs`); the database doesn't check it yet, because who is out lives in `game_state`.
 
@@ -122,7 +122,7 @@ Each page's version is in its HTML, filled in by `tools/building-the-site/build.
   minutes (GitHub's cache can hand out the old page for 10 minutes after a deploy). The decision itself is a function
   on plain values (`whatVersionJsonSaysOf`). The GM tab's reload before a due turn asks it
   ([the turn engine](the-turn-engine.md#the-turn-engine-gm-portal)), and so does the reload banner.
-- **The reload banner** (P1-06d, `src/ui/shared/the-reload-banner.ts`), on the four pages that read the database: each
+- **The reload banner** (`src/ui/shared/the-reload-banner.ts`), on the four pages that read the database: each
   page's entry (`page.ts`) imports it, which starts the watch as the page loads. It reads `version.json` then, every 5
   minutes, and when the tab is shown again (at most once a minute), never from the browser's cache; a failed read is no
   news, and where `version.json` can't be read (`file://`, jsdom without a `fetch`) it watches nothing. Once a newer
@@ -178,7 +178,7 @@ and site changes go in separate PRs ([supabase/README.md](../../supabase/README.
 
 ## The access layer: `src/db/`
 
-Pages reach the database through one typed interface, `Db` (built area by area in P1-17):
+Pages reach the database through one typed interface, `Db`:
 - **The client:** each page makes its supabase-js client and its `Db` with `makeThePagesDatabase(url, key, options?)`
   (`src/db/the-pages-database-client.ts`), the page's own arguments kept (the Overlord page's `storageKey`). Only
   `src/db/` reads the `supabase` global (ESLint) or imports the package, and only its types (dependency-cruiser).
@@ -239,7 +239,7 @@ Pages reach the database through one typed interface, `Db` (built area by area i
 
 Every page that uses the database (both portals, the Hall of Fame and the Overlord page) declares `KC_DB_MIN`, the oldest
 database version it works with (a migration's 14-digit version), and starts through
-`kcDbGuard(thePagesDb, KC_DB_MIN)` (`src/db/kc-db-guard.ts`, P0-34). Before the first read, it asks the database for
+`kcDbGuard(thePagesDb, KC_DB_MIN)` (`src/db/kc-db-guard.ts`). Before the first read, it asks the database for
 its version (`kc_db_version()`, the newest migration applied). On an older database, or one without the
 function, or no answer after one retry, the page stops with "The game is being updated" and nothing is read
 or written.
@@ -268,7 +268,7 @@ Telemetry and Hall-of-Fame writes inside `runTurn` are each wrapped in `try { �
 contract: a statistics bug must never cost a turn. The price is that a broken hook is silent, so test
 hooks by checking the rows they write.
 
-**The statistics' one door** (P1-12d33). What `turn_events` records of a turn's battles, lair fights, captures, deaths
+**The statistics' one door**. What `turn_events` records of a turn's battles, lair fights, captures, deaths
 and spells is a fact of its own, typed in its area's facts module beside the lines' kinds (a battle fought, a hero's
 death, a province changing hands, a spell worked in a fight or cast by the order, a lair fought): not a line, with no
 audience and no words. Each hook files its fact with `recordForTheStatistics(turnContext, fact)`
@@ -289,14 +289,14 @@ in the turn's order, so the rows are the same. The lint rule `kc/narrative-lines
 ## Other realms' slots come only from `get_game_slots`
 
 The player portal reads its **own** `game_players` row directly, and every other realm's slot only through
-`fetchGameSlots` (`rpc('get_game_slots')`, P0-20): number, bot or not, orders in or not, alignment while in
-setup. From P0-21 the database answers a direct read of another realm's row with nothing, so a new feature that
+`fetchGameSlots` (`rpc('get_game_slots')`): number, bot or not, orders in or not, alignment while in
+setup. The database answers a direct read of another realm's row with nothing, so a new feature that
 reads other slots directly would quietly see only its own. If it needs more than `get_game_slots` gives, that's
 a database change first. Its checks: [traps.md](../traps.md#other-realms-slots-come-only-from-get_game_slots).
 
 ## Another game reads as nothing
 
-From P2-16 (ruling D-10), an account reads a running or finished game, and its turn logs, only if it runs the game
+An account (D-10) reads a running or finished game, and its turn logs, only if it runs the game
 or holds a realm in it; the Overlord reads every game. A game in setup is read by any signed-in account if it's
 public, or by the accounts it invites if it's private. Asking for any other game gives no row and no error, so a new
 feature that reads another game directly would quietly find nothing. The access layer's tests check the rule as
@@ -324,7 +324,7 @@ schema file doesn't take those away: the file must say `REVOKE ALL … FROM "ano
 "authenticated"` first, then grant what the site uses
 ([supabase/README.md](../../supabase/README.md#changing-the-structure)). Without the revokes, the generator
 doesn't just leave a new table open: it **gives back** what an earlier migration took away, the next time
-anyone generates a migration (it nearly happened in P0-29). `supabase/tests/database/00_privileges.test.sql`
+anyone generates a migration (it nearly happened once). `supabase/tests/database/00_privileges.test.sql`
 checks every table, sequence and function, so either mistake turns the `db` check red.
 
 ## A stacked pull request merges into its base branch, not `main`
@@ -332,7 +332,7 @@ checks every table, sequence and function, so either mistake turns the `db` chec
 A site pull request stacked on its database pull request ([staging.md](../staging.md#a-change-that-needs-both))
 targets the database change's branch. GitHub moves it onto `main` only when that branch is **deleted**
 after its merge. If the branch stays, merging the stacked pull request puts it on the leftover branch: GitHub
-says "Merged", nothing deploys (P0-20's site half and P0-21 did this, and were opened again as #56 and #57).
+says "Merged", nothing deploys (two pull requests did this, and were opened again as #56 and #57).
 Once its base moves to `main`, GitHub may still test the stale merge with the old base (a label added or removed
 reuses it), so CI's "Merge … into <`main`'s commit>" line can name an older commit than `main`'s head. What to do,
 and what checks it: [the trap of the same title](../traps.md#a-stacked-pull-request-merges-into-its-base-branch-not-main).
