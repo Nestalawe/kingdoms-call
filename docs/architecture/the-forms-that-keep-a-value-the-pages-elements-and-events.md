@@ -94,9 +94,9 @@ row needs that isn't here is added under its kind.
 - **A promise the page starts and never awaits** (the player page's start, `kcDbGuard(…).then(…)`) is written
   `void kcDbGuard(…).then(…)`: the same promise, its rejection still unhandled (lint's `no-floating-promises`).
 - **A `catch` callback** takes its error as `unknown` (lint's `use-unknown-in-catch-callback-variable`); `'…' +
-  err.message` reads the message through `Reflect.get(Object(err), 'message')`, in words, after a check that throws for
-  `null` or `undefined` as the read did, in its words (`theMessageOf`, `src/ui/player/sign-in.ts`); `${e.message ||
-  'x'}` is `thisOrElse(theMessageReadOff(e), 'x')`, the message as read.
+  err.message` reads the message through `Reflect.get(Object(err), 'message')`, in words; nothing thrown (`null`,
+  `undefined`) has none (`theWordsOf`, `src/ui/player/sign-in.ts`); `${e.message ||
+  'x'}` is `thisOrElse(theWordsOf(e), 'x')`, the message as read.
 
 - **A database's refusal thrown for the page's own `catch`** (`if (error) throw error;`, the answer's error an object
   with its message, code and hint, not an `Error`) is thrown through a reader typed `unknown` (`theRefusalAsThrown`,
@@ -130,8 +130,8 @@ row needs that isn't here is added under its kind.
   `Reflect.deleteProperty(table, key)` (lint's `no-dynamic-delete`): the same key taken off a plain object.
 - **A page global a freed file reads with a type** (`currentReport`, `discoveryChoices`) is typed in
   `src/globals.d.ts`, where every page global is declared: the report as the most-derived of its typed readers' types
-  (`TheReportAsTheMapDrawsIt` since P1-16e, every part optional; `viewingReport` the same), a record by words as
-  `Partial<Record<string, unknown>>`, a seat as the fields its reader reads (`currentGamePlayer`: its id and its orders).
+  (`currentReport` the report screen's, below; `viewingReport` `TheReportAsTheMapDrawsIt`, every part optional), a record by words as
+  `Partial<Record<string, unknown>>`, a seat as the fields its reader reads (`currentGamePlayer`: its id, its orders, its game, whether they are in and the live turn).
   A global read only by files that keep their line stays `PageState`. A derived report type may make a field its base
   leaves optional sure only where the base already does (the map's province keeps the forecasts' `row`, `col`); a guard
   on it reads it through `asItsGuardReadsIt`, which the player page takes from `src/shared/`.
