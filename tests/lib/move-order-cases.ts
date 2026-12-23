@@ -572,8 +572,7 @@ export const MOVE_ORDER_CASES: MoveOrderCase[] = [
     },
   },
   {
-    // 2026-10-13 (R-106): Island Back. Until plan P1-14e this was the turn of tests/island-back.test.js, played in the
-    // engine's bare vm from the first coast the world had.
+    // 2026-10-13 (R-106): Island Back.
     name: 'a Great Turtle carries two heavy companies out to sea (Island Back), and nobody is left ashore',
     stage(b) {
       const to = ring1(b, 1);

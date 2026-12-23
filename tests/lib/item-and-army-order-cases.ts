@@ -142,7 +142,7 @@ const holding = (h: Character, ...items: Item[]) => {
   return h;
 };
 const druid = (n: number) => ({ melee: 2, tactical: 2, march: 1, spy: 0, druid: n });
-/** A company of beasts of `type`, Primal, named `name` (as tests/beast-command.test.js staged them until plan P1-14f). */
+/** A company of beasts of `type`, Primal, named `name`. */
 const beast = (type: string, name: string): Unit => ({ type, quality: 'Average', race: 'Primal', unitName: name });
 const one = (c: Character, ...os: Order[]): [Character, Order[]] => [c, plan(...os)];
 /** A sea province beside the middle, open water, held by nobody. */
@@ -880,8 +880,8 @@ export const SEND_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // kept from tests/item-equip-note.test.js (plan P1-14f, item 10): its whole-turn Send Item, and its static check
-    // that the note follows the line that the items arrived, made a check of the lines themselves
+    // item 10: a whole turn's Send Item, and the note follows the line that the items arrived, checked on the lines
+    // themselves
     name: 'Send Item: the comrade is told, straight after the items arrive, that the blade finds no room and the ring goes on (item 10)',
     stage(b) {
       const h = holding(king(b), item(b, 'Blade of Fury'), item(b, 'Ring of the Explorer'));
@@ -894,8 +894,7 @@ export const SEND_ITEM_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // kept from tests/item-equip-note.test.js (plan P1-14f, item 10): its static check that the note follows the line
-    // that a courier's parcel arrived, made a check of the lines themselves
+    // item 10: the note follows the line that a courier's parcel arrived, checked on the lines themselves
     name: 'Send Item: by courier, the comrade is told, straight after the parcel arrives, that the blade finds no room and the ring goes on (item 10)',
     wholeTurnOnly: true,
     stage(b) {
@@ -1231,7 +1230,7 @@ export const LEAVE_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // kept from tests/beast-command.test.js (plan P1-14f), beside the two cases above
+    // beside the two cases above
     name: 'Leave/Transfer Army: a Druid-0 comrade handed basilisks and goblins takes the goblins, and the basilisks stay with the giver (item 24)',
     stage(b) {
       const h = leads(king(b, { skills: druid(2) }), [
@@ -1817,7 +1816,7 @@ export const PICKUP_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // kept from tests/beast-command.test.js (plan P1-14f), beside the two cases above
+    // beside the two cases above
     name: 'Pick Up Army: a Druid-1 hero already leading a troll picks up none of the garrison’s, and the Gate Trolls stay (item 24)',
     stage(b) {
       const h = besideGarrison(b, [beast('Cave Trolls', 'the Gate Trolls')], { skills: druid(1) });
@@ -1832,8 +1831,8 @@ export const PICKUP_ARMY_ORDER_CASES: ItemAndArmyOrderCase[] = [
     },
   },
   {
-    // kept from tests/beast-command.test.js (plan P1-14f): a comrade over the cap who Rests all turn keeps what he leads,
-    // as the old script had it; and, stricter, so does a hero over the cap who gives a Pick Up, taking on none
+    // a comrade over the cap who Rests all turn keeps what he leads; and so does a hero over the cap who gives a Pick
+    // Up, taking on none
     name: 'Pick Up Army: a hero already over his Druid’s cap keeps every beast he leads, and takes on none (item 24)',
     stage(b) {
       const h = besideGarrison(b, [beast('Cave Trolls', 'the Gate Trolls')], { skills: druid(1) });

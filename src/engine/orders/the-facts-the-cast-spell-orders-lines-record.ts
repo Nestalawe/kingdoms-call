@@ -697,9 +697,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
 };
 
 // ── A SPELL CAST BY THE ORDER, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
-// Not a line: the record the turn's statistics keep of each spell the Cast Spell order rolls (db/telemetry.ts writes
-// it into turn_events). The order files it through recordForTheStatistics (turn/events-and-their-audiences.ts), never
-// into the GM's log. A spell worked in a battle or a duel has its own (turn/log-line-helpers.ts, telSpell).
+// Not a line: the record the turn's statistics keep of each spell the Cast Spell order rolls (ui/gm/hall-of-fame.ts
+// writes it into turn_events). The order files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
+// never into the GM's log. A spell worked in a battle or a duel has its own (turn/log-line-helpers.ts, telSpell).
 
 /** A spell the Cast Spell order rolls, as the statistics record it: its phase; the caster's realm and id; the spell, its
  *  school and the caster's level in it; the chance, whether the roll landed, and whether an item worked it. */

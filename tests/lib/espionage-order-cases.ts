@@ -1204,8 +1204,7 @@ export const STEAL_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
-    // kept from tests/item-equip-note.test.js (plan P1-14f, item 10): its static check that the note follows the line
-    // that a thief lifted a magic item, made a check of the lines themselves
+    // item 10: the note follows the line that a thief lifted a magic item, checked on the lines themselves
     name: 'Steal: straight after the lift, the thief is told how he carries what he lifted (item 10)',
     dice: LUCKY,
     stage(b) {
@@ -1804,8 +1803,7 @@ export const GRAND_HEIST_ORDER_CASES: EspionageOrderCase[] = [
     },
   },
   {
-    // kept from tests/item-equip-note.test.js (plan P1-14f, item 10): its static check that the note follows the line
-    // that a thief pulled off a Grand Heist, made a check of the lines themselves
+    // item 10: the note follows the line that a thief pulled off a Grand Heist, checked on the lines themselves
     name: 'Grand Heist: straight after the haul, the thief is told how he carries the parcel he cut (item 10)',
     dice: LUCKY,
     stage(b) {

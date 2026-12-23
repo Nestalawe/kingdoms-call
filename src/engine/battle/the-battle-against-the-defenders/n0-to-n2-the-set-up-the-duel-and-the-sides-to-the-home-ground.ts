@@ -338,8 +338,7 @@ export function theSetUpTheDuelAndTheSidesOfTheBattleAgainstTheDefenders(
       ? 0
       : effStat(turnContext, c, 'tactical', 'in a battle') +
         theLevelsAHerosTitlesAddToHisTacticalInABattle((title) => charMinor(turnContext, c, title));
-  // Tactical only applies to land armies (not flying or naval) per AK 4.1.1 Tactical only applies
-  // in land provinces AND to land units
+  // Tactical applies only on land (AK 4.1.1), to ground units and flyers
   const isLandBattle = prov.terrain !== 'sea';
   // 2026-09-23d: the "📊 X commands: Tactical N (×m to K land units)" line is gone — the Battle-stats
   // ladder names Tactical on the units it reaches, and this line still counted only ground units

@@ -20,7 +20,7 @@
 //
 // WOODS_FLYER, LAND_TERRAINS and isLand are the humanoid roster's (tests/lib/roster-decided.ts): one definition each,
 // given again from here for the files that read the wild roster. Plain Node runs this file as it is (its types are
-// stripped), so the old JavaScript scripts in tests/*.test.js can require it: it uses only TypeScript that can be erased.
+// stripped), so it uses only TypeScript that can be erased.
 import { WOODS_FLYER, type TerrainMultipliers, type UnitType } from './roster-decided.ts';
 
 export { WOODS_FLYER, LAND_TERRAINS, isLand } from './roster-decided.ts';

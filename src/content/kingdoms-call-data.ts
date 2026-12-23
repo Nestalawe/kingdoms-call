@@ -1153,7 +1153,7 @@ export const MONSTER_CAT_LABELS = {
 export const MONSTERS_P = [
   // ── 2026-10-14 (batch item 7): every guardian has ONE PERK PER GRADE in `passives` (Weak 1,
   // Moderate 2, Powerful 3, Legendary 4), each valued by its grade (the decided table in
-  // tests/guardian-perks.test.js); many are `schoolWard`s (−N to one school's cast chance). The note
+  // tests/unit/guardian-perks.test.ts); many are `schoolWard`s (−N to one school's cast chance). The note
   // below is the 2026-09-10 rework this grew from.
   // ── 2026-09-10 guardian rework: skills rescaled to the 1–9 ladder by tier, EVERY guardian has
   // one active special (an MS: action in its plan, resolved by pcMonsterSpecial) and one PASSIVE

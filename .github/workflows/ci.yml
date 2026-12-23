@@ -1,14 +1,14 @@
-# Runs every check on every pull request, in jobs side by side, so the fastest failure shows first (P1-01c). Each job
-# that tests builds site/ from src/ first (npm run build, P1-05), so every test opens the pages this commit makes:
+# Runs every check on every pull request, in jobs side by side, so the fastest failure shows first. Each job
+# that tests builds site/ from src/ first (npm run build), so every test opens the pages this commit makes:
 #   static         the type check, lint, the import rules, format check and ratchet
 #   static-tests   the static tests;  unit-scenario  the unit and scenario tests, in two halves;  simulation;  page
 #                  (npm test, one Vitest project or two each);  unit-scenario-coverage-half  the unit and scenario
 #                  tests again, in two halves, with coverage;  unit-scenario-coverage  their coverage joined and
-#                  checked against the coverage limits (P1-10z)
+#                  checked against the coverage limits
 #   browser        the browser specs in Chromium (npx playwright test)
-#   balance-part   the balance matrix (P1-02b) in three parts side by side, played only when an engine path changed
+#   balance-part   the balance matrix in three parts side by side, played only when an engine path changed
 #                  (tools/balance/engine-paths.ts);  balance  joins and judges them, and on a pull request makes its
-#                  report (P1-03a), posted by balance-report.yml
+#                  report, posted by balance-report.yml
 #   db             the database's access-rule tests (pgTAP), its function lint, the generated types' freshness and
 #                  the access layer's tests (npm run test:db)
 # and "ci", which passes only when every job but db passed. Branch protection on main requires "ci" and "db", so
@@ -84,7 +84,7 @@ jobs:
       - if: ${{ !cancelled() && (steps.install.outcome == 'success' || steps.modules.outputs.cache-hit == 'true') }}
         run: npm run lint
 
-      # The layers of src/ and no import cycle (P1-13, .dependency-cruiser.mts); the known violations are let through.
+      # The layers of src/ and no import cycle (.dependency-cruiser.mts); the known violations are let through.
       - if: ${{ !cancelled() && (steps.install.outcome == 'success' || steps.modules.outputs.cache-hit == 'true') }}
         run: npm run lint:arch
 
@@ -94,7 +94,7 @@ jobs:
       - if: ${{ !cancelled() && (steps.install.outcome == 'success' || steps.modules.outputs.cache-hit == 'true') }}
         run: npm run ratchet
 
-  # The static tests, beside the checks above (P1-01d: one job ran both in 204 s).
+  # The static tests, beside the checks above.
   static-tests:
     name: static tests
     runs-on: ubuntu-24.04
@@ -169,7 +169,7 @@ jobs:
 
       - run: npm test -- --project unit --project scenario --shard ${{ matrix.shard }}/2
 
-  # The coverage limits (plan P1-10z), measured: the unit and scenario tests again, in the same two halves, with Vitest's
+  # The coverage limits, measured: the unit and scenario tests again, in the same two halves, with Vitest's
   # coverage on. Coverage slows the code it watches (1.6 to 3.4 times, measured one file at a time), so this run is
   # not the tests' verdict: the halves above give it, at the usual limits and without coverage. Here KC_COVERAGE_RUN=1
   # makes every time limit, Vitest's own and the sized ones, one ceiling of five minutes (tests/lib/the-coverage-runs-ceiling.mts);
@@ -223,7 +223,7 @@ jobs:
           include-hidden-files: true
           retention-days: 1
 
-  # The coverage limits (plan P1-10z): the two coverage halves joined, and checked against the limits for src/engine,
+  # The coverage limits: the two coverage halves joined, and checked against the limits for src/engine,
   # src/views and src/shared in vitest.config.mts. A half alone can't meet them: each runs only half the tests. It
   # replays the halves' results (no test runs again) and fails if any folder's figure is below its limit.
   unit-scenario-coverage:
@@ -392,7 +392,7 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  # The balance matrix (plan P1-02, Decisions), a key control for the engine refactor, played in three parts side by
+  # The balance matrix, a key control for the engine refactor, played in three parts side by
   # side (balance-part), then judged as one run (balance). Each job's first step, in plain Node (before npm ci),
   # compares this commit with the one before it: a pull request's base (HEAD^1 of GitHub's merge commit), or, in
   # deploy.yml's run on main, the commit before the push. If no engine path changed, the job ends there. Otherwise each
@@ -517,7 +517,7 @@ jobs:
         if: steps.engine.outputs.play == 'true'
         run: npm run balance -- --join balance-parts --out balance-report/played.json
 
-      # On a pull request, the balance report (P1-03a): this branch's games against the base branch's committed
+      # On a pull request, the balance report: this branch's games against the base branch's committed
       # baseline, with up to 12 changed games replayed on both sides to find where they first differ. It runs even
       # when the games differ from this branch's baseline (it says so). Uploaded as data, and added to the job's
       # summary; balance-report.yml posts it as the pull request's comment. Not in deploy.yml's run (no pull request).
@@ -552,7 +552,7 @@ jobs:
   # Against a throwaway local Supabase built from supabase/migrations/ (the database, its API and its sign-in service;
   # no other services, no secrets, never the live or staging database; its keys are the CLI's own local ones): pgTAP
   # and the function lint (supabase/README.md), then the generated types' freshness and the access layer's tests
-  # (plan P1-17, Decision 6: npm run test:db, tests/db/).
+  # (npm run test:db, tests/db/).
   db:
     name: db
     runs-on: ubuntu-24.04
@@ -606,13 +606,13 @@ jobs:
         run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       # The database's functions, checked as written (plpgsql_check): a column or table that doesn't exist, a type
-      # that doesn't fit. Clean at warning level when it was added (P1-01c), so any finding fails.
+      # that doesn't fit. It runs at warning level and fails on any finding.
       - run: supabase db lint --local --level warning --fail-on warning
 
       - if: ${{ !cancelled() && steps.start.outcome == 'success' }}
         run: supabase test db --local supabase/tests
 
-      # The generated database types (src/db/database.types.ts, P1-17) are this database's: generated again, formatted
+      # The generated database types (src/db/database.types.ts) are this database's: generated again, formatted
       # by Prettier as the committed file is, and compared. A stale file fails here: regenerate it (the database topic
       # file, docs/architecture/the-database-and-what-it-holds.md).
       - if: ${{ !cancelled() && steps.start.outcome == 'success' }}

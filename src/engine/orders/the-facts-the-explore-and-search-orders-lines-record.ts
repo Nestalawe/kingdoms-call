@@ -443,9 +443,9 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
 };
 
 // ── A LAIR FOUGHT, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
-// Not a line: the record the turn's statistics keep of each lair a Search Lair order fights (db/telemetry.ts writes it
-// into turn_events). The order files it through recordForTheStatistics (turn/events-and-their-audiences.ts), never
-// into the GM's log.
+// Not a line: the record the turn's statistics keep of each lair a Search Lair order fights (ui/gm/hall-of-fame.ts
+// writes it into turn_events). The order files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
+// never into the GM's log.
 
 /** A lair fought, as the statistics record it: its phase; the hero's realm and id; the province; the site's name, its
  *  guardian's name and power (none where it has none); whether he won or fled, the damage he took, his hit points after

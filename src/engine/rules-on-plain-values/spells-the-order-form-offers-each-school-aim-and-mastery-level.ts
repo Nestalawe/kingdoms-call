@@ -71,7 +71,7 @@ export function theActionSpells(): Set<string> {
 }
 
 /** The action spells no mastery level gates, in the content's order: the ones the form offers a hero whose levels his
- *  realm can't see (hired, raised or charmed this turn). */
+ *  realm can't see (hired or charmed this turn). */
 export function theActionSpellsNoMasteryLevelGates(): Set<string> {
   return new Set(theSpellsThat((spell) => spell.phase && !spell.reqLevel));
 }

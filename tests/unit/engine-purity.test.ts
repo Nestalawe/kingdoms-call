@@ -26,7 +26,7 @@
 //   one hero's recorded name changed it reports that one misfit; and written out again it is the committed file's
 //   text, byte for byte. The
 //   hash moves with play: `npm run balance:update` rewrites it with the baselines (`claude-turn --replay <file>
-//   --update`). CI replays on Linux a recording made on a Mac.
+//   --update`). CI replays on Linux a recording made on Windows.
 // Level 1 (unit): the engine alone, with no page. It plays a whole game, world generation included, so that as much of
 // the engine runs as a game reaches.
 //

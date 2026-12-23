@@ -1893,8 +1893,9 @@ export function botRoleTrainSkill(c: Character) {
     return k;
   return null;
 }
-// CONTACT: until another crown has been met — a non-neutral relation, or any other player's land or
-// armed character within 2 hexes of our own land — Defend watches are pointless.
+// CONTACT: until another crown has been met, Defend watches are pointless. The realm has met one when a relation, as
+// it knows it, is not neutral, or else when its own record of the realms it has met (_encountered) names any. No
+// distance is measured. Once a turn: the answer is kept in the turn's cache.
 export function botHasMetPlayers(input: TheInputAComputerRealmPlansFrom) {
   const pi = input.seat;
   const cache = botTurnCache(input);
@@ -1907,11 +1908,8 @@ export function botHasMetPlayers(input: TheInputAComputerRealmPlansFrom) {
   let met = input
     .view()
     .realms.some((_, j) => j !== pi && botRelationRaw(input, pi, j) !== THE_STATES_TWO_REALMS_STAND_IN.neutral);
-  // "have we met another crown" is now the engine's OWN encounter record
-  // (player._encountered), which updateProvinceMemory fills from provinces and characters this realm
-  // actually observed — the same list that gates a human's Treat / Declare War controls. The old
-  // test measured raw hex distance to any rival province or host, so a bot knew it had neighbours
-  // before it had seen one.
+  // else the engine's own encounter record (player._encountered), which updateProvinceMemory fills from the provinces
+  // and characters this realm observed: the same list that opens a player's Treat and Declare War controls
   if (!met) {
     met = (input.realm()?._encountered ?? []).length > 0;
   }

@@ -79,7 +79,7 @@ export const STATS_ACTION_LABEL = {
   equip_items: THE_HERO_ORDERS.equip_items.name,
   give_item: THE_HERO_ORDERS.give_item.name,
   encounter: THE_HERO_ORDERS.encounter.name,
-  // the fourteen creed orders by their rows' names (R-189); the four removed orders have no row, so keep their words
+  // the sixteen creed orders by their rows' names (R-189); the four removed orders have no row, so keep their words
   consecrate: THE_ALIGNMENT_ORDERS.consecrate.name,
   call_to_arms: 'Call to Arms',
   broker: THE_ALIGNMENT_ORDERS.broker.name,

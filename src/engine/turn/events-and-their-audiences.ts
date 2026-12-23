@@ -627,10 +627,10 @@ export function emit(turnContext: TurnContext, event: TurnEvent): void {
 }
 
 // ── THE TURN'S STATISTICS: THEIR ONE DOOR (plan P1-12d33: P1-12d's last slice, Decision 1) ────
-// What the turn's statistics record (db/telemetry.ts writes it into turn_events, and the balance matrix hashes those
-// rows) is a fact of its own, typed in its area's module: a battle fought, a hero's death, a province changing hands, a
-// spell worked in a fight or cast by the order, a lair fought. Not a line: no audience, no words, no hero it is filed
-// under, never in the GM's log. recordForTheStatistics files each in the turn's order (turnContext._tel's
+// What the turn's statistics record (ui/gm/hall-of-fame.ts writes it into turn_events, and the balance matrix hashes
+// those rows) is a fact of its own, typed in its area's module: a battle fought, a hero's death, a province changing
+// hands, a spell worked in a fight or cast by the order, a lair fought. Not a line: no audience, no words, no hero it
+// is filed under, never in the GM's log. recordForTheStatistics files each in the turn's order (turnContext._tel's
 // factsInTheTurnsOrder), and the views build the writer's lists from them after the turn (theStatisticsOfTheTurn,
 // src/views/the-statistics-of-the-turn.ts). Each caller keeps its own try: a statistics bug never costs a turn. The
 // lint rule kc/narrative-lines-go-through-emit refuses a write to _tel's lists anywhere but here (the realms'

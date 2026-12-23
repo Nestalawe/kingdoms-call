@@ -116,7 +116,7 @@ interface APhaseAsTheOrdersRecordHoldsIt {
 }
 /** A spell worked in a battle or a duel, as the statistics record it: its phase; the caster's realm and id (as his
  *  copy holds it); the spell, its school and the caster's level in it; the chance, whether the roll landed, and where
- *  it was worked ('battle' or 'duel'). Not a line: db/telemetry.ts writes it into turn_events (plan P1-12d33). */
+ *  it was worked ('battle' or 'duel'). Not a line: ui/gm/hall-of-fame.ts writes it into turn_events (plan P1-12d33). */
 export interface ASpellWorkedInAFightAsTheStatisticsRecordIt {
   ph: number | null;
   pi: number;

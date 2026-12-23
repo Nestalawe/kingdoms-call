@@ -591,7 +591,7 @@ export function armStr(
   // Magic-item army bonuses carried by the leading commander: the rule registry's "strength: the commander's items"
   // (plan P1-19m), each effect his active items carry, in the stage's order, each step rounded as it goes.
   const _preItems = str;
-  // (a caller that keeps its ts-nocheck line may hand a hero without his list: the guard on it stays)
+  // (a hero may come without his list of items: the guard reads none then)
   const heroItems: readonly unknown[] | null | undefined = heroChar?.items;
   if (heroItems?.length) {
     str = theStrengthAfterTheCommandersItems(

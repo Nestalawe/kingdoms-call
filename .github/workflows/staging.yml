@@ -1,12 +1,12 @@
 # Puts a pull request on the staging site (https://kingdoms-call-staging.github.io/), talking to the
-# staging database, when it carries the label "staging" (P0-13). New commits on a labelled PR go up too. The site
-# is built from src/ first (npm run build: Vite since P1-09d), in a job of its own that may only read ("build"); the
-# "staging" job downloads it and runs no npm and no build (P1-06a; tests/static/harness.test.ts).
+# staging database, when it carries the label "staging". New commits on a labelled PR go up too. The site
+# is built from src/ first (npm run build: Vite), in a job of its own that may only read ("build"); the
+# "staging" job downloads it and runs no npm and no build (tests/static/harness.test.ts).
 # One PR is on staging at a time: the newest one deployed. Its PR gets an "On staging" comment, and the
 # PR it replaced is told so. Merging changes nothing on staging.
 #
-# Before the site goes up, the staging database is rebuilt for this PR (P0-33,
-# .github/scripts/migrations.ts `reset staging`): emptied (games and accounts too), rebuilt from main's
+# Before the site goes up, the staging database is rebuilt for this PR
+# (.github/scripts/migrations.ts `reset staging`): emptied (games and accounts too), rebuilt from main's
 # migrations, the test accounts signed up (password: secret STAGING_TEST_PASSWORD), made-up games seeded
 # (supabase/seeds/staging.sql), then this PR's own migrations applied on top and the seed run again. So a
 # database change is tried before it's merged. Any failure stops the run before the site is published.
@@ -34,8 +34,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # site/ from src/ (P1-05), as deploy.yml builds it: Vite, installed from the lock file (P1-09d), without its packages'
-  # install scripts (the build needs none), then keeps the files a page cached before this deploy still names (P1-06b).
+  # site/ from src/ as deploy.yml builds it: Vite, installed from the lock file, without its packages'
+  # install scripts (the build needs none), then keeps the files a page cached before this deploy still names.
   # It can only read, outside the staging environment, and hands site/ on as the artifact "site".
   build:
     name: staging build
@@ -60,7 +60,7 @@ jobs:
 
       - run: npm run build
 
-      # The files a page cached before this deploy still names (P1-06b): the staging site as it is now, from a shallow
+      # The files a page cached before this deploy still names: the staging site as it is now, from a shallow
       # clone of its repository, which is public (no key). Any failure stops the job here, and nothing is published
       # (tools/deploy/keep-the-previous-deploys-files.ts).
       - name: Keep the previous deploy's files

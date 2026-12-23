@@ -184,8 +184,8 @@ function nothingTheSavesUpgradeFound(): WhatTheSavesUpgradeFound {
 
 // ── THE CONTEXT'S TYPES (plan P1-10a2) ────
 // Types only: the build erases them, so the engine's files are the same with them. They are checked against the code
-// that reads them in each file freed of its ts-nocheck line (P1-10a3, P1-10b); a file that keeps the line checks none
-// of them. A key of a hero, a province or a realm here is a plain number (the brands are the saved state's, src/schemas/).
+// that reads them in each file. A key of a hero, a province or a realm here is a plain number (the brands are the saved
+// state's, src/schemas/).
 
 /** A slot row of the game (game_players) as the turn reads it: the realm's index; its player's account (a bot has
  *  none); the orders it sent, as JSON or parsed, in the form of src/schemas/orders-a-realm-submits.ts or the older form
@@ -202,8 +202,8 @@ export interface TheGamesSlotRow {
 export type TurnOrder = PhaseOrder & { _pinned?: boolean | undefined };
 
 /** The turn's telemetry: each realm's situation and orders before anything happens (snapshots, by realm), and the
- *  facts for the statistics in the turn's order (recordForTheStatistics files them; the views build db/telemetry.ts's
- *  lists from them: src/views/the-statistics-of-the-turn.ts). */
+ *  facts for the statistics in the turn's order (recordForTheStatistics files them; the views build the lists
+ *  ui/gm/hall-of-fame.ts writes from them: src/views/the-statistics-of-the-turn.ts). */
 export interface TurnTelemetry {
   pre: Record<number, ReturnType<typeof telRealmSnapshot>>;
   orders: Record<number, ReturnType<typeof telOrdersFor>>;

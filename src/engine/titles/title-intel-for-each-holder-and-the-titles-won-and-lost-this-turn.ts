@@ -47,7 +47,7 @@ import type {
 // end-of-turn standings computation is what every title benefit reports from. The intel lines,
 // the holders board and each report's gains/losses therefore never disagree on who holds what.
 // Each rival / piece of intel is its OWN line, and any character named carries their province.
-// Gated: nothing emits before Titles go public (turn 5) or once the game is over.
+// Gated: nothing emits before Titles go public (turn 5), unless the game is over: then it emits.
 // Every line is a fact (plan P1-12d13): the title intelligence's kinds (titles/the-facts-the-title-intelligence-lines-
 // record.ts), each holding a realm as the line names it, a province's name as the world holds it (null where it has
 // none), counts and figures; the prose writes the words, each line's "[The Throne] " first

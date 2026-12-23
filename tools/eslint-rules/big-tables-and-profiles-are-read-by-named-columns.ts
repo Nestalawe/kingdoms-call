@@ -1,6 +1,6 @@
-// kc/big-tables-and-profiles-are-read-by-named-columns (plan P1-13, Decision 8; it replaces
-// tests/profiles-columns.test.js). A page reads the big tables, games, game_players and turn_logs, and the players'
-// profiles, by naming the columns it needs:
+// kc/big-tables-and-profiles-are-read-by-named-columns (plan P1-13, Decision 8; its tests:
+// tests/unit/eslint-rule-big-tables-and-profiles-are-read-by-named-columns.test.ts). A page reads the big tables,
+// games, game_players and turn_logs, and the players' profiles, by naming the columns it needs:
 // - every column (`*`, or `.select()` with no list, as after an insert) of a big table sends the saved game state and
 //   every report with it (docs/traps.md, "select('*') on big tables");
 // - every column of profiles, or its email, is refused by the database once the email column's privilege is taken

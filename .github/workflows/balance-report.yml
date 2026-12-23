@@ -1,4 +1,4 @@
-# Posts the balance report (plan P1-03a) on a pull request, as one comment edited in place on each push, and the
+# Posts the balance report on a pull request, as one comment edited in place on each push, and the
 # "What changes in play" warning (tools/github/balance-comment.ts says when). Neither blocks a merge: this isn't a
 # required check, and its jobs succeed even when they can't comment.
 #
