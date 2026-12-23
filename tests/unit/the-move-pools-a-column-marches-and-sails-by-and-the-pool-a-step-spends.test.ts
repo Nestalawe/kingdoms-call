@@ -1,9 +1,10 @@
-// The move pools on plain values (plan P1-11e5 moved them out of the turn's computeMovePoolMax and refreshMovePool, so
-// the order form's march forecast can ask the same rules): a column marches at its slowest land company's pace (March
+// The move pools on plain values (the rules the turn's computeMovePoolMax and refreshMovePool ask, so the order form's
+// march forecast can ask the same rules): a column marches at its slowest land company's pace (March
 // adds to every land company that doesn't fly, the realm's discoveries to those of Speed 1–2) and sails at its slowest
 // ship's (Naval adds to each); a lone hero has 5 of each and takes passage; an all-flying column, or one whose flyers
 // lift every foot soldier, flies at its slowest flyer's pace over land and sea; the move points his titles add (the
-// Swift's and the Sea-Wolf's 1, the minor titles' registry's since B-06l) go to a pool there is. A pool whose maximum changes mid-turn keeps the points spent, and gains only the rise. A step spends
+// Swift's and the Sea-Wolf's 1, the minor titles' registry's) go to a pool there is. A pool whose maximum changes
+// mid-turn keeps the points spent, and gains only the rise. A step spends
 // the sea pool to enter the sea or land from it, else the land pool.
 //
 // Level 1 (unit): theMovePoolsOfAColumn, theMovePointsAPoolHasLeftOnceItsMaximumChanges and theMovePoolAStepSpends

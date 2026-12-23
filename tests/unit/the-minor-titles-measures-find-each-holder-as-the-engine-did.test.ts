@@ -1,4 +1,4 @@
-// The minor titles' measures find each holder as the engine did (B-06i): each title's row says how its holder is found
+// The minor titles' measures find each holder as the engine did: each title's row says how its holder is found
 // (content's MINOR_TITLES), and the registry's theMeasureAHeroIsHeldToForAMinorTitle gives, for every made-up hero and
 // world, what the row's own metric gave before (each old metric written here as it was in src/engine/titles/
 // reckoning.ts); and computeMinorTitles gives each title to the highest living hero of a realm, the first found on a
@@ -29,7 +29,7 @@ import { computeMinorTitles } from '../../src/engine/titles/reckoning.ts';
 
 type Hero = AHeroAsTheMinorTitlesMeasureHim;
 type World = TheWorldAsTheMinorTitlesMeasureAHeroInIt;
-/** Each title's metric as reckoning.ts wrote it before B-06i, by its key. */
+/** Each title's metric as reckoning.ts wrote it before each title's row said how its holder is found, by its key. */
 const THE_OLD_METRICS: Readonly<Record<string, (c: Hero, st: World) => number>> = {
   duelist: (c) => skillLevel(c, 'melee'),
   marksman: (c) => skillLevel(c, 'archery'),

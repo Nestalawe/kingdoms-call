@@ -1,6 +1,6 @@
-// The database-call recorder (tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts; plan
-// P1-17, Decision 12), on a small
-// stand-in client: without KC_RECORD_DATABASE_CALLS it hands the client back as it is; with it, it writes the client's
+// The database-call recorder (tests/lib/the-database-call-recorder-every-call-a-page-sends-with-its-steps.ts), on a
+// small stand-in client: without KC_RECORD_DATABASE_CALLS it hands the client back as it is; with it, it writes the
+// client's
 // making, then one line a call to <folder>/<process id>.jsonl: a query (from, rpc) once it is awaited, with every step
 // called on it and their arguments; an auth or channel call when it is made, its steps too; functions as <function>,
 // times (ISO stamps, milliseconds since 1970) as <time>. And the client still answers as it did.

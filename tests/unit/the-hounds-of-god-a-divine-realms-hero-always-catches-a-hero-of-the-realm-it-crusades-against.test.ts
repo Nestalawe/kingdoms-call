@@ -1,4 +1,4 @@
-// The Hounds of God (B-09e, R-299, R-300): while a Divine realm crusades against a realm it is at war with (R-286), a
+// The Hounds of God (R-299, R-300): while a Divine realm crusades against a realm it is at war with (R-286), a
 // hero serving the Divine realm, whatever his own creed, always catches a hero of that realm he chases or Encounters:
 // the catch roll can't fail (its chance is 100), whatever either one's Spy. With no crusade, or a crusade's record but
 // no war, or a realm of another creed holding such a record, the chance is the usual 70% +5% per level of the hunter's

@@ -1,5 +1,5 @@
-// The first step of a shortest route on plain values (plan P1-11e7 moved it out of stepTowardPath, so the order form's
-// march forecast can ask the same rule on the report's map): a search, breadth first, over the map's hexes in the
+// The first step of a shortest route on plain values (apart from stepTowardPath, so the order form's march forecast
+// asks the same rule on the report's map): a search, breadth first, over the map's hexes in the
 // compass directions' order (NW, NE, W, E, SW, SE), into the ground the column may enter (its sea cap) and what the
 // caller's filter allows; a column that leads ships never steps from land to land; a Move order's road may land from
 // the sea on its target, ships alone too (R-174); at most 40 steps.
@@ -11,7 +11,7 @@
 // the order of the neighbours and the depth of 40. tests/unit/routes-and-distances.test.ts checks the engine's
 // callers (in the vm) as properties. Beside it, aProvinceIsSafePassageForARealmsColumn (the far march's filter): the
 // realm's own ground, an ally's, and unowned ground with no armed guard are safe passage; a Neutral realm's, a foe's
-// and a guarded wild are not (B-06ar: an ally's is the relations' content state).
+// and a guarded wild are not (an ally's is the relations' content state).
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import {

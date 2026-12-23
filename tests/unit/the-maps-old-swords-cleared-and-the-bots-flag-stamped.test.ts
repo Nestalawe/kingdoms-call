@@ -1,4 +1,4 @@
-// The last two lines of set-up rules in resolveTurn, named (plan P1-08n), in the set-up's file
+// The last two lines of set-up rules in resolveTurn, named, in the set-up's file
 // (src/engine/turn/set-up-the-turns-start-repairs-and-the-merge-of-the-realms-orders.ts):
 // - lastTurnsBattleAndDuelSwordsClearedFromTheMap(G): as the save is read, every province loses the red crossed swords
 //   (a battle) and the purple ones (a duel) the save still holds from last turn, so the map and the reports show only
@@ -7,15 +7,15 @@
 //   or a human's from the slot rows (_isBot), whatever the save held, so the bots' passes tell them apart.
 // First through a whole turn of the balance matrix's scripted-05 (lib/matrix-game.ts: realm 0 a player's, the other
 // three bots), on a turn seed of its own: a save holding last turn's swords, or the wrong bot flags, plays exactly the
-// turn the clean save plays, and the world after it has the slot rows' flags. These pass on the code before P1-08n too.
+// turn the clean save plays, and the world after it has the slot rows' flags.
 // Then each function called directly: what it changes and what it leaves, a save or a realm list with gaps, and where
 // resolveTurn calls it (each stood in by vi.spyOn on the module that exports it, for the test's length: each is
 // called from src/engine/run-turn.ts, another file, where a stand-in on its module reaches). Beside them, the lines of resolveTurn's read
-// of the save no game reaches (P1-10b51): what a failing read threw, in its words and as the cause; a save that parses
+// of the save no game reaches: what a failing read threw, in its words and as the cause; a save that parses
 // into no game in play, refused first; a save handed as an object, changed in place; each bot realm's rivals at the
 // start, a copy, none for a realm with none or no realm. Properties (fast-check): the swords cleared take off exactly
 // the two marks and nothing else; the stamp sets exactly the slot rows' seats and nothing else.
-// Level 1 (unit): resolveTurn and the two functions on the engine's modules (until P1-14m, in the bare vm); the whole
+// Level 1 (unit): resolveTurn and the two functions on the engine's modules; the whole
 // turn reads only the save and the slot rows, so no lower level holds it, and no page is needed.
 import '../lib/the-whole-engine.ts';
 import { isDeepStrictEqual } from 'node:util';
@@ -279,7 +279,7 @@ describe('the swords cleared, called directly', () => {
       ),
     ).toThrow('Could not read the saved game: the map is torn');
   });
-  // What a read of the save throws, in the words the base wrote it with (`${(e && e.message) || e}`, plan P1-10b51):
+  // What a read of the save throws, in the words `${(e && e.message) || e}` gives:
   // its message, else itself; what was thrown is the new error's cause.
   const thrownBy = (thrown: unknown): unknown => {
     try {

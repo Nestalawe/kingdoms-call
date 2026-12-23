@@ -1,7 +1,7 @@
-// The dead fear nothing lifts only the skeletal companies of a led Undead host (B-09g item 3, R-325): in an Undead
+// The dead fear nothing lifts only the skeletal companies of a led Undead host (R-325): in an Undead
 // realm's host led by its king or by any of its heroes, each skeletal company fights at ×1.5, multiplied with the
 // battle's other factors (R-258); the living companies beside them fight as they are, and no whole-force fervour is
-// left (the old ×1.3 under a hero and the whole host's ×1.5 under the king went). A realm's garrison with no leader
+// given (no ×1.3 under a hero, no whole host's ×1.5 under the king). A realm's garrison with no leader
 // gets none (a-realms-garrison-with-no-hero-fights-with-its-realms-rules). Each side's factor is read from its strength
 // ladder's command stage ('the dead fear nothing', once for each company it reached) and its force-wide modifiers
 // ('fanaticism'). Undead's zeal is 0%, so no die can seize a host and add a fanaticism of its own.

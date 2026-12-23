@@ -1,4 +1,4 @@
-// The units the Druid mastery lifts (plan P1-11d12: src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-
+// The units the Druid mastery lifts (src/engine/rules-on-plain-values/beasts-a-hero-may-lead-and-the-
 // druid-each-unit-needs.ts, theDruidMasteryLiftsAUnitOfThisType), called directly: a Creature or a Monster, and not a
 // skeleton. The battle's druidMasteryGain and the army card on the player's report both ask it; the parity test
 // (the-player-portals-copies-agree-with-the-engine, "the army card's Druid mastery bonus is the turn's …") shows the

@@ -1,5 +1,5 @@
-// The GM page's start-up, sign-in and turn-mode files on the values handed them (plan P1-16p): the lines P1-16p changed in
-// src/ui/gm/startup.ts, sign-in.ts and turn-mode.ts (and the readers it moved to src/ui/shared/) that the screen tours
+// The GM page's start-up, sign-in and turn-mode files on the values handed them: the lines typed in
+// src/ui/gm/startup.ts, sign-in.ts and turn-mode.ts (and their readers in src/ui/shared/) that the screen tours
 // and the matrix don't reach, or reach only in part, each pinned to the value it gave before the files were typed.
 // Level 1 (unit): the three files import in Node once the page's config, the `supabase` global and a Db handed in are
 // stood in; each function is called on a jsdom document set as the page's own. A page test would boot the whole page
@@ -135,7 +135,7 @@ describe('a game read from its row (startup.ts)', () => {
     expect(startup.gameArchivedAt({ game_state: { archivedAt: '' } })).toBe(null);
     expect(startup.gameArchivedAt(null)).toBe(null);
   });
-  // Until plan P1-14z, the archive round-trip of tests/fuzz-advance-masking.test.js, on the booted GM page.
+  // The archive round-trip, on the GM page's functions.
   test("the archive's mark round-trips: buildGameMeta keeps it, gameArchived reads it, the world's when no meta", () => {
     const meta = turnMode.buildGameMeta({
       archived: true,

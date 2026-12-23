@@ -1,20 +1,19 @@
-// The Hall of Fame's builder and its writes on the values handed them (plan P1-16q): the lines P1-16q changed in
+// The Hall of Fame's builder and its writes on the values handed them: the lines typed in
 // src/ui/gm/hall-of-fame.ts that the screen tours and the matrix don't reach, or reach only in part, each pinned to the
 // value it gave before the file was typed: a game's record built from odd statistics (words where numbers were, empty
 // words, gaps, lists of the wrong kind) and its deadliest champion (the hero with the most kills: the matrix reaches
-// it, no other test did), its write and its refusals, the names read for it, the rebuild button, and a finished game's
+// it, no other test does), its write and its refusals, the names read for it, the rebuild button, and a finished game's
 // results and turn records. Level 1 (unit): the file imports in Node once the page's config, the `supabase`
 // global and a Db handed in are stood in (as the GM page's start-up tests do); a page test would boot the whole page,
 // sign in and finish a game to reach each of them.
 //
-// Three more checks of the builder and its write, at the end (until plan P1-14z the scripts leaderboard-golden,
-// leaderboard-events-paging and leaderboard-records, which cut the code out of the file and ran it in a vm of their
-// own): one hand-made finished game, value by value; a game's turn rows read in pages on the fake Db (tests/lib/
+// Three more checks of the builder and its write, at the end: one hand-made finished game, value by value; a game's
+// turn rows read in pages on the fake Db (tests/lib/
 // fake-db.ts), every row once, and a failed page saving nothing; and made-up games of malformed statistics, built
 // without a throw into a storable row (100 games, or 3,000 under KC_FULL=1 in npm run test:full). The made-up games
 // come from a fixed seed (12345) of the test's own: every run builds the same games, so the outcome is no luck.
-// computeStandings is stood in for those games only (as the script's sandbox did), so each of them holds two titles.
-// And the builder's half of the script leaderboard-realm-bests (until plan P1-14z): each realm's own best for each
+// computeStandings is stood in for those games only, so each of them holds two titles.
+// And the builder's half of the realm bests: each realm's own best for each
 // record (ruling R-087), a fallen hero's peaks and a title held then lost, on the game of tests/lib/a-finished-game-of-
 // two-realms-each-holding-its-own-best.ts; its board is a page test's.
 import '../lib/the-whole-engine.ts';
@@ -1355,7 +1354,7 @@ describe('made-up games of malformed statistics: the builder never throws and gi
         win: rnd() < 0.5,
       });
     }
-    // (each loop below draws its length again at every step, as the script's did)
+    // (each loop below draws its length again at every step)
     const enc: (Record<string, unknown> & { won: boolean })[] = [];
     for (let i = 0; i < Math.floor(rnd() * 3); i++)
       enc.push({
@@ -1535,7 +1534,7 @@ describe('made-up games of malformed statistics: the builder never throws and gi
         : null;
     return { id: `g${String(i)}`, gameRow, players, results, events, gs };
   }
-  /** The standings stood in, as the script's sandbox did: two titles, held by realms 0 and 1 (heroes 1 and 2). */
+  /** The standings stood in: two titles, held by realms 0 and 1 (heroes 1 and 2). */
   const twoTitlesHeld = (): ReturnType<typeof computeStandings> => ({
     titles: {
       throne: { playerIndex: 0, merit: 42, charId: 1, prize: 0, name: 'The Throne' },
@@ -1619,9 +1618,9 @@ describe('made-up games of malformed statistics: the builder never throws and gi
 });
 
 describe("every realm's own best for each record, a fallen hero's peaks and a title held then lost (ruling R-087)", () => {
-  // Until plan P1-14z the unit half of the script leaderboard-realm-bests: its made-up game is tests/lib/a-finished-
-  // game-of-two-realms-each-holding-its-own-best.ts, which says what happens in it; computeStandings is stood in for it
-  // (as the script's sandbox did), so Ashvale holds The Throne at the end.
+  // The unit half of the realm bests: its made-up game is tests/lib/a-finished-
+  // game-of-two-realms-each-holding-its-own-best.ts, which says what happens in it; computeStandings is stood in for
+  // it, so Ashvale holds The Throne at the end.
   let row: ARecordBuilt;
   beforeAll(() => {
     const g = theGameOfTwoRealmsEachHoldingItsOwnBest;

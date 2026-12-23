@@ -1,9 +1,9 @@
-// The Hall of Fame's board reads each game's record as JavaScript read it (plan P1-16j1): the view of a game's entry
+// The Hall of Fame's board reads each game's record as JavaScript read it: the view of a game's entry
 // (src/ui/leaderboard/a-game-in-the-hall-of-fame-as-the-board-reads-it.ts) and the `+` it adds through
 // (src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts), each pinned to the value the page's untyped
 // reads gave: `jp(x) || {}`, `x.field`, `(x || []).forEach`, `Object.entries(x || {})`, `a + b`, on the JSON a row may
 // hold (numbers held as words, a list where an object was, an element that is nothing). Level 1 (unit): both files
-// import in Node and take plain values; the page itself (src/ui/leaderboard/main.ts) reads them from P1-16j2.
+// import in Node and take plain values; the page itself (src/ui/leaderboard/main.ts) imports them.
 import { describe, expect, test } from 'vitest';
 import type { AHallOfFameEntry } from '../../src/db/the-db-interface-and-its-areas.ts';
 import {

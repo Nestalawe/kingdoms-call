@@ -1,7 +1,7 @@
-// What a live save holds that the matrix's games never write (plan P1-15b, Decision 5), parsed strictly against the
+// What a live save holds that the matrix's games never write, parsed strictly against the
 // saved state's schema (tests/lib/strict-schema.ts: a key the schema doesn't name fails too). The schema was written
-// from the matrix's states (P1-10a1), so it didn't know these, and P1-15d's check at load would have named each one in
-// every live game that holds it:
+// from the matrix's states, so it didn't know these, and the save's check at load would name each one in every live
+// game that holds it:
 // - the hero order the player portal sends with every submission, as the merge stores it on the realm: one turn of the
 //   matrix's game scripted-05 played by resolveTurn, its scripted realm's orders sent with a hero order (the scripted
 //   realm never sends one, so the matrix never stores it);
@@ -10,10 +10,10 @@
 //   `archived` and `archivedAt` (setGameArchived, src/ui/gm/game-list.ts);
 // - each mark the code writes and keeps in the save (the scan of every name written by assignment, each writer read),
 //   staged as its writer writes it.
-// A mark a battle writes and wipes before the save stays out of the schema (P1-10b, Choice 2: ArmyInABattle and
+// A mark a battle writes and wipes before the save stays out of the schema (ArmyInABattle and
 // HeroInABattle), so a leaked one is still refused: the last cases plant one of each kind.
 // Level 1 (unit): one turn by direct import and values parsed, about 1 s; a static test can't parse a save. Red on its
-// base (P1-15a), where the schema names none of these.
+// base, where the schema names none of these.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // What a live save holds that the matrix's games never write, parsed strictly against the saved state's schema
@@ -24,7 +24,7 @@
 // staged as its writer writes it (a Philosopher's Stone destroyed, hidden lairs, leaderless defenders, Mass Confusion,
 // a mastery spell worked, a hero released, Sanctuary, Cataclysm's ruined tax, Veil). A mark a battle wipes before the
 // save is still refused where it leaked (`_flakTargeted` on a company, `_tacticalMult` on a hero). Red on its base
-// (P1-15a: 14 of 14, the schema named none of these). Level 1: one turn by direct import and values parsed, about 1 s;
+// (14 of 14, the schema named none of these). Level 1: one turn by direct import and values parsed, about 1 s;
 // a static test can't parse a save. TypeScript, in `unit/`
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

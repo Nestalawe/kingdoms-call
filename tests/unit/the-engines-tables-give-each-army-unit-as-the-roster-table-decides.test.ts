@@ -10,11 +10,8 @@
 // hand-made companies. Not lower: the agreement between a dozen tables is a property of the data, not of one line of
 // text, and the rule is computed.
 //
-// Until plan P1-14z this was tests/roster.test.js, which ran the data file in a vm, read the GM page's tables by their
-// first declaration in its source, and called the rules on the booted GM and player pages. Its checks on the tables
-// and on unitAbilityMult are here, as they were ("the GM portal declares <table>" and "<table> evaluates on its own"
-// are the imports). Its other checks on the booted pages (each page's unitTypeOf for the new units, the player page's
-// getDruidLevel, backfillHomeRosters, and each page booting) stay page checks, in
+// The checks on the booted pages (each page's unitTypeOf for the new units, the player page's getDruidLevel,
+// backfillHomeRosters, and each page booting) are page checks, in
 // tests/page/the-gm-and-player-pages-type-druid-strike-and-home-roster-rules-answer-as-the-rosters-decide.test.ts, which says why.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -69,9 +66,9 @@ const THE_COMPANY_NAMES: Readonly<Record<string, readonly string[] | undefined>>
 const THE_TERRAIN_MULTIPLIERS: Readonly<Record<string, Readonly<Record<string, number | undefined>> | undefined>> =
   TERRAIN_MODS;
 
-// The province rosters before this work (PROVINCE_ARMIES_P, 2026-10-11): order is data, so a new unit joins a cell
-// AFTER these, and a king's two starting companies (the first two non-garrison types of his home's cell) are the same
-// as before.
+// The province rosters without the four new units (PROVINCE_ARMIES_P, the army roster of 2026-10-11): order is data, so
+// a new unit joins a cell AFTER these, and a king's two starting companies (the first two non-garrison types of his
+// home's cell) are the same as in these cells.
 const CELLS_BEFORE: Readonly<Record<LandTerrain, Readonly<Record<ArmyRace, readonly string[]>>>> = {
   plain: {
     Human: ['Shieldwall Levies', 'Free Lances', 'Yeoman Longbows', 'Gilded Lances', 'Noble Griffons', 'Human Garrison'],
@@ -243,9 +240,8 @@ describe("the engine's own tables", () => {
     expect(DISC_CLS_SETS.missile.has('Goblin Horde')).toBe(false);
   });
 
-  // The units the magic items reach (Golden Spur, Legionnaire's Mark, Eagle-Eye Pendant): until P1-19m armStr's class
-  // sets (CAV_I, INF_I, ARCH_I), since then their rows in the items' registry's content.
-  // (The old script checked each row's reach is a list; the compiler does now.)
+  // The units the magic items reach (Golden Spur, Legionnaire's Mark, Eagle-Eye Pendant): their rows in the items'
+  // registry's content (the compiler checks each row's reach is a list).
   const theUnitsAnItemReaches = (slug: 'cavalry-bonus' | 'infantry-bonus' | 'archer-bonus'): readonly string[] =>
     MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS[slug].reaches;
 

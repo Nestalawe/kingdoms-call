@@ -1,5 +1,5 @@
 // R-289: the Divine creed's discovery ad04, once called Tithes (+1 gold from each province of tax 4 or more), is renamed
-// Parish Dues (B-09d), so that Tithes names the Divine ability by which consecrated ground pays more tax. What it does
+// Parish Dues, so that Tithes names the Divine ability by which consecrated ground pays more tax. What it does
 // is unchanged. Here:
 // - the table names ad04 Parish Dues, and no discovery is called Tithes;
 // - a running game's save: a Divine realm that found it as Tithes reads Parish Dues after the save's upgrade

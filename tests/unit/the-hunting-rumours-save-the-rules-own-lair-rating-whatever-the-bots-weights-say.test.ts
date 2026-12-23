@@ -2,10 +2,10 @@
 // 3 December). When a hero hears the rumours of a lair, the order saves on the lair, for his realm, the odds band he
 // was told and his rating against a lair at that moment (`_rumourOdds`). The bots read that rating back to see whether
 // the rumour still holds for him: it lapses if he has weakened since, or has grown enough to ask again (botRumourFor,
-// and botLairPlan's check of the odds told). The rating used to be the bots' own (botLairRating, their weights), so a
-// tuned weights file, or the one a seat plays, changed a saved field of every realm's, a human's too. Now the order
-// saves a rating worked out by the rule's own numbers (the same as the weights held), and the bots' read-back compares
-// the hero's rating now by the same rule. Here the weights in play rate each skill level at 1 (a seat's weights, as a
+// and botLairPlan's check of the odds told). Were the rating the bots' own (botLairRating, their weights), a tuned
+// weights file, or the one a seat plays, would change a saved field of every realm's, a human's too. So the order
+// saves a rating worked out by the rule's own numbers, and the bots' read-back compares the hero's rating now by the
+// same rule. Here the weights in play rate each skill level at 1 (a seat's weights, as a
 // realm planning reads them): the rating saved is still the rule's; a rumour saved with the rule's rating still holds
 // for the same hero (or one 2 points stronger), and lapses once he has weakened by a point or grown by the bots' re-ask
 // rise (3), both in botRumourFor and in botLairPlan, where a hunter whose rumour holds searches the lair and one whose
@@ -13,7 +13,7 @@
 //
 // Level 1 (unit): the order and the two read-backs called directly, on the engine's modules (the order on the turn's
 // board, lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts; the read-backs on small synthetic worlds),
-// the weights in play set by the seat module (B-17ad1). Not lower: a static test can't call the order or the bots, and
+// the weights in play set by the seat module. Not lower: a static test can't call the order or the bots, and
 // the question is what they save and answer. Not higher: no game needs to be played to see one saved field.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

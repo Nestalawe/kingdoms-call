@@ -1,5 +1,5 @@
-// The line a hero's report gives each item a lair gives up ("📜 The Sword of Wrath — …"), from its fact to its words
-// (plan P1-13z): the fact copies the item as the line is told, and the prose writes the line. The item's lore is found
+// The line a hero's report gives each item a lair gives up ("📜 The Sword of Wrath — …"), from its fact to its words:
+// the fact copies the item as the line is told, and the prose writes the line. The item's lore is found
 // in order: the item's own, the lore of the item of its name (an item in an older save may carry none, and an item under
 // another name has its base's), the Mithril Armour's, and its short description; a Legendary relic is marked so.
 // Level 1 (unit): two plain functions on staged items, called directly on the engine's modules; a static check can't

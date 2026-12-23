@@ -1,7 +1,7 @@
-// The Last Rites (B-09e, R-303): every company killed in a battle in a province that was a Divine realm's consecrated
+// The Last Rites (R-303): every company killed in a battle in a province that was a Divine realm's consecrated
 // ground when the battle began leaves no grave, on either side, even when the battle takes the province and so breaks
 // its holiness; graves already there stay, and the battle's line says the dead had their last rites. The same battle on
-// ground that isn't holy leaves its graves as before. (The province's capture, which breaks its holiness, comes after
+// ground that isn't holy leaves its graves. (The province's capture, which breaks its holiness, comes after
 // the battle, by the Move order.) Both kinds of battle: between two heroes' hosts (combatVsChar)
 // and against a province's garrison (combatVsNPC). The Iron Throne of Skulls raises none of the dead either (R-435):
 // `ironThroneRaise`, handed the battle's Last Rites (each battle hands it its own), its dice fixed at 0 so every rise

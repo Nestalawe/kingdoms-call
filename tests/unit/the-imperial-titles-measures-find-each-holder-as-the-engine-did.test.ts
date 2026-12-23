@@ -1,4 +1,4 @@
-// The Imperial Titles' measures find each holder as the engine did (B-06n): each title's row says how its holder is
+// The Imperial Titles' measures find each holder as the engine did: each title's row says how its holder is
 // found (content's TITLE_DEFS, `howTheHolderIsFound`), and _charTitleMerit gives, for every made-up hero, what the old
 // one gave (written here as it was in src/engine/titles/reckoning.ts), its keys in the same order; computeStandings
 // gives the Throne to the realm of the largest tax base and the Vaultkeeper to the richest (the lowest seat on a tie,
@@ -31,7 +31,7 @@ import {
 type Hero = Parameters<typeof _charTitleMerit>[0];
 type World = Parameters<typeof computeStandings>[0];
 
-/** _charTitleMerit as reckoning.ts wrote it before B-06n. */
+/** _charTitleMerit as reckoning.ts wrote it before each title's row said how its holder is found. */
 function theOldMerit(c: Hero) {
   const tm: Partial<NonNullable<Hero['tm']>> = c.tm ?? {};
   const magic = _MAGIC_SCHOOLS.reduce((s, sc) => s + _skillItem(c, sc), 0);

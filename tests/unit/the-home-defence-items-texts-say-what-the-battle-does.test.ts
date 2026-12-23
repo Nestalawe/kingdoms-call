@@ -1,14 +1,14 @@
 // The home-defence items' texts say what the battle does (R-150): defending his realm's capital, the host their bearer
-// leads holds its position a quarter stronger (×1.25), and nowhere else. Before P1-23x their texts promised a quality
+// leads holds its position a quarter stronger (×1.25), and nowhere else. Older copies' texts promise a quality
 // tier, or a level in every province of one's own. The items are found as the battle finds them: each item in play
 // handed, alone, to the defender's commander in the battle's own runner of the defenders' fortifications
 // (theDefendersFortificationsAfterTheCommandersItems, which reads the items' registry and its content row), so an item
 // that gains or loses the effect, or a number changed in its row, is read here too. A copy already in a running game
-// takes its row's words at the turn's start (the path R-153 built, its list of effects now naming home defence's).
+// takes its row's words at the turn's start (the path R-153 built, its list of effects naming home defence's).
 //
 // Level 1 (unit): the battle's runner on plain values, the items in play, then migrateItemTiers, the save's upgrade
 // pass that re-stamps the items by name at the head of every turn (src/engine/saves/upgrade-a-saved-game-and-check-it.ts),
-// on a staged state holding old copies (each base item as it was dealt before P1-23x: its effect, desc, lore and tier
+// on a staged state holding old copies (each base item as an older copy carries it: its effect, desc, lore and tier
 // in play) in a hero's items and a lair's hoard. Not lower: the runner, the rows and the pass are the rule, the texts
 // and the re-stamp. No dice. The battle itself, at the capital and elsewhere, is
 // tests/scenario/the-battles-items-no-matrix-game-carries-keep-their-values.test.ts.
@@ -72,7 +72,7 @@ describe("each home-defence item's texts say what the battle does", () => {
   });
 });
 
-/** Each base item as a copy dealt before P1-23x carried it (its effect, desc and lore; its tier in play). */
+/** Each base item as an older copy carries it (its effect, desc and lore; its tier in play). */
 const THE_OLD_COPIES = [
   {
     name: 'Banner of the Realm',

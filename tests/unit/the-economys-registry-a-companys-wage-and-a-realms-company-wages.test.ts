@@ -1,11 +1,12 @@
-// The economy's registry, a company's wage and a realm's company wages (B-06d): each runner of its three wage stages
-// of turnEnd gives what Early Winter's wages and the report's forecast wrote inline before, on every case. A company's
+// The economy's registry, a company's wage and a realm's company wages: each runner of its three wage stages of
+// turnEnd gives what the inline lines it replaced in Early Winter's wages and the report's forecast gave, on every
+// case. A company's
 // wage this turn: an Orcish company that took the war-spoils pays half, rounded down, the half golds carried from
 // company to company and paid once a whole gold builds up (to within 1e-9), 1 at the least (a company the floor bites
 // neither banks nor spends a half gold), and one that took none pays its wage and leaves the carry alone; under its
 // leader: a beast a Druid halves pays half, rounded down, 1 at the least; under the Host-Leader: a gold less for each
-// company he saves on, none of them below 1g (R-172), the gold saved no more than the wages. Each old line is written
-// here as it was, and the runner is compared with it, the carry company by company over every host of up to four
+// company he saves on, none of them below 1g (R-172), the gold saved no more than the wages. Each inline line is
+// written here, and the runner is compared with it, the carry company by company over every host of up to four
 // companies of 1g to 8g.
 // Level 1 (unit): the runners are functions on plain values; a static test can't run them, and Early Winter's cases
 // (tests/lib/early-winter-cases.ts) and the report's (tests/unit/realm-reports.test.ts) hold the callers.

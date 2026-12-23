@@ -1,12 +1,12 @@
 // The Crown of Command's texts say it helps its wearer's own realm's characters in his province, as the turn does
-// (R-143, R-120): rivals beside him gain nothing. Before P1-23u its desc said "All characters in the same province"
-// and the lore a copy without its own falls back to said "friend or foe"; a copy already in a running game takes its
-// row's words at the turn's start (the path R-153 built, its list of effects now naming the Crown's).
+// (R-143, R-120): rivals beside him gain nothing. An older copy's desc says "All characters in the same province" and
+// the lore a copy without its own falls back to says "friend or foe"; a copy already in a running game takes its row's
+// words at the turn's start (the path R-153 built, its list of effects naming the Crown's).
 //
 // Level 1 (unit): the Crown's row in play and itemLore (the lore the player page shows), then migrateItemTiers, the
 // save's upgrade pass that re-stamps the items by name at the head of every turn
-// (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), on a staged state holding an old copy (its words as they
-// were before P1-23u) in a hero's items, a lair's hoard and an older save's vault. Not lower: the row and the pass are
+// (src/engine/saves/upgrade-a-saved-game-and-check-it.ts), on a staged state holding an old copy (its older words) in
+// a hero's items, a lair's hoard and an older save's vault. Not lower: the row and the pass are
 // the texts and the re-stamp. No dice.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -14,7 +14,7 @@ import { migrateItemTiers } from '../../src/engine/items/equipment.ts';
 import { itemLore } from '../../src/engine/items/tiers-and-hoards.ts';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';
 
-/** The Crown as a copy dealt before P1-23u carried it: its effect, its desc and its lore. */
+/** The Crown as an older copy carries it: its effect, its desc and its lore. */
 const THE_OLD_COPY = {
   name: 'Crown of Command',
   slot: 'helm',

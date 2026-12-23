@@ -1,9 +1,8 @@
-// The lines of the five files plan P1-10b9 freed of the ts-nocheck line (src/engine/heroes/fame-and-consecration.ts,
+// The lines of the five files freed of the ts-nocheck line (src/engine/heroes/fame-and-consecration.ts,
 // items/tiers-and-hoards.ts, turn/intrusion-warnings.ts, realms/relations-and-captures.ts and
-// battle/blood-harvest-and-iron-throne.ts), changed by statements that keep every value (P1-10b's Decision 2 and
-// Choice 1), that no game of the balance matrix reaches. The matrix proves the others (both sets, every realm's report
-// identical); these are proved here, each on the value it had before (worked out by the files as they were, with their
-// ts-nocheck line):
+// battle/blood-harvest-and-iron-throne.ts), changed by statements that keep every value, that no game of the balance
+// matrix reaches. The matrix proves the others (both sets, every realm's report identical); these are proved here, each
+// on the value the files with their ts-nocheck line gave:
 // - a value the code guards, missing: no list (of items, realms, heroes, provinces, armies, rises, types or relations),
 //   a gap in a list, no realm, no hero, no name, no skills, no tax, no race, no plan, no province;
 // - an empty value a `||` turned into its fallback, which `??` would keep: an empty lore, relation, race or
@@ -12,11 +11,11 @@
 //   lair's power of no tier, an item of no name the lore table knows;
 // - a phase the warnings hold no name or force for (a sighting staged with none), the phase a capture takes from the
 //   hero's order or the stage, a column's units left out or of no name, and the rises of the Iron Throne;
-// - since the mutation session of 2026-10-31, the altars cast down by a Good or a Neutral column, whose troops can't
-//   rise: the line says they take no pride in it.
-// - since P1-19ax1, the capture's rise itself: each unit of an Undead column rises, of any other creed but Evil none,
-//   with no die drawn (only the matrix pinned it before; an Evil column's one company by lot: its own test, B-09f).
-// Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules (plan P1-14a); a
+// - the altars cast down by a Good or a Neutral column, whose troops can't rise: the line says they take no pride
+//   in it.
+// - the capture's rise itself: each unit of an Undead column rises, of any other creed but Evil none, with no die drawn
+//   (an Evil column's one company by lot: its own test).
+// Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules; a
 // static check can't run them, and no game reaches these lines. The staged values carry only the fields each reads, so
 // their type is given by assertion (`as never`), as the views' unit cases give a staged world's. The dice are fixed
 // with kcRng.use where a line draws them.
@@ -366,7 +365,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       tc._intrusionAcc.set('b', sighting('known', [7], {}));
       tc._intrusionAcc.set('c', sighting('own', [3, 1], { 1: 'a modest band' }));
       flushIntrusionNotifications(tc);
-      // the lines in words, as the views write them and the GM's log stores them (since P1-12d15 they are facts): what
+      // the lines in words, as the views write them and the GM's log stores them: what
       // the line doesn't know (no phase, a phase of no name, no force) left out
       expect(theTurnsLinesInWords(tc.turnLog).gmLog.map((l) => l.text)).toEqual([
         '[Intelligence] Thorn of Varn was spotted in your province of Wendmeadow.',
@@ -395,7 +394,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       expect(theStatisticsOfTheTurn(tc._tel).captures).toEqual([
         { ph: 2, prov: 0, terrain: 'plain', tax: 0, from: 0, to: 5, charId: 9 },
       ]);
-      // the lines in words, as the views write them and the GM's log stores them (since P1-12d17 they are facts)
+      // the lines in words, as the views write them and the GM's log stores them
       expect(theTurnsLinesInWords(tc.turnLog).gmLog.map((l) => [l.phase, l.text])).toEqual([
         [2, expect.stringContaining('The consecration of Wendmeadow is broken')],
         [2, '🏴 Wendmeadow has been captured from you by Thorn (an enemy realm), leading no units.'],
@@ -406,7 +405,7 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       expect(theStatisticsOfTheTurn(tc2._tel).captures).toEqual([
         { ph: 4, prov: 0, terrain: 'plain', tax: 0, from: 0, to: 1, charId: null },
       ]);
-      // the consecration broken, Varn's desecration of it (an Undead realm: B-09h, R-349) and the capture
+      // the consecration broken, Varn's desecration of it (an Undead realm: R-349) and the capture
       expect(tc2.turnLog.map((l) => l.phase)).toEqual([4, 4, 4]);
     });
 
@@ -462,8 +461,8 @@ describe("the five leaves' lines no matrix game reaches keep their values", () =
       }
     });
 
-    // the pin of the capture's rise (P1-19ax1): an Undead column's one company drawn by lot rises (Desecrate, B-09h:
-    // R-349), and any other creed's but Evil's draw none. An Evil column's one company drawn by lot (B-09f):
+    // the pin of the capture's rise: an Undead column's one company drawn by lot rises (Desecrate, R-349), and any
+    // other creed's but Evil's draw none. An Evil column's one company drawn by lot:
     // unit/an-evil-column-casting-down-the-altars-raises-one-company-drawn-by-lot.
     test('the altars cast down: one unit of an Undead column drawn by lot rises, of others none', () => {
       const theRise = (alignment: string, die: number) => {

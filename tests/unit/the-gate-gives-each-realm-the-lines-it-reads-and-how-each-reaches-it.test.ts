@@ -1,4 +1,4 @@
-// The gate (src/views/the-gate-that-says-which-lines-of-the-turn-each-realm-reads-and-how-each-reaches-it.ts, B-18a):
+// The gate (src/views/the-gate-that-says-which-lines-of-the-turn-each-realm-reads-and-how-each-reaches-it.ts):
 // for one realm, each line of the turn it reads and how it reaches it. Its case table, a case for each way and each
 // edge, on lines filed through emit with their whole audience, written in words by the words pass (which hands each
 // stored line's audience beside it, and stores none) and read as the GM's log stores them, each with its audience:
@@ -11,7 +11,7 @@
 //   (told);
 // - a line that excepts the realm never reaches it, even told, its deed or about its hero; a line with no grant
 //   reaches no realm;
-// - a line's sight, whatever its type (the maintainers' answers, B-18f): seen in a battle, only those who fought read it
+// - a line's sight, whatever its type (the maintainers' answers): seen in a battle, only those who fought read it
 //   (told; R-185); seen there, whoever has eyes there (R-186); seen there or in a battle with no province, no realm by
 //   its sight, and the compiler refuses such an event (R-187), while a caller whose province may be missing is seen
 //   there, else by the world (with no province); seen by the world with a province, every realm, as the world, and

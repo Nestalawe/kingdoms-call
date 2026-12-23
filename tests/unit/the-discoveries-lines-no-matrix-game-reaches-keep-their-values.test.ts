@@ -1,24 +1,23 @@
-// The lines of src/engine/discoveries.ts that plan P1-10b8 changed to free it of the ts-nocheck line (statements that
-// keep every value: P1-10b's Decision 2 and Choice 1) and that no game of the balance matrix reaches. The matrix proves
-// the others (both sets, every realm's report identical); these are proved here, each on the value it had before
-// (worked out by the file as it was, with its ts-nocheck line):
+// The lines of src/engine/discoveries.ts written to free it of the ts-nocheck line (statements that keep every value)
+// that no game of the balance matrix reaches. The matrix proves the others (both sets, every realm's report
+// identical); these are proved here, each on the value the file with its ts-nocheck line gave:
 // - a value the code guards, missing: no realm, no state, world or province, a realm with no list of discoveries or of
 //   provinces, a gap in a list, a pair awaiting a choice with no options, an id no row holds, no hero, no unit, a unit
 //   with no type, race or quality, no ground, no force, no list of held plans, no tax ceiling given (the tax, upkeep and
 //   hero wage discoveries then capped by their rows' own `max`), no income, no base tax, no item bonus, no recruit price;
 // - a row whose effect lacks the number its hook reads (`pct`, `bonus`, `delta`, `amount`, `mult`, a summed field), or
 //   that has no effect: the content writes none, so each is planted in the table for its case and taken out after;
-// - a unit's type asked of a unit and a unit asked as a type (discUnitIs and discUnitMatch, whose types now say which
+// - a unit's type asked of a unit and a unit asked as a type (discUnitIs and discUnitMatch, whose types say which
 //   their callers pass: no caller passes the other), and a class no set holds.
-// Since P1-19aa discUnitIs and discUnitMatch are in src/engine/rules-on-plain-values/, discFanaticApplies and the rule of
-// discEffectsOf (and the table of the discoveries by id, which the cases plant rows in) in the discoveries' registry,
-// moved as they were; discUnitMult and dragonTamed ask the registry's runners. The cases call them where they are.
-// Since P1-19ag discEffectsOf, discParam, discSumOf and discTaxMatch are gone with their last callers: their cases ask
-// the registry's finder (theEffectsOfAKindARealmHolds), the fallbacks the effects keep (Taxation Records' 99g, War
-// Academy's 50%, Herbal Lore's 40%), discTaxAdd (the tax effect's filters) and discMaxHpFor (a row with no `hp`).
-// Since B-06ag _isHumanoidRace (the Plague's victims) reads content's humanoid races: its case holds it to the test it
-// wrote inline before, on every race word and none (the matrix's Plagues meet only some).
-// Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules (plan P1-14a). The
+// discUnitIs and discUnitMatch are in src/engine/rules-on-plain-values/, discFanaticApplies and the rule of a realm's
+// effects (and the table of the discoveries by id, which the cases plant rows in) in the discoveries' registry;
+// discUnitMult and dragonTamed ask the registry's runners. The cases call them where they are. The cases of a realm's
+// effects, a discovery's number, a sum and the tax filters ask the registry's finder (theEffectsOfAKindARealmHolds),
+// the fallbacks the effects keep (Taxation Records' 99g, War Academy's 50%, Herbal Lore's 40%), discTaxAdd (the tax
+// effect's filters) and discMaxHpFor (a row with no `hp`). _isHumanoidRace (the Plague's victims) reads content's
+// humanoid races: its case holds it to the inline test it replaced, on every race word and none (the matrix's Plagues
+// meet only some).
+// Level 1 (unit): each is a plain function on staged values, called directly on the engine's modules. The
 // staged values carry only the fields each reads, so their type is given by assertion (`as never`), as the views' unit
 // cases give a staged world's.
 import '../lib/the-whole-engine.ts';
@@ -312,7 +311,7 @@ describe("the discoveries' lines no matrix game reaches keep their values", () =
   });
 
   test('a discovery asked of no realm; Dragon Taming asked with no hero or a hero of no realm', () => {
-    // since P1-19ah a discovery is asked by its effect's kind through the registry (hasDisc went): Messenger Birds'
+    // a discovery is asked by its effect's kind through the registry: Messenger Birds'
     const players = [{ discoveries: [{ id: 'sd40' }, { id: 'sd20' }] }];
     const turn = { G: { players } } as never;
     expect(doARealmsDiscoveriesWidenTheWarningsItHears(players[3])).toBe(false);

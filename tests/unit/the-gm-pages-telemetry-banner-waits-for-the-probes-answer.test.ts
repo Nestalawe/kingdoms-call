@@ -1,5 +1,5 @@
-// The GM page's telemetry banner waits for the probe's answer (plan P1-21p, the mutation session over P1-13e6 to
-// P1-16d): probeTelemetry (src/ui/gm/startup.ts, moved there by P1-17a) asks both telemetry tables and only then draws
+// The GM page's telemetry banner waits for the probe's answer: probeTelemetry (src/ui/gm/startup.ts) asks both
+// telemetry tables and only then draws
 // the game list's banner, so a database that has them never shows "Game telemetry not active"; one that answers an
 // error for either does.
 // Level 1 (unit): the page's file imports in Node once its config and the `supabase` global are stood in; the function

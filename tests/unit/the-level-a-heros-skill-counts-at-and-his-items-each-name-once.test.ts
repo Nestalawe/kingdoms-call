@@ -1,5 +1,5 @@
-// The level a hero's skill counts at, and his items each name once, on plain values (plan P1-11e32 moved them out of
-// skillBonusBreakdown, so the order form's effMagicLvl can later ask the turn's own): his trained level counts to 5
+// The level a hero's skill counts at, and his items each name once, on plain values (apart from skillBonusBreakdown,
+// so the player portal can ask the turn's own): his trained level counts to 5
 // (to 9 for Druid); his items' bonus (each name once), a Crown of Command's aura and a Curse's cut add to it, from 0 to
 // 5, or to 9 for melee, archery, the five schools and Druid.
 //

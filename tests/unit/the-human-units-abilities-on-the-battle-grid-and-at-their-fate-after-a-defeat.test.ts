@@ -1,7 +1,7 @@
-// The Human units' abilities on the battle grid, and at their fate after a defeat (2026-10-11, Toby, the unit
-// abilities, R-095, R-144; plan P1-14k, the old `abilities-human` script): each a matchup and one more.
+// The Human units' abilities on the battle grid, and at their fate after a defeat (the unit abilities, R-095, R-144):
+// each a matchup and one more.
 //   Shieldwall Levies   Spear Hedge (cavalry facing them fights at most ×0.75) · Shieldwall (×1.25 with an archer in
-//                       the second line behind them; the old "two Levies in the force" is gone)
+//                       the second line behind them; two Levies in the force give nothing)
 //   Men-at-Arms         Halberds (×1.25 facing cavalry) · Sergeants (Levies beside them in the front ×1.1)
 //   Yeoman Longbows     Bodkin Points (no ×0.75 shooting cavalry from the second line) · Prepared Ground (defending,
 //                       two pre-battle volleys: not here, tests/unit/prepared-ground-and-eyes-of-the-forest-…) —
@@ -14,11 +14,10 @@
 //   Human Garrison      Hold the Gate (defending, never hit from the side) · Town Watch (counts as Levies for
 //                       Shieldwall and anchoring)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// old script's table; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes, since P1-12d4),
-// and the fate lines through theWordsOf (facts since P1-12c6). The old script booted the GM portal to call these as
-// its globals; "the GM portal boots" is the imports now, and any page error is this file throwing (an unexpected
-// console.error fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced, where the old
-// asked only that every one it found was so (a scene that faced none passed).
+// table below; each unit's facing in words through the prose (theWordsOfWhyAUnitFacesAsItDoes), and the fate lines
+// (facts) through theWordsOf. The engine's modules are imported, and any page error is this file throwing (an
+// unexpected console.error fails it: tests/setup/each.ts). Each scene also asks how many of a type it faced, so a scene
+// that faced none fails.
 // Level 1 (unit): the grid, the facing, the force's strength and the fate rolls are pure functions, called on the
 // engine's modules. Not static: they compute the figures. Not a scenario: nothing here needs a battle's dice.
 //
@@ -40,7 +39,7 @@ import { theWordsOfWhyAUnitFacesAsItDoes } from '../../src/views/prose/the-words
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { fight as fightOnTheHandMadeTable, type AFacedGrid, type ASidesUnits } from '../lib/hand-made-battle-lines.ts';
 
-/** The units' final strengths in these scenes (the old script's table; a type it doesn't name is 8). */
+/** The units' final strengths in these scenes (a type it doesn't name is 8). */
 const BASE: Readonly<Record<string, number | undefined>> = {
   'Shieldwall Levies': 8,
   'Yeoman Longbows': 8,
@@ -67,9 +66,9 @@ const faced = (g: AFacedGrid, type: string) => g.face.units.filter((u) => u.row.
 const why = (u: AFacedGrid['face']['units'][number]) => theWordsOfWhyAUnitFacesAsItDoes(u.why);
 /** Why each faced unit of a type faces as it does, in words, joined. */
 const whyOf = (g: AFacedGrid, type: string) => faced(g, type).map(why).join(' | ');
-/** A unit of a type as a force lists it (the old script gave its type alone; nothing here reads the rest). */
+/** A unit of a type as a force lists it (nothing here reads more than its type). */
 const aUnit = (type: string): ArmyInABattle => ({ type, quality: 'Average', race: '', unitName: type });
-/** Within the old script's 1e-6. */
+/** Within 1e-6. */
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 describe('Spear Hedge and Lance Charge', () => {

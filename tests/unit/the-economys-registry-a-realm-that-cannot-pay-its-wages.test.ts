@@ -1,10 +1,11 @@
-// The economy's registry, a realm that can't pay its wages (B-06e): each runner of its three stages of turnEnd gives
-// what Early Winter wrote inline before, on every case. The line to disband: two companies compare as Early Winter's
+// The economy's registry, a realm that can't pay its wages: each runner of its three stages of turnEnd gives what the
+// inline lines it replaced in Early Winter gave, on every case. The line to disband: two companies compare as Early
+// Winter's
 // sort compared them (the dead after the living, then the grades in their order, a company of no known grade as
 // Average, then the die each drew), over every pair of companies of every kind, grade and die; so a skeleton goes last,
 // and a tie of kind and grade goes to the lower die. A company spared: a ship that still carries troops at open sea,
 // and no other (whether it carries them is never asked of a company that isn't a ship). An unpaid hero deserts on a die
-// above 0.4, and his loyalty holds on one at or below it. Each old line is written here as it was.
+// above 0.4, and his loyalty holds on one at or below it. Each inline line is written here.
 // Level 1 (unit): the runners are functions on plain values; a static test can't run them, and Early Winter's cases
 // (tests/lib/early-winter-cases.ts, tests/unit/early-winter-called-directly.test.ts) hold the caller and its dice.
 import '../lib/the-whole-engine.ts';

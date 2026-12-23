@@ -1,7 +1,6 @@
-// The lair guardian and Hunting Rumours lines no game of the balance matrix reaches keep their values (plan P1-10b14).
-// The lines P1-10b14 changed to free personal-combat/lair-guardians-and-the-odds.ts of the ts-nocheck line that no game
-// reaches, or reaches only in part, give the value each gave before (worked out by the rules as the file had them,
-// with its ts-nocheck line):
+// The lair guardian and Hunting Rumours lines no game of the balance matrix reaches keep their values. The lines
+// written to free personal-combat/lair-guardians-and-the-odds.ts of the ts-nocheck line that no game reaches, or
+// reaches only in part, give the value the file with its ts-nocheck line gave:
 // - a guardian's traits: one of no name is read by its kind alone; a speed the table lacks, or none, closes in 3;
 // - a guardian taking up its lair's hoard: a lair of no hoard list (a ritual site), an item of no effect, and a skill
 //   item of no bonus, 0 or NaN, which adds nothing;

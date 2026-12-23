@@ -1,9 +1,9 @@
 // The three marks a realm's alignment leaves on a province (consecrated ground, Terror, Enslave), each read, laid,
 // lifted and faded as the turn does it, and each with its own wipe: consecration wiped at capture, Terror felt but not
-// spent by a battle there (B-09f: a change of hands wipes it), Enslave faded with the turns (no conquest lays it since B-09f: an older save's fades). Since
-// plan P1-19ay2 the marks' module (src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts)
-// holds every read and write; these cases call the callers the turn calls (spreadTerror, weakenTheDefendersByTheTerrorThere,
-// breakConsecrationOnCapture) and the reads, so each passes on the base before the move and on the row.
+// spent by a battle there (a change of hands wipes it), Enslave faded with the turns (no conquest lays it: an older
+// save's fades). The marks' module (src/engine/world/the-marks-on-a-province-consecrated-ground-terror-and-enslave.ts)
+// holds every read and write; these cases call the callers the turn calls (spreadTerror,
+// weakenTheDefendersByTheTerrorThere, breakConsecrationOnCapture) and the reads.
 // Level 1 (unit): each case stages a province and a realm and calls one function; a static test can't run one, and no
 // matrix game reaches a realm lifting its own Terror. Pinned elsewhere, and not repeated: Consecrate's lay
 // (`recruit-hire-and-realm-works-orders-called-directly`), its fade as the season closes (`after-the-phases-called-directly`),
