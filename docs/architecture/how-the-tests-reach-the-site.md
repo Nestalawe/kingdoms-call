@@ -4,7 +4,7 @@
   (`setup/global.ts`, `npm run build`, Vite since P1-09d; not when `KC_SITE` names another copy). A test script run on
   its own reads `site/` as last built:
   - `readPage` returns the page ready for jsdom, which runs no module script and loads no stylesheet: its bundle
-    (`assets/<page>.js`) as a classic script at the end of the body, `"use strict"` first (a module runs once the page
+    (`assets/<page>-<hash>.js`) as a classic script at the end of the body, `"use strict"` first (a module runs once the page
     is parsed, after the classic scripts, in strict mode); its stylesheet inline where its `<link>` was;
     `kc-config.js` and the staging footer inlined; the supabase-js tag removed. `pageFiles` names the files it read.
     In jsdom every top-level function and `var` of the bundle is on `window`, listed in `globals.ts` or not; in
@@ -45,10 +45,9 @@
   modules, seeded, and its `botWorld` is the `vm`'s, byte for byte (`unit/engine-loads`); `board()` makes the
   context, `hero()` stands a hero there with troops and points of movement, `withDice` and `firstDie` pin the dice.
   `playTurn` plays a whole turn from the board; its third argument adds orders a realm sends under a
-  key of its own (`hired_<hero>_via_<hirer>_ph<phase>`, written for a hero it means to hire). The board leaves the
-  realms as the bot world dealt them, and they differ from seed to seed (creed, folk, starting discoveries, treasury,
-  home): a case that leans on any of them stages it (`plainRealms` in `lib/recruit-hire-and-realm-works-order-cases.ts`
-  makes them all plain). **`lib/the-board-a-case-is-staged-on-either-way.ts`** is what the board gives a case: the
+  key of its own (`hired_<hero>_via_<hirer>_ph<phase>`, written for a hero it means to hire). The board makes the
+  realms plain as it is made (`plainRealms`: the bot world deals them differently from seed to seed), so a case stages
+  what it needs on top. **`lib/the-board-a-case-is-staged-on-either-way.ts`** is what the board gives a case: the
   types, `hero`, `playTurn`, `withCaseDice`, and the members that reach the engine (the dice, a function or table by
   name, a stand-in, values made in the engine's realm); the case files (`lib/*-cases.ts`) import it, not the board (its
   name is from when a vm board shared it). For a test that calls the engine itself, the board gives
@@ -159,11 +158,12 @@
   `KNOWN_BREACHES` lets it pass until that row is fixed.
 - **`lib/report-leaks.ts`** is what no realm's report may show it, as five pure checks on one turn and its
   reports (`turn_logs` rows with `player_index` ≥ 0), run by `checkTurn` (and `checkLeaks`, the leak checks alone):
-  - **another realm's private line**: a line on the `PRIVATE_LINES` list (a hit-point rise, Invisibility, moving
-    unseen, Resurrect, Divine Resurrection, Phantasmal Armies, Phantom Host), in any part of the report
+  - **another realm's private line**: a line on the `PRIVATE_LINES` list (a hit-point rise, a maximum-HP fall, a new
+    reckoning of vigour, Invisibility, moving unseen, Call to Arms, Resurrect, Divine Resurrection, Phantasmal Armies,
+    Phantom Host), in any part of the report
     that holds lines (the chronicle, province events and spy activity: P1-12a1), read by a realm the hero it names
     didn't serve this turn (his realm before or after it, or a Charm's caster), or, naming none, by two realms. In spy
-    activity only the hit-point rise counts (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his
+    activity only the first three count (`inASpysFeedToo`): a spy who stays sees a rival's deeds, his
     Resurrect among them (R-118). Clairvoyance's scried lines are allowed (the rulebook);
   - **an unmet realm**: before the game is over, a realm's name anywhere in the report of a realm that hasn't met it
     (`_encountered`, or a hero of it in the report's sightings), but in a chronicle line the reader is a party to
@@ -185,8 +185,8 @@
     every-realm half, `simulation/every-realms-report-…`, the turn fuzz, a staged grove and a staged invisible hero);
   - **a line for one realm alone** (P1-12c4): a line of a kind whose audience, in its table, is
     its hero's realm's alone (`THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE`, read from the engine's tables, B-19: a
-    hero's hit-point rise in a fight, the surgeons' word to a fallen duellist's realm, a hero's maximum-HP rise outside
-    a fight, R-117, and a hero hardened after a fight outside one, R-118) is read by another realm than the one its fact names or one its hero served this turn,
+    hero's hit-point rise in a fight, the surgeons' word to a fallen duellist's realm, a hero's maximum-HP rise or fall outside
+    a fight, R-117 and R-179, and a hero hardened after a fight outside one, R-118) is read by another realm than the one its fact names or one its hero served this turn,
     whatever audience the engine gave it (the recorder notes each event's kind and the realm its fact names).
     Clairvoyance's lines are allowed. It runs where the harness records the turn's events.
 
