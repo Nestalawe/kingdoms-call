@@ -17,6 +17,8 @@
 // the rulebook's orders table (since P1-19at2), its creed's row of the intro's table, and the page's two texts of its
 // creed, where its row says the place states it. Since P1-19av2 the alignments' ladder (THE_LADDER_OF_THE_ALIGNMENTS,
 // a table beside the rows) is held so too: its rungs are the seven alignments in the order both books list them, and
+// the content's own list of them (KC_ALIGNMENTS) in its order, so an alignment added to one alone turns this red (the
+// hire wage's spectrum, ALIGNMENTS_P, is the rungs: B-31's sweep); and
 // its numbers (the wage, the steps, the gulf, each rung's mercy) are in the rulebook's paragraphs on the alignments and
 // on hiring, and its entry on the Cowardly, in the words the table gives. Since the review of B-09l an order's numbers
 // are held in its row of the rulebook's orders table too, where its row says the table states them.
@@ -35,6 +37,7 @@ import {
   type AnAlignmentAbilityGivenAsAnOrder,
   type TheLadderOfTheAlignments,
 } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
+import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 import { ROOT } from '../../tools/building-the-site/build.ts';
 import { entriesOf, stringsOf } from '../lib/source.ts';
 
@@ -836,6 +839,7 @@ function whatTheLadderBreaks(ladder: TheLadderOfTheAlignments, b: TheBooks): str
 test("the ladder's rungs are the seven alignments, in the order both books list them", () => {
   const order = THE_LADDER_OF_THE_ALIGNMENTS.theRungs.map((rung) => rung.alignment);
   expect(order).toEqual(['Divine', 'Good', 'Druidic', 'Neutral', 'Pagan', 'Evil', 'Undead']);
+  expect(order, "the content's list of the alignments, in its order").toEqual([...KC_ALIGNMENTS]);
   for (const book of [RULEBOOK, INTRO]) expect(asAReaderSeesIt(book)).toContain(order.join(', '));
 });
 

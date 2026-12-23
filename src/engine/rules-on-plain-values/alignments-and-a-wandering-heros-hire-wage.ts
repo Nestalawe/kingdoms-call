@@ -13,7 +13,9 @@ export interface HeroOfSkills {
   readonly skills?: Readonly<Record<string, number | undefined>> | null | undefined;
 }
 
-// The ladder's rungs, in its order (P1-19av2: the table beside the alignment abilities' rows, in content).
+// The ladder's rungs, in its order (P1-19av2: the table beside the alignment abilities' rows, in content): the
+// content's list of the alignments (KC_ALIGNMENTS) in its order, as a static test holds
+// (tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts).
 export const ALIGNMENTS_P: string[] = THE_LADDER_OF_THE_ALIGNMENTS.theRungs.map((rung) => rung.alignment);
 // ── Alignment spectrum & hero hire economics ────
 // ALIGNMENTS_P doubles as the moral SPECTRUM: Divine(0) … Neutral(3) … Undead(6). A wandering
