@@ -123,7 +123,7 @@ A helper lifted out of `resolveTurn` that reads the turn's state takes `turnCont
   taking the context, then the loop's values it reads, in the order the loop declares them (`ph`, `_phaseStartLoc`,
   `intents`): those stay declared in the loop and are passed in. A stage that reads none of them takes the context alone
   (P1-08k2's Early Winter, the body of `if(ph===4){…}`, which keeps its `if` and its call). A stage of `resolveTurn`'s own body (P1-08k3's after the phases, from the loop's end to the bots' late
-  declarations, `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(turnContext)` since P1-08l1) keeps its 2-space indent under a function line at 0; a test that calls it does what the turn
+  declarations, `botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(turnContext)` since P1-08l1); a test that calls it does what the turn
   does first: `turnContext._currentPhase` null, `turnContext._afterPhases` true and the log's context clear, so every
   line it writes with no phase of its own is filed after the phases (99). P1-08k4's diplomacy and victory stages read the
   realms' declarations and Reckoning calls from the context (`turnContext.diploDeclarations`, `turnContext.reckoningCalls`,
@@ -134,8 +134,7 @@ A helper lifted out of `resolveTurn` that reads the turn's state takes `turnCont
   `tests/lib/new-turn-succession-and-summons-cases.ts` does. P1-08k5b's second part runs on the turn the first part
   moved on to: a test that calls it alone moves `G.turn` on by one first, or a Divine hero fallen the turn before is not
   yet due to rise. A direct call changes the staged heroes in place, so a check must compare with values kept at staging
-  (a province, an id), not the staged hero's own fields. P1-08k6's two title stages (once immediately-invoked functions
-  at the end of the body, named functions now: their bodies keep their 4-space indent under a function line at 2) also
+  (a province, an id), not the staged hero's own fields. P1-08k6's two title stages also
   run on the turn moved on: titles are public from turn 5 as the stages see it, so a test that calls them stages turn 4
   and moves it on, and the Loremaster's "fresh" discovery is one made on the turn just played (`G.turn - 1`). On the
   shared board every realm holds a seat of equal tax and gold, so realm 0 holds the Throne and the Vaultkeeper (the
