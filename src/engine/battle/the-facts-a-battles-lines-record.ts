@@ -2210,8 +2210,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_BATTLES_LINE: Readonly<
 };
 
 // ── A BATTLE, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
-// Not a line: the record the turn's statistics keep of each battle (db/telemetry.ts writes it into turn_events, and the
-// balance matrix hashes those rows). Both battles file it through recordForTheStatistics
+// Not a line: the record the turn's statistics keep of each battle (ui/gm/hall-of-fame.ts writes it into turn_events,
+// and the balance matrix hashes those rows). Both battles file it through recordForTheStatistics
 // (turn/events-and-their-audiences.ts), never into the GM's log: it has no audience and no words.
 
 /** A battle fought, as the statistics record it: its phase, province and ground; its kind ('pvp' a realm's hero

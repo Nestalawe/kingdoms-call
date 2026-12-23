@@ -64,8 +64,8 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_RELATIONS_AND_CAPTURES_LINE: Readonl
 };
 
 // ── A PROVINCE CHANGING HANDS, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
-// Not a line: the record the turn's statistics keep of each province that changes hands (db/telemetry.ts writes it
-// into turn_events). setProvinceOwner files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
+// Not a line: the record the turn's statistics keep of each province that changes hands (ui/gm/hall-of-fame.ts writes
+// it into turn_events). setProvinceOwner files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
 // never into the GM's log.
 
 /** A province changing hands, as the statistics record it: its phase; the province, its ground and its tax (0 where it

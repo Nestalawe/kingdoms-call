@@ -7,7 +7,7 @@
 //   realm never sends one, so the matrix never stores it);
 // - the four fields the GM page writes into the save between turns, each staged on that turn's save as its writer
 //   writes it: a removed realm's `_gmRemoved` and the save's `_gmRemovedRealms` (removePlayer, src/ui/gm/game-detail.ts),
-//   `archived` and `archivedAt` (setGameArchived, src/db/game-meta.ts);
+//   `archived` and `archivedAt` (setGameArchived, src/ui/gm/game-list.ts);
 // - each mark the code writes and keeps in the save (the scan of every name written by assignment, each writer read),
 //   staged as its writer writes it.
 // A mark a battle writes and wipes before the save stays out of the schema (P1-10b, Choice 2: ArmyInABattle and

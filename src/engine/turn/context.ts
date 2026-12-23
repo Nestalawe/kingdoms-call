@@ -202,8 +202,8 @@ export interface TheGamesSlotRow {
 export type TurnOrder = PhaseOrder & { _pinned?: boolean | undefined };
 
 /** The turn's telemetry: each realm's situation and orders before anything happens (snapshots, by realm), and the
- *  facts for the statistics in the turn's order (recordForTheStatistics files them; the views build db/telemetry.ts's
- *  lists from them: src/views/the-statistics-of-the-turn.ts). */
+ *  facts for the statistics in the turn's order (recordForTheStatistics files them; the views build the lists
+ *  ui/gm/hall-of-fame.ts writes from them: src/views/the-statistics-of-the-turn.ts). */
 export interface TurnTelemetry {
   pre: Record<number, ReturnType<typeof telRealmSnapshot>>;
   orders: Record<number, ReturnType<typeof telOrdersFor>>;

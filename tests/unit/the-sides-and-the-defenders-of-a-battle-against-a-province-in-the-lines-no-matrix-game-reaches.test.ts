@@ -341,7 +341,7 @@ describe.each([false, true])('a battle against a province with no guard, the att
   });
 });
 
-// The turn's statistics keep each battle's record (db/telemetry.ts writes it into turn_events), its kind and the
+// The turn's statistics keep each battle's record (ui/gm/hall-of-fame.ts writes it into turn_events), its kind and the
 // defending realm by who defends the province (P1-12d33). By the matrix's coverage, no game reaches two of its forms: a
 // realm's hero leading the defenders ('pvp', his realm defending) and a province's own defenders with no guard and no
 // realm holding it, or held by the attacker's own realm ('neutral').

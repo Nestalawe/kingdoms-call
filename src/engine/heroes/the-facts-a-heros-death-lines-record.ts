@@ -311,7 +311,8 @@ export const THE_TIER_OF_EACH_KIND_OF_A_HEROS_DEATHS_LINE: Readonly<
 };
 
 // ── A HERO'S DEATH, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
-// Not a line: the record the turn's statistics keep of each hero's death (db/telemetry.ts writes it into turn_events).
+// Not a line: the record the turn's statistics keep of each hero's death (ui/gm/hall-of-fame.ts writes it into
+// turn_events).
 // handleHeroDeath files it through recordForTheStatistics (turn/events-and-their-audiences.ts), never into the GM's log.
 
 /** A hero's death, as the statistics record it: its phase; the hero (his id, name and realm, whether he was king, where
