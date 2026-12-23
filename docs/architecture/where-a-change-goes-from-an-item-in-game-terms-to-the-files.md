@@ -9,9 +9,9 @@ that pin it. It names places and links to the rules; it restates none of them. R
 An item's rule is often written in more than one place ([traps.md](../traps.md#a-rule-written-twice-must-change-twice)),
 so find them all before you plan the change. Search; don't read the long files whole.
 
-1. **The rulings.** Search the index for the item's nouns, `grep -i '<noun>' docs/rulings/README.md` (it is about 37 KB).
-   A ruling's "Enforced by" column names the tests that hold it. Read the ruling's own file before you change its rule.
-2. **The tests.** Search the list, `grep -i '<noun>' tests/every-test-its-level-and-what-it-checks.md` (about 97 KB).
+1. **The rulings.** Search the index for the item's nouns, `grep -i '<noun>' docs/rulings/README.md` (it is about 90 KB).
+   A ruling's own file names the tests that hold it, under "Enforced by". Read the ruling's own file before you change its rule.
+2. **The tests.** Search the list, `grep -i '<noun>' tests/every-test-its-level-and-what-it-checks.md` (about 228 KB).
    A test's header says which code it reaches; that is often the quickest way into `src/`.
 3. **The code, by three keys:**
    - the content's **key**: its id or slug as `src/content/` spells it (a discovery's id, an ability's slug);
@@ -141,7 +141,7 @@ How a turn runs, and what `resolveTurn` calls in order: [the turn engine](the-tu
   `src/content/mastery-orders-their-keys-names-skills-and-levels.ts`.
 - **What a realm sends:** its shape is `src/schemas/orders-a-realm-submits.ts`; the player's form is in `src/ui/player/`.
   The bots give orders too (`src/engine/bots/`), and the balance matrix's scripted realm copies what the form sends
-  (`tools/balance/`, a dangerous path).
+  (`tools/the-seeded-games-their-setup-and-their-figures/`, a dangerous path).
 - **The tests:** each family's cases, `tests/lib/<family>-cases.ts`, run once called directly (`tests/unit/*-called-directly.test.ts`)
   and once in a whole turn (`tests/scenario/*-in-a-whole-turn.test.ts`).
 - **The detail:** for an alignment order, [A realm's alignment's rule is a row of its abilities](../traps.md#a-realms-alignments-rule-is-a-row-of-its-abilities);
@@ -221,7 +221,7 @@ A change to what a saved game holds follows [CLAUDE.md's rule](../../CLAUDE.md#r
   is the pattern, and the number goes in `the-saved-games-version-this-build-writes.ts` beside it. A mend a new world
   needs too, or one that carries a table's change into running games, is a pass, safe to repeat: a step skips a world
   made at its version ([Live saves keep copies](../traps.md#live-saves-keep-copies)).
-- **The fixture:** a bump adds `tests/fixtures/saves/version-<n>.json` (the newest is `version-3.json`), made by
+- **The fixture:** a bump adds `tests/fixtures/saves/version-<n>.json` (the newest is `version-5.json`), made by
   `npx tsx tools/saves/make-a-save-fixture-from-a-seeded-bot-game.ts`, never edited once merged.
 - **The stop:** before a turn, the GM page's shell (`src/ui/gm/turn-shell.ts`) checks the save, and a place the schema
   refuses (a field it doesn't know, say) stops the turn, but for the known leaks listed in
