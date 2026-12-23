@@ -1833,28 +1833,38 @@ describe('The intel and the setup on what no matrix game hands them', () => {
       expect(two.map((b) => Number(alignDistP(b.alignment, 'Good')) <= 1).sort()).toEqual([false, true]);
     }
   });
-  test('an estimate whose Druid check fails counts the unit whole; a terrain figure that fails leaves it as it is', () => {
+  test('a Druid check that fails is not silenced: each estimate and the muster let it surface (B-31’s sweep); a terrain figure that fails leaves it as it is', () => {
     const dragon = [{ type: 'Elder Dragons', race: 'Primal', quality: 'Average' }];
     const c = { player: 0, race: 'Human', skills: {}, armies: [] };
-    // a realm's discoveries held as no list: the Druid check's runner throws, and the unit counts whole
+    // a realm's discoveries held as no list: the Druid check's runner throws, and so does every estimate that asks it
     const G = { players: [{ alignment: 'Good', race: 'Human', discoveries: 5 }], characters: [], turn: -2 };
-    expect([
-      fn('botEffForce')(theInputOf(G, 0), c, dragon),
-      fn('botDruidShortfall')(theInputOf(G, 0), c, dragon),
-    ]).toEqual([38, 0]);
-    // a unit whose race can't be read the first time: the battle's estimate's Druid check fails, the unit counts whole
-    let reads = 0;
+    expect(() => fn('botEffForce')(theInputOf(G, 0), c, dragon), 'the quick estimate').toThrow();
+    expect(() => fn('botDruidShortfall')(theInputOf(G, 0), c, dragon), 'the shortfall').toThrow();
+    expect(
+      () =>
+        fn('botRecruitableTypes')(
+          { id: 0, row: 0, col: 0, owner: 0, terrain: 'plains', armyTypes: ['Shieldwall Levies', 'Elder Dragons'] },
+          theInputOf({ ...G, turn: 3, world: { cols: 2, rows: 1 } }, 0),
+          c,
+        ),
+      "the muster's ranking",
+    ).toThrow();
+    // a unit whose race can't be read: the battle's estimate's Druid check throws, and the estimate with it
     const aStrangeDragon = {
       type: 'Elder Dragons',
       quality: 'Average',
-      get race() {
-        reads++;
-        if (reads === 1) throw new Error('unreadable');
-        return 'Primal';
+      get race(): string {
+        throw new Error('unreadable');
       },
     };
     const plain = { players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [], turn: -2 };
-    expect(fn('botBattleForce')(theInputOf(plain, 0), c, [aStrangeDragon], 'plains', {})).toBeCloseTo(38, 9);
+    expect(
+      () => fn('botBattleForce')(theInputOf(plain, 0), c, [aStrangeDragon], 'plains', {}),
+      "the battle's",
+    ).toThrow();
+    // the same estimates on a realm whose discoveries are a list read the shortfall as before
+    const fine = { players: [{ alignment: 'Good', race: 'Human', discoveries: [] }], characters: [], turn: -2 };
+    expect(fn('botDruidShortfall')(theInputOf(fine, 0), c, dragon), 'a shortfall counted').toBeGreaterThan(0);
     // the engine's terrain figure, handed in by the turn: a figure that fails leaves the company's strength as it is
     const theStrength = fn('theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt');
     const withAFigure = (figure: Fn) => {
@@ -2590,6 +2600,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
             theInputOf(aWorld(), 0),
             { player: 0, race: 'Human' },
           ),
+        // a realm's discoveries held as no list: the Druid check throws, and the muster with it (B-31's sweep)
         () =>
           fn('botRecruitableTypes')(
             aProvince({ armyTypes: ['Shieldwall Levies', 'Elder Dragons'] }),
@@ -2707,7 +2718,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
       ]),
     ).toBe(
-      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],["Elder Dragons","Shieldwall Levies"],["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"theGoldTheWagesLeave":0,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":9,"upkeep":7,"budget":22,"theGoldTheWagesLeave":23,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":22,"upkeep0":7,"cap":13,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
+      '[[0,false,[],{"generals":{},"heroes":{"2":{"turn":3,"provId":0,"units":0,"name":"Ser Vane","player":1,"isKing":false,"strength":0,"skillsKnown":false}}}],12,false,null,null,null,null,4,null,[],[{"g":{"id":4,"player":0,"location":2},"loc":2,"val":0}],null,null,2,1,[[],[],{"budget":40,"upkeep":0,"upkeepCap":40,"recruitedByProv":{"0":{}}},["Shieldwall Levies"]],["Shieldwall Levies","Strange Levies"],["Shieldwall Levies","Strange Levies"],"throws TypeError",["Shieldwall Levies","Elder Dragons"],["Shieldwall Levies","Elder Dragons"],2,[["Strange Levies|1"],{"budget":38,"upkeep":2,"upkeepCap":40,"recruitedByProv":{"0":{"Strange Levies":1}}}],[{"leaders":[1,2],"defenders":[3],"primaryId":1,"reach":5,"want":2},{"income":0,"warFooting":false,"upkeepCap":0,"upkeep":0,"budget":-3,"theGoldTheWagesLeave":0,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":0,"income":0,"reserve":3,"budget0":-3,"upkeep0":0,"cap":0,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":0,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":null,"air":null}],{"leaders":[2,3,4,5,6],"defenders":[],"primaryId":2,"reach":2,"want":5},{"income":0,"warFooting":false,"upkeepCap":9,"upkeep":7,"budget":22,"theGoldTheWagesLeave":23,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":22,"upkeep0":7,"cap":13,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":0,"id":3},"air":null}]',
     );
   });
   test("the empire's width: each province measured against every other, the next in the list too (P1-21j)", () => {
