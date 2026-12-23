@@ -43,9 +43,9 @@
 //   the ones `SPELL_DEFS_P` makes, each as the form reads it (a list in its order, a map, a set), but an Encounter plan
 //   lists the combat spells of three schools in its own order (pinned); the target field (`spellSecondaryHtml`, on a
 //   staged report with a hero of each kind in the caster's province and in another) offers a hero in the caster's
-//   province alone for exactly the 11 spells of the spells' registry's "a spell's mark must stand in the province",
+//   province alone for exactly the 12 spells of the spells' registry's "a spell's mark must stand in the province",
 //   and for Resurrect (its body's province, its own rule: pinned); the field's six lists that look in the caster's
-//   province ask the engine's mark check (through `src/shared/`), so a case pins the heroes each of the 13 spells
+//   province ask the engine's mark check (through `src/shared/`), so a case pins the heroes each of the 14 spells
 //   aimed at a hero offers on the staged report; the form's casting count
 //   (`theSpellsTheCastSpellFieldOffersAHeroInAPhase`, which `buildTargetField` calls, the page's fields stood in)
 //   greys a spell out exactly where `resolveCastSpellOrder` blocks it (White Magic 1 to 5, every list of up to three
