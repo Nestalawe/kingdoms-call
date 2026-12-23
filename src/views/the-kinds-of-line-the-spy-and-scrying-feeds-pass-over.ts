@@ -1,8 +1,7 @@
-// ── THE KINDS OF LINE THE SPY AND SCRYING FEEDS PASS OVER (plan P1-12d36: P1-12d's Decisions of 2026-11-01,
-// Decision 3) ────
+// ── THE KINDS OF LINE THE SPY AND SCRYING FEEDS PASS OVER ────
 // A spy's lingering sight and the Clairvoyance feed (playerEvents, every-realms-report-and-the-lines-each-realm-reads.ts)
 // pass over some lines by their kind, which the words pass hands beside each stored line (theTurnsLinesInWords,
-// prose/the-words-of-each-line.ts; since P1-12d39 the GM's log stores it too). Both pass over a force drawn up for
+// prose/the-words-of-each-line.ts; the GM's log stores it too). Both pass over a force drawn up for
 // battle (the header the pages read back as a record); the Clairvoyance feed passes over the roll lines too.
 import type { LineFact } from '../engine/turn/events-and-their-audiences.ts';
 import { THE_KIND_A_FORCES_ROW_CARRIES } from '../engine/rules-on-plain-values/a-forces-row-on-a-page-its-kind-and-its-colour-of-six-hex-digits.ts';

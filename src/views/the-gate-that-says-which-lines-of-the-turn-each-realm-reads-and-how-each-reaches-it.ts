@@ -1,4 +1,4 @@
-// ── THE GATE: WHICH LINES OF THE TURN EACH REALM READS, AND HOW EACH REACHES IT (B-18a) ────
+// ── THE GATE: WHICH LINES OF THE TURN EACH REALM READS, AND HOW EACH REACHES IT ────
 // The one place in the views that reads the turn's lines for a realm (beside the words pass, which writes them:
 // src/views/prose/the-words-of-each-line.ts). playerEvents (every-realms-report-and-the-lines-each-realm-reads.ts) takes
 // every line of a realm's chronicle, its province events, its spy feed and its Clairvoyance feed from here, and passes
@@ -154,13 +154,13 @@ export function theLinesOfTheTurnTheRealmReads(
   };
 
   // a non-participant may witness a battle only if a character of theirs was PRESENT in the
-  // province at that phase — spies/scouts no longer see battles they weren't near.
+  // province at that phase — spies/scouts see no battle they weren't near.
   const charPresentAt = (prov: number | null, ph: number | null) => {
     if (prov == null) return false;
     if (ph != null && presenceByPhase[ph]?.get(prov)?.has(pi)) return true;
     return false;
   };
-  // 2026-09-27 (Toby item 6): can this realm SEE what happens in a province right now? Its own
+  // Can this realm SEE what happens in a province right now? Its own
   // ground, a character of its own standing there at that phase, or a spy on it that phase or
   // earlier. Having once walked through the province is explicitly NOT enough.
   const canSeeProvinceNow = (prov: number | null, ph: number | null) => {
@@ -205,7 +205,7 @@ export function theLinesOfTheTurnTheRealmReads(
         // event's type refuses one); handed one anyway, every realm still reads it.
         return 'the world';
       case 'there':
-        // 2026-09-27 (Toby item 6): a line seen in a province needs EYES THERE at the time: the province is the
+        // A line seen in a province needs EYES THERE at the time: the province is the
         // viewer's own, or one of their characters stood in it that phase, or they spied it that phase or earlier.
         // Having once walked through the province is not enough (memory of the MAP is built separately, from
         // visitedBy). Whatever its type (R-186): the type only says where the page shows it.
@@ -225,7 +225,7 @@ export function theLinesOfTheTurnTheRealmReads(
   // ── Spy Activity — for each province this player SPIED, what OTHER realms' characters did
   // there in the phases AFTER the spy arrived (the agent's lingering line of sight): entries in the spied province, at
   // a LATER phase, attributed to a character this player does not own.
-  // R-118 (Toby, 2026-10-31, question 8): the spy sees what rival heroes do there (a line with a deed, its actor) and
+  // R-118: the spy sees what rival heroes do there (a line with a deed, its actor) and
   // what anyone there could see (a line seen by the world, there or in a battle), never their realm's own news
   // (a line told to a realm with no deed: a hit-point rise, a curse felt, the plague's toll), nor a line that excepts
   // this realm (its audience's except).
