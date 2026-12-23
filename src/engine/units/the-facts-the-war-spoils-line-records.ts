@@ -1,4 +1,4 @@
-// ── THE FACT THE WAR-SPOILS LINE RECORDS (plan P1-12d14: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE FACT THE WAR-SPOILS LINE RECORDS ──
 // When an Orcish realm's attacking force wins a battle, its Orcish units plunder the field and their wages are halved
 // this turn (units/drill-and-spoils.ts, markOrcAttackWin): a closing line in the battle's narrative says how many. The
 // fact holds the commander's name as the world holds it (the prose drops its "(wandering)") and the count of units (the
@@ -21,7 +21,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_WAR_SPOILS_LINE: Readonly<
   'Orcish units plunder the field of a battle won attacking': "the fight's",
 };
 
-/** Each kind's tier in a battle's lines (plan P1-12d34): the short account's, as its words gave when the views read the
+/** Each kind's tier in a battle's lines: the short account's, as its words gave when the views read the
  *  tiers from them. */
 export const THE_TIER_OF_EACH_KIND_OF_THE_WAR_SPOILS_LINE: Readonly<
   Record<TheFactOfTheWarSpoilsLine['kind'], Extract<TheTierOfAKindOfABattlesLine, 'k'>>

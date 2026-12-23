@@ -49,22 +49,21 @@ function hisIdIsHeld(c: AHeroAsHisPoolsAreRefreshed): c is AHeroAsHisPoolsAreRef
   return c.id != null;
 }
 
-// ── MOVEMENT POOLS (plan P1-08b: lifted out of resolveTurn) ────
+// ── MOVEMENT POOLS ────
 // Where a column may step, and each hero's move points for the turn: the land and sea pools (resolveTurn's movePoints,
 // seaMovePoints, seaMoveActive, seaCap, moveMax and seaMoveMax, which join the turn's context by reference), set at
 // the start of the turn and refreshed when a column changes; and the chance that two contingents unify.
 // computeMovePoolMax, setMovePool and refreshMovePool take the turn's context first (src/engine/turn/context.ts); the
-// rest read no turn state. Whether a column can put to sea (getSeaCapability; plan P1-13e1 moved it here from
-// sea-lift-stranding-and-retreats.ts) comes first: canEnterTerrain (in rules-on-plain-values/, P1-11e4) and the sea
-// pool read its answer.
+// rest read no turn state. Whether a column can put to sea (getSeaCapability) comes first: canEnterTerrain (in
+// rules-on-plain-values/) and the sea pool read its answer.
 // Get movement allowance for a character AT THE START OF THE TURN (before any armies picked up)
 // stored per character for the whole turn
 export function getSeaCapability(
   armies: readonly (UnitOfAType | null | undefined)[] | null | undefined,
   leadChar: Parameters<typeof perkTier>[0],
 ): PuttingToSea {
-  // The rule is seaLiftOfAColumn's (plan P1-11b4 moved the body there, so the player portal's Move notice asks it
-  // too); the leader's naval mastery is worked out here. NAVAL L8: one naval hull carries what once needed two.
+  // The rule is seaLiftOfAColumn's (the player portal's Move notice asks it too); the leader's naval mastery is
+  // worked out here. NAVAL L8: one naval hull carries what once needed two.
   return seaLiftOfAColumn(armies, hisHullsCarryDoubleByHisNavalMastery(leadChar)).answer;
 }
 // Whether the hulls of the column `leadChar` leads carry double: his Naval mastery at its row's tier (NAVAL L8).
@@ -76,13 +75,12 @@ export function hisHullsCarryDoubleByHisNavalMastery(leadChar: Parameters<typeof
   );
 }
 
-// 2026-10-08 (Toby item 14): can this column step from `from` into `to`? canEnterTerrain judges only the
+// 2026-10-08 (a maintainer's decision): can this column step from `from` into `to`? canEnterTerrain judges only the
 // ground it would stand on; the Move order also forbids a column leading ANY naval unit (fleet or
 // sea-beast) to step from one land province to another — ships cannot cross land (see the move
-// case: "cannot march overland while leading naval units"). The Defend ride-outs and the force-march
-// reinforcement checked terrain alone, so a general with ships and troops in a coastal province rode
-// out overland to a neighbour on Defend. Every path that marches a column without a Move order now
-// asks this instead.
+// case: "cannot march overland while leading naval units"). Checking terrain alone, a general with ships and
+// troops in a coastal province would ride out overland to a neighbour on Defend, so every path that marches
+// a column without a Move order (the Defend ride-outs, the force-march reinforcement) asks this instead.
 export function canStepBetween(
   c: AColumnAsTheTerrainTestsReadIt,
   from: { readonly terrain: string } | null | undefined,
@@ -117,7 +115,7 @@ export const NAVAL_UNIFY = [
 ];
 
 // A character's move-pool MAXIMUMS from CURRENT army composition + skills: theMovePoolsOfAColumn's (rules-on-plain-
-// values/, plan P1-11e5), handed what this reads of the world. Returns {land, sea, seaActive, cap}. Shared by
+// values/), handed what this reads of the world. Returns {land, sea, seaActive, cap}. Shared by
 // setMovePool (turn start) and refreshMovePool (mid-turn, after composition or March/Naval changes), so both stay
 // perfectly in step.
 export function computeMovePoolMax(turnContext: TurnContext, c: AHeroAsHisPoolsAreWorkedOut) {
@@ -137,7 +135,7 @@ export function computeMovePoolMax(turnContext: TurnContext, c: AHeroAsHisPoolsA
       hisRealm != null
         ? (a) => whatARealmsDiscoveriesAddToAMarch(turnContext.G.players[hisRealm], { theUnit: a })
         : null,
-    // the Swift's and the Sea-Wolf's move points (the minor titles' registry's since B-06l: "movementCost: a hero's
+    // the Swift's and the Sea-Wolf's move points (the minor titles' registry's: "movementCost: a hero's
     // titles add to his move points"), from their rows
     theMovePointsHisTitlesAddOnLand: theMovePointsAHerosTitlesAddToHisPool('land', heHoldsTheTitle),
     theMovePointsHisTitlesAddAtSea: theMovePointsAHerosTitlesAddToHisPool('sea', heHoldsTheTitle),
@@ -169,7 +167,7 @@ export function refreshMovePool(turnContext: TurnContext, c: AHeroAsHisPoolsAreR
   const oldSeaRem = seaMovePoints[c.id] ?? oldSeaMax;
   const m = computeMovePoolMax(turnContext, c);
   // Composition-change accounting WITHOUT retroactive penalties: theMovePointsAPoolHasLeftOnceItsMaximumChanges's
-  // (rules-on-plain-values/, plan P1-11e5), which says how.
+  // (rules-on-plain-values/), which says how.
   movePoints[c.id] = theMovePointsAPoolHasLeftOnceItsMaximumChanges(oldLandMax, oldLandRem, m.land);
   seaMovePoints[c.id] = theMovePointsAPoolHasLeftOnceItsMaximumChanges(oldSeaMax, oldSeaRem, m.sea);
   seaMoveActive[c.id] = m.seaActive;

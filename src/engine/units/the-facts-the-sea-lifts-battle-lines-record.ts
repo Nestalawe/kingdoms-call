@@ -1,11 +1,11 @@
-// ── THE FACTS THE SEA LIFT'S BATTLE LINES RECORD (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decisions 2 and 6) ──
+// ── THE FACTS THE SEA LIFT'S BATTLE LINES RECORD ──
 // The lines a beaten force's battle takes from the sea lift (units/sea-lift-stranding-and-retreats.ts): why it cannot
 // fall back at sea (seaTrapLine), the hulls left ashore that still hold a province against its claimant
 // (navalHoldLine), and the naval split, the fleet's retreat to friendly water with what its hulls can carry and the rest
 // left to fall back, hold or scatter (navalSplitRetreat, _navalLeaveBehind). Each kind holds plain values: a name as the
 // world holds it, the units a line names copied as it is told (theUnitsAsTheLineNamesThem), and why units were left
 // behind as a reason, never its words; the prose writes every word (src/views/prose/the-words-of-the-sea-lifts-battle-
-// lines.ts). Since P1-12d32 the beaten side is a record (ASideOfABattle: its commander's name and whether he fell), and
+// lines.ts). The beaten side is a record (ASideOfABattle: its commander's name and whether he fell), and
 // so is the claimant the hulls hold a province against when the battle names him by his side, not his realm.
 // Each is told in a battle's narrative (the fight's audience) or filed on its own by a stalled battle, a host gained in
 // a province, a pursuit or a march (its event's): its audience is its event's (Decision 6).
@@ -85,7 +85,7 @@ export type TheFactOfASeaLiftsBattleLine =
       units: AUnitAsDescribeArmyNamesIt[];
       why: WhyUnitsAreLeftBehind;
     }
-  /** R-215 (B-09g): the skeletal companies of those left behind crumble where they stand, no grave (R-326). */
+  /** R-215: the skeletal companies of those left behind crumble where they stand, no grave (R-326). */
   | {
       kind: 'skeletal units left behind on ground the realm does not hold crumble';
       sideName: ASideOfABattle;
@@ -110,7 +110,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_SEA_LIFTS_BATTLE_LINE: Readonly<
   'skeletal units left behind on ground the realm does not hold crumble': "its event's",
 };
 
-/** Each kind's tier in a battle's lines (plan P1-12d34): what each kind's words gave when the views read the tiers from
+/** Each kind's tier in a battle's lines: what each kind's words gave when the views read the tiers from
  *  them, for the names a game writes; a unit left behind is one of the casualty lists'. */
 export const THE_TIER_OF_EACH_KIND_OF_A_SEA_LIFTS_BATTLE_LINE: Readonly<
   Record<
