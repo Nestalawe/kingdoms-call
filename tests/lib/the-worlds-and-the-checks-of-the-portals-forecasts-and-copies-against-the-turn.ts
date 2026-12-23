@@ -1467,7 +1467,6 @@ export const THE_MARCHES_ONE_STEP_TOWARD_A_FAR_PROVINCE = [
   "a far province round a neutral realm's province",
   'a far province round the province of a realm not yet met',
 ] as const;
-/** The kinds of staged march a Search Lair is staged after: each the turn refuses, and one his pace stops on land. */
 /** The kinds of staged march a Search Lair is staged after: each the turn refuses, one his pace stops on land, and one
  *  step toward a far province. */
 export const THE_MARCHES_A_SEARCH_LAIR_FOLLOWS = [

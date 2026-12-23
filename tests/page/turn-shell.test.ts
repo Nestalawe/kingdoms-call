@@ -14,10 +14,10 @@
 //   the telemetry), each payload agreeing with the others.
 // And the turn's dice: each turn plays from a seed of its own, drawn from the page's dice and returned, and the page
 // gets its own dice back; the shell hands resolveTurn that seed; the turn the page plays is the one the engine plays
-// alone, in the bare vm, from that seed.
+// alone, on its modules, from that seed.
 // And the check of a saved game at load and the stop: the GM page plays a turn from the made-up save of version 0
 // (tests/fixtures/saves/version-0.json, the shape of a live game's save at version 0): the turn is saved at this
-// build's version (2) and the message says nothing of the check; with a battle's mark left on a company, the stop
+// build's version (5) and the message says nothing of the check; with a battle's mark left on a company, the stop
 // refuses the turn before anything is written, the orders stay in, and the message names the place, never its value;
 // with a known leak (a battle's cut on a garrison company), the turn runs and is saved, and the message names the
 // place, and still does once the page has refreshed the game; and a new game's Turn 0, then two turns, on the fake
