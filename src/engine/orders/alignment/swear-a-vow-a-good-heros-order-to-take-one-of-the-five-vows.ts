@@ -1,4 +1,4 @@
-// Swear a Vow (B-09b): a hero of a Good realm (R-260: every hero serving one) takes one of the five vows (THE_VOWS),
+// Swear a Vow: a hero of a Good realm (R-260: every hero serving one) takes one of the five vows (THE_VOWS),
 // standing in any province his realm holds, and keeps it until he dies (handleHeroDeath clears it then). Free. One vow
 // a hero, and each vow held by one living hero of the realm at a time: a fallen hero's vow is free to swear again. Who
 // may give it (the creed alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment

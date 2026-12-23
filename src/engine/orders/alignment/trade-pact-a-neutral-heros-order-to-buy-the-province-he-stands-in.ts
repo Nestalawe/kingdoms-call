@@ -1,4 +1,4 @@
-// Trade Pact (B-09l items 2-3, R-395..R-398): a Neutral realm's hero's order, any hero's, the king's too: he buys the
+// Trade Pact (R-395..R-398): a Neutral realm's hero's order, any hero's, the king's too: he buys the
 // province he stands in, with no battle, for its price, paid at once from his realm's treasury. Who may give it (the
 // creed alone) is the alignment abilities' registry's, at "orderValidity: who may give an alignment order"; the checks
 // are the shared ones on plain values (whyAHeroMayNotMakeATradePact): not his realm's, its people humanoid, no realm's
@@ -134,7 +134,7 @@ export function resolveTradePactOrder(
   prov.neutralDefenders = [];
   prov.npcArmies = 0;
   delete prov._leaderlessDefenders;
-  // the seller reads the pact's line alone, not also a capture's (B-09l review); and the pact meets the two realms, so
+  // the seller reads the pact's line alone, not also a capture's; and the pact meets the two realms, so
   // its line names no realm unmet (R-046)
   setProvinceOwner(turnContext, prov, c.player, c, turnContext._currentPhase, { theHolderIsToldByItsOwnLine: true });
   if (theSellersRealm && theSeller !== null) {

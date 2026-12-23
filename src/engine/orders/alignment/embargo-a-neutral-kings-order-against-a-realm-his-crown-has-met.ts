@@ -1,4 +1,4 @@
-// Embargo (B-09k item 9; R-391, R-392): a Neutral realm's king names a realm his crown has met (the order's target: its
+// Embargo (R-391, R-392): a Neutral realm's king names a realm his crown has met (the order's target: its
 // index), not his own, for its price. The realm named keeps the last turn the Embargo covers (this turn's Early Winter
 // and the next ones, its row's turns: rules-on-plain-values/an-embargo-its-turns-its-cut-of-the-tax-and-the-price-of-
 // a-beast.ts); a new one on the same realm starts them again and is paid again, and the later end counts (R-391).

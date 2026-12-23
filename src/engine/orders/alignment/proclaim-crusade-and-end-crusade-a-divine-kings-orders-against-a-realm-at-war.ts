@@ -1,4 +1,4 @@
-// Proclaim Crusade and End Crusade (B-09d item 8; R-285, R-286, R-287): a Divine realm's king names a realm (the
+// Proclaim Crusade and End Crusade (R-285, R-286, R-287): a Divine realm's king names a realm (the
 // order's target: its index). Proclaim: a realm his realm is at war with and doesn't crusade against already, for its
 // price (a share of the gold the realm collected at its last Early Winter, rounded up: rules-on-plain-values/a-divine-
 // realms-crusade-its-price-and-the-checks-a-proclaim-makes.ts); the crusade is kept on the realm's record with the turn.

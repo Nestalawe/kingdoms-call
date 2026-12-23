@@ -1,4 +1,4 @@
-// Consecrate (plan P1-19's alignment abilities family, row P1-19aw2; a hero's order since B-09d): a Divine realm's
+// Consecrate, a hero's order: a Divine realm's
 // hero sanctifies the province he stands in, for its price. Who may give it (the creed alone) is the alignment
 // abilities' registry's, at "orderValidity: who may give an alignment order"; the checks are the shared ones on plain
 // values (whyAHeroMayNotConsecrateAProvince): his realm's province, not the capital, not holy already, beside the
@@ -42,7 +42,7 @@ export function resolveConsecrateOrder(
     theAlignmentOfHisRealm: G.players[c.player]?.alignment,
   });
   if (whoMayGiveIt !== null) {
-    // (its checks ask the creed alone, B-09d)
+    // (its checks ask the creed alone)
     emit(turnContext, {
       type: 'system',
       fact: { kind: 'the gods answer a consecration only from a Divine crown', heroName: c.name },
@@ -54,7 +54,7 @@ export function resolveConsecrateOrder(
   }
   theRealmIsHanded(player); // his realm (processOrder's: there is one, for it is of the creed)
   theProvinceIsHanded(prov); // the province he stands in (processOrder's: there is one)
-  // the checks on plain values (plan P1-11e22), each fact asked only once the checks before it have passed
+  // the checks on plain values, each fact asked only once the checks before it have passed
   const theAnswer = whyAHeroMayNotConsecrateAProvince({
     theProvinceId: prov.id,
     itIsHisRealms: prov.owner === c.player,
@@ -156,9 +156,9 @@ export function resolveConsecrateOrder(
   }
   const { theConsecrated: _cList, thePrice } = theAnswer;
   player.gold -= thePrice;
-  layConsecratedGround(_cList, prov.id); // the marks' module lays it (plan P1-19ay2)
-  // 2026-10-15 (Toby, D8): no Hierophant merit — consecrating was a creed-only route to a title (R-116). Bless Province,
-  // Holy Symbol and Resurrect still count.
+  layConsecratedGround(_cList, prov.id); // the marks' module lays it
+  // 2026-10-15 (the owner): no Hierophant merit — consecrating would be a creed-only route to a title (R-116). Bless
+  // Province, Holy Symbol and Resurrect count.
   emit(turnContext, {
     type: 'explore',
     fact: {
