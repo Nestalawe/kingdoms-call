@@ -12,8 +12,8 @@
 // any more and no book names (the engine keeps its figures for companies already raised).
 //
 // The wild roster (tests/lib/primal-decided.ts) shares WOODS_FLYER, LAND_TERRAINS and isLand with this file: one
-// definition each. Plain Node runs this file as it is (its types are stripped), so the old JavaScript scripts in
-// tests/*.test.js can require it: it uses only TypeScript that can be erased.
+// definition each. Plain Node runs this file as it is (its types are stripped), so it uses
+// only TypeScript that can be erased.
 
 /** The five kinds of land a terrain multiplier names. */
 export type LandTerrain = 'plain' | 'desert' | 'forest' | 'jungle' | 'mountain';

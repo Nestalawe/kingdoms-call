@@ -486,8 +486,8 @@ export const backMult = (r: string) => {
 // rule registry; the whole line's, which battleFaceSide asks the rule
 // registry: Shieldwall, Sergeants, Driven Before Them, Terror From Above, Dive on the Bowmen, Flak Gunners, …) and the
 // rest in the volley, fate and end-of-turn code. Each returns the multiplier and the abilities that moved it, by their
-// slugs, for the ladder and the report (the prose writes their names: plan P1-12d4). tests/abilities-* hold every one of
-// them.
+// slugs, for the ladder and the report (the prose writes their names: plan P1-12d4). The tests
+// tests/unit/the-<race>-units-abilities-on-the-battle-grid-….test.ts hold every one of them.
 /** A cell's unit type: any cell, or an empty place (null). */
 export const typeOfX = (
   x:

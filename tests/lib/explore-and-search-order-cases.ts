@@ -772,8 +772,6 @@ export const SEARCH_ORDER_CASES: ExploreAndSearchOrderCase[] = [
   },
   {
     // 2026-10-14 (batch item 8): carrying off a lair's hoard no longer trains Thief; the fight still trains Melee.
-    // Until plan P1-14e this was tests/xp-lair-thief.test.js, a turn in the engine's bare vm with the roll recorded
-    // there, on a Weak lair the world had (its guardian set to 1 HP, its spells and passives taken away).
     name: 'Search Lair: clearing a lair rolls Melee experience for the fight, and none of Thief for carrying off its hoard',
     stage(b) {
       withFeatures(b.X, lair('Drowned Mill', 'Weak'));

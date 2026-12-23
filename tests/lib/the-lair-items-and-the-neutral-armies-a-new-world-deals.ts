@@ -5,8 +5,7 @@
 //     tests/simulation/every-neutral-province-fields-the-most-effective-mix-of-its-own-units-on-any-map-size.test.ts);
 //   - the GM page test runs it on one world the page made, with the page's own functions, the last calls a test makes
 //     to those names (tests/page/the-gm-pages-own-lair-names-item-effects-province-units-and-neutral-armies-keep-their-rules.test.ts).
-// Each function returns what it found; the test says what must hold. Until plan P1-14z these were the world checks of
-// tests/lair-effects-spread.test.js and tests/neutral-best-mix.test.js, on the booted GM page; each is kept as it was.
+// Each function returns what it found; the test says what must hold.
 
 /** An item as the checks read it. */
 export interface AnItem {

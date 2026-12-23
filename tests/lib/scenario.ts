@@ -16,9 +16,9 @@
 // (tests/balance/scenarios/) read them. (The code-anchor hooks, `inject`, are gone since plan P1-09a: a test that must
 // reach inside the turn plays it in the engine's bare vm, tests/lib/scenario-in-the-vm.ts.)
 //
-// Plain Node runs this file as it is (its types are stripped), so the old JavaScript scripts in tests/*.test.js can
-// require it: it uses only TypeScript that can be erased. It has no import.meta, so Playwright can compile it for a
-// browser spec (playwright.config.ts leaves only tests/lib/boot.ts to Node).
+// Plain Node runs this file as it is (its types are stripped), so it uses only TypeScript that can be erased. It has no
+// import.meta, so Playwright can compile it for a browser spec (playwright.config.ts leaves only tests/lib/boot.ts to
+// Node).
 import { readPage, bootJsdom, DB_VERSION, type PageWindow } from './boot.ts';
 import { makeAFakeDbHoldingTheGameMastersTurn, type AChangeTheGameMastersTurnSent } from './fake-db.ts';
 import type { AGameWithItsRealms, ARealm } from '../../src/db/the-db-interface-and-its-areas.ts';

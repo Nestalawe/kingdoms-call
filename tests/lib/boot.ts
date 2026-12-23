@@ -20,8 +20,8 @@
 // sequence. bootJsdom's opts.seed and opts.now pin one page completely: its dice and its clock (P1-01a). A page given
 // no seed seeds its dice from crypto.getRandomValues, as on the live site.
 //
-// Plain Node runs this file as it is (its types are stripped), so the old JavaScript scripts in tests/*.test.js can
-// require it: it uses only TypeScript that can be erased (no enum, no namespace, no parameter property).
+// Plain Node runs this file as it is (its types are stripped), so it uses only TypeScript that can be erased (no enum,
+// no namespace, no parameter property).
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';

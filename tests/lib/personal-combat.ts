@@ -1,7 +1,6 @@
-// Personal combat on the engine's modules, imported directly (plan P1-14b; until then in the engine's bare vm, plan
-// P1-08e), for the tests that took its functions from the "  // 4. Run all 5 phases" hook after a turn on the GM portal
-// (tests/lib/pc-hooks.js, retired). The pc* family and resolvePersonalCombat are top-level in src/engine/personal-combat/;
-// those that read the turn's state take its context first.
+// Personal combat on the engine's modules, imported directly, for the tests of its functions. The pc* family and
+// resolvePersonalCombat are top-level in src/engine/personal-combat/; those that read the turn's state take its context
+// first.
 //
 //   const pc = await personalCombatEngine();
 //   const hero = pc.call('pcCharCombatant', { ...clone(pc.base), skills: { melee: 3 } }) as Combatant;

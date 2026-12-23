@@ -1,4 +1,5 @@
-// kc/no-random-or-argument-less-sort-comparator (plan P1-13, Decision 8; it replaces tests/sort-comparators.test.js).
+// kc/no-random-or-argument-less-sort-comparator (plan P1-13, Decision 8; its tests:
+// tests/unit/eslint-rule-no-random-or-argument-less-sort-comparator.test.ts).
 // A sort whose comparator draws a random number, or takes no arguments, gives inconsistent answers: the order it
 // produces, and how many random numbers it uses, then depend on the JavaScript engine's sort algorithm, so a newer
 // Node or Chrome generates a different world from the same seed. Refused: a `.sort(…)` or `.toSorted(…)` whose

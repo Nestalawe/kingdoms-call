@@ -377,7 +377,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // kept from tests/beast-command.test.js (plan P1-14f), beside the case above: a Druid-1 king of an Evil crown,
+    // beside the case above: a Druid-1 king of an Evil crown,
     // leading three trolls already (his Druid and Beast-masters' 2 more: B-09f, R-304), raises another in a troll
     // province of his own
     name: 'Recruit Armies: a Druid-1 Evil king already leading three trolls raises another, which musters into the garrison, and the realm reads why (item 24, Beast-masters)',
@@ -411,7 +411,7 @@ export const RECRUIT_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // kept from tests/goblins-two-a-turn.test.js (plan P1-14f; R-096): in an Orcish province of the realm's, not its
+    // R-096: in an Orcish province of the realm's, not its
     // founder's home, three Goblin Hordes and two Orc Berserkers ordered in Spring, and a fourth horde in Early Summer.
     // The order form's figure for the same province is unit/the-order-form-offers-two-goblin-hordes-a-turn-….
     name: 'Recruit Armies: Goblin Hordes come two a turn and a third is refused in a later season; Orc Berserkers one (R-096)',
@@ -1098,8 +1098,7 @@ export const CONSECRATE_ORDER_CASES: RecruitHireAndWorksOrderCase[] = [
     },
   },
   {
-    // kept from tests/hierophant-no-consecrate.test.js (plan P1-14f; R-116), stricter: the old script took any key of
-    // the realm's named "consecrat…" for the province hallowed; here the province is the one hallowed
+    // R-116: the province checked is the one hallowed
     name: 'Consecrate: hallowing a province earns the hero no Hierophant merit (R-116)',
     stage(b) {
       holds(b, b.X);
