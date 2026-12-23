@@ -239,8 +239,8 @@ export function normaliseStrandedGuards(gs: {
   });
   return n;
 }
-// relation lookup usable at MODULE level (buildTurnReport can't reach the runTurn-nested
-// areEnemies/relationBetween). Relations live in gs.relations keyed "min-max".
+// relation lookup on the state alone (areEnemies / relationBetween, src/engine/realms/relations-and-captures.ts, take
+// the turn's context). Relations live in gs.relations keyed "min-max".
 export function relOfReport(
   gs: Pick<TheStateAsTheseReadIt, 'relations'>,
   a: number | null | undefined,

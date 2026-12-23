@@ -7,7 +7,7 @@ import type { Character, Province } from '../../schemas/saved-game-state.ts';
 type AHeroAsAnOrderNamesHim = string | number | null | undefined;
 
 // ── NEUTRAL HERO PROGRESSION (2026-09-17, the owner) ── see the end-of-turn call in
-// runTurn.
+// src/engine/turn/after-the-phases-stand-offs-the-dead-graves-couriers-mass-healing-cowards-and-location-names.ts.
 // Pure function of the game state plus an optional rng and line-teller, so the harness can fuzz it directly.
 // Returns the list of {id, skill, from, to, teacher} gains applied this call.
 // ── SERVICE HISTORY (2026-09-23, the owner) ── Every realm a hero has ever served, kept on the
@@ -71,8 +71,8 @@ export const NEUTRAL_PROG_FROM_TURN = 5; // first END OF TURN at which neutral h
 export const NEUTRAL_PROG_PCT = 25; // chance per neutral hero per turn of gaining one point
 export const NEUTRAL_PROG_CAP = 5; // a neutral hero's own growth never lifts a skill past this (higher skills they already hold are kept)
 export const NEUTRAL_PROG_TOP_PCT = 75; // 2026-09-26 (the owner): when the idle roll lands, 75% it deepens their BEST skill, 25% a random other
-// Hex neighbours of a province, as ids. progressNeutralHeroes is module scope and cannot reach
-// runTurn's neighborInDir, so the offsets live here too — same even/odd row convention as the rest
+// Hex neighbours of a province, as ids. progressNeutralHeroes has no turn context, which
+// neighborInDir (src/engine/world/map-helpers.ts) takes, so the offsets live here too — same even/odd row convention as the rest
 // of the map code.
 export function _neutralAdjIds(
   gs: Pick<GameStateAsTheseRead, 'world'> | null | undefined,

@@ -171,9 +171,9 @@ interface TheStateAsTheMaxHpPassReadsIt extends TheStateAsTheGuardiansPassReadsI
 // Every bonus that changes what a character's skill IS: equipped items, the Crown of Command aura
 // (+1 to all skills while the bearer — or a co-located ally of the same realm — carries it), and the
 // Curse spell's temporary reduction. Capped 0..5, as skills always are for effect purposes.
-// runTurn's effStat() delegates here, and the player report renders from the SAME function, so what a player is shown
-// can never drift from what the engine actually uses. `chars` is the character list to search for an aura bearer
-// (runTurn passes G.characters, the report passes gameState.characters). The level it counts at, and his items each
+// effStat (heroes/effective-skills-and-hidden-heroes.ts) delegates here, and the player report renders from the SAME
+// function, so what a player is shown can never drift from what the engine actually uses. `chars` is the character list to search for an aura bearer
+// (effStat passes G.characters, the report passes gameState.characters). The level it counts at, and his items each
 // name once, are rules on plain values. `theAlignmentOfHisRealm` is the alignment of the realm he serves (R-260:
 // theAlignmentOfTheRealmAHeroServes; none for a hero of no realm): the levels its rules add count as an item's bonus
 // does (R-261), and a rule that raises it only in one situation (a vow's lair, its personal combat) counts where
@@ -342,7 +342,7 @@ export const HPGAIN_S1 = 40,
   HPGAIN_S2 = 50;
 // The realms the max-HP helpers fall back on when they are given none: a field of one state object, not a top-level
 // `let`, so the files that set it change a field, never another file's binding.
-export const maxHpPlayers: { players: TheRealmsAsTheMaxHpReadsThem } = { players: null }; // set by runTurn / generateNewGame so module-level callers can see the realm races
+export const maxHpPlayers: { players: TheRealmsAsTheMaxHpReadsThem } = { players: null }; // set by migrateMaxHpV2, the turn's end (src/engine/turn/after-the-phases-….ts) and the world's making (s17) so module-level callers can see the realm races
 /** The hit points the gifts of his realm's race give a hero (Iron constitution's), or nothing. */
 function theHitPointsHisRealmsRaceGivesAHero(
   ch: AHeroAsHisHitPointsAreRead | null | undefined,

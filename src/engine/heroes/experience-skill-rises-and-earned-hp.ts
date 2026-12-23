@@ -130,9 +130,9 @@ function aRollAsItIsTold(r: AnHpRollAsTheWinMarksIt): r is AnHpRollAsTheWinMarks
 // lines' kinds (heroes/the-facts-a-heros-experience-lines-record.ts), and a hit-point rise in a fight personal
 // combat's; the prose writes the words.
 // ── SKILL GAIN THROUGH EXPERIENCE ────
-// Characters may improve a skill by performing the matching action. Base 10% at level 0, easing
-// off slightly as the skill rises. Common actions (move/explore) use a lower base because they
-// happen so often. Combat resolves on COPIES, so we award to the real character.
+// Characters may improve a skill by performing the matching action: standard experience 20% at
+// level 0 down to 10% at level 8, frequent actions (moves, explore, pursuit) 10% down to 5%
+// (trySkillGain). The two constants only mark which ramp a caller asks for. Combat resolves on COPIES, so we award to the real character.
 export const SKILLGAIN_STD = 0.1,
   SKILLGAIN_COMMON = 0.04;
 
