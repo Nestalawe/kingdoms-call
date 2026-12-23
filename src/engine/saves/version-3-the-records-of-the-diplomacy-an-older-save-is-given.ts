@@ -1,4 +1,4 @@
-// ── VERSION 3: THE RECORDS OF THE DIPLOMACY AN OLDER SAVE IS GIVEN (B-09c2, 2026-12-11) ────
+// ── VERSION 3: THE RECORDS OF THE DIPLOMACY AN OLDER SAVE IS GIVEN (2026-12-11) ────
 // The numbered step of version 3 (THE_NUMBERED_STEPS_OF_THE_UPGRADE, upgrade-a-saved-game-and-check-it.ts). On a save
 // below version 3, once, after the upgrade's passes and before the check, each record of the diplomacy version 3
 // requires is given to it, one mend a record (THE_MENDS_OF_VERSION_3, in order):
