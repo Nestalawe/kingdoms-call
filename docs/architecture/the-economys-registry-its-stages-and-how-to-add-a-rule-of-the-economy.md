@@ -33,8 +33,8 @@ and one entry in `src/engine/rules/the-registry-of-the-economys-rules.ts`, keyed
 Five stages of `turnEnd`, in the order Early Winter's collection reaches them (B-06c,
 `the-economy/a-provinces-tax-and-a-realms-gold-beyond-it-at-the-turns-end.ts`). A province's tax runs, in order:
 its own tax, **a province's tax this turn**, its consecrated ground (the alignment abilities' registry), **a
-province's tax while a mark lasts**, an earthquake's lasting damage, its discoveries (the discoveries' registry), and
-**a province's tax from the realm's Wonder**. The stages are split where another registry's step comes between them,
+province's tax while a mark lasts**, an earthquake's lasting damage, its discoveries (the discoveries' registry),
+**a province's tax from the realm's Wonder**, and blighted land's tax (`theTaxOfAProvinceOnBlightedLand`, R-339). The stages are split where another registry's step comes between them,
 so every step keeps its place.
 
 - **A province's tax this turn** (Early Winter alone: the forecast can't know this turn's orders): an Earthquake or a
@@ -56,8 +56,8 @@ so every step keeps its place.
 Three stages of `turnEnd` for the wages, in the order Early Winter's wages reach them (B-06d,
 `the-economy/a-companys-wage-and-a-realms-company-wages-at-the-turns-end.ts`). A company that draws no wage, and a
 skeletal one's flat 1g (`theWageOfACompany`), are the caller's, before them. Each other company's wage runs, in order:
-its type's price, **a company's wage this turn**, **a company's wage under its leader**, the upkeep discoveries (the
-discoveries' registry). Once every company's wage is added: **a realm's company wages under its Host-Leader**, then
+its type's price, **a company's wage this turn**, **a company's wage under its leader**, Shield of the Realm's cut on
+its own ground (the alignment abilities' registry), the upkeep discoveries (the discoveries' registry). Once every company's wage is added: **a realm's company wages under its Host-Leader**, then
 the heroes' wages.
 
 - **A company's wage this turn** (Early Winter alone; the forecast leaves it out, as the stamped wages cover it): the
@@ -113,8 +113,8 @@ The bots' ledger (`botLedger`, `src/engine/bots/strategy.ts`) asks the rules wha
 makes of that gold from its version's weights file.
 
 - **What the rules say:** the bots' upkeep (`botUpkeep`) asks `aCompanyDrawsNoWage` and `theWageOfACompany` (a
-  skeletal company's 1g, else its type's price or 2g), as the ledger's own column wages do, and adds each hero's pay.
-  It leaves out what Early Winter's wages add (the Druid's half, the war spoils, the upkeep discoveries, the
+  skeletal company's 1g, else its type's price or 2g), as the ledger's own column wages do, with the alignment abilities' cuts (The Wood Provides,
+  Shield of the Realm), and adds each hero's pay but a captive's. It leaves out what else Early Winter's wages add (a Druid 6's half, the war spoils, the upkeep discoveries, the
   Host-Leader's cut: KD-432), and the bots' tax income (`botTaxIncome`) is the provinces' bare tax (KD-433): no
   stage agrees with either, so each keeps its own code until its fix. The wages the ledger expects to owe
   (`theWagesARealmOwesThisYear`) are that sum, or the realm's last bill where it is less.
