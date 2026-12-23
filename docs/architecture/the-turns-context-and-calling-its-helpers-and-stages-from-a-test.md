@@ -4,8 +4,8 @@ What a helper, an order or a stage of the turn takes, and what a test that calls
 
 ## What `resolveTurn` calls, in order
 
-`resolveTurn` (`src/engine/run-turn.ts`) is the stages' calls. Between them it keeps only the bots' calls, the
-telemetry's first snapshot and the bots' rivals at the start: the context holds every start value from its birth
+`resolveTurn` (`src/engine/run-turn.ts`) is the stages' calls. Between them it keeps only the save's reading (its names, its upgrade, the world the bots plan from, the packs'
+snapshot), the bots' calls, the telemetry's first snapshot, the bots' rivals at the start and the lairs' hoards: the context holds every start value from its birth
 (`createTurnContext`, P1-10b51). Each stage takes the context, and the phase loop's stages also take the loop's values they read.
 Search a name to find its file. In order:
 
@@ -25,12 +25,13 @@ Search a name to find its file. In order:
    - `warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages`;
    - `movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan`;
    - the bots' plan, between the move pools and the default to Defend:
-     `botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning` (eight passes);
+     `botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning` (its passes, from the concessions to the Reckoning);
    - the door (`engine/bots/the-computer-realms-orders-…`, B-17o2): `everyComputerRealmsOrdersThroughThePlayerPortalsDoor`
      hands each computer realm's planned turn that hasn't conceded, as the portal's payload with the bots' extension,
      to the one-realm step, and logs what it sets aside;
    - `missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart` (every empty phase Defend, the record of
-     orders, the war fronts at the start).
+     orders, the war fronts at the start);
+   - `theRansomsArePaidAtTheTurnsStart` (the captives' ransoms the realms pay).
 4. **The phase loop**, five phases (`engine/turn/phase-stages-…`). The loop keeps the phase, where each hero stood as
    it began, and the intents (`buildPhaseIntents`, between the first two stages). Each phase runs:
    - `startPhaseHealingSnapshotsAndStalledBattles`;
@@ -44,7 +45,8 @@ Search a name to find its file. In order:
 5. **After the phases:** `afterThePhasesStandOffsTheDeadGravesCouriersMassHealingCowardsAndLocationNames`, then
    `theBotsRememberEachHumanRealmsWarOnThemOnceTheyHaveDeclared` (a human realm's war on a bot, kept as its grudge).
 6. **Diplomacy and victory:** `diplomacyResolutionOverturesPeaceAlliancesWarAndWarFrontWarnings`, then
-   `victoryTheReckoningEliminationConcessionAndTheAnnouncement`.
+   `victoryTheReckoningEliminationConcessionAndTheAnnouncement`, then `theCaptivesWhoseCaptorOrRealmFellAreFreed` and
+   `theUnpaidCaptivesAreReleasedAtTheTurnsEnd`.
 7. **The new turn, in two parts:**
    - `newTurnCounterKingSuccessionSummonsAndSpellsEndAndTheGrandDesigns` (the turn counter, a Divine king's lost
      return, an heir crowned, summons and one-turn spells ending, the Grand Designs, then `syncAllMaxHp` once more:
@@ -57,10 +59,13 @@ Search a name to find its file. In order:
 
 **`processOrder(turnContext, c, o, ph)`** (`engine/orders/order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts`)
 makes the checks that come before any order. In order:
+- a hero held captive gives no order;
 - a hero carried into another's battle this phase is superseded;
 - a bot's Practice on a skill already at 5 switches skill, and a bot's Search that can't go ahead becomes a Rest;
 - a Move, a Forced March or an Encounter out of an unresolved battle is refused;
 - a charmed enemy hero won't disband, perform the rites or spend a mastery;
+- a hero who joined the realm this turn spends no mastery (R-048, R-181);
+- a sworn hero gives no order his vow's bond forbids;
 - a mastery is charged once a turn;
 - a Forced March becomes a Move that may slip past a battle;
 - a spell item's Use Item becomes a Cast Spell, handed to `resolveCastSpellOrder` as its last argument (`_itemCast`).
@@ -146,13 +151,13 @@ A helper lifted out of `resolveTurn` that reads the turn's state takes `turnCont
   set-up leaves in `G.turnOrders` and the per-turn lists is gone by the turn's end: a whole turn reads it as the first
   phase begins. P1-08k8's four stages before the first phase make the movement pools, `SEASONS`, the turn's trackers
   and the war fronts at the start afresh and join them to the context, so a test that calls them reads those from the
-  context after the call (a value made before the call is the old one; `STALE_CONTEXT` in
+  context after the call (a value made before the call is the old one; `leaveTheContextStale` in
   `tests/lib/before-the-first-phase-cases.ts` leaves stale ones in to show it), and a whole turn's are read from the
   context as the first phase begins: `move-points` reads the pools that way. A direct call of the four runs without the
   bots' plan between the third and the fourth (P1-08l2's, called by `resolveTurn` there), so a case about a bot's own
   pick or plan is a whole turn's, or calls the plan between them. P1-08l2's bots' plan
   (`botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning`, in `engine/bots/`)
-  takes the context alone and calls the eight passes in order, each handed the context's own world and bot realms; the
+  takes the context alone and calls its passes in order, most handed the computer realms' inputs (`theInputsOfTheComputerRealms`); the
   movement pass is handed the duel forecast (`botHuntersDuelForecastFoughtOnCopiesOfBothHeroes`, a top-level function)
   wrapped with the context; the wrap calls it inside its own file, where a stand-in doesn't reach. A test that calls the
   plan readies the context as `resolveTurn` has it there (`ready` in `tests/lib/the-bots-plan-cases.ts`: the merge run
