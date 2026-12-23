@@ -21,7 +21,7 @@ so find them all before you plan the change. Search; don't read the long files w
 4. **The function and its callers.** Once you find the function that works the rule out, search its name: every caller
    is a place the change reaches (the order, the report's forecast, the player's form). Then search the rule's numbers
    and words again outside it, for copies written inline (a battle file, a duel, the report).
-5. **The player portal's copies** that still restate an engine rule are the ones `the-player-portals-copies-agree-with-the-engine`
+5. **The player portal's copies** that restate an engine rule are the ones `the-player-portals-copies-agree-with-the-engine`
    checks, imported from their page files (its forecasts: `the-order-forms-forecasts-agree-with-the-turn`'s). A rule it shares is written once, in `src/engine/rules-on-plain-values/`.
 
 The player portal's files are named after their first section, not everything they hold: find a field, a forecast or
@@ -116,7 +116,7 @@ How a turn runs, and what `resolveTurn` calls in order: [the turn engine](the-tu
 - **The bots' estimate of a battle** (`bots/intel.ts`: `botBattleForce`, `botGuessDefence`, `botMarginFor`,
   `BOT_DEF_BONUS`, `botDruidShortfall`) reads the shared rows where its figure is the battle's (Tactical's and Naval's
   rise, Tactical's most, the defender's edge, a Druid shortfall's step: `KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT`,
-  which `strengthLeftByADruidShortfall` reads too). The rest is the bots' own (B-06bq): the `battleStrength` kind of
+  which `strengthLeftByADruidShortfall` reads too). The rest is the bots' own: the `battleStrength` kind of
   the bots' weights, a point of a host's strength, holds the levels of Tactical and Naval they weigh (each to 5, where
   the battle differs: KD-477), their guess at a defence they can't see (a unit's strength, a rival's
   factor) and their attack margin's floors, ease and stake. For example, a bot weighs a Naval 7 admiral's fleet at ×2.0.
@@ -171,12 +171,12 @@ that realm may see (`src/engine/sight/what-each-realm-may-see-of-the-world.ts`);
   `src/shared/the-engines-rules-the-player-portal-shares.ts`, from `src/engine/rules-on-plain-values/`. The figures the
   GM works out for a realm (a cast chance a school, say) reach the portal in the report (`src/views/turn-report.ts`).
   The forecasts of where a hero will stand, what he will carry and lead, and what a garrison will hold, after the orders
-  so far: `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts` (P1-11e3; since
-  P1-11e10 with the column the Move note counts and its sea lift, which the march forecast reads). Since P1-11e41 they
-  read only the report and the orders handed to them; the page hands them, in
+  so far: `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts`, with the column
+  the Move note counts and its sea lift, which the march forecast reads. They read only the report and the orders
+  handed to them; the page hands them, in
   `src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts` (a snapshot of the form's fields a forecast).
   The treasury ledger, the notes that quote an order's chance (the Practice Skill note), the order list and the levels
-  of magic a hero's practices may raise, with the tables they read, the same way since P1-11e42:
+  of magic a hero's practices may raise, with the tables they read, the same way:
   `src/ui/player/the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts`.
 - **The detail:** [the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md#kingdoms-call-datats-the-one-source-for-shared-rules);
   the copies left are `the-player-portals-copies-agree-with-the-engine`'s.

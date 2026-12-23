@@ -7,115 +7,114 @@
   pushes each realm's first report.
 - **A turn is two functions**: the engine works it out, and a shell around it does the database and
   screen work.
-- **`resolveTurn(save, freshPlayers, expectedTurnToRun, seed?, seatsOfTheBotRealms?)`** (`src/engine/run-turn.ts`) is the
-  turn itself. It takes the saved state as loaded (JSON: parsing it is the turn's copy), the slot rows, the turn being
-  run, the turn's seed and the league's seats of the bot realms. It brings an older save up to the current tables ([traps.md](../traps.md#live-saves-keep-copies)), merges the
-  orders, runs the bot passes, defaults missing orders to Defend, and resolves the five phases (look for
-  `// 4. Run all 5 phases`) and the end of the turn. It is synchronous and reads no database, no screen and
-  no clock; its dice are the seed's (below), or, given no seed, the dice in use (as a test fixes them). It returns
-  `{state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead, whereTheSaveDiffersFromThisBuildsSchema}`: the world to save, as JSON; the
-  GM's log, before its words are written (a typed line has its fact and no words yet, below); the Spy-stealth step, which rolls each hero's Spy stealth and carries this turn's Invisibility into the
-  reports' turn, on the working copy, once, on the turn's dice; and `whatTheReportsRead()`, which hands over,
-  once, after the stealth step, what the reports are built from: the slot rows, the working copy, the turn's log, the
-  turn's sight (whose heroes stood where in each phase, who fought in each battle, whom each realm watches by
-  Clairvoyance, whom Invisibility hid in each phase) and the telemetry (`_tel`: the realms' snapshots, and the facts for the statistics that
-  `recordForTheStatistics` files beside `emit`, which the views turn into the writer's lists: `theStatisticsOfTheTurn`);
-  and where the save differs from this build's schema, for the shell's message.
-  Both are called only after the save. The engine imports no
-  view: the reports are the views' (below). `tests/unit/engine-purity.test.ts` plays a whole game through it in Node,
-  with no page.
-- **Every realm's report** is built in `src/views/every-realms-report-and-the-lines-each-realm-reads.ts`:
-  `buildReports(whatTheReportsRead)` first writes every line's words (`theTurnsLinesInWords`, `src/views/prose/`,
-  P1-12c3): a typed line records a fact, not words (its kind and fields; the kinds of an area are typed beside its code,
-  the battles' in `engine/battle/the-facts-a-battles-lines-record.ts`, personal combat's in
-  `engine/personal-combat/the-facts-a-personal-combats-lines-record.ts`, the sea lift's lines in a battle in
-  `engine/units/the-facts-the-sea-lifts-battle-lines-record.ts` (the Defend watch's, a stranding at sea's
-  and the war-spoils' beside it, `the-facts-the-defend-watchs-lines-record.ts`, `the-facts-a-stranding-at-seas-lines-
-  record.ts`, `the-facts-the-war-spoils-line-records.ts`), a hero's death's in
-  `engine/heroes/the-facts-a-heros-death-lines-record.ts` (a chase's and a hero's experience and hit
-  points' beside it, `the-facts-a-chases-lines-record.ts`, `the-facts-a-heros-experience-lines-record.ts`), the title intelligence's in `engine/titles/the-facts-the-title-intelligence-lines-record.ts`, the wanderer's escape's in
-  `engine/the-facts-the-wanderers-escape-line-records.ts`, and the small order families' in
-  `engine/orders/`, each beside its family's file (`the-facts-the-encounter-and-defend-orders-lines-record.ts`,
-  `-order-dispatchs-`, `-item-orders-`, `-research-and-practice-orders-`, `-recruit-and-hire-orders-`; since P1-12d7
-  `-army-orders-`, `-realm-works-orders-`, `-war-mastery-orders-`; `-espionage-orders-`,
-  `-explore-and-search-orders-`; `-cast-spell-orders-`; `-move-orders-`),
-  six of `engine/turn/`'s beside its files (the turn's opening, the new turn, a phase's), three more
-  (the season's close: after the phases, diplomacy and victory, Early Winter), one beside each of the
-  other folders' files (`espionage/`, `realms/`, `magic/`, `world/`, `bots/`; `run-turn.ts`' Spy stealth's in
-  `turn/`), all of them in
-  `LineFact`, each with its
-  audience: the fight's, its hero's realm alone, or for a kind filed on its own the audience its event names), and the
-  views write its words, one module per area, a `switch` over the kinds with a `never` default, so a kind with no words
-  is a compile error. **The route by kind**: `theWordsOf` reads, for a fact's kind, its area's words, from a
-  table built from the areas' audience tables (each lists every kind its area has); a kind belongs to one area, and one
-  declared in two is a compile error where `LineFact` is (`engine/turn/events-and-their-audiences.ts`). A new area adds
-  its facts to `LineFact`'s list there, its audience table to the route and its words module beside the others. A battle's lines take their tiers (key or detail) from their kinds, and its losses tally is written
-  from their facts. The result is the GM's log in words, in the form it was always stored in: `buildReports`
-  returns it as `gmLog`, and the shell saves it. `engine/battle/` and `engine/personal-combat/` write no
-  line's words: every line they tell is a kind (the force markers, personal combat, a battle between heroes and the duel
-  before it, a battle against a province's own defenders, a host gained in a province, a stalled battle, a war front,
-  and the helpers that return a line: the kinship, Druid and command lines, the ladder and grid rows, the units' fates),
-  and the lines a battle took as words from another folder's helper are kinds too (a unit disbanding, a
-  battle's; a sea trap, a naval hold and the naval split, the sea lift's; a hero's death, its own; the wanderer's
-  escape, his, whose die stays in the engine and the fact holds which sentence); the lines of five of
-  `orders/`' families are kinds too (Encounter and Defend, the order dispatch's checks, the item orders, Research and
-  Practice, Recruit and Hire: every line they write), three more (the army orders, the realm works, the
-  war masteries), two more (espionage, explore and search), the Cast Spell order (every
-  spell's line, with what the realm whose hero or province it touches is told: each keeps its audience) and the move order (every line of a march, a voyage and the battle on arrival it writes, the defence's forming-up
-  that the battle's narrative takes among them): `orders/` hands no line's words of its own (personal combat's lines
-  it passes on are that area's; the slain line `reportHeroFall` takes is a fact), and nor
-  does `heroes/`, nor `titles/` (the Spymaster's line still holds what an agent did as the ledger stores
-  it, the saved game's words), nor `units/` (a stranding at sea's line still holds why the column is short
-  as Early Winter's safety net hands it in, words through a parameter), nor `turn/`'s opening, new turn
-  and phases (a line the order merge held, `staleOrderWarnings`, is still its words), nor its season's
-  close (a neutral hero's lesson is still the words `heroes/`' `progressNeutralHeroes` hands in), and since P1-12d17
-  nor the other folders (`espionage/`, `realms/`, `magic/`, `world/`, `bots/`, `run-turn.ts`): every place in
-  `src/engine/` hands its line as a fact. A word helper that reads the world and still has an engine caller elsewhere is split in two where it is: a copy
-  as the line tells it and its words on that copy alone, which the prose imports (`theSkillInPlayAsALineTellsIt` and
-  `theWordsOfASkillInPlay` beside `skillInPlayNote`; `theStatShownAsALineTellsIt` and
-  `theWordsOfAStatShown` beside `statNote`, `theOddsShownAsALineTellsIt` and `theWordsOfTheOddsShown` beside `oddsNote`:
-  the copy holds only what the realm told may know, so a spy's Detection line's fact never holds a rival's hidden
-  skill; the three helpers went in P1-12d12 with their last engine callers, the chase's rolls and the skill rise, and
-  the three copies stay in `heroes/effective-skills-and-hidden-heroes.ts`, and since P1-13f their three words helpers
-  are in the prose with `fmtRoll` and `describeArmy`: `views/prose/the-words-of-a-roll-a-host-and-a-skill-shown.ts`); once
-  its last engine caller goes, its words move into the prose and the copy stays (`theBeastCommandAsALineTellsIt` in
-  `world/tables.ts`, its words `theWordsOfABeastCommand` in the army orders' prose since P1-12d7). `logSplit`'s two
-  halves, a line for the realm and its twin for onlookers, may each be words or a fact.
-  **A fact holds values, never words** (P1-12d; personal combat's since
-  P1-12d2, a battle's since P1-12d3, the strength ladder's and the grid's since P1-12d4): a number, a flag, an id or a
-  slug, a name as the world or the content holds it, and a copy of what a line's words read of the world (a fighter's
-  skill or ward, a list of items, a hit-point rise, the units a battle's line names, its fortune), made as the line is told by a
-  named function beside the kind; never a part of the world, and never a clause, a plural, a mark (✓, ✗), a join or a
-  number formatted for reading, which the views write. A word helper the engine no longer calls moved into the prose
-  (a personal combat's skill, ward and perk words; a battle's `aAn`, `n0`, `curseSkillLabel`,
-  `fortuneNarrative` and the verbs a victory is told with, whose die stays in the engine: the fact holds which; the
-  ladder's `ladderFm`, the grid's `shortUnit`, `UNIT_SHORT`, `GROUND_WORDS`, `battleGridStage` and `battleFacingStage`;
-  a unit's `disbandLine` and `theClauseOfWhomAUnitFaced`; the wanderer's sentences, `_GARRETH_ESCAPES`;
-  `fmtRoll`, `describeArmy` and the three `theWordsOf…` of a skill, the odds and a skill in play; `ownedUnitName`, `unitRef`, `MASTERY_ORDER_LABEL`, `hpGainLine`, `itemNameList` and `strandLabel`; `_TITLE_LABEL` and the save check's words), a guardian's label (`monsterCatLabel`) moved onto plain values, which the
-  prose imports (P1-13j), and a unit ability's name comes from its content row. `tests/static/a-lines-facts-hold-values-not-words.test.ts`
-  checks each area done (its list grows a row at a time); since P1-12d29 it lets no label through. The
-  rest of the engine's lines still carry their words, and in this run a line's words are the same for every
-  reader. Then it works out, for each played
-  slot, the lines the realm reads (from the lines in words) and what it may see of the world, and builds its report
-  from those two alone: **perception** comes first, in two functions, and the report
-  reads nothing else. `playerEvents(turnLog, G, realm, sight, theKindOfEachLine, theAudienceOfEachLine, theNamesOfEachLine)` takes the lines from the gate (B-18a): its own deeds, the lines
-  sent to it or about its heroes, the world's announcements and what happened where it had eyes at the time, unmet
-  realms left nameless, its spies' lingering sight (a rival's deeds and what anyone there could see, never his realm's
-  news: R-118) and its Clairvoyance feed. `playerView(G, realm, itsLines)`
-  (`engine/sight/what-each-realm-may-see-of-the-world.ts`, P1-12b4 and P1-12b5) is what the realm may see of the world, with
-  the sight rules applied in that one place: the realm itself, the map's grid, and each province as it sees it (its
-  own, a hero of its own there, spied, next to a spied one, next to its land, once visited, next to one it holds or
-  visited, remembered, or not at all), with only what that sight shows, the features it knows and the heroes it sees
-  there; its own heroes whole; the other heroes it sees (by the map's sight rule) and those beside its own; the dead
-  it knows of; the mercenaries where it sees; the realms (named once met); the titles, worked out from the whole world
-  and public from turn 5; its books (what its tax forecast and wages need of the world); and the player portal's
-  lookup tables of every name's colour, untrimmed until P2-06. A figure that needs the whole world (a title, the
-  discoveries' tax gold, a Wonder's blessing) is worked out there, by the engine's own function. Then
-  `buildTurnReport(view, itsLines)` (`views/turn-report.ts`) builds the report from the view, and from the lines its
-  chronicle, battle markers, province intelligence, spy activity and province events; it takes no state, so lint's
-  `no-undef` refuses a read of the world there. Turn 0 and the tests' staged worlds build it from the view alone
-  (`buildTurnReport(playerView(state, realm))`). They write nothing and draw no dice
-  ([traps.md](../traps.md#views-never-write)).
+
+## `resolveTurn`, the turn itself
+
+**`resolveTurn(save, freshPlayers, expectedTurnToRun, seed?, seatsOfTheBotRealms?)`** (`src/engine/run-turn.ts`) is
+the turn itself. It takes the saved state as loaded (JSON: parsing it is the turn's copy), the slot rows, the turn
+being run, the turn's seed and the league's seats of the bot realms. It brings an older save up to the current tables
+([traps.md](../traps.md#live-saves-keep-copies)), merges the orders, runs the bot passes (the bots plan in the same
+tab, from the same state a human saw), defaults missing orders to Defend, and resolves the five phases (look for
+`// 4. Run all 5 phases`) and the end of the turn. It is synchronous and reads no database, no screen and no clock;
+its dice are the seed's ([below](#dice-come-from-kcrng)), or, given no seed, the dice in use (as a test fixes them).
+
+It returns
+`{state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead, whereTheSaveDiffersFromThisBuildsSchema}`:
+the world to save, as JSON; the GM's log, before its words are written (a typed line has its fact and no words yet,
+below); the Spy-stealth step, which rolls each hero's Spy stealth and carries this turn's Invisibility into the
+reports' turn, on the working copy, once, on the turn's dice; `whatTheReportsRead()`, which hands over, once, after
+the stealth step, what the reports are built from: the slot rows, the working copy, the turn's log, the turn's sight
+(whose heroes stood where in each phase, who fought in each battle, whom each realm watches by Clairvoyance, whom
+Invisibility hid in each phase) and the telemetry (`_tel`: the realms' snapshots, and the facts for the statistics
+that `recordForTheStatistics` files beside `emit`, which the views turn into the writer's lists:
+`theStatisticsOfTheTurn`); and where the save differs from this build's schema, for the shell's message. The shell
+calls the stealth step and `whatTheReportsRead()` only after the save. The engine imports no view: the reports are the
+views' (below). `tests/unit/engine-purity.test.ts` plays a whole game through it in Node, with no page.
+
+## Every realm's report
+
+### A line records a fact, and the views write its words
+
+`buildReports(whatTheReportsRead)` (`src/views/every-realms-report-and-the-lines-each-realm-reads.ts`) first writes
+every line's words (`theTurnsLinesInWords`, `src/views/prose/`). A typed line records a fact, not words: its kind and
+fields. The kinds of an area are typed beside its code, in a `the-facts-…-record.ts` file (the battles' in
+`engine/battle/the-facts-a-battles-lines-record.ts`, personal combat's in
+`engine/personal-combat/the-facts-a-personal-combats-lines-record.ts`, each order family's beside its file in
+`engine/orders/`, and so on in every folder of `src/engine/`), all of them in `LineFact`, each with its audience: the
+fight's, its hero's realm alone, or for a kind filed on its own the audience its event names. The views write its
+words, one module per area, a `switch` over the kinds with a `never` default, so a kind with no words is a compile
+error.
+
+**The route by kind**: `theWordsOf` reads, for a fact's kind, its area's words, from a table built from the areas'
+audience tables (each lists every kind its area has); a kind belongs to one area, and one declared in two is a compile
+error where `LineFact` is (`engine/turn/events-and-their-audiences.ts`). A new area adds its facts to `LineFact`'s
+list there, its audience table to the route and its words module beside the others. A battle's lines take their
+tiers (key or detail) from their kinds, and its losses tally is written from their facts. The result is the GM's log
+in words: `buildReports` returns it as `gmLog`, and the shell saves it.
+
+**Every place in `src/engine/` hands its line as a fact**, and none writes a line's words: the battles and personal
+combat (the force markers, personal combat, a battle between heroes and the duel before it, a battle against a
+province's own defenders, a host gained in a province, a stalled battle, a war front, and the helpers that return a
+line: the kinship, Druid and command lines, the ladder and grid rows, the units' fates); the lines a battle takes from
+another folder's helper (a unit disbanding, a battle's; a sea trap, a naval hold and the naval split, the sea lift's; a
+hero's death, its own; the wanderer's escape, his, whose die stays in the engine and the fact holds which sentence);
+every order family (the Cast Spell order's lines each keep their audience, and the move order's include the defence's
+forming-up that the battle's narrative takes among them; personal combat's lines that `orders/` passes on are that
+area's, and the slain line `reportHeroFall` takes is a fact); and `heroes/`, `titles/`, `units/`, `turn/`,
+`espionage/`, `realms/`, `magic/`, `world/`, `bots/` and `run-turn.ts`. A few facts carry words handed in from outside
+the engine's text: the Spymaster's line holds what an agent did as the ledger stores it (the saved game's words); a
+stranding at sea's line holds why the column is short as Early Winter's safety net hands it in; a line the order
+merge holds, `staleOrderWarnings`, is its words; and a neutral hero's lesson is the words `heroes/`'
+`progressNeutralHeroes` hands in.
+
+**A word helper that reads the world** is split in two: a copy as the line tells it, and its words on that copy
+alone, which the prose imports. The copy holds only what the realm told may know, so a spy's Detection line's fact
+never holds a rival's hidden skill. The copy stays in the engine and the words are in the prose:
+`theSkillInPlayAsALineTellsIt`, `theStatShownAsALineTellsIt` and `theOddsShownAsALineTellsIt` are in
+`heroes/effective-skills-and-hidden-heroes.ts`, their words (`theWordsOfASkillInPlay`, `theWordsOfAStatShown`,
+`theWordsOfTheOddsShown`) with `fmtRoll` and `describeArmy` in `views/prose/the-words-of-a-roll-a-host-and-a-skill-shown.ts`;
+`theBeastCommandAsALineTellsIt` is in `world/tables.ts`, its words `theWordsOfABeastCommand` in the army orders'
+prose. `logSplit`'s two halves, a line for the realm and its twin for onlookers, may each be words or a fact.
+
+**A fact holds values, never words**: a number, a flag, an id or a slug, a name as the world or the content holds it,
+and a copy of what a line's words read of the world (a fighter's skill or ward, a list of items, a hit-point rise, the
+units a battle's line names, its fortune), made as the line is told by a named function beside the kind; never a part
+of the world, and never a clause, a plural, a mark (✓, ✗), a join or a number formatted for reading, which the views
+write. The word helpers are in the prose (a personal combat's skill, ward and perk words; a battle's `aAn`, `n0`,
+`curseSkillLabel`, `fortuneNarrative` and the verbs a victory is told with, whose die stays in the engine: the fact
+holds which; the ladder's `ladderFm`, the grid's `shortUnit`, `UNIT_SHORT`, `GROUND_WORDS`, `battleGridStage` and
+`battleFacingStage`; a unit's `disbandLine` and `theClauseOfWhomAUnitFaced`; the wanderer's sentences,
+`_GARRETH_ESCAPES`; `fmtRoll`, `describeArmy` and the three `theWordsOf…` of a skill, the odds and a skill in play;
+`ownedUnitName`, `unitRef`, `MASTERY_ORDER_LABEL`, `hpGainLine`, `itemNameList` and `strandLabel`; `_TITLE_LABEL` and
+the save check's words); a guardian's label (`monsterCatLabel`) is on plain values, which the prose imports, and a unit
+ability's name comes from its content row. `tests/static/a-lines-facts-hold-values-not-words.test.ts` checks every
+area's facts and lets no label through. A line's words are the same for every reader.
+
+### What each realm reads and sees
+
+Then `buildReports` works out, for each played slot, the lines the realm reads (from the lines in words) and what it
+may see of the world, and builds its report from those two alone: **perception** comes first, in two functions, and
+the report reads nothing else. `playerEvents(turnLog, G, realm, sight, theKindOfEachLine, theAudienceOfEachLine,
+theNamesOfEachLine)` takes the lines from the gate: its own deeds, the lines sent to it or about its heroes, the
+world's announcements and what happened where it had eyes at the time, unmet realms left nameless, its spies'
+lingering sight (a rival's deeds and what anyone there could see, never his realm's news: R-118) and its Clairvoyance
+feed. `playerView(G, realm, itsLines)` (`engine/sight/what-each-realm-may-see-of-the-world.ts`) is what the realm may
+see of the world, with the sight rules applied in that one place: the realm itself, the map's grid, and each province
+as it sees it (its own, a hero of its own there, spied, next to a spied one, next to its land, once visited, next to one
+it holds or visited, remembered, or not at all), with only what that sight shows, the features it knows and the heroes
+it sees there; its own heroes whole; the other heroes it sees (by the map's sight rule) and those beside its own; the
+dead it knows of; the mercenaries where it sees; the realms (named once met); the titles, worked out from the whole
+world and public from turn 5; its books (what its tax forecast and wages need of the world); and the player portal's
+lookup tables of every name's colour, not trimmed to what the realm knows (P2-06 trims them). A figure that needs the
+whole world (a title, the discoveries' tax gold, a Wonder's blessing) is worked out there, by the engine's own
+function. Then `buildTurnReport(view, itsLines)` (`views/turn-report.ts`) builds the report from the view, and from the
+lines its chronicle, battle markers, province intelligence, spy activity and province events; it takes no state, so
+lint's `no-undef` refuses a read of the world there. Turn 0 and the tests' staged worlds build it from the view alone
+(`buildTurnReport(playerView(state, realm))`). They write nothing and draw no dice
+([traps.md](../traps.md#views-never-write)).
+
+## `runTurn`, the turn's shell, and the automatic turns
+
 - **`runTurn`**, the turn's shell (`src/ui/gm/turn-shell.ts`), loads the full world and every slot, checks the
   game is still on the turn the GM meant to run and that the save's check finds nothing that stops it, then **clears the submitted orders in the database**
   (keeping a copy in memory) and stops if that fails. Only then does it draw the turn's seed and call `resolveTurn`.
@@ -136,7 +135,7 @@
   counts as committed and the orders stay spent; if it can't be read, nothing is put back.
   `tests/page/turn-shell.test.ts` stages each of these failures.
 - **Automatic turns.** While a GM tab is open, `autoTurnTick` runs every 60 s (`AUTO_WATCH_MS`). Never in the
-  Overlord's tab (Master GM mode, P0-32g): each game's own GM tab runs its automatic turns. For
+  Overlord's tab (Master GM mode): each game's own GM tab runs its automatic turns. For
   each live, non-archived game in automatic mode it checks whether all orders are in or the deadline
   has passed, and if so runs `runTurn`. A failed run parks that game for 15 minutes
   (`_autoFailUntil`, `AUTO_FAIL_COOLDOWN_MS`). This cooldown is per tab and in memory; the conditional
@@ -144,7 +143,9 @@
   one browser from trying at once). Before running a due turn, the watcher reads `version.json` afresh
   and reloads the tab once (per game and turn) if it names another fingerprint for the GM page, first seen
   at least 10 minutes before, so the newest engine resolves it (`refreshIfNewerBuild`, [Versions](the-database-and-what-it-holds.md#versions)).
-- **Bots** plan their orders inside `resolveTurn`, in the same tab, from the same state a human saw.
+
+## Battle lines and unit fates
+
 - **Battle lines** (`battleGrid` and its helpers, module level beside the strength ladder). The front the
   ground allows is rolled once per battle (`rollBattleWidth`: plains and desert 6–8, forest and jungle 4–6,
   mountain 2–4, sea 8–10); each side is placed by unit type into flanks, front, second line and reserve;
@@ -164,7 +165,7 @@
   `the-facts-a-battles-lines-record.ts`), and the rule registry's effects name an ability by its slug (with the key of
   its row's `wordsInTheLadder`, or the factor its words show); the ladder's lines hold copies of them, and
   `src/views/prose/the-words-of-a-battles-lines.ts` writes every label, each ability's name from its content row, and
-  groups them as the ladder did.
+  groups them into the ladder's lines.
 - **Unit fates** (`rollUnitFates`, `engine/battle/fates.ts`). After a battle, each unit of a player's
   force rolls once for its fate (a beaten survivor twice); the four casualty sections (the attacker winning or
   losing against a province's guard, a realm battle's winner and loser) all call it, passing their own
@@ -173,20 +174,9 @@
   estimate faces the survivors afresh: whom it faced as a record, read from the facing's kind, never its words; the
   line holds it beside the company's reference, and `theClauseOfWhomAUnitFaced` writes the clause); the losses tally (the views') reads each fate's owner, type
   and name from its fact.
-- **Dice and the clock**. Every random number the GM portal's code draws (dice, shuffles, bot choices, the
-  world map, id suffixes) comes from `kcRng()` (`src/engine/rng.ts`): one sfc32 generator, the first file of the
-  page's main script, seeded once per page load from `crypto.getRandomValues`, or from the seed a test gives the page.
-  Since P1-18d nothing in the engine or its views reads the clock: only the turn's shell does, through `kcClock()`
-  (`src/engine/clock.ts`, `Date.now()` when called), to stamp when the turn ran; the screens read `Date` as before.
-  Lint keeps `Math.random` and `Date` out of the source (P1-13c, below), and `engine-purity` checks that a whole game
-  reads neither ([traps.md](../traps.md#dice-come-from-kcrng)). Each turn plays from its own seed: the shell
-  (`runTurn`) draws a 32-bit integer from the page's dice, hands it to `resolveTurn`, and returns it (`{…, seed}`), for
-  P2-01 to record. The turn takes its seed: `resolveTurn` makes the dice of it (`kcRngStream(seed)`)
-  once, lends them to itself (`kcRng.use`) and again to the Spy-stealth step, whose rolls carry on from the turn's, and
-  gives back the dice in use before after each, also when it throws, so they are never lent across the
-  shell's `await`s (`tests/unit/the-turns-own-dice-from-its-seed.test.ts`). A mercenary
-  band made in a turn gets its id from `newMercId(turnContext)` (`engine/turn/mercenary-ids-and-battle-records.ts`): `merc_t<turn>_<n>`, counted afresh each turn,
-  with no dice or clock in it.
+
+## Where the engine's functions are
+
 - **The engine's functions are modules by area; `resolveTurn` holds no rule of the game.** It is the save's parse
   and upgrades, the turn's context and its start values, the stages' calls, the phase loop calling its stages, and the
   reports. Find a function with the module map ([the module map](the-layers-of-src-and-the-module-map-generated-from-its-imports.md#the-module-map))
@@ -210,16 +200,19 @@
   it goes (`_logCtx`, `_currentPhase`, `_afterPhases`, `_combatSkillProv`, `_duelFoes`, `_battleSeq`,
   `_chieftainDuelGain`, `_deferredSkillLogs`, `_pcSimulating`, `enteredThisPhase`, `_tier0Open`, `_unitGainQueue`),
   read and written as `turnContext._currentPhase` everywhere, in `resolveTurn` too. Each holds its start value from the
-  context's birth (P1-10b51); the stages before the first phase make some afresh (the movement pools, the merge's
+  context's birth; the stages before the first phase make some afresh (the movement pools, the merge's
   records). A helper that reads none keeps its own
   arguments. No dice and no clock in the context: the turn's dice are lent for its length.
 - **The rules on plain values** (`engine/rules-on-plain-values/`: the rules of a hero, an army, an item, a level or a
   number) import only `src/content` and each other, so the player portal shares them through `src/shared/`
   ([the shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md#kingdoms-call-datats-the-one-source-for-shared-rules));
   the static test `rules-on-plain-values-import-only-the-content-and-each-other` refuses any other import there. The
-  engine's callers import them there too. Since P1-13i they hold the fortune's curve, win chance, Hunting Rumours' bands, a lair's key, the Terror's figures; since P1-13j a guardian's kind and label; since P1-11e4 to e7 the march's (where a column steps, its pools, a step's cost, the share it maps, a route's first step); e14 to e16 what a hero holds; e22, e23 orders and gold; e32, e35 the card's. Where the portal feeds in its own figure, its question goes to
+  engine's callers import them there too. They hold, among others, the fortune's curve, win chance, Hunting Rumours'
+  bands, a lair's key, the Terror's figures, a guardian's kind and label, the march's rules (where a column steps, its
+  pools, a step's cost, the share it maps, a route's first step), what a hero holds, orders and gold, and the army
+  card's figures. Where the portal feeds in its own figure, its question goes to
   the maintainers (the army card's: R-135).
-- A lifted helper keeps `resolveTurn`'s indent. Tests call one directly in Node, on the engine's modules, with the
+- Tests call a lifted helper directly in Node, on the engine's modules, with the
   turn's context the turn's board makes (`aFreshTurnsContextOnTheWorld`)
   ([traps.md](../traps.md#a-lifted-helper-takes-the-turns-context-first)).
 
@@ -228,11 +221,11 @@
 The one `try` in `runTurn`, the turn's shell (`src/ui/gm/turn-shell.ts`), runs from the load through `resolveTurn`
 to the conditional save and on to the reports. Everything after the save (reports, `turn_logs`, telemetry) runs
 after the turn is already resolved and stored. A throw there must not restore orders, re-flag `orders_submitted`,
-or let the watcher retry the turn: that combination once made live games resolve themselves once a minute.
+or let the watcher retry the turn: together they make a live game resolve itself once a minute.
 
 - `_turnCommitted` marks that the save succeeded. Any code added after the save must respect it.
 - **The reports are built after the save, never inside `resolveTurn`**. `resolveTurn` returns the Spy-stealth
-  step and what the reports read (`whatTheReportsRead`, P1-12b3; the views' `buildReports` builds them from
+  step and what the reports read (`whatTheReportsRead`; the views' `buildReports` builds them from
   it: [Views never write](../traps.md#views-never-write)), and the shell calls them only once `_turnCommitted` is set. A report built before the save would
   make every report bug a failed turn: the orders put back and the turn tried again after every cooldown, for as
   long as the tab stayed open. `turn-shell`'s post-save guard plants a throw in `buildTurnReport` and checks that
@@ -246,19 +239,24 @@ or let the watcher retry the turn: that combination once made live games resolve
 
 ## Dice come from `kcRng()`
 
-Every random number the GM portal's own code draws comes from `kcRng()` (`src/engine/rng.ts`, P1-07): one sfc32
-generator per page, seeded once as the page loads, by the tests (`KC_RNG_SEED`, set by `tests/lib/boot.ts`) or, on the
-live site, from `crypto.getRandomValues`. Each turn rolls its own dice: the turn's shell draws a seed from
-the page's dice and hands it to `resolveTurn`, which lends itself `kcRngStream(seed)` with `kcRng.use`, once for the
-turn and once for the Spy-stealth step, giving the dice in use back after each. The reports (the views'
-`buildReports`, since P1-12b3) are lent none: they draw none. Nothing in the engine or its views reads the time: only the
+Every random number the GM portal's own code draws (dice, shuffles, bot choices, the world map, id suffixes) comes
+from `kcRng()` (`src/engine/rng.ts`, the first file of the page's main script): one sfc32 generator per page, seeded
+once as the page loads, by the tests (`KC_RNG_SEED`, set by `tests/lib/boot.ts`) or, on the live site, from
+`crypto.getRandomValues`. Each turn rolls its own dice: the turn's shell (`runTurn`) draws a 32-bit seed from the
+page's dice, hands it to `resolveTurn`, and returns it (`{…, seed}`), for P2-01 to record. `resolveTurn` lends itself
+`kcRngStream(seed)` with `kcRng.use`, once for the turn and once for the Spy-stealth step, whose rolls carry on from
+the turn's, giving the dice in use back after each, also when it throws
+(`tests/unit/the-turns-own-dice-from-its-seed.test.ts`). The reports (the views' `buildReports`) are lent none: they
+draw none. A mercenary band made in a turn gets its id from `newMercId(turnContext)`
+(`engine/turn/mercenary-ids-and-battle-records.ts`): `merc_t<turn>_<n>`, counted afresh each turn, with no dice or
+clock in it. Nothing in the engine or its views reads the time: only the
 turn's shell does, through `kcClock()` (`src/engine/clock.ts`, which reads `Date.now()` when called), to stamp when
 the turn ran. `engine-purity` plays a whole game in Node with a `Date` and a `Math.random` that throw.
 
 - Don't write `Math.random` anywhere in `src/` (but `rng.ts`) or in `public/`'s scripts, or `Date` in `src/engine/`,
   `src/views/`, `src/content/`, `src/shared/` or `src/schemas/` (but `clock.ts`): lint refuses it, in your editor and
-  in `npm run lint` (P1-13c; `window.Math.random` too). Pass the generator as `kcRng` (e.g.
-  `shuffleP(list, kcRng)`); a date is `kcClock.date()`. The page's own screens (deadlines, "x minutes ago") still read
+  in `npm run lint` (`window.Math.random` too). Pass the generator as `kcRng` (e.g.
+  `shuffleP(list, kcRng)`); a date is `kcClock.date()`. The page's own screens (deadlines, "x minutes ago") read
   `Date`.
 - Adding, removing or moving one draw shifts every draw after it, so every balance game changes
   ([Order is data](../traps.md#order-is-data)). A pure move keeps each draw where it was.
@@ -276,7 +274,7 @@ the turn ran. `engine-purity` plays a whole game in Node with a `Date` and a `Ma
   the gap and would draw from them, and the page could be handed the wrong dice back. `resolveTurn` lends them twice,
   for itself and for the Spy-stealth step, two synchronous calls, and gives them back in a `finally`.
 - Code a test cuts out of the page and runs on its own needs a `kcRng` or `kcClock` of its own (the home-placement unit test).
-- Keep the generator in an object's property (`_kcRng.next`), not in a top-level `let`. With a `let`, V8 sometimes
-  runs an optimised `kcRng` built against the old value: after `kcRng.seed` or `kcRng.use`, the dice quietly
-  go back to the old stream. It showed in about 1 run in 20 of `rng`'s reseed test, and in 13 of 60,000 reseeds under
-  stress; the property form showed none. P1-09 makes `rng` a module: keep the state in an object there too.
+- Keep the generator in an object's property (`_kcRng.next`, as `rng.ts` does), not in a top-level `let`. With a
+  `let`, V8 sometimes runs an optimised `kcRng` built against the replaced value: after `kcRng.seed` or `kcRng.use`,
+  the dice quietly go back to the replaced stream (in about 1 run in 20 of `rng`'s reseed test; the property form, in
+  none).
