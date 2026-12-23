@@ -1,8 +1,8 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts), its fourth stage,
-// B-06bi: Sanctuary, the mastery orders, Consecrate's sickness and the lines with every whole-force multiplier and the
+// Sanctuary, the mastery orders, Consecrate's sickness and the lines with every whole-force multiplier and the
 // scout's deploy (the battle proof's H5), the fortune of battle (H6), and the stat block and the result, to the margin
-// (H7: the ladder, who won, Raiders' Muster and the skills the battle may train), moved here as they were, the same
-// statements in the same order. combatVsChar calls it where they stood, after the archery, Flak and Breach (h4-…), and
+// (H7: the ladder, who won, Raiders' Muster and the skills the battle may train). combatVsChar calls it after the
+// archery, Flak and Breach (h4-…), and
 // hands it what the set-up and H4 returned, as they are. It returns what the later stages read, each final here: the
 // Sanctuary's and the mastery orders' factors and Consecrate's (H9's stay-or-retreat check reads them), the front's
 // width after the scout's deploy, the deploy and whom each company faced, the two sides' strengths and the fortune, who
@@ -136,7 +136,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     atkOrd *= KC_THE_MASTERY_ORDERS_FACTORS_IN_A_BATTLE.aRaidOnTheCoastStormingAshore;
     narrate(narrative, { kind: 'the attacker storms ashore in a raid on the coast', atkName: atkSide });
   } // 2026-09-23e: only a coast attacked from the sea
-  // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
+  // GOOD — the Vow of the Banner: the host its living commander leads fights the harder attacking a province
   // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
   const theVowOfTheAttacker = !atk.alive ? null : theVowAHeroHolds(atk);
   const _vowFactor =
@@ -148,7 +148,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
       theVow: theVowOfTheAttacker,
       theFactor: _vowFactor,
     });
-  // GOOD — a just war (B-09c2 item 13, R-279): each side's host whose realm's alignment holds it fights the harder
+  // GOOD — a just war (R-279): each side's host whose realm's alignment holds it fights the harder
   // against a realm that declared war on its realm or on one of its allies, while that war lasts (the alignment
   // abilities' registry's runner), among its whole-force factors (R-258)
   const theJustWarOf = (theRealm: number | null | undefined, theFoe: number | null | undefined) =>
@@ -159,12 +159,12 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   if (_atkJustWar !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
   const _defJustWar = theJustWarOf(def.player, atk.player);
   if (_defJustWar !== null) narrate(narrative, { kind: "the defender's host fights a just war", defName: defSide });
-  // DIVINE — Smite the Unholy (B-09d, R-290): each side's host whose realm's alignment holds it fights the harder against
+  // DIVINE — Smite the Unholy (R-290): each side's host whose realm's alignment holds it fights the harder against
   // the forces of a realm of the creeds it smites (the alignment abilities' registry's runner: the best one),
   // among its whole-force factors (R-258). A side of no realm has no creed.
   const theCreedOf = (theRealm: number | null | undefined) =>
     theRealm == null ? null : (G.players[theRealm]?.alignment ?? null);
-  // A crusade (B-09d, R-285) is in Smite's stage: against the forces of a realm its realm crusades against, while they
+  // A crusade (R-285) is in Smite's stage: against the forces of a realm its realm crusades against, while they
   // are at war, the better of the two counts, and the line and the ladder name the one that does.
   const theSmitingOf = (theRealm: number | null | undefined, theFoe: number | null | undefined) =>
     theRealm == null
@@ -202,12 +202,9 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
       theFactor: _defSmite.theFactor,
     });
   // Post-multiplier base strengths — every battle-level multiplier folded in, BEFORE the dice.
-  // BUG FIX: the defender's Tactical bonus was applied TWICE — once per-unit inside pvpArmStr
-  // (already folded into defRaw, exactly like the attacker's) and AGAIN as an explicit
-  // ×defTactBonus here. The attacker only gets it once (no ×atkTactBonus below), so this
-  // over-strengthened every PvP land defender with Tactical skill (×1.44 at Tac 2 up to ×4.0 at
-  // Tac 5). defRaw already carries it; drop the duplicate so both sides are symmetric.
-  // 2026-09-24 (Toby): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
+  // The defender's Tactical bonus is applied once, per unit (already folded into defRaw, exactly like
+  // the attacker's): no ×defTactBonus here, as no ×atkTactBonus, so both sides are symmetric.
+  // 2026-09-24 (the owner): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
   // lists are the single source of each side's force product — the ladder prints them as they are.
   const _pAtkFM: AForceWideModifierOfASide[] = [
     { reason: 'fanaticism', m: atkFanMult },
@@ -268,8 +265,9 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   _gA.grid = _dep.gA;
   _gD.grid = _dep.gD;
   pvpFront = _dep.W;
-  // Who each company fought, for the fate lines (2026-10-12, Toby): read now, while the rows carry the deploy's facing.
-  // Each enemy side as the clauses name it (plan P1-12d28: a side's record; the prose writes the label): its commander's
+  // Who each company fought, for the fate lines (2026-10-12, the owner): read here, while the rows carry the
+  // deploy's facing.
+  // Each enemy side as the clauses name it (a side's record; the prose writes the label): its commander's
   // plain name, " (wandering)" cut, never "X's leaderless host".
   const _facedA = battleFacedClauses(_dep.gA, {
       heroName: (def.name || defName || '').replace(' (wandering)', ''),
@@ -295,14 +293,14 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   narrateAll(narrative, [...battleGridLines(defSide, _gD.grid, true), ...battleGridLines(atkSide, _gA.grid, false)]);
   // Dice basis unified with the NPC path: each side rolls 0 to 70% of the stronger side's
   // POST-multiplier strength, so luck scales with what the armies are actually worth in battle.
-  // Item 9: fortune of battle — one swing, applied as a pair of luck multipliers (see
+  // Fortune of battle — one swing, applied as a pair of luck multipliers (see
   // battleFortune).
   const _fortP = battleFortune();
   const atkDice = _fortP.atk,
     defDice = _fortP.def;
   const atkStr = atkBaseStr * atkDice;
   const defStr = defBaseStr * defDice;
-  // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it now.
+  // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it here.
   [atk, def].forEach((x: HeroInABattle | null | undefined) => {
     if (!x) return;
     const rx: HeroInABattle | undefined = G.characters[x.id];
@@ -310,10 +308,10 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
     delete x._phantasmalBonus;
   });
 
-  // ── STAT BLOCK ── 2026-09-23b: a three-stage strength LADDER per side (see ladderLines) replaces
-  // the old "(incl. …)" list, which omitted every per-unit modifier (Dwarven Bulwark, kinship,
-  // terrain, the Druid creature bond, arrows) and listed Tactical as army-wide though flyers and
-  // fleets never get it. The Whole-force list below MUST mirror atkBaseStr / defBaseStr above —
+  // ── STAT BLOCK ── 2026-09-23b: a three-stage strength LADDER per side (see ladderLines), naming every per-unit
+  // modifier (Dwarven Bulwark, kinship, terrain, Druid mastery, arrows). (This line's opening words are this stage's
+  // anchor in the-stages-of-both-battles-in-the-order-they-run.ts.) The Whole-force list below MUST
+  // mirror atkBaseStr / defBaseStr above —
   // the harness asserts lineTotal × Π(m) === baseStr for both sides.
   narrate(narrative, { kind: "the battle's statistics begin" });
   narrateAll(
@@ -352,7 +350,7 @@ export function sanctuaryTheMasteryOrdersTheLinesTheFortuneAndTheResultOfTheBatt
   });
 
   const won = atkStr >= defStr;
-  // ORC — Raiders' Muster (2026-10-11, Toby): an orcish province that sees an orc win this turn gains a
+  // ORC — Raiders' Muster (2026-10-11, the owner): an orcish province that sees an orc win this turn gains a
   // Goblin Horde at turn's end (the end-of-turn pass reads the flag).
   {
     const _wp = won ? atk.player : def.player;

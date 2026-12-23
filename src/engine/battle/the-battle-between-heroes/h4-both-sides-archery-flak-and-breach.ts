@@ -1,12 +1,12 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts), its third stage,
-// B-06bh: both sides' archery, Flak and Breach (the battle proof's H4: the Flak Screens, each side's volleys, the whale
+// both sides' archery, Flak and Breach (the battle proof's H4: the Flak Screens, each side's volleys, the whale
 // cohorts' hulls sunk and the sunk removed, then the ground's notes, Illusory Terrain's flags, each side's rows and
-// lines, the Druid's shortfall, the discoveries' bonus and the illusory ground's lines), moved here as they were, the
-// same statements in the same order. combatVsChar calls it where they stood, after the magic and army spells
+// lines, the Druid's shortfall, the discoveries' bonus and the illusory ground's lines). combatVsChar calls it after
+// the magic and army spells
 // (h3-…), and hands it what the set-up returned, as it is, and the front's width the set-up rolled (only H5's deploy
 // changes it, after this). It returns what the later stages read, each final here: the lines' flanking, each side's
 // rows, the discoveries' bonus and the command stage's builders' `_pvpRow` (made here, read by H9). It writes no `let`
-// of the table in h0-to-h2-…; the titles' merit tally, the battle's state, it writes through `_tallyLost`, as before.
+// of the table in h0-to-h2-…; the titles' merit tally, the battle's state, it writes through `_tallyLost`.
 // The battle proof (tools/proof/README.md, section 8) finds H4's anchor in this file; nothing above it draws a die.
 import { kcRng } from '../../rng.ts';
 import { theHullAUnitSinksBeforeTheBattle } from '../../rules/the-registry-of-content-effects.ts';
@@ -107,7 +107,7 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
     if (!myMissile.length || !enemyArmies.length) return;
     // a commander slain in the duel takes his Archery with him: it adds nothing to his volley (R-161)
     const archLvl = hisCommanderIsSlain ? 0 : effStat(turnContext, heroChar, 'archery');
-    // the items' registry's "volley: the commander adds volleys" (plan P1-19n: the Quivers)
+    // the items' registry's "volley: the commander adds volleys" (the Quivers)
     const _itemVolleys = theVolleysTheCommandersItemsLoose(activeItems(heroChar));
     const hasQ = _itemVolleys.theLines.includes('each missile unit looses two volleys instead of one');
     const _manyQ = _itemVolleys.theLines.includes('each missile unit looses one more shot');
@@ -172,8 +172,8 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
 
   // ── PRIMAL — Breach and Swamp ── Whale Cohorts rise beneath a hull and roll it over. 25% per
   // cohort to sink one enemy fleet unit outright, before either side's strength is counted. The rule
-  // registry's "fate: a hull is sunk before the battle" picks the hull, with the dice it is handed
-  // (plan P1-19i); this sinks it and writes the line (the side whose hull sinks: the enemy's role, plan P1-12d35).
+  // registry's "fate: a hull is sunk before the battle" picks the hull, with the dice it is handed; this sinks it and
+  // writes the line (the side whose hull sinks: the enemy's role).
   function applyBreachAndSwamp(
     myForce: readonly (ArmyInABattle | null | undefined)[] | null | undefined,
     enemyForce: readonly (ArmyInABattle | null | undefined)[] | null | undefined,
@@ -274,7 +274,7 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
   const _illCasterP = prov._illusoryTerrain ? prov._illusoryTerrain.caster : null;
   const _atkIllActiveP = _illCasterP != null && atk.player !== _illCasterP;
   const _defIllActiveP = _illCasterP != null && def.player !== _illCasterP;
-  // the command stage's builders, made once the two flags are set (B-06bh: a file of their own, read by H9 too)
+  // the command stage's builders, made once the two flags are set (a file of their own, read by H9 too)
   const { _pvpRow } = theCommandStagesBuildersOfTheBattleBetweenHeroes(turnContext, atk, def, theSetUp, {
     _atkIllActiveP,
     _defIllActiveP,
@@ -294,15 +294,15 @@ export function bothSidesArcheryFlakAndBreachInTheBattleBetweenHeroes(
   // narrative sort on the same figure.
   const atkRows = atkSorted.map((x) => ({ ...x, base: x.s })),
     defRows = defSorted.map((x) => ({ ...x, base: x.s }));
-  battleLineTotal(atkRows, pvpFront, atkFlankPvp); // undamaged, before whole-force (2026-09-24); its total read by nothing, the call kept as it was
+  battleLineTotal(atkRows, pvpFront, atkFlankPvp); // undamaged, before whole-force (2026-09-24); its total read by nothing
   battleLineTotal(defRows, pvpFront, defFlankPvp); // (the same)
 
-  // (2026-09-23d: the standalone Archery / Naval notes are retired — the Battle-stats ladder names
+  // (No standalone Archery / Naval notes: the Battle-stats ladder names
   // "Archery N ×m on K units" and "Naval N ×m on K units" exactly where they apply.)
 
   // Druid shortfall warnings — only when a penalty actually applies (skeletal/exempt units are
   // free)
-  // 2026-09-23d: one line per side (was one per unit).
+  // One line per side.
   {
     const _dl = druidShortfallLine(turnContext, atkSide, atk, atkArmies, atkAlign2);
     if (_dl) narrate(narrative, _dl);

@@ -1,7 +1,7 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
-// fourth stage, B-06bc: the terrain's notes and the battle lines with every multiplier (the battle proof's N8), the
-// fortune of battle (N9), and the stat block and the result (N10), moved here as they were, the same statements in the
-// same order. combatVsNPC calls it where they stood, after the defenders' pre-battle phases (n5-to-n7-…), and hands it
+// fourth stage: the terrain's notes and the battle lines with every multiplier (the battle proof's N8), the
+// fortune of battle (N9), and the stat block and the result (N10). combatVsNPC calls it after the defenders'
+// pre-battle phases (n5-to-n7-…), and hands it
 // what the set-up and the attacker's phases returned, as they are. It returns what the later stages read, each final
 // here: the deploy, whom each company faced, the two sides' strengths and the fortune, the margin and who won, and the
 // skills the battle may train. The two fronts' widths (`lineWidth`, `defLineWidth`) are written and read in this stage
@@ -171,7 +171,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   }
 
   // ── BATTLE LINES ──
-  // (The old count-based "N flanking units" line is gone — it described a mechanic that no longer existed.)
   const atkFlankDisc = doARealmsDiscoveriesWeightTheLinesBehindTheFront(theAttackersRealm);
   const terrainFront = rollBattleWidth(prov.terrain); // 2026-10-11: rolled once per battle, shared by both sides; the scout may take one wider or narrower (battleDeploy)
   let lineWidth = terrainFront;
@@ -186,12 +185,12 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       sideName: atkSide,
     });
   // 2026-09-23b: rows built by ladderRow so the Battle-stats ladder names every modifier and
-  // reconciles with rawAtkStr exactly. Same multipliers as before, same order-independent product.
-  // The dead fear nothing (B-09g, R-325): each skeletal company the attacker's king or hero leads, at its factor (the
+  // reconciles with rawAtkStr exactly, an order-independent product.
+  // The dead fear nothing (R-325): each skeletal company the attacker's king or hero leads, at its factor (the
   // alignment abilities' registry's runner); the living companies beside them, none.
   let theSkeletalCompaniesLifted = 0;
   let theFactorTheDeadFearNothingGives = 1;
-  // (lifted by each blighted province the attacker's realm holds: B-09h item 6)
+  // (lifted by each blighted province the attacker's realm holds)
   const theBlightedProvincesTheAttackersRealmHolds = theBlightedProvincesARealmHoldsInTheWorld(G.world, c.player);
   const armiesWithStr = armies
     .map((a) => {
@@ -229,7 +228,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           key: 'tac',
           reason: { kind: 'tactical', multiplier: tacMulted(effectiveTactBonus, c) },
           m: tacMulted(effectiveTactBonus, c),
-        }); // land AND air units (flyers since 2026-09-23c)
+        }); // land AND air units
       if (_atkIllActive)
         cmd.push({
           key: 'ill',
@@ -254,21 +253,20 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     })
     .sort((x, y) => Number(y.fly) - Number(x.fly) || y.base - x.base); // flying first, then strongest
 
-  battleLineTotal(armiesWithStr, lineWidth, atkFlankDisc); // undamaged, before whole-force (2026-09-24); its total read by nothing, the call kept as it was
-  // (2026-09-23b: the old comment here said the Archery strength bonus had never been applied — it
-  // was, via archMissileBonus above. Archery is now +5%/level on missile units by design, and the
-  // Battle-stats ladder names it on the units it reached.) Show Druid shortfall warnings
-  effStat(turnContext, c, 'druid'); // (read as it always was; its value has been read by nothing since 2026-09-23d)
+  battleLineTotal(armiesWithStr, lineWidth, atkFlankDisc); // undamaged, before whole-force (2026-09-24); its total read by nothing
+  // (The Archery strength bonus is applied via archMissileBonus above: +5%/level on missile units, and the
+  // Battle-stats ladder names it on the units it reaches.) Show Druid shortfall warnings
+  effStat(turnContext, c, 'druid'); // (its value is read by nothing)
   {
     const _dl = druidShortfallLine(turnContext, atkSide, c, armies, playerAlign);
     if (_dl) narrate(narrative, _dl);
   } // 2026-09-23d: one line, not one per unit
-  // (2026-09-23d: the standalone "Naval N grants +x%" line is retired — the ladder names it.)
+  // (No standalone "Naval N grants +x%" line: the ladder names it.)
   // Defender missile bonus — mirrors the attacker's. If the defending force has a commander
   // (defHero — a leaderless garrison passes null), their Archery lifts the garrison's bow and
   // crossbow units by +10% per level, exactly as it does for an attacker.
   const archSkillDef = defHero ? effStat(turnContext, defHero, 'archery') : 0;
-  const defArchMissileBonus = 1 + archSkillDef * ARCHERY_MISSILE_PCT; // +5%/level (2026-09-23b) · sd07 Fire Arrows now via armStr
+  const defArchMissileBonus = 1 + archSkillDef * ARCHERY_MISSILE_PCT; // +5%/level (2026-09-23b) · sd07 Fire Arrows via armStr
   // the defending commander's Naval lifts the fleets / sea-beasts they lead — land or sea —
   // exactly as the attacker's does.
   const navalSkillDef = theLevelACommanderFightsWithOnceACurseHasTakenEffect(
@@ -281,7 +279,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     navalSkillDef * KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theRiseEachLevelOfNavalGivesHisFleetsAndSeaBeasts;
   let defLineWidth = terrainFront;
   // the defenders' Flanking Tactics come from the province OWNER (a player garrison) or the
-  // defending commander's realm — previously hard-coded ×0.5 whatever discoveries they held.
+  // defending commander's realm.
   const defFlankDisc =
     (prov.owner != null && doARealmsDiscoveriesWeightTheLinesBehindTheFront(G.players[prov.owner])) ||
     (!!defHero &&
@@ -302,7 +300,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           reason: { kind: 'naval', level: navalSkillDef, multiplier: defNavalFleetBonus },
           m: defNavalFleetBonus,
         }); // defender's Naval, land or sea
-      const landUnit = !SEA_TYPES.has(a.type); // land AND air units — flyers take Tactical since 2026-09-23c
+      const landUnit = !SEA_TYPES.has(a.type); // land AND air units — flyers take Tactical
       if (landUnit && prov.terrain !== 'sea')
         cmd.push({
           key: 'tac',
@@ -328,13 +326,12 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       );
     })
     .sort((x, y) => Number(y.fly) - Number(x.fly) || y.base - x.base);
-  // the defender's half of the same phantom bonus, removed for the same reason.
-  // (2026-09-23d: the defender's standalone Naval line is retired likewise.)
+  // (No standalone Naval line for the defender either.)
   // Tactical on every land unit of a land battle — the same scope the attacker and both PvP sides
   // use.
-  battleLineTotal(defsWithStr, defLineWidth, defFlankDisc); // undamaged, before whole-force (2026-09-24); its total read by nothing, the call kept as it was
+  battleLineTotal(defsWithStr, defLineWidth, defFlankDisc); // undamaged, before whole-force (2026-09-24); its total read by nothing
   // (Illusory Terrain is applied per-unit above, folded into each attacker's strength.)
-  // WHITE L7 — Sanctuary (R-164, B-09a): against a realm's garrison, as between heroes, the enemies of the warding
+  // WHITE L7 — Sanctuary (R-164): against a realm's garrison, as between heroes, the enemies of the warding
   // caster's realm fight at −25% in the warded province this turn, the attacker or the garrison.
   const _sanctBy = theRealmOfTheGarrison && prov._sanctuaryTurn === G.turn ? prov._sanctuaryBy : null;
   const atkSanct =
@@ -368,15 +365,15 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       cName: atkSide,
     });
   } // 2026-09-23e: only a coast attacked from the sea
-  // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it now.
+  // Phantasmal Armies lasts only until the end of the next battle the hero is in — clear it here.
   {
     const _rc: HeroInABattle | undefined = G.characters[c.id];
     if (_rc) delete _rc._phantasmalBonus;
     if (theAttackerAsTheGuardsReadHim) delete c._phantasmalBonus;
   }
 
-  // Fanaticism check: the attacker's chance of zeal its realm's alignment gives (the alignment abilities' registry,
-  // P1-19au1), and its discoveries' share but for an Undead realm's (R-213); a realm's garrison rolls below (R-164), a
+  // Fanaticism check: the attacker's chance of zeal its realm's alignment gives (the alignment abilities' registry),
+  // and its discoveries' share but for an Undead realm's (R-213); a realm's garrison rolls below (R-164), a
   // province's neutral defenders never
   const fanatic =
     kcRng() <
@@ -388,15 +385,15 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
         theForce: armies,
       }),
     ); // fanatic discoveries
-  // (An Undead host's skeletal companies fight at the dead fear nothing's factor, each in its row above, since B-09g;
-  // Evil's savage fury is a whole-force factor since B-09f, below. The Druidic mirror, Wild Ferocity — ×1.25 for a
-  // host with any Creature — was retired on 2026-10-13 (a maintainer, Creatures and Monsters I): the Druidic crown keeps its
-  // Home of the Wild and mastery; its waiver went in B-09i, R-351.)
+  // (An Undead host's skeletal companies fight at the dead fear nothing's factor, each in its row above; Evil's savage
+  // fury is a whole-force factor, below. The Druidic crown has no Wild Ferocity (a maintainer's decision of 13 October,
+  // Creatures and Monsters I): it keeps its Home of the Wild and mastery; its Creatures need their Druid like any
+  // realm's (R-351).)
   const fanMult = theFactorZealLiftsASideBy(fanatic);
-  // EVIL — Savage Fury (B-09f, R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment
+  // EVIL — Savage Fury (R-313): the attacker's host, and a realm's garrison with no hero, whose realm's alignment
   // holds it, with a Monster in its force: its row's factor attacking or defending, among the whole-force factors
-  // (R-258; the alignment abilities' registry's runner). And Dominion of the Pits (B-09f), in Monster country no realm
-  // holds when attacking, its own when defending; and Home of the Wild (B-09i, R-352), a Druidic side in forest or
+  // (R-258; the alignment abilities' registry's runner). And Dominion of the Pits, in Monster country no realm
+  // holds when attacking, its own when defending; and Home of the Wild (R-352), a Druidic side in forest or
   // jungle.
   const _atkWholeForceNPC = theStrengthsARealmsAlignmentGivesASidesWholeForce(theAttackersRealm?.alignment, {
     isItAttacking: true,
@@ -408,7 +405,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       isItHeldByNoRealm: prov.owner == null,
       isItHeldByTheSidesRealm: prov.owner != null && prov.owner === c.player,
     },
-    // Favour of the Old Gods (B-09j, R-372): the attacker's realm's, from the world's provinces and the sites it found
+    // Favour of the Old Gods (R-372): the attacker's realm's, from the world's provinces and the sites it found
     theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, c.player, (f) => featDiscovered(f, c.player)),
   });
   for (const s of _atkWholeForceNPC)
@@ -425,8 +422,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       theSkeletalCompanies: theSkeletalCompaniesLifted,
       theFactor: theFactorTheDeadFearNothingGives,
     });
-  // R-164 (B-09a): a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker (holy
-  // ground no longer doubles it since B-09d). The dead fear nothing needs a leader, so a garrison's skeletal
+  // R-164: a realm's garrison rolls its creed's zeal (its discoveries' share too), after the attacker (holy
+  // ground doesn't double it). The dead fear nothing needs a leader, so a garrison's skeletal
   // companies fight with none (R-325); Savage Fury needs none (R-313), below.
   const _garrisonsChanceOfZeal = theRealmOfTheGarrison
     ? theChanceOfZealOfASide(
@@ -452,7 +449,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
           armyTypes: prov.armyTypes,
           isItHeldByNoRealm: prov.owner == null,
           isItHeldByTheSidesRealm: prov.owner != null,
-          // Ground of the Old Gods (B-09j, R-374): the garrison defends a province holding a ritual site
+          // Ground of the Old Gods (R-374): the garrison defends a province holding a ritual site
           doesItHoldARitualSite: prov.features.some((f) => !!f.ritualSite),
         },
         theFavourOfTheSidesRealm: theFavourOfTheOldGods(G.world.provinces, prov.owner, (f) =>
@@ -477,7 +474,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   const finalAtkMod = discArmyBonus;
   // …and a realm's garrison its own realm's (R-164), as between heroes
   const defDiscBonus = theRealmOfTheGarrison ? 1 + whatARealmsDiscoveriesAddToTheWholeArmy() : 1;
-  // GOOD — the Vow of the Banner (B-09b): the host its living commander leads fights the harder attacking a province
+  // GOOD — the Vow of the Banner: the host its living commander leads fights the harder attacking a province
   // outside his realm's own land (the alignment abilities' registry's runner, handed his vow).
   const theVowOfTheCommander = !c.alive ? null : theVowAHeroHolds(c);
   const _vowFactorNPC =
@@ -489,7 +486,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       theVow: theVowOfTheCommander,
       theFactor: _vowFactorNPC,
     });
-  // GOOD — a just war (B-09c2 item 13, R-279): the attacker's host, its realm's alignment holding it, fights the harder
+  // GOOD — a just war (R-279): the attacker's host, its realm's alignment holding it, fights the harder
   // against the province's owner when the owner declared war on its realm or on one of its allies, while that war
   // lasts (the alignment abilities' registry's runner). The defenders are the owner's garrison or a guard, no host.
   const _atkJustWarNPC =
@@ -497,12 +494,12 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
       ? theFactorARealmsAlignmentStrengthensItsHostInAJustWarBy(G.players[c.player]?.alignment)
       : null;
   if (_atkJustWarNPC !== null) narrate(narrative, { kind: "the attacker's host fights a just war", atkName: atkSide });
-  // DIVINE — Smite the Unholy (B-09d, R-290): the attacker's host against the owner's garrison, and a realm's garrison
+  // DIVINE — Smite the Unholy (R-290): the attacker's host against the owner's garrison, and a realm's garrison
   // (R-164) against the attacker's host, each whose realm's alignment holds it, against a realm of a creed it smites
   // (the alignment abilities' registry's runner: the best one). A neutral guard has no realm, so no creed.
   const _theOwnersCreed = prov.owner == null ? null : (G.players[prov.owner]?.alignment ?? null);
   const _theAttackersCreed = c.player == null ? null : (G.players[c.player]?.alignment ?? null);
-  // (a crusade, B-09d, R-285: in Smite's stage, the better of the two, against the realm crusaded against while at war)
+  // (a crusade, R-285: in Smite's stage, the better of the two, against the realm crusaded against while at war)
   const _atkSmiteNPC =
     c.player == null || !theRealmOfTheGarrison
       ? null
@@ -544,7 +541,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     });
   // Post-multiplier base strengths — every battle-level multiplier (fanaticism, discoveries,
   // morale, home/defensive bonus, illusory, consecrate) folded in, BEFORE the dice.
-  // 2026-09-24 (Toby): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
+  // 2026-09-24 (the owner): whole-force multipliers per unit BEFORE pre-battle damage (finishSide). These
   // lists are the single source of each side's force product — the ladder prints them as they are.
   const _nAtkFM: AForceWideModifierOfASide[] = [
     { reason: 'morale', m: _npcAtkMorale },
@@ -602,8 +599,9 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   _gA.grid = _dep.gA;
   _gD.grid = _dep.gD;
   lineWidth = defLineWidth = _dep.W;
-  // Who each company fought, for the fate lines (2026-10-12, Toby): read now, while the rows carry the deploy's facing.
-  // Each enemy side as the clauses name it (plan P1-12d28: a record; the prose writes the label): the defenders (their
+  // Who each company fought, for the fate lines (2026-10-12, the owner): read here, while the rows carry the
+  // deploy's facing.
+  // Each enemy side as the clauses name it (a record; the prose writes the label): the defenders (their
   // guard, " (wandering)" cut, else the realm's garrison of the province or its defenders), and the attacker by his
   // plain name, " (wandering)" cut, never "X's leaderless host".
   const _facedDefNm: TheDefendersOfAProvince = defHero
@@ -623,7 +621,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     throw new TypeError("Cannot read properties of undefined (reading 'total')");
   const atkBaseStr = theAttackersFace.total,
     defBaseStr = theDefendersFace.total;
-  // The defenders as the report lines name them (plan P1-12d30: a record; the prose writes the label): their guard, or
+  // The defenders as the report lines name them (a record; the prose writes the label): their guard, or
   // the defenders of the province with no guard to lead them; the grid names a side with no guard "Guards".
   const _defSideStat: TheDefendersOfAProvince = defHero
     ? { kind: 'the defenders led by their guard', guardName: defHero.name }
@@ -647,7 +645,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // Roll with variance — each side rolls 0 to 70% of the stronger side's POST-multiplier
   // strength. Dice basis unified with the PvP path: both scale the random swing off the FULL
   // effective strength each force brings to the field (all multipliers applied), so luck is
-  // proportional to what the armies are actually worth in this battle. Item 9: fortune of battle
+  // proportional to what the armies are actually worth in this battle. Fortune of battle
   // — one swing, applied as a pair of luck multipliers (see battleFortune).
   const _fort = battleFortune();
   const atkRoll = _fort.atk,
@@ -658,7 +656,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // (Battle-line width is applied above in the strength calculations, using the
   // terrain-based front width. No separate cosmetic line needed here.)
 
-  // ── STAT BLOCK (visible to GM; included in player chronicle) ── the summary now reports the
+  // ── STAT BLOCK (visible to GM; included in player chronicle) ── the summary reports the
   // EFFECTIVE strength (every multiplier already folded in — tactical is baked into the raw sum,
   // not applied again) plus the dice, so the numbers reconcile: effective + roll = final. The
   // "(incl. …)" note lists the multipliers already applied, for context — it is not a formula to
@@ -697,7 +695,8 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // Combat result narrative
   const margin = finalAtk - finalDef;
   const won = margin >= 0;
-  // ORC — Raiders' Muster (2026-10-11, Toby): an orc realm's win in an orcish province (the end-of-turn pass reads the flag).
+  // ORC — Raiders' Muster (2026-10-11, the owner): an orc realm's win in an orcish province (the end-of-turn pass
+  // reads the flag).
   if (won && doesTheWinnersRaceFlagTheProvinceItWonABattleIn(theAttackersRealm?.race, { theProvincesRace: prov.race }))
     prov._raidersMuster = G.turn;
   // …and a realm's garrison that holds (R-164), as between heroes
@@ -711,7 +710,7 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
   // return) so the 📈 line closes the battle report instead of preceding it in the chronicle.
   const _rollTacticalGain = won && prov.terrain !== 'sea';
   const _rollNavalGain = won && prov.terrain === 'sea'; // winning a SEA battle trains Naval (the sea-combat skill), mirroring Tactical on land
-  // DRUID (2026-09-21, Toby): any battle with primal (Creature/Monster) units on EITHER side trains
+  // DRUID (2026-09-21, the owner): any battle with primal (Creature/Monster) units on EITHER side trains
   // Druid — full chance for the winner, half for the loser. Read before casualties are removed.
   // the primal units' rows, read by any unit's type
   const primalDefs: Readonly<Partial<Record<string, unknown>>> = PRIMAL_ARMY_DEFS_P;
@@ -721,8 +720,6 @@ export function theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstT
     ...(neutralGuardHero?.armies ?? []),
   ].some((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && primalDefs[a.type]);
   const _rollDruidGain = _primalInBattle;
-
-  // (The closeness of the battle once kept here, read by nothing, went with P1-10b24.)
   return {
     _dep,
     _facedA,

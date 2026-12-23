@@ -1,8 +1,8 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts), its fifth and last
-// stage, B-06bj: the casualty bands and the carry-on (the battle proof's H8), the fates, the rout and the aftermath
+// stage: the casualty bands and the carry-on (the battle proof's H8), the fates, the rout and the aftermath
 // (H9: the pursuits, the sea lanes, the Shield Fort, the stay-or-retreat check and each side's retreat), and the end
-// (H10: the spells lifted, the Phantasmal Armies cleared, the skills learned and the statistics' record), moved here as
-// they were, the same statements in the same order. combatVsChar calls it where they stood, after Sanctuary, the
+// (H10: the spells lifted, the Phantasmal Armies cleared, the skills learned and the statistics' record). combatVsChar
+// calls it after Sanctuary, the
 // mastery orders, the lines, fortune and the result (h5-to-h7-…), and hands it what the set-up, H4 and H5 to H7
 // returned, as they are; it returns what combatVsChar returns. It reads the battle's state (its type and table in
 // h0-to-h2-…) through it, and calls `_tallyLost` (made in H0), which writes it, before H10 reads both loss counts. The
@@ -75,7 +75,7 @@ export type WhatTheLinesTheFortuneAndTheResultOfTheBattleBetweenHeroesHandOn = R
 
 /** The battle's outcome at its place in the narrative: the head line, written there just before the casualties, which
  *  the battle rewrites in place when the beaten side holds the field; for any other line, a TypeError. (It and the
- *  test it reads moved as they were from combatVsChar's file, B-06bj: only this stage reads them.) */
+ *  test it reads are here, not in combatVsChar's file: only this stage reads them.) */
 function theOutcomeLineAt(narrative: readonly NarrativeLine[], at: number): ABattleIsDecided {
   const theLine = narrative[at];
   if (!aBattleIsDecided(theLine)) throw new TypeError(`the line at ${String(at)} is not the battle's outcome`);
@@ -149,11 +149,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     margRatio: margRatioPvP,
   });
   // Evil: any victory by an Evil realm's commander, attacking or defending, terrorises the battle province and all
-  // adjacent provinces (stacking; B-09f).
+  // adjacent provinces (stacking).
   const _pvpWinner = won ? atk : def;
   if (
     _pvpWinner.player !== null &&
-    doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[_pvpWinner.player]?.alignment) // its row (B-09f's Terror)
+    doesARealmsAlignmentLayTerrorAfterItsVictory(G.players[_pvpWinner.player]?.alignment) // its row (Terror)
   ) {
     spreadTerror(turnContext, prov, _pvpWinner.player, narrative);
   }
@@ -166,7 +166,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   }
 
   // Margin-based chances
-  const _carryMultPvP = Math.min(CARRYON_DEATH_CAP, 1 + CARRYON_DEATH_STEP * (prov._carryOnRounds ?? 0)); // item 3
+  const _carryMultPvP = Math.min(CARRYON_DEATH_CAP, 1 + CARRYON_DEATH_STEP * (prov._carryOnRounds ?? 0));
   const winDeathPvP = _bandPvP.winDeath * _carryMultPvP;
   const loseDeathPvP = _bandPvP.loseDeath * _carryMultPvP;
   const winXPPvP = _bandPvP.winXP;
@@ -196,14 +196,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theMasteryTierOfTacticalThatSparesALosingHost
       ? KC_A_COMMANDERS_TACTICAL_AND_NAVAL_IN_A_BATTLE.theShareOfALosingUnitsChancesToDieOrDisbandItLeaves
       : 1;
-  // ── UNIT ABILITIES: casualty & retreat ── The rule registry's three stages of the rout (plan P1-19j): the pursuits
+  // ── UNIT ABILITIES: casualty & retreat ── The rule registry's three stages of the rout: the pursuits
   // each force would make of the beaten as the winner ("fate: the winner runs the beaten down"), whether it holds the
   // sea lanes ("a force holds the sea lanes") and whether it holds when beaten ("the beaten force holds",
   // shieldFortHolds). This adds each pursuit's fraction to each beaten unit's death roll and writes the lines.
   // HUMAN — Ride Them Down: light horse are murder on a broken enemy, in open country (the War-Horn of the Plains carries
-  // them onto rough ground); ORC — Run Them Down (2026-10-09, Toby item 7): a warg-heavy victor runs the beaten army
-  // down ON THE FIELD, on any ground — instead of the old automatic chase after the beaten commander, which marched the
-  // victor off in later phases on orders nobody gave (there is no follow-up move or pursuit now); PRIMAL (2026-10-13,
+  // them onto rough ground); ORC — Run Them Down (2026-10-09, the owner): a warg-heavy victor runs the beaten army
+  // down ON THE FIELD, on any ground, with no follow-up move or pursuit after the beaten commander; PRIMAL (2026-10-13,
   // the beast abilities): the Manticores hunt a broken foe down on any ground, and at sea the sharks tear into beaten
   // crews. A Shield Fort withdrawal is immune to each.
   const _pursuitsAtk = pursuitsOfTheBeaten(atkArmies, pvpTerrain, atk, 'between heroes');
@@ -229,14 +228,13 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // The sea lanes (once the Corsair Fleet's Cut the Line): no ability since R-147; KD-517 drops the branch.
   const _cutAtk = aForceHoldsTheSeaLanes({ theForce: atkArmies, theBattle: 'between heroes' });
   const _cutDef = aForceHoldsTheSeaLanes({ theForce: defArmies, theBattle: 'between heroes' });
-  // DWARF — Shield Fort (replaces Hold the Line): a Guard-heavy force never routs — it conducts a
+  // DWARF — Shield Fort: a Guard-heavy force never routs — it conducts a
   // FIGHTING WITHDRAWAL behind locked shields. Retreat path available: it withdraws in good order
   // (immune to Ride Them Down and to demotion-in-retreat). Trapped: it holds its ground contested
-  // WITHOUT the no-escape extra casualties. The old unconditional pin is gone — a beaten Guard
-  // force no longer chains itself to a lost field.
-  const _sfAtk = shieldFortHolds(atkArmies, _dep.gA); // 2026-10-11 (Toby): half the FRONT LINE is Guard, a Dwarf Garrison counting
+  // WITHOUT the no-escape extra casualties, and no pin chains a beaten Guard force to a lost field.
+  const _sfAtk = shieldFortHolds(atkArmies, _dep.gA); // 2026-10-11 (the owner): half the FRONT LINE is Guard, a Dwarf Garrison counting
   const _sfDef = shieldFortHolds(defArmies, _dep.gD);
-  // (The Eagle Riders' Skyward Retreat was retired with the unit abilities, 2026-10-11.)
+  // (The Eagle Riders have no Skyward Retreat.)
   // The trapped are rolled first (the same dice, in the same order), and their fates handed back to be told after the
   // line that counts them, each company named as its side's (its leaderless host's when its commander fell in the duel).
   const _noEscapeRoll = (force: readonly ArmyInABattle[] | null | undefined, side: ASideOfABattle) => {
@@ -276,16 +274,12 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // is, capped at 75%. "Stay" leaves the province contested (_battleUnresolved), and the
   // stalled-battle resolver grinds the carry-on each following phase until it breaks one way or
   // the other.
-  // 2026-09-23b ROOT CAUSE FIX: _survStr summed BARE armStr (no ctx, no Tactical, no defender
-  // bonus, no discoveries), so two Elven eagle units (≈39) "outweighed" an Elite Dwarven Guard (32
-  // bare) that actually fights at ≈120 (Bulwark ×1.5, Tactical ×2.0, defender ×1.25) — and the
-  // beaten eagles were told they were "still the stronger host" and kept in a hopeless carry-on.
-  // Survivors are now valued exactly as the battle values a unit (ladder rows: ctx, Archery /
+  // Survivors are valued exactly as the battle values a unit (ladder rows: ctx, Archery /
   // Naval / Tactical, battle lines) × every force-wide multiplier that would carry into a rematch.
   // Left out: this battle's arrows/spells (_tempStrReduction — cleared at battle end), the random
   // Tactical-L6 / War-Drum tier-ups and the random fanaticism roll (all re-rolled next round).
-  // (Savage Fury, a whole-force factor since B-09f, each side at its factor in this battle; the dead fear nothing is in
-  // each skeletal company's row, B-09g.)
+  // (Savage Fury, a whole-force factor, each side at its factor in this battle; the dead fear nothing is in each
+  // skeletal company's row.)
   const _atkFanDet = atkWholeForce.reduce((m, s) => m * s.theFactor, 1);
   const _defFanDet = defWholeForce.reduce((m, s) => m * s.theFactor, 1);
   const _survStr = (isAtk: boolean) => {
@@ -413,11 +407,11 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       aBeatenCompanyDropsAStep: (theCompany, itsQualityBefore) => {
         theDefendersDrops.push({ theCompany, itsQualityBefore });
       },
-      // B-09k item 8 (R-386): a Neutral attacker's victory turns the defender's deserters mercenary
+      // R-386: a Neutral attacker's victory turns the defender's deserters mercenary
       aDeserterJoinsTheBands: theWayTheDesertersOfABattleJoinTheBands(turnContext, atk.player, prov, narrative),
     });
     survLine(defArmies, _cas1);
-    // B-09b: the winning attacker's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
+    // The winning attacker's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
     theVictorsChoiceAfterABattleHeWon(turnContext, atk, 'the attacker', atkArmies, theDefendersDrops, narrative);
     recordBattleGraves(
       turnContext,
@@ -450,7 +444,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     atk.armies = atkArmies.filter((a) => !a._died && !a._disbanded);
     def.armies = defArmies.filter((a) => !a._died && !a._disbanded);
     // Losing defender retreat
-    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing, the call kept as it was
+    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing
     getSeaCapability(asItsGuardReadsIt(def.armies) ?? [], def); // (the same) only ground the beaten force could legally enter
     let defFriendlyAdj = retreatOptions(turnContext, def, prov, asItsGuardReadsIt(def.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
     // The sea lanes closed to the beaten (once Cut the Line): no ability since R-147; KD-517 drops the branch.
@@ -467,7 +461,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     }
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
-    // 2026-09-27 (Toby item 3): the naval split. Evaluated once, ahead of the branch chain, so a
+    // 2026-09-27 (the owner): the naval split. Evaluated once, ahead of the branch chain, so a
     // mixed column whose hulls can still sail is never filed as "nowhere to retreat". A host that
     // is still the stronger and means to fight on (_wantsToStay) keeps that choice, and a dead
     // commander never retreats — both are checked first. The sea lanes' flag: no ability since R-147 (KD-517).
@@ -602,7 +596,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       aBeatenCompanyDropsAStep: (theCompany, itsQualityBefore) => {
         theAttackersDrops.push({ theCompany, itsQualityBefore });
       },
-      // B-09k item 8 (R-386): a Neutral defender's victory turns the attacker's deserters mercenary
+      // R-386: a Neutral defender's victory turns the attacker's deserters mercenary
       aDeserterJoinsTheBands: theWayTheDesertersOfABattleJoinTheBands(turnContext, def.player, prov, narrative),
     });
     survLine(atkArmies, _cas2);
@@ -623,7 +617,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
       },
     });
     survLine(defArmies, _cas3);
-    // B-09b: the winning defender's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
+    // The winning defender's Victor's Choice (Mercy, Parole or Tend the Wounded), before the graves
     theVictorsChoiceAfterABattleHeWon(turnContext, def, 'the defender', defArmies, theAttackersDrops, narrative);
     recordBattleGraves(
       turnContext,
@@ -656,7 +650,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     atk.armies = atkArmies.filter((a) => !a._died && !a._disbanded);
     def.armies = defArmies.filter((a) => !a._died && !a._disbanded);
     // Losing attacker retreat
-    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing, the call kept as it was
+    getNeighborsP(prov, G.world.cols, G.world.rows, G.world.provinces); // its provinces read by nothing
     getSeaCapability(asItsGuardReadsIt(atk.armies) ?? [], atk); // (the same) only ground the beaten force could legally enter
     let atkFriendlyAdj = retreatOptions(turnContext, atk, prov, asItsGuardReadsIt(atk.armies) ?? []); // own/allied ground it could legally enter, or the unowned sea it sailed from (2026-09-23c)
     // The sea lanes closed to the beaten (once Cut the Line): no ability since R-147; KD-517 drops the branch.
@@ -673,7 +667,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     }
     // DWARF — Shield Fort: trapped, the Guard hold contested WITHOUT extra no-escape losses; with
     // a path open, they withdraw in good order (mechanics applied above) — no pin.
-    // 2026-09-27 (Toby item 3): the naval split — see the defender's block above for the reasoning.
+    // 2026-09-27 (the owner): the naval split — see the defender's block above for the reasoning.
     // (the winner's force and the winner, handed here once, are read by nothing)
     const _atkStays = atkFriendlyAdj.length > 0 && _wantsToStay(atk.armies, atk);
     const _navalAtk =
@@ -771,7 +765,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     if (_heldField) theOutcomeLineAt(narrative, _headIdx).whatBecomesOfTheProvince = 'the attacker is not driven out';
   }
 
-  // the Last Rites (B-09e, R-303): the companies laid to rest on holy ground, the whole battle's, once
+  // the Last Rites (R-303): the companies laid to rest on holy ground, the whole battle's, once
   if (theSetUp.theLastRites.theCompaniesLaidToRest > 0)
     narrate(narrative, {
       kind: 'the Last Rites lay the dead of a battle to rest',
@@ -786,7 +780,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
   // AK [3.15]: "A character's Defend order is canceled if he loses a battle, to prevent further
   // needless defeats." atk/def are pooled copies, so resolve back to the real character by id.
   noteBattleLoss(turnContext, won ? def.id : atk.id, narrative);
-  completeDefendWatches(turnContext, _fieldIds, narrative); // item 15: a watch that has fought is done, win or lose
+  completeDefendWatches(turnContext, _fieldIds, narrative); // a watch that has fought is done, win or lose
   if (_rollTacticalGainPvP) trySkillGain(turnContext, won ? atk : def, 'tactical', SKILLGAIN_STD, narrative); // Tactical: won a land battle
   if (_rollNavalGainPvP) trySkillGain(turnContext, won ? atk : def, 'naval', SKILLGAIN_STD, narrative); // Naval: won a sea battle
   trySkillGain(
@@ -795,7 +789,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     prov.terrain === 'sea' ? 'naval' : 'tactical',
     SKILLGAIN_COMMON,
     narrative,
-  ); // batch item 11: the beaten general who lives learns a little
+  ); // the beaten general who lives learns a little
   if (_rollDruidGainPvP) {
     trySkillGain(turnContext, won ? atk : def, 'druid', SKILLGAIN_STD, narrative);
     trySkillGain(
@@ -854,7 +848,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleBetweenHeroes(
     summaryText,
     atkLost: theBattlesState._mAtkLost,
     defLost: theBattlesState._mDefLost,
-    // each side's strength as it fought, for the note its commander's realm keeps (B-50g)
+    // each side's strength as it fought, for the note its commander's realm keeps
     theAttackersStrength: Math.round(atkBaseStr),
     theDefendersStrength: Math.round(defBaseStr),
   };

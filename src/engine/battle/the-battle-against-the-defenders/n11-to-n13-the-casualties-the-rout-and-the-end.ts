@@ -1,9 +1,8 @@
 // The battle against a province's defenders (combatVsNPC, src/engine/battle/battles-against-province-defenders.ts), its
-// fifth and last stage, B-06bd: the casualty bands and the carry-on (the battle proof's N11), the fates and the rout's
-// three stages (N12), and the end, the spells lifted, the skills learned and the statistics' record (N13), moved here
-// as they were, the same statements in the same order. combatVsNPC calls it where they stood, after the lines, fortune
-// and result (n8-to-n10-…), and hands it what the set-up, the attacker's phases and the lines returned, as they are; it
-// returns what combatVsNPC returns. It reads and writes the battle's state (its type and table in n3-to-n4-…) through
+// fifth and last stage: the casualty bands and the carry-on (the battle proof's N11), the fates and the rout's
+// three stages (N12), and the end, the spells lifted, the skills learned and the statistics' record (N13).
+// combatVsNPC calls it after the lines, fortune and result (n8-to-n10-…), and hands it what the set-up, the
+// attacker's phases and the lines returned, as they are; it returns what combatVsNPC returns. It reads and writes the battle's state (its type and table in n3-to-n4-…) through
 // it: N12 writes a winning garrison's dead, N13 reads both loss counts. It declares no let a stage after it reads, so
 // the state gains no field. The battle proof (tools/proof/README.md, section 8) finds N11's, N12's and N13's anchors in
 // this file; nothing above N11's draws a die.
@@ -73,8 +72,8 @@ export type WhatTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefendersHand
   typeof theGroundsNotesTheLinesTheFortuneAndTheResultOfTheBattleAgainstTheDefenders
 >;
 
-/** A province beside the beaten as the corsairs' look for water reads it (a gap among them is no water). (Moved as it
- *  was from combatVsNPC's file, B-06bd: only this stage reads it.) */
+/** A province beside the beaten as the corsairs' look for water reads it (a gap among them is no water). (Here, not in
+ *  combatVsNPC's file: only this stage reads it.) */
 type AProvinceAsTheCorsairsLookForWater = { readonly terrain: string } | null | undefined;
 
 /** The fifth and last stage of the battle against a province's defenders: the casualty bands and the carry-on, the
@@ -147,7 +146,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   const loseDemoteChance = _band.loseDemote;
 
   // Each side's realm's discoveries on its own companies' fates (Steel Armour's and Military Discipline's kinds), as
-  // between heroes (R-160): the attacker's, and a realm's garrison with no hero its own realm's (R-164, B-09a); a
+  // between heroes (R-160): the attacker's, and a realm's garrison with no hero its own realm's (R-164); a
   // province's neutral defenders, or those a guard leads, hold no realm's and read none.
   const theAttackersDiscoveries = theFactorsASidesRealmsDiscoveriesPutOnItsOwnCompaniesFates(
     turnContext,
@@ -177,10 +176,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // keeps the same flavour: Free Lances still add to enemy losses, corsairs still control the
   // line of withdrawal, wargs still finish a fight quickly, wyverns still unnerve the defence.
   const _npcTerrain = prov.terrain;
-  // The rule registry's three stages of the rout (plan P1-19j), as in a battle between heroes, against neutral guards:
+  // The rule registry's three stages of the rout, as in a battle between heroes, against neutral guards:
   // "fate: the winner runs the beaten down", "a force holds the sea lanes" and "the beaten force holds"
   // (shieldFortHolds).
-  // HUMAN — Ride Them Down. Neutral defenders now take the same casualty rolls as a beaten
+  // HUMAN — Ride Them Down. Neutral defenders take the same casualty rolls as a beaten
   // player, so this works exactly as it does in a player battle: the winner's Free Lances add to
   // the LOSER's destruction chance. Symmetric — neutral defenders can field Free Lances too, and
   // when they win, theirs bite on your force. Open country only. The other pursuits work here as between heroes
@@ -219,7 +218,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   // DWARF — Shield Fort (replaces Hold the Line): a beaten Guard-heavy assault withdraws in good
   // order when a path exists, and holds trapped WITHOUT extra no-escape losses otherwise.
   const _npcSF = shieldFortHolds(armies, _dep.gA); // 2026-10-11: half the FRONT LINE is Guard
-  // 2026-09-27 (Toby): the same for a Guard-heavy NEUTRAL GARRISON. A neutral force never retreats,
+  // 2026-09-27 (the owner): the same for a Guard-heavy NEUTRAL GARRISON. A neutral force never retreats,
   // so the "good order withdrawal" half cannot apply to it — what it gets is the other half: the
   // attacker's Free Lances find no broken backs, and the pinned-against-their-own-ground roll does
   // not touch them. Race-converted neutral provinces really can field Dwarven Guard, so this is a
@@ -285,14 +284,14 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         kind: "a side's other forces survive the engagement",
         someUnitsFateIsToldAbove: winEvents > 0,
       });
-    // B-09b: the winning attacker's Victor's Choice, before the graves. A province's beaten defenders roll no step to
+    // The winning attacker's Victor's Choice, before the graves. A province's beaten defenders roll no step to
     // drop here (they die or stand, and their guard's survivors erode after the battle), so only Tend the Wounded acts.
     theVictorsChoiceAfterABattleHeWon(turnContext, c, 'the attacker', armies, [], narrative);
     c.armies = c.armies.filter((a: AUnitInTheBattleAgainstTheDefenders) => !a._died && !a._disbanded);
-    // Evil: Terror after any win (B-09f) — the battle province AND all adjacent provinces (stacking)
+    // Evil: Terror after any win — the battle province AND all adjacent provinces (stacking)
     if (
       c.player !== null && // (a hero of no realm has no realm's alignment)
-      doesARealmsAlignmentLayTerrorAfterItsVictory(theAttackersRealm?.alignment) // its row (B-09f's Terror)
+      doesARealmsAlignmentLayTerrorAfterItsVictory(theAttackersRealm?.alignment) // its row (Terror)
     ) {
       spreadTerror(turnContext, prov, c.player, narrative);
     }
@@ -304,10 +303,10 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       theSetUp.theLastRites,
     ); // attacker's Elven units may escape home
 
-    // They now roll unit-by-unit at the same rate a beaten player would, plus the extra no-escape
+    // They roll unit-by-unit at the same rate a beaten player would, plus the extra no-escape
     // roll a trapped player takes — because neutrals genuinely cannot retreat. Survivors stay in
     // the province and contest it again next phase.
-    // The units' owner as their lines' facts hold him (plan P1-12d25): his guard, " (wandering)" cut, or "The defenders
+    // The units' owner as their lines' facts hold him: his guard, " (wandering)" cut, or "The defenders
     // of <province>"; the prose writes the label (theLabelOfAUnit).
     const _defOwner: TheDefendersOfAProvince = defHero
       ? { kind: 'the defenders led by their guard', guardName: defHero.name.replace(' (wandering)', '') }
@@ -319,7 +318,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         : { kind: 'the defenders of a province with no guard to lead them', provName: prov.name, capitalised: true },
     });
     if (_noDefLeft) narrate(narrative, { kind: 'every defending unit was lost before the lines closed' });
-    // DWARF — Shield Fort on the DEFENDING side (2026-09-27, Toby): a Guard-heavy garrison gives no
+    // DWARF — Shield Fort on the DEFENDING side (2026-09-27, the owner): a Guard-heavy garrison gives no
     // broken backs to ride down.
     const _npcRideAtkEff = _npcSFDef ? 0 : _npcRideAtk;
     if (_npcLancesAtk > 0 && _npcSFDef)
@@ -397,7 +396,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         // the trapped are rolled first (the same dice, in the same order), then told with the count, then each fate
         const theFates: Parameters<typeof narrate>[1][] = [];
         _trapped.forEach((a) => {
-          // (Skyward Retreat retired with the unit abilities, 2026-10-11: the Eagles roll like anyone.)
+          // (No Skyward Retreat: the Eagles roll like anyone.)
           if (
             kcRng() <
             KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theChanceEachUnitWithNowhereToRetreatIsCutDown
@@ -445,9 +444,9 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     if (defHero) defHero.armies = _defLeft;
     if (_defLeft.length > 0) prov._battleUnresolved = true; // unbeaten survivors contest it again
   } else {
-    // The defenders as the facts hold them (plan P1-12d23): their guard, by his name as each line hands it, else the
-    // realm's garrison or the province's defenders; the prose writes the label (theLabelOfTheDefenders). Since P1-12d25
-    // the units' lines hold the record too (theLabelOfAUnit).
+    // The defenders as the facts hold them: their guard, by his name as each line hands it, else the realm's garrison
+    // or the province's defenders; the prose writes the label (theLabelOfTheDefenders). The units' lines hold the
+    // record too (theLabelOfAUnit).
     const _defSide2 = (guardName: string): TheDefendersOfAProvince =>
       defHero
         ? { kind: 'the defenders led by their guard', guardName }
@@ -469,7 +468,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       atSea: prov.terrain === 'sea', // no walls at sea (2026-09-23b)
       provName: prov.name,
     });
-    // Evil: an Evil realm's garrison that holds its province lays its Terror around it too (B-09f: attacking or
+    // Evil: an Evil realm's garrison that holds its province lays its Terror around it too (attacking or
     // defending; never on its own ground)
     if (
       theRealmOfTheGarrison &&
@@ -483,7 +482,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     });
     // Log fate of each defender (some may have died in the fighting even in a win). A realm's garrison that holds reads
     // its own realm's discoveries on its death roll, and its survivors may rise a tier as a winning hero's host's do, on
-    // the same die (R-164, B-09a); a province's neutral defenders never rise.
+    // the same die (R-164); a province's neutral defenders never rise.
     const theCompaniesThatRose = new Set<AUnitInTheBattleAgainstTheDefenders>();
     defenders.forEach((a) => {
       const theRoll = kcRng();
@@ -540,7 +539,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
           inTheRout: false,
           itsBonesCrumble: a._isSkeletal,
           itReturnsWhenceItCame: whereACompanyThatLeavesNoGraveReturns(a),
-        }); // item 8
+        });
       }
     });
     if (defenders.some((a) => !a._defDied))
@@ -568,17 +567,15 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     }
     // Sync the province's defender array too. Callers re-read prov.neutralDefenders to restore
     // the guard's army after the battle — without this line a defender who died holding the
-    // ground was silently restored to life by that resync (graves recorded, unit still marching).
+    // ground would be restored to life by that resync (graves recorded, unit still marching).
     prov.neutralDefenders = defSurv;
     prov.npcArmies = defSurv.length;
     // Clean up flag
     defenders.forEach((a) => delete a._defDied);
 
     narrate(narrative, { kind: "the attacker's casualties begin", atkName: atkSide });
-    // DWARF — Shield Fort, the GOOD-ORDER half (2026-09-27, Toby): this block never consulted
-    // _npcSF, so a beaten Guard-heavy force attacking a neutral garrison still took the defenders'
-    // Ride Them Down losses and still demoted — under a narrative line a few dozen lines below
-    // saying it had withdrawn in good order. Now mirrors the PvP branch exactly: no Ride Them Down
+    // DWARF — Shield Fort, the GOOD-ORDER half (2026-09-27, the owner): a beaten Guard-heavy force
+    // attacking a neutral garrison (_npcSF) withdraws in good order, as in the PvP branch: no Ride Them Down
     // against it, and a demotion roll becomes an orderly fall-back instead of a loss of quality.
     const _npcRideDefEff = _npcSF ? 0 : _npcRideDef;
     if (_npcLancesDef > 0 && _npcSF)
@@ -613,7 +610,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
       say: (l) => {
         narrate(narrative, l);
       },
-      // B-09k item 8 (R-386): a Neutral realm's garrison with no hero (R-164) turns the beaten hero's deserters
+      // R-386: a Neutral realm's garrison with no hero (R-164) turns the beaten hero's deserters
       // mercenary; a province's neutral defenders, or a guard's, hold no realm
       aDeserterJoinsTheBands: theRealmOfTheGarrison
         ? theWayTheDesertersOfABattleJoinTheBands(turnContext, prov.owner, prov, narrative)
@@ -630,15 +627,15 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     );
     const friendlyAdj = retreatOptions(turnContext, c, prov, _retLive); // own/allied ground it could legally enter, or the unowned sea it sailed from
     prov._hadBattleThisTurn = true;
-    // the items' registry's "fate: the beaten force may retreat" (plan P1-19n: the Shield-Wall Rune refuses it)
+    // the items' registry's "fate: the beaten force may retreat" (the Shield-Wall Rune refuses it)
     const infStay = !theBeatenForceMayRetreatByTheCommandersItems(activeItems(c));
     const _npcSeaTrap = friendlyAdj.length === 0 && !infStay ? seaTrapLine(atkSide, c, prov, _retLive) : null;
     // The way back to the ships (once Keep the Sea Lanes): no ability since R-147; KD-517 drops the branch.
     const _seaEscape = _npcCorsairs && adjProvs.some((p2: AProvinceAsTheCorsairsLookForWater) => p2?.terrain === 'sea');
     // DWARF — Shield Fort: trapped, the Guard hold contested with NO extra flight casualties;
-    // with a path open they withdraw in good order (no pin — the old Hold the Line is retired).
+    // with a path open they withdraw in good order (no pin).
     const _sfNPC = _npcSF && armies.some((a) => !a._died);
-    // 2026-09-27 (Toby item 3): a beaten force with SHIPS on a coastal shore splits — the fleet
+    // 2026-09-27 (the owner): a beaten force with SHIPS on a coastal shore splits — the fleet
     // makes for friendly water with the hero and all it can lift, the rest falls back overland or
     // holds the ground. Tried before the trapped branch, because a mixed column that cannot carry
     // itself reads as "nowhere to retreat" to retreatOptions while its hulls could still sail.
@@ -664,8 +661,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         armies
           .filter((a) => !a._died)
           .forEach((a) => {
-            // (The Eagle Riders' Skyward Retreat was retired with the unit abilities, 2026-10-11: theirs are
-            // Stoop on the Horses and Eyes of the Forest.)
+            // (The Eagle Riders have no Skyward Retreat: theirs are Stoop on the Horses and Eyes of the Forest.)
             if (
               kcRng() <
               KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theChanceEachUnitWithNowhereToRetreatIsCutDown
@@ -742,7 +738,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     c.armies = c.armies.filter((a: AUnitInTheBattleAgainstTheDefenders) => !a._died && !a._disbanded);
   }
 
-  // the Last Rites (B-09e, R-303): the companies laid to rest on holy ground, the whole battle's, once
+  // the Last Rites (R-303): the companies laid to rest on holy ground, the whole battle's, once
   if (theSetUp.theLastRites.theCompaniesLaidToRest > 0)
     narrate(narrative, {
       kind: 'the Last Rites lay the dead of a battle to rest',
@@ -758,7 +754,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
   clearPhantomCopies(c, !won, realCharOf(turnContext, c)); // remove phantom fighting-copies; if c lost, all its phantasmal armies are dismissed
   if (!won && theAttackerAsTheGuardsReadHim) noteBattleLoss(turnContext, c.id, narrative); // AK [3.15] — a beaten general stops Defending
   if (_rollTacticalGain) trySkillGain(turnContext, c, 'tactical', SKILLGAIN_STD, narrative); // Tactical: won a land battle
-  // 2026-10-14 (batch item 11, Toby): a general who LOSES a battle but lives to tell of it learns
+  // 2026-10-14 (the owner): a general who LOSES a battle but lives to tell of it learns
   // too — Tactical (Naval at sea) at the small frequent-action rate. A general slain in it learns nothing.
   if (!won) trySkillGain(turnContext, c, prov.terrain === 'sea' ? 'naval' : 'tactical', SKILLGAIN_COMMON, narrative);
   if (_rollNavalGain) trySkillGain(turnContext, c, 'naval', SKILLGAIN_STD, narrative); // Naval: won a sea battle
@@ -773,7 +769,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         ? 1
         : KC_A_BATTLES_DECISIVE_MARGIN_ITS_TRAPPED_UNITS_AND_ITS_BEATEN_SIDES_LESSONS.theShareOfTheChanceTheBeatenSidesCommanderLearnsDruidAt,
     ); // Druid: fought beside or against primal armies (loser at half chance)
-  // 2026-09-26 (Toby): the NEUTRAL commander takes the mirror of those rolls — a chieftain who
+  // 2026-09-26 (the owner): the NEUTRAL commander takes the mirror of those rolls — a chieftain who
   // holds his province learns Tactical (or Naval at sea) exactly as a player's general would, and
   // Druid on the same winner-full / loser-half terms. `won` is the ATTACKER's result, so the
   // defender's win is `!won`. trySkillGain screens neutrals to battle context on its own.
@@ -788,7 +784,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
         prov.terrain === 'sea' ? 'naval' : 'tactical',
         SKILLGAIN_COMMON,
         narrative,
-      ); // a beaten chieftain who lives (batch item 11)
+      ); // a beaten chieftain who lives
     if (_rollDruidGain)
       trySkillGain(
         turnContext,
@@ -868,7 +864,7 @@ export function theCasualtiesTheRoutAndTheEndOfTheBattleAgainstTheDefenders(
     atkLost: _telAtkLost,
     defLost: _telDefLost,
     // the attackers as they marched in (`armies` still holds the fallen) and what is left of them, for the note their
-    // commander's realm keeps (B-50g)
+    // commander's realm keeps
     theAttackersSide: {
       companies: armies.filter((a: AUnitInTheBattleAgainstTheDefenders | null | undefined) => a && !a._phantom).length,
       left: (asItsGuardReadsIt(c.armies) ?? []).filter((a) => !a._phantom).length,

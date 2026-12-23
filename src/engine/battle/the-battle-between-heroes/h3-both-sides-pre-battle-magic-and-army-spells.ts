@@ -1,9 +1,8 @@
 // The battle between two heroes' hosts (combatVsChar, src/engine/battle/battles-between-heroes.ts), its second stage,
-// B-06bg: both sides' pre-battle phases of magic, each commander's battle spell (the attacker's first) and each side's
-// units' army spells (the battle proof's H3), moved here as they were, the same statements in the same order.
-// combatVsChar calls it where they stood, after the set-up (h0-to-h2-…), and hands it what the set-up returned, as it
-// is. It returns nothing: it changes only the objects it is handed (the two hosts' units, the two commanders, the
-// narrative, and a cursed commander's Tactical or Naval and its bonus among the set-up's values, R-162), and declares
+// both sides' pre-battle phases of magic, each commander's battle spell (the attacker's first) and each side's
+// units' army spells (the battle proof's H3). combatVsChar calls it after the set-up (h0-to-h2-…), and hands it
+// what the set-up returned, as it is. It returns nothing: it changes only the objects it is handed (the two hosts'
+// units, the two commanders, the narrative, and a cursed commander's Tactical or Naval and its bonus among the set-up's values, R-162), and declares
 // no value a later stage reads, so the battle's state gains no field. The battle proof (tools/proof/README.md, section 8) finds H3's anchor in this file;
 // nothing above it draws a die.
 import {
@@ -111,8 +110,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
       return;
     }
     // no school gain from pre-battle magic — see resolveBattle's cast.
-    // What the spell does is the spells' registry's (plan P1-19u); this copy draws where it drew, applies it and writes
-    // its line.
+    // What the spell does is the spells' registry's; this copy draws, applies it and writes its line.
     const done = whatABattleSpellDoesBeforeTheBattle(spellName, {
       theCopy: 'between heroes',
       theCastersLevel: spellLvl,
@@ -278,7 +276,7 @@ export function bothSidesPreBattleMagicAndArmySpellsInTheBattleBetweenHeroes(
   ) {
     const druLvl = heroChar._druidNegated ? 0 : effStat(turnContext, heroChar, 'druid');
     myArmies.forEach((a) => {
-      // the spells' registry's "strength: a unit strikes before the battle" (plan P1-19v); this copy rolls as it rolled
+      // the spells' registry's "strength: a unit strikes before the battle"; this copy rolls
       const may = whatAUnitsStrikeMayDoBeforeTheBattle({
         theCopy: 'between heroes',
         theUnitsType: a.type,
