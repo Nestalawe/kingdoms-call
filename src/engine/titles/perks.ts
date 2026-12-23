@@ -17,9 +17,9 @@ type TitleMeritCounters = NonNullable<Character['tm']>;
 
 // ── BUILD PLAYER TURN REPORT ────
 // ══ VICTORY & TITLES (KC Reckoning system) — see KC-design-victory-and-titles.md ════
-// Per-character merit accumulators, ensured lazily so existing saves upgrade cleanly. 2026-09-17:
-// four new accumulators. `TM` is ensured LAZILY, so a character created before
-// this build has a `tm` object without the new keys \u2014 every read therefore uses `||0` rather than
+// Per-character merit accumulators, ensured lazily so existing saves upgrade cleanly.
+// `TM` is ensured LAZILY, so a character from an older save may have
+// a `tm` object without the newer keys \u2014 every read therefore uses `||0` rather than
 // trusting the shape, and every write uses `=(x||0)+n`. Do not "tidy" those into bare `+=`.
 export function TM(c: Pick<Character, 'tm'>): TitleMeritCounters {
   c.tm ??= {
@@ -113,15 +113,14 @@ export function creditBeastUnit(
   if (TITLE_MONSTER_ARMIES.has(t)) tmRec.monsterHost = (tmRec.monsterHost || 0) + (n || 1);
   else if (TITLE_CREATURE_ARMIES.has(t)) tmRec.wildHost = (tmRec.wildHost || 0) + (n || 1);
 }
-export const RELIC_PRIZE_EACH = KC_THE_RECKONINGS_NUMBERS.theLegacyEachLegendaryRelicIsWorth; // 1 point per LEGENDARY relic held. 2026-09-11: the legendary
-// tier is now two relics of each kind, so the relic pool
-// is worth ~22 points against 100 points of Titles (was
-// 10) - DEV_LOG 87.3.
+export const RELIC_PRIZE_EACH = KC_THE_RECKONINGS_NUMBERS.theLegacyEachLegendaryRelicIsWorth; // 1 point per LEGENDARY relic held. The legendary
+// tier is two relics of each kind, so the relic pool
+// is worth ~22 points against 100 points of Titles.
 export const TITLES_PUBLIC_FROM_TURN = KC_THE_RECKONINGS_NUMBERS.theFirstTurnTheTitlesArePublic; // standings hidden turns 1–4 (clarification #10)
 export const TITLE_PERKS_ENABLED = true; // live perks while a Title is held (from turn 5)
 
 // Dominance threshold (share of world tax base) to Call the Reckoning — scales with player count
-// (#1). 2026-09-14 — THE WORLD TIRES OF WAR. If no Reckoning has been called by the END of turn 15,
+// (#1). THE WORLD TIRES OF WAR. If no Reckoning has been called by the END of turn 15,
 // the bar drops 5 percentage points at the end of that turn and of every turn after, down to a
 // floor of 25%. The decay is counted in STEPS held on the game state (`G.reckoningDecaySteps`), not
 // derived from the turn number, because the clock FREEZES while a claim is live: a called Reckoning
@@ -129,7 +128,7 @@ export const TITLE_PERKS_ENABLED = true; // live perks while a Title is held (fr
 // same point rather than jumping to catch up with the turn. All of it in INTEGER percentage points
 // — 0.40 - 0.05 in floats is 0.35000000000000003, and that class of drift has caused live bugs in
 // this engine before.
-// The numbers are the Reckoning's content row (KC_THE_RECKONINGS_NUMBERS, B-06q), read here by the engine's names.
+// The numbers are the Reckoning's content row (KC_THE_RECKONINGS_NUMBERS), read here by the engine's names.
 export const RECKONING_BASE_PCT: Readonly<Record<number, number | undefined>> =
   KC_THE_RECKONINGS_NUMBERS.theBarByTheNumberOfRealms;
 export const RECKONING_DEFAULT_PCT = KC_THE_RECKONINGS_NUMBERS.theBarWithSixRealmsOrMore; // 6 or more realms
@@ -143,10 +142,10 @@ export const RECKONING_FLOOR_PCT = KC_THE_RECKONINGS_NUMBERS.theFloorTheBarNever
 // could Call the Reckoning — including an ally holding 3% of the world, who would then be the named
 // claimant. Solo claimants are unaffected (their own share IS the bloc share).
 export const RECKONING_CALLER_MIN_FRAC = KC_THE_RECKONINGS_NUMBERS.theShareOfTheBarAClaimantMustHoldInHisOwnRight;
-// AN ALLY RAISES THE BAR. A flat threshold made an alliance the cheapest route to the throne:
+// AN ALLY RAISES THE BAR. A flat threshold would make an alliance the cheapest route to the throne:
 // measured over 30,000 random mature worlds, the realm that could call it on an alliance's strength
 // held on average only 0.71–0.82 of the share a SOLO claimant would have needed, and the discount
-// widened the more realms were on the table. Each ally in the claimant's bloc now adds
+// widened the more realms were on the table. Each ally in the claimant's bloc adds
 // RECKONING_ALLY_STEP_PCT points to the bar. The step is half of ONE realm's fair share of the
 // world (50/n), which is what makes the rule scale: at that setting the ally-carried claimant holds
 // 0.98–1.03 of the solo bar at every player count, so joining a bloc buys a route to the endgame
@@ -185,24 +184,18 @@ export function reckoningThreshold(nPlayers: number, decaySteps?: number | null,
 export function reckoningDecayOf(state: { reckoningDecaySteps?: number | undefined } | null | undefined) {
   return Number(state?.reckoningDecaySteps) | 0;
 }
-// THE ALIGNMENT TITLE BOOST IS WITHDRAWN. Every alignment now competes for every Imperial Title on
-// exactly the same terms. Toby's ruling: "all alignments should be the same." A quarter of a
-// title's merit is a large thumb on the scale for something a player never chose for that reason,
-// and it made two characters with identical deeds and skills score differently.
-//
-// One entry in that table had NEVER done anything, and it is worth recording rather than quietly
-// dropping: `Neutral:{vault:1.25}`. The boost was applied only to the per-CHARACTER merit map, and
-// the Vaultkeeper is a REALM title scored straight off the treasury — `vault` was never a key in
-// `_charTitleMerit`'s return, so the multiplier had nothing to multiply. Four years of a table entry
-// that read as a live rule and was not one.
+// NO ALIGNMENT TITLE BOOST. Every alignment competes for every Imperial Title on exactly the same
+// terms. A maintainer's ruling: "all alignments should be the same." A boost to a title's merit by
+// alignment would be a large thumb on the scale for something a player never chose for that reason,
+// and would make two characters with identical deeds and skills score differently.
 //
 // Alignments keep every one of their other distinctions (zeal, hiring costs, signature actions, the
-// starting skill nudge); what they no longer get is a discount on the throne.
+// starting skill nudge); what they don't get is a discount on the throne.
 export const _MAGIC_SCHOOLS = KC_MAGIC_SCHOOLS.slice();
 // Skill LEVEL (base proficiency, 0–9) for perk unlocks; perkTier = levels past 5 (0–4).
-// ── WHAT WAS GAINED THIS TURN (2026-09-26, Toby item 3) ────
+// ── WHAT WAS GAINED THIS TURN (a maintainer's decision of 26 September 2026) ────
 // A hero's item list says nothing about WHEN each piece was won, so a relic taken from a lair this
-// turn read exactly like one carried for ten. Rather than stamp every one of the dozen sites that
+// turn reads exactly like one carried for ten. Rather than stamp every one of the dozen sites that
 // can hand a character an item (lair hoards, a killer's spoils, Send Item, a mercy price, a
 // pre-order card, inheritance…), the whole pack is photographed once at the top of the turn; the
 // report then marks anything in a pack at the END of the turn that was not in that photograph.
@@ -241,8 +234,8 @@ type SkillsAsTheseRead =
   | ({ skills?: Readonly<Record<string, number | undefined>> | null | undefined } & AHeroAsTheKingsArmReadsHim)
   | null
   | undefined;
-/** A hero's trained level in a skill as its effect reads it (up to 9): the level a lent King's Arm leaves him (B-09c1,
- *  R-473: his own and the king's in a skill lent him, up to 9, 0 in one he lent), else the save's. */
+/** A hero's trained level in a skill as its effect reads it (up to 9): the level a lent King's Arm leaves him (R-473:
+ *  his own and the king's in a skill lent him, up to 9, 0 in one he lent), else the save's. */
 export function skillLevel(c: SkillsAsTheseRead, stat: string) {
   return c ? theTrainedLevelOfASkill(theTrainedLevelAHeroCounts(c, stat)) : 0;
 }
@@ -262,7 +255,7 @@ export function theTrainedLevelTheSaveHolds(c: SkillsAsTheseRead, stat: string) 
 export function perkTier(c: SkillsAsTheseRead, stat: string) {
   return theMasteryTierATrainedLevelGives(theTrainedLevelAMasteryReads(c, stat));
 }
-/** A hero's Druid as a mastery reads it (B-09i, R-356: Druid 6's half price and wage, Druid 8's tier, Awaken Grove,
+/** A hero's Druid as a mastery reads it (R-356: Druid 6's half price and wage, Druid 8's tier, Awaken Grove,
  *  Wild Calling): his trained level (theTrainedLevelAMasteryReads) and the levels his realm's alignment skill adds
  *  (Druidic's), to 9; nothing from items. */
 export function theDruidAMasteryReadsOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
@@ -277,7 +270,7 @@ export function theDruidAMasteryOrderReadsOf(c: SkillsAsTheseRead, theAlignmentO
 export function theDruidMasteryTierOf(c: SkillsAsTheseRead, theAlignmentOfHisRealm: string | null | undefined) {
   return theMasteryTierATrainedLevelGives(theDruidAMasteryReadsOf(c, theAlignmentOfHisRealm));
 }
-// 2026-09-26 (Toby item 3): the personal-combat ceiling. SKILL_MAX is the highest any skill can
+// The personal-combat ceiling (a maintainer's decision of 26 September 2026). SKILL_MAX is the highest any skill can
 // reach, however it is reached — training, items, the Crown aura, minor titles, discoveries. Every
 // figure that feeds a duel's hit chance or damage roll passes through here, so no stack of bonuses
 // can print (or fight at) "Melee 11".
@@ -285,7 +278,7 @@ export function pcSkillCap(v: number | null | undefined) {
   return Math.max(0, Math.min(SKILL_MAX, Math.round(Number(v) || 0)));
 }
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08a) ── the kind of foe a personal fight is against. It reads no turn state.
+// ── THE KIND OF FOE A PERSONAL FIGHT IS AGAINST ── It reads no turn state.
 export function pcFoeCat(foe: {
   readonly cat?: string | null | undefined;
   readonly kind?: string | undefined;

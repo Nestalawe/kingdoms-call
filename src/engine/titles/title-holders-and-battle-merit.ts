@@ -7,7 +7,7 @@ import { theDeedsABattlesMeritIsCreditedTo } from '../rules-on-plain-values/the-
 import type { Character, MajorTitleKey, MinorTitleKey, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-// ── TITLE HOLDERS AND BATTLE MERIT (plan P1-08a: lifted out of resolveTurn) ────
+// ── TITLE HOLDERS AND BATTLE MERIT ────
 // Who holds a Title or a minor title this turn (G._titleHolders and G._minorHolders, worked out once at the start of
 // the turn: see "LIVE TITLE PERKS" in resolveTurn), and the merit a battle earns. Each takes the turn's context first
 // (src/engine/turn/context.ts).
@@ -19,11 +19,11 @@ interface ASideOfTheBattleFought {
 }
 // ── TITLE MERIT: battles ── Grand Marshal (land) / Sea Lord (sea): the winner gains +1 per enemy
 // unit destroyed; the loser loses 1 per own unit lost. Counted from the pooled battle copies,
-// which still carry _died flags at the call site. 2026-09-16: credited for EVERY battle — a rival
+// which still carry _died flags at the call site. Credited for EVERY battle — a rival
 // realm, a neutral province's chieftain and his guard, a leaderless neutral guard, or an enemy
 // realm's bare garrison alike. The bucket is chosen off the province's terrain, so one helper
 // pays the Grand Marshal ashore and the Sea Lord at sea: the count of deeds whose title's row counts the battles
-// fought there (B-06n). 2026-09-12: reads
+// fought there. It reads
 // combatVsChar/combatVsNPC's OWN casualty counts. A leaderless defence
 // (an enemy realm's garrison) has no commander to debit, so only the attacker's merit moves; the
 // attacker is still debited for their own dead when a garrison throws them back.
@@ -45,7 +45,7 @@ export function creditBattle(
 ) {
   const { G } = turnContext;
   if (!atkChar || !battle || atkChar.player == null) return;
-  // WAR ASSESSMENT news (2026-09-29): a battle between two realms is remembered a few turns. The defending realm is
+  // WAR ASSESSMENT news: a battle between two realms is remembered a few turns. The defending realm is
   // the defending hero's; a hero who serves no realm names none (the province's holder never read of the battle); with
   // no defending hero (a garrison's battle) the province's holder.
   {
@@ -53,7 +53,7 @@ export function creditBattle(
     if (_dp != null && _dp !== atkChar.player)
       noteRealmBattle(G, prov ? prov.id : null, atkChar.player, _dp, !!battle.won, battle.atkLost, battle.defLost);
   }
-  // B-50g: each commander's realm keeps the battle he led for its next turn (a computer realm learns from it)
+  // each commander's realm keeps the battle he led for its next turn (a computer realm learns from it)
   if (prov)
     for (const { c, side, won, attacks } of [
       { c: atkChar, side: battle.theAttackersSide, won: !!battle.won, attacks: 1 },
@@ -71,7 +71,7 @@ export function creditBattle(
           l: Math.max(0, side.companies - side.left),
           s: side.strength,
         });
-  // 2026-09-21: a commander killed in this battle's pre-battle duel earns nothing from it.
+  // a commander killed in this battle's pre-battle duel earns nothing from it.
   // handleHeroDeath docks 25% of accumulated Title merit AT the moment of death, so anything
   // credited afterwards escapes that penalty entirely and can swing a Title race.
   if (atkChar.alive === false) return;
