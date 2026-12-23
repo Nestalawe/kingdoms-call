@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** Batch 5's question 9: the Rest line tells the HP healed but not what added to it beyond the base three tenths (Medical Arts, The Colossus, a rest discovery, the Iron Heart Talisman). How much should it name? Answer: its causes beyond the base, without numbers: "+10 HP, with The Colossus and the Iron Heart Talisman". The wage and physick lines name their one cause. The maintainer's answer of 19 December 2026.
+- **Source:** P1-23ab's question 9: the Rest line tells the HP healed but not what added to it beyond the base three tenths (Medical Arts, The Colossus, a rest discovery, the Iron Heart Talisman). How much should it name? Answer: its causes beyond the base, without numbers: "+10 HP, with The Colossus and the Iron Heart Talisman". The wage and physick lines name their one cause. The maintainer's answer of 19 December 2026.
 - **Enforced by:** [`research-and-practice-orders-called-directly`](../../tests/unit/research-and-practice-orders-called-directly.test.ts), [`new-turn-war-academy-to-the-final-reconcile-called-directly`](../../tests/unit/new-turn-war-academy-to-the-final-reconcile-called-directly.test.ts), [`a-wage-raised-by-experience-names-the-skill-that-raised-it`](../../tests/unit/a-wage-raised-by-experience-names-the-skill-that-raised-it.test.ts)
 
 A Rest line names what the heal held beyond the base, in the order it was added: Medical Arts, a title, a rest

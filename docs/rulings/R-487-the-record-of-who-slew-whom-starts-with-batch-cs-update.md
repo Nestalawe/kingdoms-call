@@ -1,8 +1,8 @@
-# R-487: The record of who slew whom starts with batch C's update
+# R-487: The record of who slew whom starts with PR #1117's update
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 418 (batch C's plan, 21 December 2026): games already running have no record of who killed whom; what happens there? Answer: option 1, counting starts with the update.
+- **Source:** Question 418 (PR #1117's plan, 21 December 2026): games already running have no record of who killed whom; what happens there? Answer: option 1, counting starts with the update.
 - **Enforced by:** [`a-realm-whose-hero-slew-a-hero-pays-him-double-once-it-raises-him`](../../tests/unit/a-realm-whose-hero-slew-a-hero-pays-him-double-once-it-raises-him.test.ts)
 
 A hero's death records the realm whose hero slew him from the update of 21 December 2026 on, in new games and in games

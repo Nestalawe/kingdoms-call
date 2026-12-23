@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 423 (batch C's plan, 21 December 2026): "most likely to come back": how is the province chosen? Answer: 1, as the return would choose if the turn began now: the longest dead take the nearest held holy ground first, each spending one; the card says this can change; with no holy ground held, it says he won't return unless his realm consecrates a province first.
+- **Source:** Question 423 (PR #1117's plan, 21 December 2026): "most likely to come back": how is the province chosen? Answer: 1, as the return would choose if the turn began now: the longest dead take the nearest held holy ground first, each spending one; the card says this can change; with no holy ground held, it says he won't return unless his realm consecrates a province first.
 - **Enforced by:** [`what-each-realm-may-see-of-the-world`](../../tests/unit/what-each-realm-may-see-of-the-world.test.ts), [`the-player-portals-report-screen-on-the-values-handed-it`](../../tests/page/the-player-portals-report-screen-on-the-values-handed-it.test.ts)
 
 In a Divine realm's own turn report, the Fallen Heroes card shows, for each of its fallen heroes Divine Grace waits to

@@ -10,5 +10,5 @@ sets it ([R-194](R-194-a-hero-always-has-a-maximum-of-hit-points.md)). Until the
 the current and the maximum alike ("HP: –/–"), never a made-up figure. Example: Lady Wren orders the hire of Brother Ash, a made-up wandering hero;
 her order form shows his HP as "–/–", and her next report gives the figures the turn set.
 
-**Note:** 22 December 2026, built in the batch "the order form and the report say what the turn does": the
+**Note:** 22 December 2026, built in PR #1103's batch "the order form and the report say what the turn does": the
 stand-in hero's own card shows "HP: –/–".

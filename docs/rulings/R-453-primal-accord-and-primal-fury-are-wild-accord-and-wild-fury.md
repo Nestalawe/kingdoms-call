@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** A question (asked in a session on 19 December 2026, batch 5's question 5): R-038 keeps "primal" out of what players read, but two discoveries are named Primal Accord and Primal Fury and nine texts say "primal"; what are the new names? Answer: Wild Accord and Wild Fury, the other texts reworded, and a test for R-038; the maintainer's answer of 19 December ("Go, as recommended").
+- **Source:** A question (asked in a session on 19 December 2026, P1-23ab's question 5): R-038 keeps "primal" out of what players read, but two discoveries are named Primal Accord and Primal Fury and nine texts say "primal"; what are the new names? Answer: Wild Accord and Wild Fury, the other texts reworded, and a test for R-038; the maintainer's answer of 19 December ("Go, as recommended").
 - **Enforced by:** [`no-text-players-read-says-primal`](../../tests/static/no-text-players-read-says-primal.test.ts), [`the-loremasters-board-names-a-rivals-discovery-by-the-name-the-catalogue-gives-it`](../../tests/unit/the-loremasters-board-names-a-rivals-discovery-by-the-name-the-catalogue-gives-it.test.ts), and the case "a secret copied from a rival crown's archives takes the name the catalogue gives it now" of [`espionage-orders-called-directly`](../../tests/unit/espionage-orders-called-directly.test.ts)
 
 The Special discovery once named Primal Accord is **Wild Accord**, and the Druidic creed's discovery once named Primal

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** The batch "the player report and map", item 16: every header bar in the player report should have its minimise button on the left, as the Orders section's do. Question 389 (that batch's plan, 20 December 2026): (1) every section's button left of its title, the Chronicle's "▸ all / ▾ all" buttons staying on the right, and the Orders section's own title with no button, as now; (2) as (1), and a button on the Orders title too. Answer: (1), as recommended.
+- **Source:** PR #1110's batch "the player report and map", item 16: every header bar in the player report should have its minimise button on the left, as the Orders section's do. Question 389 (that batch's plan, 20 December 2026): (1) every section's button left of its title, the Chronicle's "▸ all / ▾ all" buttons staying on the right, and the Orders section's own title with no button, as now; (2) as (1), and a button on the Orders title too. Answer: (1), as recommended.
 - **Enforced by:** [`the-player-portals-join-form-and-chronicle-on-the-values-handed-them`](../../tests/page/the-player-portals-join-form-and-chronicle-on-the-values-handed-them.test.ts), [`the-player-portals-report-screen-on-the-values-handed-it`](../../tests/page/the-player-portals-report-screen-on-the-values-handed-it.test.ts)
 
 In the turn report, each minimise button comes first in its bar, left of the title: each section's title (Chronicle,

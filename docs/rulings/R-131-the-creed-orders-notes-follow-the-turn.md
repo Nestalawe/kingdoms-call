@@ -28,6 +28,6 @@ taken): the turn follows the notes.
 
 In the maintainer's words: "(1)"
 
-**Note:** Part (a) no longer applies: Consecrate's limit, and Holy Sites with it, went in B-09d ([R-288](R-288-holy-sites-is-retired-with-consecrates-limit.md)). The form follows the turn's new checks: the capital or holy ground beside, White Magic 2 as it counts, and the 5g price.
+**Note:** Part (a) has nothing left to act on: Consecrate's limit, and Holy Sites with it, went in B-09d ([R-288](R-288-holy-sites-is-retired-with-consecrates-limit.md)). The form follows the turn's new checks: the capital or holy ground beside, White Magic 2 as it counts, and the 5g price.
 
 **Note:** Part (c) has nothing left to act on: Harvest the Field is no more ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md), B-09g), so the form offers it no field.

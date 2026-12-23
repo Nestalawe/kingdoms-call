@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-23, a maintainer
 - **Status:** Confirmed
-- **Source:** DEV_LOG v2026.09.23-1752 §19, v2026.09.23-1802 §24, v2026.09.23-1956 §35 (a maintainer: "rulebook follows the engine")
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 An Evil host with any Monster unit, or a Druidic host with any Creature unit, fights at a flat ×1.25 every battle. An Undead commander leading any skeletal unit lifts the whole host ×1.5 (the king) or ×1.3 (a hero); a leaderless garrison gets neither. Undead realms never roll zeal, War Chants included ([R-213](R-213-an-undead-realm-never-rolls-zeal-and-war-chants-gives-it-none.md)). Only the strongest of these and the zeal roll counts; they never stack.

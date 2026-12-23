@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 414 (batch C's plan, 21 December 2026): which realm "killed" a hero? Answer: option 1, the realm whose hero struck the killing blow or cast the killing spell; a lair's guardian or a neutral guard makes no realm responsible. Question 417 (batch C's plan, 21 December 2026): may another realm raise a fallen king? Answer: option 1, no.
+- **Source:** Question 414 (PR #1117's plan, 21 December 2026): which realm "killed" a hero? Answer: option 1, the realm whose hero struck the killing blow or cast the killing spell; a lair's guardian or a neutral guard makes no realm responsible. Question 417 (PR #1117's plan, 21 December 2026): may another realm raise a fallen king? Answer: option 1, no.
 - **Enforced by:** [`cast-spell-order-called-directly`](../../tests/unit/cast-spell-order-called-directly.test.ts), [`cast-spell-order-in-a-whole-turn`](../../tests/scenario/cast-spell-order-in-a-whole-turn.test.ts), [`a-realm-whose-hero-slew-a-hero-pays-him-double-once-it-raises-him`](../../tests/unit/a-realm-whose-hero-slew-a-hero-pays-him-double-once-it-raises-him.test.ts), [`the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them`](../../tests/unit/the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them.test.ts)
 
 Resurrect raises any fallen hero whose body lies in the caster's province, whichever realms he served: the caster's own

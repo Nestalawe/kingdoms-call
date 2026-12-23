@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 425 (batch C's plan, 21 December 2026): which caster makes the risen hero Undead? Answer: option 1, any hero serving an Undead realm, whatever his own creed. Question 428 (batch C's plan, 21 December 2026): a Divine soul an Undead realm holds bound: may that realm raise it? Answer: option 1, no; R-345 stands.
+- **Source:** Question 425 (PR #1117's plan, 21 December 2026): which caster makes the risen hero Undead? Answer: option 1, any hero serving an Undead realm, whatever his own creed. Question 428 (PR #1117's plan, 21 December 2026): a Divine soul an Undead realm holds bound: may that realm raise it? Answer: option 1, no; R-345 stands.
 - **Enforced by:** [`cast-spell-order-called-directly`](../../tests/unit/cast-spell-order-called-directly.test.ts), [`cast-spell-order-in-a-whole-turn`](../../tests/scenario/cast-spell-order-in-a-whole-turn.test.ts), [`the-raising-realms-creed-decides-whether-and-as-what-a-fallen-hero-rises`](../../tests/unit/the-raising-realms-creed-decides-whether-and-as-what-a-fallen-hero-rises.test.ts), [`the-player-portals-report-screen-on-the-values-handed-it`](../../tests/page/the-player-portals-report-screen-on-the-values-handed-it.test.ts), [`the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them`](../../tests/unit/the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them.test.ts)
 
 A fallen hero raised by Resurrect cast by any hero serving an Undead realm (the realm's alignment, as

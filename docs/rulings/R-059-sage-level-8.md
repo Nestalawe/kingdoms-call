@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-27, a maintainer
 - **Status:** Confirmed
-- **Source:** DEV_LOG v2026.09.27-1719 §249 (item 4)
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** [`research-and-practice-orders-called-directly`](../../tests/unit/research-and-practice-orders-called-directly.test.ts)
 
 A Sage at level 8 raises the tax of the province he stands in by 1 (at most 10) for each new discovery.

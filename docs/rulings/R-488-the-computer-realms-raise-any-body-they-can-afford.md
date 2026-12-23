@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 419 (batch C's plan, 21 December 2026): do the computer realms use the new freedom? Answer: option 1, yes: they raise any body in reach, strongest first, and count the doubled wage in what they can afford.
+- **Source:** Question 419 (PR #1117's plan, 21 December 2026): do the computer realms use the new freedom? Answer: option 1, yes: they raise any body in reach, strongest first, and count the doubled wage in what they can afford.
 - **Enforced by:** [`a-realm-whose-hero-slew-a-hero-pays-him-double-once-it-raises-him`](../../tests/unit/a-realm-whose-hero-slew-a-hero-pays-him-double-once-it-raises-him.test.ts)
 
 A computer realm sends its White mages to raise any fallen hero it knows of and may raise

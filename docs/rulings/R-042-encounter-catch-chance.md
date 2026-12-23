@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-24, a maintainer
 - **Status:** Superseded
-- **Source:** DEV_LOG v2026.09.23-2234 §57 (item 1)
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 Superseded by [R-204](R-204-catching-a-quarry-starts-at-70-percent.md) on 2026-12-05: a maintainer kept the game's rule, which differs from this one's text below.

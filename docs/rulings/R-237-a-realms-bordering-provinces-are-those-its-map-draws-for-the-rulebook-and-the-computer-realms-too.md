@@ -12,6 +12,6 @@ Example: the made-up realm of Varn holds a valley, and its hero Tamsin stands tw
 doesn't hold. The hills next to the valley are bordering. The marsh next to Tamsin's forest is not, unless Varn spied
 the forest this turn.
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees": the rulebook's Bordering line and the edge
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees": the rulebook's Bordering line and the edge
 the computer realms plan with follow the map, so the computer realms play differently. The maintainer's answer of 21
 December 2026: the neighbours a realm's map remembers of a province where only its hero stands stay as they are.

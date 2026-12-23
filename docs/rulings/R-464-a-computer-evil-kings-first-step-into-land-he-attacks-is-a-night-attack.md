@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 383 (the batch "the computer realms' weaknesses", 20 December 2026): the full league found the Evil computer realms giving Night Attack in none of 720 games, as R-312 said they never would; replace that "never"? (1) a fresh ruling, built in this batch; (2) keep R-312 and list the figure on the competence bar; (3) keep R-312 and teach the bar to skip it. Answer: (1), as recommended.
+- **Source:** Question 383 (PR #1109's batch "the computer realms' weaknesses", 20 December 2026): the full league found the Evil computer realms giving Night Attack in none of 720 games, as R-312 said they never would; replace that "never"? (1) a fresh ruling, built in this batch; (2) keep R-312 and list the figure on the competence bar; (3) keep R-312 and teach the bar to skip it. Answer: (1), as recommended.
 - **Enforced by:** [`a-computer-evil-king-makes-his-first-step-into-land-he-attacks-a-night-attack`](../../tests/unit/a-computer-evil-king-makes-his-first-step-into-land-he-attacks-a-night-attack.test.ts)
 
 Once a computer Evil realm's march is planned, the first step of its king's turn into a neighbouring province held by a

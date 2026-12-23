@@ -16,7 +16,7 @@ Builder's reading: a realm with no land left when he falls is not held waiting (
 Example: King Morth (40 HP at most) falls in Spring; he rises at Barrowmere at the next turn's start with 20 HP, no
 host and no sword.
 
-**Note:** Batch C (2026-12-21): a Divine hero now misses a whole turn before Divine Grace returns him, but Lichdom is
+**Note:** PR #1117 (2026-12-21): a Divine hero misses a whole turn before Divine Grace returns him, but Lichdom is
 unchanged: the Undead king still rises at the start of the next turn, as a Divine king does
 ([R-491](R-491-a-divine-hero-returns-at-the-start-of-the-second-turn-after-his-fall-and-a-divine-king-at-the-next.md)).
 

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Questions 426 and 427 (batch C's plan, 21 December 2026): "a Divine hero resurrects an Undead hero": whose creed is read, and may the wanderer such a raising made be hired? Answer: the maintainer replaced both: a Divine realm cannot raise any hero of the Undead creed.
+- **Source:** Questions 426 and 427 (PR #1117's plan, 21 December 2026): "a Divine hero resurrects an Undead hero": whose creed is read, and may the wanderer such a raising made be hired? Answer: the maintainer replaced both: a Divine realm cannot raise any hero of the Undead creed.
 - **Enforced by:** [`cast-spell-order-called-directly`](../../tests/unit/cast-spell-order-called-directly.test.ts), [`cast-spell-order-in-a-whole-turn`](../../tests/scenario/cast-spell-order-in-a-whole-turn.test.ts), [`the-raising-realms-creed-decides-whether-and-as-what-a-fallen-hero-rises`](../../tests/unit/the-raising-realms-creed-decides-whether-and-as-what-a-fallen-hero-rises.test.ts), [`the-player-portals-report-screen-on-the-values-handed-it`](../../tests/page/the-player-portals-report-screen-on-the-values-handed-it.test.ts), [`the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them`](../../tests/unit/the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them.test.ts)
 
 A hero serving a Divine realm cannot raise a fallen hero whose own creed is Undead, of any realm, his own realm's

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Questions 435, 436 and 437 (batch E's plan, 21 December 2026): what quality are the bands a world starts with, which provinces may start with one, and may a band be a fleet? Answer: 1, 1 and 1: Average; every humanoid province but the capitals; no fleets, and no garrisons.
+- **Source:** Questions 435, 436 and 437 (PR #1120's plan, 21 December 2026): what quality are the bands a world starts with, which provinces may start with one, and may a band be a fleet? Answer: 1, 1 and 1: Average; every humanoid province but the capitals; no fleets, and no garrisons.
 - **Enforced by:** [`every-humanoid-province-but-the-capitals-is-made-with-no-mercenary-band-or-one-average-band-of-its-own`](../../tests/unit/every-humanoid-province-but-the-capitals-is-made-with-no-mercenary-band-or-one-average-band-of-its-own.test.ts)
 
 When a world is made, every humanoid province but the capitals (every realm's home province) holds no mercenary band

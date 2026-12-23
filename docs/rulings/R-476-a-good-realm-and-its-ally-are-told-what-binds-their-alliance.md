@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, questions 397 and 398: when is a Good realm's ally told the alliance's benefits, and who is told what? Answers: option 1 to both, as recommended: a line the turn the alliance is sealed and a note on the Diplomacy card each turn it stands; both realms are told, and the words list the four ally bonds and the just war.
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, questions 397 and 398: when is a Good realm's ally told the alliance's benefits, and who is told what? Answers: option 1 to both, as recommended: a line the turn the alliance is sealed and a note on the Diplomacy card each turn it stands; both realms are told, and the words list the four ally bonds and the just war.
 - **Enforced by:** [`diplomacy-and-victory-called-directly`](../../tests/unit/diplomacy-and-victory-called-directly.test.ts), [`the-player-portals-diplomacy-card-tells-a-good-realms-ally-what-binds-them`](../../tests/page/the-player-portals-diplomacy-card-tells-a-good-realms-ally-what-binds-them.test.ts), [`the-portals-copy-of-a-good-alliances-bonds-gives-the-turns-answer-and-words`](../../tests/unit/the-portals-copy-of-a-good-alliances-bonds-gives-the-turns-answer-and-words.test.ts)
 
 When two realms ally and either is Good, each is told, after the line that they are allied, what binds them: they

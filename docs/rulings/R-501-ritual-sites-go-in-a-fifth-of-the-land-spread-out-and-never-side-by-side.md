@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 440 (batch E's plan, 21 December 2026): how many ritual sites does a Pagan world hold? Answer: 1, about a fifth of the land, where the map allows. Question 441 (batch E's plan, 21 December 2026): which provinces get the ritual sites first? Answer: 1, the spread decides; where two provinces are equally far, a wild province wins, and a wild province may stand without a site.
+- **Source:** Question 440 (PR #1120's plan, 21 December 2026): how many ritual sites does a Pagan world hold? Answer: 1, about a fifth of the land, where the map allows. Question 441 (PR #1120's plan, 21 December 2026): which provinces get the ritual sites first? Answer: 1, the spread decides; where two provinces are equally far, a wild province wins, and a wild province may stand without a site.
 - **Enforced by:** [`ritual-sites-and-barrows-are-spread-out-and-never-touch-their-own-kind`](../../tests/unit/ritual-sites-and-barrows-are-spread-out-and-never-touch-their-own-kind.test.ts), [`the-cells-picked-farthest-first-never-touch-and-stop-when-none-is-left`](../../tests/unit/the-cells-picked-farthest-first-never-touch-and-stop-when-none-is-left.test.ts), [`the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers`](../../tests/static/the-rulebook-and-the-creed-texts-say-what-the-engine-does-by-the-maintainers-answers.test.ts)
 
 When a new world with a Pagan realm is made, a fifth of its land provinces (rounded) hold a ritual site. The sites are

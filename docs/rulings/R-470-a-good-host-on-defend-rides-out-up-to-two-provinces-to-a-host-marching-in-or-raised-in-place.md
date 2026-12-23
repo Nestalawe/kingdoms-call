@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, question 390: how far does a Good host on Defend ride to a host raised or summoned in place? Answer: option 1, as recommended: as far as it rides to a march-in, in its own land and its ally's. Replaces [R-264](R-264-a-good-host-on-defend-rides-out-two-provinces-as-a-march.md).
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, question 390: how far does a Good host on Defend ride to a host raised or summoned in place? Answer: option 1, as recommended: as far as it rides to a march-in, in its own land and its ally's. Replaces [R-264](R-264-a-good-host-on-defend-rides-out-two-provinces-as-a-march.md).
 - **Enforced by:** [`defend-watches`](../../tests/unit/defend-watches.test.ts), [`a-good-general-on-defend-rides-out-two-provinces-and-fights-there`](../../tests/scenario/a-good-general-on-defend-rides-out-two-provinces-and-fights-there.test.ts)
 
 A general of a Good realm on the Defend order rides out to an enemy host in a province of his realm up to 2 provinces

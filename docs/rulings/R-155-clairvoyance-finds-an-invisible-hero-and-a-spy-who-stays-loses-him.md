@@ -14,7 +14,7 @@ Two edges of Invisibility ([R-119](R-119-invisibility-hides-him-from-enemy-order
 
 A hero who leads armies is seen and fought as if he had no spell: [R-158](R-158-invisibility-waits-while-a-hero-leads-armies.md).
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees". The maintainer's answer of 21 December 2026: the spy
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The maintainer's answer of 21 December 2026: the spy
 loses him from the phase after he vanishes. Example: Wystan turns invisible in Spring; a Curse he casts later that
 Spring still shows in Sigrun's Spy Activity, and nothing he does from Summer on does.
 

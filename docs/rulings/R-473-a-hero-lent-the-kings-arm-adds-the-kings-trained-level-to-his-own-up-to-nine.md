@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, questions 392 and 393: what is the most a lent skill can reach, and does the king still count 0 in it? Answers: option 1 to both, as recommended: 9, and yes. Replaces [R-273](R-273-a-hero-lent-the-kings-arm-counts-the-kings-trained-level-and-the-king-counts-none-to-the-turns-end.md).
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, questions 392 and 393: what is the most a lent skill can reach, and does the king still count 0 in it? Answers: option 1 to both, as recommended: 9, and yes. Replaces [R-273](R-273-a-hero-lent-the-kings-arm-counts-the-kings-trained-level-and-the-king-counts-none-to-the-turns-end.md).
 - **Enforced by:** [`lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill`](../../tests/unit/lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill.test.ts), [`the-rulebooks-say-a-lent-skill-counts-for-what-a-hero-does-and-not-for-what-he-is`](../../tests/static/the-rulebooks-say-a-lent-skill-counts-for-what-a-hero-does-and-not-for-what-he-is.test.ts)
 
 From the phase the king lends it to the end of the turn, the hero counts his own trained level in the named skill and

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-27, a maintainer
 - **Status:** Superseded
-- **Source:** DEV_LOG v2026.09.26-1536 §236 item 7, v2026.09.27-1719 §250 and §253 (item 5), v2026.09.29-1452 §391
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 Superseded by [R-206](R-206-a-fights-end-rolls-for-melee-after-any-success.md) on 2026-12-05: a maintainer kept the game's rule, which differs from this one's text below.

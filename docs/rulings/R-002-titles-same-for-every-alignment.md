@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-16, a maintainer
 - **Status:** Confirmed
-- **Source:** GM portal comment "THE ALIGNMENT TITLE BOOST IS WITHDRAWN"; DEV_LOG changelog v2026.09.16-1723
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository; GM portal comment "THE ALIGNMENT TITLE BOOST IS WITHDRAWN"
 - **Enforced by:** no test yet
 
 No alignment gets a bonus to title merit. Two characters with the same deeds and skills score the same, whatever their crown.

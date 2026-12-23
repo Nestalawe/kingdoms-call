@@ -28,14 +28,14 @@ fights with its realm's creed, its fanaticism included); question 80, whether 55
 
 In the maintainers' words: "(1)" (question 55); "(1), 55 wins" (question 80)
 
-**Note:** B-09d (item 1) changes the Zeal paragraph: consecrated ground no longer doubles a garrison's chance of zeal, and the
+**Note:** B-09d (item 1) changes the Zeal paragraph: consecrated ground doesn't double a garrison's chance of zeal, and the
 Divine creed's own chance is 0, so a Divine garrison, like a Good one, rolls only what its realm's discoveries add
 ([R-262](R-262-once-a-creeds-zeal-is-gone-its-discoveries-share-is-the-whole-chance.md)). The rest stands.
 
 **Note:** B-09f (item 4) changes "Fervour needs a commander" for savage fury: a garrison of an Evil realm with a
 Monster in it fights with Savage Fury ([R-313](R-313-savage-fury-counts-for-any-force-of-an-evil-realm-with-a-monster-a-garrison-included.md)). Skeletal fervour still needs one.
 
-**Note:** B-09g: skeletal fervour is now the dead fear nothing ([R-325](R-325-the-dead-fear-nothing-lifts-only-the-skeletal-companies-of-a-led-host.md)), which still needs a leader.
+**Note:** B-09g: the dead fear nothing takes the place of skeletal fervour ([R-325](R-325-the-dead-fear-nothing-lifts-only-the-skeletal-companies-of-a-led-host.md)), which still needs a leader.
 
 **Note:** B-09k: a Neutral garrison with no hero gives its humanoid companies Open ranks' ×1.2 in place of the king's
 kin ([R-388](R-388-a-neutral-garrison-with-no-hero-gives-its-humanoid-companies-open-ranks.md)), and a

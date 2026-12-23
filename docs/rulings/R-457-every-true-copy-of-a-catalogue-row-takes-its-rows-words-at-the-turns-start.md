@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** Batch 5's question 1: an item found before its row's words were mended keeps the words it was rolled with, unless an earlier ruling listed its power. Should every copy take its row's words? Answer: yes, at each turn's start every true copy takes its row's words, found by name; its power is never touched; one rule replaces the per-ruling lists for the words. The maintainer's answer of 19 December 2026.
+- **Source:** P1-23ab's question 1: an item found before its row's words were mended keeps the words it was rolled with, unless an earlier ruling listed its power. Should every copy take its row's words? Answer: yes, at each turn's start every true copy takes its row's words, found by name; its power is never touched; one rule replaces the per-ruling lists for the words. The maintainer's answer of 19 December 2026.
 - **Enforced by:** [`every-true-copy-of-a-catalogue-row-takes-its-rows-words-at-the-turns-start`](../../tests/unit/every-true-copy-of-a-catalogue-row-takes-its-rows-words-at-the-turns-start.test.ts)
 
 At the start of every turn, every item in play (a hero's items, a lair's hoard, a realm's vault) is found by its name in

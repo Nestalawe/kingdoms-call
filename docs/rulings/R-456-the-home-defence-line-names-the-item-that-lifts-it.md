@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** A question (asked in a session on 19 December 2026, batch 5): five items lift a defender's host at his
+- **Source:** A question (asked in a session on 19 December 2026, P1-23ab): five items lift a defender's host at his
   realm's capital, but the battle's line always named the Banner of the Realm. When the commander holds two such items
   (they don't stack), which does the line name: the first in his kit, none, or every one? Answer: the first such item
   in the commander's kit, with the share from its row; if the code can't tell, no item name; the maintainer's answer of

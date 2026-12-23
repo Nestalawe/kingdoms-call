@@ -21,11 +21,11 @@ between the turn and the books goes to the maintainers as a question; this rulin
 Example: the report forecasts 0g from the Cutpurse for Lady Wren's heir, and Early Winter pays him 2g. The forecast is
 wrong, and is made to read the holders the turn pays.
 
-**Note:** 21 December 2026, in the batch "What a realm sees": the report and a realm's view read this turn's title
+**Note:** 21 December 2026, in PR #1101's batch "What a realm sees": the report and a realm's view read this turn's title
 holders, as the turn does. A minor title no one holds this turn gives no one its perk: last turn's Swift no longer
 shows his column a province faster.
 
-**Note:** 22 December 2026, in the batch "the order form and the report say what the turn does", the maintainer's
+**Note:** 22 December 2026, in PR #1103's batch "the order form and the report say what the turn does", the maintainer's
 answers on four copies that can't read all the turn reads:
 - The report's forecast of a title's gold stands: it reads this turn's holders, and only skill points an heir has
   not yet been given can change who holds a title at the next turn's start.

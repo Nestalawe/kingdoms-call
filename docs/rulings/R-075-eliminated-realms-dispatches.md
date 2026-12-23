@@ -12,6 +12,6 @@ A maintainer's answers of 2026-10-15:
 - **Reading doesn't change:** a realm that is out still reads the public channel and every private conversation it is in.
 - **Once the game is over, private sending reopens both ways:** every realm may write privately to any realm it has met, whether that realm is out or not.
 
-**Note:** Built (plan step P0-25: the switch in the database, #94; the screens, #95). It is enforced on screen only: P2-04 moves it into the database.
+**Note:** Built (step P0-25: the switch in the database, #94; the screens, #95). It is enforced on screen only: P2-04 moves it into the database.
 
 **Open:** Read as a per-game switch. Say if it was meant per player.

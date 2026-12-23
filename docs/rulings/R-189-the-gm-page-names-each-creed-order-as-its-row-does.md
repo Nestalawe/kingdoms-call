@@ -19,4 +19,4 @@ text gives it whole. Since B-09b four creed orders have a row: Call to Arms is n
 ([R-263](R-263-muster-rolls-is-retired-with-call-to-arms.md)), so the tab keeps its own words for it, as for the other
 removed orders, for the turns that recorded it.
 
-**Note:** Since B-09g Harvest the Field has no row either ([R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md)): the tab keeps its own words for it, for the turns that recorded it, and its tests hold Proclaim Crusade and Perform Rite by their rows' names.
+**Note:** Harvest the Field has no row either (B-09g, [R-323](R-323-any-hero-with-necromancy-casts-skeletal-armies-and-it-alone-raises-the-dead.md)): the tab keeps its own words for it, for the turns that recorded it, and its tests hold Proclaim Crusade and Perform Rite by their rows' names.

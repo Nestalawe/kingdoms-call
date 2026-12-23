@@ -38,7 +38,7 @@ reads:
 1. **What changed:** every ruling and topic file whose code changed in the last 14 days, found with
    `git log --since="14 days ago" --name-only` over the half's folders.
 2. **A sample of what didn't:** five rulings of the half and one topic file, picked at random in the session. Prefer
-   the rulings that [the index](../rulings/README.md#index) marks "no test yet": nothing else would notice their drift.
+   the rulings whose own file says "**Enforced by:** no test yet": nothing else would notice their drift.
 
 ## The steps
 

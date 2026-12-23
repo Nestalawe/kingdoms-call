@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-24, a maintainer
 - **Status:** Confirmed
-- **Source:** DEV_LOG v2026.09.24-1319 §141 (item 10)
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 A realm may recruit two of a unit type per season only in its own founding capital, not in a captured one. Everywhere else the limit is one.

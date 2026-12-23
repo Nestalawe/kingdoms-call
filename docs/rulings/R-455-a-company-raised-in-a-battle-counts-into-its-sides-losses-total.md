@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** A question (asked in a session on 19 December 2026, batch 5): the losses tally counts "n of m units
+- **Source:** A question (asked in a session on 19 December 2026, P1-23ab): the losses tally counts "n of m units
   lost", m the companies a side drew up; a company raised or summoned after that (skeletons risen, an elemental) isn't
   in m, so the tally could read "3 of 2 units lost". Leave it, count such companies into m, or list them apart? Answer:
   count them into the total ("3 of 3"); the maintainer's answer of 19 December.

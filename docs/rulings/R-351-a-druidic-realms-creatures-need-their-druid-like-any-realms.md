@@ -18,3 +18,5 @@ short, at ×0.4. A running game's Druidic hero who leads beasts above his Druid 
 fight short.
 
 In the maintainer's words: "Go with all your recommendations"
+
+**Note:** It supersedes [R-230](R-230-a-druidic-realm-or-a-druidic-commander-in-any-realm-leads-creatures-with-no-druid.md).

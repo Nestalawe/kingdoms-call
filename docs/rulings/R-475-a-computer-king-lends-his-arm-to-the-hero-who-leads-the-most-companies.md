@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, question 396: when does a computer Good king lend? Answer: option 1, as recommended: when he leads no host himself and has the skill at 1 or more, to his hero leading the most companies.
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, question 396: when does a computer Good king lend? Answer: option 1, as recommended: when he leads no host himself and has the skill at 1 or more, to his hero leading the most companies.
 - **Enforced by:** [`lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill`](../../tests/unit/lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill.test.ts)
 
 A computer realm's Good king who leads no companies and holds Tactical at 1 or more lends it, each turn he can, to the

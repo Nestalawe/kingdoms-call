@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, question 391: which companies does Shield of the Realm's half wage cover? Answer: option 1, as recommended: only companies stationed in a province of the Good realm with no hero leading them.
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, question 391: which companies does Shield of the Realm's half wage cover? Answer: option 1, as recommended: only companies stationed in a province of the Good realm with no hero leading them.
 - **Enforced by:** [`early-winter-called-directly`](../../tests/unit/early-winter-called-directly.test.ts), [`the-player-portals-copies-agree-with-the-engine`](../../tests/unit/the-player-portals-copies-agree-with-the-engine.test.ts)
 
 A Good realm's companies stationed in a province it owns with no hero leading them (the province's garrison, of any

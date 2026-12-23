@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** Batch 5's question 2: boots and gloves sit in the armour's kind, so their minted copies were named from the body armour's words ("Riveted Hauberk") while their story spoke of boots. What should such a copy be called? Answer: named for its shape ("Riveted Striders", "Blackened Gauntlets"); powers unchanged; only new worlds' copies change. The maintainer's answer of 19 December 2026.
+- **Source:** P1-23ab's question 2: boots and gloves sit in the armour's kind, so their minted copies were named from the body armour's words ("Riveted Hauberk") while their story spoke of boots. What should such a copy be called? Answer: named for its shape ("Riveted Striders", "Blackened Gauntlets"); powers unchanged; only new worlds' copies change. The maintainer's answer of 19 December 2026.
 - **Enforced by:** [`a-minted-item-is-named-for-its-shape`](../../tests/unit/a-minted-item-is-named-for-its-shape.test.ts)
 
 When the game fills a thin band of items with minted copies, a copy of boots is named as boots and a copy of gloves or

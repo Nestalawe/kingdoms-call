@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 442 (batch E's plan, 21 December 2026): how many barrows does an Undead world hold? Answer: 1, a fifth of the land, as now, where the map allows.
+- **Source:** Question 442 (PR #1120's plan, 21 December 2026): how many barrows does an Undead world hold? Answer: 1, a fifth of the land, as now, where the map allows.
 - **Enforced by:** [`ritual-sites-and-barrows-are-spread-out-and-never-touch-their-own-kind`](../../tests/unit/ritual-sites-and-barrows-are-spread-out-and-never-touch-their-own-kind.test.ts), [`barrows-lie-in-a-world-with-an-undead-realm-one-near-its-capital-and-reach-running-games`](../../tests/unit/barrows-lie-in-a-world-with-an-undead-realm-one-near-its-capital-and-reach-running-games.test.ts)
 
 When a new world with an Undead realm is made, a fifth of its land provinces (rounded) hold a barrow. The barrow one

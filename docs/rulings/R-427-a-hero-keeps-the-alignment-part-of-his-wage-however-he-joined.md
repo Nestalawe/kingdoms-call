@@ -15,7 +15,7 @@ his skill, at least 1g. A king draws none.
 Example: Lady Wren joins a Neutral realm through its king's Broker order for 4g: 3g for her creed and 1g for her skill. When she learns
 more, her skill's part grows and the 3g stays.
 
-**Note:** Batch C (2026-12-21): a hero raised by Resurrect from another realm, or from none, has the alignment part
+**Note:** PR #1117 (2026-12-21): a hero raised by Resurrect from another realm, or from none, has the alignment part
 worked out afresh for the raising realm, as a hire's is; a realm's own fallen keep theirs. A realm whose hero slew him
 pays his whole wage twice over while he serves it
 ([R-486](R-486-a-realm-that-slew-a-hero-pays-him-double-while-he-serves-it.md)).
