@@ -1,4 +1,4 @@
-// ── THE WORDS OF A SILENT HERO'S SEASON LINE (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF A SILENT HERO'S SEASON LINE ──
 // The views write the words of each fact a silent hero's season line records (src/engine/turn/the-facts-a-silent-heros-
 // season-line-records.ts), in the same words the engine wrote before (turn/log-line-helpers.ts, noteSilentHeroes): a
 // province with no name "the field". A kind with no words here is a compile error (the `never` below).

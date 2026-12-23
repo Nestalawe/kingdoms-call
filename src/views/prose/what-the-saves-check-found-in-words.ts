@@ -1,6 +1,6 @@
-// ── What the save's check found, in words, for the GM (plan P1-15d) ────
+// ── What the save's check found, in words, for the GM ────
 // The check of a saved game at load (upgrade-a-saved-game-and-check-it.ts) names each place the save differs from this
-// build's schema by its path and its kind. Since P1-15f8 a place not on the short known list stops the turn before it
+// build's schema by its path and its kind. A place not on the short known list stops the turn before it
 // runs (engine/saves/the-saves-check-before-a-turn-and-the-known-leaks-it-lets-through.ts), and the GM page's message
 // says why in the words of whyTheSavesCheckStoppedTheTurnInWords. A save holding only known places still plays, and the
 // GM is told twice, in the words of whatTheSavesCheckFoundInWords: a line in the GM's log at the turn's end, which no

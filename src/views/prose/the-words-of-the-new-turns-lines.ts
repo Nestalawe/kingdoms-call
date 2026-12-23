@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE NEW TURN'S LINES (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF THE NEW TURN'S LINES ──
 // The views write the words of each fact the new turn's lines record (src/engine/turn/the-facts-the-new-turns-lines-
 // record.ts), in the same words the engine wrote before (turn/new-turn-counter-king-succession-summons-and-spells-end-
 // and-the-grand-designs.ts and turn/new-turn-war-academy-informants-divine-resurrection-graves-mercenaries-wanderers-

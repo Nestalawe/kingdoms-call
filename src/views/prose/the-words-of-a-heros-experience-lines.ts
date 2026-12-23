@@ -1,4 +1,4 @@
-// ── THE WORDS OF A HERO'S EXPERIENCE LINES (plan P1-12d12: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF A HERO'S EXPERIENCE LINES ──
 // The views write the words of each fact a hero's experience and hit points lines record (src/engine/heroes/the-facts-
 // a-heros-experience-lines-record.ts), in the same words the engine wrote before (heroes/experience-skill-rises-and-
 // earned-hp.ts): a skill's label from SKILL_LABELS (else its slug), a mastery's unlock as the content words it

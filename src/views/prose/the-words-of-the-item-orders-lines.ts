@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE ITEM ORDERS' LINES (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE ITEM ORDERS' LINES ──
 // The views write the words of each fact the item orders' lines record (src/engine/orders/the-facts-the-item-orders-
 // lines-record.ts), in the same words the engine wrote before (orders/item-orders-equip-use-and-send-magic-items.ts).
 // A kind with no words here is a compile error (the `never` below).

@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE ESPIONAGE ORDERS' LINES (plan P1-12d8: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE ESPIONAGE ORDERS' LINES ──
 // The views write the words of each fact the espionage orders' lines record (src/engine/orders/the-facts-the-
 // espionage-orders-lines-record.ts), in the same words the engine wrote before (orders/espionage-orders-spy-steal-
 // sabotage-grand-heist-assassinate-and-vanish.ts). The skills' names are the content's; fmtRoll, describeArmy and the words of a rival's skill and of the odds as a realm

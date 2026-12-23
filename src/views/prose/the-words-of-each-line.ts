@@ -1,26 +1,24 @@
-// ── THE WORDS OF EACH LINE OF THE TURN (plan P1-12c3: P1-12's Decisions of 2026-10-24, Decisions 2 and 3) ────
+// ── THE WORDS OF EACH LINE OF THE TURN ────
 // The engine files each line of the turn with its finished words or with the fact they are written from (emit,
 // src/engine/turn/events-and-their-audiences.ts). The views write every line's words here, after the turn and before
 // any realm's lines are picked (buildReports), one module per area (a battle's, personal combat's, the sea lift's in a
 // battle, a hero's death's, the wanderer's escape's, and twelve order families': Encounter and Defend, the order
 // dispatch, the item orders, Research and Practice, Recruit and Hire, the army orders, the realm works, the war
-// masteries, espionage, explore and search, Cast Spell, the move order; and since P1-12d12 a chase's and a hero's
-// experience and hit points', since P1-12d13 the title intelligence's, since P1-12d14 the Defend watch's, a stranding
-// at sea's and the war-spoils', since P1-12d15 the lines before the first phase, the new turn's, a phase's, the intrusion
-// warnings', a Defend watch met in battle's and a silent hero's season's, since P1-12d16 the lines after the phases,
-// diplomacy's and victory's, and Early Winter's, since P1-12d17 the other folders': what a spy learns, relations and
-// captures, the Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's concession, the Spy
-// stealth's), each kind routed to its area's (theWordsOf, below). A battle's
-// lines take their tiers ('k' key: the short account and the full report; 'd' detail: the full report only) from their
-// kinds, each area's table beside its audience table (since P1-12d34; theTiersOfABattlesLines, below), and its losses
-// tally ('t': the short account only) its place where its casualty lists begin; since P1-12d35 the tally is written from
-// the facts of the battle's lines (theWordsOfABattlesLossesTally, the-words-of-a-battles-losses-tally.ts); the onlookers'
-// one-line summary is 's' (shown only to a realm with nothing else of the battle). The result is the GM's log
-// as it is stored (turn_logs, player index −1): the form before, key for key, with each line's kind after them (since
-// P1-12d39: the GM page draws a force's rows by it; an older turn's line, with no kind, is read by its words). Beside it,
-// each stored line's kind in a list (since P1-12d36: the spy and Clairvoyance feeds pass over a line by its kind), and
-// each stored line's whole audience, which the store never holds (B-18a). In
-// this run a line's words are the same for every reader.
+// masteries, espionage, explore and search, Cast Spell, the move order; a chase's and a hero's experience and hit
+// points', the title intelligence's, the Defend watch's, a stranding at sea's and the war-spoils', the lines before the
+// first phase, the new turn's, a phase's, the intrusion warnings', a Defend watch met in battle's and a silent hero's
+// season's, the lines after the phases, diplomacy's and victory's, and Early Winter's, and the other folders': what a
+// spy learns, relations and captures, the Plague and the Bless ward, a rallied garrison and Wraith's Touch, a bot's
+// concession, the Spy stealth's), each kind routed to its area's (theWordsOf, below). A battle's lines take their tiers
+// ('k' key: the short account and the full report; 'd' detail: the full report only) from their kinds, each area's
+// table beside its audience table (theTiersOfABattlesLines, below), and its losses tally ('t': the short account only)
+// its place where its casualty lists begin; the tally is written from the facts of the battle's lines
+// (theWordsOfABattlesLossesTally, the-words-of-a-battles-losses-tally.ts); the onlookers' one-line summary is 's'
+// (shown only to a realm with nothing else of the battle). The result is the GM's log as it is stored (turn_logs,
+// player index −1): each line's words, tier and keys, with its kind after them (the GM page draws a force's rows by it;
+// an older turn's line, with no kind, is read by its words). Beside it, each stored line's kind in a list (the spy and
+// Clairvoyance feeds pass over a line by its kind), and each stored line's whole audience, which the store never holds.
+// In this run a line's words are the same for every reader.
 import type {
   LineAudience,
   LineFact,
@@ -139,7 +137,7 @@ import {
 } from './the-names-a-line-records-and-where-each-stands-in-its-words.ts';
 import type { ANameALineRecords } from '../../engine/rules-on-plain-values/a-name-a-line-records-and-where-it-stands-in-its-words.ts';
 
-// ── THE ROUTE BY KIND (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decision 6) ──
+// ── THE ROUTE BY KIND ──
 // Each area's kinds are typed beside its code, each with its audience (its audience table lists every kind it has), and
 // its words are written in its own module here. The route reads, for a fact's kind, its area's words: built from the
 // areas' audience tables, so a kind belongs to one area (one declared in two is a compile error where LineFact is,
@@ -226,9 +224,9 @@ export function theWordsOf(fact: LineFact): string {
 }
 
 /** The GM's log of the turn with every line's words and its kind, as it is stored and as the realms' lines are read
- *  from it; the kind of each of its lines, in its order, beside it (null: a line with no fact; plan P1-12d36: the spy
- *  and Clairvoyance feeds pass over a line by its kind); each line's whole audience, in its order, beside it too (null:
- *  a line emit didn't file, as an older turn's; B-18a: the audience is kept in memory, never stored); and the words of
+ *  from it; the kind of each of its lines, in its order, beside it (null: a line with no fact; the spy and
+ *  Clairvoyance feeds pass over a line by its kind); each line's whole audience, in its order, beside it too (null:
+ *  a line emit didn't file, as an older turn's; the audience is kept in memory, never stored); and the words of
  *  each line of the engine's log, in its order (null: a battle's tally place left empty, which is no line); and the
  *  names each stored line records, in its order (R-251: null, a line with no fact, or none asked for), which the store
  *  never holds in the GM's log: each realm's lines carry them (playerEvents). */
@@ -240,7 +238,7 @@ export interface TheTurnsLinesInWords {
   wordsOfEachLine: (string | null)[];
 }
 
-// ── A BATTLE'S TIERS, BY KIND (plan P1-12d34: P1-12d's Decisions of 2026-11-01, Decision 2) ──
+// ── A BATTLE'S TIERS, BY KIND ──
 // Each kind a battle's lines may hold has its tier in its area's table, beside its audience table: a battle's, personal
 // combat's (a duel before the battle, a chase fought as one), the sea lift's, a hero's death's and the wanderer's escape's
 // (the duel before the battle), a Defend watch met in battle's, the war-spoils', and the kinds of the move order's and of
@@ -293,7 +291,7 @@ export function theTiersOfABattlesLines(lines: readonly LogLine[]): {
 }
 
 /** A line as the GM's log stores it: its words in place of its fact, its tier when it is a battle's, and its fact's
- *  kind last (plan P1-12d39); its audience, like its fact, never stored (B-18a). */
+ *  kind last; its audience, like its fact, never stored. */
 function asStored(line: LogLine, text: string | null, tier?: string): LogLine {
   const stored: LogLine = { ...line, text };
   if (tier !== undefined) stored.bTier = tier;

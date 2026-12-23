@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE INTRUSION WARNINGS' LINES (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF THE INTRUSION WARNINGS' LINES ──
 // The views write the words of each fact the intrusion warnings' lines record (src/engine/turn/the-facts-the-intrusion-
 // warnings-lines-record.ts), in the same words the engine wrote before (turn/intrusion-warnings.ts,
 // flushIntrusionNotifications): the phases he was seen in as one season, a run of them ("Spring–Late Summer") or a list,

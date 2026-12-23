@@ -1,4 +1,4 @@
-// ── THE WORDS OF A BATTLE'S LOSSES TALLY (plan P1-12d35: P1-12d's Decisions of 2026-11-01, Decision 2) ──
+// ── THE WORDS OF A BATTLE'S LOSSES TALLY ──
 // One line for the short account of a battle: "⚰ Losses — **Vervain**: 1 of 6 units lost (Shadow Archers) · …". The
 // views write it from the facts of the battle's lines (theTurnsLinesInWords puts it where the casualty lists begin):
 // - each side's units, from its force drawn up for battle (`armies`, phantoms left out): the "of 6" and the types;

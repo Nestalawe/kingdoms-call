@@ -1,4 +1,4 @@
-// ── THE WORDS OF A DEFEND WATCH MET IN BATTLE'S LINES (plan P1-12d15: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF A DEFEND WATCH MET IN BATTLE'S LINES ──
 // The views write the words of each fact a Defend watch met in battle's lines record (src/engine/turn/the-facts-a-
 // defend-watch-met-in-battle-lines-record.ts), in the same words the engine wrote before (turn/mercenary-ids-and-battle-
 // records.ts: completeDefendWatches, noteBattleLoss). A kind with no words here is a compile error (the `never` below).

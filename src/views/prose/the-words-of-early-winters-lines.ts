@@ -1,4 +1,4 @@
-// ── THE WORDS OF EARLY WINTER'S LINES (plan P1-12d16: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF EARLY WINTER'S LINES ──
 // The views write the words of each fact Early Winter's lines record (src/engine/turn/the-facts-early-winters-lines-
 // record.ts), in the same words the engine wrote before (turn/early-winter-charms-fade-taxes-wages-raiders-muster-and-
 // garrison-drill.ts): the taxes with each bonus that adds gold, the wages with each discount after them, a company by its

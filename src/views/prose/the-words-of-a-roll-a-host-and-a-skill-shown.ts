@@ -1,5 +1,5 @@
-// ── THE WORDS OF A ROLL, A HOST AND A SKILL SHOWN (plan P1-13f: P1-13's Decisions of 2026-11-03, Decision 2) ──
-// Words helpers the prose's move (P1-12d) left behind in the engine, with no engine caller: a percentage roll's mark
+// ── THE WORDS OF A ROLL, A HOST AND A SKILL SHOWN ──
+// Words helpers with no engine caller: a percentage roll's mark
 // (fmtRoll), a host named for a battle's line (describeArmy), a rival's skill shown (theWordsOfAStatShown), the odds
 // shown (theWordsOfTheOddsShown) and a skill in play (theWordsOfASkillInPlay). The three last write the values the
 // engine's heroes/effective-skills-and-hidden-heroes.ts records (their shapes stay there, where the facts read them).

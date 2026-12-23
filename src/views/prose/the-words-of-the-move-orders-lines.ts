@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE MOVE ORDER'S LINES (plan P1-12d10: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE MOVE ORDER'S LINES ──
 // The views write the words of each fact the move order's lines record (src/engine/orders/the-facts-the-move-orders-
 // lines-record.ts), in the same words the engine wrote before (orders/move-order-marches-voyages-and-battles-on-
 // arrival.ts): why a column has too little shipping to put to sea, how far a march mapped the province, the sites a

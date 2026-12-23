@@ -8,7 +8,7 @@
 // each is, is the world's to say (WhoIsWhoInTheWorld: views/who-each-name-of-the-turns-lines-is-in-the-world.ts). Only a
 // name the words write whole is kept. A name recorded twice with two owners keeps no owner (the line can't say which
 // is which). A line with no fact (an older turn's, a line handed its words) records no names: the chronicle reads it
-// as before.
+// by its words alone.
 
 import {
   theWordsWrite,

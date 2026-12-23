@@ -1,10 +1,10 @@
-// ── THE WORDS OF A HERO'S DEATH LINES (plan P1-12d5: P1-12's Decisions of 2026-10-26, Decisions 2 and 6) ──
+// ── THE WORDS OF A HERO'S DEATH LINES ──
 // The views write the words of each fact a hero's death lines record (src/engine/heroes/the-facts-a-heros-death-lines-
 // record.ts), in the same words the engine wrote before (heroes/hero-death-and-leaderless-hosts.ts). fmtRoll is in
 // the-words-of-a-roll-a-host-and-a-skill-shown.ts. A kind with no words here is a compile error (the `never` below).
-// Since P1-12d11 (P1-12's Decisions of 2026-10-29, Choices 1 and 2): the line of a hero slain outside a battle, in the
-// words each caller of reportHeroFall handed in before (the chase, the ambush, the thief, the assassin, a failed Charm,
-// a Challenge, a Sniper's Mark, a lair's guardian), and who slew the dead commander, written from its record.
+// The line of a hero slain outside a battle is written here too, in the words for each caller of reportHeroFall (the
+// chase, the ambush, the thief, the assassin, a failed Charm, a Challenge, a Sniper's Mark, a lair's guardian), and who
+// slew the dead commander, written from its record.
 import type {
   TheFactOfAHerosDeathsLine,
   TheSurgeonsReachAFallenHeroTooLate,

@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE REALM WORKS ORDERS' LINES (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE REALM WORKS ORDERS' LINES ──
 // The views write the words of each fact the realm works orders' lines record (src/engine/orders/the-facts-the-realm-
 // works-orders-lines-record.ts), in the same words the engine wrote before (orders/realm-works-orders-consecration-
 // muster-broker-the-wild-and-grand-design.ts): a realm's tag after its hero's name (realmTag, turn/log-line-helpers.ts)
@@ -37,8 +37,7 @@ function whatAnEmbargoDoes(until: number): string {
   return `until the Early Winter of turn ${String(until)}, it collects ${String(n.theShareOfTheTax.value)}% less of its province tax, and its Creature and Monster companies cost ×${String(n.theFactorOnABeastsPrice.value)} to recruit`;
 }
 
-/** Consecrated ground's rules as a consecration's line writes them (B-06bt): its tax, from its row (the doubled zeal
- *  and the unholy invaders' \u221215% went in B-09d). */
+/** Consecrated ground's rules as a consecration's line writes them: its tax, from its row. */
 function consecratedGroundsRulesInTheConsecrationsLine(): string {
   const theTax = ALIGNMENT_ABILITIES['consecrated-ground-tax'].theNumbers.theShareMoreTax.value;
   return `+${String(theTax)}% tax (Tithes)`;

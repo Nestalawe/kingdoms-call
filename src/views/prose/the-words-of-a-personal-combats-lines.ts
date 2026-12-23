@@ -1,9 +1,9 @@
-// ── THE WORDS OF A PERSONAL COMBAT'S LINES (plan P1-12c4: P1-12's Decisions of 2026-10-24, Decision 5) ────
+// ── THE WORDS OF A PERSONAL COMBAT'S LINES ────
 // The views write the words of each fact a personal combat's lines record (src/engine/personal-combat/the-facts-a-
 // personal-combats-lines-record.ts), after the engine, in the same words the engine wrote before. A kind with no words
 // here is a compile error (the `never` below) and, from an untyped caller, a throw in play.
 //
-// Since P1-12d2 (P1-12's Decisions of 2026-10-26, Decisions 2 and 3) a fact holds values only: every word is written
+// A fact holds values only: every word is written
 // here, from the values and the copies the engine made as the line was told: a plural from its count, a mark (✓ or ✗)
 // from its roll and its chance, a clause from the flag that chose it, a fighter's skill, ward or perk from a copy of
 // what the engine's word helpers read (pcSkillLabel, pcWardWord, pcPerkWord and pcWardIcon moved here, as
@@ -11,8 +11,7 @@
 // engine drew. The word helpers fmtRoll (the-words-of-a-roll-a-host-and-a-skill-shown.ts), hpGainLine and itemNameList (the-words-
 // of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts), monsterCatLabel and isLegendaryItem are imported,
 // on plain values. Only the fighters' labels (who, foeWho: "The Barrow Wight")
-// are still handed as words; an item's equip note is written from its record since P1-12d21
-// (theWordsOfTheItemsAHeroGained).
+// are handed as words; an item's equip note is written from its record (theWordsOfTheItemsAHeroGained).
 import { fmtRoll } from './the-words-of-a-roll-a-host-and-a-skill-shown.ts';
 import { THE_NAME_OF_EACH_VOW } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { theWordsOfTheSurgeonsComingTooLate } from './the-words-of-a-heros-deaths-lines.ts';
@@ -35,7 +34,7 @@ import { theWordsOfTheItemsAHeroGained } from './the-words-of-the-items-a-hero-g
 
 // ── THE WORDS THE ENGINE'S HELPERS WROTE, FROM THE COPIES (moved from src/engine/personal-combat/) ────
 
-/** A fighter as a line names him (plan P1-12d25): "the <name>" for a guardian ("The <name>" where the sentence begins
+/** A fighter as a line names him: "the <name>" for a guardian ("The <name>" where the sentence begins
  *  with him), else his name (the engine wrote it so: resolve-personal-combat.ts' mercy, pcUseCombatItem). */
 function theLabelOfAFighter(fighter: AFighterOfAPersonalCombat, theGuardiansArticle: 'the' | 'The'): string {
   return fighter.isAGuardian ? `${theGuardiansArticle} ${fighter.name}` : fighter.name;
@@ -98,7 +97,7 @@ const THE_WAY_A_HERO_ENTERS_EACH_FEATURE: Readonly<Partial<Record<string, string
   default: 'approaches',
 };
 
-/** A lair's guardian described by its grade (the old hit-point thresholds predate the rescale). */
+/** A lair's guardian described by its grade, never by its hit points. */
 const THE_STATURE_OF_A_GUARDIAN_OF_EACH_GRADE: Readonly<Partial<Record<string, string>>> = {
   Weak: 'a dangerous',
   Moderate: 'a formidable',
@@ -142,7 +141,7 @@ function theArmourThatHoldsAFighter(armourNames: readonly string[] | null): stri
   return 'their armour';
 }
 
-/** The daze a ward turns, by what it comes from (plan P1-12d19: until then its caller handed these words). */
+/** The daze a ward turns, by what it comes from. */
 export function theWordsOfTheSourceOfADaze(what: TheSourceOfADaze): string {
   switch (what.kind) {
     case "a combat item's daze":
@@ -159,7 +158,7 @@ export function theWordsOfTheSourceOfADaze(what: TheSourceOfADaze): string {
 }
 
 /** A lingering harm by what it comes from (the item, the archer's arrow, the spell or the special that dealt it), else
- *  "Lingering harm" (plan P1-12d19: until then its caller handed the label's words, its identity too). */
+ *  "Lingering harm". */
 export function theWordsOfTheSourceOfALingeringHarm(source: TheSourceOfALingeringHarm | null): string {
   if (source === null) return 'Lingering harm';
   switch (source.kind) {

@@ -1,11 +1,10 @@
-// ── THE WORDS OF THE RECRUIT AND HIRE ORDERS' LINES (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 6 and
-// 7) ──
+// ── THE WORDS OF THE RECRUIT AND HIRE ORDERS' LINES ──
 // The views write the words of each fact the recruit and hire orders' lines record (src/engine/orders/the-facts-the-
 // recruit-and-hire-orders-lines-record.ts), in the same words the engine wrote before (orders/recruit-and-hire-orders-
 // companies-mercenaries-and-heroes.ts): where the companies muster (_destNote), why a company was not raised (the
 // blocked list), the companies raised and a sworn hero's skills are written as the engine built them there. The skills'
-// names are the content's, read here on plain values; the words of a beast command are the army orders' prose's (since
-// P1-12d7). A kind with no words here is a compile error (the `never` below).
+// names are the content's, read here on plain values; the words of a beast command are the army orders' prose's. A kind
+// with no words here is a compile error (the `never` below).
 import type {
   CompaniesRaisedAsTheLineCountsThem,
   TheFactOfTheRecruitAndHireOrdersLine,
@@ -63,7 +62,7 @@ function theCompaniesRaised(recruited: readonly CompaniesRaisedAsTheLineCountsTh
   return recruited.map((r) => `${String(r.count)}× ${r.type}`);
 }
 
-/** What the League's hire adds to the hire line (B-09k): ", at half price and a tier higher (the League hires best)",
+/** What the League's hire adds to the hire line: ", at half price and a tier higher (the League hires best)",
  *  as the share the realm paid and the tiers higher say; nothing when neither applies (a discovery's cut is not named). */
 function theWordsOfTheLeaguesHire(theShare: number, theTiers: number): string {
   const parts: string[] = [];

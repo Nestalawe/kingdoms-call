@@ -1,6 +1,5 @@
-// ── THE WORDS OF A UNIT, A LIST OF ITEMS, A HIT-POINT RISE AND A MASTERY ORDER (plan P1-13g: P1-13's Decisions of
-// 2026-11-03, Decision 2) ──
-// Words helpers the prose's move (P1-12d) left behind in the engine, with no engine caller: a unit with its owner
+// ── THE WORDS OF A UNIT, A LIST OF ITEMS, A HIT-POINT RISE AND A MASTERY ORDER ──
+// Words helpers with no engine caller: a unit with its owner
 // (ownedUnitName, unitRef: from engine/army-tables.ts), the masteries' names by their keys (MASTERY_ORDER_LABEL, built
 // from the content's rows: army-tables.ts), a hero's hit-point rise (hpGainLine: heroes/skills-and-hp.ts), a list of
 // items (itemNameList: heroes/fame-and-consecration.ts) and a unit left on the shore (strandLabel: units/sea-lift-
@@ -57,7 +56,7 @@ export function unitRefOf(ownersPossessive: string | null, a: Pick<Army, 'type' 
 }
 
 // The masteries' names, by the key the turn dispatches each by: the content's rows' keys and names, in their order
-// (src/content/mastery-orders-their-keys-names-skills-and-levels.ts, P1-11d10).
+// (src/content/mastery-orders-their-keys-names-skills-and-levels.ts).
 export const MASTERY_ORDER_LABEL: Readonly<Record<string, string>> = Object.fromEntries(
   Object.values(THE_MASTERY_ORDERS).map((order) => [order.key, order.name]),
 );
@@ -75,8 +74,8 @@ export function hpGainLine(
   r: AHitPointRiseAsItsLineReadsIt | null | undefined,
 ) {
   if (!r) return '';
-  // 2026-10-08/09 (Toby item 16): a wounded hero rolls too (r.wound); a winner gets +1 on the roll
-  // (r.winBonus). Every roll gains — there is no longer a chance of nothing.
+  // A wounded hero rolls too (r.wound); a winner gets +1 on the roll (r.winBonus). Every roll gains: there is no
+  // chance of nothing (a maintainer's decision of 8 October).
   if (!(r.gain > 0)) return '';
   if (r.wound)
     return `💪 ${String(ch.name)} is hardened by the wounds of the fight — maximum HP +${String(r.gain)} → ${String(r.maxHp)}.`;

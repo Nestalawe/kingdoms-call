@@ -1,4 +1,4 @@
-// ── THE WORDS OF THE ORDER DISPATCH'S LINES (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 6 and 7) ──
+// ── THE WORDS OF THE ORDER DISPATCH'S LINES ──
 // The views write the words of each fact the order dispatch's lines record (src/engine/orders/the-facts-the-order-
 // dispatchs-lines-record.ts), in the same words the engine wrote before (orders/order-dispatch-the-checks-before-a-
 // hero-order-and-the-switch.ts). The alignment orders' keys are built here from the content's rows, and the masteries'
@@ -11,7 +11,7 @@ import {
 } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { MASTERY_ORDER_LABEL } from './the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts';
 
-/** The alignment orders' keys, from the content's rows (plan P1-13g: each reader builds its lookups from the rows;
+/** The alignment orders' keys, from the content's rows (each reader builds its lookups from the rows;
  *  army-tables.ts' ALIGNMENT_ORDER_KEYS, which only the tests read, holds each key to a kind of order at compile time):
  *  the rites a charmed hero won't perform. */
 const THE_KEYS_OF_THE_ALIGNMENT_ORDERS = new Set<string>(Object.values(THE_ALIGNMENT_ORDERS).map((order) => order.key));

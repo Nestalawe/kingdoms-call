@@ -1,4 +1,4 @@
-// ── THE WORDS OF A CHASE'S LINES (plan P1-12d12: P1-12's Decisions of 2026-10-29, Decision 3) ──
+// ── THE WORDS OF A CHASE'S LINES ──
 // The views write the words of each fact a chase's lines record (src/engine/heroes/the-facts-a-chases-lines-
 // record.ts), in the same words the engine wrote before (heroes/pursuits-and-the-catch-roll.ts). A rival's skill and
 // the odds as a realm is shown them are written by theWordsOfAStatShown and theWordsOfTheOddsShown (the-words-of-a-roll-a-
