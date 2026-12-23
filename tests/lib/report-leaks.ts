@@ -1,4 +1,4 @@
-// The report-leak check (plan P1-04c): what a realm's turn report must never show it. Four pure checks on one turn,
+// The report-leak check (plan P1-04c): what a realm's turn report must never show it. Five pure checks on one turn,
 // which checkTurn (invariants.ts) runs with the invariants wherever a harness has the realms' reports:
 // - another realm's private line: a line that is one realm's own business (PRIVATE_LINES) reaches another;
 // - an unmet realm: a report names a realm its reader hasn't met, before the game is over (ruling R-046);
