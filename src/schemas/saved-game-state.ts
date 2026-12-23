@@ -142,7 +142,7 @@ export const ArmySchema = z.object({
   // Armies) and kept for the rest of the game, whoever leads it; both battles read it. Absent on a company hired
   // before (the game never recorded them) and on every other company.
   hiredByTheLeague: z.boolean().optional(),
-  // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)
+  // Fields the matrix's states don't hold, written by the code (each read by a type-checked file)
   // Evil terror: the strength a defending unit keeps while terror grips it, set as a battle starts
   _terrorMult: z.number().optional(),
   // an illusory unit (Illusory magic's phantom troops)
@@ -344,7 +344,7 @@ export const CharacterSchema = z.object({
   _lichReturn: z.boolean().optional(),
   _grandStratagemTurn: z.number().optional(),
   _grandHeistTurn: z.number().optional(),
-  // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)
+  // Fields the matrix's states don't hold, written by the code (each read by a type-checked file)
   // Raid the Coast: the turn a hero gave the order, and the landing a pooled host carries it for
   _raidCoastTurn: z.number().optional(),
   _raidCarriedAt: z.object({ turn: z.number(), prov: z.number() }).optional(),
@@ -455,7 +455,7 @@ export const ProvinceSchema = z.object({
       barrow: z.boolean().optional(),
       _stolenItems: z.array(z.string()).optional(),
       _pickedCleanBy: z.array(z.number()).optional(),
-      // Fields the matrix's states don't hold, written by the code (P1-10a3: each read by a file freed of ts-nocheck)
+      // Fields the matrix's states don't hold, written by the code (each read by a type-checked file)
       // a feature found before discoveries were kept by realm (an old save): every realm keeps it
       _legacyAll: z.boolean().optional(),
       // Fields live saves hold that the matrix's never do, each kept by its writer (P1-15b)

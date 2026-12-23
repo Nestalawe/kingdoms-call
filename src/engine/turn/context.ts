@@ -184,8 +184,8 @@ function nothingTheSavesUpgradeFound(): WhatTheSavesUpgradeFound {
 
 // ── THE CONTEXT'S TYPES (plan P1-10a2) ────
 // Types only: the build erases them, so the engine's files are the same with them. They are checked against the code
-// that reads them in each file freed of its ts-nocheck line (P1-10a3, P1-10b); a file that keeps the line checks none
-// of them. A key of a hero, a province or a realm here is a plain number (the brands are the saved state's, src/schemas/).
+// that reads them in each file. A key of a hero, a province or a realm here is a plain number (the brands are the saved
+// state's, src/schemas/).
 
 /** A slot row of the game (game_players) as the turn reads it: the realm's index; its player's account (a bot has
  *  none); the orders it sent, as JSON or parsed, in the form of src/schemas/orders-a-realm-submits.ts or the older form
