@@ -1,7 +1,7 @@
-// The GM page's first games list after sign-in reads the light columns (plan P1-21r, the mutation session over P1-16i
-// to P1-16m): onSignedIn (src/ui/gm/auto-turn.ts) asks whether the light `games.meta` column is there before it loads
-// the games list, so a database that has it never sends the first list with every game's whole world and reports
-// (`*, game_players(*)`); one whose probe is refused still reads the heavy list, as before.
+// The GM page's first games list after sign-in reads the light columns: onSignedIn (src/ui/gm/auto-turn.ts) asks
+// whether the light `games.meta` column is there before it loads the games list, so a database that has it never sends
+// the first list with every game's whole world and reports (`*, game_players(*)`); one whose probe is refused still
+// reads the heavy list.
 // Level 4 (page): onSignedIn ties the sign-in's probes to the list's read across five of the GM page's files, on the
 // page's own elements; the GM portal is booted in jsdom on a stand-in client that records each read's table and columns,
 // with a Game Master's session kept in the browser, so it signs in as it loads.

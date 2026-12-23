@@ -1,8 +1,8 @@
-// The GM page's "Forget deleted games' data" button forgets only the games that no longer exist (P0-22, rulings R-068
+// The GM page's "Forget deleted games' data" button forgets only the games that no longer exist (rulings R-068
 // and R-099), whoever runs the games that still do. Two games still exist (the test GM's and another GM's) and one was
 // deleted; each has a recorded turn, a result and a Hall of Fame entry. Signed in as the Overlord (who runs no game, and
-// sees every game's statistics since P0-22) or as the test GM, the button removes the deleted game's turns, results
-// and entry, and nothing of the games that still exist. Until plan P1-14z the script stats-forget-deleted.
+// sees every game's statistics) or as the test GM, the button removes the deleted game's turns, results
+// and entry, and nothing of the games that still exist.
 // Level 4 (page): the GM portal boots in jsdom on the fake holding the GM's world (tests/lib/fake-db.ts), signs in, and
 // opens the statistics tab, as the button's GM does. The function on a stood-in Db's answers (each call it makes, the
 // hundred games a check, the refusals) is the statistics tab's unit test; this checks it on the world the page reads,

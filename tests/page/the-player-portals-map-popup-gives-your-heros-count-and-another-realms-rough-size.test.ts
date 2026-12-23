@@ -1,15 +1,12 @@
-// 2026-10-15 (Toby, D1; R-110): the player portal's map popup gives your own hero's exact count of companies and
-// another realm's hero's rough size (the report sends no exact count for him: what each realm's turn data says is
+// 2026-10-15 (a maintainer's D1; R-110): the player portal's map popup gives your own hero's exact count of companies
+// and another realm's hero's rough size (the report sends no exact count for him: what each realm's turn data says is
 // tests/unit/another-realms-hero-beside-yours-is-always-seen-by-name-realm-and-rough-size-only.test.ts).
 //
 // Level 4 (page): popupKnownChars is the portal's own code (src/ui/player/map-symbols.ts), in a module that loads the
 // portal's start-up (which calls supabase.createClient as it loads), so only the booted page reaches it: the portal
 // booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts's makeAFakeDb), the popup's words
-// parsed by the page's own DOM (an inert <template>), not by a pattern.
-//
-// Until plan P1-14g this was the map popup's part of tests/sight-shared-province.test.js, the same boot and the same
-// call. Its four checks are kept: "the player portal boots" and "popupKnownChars is declared at module level" as the
-// function found on the booted page with no page error.
+// parsed by the page's own DOM (an inert <template>), not by a pattern. It also checks that the function is found on
+// the booted page, with no page error.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';

@@ -1,4 +1,4 @@
-// The turn's shell: its one failure path (plan step P1-18a), its database writes (P1-18d) and its dice (P1-18e).
+// The turn's shell: its one failure path, its database writes and its dice.
 // runTurn always returns {ok, committed, conflict, error}, and a failed run puts the players' orders back only when the
 // turn was not saved.
 // Each test stages a small game with two human realms (one has sent its orders, one has only saved a draft) and one
@@ -8,67 +8,67 @@
 // - a realm's orders can't be read (malformed JSON): the same, and runTurn returns instead of throwing;
 // - the save answers with an error but went through: the turn counts as saved, and the orders stay spent;
 // - the save answers with an error and the game can't be read again: nothing is put back;
-// - a turn report fails after the save (the post-save guard, which P1-18d kept passing): the turn stands, the
-//   orders stay spent, and the GM is told the turn was saved;
+// - a turn report fails after the save (the post-save guard): the turn stands, the orders stay spent, and the GM is
+//   told the turn was saved;
 // - and none: the turn's writes, in order (the clear, the save, each realm's report and its snapshot, the GM's log,
-//   the telemetry), each payload agreeing with the others. P1-18d moved them into the shell; the test holds them.
-// And the turn's dice (P1-18e): each turn plays from a seed of its own, drawn from the page's dice and returned, and
-// the page gets its own dice back; the shell hands resolveTurn that seed (P1-08m); the turn the page plays is the one
-// the engine plays alone, in the bare vm, from that seed.
-// And the check of a saved game at load (P1-15d) and the stop (P1-15f8): the GM page plays a turn from
-// the made-up save of version 0 (tests/fixtures/saves/version-0.json, what every live game held the day the version
-// came in): the turn is saved at this build's version (2, P1-15f5) and the message says nothing of the check; with a
-// battle's mark left on a company, the stop refuses the turn before anything is written, the orders stay in, and the
-// message names the place, never its value; with a known leak (a battle's cut on a garrison company), the turn runs and
-// is saved, and the message names the place, and still does once the page has refreshed the game; and a new game's
-// Turn 0, then two turns, on the fake database, each message with nothing of the check. The staged games are
-// whole saves (Turn 0's settings: the bots' strength and diplomacy), as the stop needs.
-// And the GM's log (P1-12d39): each line the turn stores keeps its kind, and the GM page draws a force's rows by it
-// alone (a line of an older turn, with none, as its words), in its colour of six hex digits or the default grey.
-// And a turn run elsewhere meanwhile (P1-21s), on the fake databases: the save matches no row, so the run is
-// discarded and nothing is put back.
-// And the seats (B-17ad2): with each bot realm's seat handed the page by the league's set-up, the page plays the turn
-// the engine alone plays with the same seats, not the one it plays with none.
+//   the telemetry), each payload agreeing with the others.
+// And the turn's dice: each turn plays from a seed of its own, drawn from the page's dice and returned, and the page
+// gets its own dice back; the shell hands resolveTurn that seed; the turn the page plays is the one the engine plays
+// alone, in the bare vm, from that seed.
+// And the check of a saved game at load and the stop: the GM page plays a turn from the made-up save of version 0
+// (tests/fixtures/saves/version-0.json, the shape of a live game's save at version 0): the turn is saved at this
+// build's version (2) and the message says nothing of the check; with a battle's mark left on a company, the stop
+// refuses the turn before anything is written, the orders stay in, and the message names the place, never its value;
+// with a known leak (a battle's cut on a garrison company), the turn runs and is saved, and the message names the
+// place, and still does once the page has refreshed the game; and a new game's Turn 0, then two turns, on the fake
+// database, each message with nothing of the check. The staged games are whole saves (Turn 0's settings: the bots'
+// strength and diplomacy), as the stop needs.
+// And the GM's log: each line the turn stores keeps its kind, and the GM page draws a force's rows by it alone (a line
+// of an older turn, with none, as its words), in its colour of six hex digits or the default grey.
+// And a turn run elsewhere meanwhile, on the fake databases: the save matches no row, so the run is discarded and
+// nothing is put back.
+// And the seats: with each bot realm's seat handed the page by the league's set-up, the page plays the turn the engine
+// alone plays with the same seats, not the one it plays with none.
 // Level 4 (page): these are the GM portal's database calls, made by the turn's shell (runTurn, src/ui/gm/turn-shell.ts)
 // around the engine's resolveTurn; the shell runs only in the booted page, against its database.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The turn's one failure path (P1-18a): with one failure staged on the fake database (its world's `failing`, or a save
+// The turn's one failure path: with one failure staged on the fake database (its world's `failing`, or a save
 // that lands but answers with an error), `runTurn` returns `{ok, committed, conflict, error}` every time and never
 // throws. The GM says no: nothing runs. The orders can't be cleared: the turn doesn't run and the orders stay in. The
 // save fails, or a realm's orders are malformed JSON: the game stays on its turn and every realm's orders go back as
 // loaded (a draft stays a draft). The save errs but landed: the turn counts as saved and the orders stay spent; and if
-// the game then can't be read again, nothing is put back. The post-save guard (passed on `main` too, and P1-18d kept
-// it): a turn report that throws leaves the turn saved and advanced, the orders spent, and the GM told so. The turn's
-// writes (P1-18d; passes on `main` too): every write a turn makes, recorded in order at the page's `Db` (the function
+// the game then can't be read again, nothing is put back. The post-save guard (passes on its base too): a turn
+// report that throws leaves the turn saved and advanced, the orders spent, and the GM told so. The turn's
+// writes (passes on its base too): every write a turn makes, recorded in order at the page's `Db` (the function
 // and its arguments; the access-layer tests, `tests/db/`, prove each function's query), is the clear, the conditional
 // save, then each realm's report with its `turn_logs` snapshot, the GM's log and the telemetry; the save carries the
 // world, its summary (`meta`, of the world saved) and the new turn; each report is its snapshot, stamped with the
 // page's build (planted on copies of the site: no stamp, no summary, the GM's log on the wrong turn and a snapshot
-// before its report each turn it red). Each turn's seed (P1-18e; fails on `main`, which returns none):
+// before its report each turn it red). Each turn's seed (fails on its base, which returns none):
 // with the page's dice pinned to a stream the test follows, each turn's seed is the page's next number as a 32-bit
 // integer in [1, 2^32), two turns get two seeds, the same page dice give the same seeds, a draw the page makes while
 // the save is out comes from its own dice, and after the turns the page carries on with them (planted on copies of the
 // site: the raw float, a reseed never given back, the dice lent across the save, and the reports off the turn's dice
-// each turn it red). The seed handed (P1-08m; fails on its base, where the shell lent the dice itself): `resolveTurn`
+// each turn it red). The seed handed (fails on its base, where the shell lent the dice itself): `resolveTurn`
 // is handed, after the state, the slot rows and the turn, exactly the seed `runTurn` returns, each turn its own. The
-// same result (P1-18e; fails on `main`): one turn of `scripted-05` (`lib/matrix-game.ts`) on the page, then
-// `resolveTurn`, the Spy-stealth step and `buildReports()` on the engine's modules (fresh; the bare `vm` until P1-14m)
+// same result (fails on its base): one turn of `scripted-05` (`lib/matrix-game.ts`) on the page, then
+// `resolveTurn`, the Spy-stealth step and `buildReports()` on the engine's modules (fresh)
 // from the seed the page returned, on the same world and rows: the world after the turn, the GM's log and each report
 // are the same byte for byte, once the shell's stamps (the turn mode's `turnRanAt` and `nextDeadlineAt`, each report's
-// `engineStamp`) are taken out of both by one function. The check of a saved game at load (P1-15d; fails on its
+// `engineStamp`) are taken out of both by one function. The check of a saved game at load (fails on its
 // base, whose turn says nothing of it): the
 // page plays a turn from the version-0 fixture (`fixtures/saves/version-0.json`, an all-bot game), saved at version 5
-// with nothing of the check in the message; the stop (P1-15f8; red on its base, which plays the turn): with a battle's
+// with nothing of the check in the message; the stop (red on its base, which plays the turn): with a battle's
 // mark left on a company, the turn is refused, nothing is written, the orders stay in, and the message names the place
 // and not its value; with a known leak (`_tempStrReduction` on a garrison company), the turn runs and is saved, and the
 // message names the place, and does again once the page has refreshed the game; a new game's Turn 0 (`runTurn0`,
 // `commitTurn0`) then two turns, each saved at version 5, no message saying anything of the check (planted on copies:
 // the message without the check, its words not shown again after the refresh, the stop taken out, the known list
 // emptied, the stop after the clear, each red). The GM's log
-// (P1-12d39; both red on its base): every line the turn stores keeps its kind, and the GM page's log (`loadTurnLog`)
+// (both red on its base): every line the turn stores keeps its kind, and the GM page's log (`loadTurnLog`)
 // draws a force's rows by a line's kind, a line of another kind opening with the force marker as its words, and an
-// older turn's line, with no kind, by its words as before. Level 4: these are the database calls of the turn's shell
+// older turn's line, with no kind, by its words. Level 4: these are the database calls of the turn's shell
 // (`runTurn`, `src/ui/gm/turn-shell.ts`), around the engine's `resolveTurn`; the shell runs only in the booted page.
 // TypeScript, in `page/`
 import '../lib/the-whole-engine.ts';
@@ -414,9 +414,8 @@ test('the save answers with an error and the game cannot be read again: nothing 
   }
 }, 30_000);
 
-// Passes on main too: it holds today's behaviour, for P1-18d (which moves the reports after the save) to keep.
-// The page's report builder fails: it is built from a copy of src/ whose buildTurnReport throws (tests/lib/source.ts;
-// until plan P1-09a the booted page's buildTurnReport was stood in, which a page of modules doesn't allow).
+// Passes on its base too: it holds the guard for any change to keep.
+// The page's report builder fails: it is built from a copy of src/ whose buildTurnReport throws (tests/lib/source.ts).
 test('a turn report fails after the save: the turn stands, and the orders stay spent', async () => {
   const site = plantedSite({
     'views/turn-report.ts': (code, file) =>
@@ -436,8 +435,7 @@ test('a turn report fails after the save: the turn stands, and the orders stay s
   }
 }, 30_000);
 
-// Passes on main too: P1-18d moved these writes from runTurn into the shell, unchanged (its PR compares every write of
-// the balance matrix's games on main and on the branch, byte for byte). This holds what a later change must keep.
+// Passes on its base too: it holds the shell's writes for any later change to keep.
 test("a turn's writes: the clear, the save, then each realm's report, the GM's log and the telemetry", async () => {
   const t = await stage();
   try {
@@ -509,7 +507,7 @@ test("a turn's writes: the clear, the save, then each realm's report, the GM's l
   }
 }, 30_000);
 
-// Fails on main, where runTurn returns no seed and the turn draws from the page's own dice (P1-18e).
+// Fails on its base, where runTurn returns no seed and the turn draws from the page's own dice.
 test('each turn plays from its own seed, and the page gets its dice back', async () => {
   // The page's dice pinned to a stream the test can follow (as the screenshot tour pins them, tests/lib/screens.ts); the
   // test also draws the page's next number while each save is out, as other page code could.
@@ -555,11 +553,10 @@ test('each turn plays from its own seed, and the page gets its dice back', async
   expect((await followed()).seeds, 'the same page dice give the same seeds').toEqual(run.seeds);
 }, 60_000);
 
-// Fails on the base of P1-08m, where the shell lent the turn its dice itself and handed resolveTurn three arguments.
-// Since P1-08m resolveTurn takes the seed and lends itself the dice (tests/unit/the-turns-own-dice-from-its-seed).
+// Fails on its base, where the shell lent the turn its dice itself and handed resolveTurn three arguments.
+// resolveTurn takes the seed and lends itself the dice (tests/unit/the-turns-own-dice-from-its-seed).
 // What resolveTurn is handed is recorded by a page built from a copy of src/ whose resolveTurn records it first thing
-// (tests/lib/source.ts; until plan P1-09a the booted page's resolveTurn was wrapped, which a page of modules doesn't
-// allow).
+// (tests/lib/source.ts).
 test('the shell hands resolveTurn the seed it returns, each turn its own', async () => {
   const site = plantedSite({
     'engine/run-turn.ts': (code, file) =>
@@ -616,9 +613,8 @@ function firstDifference(a: string, b: string): string {
   return `at ${String(i)} of ${String(a.length)}/${String(b.length)}: ${a.slice(i - 40, i + 80)} | ${b.slice(i - 40, i + 80)}`;
 }
 
-// Fails on main, where runTurn returns no seed. Level 4 (page): the page's turn, through its shell and database, is
-// half of what is compared; the other half is the engine alone, on its modules (fresh: vi.resetModules), as the bare vm
-// (tests/lib/engine.ts) was until P1-14m.
+// Fails on its base, where runTurn returns no seed. Level 4 (page): the page's turn, through its shell and database, is
+// half of what is compared; the other half is the engine alone, on its modules (fresh: vi.resetModules).
 /** The turn of scripted-05's world `world` the page plays from its seed (on `GAME.seed`'s page dice), with the seats
  *  the league hands the page, if any (or the value `madeOnThePage` makes on the page, in their place):
  *  its output (engineOutput) and its seed. */
@@ -694,7 +690,7 @@ async function theEngineAlonesTurn(world: string, seed: number, seats?: unknown)
   const rows: unknown = JSON.parse(slotRowsJson(world, 1));
   const resolved = seats === undefined ? resolveTurn(world, rows, 1) : resolveTurn(world, rows, 1, undefined, seats);
   resolved.spyStealthAndInvisibilityStampedForTheReports();
-  // The GM's log in words, as the views write it for the shell to save (P1-12c3).
+  // The GM's log in words, as the views write it for the shell to save.
   const { reports, gmLog } = buildReports(resolved.whatTheReportsRead());
   for (const spy of theConsoleQuiet) spy.mockRestore();
   return {
@@ -736,7 +732,7 @@ async function theNewestWeightsWithEveryNumberChanged() {
   );
 }
 
-// B-17ad2 (red on its base, whose shell hands resolveTurn no seats): the league's set-up hands the page each bot
+// Red on its base, whose shell hands resolveTurn no seats: the league's set-up hands the page each bot
 // realm's seat (realms 1 to 3 of scripted-05 on changed weights), and the page plays the turn the engine alone plays
 // with the same seats, which is not the turn it plays with none. Level 4 (page): that the shell hands the seats the
 // page holds to resolveTurn shows only in the booted page; the seats' own checks are unit and simulation tests.
@@ -755,7 +751,7 @@ test('with seats handed the page, the page plays the turn the engine plays with 
   expect(seated.state, 'the seated turn is not the turn with no seats').not.toBe(unseated.state);
 }, 60_000);
 
-// B-17ad2 (the review's): the shell takes the seats only as plain data. Seats held in an object made by a class (its
+// The shell takes the seats only as plain data. Seats held in an object made by a class (its
 // own fields would be refused as seats: a weights file with nothing in it) are no seats: the turn plays as with none.
 test('the shell takes the seats only as plain data: anything else is no seats', async () => {
   const world = await newWorldOnFreshEngineModules(GAME.seed);
@@ -766,7 +762,7 @@ test('the shell takes the seats only as plain data: anything else is no seats', 
   expect(firstDifference(madeByAClass.state, none.state), 'the world after the turn').toBe('');
 }, 60_000);
 
-// ── The check of a saved game at load (P1-15d) ────
+// ── The check of a saved game at load ────
 describe('the GM page plays a turn from a version-0 save', () => {
   const VERSION_0 = fs.readFileSync(path.join(import.meta.dirname, '../fixtures/saves/version-0.json'), 'utf8');
   type Save = Record<string, unknown> & { turn: number; players: unknown[] };
@@ -911,7 +907,7 @@ describe('the GM page plays a turn from a version-0 save', () => {
   }, 60_000);
 });
 
-// ── The GM's log as the GM page draws it (P1-12d39) ────
+// ── The GM's log as the GM page draws it ────
 describe("the GM's log keeps each line's kind, and the GM page draws a force's rows by it", () => {
   const A_FORCE = 'a force drawn up for battle';
   const marked = (force: Record<string, unknown>) => '⚑FORCE⚑' + JSON.stringify(force);
@@ -1006,7 +1002,7 @@ describe("the GM's log keeps each line's kind, and the GM page draws a force's r
   }, 60_000);
 });
 
-// A turn run elsewhere while this run resolved it (P1-21s): the conditional save matches no row, and the run is
+// A turn run elsewhere while this run resolved it: the conditional save matches no row, and the run is
 // discarded with nothing put back, as the other run spent the orders. On the fake databases (tests/lib/fake-db.ts):
 // the GM's world, which honours the save's turn, with the game moved on to Turn 2 between the fresh read and the
 // save; and the GM's turn, with the game gone by the save. And the GM's log of a turn on the GM's world: the GM's

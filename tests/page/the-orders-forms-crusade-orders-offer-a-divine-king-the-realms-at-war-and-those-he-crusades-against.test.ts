@@ -1,4 +1,4 @@
-// Proclaim Crusade and End Crusade on the orders form (B-09d item 8; R-285 to R-287): each is offered to the king of a
+// Proclaim Crusade and End Crusade on the orders form (R-285 to R-287): each is offered to the king of a
 // Divine realm alone, never to a hero who isn't the king, nor to a king of another creed. Proclaim's field lists the
 // realms the report shows at war with his, but those he crusades against already, and names the price the report gives
 // (the turn's); End's lists the realms he crusades against. The realm goes as the order's target, by its index; the

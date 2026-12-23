@@ -1,14 +1,14 @@
-// The player portal's map, its popup, its icons and zoom, and the hero order (plan P1-16e): the lines P1-16e changed in
+// The player portal's map, its popup, its icons and zoom, and the hero order: the lines of
 // map.ts that the screen tours don't reach, or reach only in part (npm run proof:tours), each run here on the value that
 // reaches it, so a fault planted in one is red: the fullscreen map of a staged report (a province two realms share, a
 // battle still raging and a duel, a capital as last seen, graves read on an earlier turn, a province with no place),
 // the popup held open and closed, a province lit from the report, an icon kind hidden, the zoom, and the hero order
 // moved, grouped and written into the orders the seat holds. With them, the orders column's header on the form
-// buildOrdersForm builds (until plan P1-14z the script orders-group-by-location): "Group by location" with each hero's
+// buildOrdersForm builds: "Group by location" with each hero's
 // parked cards, and "Collapse all" and "Expand all" on every hero.
 // Level 4 (page): map.ts loads the page's start-up (its database client), so no lower level reaches it; the portal is
 // booted in jsdom (tests/lib/boot.ts) on the fake Db at an older database, so it stops at its notice with every
-// module loaded, and the fake records the hero order's save (db.theOrders, plan P1-17k): through the database's
+// module loaded, and the fake records the hero order's save (db.theOrders): through the database's
 // function, for the game and the turn the form shows (P2-05).
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { bootJsdom, readPage, type PageWindow } from '../lib/boot.ts';
@@ -556,7 +556,7 @@ describe('map.ts: the hero order', () => {
   });
 });
 
-// The orders column's header on the form buildOrdersForm builds (until plan P1-14z the script orders-group-by-location):
+// The orders column's header on the form buildOrdersForm builds:
 // "Group by location" puts heroes standing in the same province next to each other, keeps each hero's injected cards
 // with them, and leaves "Collapse all" and "Expand all" working on every hero. Five made-up heroes over three
 // provinces, interleaved: Ashford, Brackenmoor, Ashford, Cold Fen, Brackenmoor. The steps run once, in beforeAll, in
@@ -573,7 +573,7 @@ describe("the orders column's header: group by location, collapse all and expand
 
   beforeAll(() => {
     const errorsBefore = errs.length;
-    // the page's console.error lines count as its errors here, as they did in the script
+    // the page's console.error lines count as its errors here
     const quiet = P.console.error;
     P.console.error = (...a) => errorsHere.push(`console.error: ${a.map(String).join(' ')}`);
     try {

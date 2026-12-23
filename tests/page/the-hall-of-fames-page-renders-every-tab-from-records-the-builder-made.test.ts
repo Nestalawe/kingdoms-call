@@ -1,15 +1,14 @@
 // The Hall of Fame's page renders every tab, filter and Game Master's control from records the GM page's own builder
 // made (buildGameRecords in src/ui/gm/hall-of-fame.ts), not from entries written by hand: the end-to-end check of the
-// two halves, the builder's records and the board that reads them. Two parts, until plan P1-14z two scripts that cut
-// the builder out of the file and ran it in a vm of their own:
-// - leaderboard-render: 14 made-up games of 2 to 8 realms, one hidden, rendered to a visitor and in GM mode (?gm=1):
+// two halves, the builder's records and the board that reads them. Two parts:
+// - the boards: 14 made-up games of 2 to 8 realms, one hidden, rendered to a visitor and in GM mode (?gm=1):
 //   every tab shows a board and no `undefined`, `NaN` or `[object Object]`; the hidden game only for a GM who asks for
 //   it; each filter keeps only the games it names; a GM's save, hide, remove and delete send the right writes. The
 //   games come from a fixed seed (99) of the test's own: every run builds the same games, so the outcome is no luck.
-// - leaderboard-realm-bests, its page half (its unit half: the builder's unit test): the game of
+// - a realm's bests, the page half (the unit half: the builder's unit test): the game of
 //   tests/lib/a-finished-game-of-two-realms-each-holding-its-own-best.ts on the board, where a search for a realm shows
 //   only its own entries (ruling R-087).
-// The builder runs on the engine's real tables; computeStandings is stood in (as the scripts' sandboxes did), so the
+// The builder runs on the engine's real tables; computeStandings is stood in, so the
 // games hold the Imperial Titles. Level 4 (page): the board boots in jsdom on the fake database (tests/lib/fake-db.ts)
 // holding the records built. The board's other page test (the-hall-of-fames-page-on-the-values-handed-it) checks each
 // line on entries written by hand, and the builder's unit test each record on values handed it; only here do the two
@@ -62,7 +61,7 @@ const rnd = (): number => {
 const pick = <T>(a: readonly T[]): T | undefined => a[Math.floor(rnd() * a.length)];
 const RACES = ['Human', 'Elven', 'Dwarven', 'Orcish'];
 const ALIGNS = ['Divine', 'Good', 'Evil', 'Druidic'];
-// The script's seven made-up kinds, each now a real one of the class its stood-in tables gave it (missile, cavalry, a
+// Seven kinds, each a real one of a class the builder records (missile, cavalry, a
 // carrier at sea, a flying monster, a flying creature, a primal sea beast, foot of no class), so the builder's class
 // records are reached on the engine's own tables.
 const TYPES = [
@@ -74,7 +73,7 @@ const TYPES = [
   'Whale Cohort',
   'Shieldwall Levies',
 ];
-/** The seven skills of the script's stood-in table, in its order (one draw each). */
+/** Seven skills, in a fixed order (one draw each). */
 const SKILLS = ['melee', 'archery', 'tactical', 'white', 'necromancy', 'thief', 'naval'];
 function aSnapshot(n: number) {
   const characters = [];
@@ -223,7 +222,7 @@ function aTurnsOutcomes(pi: number, np: number) {
     score: Math.floor(rnd() * 300),
   };
 }
-/** The standings stood in for the 14 games, as the script's sandbox gave them: a holder for each of the four titles. */
+/** The standings stood in for the 14 games: a holder for each of the four titles. */
 const fourTitlesHeld = (): ReturnType<typeof computeStandings> => ({
   titles: {
     throne: { playerIndex: 0, merit: 44, charId: 1, prize: 0, name: 'The Throne' },
@@ -399,8 +398,8 @@ interface AGameFiltered {
     readonly diplomacy?: string;
   };
 }
-/** The games the filters keep, from the page's own filtered(), read as the window's property (as the script read it:
- *  static/page-globals counts a name reached so, and this is the one test that reaches it). */
+/** The games the filters keep, from the page's own filtered(), read as the window's property
+ *  (static/page-globals counts a name reached so, and this is the one test that reaches it). */
 const filtered = (p: APage): readonly AGameFiltered[] => {
   const { W } = p;
   const f: unknown = W['filtered'];

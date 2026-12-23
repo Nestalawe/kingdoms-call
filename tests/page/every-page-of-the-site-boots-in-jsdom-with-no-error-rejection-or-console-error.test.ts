@@ -1,6 +1,6 @@
 // Every page of the built site starts in jsdom (its bundle loaded, the database stood in by the fake of
 // tests/lib/fake-db.ts, up to date and empty) with no uncaught error, no unhandled rejection and no console.error, in the
-// second it is given. Until plan P1-14z the script boot-pages. The real-browser boot of the three portal pages is
+// second it is given. The real-browser boot of the three portal pages is
 // tests/browser/chromium-boot.spec.ts.
 // Level 4 (page): a page's start is its built bundle run in a window, which only a booted page shows.
 import fs from 'node:fs';

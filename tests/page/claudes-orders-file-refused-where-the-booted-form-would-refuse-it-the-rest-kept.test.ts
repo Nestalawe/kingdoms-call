@@ -1,5 +1,5 @@
-// Claude's orders file checked as the player portal's form would (B-17ak1:
-// tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts, and the booted form's `judge`). On a
+// Claude's orders file checked as the player portal's form would
+// (tools/claudes-turns/an-orders-file-checked-as-the-player-portals-form-would.ts, and the booted form's `judge`). On a
 // staged report (the world of the balance matrix's scripted-05 as it is made, realm 1's report built by the views),
 // one orders file with a planted fault of each kind: a hero not the realm's, a fallen hero (the report staged with
 // him fallen), an order not in a hero's list in its phase, a recruit of a unit the form doesn't offer, and targets

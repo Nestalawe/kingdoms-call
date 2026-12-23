@@ -1,22 +1,19 @@
 // 2026-10-13 (the maintainers, Creatures and Monsters III and IV), on the booted GM page:
 //   - the one function that applies the Druid shortfall (druIdPenaltyMult) charges an Evil realm leading Shark Shoals as
-//     any realm (its waiver went in B-09f, R-304), charges a Neutral commander at Druid 0 three levels (×0.4), and lets him lead them in full at Druid 3;
+//     any realm (no waiver, R-304), charges a Neutral commander at Druid 0 three levels (×0.4), and lets him lead them
+//     in full at Druid 3;
 //   - Whale Lore (the discovery au20, SAGE_DISCOVERIES_P) lifts the Whale Cohort and the Great Turtles;
 //   - each prosperous sea beast's race in PRIMAL_ARMY_DEFS_P is the race the sea pass gives its waters ('Primal:Sea
-//     Giant', 'Primal:Kraken', 'Primal:Great Turtle'): the half of the old prosperous-seas check that read the table on
-//     the page; the worlds' half is
+//     Giant', 'Primal:Kraken', 'Primal:Great Turtle'), read from the table on the page; the worlds' half is
 //     tests/scenario/the-new-creatures-are-dealt-by-terrain-and-the-turtles-are-raised-in-their-own-sea.test.ts.
 //
 // Level 4 (page): the GM page booted in jsdom (tests/lib/boot.ts) on the fake database (tests/lib/fake-db.ts). The rules
 // and tables are the engine's modules, and a unit test could read them there; but these calls are the last a test
 // makes to three names the GM page keeps for its tests (src/ui/gm/globals.ts: druIdPenaltyMult, PRIMAL_ARMY_DEFS_P,
 // SAGE_DISCOVERIES_P). Without them tests/static/page-globals.test.ts fails, and taking the names off is a change to
-// src/, which plan P1-14z makes none of. When they leave the list, these checks move down beside the tables'
+// src/ of its own. When they leave the list, these checks move down beside the tables'
 // (tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts). Nothing here reads the
-// page's dice.
-//
-// Until plan P1-14z these were checks of tests/shark-waters.test.js and tests/new-creatures.test.js on the booted GM
-// page, each kept as it was, with the scripts' page-errors check.
+// page's dice. It also checks that the page booted with no errors.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
@@ -29,7 +26,7 @@ const pen = (align: string, druid: number): unknown =>
     `druIdPenaltyMult({race:'Orcish',alignment:'Neutral',skills:{druid:${String(druid)}},items:[]},{type:'Shark Shoals',race:'Primal'},${JSON.stringify(align)},false,[])`,
   );
 
-// Booted as the scripts' scenario helper booted it: the errors its scripts throw are kept, its console is silenced, and
+// Booted so: the errors its scripts throw are kept, its console is silenced, and
 // it is given 0.5 s.
 beforeAll(async () => {
   ({ window: W } = bootJsdom(readPage('kingdoms-call-gm-portal.html'), {

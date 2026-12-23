@@ -1,4 +1,4 @@
-// The player portal sees other realms only through get_game_slots (P0-20, Unit B; docs/traps.md, "Other realms' slots
+// The player portal sees other realms only through get_game_slots (Unit B; docs/traps.md, "Other realms' slots
 // come only from `get_game_slots`"), on the player's world of the fake database (tests/lib/fake-db.ts), which notes
 // each read of the realms that asks for another account's. Everything that needs other realms still works:
 //   - My Games: "N of M realms have sent orders" (and the poll that keeps it current);
@@ -7,9 +7,9 @@
 //   - Dispatches: which realms are human;
 // and no read ever asks for another realm's row. A join refused because someone took the number at the same moment
 // says so (it isn't "you have already joined"). Each case boots the page once, in beforeAll, and keeps what it showed;
-// each check is a test of its own. Until plan P1-14z the script other-realms-slots.
+// each check is a test of its own.
 // Level 4 (page): what the page reads is its start-up, its game lists, its poll, its join form and its Dispatches
-// across their files, after its sign-in; the read rule itself (a player reads only their own slot, P0-21) is the
+// across their files, after its sign-in; the read rule itself (a player reads only their own slot) is the
 // access layer's (tests/db/the-players-games-realms-and-logs-answer-each-role.test.ts). The join form's and the
 // roster's single functions on a stand-in are tests/page/the-player-portals-join-form-and-chronicle-on-the-values-…
 // and tests/page/the-player-portals-dispatches-desk-and-screens-on-the-values-handed-them.test.ts.

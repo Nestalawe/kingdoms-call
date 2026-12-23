@@ -1,5 +1,5 @@
-// 2026-10-13 (Toby, Creatures and Monsters VI; R-106): Island Back on the player portal. Its Move notice reads the
-// column through poSeaAnalysis, which counts through the rule the engine shares (seaLiftOfAColumn): two berths on a
+// 2026-10-13 (a maintainer's Creatures and Monsters VI; R-106): Island Back on the player portal. Its Move notice reads
+// the column through poSeaAnalysis, which counts through the rule the engine shares (seaLiftOfAColumn): two berths on a
 // turtle, three heavy units one too many, four under a leader of Naval 8 (two under Naval 7, two short); and a unit the
 // player's earlier orders will raise, whose type can't be known yet ('__projected foot__', the notice's stand-in),
 // takes half a hull, as light foot do: a galleon carries two. The rule itself is
@@ -8,9 +8,6 @@
 // Level 4 (page): poSeaAnalysis is the portal's own code, in a module that loads the portal's start-up (which calls
 // supabase.createClient as it loads), so only the booted page reaches it: the portal booted in jsdom (tests/lib/boot.ts)
 // on the fake database (tests/lib/fake-db.ts's makeAFakeDb, holding no account and no game).
-//
-// Until plan P1-14e this was the Move notice's part of tests/island-back.test.js, the same boot and the same calls; its
-// six checks are kept as they were.
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../lib/boot.ts';
 import { makeAFakeDb } from '../lib/fake-db.ts';
