@@ -1,17 +1,15 @@
 // The ability check (B-17e, BOT-S3): after a run of the balance matrix, every alignment ability is used in at least
 // one of its games, or is on THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW: a missing one fails the run, naming the ability.
 // It reads the bots' statistics (B-17d: the-bots-statistics-by-realm-summed-by-alignment-and-race.ts), each ability's
-// uses for the bot realms of its alignment, from the count by key (B-17c). A set-up ability counts as used when the
-// world is made with it (the count's 'the set-up').
+// uses for the bot realms of its alignment (of any, for the risen dead's refusal), from the count by key (B-17c). A
+// set-up ability counts as used when the world is made with it (the count's 'the set-up').
 //
 // The list (A13, a maintainer's answer of 28 November), meant to empty (A2):
-// - a stand-in: an ability the games don't show used yet, each with its backlog row and, where there is one, the named
-//   scenario that shows it used (a required scenario: run.ts plays it with every run, and it fails the run if it
-//   misses). An entry seen used in the games fails the run too, so it leaves the list: the list only shrinks;
 // - "cannot act": an ability whose rule holds it back, with the maintainer's line as its reason, and the check that
 //   it still does (a change to its number, or to the row's word that its discoveries add none, fails the run);
-// - "shown by its scenario": an ability the games show in only one or two games, with the required named scenario that
-//   shows it used in every run (a maintainer's answer of 1 December). It passes whether or not the games show it: it is
+// - "shown by its scenario": an ability the games show in only one or two games, or in none, with the required named
+//   scenario that shows it used in every run (a required scenario: run.ts plays it with every run, and it fails the run
+//   if it misses; a maintainer's answer of 1 December). It passes whether or not the games show it: it is
 //   the guard against their luck, so it names no backlog row and stays on the list when a game shows it.
 // It only reads: no game plays differently for it (BOT-S5).
 import {
@@ -25,7 +23,11 @@ import {
   THE_ABILITY_KEYS,
   theBaseOfAnAbilitysFigure,
 } from './the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
-import { howAnAbilitysUseIsCounted } from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import {
+  howAnAbilitysUseIsCounted,
+  itCountsForARealmOfAnyAlignment,
+} from './the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import { KC_ALIGNMENTS } from '../../src/content/kingdoms-call-data.ts';
 
 /** The named scenarios that show an ability the games show only rarely (tests/balance/scenarios/), each a required
  *  one. */
@@ -49,23 +51,11 @@ export type AScenarioThatShowsARareAbility =
   | 'an-undead-hero-slays-a-divine-hero-in-a-duel-and-takes-his-soul'
   | 'an-undead-realms-hero-raises-a-fallen-hero-who-rises-undead'
   | 'a-neutral-realm-hires-a-mercenary-band-at-its-discount'
-  | 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary';
-
-/** The named scenarios a stand-in may name (tests/balance/scenarios/), each a required one: any of the above. None does
- *  today: the League's stand-in left in B-09k item 10, when the bots began to hire bands, for "shown by its scenario". */
-export type AStandInsScenario = AScenarioThatShowsARareAbility;
+  | 'a-neutral-realm-wins-on-many-fronts-and-the-beaten-deserters-turn-mercenary'
+  | 'an-evil-realms-hero-hands-his-risen-dead-to-a-living-comrade';
 
 /** Why the matrix's games need not show an ability used. */
 export type WhyTheGamesNeedNotShowAnAbility =
-  | {
-      readonly why: 'a stand-in';
-      /** The named scenario that shows it used, or none yet. */
-      readonly scenario: AStandInsScenario | 'no scenario yet';
-      /** Its backlog row, which empties its entry. */
-      readonly row: `KD-${number}`;
-      /** What the row does, in game terms. */
-      readonly until: string;
-    }
   | {
       readonly why: 'cannot act';
       /** The maintainer's line. */
@@ -94,11 +84,11 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
     why: 'shown by its scenario',
     scenario: 'a-neutral-realm-hires-a-mercenary-band-at-its-discount',
   },
+  // B-31's sweep: the risen dead refuse only a comrade who is not Undead and serves a realm that is not, so only a
+  // realm that isn't Undead meets it, and the bots strike such a hand-over out: the games never show it
   'the-risen-dead-follow-only-the-undead': {
-    why: 'a stand-in',
-    scenario: 'no scenario yet',
-    row: 'KD-529',
-    until: 'the count reads its use from its act, not the risen dead the heroes lead',
+    why: 'shown by its scenario',
+    scenario: 'an-evil-realms-hero-hands-his-risen-dead-to-a-living-comrade',
   },
   'an-undead-hero-is-undead-in-personal-combat': {
     why: 'shown by its scenario',
@@ -226,67 +216,56 @@ export const THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW = {
   },
 } as const satisfies Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>>;
 
-/** A stand-in and the named scenario it names. */
-export interface AStandInsScenarioByItsKey {
-  readonly key: AlignmentAbilitySlug;
-  readonly scenario: AStandInsScenario;
-}
-/** An entry of the list and the named scenario it names: a stand-in's, or a "shown by its scenario" entry's. */
+/** A "shown by its scenario" entry of the list and the named scenario it names. */
 export interface AnAbilityAndTheScenarioThatShowsIt {
   readonly key: AlignmentAbilitySlug;
   readonly scenario: AScenarioThatShowsARareAbility;
 }
-/** The named scenarios the list's stand-ins name, each with its ability: run.ts fails a run if one isn't a required
- *  scenario that requires the ability's own use. */
-export const THE_SCENARIOS_THE_STAND_INS_NAME: readonly AStandInsScenarioByItsKey[] = THE_ABILITY_KEYS.flatMap(
-  (key) => {
-    const e: WhyTheGamesNeedNotShowAnAbility | undefined = (
-      THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW as Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>>
-    )[key];
-    return e?.why === 'a stand-in' && e.scenario !== 'no scenario yet' ? [{ key, scenario: e.scenario }] : [];
-  },
-);
 /** The list, read entry by entry (its `satisfies` makes the assignment safe). */
 const theListAsItsEntriesAreTyped: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> =
   THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW;
 /** The named scenarios the list's "shown by its scenario" entries name, each with its ability: run.ts fails a run if
- *  one isn't a required scenario that requires the ability's own use in every run, as for a stand-in's. */
+ *  one isn't a required scenario that requires the ability's own use in every run. */
 export const THE_SCENARIOS_THAT_SHOW_THE_ABILITIES_THE_GAMES_SHOW_RARELY: readonly AnAbilityAndTheScenarioThatShowsIt[] =
   THE_ABILITY_KEYS.flatMap((key) => {
     const e = theListAsItsEntriesAreTyped[key];
     return e?.why === 'shown by its scenario' ? [{ key, scenario: e.scenario }] : [];
   });
 
-/** What a stand-in's scenario (or a "shown by its scenario" entry's) lacks, or null: it must be there and require the
- *  ability's own figure (its use, under the bots' statistics' base) in every run. `found`: the scenario, if it is
- *  there. */
-export function whatAStandInsScenarioLacks(
-  standIn: AnAbilityAndTheScenarioThatShowsIt,
+/** What a "shown by its scenario" entry's scenario lacks, or null: it must be there and require the ability's own
+ *  figure (its use, under the bots' statistics' base) in every run. `found`: the scenario, if it is there. */
+export function whatAnAbilitysScenarioLacks(
+  entry: AnAbilityAndTheScenarioThatShowsIt,
   found: { readonly requires?: readonly { readonly figure: string; readonly in: string }[] } | undefined,
 ): string | null {
-  const figure = ABILITY_USED + standIn.key;
+  const figure = ABILITY_USED + entry.key;
   if (!found)
-    return `The scenario "${standIn.scenario}" is to show ${anAbilityInWords(standIn.key)} used, but it isn't there.`;
+    return `The scenario "${entry.scenario}" is to show ${anAbilityInWords(entry.key)} used, but it isn't there.`;
   return found.requires?.some((r) => r.figure === figure && r.in === 'every run')
     ? null
-    : `The scenario "${standIn.scenario}" is to show ${anAbilityInWords(standIn.key)} used, but doesn't require "${figure}" in every run.`;
+    : `The scenario "${entry.scenario}" is to show ${anAbilityInWords(entry.key)} used, but doesn't require "${figure}" in every run.`;
 }
 
 /** An ability in game terms: its name and its alignment's realms. */
 const named = (key: AlignmentAbilitySlug): string =>
-  `${anAbilityInWords(key)} (of the ${ALIGNMENT_ABILITIES[key].alignment} realms)`;
+  `${anAbilityInWords(key)} (${itCountsForARealmOfAnyAlignment(key) ? 'of any realm' : `of the ${ALIGNMENT_ABILITIES[key].alignment} realms`})`;
 
-/** In how many of `games` the bot realms of the ability's alignment played, and used it (0 for an ability counted by
- *  no use: a stand-in from the state, or not countable yet). */
+/** In how many of `games` the bot realms of the ability's alignment (of any, for one that counts any) played, and
+ *  used it (0 for an ability not countable yet). */
 function theGamesItWasUsedIn(
   games: readonly { stats: Stats }[],
   key: AlignmentAbilitySlug,
 ): { played: number; used: number } {
   const base = theBaseOfAnAbilitysFigure(key);
-  const slice = `${base ?? ''} | by alignment: ${ALIGNMENT_ABILITIES[key].alignment}`;
+  const alignments = itCountsForARealmOfAnyAlignment(key) ? KC_ALIGNMENTS : [ALIGNMENT_ABILITIES[key].alignment];
   let [played, used] = [0, 0];
   for (const g of games) {
-    const [sum, count] = valueOf(g.stats, slice);
+    let [sum, count] = [0, 0];
+    for (const a of alignments) {
+      const [s, c] = valueOf(g.stats, `${base ?? ''} | by alignment: ${a}`);
+      sum += s;
+      count += c;
+    }
     if (count > 0) played++;
     if (sum > 0 && base?.startsWith(ABILITY_USED)) used++;
   }
@@ -310,16 +289,14 @@ export function theAbilitiesTheGamesFailOn(
         return [`${named(key)} is listed as "cannot act" (${entry.reason}), but its rule no longer holds it back`];
       return used ? [`${named(key)} is listed as "cannot act", but was used ${inGames}: it leaves the list`] : [];
     }
-    if (entry) return used ? [`${named(key)} was used ${inGames}: it leaves the stand-in list (${entry.row})`] : [];
-    const how = howAnAbilitysUseIsCounted(key).by;
-    if (how === 'a stand-in from the state' || how === 'not countable yet')
-      return [`${named(key)} is counted by no use (${how}), and is not on the stand-in list`];
+    if (howAnAbilitysUseIsCounted(key).by === 'not countable yet')
+      return [`${named(key)} is counted by no use (not countable yet), and is not on the list`];
     return used ? [] : [`${named(key)} was used in none of the ${String(played)} games ${ofAll} its realms played`];
   });
 }
 
-/** What isn't measured yet, in game terms: each entry of `list`, the stand-ins first, then those shown by their
- *  scenario, then "cannot act". */
+/** What isn't measured yet, in game terms: each entry of `list`, those shown by their scenario first, then "cannot
+ *  act". */
 export function whatIsNotMeasuredYet(
   list: Partial<Record<AlignmentAbilitySlug, WhyTheGamesNeedNotShowAnAbility>> = THE_ABILITIES_THE_GAMES_NEED_NOT_SHOW,
 ): string[] {
@@ -328,13 +305,6 @@ export function whatIsNotMeasuredYet(
     return e ? [{ key, e }] : [];
   });
   return [
-    ...entries.flatMap(({ key, e }) =>
-      e.why === 'a stand-in'
-        ? [
-            `${anAbilityInWords(key)}: ${e.scenario === 'no scenario yet' ? 'no scenario yet' : `shown by the scenario "${e.scenario}"`}, until ${e.until} (${e.row})`,
-          ]
-        : [],
-    ),
     ...entries.flatMap(({ key, e }) =>
       e.why === 'shown by its scenario'
         ? [`${anAbilityInWords(key)}: shown by the scenario "${e.scenario}" in every run, whatever the games show`]

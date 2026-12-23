@@ -183,14 +183,16 @@ describe('each ability used or not, per realm of its alignment', () => {
     );
     expect(labelOf('bots: ability used at all: consecrate | by alignment and mode: Divine, hostile')).toBeDefined();
   });
-  test('a stand-in has no used-or-not figure', () => {
-    const undead = theBotsStatisticsOfTheAbilities([{ realm: 0, alignment: 'Undead', race: 'Human' }], {});
-    const standIns = Object.keys(undead).filter((k) => k.startsWith("bots: an ability's stand-in: "));
-    expect(standIns).not.toEqual([]);
-    for (const k of standIns) {
-      const key = k.split(' | ')[0]?.slice("bots: an ability's stand-in: ".length) ?? '';
-      expect(Object.keys(undead).some((x) => x.startsWith(`bots: ability used at all: ${key} `))).toBe(false);
-    }
+  test("the risen dead's refusal (B-31's sweep) has its used-or-not figure, for a realm of any alignment", () => {
+    const evil = theBotsStatisticsOfTheAbilities([{ realm: 0, alignment: 'Evil', race: 'Human', mode: 'hostile' }], {
+      'the-risen-dead-follow-only-the-undead': { 0: 3 },
+    });
+    expect(evil['bots: ability used at all: the-risen-dead-follow-only-the-undead | by alignment: Evil']).toEqual([
+      1, 1,
+    ]);
+    expect(
+      evil['bots: ability used at all: the-risen-dead-follow-only-the-undead | by alignment and mode: Evil, hostile'],
+    ).toEqual([1, 1]);
   });
 });
 

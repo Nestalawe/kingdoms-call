@@ -60,7 +60,6 @@ import {
 } from '../the-seeded-games-their-setup-and-their-figures/stats.ts';
 import { whatIsNotMeasuredYet } from '../the-seeded-games-their-setup-and-their-figures/the-check-that-every-alignment-ability-is-used-in-some-game.ts';
 import {
-  ABILITY_STAND_IN,
   ABILITY_USED,
   ABILITY_USED_AT_ALL,
   HOLDS_LAND_AT_TURN,
@@ -84,7 +83,10 @@ import {
 } from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import { ALIGNMENT_ABILITIES } from '../../src/content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { KC_ALIGNMENTS, KC_HUMANOID_RACES } from '../../src/content/kingdoms-call-data.ts';
-import { howAnAbilitysUseIsCounted } from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
+import {
+  howAnAbilitysUseIsCounted,
+  itCountsForARealmOfAnyAlignment,
+} from '../the-seeded-games-their-setup-and-their-figures/the-count-of-each-alignment-abilitys-use-by-its-key.ts';
 
 /** At least this share of the games played out differently: a reshape, judged as a whole. */
 export const RESHAPE_SHARE = 0.9;
@@ -1032,10 +1034,18 @@ export function theReportsOutputs(r: Report, where: { onCi: boolean }): TheRepor
 
 /** A slice's figure pooled over `games`: the mean (sum of sums over sum of counts), the games it applies to (a count),
  *  and the games with any of it (a sum). */
-function pooled(games: readonly { stats: Stats }[], key: string): { mean: number; games: number; withAny: number } {
+function pooled(
+  games: readonly { stats: Stats }[],
+  key: string | readonly string[],
+): { mean: number; games: number; withAny: number } {
   let [sum, count, applies, withAny] = [0, 0, 0, 0];
   for (const g of games) {
-    const [s, c] = valueOf(g.stats, key);
+    let [s, c] = [0, 0];
+    for (const k of typeof key === 'string' ? [key] : key) {
+      const [ks, kc] = valueOf(g.stats, k);
+      s += ks;
+      c += kc;
+    }
     sum += s;
     count += c;
     if (c > 0) applies++;
@@ -1067,7 +1077,19 @@ function theAbilities(games: readonly { stats: Stats }[]) {
     const alignment = ALIGNMENT_ABILITIES[key].alignment;
     const how = howAnAbilitysUseIsCounted(key).by;
     if (!base) return [{ key, alignment, how, games: 0, withAny: 0, mean: NaN }];
-    return [{ key, alignment, how, ...pooled(games, `${base} | by alignment: ${alignment}`) }];
+    // an ability that counts for a realm of any alignment (the risen dead's refusal): every alignment's slice
+    const alignments = itCountsForARealmOfAnyAlignment(key) ? KC_ALIGNMENTS : [alignment];
+    return [
+      {
+        key,
+        alignment,
+        how,
+        ...pooled(
+          games,
+          alignments.map((a) => `${base} | by alignment: ${a}`),
+        ),
+      },
+    ];
   });
 }
 
@@ -1103,16 +1125,15 @@ export function theBotsStatisticsInBrief(games: readonly { id: string; stats: St
   const bots = games.filter((g) => g.id.startsWith('bots'));
   if (!bots.some((g) => Object.keys(g.stats).some((k) => k.startsWith(THE_BOTS_STATISTICS)))) return [];
   const abilities = theAbilities(bots);
-  const counted = abilities.filter((a) => a.how !== 'not countable yet' && a.how !== 'a stand-in from the state');
+  const counted = abilities.filter((a) => a.how !== 'not countable yet');
   const counts = counted.filter((a) => a.games > 0);
   const never = counts.filter((a) => a.withAny === 0);
-  const standIns = abilities.filter((a) => a.how === 'a stand-in from the state');
   const notYet = abilities.filter((a) => a.how === 'not countable yet');
   const out = [
     `In the ${String(bots.length)} computer-played games, the bots used ${String(counts.length - never.length)} of the ` +
       `${String(counted.length)} alignment abilities counted by their use` +
       (never.length
-        ? `; never used: ${aList(never.map((a) => `${anAbilityInWords(a.key)} (the ${a.alignment} realms, in none of the ${String(a.games)} bot games they played)`))}.`
+        ? `; never used: ${aList(never.map((a) => `${anAbilityInWords(a.key)} (${itCountsForARealmOfAnyAlignment(a.key) ? 'any realm' : `the ${a.alignment} realms`}, in none of the ${String(a.games)} bot games they played)`))}.`
         : ', every one at least once.'),
   ];
   const least = KC_ALIGNMENTS.flatMap((alignment) => {
@@ -1126,10 +1147,10 @@ export function theBotsStatisticsInBrief(games: readonly { id: string; stats: St
   });
   if (least.length) out.push(`The least used of each alignment's: ${aList(least)}.`);
   out.push(
-    `What isn't measured yet (the ability check passes each, by name): ${whatIsNotMeasuredYet().join('; ')}. ` +
-      `Not counted as a use: ${String(standIns.length)} stand-ins (what the world holds where the ability could act): ` +
-      `${aList(standIns.map((a) => anAbilityInWords(a.key)))}; and ${String(notYet.length)} not countable yet: ` +
-      `${aList(notYet.map((a) => anAbilityInWords(a.key)))}.`,
+    `What isn't measured yet (the ability check passes each, by name): ${whatIsNotMeasuredYet().join('; ')}.` +
+      (notYet.length
+        ? ` Not counted as a use: ${String(notYet.length)} not countable yet: ${aList(notYet.map((a) => anAbilityInWords(a.key)))}.`
+        : ''),
   );
   out.push(...theBotsResultsInBrief(bots));
   const reasons = THE_HYGIENES_DROPS.map((r) => ({ r, v: overAll(bots, `${ORDERS_THE_HYGIENE_DROPPED}: ${r}`) })).sort(
@@ -1198,13 +1219,7 @@ export function theBotsStatisticsSection(head: readonly { id: string; stats: Sta
     bots.filter((g) => valueOf(g.stats, `${GOLD_UNSPENT} | by ${by}: ${v}`)[1] > 0).length;
   const abilities = theAbilities(bots);
   const bases = [...new Set(bots.flatMap((g) => Object.keys(g.stats).map(baseOf)))]
-    .filter(
-      (b) =>
-        b.startsWith(THE_BOTS_STATISTICS) &&
-        !b.startsWith(ABILITY_USED) &&
-        !b.startsWith(ABILITY_STAND_IN) &&
-        !isOneOfTheBotsResults(b),
-    )
+    .filter((b) => b.startsWith(THE_BOTS_STATISTICS) && !b.startsWith(ABILITY_USED) && !isOneOfTheBotsResults(b))
     .sort();
   const byTable = (by: 'alignment' | 'race', values: readonly string[]) => [
     `| Figure, per bot realm | All | ${values.map((v) => `${v} (${String(gamesOf(by, v))} games)`).join(' | ')} |`,
@@ -1231,8 +1246,8 @@ export function theBotsStatisticsSection(head: readonly { id: string; stats: Sta
       'a few look like a change by chance; a figure with under 20 cases is too few to tell; and each alignment or ' +
       "race rests on its own games only (the number beside it). How to read them: the balance matrix's topic file.",
     '',
-    ...details('Each alignment ability, for the realms of its alignment', [
-      '| Alignment | Ability | How it is counted | Games it was used in, or stood in for | Uses (or stand-ins) per realm a game |',
+    ...details("Each alignment ability, for the realms of its alignment (the risen dead's refusal: of any)", [
+      '| Alignment | Ability | How it is counted | Games it was used in | Uses per realm a game |',
       '|---|---|---|---|---|',
       ...abilities.map(
         (a) =>

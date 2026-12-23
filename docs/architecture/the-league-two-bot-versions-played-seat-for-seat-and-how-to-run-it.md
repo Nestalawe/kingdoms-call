@@ -104,14 +104,13 @@ Beside its file the league writes its report (B-17af; BOT-L3): `league-report.md
 
 - **The figures:** for each version, alignment and mode (both modes together, normal, hostile), the win share, the
   Reckoning's score, still in the game and holding land at turns 10 and 20, and each ability's figures (used at all,
-  its uses, its stand-in). For the results, also the seven alignments' average, a version and a mode apart: each
+  its uses). For the results, also the seven alignments' average, a version and a mode apart: each
   alignment counts alike, however many realms it had.
 - **The judgement:** the noise rule (`compareRuns` in `tools/the-seeded-games-their-setup-and-their-figures/paired.ts`), paired deal by deal: a deal's two
   games share their seed, so each deal gives each version one sum, and the resampling draws whole deals. More is
-  better in every figure but a stand-in, so a change whose 99% range leaves out zero is "clearly better" or "worse".
-  A stand-in counts what a realm holds where an ability could act, not a use, so its clear change is only "more" or
-  "fewer". Anything less is "within the noise"; too few cases, "too few to tell". "How sure" gives the range that
-  leaves out zero and how often chance alone would move the figure that far, read from the same resampled deals, so
+  better in every figure but the risen dead's refusal, so a change whose 99% range leaves out zero is "clearly better"
+  or "worse". The refusal costs a realm the companies, so its clear change is only "more" or "fewer".
+  Anything less is "within the noise"; too few cases, "too few to tell". "How sure" gives the range that leaves out zero and how often chance alone would move the figure that far, read from the same resampled deals, so
   "sure at 99%" never stands beside a chance over 1 in 100 (none of the 2,000 resampled leagues reaching zero reads
   "under 1 in 2,000", the finest it can tell).
 - **The answer, first:** from the headline figures only (each alignment's win share and Reckoning's score, and their

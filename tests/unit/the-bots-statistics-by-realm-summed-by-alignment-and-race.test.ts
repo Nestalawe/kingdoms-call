@@ -184,10 +184,23 @@ describe("the abilities' figures, for the realms of each ability's alignment", (
     expect(s['bots: ability used: the-league-hires-best | by alignment: Neutral']).toEqual([0, 2]);
     expect(s['bots: ability used: broker | by alignment: Neutral']).toEqual([0, 2]);
   });
-  test('a stand-in has a base of its own', () => {
-    const undead = theBotsStatisticsOfTheAbilities([{ realm: 0, alignment: 'Undead', race: 'Human' }], {});
-    expect(Object.keys(undead).filter((k) => k.startsWith("bots: an ability's stand-in: "))).not.toEqual([]);
-    for (const key of Object.keys(undead)) expect(labelOf(key), key).toBeDefined();
+  test("the risen dead's refusal (B-31's sweep) counts for a realm of any alignment, each in its own alignment's slice", () => {
+    const REFUSED = 'bots: ability used: the-risen-dead-follow-only-the-undead';
+    const two = theBotsStatisticsOfTheAbilities(
+      [
+        { realm: 0, alignment: 'Evil', race: 'Human' },
+        { realm: 1, alignment: 'Undead', race: 'Orcish' },
+      ],
+      { 'the-risen-dead-follow-only-the-undead': { 0: 2 } },
+    );
+    expect(two[`${REFUSED} | by alignment: Evil`], "the Evil realm's two refusals").toEqual([2, 1]);
+    expect(two[`${REFUSED} | by alignment: Undead`]).toEqual([0, 1]);
+    expect(two[`${REFUSED} | by race: Human`]).toEqual([2, 1]);
+    expect(
+      Object.keys(two).filter((k) => k.startsWith("bots: an ability's stand-in: ")),
+      'no stand-in',
+    ).toEqual([]);
+    for (const key of Object.keys(two)) expect(labelOf(key), key).toBeDefined();
   });
 });
 
@@ -246,8 +259,8 @@ describe('the balance report', () => {
     const text = renderReport(report);
     expect(text).toContain("### The bots' choices, by alignment and race");
     expect(text).toContain('1 statistics (2 figures with their slices) are new in this pull request');
-    expect(text, "the abilities' table, its stand-ins' column named for them too").toContain(
-      'Games it was used in, or stood in for',
+    expect(text, "the abilities' table").toContain(
+      '| Alignment | Ability | How it is counted | Games it was used in | Uses per realm a game |',
     );
   });
   test('within the group, a kind that goes from every game is judged and reported, never retired', () => {
@@ -308,7 +321,7 @@ describe('the balance report', () => {
     ];
     const [lead, least] = theBotsStatisticsInBrief(games);
     expect(lead).toBe(
-      'In the 2 computer-played games, the bots used 2 of the 106 alignment abilities counted by their use; never ' +
+      'In the 2 computer-played games, the bots used 2 of the 107 alignment abilities counted by their use; never ' +
         'used: the league hires best (the Neutral realms, in none of the 1 bot games they played).',
     );
     expect(least).toBe("The least used of each alignment's: the Divine realms used consecrate in 1 of 2 games.");
