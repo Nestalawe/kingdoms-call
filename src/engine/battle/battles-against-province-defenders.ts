@@ -41,7 +41,7 @@ export function combatVsNPC(
   // archery, Flak and Breach: what the later stages read, and the battle's state, made there. (His units' army spells
   // strike in the third stage, after both sides' spells and so after his archery: R-162.)
   const theAttackersPhases = theAttackersPreBattlePhasesInTheBattleAgainstTheDefenders(turnContext, c, prov, theSetUp);
-  // The defenders' pre-battle phases (the-battle-against-the-defenders/, its third stage), their commander's
+  // The defenders' pre-battle phases (B-06bb: the-battle-against-the-defenders/, its third stage), their commander's
   // magic, then the attacker's units' army spells (R-162), their archery and Flak, and their units' army spells: each
   // strikes the other side's host, and hands nothing on.
   theDefendersPreBattlePhasesInTheBattleAgainstTheDefenders(turnContext, c, prov, theSetUp, theAttackersPhases);
