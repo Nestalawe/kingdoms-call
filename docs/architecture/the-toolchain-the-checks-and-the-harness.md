@@ -100,8 +100,8 @@ place found on `main` whose fix waits is let through by a narrow entry in its kn
 half, **every realm's report** (`tools/balance/every-realm.ts`, P1-12a1), plays the same
 games in the engine's `vm` with a report for every realm every turn, bots' too, runs the leak checks on each, and
 compares each report, hashed, with its own baseline (`tests/balance/baseline/reports.json`, both sets), so a change in
-perception shows in every realm, not only the scripted one. It isn't part of `npm test`: about 40 s on 14 cores
-([the balance matrix](the-balance-matrix.md#the-balance-matrix)).
+perception shows in every realm, not only the scripted one. It isn't part of `npm test`; how long a run takes:
+[the balance matrix](the-balance-matrix.md#the-balance-matrix).
 CI plays it, in three `balance-part` jobs side by side that the `balance` job joins and judges as one run
 (`tools/balance/parts.ts`), when a pull request or a merge changes an engine path
 (`tools/balance/engine-paths.ts`: the files in `src/` that the GM portal's page is built from, the pages' templates,
