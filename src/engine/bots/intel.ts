@@ -2291,12 +2291,11 @@ export function botRelationRaw(
   return typeof relation === 'string' && relation ? relation : THE_STATES_TWO_REALMS_STAND_IN.neutral;
 }
 // ── ALIGNMENT DIPLOMACY ────
-// ALIGNMENTS_P is the moral spectrum (Divine 0 … Neutral 3 … Undead 6) and it now decides, on its
-// own,
-// who a bot courts and who it fights. Same alignment or ONE step away (alignDistP <= 1) => offer a Treat
-// every turn until the pact is sealed. TWO steps or more => war. That is the whole rule: the old
-// war-on-contact default and the anti-runaway coalition no longer override it (see
-// botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim, src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts).
+// ALIGNMENTS_P is the moral spectrum (Divine 0 … Neutral 3 … Undead 6). A computer realm courts a rival within
+// BOT_ALLY_ALIGN_DIST steps of its own creed (alignDistP): it offers a Treat every turn until the pact is sealed.
+// Farther, war and peace are botWarAssess's judgement (src/engine/bots/war.ts), the steps one of its terms. The rules
+// in their order: botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim
+// (src/engine/bots/bot-diplomacy-treats-and-wars-by-alignment-the-grudge-and-a-reckoning-claim.ts).
 // The weights of the seat in play, `war` (B-17s).
 export const BOT_ALLY_ALIGN_DIST = (): number =>
   THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.war.theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt;

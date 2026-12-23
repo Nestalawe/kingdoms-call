@@ -169,11 +169,10 @@ export function pickBotAlignment(takenCounts: Readonly<Partial<Record<string, nu
   return theOneThePickFell(ties[Math.floor(kcRng() * ties.length)]);
 }
 // ── BALANCED ALIGNMENT SPREAD ────
-// With humans in the game the bots' alignments are no longer merely "spread out": they are chosen
-// so that EACH human faces roughly half bots who would ally with them and half who would go to war.
-// Under the item 3 rule a bot's stance toward a human is fixed by the spectrum — alignDistP <= 1 is
-// a future ally, >= 2 is a future enemy — so the alignments ARE the diplomacy, decided at world
-// gen.
+// With humans in the game the bots' alignments are not merely "spread out": they are chosen so that EACH human
+// faces roughly half bots who would court them and half who would not. A bot within BOT_ALLY_ALIGN_DIST steps of a
+// human's creed offers him a Treat every turn (a future ally); a bot farther off weighs war and peace by botWarAssess
+// (src/engine/bots/war.ts). So the alignments, set at the world's making, decide who courts whom.
 //
 // Greedy, one bot slot at a time. For each legal candidate alignment we count, per human, whether
 // that candidate would be a friend of theirs, and charge the side that human already has MORE of:

@@ -73,31 +73,26 @@ export function botDiplomacyTreatsAndWarsByAlignmentTheGrudgeAndAReckoningClaim(
   // what the Loremaster's board listed as the last turn ended, kept before any bot sizes up a rival (B-17av, R-043)
   theBotsKeepWhatTheLoremastersBoardListedAtTheTurnsEnd(turnContext);
   if (safeStartLocked(G, G.turn)) return; // SAFE START: bots make no Treat or declaration before Turn SAFE_START_TURN either
-  // ── BOT DIPLOMACY — ALIGNMENT DECIDES ────
+  // ── BOT DIPLOMACY: THE STEPS OF ALIGNMENT, THEN THE WAR ASSESSMENT ────
   //
-  // ALIGNMENTS_P is the moral spectrum — Divine(0) Good(1) Druidic(2) Neutral(3) Pagan(4) Evil(5)
-  // Undead(6) — and it is now the WHOLE of a bot's foreign policy, replacing the old war-on-contact
-  // default and the "bots are one bloc while a human king lives" rule:
+  // ALIGNMENTS_P is the moral spectrum: Divine(0) Good(1) Druidic(2) Neutral(3) Pagan(4) Evil(5) Undead(6). For each
+  // rival it has met, once the aggressive setting, a Reckoning claim and the grudge (below) have had their say:
   //
-  // alignDistP <= 1 (same alignment, or one step along the spectrum)
-  // → TREAT, every turn, until the pact is sealed. The engine moves one step per turn and only
-  // on a MUTUAL treat (Enemy→Neutral→Allied), so a bot simply keeps offering: two adjacent
-  // bots ally by construction (both sides declare in this same pass), and a human ally-to-be
-  // joins by treating back. Stops once allied — there is nothing further to offer.
-  // alignDistP >= 2 → WAR, if not already at war. No exceptions: a Divine bot fights Pagan, Evil and
-  // Undead crowns whoever they are, human or bot.
-  //
-  // Because a distant rival is never treated with, a bot can never BE allied to a realm 2+ steps
-  // away, so the war declaration above can never break one of its own alliances.
+  // within BOT_ALLY_ALIGN_DIST steps of its own creed (the seat's weights), the rival's creed as the realm knows it
+  // → TREAT, every turn, until the pact is sealed. The engine moves one step per turn and only on a MUTUAL treat
+  // (Enemy→Neutral→Allied), so a bot keeps offering: two such bots ally (both declare in this same pass), and a
+  // human ally-to-be joins by treating back. Stops once allied.
+  // farther → an ally of any creed is kept faith with; otherwise war and peace are a judgement (botWarAssess,
+  // bots/war.ts): strength, a prize, opportunities, the steps between the creeds, temper, other wars and the means for
+  // a war. Nothing is automatic on contact.
   //
   // ── LATE-GAME ESCAPE HATCH ────
-  // Alignment governs the whole game EXCEPT at the very end. Once a rival holds a LIVE RECKONING
+  // The above governs the whole game EXCEPT at the very end. Once a rival holds a LIVE RECKONING
   // CLAIM, the bots' own alliance with him is no longer worth more than the game: every bot not
   // making the claim declares war on the claimant, even an alignment-brother it has been allied
   // with for twenty turns, and treats every OTHER realm (including ones 2+ steps away) so the field
   // can unite to deny him. This is deliberately narrower than the old coalition: it needs an actual
-  // claim on the board, not merely a front-runner near the threshold, so ordinary play stays purely
-  // alignment-driven and legible from the alignment wheel alone.
+  // claim on the board, not merely a front-runner near the threshold, so ordinary play stays as above.
   // ── THE GRUDGE ────
   // A HUMAN king who declares war on a bot has burned that bridge permanently. The bot remembers it
   // for the rest of the game and will never again offer that realm a Treat — not when their
