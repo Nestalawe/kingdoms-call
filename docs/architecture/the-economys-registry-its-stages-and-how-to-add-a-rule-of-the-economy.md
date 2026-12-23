@@ -1,8 +1,7 @@
 # The economy's registry: its stages, and how to add a rule of the economy
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
-This file is its part for the economy: the rules of a realm's gold (B-06, T7, the rules pulled out: its economy
-family, from B-06c), and the bots' worth of gold (B-06h, [below](#the-bots-worth-of-gold)).
+This file is its part for the economy: the rules of a realm's gold, and [the bots' worth of gold](#the-bots-worth-of-gold).
 
 ## What a rule of the economy is
 
@@ -13,9 +12,9 @@ and one entry in `src/engine/rules/the-registry-of-the-economys-rules.ts`, keyed
 
 - **A row** gives its name as the books write it and the numbers the turn reads for it, by what each is
   (`theNumbers: { theGold: 2 }`). It holds only what the turn reads: **who holds** a title, a mastery or a Wonder is the
-  caller's to ask, as before (`charMinor`, `perkTier`, `gdActive`, and the report's own holders), and the stage hands
+  caller's to ask (`charMinor`, `perkTier`, `gdActive`, and the report's own holders), and the stage hands
   the answer to the effect. A check asked only when an effect needs it is handed as a function
-  (`theFreeCityCharterStands`, `theProvincesHisRealmHolds`), so it is asked when it was before.
+  (`theFreeCityCharterStands`, `theProvincesHisRealmHolds`), and the effect asks it.
 - **The registry** ends `satisfies Record<TheEconomysRuleSlug, EconomysRuleEntry>`, both ways, as the other
   registries do: a row with no entry, or an entry with no row, fails to compile. Its stages are the hook points' own
   (one union, `TheStagesOfEachHookPoint`, in `the-registry-of-content-effects.ts`); its orders are its own list,
@@ -28,10 +27,9 @@ and one entry in `src/engine/rules/the-registry-of-the-economys-rules.ts`, keyed
   card read them) keeps its function in `src/engine/rules-on-plain-values/`, reading its row's numbers, and its
   effect asks it.
 
-## The stages written so far
+## The stages and their rules
 
-Five stages of `turnEnd`, in the order Early Winter's collection reaches them (B-06c,
-`the-economy/a-provinces-tax-and-a-realms-gold-beyond-it-at-the-turns-end.ts`). A province's tax runs, in order:
+Five stages of `turnEnd`, in the order Early Winter's collection reaches them (`the-economy/a-provinces-tax-and-a-realms-gold-beyond-it-at-the-turns-end.ts`). A province's tax runs, in order:
 its own tax, **a province's tax this turn**, its consecrated ground (the alignment abilities' registry), **a
 province's tax while a mark lasts**, an earthquake's lasting damage, its discoveries (the discoveries' registry),
 **a province's tax from the realm's Wonder**, and blighted land's tax (`theTaxOfAProvinceOnBlightedLand`, R-339). The stages are split where another registry's step comes between them,
@@ -39,7 +37,7 @@ so every step keeps its place.
 
 - **A province's tax this turn** (Early Winter alone: the forecast can't know this turn's orders): an Earthquake or a
   Sabotage of this turn leaves nothing; a Bless of this turn multiplies by the blessing's own measure (`_blessedMult`,
-  set by the cast), or the row's 1.6 where it recorded none, and rounds, as `Math.round(t * …)` did. Each effect is
+  set by the cast), or the row's 1.6 where it recorded none, and rounds (`Math.round`). Each effect is
   handed the tax the one before gave.
 - **A province's tax while a mark lasts**: Enslave, a gold less while the province still resents it, never below
   nothing (the caller asks `theEnslavedProvinceStillPaysLess`).
@@ -47,14 +45,13 @@ so every step keeps its place.
   Good's Wonder stands (the caller's `gdActive`, or the view's `wonderBlesses`, asked first).
 - **A realm's gold beyond its tax from a hero's minor title**: the Cutpurse's 2, the Champion of the People's 2, the
   Castellan's gold for every 5 provinces, rounded down (none below 5), each asked only of a hero who holds the title
-  that gives it (which title: the minor titles' registry, B-06m). The runner gives each that pays, with its slug,
+  that gives it (which title: the minor titles' registry). The runner gives each that pays, with its slug,
   in the stage's order: Early Winter asks it hero by hero and notes each on the tax line in that order
   (`THE_PERK_EACH_MINOR_TITLES_GOLD_IS_NOTED_BY`); the forecast asks it once for the realm's heroes, as one hero holds a
   title, and reads each title's gold by its slug.
 - **A realm's gold beyond its tax from a hero's mastery**: the Thief network's 5, hero by hero.
 
-Three stages of `turnEnd` for the wages, in the order Early Winter's wages reach them (B-06d,
-`the-economy/a-companys-wage-and-a-realms-company-wages-at-the-turns-end.ts`). A company that draws no wage, and a
+Three stages of `turnEnd` for the wages, in the order Early Winter's wages reach them (`the-economy/a-companys-wage-and-a-realms-company-wages-at-the-turns-end.ts`). A company that draws no wage, and a
 skeletal one's flat 1g (`theWageOfACompany`), are the caller's, before them. Each other company's wage runs, in order:
 its type's price, **a company's wage this turn**, **a company's wage under its leader**, Shield of the Realm's cut on
 its own ground (the alignment abilities' registry), the upkeep discoveries (the discoveries' registry). Once every company's wage is added: **a realm's company wages under its Host-Leader**, then
@@ -71,15 +68,14 @@ the heroes' wages.
 - **A realm's company wages under its Host-Leader**: 1g less for each company he leads that draws a wage, none of them
   below 1g (R-172: the caller hands the wage each pays after its other cuts, and asks who holds the title).
 
-Three stages of `turnEnd` for a realm that can't pay its wages, in the order Early Winter reaches them (B-06e,
-`the-economy/a-realm-that-cannot-pay-its-wages-disbands-its-companies-and-its-heroes-desert.ts`). The dice are Early
-Winter's, drawn as before and handed in: every company of the realm draws its die for the line, in the realm's order
+Three stages of `turnEnd` for a realm that can't pay its wages, in the order Early Winter reaches them (`the-economy/a-realm-that-cannot-pay-its-wages-disbands-its-companies-and-its-heroes-desert.ts`). The dice are Early
+Winter's, handed in: every company of the realm draws its die for the line, in the realm's order
 (the heroes' companies, then the garrisons), before any is passed over; a hero draws his only while the shortfall lasts.
 
 - **A company's rank in the line to disband unpaid**: the dead after the living, then the grades in content's order
   (`KC_QUALITY_TIERS`), a company of no known grade as Average. The line compares the ranks rank by rank, the stage's
   order deciding, then the dice (`theOrderOfTwoCompaniesInTheLineToDisbandUnpaid`). What never goes for want of pay
-  (a summons, the Wild Hunt, the dead of a Deathless Legion) is the caller's, as before.
+  (a summons, the Wild Hunt, the dead of a Deathless Legion) is the caller's.
 - **A company is spared disbanding unpaid**: a ship whose column is at open sea and still needs it to carry its troops
   (the caller asks that only of a ship). Early Winter asks it again for each ship it spared each time a company goes.
 - **An unpaid hero deserts**: on a die above 0.4, each hero the best paid first (the caller's stable sort), while the
@@ -91,19 +87,19 @@ A hero's wage in service is no stage: one formula, `theWageOfAHeroInService`
 premium (`heroSkillWage`: a gold for every 4 skill points, rounded up, less 1), 1g at the least. `recalcHeroPay`, the
 world's founding and wandering heroes and the release read it. The hire desk quotes the same premium (`heroHireWage`).
 
-The orders' prices are no stage either: content's values, beside the price table in `kingdoms-call-data.ts` (B-06f).
+The orders' prices are no stage either: content's values, beside the price table in `kingdoms-call-data.ts`.
 A mercenary band's price is one rule, `thePriceOfAMercenaryBand` (the share of its type's price the alignment pays, rounded down, 1g at the least,
 then the discoveries', 1g at the least again), which the Recruit Armies order and the report's price read. A Wild Hunt whose
 beast the table doesn't price costs 6g (`wildHuntPrice`: the rite, the report and the bots), and a province of tax 7
-or more is rich enough for a Grand Heist (`GRAND_HEIST_RICH_TAX`: the order and the bots). The bots still price their
+or more is rich enough for a Grand Heist (`GRAND_HEIST_RICH_TAX`: the order and the bots). The bots price their
 recruits at the table's bare price.
 
-Gold found is no stage either (B-06g). A lair's gold is content's band for its guardian's power (Weak 5-8, Moderate
+Gold found is no stage either. A lair's gold is content's band for its guardian's power (Weak 5-8, Moderate
 12-18, Powerful 20-30, Legendary 40-60; 1-5 for a power the table doesn't list), rolled by one rule on plain values,
-`theGoldALairsHoardHoldsOnADie`, with the die its caller draws where it drew it: `encounterClearGold` (a scout's figure
+`theGoldALairsHoardHoldsOnADie`, with the die its caller draws: `encounterClearGold` (a scout's figure
 and a clear's, rolled once and kept) and `ensureLairHoard` (the hoard stocked as the world is made, or a lair first
 read). A Sage 6's 5g for each new discovery is content's value, read at the Research order's three finds. A raid's
-loot has no number of its own: a coastal raid takes the province's whole tax (an Evil conquest's plunder went in B-09f). The spies' gold and the duel purse stay with espionage
+loot has no number of its own: a coastal raid takes the province's whole tax. The spies' gold and the duel purse are with espionage
 and the duels.
 
 ## The bots' worth of gold
@@ -132,11 +128,11 @@ makes of that gold from its version's weights file.
   stage's order, every entry at a stage, no two rows' name.
 - `tests/unit/the-economys-registry-a-provinces-tax-and-a-realms-gold-beyond-it.test.ts`,
   `tests/unit/the-economys-registry-a-companys-wage-and-a-realms-company-wages.test.ts` and
-  `tests/unit/the-economys-registry-a-realm-that-cannot-pay-its-wages.test.ts`: each runner against the
-  line it replaced, on every case; Early Winter's own cases (`tests/lib/early-winter-cases.ts`) and the report's
+  `tests/unit/the-economys-registry-a-realm-that-cannot-pay-its-wages.test.ts`: each runner against a
+  copy of the line it replaced, on every case; Early Winter's own cases (`tests/lib/early-winter-cases.ts`) and the report's
   (`tests/unit/realm-reports.test.ts`) hold the callers.
 - `tests/unit/a-heros-wage-in-service-is-one-formula-the-turn-the-worlds-making-and-the-release-read.test.ts`: the
-  formula against each copy it replaced.
+  formula against a copy of each line it replaced.
 - `tests/unit/the-bots-first-versions-weights-weigh-every-kind-of-result-and-hold-the-numbers-the-ledger-wrote.test.ts`:
   the weights file weighs every kind and no other (a kind with no weight, a misspelt name or a weight not a number
   fails to compile), parses with its schema's strict version, and holds each kind's numbers as the bots wrote them; `tests/unit/the-bots-weights-of-each-alignment-are-the-first-versions-own-and-an-overlay-names-only-weights.test.ts` holds every alignment's reads to the version's and the overlays to the schema; `tests/unit/the-bots-plan-called-directly.test.ts` holds the ledger and the upkeep on what no game hands them.
