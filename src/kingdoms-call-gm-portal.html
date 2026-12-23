@@ -6,10 +6,10 @@
 <title>Kingdoms Call — GM Portal</title>
   <!-- Build: v1783234579 -->
 <script>
-// ── BOOT-FAILURE REPORTER (2026-09-25) ── Every table and the Supabase client are built at the top
+// ── BOOT-FAILURE REPORTER ── Every table and the Supabase client are built at the top
 // level of the main script, so any uncaught error there (library not loaded, data file missing or
-// stale, a temporal-dead-zone throw) killed the whole script before init() ever hid the spinner —
-// the portal sat on "Loading…" for ever and said nothing. This runs before anything else: while the
+// stale, a temporal-dead-zone throw) would kill the whole script before init() hid the spinner,
+// and the portal would sit on "Loading…" for ever, saying nothing. This runs before anything else: while the
 // spinner is still showing, the first uncaught error (or rejected promise) replaces it with the
 // message and a hint, so a boot failure is always visible and diagnosable without the console.
 (function () {
@@ -73,12 +73,12 @@
         <input type="password" id="si-password" placeholder="Password" onkeydown="if(event.key==='Enter')doSignIn()">
         <button class="btn btn-crimson btn-full" onclick="doSignIn()">Sign In as GM</button>
       </div>
-      <!-- P0-32c: no sign-up here. Game Masters are chosen by the Overlord from existing accounts. -->
+      <!-- No sign-up here. Game Masters are chosen by the Overlord from existing accounts. -->
       <p style="margin-top:14px;font-size:.85rem;text-align:center">New here? <a href="kingdoms-call-player-portal.html">Register on the player portal</a></p>
     </div>
   </section>
 
-  <!-- NOT A GAME MASTER (P0-32c): a signed-in account that is neither a Game Master nor the Overlord sees only this -->
+  <!-- NOT A GAME MASTER: a signed-in account that is neither a Game Master nor the Overlord sees only this -->
   <section id="sec-not-gm">
     <div class="card" style="max-width:440px;margin:0 auto">
       <div id="not-gm-msg" class="msg-info">You're not a Game Master. Game Masters are chosen by the Overlord.</div>
@@ -108,7 +108,7 @@
     <div id="msg-leaderboard"></div>
     <div id="msg-messaging"></div>
     <div id="auto-turn-status" style="display:none;margin-bottom:10px;font-size:.78rem;color:var(--parchment);border:1px solid var(--gold);border-radius:4px;padding:8px 10px;background:#20160c"></div>
-    <!-- Master GM mode (P0-32g): the Overlord's filter over every game -->
+    <!-- Master GM mode: the Overlord's filter over every game -->
     <div id="overlord-filter-wrap" style="display:none;margin-bottom:10px">
       <input type="search" id="overlord-filter" placeholder="Filter by game or GM" oninput="renderGameList()">
     </div>
@@ -151,17 +151,17 @@
       <label style="display:flex;align-items:center;gap:8px;font-weight:normal;margin-top:8px;cursor:pointer">
         <input type="checkbox" id="new-game-allbot" onchange="updateBotHint()"> All-bot game (no human players — for testing &amp; balancing)
       </label>
-      <!-- 2026-09-26 (Toby item 9): ONE bot strength. Easy and Normal are retired — every bot realm plays at the
-           former Hard setting. The hidden field keeps every reader of #new-game-botdifficulty working. -->
+      <!-- ONE bot strength (a maintainer's decision of 26 September): every bot realm plays at the
+           Hard setting. The hidden field keeps every reader of #new-game-botdifficulty working. -->
       <input type="hidden" id="new-game-botdifficulty" value="hard">
-      <!-- 2026-09-26b (Toby item 10): how bot realms treat HUMAN realms. -->
+      <!-- How bot realms treat HUMAN realms (a maintainer's decision of 26 September). -->
       <label style="margin-top:10px">Bot Diplomacy <span style="font-weight:normal;color:var(--stone);font-size:.8rem">(games with bots)</span></label>
       <select id="new-game-botdiplomacy">
         <option value="normal" selected>Normal — bots follow their alignment; some may ally with human realms</option>
         <option value="hostile">Aggressive — every bot is at war with every human realm and never allies with one</option>
       </select>
       <div id="new-game-bot-hint" class="msg-info" style="margin-top:4px;display:none"></div>
-      <!-- 2026-09-29 (Toby): SAFE START — no realm (human or bot) may Treat or declare war before Turn 6. -->
+      <!-- SAFE START (a maintainer's decision of 29 September) — no realm (human or bot) may Treat or declare war before Turn 6. -->
       <label style="display:flex;align-items:center;gap:8px;font-weight:normal;margin-top:10px;cursor:pointer">
         <input type="checkbox" id="new-game-safestart"> 🕊 Safe Start — no Treats or declarations of war until the orders for Turn 6
       </label>
@@ -280,7 +280,7 @@
       <div id="detail-log"></div>
     </div>
 
-    <!-- Reported dispatches (P0-24): players' reports, for this game's GM -->
+    <!-- Reported dispatches: players' reports, for this game's GM -->
     <div class="card" id="detail-reports-card" style="display:none">
       <h3>⚑ Reported dispatches</h3>
       <div id="detail-reports"></div>

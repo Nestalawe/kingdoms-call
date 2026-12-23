@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Kingdoms Call — Player Portal</title>
 <script>
-// ── BOOT-FAILURE REPORTER (2026-09-25) ── Every table and the Supabase client are built at the top
+// ── BOOT-FAILURE REPORTER ── Every table and the Supabase client are built at the top
 // level of the main script, so any uncaught error there (library not loaded, data file missing or
-// stale, a temporal-dead-zone throw) killed the whole script before init() ever hid the spinner —
-// the portal sat on "Loading…" for ever and said nothing. This runs before anything else: while the
+// stale, a temporal-dead-zone throw) would kill the whole script before init() hid the spinner,
+// and the portal would sit on "Loading…" for ever, saying nothing. This runs before anything else: while the
 // spinner is still showing, the first uncaught error (or rejected promise) replaces it with the
 // message and a hint, so a boot failure is always visible and diagnosable without the console.
 (function () {
@@ -108,7 +108,7 @@
 
     <div id="msg-games"></div>
 
-    <!-- Game Master offer (P0-32c): shown while the Overlord's offer to this account is open (loadGmOffer) -->
+    <!-- Game Master offer: shown while the Overlord's offer to this account is open (loadGmOffer) -->
     <div class="card" id="gm-offer-banner" style="display:none">
       <div id="gm-offer-ask">
         <p style="margin:0 0 10px"><strong>The Overlord has offered to make you a Game Master.</strong> A Game Master creates games and runs their turns.</p>
@@ -131,7 +131,7 @@
       <div id="open-games-list"><div class="msg-info">Loading…</div></div>
     </div>
 
-    <!-- Archived games (2026-09-28, Toby item 2): games the GM has archived leave Your Games and are
+    <!-- Archived games: games the GM has archived leave Your Games and are
          listed here. The card can be minimised; a minimised card stays minimised on later visits
          (remembered in this browser) until the player opens it again. Hidden when there are none. -->
     <div class="card" id="archived-games-card" style="display:none">
@@ -290,7 +290,7 @@
           <button onclick="returnToCurrentReport()" style="margin-left:8px;font-size:.72rem;padding:2px 7px;border:1px solid #c8922a;background:transparent;color:#5a3f08;cursor:pointer;border-radius:2px">← Current Turn</button>
         </div>
 
-        <!-- 2026-09-18 (Toby item 8): section jump-bar — sticks to the top of the report column while it
+        <!-- Section jump-bar — sticks to the top of the report column while it
              scrolls, so any main heading of the report is one tap away. -->
         <div id="report-jumpbar" style="position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:3px;padding:5px 8px;background:var(--parchment-dark);border-bottom:2px solid var(--stone);box-shadow:0 2px 4px rgba(0,0,0,.15)">
           <button class="rj-btn" onclick="jumpToReportSection('report-chronicle-card')" title="Chronicle">📜 Chronicle</button>
@@ -357,9 +357,8 @@
 
       </div><!-- end middle report column -->
 
-      <!-- DISPATCHES: realm-to-realm messaging (2026-09-27). A fourth column, moved by
-           setupDeskLayout() into the LEFT desktop panel (where it replaced the duplicate Report tab)
-           and shown on its own phone tab. Messages are NOT part of the turn report: they are sent
+      <!-- DISPATCHES: realm-to-realm messaging. A fourth column, moved by
+           setupDeskLayout() into the LEFT desktop panel and shown on its own phone tab. Messages are NOT part of the turn report: they are sent
            and read straight away against public.game_messages and they persist for the whole game.
            Hidden altogether in a game with only one human realm. -->
       <div id="rp-msg-col" style="width:0;min-width:0;display:none;flex-direction:column;background:#120c05;border-right:2px solid #333;height:calc(100vh - 120px)">
@@ -424,7 +423,7 @@
               </button>
             </div>
             <div id="save-msg" style="font-size:.76rem;color:var(--forest);padding:4px 0;display:none">✓ Draft saved — you can return and update your orders before submitting.</div>
-            <!-- Item 9 (2026-09-07): the Concede control moved to the realm block at the top of the orders form -->
+            <!-- The Concede control is in the realm block at the top of the orders form -->
           </div>
         </div><!-- end orders-card -->
       </div><!-- end orders column -->

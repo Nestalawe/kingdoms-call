@@ -1,14 +1,14 @@
-// The names the site's modules read without importing them (plan P1-09, Decisions 5 and 6), for TypeScript. Not a
+// The names the site's modules read without importing them, for TypeScript. Not a
 // module (no import, no export): each `declare` here is a global.
 //
 // From the page's classic scripts (public/, loaded by a tag before the page's module): KC_CONFIG (kc-config.js, which
 // staging overwrites), supabase (supabase-js, from npm: tools/building-the-site/build.ts; its type, TheSupabaseGlobal, is src/db/'s, the only folder that reads it). KC_RNG_SEED is set by the tests before a page's scripts
 // run (tests/lib/boot.ts) and read by src/engine/rng.ts behind typeof; the live site has none.
 //
-// Then each page's declared globals (P1-09b): the variables its files and its tests share, each declared once as
+// Then each page's declared globals: the variables its files and its tests share, each declared once as
 // `globalThis.<name> = <value>;` in the file named above it, and read and written by its bare name. eslint.config.js
-// finds them in the code; tests/static/globals-d-ts.test.ts checks this file names exactly those. Their types come
-// with P1-16, which moves each page's to a typed state object.
+// finds them in the code; tests/static/globals-d-ts.test.ts checks this file names exactly those. Each has its type
+// here, or PageState (a value of any kind) where its readers take it as one.
 
 declare const KC_CONFIG: Readonly<{
   env: string;
@@ -19,7 +19,7 @@ declare const KC_CONFIG: Readonly<{
 declare const supabase: TheSupabaseGlobal;
 declare const KC_RNG_SEED: number | undefined;
 
-/** A page variable's value, unknown to a typed file until P1-16 types it. */
+/** A page variable's value of any kind: its readers take it as `unknown`. */
 type PageState = unknown;
 
 // ui/gm/startup.ts
@@ -123,7 +123,7 @@ declare var joinSkills: Record<string, number>;
 /** The realm's seat in the open game (the map writes its hero order into it). */
 declare var currentGamePlayer: import('./ui/player/map.ts').TheRealmsSeatAsThePageHoldsIt | null | undefined;
 /** The report the page shows: as the order form's forecasts, the page's lists, the map's popups, the Titles card, the map,
- *  the target fields and the report screen read it (its typed readers, P1-16b to f and o2), every part optional. */
+ *  the target fields and the report screen read it (through their typed readers), every part optional. */
 declare var currentReport: import('./ui/player/report.ts').TheReportAsTheReportScreenReadsIt | null | undefined;
 declare var diploChoices: Partial<Record<string, unknown>> | null;
 declare var reckoningCall: PageState;
