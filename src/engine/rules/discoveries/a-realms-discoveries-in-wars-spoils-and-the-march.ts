@@ -1,10 +1,9 @@
-// A realm's discoveries in war's spoils and the march (plan P1-19's discoveries family, row P1-19af): the effects of the
-// kinds that add to a Pagan victor's blood harvest and to the terror an Evil victory leaves (stages of "fate"; the
-// plunder went in B-09f, R-306), and of the kinds that add to a land unit's march and help converging columns unite (the
-// first stages of "movementCost"). Each is handed one effect the realm holds (its row's numbers and filters, in
-// SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's
-// effects of the kind and add them, as the resolvers' and the report's reads did. No effect draws a die: the resolver
-// rolls where it rolled before.
+// A realm's discoveries in war's spoils and the march (the discoveries' family): the effects of the kinds that add to a
+// Pagan victor's blood harvest and to the terror an Evil victory leaves (stages of "fate"), and of the kinds that add
+// to a land unit's march and help converging columns unite (the first stages of "movementCost"). Each is handed one
+// effect the realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and the facts of its stage; the runners
+// (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and add them. No effect draws a die: the
+// resolver rolls.
 import type { DiscoveryEffectSlug } from '../../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 import { discUnitMatch } from '../../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

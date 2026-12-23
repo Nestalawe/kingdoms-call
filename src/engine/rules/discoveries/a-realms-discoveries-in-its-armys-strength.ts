@@ -1,9 +1,9 @@
-// A realm's discoveries in its army's strength (plan P1-19's discoveries family, row P1-19aa): the effects of the kinds
+// A realm's discoveries in its army's strength (the discoveries' family): the effects of the kinds
 // that strengthen a unit, wear down the defenders' fortifications, fortify the realm's own ground, stir a side's
 // fanaticism, let a winged beast follow without its Druid (the stages of "strength"), and add to a caster's chance
 // (a stage of "aHerosStanding"). Each is handed one effect the realm holds (its row's numbers and filters, in
 // SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's
-// effects of the kind and add, multiply or ask them, as the readers of src/engine/discoveries.ts did.
+// effects of the kind and add, multiply or ask them.
 import type {
   DiscoveryEffectSlug,
   TheEffectOfADiscovery,
@@ -19,7 +19,7 @@ import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effect
 type TheStrengthStages = TheStagesOfEachHookPoint['strength'];
 
 /** "strength: a realm's discoveries strengthen a unit" (`unitStr`): the unit's type, race and quality (or risen dead),
- *  the ground, the side, led by the king, a garrison standing alone (on plain values since plan P1-11e36). */
+ *  the ground, the side, led by the king, a garrison standing alone (on plain values). */
 export const A_REALMS_DISCOVERIES_STRENGTHEN_A_UNIT = {
   'unit-strength': theFactorAUnitStrengthDiscoveryGivesAUnit,
 } satisfies Partial<Record<DiscoveryEffectSlug, TheStrengthStages["a realm's discoveries strengthen a unit"]>>;

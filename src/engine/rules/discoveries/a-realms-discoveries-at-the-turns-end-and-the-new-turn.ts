@@ -1,12 +1,12 @@
-// A realm's discoveries at the turn's end and the new turn (plan P1-19's discoveries family, row P1-19ag): the effects of
-// the kinds that add to a province's tax and the realm's, earn interest, cut a unit's or a hero's wage or cap it, heal
-// the wounded, keep the graves and promote the capital's armies (stages of "turnEnd"), dress a fighter's wounds as a
-// phase begins ("turnStart"), add to a hero's maximum HP ("aHerosStanding"), and name an unseen captain or chart a
-// province ("visibility"); and, from row P1-19ah, widen the warnings a realm hears in its report ("visibility"). Each is handed one effect the realm holds (its row's numbers and filters, in
-// SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's
-// effects of the kind and fold them, as the resolvers' and the report's reads did. No effect draws a die: the resolver
-// rolls where it rolled before. A number a row may not write falls back as discParam's did (War Academy's 50%, Herbal
-// Lore's 40%, Taxation Records' 5% and 99g): no row reads a fallback (KD-193).
+// A realm's discoveries at the turn's end and the new turn (the discoveries' family): the effects of the kinds that add
+// to a province's tax and the realm's, earn interest, cut a unit's or a hero's wage or cap it, heal the wounded, keep
+// the graves and promote the capital's armies (stages of "turnEnd"), dress a fighter's wounds as a phase begins
+// ("turnStart"), add to a hero's maximum HP ("aHerosStanding"), and name an unseen captain or chart a province
+// ("visibility"), and widen the warnings a realm hears in its report ("visibility"). Each is handed one effect the
+// realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and the facts of its stage; the runners
+// (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and fold them for the resolvers and the
+// report. No effect draws a die: the resolver rolls. A number a row may not write has a fallback (War Academy's 50%,
+// Herbal Lore's 40%, Taxation Records' 5% and 99g): no row reads a fallback (KD-193).
 import type { DiscoveryEffectSlug } from '../../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 import { discUnitMatch } from '../../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
@@ -119,7 +119,7 @@ export const A_REALMS_DISCOVERIES_CHART_A_PROVINCE = {
   'arcane-observatory': () => true,
 } satisfies Partial<Record<DiscoveryEffectSlug, TheSightsStages["a realm's discoveries chart a province"]>>;
 
-/** "visibility: a realm's discoveries widen the warnings it hears" (Messenger Birds, P1-19ah): it does. Retired: R-140. */
+/** "visibility: a realm's discoveries widen the warnings it hears" (Messenger Birds): it does. Retired: R-140. */
 export const A_REALMS_DISCOVERIES_WIDEN_THE_WARNINGS_IT_HEARS = {
   'messenger-birds': () => true,
 } satisfies Partial<Record<DiscoveryEffectSlug, TheSightsStages["a realm's discoveries widen the warnings it hears"]>>;

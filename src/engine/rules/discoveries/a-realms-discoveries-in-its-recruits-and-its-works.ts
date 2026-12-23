@@ -1,10 +1,9 @@
-// A realm's discoveries in its recruits and its works (plan P1-19's discoveries family, row P1-19ae): the effects of the
+// A realm's discoveries in its recruits and its works (the discoveries' family): the effects of the
 // kind that waives the ban on hiring across the gulf between Divine and Undead (a stage of "orderValidity"), and of
 // the kinds that change a mercenary band's price and a unit's, raise a recruit's grade, and add to a Bless (the stages of
 // "orderOutcome"). Each is handed one effect the realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and
 // the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and
-// add, fold or ask them, as the resolvers' and the readers' reads did. No effect draws a die: the resolver rolls where
-// it rolled before.
+// add, fold or ask them. No effect draws a die: the resolver rolls.
 import type { DiscoveryEffectSlug } from '../../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 import {
   discUnitIs,

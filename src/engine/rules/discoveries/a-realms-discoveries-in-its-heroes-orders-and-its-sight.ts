@@ -1,11 +1,11 @@
-// A realm's discoveries in its heroes' orders and in what it sees (plan P1-19's discoveries family, row P1-19ad): the
+// A realm's discoveries in its heroes' orders and in what it sees (the discoveries' family): the
 // effects of the kinds that help or hinder a spy, add to exploring, the Wild Hunt, a cleared lair's gold and items,
 // research, practice and a rest (the stages of "orderOutcome"), and that help a realm spot a lurking enemy hero and map
 // the provinces around an explorer (the first stages of "visibility"). Each is handed one effect the realm holds (its
 // row's numbers and filters, in SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-
-// effects.ts) find the realm's effects of the kind and add, multiply or ask them, as the resolvers' reads did. A fact
+// effects.ts) find the realm's effects of the kind and add, multiply or ask them. A fact
 // that may fix a realm's home, or costs a look at the map, is a question only an effect that needs it asks. No effect
-// draws a die: the resolver rolls where it rolled before.
+// draws a die: the resolver rolls.
 import type {
   DiscoveryEffectSlug,
   TheEffectOfADiscovery,
@@ -22,7 +22,7 @@ type TheOrdersStages = TheStagesOfEachHookPoint['orderOutcome'];
 type TheSightsStages = TheStagesOfEachHookPoint['visibility'];
 
 /** Whether an effect for spies reaches where the spy acts: the ground, the coast and the home its row names (on plain
- *  values since R-167, so the order form counts a Spy on a hero's discoveries by the same rule). */
+ *  values, R-167, so the order form counts a Spy on a hero's discoveries by the same rule). */
 const doesItReachWhereTheSpyActs = doesASpysDiscoveryReachWhereHeActs;
 
 /** Whether an effect reaches the ground: every ground, or the ground its row lists. */
