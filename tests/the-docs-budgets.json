@@ -6,12 +6,12 @@
     "docs/questions-for-the-maintainers.md": 12000,
     "docs/rulings/README.md": 91000,
     "docs/the-goal-and-the-road.md": 17500,
-    "docs/traps.md": 36000,
+    "docs/traps.md": 30000,
     "tests/README.md": 20000
   },
   "readFirst": {
     "files": ["CLAUDE.md", "docs/ARCHITECTURE.md", "docs/traps.md"],
-    "maxBytesTogether": 66000
+    "maxBytesTogether": 60000
   },
   "topicFiles": {
     "folder": "docs/architecture",

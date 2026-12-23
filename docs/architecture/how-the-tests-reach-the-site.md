@@ -262,5 +262,14 @@
 ## CodeQL reads the tests too, and any alert fails the merge
 
 The rule, and what checks it, are in [traps.md](../traps.md#codeql-reads-the-tests-too-and-any-alert-fails-the-merge).
+The forms CodeQL calls safe in test code:
+
+- Strip a pattern until the text stops changing: `text = text.replace(…)` in a loop, the result flowing back into the
+  same name.
+- Replace every match (`/…/g`) and escape every special character, the backslash too.
+- Match a tag with the `i` flag, and an end tag like `<\/script\b[^>]*>`.
+- Resolve a path a test reads (`path.resolve(root, name)`), check it starts with `root + path.sep` in an `if`'s
+  condition, and read it in that branch (a check held in a variable isn't seen).
+
 CodeQL follows the value, not the meaning: `[was, text] = [text, text.replace(/<[^>]*>/g, '')]` in a loop is still an
 alert, and `was = text; text = text.replace(…)` is not.
