@@ -1,5 +1,4 @@
-// ── THE FACTS THE CAST SPELL ORDER'S LINES RECORD (plan P1-12d9: P1-12's Decisions of 2026-10-26, Decisions 2, 6 and
-// 7) ──
+// ── THE FACTS THE CAST SPELL ORDER'S LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the Cast Spell order writes (orders/cast-spell-order-white-psychic-illusory-elemental-and-necromancy-
 // spells.ts): the casting itself (the spell named, the casting limits, a mastery spell once a turn, a mark gone, the
 // cast's roll, a fizzle, a mark vanished, veiled or cloaked) and every spell a hero works as a phase order, school by
@@ -11,9 +10,8 @@
 // Blast takes or a Curse halves, the companies a Telekinetic Storm strikes, the graves Control Undead senses, the
 // provinces around that hold dead); why a charmed mind may turn on its enchanter is a record its callers hand. The
 // prose writes every word (src/views/prose/the-words-of-the-cast-spell-orders-lines.ts). Each is filed on its own, with
-// the audience its event names (Decision 6: its event's): no audience, hero, `spy` flag or province changes, so every
-// realm is told exactly what it was told before. A hero slain by the enchanter he turned on is told by reportHeroFall
-// (heroes/), as a hero's death's kind "a hero is slain outside a battle", the way he fell a value (P1-12d11).
+// the audience its event names (Decision 6: its event's). A hero slain by the enchanter he turned on is told by
+// reportHeroFall (heroes/), as a hero's death's kind "a hero is slain outside a battle", the way he fell a value.
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { AnItemAsTheLineNamesIt } from '../personal-combat/the-facts-a-personal-combats-lines-record.ts';
 
@@ -125,7 +123,7 @@ export type TheFactOfTheCastSpellOrdersLine =
       /** A spell item's cast ("the item"), else his items ("items"). */
       byAnItem: boolean;
       /** The levels his realm's alignment adds, named as the report's breakdown names them ("Divine alignment",
-       *  B-09d, R-280); null: none. */
+       *  R-280); null: none. */
       raisedByHisRealmsAlignment: { label: string; delta: number } | null;
       chance: number;
       roll: number;
@@ -140,7 +138,7 @@ export type TheFactOfTheCastSpellOrdersLine =
   | ({ kind: "a fallen monarch's spirit has passed beyond recall"; fallenName: string } & ACaster)
   | ({ kind: 'a fallen king cannot be resurrected'; fallenName: string } & ACaster)
   | ({ kind: 'a fallen hero has already been raised this turn'; fallenName: string } & ACaster)
-  /** B-09h (the soul taken, R-345): a soul an Undead realm's hero bound is beyond Resurrect. */
+  /** The soul taken (R-345): a soul an Undead realm's hero bound is beyond Resurrect. */
   | ({ kind: 'Resurrect cannot reach a soul an Undead realm holds bound'; fallenName: string } & ACaster)
   /** Batch C item 8 (R-490): a realm cannot raise a hero whose creed stands the full gulf from its own (a Divine realm,
    *  an Undead hero). */
@@ -210,7 +208,7 @@ export type TheFactOfTheCastSpellOrdersLine =
   | { kind: 'Charm finds no hero to sway in the province'; provinceName: string }
   | { kind: "Charm cannot be used on the realm's own heroes" }
   | { kind: 'Charm cannot sway a king' }
-  /** B-09b item 12, loyal hearts: a hero of a Good realm (R-260) can't be charmed. */
+  /** Loyal hearts: a hero of a Good realm (R-260) can't be charmed. */
   | ({ kind: 'Charm cannot sway a hero of a loyal heart'; targetName: string } & ACaster)
   | ({ kind: 'a Charm slides off a mind lately swayed'; targetName: string } & ACaster)
   | { kind: "a mind's resistance to a Charm is rolled"; targetName: string; resistance: number; roll: number }
@@ -696,7 +694,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_CAST_SPELL_ORDERS_LINE: Readonly<
   "Death's Dominion raises skeletal companies from the graves": "its event's",
 };
 
-// ── A SPELL CAST BY THE ORDER, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
+// ── A SPELL CAST BY THE ORDER, FOR THE STATISTICS ──
 // Not a line: the record the turn's statistics keep of each spell the Cast Spell order rolls (ui/gm/hall-of-fame.ts
 // writes it into turn_events). The order files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
 // never into the GM's log. A spell worked in a battle or a duel has its own (turn/log-line-helpers.ts, telSpell).

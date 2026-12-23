@@ -1,5 +1,5 @@
-// ── THE FACTS THE RECRUIT AND HIRE ORDERS' LINES RECORD (plan P1-12d6: P1-12's Decisions of 2026-10-26, Decisions 2,
-// 6 and 7) ──
+// ── THE FACTS THE RECRUIT AND HIRE ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and
+// 7) ──
 // The lines the Recruit Armies and Hire Hero orders write (orders/recruit-and-hire-orders-companies-mercenaries-and-
 // heroes.ts): the companies raised (where they muster, and why any were not raised), the mercenary bands hired or
 // refused, a beast that a full column cannot take, a hero sworn (or why not), and the orders his hirer laid down for
@@ -78,20 +78,20 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       /** What he paid, and what the band's type costs before any cut. */
       cost: number;
       baseCost: number;
-      /** The share of the price the realm's alignment paid (1, or the League's half: B-09k), and the quality tiers higher
+      /** The share of the price the realm's alignment paid (1, or the League's half), and the quality tiers higher
        *  the band joined at (0, or the League's one); `quality` is the tier it joined at. */
       theShareTheRealmPaid: number;
       theTiersHigher: number;
-      /** Whether the band carries the League's mark and fights as condottieri for the rest of the game (B-09k item 6). */
+      /** Whether the band carries the League's mark and fights as condottieri for the rest of the game. */
       itFightsAsCondottieri: boolean;
     }
   | { kind: 'a hero cannot recruit in a province his realm does not hold'; heroName: string; provinceName: string }
-  /** B-09h, R-338: blighted land raises no living company. */
+  /** R-338: blighted land raises no living company. */
   | { kind: 'no living company is raised on blighted land'; heroName: string; provinceName: string }
   | {
       kind: 'no company is raised for a comrade whose vow forbids him companies';
       heroName: string;
-      /** The comrade the order named, and the vow whose bond forbids him companies (B-09b: the Vow of Mercy). */
+      /** The comrade the order named, and the vow whose bond forbids him companies (the Vow of Mercy). */
       comradeName: string;
       vow: AVow;
     }
@@ -104,7 +104,7 @@ export type TheFactOfTheRecruitAndHireOrdersLine =
       destination: WhereTheCompaniesMuster | null;
       /** The garrison units that mustered straight into the garrison rather than a column. */
       autoGarrisoned: number;
-      /** The companies its realm's alignment mustered at a grade, with no die (B-09d's Blessed levies: on the realm's
+      /** The companies its realm's alignment mustered at a grade, with no die (Blessed levies: on the realm's
        *  consecrated ground). */
       blessedLevies: number;
       cost: number;

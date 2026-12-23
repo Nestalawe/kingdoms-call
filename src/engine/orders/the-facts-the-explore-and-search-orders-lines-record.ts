@@ -1,5 +1,5 @@
-// ── THE FACTS THE EXPLORE AND SEARCH ORDERS' LINES RECORD (plan P1-12d8: P1-12's Decisions of 2026-10-26, Decisions 2,
-// 6 and 7) ──
+// ── THE FACTS THE EXPLORE AND SEARCH ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6
+// and 7) ──
 // The lines the explore and search orders write (orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts):
 // Explore (the province mapped, the sites found, the richer land, the Philosopher's Lens, the veiling illusion),
 // Perform Rite (the Wild Hunt and the Blood Offering, each refused or performed), Hunting Rumours (each lair's talk:
@@ -9,11 +9,11 @@
 // world has none: the prose writes the words for it), a count, a share mapped, a price, a chance and its roll, a flag
 // for a clause chosen by it, a lair's class or a guardian's grade as the order or the content names it, and the sites,
 // beasts, companies and items a line names copied as it is told; the prose writes every word (src/views/prose/the-
-// words-of-the-explore-and-search-orders-lines.ts). How a hero carries what a lair gave up is a record since P1-12d21
+// words-of-the-explore-and-search-orders-lines.ts). How a hero carries what a lair gave up is a record
 // (TheItemsAHeroGained, src/engine/items/equipment.ts, whose settleTheItemsAHeroGained also settles what he wears).
 // Each is filed on its own, with the audience its event names (Decision 6: its event's). A hero slain by a lair's
 // guardian is told by reportHeroFall (heroes/), as a hero's death's kind "a hero is slain outside a battle", the way
-// he fell a value (P1-12d11).
+// he fell a value.
 import type { TheAudienceOfAKindOfLine } from '../turn/events-and-their-audiences.ts';
 import type { TheItemsAHeroGained } from '../items/equipment.ts';
 import type { AVow } from '../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -49,7 +49,7 @@ export function theSitesFoundAsTheLineNamesThem(
 }
 
 /** An item as its lore is told: its name, its tier (a legendary item is named so), and its lore as the engine found it
- *  (plan P1-13z: its own, else the lore of its name, the Mithril Armour's or its description: itemLore,
+ *  (its own, else the lore of its name, the Mithril Armour's or its description: itemLore,
  *  src/engine/items/tiers-and-hoards.ts). */
 export interface AnItemAsItsLoreIsTold {
   readonly name: string;
@@ -167,7 +167,7 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
     }
   | { kind: 'nothing wild answers the Wild Hunt'; heroName: string; siteName: string; provinceName: string }
   | {
-      // B-09j items 7 and 8 (R-376 to R-378): a rite at a woken ritual site refused
+      // R-376 to R-378: a rite at a woken ritual site refused
       kind:
         | 'the rites are not open to a realm with no woken ritual site'
         | 'a hero cannot perform a rite at a ritual site not woken'
@@ -325,7 +325,7 @@ export type TheFactOfTheExploreAndSearchOrdersLine =
       /** The names of the items a thief lifted first, copied. */
       stolenItemNames: string[];
     }
-  // B-09b: a sworn hero's bond keeps only a share of the gold he won from a lair (the Vow of the Quest)
+  // A sworn hero's bond keeps only a share of the gold he won from a lair (the Vow of the Quest)
   | {
       kind: "a sworn hero keeps only a share of a lair's gold";
       heroName: string;
@@ -442,7 +442,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_THE_EXPLORE_AND_SEARCH_ORDERS_LINE: Re
   'a hero lays bare the sites of a class': "its event's",
 };
 
-// ── A LAIR FOUGHT, FOR THE STATISTICS (plan P1-12d33: P1-12d's last slice, Decision 1) ──
+// ── A LAIR FOUGHT, FOR THE STATISTICS ──
 // Not a line: the record the turn's statistics keep of each lair a Search Lair order fights (ui/gm/hall-of-fame.ts
 // writes it into turn_events). The order files it through recordForTheStatistics (turn/events-and-their-audiences.ts),
 // never into the GM's log.

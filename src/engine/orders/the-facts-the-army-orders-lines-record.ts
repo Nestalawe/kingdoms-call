@@ -1,4 +1,4 @@
-// ── THE FACTS THE ARMY ORDERS' LINES RECORD (plan P1-12d7: P1-12's Decisions of 2026-10-26, Decisions 2, 6 and 7) ──
+// ── THE FACTS THE ARMY ORDERS' LINES RECORD (the maintainers' decisions of 2026-10-26, Decisions 2, 6 and 7) ──
 // The lines the Leave/Transfer Army, Release Hero, Disband Army and Pick Up Army orders write (orders/army-orders-hand-
 // over-garrison-disband-and-pick-up-companies-and-release-a-hero.ts): companies handed to a comrade or left in a
 // garrison (or why not), a hero let go a wanderer (or why not), companies disbanded into mercenary bands, companies
@@ -26,7 +26,7 @@ export type TheFactOfTheArmyOrdersLine =
       kind: 'a comrade whose vow forbids him companies is handed none';
       heroName: string;
       recipientName: string;
-      /** The vow whose bond forbids him companies (B-09b: the Vow of Mercy). */
+      /** The vow whose bond forbids him companies (the Vow of Mercy). */
       vow: AVow;
     }
   | {
