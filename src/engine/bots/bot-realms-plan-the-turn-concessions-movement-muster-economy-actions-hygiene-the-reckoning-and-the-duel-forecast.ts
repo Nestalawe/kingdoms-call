@@ -173,7 +173,12 @@ export function botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(
       if (res.aHp <= 0 && res.winner !== A) felled++;
     }
     return { win: win / rounds, felled: felled / rounds };
-  } catch {
+  } catch (e) {
+    // no forecast: the caller skips the hunt or the challenge; the failure is told once a turn, so it leaves a trace
+    if (!turnContext._theDuelForecastsFailureWasToldThisTurn) {
+      turnContext._theDuelForecastsFailureWasToldThisTurn = true;
+      console.warn("the bots' duel forecast failed", e);
+    }
     return null;
   } finally {
     turnContext._pcSimulating = _prevSim;

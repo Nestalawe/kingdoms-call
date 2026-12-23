@@ -287,6 +287,8 @@ export interface TurnContext {
   _deferredSkillLogs: [AFactNotForOneRealmAlone, EventButItsWords & { afterBattleIn?: number | undefined }][];
   /** A simulated fight is running (the odds of a lair, a bot's forecast): no skill may rise. */
   _pcSimulating: boolean;
+  /** A bot duel forecast has failed this turn and been told (once a turn: a console warning). Never saved. */
+  _theDuelForecastsFailureWasToldThisTurn?: boolean;
   _elvenEscapeQueue: ElvenEscape[];
   /** The companies a beaten fleet sent overland to a garrison (navalSplitRetreat), handed back to the caller of the
    *  battle: one that rallied a garrison or a leaderless host into its pooled copy takes them off those lists, as it

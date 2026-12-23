@@ -23,7 +23,8 @@
 // HP and without a win), twenty fights by default and for none, the two shares only, the order of the calls in each
 // fight, the copies' ids, plans (automatic, no lessons kept), a quarry's own plan kept, the tactics filtered (any case,
 // a spell named, the plain melee for none, every tactic the combat knows), deep copies; experience muted and given back
-// (off or on), a failure in any helper or a hero who can't be copied giving no forecast; a real forecast on the board.
+// (off or on), a failure in any helper or a hero who can't be copied giving no forecast, told on the console once a
+// turn; a real forecast on the board.
 // Properties (fast-check): a forecast leaves any two heroes as they were, writes no line, gives experience back and
 // gives two shares of its fights, never more than all; for any bot realms every pass is handed exactly those, in the
 // plan's order. Planted faults: in the PR (P1-08l2). Then the Spring orders pass (`runBotPhaseOne`) called directly: a
@@ -900,6 +901,7 @@ describe('The forecast: experience, and a forecast that fails', () => {
       for (const was of [false, true]) {
         const { tc } = fresh(() => ({ bots: [1] }));
         tc['_pcSimulating'] = was;
+        const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
         const [, r] = standIn(HELPERS, () => forecast(tc, hero(1), hero(2), 3), {
           autoEncounterPlan: () => {
             if (where === 'autoEncounterPlan') throw new Error('x');
@@ -913,6 +915,7 @@ describe('The forecast: experience, and a forecast that fails', () => {
             throw new Error('x');
           },
         });
+        warned.mockRestore();
         expect([r, tc['_pcSimulating']]).toEqual([null, was]);
       }
     },
@@ -921,7 +924,33 @@ describe('The forecast: experience, and a forecast that fails', () => {
     const { tc } = fresh(() => ({ bots: [1] }));
     const h = hero(1);
     h['self'] = h;
-    expect([forecast(tc, h, hero(2), 2), tc['_pcSimulating']]).toEqual([null, false]);
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      expect([forecast(tc, h, hero(2), 2), tc['_pcSimulating']]).toEqual([null, false]);
+    } finally {
+      warned.mockRestore();
+    }
+  });
+  test('a forecast that fails is told once a turn, with its error, and a new turn tells it again (B-31’s sweep)', () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const told = (tc: unknown) => {
+        const h = hero(1);
+        h['self'] = h;
+        return [forecast(tc, h, hero(2), 2), forecast(tc, h, hero(2), 2)];
+      };
+      const first = fresh(() => ({ bots: [1] })).tc;
+      expect(told(first), 'no forecast, twice').toEqual([null, null]);
+      expect(warned, 'told once in the turn').toHaveBeenCalledTimes(1);
+      expect(
+        warned.mock.calls[0]?.some((a) => a instanceof Error),
+        'with its error',
+      ).toBe(true);
+      told(fresh(() => ({ bots: [1] })).tc);
+      expect(warned, 'told again in the next turn').toHaveBeenCalledTimes(2);
+    } finally {
+      warned.mockRestore();
+    }
   });
   test('a forecast on two real heroes fights for real: the engine’s own combat, on the board', () => {
     const { b, tc } = fresh(() => ({ bots: [1] }));
