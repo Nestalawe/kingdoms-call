@@ -70,7 +70,7 @@ export function importsOf(file: string, src = SRC): string[] {
 }
 
 /** The module names a file's text imports for its code, by the text: the parse is the slow part (the data file is
- *  15,000 lines), and the tests ask for the same files again and again. */
+ *  about 16,000 lines), and the tests ask for the same files again and again. */
 const namesByText = new Map<string, readonly string[]>();
 function namesImportedForCode(text: string): readonly string[] {
   const known = namesByText.get(text);
