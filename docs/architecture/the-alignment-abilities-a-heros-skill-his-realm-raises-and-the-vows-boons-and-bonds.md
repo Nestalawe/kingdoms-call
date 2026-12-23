@@ -7,7 +7,9 @@ each vow a row of its own whose boon and bond act at the stages below.
 ## A hero's skill as his realm's alignment raises it
 
 Effects in `alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.ts`; the vows' bonds in
-`alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts`.
+`alignment-abilities/the-bonds-of-the-vows-the-orders-a-sworn-hero-may-not-give.ts`; the Vow of Mercy's boon in
+`alignment-abilities/a-sworn-heros-vow-tends-his-province-at-the-turns-end.ts`; the Vow of the Banner's in
+`alignment-abilities/the-other-battle-factors-of-a-realms-alignment.ts`.
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
@@ -32,13 +34,15 @@ added as an item's bonus is, within the skill's ceiling
 so no mastery comes of them. The character card shows them as a source of kind `'alignment'`. The trained level
 `skillBonusBreakdown` starts from is the one the King's Arm leaves him
 (`theTrainedLevelAHeroCounts`, `rules-on-plain-values/the-kings-arm-…ts`; Lend the King's Arm,
-[R-273](../rulings/R-273-a-hero-lent-the-kings-arm-counts-the-kings-trained-level-and-the-king-counts-none-to-the-turns-end.md)):
-the king's level in a skill lent him, 0 in one a king lent, else the save's `skills`. The order writes the lend on both
+[R-273](../rulings/R-273-a-hero-lent-the-kings-arm-counts-the-kings-trained-level-and-the-king-counts-none-to-the-turns-end.md),
+[R-473](../rulings/R-473-a-hero-lent-the-kings-arm-adds-the-kings-trained-level-to-his-own-up-to-nine.md)):
+his own level and the king's added in a skill lent him, up to 9; 0 in one a king lent; else the save's `skills`. The order writes the lend on both
 heroes (`_theKingsArm`, `_theArmHeLent`, each stamped with its turn) and the new turn's first stage takes it away; the
 save's `skills` never change. Every other rule that reads a skill's level for its effect reads the lent one too:
-`skillLevel` (`titles/perks.ts`: research, a spell's level, an espionage or war order's power, the Consecrations a
-king may hold) and `theSkillsAHeroCounts` (a spy's watch, the order heroes act in). The masteries, perks and
-mastery-gated orders read the save's level (`theTrainedLevelAMasteryReads`, `perkTier`), and so do the things a hero
+`skillLevel` (`titles/perks.ts`: research, a spell's level, an espionage or war order's power) and `theSkillsAHeroCounts` (a spy's watch, the order heroes act in). A hero's masteries and passive
+perks read the lent sum too, the king who lent it his own (`theTrainedLevelAMasteryReads`, `perkTier`,
+[R-474](../rulings/R-474-a-lent-skill-opens-a-heros-passive-mastery-perks-and-never-a-mastery-order.md)); the
+mastery-gated orders read the save's level (`theTrainedLevelTheSaveHolds`), and so do the things a hero
 is rather than does: his maximum HP from the discoveries, his wage, his fame, the titles' measures. A vow's boon is a row of
 its own (`theVowItIsTheBoonAndBondOf`, `theSkillsItRaises`), an effect at this stage that reads the situation and his
 vow; its bond, where it is no refusal of an order, is a stage handed the vow alone.
