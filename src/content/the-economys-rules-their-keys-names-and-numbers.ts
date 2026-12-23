@@ -1,8 +1,8 @@
-// The economy's rules (B-06, T7, the rules pulled out: its economy family, from B-06c): one row per rule of a realm's
+// The economy's rules: one row per rule of a realm's
 // gold, keyed by its slug, giving its name as the books write it and the numbers the turn reads for it. The economy's
 // registry (src/engine/rules/the-registry-of-the-economys-rules.ts) has one entry for each row and no other: a row with
 // no entry, or an entry with no row, fails to compile. A row holds only what the turn reads: who holds a title, a
-// mastery or a Wonder is the caller's to ask, as before. How to add one:
+// mastery or a Wonder is the caller's to ask. How to add one:
 // docs/architecture/the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md.
 
 /** A row: a rule's name, and the numbers the turn reads for it, by what each is. */
@@ -41,7 +41,7 @@ export const THE_ECONOMYS_RULES = {
   // ── A realm's gold beyond its tax, from a hero's mastery ──
   // the Thief's sixth mastery: a personal stipend each turn
   'the-thief-network': { name: 'Thief network', theNumbers: { theGold: 5 } },
-  // ── A company's wage this turn (B-06d: Early Winter alone; the report's forecast leaves it out, as the stamped
+  // ── A company's wage this turn (Early Winter alone; the report's forecast leaves it out, as the stamped
   // wages cover it) ──
   // an Orcish company of an Orcish realm that won attacking this turn: half its wage, the half golds carried from
   // company to company so the host pays half in all, and never below the least wage
@@ -63,7 +63,7 @@ export const THE_ECONOMYS_RULES = {
     name: 'The Host-Leader',
     theNumbers: { theGoldOnEachCompany: 1, theLeastWageOfACompany: 1 },
   },
-  // ── A company's ranks in the line to disband unpaid (B-06e: a realm that can't pay its wages disbands its
+  // ── A company's ranks in the line to disband unpaid (a realm that can't pay its wages disbands its
   // companies in the line these ranks give, rank by rank in this order, a die each company drew breaking a tie) ──
   // the dead (skeletal companies) go last: nothing living stays while one of them could go
   'the-dead-disband-last-for-want-of-pay': {

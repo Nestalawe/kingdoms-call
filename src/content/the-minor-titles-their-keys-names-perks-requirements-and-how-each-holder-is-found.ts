@@ -1,4 +1,4 @@
-// The minor titles (B-06, T7, the rules pulled out: its Reckoning and titles family, from B-06i): 20 honorary titles
+// The minor titles: 20 honorary titles
 // that do NOT count toward victory but each grant the holding hero a small perk. Each is awarded every turn to the
 // single best living hero of a realm by its measure (ties to the first found, in this list's order; a measure of 0
 // leaves the title vacant): src/engine/titles/reckoning.ts's computeMinorTitles. A row gives the title's key (the

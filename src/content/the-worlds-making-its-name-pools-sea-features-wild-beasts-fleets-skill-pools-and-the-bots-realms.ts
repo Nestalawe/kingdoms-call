@@ -1,5 +1,5 @@
-// The world's making's lists (B-06, T7, the rules pulled out: its world generation family, from B-06t), word for word
-// and in the order the making read them: the words a province's and a sea's name are made of, the sea features, the
+// The world's making's lists, word for word
+// and in the order the making reads them: the words a province's and a sea's name are made of, the sea features, the
 // wild beasts a primal province is dealt by its terrain, the fleet a humanoid race builds on a coast, the neutral
 // heroes' skills, and the bots' realms' starting skills and names. The world's making (src/engine/world/generate.ts,
 // src/engine/world/tables.ts and src/engine/bots/setup.ts) reads each from here. Their order is data: a die picks an

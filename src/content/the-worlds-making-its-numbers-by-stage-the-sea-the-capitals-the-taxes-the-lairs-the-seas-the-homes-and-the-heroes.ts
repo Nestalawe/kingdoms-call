@@ -1,11 +1,10 @@
-// The world's making's numbers (B-06, T7, the rules pulled out: its world generation family, from B-06u), one row a
+// The world's making's numbers, one row a
 // stage, in the order the making reads them: the sea share the GM picks, the capitals' spacing, each home's ring, the
 // provinces' taxes, peoples, unit pools, features and lairs, the seas by kind and their guardians, the homes, the kings
 // and their heroes, the wild country, the tax floor, the neutral heroes, the province pools' chances and the bots'
 // realms. The world's making (src/engine/world/generate.ts, src/engine/world/tables.ts and src/engine/bots/setup.ts)
 // reads each from here. A chance is the share of the die (0 to 1) under which a thing happens; a range is the least and
-// the most a die rolls, both included. Each value is what the making wrote before B-06u: a value changed makes other
-// worlds from the same seed. Nothing here imports the engine.
+// the most a die rolls, both included. A value changed makes other worlds from the same seed. Nothing here imports the engine.
 
 /** S0. The share of the world that is sea, in per cent, as the GM picks it: held between the least and the most, and
  *  the default for a share not given or not a number. */
@@ -133,7 +132,7 @@ export const THE_NEUTRAL_HEROES = {
 } as const;
 
 /** S16. Garreth the Independent, the GM's secret neutral guard: the creed he is made of, whatever creed the deck deals
- *  him (P1-19bb5). His name parts are the Neutral pool's, which S0 keeps back from every other hero. */
+ *  him. His name parts are the Neutral pool's, which S0 keeps back from every other hero. */
 export const GARRETH_THE_INDEPENDENT = { theCreedHeIsMadeOf: 'Neutral' } as const;
 
 /** The province pools and their chances (src/engine/world/tables.ts): the share of land provinces that are wild; how
@@ -161,7 +160,7 @@ export const THE_RITUAL_SITES = {
   theShareOfTheLandProvinces: 0.2,
 } as const;
 
-/** The barrows (B-09h, R-331 to R-334, R-502): placed only when an Undead realm plays, after the world is named, spread
+/** The barrows (R-331 to R-334, R-502): placed only when an Undead realm plays, after the world is named, spread
  *  as evenly as the map allows, no two side by side and none in a capital (R-500); a running world given them by its
  *  save's upgrade to version 4 keeps the rule of that day (R-331). The share of the land provinces that hold one
  *  (rounded, where the map allows), the nearest and farthest hexes from the Undead capital the first is placed at, and
@@ -172,7 +171,7 @@ export const THE_BARROWS = {
   theirNames: ['Barrow of the Old Kings', 'Howe of the Fallen', 'Grave Mound', 'Barrow of the Nameless'],
 } as const;
 
-/** The graves seeded at the world's making (B-09h, R-350): every humanoid province of a new world holds some, after the
+/** The graves seeded at the world's making (R-350): every humanoid province of a new world holds some, after the
  *  world is named, in every world. The share of the provinces that hold none, one and two (a die under the first
  *  gives none, under the first two one, else two), and the quality of each grave's company. */
 export const THE_GRAVES_SEEDED = {

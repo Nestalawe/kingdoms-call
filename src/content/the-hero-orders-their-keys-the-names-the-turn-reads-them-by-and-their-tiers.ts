@@ -1,4 +1,4 @@
-// The hero orders (B-06, T7, the rules pulled out: Run 3b's hero orders): one row a kind of order a hero is given,
+// The hero orders: one row a kind of order a hero is given,
 // keyed by the kind the turn reads his order as, in the order the turn's names for the orders run: its key, the names
 // the turn reads it by (an order's action in lower case, as the order form or a bot writes it) and the tier it acts in
 // within a phase; an order of its own (not a creed's, a mastery's or a removed one) has its name too, as the order
@@ -15,7 +15,7 @@
 // theTierAnOrderActsIn reads each row's tier
 // (src/engine/rules-on-plain-values/the-order-the-heroes-act-in-a-phase-and-who-must-act-first.ts), and the phase's
 // stages read it through that file (src/engine/turn/phase-stages-…).
-// The checks before an order runs read a row's fields (B-06an: processOrder, src/engine/orders/order-dispatch-…): a
+// The checks before an order runs read a row's fields (processOrder, src/engine/orders/order-dispatch-…): a
 // mastery order (charged once a turn, and refused to a hero who joined the realm this turn, R-048 and R-181), a Cast
 // Spell (of a mastery spell, a mastery), what a hero seized by a charm refuses, and the battle lock's orders.
 import { THE_ALIGNMENT_ORDERS } from './alignment-abilities-their-keys-names-numbers-and-words.ts';
@@ -116,7 +116,7 @@ export const THE_HERO_ORDERS = {
     theNamesTheTurnReads: ['pickup_army', 'pick up army', 'pick_up_army'],
     tier: 0,
   },
-  // Give Item is renamed Send Item: the old names stay read
+  // Send Item: Give Item's names read as it too
   give_item: {
     key: 'give_item',
     name: 'Send Item',
@@ -141,12 +141,12 @@ export const THE_HERO_ORDERS = {
   defend: { key: 'defend', name: 'Defend', theNamesTheTurnReads: ['defend'], tier: 2 },
   rest: { key: 'rest', name: 'Rest', theNamesTheTurnReads: ['rest', 'rest & heal', 'rest and heal'], tier: 0 },
   consecrate: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.consecrate),
-  // Call to Arms: a removed order (B-09b) whose names the turn still reads, refused in plain words
+  // Call to Arms: an order no realm may give, whose names the turn reads and refuses in plain words
   call_to_arms: { key: 'call_to_arms', theNamesTheTurnReads: ['call_to_arms', 'call to arms'], tier: 0 },
   broker: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.broker),
   embargo: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS.embargo),
   trade_pact: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['trade-pact']),
-  // Harvest the Field: a removed order (B-09g) whose names the turn still reads, refused in plain words
+  // Harvest the Field: an order no realm may give, whose names the turn reads and refuses in plain words
   harvest_field: { key: 'harvest_field', theNamesTheTurnReads: ['harvest_field', 'harvest the field'], tier: 0 },
   rite: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['perform-rite']),
   swear_vow: theRowOfACreedOrder(THE_ALIGNMENT_ORDERS['swear-a-vow']),
