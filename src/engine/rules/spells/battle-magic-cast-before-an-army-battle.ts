@@ -1,14 +1,13 @@
-// The battle spells' effects at the two stages of "strength" before an army battle (plan P1-19's spells family, row
-// P1-19u): what each of the eight does once cast, in the copy of battle magic that casts it, and whether it has
+// The battle spells' effects at the two stages of "strength" before an army battle (the spells' family):
+// what each of the eight does once cast, in the copy of battle magic that casts it, and whether it has
 // something to strike on the field (which the choice of a battle spell asks). Each takes its numbers from the content's
-// row (src/content/spell-effects-their-names-numbers-and-words.ts) and returns what it does: the resolver draws where
-// the battle drew (Lightning Bolt's units, Control Undead's unit), applies it and writes the line the effect names. Each
+// row (src/content/spell-effects-their-names-numbers-and-words.ts) and returns what it does: the resolver draws the
+// dice (Lightning Bolt's units, Control Undead's unit), applies it and writes the line the effect names. Each
 // copy writes its own lines; the rule is one for all three (R-126: Lightning Bolt counts the level to 5, and Telekinetic
-// Storm halves only a Tactical the commander has, and not at sea). Until P1-19u they were written inline in
-// applyPreBattleMagic (now in src/engine/battle/the-battle-between-heroes/h3-both-sides-pre-battle-magic-and-army-
-// spells.ts), twice in combatVsNPC (now its stages n3-to-n4-… and n5-to-n7-… in src/engine/battle/the-battle-against-
-// the-defenders/) and in battleSpellUseful
-// (src/engine/magic/pre-battle-spell-choice.ts).
+// Storm halves only a Tactical the commander has, and not at sea). The copies are applyPreBattleMagic
+// (src/engine/battle/the-battle-between-heroes/h3-both-sides-pre-battle-magic-and-army-spells.ts) and the stages
+// n3-to-n4-… and n5-to-n7-… of src/engine/battle/the-battle-against-the-defenders/; battleSpellUseful
+// (src/engine/magic/pre-battle-spell-choice.ts) asks whether a spell has something to strike.
 import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS as ROWS,
   type SpellSlug,
