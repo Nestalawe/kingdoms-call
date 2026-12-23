@@ -2865,7 +2865,7 @@ describe('the ratchet', () => {
 
   test('no count is above its baseline', () => {
     const { rose } = compare(readBaseline(), counted);
-    expect(rose, 'Lower what rose, or, if the rise is right, talk it through with Theo.').toEqual([]);
+    expect(rose, 'Lower what rose, or, if the rise is right, talk it through with a maintainer.').toEqual([]);
   });
 
   // P1-09e: src/ has no JavaScript left but public/'s two classic scripts (copied as they are). P1-13b: ESLint's

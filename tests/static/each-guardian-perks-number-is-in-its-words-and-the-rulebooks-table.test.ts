@@ -10,8 +10,8 @@
 //   sustain's fade (the regeneration row's rounds, and its words' "fourth" and "eighth"), a second wind's share.
 // So a number changed in content and not in a text, or in a text alone, turns this red. A form is the words, not what
 // they mean, so a form a ruling sets is listed below with it: brute strength's says a special's weight multiplies it,
-// as the fight and the rulebook do (docs/rulings/R-137, Toby's answer to question 34). Whether each perk carries its
-// grade's value is tests/unit/guardian-perks.test.ts's.
+// as the fight and the rulebook do (docs/rulings/R-137, the maintainers' answer to question 34). Whether each perk
+// carries its grade's value is tests/unit/guardian-perks.test.ts's.
 // Level 0 (static): the content's guardians and rows, and the rulebook, are files; nothing of the engine runs.
 import fs from 'node:fs';
 import path from 'node:path';
