@@ -4,6 +4,7 @@
 // code wrote before T7, copied exactly; weights tuned by kind come after T7, the old bot played against the new.
 import type { KC_ALIGNMENTS } from '../../content/kingdoms-call-data.ts';
 import type {
+  AKindAnAlignmentsOverlayReaches,
   TheOverlayOfAnAlignmentOnABotVersionsWeights,
   TheWeightsOfABotVersion,
 } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
@@ -835,6 +836,27 @@ export const THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS: R
   Undead: {},
 };
 
+/** The kinds an alignment's overlay may change, as the engine reads them: the schema's list
+ *  (THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES, which the engine may import only as a type), each kind a key, so the compiler
+ *  refuses a kind missing here or one the list lacks. */
+const THE_KINDS_AN_OVERLAY_REACHES_AS_THE_ENGINE_READS_THEM: Readonly<Record<AKindAnAlignmentsOverlayReaches, true>> = {
+  gold: true,
+  alignmentAbility: true,
+  title: true,
+  raceGift: true,
+  specialistsWanted: true,
+  specialistsAptitude: true,
+  specialistsWork: true,
+  tuningOfAnAlignment: true,
+};
+/** Whether a kind is one an alignment's overlay may change (the only kinds the bots read with the realm's alignment). */
+export function isAKindAnAlignmentsOverlayReaches(kind: string): kind is AKindAnAlignmentsOverlayReaches {
+  return Object.hasOwn(THE_KINDS_AN_OVERLAY_REACHES_AS_THE_ENGINE_READS_THEM, kind);
+}
+/** Those kinds, in the list's order, for a refusal's words. */
+export const theKindsAnAlignmentsOverlayReaches = (): string[] =>
+  Object.keys(THE_KINDS_AN_OVERLAY_REACHES_AS_THE_ENGINE_READS_THEM);
+
 /** The weights of one kind a version gives a realm of this alignment under these overlays: the version's, each name
  *  the alignment's overlay sets taking the overlay's number. A realm of none reads as the alignment the content names
  *  (theAlignmentARealmReadsAs); an alignment with no overlay, or one that leaves the kind out, reads the version's own. */
@@ -844,7 +866,10 @@ export function theWeightsOfThisKindUnderTheOverlaysOfEachAlignment<Kind extends
   kind: Kind,
   alignment: string | null | undefined,
 ): TheWeightsOfABotVersion[Kind] {
-  const theOverlay = theOverlays[theAlignmentARealmReadsAs(alignment)]?.[kind];
+  // (a kind no overlay may change reads the version's own: THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES)
+  const theOverlay = isAKindAnAlignmentsOverlayReaches(kind)
+    ? theOverlays[theAlignmentARealmReadsAs(alignment)]?.[kind]
+    : undefined;
   return theOverlay ? { ...theVersion[kind], ...theOverlay } : theVersion[kind];
 }
 

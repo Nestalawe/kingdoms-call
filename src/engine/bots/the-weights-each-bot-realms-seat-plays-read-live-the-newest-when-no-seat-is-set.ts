@@ -10,12 +10,15 @@
 // (tests/static/the-bots-read-their-weights-only-through-the-seat-in-play-never-a-copy-taken-at-load.test.ts).
 import { KC_ALIGNMENTS } from '../../content/kingdoms-call-data.ts';
 import type {
+  AKindAnAlignmentsOverlayReaches,
   TheOverlayOfAnAlignmentOnABotVersionsWeights,
   TheWeightsOfABotVersion,
 } from '../../schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 import {
   THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS,
   THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION,
+  isAKindAnAlignmentsOverlayReaches,
+  theKindsAnAlignmentsOverlayReaches,
   theWeightsOfThisKindUnderTheOverlaysOfEachAlignment,
 } from './the-weights-of-the-bots-first-version-what-a-unit-of-each-kind-of-result-is-worth.ts';
 
@@ -150,9 +153,10 @@ export const THE_WEIGHTS_OF_THE_SEAT_IN_PLAY: Readonly<TheWeightsOfABotVersion> 
 })();
 
 /** The weights of one kind a realm of this alignment reads in the seat in play: the seat's weights under its overlay
- *  for the alignment (theWeightsOfThisKindUnderTheOverlaysOfEachAlignment). */
+ *  for the alignment (theWeightsOfThisKindUnderTheOverlaysOfEachAlignment). It takes only a kind an overlay may change
+ *  (THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES): to read another with the alignment, add it to that list. */
 export function theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay<
-  Kind extends keyof TheWeightsOfABotVersion,
+  Kind extends AKindAnAlignmentsOverlayReaches,
 >(kind: Kind, alignment: string | null | undefined): TheWeightsOfABotVersion[Kind] {
   const { weights, overlays } = theSlot.inPlay;
   return theWeightsOfThisKindUnderTheOverlaysOfEachAlignment(weights, overlays, kind, alignment);
@@ -193,6 +197,8 @@ function whatIsWrongWithAnOverlay(handed: unknown): string {
   if (!isAPlainObject(handed)) return 'not an object of each kind and its weights';
   for (const [kind, names] of Object.entries(handed)) {
     if (!isAKindOfWeight(kind)) return `"${kind}" is not a kind of weight`;
+    if (!isAKindAnAlignmentsOverlayReaches(kind))
+      return `an overlay on ${kind} changes nothing: it may change only ${theKindsAnAlignmentsOverlayReaches().join(', ')}, the kinds the bots read with the realm's alignment`;
     if (!isAPlainObject(names)) return `${kind} is not an object of its weights`;
     const theNames = Object.keys(THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights[kind]);
     for (const [name, n] of Object.entries(names)) {
@@ -210,7 +216,8 @@ function isAnAlignmentsOverlay(handed: unknown): handed is TheOverlayOfAnAlignme
 /** The seats the league hands a turn (B-17ad2), as plain data: a realm's index → its weights file (`weights`) and what
  *  each alignment changes in it (`overlays`; none if left out). Each is checked against the newest weights file, whose
  *  shape is the version's schema (TheWeightsOfABotVersionSchema: the file satisfies it): a weights file has every
- *  kind and name, an overlay any of them under an alignment's name, each a finite number, and neither a name the
+ *  kind and name, an overlay any of them in a kind the bots read with the alignment
+ *  (THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES) under an alignment's name, each a finite number, and neither a name the
  *  newest file lacks. The engine
  *  doesn't parse with the schema itself: only the save's upgrade imports the schemas for code (dependency-cruiser's
  *  rule), so Zod stays in the GM page's upgrade. Nothing given is no seats; anything else is refused, with what was

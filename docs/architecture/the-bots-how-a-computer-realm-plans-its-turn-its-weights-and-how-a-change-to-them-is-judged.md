@@ -189,9 +189,9 @@ Content holds no bot number.
   `BOT_TUNING` (`intel.ts`), `BOT_MAX_FIGHTS` (`specialists.ts`), `BOT_P1` (`strategy.ts`).
 - **By alignment:** `THE_OVERLAY_OF_EACH_ALIGNMENT_ON_THE_BOTS_FIRST_VERSIONS_WEIGHTS`, in the same file, can give a
   realm of an alignment its own number. Every overlay is empty today, so every alignment reads the version's numbers.
-  **An overlay reaches only the eight kinds** the bots read with the alignment (KD-594; the list:
-  `THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES`, `tools/the-tuning-tool/`). On any other kind it changes nothing: change
-  the version's own number.
+  **An overlay reaches only the eight kinds** the bots read with the alignment (the list:
+  `THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES`, in the weights' schema). The schema and the seats' check refuse any other
+  kind: change the version's own number.
 - **Read them live.** A bot never reads the weights file itself. It reads `THE_WEIGHTS_OF_THE_SEAT_IN_PLAY` (each kind
   is a live view: `const theX = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.kind` stays live) or, where the alignment's overlay
   counts, `theWeightsOfThisKindARealmOfThisAlignmentReadsInTheSeatInPlay(kind, alignment)`. Read a name where it is
