@@ -34,8 +34,8 @@ in `npm run check`, with its rules in `.dependency-cruiser.mts`, every one an er
 
 ## The known findings
 
-What broke a rule when the rules came in is listed in `.dependency-cruiser-known-violations.json` and let through
-(`--ignore-known`). The list is empty since P1-13z, so every import is checked. No code has an import cycle, and the
+A finding the rules let through is listed in `.dependency-cruiser-known-violations.json`
+(`--ignore-known`). The list is empty, so every import is checked. No code has an import cycle, and the
 no-cycle rule keeps it so. The ratchet counts the list (`knownArchitectureViolations`), so it only shrinks, and a static
 test fails while it holds a finding that no longer occurs.
 
