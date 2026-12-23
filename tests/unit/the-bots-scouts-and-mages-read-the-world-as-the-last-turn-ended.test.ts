@@ -544,7 +544,6 @@ describe("a roamer's and a thief's choices read only what the realm's view shows
       [String(richer.id)]: memory(30, richer.name),
     };
     // only remembered: no province it has visited lies beside them, for its order forms would give their wealth now
-    // (B-17cd)
     b.G.world.provinces.forEach((p) => {
       p['visitedBy'] = [];
     });

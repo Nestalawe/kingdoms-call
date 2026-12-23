@@ -1,5 +1,5 @@
 // The march (runBotMovement) asks which land a computer realm holds from its view of the world as the last turn ended
-// (B-17bo, R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
+// (R-043): the muster, the garrison left behind, holding a threatened Rich province, a general's stop to
 // recruit and where he goes to, an unarmed hero's walk to raise levies and where to, a fighter running down an unarmed
 // rival, and the fleet left in harbour. Each case plays the march twice on the same seeded board:
 // once as the turn kept it, once after the saved game has taken all its land from the realm. A realm's orders that

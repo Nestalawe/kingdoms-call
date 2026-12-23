@@ -1,5 +1,5 @@
 // The route and role helpers ask which land a computer realm holds from its view of the world as the last turn ended
-// (B-17bo, R-043): its home (botHomeId), how wide its realm is
+// (R-043): its home (botHomeId), how wide its realm is
 // (botEmpireDiameter), whether a rival host stands on or beside its land (botUnderAttack), the garrison its home wants
 // (botGarrisonTarget), its ports for ships and flyers (botCoastalPorts, botFlyerPorts) and whether the sea beside a port
 // is worth taking (botSeaWorthTaking). Whether land is free to march through (botPassable) and whether a province

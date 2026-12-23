@@ -1,8 +1,8 @@
 // The bots' checks of a province read the realm's view of the world as the last turn ended (R-043): the land,
 // holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs,
 // and a visited rival province's garrison as its order forms list it),
-// the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
-// B-17cd; the court's count of lairs and the lair a hero raids take those its exploring revealed too) and the graves
+// the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land;
+// the court's count of lairs and the lair a hero raids take those its exploring revealed too) and the graves
 // it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
 // only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it.
