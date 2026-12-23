@@ -17,7 +17,7 @@ published.
 4. [docs/traps.md](docs/traps.md): the titles, then the entries your work touches (before changing a portal or a test).
 5. When you write a test: [tests/README.md](tests/README.md), and [the list of tests](tests/every-test-its-level-and-what-it-checks.md) (search it).
 6. Only then the code you need, in `src/`: **edit `src/`, never `site/`** (it's built). Search a long file (the data
-   file runs to ~15,000 lines), and edit with unique anchors.
+   file runs to ~16,000 lines), and edit with unique anchors.
 
 **A helper agent given a brief** reads its brief's list instead
 ([a helper's brief](docs/ways-of-working/a-helper-agents-brief-and-what-it-reads-for-its-kind-of-work.md)).
