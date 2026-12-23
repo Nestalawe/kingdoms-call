@@ -25,7 +25,7 @@ effects are in `src/engine/rules/guardian-perks/`.
   the same applier as a hero's item (`pcApplyFx`), and does in a fight what the item's effect does. So its effect lives
   once, in the items' registry, and its row names it there. Its entry here holds only a guardian's own stages.
 - **Three kinds are a guardian's alone:** the stun ward, the lingering-harm ward and the ward against one school. Their
-  effects are this registry's own (P1-19aj, below): what each sets in the wards he wears, and what each does in a fight.
+  effects are this registry's own (below): what each sets in the wards he wears, and what each does in a fight.
 - **The numbers the code writes**, beside each perk's own, are in `THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS`:
   the cap on a single hit each grade gives (Legendary 20%: `GUARDIAN_BODY_CAP_PCT` reads it), the sustain's fade (a
   guardian's regeneration and drain at full strength for 4 rounds, at half to the 8th, then spent:
@@ -33,24 +33,24 @@ effects are in `src/engine/rules/guardian-perks/`.
 - **The registry** ends `satisfies Record<GuardianPerkSlug, GuardianPerkEntry>`, both ways, as the other registries do.
   Its stages are the hook points' own (`TheStagesOfEachHookPoint`); its orders are
   `THE_ORDER_OF_EACH_STAGE_OF_THE_GUARDIAN_PERKS`. A perk's stage is named "a guardian's perks: …".
-- **No effect draws a die.** An effect returns its chance or its amount, and the resolver draws where it drew before.
+- **No effect draws a die.** An effect returns its chance or its amount, and the resolver draws the die.
 
-## The stages written so far
+## The stages and their effects
 
-**A guardian's nature and build** (P1-19ai, `guardian-perks/a-guardians-perks-on-his-card-and-in-his-build.ts`):
+**A guardian's nature and build** (`guardian-perks/a-guardians-perks-on-his-card-and-in-his-build.ts`):
 
 - `personalCombat`'s **a guardian's perks: what his card turns** (`monsterTraits`): handed one perk, it returns the
   approach the perk turns (blows, arrows or spells), or nothing. A tough hide turns blows, arrow-proof arrows, spell
-  resistance spells. A perk counts by its `ward`, or by a field of the ward's own name (the older form the rule has
-  always read). The runner gathers them over his perks, and `monsterTraits` keeps each hidden multiplier of his nature
+  resistance spells. A perk counts by its `ward`, or by a field of the ward's own name (an older
+  form). The runner gathers them over his perks, and `monsterTraits` keeps each hidden multiplier of his nature
   for an approach turned at 1 or below. So a guardian never resists and is weak to the same thing (a maintainer, 2026-10-08).
-  The hidden multipliers themselves, and their clamps, stay in `monsterTraits`: no book states them.
+  The hidden multipliers themselves, and their clamps, are in `monsterTraits`: no book states them.
 - `personalCombat`'s **a guardian's perks: his grade's cap beside his own** (`pcMonsterCombatant`, once his perks are on
   him): handed his grade's cap (`GUARDIAN_BODY_CAP_PCT`; 0 for none) and the wards his perks gave him. It returns the
   cap ward to merge (the merge keeps the looser of two caps), and his own cap to set back where it is tighter (Elder
   Titan, Kraken: 15%), or nothing for a grade with no cap.
 
-**A guardian's own wards** (P1-19aj, `guardian-perks/a-guardians-own-wards-what-he-wears-and-what-they-turn.ts`). Each
+**A guardian's own wards** (`guardian-perks/a-guardians-own-wards-what-he-wears-and-what-they-turn.ts`). Each
 effect gives the ward its line names (`theWardTheLineNames`), as the items' wards do, so the lines' perk finders are
 handed no kind of perk:
 
@@ -75,7 +75,7 @@ typed from the registry itself: an order naming a kind with no effect at the sta
 
 ## What a rider does in a fight
 
-The five riders are the items' (P1-19ak, in the items' registry, on the rider rows of P1-19q, in
+The five riders are the items' (in the items' registry, on its rider rows, in
 `src/engine/rules/magic-items/what-a-rider-does-in-a-personal-combat.ts`). A guardian's perk of a rider reaches the
 same effect, as a hero's item does. Each stage holds one effect, and its runner asks it as the stages above do:
 
@@ -98,7 +98,7 @@ same effect, as a hero's item does. Each stage holds one effect, and its runner 
 - `tests/unit/the-rule-registry-holds-each-effect-once-in-the-order-of-its-stage.test.ts`: each effect once in its
   stage's order; each row's kind a kind of `MONSTERS_P`'s perks, no two rows of one kind, and every kind with its row;
   a row names the items' effect of its own ward or rider exactly when an item carries it; and an entry with no stage
-  names the items' effect (the list of kinds still read inline is empty since P1-19aj).
+  names the items' effect (the list of kinds read inline is empty).
 - `tests/static/the-rule-registry-fails-to-compile-when-an-effect-and-its-content-row-part.test.ts`: a row with no
   entry, and an entry with no row, fail to compile.
 - `tests/static/the-resolvers-the-guardian-registry-has-taken-name-no-perk.test.ts`, with the ratchet's
@@ -111,7 +111,7 @@ same effect, as a hero's item does. Each stage holds one effect, and its runner 
 - `tests/unit/guardian-perks.test.ts`: every perk carries its grade's value from the rows' table.
 - `tests/unit/the-guardian-perks-no-matrix-game-meets-keep-their-values.test.ts`: the lines no matrix game reaches, or
   reaches in part (the card's spell resistance, the older form, a missing perk; the grade's cap; a ward against one
-  school's floor and its weakness rule), and what a rider does that no test saw before: the burn's range, the drain's
+  school's floor and its weakness rule), and what a rider does that no other test sees: the burn's range, the drain's
   fade, the damage bonus on a blow and a special, the aura and the bonus to hit on an arrow.
 
 ## How to add a perk
