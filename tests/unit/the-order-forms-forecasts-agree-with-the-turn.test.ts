@@ -22,7 +22,7 @@
 // them: items handed over, sent by courier and passed on, companies recruited, handed over, left, taken up and
 // disbanded, the beast command, a garrison band, risen dead, a season's heroes in the turn's order (their items, and
 // a chain of company hand-overs); the Move note's column and the Pick Up field's garrison as the turn
-// gives them, and the Philosopher's Stone used (R-129). Each of the 46
+// gives them, and the Philosopher's Stone used (R-129). Each of the 57
 // names of the order list is the order `normaliseAction` reads it as, and on staged heroes of realm 0 under each creed
 // the list offered is what `processOrder` lets him give. The treasury ledger says what the turn spends and adds to
 // Early Winter's wages (R-134), pinned where it can't know (a forecast limit, R-134: the Host-Leader on a report that
