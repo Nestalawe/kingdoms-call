@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-24, a maintainer
 - **Status:** Confirmed
-- **Source:** DEV_LOG v2026.09.24-1126 §103 (a maintainer / bot review A5), v2026.09.24-0731 §84–85; what its seat knows when it plans, a maintainer's answers of 2026-12-04
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository; what its seat knows when it plans, a maintainer's answers of 2026-12-04
 - **Enforced by:** [`the-bots-plan-the-same-orders-whatever-their-realm-cannot-see-r-043-in-whole-bot-games`](../../tests/simulation/the-bots-plan-the-same-orders-whatever-their-realm-cannot-see-r-043-in-whole-bot-games.test.ts)
 
 A bot plans from what a human in its seat would know: what its characters see, what it remembers seeing (six turns), a rival's skills only from spying (eight turns) or else an assumed ordinary profile, and lair odds from the same rumour bands a player reads. It never reads hidden state.

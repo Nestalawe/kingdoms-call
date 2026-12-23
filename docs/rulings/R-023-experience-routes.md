@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-21, a maintainer
 - **Status:** Superseded
-- **Source:** DEV_LOG v2026.09.21-1540 §2 (a maintainer's list)
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 Superseded by [R-207](R-207-how-the-slow-skills-are-learned-in-the-field-naval-only-for-a-fleets-leader.md) on 2026-12-05: a maintainer kept the game's rule, which differs from this one's text below.

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-20, a maintainer
 - **Status:** Confirmed
-- **Source:** DEV_LOG current-state summary ("DIVINE RETURN NEEDS HOLY GROUND (v2026.09.20-0153, [a maintainer])")
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** [`new-turn-war-academy-to-the-final-reconcile-called-directly`](../../tests/unit/new-turn-war-academy-to-the-final-reconcile-called-directly.test.ts), [`new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn`](../../tests/scenario/new-turn-war-academy-to-the-final-reconcile-in-a-whole-turn.test.ts)
 
 A fallen Divine character is restored only at the nearest consecrated province the realm still owns, and the return uses up that consecration. With no consecrated province, the return is lost (an ordinary Resurrect can still reach the body). A Divine king whose realm holds no consecrated ground stays dead and his heir is crowned (a maintainer's ruling).

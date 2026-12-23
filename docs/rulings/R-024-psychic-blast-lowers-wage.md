@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-21, a maintainer
 - **Status:** Confirmed
-- **Source:** DEV_LOG v2026.09.21-1611 §3 (item 3)
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 When an action-phase Psychic Blast strips a hero's skill levels, his wage is recalculated, and his realm is told the new wage.

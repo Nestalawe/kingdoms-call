@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-23, a maintainer
 - **Status:** Superseded
-- **Source:** DEV_LOG v2026.09.23-1616 §6 (item 2); v2026.09.27-1802 §271
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 Superseded by [R-485](R-485-any-realm-may-raise-any-fallen-hero-but-a-king.md) on 2026-12-21: any realm may raise any fallen hero but a king. Its text below is the old rule.

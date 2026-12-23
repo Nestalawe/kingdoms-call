@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-24, a maintainer
 - **Status:** Superseded
-- **Source:** DEV_LOG v2026.09.24-1319 §138 (item 6)
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 Superseded by [R-305](R-305-breaking-an-alliance-returns-the-pair-to-neutral-for-every-creed.md) on 2026-12-11: a broken alliance is Neutral for every creed, an Evil or Undead one's too. Its text below is the old rule.

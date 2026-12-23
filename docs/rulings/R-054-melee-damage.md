@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-09-26, a maintainer
 - **Status:** Superseded
-- **Source:** DEV_LOG v2026.09.26-1536 §236 item 4
+- **Source:** Recorded in PR #84 (P0-12), from before the game moved to this repository.
 - **Enforced by:** no test yet
 
 Superseded by [R-205](R-205-a-blows-and-an-arrows-damage-in-a-personal-combat.md) on 2026-12-05: a maintainer kept the game's rule, which differs from this one's text below.

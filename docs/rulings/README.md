@@ -59,10 +59,8 @@ The tests that hold a ruling are named in its own file, under **Enforced by**; t
 
 ## Sources
 
-- **DEV_LOG §N (build v…)**: the engineering log of the claude.ai Project, from before the game moved to this repo.
-  It isn't published (it can't be: it may hold private data), so a ruling's own text is the rule and no ruling
-  depends on the log: the citation only says where a ruling came from.
-- **PR #N**: this repo's pull requests, from the cutover on 8 October 2026.
+- **PR #N**: this repo's pull requests, from the cutover on 8 October 2026. A ruling from before the cutover cites
+  PR #84 (P0-12), which recorded it here; its own text is the rule.
 - **Decision D-NN**: a maintainer's answers, one line each in [the decisions](../decisions/README.md); the source
   gives the question in one line, then the answer.
 - **Question N**: a question a maintainer answered, numbered in [the questions file](../questions-for-the-maintainers.md)'s
