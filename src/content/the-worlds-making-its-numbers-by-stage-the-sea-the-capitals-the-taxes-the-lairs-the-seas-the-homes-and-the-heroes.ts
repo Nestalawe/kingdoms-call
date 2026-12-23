@@ -4,7 +4,8 @@
 // and their heroes, the wild country, the tax floor, the neutral heroes, the province pools' chances and the bots'
 // realms. The world's making (src/engine/world/generate.ts, src/engine/world/tables.ts and src/engine/bots/setup.ts)
 // reads each from here. A chance is the share of the die (0 to 1) under which a thing happens; a range is the least and
-// the most a die rolls, both included. A value changed makes other worlds from the same seed. Nothing here imports the engine.
+// the most a die rolls, both included. A value changed makes other worlds from the same seed. Nothing here imports the
+// engine.
 
 /** S0. The share of the world that is sea, in per cent, as the GM picks it: held between the least and the most, and
  *  the default for a share not given or not a number. */

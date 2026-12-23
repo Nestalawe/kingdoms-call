@@ -1,8 +1,9 @@
 // The spells' effects the rule registry holds: one row per spell, keyed by its
 // slug, naming the spell as SPELL_DEFS_P keys it and its `fn`, with the numbers the code writes for it, each with how
-// the spell's texts write it, by use (`battleMagic`, `combat`, `asAnOrder`). The spells' registry (src/engine/rules/the-
-// registry-of-spell-effects.ts) has one entry for each row and no other: a row with no entry, or an entry with no row,
-// fails to compile. A row exists only for a spell whose effect the registry holds, so no row waits for its code.
+// the spell's texts write it, by use (`battleMagic`, `combat`, `asAnOrder`). The spells' registry
+// (src/engine/rules/the-registry-of-spell-effects.ts) has one entry for each row and no other: a row with no entry,
+// or an entry with no row, fails to compile. A row exists only for a spell whose effect the registry holds, so no row
+// waits for its code.
 // `combat` holds the numbers of the spell's effect in a personal combat, read by its stages "a combat
 // spell takes hold", "a fighter's spell adds to his steal" and "a mirror image is disbelieved"; a rule the spell shares with every other (its effect's level counted to 5, a guardian weak to its
 // school doubling what doesn't harm, at least 1 of any harm or rounds) stays in the resolver, pcCastCombatSpell.
@@ -355,10 +356,11 @@ export const ACTION_SPELLS_THE_REGISTRY_HOLDS_NO_EFFECT_FOR = {
 } as const satisfies Record<string, Pick<ASpellAsItsTextsWriteIt, 'name' | 'fn'>>;
 
 /** The chance a unit's strike before an army battle lands (read by
- *  src/engine/rules/spells/a-units-strike-before-an-army-battle.ts, which primalStrikeChance asks): a beast's (any unit's that doesn't fly), 30% and 10% for
- *  each level of its commander's Druid, with what his items add, to 90% at most; a flying unit's (the winged riders',
- *  ruling R-093), one in two whatever his Druid. The strikes themselves are each unit's, in the content's tables
- *  (PRIMAL_ARMY_DEFS_P's `spells`, BATTLE_ARMY_SPELLS), each with its name and damage, which the units' words test
+ *  src/engine/rules/spells/a-units-strike-before-an-army-battle.ts, which primalStrikeChance asks): a beast's (any
+ *  unit's that doesn't fly), 30% and 10% for each level of its commander's Druid, with what his items add, to 90% at
+ *  most; a flying unit's (the winged riders', ruling R-093), one in two whatever his Druid. The strikes themselves
+ *  are each unit's, in the content's tables (PRIMAL_ARMY_DEFS_P's `spells`, BATTLE_ARMY_SPELLS), each with its name
+ *  and damage, which the units' words test
  *  reads; each beast's blurb states these numbers. */
 export const THE_CHANCE_OF_A_STRIKE_BEFORE_THE_BATTLE = {
   aBeastsStrike: { thePercentage: 30, perDruidLevel: 10, atMost: 90 },

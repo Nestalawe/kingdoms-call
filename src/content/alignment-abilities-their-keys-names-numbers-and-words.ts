@@ -1363,9 +1363,10 @@ export const ALIGNMENT_ABILITIES = {
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
   // the alignment orders, each given as an order: a hero of a Divine realm consecrates the province he stands in
-  // (any hero, the king too), for its price, if his White Magic counts its least level (his realm's alignment skill counted,
-  // R-280). The province must be his realm's and border the realm's founding capital while the realm holds it, or a
-  // province the realm holds consecrated; never the capital itself (R-281 to R-283). No limit, and not once a turn
+  // (any hero, the king too), for its price, if his White Magic counts its least level (his realm's alignment skill
+  // counted, R-280). The province must be his realm's and border the realm's founding capital while the realm holds
+  // it, or a province the realm holds consecrated; never the capital itself (R-281 to R-283). No limit, and not once
+  // a turn
   consecrate: {
     howItIsUsed: "a hero's order",
     alignment: 'Divine',
