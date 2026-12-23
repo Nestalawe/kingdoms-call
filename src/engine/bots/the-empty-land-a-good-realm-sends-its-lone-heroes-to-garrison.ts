@@ -1,4 +1,4 @@
-// THE EMPTY LAND A COMPUTER GOOD REALM GARRISONS (B-50o, R-421, the maintainer's answers of 17 December 2026). Once the
+// THE EMPTY LAND A COMPUTER GOOD REALM GARRISONS (R-421, the maintainer's answers of 17 December 2026). Once the
 // march is planned, each of its heroes with no companies and nothing to do walks to the nearest land of the realm with
 // no garrison and raises one company there, then goes on to the next while his phases last: people's land first, then the
 // wild's, with the cheapest company it raises, while the chest holds enough gold.
@@ -54,7 +54,7 @@ export function itsLoneHeroesGarrisonItsEmptyLand(input: TheInputAComputerRealmP
     const hasItAHoard = theChest - (thePurse - L.budget) >= W.theGoldFromWhichAGoodRealmGarrisonsTheWildsLand;
     if (isItTheWilds(p) && !hasItAHoard) return null;
     // the hoard pays a garrison's wage past the ceiling the realm plans its hosts' wages by; never past what it can pay
-    // this year (botCanAfford's other check, B-50c)
+    // this year (botCanAfford's other check)
     const theCeiling = L.upkeepCap;
     if (hasItAHoard) L.upkeepCap = Infinity;
     const theOrder = isItTheWilds(p) ? theCheapestCompanyRaisedInto(input, p, L) : botGarrisonOrder(input, p, L);

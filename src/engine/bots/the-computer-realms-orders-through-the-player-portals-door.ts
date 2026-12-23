@@ -1,4 +1,4 @@
-// ── THE COMPUTER REALMS' ORDERS THROUGH THE PLAYER PORTAL'S DOOR (B-17o2) ────
+// ── THE COMPUTER REALMS' ORDERS THROUGH THE PLAYER PORTAL'S DOOR ────
 // Once the bots have planned the turn (each computer realm's heroes' orders in the turn's orders, their plans on the
 // heroes, the king's declarations and Reckoning call in the turn's collectors), each computer realm that hasn't
 // conceded sends what it planned as the player portal sends a player's orders (src/schemas/orders-a-realm-submits.ts),

@@ -39,7 +39,7 @@ import {
 } from '../turn/events-and-their-audiences.ts';
 
 // ── THE BOTS' PLAN: CONCESSIONS, MOVEMENT, MUSTER, ECONOMY, ACTIONS, SPRING ORDERS, HYGIENE, THE RECKONING, AND THE
-// DUEL FORECAST (plan P1-08l2: lifted out of resolveTurn) ─────────────────────────────────────────────────────────────
+// DUEL FORECAST ─────────────────────────────────────────────────────────────
 // Bot realms send no orders, so this is where their turn is decided. resolveTurn calls the plan once a turn, before
 // the first phase: after the move pools, the turn's trackers and the save's sweeps, and before every hero still
 // without orders is set to Defend. The passes, in this order (each a top-level function in src/engine/bots/): a bot
@@ -50,9 +50,8 @@ import {
 // The duel forecast fights copies of the hunter and his quarry (ids -1 and -2) `n` times (a default count when none is given) with the
 // engine's own personal combat and gives the share won and the share in which the hunter fell; while it runs no skill
 // can rise (turnContext._pcSimulating). The plan hands it to the movement pass with the turn's context.
-// Each takes the turn's context (src/engine/turn/context.ts) first; their lines keep resolveTurn's indent (plan
-// P1-08's Decisions).
-// Its types (plan P1-10b48): the forecast takes the turn's context and two heroes of the world; its copies' ids are
+// Each takes the turn's context (src/engine/turn/context.ts) first; their lines keep resolveTurn's indent.
+// Its types: the forecast takes the turn's context and two heroes of the world; its copies' ids are
 // numbers no hero of the world carries.
 /** Whether a number is a hero's id as the saved state's schema checks one (`CharacterIdSchema`: a finite number; the
  *  brand is a type only). */
@@ -64,7 +63,7 @@ function aCopysId(id: number): CharacterId {
   if (!isAHerosIdAsTheSaveChecksIt(id)) throw new TypeError(`a copy's id ${String(id)} is no hero's id`);
   return id;
 }
-/** The turn's context as the hunter's realm knows his quarry's (R-043, B-17i1, B-17av): the quarry's realm holding the
+/** The turn's context as the hunter's realm knows his quarry's (R-043): the quarry's realm holding the
  *  discoveries the hunter's realm knows of it (aRealmAsTheViewerKnowsItsDiscoveries: those the Loremaster's board
  *  listed, when the hunter's realm holds it; else none). A shallow copy of the context, its world and its list of
  *  realms, made only when what the hunter's realm knows differs from what the quarry's realm holds; else the context
@@ -89,7 +88,7 @@ function theContextAsTheHuntersRealmKnowsTheQuarrysRealm(
   );
   return { ...turnContext, G: { ...G, players } };
 }
-/** Keeps what the Loremaster's board listed as the last turn ended (B-17av, R-043), for the bots' reads this turn:
+/** Keeps what the Loremaster's board listed as the last turn ended (R-043), for the bots' reads this turn:
  *  its holder (none before the titles are public) and each realm his crown has met, with the discoveries it held. The
  *  board was written before the leads each realm's scholars pursued as this turn began (`a realm pursues one of the
  *  leads its scholars found last turn`), so the world it read is the world now without them: the holder is worked out
@@ -189,7 +188,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   turnContext: TurnContext,
 ) {
   const { G, _botPlayerIdx, reckoningCalls } = turnContext;
-  // each computer realm's input (B-17cf): what it may read and write as it plans, handed to every pass
+  // each computer realm's input: what it may read and write as it plans, handed to every pass
   const theInputs = theInputsOfTheComputerRealms(G, _botPlayerIdx);
   // the bots' record of their choices opens for the turn, where a page asks for it (the order hygiene closes it)
   theBotsRecordOpensForThePageThatAsks(theInputs);
@@ -211,7 +210,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
     duelSim: (...a) => botHuntersDuelForecastFoughtOnCopiesOfBothHeroes(turnContext, ...a),
     terrainMult: (t, tr) => terrainMod(t, tr) * seaPenalty(t, tr),
   });
-  // A KING'S FIGHT PLAN (B-50j): after the march, whose roles pass clears last turn's plans the bots wrote.
+  // A KING'S FIGHT PLAN: after the march, whose roles pass clears last turn's plans the bots wrote.
   theKingsFightPlansAreWritten(theInputs, {
     melee: (c) => effStat(turnContext, c, 'melee'),
     theGamesOwnPlan: (c) => autoEncounterPlan(turnContext, c),
@@ -226,14 +225,14 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   runBotActions(theInputs);
   // Phase 3d — PHASE-ONE PASS (2026-09-29): what must happen in Spring, before any enemy can move, goes first.
   runBotPhaseOne(theInputs, 'order');
-  // A JOB FOR EACH HERO ALONE (B-50h): the phases their plans still have to spare get work.
+  // A JOB FOR EACH HERO ALONE: the phases their plans still have to spare get work.
   theHeroesAloneAreGivenAJob(theInputs);
-  // A BLIGHT COMES LAST (B-50m): after every company raised there this turn, by whichever pass.
+  // A BLIGHT COMES LAST: after every company raised there this turn, by whichever pass.
   theBlightsComeAfterTheCompaniesRaisedThere(theInputs);
   // Phase 3e — ORDER HYGIENE (2026-09-29): drop bot orders that cannot work (capped practice, casts past the limit,
   // dead hires, skeletons handed to the living) and refill those phases, training together where possible.
   runBotOrderHygiene(theInputs);
-  // Phase 3f — RANSOM (B-09l, R-407): the captives each realm pays for, chosen from its view, into the turn's ransoms
+  // Phase 3f — RANSOM (R-407): the captives each realm pays for, chosen from its view, into the turn's ransoms
   // to pay; the door carries them as a player's Pay the Ransom
   for (const [seat, input] of theInputs) {
     const theRansoms = theRansomsAComputerRealmPaysAsItsViewShows(input);
@@ -241,9 +240,9 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
   }
 
   // Phase 5 — a dominant bot king Calls the Reckoning (adds itself to the calls processed below). Its allies are those
-  // its realm knows (a war declared on it without warning this turn: not yet, B-17h2): where they differ from the
+  // its realm knows (a war declared on it without warning this turn: not yet): where they differ from the
   // relations as they stand now, each realm asks on the world with its own.
-  // Whether it may call it is read from its view (B-17bk): the Titles card's answer.
+  // Whether it may call it is read from its view: the Titles card's answer.
   const mayCallAsItsViewShows = (pi: number) => theInputs.get(pi)?.view().titles.eligibility.ok ?? null;
   const theWorldsAsEachKnowsIt = [...theInputs].map(([, input]) => botTheWorldWithTheRelationsTheRealmKnows(G, input));
   if (theWorldsAsEachKnowsIt.every((world) => world === G))
@@ -252,7 +251,7 @@ export function botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSprin
     [..._botPlayerIdx].forEach((pi, i) => {
       const itsWorld = theWorldsAsEachKnowsIt[i] ?? G;
       // a realm whose own war without warning broke an alliance this turn asks the rule on its own world; its view,
-      // its own wars of the turn laid over it (B-17cd), no longer counts that ally
+      // its own wars of the turn laid over it, no longer counts that ally
       runBotReckoning(itsWorld, new Set([pi]), reckoningCalls, mayCallAsItsViewShows);
     });
 }

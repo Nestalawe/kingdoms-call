@@ -1,4 +1,4 @@
-// ── THE KEY OF A GAME THE BOTS KEEP THEIR MEMORY OF A TURN BY (B-17ck's switch, BOT-V1) ────
+// ── THE KEY OF A GAME THE BOTS KEEP THEIR MEMORY OF A TURN BY (BOT-V1) ────
 // The bots keep some things in memory while a turn is planned, never saved: the turn's scratch (the roles, the
 // ledger and the other passes' notes), what each realm knows and its map, the relations as the turn began, what the
 // Loremaster's board listed, and the record of their choices a page may ask for. Each is kept by this key, one for each

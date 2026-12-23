@@ -1,4 +1,4 @@
-// THE HOLY WAR OF A COMPUTER DIVINE REALM (B-50n, R-416, R-418 and R-419, the maintainer's answers of 17 December 2026).
+// THE HOLY WAR OF A COMPUTER DIVINE REALM (R-416, R-418 and R-419, the maintainer's answers of 17 December 2026).
 // Its price is kept back before the hosts raise companies. Once the march is planned, the king proclaims a crusade only
 // against a foe a host of his attacks this turn, in a phase before that attack; and land a host takes beside the capital
 // or holy ground is consecrated in a later phase of the same turn. A host with no fight ahead raises its companies on
@@ -133,7 +133,7 @@ function theLandTakenIsConsecrated(
   const theCrusades = new Set((input.realm()?.crusades ?? []).map((x) => x.against));
   for (const land of theLandItsHostsMarchInto(input)) {
     if (L.budget < thePrice) return;
-    // what a crusade takes from its foe is holy at once, and free (B-09d)
+    // what a crusade takes from its foe is holy at once, and free
     const isItTakenInACrusade =
       land.from !== null && (theCrusades.has(land.from) || (theNew?.against === land.from && theNew.p <= land.p));
     if (theClaimed.includes(land.at) || isItTakenInACrusade) continue;

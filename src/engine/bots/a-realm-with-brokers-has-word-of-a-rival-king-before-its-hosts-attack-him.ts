@@ -1,4 +1,4 @@
-// WORD OF A KING (B-50k, R-411, a maintainer's answers of 17 December 2026): a computer realm whose creed gives the
+// WORD OF A KING (R-411, a maintainer's answers of 17 December 2026): a computer realm whose creed gives the
 // Broker order (Neutral) has word of a rival king before a host of its own attacks him. While it has none, its king buys
 // word from the king's province by the Broker, or, where the Broker can't reach, a lone hero goes there to spy; no host
 // attacks him that turn. Where neither can be had, its hosts attack as any computer realm's do. A king on its own land is

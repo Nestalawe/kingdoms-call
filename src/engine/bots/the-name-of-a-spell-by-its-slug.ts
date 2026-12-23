@@ -1,4 +1,4 @@
-// The name of a spell, by its slug (plan P1-19an). The bots name a spell to cast it, to look for the cast in an order,
+// The name of a spell, by its slug. The bots name a spell to cast it, to look for the cast in an order,
 // or to put it in a list; they read its name here, from its row in the content (src/content/spell-effects-their-names-
 // numbers-and-words.ts), instead of writing it. A slug the content doesn't hold throws, so a spell renamed or dropped
 // from the content stops the bots at their first turn (the bots' files are untyped, so the compiler can't check it).

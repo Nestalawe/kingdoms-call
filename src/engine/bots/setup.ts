@@ -64,7 +64,7 @@ interface ABotRealmsSetup {
 // ══ BOT PLAYERS — Phase 1: existence & identity ════
 // GM-controlled bot realms. Phase 1 generates a bot's identity and persists its row; bots do NOT
 // act yet (they had no orders then, so runTurn defaulted their characters to Defend; today they plan each turn and
-// send it through the player portal's door, B-17o2). A bot is marked
+// send it through the player portal's door). A bot is marked
 // by an `isBot:true` flag INSIDE its game_players.turn_report JSON — no Supabase column is required
 // (an unknown insert column would be rejected). Bot rows have user_id === null.
 // A game's slot as the turn hands it (any value: a bot's has no user, and its report says so).
@@ -118,7 +118,7 @@ export function gameVisibility(game: AGamesRowAsItsSetUpIsRead) {
 }
 // Alignment → four starting skill points (content's row says how they are chosen).
 export const BOT_SKILL_BUILD = THE_BOTS_STARTING_SKILLS_BY_ALIGNMENT;
-// Divine & Undead are one-per-game — the human join rule's rows (player portal UNIQUE_ALIGNS_CHECK: P1-19ay1).
+// Divine & Undead are one-per-game — the human join rule's rows (player portal UNIQUE_ALIGNS_CHECK).
 export const BOT_UNIQUE_ALIGNS = theAlignmentsOnlyOneRealmAGameMayHold();
 // A computer realm's name, by its creed and race (R-494: content's table).
 export const BOT_KINGDOM_NAMES = THE_COMPUTER_REALMS_NAMES_BY_CREED_AND_RACE;

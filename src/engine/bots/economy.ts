@@ -78,11 +78,11 @@ function theProvincesItsViewLists(input: TheInputAComputerRealmPlansFrom): reado
 
 const theEconomy = THE_WEIGHTS_OF_THE_SEAT_IN_PLAY.economyMusterAndPractice;
 
-// Its types (plan P1-10b48): each parameter typed as wide as the body's guards, so each guard stays.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays.
 declare global {
   /** The bots' hooks for the study's harness (the engine's reviewed exception to its purity, eslint.config.js),
    *  read only where a page has set them: each bot realm's ledger a turn (`__botDiag`), the order hygiene's tally,
-   *  and the bots' record of their choices (`__botChoices`, B-17b: the balance matrix's page half sets it). */
+   *  and the bots' record of their choices (`__botChoices`, the balance matrix's page half sets it). */
   interface Window {
     __botDiag?: unknown;
     __botHyg?: Partial<Record<string, number>> | null | undefined;
@@ -104,7 +104,7 @@ function aListOfTheBotsRecords(x: unknown): x is TheBotsRecordOfARealmsTurn[] {
 }
 /** A phase's order as the passes read a plan: an order, or a gap the plan holds. */
 type AnOrderAsThePassesReadIt = PhaseOrder | null | undefined;
-/** The orders that leave a bot hero a phase to spare for a muster or a pick-up, unless the phase teaches (B-06at: the
+/** The orders that leave a bot hero a phase to spare for a muster or a pick-up, unless the phase teaches (the
  *  orders' rows' keys, the bots' own set): a Practice, a Defend, a Research and an Explore. */
 const theOrdersThatLeaveABotHeroAPhaseToSpare: readonly string[] = [
   THE_HERO_ORDERS.practice.key,
@@ -129,12 +129,12 @@ function theArmyTypesOf(
 ): readonly (string | null | undefined)[] {
   return asItsGuardReadsIt(P.armyTypes) ?? [];
 }
-/** A hero's level in a skill read by any name (`(c.skills || {})[S] || 0`, as before: none for none). */
+/** A hero's level in a skill read by any name (`(c.skills || {})[S] || 0`: none for none). */
 function theLevelOf(c: Character, S: string): number {
   const skills: Readonly<Partial<Record<string, number>>> = { ...asItsGuardReadsIt(c.skills) };
   return Number(skills[S]) || 0;
 }
-/** A skill's label, else its key (`SKILL_LABELS[sk] || sk`, as before: a label of no words gives the key). */
+/** A skill's label, else its key (`SKILL_LABELS[sk] || sk`: a label of no words gives the key). */
 function theLabelOf(sk: string): string {
   const labels: Readonly<Partial<Record<string, string>>> = SKILL_LABELS;
   return (labels[sk] ?? '') || sk;
@@ -144,11 +144,11 @@ function hasALabel(sk: string): boolean {
   const labels: Readonly<Partial<Record<string, string>>> = SKILL_LABELS;
   return !!labels[sk];
 }
-/** An order's target as words (`String`, as before: a plan another pass wrote may hold its target as a number). */
+/** An order's target as words (`String`: a plan another pass wrote may hold its target as a number). */
 function theTargetAsWords(o: { readonly target: unknown }): string {
   return String(o.target);
 }
-/** A specialist's own craft (`BOT_SPECIALIST_SKILLS[c._botRole]`, as before: none for a hero of no role). */
+/** A specialist's own craft (`BOT_SPECIALIST_SKILLS[c._botRole]`: none for a hero of no role). */
 function theCraftOf(c: Character): string | undefined {
   const crafts: Readonly<Partial<Record<string, string>>> = BOT_SPECIALIST_SKILLS;
   return c._botRole === undefined ? undefined : crafts[c._botRole];
@@ -165,7 +165,7 @@ function theTallyOf(L: ABotRealmsLedger): TheBotLedgersTally {
 // automatically each turn ~line 11672), so there is no "tax" order — expanding already grows a
 // bot's income.
 
-/** RANSOM (B-09l, R-407): the captives of its own a computer realm pays for this turn, by id, as its view shows them:
+/** RANSOM (R-407): the captives of its own a computer realm pays for this turn, by id, as its view shows them:
  *  each it may pay for now (one of the three turns after his capture), cheapest first, while its treasury, as its view
  *  shows it, still holds its last wage bill after the price (none recorded: whenever it can afford it). The plan writes
  *  the choice into the turn's ransoms to pay; the door only carries it (BOT-V1). */
@@ -189,7 +189,7 @@ export function theRansomsAComputerRealmPaysAsItsViewShows(input: TheInputACompu
   }
   return paid;
 }
-/** B-50c: DISBAND BY CHOICE. Where this winter's wages would take more than the chest and the year's taxes hold, its
+/** DISBAND BY CHOICE. Where this winter's wages would take more than the chest and the year's taxes hold, its
  *  heroes send home the realm's weakest companies, as few as cover the shortfall, in a phase to spare; unpaid, the
  *  realm would lose them by lot, its best among them. Not those of a hero in contact with an enemy, nor a ship (it may
  *  carry others), nor the risen dead, whom no order sends home. */
@@ -245,10 +245,10 @@ function thePhaseToSpareIn(plan: readonly AnOrderAsThePassesReadIt[] | null | un
 // botUpkeep counts it). So recruitment is gated on BOTH an upfront gold reserve AND an upkeep
 // cap (total wages kept ≤ 90% of the bot's tax income). This ties army size to economic base — a
 // bot recruits more only as it expands — and prevents a wage spiral that would bankrupt it. And nothing is bought that
-// would leave this winter's wages unpaid (B-50c: whetherAPurchaseLeavesTheWagesPaid).
+// would leave this winter's wages unpaid (whetherAPurchaseLeavesTheWagesPaid).
 // The economy's helpers (BOT_NAVAL_TYPES, botRecruitableTypes, botUpkeep, botAtWar, botMaxEnemyStack and the fleet
 // helpers) are in bots/strategy.ts; the bare tax (botTaxIncome) and the next skill to practise (botPracticeSkill) are
-// the rules' (B-17ct).
+// the rules'.
 export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   if (!theInputs.size) return;
   eachComputerRealmPlansFromItsInputInItsSeat(theInputs, (input, pi) => {
@@ -257,7 +257,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
     const L = botLedger(input),
       roles = botRoles(input);
     theRealmDisbandsByChoiceWhereItsWagesWouldFallShort(input, L);
-    // whether it holds a province, from its view where the turn kept the world aside (B-17bl)
+    // whether it holds a province, from its view where the turn kept the world aside
     const itHolds = (P: ProvinceAsSeen | null | undefined): P is ProvinceAsSeen =>
       whetherTheProvinceIsItsOwnAsItsViewShows(input, P);
     if (
@@ -293,7 +293,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       // Field troops muster to a co-located LEADER's banner when one stands here; else to the
       // holder
       // (a feeder, who then carries them to the nearest host next turn).
-      // (B-50i: not to the larger of the king's host and the second, while the other is the smaller)
+      // (not to the larger of the king's host and the second, while the other is the smaller)
       const ld = input
         .heroes()
         .find(
@@ -305,8 +305,8 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
             !doesHisHostWaitForTheOther(input, l),
         );
       const dest = ld && ld.id !== c.id ? ld.id : null;
-      // the garrison each province is meant to hold (botGarrisonTarget) comes before the field army's recruits
-      // (B-50a): cheap tripwires, never a substitute for it.
+      // the garrison each province is meant to hold (botGarrisonTarget) comes before the field army's recruits:
+      // cheap tripwires, never a substitute for it.
       const go = botGarrisonOrder(input, prov, L);
       if (go && ph < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON) orders[ph++] = go;
       const toks =
@@ -356,7 +356,7 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
       if (c._botRole !== undefined && BOT_SPECIALIST_ROLES.has(c._botRole)) return; // scholars, scouts, spies, thieves and slayers stay unarmed
       const o = input.door.theOrdersOf(c.id);
       if (!Array.isArray(o)) return;
-      // its places on the map as its view lists them (B-17cj)
+      // its places on the map as its view lists them
       let cur = botTheProvinceOnTheMap(input, c.location);
       if (!cur) return;
       for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
@@ -419,18 +419,18 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
         }
       }
     });
-    // Sept 2026 (Toby): the KING TEACHES THE SCHOLAR — generalised 2026-09-26 (Toby: slayers must train fast enough to
-    // clear a lair a year): EVERY TRAINEE IS MENTORED. The engine's mentor rule makes a practice automatic when a
-    // friendly character in the same province practises the same skill in the same phase at a HIGHER level. So for
-    // every character practising skill S at level L, any co-located realm character above L whose phase is a filler
-    // (a practice that is not a host drill, or a Hold with nothing near) practises S too. Levels 1→3 that took a
-    // slayer five or six years solo (15–20% a phase) now take one, whenever a better swordsman stands with him
+    // Sept 2026 (a maintainer): the KING TEACHES THE SCHOLAR — generalised 2026-09-26 (a maintainer: slayers must train
+    // fast enough to clear a lair a year): EVERY TRAINEE IS MENTORED. The engine's mentor rule makes a practice
+    // automatic when a friendly character in the same province practises the same skill in the same phase at a HIGHER
+    // level. So for every character practising skill S at level L, any co-located realm character above L whose phase
+    // is a filler (a practice that is not a host drill, or a Hold with nothing near) practises S too. Levels 1→3 that
+    // took a slayer five or six years solo (15–20% a phase) now take one, whenever a better swordsman stands with him
     // (botTrainOrders walks him to one).
     {
       const locs = (ch: Character) => {
         const o = input.door.theOrdersOf(ch.id) ?? [];
         const out: (number | null)[] = [];
-        // its places on the map as its view lists them (B-17cj)
+        // its places on the map as its view lists them
         let cur: AProvinceTheBotsNameByItsIdAndPlace | null | undefined = botTheProvinceOnTheMap(input, ch.location);
         for (let p = 0; p < THE_ORDERS_A_HERO_GIVES_IN_A_SEASON; p++) {
           out.push(cur ? cur.id : null);
@@ -497,8 +497,8 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
           };
         }
       });
-      // 2026-09-28 (Toby): SLAYER TRAINING PARTNERS. When a slayer practises Melee, Archery or a magic school, every
-      // other realm character standing with him with that phase spare practises it too, whatever his own level:
+      // 2026-09-28 (a maintainer): SLAYER TRAINING PARTNERS. When a slayer practises Melee, Archery or a magic school,
+      // every other realm character standing with him with that phase spare practises it too, whatever his own level:
       // one below the slayer is taught by him (the mentor rule — a guaranteed level), one at his level makes a
       // pair (+half the solo chance each), one above teaches him. A specialist's own craft practice (Sage, Spy…)
       // is left alone.
@@ -569,15 +569,15 @@ export function runBotEconomy(theInputs: TheInputsOfTheComputerRealmsBySeat) {
   });
 }
 
-// ══ BOT ORDER HYGIENE (2026-09-29, Toby) ════
+// ══ BOT ORDER HYGIENE (2026-09-29, a maintainer) ════
 // The last bot pass of the turn, after every planner has written its orders. A 30-game audit found 8.6% of bot
 // orders could not have worked when they were given: Practice on a skill already at the drill cap of 5 (240 a
 // game, many sources: the generic fillers, cross-training, the host/fleet drills), casts past the per-turn school
 // limit (154 a game, mostly a second or third Elemental Summon / Skeletal Armies), a Hire of a hero the SAME realm
 // had already hired, a hero the hirer will not be standing with, or one the treasury cannot pay (73), and column
 // hand-overs whose Skeletal Armies then refuse a living commander and disband (2 a game).
-// Rules (Toby): a hero at 5+ in a skill practises it ONLY to teach a comrade practising it beside him (or, for
-// Tactical / Naval, to drill troops that can still improve). Heroes still train TOGETHER: a phase freed here is
+// Rules (a maintainer's): a hero at 5+ in a skill practises it ONLY to teach a comrade practising it beside him (or,
+// for Tactical / Naval, to drill troops that can still improve). Heroes still train TOGETHER: a phase freed here is
 // first offered to a comrade training in the same place (learn from him, teach him, or pair at equal level for
 // +50% each), and a final pass pulls a free hero standing with a trainee into teaching or pairing with him.
 export const BOT_HYG_CRAFT = new Set(['sage', 'explorer', 'spy', 'thief']);
@@ -722,7 +722,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         const r = input.heroes().find((z) => z.id === theId) ?? botTheHeroAsItsViewShowsHim(input, theId);
         if (!r) continue;
         // whether the risen dead follow him: the Undead's row (the-risen-dead-follow-only-the-undead), his own
-        // alignment or his realm's, as the hand-over reads it (P1-19bb7); another realm's creed as its Diplomacy card
+        // alignment or his realm's, as the hand-over reads it; another realm's creed as its Diplomacy card
         // shows it (none for a realm it has never met, R-241)
         const undead = theRisenDeadFollowAHandOverTo({
           alignment: r.alignment,
@@ -810,7 +810,7 @@ export function runBotOrderHygiene(theInputs: TheInputsOfTheComputerRealmsBySeat
         return { action: 'practice', target: 'tactical', extra: '', desc: 'Practice Tactical (drill the host)' };
       if (botDrillUseful(c, 'naval'))
         return { action: 'practice', target: 'naval', extra: '', desc: 'Practice Naval (drill the fleet)' };
-      // a hero alone with nothing left to practise researches, when he knows enough to (B-50h)
+      // a hero alone with nothing left to practise researches, when he knows enough to
       if (!theUnitsWithGapsOf(c).length && lv(c, 'sage') >= 1)
         return { action: 'research', target: '', extra: '', desc: 'Research' };
       return aPaddingOrder(input, 'hold', { action: 'defend', target: '', extra: '', desc: 'Hold' });

@@ -1,4 +1,4 @@
-// THE WAY HOME (B-50g, a maintainer's answers of 17 December 2026): a computer realm's host that lost half its companies in
+// THE WAY HOME (a maintainer's answers of 17 December 2026): a computer realm's host that lost half its companies in
 // the turn just played goes to the nearest land of its own that raises companies. Once there it stays one turn to raise
 // them, and is then free to march again. The march (bots/movement.ts) asks before it plans any assault. What a turn cost
 // the host is read from the battles its leader commanded, as the realm's report told them (theBattlesItsHeroesLedIn); a

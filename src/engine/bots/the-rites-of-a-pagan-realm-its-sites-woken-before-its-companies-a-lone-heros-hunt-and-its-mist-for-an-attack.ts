@@ -1,4 +1,4 @@
-// THE RITES OF A COMPUTER PAGAN REALM (B-50q, R-423 to R-425, the maintainer's answers of 17 December 2026). Before its hosts
+// THE RITES OF A COMPUTER PAGAN REALM (R-423 to R-425, the maintainer's answers of 17 December 2026). Before its hosts
 // raise a company, the realm pays for the waking of each ritual site it holds, by the hero who stands there or the
 // nearest one alone, who walks to it. A hero with no host calls the Wild Hunt only when he and the beasts can win land
 // this turn or the next. Once the march is planned, the king calls the mist only for a host that attacks under it.

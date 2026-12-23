@@ -1,4 +1,4 @@
-// THE BANDS AT THE CAPITAL (B-50e, a maintainer's answers of 16 December 2026): a computer realm whose alignment marks
+// THE BANDS AT THE CAPITAL (a maintainer's answers of 16 December 2026): a computer realm whose alignment marks
 // the bands it hires, and whose capital they therefore come to, hires every band waiting there that it can pay
 // (theBandsARealmHiresAtItsCapital, bots/strategy.ts) before its heroes raise a company. A waiting band may leave at any
 // turn's end, so where no hero stands there, the nearest hero with no host who can arrive this turn goes. The march

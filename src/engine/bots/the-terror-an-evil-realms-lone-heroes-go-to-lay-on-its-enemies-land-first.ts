@@ -1,4 +1,4 @@
-// THE TERROR AN EVIL REALM'S LONE HEROES LAY (B-50r, R-426, the maintainer's answer of 17 December 2026). Every hero of a
+// THE TERROR AN EVIL REALM'S LONE HEROES LAY (R-426, the maintainer's answer of 17 December 2026). Every hero of a
 // computer Evil realm who leads no companies and has no other job walks to the nearest land of a realm at war with his that
 // its view shows without Terror, else of any realm not its ally, lays Terror there (Spread Dread), and goes on to the next
 // while he has phases left. No two heroes choose the same province, and none walks into one where a hero or a host of
