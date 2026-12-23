@@ -68,10 +68,10 @@ import {
   titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn,
 } from './titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts';
 
-// ── THE TURN ITSELF (plan P1-18d, 2026-10-18) ────
+// ── THE TURN ITSELF ────
 // resolveTurn works out one turn: it brings the save up to date, merges the players' orders, has the bots plan,
 // resolves the five phases and the end of the turn. It is synchronous and reads no database, no screen and no clock.
-// Its dice come from its seed (P1-08m, below). The shell around it is runTurn (src/ui/gm/turn-shell.ts): it loads the
+// Its dice come from its seed (below). The shell around it is runTurn (src/ui/gm/turn-shell.ts): it loads the
 // game, clears the orders, draws the seed, calls this, saves, and only then has the reports built and writes them.
 //   save              the game's saved state as loaded (games.game_state, a JSON string, or any value the column holds):
 //                     parsing it is the turn's copy, and the upgrade's first refusal checks it is a game in play
@@ -80,7 +80,7 @@ import {
 //   seed              the turn's seed, a 32-bit integer (kcRngStream reads 0 as 1); none (the tests' turns): the dice
 //                     in use (kcRng, src/engine/rng.ts), as a test fixes them
 //   seatsOfTheBotRealms
-//                     the league's set-up only (B-17ad2): each bot realm's index and the weights its seat plays (a
+//                     the league's set-up only: each bot realm's index and the weights its seat plays (a
 //                     weights file and its alignments' overlays, as plain data, checked to the weights' schema), in force
 //                     while the turn resolves, never saved; given, every bot realm that plans must have one. A live
 //                     game gives none: every bot realm plays the newest weights (A15)
@@ -88,17 +88,17 @@ import {
 // whereTheSaveDiffersFromThisBuildsSchema}:
 //   state             the world after the turn, as JSON: what the shell saves (with its two turn-mode stamps added)
 //   log               the GM's log of the turn (turnLog): its events, a typed line with its fact and no words yet (the
-//                     views write them: buildReports returns the log in words, which the shell saves, P1-12c3); the
+//                     views write them: buildReports returns the log in words, which the shell saves); the
 //                     Spy-stealth step adds its lines to it
 //   spyStealthAndInvisibilityStampedForTheReports()
 //                     rolls each hero's Spy stealth and carries this turn's Invisibility into the reports' turn, on the
-//                     working copy, once, after the save and before the reports (P1-12b2)
+//                     working copy, once, after the save and before the reports
 //   whatTheReportsRead()
 //                     what the views build every realm's report from (buildReports, src/views/every-realms-report-and-
-//                     the-lines-each-realm-reads.ts), once, after the stealth step (P1-12b3: the engine imports no
+//                     the-lines-each-realm-reads.ts), once, after the stealth step (the engine imports no
 //                     view): the slot rows, the working copy, the turn's log, its sight and the telemetry's collectors
 //   whereTheSaveDiffersFromThisBuildsSchema
-//                     what the save's check found (engine/saves/, P1-15d): each place the save as loaded, upgraded,
+//                     what the save's check found (engine/saves/): each place the save as loaded, upgraded,
 //                     differs from this build's schema, by its path and kind; the turn ran on it as it was, and the
 //                     shell's message tells the GM, as the GM's log does
 // The body keeps runTurn's two-space indent and names.
@@ -109,13 +109,13 @@ export function resolveTurn(
   seed?: number | null,
   seatsOfTheBotRealms?: unknown,
 ) {
-  // ── THE SEATS (B-17ad2) ── checked before anything is read, and set while the turn resolves only.
+  // ── THE SEATS ── checked before anything is read, and set while the turn resolves only.
   const theSeats = theSeatsOfTheBotRealmsFromWhatTheLeagueHands(seatsOfTheBotRealms);
-  // ── THE TURN'S DICE (P1-08m, 2026-10-20) ── given a seed, the turn plays on dice of its own: kcRngStream(seed), made
+  // ── THE TURN'S DICE ── given a seed, the turn plays on dice of its own: kcRngStream(seed), made
   // once, lent (kcRng.use) for the turn and again for the Spy-stealth step, whose rolls carry on from the turn's. The
   // dice in use before are given back after each, also when it throws, so nothing else the page runs between them (the
   // save, another game's turn, the watcher) draws from the turn's. With no seed, nothing is lent. The reports draw no
-  // dice (P1-12b2), and since P1-12b3 they are the views', which the shell calls: they are lent none.
+  // dice, and they are the views', which the shell calls: they are lent none.
   const turnDice = seed == null ? null : kcRngStream(seed);
   const onTheTurnsDice = <TheResult>(fn: () => TheResult): TheResult => {
     if (!turnDice) return fn();
@@ -138,21 +138,21 @@ export function resolveTurn(
       G = parsed;
       seedUsedArmyNames(G);
       seedUsedHeroNames(G);
-      whatTheSavesUpgradeFound = upgradeGameState(G); // the save brought up to date (engine/saves/, plan P1-15a)
-      keepTheWorldTheComputerRealmsPlanFrom(G, playerView); // the world as the last turn ended, its reports' world (B-17bh, R-043)
+      whatTheSavesUpgradeFound = upgradeGameState(G); // the save brought up to date (engine/saves/)
+      keepTheWorldTheComputerRealmsPlanFrom(G, playerView); // the world as the last turn ended, its reports' world (R-043)
       snapshotHeldItems(G); // remember every pack as it stands NOW, so the report can mark what was gained this turn
       lastTurnsBattleAndDuelSwordsClearedFromTheMap(G); // the save still holds last turn's crossed swords on the map
     } catch (e) {
       // the orders are already cleared: the catch at the end of runTurn puts them back
       throw new Error(`Could not read the saved game: ${theWordsOfWhatWasThrown(e)}`, { cause: e });
     }
-    // ── THE TURN'S CONTEXT (plan P1-08a) ── what the helpers lifted out of resolveTurn read: the state, the log
+    // ── THE TURN'S CONTEXT ── what the turn's helpers read: the state, the log
     // and its collectors, the phase being resolved. They take it first (src/engine/turn/context.ts).
-    // It is whole at birth (plan P1-10b51): every field its start value, what the upgrade found among them.
+    // It is whole at birth: every field its start value, what the upgrade found among them.
     const turnContext: TurnContext = createTurnContext(G, freshPlayers, expectedTurnToRun, whatTheSavesUpgradeFound);
     // every hero's maximum HP in its parts, now the upgrade has it in step: the max-HP sync names what changes (R-249)
     everyHerosMaximumHpInItsPartsAsTheTurnBegins(turnContext);
-    // ── TELEMETRY (2026-09-25) ── the situation of every realm BEFORE anything happens this turn (the context's
+    // ── TELEMETRY ── the situation of every realm BEFORE anything happens this turn (the context's
     // _tel, which also files the facts for the statistics).
     const { _tel } = turnContext;
     try {
@@ -181,7 +181,7 @@ export function resolveTurn(
 
     // (the orders were cleared in step 2a, before the save was upgraded)
 
-    // NOTE (Sept 2026): the bot passes and the default-to-Defend pass run inside the resolution
+    // NOTE: the bot passes and the default-to-Defend pass run inside the resolution
     // try-block, so the bot hunters' duel forecast can call the engine's personal-combat resolver,
     // whose function declarations live in that block. A bot-pass failure therefore also restores the
     // players' orders.
@@ -207,18 +207,18 @@ export function resolveTurn(
     // (the hunters' duel forecast needs autoEncounterPlan / NPC_SPELL_BY_SCHOOL / resolvePersonalCombat).
     // 2c. BOT DECISIONS (Phase 3a) — bots write their own movement orders into G.turnOrders, using
     // the start-of-turn world state, before the default-to-Defend pass fills the rest. This is where
-    // their turn is decided; then each sends it through the player portal's door (B-17o2, below). Movement only for now
-    // (expansion); economy/actions/spells and enemy-target/battle AI are staged (3b/3c/4). Sept 2026
-    // (hunter tactics): a Monte-Carlo duel forecast for the bot hunters, built on the engine's own
+    // their turn is decided; then each sends it through the player portal's door (below). Movement only for now
+    // (expansion); economy/actions/spells and enemy-target/battle AI are staged (3b/3c/4). Hunter
+    // tactics: a Monte-Carlo duel forecast for the bot hunters, built on the engine's own
     // personal-combat resolver. Both fighters are deep-cloned with off-roster ids (so skill gains, HP
     // loss, item transfers and mercy flags land on the clones, never the real records) and fight `n`
     // times.
     botRealmsPlanTheTurnConcessionsMovementMusterEconomyActionsSpringOrdersHygieneAndTheReckoning(turnContext);
-    // B-17o2: each computer realm that hasn't conceded sends what it planned through the player portal's door
+    // each computer realm that hasn't conceded sends what it planned through the player portal's door
     everyComputerRealmsOrdersThroughThePlayerPortalsDoor(turnContext);
 
     missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart(turnContext);
-    // Ransom (B-09l, R-407): the ransoms sent are paid, before the first phase; a hero paid for stands at home, with no
+    // Ransom (R-407): the ransoms sent are paid, before the first phase; a hero paid for stands at home, with no
     // orders this turn
     theRansomsArePaidAtTheTurnsStart(turnContext);
     for (let ph = 0; ph < 5; ph++) {
@@ -260,7 +260,7 @@ export function resolveTurn(
 
     victoryTheReckoningEliminationConcessionAndTheAnnouncement(turnContext);
 
-    // Ransom (B-09l, R-405, R-407): a captive whose captor or realm fell is freed or released; one left unpaid through the
+    // Ransom (R-405, R-407): a captive whose captor or realm fell is freed or released; one left unpaid through the
     // third turn after his capture is released where he stands
     theCaptivesWhoseCaptorOrRealmFellAreFreed(turnContext);
     theUnpaidCaptivesAreReleasedAtTheTurnsEnd(turnContext);
@@ -270,11 +270,11 @@ export function resolveTurn(
     newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile(turnContext);
     imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy(turnContext);
     titleChangesTheTitlesEachRealmWonAndLostSinceLastTurn(turnContext);
-    // ── THE REPORTS, BUILT AFTER THE SAVE (P1-18d, 2026-10-18) ────
+    // ── THE REPORTS, BUILT AFTER THE SAVE ────
     // The shell has the reports built only once the turn is saved (_turnCommitted), so a report that fails costs
     // reports, never the turn (docs/traps.md, "Post-commit work in runTurn"). The reports are built on the working copy,
-    // as they always were, and write nothing to it (P1-12b2): the Spy-stealth rolls and the Invisibility re-stamp, which
-    // change it, are a step of their own (below) that the shell calls first. The views build them (P1-12b3), from what
+    // and write nothing to it: the Spy-stealth rolls and the Invisibility re-stamp, which
+    // change it, are a step of their own (below) that the shell calls first. The views build them, from what
     // whatTheReportsRead (below) hands the shell.
 
     return {
@@ -302,12 +302,12 @@ function theWordsOfWhatWasThrown(e: unknown): string {
   return String(words);
 }
 
-// ── THE SPY STEALTH, ROLLED AFTER THE SAVE (plan P1-12b2: out of buildReports; P1-12b3: here from its own file) ────
+// ── THE SPY STEALTH, ROLLED AFTER THE SAVE ────
 // spyStealthAndInvisibilityStampedForTheReports rolls each hero's Spy stealth once and carries an Invisibility cast
-// this turn into the reports' turn: the two writes to the world the reports used to make themselves. resolveTurn
+// this turn into the reports' turn: the two writes to the world the reports' turn needs. resolveTurn
 // hands it to the shell beside whatTheReportsRead, wrapped with the turn's context and lent the turn's dice; the shell
-// calls it once the turn is saved, just before the reports, so its rolls come where they always did: after the
-// turn's, before the reports. Its line goes to the end of the GM's log, as before.
+// calls it once the turn is saved, just before the reports, so its rolls come after the
+// turn's, before the reports. Its line goes to the end of the GM's log.
 export function spyStealthAndInvisibilityStampedForTheReports(turnContext: TurnContext) {
   const { _reports, G } = turnContext;
   if (_reports.stealthRolled) throw new Error('the Spy stealth is rolled once a turn');
@@ -345,15 +345,15 @@ export function spyStealthAndInvisibilityStampedForTheReports(turnContext: TurnC
   });
 }
 
-// ── WHAT THE REPORTS READ, HANDED TO THE SHELL (plan P1-12b3: P1-12's Decision 10) ────
+// ── WHAT THE REPORTS READ, HANDED TO THE SHELL ────
 // The reports are built in src/views (buildReports, src/views/every-realms-report-and-the-lines-each-realm-reads.ts),
 // which the engine doesn't import: the shell calls them with what this hands over, once the turn is saved and the Spy
-// stealth rolled (it refuses before, and a second time, as buildReports did when it was the engine's): the slot rows;
+// stealth rolled (it refuses before, and a second time): the slot rows;
 // the world after the turn (G, the working copy, with the stealth's stamps); the turn's log (its events, as the GM's
 // log stores them); the turn's sight, recorded as it was resolved (presenceByPhase: whose heroes stood where in each
 // phase; battleCommanders: who fought in each battle; clairWatch: whom each realm watches by Clairvoyance, and from
 // which phase; hiddenByInvisibilityByPhase: the heroes Invisibility hid as each phase began, R-155); and the telemetry
-// (_tel: the realms' snapshots and the facts for the statistics, P1-12d33).
+// (_tel: the realms' snapshots and the facts for the statistics).
 export function whatTheReportsRead(turnContext: TurnContext) {
   const {
     _reports,

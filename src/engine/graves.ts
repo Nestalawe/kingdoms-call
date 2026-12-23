@@ -13,8 +13,7 @@ import { provinceConsecrated } from './world/the-marks-on-a-province-consecrated
 import type { Army, Character, Grave, Realm } from '../schemas/saved-game-state.ts';
 import type { ElvenEscape } from './turn/context.ts';
 
-// Its types (plan P1-10b19): each parameter typed as wide as the body's guards (plan P1-10's Decision 2), so each guard
-// stays.
+// Its types: each parameter typed as wide as the body's guards, so each guard stays.
 /** A realm's record of one province's graves (the schema's): the turn it was learned, and the roll of the dead if a
  *  reading named them. */
 type AGraveRecord = NonNullable<Realm['_graveIntel']>[string];
@@ -149,10 +148,9 @@ export function noteGraveIntel(
 // ══ RAISING THE DEAD: THE BEST FIRST ════
 // The dead do not queue by lot: the most experienced rise first. Ties within an experience tier go
 // to the heavier unit (base strength), and only then to chance. Returns the grave record, already
-// removed from prov.battleGraves, or null if there are none. 2026-09-15 — RAISING THE DEAD TELLS
-// YOU NOTHING ELSE. The count is gone from Skeletal Armies, Raise Wraiths and
-// Death's Dominion alike. The Control Undead SCAN still reports the roll of the dead in full:
-// naming them is the whole point of it.
+// removed from prov.battleGraves, or null if there are none. RAISING THE DEAD TELLS
+// YOU NOTHING ELSE: Skeletal Armies, Raise Wraiths and Death's Dominion give no count. The Control Undead SCAN
+// still reports the roll of the dead in full: naming them is the whole point of it.
 // Skeletal Armies: how many grave units one successful cast raises, by the caster's effective
 // Necromancy (0-5 benefit scale): 1 at level 1-2, 2 at level 3-4, 3 at level 5+.
 export function skeletalRaiseCount(lvl: number) {
@@ -275,7 +273,7 @@ function theNameOfTheProvinceALoreKeyNames(pv: unknown): unknown {
   return name;
 }
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08c) ── a fallen hero's grave (for Resurrect), the dead units a battle leaves
+// ── THE GRAVES ── a fallen hero's grave (for Resurrect), the dead units a battle leaves
 // in a province (for Skeletal Armies) or that slip away home (an Elven kingdom's units; resolveTurn's _elvenEscapeQueue,
 // which joins the turn's context by reference), and the dead heroes a realm has seen. recordHeroGrave,
 // recordBattleGraves and recordDeadHeroSighting take the turn's context first (src/engine/turn/context.ts).
@@ -288,7 +286,7 @@ export function recordHeroGrave(
   G.heroGraveyard ??= [];
   // Don't double-record
   if (G.heroGraveyard.find((h) => h.id === hero.id)) return;
-  // his own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's (B-09d item 10), so the
+  // his own realm: under an enemy's Charm, the realm the Charm took him from, not the charmer's, so the
   // charmer neither buries nor raises him and is not among the realms he served
   const hisOwnRealm = theRealmAHeroIsHisOwn(hero) ?? null;
   G.heroGraveyard.push({
@@ -300,9 +298,9 @@ export function recordHeroGrave(
     temper: hero.temper,
     skills: { ...hero.skills },
     maxHp: hero.maxHp,
-    isKing: !!hero.isKing, // was never stored, so every `g.isKing` reader (the report's
-    // visibleDeadHeroes among them) silently read undefined and no fallen
-    // king was ever marked as one. The Hierophant's new reading needs it.
+    isKing: !!hero.isKing, // every `g.isKing` reader (the report's
+    // visibleDeadHeroes among them) reads it, so a fallen
+    // king is marked as one. The Hierophant's reading needs it.
     killedOnTurn: G.turn,
     location: hero.location,
     // every realm this hero ever served (see noteServedRealm)
@@ -316,7 +314,7 @@ export function recordHeroGrave(
   });
 }
 
-/** The Last Rites of a battle (B-09e, R-303): whether they are said over its dead, decided as it begins (the field
+/** The Last Rites of a battle (R-303): whether they are said over its dead, decided as it begins (the field
  *  was the consecrated ground of a realm whose alignment lays its dead to rest), and the companies laid to rest so far,
  *  which recordBattleGraves counts, so the battle's line can name them. */
 export interface TheLastRitesOfABattle {
@@ -324,7 +322,7 @@ export interface TheLastRitesOfABattle {
   theCompaniesLaidToRest: number;
 }
 
-/** The Last Rites of a battle on `prov`, decided as it begins (each battle's set-up, B-09e, R-303): said if the field
+/** The Last Rites of a battle on `prov`, decided as it begins (each battle's set-up, R-303): said if the field
  *  is its owner's consecrated ground and the owner's alignment lays such dead to rest (the alignment abilities'
  *  registry); none laid to rest yet. A capture later in the turn can't change it. */
 export function theLastRitesOfABattleAsItBegins(
@@ -358,7 +356,7 @@ export function recordBattleGraves(
   // there stay)
   const graves = theLastRites?.areSaid ? null : (prov.battleGraves ??= []);
   // the owner's realm's race, whose gifts may send a fallen company home (Homeward Flight's row of the race gifts,
-  // B-06af: its chance by the ground, 30 in desert or mountain, 60 in forest or jungle, 45 elsewhere)
+  // its chance by the ground, 30 in desert or mountain, 60 in forest or jungle, 45 elsewhere)
   const theOwnersRace = ownerPlayer != null ? G.players[ownerPlayer]?.race : undefined;
   killedArmies.forEach((a) => {
     // Don't record skeletal armies — they don't leave useful remains
