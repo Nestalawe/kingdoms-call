@@ -1,4 +1,4 @@
-// The staging deploy's logic (P0-13), run by .github/workflows/staging.yml.
+// The staging deploy's logic, run by .github/workflows/staging.yml.
 //   node .github/scripts/staging.ts config            writes the staging kc-config.js to stdout, saying which
 //                                                     pull request and commit it is (PR_NUMBER, PR_SHA)
 //   node .github/scripts/staging.ts comment <prev>    once the staging site names PR_SHA (GitHub Pages has built
@@ -176,7 +176,7 @@ export interface ATestAccount {
   readonly name: string;
 }
 
-// Staging's test accounts (P0-33): made up, on a reserved domain. Every staging deploy rebuilds the database,
+// Staging's test accounts: made up, on a reserved domain. Every staging deploy rebuilds the database,
 // which empties its accounts, then signs these up again through the site's own sign-up (so the sign-up trigger
 // gives them profiles), all with one password: the staging environment's STAGING_TEST_PASSWORD secret, never
 // committed (an Overlord account will be able to delete accounts). supabase/seeds/staging.sql finds them by

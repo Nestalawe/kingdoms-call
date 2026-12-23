@@ -1,4 +1,4 @@
-// Named balance scenarios (plan P1-03, "Focused questions"): `npm run balance -- <scenario>` plays one staged scene
+// Named balance scenarios: `npm run balance -- <scenario>` plays one staged scene
 // many times on the base branch's site and on this one, and compares a rule's direct effect, figure by figure. The
 // matrix measures the knock-on effects in whole games; a scenario answers "how often does X happen?" for one scene.
 //
@@ -7,7 +7,7 @@
 // statistics, named and labelled as the matrix's (stats.ts, labels.ts). Run n plays on a fresh page with seed n and
 // the matrix's clock, on both sides, so the runs pair by seed and the noise rule (paired.ts) judges the change as it
 // does the matrix's games. A fresh page each run: names drawn in one world survive in the page into the next (play.ts).
-// A scenario with `requires` (P1-15e2b) is also played, on this site only, by every `npm run balance`: it stages a
+// A scenario with `requires` is also played, on this site only, by every `npm run balance`: it stages a
 // case the matrix's games meet only by luck, and a requirement it misses fails the run.
 //
 // The pure parts are here (tests/unit/balance-scenario.test.ts); scenario-run.ts plays the runs and prints the result.
@@ -37,7 +37,7 @@ export interface Scenario {
   figures: readonly string[];
   /** Stages the scene on a fresh page and plays its turn: run `run`'s statistics. Throw if it can't be staged. */
   play(sc: Page, run: number): Promise<Stats>;
-  /** What `npm run balance` requires of it (P1-15e2b): a scenario with requirements is played on this site with every
+  /** What `npm run balance` requires of it: a scenario with requirements is played on this site with every
    *  run of the matrix, before the games, and a requirement it misses fails the run (run.ts). */
   requires?: readonly ScenarioRequirement[];
 }

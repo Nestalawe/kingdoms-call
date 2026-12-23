@@ -31,7 +31,7 @@ interface Harness {
   };
 }
 
-/** Where a copy keeps the matrix's game list: in the seeded games' library since B-17bb, in tools/balance/ before. */
+/** Where a copy keeps the matrix's game list: in the seeded games' library, or in tools/balance/ on an older base. */
 const THE_MATRIXS_GAME_LIST_PLACES = [
   'tools/the-seeded-games-their-setup-and-their-figures/matrix.ts',
   'tools/balance/matrix.ts',

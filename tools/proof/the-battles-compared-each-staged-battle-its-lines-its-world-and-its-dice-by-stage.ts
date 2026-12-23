@@ -1,5 +1,5 @@
-// npm run proof:battles -- --base <ref>: each staged battle, the base against this branch (B-06aw, B-06aw2;
-// tools/proof/README.md, section 8): for each case of the grid and each of its dice streams, the same lines in words,
+// npm run proof:battles -- --base <ref>: each staged battle, the base against this branch
+// (tools/proof/README.md, section 8): for each case of the grid and each of its dice streams, the same lines in words,
 // the same world after (the sha256 of its JSON, with who won), the same writes to the turn's context (its log line by
 // line, each other field's hash), and the same dice drawn in all and by stage (the-stages-of-the-two-battles-and-the-
 // lines-that-open-them.ts, each side's stages found in its own tree). Each case is staged and fought in a fresh process

@@ -3,7 +3,7 @@
 // job uploads the report and a separate workflow posts it as the pull request's comment (balance-report.yml).
 // - The base's games are its committed baseline (git show REF:tests/balance/baseline/matrix.json): never played. Every
 //   realm's report likewise: the branch's run (every-realm-A.json, written beside FILE by npm run balance) against the
-//   base's committed reports.json, set A (P1-12a1).
+//   base's committed reports.json, set A.
 // - Where the changed games first differ: up to 12 of them are replayed on both sides, each only up to the first turn
 //   that differs, keeping that turn's GM log. The base's side plays a copy of the base's site (git archive, built if
 //   it has src/: sides.ts, withSiteAt; through KC_SITE), running none of this checkout's checks, which may be

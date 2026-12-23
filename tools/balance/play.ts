@@ -1,18 +1,17 @@
 // Plays one game of the balance matrix in the GM portal (jsdom, through tests/lib/boot.ts, so KC_SITE picks the copy
-// of the site) and returns its hashes and statistics. Until P1-18 gives the engine a turn function, this is how a turn
-// is run.
+// of the site) and returns its hashes and statistics.
 //
-// The same seed gives the same game (P1-02, Decisions; measured, not assumed):
+// The same seed gives the same game (measured, not assumed):
 // - each game gets its own fresh page, with an explicit seed and clock (bootJsdom's `seed` and `now`): some names
 //   drawn in one game survive in the page into the next;
 // - turn mode is manual: in "auto" mode the auto-turn watcher runs a turn by itself, at a moment that depends on load;
 // - the fake database's own ids, and the stamps a stand-in adds, are left out of the hashes (hash.ts);
 // - the turn's writes are recorded at the calls to the Db the page is handed (writes.ts);
 // - the runner stops at gameOver: runTurn doesn't stop a finished game.
-// After every turn it checks the invariants (tests/lib/invariants.ts, P1-04b) and, in a scripted game, the scripted
-// realm's report for leaks (tests/lib/report-leaks.ts, P1-04c): a breach fails the game. They only read.
-// The save's check fails a game too (P1-15e1: a-game-fails-on-the-save-check.ts): a `[Save check]` line in a turn's GM
-// log, and, after the last turn, the check of the last save; and since P1-15f8 a turn the page's stop refuses (a place
+// After every turn it checks the invariants (tests/lib/invariants.ts) and, in a scripted game, the scripted
+// realm's report for leaks (tests/lib/report-leaks.ts): a breach fails the game. They only read.
+// The save's check fails a game too (a-game-fails-on-the-save-check.ts): a `[Save check]` line in a turn's GM
+// log, and, after the last turn, the check of the last save; and a turn the page's stop refuses (a place
 // not on src's known list), as any turn that fails, with the refusal's words. With KC_SITE the line is the other copy's and the last
 // save's check this checkout's.
 import { bootJsdom, DB_VERSION, readPage, type PageWindow } from '../../tests/lib/boot.ts';
@@ -78,7 +77,7 @@ export interface GameResult {
   cases?: Cases;
   /** A replay (PlayOptions.untilTurn): the GM log lines of its last turn. */
   log?: LogEntry[];
-  /** The bots' record of their choices (B-17b), each bot realm's turn by turn, as the page kept it: what the order
+  /** The bots' record of their choices, each bot realm's turn by turn, as the page kept it: what the order
    *  hygiene dropped by its reason, the padding orders by their kind, each hero's cast limit and casts. Kept in memory
    *  beside the game's other results, never in the baselines (run.ts's `keep` leaves it out). */
   botChoices?: TheBotsRecordOfARealmsTurn[];
@@ -90,7 +89,7 @@ export interface LogEntry {
   text?: unknown;
   type?: unknown;
   charId?: unknown;
-  /** The kind of the line's fact (stored since plan P1-12d39). */
+  /** The kind of the line's fact. */
   kind?: unknown;
   [key: string]: unknown;
 }

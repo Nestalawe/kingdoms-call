@@ -1,5 +1,5 @@
-// npm run proof:tours -- --base <ref>: the lines of src/ this branch changed that no screen tour reaches (plan P1-16,
-// Decision 6: a page row's tier 1, tools/proof/README.md). The pages' code runs in jsdom: the four screen tours
+// npm run proof:tours -- --base <ref>: the lines of src/ this branch changed that no screen tour reaches (a page
+// row's tier 1, tools/proof/README.md). The pages' code runs in jsdom: the four screen tours
 // (tests/lib/screens.ts, every mode, as tests/tools/same-dom.ts runs them) and, when the branch changed a file the GM
 // page's bundle holds, the balance matrix's page half (set A, played on that page through KC_SITE). Each listed line
 // needs a case red on a planted fault in it, or a reason by name why the code makes it so. A list, not a gate: it exits

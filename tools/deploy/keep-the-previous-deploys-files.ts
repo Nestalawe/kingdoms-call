@@ -1,4 +1,4 @@
-// A deploy keeps the files a cached page still names (plan P1-06b, Decisions 3 and 4). Since P1-06b each page's bundle
+// A deploy keeps the files a cached page still names. Each page's bundle
 // and stylesheet are named by their content (assets/<page>-<hash>.js), and GitHub Pages replaces the whole site on each
 // deploy. Its cache hands out a page for up to 10 minutes after a deploy, and ignores a query string, so a page
 // cached before a deploy can ask for a file the new site no longer has. This script, run by the build jobs
@@ -25,7 +25,7 @@ import path from 'node:path';
 
 /** The list the site publishes of its own files (never renamed: the next deploy reads it back). */
 export const PUBLISHED_FILES = 'published-files.json';
-/** How long a file is kept after it stops being live (Decision 4: deploys can come minutes apart). */
+/** How long a file is kept after it stops being live (deploys can come minutes apart). */
 export const KEPT_FOR_MS = 24 * 60 * 60 * 1000;
 
 /** published-files.json: each file of the site, and when it stopped being live (an ISO time), or null while it is. */

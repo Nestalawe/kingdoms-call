@@ -1,16 +1,16 @@
-// npm run balance: play the balance matrix (plan P1-02) and compare it with the committed baseline, game by game. It
+// npm run balance: play the balance matrix and compare it with the committed baseline, game by game. It
 // fails if any game differs, if a game fails, or if a scripted case never happens. First it plays every named scenario
-// that requires figures (P1-15e2b: scenario.ts's `requires`; today a-chase-held-by-an-unresolved-battle and each
+// that requires figures (scenario.ts's `requires`: a-chase-held-by-an-unresolved-battle and each
 // scenario the ability check's list names), on this site or KC_SITE's, and fails if one misses a requirement: it
-// stages a case the games meet only by luck or never, so the games no longer have to (CASES_A_REQUIRED_SCENARIO_GIVES,
+// stages a case the games meet only by luck or never, so the games need not (CASES_A_REQUIRED_SCENARIO_GIVES,
 // and the abilities the ability check lists as shown by their scenario). Not with --only, nor when a
 // scenario is named.
 // It fails too if an alignment ability is used in none of the set's games and isn't on the ability check's list
-// (B-17e: the-check-that-every-alignment-ability-is-used-in-some-game.ts); not with --only, nor with KC_SITE.
+// (the-check-that-every-alignment-ability-is-used-in-some-game.ts); not with --only, nor with KC_SITE.
 // npm run balance:update: play set A and set B and rewrite both baselines (tests/balance/baseline/), in the PR that
 // changes play; package.json then runs npm run claude-turn:update, which replays the committed recording of a played
-// game (B-17ak2) and rewrites the hash it ends on, which moves with play as the baselines do (Claude's tools' own
-// command since B-17bb, so the matrix doesn't use Claude's tools).
+// game and rewrites the hash it ends on, which moves with play as the baselines do (Claude's tools' own
+// command, so the matrix doesn't use Claude's tools).
 //
 // Options (after `--`): --set B (play the noise set and compare its statistics), --jobs N (games side by side; default
 // one per core), --only id,id (some games; no baseline check of the scripted cases), --against FILE (compare with
@@ -20,11 +20,11 @@
 // even when one fails). In parts side by side (CI's balance jobs, parts.ts): --shard 2/3
 // --out FILE plays part 2 of 3 of the set's games and its share of the required scenarios (part 1 their checks too) and writes them to FILE, judging
 // nothing; then --join DIR judges the parts in DIR as one run, with every check above, and --out as one run writes it. It builds site/ from src/ first (tools/building-the-site/build.ts); KC_SITE plays
-// another copy of the site instead, as it is. A game fails on the save's check (P1-15e1, play.ts): with KC_SITE, its
+// another copy of the site instead, as it is. A game fails on the save's check (play.ts): with KC_SITE, its
 // `[Save check]` lines are that copy's and the last save's check is this checkout's.
 // npm run balance -- <scenario> plays a named scenario on the base branch's site and on this one instead (scenario-run.ts;
 // options --base REF, --runs N, --jobs N).
-// Then its second half, every realm's report (every-realm.ts, P1-12a1): the same games in the engine's vm, with a report
+// Then its second half, every realm's report (every-realm.ts): the same games in the engine's vm, with a report
 // for every realm every turn, against tests/balance/baseline/reports.json, the leak checks run on every report; it
 // fails if a report differs, if a leak check breaks, or if a game's saved states aren't the page's. A game of it that
 // runs past its time limit (THE_TIME_LIMIT_OF_AN_EVERY_REALM_GAME_S) is stopped and named, as a game that failed. It reads src/, not

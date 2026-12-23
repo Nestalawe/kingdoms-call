@@ -97,7 +97,7 @@ export const typecheck = () =>
   });
 
 // ESLint lints the TypeScript: src/ (the site's tier: eslint.config.js) and the tests' and tools'; and public/'s classic
-// scripts (plan P1-13, Decision 8).
+// scripts.
 const linted = (f: string) => isTs(f) || /^public\/[^/]+\.js$/.test(f);
 
 export const lint = (files: string[]) =>

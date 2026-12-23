@@ -1,26 +1,27 @@
-// kc/narrative-lines-go-through-emit (plan P1-12, Decision 6). Every line of the turn enters the GM's log (turnLog)
+// kc/narrative-lines-go-through-emit. Every line of the turn enters the GM's log (turnLog)
 // through emit (src/engine/turn/events-and-their-audiences.ts), the one door, which writes it in its stored form with
-// its audience: who may read it. A line pushed past it chooses its own audience, the way the leaks P1-04's check finds
-// were made. Refused, everywhere but the events file (eslint.config.js lists where the rule runs):
+// its audience: who may read it. A line pushed past it chooses its own audience, the way the leaks the report leak
+// check (tests/lib/report-leaks.ts) finds are made. Refused, everywhere but the events file (eslint.config.js lists
+// where the rule runs):
 // - a write to turnLog: a call of push, pop, shift, unshift, splice, sort, reverse, fill or copyWithin on it, an
 //   assignment to it or to anything inside it, `delete` or `++` there (turnLog, or X.turnLog);
 // - a call of log(…) or X.log(…), but console's and Math's: emit(turnContext, event) files a line;
 // - push, unshift or splice on a fight's narrative (narrative, narr or X.narrative): narrate(narrative, line), a fact,
 // a fact of a kind for its hero's realm alone for one realm (and, for lines already written, narrateAll, narrateAt and
 // takeBackLinesFrom);
-// - an object literal with an onlyPlayer key: the old line for one realm alone (P1-12c4: a kind of fact says it now);
-// - an event written without its hero (P1-12c2): emit's event, or an event's place (an object literal with an audience
+// - an object literal with an onlyPlayer key: a line for one realm alone, which a kind of fact says instead;
+// - an event written without its hero: emit's event, or an event's place (an object literal with an audience
 //   key: what logSplit, reportHeroFall and the held-back skill rises are handed), with no hero key and no spread. Every
 //   event names its hero: a hero's id, null for no hero, or THE_HERO_WHOSE_ORDER_IS_RESOLVING. A spread place carries
 //   its own (its literal is checked where it is written; emit throws on one left out);
-// - an event written without its phase (P1-12d38), the same two literals and the same spread exemption, once it names its
+// - an event written without its phase, the same two literals and the same spread exemption, once it names its
 //   hero. Every event names its phase: a number, 'none', or THE_PHASE_THE_LINE_IS_WRITTEN_IN (emit throws on one left out);
-// - a line handed as words (P1-12d18): an event, or an event's place, with a text key (once it names its hero: an event
+// - a line handed as words: an event, or an event's place, with a text key (once it names its hero: an event
 //   is refused for one fault at a time), and a string handed to narrate, emitNarrLine, narrateAll or narrateAt as the
 //   line, or as one of the lines in an array written there. A string is one by its syntax: a string literal, a
 //   template, a + with one, a choice (?:, ||, ??) with one. A line is a fact; the views write its words (emit throws on
 //   words, on the paths that run: the compiler checks the typed files, this rule the untyped ones too).
-// - a write to the turn's telemetry's lists (P1-12d33): a mutating call on _tel.<list> or X._tel.<list> (or on
+// - a write to the turn's telemetry's lists: a mutating call on _tel.<list> or X._tel.<list> (or on
 //   anything inside it), an assignment to it or inside it, `delete` or `++` there, but its two snapshots by realm
 //   (_tel.pre, _tel.orders), written where they are taken. A record for the statistics is a fact of its own, filed
 //   through recordForTheStatistics(turnContext, fact), in the events file.

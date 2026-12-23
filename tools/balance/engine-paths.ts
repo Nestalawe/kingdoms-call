@@ -1,4 +1,4 @@
-// The engine paths (plan P1-02, Decisions): the files whose change can change how the balance matrix plays. Listed once,
+// The engine paths: the files whose change can change how the balance matrix plays. Listed once,
 // here, for CI's balance job and for the runner (run.ts checks that every file its page loads is on the list).
 //
 // Run as a script, it is the balance job's first step (.github/workflows/ci.yml): it compares this commit with the one
@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 /** One glob per entry: "**" matches across folders, "*" within one. Paths as git names them, from the repository's
- *  root. The site is built from src/ by Vite (P1-09d): these are the files the GM portal's page is built from (its
+ *  root. The site is built from src/ by Vite: these are the files the GM portal's page is built from (its
  *  template, its stylesheet, every module its entry imports: tools/the-sites-pages/pages.ts), the scripts the tests
  *  load beside it (public/), the build, and every module the matrix's entry points load.
  *  tests/static/harness.test.ts checks they are exactly those, walking the imports from the matrix's entry points. */
@@ -28,13 +28,13 @@ export const ENGINE_PATHS: readonly string[] = [
   'src/db/**',
   'src/content/**',
   'src/ui/gm/**',
-  // The GM page's shared files by name: the folder's other files are other pages' code (P1-16c).
+  // The GM page's shared files by name: the folder's other files are other pages' code.
   'src/ui/shared/a-newer-version-of-this-page.ts',
   'src/ui/shared/a-value-of-any-kind-read-as-javascript-reads-it.ts',
   'src/ui/shared/kc-safe.ts',
   'src/ui/shared/the-pages-element-with-the-id.ts',
   'src/ui/shared/the-reload-banner.ts',
-  // The saved state's schemas: the save's check at the turn's start parses with them (P1-15d), so the GM page's bundle
+  // The saved state's schemas: the save's check at the turn's start parses with them, so the GM page's bundle
   // holds them; one folder, every file (the orders' schema, which the page doesn't bundle yet, is types for its code).
   'src/schemas/**',
   // The pages' templates (the GM portal's names its entry and its stylesheet), the files copied as they are, and the
@@ -42,14 +42,14 @@ export const ENGINE_PATHS: readonly string[] = [
   'src/*.html',
   'public/**',
   'tools/building-the-site/build.ts',
-  // TypeScript's settings: Vite reads them as it strips the types from src/'s .ts files (P1-09e), and some change the
+  // TypeScript's settings: Vite reads them as it strips the types from src/'s .ts files, and some change the
   // code it writes (useDefineForClassFields, for one).
   'tsconfig.json',
   // Which files make the GM page: the runner checks each is an engine path (run.ts's pageSources).
   'tools/the-sites-pages/pages.ts',
   // The matrix itself, its baselines, the named scenarios, the library of the games it sets up and counts, and the
   // test helpers it loads: those it boots the page with, and those that load the engine in its vm for every realm's
-  // report (P1-12a1), one by a side-effect import alone. What the matrix loads, and only that (a maintainer's decision,
+  // report, one by a side-effect import alone. What the matrix loads, and only that (a maintainer's decision,
   // 3 December 2026): Claude's tools, the league and the tuning tool are never played in CI, so a change to them plays
   // no matrix.
   'tools/balance/**',
