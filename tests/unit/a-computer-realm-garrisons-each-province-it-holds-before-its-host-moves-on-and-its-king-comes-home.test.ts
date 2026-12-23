@@ -25,7 +25,7 @@ const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const companies = (n: number) =>
   Array.from({ length: n }, (_, k) => ({
     type: 'Human Garrison',
-    quality: 'Regular',
+    quality: 'Average',
     race: 'Human',
     unitName: `Watch ${String(k)}`,
   }));

@@ -171,7 +171,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = P.id;
         P.garrisonArmies = [0, 1].map((k) => ({
           type: 'Men-at-Arms',
-          quality: 'Regular',
+          quality: 'Average',
           race: 'Human',
           unitName: `Men-at-Arms of the home #${String(k)}`,
         }));
@@ -183,7 +183,7 @@ describe("a computer realm's notes and later reads weigh a seen host by the band
         N.tax = 9;
         N.garrisonArmies = [0, 1].map((k) => ({
           type: 'Men-at-Arms',
-          quality: 'Regular',
+          quality: 'Average',
           race: 'Human',
           unitName: `Men-at-Arms of the target #${String(k)}`,
         }));

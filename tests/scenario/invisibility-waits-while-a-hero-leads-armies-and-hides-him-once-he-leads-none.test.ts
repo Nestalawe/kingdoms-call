@@ -55,7 +55,7 @@ interface TheReportAsThisReadsIt {
   visibleChars?: { id: number }[];
 }
 
-const company = (name: string): Unit => ({ type: 'Heavy Infantry', quality: 'Regular', unitName: name });
+const company = (name: string): Unit => ({ type: 'Heavy Infantry', quality: 'Average', unitName: name });
 
 test('Invisibility waits while a hero leads armies, hides him once he leads none, and a hidden hero who takes up an army is seen', async () => {
   const sc = await aStagedTurnOnTheEnginesModules({ seed: SEED });

@@ -112,8 +112,8 @@ describe("Shield of the Realm in the bots' estimates: as both battles count it, 
     Object.assign(b.must(b.G.players[0], 'realm 0'), { alignment: 'Neutral', race: 'Human' });
     Object.assign(b.must(b.G.players[1], 'realm 1'), { alignment, race: 'Human' });
     const theGarrison = [
-      { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Watch of the Gate' },
-      { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Watch of the Wall' },
+      { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Watch of the Gate' },
+      { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Watch of the Wall' },
     ];
     ashwick.garrisonArmies = theGarrison;
     const onAnotherRealmsGround = b.hero({ player: 1, at: anotherRealms, troops: 3 });
@@ -261,7 +261,7 @@ describe("Shield of the Realm in the bots' Spring pass: a Good bot's garrison on
     b.X.tax = 1;
     b.X.garrisonArmies = Array.from({ length: 4 }, (_, k) => ({
       type: 'Men-at-Arms',
-      quality: 'Regular',
+      quality: 'Average',
       race: 'Human',
       unitName: `Watch of the Ford ${String(k + 1)}`,
     }));
@@ -344,7 +344,7 @@ describe("botRecruitableTypes' effOf: savage fury once a host, as the battles co
     );
   });
   test('a commander already leading Cave Trolls: his host fights in savage fury already, so more Trolls add none, and an Evil one ranks as the others do', () => {
-    expect(theRanks([{ type: 'Cave Trolls', quality: 'Regular', race: 'Human' }])).toBe(
+    expect(theRanks([{ type: 'Cave Trolls', quality: 'Average', race: 'Human' }])).toBe(
       CREEDS.map((creed) => `${creed || 'none'}: ${theOthers}`).join('; '),
     );
   });

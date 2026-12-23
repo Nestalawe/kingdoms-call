@@ -15,7 +15,7 @@ import { expect, test } from 'vitest';
 import { canStepBetween } from '../../src/engine/units/movement-pools.ts';
 
 const army = (type: string, n: number) =>
-  Array.from({ length: n }, (_, i) => ({ type, quality: 'Regular', unitName: `${type} ${String(i + 1)}` }));
+  Array.from({ length: n }, (_, i) => ({ type, quality: 'Average', unitName: `${type} ${String(i + 1)}` }));
 const plain = (id: number) => ({ id, terrain: 'plain' });
 const sea = (id: number) => ({ id, terrain: 'sea' });
 

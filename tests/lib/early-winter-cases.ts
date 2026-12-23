@@ -1536,14 +1536,14 @@ UNPAID_CASES.push(
     stage(b) {
       holdsOnly(b, 0, [b.X, 0]);
       gold(b, 0, 3);
-      const k = king(b, [unit('Odd', 'Men-at-Arms', 'Regular'), unit('Raw', 'Men-at-Arms', 'Green')]);
+      const k = king(b, [unit('Odd', 'Men-at-Arms', 'Unknown'), unit('Raw', 'Men-at-Arms', 'Green')]);
       return { hero: k, orders: [] };
     },
     check(o, s) {
       const n = realmOf(o).name;
       return {
         got: { gone: accounts(o).slice(3), field: column(o, hero(s)) },
-        want: { gone: [disbands(unit('Raw', 'Men-at-Arms'), n)], field: ['Odd (Regular)'] },
+        want: { gone: [disbands(unit('Raw', 'Men-at-Arms'), n)], field: ['Odd (Unknown)'] },
       };
     },
   },
@@ -1737,7 +1737,7 @@ export const DRILL_CASES: EarlyWinterCase[] = [
       b.X.garrisonArmies = [
         { ...skeletal('Bones'), quality: 'Green' },
         unit('Hunt', 'Great Bears', 'Green', 'Human', { _wildHuntUntilTurn: b.G.turn + 1 }),
-        unit('Odd', 'Human Garrison', 'Regular'),
+        unit('Odd', 'Human Garrison', 'Unknown'),
       ];
       a.garrisonArmies = [unit('Nobody', 'Human Garrison', 'Green')];
       return { there: b.X, places: [a], orders: [] };
@@ -1749,7 +1749,7 @@ export const DRILL_CASES: EarlyWinterCase[] = [
           garrison: livingGarrison(o, there(s)),
           other: garrison(o, place(s, 0)),
         },
-        want: { told: false, garrison: ['Hunt (Green)', 'Odd (Regular)'], other: ['Nobody (Green)'] },
+        want: { told: false, garrison: ['Hunt (Green)', 'Odd (Unknown)'], other: ['Nobody (Green)'] },
       };
     },
   },

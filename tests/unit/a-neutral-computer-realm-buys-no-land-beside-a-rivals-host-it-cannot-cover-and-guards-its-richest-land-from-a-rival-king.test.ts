@@ -34,7 +34,7 @@ function stage(creed = 'Good', theyStandAs: string = atWar) {
   Object.assign(b.X, { race: 'Human', tax: 24, armyTypes: [] });
   b.X.garrisonArmies = ['The Gate', 'The Wall'].map((unitName) => ({
     type: 'Men-at-Arms',
-    quality: 'Regular',
+    quality: 'Average',
     race: 'Human',
     unitName,
   }));

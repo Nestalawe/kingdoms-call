@@ -17,7 +17,7 @@ import {
 } from '../../src/engine/rules/the-registry-of-the-economys-rules.ts';
 
 const QUALITY_TIERS = ['Green', 'Average', 'Veteran', 'Crack', 'Elite'];
-const GRADES = [...QUALITY_TIERS, 'Regular', ''];
+const GRADES = [...QUALITY_TIERS, 'Unknown', ''];
 const DICE = [0, 0.1, 0.4, 0.5, 0.99];
 
 /** A company as Early Winter decorated it for its line: whether it is of the dead, its grade, its die. */
@@ -73,7 +73,7 @@ test('the line to disband unpaid: the dead go last, the rawest first, a company 
   // among the living, a Green company before a Veteran one
   expect(order({ dead: false, quality: 'Green', r: 0.99 }, { dead: false, quality: 'Veteran', r: 0 })).toBeLessThan(0);
   // a company of no known grade ranks with the Average
-  expect(theRanksOfACompanyInTheLineToDisbandUnpaid({ itIsOfTheDead: false, itsGrade: 'Regular' })).toEqual([0, 1]);
+  expect(theRanksOfACompanyInTheLineToDisbandUnpaid({ itIsOfTheDead: false, itsGrade: 'Unknown' })).toEqual([0, 1]);
   expect(theRanksOfACompanyInTheLineToDisbandUnpaid({ itIsOfTheDead: true, itsGrade: 'Elite' })).toEqual([1, 4]);
   // two Green companies: the lower die goes first; the same die, neither
   expect(order({ dead: false, quality: 'Green', r: 0.1 }, { dead: false, quality: 'Green', r: 0.5 })).toBeLessThan(0);

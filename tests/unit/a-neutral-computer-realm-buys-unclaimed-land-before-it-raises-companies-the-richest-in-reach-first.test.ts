@@ -40,7 +40,7 @@ function stage(gold: number, turn = 12) {
   Object.assign(b.X, { race: 'Human', tax: 24, armyTypes: ['Men-at-Arms'] });
   b.X.garrisonArmies = ['The Gate', 'The Wall'].map((unitName) => ({
     type: 'Men-at-Arms',
-    quality: 'Regular',
+    quality: 'Average',
     race: 'Human',
     unitName,
   }));

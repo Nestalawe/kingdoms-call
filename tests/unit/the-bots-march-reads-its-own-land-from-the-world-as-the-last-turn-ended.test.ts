@@ -116,7 +116,7 @@ describe("the march reads a computer realm's own land from the world as the last
   test('a column in its own land sheds its ships', () => {
     const both = theOrdersBothWays((b) => {
       const c = b.hero({ player: 0, at: b.X, troops: 2, skills: { melee: 3, tactical: 4, march: 2, spy: 0 } });
-      c.armies.push({ type: [...BOT_CARRIER_TYPES][0] ?? '', quality: 'Regular', race: 'Human', unitName: 'A Cog' });
+      c.armies.push({ type: [...BOT_CARRIER_TYPES][0] ?? '', quality: 'Average', race: 'Human', unitName: 'A Cog' });
     });
     expect(both.kept, 'some orders').toContain('action');
     expect(both.lost, 'the same orders once the saved game took its land').toBe(both.kept);

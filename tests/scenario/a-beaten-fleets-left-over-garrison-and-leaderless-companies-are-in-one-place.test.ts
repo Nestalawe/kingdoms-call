@@ -141,9 +141,9 @@ test("a garrison or leaderless company a beaten fleet sends overland is in the s
         });
       place(D, C);
       D.armies = [
-        company('Galleon Fleet', 'Regular', 'the Grey Hull'),
-        company('Gilded Lances', 'Regular', 'the First Lances'),
-        company('Gilded Lances', 'Regular', 'the Second Lances'),
+        company('Galleon Fleet', 'Average', 'the Grey Hull'),
+        company('Gilded Lances', 'Average', 'the First Lances'),
+        company('Gilded Lances', 'Average', 'the Second Lances'),
       ];
       C.garrisonArmies = [company('Shieldwall Levies', 'Green', 'the Gate Levies')];
       place(fallen, C);

@@ -175,7 +175,7 @@ describe("the muster's and Spring's checks of a computer realm's own land read t
     const other = b.must(b.ring1[1], 'a province beside the middle');
     b.own(other, 0); // somewhere to step back to
     b.X.tax = 0;
-    const company = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
+    const company = { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Men-at-Arms' };
     b.X.garrisonArmies = [1, 2, 3, 4, 5, 6, 7, 8].map(() => ({ ...company }));
     const host = b.hero({ player: 0, at: b.X, troops: 1 });
     const enemyAt = b.must(b.ring1[2], 'a province beside the middle');

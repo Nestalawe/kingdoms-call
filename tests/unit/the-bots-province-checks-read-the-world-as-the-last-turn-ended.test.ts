@@ -235,7 +235,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     farOff.tax = 1; // a poor province: the band guesses one or two units, not seven
     farOff.neutralDefenders = Array.from({ length: 7 }, (_, k) => ({
       type: 'Men-at-Arms',
-      quality: 'Regular',
+      quality: 'Average',
       race: 'Human',
       unitName: `Fenmoor Watch ${String(k)}`,
     }));
@@ -300,7 +300,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     farOff.tax = 1;
     farOff.neutralDefenders = Array.from({ length: 2 }, (_, k) => ({
       type: 'Men-at-Arms',
-      quality: 'Regular',
+      quality: 'Average',
       race: 'Human',
       unitName: `Fenmoor Watch ${String(k)}`,
     }));
@@ -318,7 +318,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
   test("a province only spied, never held nor visited: no guard shown, so an infiltrator's check reads none (B-17bx)", () => {
     const { G, farOff: spied, me } = stage();
     me['_spiedProvincesThisTurn'] = [spied.id]; // its spies saw it in the turn just ended
-    spied.neutralDefenders = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Ashford Watch' }];
+    spied.neutralDefenders = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Ashford Watch' }];
     spied['npcArmies'] = 1;
     keepTheWorldTheComputerRealmsPlanFrom(G, playerView);
     expect(
@@ -351,7 +351,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     const { b, G, me } = stage();
     me['alignment'] = 'Undead';
     const king = b.hero({ player: 0, at: b.X, king: true, skills: { necromancy: 1 } });
-    b.X['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' }];
+    b.X['battleGraves'] = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'A fallen company' }];
     const asked = () => {
       const k = b.must(
         G.characters.find((c) => c.id === king.id),
@@ -380,7 +380,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
       b.own(p, null);
       p.tax = 2;
     }
-    const aFallenCompany = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'A fallen company' };
+    const aFallenCompany = { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'A fallen company' };
     few['battleGraves'] = Array.from({ length: 6 }, () => aFallenCompany); // dug since its lore counted one
     me['_spiedProvincesThisTurn'] = [few.id, many.id];
     const theLore = (n: number) => ({

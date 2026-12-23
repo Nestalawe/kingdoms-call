@@ -151,7 +151,7 @@ describe("a Neutral computer realm buys an ally's land only when no unclaimed la
     Object.assign(theAllys, { race: 'Human', tax: 6 });
     theAllys.garrisonArmies = Array.from({ length: opts.garrison ?? 0 }, (_, n) => ({
       type: 'Men-at-Arms',
-      quality: 'Regular',
+      quality: 'Average',
       race: 'Human',
       unitName: `Watch of the Gate ${String(n)}`,
     }));
@@ -198,7 +198,7 @@ describe("a Neutral computer realm buys an ally's land only when no unclaimed la
     Object.assign(theAllys, { race: 'Human', tax: 5, armyTypes: [] });
     theAllys.garrisonArmies = Array.from({ length: opts.garrison }, (_, n) => ({
       type: 'Men-at-Arms',
-      quality: 'Regular',
+      quality: 'Average',
       race: 'Human',
       unitName: `Watch of the Gate ${String(n)}`,
     }));

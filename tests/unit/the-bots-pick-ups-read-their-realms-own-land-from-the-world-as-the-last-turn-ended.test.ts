@@ -38,7 +38,7 @@ function keptThen(b: BotBoard): GameState {
 const men = (n: number) =>
   Array.from({ length: n }, (_, k) => ({
     type: 'Men-at-Arms',
-    quality: 'Regular',
+    quality: 'Average',
     race: 'Human',
     unitName: `Men-at-Arms of the leaderless host ${String(k)}`,
   }));

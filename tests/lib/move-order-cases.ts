@@ -45,7 +45,7 @@ export interface MoveOrderCase {
   check(o: Outcome, s: Staged): { got: Record<string, unknown>; want: Record<string, unknown> };
 }
 
-const units = (n: number, type: string, quality = 'Regular'): Unit[] =>
+const units = (n: number, type: string, quality = 'Average'): Unit[] =>
   Array.from({ length: n }, (_, k) => ({ type, quality, race: 'Human', unitName: `${type} m${String(k)}` }));
 const text = (o: Outcome) => o.lines.map((l) => l.text).join('\n');
 const province = (o: Outcome, p: Province) => must(o.world.world.provinces[p.id], 'province ' + p.name);

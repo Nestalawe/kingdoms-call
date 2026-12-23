@@ -43,7 +43,7 @@ function stage(besideIt: number | null, remembered?: 1 | 2, allyAtWar = false) {
   );
   b.own(target, 1);
   target.tax = 9;
-  target.garrisonArmies = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Watch of the Gate' }];
+  target.garrisonArmies = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Watch of the Gate' }];
   if (besideIt != null) {
     b.own(beside, 0);
     b.hero({ player: 1, at: beside, troops: besideIt });

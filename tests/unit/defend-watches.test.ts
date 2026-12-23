@@ -289,12 +289,12 @@ function hero(b: Board, s: HeroSpec): Character {
   const id = ++nextId;
   const armies: Unit[] = Array.from({ length: s.troops ?? 0 }, (_, k) => ({
     type: 'Men-at-Arms',
-    quality: 'Regular',
+    quality: 'Average',
     race: 'Human',
     unitName: `Men-at-Arms #${String(id)}.${String(k)}`,
   }));
   if (s.naval)
-    armies.push({ type: 'Galleon Fleet', quality: 'Regular', race: 'Human', unitName: `Fleet #${String(id)}` });
+    armies.push({ type: 'Galleon Fleet', quality: 'Average', race: 'Human', unitName: `Fleet #${String(id)}` });
   const c: Character = {
     id,
     name: `Hero ${String(id)}`,
@@ -935,7 +935,7 @@ describe("Good's Defend answers the ally's land (B-09c2, R-277)", () => {
     const { b, A, d } = theAlliesLand(['Good', 'Neutral']);
     d.armies = Array.from({ length: 12 }, (_, k) => ({
       type: 'Men-at-Arms',
-      quality: 'Regular',
+      quality: 'Average',
       race: 'Human',
       unitName: `Men-at-Arms of the watch ${String(k)}`,
     }));
@@ -1540,7 +1540,7 @@ describe('the ambush of a hero with no troops on watch (runDefendAmbush)', () =>
         'an armed watcher',
         [{ player: 1, at: 'B' }],
         (s) => {
-          s.c.armies.push({ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms #0' });
+          s.c.armies.push({ type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Men-at-Arms #0' });
         },
       ],
       [

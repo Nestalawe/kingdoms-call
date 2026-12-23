@@ -19,7 +19,7 @@ import { upgradeGameState } from '../../src/engine/saves/upgrade-a-saved-game-an
 const SEED = Number(process.env['KC_SEED']) >>> 0 || 1;
 const aCompany = (n: number) => ({
   type: 'Men-at-Arms',
-  quality: 'Regular',
+  quality: 'Average',
   race: 'Human',
   unitName: `Watch of the Gate ${String(n)}`,
 });

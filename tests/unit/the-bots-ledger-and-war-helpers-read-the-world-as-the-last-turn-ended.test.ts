@@ -35,7 +35,7 @@ function stage() {
     b.own(p, 0);
     p.tax = 3;
   });
-  b.X.garrisonArmies = [{ type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' }];
+  b.X.garrisonArmies = [{ type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Men-at-Arms' }];
   b.hero({ player: 0, at: b.X, king: true });
   b.hero({ player: 0, at: b.X, troops: 3 });
   [1, 2].forEach((pi, k) => b.hero({ player: pi, at: b.must(b.ring2[k], 'a province'), king: true }));
@@ -241,7 +241,7 @@ describe("a computer realm's ledger and war helpers read the world as the last t
     const G = keptThen(b);
     const wages = botUpkeep(theInputAComputerRealmPlansFrom(G, 0));
     // after the last turn ended: two more companies stand in the middle province's garrison
-    const more = { type: 'Men-at-Arms', quality: 'Regular', race: 'Human', unitName: 'Men-at-Arms' };
+    const more = { type: 'Men-at-Arms', quality: 'Average', race: 'Human', unitName: 'Men-at-Arms' };
     b.X.garrisonArmies = [...b.X.garrisonArmies, { ...more }, { ...more }];
     expect(botUpkeep(theInputAComputerRealmPlansFrom(G, 0)), 'the wage bill').toBe(wages);
   });
