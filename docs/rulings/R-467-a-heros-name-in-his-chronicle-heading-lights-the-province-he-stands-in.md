@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** The batch "the player report and map", item 12: hovering a hero's name in his Chronicle heading should light the hex he is in, as a province's name does. Question 386 (that batch's plan, 20 December 2026): hover only, or a click or tap too, as for a province's name? Answer: both, as recommended. Question 387: which hex for a hero fallen this turn, and on a past turn's view? Answer: where he fell; on a past turn, where he stood that turn, or where he stands now when the page shows the current map; as recommended.
+- **Source:** PR #1110's batch "the player report and map", item 12: hovering a hero's name in his Chronicle heading should light the hex he is in, as a province's name does. Question 386 (that batch's plan, 20 December 2026): hover only, or a click or tap too, as for a province's name? Answer: both, as recommended. Question 387: which hex for a hero fallen this turn, and on a past turn's view? Answer: where he fell; on a past turn, where he stood that turn, or where he stands now when the page shows the current map; as recommended.
 - **Enforced by:** [`the-player-portals-join-form-and-chronicle-on-the-values-handed-them`](../../tests/page/the-player-portals-join-form-and-chronicle-on-the-values-handed-them.test.ts), [`the-player-portals-report-screen-on-the-values-handed-it`](../../tests/page/the-player-portals-report-screen-on-the-values-handed-it.test.ts)
 
 A hero's name in the heading of his section of the Chronicle works as a province's name does: hovering it lights the

@@ -14,7 +14,7 @@ realm that declared it too, as an overture does".
 
 In the maintainer's words: "(1)"
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees". A declaration meets in every form: on a realm
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". A declaration meets in every form: on a realm
 already at war with the declarer or allied to it, a war without warning, and a declaration on a realm that has
 conceded ([R-443](R-443-war-may-be-declared-on-a-realm-that-has-conceded-and-nothing-else.md)). The maintainer's
 answer of 21 December 2026: running games are mended too, so at each turn's end any two realms at war have met.

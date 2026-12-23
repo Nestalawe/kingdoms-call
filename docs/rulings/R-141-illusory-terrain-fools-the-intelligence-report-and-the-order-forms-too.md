@@ -15,7 +15,7 @@ order forms show the false land too, as the map does, until one of her heroes en
 
 In the maintainer's words: "(1)"
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees". The map, the Intelligence report, the order forms'
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The map, the Intelligence report, the order forms'
 words and move forecasts, and the computer realms read the false land; the caster's realm reads the true land. The
 maintainer's answer of 21 December 2026: what a realm pays and what the turn works out stay on the true land: wages,
 fees, and the engine's own copies of the land (a druid's wage, The Wood Provides, the yield of an Explore, the checks

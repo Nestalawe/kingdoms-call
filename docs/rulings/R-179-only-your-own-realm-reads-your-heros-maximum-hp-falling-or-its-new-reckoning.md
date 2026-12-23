@@ -13,7 +13,7 @@ Girdle of Giants in Wendmeadow, and his maximum HP falls from 22 to 18: only his
 
 A rise after a fight is his own realm's line alone too: [R-221](R-221-a-heros-maximum-hp-rise-after-a-fight-is-read-by-his-own-realm-alone.md).
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees". A realm that watches the hero by Clairvoyance
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". A realm that watches the hero by Clairvoyance
 still reads both, as it reads a rise ([R-117](R-117-max-hp-rises-outside-a-fight-are-private.md)).
 
 The question was: Sir Aldric's maximum HP falls from 22 to 18 in Wendmeadow, and every rival with eyes there reads it;

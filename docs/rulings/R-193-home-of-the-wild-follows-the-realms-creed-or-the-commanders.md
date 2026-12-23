@@ -13,6 +13,6 @@ leads them is. Example: Sir Bram, a Druidic hero hired by a Good realm, leads Gr
 ([R-164](R-164-a-garrison-with-no-hero-fights-with-its-realms-rules.md)). The battle does this for a hero's host and for a
 realm's garrison alone.
 
-**Note:** It is replaced by R-352 in B-09i (item 2); the books no longer say a Druidic hero brings it.
+**Note:** It is replaced by R-352 in B-09i (item 2); the books don't say a Druidic hero brings it.
 
 In the maintainers' words: "(1)"

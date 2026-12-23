@@ -15,3 +15,5 @@ Grimholt's war comes only with its next declaration.
 In the maintainer's words: "Breaking an alliance for any realm pits the two realms back to being neutral toward each other"
 
 The builder's reading was confirmed on 12 December 2026, in the maintainer's words: "I confirm your take on R-310 is correct and so are the other readings from your agent".
+
+**Note:** It supersedes [R-044](R-044-breaking-an-alliance.md).

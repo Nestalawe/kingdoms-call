@@ -11,7 +11,7 @@ realm and a province's own defenders. Example: Sir Aldric camps
 in Wendmeadow while two rival hosts fight there; his realm's report gives the battle's one-line summary. A realm with
 no hero there reads nothing of it.
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees". The maintainer's answer of 21 December 2026: an
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The maintainer's answer of 21 December 2026: an
 onlooker reads any battle, one against a province's own defenders too. A realm whose hero stood there in another
 season, or that only holds the province, reads nothing of it.
 

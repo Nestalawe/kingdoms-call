@@ -251,7 +251,7 @@ number, search for it: `R-NNN`.
 | [R-428](R-428-one-roll-decides-whether-a-lurker-is-found-and-whether-a-hero-learns-spy-from-it.md) | One roll decides whether a lurker is found and whether a hero learns Spy from it | 2026-12-18 | Confirmed |
 | [R-485](R-485-any-realm-may-raise-any-fallen-hero-but-a-king.md) | Any realm may raise any fallen hero but a king | 2026-12-21 | Confirmed |
 | [R-486](R-486-a-realm-that-slew-a-hero-pays-him-double-while-he-serves-it.md) | A realm that slew a hero pays him double while he serves it | 2026-12-21 | Confirmed |
-| [R-487](R-487-the-record-of-who-slew-whom-starts-with-batch-cs-update.md) | The record of who slew whom starts with batch C's update | 2026-12-21 | Confirmed |
+| [R-487](R-487-the-record-of-who-slew-whom-starts-with-batch-cs-update.md) | The record of who slew whom starts with PR #1117's update | 2026-12-21 | Confirmed |
 
 ### The spells and the items
 

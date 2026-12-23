@@ -15,4 +15,4 @@ or more 2 beasts more than his Druid level, and none at Druid 0: Captain Mord, D
 
 In the maintainer's words: "All heroes (Evil included) need at least Druid 1 to lead Monsters or Creatures"
 
-**Note:** Druidic's Beast-friend shares this rule since B-09i ([R-357](R-357-a-druidic-realms-heroes-are-beast-friends-leading-two-more-beasts-from-druid-1.md)): a Druidic realm's hero leads 2 more from Druid 1 too.
+**Note:** Druidic's Beast-friend shares this rule (B-09i, [R-357](R-357-a-druidic-realms-heroes-are-beast-friends-leading-two-more-beasts-from-druid-1.md)): a Druidic realm's hero leads 2 more from Druid 1 too.

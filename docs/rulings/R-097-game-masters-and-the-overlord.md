@@ -9,4 +9,4 @@ Anyone can register and play. The Overlord (one account, separate from the owner
 
 A maintainer confirmed it on 2026-11-15 (question 72): only Game Masters the Overlord invites create games, as today.
 
-**Note:** Built across plan steps P0-32a to P0-32i. A revoked Game Master keeps no right to change their finished games (P0-32i).
+**Note:** Built across steps P0-32a to P0-32i. A revoked Game Master keeps no right to change their finished games (P0-32i).

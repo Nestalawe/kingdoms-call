@@ -20,3 +20,5 @@ armies they are leading. This information should be shown in the player report. 
 show all characters in adjacent provinces (as if the player had a hero there)." And: "Yes a player should be able
 to Spy on a wandering or neutral hero to see their skills, magic items and armies they are leading as per normal
 Spy orders."
+
+**Note:** Extended by [R-118](R-118-a-spy-who-stays-sees-deeds-not-news.md) (a spy who stays in a province).

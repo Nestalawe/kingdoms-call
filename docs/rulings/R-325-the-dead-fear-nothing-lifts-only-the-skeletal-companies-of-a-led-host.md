@@ -17,3 +17,5 @@ Captain Vesk's host of the same five fights the same way.
 In the maintainer's words: "only the skeletal units"
 
 **Note:** B-09h item 6: the factor grows by 0.05 for each blighted province the realm holds, ×2 at most (three: ×1.65), [`grave-goods-pay-an-undead-realm-for-its-blighted-land-and-lift-its-fearless-dead`](../../tests/unit/grave-goods-pay-an-undead-realm-for-its-blighted-land-and-lift-its-fearless-dead.test.ts).
+
+**Note:** It replaces the skeletal fervour of [R-030](R-030-fervour.md).

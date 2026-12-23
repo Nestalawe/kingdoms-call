@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** A question (asked in a session on 19 December 2026, batch 5): a skeletal company's end in battle was told
+- **Source:** A question (asked in a session on 19 December 2026, P1-23ab): a skeletal company's end in battle was told
   three ways ("Their bones crumble to dust — gone forever.", "Their bones crumble to dust.", and nothing for a
   province's defenders). Which words? Answer: "Their bones crumble to dust." everywhere, the rulebook's words; the
   maintainer's answer of 19 December.

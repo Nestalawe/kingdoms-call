@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** The plan of the batch "the computer realms' weaknesses" (20 December 2026), question 6: the quick force estimate isn't given the battle's ground, which Home of the Wild needs: (a) count Beast mastery always, and Home of the Wild only where the caller knows the province; (b) give every caller the ground. Answer: (a), as recommended.
+- **Source:** The plan of PR #1109's batch "the computer realms' weaknesses" (20 December 2026), question 6: the quick force estimate isn't given the battle's ground, which Home of the Wild needs: (a) count Beast mastery always, and Home of the Wild only where the caller knows the province; (b) give every caller the ground. Answer: (a), as recommended.
 - **Enforced by:** [`a-computer-realms-quick-force-estimate-counts-beast-mastery-and-home-of-the-wild-where-it-knows-the-ground`](../../tests/unit/a-computer-realms-quick-force-estimate-counts-beast-mastery-and-home-of-the-wild-where-it-knows-the-ground.test.ts)
 
 The quick estimate a computer realm weighs a host by (several of its plans read it) asks the same Druid rules as its

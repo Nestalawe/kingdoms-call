@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 431 (batch E's plan, 21 December 2026): should a computer realm also stay clear of the players' names? Answer: 1, yes, both: no computer realm takes a player's realm name, and no computer king a player king's first name.
+- **Source:** Question 431 (PR #1120's plan, 21 December 2026): should a computer realm also stay clear of the players' names? Answer: 1, yes, both: no computer realm takes a player's realm name, and no computer king a player king's first name.
 - **Enforced by:** [`a-computer-realm-is-named-for-its-creed-and-race-and-keeps-clear-of-the-players-names`](../../tests/unit/a-computer-realm-is-named-for-its-creed-and-race-and-keeps-clear-of-the-players-names.test.ts), [`a-world-made-after-another-in-one-sitting-names-its-companies-as-if-it-were-the-first`](../../tests/unit/a-world-made-after-another-in-one-sitting-names-its-companies-as-if-it-were-the-first.test.ts)
 
 When the game starts, the computer realms are named after the players' realms are known. No computer realm is given a

@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** The batch "the player report and map", item 16: each hero's header bar in the Chronicle should be formatted as his bar in the Orders section. Question 388 (that batch's plan, 20 December 2026): what carries over? (1) the Orders look with the province only; (2) everything but the ▲ ▼ arrows: the province, the land and sea speeds and the Hired badge too; (3) keep the crimson and green, and only move the button. Answer: (2).
+- **Source:** PR #1110's batch "the player report and map", item 16: each hero's header bar in the Chronicle should be formatted as his bar in the Orders section. Question 388 (that batch's plan, 20 December 2026): what carries over? (1) the Orders look with the province only; (2) everything but the ▲ ▼ arrows: the province, the land and sea speeds and the Hired badge too; (3) keep the crimson and green, and only move the button. Answer: (2).
 - **Enforced by:** [`the-player-portals-join-form-and-chronicle-on-the-values-handed-them`](../../tests/page/the-player-portals-join-form-and-chronicle-on-the-values-handed-them.test.ts)
 
 A hero's header bar in the Chronicle is drawn by the same code as his bar in the Orders section, in the Orders bar's

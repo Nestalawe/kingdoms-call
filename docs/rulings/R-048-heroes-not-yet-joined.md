@@ -9,6 +9,6 @@ A wandering hero's skill levels are not shown until he has joined (only his fame
 
 A wandering hero charmed into service is treated the same in the turn of the charm: [R-181](R-181-a-wandering-hero-charmed-into-service-gives-no-mastery-orders-in-the-turn-of-the-charm.md).
 
-**Note:** 21 December 2026, in the batch "What a realm sees": the Archmage's line leaves out every hero who serves no
+**Note:** 21 December 2026, in PR #1101's batch "What a realm sees": the Archmage's line leaves out every hero who serves no
 realm, the option the maintainer chose of three on 21 December 2026. It names the strongest mage of each school among
 the realms its holder has met, outside its own, so a wandering mage's level is never given.

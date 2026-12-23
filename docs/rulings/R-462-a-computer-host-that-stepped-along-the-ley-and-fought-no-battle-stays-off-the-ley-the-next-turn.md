@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** The plan of the batch "the computer realms' weaknesses" (20 December 2026), question 5: how does a Pagan host that steps along the ley to a fight it then declines stop stepping again? (a) a host that stepped last turn and didn't fight stays off the ley this turn, remembered on its realm's record of the turn; (b) the realm scouts the far land first. Answer: (a), as recommended.
+- **Source:** The plan of PR #1109's batch "the computer realms' weaknesses" (20 December 2026), question 5: how does a Pagan host that steps along the ley to a fight it then declines stop stepping again? (a) a host that stepped last turn and didn't fight stays off the ley this turn, remembered on its realm's record of the turn; (b) the realm scouts the far land first. Answer: (a), as recommended.
 - **Enforced by:** [`a-computer-pagan-host-that-stepped-along-the-ley-and-fought-no-battle-stays-off-the-ley-the-next-turn`](../../tests/unit/a-computer-pagan-host-that-stepped-along-the-ley-and-fought-no-battle-stays-off-the-ley-the-next-turn.test.ts), [`the-rite-of-the-ley-steps-a-hero-and-his-host-to-another-usable-ritual-site-and-arrives-as-a-march`](../../tests/unit/the-rite-of-the-ley-steps-a-hero-and-his-host-to-another-usable-ritual-site-and-arrives-as-a-march.test.ts)
 
 A computer realm's hero who stepped along the ley in the turn just played, and led no battle in it, gives no Rite of the

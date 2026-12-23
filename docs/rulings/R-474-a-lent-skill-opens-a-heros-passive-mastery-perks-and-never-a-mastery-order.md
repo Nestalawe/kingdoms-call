@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, questions 394 and 395: which bonuses does the lent total open, and does the report show them? Answers: option 1 to both, as recommended: the passive mastery perks, not the mastery orders; and yes, marked "(lent)".
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, questions 394 and 395: which bonuses does the lent total open, and does the report show them? Answers: option 1 to both, as recommended: the passive mastery perks, not the mastery orders; and yes, marked "(lent)".
 - **Enforced by:** [`lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill`](../../tests/unit/lend-the-kings-arm-a-good-king-lends-a-hero-his-trained-level-in-a-skill.test.ts), [`the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them`](../../tests/unit/the-player-pages-titles-card-reckoning-and-spell-targets-on-the-values-handed-them.test.ts), [`the-rulebooks-say-a-lent-skill-counts-for-what-a-hero-does-and-not-for-what-he-is`](../../tests/static/the-rulebooks-say-a-lent-skill-counts-for-what-a-hero-does-and-not-for-what-he-is.test.ts)
 
 A hero's passive mastery perks read his own trained level and a lent King's Arm's added to it

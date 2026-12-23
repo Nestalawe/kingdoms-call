@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 439 (batch E's plan, 21 December 2026): what does "home province" mean for ritual sites and barrows? Answer: 1, the capital only.
+- **Source:** Question 439 (PR #1120's plan, 21 December 2026): what does "home province" mean for ritual sites and barrows? Answer: 1, the capital only.
 - **Enforced by:** [`a-home-never-holds-a-ritual-site-or-a-barrow`](../../tests/unit/a-home-never-holds-a-ritual-site-or-a-barrow.test.ts)
 
 When a new world is made, no realm's capital holds a ritual site or a barrow. The provinces around a capital may hold

@@ -10,4 +10,4 @@ mastery's level doesn't spend his once-a-turn use of it. Each later attempt that
 same reason. Example: Sir Aldric, a made-up Tactical 8 general, is ordered to a Grand Stratagem in spring and again in
 summer; both times he reads that he lacks the Tactical mastery (9).
 
-**Note:** Built in batch 5 ("The words"); this is a change in play: a hero who reaches the level later in the turn may then use the mastery.
+**Note:** Built in P1-23ab ("The words"); this is a change in play: a hero who reaches the level later in the turn may then use the mastery.

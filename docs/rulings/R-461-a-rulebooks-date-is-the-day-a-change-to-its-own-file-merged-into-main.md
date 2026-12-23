@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-19, a maintainer
 - **Status:** Confirmed
-- **Source:** A question (batch 5's plan, 19 December 2026, question 11): [R-139](R-139-the-rulebooks-footers-say-when-their-rules-last-changed.md) says each footer says when its rules last changed, from the history; which history counts: the book's own file, the book and the game's code, or only commits that change a rule? Answer: the book's own file, each book its own date, the day the change merged into main, in New Zealand time; the maintainer's "Go, as recommended" of 19 December.
+- **Source:** A question (P1-23ab's plan, 19 December 2026, question 11): [R-139](R-139-the-rulebooks-footers-say-when-their-rules-last-changed.md) says each footer says when its rules last changed, from the history; which history counts: the book's own file, the book and the game's code, or only commits that change a rule? Answer: the book's own file, each book its own date, the day the change merged into main, in New Zealand time; the maintainer's "Go, as recommended" of 19 December.
 - **Enforced by:** [`the-rulebooks-footers-say-when-their-rules-last-changed`](../../tests/unit/the-rulebooks-footers-say-when-their-rules-last-changed.test.ts), [`pages-build`](../../tests/static/pages-build.test.ts), [`harness`](../../tests/static/harness.test.ts)
 
 Each rulebook's date comes from its own file only (`src/kingdoms-call-rules.html` for the Comprehensive,

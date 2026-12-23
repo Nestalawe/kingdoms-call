@@ -9,7 +9,7 @@ Capturing a consecrated province breaks its consecration at once. The capturing 
 
 **Note:** Only the province taken loses its consecration; the realm's holy ground beyond it stays holy ([R-291](R-291-only-the-province-that-changes-hands-loses-its-holiness.md)).
 
-**Note:** B-09f (2026-12-11) replaced the Evil half: an Evil realm's column now raises one company, drawn by lot from
+**Note:** B-09f (2026-12-11) replaced the Evil half: an Evil realm's column raises one company, drawn by lot from
 those that can rise, one quality tier (Casting down the altars, the maintainer's sheet); the Undead's every unit stays.
 
 **Note:** B-09h (2026-12-13) replaced the Undead half: an Undead realm's column raises one company drawn by lot, as the

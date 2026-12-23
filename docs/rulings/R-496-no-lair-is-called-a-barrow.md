@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 433 (batch E's plan, 21 December 2026): do the guardians and items with "Barrow" in their names change too? Answer: 1, no: lairs only; Barrow Wight, Wraith of the Barrow, Crown of the Barrow-King and Shroud of the Barrow keep their names.
+- **Source:** Question 433 (PR #1120's plan, 21 December 2026): do the guardians and items with "Barrow" in their names change too? Answer: 1, no: lairs only; Barrow Wight, Wraith of the Barrow, Crown of the Barrow-King and Shroud of the Barrow keep their names.
 - **Enforced by:** [`no-lair-is-called-a-barrow-and-none-shares-a-barrows-name`](../../tests/static/no-lair-is-called-a-barrow-and-none-shares-a-barrows-name.test.ts)
 
 A new world gives no lair a name with "Barrow" in it, so a player never mistakes a lair for one of an Undead realm's

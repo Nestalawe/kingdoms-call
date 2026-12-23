@@ -7,7 +7,7 @@
 
 Until you meet a realm, nothing names it to you: title intelligence skips it, the Titles & Victory card shows "an unknown realm" / "an unknown champion" (scores and titles held are still shown), and broadcast lines you are not party to say "an unknown realm". Everything is revealed when the game is over. Dispatches are unaffected (a maintainer's wish).
 
-**Note:** 21 December 2026, in the batch "What a realm sees": the Spymaster's and the Hierophant's lines follow this
+**Note:** 21 December 2026, in PR #1101's batch "What a realm sees": the Spymaster's and the Hierophant's lines follow this
 ruling too, and so do the Clairvoyance feed and the province events. The maintainer's answer of 21 December 2026:
 keep the line and hide the name. Example: Wren holds the Spymaster and has never met Varn; her ledger reads "Kell of
 an unknown realm spied out the province in Highmere."

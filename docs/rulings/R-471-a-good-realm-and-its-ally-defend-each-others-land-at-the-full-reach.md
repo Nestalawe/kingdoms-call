@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Building the batch "Good alignment", 20 December 2026, question 390: how far does a Good host on Defend ride to a host raised or summoned in place? Answer: option 1, as recommended: as far as it rides to a march-in, in its own land and its ally's. Replaces [R-277](R-277-a-good-realm-and-its-ally-defend-each-others-land.md).
+- **Source:** Building PR #1112's batch "Good alignment", 20 December 2026, question 390: how far does a Good host on Defend ride to a host raised or summoned in place? Answer: option 1, as recommended: as far as it rides to a march-in, in its own land and its ally's. Replaces [R-277](R-277-a-good-realm-and-its-ally-defend-each-others-land.md).
 - **Enforced by:** [`a-good-host-defends-its-allys-province-riding-out-on-defend-and-joining-its-battle`](../../tests/scenario/a-good-host-defends-its-allys-province-riding-out-on-defend-and-joining-its-battle.test.ts), [`defend-watches`](../../tests/unit/defend-watches.test.ts), [`stalled-battles-unit-gain-and-war-fronts`](../../tests/unit/stalled-battles-unit-gain-and-war-fronts.test.ts), [`the-balance-matrix-counts-each-alignment-abilitys-use-by-its-key`](../../tests/unit/the-balance-matrix-counts-each-alignment-abilitys-use-by-its-key.test.ts)
 
 A host of a Good realm on the Defend order answers an attack on a province of a realm allied with it as it answers one

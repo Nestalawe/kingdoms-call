@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-21, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 421 (batch C's plan, 21 December 2026): freed souls: do they wait the full turn too? Answer: 1, yes: they return "as if just fallen" (R-346), two turns from the turn they are freed.
+- **Source:** Question 421 (PR #1117's plan, 21 December 2026): freed souls: do they wait the full turn too? Answer: 1, yes: they return "as if just fallen" (R-346), two turns from the turn they are freed.
 - **Enforced by:** [`the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls`](../../tests/unit/the-soul-is-taken-a-divine-hero-an-undead-hero-slays-waits-bound-until-the-undead-king-falls.test.ts)
 
 A soul an Undead realm's hero bound goes free when that realm's king falls

@@ -12,7 +12,7 @@ land. Example: Wystan, under Invisibility, stands in Lady Wren's capital. Her ma
 Clairvoyance list doesn't offer him, and her realm hasn't met his. When Bresk lurks alone in her Wendmeadow, beside a
 province she spied this turn, her map shows him, and she is warned of him.
 
-**Note:** Built on 21 December 2026, in the batch "What a realm sees". The maintainer's answers of 21 December 2026:
+**Note:** Built on 21 December 2026, in PR #1101's batch "What a realm sees". The maintainer's answers of 21 December 2026:
 the warnings are worked out at each phase's end, from the realm's sight as the turn runs, and the records an older
 save already holds stay. Inside the turn, that sight counts the realm's land, its heroes and the provinces it has
 spied so far, but not yet every source the map counts (KD-786).

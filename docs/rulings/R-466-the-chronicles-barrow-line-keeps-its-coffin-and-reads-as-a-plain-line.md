@@ -2,7 +2,7 @@
 
 - **Decided:** 2026-12-20, a maintainer
 - **Status:** Confirmed
-- **Source:** Question 385 (the batch "the player report and map", 20 December 2026): should the "barrow stirs" line in the Chronicle lose its ⚰, now the map marks a barrow with a mound? (1) keep ⚰ and only stop shading it as a battle's losses; (2) open it with a new text symbol, for new reports only. Answer: (1), as recommended.
+- **Source:** Question 385 (PR #1110's batch "the player report and map", 20 December 2026): should the "barrow stirs" line in the Chronicle lose its ⚰, now the map marks a barrow with a mound? (1) keep ⚰ and only stop shading it as a battle's losses; (2) open it with a new text symbol, for new reports only. Answer: (1), as recommended.
 - **Enforced by:** [`the-player-portals-join-form-and-chronicle-on-the-values-handed-them`](../../tests/page/the-player-portals-join-form-and-chronicle-on-the-values-handed-them.test.ts)
 
 The Chronicle's line "⚰ The barrow at … stirs: … graves of the old dead lie open to your necromancers" keeps its ⚰ and
