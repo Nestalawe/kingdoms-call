@@ -1,4 +1,4 @@
-// P0-25 (R-075): the turn report tells a realm that it is out. Each realm's own report says whether its dynasty is
+// R-075: the turn report tells a realm that it is out. Each realm's own report says whether its dynasty is
 // extinguished (`kingdom.eliminated`), as it says whether the realm has conceded (`kingdom.conceded`). The player
 // portal reads both to decide what the realm may send in Dispatches; it never reads the world itself.
 //
@@ -6,11 +6,8 @@
 // the engine makes on its modules (tests/lib/a-staged-turn-on-the-engines-modules.ts) from KC_SEED: realm 1's dynasty
 // extinguished on an earlier turn, realm 2 conceded then, realm 0 playing on. Not lower: the flags are computed from
 // the realm. A turn need not run: the turn's end builds each report by these two calls
-// (src/views/every-realms-report-and-the-lines-each-realm-reads.ts' buildReports).
-//
-// Until plan P1-14g this was tests/eliminated-report.test.js, which played one real turn on the booted GM page and read
-// each realm's report. Its checks are kept as they were; "no page errors" is "throws nothing": a console.error fails
-// the test (tests/setup/each.ts).
+// (src/views/every-realms-report-and-the-lines-each-realm-reads.ts' buildReports). The calls throw nothing: a
+// console.error fails the test (tests/setup/each.ts).
 import { expect, test } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 

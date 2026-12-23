@@ -1,4 +1,4 @@
-// An Evil king's Night Attack, in the battle it opens (B-09f item 6, R-314): the defenders loose no volley before the
+// An Evil king's Night Attack, in the battle it opens (R-314): the defenders loose no volley before the
 // battle, and their commander counts his Tactical at half, rounded down; the king's own counts whole (the maintainer's
 // correction of 12 December 2026). The order leaves its mark on the province it falls on (`_nightAttack`: the turn,
 // the phase and the realm); a battle there in that phase, by that realm's host, is by night. The same battle in another

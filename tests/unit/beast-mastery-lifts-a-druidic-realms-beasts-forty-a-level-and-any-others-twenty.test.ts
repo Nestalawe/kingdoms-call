@@ -1,4 +1,4 @@
-// Beast mastery (B-09i item 4, R-355): each level of Druid a leader holds above a Creature's or Monster's need lifts
+// Beast mastery (R-355): each level of Druid a leader holds above a Creature's or Monster's need lifts
 // it +40% when his realm is Druidic, +20% for any other leader, always to +100%, his Druid counted to 9. One row holds
 // the two shares, the cap and the level counted to; the shared rule (druidMasteryGainOver), the battle's
 // (druidMasteryGain), the player portal's army card and the bots' battle estimate each read it.
@@ -87,7 +87,7 @@ test("the bots' estimate gains the mastery: a host of Great Bears under a Druid 
       {},
     );
   expect(weigh('Good', 7) / weigh('Good', 4)).toBeCloseTo(1.6, 1);
-  // a Druidic realm's leaders count a level more (B-09i item 5, R-356): trained 7 counts 8 (+100%), trained 4 counts 5
+  // a Druidic realm's leaders count a level more (R-356): trained 7 counts 8 (+100%), trained 4 counts 5
   // (+40%), so 2 / 1.4
   expect(weigh('Druidic', 7) / weigh('Druidic', 4)).toBeCloseTo(2 / 1.4, 1);
 });

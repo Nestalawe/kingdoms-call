@@ -1,4 +1,4 @@
-// Properties of the battle between two heroes' hosts (combatVsChar, lifted out of resolveTurn in plan P1-08h),
+// Properties of the battle between two heroes' hosts (combatVsChar),
 // fast-check seeded from KC_SEED, over made-up battles: each host's companies (type and quality), the ground (the
 // defender's home, or open ground beside the attacker's home, where the attacker has somewhere to fall back to), its
 // terrain, both commanders' Tactical skill and duel stance, and whether the battle is a fresh clash or a carry-on round:
@@ -7,11 +7,11 @@
 //   • the report is whole: every line is text with no "NaN" or "undefined", and the summary names the side that won;
 //   • the turn's statistics get exactly one record of the battle, with its result, its losses and its carry-on round:
 //     a fresh clash starts the count at 0, a resumed battle adds 1, and a war's opening clash starts it again;
-//   • Raiders' Muster's flag (B-06ae: the race gifts' runner): the province is flagged with the turn exactly when the
+//   • Raiders' Muster's flag (the race gifts' runner): the province is flagged with the turn exactly when the
 //     winner's realm is Orcish and the province is Orcish, over each pair of the realms' races and the province's;
 //   • a hero who serves no realm, attacking or defending, is named in his host's header and the "moves into" line
 //     without a realm's brackets, and his foe with his realm's name (one staged battle each).
-// Level 1 (unit): combatVsChar called directly on the engine's modules (since P1-14m; the bare vm before), on a fresh
+// Level 1 (unit): combatVsChar called directly on the engine's modules, on a fresh
 // turn's context for each battle (a battle changes the world). The matrix runs it about 840 times a set; these say what
 // holds for any battle staged here, not only the matrix's games.
 import '../lib/the-whole-engine.ts';
@@ -89,11 +89,10 @@ const getNeighbors = engine.getNeighborsP as unknown as (
   rows: number,
   provinces: Province[],
 ) => Province[];
-/** A report line's words: a line is its words, or a fact whose words the views write (theWordsOf, src/views/prose/,
- *  P1-12c3). */
+/** A report line's words: a line is its words, or a fact whose words the views write (theWordsOf, src/views/prose/). */
 const { theWordsOf: theWordsOfAsItsModuleExportsIt } = await import('../../src/views/prose/the-words-of-each-line.ts');
 const theWordsOf = theWordsOfAsItsModuleExportsIt as unknown as (fact: unknown) => string;
-/** The turn's statistics as the writer reads them, built by the views from the facts the turn filed (P1-12d33). */
+/** The turn's statistics as the writer reads them, built by the views from the facts the turn filed. */
 const { theStatisticsOfTheTurn: theStatisticsAsItsModuleExportsIt } =
   await import('../../src/views/the-statistics-of-the-turn.ts');
 const theStatisticsOfTheTurn = theStatisticsAsItsModuleExportsIt as unknown as (telemetry: unknown) => {
@@ -243,8 +242,8 @@ test('the report is whole, and its summary names the side that won', timeLimitFo
 });
 
 // A hero who serves no realm (a wanderer holding his ground, say) is named in his host's header, and in the "moves
-// into" line when he attacks, without a realm's brackets; a realm's hero keeps his realm's name there (P1-23a: the
-// realmless side read "(undefined)"). No matrix game meets a realmless hero in this battle, so these stage one.
+// into" line when he attacks, without a realm's brackets; a realm's hero keeps his realm's name there (the realmless
+// side must never read "(undefined)"). No matrix game meets a realmless hero in this battle, so these stage one.
 test.each(['defender', 'attacker'] as const)("a realmless %s's lines name no realm, and his foe's name his", (side) => {
   const oneHost: BattleInput['attacker'] = { companies: [{ kind: 0, quality: 1 }], tactical: 2, stance: 'accept' };
   const { tc, atk, def, prov } = stage({

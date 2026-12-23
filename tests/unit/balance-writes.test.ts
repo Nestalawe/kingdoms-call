@@ -1,10 +1,10 @@
-// The balance matrix's `writes` column (tools/balance/writes.ts, P1-02c; recorded at Db's calls since P1-17s1): what
+// The balance matrix's `writes` column (tools/balance/writes.ts; recorded at the calls to Db): what
 // the recorder sees of a turn's calls to the page's Db, when it takes its copy, and what its masking leaves out. The
 // calls go to the fake the matrix plays on (tests/lib/fake-db.ts, the GM's world). Level 1 (unit): pure functions and a
 // recorder over the fake; the matrix (npm run balance) plays the real turns.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The matrix's `writes` column (P1-02c), recorded at the calls to the page's Db, on the fake of the GM's world: every
+// The matrix's `writes` column, recorded at the calls to the page's Db, on the fake of the GM's world: every
 // call that writes or calls a database function recorded in order, with its area, function and arguments, reads not,
 // and every call still reaching the fake with its answer; the copy taken as the call is made; a write the fake refuses
 // still recorded; the masking (stamps at a row's top level, `game_state` and `turn_report` parsed, a report handed
@@ -175,8 +175,7 @@ describe("the masking (the other columns', hash.ts)", () => {
   });
 });
 
-// The three faults P1-02c's Done-when plants on copies of the site, and P1-17s1's (one row left out), on one made-up
-// turn.
+// Four faults planted on one made-up turn, each of which the hash must see.
 describe('what changes the hash', () => {
   test("a field dropped from the save's meta, a turn changed, two writes swapped, one row left out", async () => {
     const base = playHash(await turn({ meta: { v: 1, realms: 3 } }));

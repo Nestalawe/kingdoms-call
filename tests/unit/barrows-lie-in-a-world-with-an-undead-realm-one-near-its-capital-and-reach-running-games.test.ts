@@ -1,12 +1,12 @@
-// Barrows lie in a world with an Undead realm, one near its capital, and reach running games (B-09h item 1, R-331 to
+// Barrows lie in a world with an Undead realm, one near its capital, and reach running games (R-331 to
 // R-334). World generation places a barrow in a fifth of the land provinces (the row's share, rounded), only when an
 // Undead realm plays (R-332): one of them one or two hexes from the Undead capital, never the capital itself, one no
 // realm holds if there is one (R-334). A barrow is a site with no guardian, hidden until found, never cleared (R-333);
 // its province's holder always knows it. A save of version 3 is given its barrows once by the upgrade's step to version
 // 4, drawn from a stream seeded by the world itself, so two copies of one save gain the same barrows, and a second
 // upgrade adds none (R-331). The upgrade keeps the rule of the day it went live, by lot (R-502): the version-3 save
-// fixture, its first realm made Undead, gains exactly the barrows it gained before batch E spread a new world's out (a
-// pinned list; a new world's rule would give others).
+// fixture, its first realm made Undead, gains exactly the barrows that rule gives (a pinned list; a new world's rule
+// would give others).
 // Staged on worlds of three bot realms made by the engine from fixed seeds (realm 0 made Undead, or Good when the case
 // wants no Undead realm); the upgrade called on a copy with its barrows taken away and its version set to 3.
 // Level 1 (unit): world generation, the realm's view and the upgrade, called directly. Not lower: the placing reads a

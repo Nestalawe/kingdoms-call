@@ -1,9 +1,8 @@
-// 2026-10-15 (Toby, D4) — Psychic Blast's stun in personal combat is 1 round + 1 per two Psychic levels, doubled
-// against a guardian weak to Psychic magic, and the Dreamstone's extra round is added AFTER the doubling (before,
-// it was doubled too: 8 rounds at Psychic 5 against a weak guardian, where the books implied 7).
-// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a
-// script that took it from the "  // 4. Run all 5 phases" hook after a turn on the GM portal); the cast is pinned to
-// succeed. The rulebook and the player portal are read as built.
+// Psychic Blast's stun in personal combat is 1 round + 1 per two Psychic levels, doubled against a guardian weak to
+// Psychic magic, and the Dreamstone's extra round is added AFTER the doubling, never doubled itself (7 rounds, not 8,
+// at Psychic 5 against a weak guardian).
+// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts); the cast
+// is pinned to succeed. The rulebook and the player portal are read as built.
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';
@@ -73,6 +72,6 @@ test("the rulebook says the Dreamstone's round comes after the doubling", () => 
 });
 
 test("the player portal's Psychic Blast text says so", () => {
-  // its words, from src/ (tests/lib/source.ts, plan P1-09a: until then the built page's text)
+  // its words, from src/ (tests/lib/source.ts)
   expect(pageText('kingdoms-call-player-portal.html')).toMatch(/Dreamstone \+1, after any doubling/);
 });

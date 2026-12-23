@@ -1,4 +1,4 @@
-// Bind the Bones (B-09g item 5; R-327, R-256): an Undead realm's king's order, once a turn. Each skeletal company in the
+// Bind the Bones (R-327, R-256): an Undead realm's king's order, once a turn. Each skeletal company in the
 // king's province (his own host, his realm's garrison there, the hosts of his realm's other heroes there) rises one
 // quality tier, up to Crack, for 2g a company. When the treasury can't pay for all, the strongest rise first (the
 // highest tier, then the stronger kind, then the king's host, the garrison, the other heroes' hosts), until the gold

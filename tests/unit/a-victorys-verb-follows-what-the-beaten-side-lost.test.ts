@@ -1,9 +1,9 @@
-// A victory's verb follows what the beaten side lost: "destroy" only when it lost a company. The engine still draws
-// the verb's die where it always did (so every later die is the one it was), and the battle's head line records,
+// A victory's verb follows what the beaten side lost: "destroy" only when it lost a company. The engine draws the
+// verb's die whatever the beaten side lost (so no later die depends on it), and the battle's head line records,
 // once the beaten side's casualties are rolled, whether it lost a company; the words choose from the verbs that result
 // bears. A beaten side that holds the field after all is never told routed, scattered or destroyed.
 // - In play: a realm's garrison (realm 1's field) beaten by a host five times its size loses companies, and its head
-//   line records so; a line's record matches the death lines it heads. Since the review of batch 5, also a battle
+//   line records so; a line's record matches the death lines it heads. Also a battle
 //   between two heroes' hosts the attacker wins and seizes the field, the beaten defender falling back (where to,
 //   stood in): his host losing one company, its head line records it; losing none (the battle's fates stood in, the
 //   beaten keeping every company), it records that none fell.

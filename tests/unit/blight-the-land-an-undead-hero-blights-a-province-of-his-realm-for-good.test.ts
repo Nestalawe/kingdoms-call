@@ -1,4 +1,4 @@
-// Blight the Land (B-09h item 4, R-338, R-340): any hero of an Undead realm, the king too, blights the humanoid province
+// Blight the Land (R-338, R-340): any hero of an Undead realm, the king too, blights the humanoid province
 // of his realm he stands in, for good, for 3g: never a capital, never the wild's land, never twice. Captain Vesk of
 // Grimholt (Undead) stands in Varn's Ford, a province of Grimholt's. Once blighted, no living company is raised there
 // (a Recruit Armies order is refused, with a line), and it can never be consecrated (the Consecrate order's checks).

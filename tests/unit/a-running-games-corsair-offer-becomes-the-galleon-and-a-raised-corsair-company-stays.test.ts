@@ -1,17 +1,13 @@
-// 2026-10-15 (the maintainer, D3; the ruling R-109: the Corsair fleet is gone): in a game already running, a province
+// R-109 (the Corsair fleet is gone): in a game already running, a province
 // whose pool still offers the Corsair Fleet offers the Galleon Fleet in its place (or simply loses the Corsairs, if the
 // Galleon is already there); a Corsair company already raised is kept. retireCorsairPools does it, in the save's upgrade
 // at the top of every turn, so a second run changes nothing; it passes over a hole in the list of provinces and a
-// province with no pool (P1-15f4). The books' words, and the calls that run it in the turn, are
+// province with no pool. The books' words, and the calls that run it in the turn, are
 // tests/static/no-book-or-player-portal-text-names-the-corsairs-and-letters-of-marque-lifts-the-galleons.test.ts.
 //
 // Level 1 (unit): retireCorsairPools called on a hand-made world, on the engine's modules (tests/lib/the-whole-engine.ts
 // first). Not lower: what the pass does to a pool is computed. It reads no dice, so the outcome is the same on every
 // seed.
-//
-// Until plan P1-14z this was the migration part of tests/corsairs-retired.test.js, which called retireCorsairPools in
-// the engine's bundle run in a vm (tests/lib/engine.ts, pinned to seed 1). Its checks are here, one for one ("the GM
-// portal declares retireCorsairPools" is the import).
 import '../lib/the-whole-engine.ts';
 import { beforeAll, expect, test } from 'vitest';
 import { retireCorsairPools } from '../../src/engine/saves/retire-the-corsair-pools.ts';

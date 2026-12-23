@@ -1,4 +1,4 @@
-// Pagan's old abilities go (B-09j item 1): a Pagan realm's creed gives its side no zeal of its own. Its row's chance is
+// A Pagan realm's creed gives its side no zeal of its own. Its row's chance is
 // 0, so its discoveries' share (Blood Runes, in forest, jungle or mountain) is the whole chance (R-262), and the runner
 // the battles ask gives Hollowmere (Pagan) 0, as it gives the Good, Divine, Druidic and Evil creeds.
 // Level 1 (unit): the content's row and the registry's runner called on a creed's name. A lower level can't run the

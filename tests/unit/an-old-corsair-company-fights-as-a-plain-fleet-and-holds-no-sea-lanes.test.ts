@@ -6,7 +6,6 @@
 // and half Men-at-Arms, all Elite, against one Green company, and the loser could fall back to a sea or a land
 // province (the registry's retreatOptions stood in, as no world puts both beside a free plain on demand). The battle
 // writes no line of corsairs closing the sea lanes, while its outcome and the beaten's retreat show it reached the rout.
-// Before R-147 was built it wrote one.
 // Level 1 (unit): the registry's runner called directly, and combatVsChar on a world the engine makes from a fixed
 // seed, its dice a fixed stream (kcRngStream(7)); no turn is played. Not lower: the line sits inside combatVsChar.
 // Not higher: a whole turn adds dice and orders before the battle, and no realm raises a Corsair company any more.

@@ -1,10 +1,10 @@
-// Batch E, item 10 (R-497): running games keep their worlds. The lairs renamed by item 10 (no lair is called a Barrow,
-// R-496) are renamed only in new worlds: a saved game, upgraded as the GM page upgrades it before a turn, keeps every
-// lair's name, the old names with "Barrow" included. Each save fixture (tests/fixtures/saves/version-<n>.json, a
-// made-up game of three bot realms, several holding "Barrow of the Nameless" and "Barrow of the Black Oath") is
+// R-497: running games keep their worlds. The lairs renamed under R-496 (no lair is called a Barrow) are renamed
+// only in new worlds: a saved game, upgraded as the GM page upgrades it before a turn, keeps every lair's name,
+// the old names with "Barrow" included. Each save fixture (tests/fixtures/saves/version-<n>.json, a made-up game of
+// three bot realms, several holding "Barrow of the Nameless" and "Barrow of the Black Oath") is
 // upgraded by upgradeGameState, and every name a lair with a guardian held in a province is still held there. The
 // upgrade may add a feature (a version-4 save gains its barrows, R-331); it renames none. A save from before thematic
-// lair names (no `_lairNamesV3`) is renamed once from today's pools, as it always was; every fixture holds the flag.
+// lair names (no `_lairNamesV3`) is renamed once from today's pools; every fixture holds the flag.
 //
 // Level 1 (unit): the upgrade is a function of a save; a static test can't upgrade a save. Red with the upgrade's
 // thematic renaming made to run on every save (its `_lairNamesV3` guard taken out).

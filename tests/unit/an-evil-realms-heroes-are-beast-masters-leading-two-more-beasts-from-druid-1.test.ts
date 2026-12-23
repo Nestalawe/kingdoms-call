@@ -1,4 +1,4 @@
-// An Evil realm's heroes are Beast-masters (B-09f item 8, R-103, R-304): a hero of an Evil realm with Druid 1 or more
+// An Evil realm's heroes are Beast-masters (R-103, R-304): a hero of an Evil realm with Druid 1 or more
 // leads 2 more Creature and Monster companies than his Druid level; a hero with Druid 0 leads none, Evil or not; a hero
 // of any other realm leads as many as his Druid level. The engine's room (beastCommandRoom) and the line that tells a
 // beast command (its words) both count it.

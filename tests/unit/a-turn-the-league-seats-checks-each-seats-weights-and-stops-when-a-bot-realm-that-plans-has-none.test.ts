@@ -1,4 +1,4 @@
-// A turn the league seats checks each seat's weights and stops when a bot realm that plans has none (B-17ad2, BOT-L1):
+// A turn the league seats checks each seat's weights and stops when a bot realm that plans has none (BOT-L1):
 // the seats the league hands resolveTurn are plain data, each realm's weights file checked to the version's schema
 // (every kind and name of the newest weights file, which satisfies it, each a number, and no other name) and each
 // alignment's overlay to the overlay's (the kinds the bots read with the alignment, any of their names); anything else is refused before the turn reads the save. While such a turn
@@ -6,7 +6,9 @@
 // realm's plan (the engine's calls into the bots in the middle of a phase) reads the newest and never stops it; with no
 // seats given nothing is strict, as in a live game.
 // Level 1 (unit): the parser and the slot called directly, and resolveTurn refusing the seats before the save; a whole
-// game would test the passes, which B-17ad1's unit test and the simulation's seated games cover
+// game would test the passes, which
+// unit/each-bot-realm-reads-the-weights-its-seat-plays-in-each-pass-and-the-newest-elsewhere.test.ts and the
+// simulation's seated games cover
 // (simulation/every-seat-on-changed-weights-plays-as-the-newest-weights-edited-to-them-in-whole-bot-games.test.ts).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';

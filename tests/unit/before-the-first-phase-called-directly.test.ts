@@ -1,5 +1,5 @@
-// Before the first phase (plan P1-08k8: src/engine/turn/, four stages lifted out of resolveTurn's own body), called
-// directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// Before the first phase (src/engine/turn/, four stages of resolveTurn), called
+// directly on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/before-the-first-phase-in-a-whole-turn plays through a whole turn (lib/before-the-first-phase-cases.ts),
 // here played through the four stages alone, after the merge, as resolveTurn calls them (the bots' passes between the
@@ -11,7 +11,7 @@
 // research choice settles on the lead picked, or the die's among those the realm may still find, forgetting the rest,
 // or is dropped; a message reaches exactly the realms it may, once each, with one copy; an Evil or Undead realm's war
 // on a realm it has met stands at once, every other waits; every empty phase sent is Defend, and only those. (The
-// guardians' cut, its gaps and its property are the save's upgrade's since P1-15f1:
+// guardians' cut, its gaps and its property are the save's upgrade's:
 // a-saved-games-old-shapes-are-mended-before-the-turn.test.ts.) Level 1: four functions, called with the context
 // resolveTurn hands them.
 //
@@ -19,8 +19,9 @@
 // `relationsReadyAndLastTurnsResearchChoicesSettledWithTheBotsOwnPicks`,
 // `warWithoutWarningTitlesHeldSafeStartAndStaleOrderLinesGmRemovalsAndMessages`,
 // `movePoolsPerTurnTrackersEspionageResetsAndTheSaveSweepsBeforeTheBotsPlan` and
-// `missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart` (P1-08k8), called directly after P1-08k7's two
-// stages, the context's values the four make afresh left stale first: the whole-turn cases through the four stages
+// `missingOrdersDefaultToDefendTheOrdersRecordAndTheWarFrontsAtTheStart`, called directly after
+// the two stages before them, the context's values the four make afresh left stale first: the whole-turn cases
+// through the four stages
 // alone (but those about the bots' own passes); then, with their helpers stood in by recorders (vi.spyOn on each one's
 // module: the calls from other files), what each is handed: each bot realm's earlier choice with leads and no pick
 // handed to the bots' pick, which the realm pursues; one die per choice the scholars settle, each value of it; a
@@ -34,11 +35,11 @@
 // a hero with no orders at all; the record's reckoning handed what each realm sent, a concession dated by the turn run,
 // a failing record warned and set aside, gaps; the war fronts as the threats name them, not on ground fought over, not
 // under a veil; and `resolveTurn` calling the merge, the first two around the bots' declarations, the third, each
-// handed the turn's start values (the context whole at birth, P1-10b51), the bots' passes, the fourth, then the first
+// handed the turn's start values (the context whole at birth), the bots' passes, the fourth, then the first
 // phase, each once with its context. Properties (fast-check): a research choice settles on the pick or the die's open
 // lead, forgetting the rest, or is dropped; a message reaches exactly the realms it may, once each, with one copy; an
 // Evil or Undead realm's war on a realm met stands at once, every other waits; every empty phase sent is Defend, only
-// those. Planted faults: in the PR (P1-08k8)
+// those.
 import fc from 'fast-check';
 import { describe, expect, test, vi, type MockInstance } from 'vitest';
 import {
@@ -140,8 +141,8 @@ const run = (tc: Raw, names: readonly (typeof STAGES)[number][], dice = LANDS) =
     for (const f of names) stage(f)(tc);
   });
 };
-/** The turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3):
- *  since P1-12d15 the lines before the first phase are facts, their words there alone. */
+/** The turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords):
+ *  the lines before the first phase are facts, their words there alone. */
 const theTurnsLinesInWords = engine.theTurnsLinesInWords as unknown as (log: unknown) => { gmLog: Line[] };
 const lines = (b: Board) => theTurnsLinesInWords((b.tc as unknown as Raw)['turnLog']).gmLog;
 

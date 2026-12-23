@@ -1,4 +1,4 @@
-// The noise rule (tools/the-seeded-games-their-setup-and-their-figures/paired.ts, P1-02a): two runs compared game by game on the same seeds, ranges from
+// The noise rule (tools/the-seeded-games-their-setup-and-their-figures/paired.ts): two runs compared game by game on the same seeds, ranges from
 // resampling whole games with a fixed seed. Made-up per-game figures with a known answer. Level 1 (unit): a pure
 // function.
 //

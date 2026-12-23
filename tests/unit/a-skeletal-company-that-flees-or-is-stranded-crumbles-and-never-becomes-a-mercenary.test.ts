@@ -1,8 +1,8 @@
-// A skeletal company that flees or is stranded crumbles and never becomes a mercenary (B-09g item 4, R-215, R-326):
+// A skeletal company that flees or is stranded crumbles and never becomes a mercenary (R-215, R-326):
 // the risen dead hold together only under a necromancer, so a skeletal company that breaks from a beaten
 // guard (erodeGuardSurvivors), or is left behind on ground its realm does not hold when its fleet sails
 // (_navalLeaveBehind), crumbles where it stands: no mercenary band of the Undead race, and no grave (R-326). Its living
-// companions flee or scatter as mercenaries as before. Each tells its line.
+// companions flee or scatter as mercenaries. Each tells its line.
 // Staged: a guard of one skeletal and one living company, both rolling flight (the dice fed); and a beaten column's
 // skeletal and living companies left on a shore another realm holds. Checked: the mercenaries (the living one alone),
 // the province's graves (none), and the lines' words.

@@ -1,6 +1,6 @@
 // A running game's save holds what older builds wrote. Before the turn reads it, upgradeGameState
-// (src/engine/saves/upgrade-a-saved-game-and-check-it.ts, plan P1-15a) brings it up to date with the six passes the
-// turn ran at its start. Here, on a new world made by world generation (seeded from KC_SEED), each old shape a pass
+// (src/engine/saves/upgrade-a-saved-game-and-check-it.ts) brings it up to date with its six passes before the turn
+// starts. Here, on a new world made by world generation (seeded from KC_SEED), each old shape a pass
 // mends is staged on a copy, and the upgrade called:
 // - a hero hired last turn, with no earned-HP pool yet, gets one, and nothing is told; a save from before the pool has
 //   its heroes carried over, and the upgrade returns them for the turn's end to tell (the save keeps no note);
@@ -9,44 +9,44 @@
 // - a pool offering the retired Corsair Fleet offers the Galleon Fleet instead (a Corsair company already raised is
 //   kept);
 // - a retired Sage discovery is taken from the realm, and the upgrade returns the count (the save keeps none); a held
-//   discovery reads as the table says now;
-// - a company of a unit renamed since is called by its name now;
+//   discovery reads as the table says;
+// - a company of a renamed unit is called by the unit's present name;
 // - an item whose tier was stamped by an older table has today's;
-// - an old world's lairs are renamed once, and the upgrade returns how many (P1-15f1: the turn ran it before);
+// - an old world's lairs are renamed once, and the upgrade returns how many;
 // - an old world's guardians are made 5 HP frailer once, their undamaged HP too, never below 5, and the upgrade returns
 //   how many (a property: any HP, or none); a gap among the features is passed over (a gap among the provinces never
 //   reaches it: the item tiers' pass before it reads every province);
-// - a guardian's brute strength in an older build's words is given its kind's words (R-137, P1-11e1); its other perks,
+// - a guardian's brute strength in an older build's words is given its kind's words (R-137); its other perks,
 //   one with a second rider and one whose number is missing, keep theirs;
 // - the retired Library (sd30) is struck from a realm's discoveries, with any gap in its list; a realm with no list
 //   keeps none;
-// - after the check, the turn-start repairs (P1-15f2: the turn ran them before): a hero of no realm wearing a beast's
+// - after the check, the turn-start repairs: a hero of no realm wearing a beast's
 //   race is given the people's race at his id (an id of 0, or below, too; a hero with no realm field keeps his); a
 //   neutral guard who leads no companies, or stands in a realm's land, is made a wanderer (one leading companies on
 //   unclaimed ground still guards); no garrison company keeps a stranded hull's marker, and the check, before the
 //   repair, still names the leaked marker; a hero in a realm's service loses his "(wandering)" tag, and the upgrade
 //   returns how many (a property: any race, realm and marker); gaps in the lists are passed over;
-// - the reads that wrote an older save's field (P1-15f3: the readers wrote it in the turn before): a realm with no home
+// - the mends of an older save's fields that readers in the turn would otherwise need: a realm with no home
 //   is given its first province, else its king's place, else none; after the check (which still names the old fields),
 //   a realm's single consecrated province is folded into its list (a realm holding a list keeps it; one with neither is
 //   given none), its tally of the items found under the retired Consumable slot folded into the Combat Item's, and a
 //   feature an older save discovered for everyone, with no list of who discovered it, is known to every realm and given
 //   an empty list (a gap among the features passed over; one discovered again is still known to all);
 // - all of them at once, then the upgrade run again on what it left: the second run changes nothing and finds nothing.
-// - version 2's step (P1-15f5), each shape staged on the version-1 fixture, which then parses strictly: a {gold}
+// - version 2's step, each shape staged on the version-1 fixture, which then parses strictly: a {gold}
 //   treasure, a guardian's single perk, a special with no weight (a range that deals damage is left, and named by the
 //   check), a lair's items left by the fallen and its cached gold, a stocked lair's missing first hoard, a grave with no
 //   service list, an item's lore, old race and stale slot, a missing bots' diplomacy; all at once, then again; gaps
 //   passed over; on a fixture holding none, only the stamp; a save at version 2 not mended again.
-// - the readers whose fallback for those shapes went (P1-15f6), each through the upgrade then the reader: the {gold}
+// - the readers of those shapes as the upgrade leaves them, each through the upgrade then the reader: the {gold}
 //   treasure read and set as a number, the single perk read as the list, the fallen's items stocked into the hoard.
 // The world staged on is a new one: world generation marks its guardians as needing no cut (R-145), so only a case
 // that stages an old world sees it. And a brand-new world through the upgrade changes nothing but what a known list
 // names: each entry is a known defect, fixed in its own pull request, whose fix removes it, so the list only shrinks
-// (it is empty since Mithril Armour is made at its floor, tier 2: unit/mithril-armour-is-made-at-the-tier-the-turns-start-gives-it).
+// (it is empty: Mithril Armour is made at its floor, tier 2: unit/mithril-armour-is-made-at-the-tier-the-turns-start-gives-it).
 // Each staged case is certain on any world: it stages what it reads (a hero's items and his realm's discoveries, a
 // home's race), so no seed can miss it. Each pass, and each of version 2's mends, left out turns its cases red.
-// Level 1 (unit): world generation and the upgrade, called directly on the engine's modules (plan P1-14a); no turn is
+// Level 1 (unit): world generation and the upgrade, called directly on the engine's modules; no turn is
 // played. Not static: it runs the passes. The turn's end telling what the upgrade found is the stages' tests
 // (tests/lib/after-the-phases-cases.ts, tests/lib/new-turn-war-academy-to-the-final-reconcile-cases.ts).
 //
@@ -66,13 +66,13 @@
 // "(wandering)" tag taken off, counted (a property; gaps passed over); a realm with no home given its first province,
 // else its king's place; after the check (still naming them), a single consecration folded into the list, a Consumable
 // tally into the Combat Item's, a feature discovered for everyone known to every realm. All at once, then again: the
-// second run changes nothing and finds nothing. Version 2's step (P1-15f5), on the version-1 fixture: each older shape
+// second run changes nothing and finds nothing. Version 2's step, on the version-1 fixture: each older shape
 // given its reader's value, then parsed strictly (a damage range that deals damage left, and named); gaps passed over;
-// a save at version 2 not mended again. The readers whose fallback for those shapes went (P1-15f6), through the
+// a save at version 2 not mended again. The readers of those shapes as the upgrade leaves them, through the
 // upgrade then the reader: the treasure read and set, the perk read, the fallen's items stocked. Four new worlds (2 to 6 realms) change only by a known list (each entry
-// a known defect, whose fix removes it; empty now), none of their guardians cut. Each pass or repair left
+// a known defect, whose fix removes it; empty), none of their guardians cut. Each pass or repair left
 // out turns its cases red (18 of 18), as does each mend of version 2's step (27 of 27: each staged on the version-1
-// fixture, which then parses strictly). What it compares is the passes' counts: the check's findings (P1-15d) are its own test's,
+// fixture, which then parses strictly). What it compares is the passes' counts: the check's findings are its own test's,
 // since a world made by world generation alone isn't a save the GM page wrote (Turn 0 adds the turn mode and the bots'
 // settings)
 import fs from 'node:fs';
@@ -145,7 +145,7 @@ function newWorld(realms: number, cols: number, rows: number, seed = SEED): Save
 const WORLD = newWorld(3, 10, 8);
 /** What the upgrade's passes counted. The check's findings are left out: a world made by world generation and staged
  *  here isn't a save the GM page wrote (Turn 0 adds the turn mode and the bots' settings), so the check names those;
- *  the check has its own test (a-save-the-check-finds-a-place-in-stops-its-turn-but-for-a-known-leak.test.ts, P1-15d). */
+ *  the check has its own test (a-save-the-check-finds-a-place-in-stops-its-turn-but-for-a-known-leak.test.ts). */
 type TheCounts = Omit<WhatTheSavesUpgradeFound, 'whereTheSaveDiffersFromThisBuildsSchema'>;
 const countsOf = ({
   retiredSageDiscoveriesRemoved,

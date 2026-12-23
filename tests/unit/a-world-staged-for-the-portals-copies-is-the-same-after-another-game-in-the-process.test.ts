@@ -2,7 +2,7 @@
 // The copies' staged worlds (tests/lib/the-worlds-and-the-checks-of-the-portals-forecasts-and-copies-against-the-turn.ts)
 // are made from a fixed seed, but the engine keeps the names it has given from world to world, and a world drawing a
 // name already given draws again, which moves every draw after it (other names, lairs and province races). World-making
-// now empties every list of names given before it starts (its first stage, S0, the companies' names among them), so
+// empties every list of names given before it starts (its first stage, S0, the companies' names among them), so
 // the same seed makes the same world whatever the process made before; this case keeps it so.
 // Level 1 (unit): the staged world and generateNewGame on the engine's modules. Not lower: the lists are the engine's,
 // and what moves is a world the engine makes.

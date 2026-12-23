@@ -1,4 +1,4 @@
-// Blighted land pays 1 tax to whoever holds it (B-09h item 4, R-339): whatever would add to its tax, a blighted province
+// Blighted land pays 1 tax to whoever holds it (R-339): whatever would add to its tax, a blighted province
 // pays its holder 1 a turn, and the blight stays when it changes hands. Grimholt (Undead) blighted Varn's Ford; Varn
 // (realm 1, Pagan) has taken it back, and its tax of 6 pays 1. Early Winter's collection and the report's forecast
 // agree.
