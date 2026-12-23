@@ -57,7 +57,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   nobody reads (lint's `no-unused-vars`): a pure one goes (a count, a product, a name destructured and never read); one
   a call gives keeps the call as a bare statement (`effStat(…);`, `armyTotalStr(…);`), its reads and writes as they
   were. One whose read can throw (the cast plan's known dead, on a world of no players' list) is read in a
-  function called as a bare statement (`theKnownDeadOf(G, pi);`): the same throw, nothing else. A flag a stand-in may leave out (`c.alive === false`) is read `asItsGuardReadsIt(c.alive) === false`.
+  function called as a bare statement (`theKnownDeadOf(input);`): the same throw, nothing else. A flag a stand-in may leave out (`c.alive === false`) is read `asItsGuardReadsIt(c.alive) === false`.
 - **A value the code has made sure, read for a field after a test that may skip the read** (`kb === ka || b.tier !==
   a.tier`, a lair's one item) goes through its check where the field is read (`madeSureByTheStocking(b).tier`), not
   where the element is read: a test before it that skips the read keeps its value, and only the read the old code made
@@ -195,8 +195,8 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   goes through a reader of the row that hands back its numbers as getters (`theNumbersOfTheRow(row).thePrice.value`): no
   row throws the `TypeError` the read threw, each number is read only where it was, and the text the test reads stays.
 - **A page's global its one typed reader hands to typed functions** (`currentReport`, which the forecasts' page side
-  hands them) is declared in `src/globals.d.ts` with the type they take, every part optional: its writers, untyped, are
-  unchecked, so the type stays a claim until they are freed.
+  hands them) is declared in `src/globals.d.ts` with the type of its most derived reader (the report screen's,
+  `TheReportAsTheReportScreenReadsIt`); its writers are typed and checked.
 
 ## The types the code corrects
 

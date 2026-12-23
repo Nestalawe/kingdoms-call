@@ -29,11 +29,11 @@ check finds were made.
   Two kinds are for one realm alone: a hero's hit-point rise in a
   fight (`awardHpRoll`'s line) and the surgeons' word to a fallen duellist's own realm (`preBattleDuel`); each names its
   `realm` (and the rise its `hero`), and `emitNarrLine` files it told to that realm alone, with no heroes, under its
-  hero (else the fight's). Two kinds filed on their own are his realm's alone too ("its hero's realm alone, filed on
-  its own"): a hero's maximum-HP rise outside a fight (`syncAllMaxHp`, R-117; its fact names the discoveries and items that
+  hero (else the fight's). Three kinds filed on their own are his realm's alone too ("its hero's realm alone, filed on
+  its own"): a hero's maximum-HP rise or fall outside a fight (`syncAllMaxHp`, R-117; its fact names the discoveries and items that
   caused it, R-249) and a hero hardened after a fight outside
   its narrative (`awardHpRoll` with no narrative, R-118); their facts name its `realm`. **The kind decides its
-  audience** (B-19): `emit`'s type takes a fact of these four kinds only told to its realm (no deed, no sight, no realm
+  audience** (B-19): `emit`'s type takes a fact of these five kinds only told to its realm (no deed, no sight, no realm
   excepted; a hero of no realm's, to none). A new line the man across the field must not read is a new kind of one of
   these audiences in its table, and the check "a line for one realm alone" reads them from the tables
   (`THE_KINDS_WHOSE_AUDIENCE_IS_ONE_REALMS_ALONE`): every realm's report against the recorded events. A line told to a realm with no deed is that
@@ -85,7 +85,7 @@ check finds were made.
   `?? THE_PHASE_THE_LINE_IS_WRITTEN_IN`. `emit` throws on an event with no `phase`, and the lint rule refuses one
   written without it (the same two literals, with the same spread exemption, once it names its hero).
 - **A line records a fact, and the views write its words**. An event carries `fact` (one kind of `LineFact`), never
-  its words: since P1-12d18 `TurnEvent` has no `text` and `NarrativeLine` is `LineFact`, and `emit` throws on an event
+  its words: `TurnEvent` has no `text` and `NarrativeLine` is `LineFact` but the kinds filed on their own for one realm alone, and `emit` throws on an event
   handed as words (a `text`, or a string in the fact's place), as it throws on one with no hero. An area's kinds are typed beside its code
   (the battles': `src/engine/battle/the-facts-a-battles-lines-record.ts`, the force markers and, since P1-12c5 and c6,
   every sentence of `battle/`: a battle between heroes, the duel before a battle, a battle against a province's own
@@ -98,11 +98,11 @@ check finds were made.
   dispatch's, the item orders', the Research and Practice orders' and the Recruit and Hire orders',
   the army orders', the realm works' and the war masteries', the espionage orders' and the explore and
   search orders', the Cast Spell order's, and the move order's, each beside its file in
-  `src/engine/orders/`; since P1-12d12 a chase's, `src/engine/heroes/the-facts-a-chases-lines-record.ts`, and a hero's
-  experience and hit points', `src/engine/heroes/the-facts-a-heros-experience-lines-record.ts`; since P1-12d13 the title
-  intelligence's, `src/engine/titles/the-facts-the-title-intelligence-lines-record.ts`; since P1-12d14 the Defend
+  `src/engine/orders/`; a chase's, `src/engine/heroes/the-facts-a-chases-lines-record.ts`, and a hero's
+  experience and hit points', `src/engine/heroes/the-facts-a-heros-experience-lines-record.ts`; the title
+  intelligence's, `src/engine/titles/the-facts-the-title-intelligence-lines-record.ts`; the Defend
   watch's, a stranding at sea's and the war-spoils', `src/engine/units/the-facts-the-defend-watchs-lines-record.ts`,
-  `the-facts-a-stranding-at-seas-lines-record.ts` and `the-facts-the-war-spoils-line-records.ts`; since P1-12d15 six
+  `the-facts-a-stranding-at-seas-lines-record.ts` and `the-facts-the-war-spoils-line-records.ts`; six
   areas of the turn's own lines in `src/engine/turn/`: the lines before the first phase, the new turn's, a phase's
   stages and intents', the intrusion warnings', a Defend watch met in battle's and a silent hero's season's
   (`the-facts-the-lines-before-the-first-phase-record.ts`, `the-facts-the-new-turns-lines-record.ts`, …); since

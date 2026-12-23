@@ -1,6 +1,7 @@
 // ── The weights of the bots' first version: what a unit of each kind of result is worth to it (B-06h, B-06r) ──
 // One file a bot version. Its shape is the schema's (src/schemas/the-weights-of-a-bot-version-…ts: each kind's names,
-// each with what it weighs), so a name misspelt, missing or more fails to compile. Each number is the one the bots'
+// each with what it weighs), so a name misspelt, missing or more fails to compile. What each kind weighs is written once,
+// in the comment on its schema object; the comment above each kind here names that object. Each number is the one the bots'
 // code wrote before T7, copied exactly; weights tuned by kind come after T7, the old bot played against the new.
 import type { KC_ALIGNMENTS } from '../../content/kingdoms-call-data.ts';
 import type {
@@ -12,8 +13,7 @@ import { theAlignmentARealmReadsAs } from '../rules-on-plain-values/the-alignmen
 
 /** What the bots' first version makes of each kind of result, by the kind. */
 export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
-  /** A gold: what the realm's ledger keeps in its chest, lets its wages take and holds back for its posts and its
-   *  fleets each turn (botLedger, bots/strategy.ts; the fleets' caps: BOT_NAV_CAP_* and BOT_AIR_CAP_*, B-17s). The wages and the tax it weighs are the rules' (botUpkeep, botTaxIncome). */
+  /** What it weighs: the comment on `TheWeightsOfAGoldSchema`. */
   gold: {
     theMostUnitsOfAnEnemyHostThatLeaveTheRealmAtPeace: 5,
     theShareOfTheIncomeTheWagesMayTakeOnAWarFooting: 1.0,
@@ -29,10 +29,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLeastWagesTheAdmiralsFleetMayTake: 4,
     theLeastWagesTheSkyGeneralsHostMayTake: 4,
   },
-  /** An Imperial Title: which titles the realm chases (botTargetTitles, bots/spellcraft.ts), the skill each hero trains
-   *  towards them (botTitleFocusSkill) and the specialists they want (botSpecialistRoles, bots/specialists.ts). What a
-   *  title measures is its row's (`howTheHolderIsFound`); the skills the bots train towards it, and the role whose work
-   *  earns its deeds, are the bots' reading of the row (bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfATitleSchema`. */
   title: {
     theWorthOfATitleTheRealmHolds: 3,
     theShareOfItsHoldersMeritThatMakesATitleWorthChasing: 0.6,
@@ -44,19 +41,12 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTitlesARealmChasesWhenNoneIsWorthAPoint: 2,
     theSpecialistsMoreAChasedTitleWants: 1,
   },
-  /** What an ability of a realm's alignment gives it: the heroes its court wants (botHeroCap, bots/strategy.ts), and
-   *  the scholars it wants and the Sage level they work from (botSpecialistRoles and the scholar's orders,
-   *  bots/specialists.ts). What each ability does is its row's, asked through the rules (the hire wage by the ladder,
-   *  and since B-09k no alignment adds to a Research's chance); a host's fervour (botFervourMult, bots/intel.ts) and a recruit's
-   *  (botRecruitableTypes) are the rules' factors themselves, weighed at a point of strength a point. */
+  /** What it weighs: the comment on `TheWeightsOfAnAlignmentAbilitySchema`. */
   alignmentAbility: {
     theHeroesMoreARealmWhoseDearestWandererAsksTheLeastWants: 1,
     theSageLevelFromWhichAnyOtherRealmsScholarResearches: 2,
   },
-  /** What a gift of a realm's race gives it: its tuning's margins and wage cap (botTuning, bots/intel.ts). What each
-   *  gift does is its row's, asked through the race gifts' runners (a company of the realm's race defending at a
-   *  gift's factor, the spoils of a battle won attacking); a company's strength in the estimates is the battle's own
-   *  steps (the kin rule's and the rows' factors, each rounded), weighed at a point of strength a point. */
+  /** What it weighs: the comment on `TheWeightsOfARaceGiftSchema`. */
   raceGift: {
     theKingsAttackMarginARealmWhoseCompaniesDefendAtAGiftsFactorOnAnyGroundAdds: 0.1,
     theHerosAttackMarginARealmWhoseCompaniesDefendAtAGiftsFactorOnAnyGroundAdds: 0.1,
@@ -64,10 +54,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHerosAttackMarginARealmThatTakesTheSpoilsOfABattleWonAttackingTakesOff: 0.05,
     theShareOfTheIncomeTheWagesMayTakeMoreInARealmThatTakesTheSpoilsOfABattleWonAttacking: 0.05,
   },
-  /** What a temper gives a hero or a king: a hero's worth in a duel (botDuelRating, bots/spellcraft.ts) and the bar a
-   *  realm's war must clear, by its king's temper (botWarAssess, bots/war.ts). What each temper does in a fight is its
-   *  row's (TEMPER_TRAITS); these are the bots' reading of the four tempers a hero is given, one weight a temper each
-   *  (answer 135: under one kind; weights by kind come after T7). A temper none names, or none, adds nothing. */
+  /** What it weighs: the comment on `TheWeightsOfATemperSchema`. */
   temper: {
     theDuelWorthOfABerserkHero: 6,
     theDuelWorthOfABraveHero: 4,
@@ -78,11 +65,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     whatACautiousKingAddsToTheBarForWar: 0.15,
     whatACowardlyKingAddsToTheBarForWar: 0.3,
   },
-  /** A point of a host's strength: how the bots estimate a host and a defence (botBattleForce, botGuessDefence,
-   *  bots/intel.ts) and the margin of strength they want before they attack (botMarginFor). What a battle does is its
-   *  rows' (Tactical's and Naval's rise, Tactical's most, the defender's edge, a Druid shortfall's step), which the
-   *  bots read; these are the bots' own reading beside them, where it differs from the battle's (KD-477) or the battle
-   *  has no rule (B-06bq). */
+  /** What it weighs: the comment on `TheWeightsOfAPointOfAHostsStrengthSchema`. */
   battleStrength: {
     theHighestLevelOfTacticalTheBotsWeigh: 5,
     theHighestLevelOfNavalTheBotsWeigh: 5,
@@ -96,11 +79,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     whatEachUnitMoreOfAHostAddsToTheMargin: 0.02,
     theMostAHostsStakeAddsToTheMargin: 0.1,
   },
-  /** A war between two realms: the bar the realm's strength against a rival's must clear (botWarAssess, bots/war.ts:
-   *  the table BOT_WAR reads these), what moves it, and when it sues for peace or accepts one; the grudge's survival
-   *  exception (bots/bot-diplomacy-…ts). What a war does is the rules'; these are the bots' judgement of when to make
-   *  one (Toby's tuning of 2026-09-29b); and the alignment steps within which a realm courts another
-   *  (BOT_ALLY_ALIGN_DIST, B-17s). A king's temper's share of the bar is the kind `temper`'s. */
+  /** What it weighs: the comment on `TheWeightsOfAWarSchema`. */
   war: {
     theBarTheRealmsStrengthAgainstARivalsMustClearForWar: 0.8,
     theLowestTheBarForWarFalls: 0.75,
@@ -128,10 +107,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theShareOfTheRivalsStrengthBelowWhichARealmWithNoPrizeInReachAcceptsItsPeace: 0.7,
     theStepsOfAlignmentWithinWhichARealmCourtsAnotherRatherThanFightsIt: 1,
   },
-  /** A lair's guardian: the slayer's ladder (bots/missions.ts: the BOT_LAIR_* names read these; the two knobs of
-   *  2026-09-29, bots/strategy.ts). What a lair holds and the odds bands its rumour tells are the rules'; these are the
-   *  bots' judgement of when a hero asks, goes in and moves up a grade (Toby's tuning of September 2026), and the
-   *  gold set aside for each slayer's rumours (BOT_RUMOUR_FUND_PER_SLAYER, B-17s). */
+  /** What it weighs: the comment on `TheWeightsOfALairSchema`. */
   lair: {
     theRumourBandFromWhichAHeroRisksAWeakLair: 80,
     theShareOfHisHitPointsAHeroRisksAWeakLairWith: 0.95,
@@ -154,10 +130,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theRiseInHisRatingAfterWhichAHeroAsksALairsRumourAgain: 3,
     theGoldSetAsideForEachSlayersRumours: 4,
   },
-  /** A realm's tuning, before its alignment's and its race's overlays (botTuning, bots/intel.ts: the tables BOT_TUNING
-   *  and BOT_DIFFICULTY read these; a province's worth to hold, bots/strategy.ts; a march's chained fights,
-   *  BOT_MAX_FIGHTS, bots/specialists.ts, B-17s). Every bot realm plays at what was the Hard setting (Toby,
-   *  2026-09-26). */
+  /** What it weighs: the comment on `TheWeightsOfARealmsTuningSchema`. */
   tuning: {
     theStrengthRatioAKingsAttackWants: 1.35,
     theStrengthRatioAHerosAttackWants: 1.2,
@@ -172,9 +145,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theShareOfTheIncomeTheWagesMayTakeInPeace: 0.97,
     theFightsAHostChainsInATurnBeforeItTakesOnlyUnguardedGround: 3,
   },
-  /** A duel: when a bot's general refuses, accepts or challenges (botDuelStance, bots/missions.ts: the tables BOT_DUEL
-   *  and BOT_DUEL_WITHOUT_A_FORECAST read these). What a duel does is the rules' (the engine's own personal combat,
-   *  forecast on copies); these are the bots' judgement of the odds worth riding out for (Toby, September 2026). */
+  /** What it weighs: the comment on `TheWeightsOfADuelSchema`. */
   duel: {
     theChanceToWinFromWhichAHeroAcceptsADuel: 0.5,
     theChanceToWinFromWhichAKingAcceptsADuel: 0.6,
@@ -184,9 +155,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theChanceOfFallingCountedWithNoForecastByAnyOther: 0.3,
     theFightsFoughtOnCopiesToForecastADuelWhenNoCountIsAsked: 20,
   },
-  /** The Spring pass (bots/phase-one.ts: the table BOT_P1, bots/strategy.ts, and BOT_PIN_EDGE read these): when a host
-   *  in contact holds, falls back or flees, the emergency levy, the war chest (botLedger) and when an enemy host is
-   *  beatable where it stands rather than pinned. What a season's orders do is the rules'. */
+  /** What it weighs: the comment on `TheWeightsOfTheSpringPassSchema`. */
   springPass: {
     theStrengthAgainstTheFoeBelowWhichAHostInContactFallsBack: 0.75,
     theStrengthAgainstTheFoeBelowWhichAHostWhoseFoeNoFloodPinsFlees: 0.5,
@@ -196,8 +165,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostShareOfTheFreeTreasuryTheWarChestHolds: 0.5,
     theTimesAnEnemyHostsStrengthAtWhichItIsBeatableWhereItStands: 1.2,
   },
-  /** A rival's hero: the skills the bots' estimates assume of him by default (botSkillsFor, bots/intel.ts: the table
-   *  BOT_ASSUMED_SKILLS reads these; Toby, September 2026). */
+  /** What it weighs: the comment on `TheWeightsOfARivalsSkillsSchema`. */
   rivalsSkills: {
     theMeleeTheBotsAssumeOfARivalsHeroByDefault: 3,
     theArcheryTheBotsAssumeOfARivalsHeroByDefault: 2,
@@ -208,7 +176,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
      *  rival being fresh (the figure a hero's most was taken as when none was written, before R-194 removed it). */
     theHitPointsTheBotsAssumeOfARivalsHero: 20,
   },
-  /** The specialists a realm's court wants, by role: how many of each (botSpecialistRoles, bots/specialists.ts) and how many heroes it keeps free of them. */
+  /** What it weighs: the comment on `TheWeightsOfTheSpecialistsACourtWantsSchema`. */
   specialistsWanted: {
     theLairsFromWhichTheCourtWantsASecondSlayer: 6,
     theMostScoutsTheCourtWants: 3,
@@ -223,7 +191,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHeroesTheFeederReserveNeverSqueezesOut: 2,
     theProvincesFromWhichOneHeroIsKeptToMusterTroops: 3,
   },
-  /** A hero's aptitude for each specialist role: what each of his skills adds to or takes off his claim to a role (botSpecialistRoles, botMageAptitude, bots/specialists.ts). */
+  /** What it weighs: the comment on `TheWeightsOfTheAptitudesOfASpecialistSchema`. */
   specialistsAptitude: {
     theWorthOfEachLevelOfAMagesBestSchool: 4,
     theWorthOfEachLevelOfAMagesSecondSchool: 3,
@@ -236,7 +204,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfEachLevelOfTheRolesOwnSkillForAnyOtherRole: 4,
     whatEachPointOfMagicTakesOffAnyOtherRolesCandidate: 0.5,
   },
-  /** The work of a specialist's season: whom a hero trains with, where a scholar, scout, roaming hero and spy go, and what draws each there (bots/specialists.ts: botTrainOrders, botScholarOrders, botScoutTarget, botRoamOrders, botSpyOrders). */
+  /** What it weighs: the comment on `TheWeightsOfTheWorkOfASpecialistSchema`. */
   specialistsWork: {
     theThiefSkillFromWhichAThiefFightsByStealingAndFleeing: 3,
     theProvincesAwayAMentorMayStand: 3,
@@ -262,7 +230,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theProvincesAwayASpyLooksForANewTarget: 4,
     theSpyAttemptsBeforeASpyLiesInWait: 2,
   },
-  /** What draws a thief to a mark, a vault or a hoard, and how far he looks for each (botStealTarget, botThiefOrders, bots/specialists.ts). */
+  /** What it weighs: the comment on `TheWeightsOfAThiefsTargetsSchema`. */
   specialistsTheft: {
     theWorthOfARivalKingAsAThievesMark: 6,
     theWorthOfARivalHeroAsAThievesMark: 3,
@@ -282,7 +250,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theProvincesAwayAThiefLooksForAHoardToRob: 4,
     theStealAttemptsBeforeAThiefLiesInWait: 1,
   },
-  /** The skill levels from which each role has work of its own, and the work of a scout, a spy and a thief that goes beyond a target (botRoleWork, botRoleReady, botRoleTrain, bots/specialists.ts). */
+  /** What it weighs: the comment on `TheWeightsOfARolesWorkSchema`. */
   specialistsRoleWork: {
     theMeleeFromWhichASlayerWithNoLairsToGrowIntoScouts: 3,
     theExplorerLevelFromWhichAScoutChartsGroundBesideHim: 7,
@@ -295,12 +263,13 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfMeleeOrArcheryFromWhichASlayerIsReady: 3,
   },
   /** Where a mage walks to cast and what draws him there (botMageOrders, bots/specialists.ts). */
-  /** Which lair an unarmed fighter goes to, and how far (botLairTarget, bots/specialists.ts: called only by the plan's tests today; the reach is read by nothing). */
+  /** What it weighs: the comment on `TheWeightsOfAnUnarmedFightersLairSchema`. */
   specialistsUnarmedFighters: {
     theWorthOfEachRankOfAGuardianToALairTarget: 2,
     whatEachStepAwayTakesOffALairTarget: 2,
     theProvincesAwayAnUnarmedFighterLooksForALair: 4,
   },
+  /** What it weighs: the comment on `TheWeightsOfAMagesWorkSchema`. */
   specialistsMageWork: {
     theProvincesAwayAMageLooksForAWandererToCharm: 3,
     theTurnsAGeneralMayBeHexedAfterHisLastPlacing: 2,
@@ -317,7 +286,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostCastsAMageGivesBesideAGeneral: 3,
     theMostCastsAMageGivesToBlessAProvince: 2,
   },
-  /** Where a defender takes his post, how far he walks to it and what he does there (botDefenderPost, botDefenderOrders, botHomeThreat, bots/specialists.ts). */
+  /** What it weighs: the comment on `TheWeightsOfADefendersPostSchema`. */
   specialistsDefenders: {
     theWorthOfTheCapitalToADefendersPost: 6,
     theWorthOfAFrontierProvinceToADefendersPost: 2,
@@ -333,7 +302,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfARaisingPlaceToAnArmedDefender: 1,
     theMostCastsADefenderGives: 2,
   },
-  /** What a host weighs in a target's score and as it chains fights or strikes from afar (botScanTargets, botChainHops, botDistantStrike, bots/specialists.ts). */
+  /** What it weighs: the comment on `TheWeightsOfAHostsMarchSchema`. */
   specialistsHostsMarch: {
     theShareOfTheMarginAHostFacesWhenTheFoeHasAKing: 0.9,
     theWorthOfTheShareByWhichATargetsGroundRaisesAHostsForce: 15,
@@ -349,7 +318,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostStepsAStrikeLooksAcrossForAStagingProvince: 8,
     whatEachStepOfMarchingTakesOffAStrikesTarget: 4,
   },
-  /** What draws a conjurer to a province to raise a host in and a hero to a province to consecrate (botProvUndefended, botInfiltrateTarget, botConsecrateTarget, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfAnInfiltrationAndAConsecrationSchema`. */
   missionsInfiltration: {
     theTaxBelowWhichUnownedGroundCountsAsEmpty: 3,
     theGravesCountedForAProvinceInPlaceOfAnExactCount: 2,
@@ -362,13 +331,13 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfEachPointOfTaxToAConsecrationTarget: 2,
     whatEachStepAwayTakesOffAConsecrationTarget: 3,
   },
-  /** What a Broker's hire weighs, when a host makes a Blood Offering and when a king lays an Embargo (botSignaturePre, botRitePre, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfTheSignatureOrdersSchema`. */
   missionsSignatureOrders: {
     theWorthOfEachPointOfHireBiasToABrokersHire: 3,
     theUnitsAHostMustHoldToMakeABloodOffering: 6,
     theProvincesWithinWhichARivalHostPutsOffAnEmbargo: 2, // B-50l, R-412
   },
-  /** What makes a discovery worth picking and what moves kit between the court's heroes (botResearchPick, botItemPre, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfAResearchPickAndTheKitASlayerGetsSchema`. */
   missionsResearchAndKit: {
     theWorthOfAMilitaryDiscoveryAtWar: 4,
     theWorthOfAMilitaryDiscoveryAtPeace: 2,
@@ -391,7 +360,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfASlayerAsTheComradeToGetDuellingKit: 5,
     theMostKitSentToOneComradeInATurn: 2,
   },
-  /** What counts as an allied front, how long an earlier host counts, the margin a host asks of a foe's host and the slayer's ladder of skills (botAllyNear, botHostMargin, botSlayerTrainSkill, botRumourAffordable, botLairTiers, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfAnAlliedFrontAHostsMarginAndTheSlayersLadderSchema`. */
   missionsAlliesAndLairs: {
     theUnitsAnAlliedHostMustLeadToCountAsAnAlliedFront: 3,
     theTurnsAnEarlierHostStillCountsAgainstATarget: 3,
@@ -413,7 +382,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theGoldAboveARumoursPriceTheTreasuryMustHold: 3,
     theLairsOfTheGradeAboveClearedThatKeepAHeroAskingAboutIt: 1,
   },
-  /** When a hero is sent hunting, how long an assessment of a lair stays good and how far a slayer looks for lairs to grow into (botLairPlan, botSlayerHasLairsToGrowInto, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfALairPlanAndTheHuntingGateSchema`. */
   missionsLairPlan: {
     theMeleeOrArcheryLevelBelowWhichAHeroIsNotSentHuntingAlone: 3,
     theMeleeAndArcheryLevelsTogetherBelowWhichAHeroIsNotSentHuntingAlone: 5,
@@ -425,7 +394,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theShareOfAHerosHitPointsHeMustHoldForAFirstSearchOrderedOnAFreshAssessment: 0.5,
     theStepsFromASlayerWithinWhichALairIsOneHeMayGrowInto: 4,
   },
-  /** What makes a target worth a fleet's or an airborne column's strike (botSeaStrike, botAirStrike, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfASeaStrikeAndAnAirStrikeSchema`. */
   missionsStrikes: {
     whatEachStepOfSailingTakesOffAnUnownedSeaAsAFleetsTarget: 2,
     theWorthOfOpenWaterAsAFleetsTarget: 40,
@@ -444,7 +413,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfAnEnemyProvinceBehindTheFrontToAnAirborneColumn: 25,
     whatEachStepOfFlyingTakesOffAnAirborneColumnsTarget: 2,
   },
-  /** When a hero challenges on a mastery and what sets a hero's duel stance (botMasteryPre, botDuelStance, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfAMasteryChallengeAndADuelStanceSchema`. */
   missionsDuels: {
     theChanceToWinFromWhichAMasteryChallengeIsMade: 0.7,
     theMostChanceOfFallingFromWhichAMasteryChallengeIsMade: 0.1,
@@ -461,7 +430,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theChanceToWinCountedWithNoForecastForAnyOther: 0.4,
     theMeleeFromWhichAKingsPlanHoldsNoFlee: 3, // B-50j, R-413
   },
-  /** What each alignment's own orders weigh (batch 5, B-50m to B-50r). */
+  /** What it weighs: the comment on `TheWeightsOfEachAlignmentsOwnOrdersSchema`. */
   creedOrders: {
     theMostTaxOfLandAnUndeadRealmBlights: 5,
     theProvincesAwayANecromancerGoesToTheDead: 2,
@@ -474,14 +443,14 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theProvincesAwayALoneHeroGoesToWakeASite: 3,
     theProvincesAwayALoneHeroGoesToLayTerror: 4,
   },
-  /** What draws a hero to take up a leaderless host (botOrphanHostOrders, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfALeaderlessHostAHeroTakesUpSchema`. */
   missionsOrphanedHost: {
     theUnitsBeyondItsGarrisonTargetAProvinceMustHoldToCountAsALeaderlessHost: 3,
     theMostStepsAHeroWalksToTakeUpALeaderlessHost: 5,
     theWorthOfEachUnitOfALeaderlessHost: 3,
     whatEachStepTakesOffALeaderlessHostsWorth: 2,
   },
-  /** Which skill a slayer is taught first, who is taught and what makes a lesson worth the walk (botSlayerSkillPri, botRunSlayerSchool, bots/missions.ts). */
+  /** What it weighs: the comment on `TheWeightsOfASlayersLessonsSchema`. */
   missionsSlayerSchool: {
     theRankOfMeleeAmongTheSkillsASlayerIsTaught: 0,
     theRankOfTheSlayersOwnSchoolAmongTheSkillsASlayerIsTaught: 1,
@@ -495,7 +464,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfTheKingAsTheTeacherOfAPlan: 1,
     theMostStepsASlayerWalksToWhereTheKingWillStand: 5,
   },
-  /** How good a field commander a hero is judged to be (botGeneralship, bots/strategy.ts). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyGeneralshipSchema`. */
   strategyGeneralship: {
     whatEachLevelOfTacticalIsWorthInAGeneral: 4,
     whatEachLevelOfMarchIsWorthInAGeneral: 2,
@@ -504,7 +473,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTimesTheShareOfUnitsOfAGeneralsOwnRaceCountsInHisWorth: 4,
     theTimesTheShareOfUnitsOfARivalRaceCountsAgainstAGeneralsWorth: 6,
   },
-  /** Who leads a realm's hosts and who is posted as admiral, flying general or defender (botRoles, bots/strategy.ts). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyRolesSchema`. */
   strategyRoles: {
     theUnitsAHeroLeadsFromWhichHisHostKeepsItsOwnCommander: 3,
     theUnitsAKingLeadsFromWhichASecondHostIsRaised: 6, // B-50i, R-414
@@ -526,7 +495,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     whatEachPointOfMagicTakesOffAHeroesWorthAsADefender: 2,
     whatEachLevelOfSageSpyThiefAndExplorerTakesOffAHeroesWorthAsADefender: 2,
   },
-  /** How many units a province's garrison and a field levy hold, how many hulls a realm builds and how many heroes a court wants (botGarrisonTarget, botGarrisonOrder, botFieldRecruitTokens, botHeroCap, botIsFighter, botHireBias, bots/strategy.ts). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyRecruitingSchema`. */
   strategyRecruiting: {
     // the four garrisons: B-50a (a maintainer's answer of 16 December 2026)
     theUnitsTheHomeProvinceGarrisonsWhileAnEnemyHostIsNear: 3,
@@ -555,7 +524,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theFlyersMoreThanHisFootSoldiersAFlyingGeneralRaises: 1,
     theLeastFlyersAFlyingGeneralRaisesInOneSeason: 1,
   },
-  /** What an enemy character, a body among the fallen and a unit are worth, and how a muster ranks its units (botEnemyChars, botRaiseTargets, botRecruitableTypes, bots/strategy.ts). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyHostsAndMustersSchema`. */
   strategyHostsAndMusters: {
     theWorthOfAnEnemyKingInAProvince: 50,
     theWorthOfAnEnemyHeroWhoIsNotAKingInAProvince: 15,
@@ -565,7 +534,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theSpeedAUnitOfNoWrittenSpeedIsTakenToHave: 3,
     theLeastSpeedFromWhichAUnitCountsAsMobile: 2,
   },
-  /** Which skill a hero practises in a spare phase and the levels at which he changes it (botDrillOrder, botRoleTrainSkill, bots/strategy.ts; runBotActions, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyPracticeSchema`. */
   strategyPractice: {
     theBestDuelSkillLevelBelowWhichAGeneralPractisesForADuel: 3,
     theLevelOfTacticalFromWhichAGeneralWhoCannotWinADuelPractisesForOne: 2,
@@ -574,7 +543,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfNavalBelowWhichAnAdmiralPractisesNaval: 3,
     theLevelOfACraftFromWhichItsHolderPractisesItOnTowardsMastery: 5,
   },
-  /** How far the bots look for a threat, a path and a frontier province, and how long they keep their notes on an enemy and a lair (botNearbyThreat, botPathLen, botFrontierTarget, botUpdateIntel, botRumourFor, bots/strategy.ts). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyReachSchema`. */
   strategyReach: {
     theHexesWithinWhichAnArmedHostSetsAWatch: 2,
     theMostHopsAPathIsSearchedAcross: 99,
@@ -585,19 +554,19 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theTurnsANoteOnAnEnemyCharacterIsKept: 6,
     theTurnsALairsRumourOddsHoldForTheHeroWhoAskedIt: 3,
   },
-  /** What each of a hero's skills adds to his rating against a guardian, as the bots once judged it: read by nothing since B-17bt (KD-632); the rating the hunting rumours save is the rule's own (a maintainer's answer of 3 December). */
+  /** What it weighs: the comment on `TheWeightsOfStrategyLairRatingSchema`. */
   strategyLairRating: {
     whatEachLevelOfMeleeAddsToAHeroesLairRating: 6,
     whatEachLevelOfTacticalAddsToAHeroesLairRating: 3,
     whatEachLevelOfArcheryAddsToAHeroesLairRating: 2,
     whatEachLevelOfElementalNecromancyAndPsychicAddsToAHeroesLairRating: 4,
   },
-  /** Which mage walks to raise a fallen hero, and how far (botResurrectErrands, bots/movement.ts). */
+  /** What it weighs: the comment on `TheWeightsOfMovementRaisingTheFallenSchema`. */
   movementRaisingTheFallen: {
     theShareOfHisMostHitPointsAMageMustHaveToWalkToRaiseTheFallen: 0.5,
     theMostHopsAMageWalksToRaiseTheFallen: 8,
   },
-  /** Which spare hero escorts a general and how he follows (the companion pass of runBotMovement, bots/movement.ts). */
+  /** What it weighs: the comment on `TheWeightsOfMovementCompanionsSchema`. */
   movementCompanions: {
     theUnitsFromWhichAGeneralsHostGuardsTheProvinceItStandsIn: 3,
     theMostHopsASpareHeroIsSearchedForAsAGeneralsCompanion: 6,
@@ -606,7 +575,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMultipleOfAProvincesDefenceAGeneralsAssaultMustHaveForHisCompanionToFollowIt: 2,
     theMostHopsACompanionWalksToJoinHisGeneral: 6,
   },
-  /** When a host splits, who takes its weaker half, when a garrison is left and where a hero walks to muster (the split, the muster and the muster walks of runBotMovement, bots/movement.ts). */
+  /** What it weighs: the comment on `TheWeightsOfMovementSplitsAndMustersSchema`. */
   movementSplitsAndMusters: {
     theUnitsFromWhichAGeneralSplitsHisHostWhenTheRealmPostsDefenders: 8,
     theUnitsFromWhichAGeneralSplitsHisHostWhenTheRealmPostsNoDefenders: 10,
@@ -621,7 +590,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthLostForEachHopToAProvinceToMusterIn: 2,
     theWorthAPortAddsToAProvinceToRaiseAHostInWhenTheRealmHasAnAdmiral: 6,
   },
-  /** What a hero plans before a march: a king's rest, an item, a mastery order, a rite and a buff (the passes before the march of runBotMovement, bots/movement.ts). */
+  /** What it weighs: the comment on `TheWeightsOfMovementPreparationsSchema`. */
   movementPreparations: {
     theShareOfHisMostHitPointsBelowWhichAKingWithNoThreatRestsTheSeasonOut: 0.75,
     theOrdersAHeroHasPlannedBelowWhichAnItemOrderIsAdded: 2,
@@ -633,7 +602,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLeastUnitsAFlyingGeneralLeadsToPlanABuffCastBeforeAStrike: 3,
     theMostOrdersAFlyingGeneralHasPlannedForABuffCastToBeAddedBeforeAStrike: 2,
   },
-  /** How far a column marches, sails and flies in a season, and the strength it is rated at after a fight (runBotMovement, bots/movement.ts). */
+  /** What it weighs: the comment on `TheWeightsOfMovementReachAndStrengthSchema`. */
   movementReachAndStrength: {
     theMostHopsAnyHeroIsPlannedToMarchInASeason: 3,
     theMostHopsASeaGoingColumnSailsInASeason: 3,
@@ -641,7 +610,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostHopsACasterLeadingSkeletonsStepsToAnUndefendedProvince: 1,
     theShareOfAHostsStrengthItKeepsAfterAPlannedFight: 0.85,
   },
-  /** How far an unarmed hero looks for a wanderer, a quarry, a raid or a capital, and the health and skill each of his roles needs (the unarmed pass of runBotMovement, bots/movement.ts). */
+  /** What it weighs: the comment on `TheWeightsOfMovementWanderersAndWarRolesSchema`. */
   movementWanderersAndWarRoles: {
     theMostHopsAnUnarmedHeroSearchesForAWanderer: 5,
     theHeroesBelowWhichACourtSendsItsHeroesOutToFindWanderers: 3,
@@ -661,14 +630,14 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theShareOfHisMostHitPointsFromWhichAnUnarmedFighterRaidsALair: 0.7,
     theShareOfHisMostHitPointsFromWhichASpecialistTakesHisOrders: 0.6,
   },
-  /** When a realm whose heroes may buy land buys it first, and how far they walk for it (B-50d). */
+  /** What it weighs: the comment on `TheWeightsOfMovementLandBoughtSchema`. */
   movementLandBought: {
     theTurnFromWhichLandIsBoughtFirst: 2,
     theMostProvincesAHeroWalksToBuyLand: 4,
     theProvincesWithinWhichARivalHostThreatensLandToBuy: 1, // B-50f
     theProvincesWithinWhichARivalKingSetsAHostOnGuard: 2, // B-50f
   },
-  /** What a realm's power is rated at, its own and a rival's (botOwnPower and botRivalPower, bots/war.ts). */
+  /** What it weighs: the comment on `TheWeightsOfWarPowersSchema`. */
   warPowers: {
     theWorthOfAPointOfGarrisonStrengthInARealmsOwnPower: 0.5,
     theWorthOfAPointOfIncomeInARealmsPower: 2,
@@ -678,7 +647,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfEachHostOrHeroCountedInARivalsPower: 3,
     theLeastHostsOrHeroesCountedInARivalsPower: 1,
   },
-  /** What a war's bar and a prize are judged by: an assault margin, the opportunities' windows and a realm's fixed lean (botWarAssess and botWarPrize, bots/war.ts). */
+  /** What it weighs: the comment on `TheWeightsOfWarBarAndPrizeSchema`. */
   warBarAndPrize: {
     theMarginUsedWhenARealmsAttackMarginIsNotSet: 1.2,
     theLeastPrizeHopsFromWhichAProvinceTwoAwayFromTheBorderCounts: 2,
@@ -693,12 +662,12 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theStepOfARealmsFixedLeanThatLeansNeitherWay: 10,
     theStepsInOneUnitOfARealmsFixedLeanTowardsWar: 100,
   },
-  /** Which targets several heroes combine on and in what order (botPlanAssaults, bots/war.ts). */
+  /** What it weighs: the comment on `TheWeightsOfWarAssaultsSchema`. */
   warAssaults: {
     theWorthOfAPointOfTaxInRankingATargetForACombinedAssault: 10,
     theFewestCharactersWhoCombineOnOneAssault: 2,
   },
-  /** Which orders a hero in contact keeps and when a pass acts (the muster in contact, the forced march and the feint, bots/phase-one.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpringPassOrdersAndReachSchema`. */
   springPassOrdersAndReach: {
     theHopsWithinWhichAHostCountsAsNearAProvince: 2,
     theLeastUnitsAHeroLeadsToMusterInContactWhenHeIsNotAGeneral: 2,
@@ -710,14 +679,14 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theMostUnitsAGeneralKeepsForASecondFrontsDetachmentToBeRefused: 1,
     theFirstOrdersOfAHeroWhereStrikeCastsAreKeptWhenHeTakesASecondFront: 3,
   },
-  /** How urgently each kind of order comes first in a hero's season (the reordering of a hero's orders, bots/phase-one.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpringPassUrgencySchema`. */
   springPassUrgency: {
     theUrgencyOfAnOrderThatMustComeFirst: 5,
     theUrgencyOfAnOrderThatEasesAFightInContact: 4,
     theUrgencyOfAnOrderThatGuardsAHeroWithAHostNearby: 3,
     theUrgencyOfAHire: 1,
   },
-  /** What a safe step and a second front are worth to a hero (botSafeStep and the second front, bots/phase-one.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpringPassSafeStepAndSecondFrontSchema`. */
   springPassSafeStepAndSecondFront: {
     theWorthOfAnOwnProvinceAsASafeStep: 10,
     theWorthOfTheHomeProvinceAsASafeStep: 5,
@@ -727,14 +696,12 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfAProvinceSomeRealmHoldsInChoosingASecondFrontsTarget: 8,
     theNumberByWhichADefenceIsDividedInChoosingASecondFrontsTarget: 4,
   },
-  /** How a realm's alignment moves its tuning's margins and biases (botTuning, bots/intel.ts); what each alignment's
-   *  ability does is its row's, asked through the rules. */
+  /** What it weighs: the comment on `TheWeightsOfATuningOfAnAlignmentSchema`. */
   tuningOfAnAlignment: {
     theFactorAKingsAttackMarginIsTakenByWhenARealmHoldsTheAbilityThatReturnsAFallenKingAndAHeroStandsConsecrated: 0.9,
     theBiasAddedToARivalsProvinceWhenARealmHoldsTheAbilityThatGainsGoldForEachUnitSlain: 3,
   },
-  /** When a hero's idle phases are spent on a muster and how a practice is paired with a comrade's (runBotEconomy and runBotOrderHygiene: the
-   *  filler musters, the practice pairing and its refill, bots/economy.ts). What a practice does is the rules'. */
+  /** What it weighs: the comment on `TheWeightsOfEconomyMusterAndPracticeSchema`. */
   economyMusterAndPractice: {
     theLeastBudgetFromWhichAHeroInAnIdlePhaseMustersMen: 2,
     theBudgetFromWhichHeroesTrainingPhasesGiveWayToAMuster: 20,
@@ -742,20 +709,20 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theWorthOfTeachingAComradeBelowTheHeroInARefilledPhase: 2,
     theWorthOfTrainingBesideAComradeOfTheHerosLevelInARefilledPhase: 1,
   },
-  /** Which enemy a bot hero's spells are aimed at (botCastPlan, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftCastsSchema`. */
   spellcraftCasts: {
     theUnitsAnEnemyHeroLeadsFromWhichHeIsTheHostLeaderToCastAStormOn: 2,
     theWorthOfAnEnemyKingWhenTheEnemyToCastAtIsPicked: 100,
     theTaxFromWhichAnEnemyProvinceIsWorthAnEarthquake: 4,
   },
-  /** What each part of a hero adds to his rating as a hunter or a quarry (botDuelRating, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftDuelRatingSchema`. */
   spellcraftDuelRating: {
     whatEachLevelOfMeleeAddsToAHerosDuelRating: 6,
     whatEachLevelOfArcheryAddsToAHerosDuelRating: 4,
     whatEachLevelOfElementalNecromancyAndPsychicAddsToAHerosDuelRating: 4,
     whatEachItemAHeroCarriesAddsToHisDuelRating: 3,
   },
-  /** What a province is worth to an unarmed hero raiding it, and what the way to it costs (botRaidTarget, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftRaidsSchema`. */
   spellcraftRaids: {
     theWorthOfAnEnemyKingStandingInAProvinceToRaid: 12,
     theWorthOfAnEnemyHeroWhoIsNotAKingStandingInAProvinceToRaid: 6,
@@ -763,7 +730,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLeastWorthOfAProvinceToRaid: 4,
     theWorthEachHopOfTheWayTakesOffAProvinceToRaid: 2,
   },
-  /** Which enemy hero a hero hunts, how long the trail of one is followed and what a hunt is worth (botHuntTarget, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftHuntsSchema`. */
   spellcraftHunts: {
     theLevelOfMeleeOrArcheryFromWhichAHeroHuntsEnemyHeroes: 3,
     theTurnsAnEnemyHerosLastPlacingDrawsAHunterToItsProvince: 2,
@@ -781,7 +748,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     whatAnEnemyKingAddsToAHuntsBet: 4,
     theMarginOfRatingAHunterNeedsWithoutAForecast: 1.5,
   },
-  /** Which skill a court trains together and which it needs most (botCrossTrainSkill, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftCrossTrainingSchema`. */
   spellcraftCrossTraining: {
     whatAThinSageSkillAddsToACrossTrainingFocus: 3,
     whatAThinSpySkillAddsToACrossTrainingFocus: 2,
@@ -790,7 +757,7 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theLevelOfACraftAtWhichAHeroHoldsItForTheCourt: 2,
     theHoldersOfACraftFromWhichTheCourtWantsNoMore: 2,
   },
-  /** Whether a hero is taken to beat a lair's guardian (botCanBeatGuardian, bots/spellcraft.ts): only the rumour band is read; the rest is read by nothing since B-17bt (KD-632). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftGuardiansSchema`. */
   spellcraftGuardians: {
     theRumourBandFromWhichAHeroIsTakenToBeatAGuardianOnARumour: 101,
     theLevelOfMeleeOrArcheryBelowWhichAHeroIsNotRatedAgainstAGuardian: 3,
@@ -800,13 +767,13 @@ export const THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION = {
     theHitPointsAGuardianOfNoWrittenHitPointsIsRatedAt: 10,
     theMarginOfRatingAHeroNeedsOverAGuardian: 1.5,
   },
-  /** When a bot hero rests in his free phases, and when he drills or researches in them (runBotActions, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftFreePhasesSchema`. */
   spellcraftFreePhases: {
     theShareOfHisHitPointsBelowWhichAHeroRestsInHisFreePhases: 0.6,
     theLandUnitsFromWhichACommanderAlwaysDrillsTheHost: 5,
     theChanceAScholarWithSageToGrowResearchesInsteadOfPractising: 0.5,
   },
-  /** What a province is worth as a spy's target, and what the way to it costs (botSpyTarget, bots/spellcraft.ts). */
+  /** What it weighs: the comment on `TheWeightsOfSpellcraftSpyTargetsSchema`. */
   spellcraftSpyTargets: {
     theMostTurnsSinceASpyLastCalledThatAddToAProvincesWorth: 4,
     whatEachTurnSinceASpyLastCalledAddsToAProvincesWorth: 2,

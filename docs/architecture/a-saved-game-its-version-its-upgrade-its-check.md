@@ -61,8 +61,8 @@ the turn reads it.
   a flood or a parted sea gives back, and each realm's memory of it. Nobody is moved; the schema is as it was. Checked by
   `tests/unit/a-province-the-old-part-sea-fault-left-as-plains-turns-back-to-sea-when-its-save-is-upgraded.test.ts`.
 - **What checks it:** `tests/unit/a-saved-games-old-shapes-are-mended-before-the-turn.test.ts` (each old shape staged on
-  a new world and mended, version 2's on the version-1 fixture; the upgrade run twice equals once; a new world changes only by a known list: Mithril Armour's
-  tier, the guardians' cut) and
+  a new world and mended, version 2's on the version-1 fixture; the upgrade run twice equals once; four new worlds (2 to 6 realms) change only by a known list, empty now,
+  and none of their guardians is cut) and
   `tests/static/no-book-or-player-portal-text-names-the-corsairs-and-letters-of-marque-lifts-the-galleons.test.ts` (the turn passes the loaded world through the upgrade, which calls the pass).
 - **A pass that names a unit** reads the name from a content row, as `migrateLegacyUnitNames` reads its table: the Corsair Fleet
   and the Galleon Fleet in its place are `src/content/the-corsair-fleet-retired-from-the-pools-and-the-unit-in-its-place.ts`,

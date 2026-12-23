@@ -7,20 +7,20 @@
   pushes each realm's first report.
 - **A turn is two functions**: the engine works it out, and a shell around it does the database and
   screen work.
-- **`resolveTurn(G, freshPlayers, expectedTurnToRun, seed)`** (`src/engine/run-turn.ts`) is the turn itself. It takes
-  the saved state as loaded (JSON: parsing it is the turn's copy), the slot rows, the turn being run and the turn's
-  seed. It
-  brings an older save up to the current tables ([traps.md](../traps.md#live-saves-keep-copies)), merges the
+- **`resolveTurn(save, freshPlayers, expectedTurnToRun, seed?, seatsOfTheBotRealms?)`** (`src/engine/run-turn.ts`) is the
+  turn itself. It takes the saved state as loaded (JSON: parsing it is the turn's copy), the slot rows, the turn being
+  run, the turn's seed and the league's seats of the bot realms. It brings an older save up to the current tables ([traps.md](../traps.md#live-saves-keep-copies)), merges the
   orders, runs the bot passes, defaults missing orders to Defend, and resolves the five phases (look for
   `// 4. Run all 5 phases`) and the end of the turn. It is synchronous and reads no database, no screen and
   no clock; its dice are the seed's (below), or, given no seed, the dice in use (as a test fixes them). It returns
-  `{state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead}`: the world to save, as JSON; the
+  `{state, log, spyStealthAndInvisibilityStampedForTheReports, whatTheReportsRead, whereTheSaveDiffersFromThisBuildsSchema}`: the world to save, as JSON; the
   GM's log, before its words are written (a typed line has its fact and no words yet, below); the Spy-stealth step, which rolls each hero's Spy stealth and carries this turn's Invisibility into the
   reports' turn, on the working copy, once, on the turn's dice; and `whatTheReportsRead()`, which hands over,
   once, after the stealth step, what the reports are built from: the slot rows, the working copy, the turn's log, the
   turn's sight (whose heroes stood where in each phase, who fought in each battle, whom each realm watches by
-  Clairvoyance) and the telemetry (`_tel`: the realms' snapshots, and the facts for the statistics that
-  `recordForTheStatistics` files beside `emit`, which the views turn into the writer's lists: `theStatisticsOfTheTurn`).
+  Clairvoyance, whom Invisibility hid in each phase) and the telemetry (`_tel`: the realms' snapshots, and the facts for the statistics that
+  `recordForTheStatistics` files beside `emit`, which the views turn into the writer's lists: `theStatisticsOfTheTurn`);
+  and where the save differs from this build's schema, for the shell's message.
   Both are called only after the save. The engine imports no
   view: the reports are the views' (below). `tests/unit/engine-purity.test.ts` plays a whole game through it in Node,
   with no page.
@@ -29,19 +29,18 @@
   P1-12c3): a typed line records a fact, not words (its kind and fields; the kinds of an area are typed beside its code,
   the battles' in `engine/battle/the-facts-a-battles-lines-record.ts`, personal combat's in
   `engine/personal-combat/the-facts-a-personal-combats-lines-record.ts`, the sea lift's lines in a battle in
-  `engine/units/the-facts-the-sea-lifts-battle-lines-record.ts` (since P1-12d14 the Defend watch's, a stranding at sea's
+  `engine/units/the-facts-the-sea-lifts-battle-lines-record.ts` (the Defend watch's, a stranding at sea's
   and the war-spoils' beside it, `the-facts-the-defend-watchs-lines-record.ts`, `the-facts-a-stranding-at-seas-lines-
   record.ts`, `the-facts-the-war-spoils-line-records.ts`), a hero's death's in
-  `engine/heroes/the-facts-a-heros-death-lines-record.ts` (since P1-12d12 a chase's and a hero's experience and hit
-  points' beside it, `the-facts-a-chases-lines-record.ts`, `the-facts-a-heros-experience-lines-record.ts`), since
-  P1-12d13 the title intelligence's in `engine/titles/the-facts-the-title-intelligence-lines-record.ts`, the wanderer's escape's in
-  `engine/the-facts-the-wanderers-escape-line-records.ts`, and since P1-12d6 the small order families' in
+  `engine/heroes/the-facts-a-heros-death-lines-record.ts` (a chase's and a hero's experience and hit
+  points' beside it, `the-facts-a-chases-lines-record.ts`, `the-facts-a-heros-experience-lines-record.ts`), the title intelligence's in `engine/titles/the-facts-the-title-intelligence-lines-record.ts`, the wanderer's escape's in
+  `engine/the-facts-the-wanderers-escape-line-records.ts`, and the small order families' in
   `engine/orders/`, each beside its family's file (`the-facts-the-encounter-and-defend-orders-lines-record.ts`,
   `-order-dispatchs-`, `-item-orders-`, `-research-and-practice-orders-`, `-recruit-and-hire-orders-`; since P1-12d7
-  `-army-orders-`, `-realm-works-orders-`, `-war-mastery-orders-`; since P1-12d8 `-espionage-orders-`,
-  `-explore-and-search-orders-`; since P1-12d9 `-cast-spell-orders-`; since P1-12d10 `-move-orders-`), since P1-12d15
-  six of `engine/turn/`'s beside its files (the turn's opening, the new turn, a phase's), since P1-12d16 three more
-  (the season's close: after the phases, diplomacy and victory, Early Winter), since P1-12d17 one beside each of the
+  `-army-orders-`, `-realm-works-orders-`, `-war-mastery-orders-`; `-espionage-orders-`,
+  `-explore-and-search-orders-`; `-cast-spell-orders-`; `-move-orders-`),
+  six of `engine/turn/`'s beside its files (the turn's opening, the new turn, a phase's), three more
+  (the season's close: after the phases, diplomacy and victory, Early Winter), one beside each of the
   other folders' files (`espionage/`, `realms/`, `magic/`, `world/`, `bots/`; `run-turn.ts`' Spy stealth's in
   `turn/`), all of them in
   `LineFact`, each with its
@@ -56,25 +55,24 @@
   line's words: every line they tell is a kind (the force markers, personal combat, a battle between heroes and the duel
   before it, a battle against a province's own defenders, a host gained in a province, a stalled battle, a war front,
   and the helpers that return a line: the kinship, Druid and command lines, the ladder and grid rows, the units' fates),
-  and since P1-12d5 the lines a battle took as words from another folder's helper are kinds too (a unit disbanding, a
+  and the lines a battle took as words from another folder's helper are kinds too (a unit disbanding, a
   battle's; a sea trap, a naval hold and the naval split, the sea lift's; a hero's death, its own; the wanderer's
-  escape, his, whose die stays in the engine and the fact holds which sentence); since P1-12d6 the lines of five of
+  escape, his, whose die stays in the engine and the fact holds which sentence); the lines of five of
   `orders/`' families are kinds too (Encounter and Defend, the order dispatch's checks, the item orders, Research and
-  Practice, Recruit and Hire: every line they write), since P1-12d7 three more (the army orders, the realm works, the
-  war masteries), since P1-12d8 two more (espionage, explore and search), since P1-12d9 the Cast Spell order (every
-  spell's line, with what the realm whose hero or province it touches is told: each keeps its audience) and since
-  P1-12d10 the move order (every line of a march, a voyage and the battle on arrival it writes, the defence's forming-up
+  Practice, Recruit and Hire: every line they write), three more (the army orders, the realm works, the
+  war masteries), two more (espionage, explore and search), the Cast Spell order (every
+  spell's line, with what the realm whose hero or province it touches is told: each keeps its audience) and the move order (every line of a march, a voyage and the battle on arrival it writes, the defence's forming-up
   that the battle's narrative takes among them): `orders/` hands no line's words of its own (personal combat's lines
-  it passes on are that area's; the slain line `reportHeroFall` takes is a fact since P1-12d11), and since P1-12d12 nor
-  does `heroes/`, since P1-12d13 nor `titles/` (the Spymaster's line still holds what an agent did as the ledger stores
-  it, the saved game's words), since P1-12d14 nor `units/` (a stranding at sea's line still holds why the column is short
-  as Early Winter's safety net hands it in, words through a parameter), since P1-12d15 nor `turn/`'s opening, new turn
-  and phases (a line the order merge held, `staleOrderWarnings`, is still its words), since P1-12d16 nor its season's
+  it passes on are that area's; the slain line `reportHeroFall` takes is a fact), and nor
+  does `heroes/`, nor `titles/` (the Spymaster's line still holds what an agent did as the ledger stores
+  it, the saved game's words), nor `units/` (a stranding at sea's line still holds why the column is short
+  as Early Winter's safety net hands it in, words through a parameter), nor `turn/`'s opening, new turn
+  and phases (a line the order merge held, `staleOrderWarnings`, is still its words), nor its season's
   close (a neutral hero's lesson is still the words `heroes/`' `progressNeutralHeroes` hands in), and since P1-12d17
   nor the other folders (`espionage/`, `realms/`, `magic/`, `world/`, `bots/`, `run-turn.ts`): every place in
   `src/engine/` hands its line as a fact. A word helper that reads the world and still has an engine caller elsewhere is split in two where it is: a copy
   as the line tells it and its words on that copy alone, which the prose imports (`theSkillInPlayAsALineTellsIt` and
-  `theWordsOfASkillInPlay` beside `skillInPlayNote`; since P1-12d8 `theStatShownAsALineTellsIt` and
+  `theWordsOfASkillInPlay` beside `skillInPlayNote`; `theStatShownAsALineTellsIt` and
   `theWordsOfAStatShown` beside `statNote`, `theOddsShownAsALineTellsIt` and `theWordsOfTheOddsShown` beside `oddsNote`:
   the copy holds only what the realm told may know, so a spy's Detection line's fact never holds a rival's hidden
   skill; the three helpers went in P1-12d12 with their last engine callers, the chase's rolls and the skill rise, and
@@ -89,20 +87,18 @@
   skill or ward, a list of items, a hit-point rise, the units a battle's line names, its fortune), made as the line is told by a
   named function beside the kind; never a part of the world, and never a clause, a plural, a mark (✓, ✗), a join or a
   number formatted for reading, which the views write. A word helper the engine no longer calls moved into the prose
-  (`pcSkillLabel`, `pcWardWord`, `pcPerkWord`, `pcWardIcon`; a battle's `aAn`, `n0`, `curseSkillLabel`,
+  (a personal combat's skill, ward and perk words; a battle's `aAn`, `n0`, `curseSkillLabel`,
   `fortuneNarrative` and the verbs a victory is told with, whose die stays in the engine: the fact holds which; the
   ladder's `ladderFm`, the grid's `shortUnit`, `UNIT_SHORT`, `GROUND_WORDS`, `battleGridStage` and `battleFacingStage`;
-  a unit's `disbandLine` and `theClauseOfWhomAUnitFaced`; the wanderer's sentences, `_GARRETH_ESCAPES`; since P1-13f
-  `fmtRoll`, `describeArmy` and the three `theWordsOf…` of a skill, the odds and a skill in play; since P1-13g
-  `ownedUnitName`, `unitRef`, `MASTERY_ORDER_LABEL`, `hpGainLine`, `itemNameList` and `strandLabel`; since P1-13h
-  `_TITLE_LABEL` and the save check's words), a guardian's label (`monsterCatLabel`) moved onto plain values, which the
+  a unit's `disbandLine` and `theClauseOfWhomAUnitFaced`; the wanderer's sentences, `_GARRETH_ESCAPES`;
+  `fmtRoll`, `describeArmy` and the three `theWordsOf…` of a skill, the odds and a skill in play; `ownedUnitName`, `unitRef`, `MASTERY_ORDER_LABEL`, `hpGainLine`, `itemNameList` and `strandLabel`; `_TITLE_LABEL` and the save check's words), a guardian's label (`monsterCatLabel`) moved onto plain values, which the
   prose imports (P1-13j), and a unit ability's name comes from its content row. `tests/static/a-lines-facts-hold-values-not-words.test.ts`
   checks each area done (its list grows a row at a time); since P1-12d29 it lets no label through. The
   rest of the engine's lines still carry their words, and in this run a line's words are the same for every
   reader. Then it works out, for each played
   slot, the lines the realm reads (from the lines in words) and what it may see of the world, and builds its report
   from those two alone: **perception** comes first, in two functions, and the report
-  reads nothing else. `playerEvents(turnLog, G, realm, sight, theKindOfEachLine)` takes the lines from the gate (B-18a): its own deeds, the lines
+  reads nothing else. `playerEvents(turnLog, G, realm, sight, theKindOfEachLine, theAudienceOfEachLine, theNamesOfEachLine)` takes the lines from the gate (B-18a): its own deeds, the lines
   sent to it or about its heroes, the world's announcements and what happened where it had eyes at the time, unmet
   realms left nameless, its spies' lingering sight (a rival's deeds and what anyone there could see, never his realm's
   news: R-118) and its Clairvoyance feed. `playerView(G, realm, itsLines)`
@@ -121,7 +117,7 @@
   (`buildTurnReport(playerView(state, realm))`). They write nothing and draw no dice
   ([traps.md](../traps.md#views-never-write)).
 - **`runTurn`**, the turn's shell (`src/ui/gm/turn-shell.ts`), loads the full world and every slot, checks the
-  game is still on the turn the GM meant to run, then **clears the submitted orders in the database**
+  game is still on the turn the GM meant to run and that the save's check finds nothing that stops it, then **clears the submitted orders in the database**
   (keeping a copy in memory) and stops if that fails. Only then does it draw the turn's seed and call `resolveTurn`.
   Then it:
   1. **saves the world with a conditional update** (`.eq('turn', n)`), stamped with when the turn ran
@@ -169,7 +165,7 @@
   its row's `wordsInTheLadder`, or the factor its words show); the ladder's lines hold copies of them, and
   `src/views/prose/the-words-of-a-battles-lines.ts` writes every label, each ability's name from its content row, and
   groups them as the ladder did.
-- **Unit fates** (`rollUnitFates`, module level beside `disbandLine`). After a battle, each unit of a player's
+- **Unit fates** (`rollUnitFates`, `engine/battle/fates.ts`). After a battle, each unit of a player's
   force rolls once for its fate (a beaten survivor twice); the four casualty sections (the attacker winning or
   losing against a province's guard, a realm battle's winner and loser) all call it, passing their own
   thresholds and verbs, and a test passes its own dice. Each line names whom the company fought
@@ -188,8 +184,8 @@
   P2-01 to record. The turn takes its seed: `resolveTurn` makes the dice of it (`kcRngStream(seed)`)
   once, lends them to itself (`kcRng.use`) and again to the Spy-stealth step, whose rolls carry on from the turn's, and
   gives back the dice in use before after each, also when it throws, so they are never lent across the
-  shell's `await`s (P1-18e had the shell lend them; `tests/unit/the-turns-own-dice-from-its-seed.test.ts`). A mercenary
-  band made in a turn gets its id from `newMercId()` in `resolveTurn`: `merc_t<turn>_<n>`, counted afresh each turn,
+  shell's `await`s (`tests/unit/the-turns-own-dice-from-its-seed.test.ts`). A mercenary
+  band made in a turn gets its id from `newMercId(turnContext)` (`engine/turn/mercenary-ids-and-battle-records.ts`): `merc_t<turn>_<n>`, counted afresh each turn,
   with no dice or clock in it.
 - **The engine's functions are modules by area; `resolveTurn` holds no rule of the game.** It is the save's parse
   and upgrades, the turn's context and its start values, the stages' calls, the phase loop calling its stages, and the
@@ -209,7 +205,7 @@
   pools (`movePoints`, `seaMovePoints`, …), `SEASONS`, `recruitedThisTurn`, `_intrusionAcc`, `_elvenEscapeQueue`, `_companiesSentOverland`,
   `presenceByPhase`, `clairWatch`, `_reports`, `_botPlayerIdx`, `_distCache`, `_warFrontAtStart`, `_warFrontProvs`,
   `lightLandMoves`, `lightSeaMoves`, `diploDeclarations`, `reckoningCalls`, `staleOrderWarnings`, `safeStartRefused`,
-  `discoveryChoicePicks`, `playerMessages`, `_botEncounteredAtStart` and `whatTheSavesUpgradeFound` (what the save's
+  `discoveryChoicePicks`, `playerMessages`, `_botEncounteredAtStart`, `ransomsToPay`, … and `whatTheSavesUpgradeFound` (what the save's
   upgrade found, [a saved game](a-saved-game-its-version-its-upgrade-its-check.md)), and the values the turn changes as
   it goes (`_logCtx`, `_currentPhase`, `_afterPhases`, `_combatSkillProv`, `_duelFoes`, `_battleSeq`,
   `_chieftainDuelGain`, `_deferredSkillLogs`, `_pcSimulating`, `enteredThisPhase`, `_tier0Open`, `_unitGainQueue`),
