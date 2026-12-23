@@ -1,9 +1,9 @@
-// The count of each alignment ability's use by its key (B-17c): how the balance matrix counts, per realm per game, the
+// The count of each alignment ability's use by its key: how the balance matrix counts, per realm per game, the
 // use of each of the 107 alignment abilities (ALIGNMENT_ABILITIES, src/content/alignment-abilities-their-keys-names-
 // numbers-and-words.ts). Each key has one counting rule, and a key with none fails to compile (`satisfies
 // Record<AlignmentAbilitySlug, …>`):
 // - by a line's kind: each line of one of its kinds, for the realm the line names in a given place (Terror's lines:
-//   the realm whose Terror it is, which their fact names since B-09f; see WhereALineNamesTheRealm); one rule counts
+//   the realm whose Terror it is, which their fact names; see WhereALineNamesTheRealm); one rule counts
 //   for a realm of any alignment (the risen dead's refusal, which only a realm that isn't Undead meets);
 // - by an order that takes effect: each line its order writes when it does, for the realm of its actor (a line the
 //   turn writes when it refuses the order is of another kind, and is no use: A14, a maintainer, 29 November);
@@ -14,7 +14,8 @@
 // A use is an act or the ability's own effect taking place (the run's decision, 28 November). Only the realms of the
 // ability's alignment count (the undead hero in a duel: his own alignment; the risen dead's refusal: any realm). The count reads the
 // kinds, the facts and the state, never the words players read (BOT-S6), and it changes nothing: every-realm.ts
-// gathers it beside each game's reports, outside the baselines (the statistics report is B-17d's).
+// gathers it beside each game's reports, outside the baselines (the statistics report:
+// the-bots-statistics-by-realm-summed-by-alignment-and-race.ts).
 import { theBarrowsARealmHolds } from '../../src/engine/rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 import {
   ALIGNMENT_ABILITIES,
@@ -45,29 +46,29 @@ interface AHero {
   readonly alignment?: string;
   readonly skills?: Readonly<Record<string, number>>;
   readonly armies?: readonly ACompany[];
-  /** The vow he holds (B-09b), as the save holds it. */
+  /** The vow he holds, as the save holds it. */
   readonly vow?: string;
-  /** The province he stands in, by its id (B-09i: The Wood Provides). */
+  /** The province he stands in, by its id (The Wood Provides). */
   readonly location?: number;
 }
 /** The saved world as the count reads it. */
 export interface TheWorldAsTheCountReadsIt {
   readonly players: readonly { readonly alignment?: string; readonly _encountered?: readonly number[] }[];
   readonly characters?: readonly AHero[];
-  /** The graves of the fallen heroes, each with the realm he served when he died (B-09j: the ancestors' watch). */
+  /** The graves of the fallen heroes, each with the realm he served when he died (the ancestors' watch). */
   readonly heroGraveyard?: readonly { readonly player?: number | null }[];
   readonly relations?: Readonly<Record<string, string>>;
   readonly world?: {
     /** By id (a province's place in the list is its id). */
     readonly provinces?: readonly {
       readonly owner?: number | null;
-      /** Its ground (B-09i: The Wood Provides). */
+      /** Its ground (The Wood Provides). */
       readonly terrain?: string;
       readonly battleGraves?: readonly unknown[];
       readonly features?: readonly ({ readonly barrow?: boolean } | null)[];
       readonly garrisonArmies?: readonly { readonly _isSkeletal?: boolean }[];
     }[];
-    /** The provinces blighted for good (B-09h). */
+    /** The provinces blighted for good. */
     readonly blightedProvIds?: readonly number[];
   };
 }
@@ -92,7 +93,7 @@ export interface ATurnAsTheCountReadsIt {
 /** Where a line names the realm whose use it is: its actor, its first or its second target (a battle's lines name the
  *  attacker's realm first and the defender's second), each realm it names, or each but its actor (a battle's actor is
  *  its attacker: the defender's realm, whether or not the attacker has one). Terror's lines name the realm whose
- *  Terror it is in their fact (B-09f). The realm of the hero it names: the
+ *  Terror it is in their fact. The realm of the hero it names: the
  *  realm of each hero of the world as the turn begins by the name in its fact (a line a battle tells has the battle's
  *  actor, whoever's hero it names). */
 type WhereALineNamesTheRealm =
@@ -186,7 +187,7 @@ function byAFact<K extends LineFact['kind']>(
 const theRealmOfALinesActor = (line: ALineAsTheCountReadsIt): readonly number[] =>
   line.actor === null ? [] : [line.actor];
 
-/** A line an Explore writes, whatever it finds (B-09j: the Pagan alignment skill). */
+/** A line an Explore writes, whatever it finds (the Pagan alignment skill). */
 const isALineOfAnExplore = (
   fact: LineFact | undefined,
 ): fact is Extract<
@@ -202,8 +203,7 @@ const isALineOfAnExplore = (
   fact?.kind === 'a hero explores a province and uncovers several sites' ||
   fact?.kind === 'a hero explores a province and finds no new site';
 
-/** The zeal lines: the attacker's (a battle's, a lair's), the defender's (the consecrated ground's own line went in
- *  B-09d). */
+/** The zeal lines: the attacker's (a battle's, a lair's), the defender's. */
 const THE_ZEAL_LINES: CountedByALinesKind = {
   by: "a line's kind",
   lines: [
@@ -252,7 +252,7 @@ const theCommandersWhoseTacticalTheirRealmRaises = (
 
 /** The White a Bless's ward counts to (workBlessProvince: 50% + 5% a level, counted to level 5). */
 const THE_LEVEL_A_BLESSS_WARD_COUNTS_TO = 5;
-/** A Bless whose ward counts its caster's White (B-09d): the caster, found by his name among the heroes before the
+/** A Bless whose ward counts its caster's White: the caster, found by his name among the heroes before the
  *  turn, when his trained White is one Divine's alignment skill raises and the ward counts the level more (from its
  *  row's least level to below the ward's count of 5). */
 const theCastersWhoseWhiteTheirRealmRaises = (
@@ -271,7 +271,7 @@ const theCastersWhoseWhiteTheirRealmRaises = (
       : [];
   });
 };
-/** A skeletal company Skeletal Armies raises from the graves (B-09g, R-330): the caster, found by his name among the
+/** A skeletal company Skeletal Armies raises from the graves (R-330): the caster, found by his name among the
  *  heroes before the turn, when his trained Necromancy is one Undead's alignment skill raises (from its row's least
  *  level): the cast's chance read the level more, and so did the count it raises. */
 const theCastersWhoseNecromancyTheirRealmRaises = (
@@ -289,7 +289,7 @@ const theCastersWhoseNecromancyTheirRealmRaises = (
       : [];
   });
 };
-/** A skeletal company Skeletal Armies raises from the graves while the caster's realm holds a barrow (B-09h, R-335): the
+/** A skeletal company Skeletal Armies raises from the graves while the caster's realm holds a barrow (R-335): the
  *  caster, found by his name among the heroes before the turn, when his trained Necromancy is one the barrows raise
  *  (from its row's least level) and his realm holds a barrow as the turn begins: the cast's chance and its count read
  *  the levels more. */
@@ -309,7 +309,7 @@ const theCastersWhoseNecromancyTheirBarrowsRaise = (
       ),
   );
 };
-/** A sworn hero's vow lifting his skills for a personal combat, for the vow given (B-09b: the Quest at a lair, the
+/** A sworn hero's vow lifting his skills for a personal combat, for the vow given (the Quest at a lair, the
  *  Champion against another hero): the realm of the hero the line names, found by his name among the heroes before the
  *  turn, when his vow is the one given. */
 const theRealmOfAHeroWhoseVowLiftsHisSkills =
@@ -369,7 +369,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     lines: [{ kind: 'the Hounds of God run a quarry down', realm: 'its actor' }],
   },
   // each battle on holy ground whose dead the Last Rites lay to rest: the realm that held the field, which the battle's
-  // lines name beside the attacker (B-09e)
+  // lines name beside the attacker
   'the-last-rites': {
     by: "a line's kind",
     lines: [{ kind: 'the Last Rites lay the dead of a battle to rest', realm: 'each realm it names but its actor' }],
@@ -398,7 +398,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison's monsters are driven to savage fury", realm: 'each realm it names but its actor' },
     ],
   },
-  // B-09f: in Monster country, the attacker's line names him first; a side's, both realms; a garrison's, the defenders
+  // in Monster country, the attacker's line names him first; a side's, both realms; a garrison's, the defenders
   'dominion-of-the-pits': {
     by: "a line's kind",
     lines: [
@@ -407,7 +407,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights in its dominion of the pits", realm: 'each realm it names but its actor' },
     ],
   },
-  // B-09f: each capture of consecrated ground where a company of the realm's column rises, the realm that takes it
+  // each capture of consecrated ground where a company of the realm's column rises, the realm that takes it
   // (only the realms of its alignment count: an Undead column's rise is not this ability's)
   'casting-down-the-altars': byAFact("a conquering column casts down a province's altars", (fact, line) =>
     fact.unitsThatRose.length > 0 && line.actor !== null ? [line.actor] : [],
@@ -425,7 +425,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
             (hero.skills?.['druid'] ?? 0),
       ).length,
   },
-  // B-09i, R-355: each hero of the realm who leads, at the turn's end, a living beast his trained Druid stands above
+  // R-355: each hero of the realm who leads, at the turn's end, a living beast his trained Druid stands above
   // its need (only the realms of its alignment count: the +40% share is theirs)
   'beast-mastery': {
     by: 'the state',
@@ -442,7 +442,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
           ),
       ).length,
   },
-  // B-09i, R-357: each hero of the realm who leads more beasts at the turn's end than his Druid (trained, with the
+  // R-357: each hero of the realm who leads more beasts at the turn's end than his Druid (trained, with the
   // creed's level, R-356), which only Beast-friend allows (only the realms of its alignment count)
   'beast-friend': {
     by: 'the state',
@@ -455,7 +455,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
             theDruidAMasteryReads(hero.skills?.['druid'] ?? 0, ALIGNMENT_ABILITIES['beast-friend'].alignment),
       ).length,
   },
-  // B-09i, R-358: each hero of the realm who, at the turn's end, stands in forest or jungle leading a Creature company
+  // R-358: each hero of the realm who, at the turn's end, stands in forest or jungle leading a Creature company
   // the rule halves (only the realms of its alignment count)
   'the-wood-provides': {
     by: 'the state',
@@ -475,7 +475,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
           ),
       ).length,
   },
-  // B-09i, R-356: each hero of the realm who, at the turn's end, has trained Druid from the row's least level and leads a
+  // R-356: each hero of the realm who, at the turn's end, has trained Druid from the row's least level and leads a
   // living beast (his beast command, need and mastery read the level more)
   'druidic-alignment-skill': {
     by: 'the state',
@@ -489,7 +489,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
           (hero.armies ?? []).some((a) => a.type !== undefined && BEAST_CMD_TYPES.has(a.type)),
       ).length,
   },
-  // B-09j, R-385: each Explore of the turn by a hero of the realm whose trained Explorer the creed raises: from the row's
+  // R-385: each Explore of the turn by a hero of the realm whose trained Explorer the creed raises: from the row's
   // least level to below the level a skill counts at (the share it maps read the level more), found by his name among
   // the heroes before the turn
   'pagan-alignment-skill': {
@@ -509,7 +509,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       return turn.lines.filter((line) => isALineOfAnExplore(line.fact) && raised.has(line.fact.heroName)).length;
     },
   },
-  // B-09k item 3: each Research roll of the turn (a Sage's roll, or the hidden field's find that stands in for it) by a
+  // each Research roll of the turn (a Sage's roll, or the hidden field's find that stands in for it) by a
   // hero of the realm whose trained Sage the creed raises: from the row's least level to below the level a skill counts
   // at (the chance reads the level more), found by his id (the line's own hero: emit files the hero whose order is
   // resolving there) among the heroes before the turn
@@ -536,7 +536,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       ).length;
     },
   },
-  // B-09l item 1 (R-399): each rise of the turn in Spy or Thief of a hero of the realm, in the field or by a Practice not
+  // R-399: each rise of the turn in Spy or Thief of a hero of the realm, in the field or by a Practice not
   // a mentor made certain (each was rolled at the doubled chance); the line's actor is his realm
   guilds: {
     by: 'the state',
@@ -558,57 +558,57 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a realm takes its tribute of fear', realm: 'its actor' }],
   },
-  // B-09g, R-325: each battle side whose skeletal companies it lifts
+  // R-325: each battle side whose skeletal companies it lifts
   'the-dead-fear-nothing': {
     by: "a line's kind",
     lines: [{ kind: "a side's dead fear nothing", realm: 'each realm it names' }],
   },
-  // B-09k item 4: each battle side whose humanoid companies fight in Open ranks (only the realms of its alignment count)
+  // each battle side whose humanoid companies fight in Open ranks (only the realms of its alignment count)
   'open-ranks': {
     by: "a line's kind",
     lines: [{ kind: "a side's humanoid companies fight in open ranks", realm: 'each realm it names' }],
   },
-  // B-09i item 8: each fee a hero of the realm earns by his healing, his realm
+  // each fee a hero of the realm earns by his healing, his realm
   'healers-fees': {
     by: "a line's kind",
     lines: [{ kind: "a hero's healing earns a fee", realm: 'its actor' }],
   },
-  // B-09i item 9: each hero the wood mends at the turn's end, his realm
+  // each hero the wood mends at the turn's end, his realm
   'green-healing': {
     by: "a line's kind",
     lines: [{ kind: 'Green healing mends a hero in the wood', realm: 'its actor' }],
   },
-  // B-09j item 2: each ritual site a hero of the realm wakes, his realm
+  // each ritual site a hero of the realm wakes, his realm
   'the-rite-of-awakening': {
     by: "a line's kind",
     lines: [{ kind: 'a hero wakes a ritual site', realm: 'its actor' }],
   },
-  // B-09j item 3: each ritual site a hero of the realm takes over by the Rite of Supplanting, his realm
+  // each ritual site a hero of the realm takes over by the Rite of Supplanting, his realm
   'the-rite-of-supplanting': {
     by: "a line's kind",
     lines: [{ kind: 'a hero supplants a ritual site', realm: 'its actor' }],
   },
-  // B-09j item 9: each step a hero of the realm takes along the ley, his realm
+  // each step a hero of the realm takes along the ley, his realm
   'the-rite-of-the-ley': {
     by: "a line's kind",
     lines: [{ kind: 'a hero steps along the ley', realm: 'its actor' }],
   },
-  // B-09j item 11, R-384: each grave of a hero who served the realm when he died, at the turn's end (its watch)
+  // R-384: each grave of a hero who served the realm when he died, at the turn's end (its watch)
   'the-ancestors-watch': {
     by: 'the state',
     uses: (turn, realm) => (turn.after.heroGraveyard ?? []).filter((g) => g.player === realm).length,
   },
-  // B-09h item 6: each Early Winter's Grave Goods the realm takes, the realm that takes them
+  // each Early Winter's Grave Goods the realm takes, the realm that takes them
   'grave-goods': {
     by: "a line's kind",
     lines: [{ kind: 'a realm takes its grave goods', realm: 'its actor' }],
   },
-  // B-09h item 7, R-342: each rise of an Undead king at a barrow, his realm
+  // R-342: each rise of an Undead king at a barrow, his realm
   lichdom: {
     by: "a line's kind",
     lines: [{ kind: 'an Undead king rises at a barrow', realm: 'its actor' }],
   },
-  // B-09h item 8, R-344: each Divine hero's soul an Undead realm's hero binds, the slayer's realm
+  // R-344: each Divine hero's soul an Undead realm's hero binds, the slayer's realm
   'the-soul-is-taken': {
     by: "a line's kind",
     lines: [{ kind: "a Divine hero's soul is taken by an Undead realm's hero", realm: 'its actor' }],
@@ -619,12 +619,12 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a fallen hero rises to serve the realm', realm: 'its actor' }],
   },
-  // B-09h item 9, R-349: each holy province an Undead realm takes and desecrates, its realm
+  // R-349: each holy province an Undead realm takes and desecrates, its realm
   desecrate: {
     by: "a line's kind",
     lines: [{ kind: 'holy ground an Undead realm takes is desecrated for good', realm: 'its actor' }],
   },
-  // Shield of the Realm (B-09b): its ×1.5, the realm defending its own province, a hero's host or the province's own
+  // Shield of the Realm: its ×1.5, the realm defending its own province, a hero's host or the province's own
   // defenders, and its ride-out beyond next door (counted by these lines alone: its half wages are only a note on the
   // wages line, which a line's kind can't tell apart)
   'shield-of-the-realm': {
@@ -639,17 +639,17 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   // each commander of its realm whose Tactical a battle between heroes counts a level higher: his trained level from
   // the row's least to below the ceiling (a battle against a province's defenders names no Tactical in its header)
   'good-alignment-skill': byAFact('a force drawn up for battle', theCommandersWhoseTacticalTheirRealmRaises),
-  // each Divine caster whose Bless's ward counts his White a level higher (B-09d): his trained level from the row's
+  // each Divine caster whose Bless's ward counts his White a level higher: his trained level from the row's
   // least to below the ward's count (a spell's power reads it too, but writes no level in its line)
   'divine-alignment-skill': byAFact('a province is blessed and warded', theCastersWhoseWhiteTheirRealmRaises),
-  // each skeletal company an Undead caster raises with Skeletal Armies (B-09g, R-330): his trained Necromancy from the
+  // each skeletal company an Undead caster raises with Skeletal Armies (R-330): his trained Necromancy from the
   // row's least level (the cast's chance and its count read the level more)
   'undead-alignment-skill': byAFact(
     'a skeletal company rises from the graves',
     theCastersWhoseNecromancyTheirRealmRaises,
   ),
   // each skeletal company of the realm's garrisons that stands with no necromancer in a barrow or blighted province the
-  // realm holds as the turn ends (B-09h, R-341): a garrison of skeletons keeps nowhere else
+  // realm holds as the turn ends (R-341): a garrison of skeletons keeps nowhere else
   'the-standing-dead': {
     by: 'the state',
     uses: (turn, realm) =>
@@ -662,17 +662,17 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
         0,
       ),
   },
-  // each barrow whose graves its Undead holder tops up at the new turn (B-09h, R-336), the holder
+  // each barrow whose graves its Undead holder tops up at the new turn (R-336), the holder
   'the-barrow-dead': {
     by: "a line's kind",
     lines: [{ kind: 'the barrow dead stir', realm: 'its actor' }],
   },
-  // each company Skeletal Armies raises while the caster's realm holds a barrow (B-09h, R-335)
+  // each company Skeletal Armies raises while the caster's realm holds a barrow (R-335)
   'barrows-strengthen-the-necromancers': byAFact(
     'a skeletal company rises from the graves',
     theCastersWhoseNecromancyTheirBarrowsRaise,
   ),
-  // Fellowship of the Table (B-09c1), one key for its parts, each part a line of its own: each battle whose commander's
+  // Fellowship of the Table, one key for its parts, each part a line of its own: each battle whose commander's
   // companions add to his Tactical, the attacker's realm (a battle's actor) or the defender's (each realm it names but
   // its actor, as Shield of the Realm's); each hero his companions carry off the field (R-269) and each search whose
   // companion raises his Melee against a lair's guardians (R-270): the realm of the hero the line names; each Rest his
@@ -702,7 +702,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     const theRealm = fact.theVictorsSide === 'the attacker' ? line.targets[0] : line.targets[1];
     return theRealm == null ? [] : [theRealm];
   }),
-  // B-09i (R-352): a Druidic side's whole force in forest or jungle, its lines as Dominion of the Pits'
+  // R-352: a Druidic side's whole force in forest or jungle, its lines as Dominion of the Pits'
   'home-of-the-wild': {
     by: "a line's kind",
     lines: [
@@ -711,7 +711,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights in its home of the wild", realm: 'each realm it names but its actor' },
     ],
   },
-  // B-09j (R-372, R-373): a Pagan side's whole force by its realm's Favour, its lines as Home of the Wild's
+  // R-372, R-373: a Pagan side's whole force by its realm's Favour, its lines as Home of the Wild's
   'favour-of-the-old-gods': {
     by: "a line's kind",
     lines: [
@@ -720,7 +720,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights with the favour of the old gods", realm: 'each realm it names but its actor' },
     ],
   },
-  // B-09j (R-374): a Pagan side defending a ritual-site province it holds; the attacker's kind is never told
+  // R-374: a Pagan side defending a ritual-site province it holds; the attacker's kind is never told
   'ground-of-the-old-gods': {
     by: "a line's kind",
     lines: [
@@ -729,7 +729,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a realm's garrison fights on the ground of the old gods", realm: 'each realm it names but its actor' },
     ],
   },
-  // B-09i (R-353): attacking a Creature province no realm holds; a garrison's kind is never told
+  // R-353: attacking a Creature province no realm holds; a garrison's kind is never told
   'the-beasts-are-yours': {
     by: "a line's kind",
     lines: [
@@ -741,16 +741,16 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     by: "a line's kind",
     lines: [{ kind: 'a hero hires a mercenary band', realm: 'its actor' }],
   },
-  // B-09k item 7: each band that steps toward, or waits in, a capital of the League: the realm whose capital draws it
+  // each band that steps toward, or waits in, a capital of the League: the realm whose capital draws it
   'the-bands-come-to-the-league': {
     by: "a line's kind",
     lines: [{ kind: 'a mercenary band makes for a capital of the League', realm: 'its actor' }],
   },
-  // B-09k item 8: each beaten company that deserts to the bands: the realm whose victory it is
+  // each beaten company that deserts to the bands: the realm whose victory it is
   'deserters-turn-mercenary': byAFact('a beaten company deserts to the mercenary bands', (fact) => [
     fact.theVictorsRealm,
   ]),
-  // B-09k item 6: each battle side's line naming its companies the League hired, each realm the battle names
+  // each battle side's line naming its companies the League hired, each realm the battle names
   condottieri: {
     by: "a line's kind",
     lines: [{ kind: "a side's companies hired by the League fight as condottieri", realm: 'each realm it names' }],
@@ -768,7 +768,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
     // a Pagan: both counted, whichever harvests)
     lines: [{ kind: 'the blood harvest claims offerings from the fallen enemy units', realm: 'each realm it names' }],
   },
-  // Terror (B-09f): any victory lays it, so does a hero's slaying of a hero, and each battle where it weakens the
+  // Terror: any victory lays it, so does a hero's slaying of a hero, and each battle where it weakens the
   // defenders uses it
   terror: {
     by: "a line's kind",
@@ -849,7 +849,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a Broker order names no target',
     ],
   },
-  // B-09k item 9: each Embargo laid, for the king's realm
+  // each Embargo laid, for the king's realm
   embargo: {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS.embargo.key,
@@ -909,7 +909,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'a hero who leads companies cannot swear a vow whose bond forbids them',
     ],
   },
-  // each lend that takes effect, for the realm whose king lends (B-09c1)
+  // each lend that takes effect, for the realm whose king lends
   'lend-the-kings-arm': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['lend-the-kings-arm'].key,
@@ -997,7 +997,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay to blight the land',
     ],
   },
-  // B-09i item 10: each Hidden Paths the king takes, his realm
+  // each Hidden Paths the king takes, his realm
   'hidden-paths': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['hidden-paths'].key,
@@ -1021,7 +1021,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay to grow the wild',
     ],
   },
-  // B-09l items 2-3: each Trade Pact a hero of the realm makes, his realm
+  // each Trade Pact a hero of the realm makes, his realm
   'trade-pact': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['trade-pact'].key,
@@ -1036,9 +1036,9 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       'the treasury cannot pay for a trade pact',
     ],
   },
-  // B-09l item 4: each hero taken captive, the captor's realm
+  // each hero taken captive, the captor's realm
   ransom: byAFact('a hero is taken captive', (fact) => [fact.captorRealm]),
-  // B-09j item 10: each Call the Mist the king gives, his realm
+  // each Call the Mist the king gives, his realm
   'call-the-mist': {
     by: 'an order that takes effect',
     order: THE_ALIGNMENT_ORDERS['call-the-mist'].key,
@@ -1121,7 +1121,7 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
       { kind: "a defender rides out to his ally's province under attack", realm: 'its actor' },
       { kind: "a defender rides in to meet a host raised in his ally's province", realm: 'its actor' },
     ],
-  }, // B-09c2 item 11: each battle where a host of a Good realm or of its ally defends the other's province at its factor;
+  }, // each battle where a host of a Good realm or of its ally defends the other's province at its factor;
   // the realms it names but its actor (the attacker): the defender's and the owner's (only the realms of its alignment
   // count)
   'a-good-realm-and-its-ally-fight-harder-defending-each-others-land': {
@@ -1145,8 +1145,8 @@ export const HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED = {
   },
 } as const satisfies Record<AlignmentAbilitySlug, HowAnAbilitysUseIsCounted>;
 
-/** How a key's use is counted, as any of the kinds (the map's own type narrows to the kinds it holds today: none is
- *  "not countable yet" since B-09i, but the kind stays for an ability whose use no line shows). */
+/** How a key's use is counted, as any of the kinds (the map's own type narrows to the kinds it holds: none is
+ *  "not countable yet", but the kind stays for an ability whose use no line shows). */
 export function howAnAbilitysUseIsCounted(key: AlignmentAbilitySlug): HowAnAbilitysUseIsCounted {
   return HOW_EACH_ALIGNMENT_ABILITYS_USE_IS_COUNTED[key];
 }

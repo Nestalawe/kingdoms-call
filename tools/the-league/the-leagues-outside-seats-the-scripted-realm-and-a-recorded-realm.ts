@@ -1,13 +1,13 @@
-// The league's outside seats (B-17ai, BOT-L8): besides the two bot versions it judges, a league may seat a realm no
+// The league's outside seats (BOT-L8): besides the two bot versions it judges, a league may seat a realm no
 // bot version plays, so a version is judged against more than copies of itself. A seat is named in one of three ways:
 // - a bot version: a weights file, or `newest` (league-run.ts's --old and --new take only this kind);
 // - `scripted`: the balance matrix's scripted realm (tools/the-seeded-games-their-setup-and-their-figures/scripted.ts, `scriptedOrders`) takes realm 0 of
 //   every deal. It reads the whole saved game, not only what its realm may see, so it is a fixed opponent, never a
 //   model of a player;
-// - `recording <file>`: a game recorded turn by turn (B-17ak2) takes the realm it holds in its own game (its matrix
+// - `recording <file>`: a game recorded turn by turn takes the realm it holds in its own game (its matrix
 //   game and its seed), and the league adds that game as one more deal. On turn 1 its orders are sent as recorded: the
 //   world is made from the seed alone, so nothing yet differs from the recorded game. From turn 2 each recorded order
-//   is given to the player portal's booted form on the realm's report (B-17ak1's judging: nothing here copies the
+//   is given to the player portal's booted form on the realm's report (`form.judge`: nothing here copies the
 //   form's rules), and an order the changed game no longer allows is played as Defend and counted (Claude's tools'
 //   fork 3, option 1). Past its last turn the realm Defends with every hero, so the game still runs to its end and its
 //   figures at turns 10 and 20 and its winner are read as in every other deal.
@@ -72,7 +72,7 @@ function isTheRealmsLivingHero(report: Record<string, unknown>, id: string): boo
   return heroes.some((c) => String(c['id']) === id && c['alive'] !== false);
 }
 
-/** A recorded turn checked against the realm's report on the booted form (`form.judge`, B-17ak1) and played as the
+/** A recorded turn checked against the realm's report on the booted form (`form.judge`) and played as the
  *  changed game allows: each phase the form refuses is sent as Defend; a hero refused whole (no longer the realm's,
  *  fallen, or his id now another man's) gives no order: one who is still the realm's Defends in every phase, keeping
  *  the plan for a fight the recording sent; any other is left out with his plan and an heir's points. The orders the

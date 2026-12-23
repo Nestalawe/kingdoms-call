@@ -1,4 +1,4 @@
-// The league's report (B-17af; BOT-L3): the league's results (the-league-an-old-and-a-new-bot-version-played-seat-
+// The league's report (BOT-L3): the league's results (the-league-an-old-and-a-new-bot-version-played-seat-
 // for-seat.ts) judged figure by figure. For each version, alignment and mode (both modes together, normal, hostile):
 // the win share, the Reckoning's score, still in the game and still holding land at turns 10 and 20, and BOT-S's
 // figures (each ability used at all, its uses, its stand-in); and for the results, the seven alignments' average, a
@@ -106,7 +106,7 @@ export interface ALeaguesReport {
    *  the bar raised for the others' number. */
   headline: { figures: number; tooFewToTell: number; better: number; worse: number };
   games: { games: number; deals: number; noWinner: number; turns: number };
-  /** The outside seats (B-17ai), each summed over its games: a recording's share of orders refused beside the answer. */
+  /** The outside seats, each summed over its games: a recording's share of orders refused beside the answer. */
   outsideSeats: AnOutsideSeatInTheLeague[];
   figures: AJudgedFigure[];
 }

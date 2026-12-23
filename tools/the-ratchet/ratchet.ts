@@ -41,7 +41,7 @@ export const BASELINE_FILE = path.join(ROOT, 'tests', 'ratchet.json');
 export type Counts = Record<string, number>;
 
 // Lists of reviewed exceptions: each entry lets something through that a check would otherwise refuse. The one today
-// is kc/html-is-built-only-through-kc-html's option, in eslint.config.js (plan P1-13, Decision 8).
+// is kc/html-is-built-only-through-kc-html's option, in eslint.config.js.
 export const ALLOWLISTS = [{ file: 'eslint.config.js', name: 'HTML_EXCEPTIONS' }];
 
 const CODE = /\.(ts|mts|cts|js|mjs|cjs|html)$/;
@@ -58,11 +58,8 @@ function files(): string[] {
 
 const lines = (text: string, re: RegExp) => text.split('\n').filter((l) => re.test(l)).length;
 
-// The ts-nocheck line has no count: lint refuses it in every TypeScript file (eslint.config.js's ban-ts-comment; plan
-// P1-10, Decision 9), so its two counts, on the engine's side and in the UI, retired at 0 (P1-16v), as plan P1-13's
-// Decision 13 retires a baseline at 0.
-// The tests on the old database stand-in have no count: the stand-in is deleted (plan P1-17s2), so an import of it
-// fails to resolve, and the count retired with it.
+// The ts-nocheck line has no count: lint refuses it in every TypeScript file (eslint.config.js's ban-ts-comment).
+// The tests on the old database stand-in have no count: the stand-in is deleted, so an import of it fails to resolve.
 
 /** The counts read from the code files' text (the switch-offs of a check), for the files given as [path from the
  *  repository's root, text]. */
@@ -81,8 +78,8 @@ export function theCodeFiles(all = files()): [file: string, text: string][] {
   return all.filter((f) => CODE.test(f)).map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
 }
 
-// The engine's loader (plan P1-09, Decision 11): the engine's bundle run in a vm. P1-14 moved the tests to importing
-// the engine's modules directly; three test files still reach it, themselves or through a helper of tests/
+// The engine's loader: the engine's bundle run in a vm. The tests import the engine's modules directly; three test
+// files still reach it, themselves or through a helper of tests/
 // (unit/engine-loads, unit/engine-purity, scenario/pursuit-one-battle:
 // docs/architecture/how-the-tests-reach-the-site.md says why), and their number only falls.
 const ENGINE_LOADER = 'tests/lib/engine.ts';
@@ -112,7 +109,7 @@ export function vmLoaderTests(all: string[]): number {
   return all.filter((f) => /^tests\/(?!quarantine\/).*\.test\.[jt]s$/.test(f) && reaches(f, new Set())).length;
 }
 
-// The engine's checks of a unit by its type's name (plan P1-19, Decision 7): a string naming a unit type of
+// The engine's checks of a unit by its type's name: a string naming a unit type of
 // KC_UNIT_TYPE that the code compares (===, !==, ==, !=, a case), looks up by (a table's ['…']) or passes to a helper
 // (a function, has, get, includes, indexOf or any other method but a string's own: B-31's sweep), counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The rule
 // registry takes them out family by family (an effect asks its content row, by slug), so the count only falls.
@@ -189,8 +186,8 @@ export function unitNameChecksInEngine(codeFiles: readonly (readonly [file: stri
   return n;
 }
 
-// The engine's checks of an item's effect by its key, or of an item by its name (plan P1-19's items family, Decision 6
-// and Choice 4): a string naming an item's effect key (a `stat` that isn't a skill, a `use`, a `ward` or a rider's
+// The engine's checks of an item's effect by its key, or of an item by its name (the items family): a
+// string naming an item's effect key (a `stat` that isn't a skill, a `use`, a `ward` or a rider's
 // `pc.ward`) or an item (its name, or a second name of it), read from the content's tables, Mithril Armour added (a
 // dwarven birthright in no table), that the code compares with a `stat`, `use`, `ward` or `st`, a `.name` or
 // `_ITEM_ALT_BASE` (===, !==, ==, !=), switches on one of those, passes to hasItemBase, has or itemStat, or holds in a list one of those is tested
@@ -319,10 +316,10 @@ export function itemEffectChecksInEngine(codeFiles: readonly (readonly [file: st
   return n;
 }
 
-// The engine's checks of a spell by its name or its key (plan P1-19's spells family, Decision 5): a string naming a
+// The engine's checks of a spell by its name or its key (the spells family): a string naming a
 // spell (a key of SPELL_DEFS_P) or its `fn` (`'white_resurrect'`), that the code compares (===, !==, ==, !=), switches
 // on (a case), or passes to has, includes, indexOf or get (a method of any object, or has or includes alone), counted by
-// syntax tree in the files of src/engine/ outside src/engine/rules/ (the scoping's spell-checks.mts rule). The spells'
+// syntax tree in the files of src/engine/ outside src/engine/rules/. The spells'
 // registry takes them out row by row (an effect is found by its spell's row, in src/engine/rules/), so the count only
 // falls. tests/static/the-resolvers-the-spell-registry-has-taken-name-no-spell.test.ts counts the functions the
 // registry has taken, with spellChecksByFunction, at 0 each.
@@ -373,11 +370,11 @@ export function spellChecksInEngine(codeFiles: readonly (readonly [file: string,
   return n;
 }
 
-// The engine's checks of a discovery by its id or of a discovery's effect by its kind (plan P1-19's discoveries family,
-// Decision 6): a string naming a discovery of SAGE_DISCOVERIES_P by its id (`'sd40'`), anywhere but where a reader of
+// The engine's checks of a discovery by its id or of a discovery's effect by its kind (the discoveries family): a
+// string naming a discovery of SAGE_DISCOVERIES_P by its id (`'sd40'`), anywhere but where a reader of
 // the discoveries takes no id (below), or naming an effect's kind (`'unitStr'`) as the kind a reader takes or compared
-// with an effect's `.kind` or `.type`, counted by syntax tree in the files of src/engine/ outside src/engine/rules/ (the
-// scoping's disc-checks.mts rule). The readers: hasDisc, discParam, discEff, discSum, discEffectsOf, discSumOf, and the
+// with an effect's `.kind` or `.type`, counted by syntax tree in the files of src/engine/ outside src/engine/rules/. The
+// readers: hasDisc, discParam, discEff, discSum, discEffectsOf, discSumOf, and the
 // bots' botHasDisc, each with the place of the id or kind it takes. The vocabulary is content's, so the two
 // retired ids (sd30 and sd34, which a save's mending names) aren't counted. The discoveries' registry takes them out
 // row by row (an effect is found by its kind, in src/engine/rules/), so the count only falls.
@@ -446,8 +443,8 @@ export function discoveryChecksInEngine(codeFiles: readonly (readonly [file: str
   return n;
 }
 
-// The engine's checks of a guardian's perk (plan P1-19's guardian perks, Decision 5): in the files of src/engine/
-// outside src/engine/rules/, counted by syntax tree (the scoping's perk-checks.mts rule): (a) a string naming a kind of
+// The engine's checks of a guardian's perk (the guardian perks family): in the files of src/engine/
+// outside src/engine/rules/, counted by syntax tree: (a) a string naming a kind of
 // perk (a perk's `fx.ward`, or its rider's key, as MONSTERS_P writes them) that the code compares (===, !==, ==, !=),
 // switches on (a case), or passes to has, includes, get or indexOf (a method, or a function of that name) or to the
 // lines' perk finders; (b) a use of a field of the wards a fighter wears (`x.arm.f`, `x.arm?.f`, `x.arm['f']`, or
@@ -576,10 +573,10 @@ export function guardianPerkChecksInEngine(codeFiles: readonly (readonly [file: 
   return n;
 }
 
-// The engine's naming of an alignment order by its key (plan P1-19's alignment orders, Decision 4): a string naming a
+// The engine's naming of an alignment order by its key (the alignment orders family): a string naming a
 // row's key (THE_ALIGNMENT_ORDERS, in content: `'consecrate'`, `'spread_dread'`), anywhere but a literal type (a
 // check, a `case`, a lookup, an order written, a list, a map's value), counted by syntax tree in the files of
-// src/engine/ outside src/engine/rules/ (the scoping's align-checks.mts rule). The rows take them out (the turn, the
+// src/engine/ outside src/engine/rules/. The rows take them out (the turn, the
 // dispatch and the bots read a row's key), so the count only falls.
 // tests/static/the-code-the-alignment-orders-rows-have-taken-names-no-orders-key.test.ts counts the functions the rows
 // have taken, with alignmentOrderChecksByFunction, at 0 each.
@@ -620,11 +617,11 @@ export function alignmentOrderChecksInEngine(codeFiles: readonly (readonly [file
   return n;
 }
 
-// The engine's naming of an alignment (plan P1-19's alignment abilities family, Decision A): a string naming one of the
+// The engine's naming of an alignment (the alignment abilities family): a string naming one of the
 // seven alignments (KC_ALIGNMENTS, in content: `'Neutral'`, `'Undead'`), anywhere but a literal type (a check, a `case`,
 // a lookup, a list, a map's key or value), counted by syntax tree in the files of src/engine/ outside src/engine/rules/,
 // as alignmentOrderChecksInEngine counts the orders' keys. The family's rows take them out (a rule reads its ability's
-// row, through the registry's runner), so the count only falls; the bots' (Decision B), the lines no row moves and a
+// row, through the registry's runner), so the count only falls; the bots', the lines no row moves and a
 // race's name that is an alignment's too (`'Undead'`) count as well, so it won't reach 0 with the family.
 // tests/static/the-code-the-alignment-abilities-registry-has-taken-names-no-alignment.test.ts counts the functions the
 // registry has taken, with alignmentChecksByFunction, at 0 each.
@@ -662,11 +659,11 @@ export function alignmentChecksInEngine(codeFiles: readonly (readonly [file: str
   return n;
 }
 
-// The economy's numbers written in the engine's code (B-06, T7, the rules pulled out: its economy family, B-06b to
-// B-06h): a number other than 0 (not a literal type, nor the index of an element read, `a[1]`) in one of the functions
+// The economy's numbers written in the engine's code (the rules pulled out: its economy family):
+// a number other than 0 (not a literal type, nor the index of an element read, `a[1]`) in one of the functions
 // and tables THE_ECONOMYS_FUNCTIONS_AND_TABLES_IN_THE_ENGINE lists (the taxes and wages of Early Winter, the price
-// table, the lairs' gold, the caps, the orders' prices, the wage rules), counted by syntax tree, as the scoping counted
-// them (2026-11-22). economyNumbersInTheBots counts the same in the bots' copies of the ledger and the wages
+// table, the lairs' gold, the caps, the orders' prices, the wage rules), counted by syntax tree.
+// economyNumbersInTheBots counts the same in the bots' copies of the ledger and the wages
 // (THE_ECONOMYS_FUNCTIONS_IN_THE_BOTS). A function nested inside a listed one, named or not, counts for it, and a
 // table is a top-level `const`. The family's rows move the numbers into content's rows, so both counts only fall. A
 // listed function a row empties stays in its list at 0, so a number moved to an engine function outside the lists
@@ -735,7 +732,7 @@ export const THE_ECONOMYS_FUNCTIONS_AND_TABLES_IN_THE_ENGINE: readonly (readonly
     'src/engine/rules-on-plain-values/the-gold-a-lairs-hoard-holds-drawn-from-its-guardians-band.ts',
     'theGoldALairsHoardHoldsOnADie',
   ],
-  // the bare tax of a realm's provinces: a Spy's line tells it, and the bots' ledger reads it (the bots' until B-17ct)
+  // the bare tax of a realm's provinces: a Spy's line tells it, and the bots' ledger reads it
   ['src/engine/rules-on-plain-values/the-bare-tax-of-the-provinces-a-realm-holds.ts', 'botTaxIncome'],
 ];
 /** The bots' copies of the economy: their ledger, their wages and what they can afford. */
@@ -802,11 +799,11 @@ export const economyNumbersInEngine = (codeFiles: readonly (readonly [file: stri
 export const economyNumbersInTheBots = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   economyNumbersIn(THE_ECONOMYS_FUNCTIONS_IN_THE_BOTS, codeFiles);
 
-// The engine's checks of a title by its key or its name (B-06, T7, the rules pulled out: its Reckoning and titles
-// family, B-06i to B-06r): a string naming an Imperial Title (TITLE_DEFS, in content) or a minor title (MINOR_TITLES,
-// in content since B-06i, read from its syntax tree as it was in the engine), by its key
+// The engine's checks of a title by its key or its name (the rules pulled out: its Reckoning and titles family): a
+// string naming an Imperial Title (TITLE_DEFS, in content) or a minor title (MINOR_TITLES, in content, read from its
+// syntax tree), by its key
 // (`'duelist'`) or its name (`'The Duelist'`), anywhere but a literal type, counted by syntax tree in the files of
-// src/engine/ outside src/engine/rules/, the bots' included, as the scoping counted them (2026-11-22). Six Imperial keys
+// src/engine/ outside src/engine/rules/, the bots' included. Six Imperial keys
 // are left out of the words: `sea`, `spy`, `monster`, `beast`, `wild` and `arch` are also a terrain's, a skill's, a
 // category's, a rite's or a ladder's words, so a string of theirs is mostly not a title. The count can't see a title
 // read as a property's key (`G._minorHolders?.warlock`), nor one of the six keys. The family's rows move the titles'
@@ -822,7 +819,7 @@ export const THE_IMPERIAL_KEYS_THAT_ARE_OTHER_WORDS: ReadonlySet<string> = new S
   'wild',
   'arch',
 ]);
-/** The file that declares MINOR_TITLES (B-06i: content's rows; it was src/engine/titles/reckoning.ts's). */
+/** The file that declares MINOR_TITLES: content's rows. */
 export const THE_MINOR_TITLES_FILE =
   'src/content/the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts';
 /** Each minor title's key and name, in the order written, read from the syntax tree of the array MINOR_TITLES (behind
@@ -892,8 +889,8 @@ export function titleChecksInEngine(codeFiles: readonly (readonly [file: string,
   return n;
 }
 
-// The world's making's numbers and lists written in the engine's code (B-06, T7, the rules pulled out: its world
-// generation family, B-06s to B-06ab), as B-06s (#732) set them on 2026-11-22 (the stages:
+// The world's making's numbers and lists written in the engine's code (the rules pulled out: its world
+// generation family), as #732 set them on 2026-11-22 (the stages:
 // docs/architecture/the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): in the functions
 // and tables THE_WORLDS_MAKINGS_FUNCTIONS_AND_TABLES lists (generateNewGame and the sea share's limits, the province
 // pools and their chances, the bots' realms), counted by syntax tree. worldMakingNumbersInEngine counts
@@ -1006,8 +1003,8 @@ export const worldMakingNumbersInEngine = (codeFiles: readonly (readonly [file: 
 export const worldMakingListsInEngine = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   worldMakingCountIn('lists', codeFiles);
 
-// The counts of B-06's Run 3 (T7, the rules pulled out: the races and the tempers, the hero orders, diplomacy, the
-// battles and the player portal's alignments), set on 2026-11-24 by Run 3a's first row (#756) on main c5b3b437. Each
+// The counts of the rules pulled out (the races and the tempers, the hero orders, diplomacy, the battles and the
+// player portal's alignments), set on 2026-11-24 by #756 on main c5b3b437. Each
 // family's rows move its rules into content's rows and the registry (the ratchet's paragraph in
 // docs/architecture/the-toolchain-the-checks-and-the-harness.md; the registry's in
 // docs/architecture/the-rule-registry-and-the-one-source-for-shared-rules.md), so each count only falls. Each has its
@@ -1073,7 +1070,7 @@ function theTotalOf(
   return n;
 }
 
-// The engine's naming of a race (Run 3a, the races): a string naming a humanoid race (KC_HUMANOID_RACES, in content:
+// The engine's naming of a race (the races): a string naming a humanoid race (KC_HUMANOID_RACES, in content:
 // `'Human'`, `'Elven'`, `'Dwarven'`, `'Orcish'`), the wild's race (`'Primal'`, or a sub-race `'Primal:…'`) or a beast's
 // class (`'Creature'`, `'Monster'`), anywhere but a literal type, counted by syntax tree in the files of src/engine/
 // outside src/engine/rules/ (the bots' and the world's making's included), as alignmentChecksInEngine counts an
@@ -1097,7 +1094,7 @@ export const raceChecksByFunction = (file: string, text: string): Map<string, nu
 export const raceChecksInEngine = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   theTotalOf(raceChecksByFunction, countsUnitNameChecks, codeFiles);
 
-// The engine's naming of a temper (Run 3a, the tempers): a string naming one of KC_TEMPERS (in content: `'Berserk'`,
+// The engine's naming of a temper (the tempers): a string naming one of KC_TEMPERS (in content: `'Berserk'`,
 // `'Brave'`, `'Cautious'`, `'Cowardly'`), counted as the races are. `'None'`, the guardians' row of no temper, is too
 // common a word to count. The tempers' numbers are content's already (TEMPER_TRAITS); the count can't see a temper as a
 // property's key (`TEMPER_TRAITS.Brave`, a table keyed by temper).
@@ -1112,7 +1109,7 @@ export const temperChecksByFunction = (file: string, text: string): Map<string, 
 export const temperChecksInEngine = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   theTotalOf(temperChecksByFunction, countsUnitNameChecks, codeFiles);
 
-// The engine's checks of an order by its kind (Run 3b, the hero orders): a string naming a kind of order (the hero
+// The engine's checks of an order by its kind (the hero orders): a string naming a kind of order (the hero
 // orders' rows' keys, in content: OrderKind's kinds, and `'pursue'`, a saved name the turn still reads, but the five
 // alignment orders' keys, which their rows give and alignmentOrderChecksInEngine counts) that the code (a)
 // compares (===, !==, ==, !=) with an order's kind: an expression ending `action` (`o.action`, `_action`), a call of
@@ -1251,7 +1248,7 @@ export const orderKindChecksInEngine = (codeFiles: readonly (readonly [file: str
 export const orderKindChecksInTheBots = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   theTotalOf(orderKindChecksByFunction, (f) => countsUnitNameChecks(f) && isTheBots(f), codeFiles);
 
-// The engine's naming of a relation between two realms (Run 3b, diplomacy): a string naming a relation's state or the
+// The engine's naming of a relation between two realms (diplomacy): a string naming a relation's state or the
 // Treat declaration (`'enemy'`, `'allied'`, `'neutral'`, `'treat'`), anywhere but a literal type, counted by syntax tree
 // in the files of src/engine/ outside src/engine/rules/, the bots' included, as the races are. 'peace', 'war',
 // 'hostile' and 'self' are left out: the bots' own decisions, the GM's setting and the relation reader's own value. Two
@@ -1293,12 +1290,12 @@ export const relationChecksByFunction = (file: string, text: string): Map<string
 export const relationChecksInEngine = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   theTotalOf(relationChecksByFunction, countsUnitNameChecks, codeFiles);
 
-// The battles' numbers written in the engine's code (Runs 3c and 3d, the battles): worldMakingNumbersInEngine's rule
+// The battles' numbers written in the engine's code (the battles): worldMakingNumbersInEngine's rule
 // (each number other than 0 and 1, not a literal type nor an element's index), by top-level function and table, in
 // every file of src/engine/battle/ (its folders' too: a stage split out of a battle is counted where it goes) but its
 // facts' files (`the-facts-…`, a line's words), and in the two files of src/engine/units/ the battles' ride-outs and
 // retreats are in, and in the battle rules written in other files of the engine, their functions listed
-// (THE_BATTLES_FUNCTIONS_OUTSIDE_ITS_FILES, B-06bz: each at 0 when it joined). personalCombatNumbersInEngine counts the
+// (THE_BATTLES_FUNCTIONS_OUTSIDE_ITS_FILES, each at 0 when it joined). personalCombatNumbersInEngine counts the
 // same in src/engine/personal-combat/ but its facts' file, and battleNumbersInTheBots in the bots' battle estimate, its
 // functions listed (THE_BATTLES_FUNCTIONS_IN_THE_BOTS): a listed function a row empties stays in the list at 0, so a
 // number moved out of the list can't hide.
@@ -1377,7 +1374,7 @@ export function battleNumbersInTheBots(codeFiles: readonly (readonly [file: stri
   return n;
 }
 
-// The sight rules' numbers written in the engine's code (Run 3e, sight's part, from #811; the ratchet's paragraph
+// The sight rules' numbers written in the engine's code (from #811; the ratchet's paragraph
 // of docs/architecture/the-toolchain-the-checks-and-the-harness.md): economyNumbersByFunction's rule (each number
 // other than 0, not a literal type nor an element's index) in the sight functions THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE
 // lists (armySizeBand, enemyCharVisibleTo and nearSpiedProvIds in src/engine/sight/, spotEnemyInOwnedProvince and
@@ -1399,11 +1396,11 @@ export const THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE: readonly (readonly [file: strin
 export const sightNumbersInEngine = (codeFiles: readonly (readonly [file: string, text: string])[]): number =>
   economyNumbersIn(THE_SIGHTS_FUNCTIONS_IN_THE_ENGINE, codeFiles);
 
-// The player portal's naming of an alignment (Run 3e, the portal's alignment rules): alignmentChecksByFunction's rule
+// The player portal's naming of an alignment (the portal's alignment rules): alignmentChecksByFunction's rule
 // (a string naming one of KC_ALIGNMENTS, anywhere but a literal type) in the files of src/ui/, src/views/ and
 // src/shared/, where the portal and the views restate an alignment's rule (a realm of none reads as Neutral, the beasts'
 // guide, the Research forecast). None is listed as another word: the map's name for the relation "neutral" is
-// content's (B-06bu). The count can't see an alignment's rule written in prose or a page's HTML.
+// content's. The count can't see an alignment's rule written in prose or a page's HTML.
 // tests/static/the-portal-code-the-alignment-rows-have-taken-names-no-alignment.test.ts holds the functions the rows
 // have taken at 0 each, with alignmentChecksOutsideTheEngineByFunction.
 /** The files alignmentChecksOutsideTheEngine counts: the TypeScript of src/ui/, src/views/ and src/shared/. */
@@ -1433,10 +1430,10 @@ export function allowlistLength(file: string, name: string): number {
   throw new Error(`${file}: no "const ${name} = [...]" found. The ratchet counts its entries: update ALLOWLISTS.`);
 }
 
-// ESLint's suppressed findings (plan P1-13, Decisions 4 and 13): every rule is an error (eslint.config.js), and what
+// ESLint's suppressed findings: every rule is an error (eslint.config.js), and what
 // the rules found when they came in is listed in ESLint's bulk suppressions, per file and rule with a count, which the
 // command line reads (a new finding fails; a suppressed one that no longer occurs fails until it is pruned). Counted
-// here, the sum of the counts, so the list only shrinks (the one rise allowed is plan P1-13's Decision 5: a file freed
+// here, the sum of the counts, so the list only shrinks (the one rise allowed: a file freed
 // from the type check's switch-off may add its own typed findings, listed in its PR).
 export const ESLINT_SUPPRESSIONS_FILE = 'eslint-suppressions.json';
 // ESLint's own format: file, then rule, then how many of that rule's findings the file may hold.
@@ -1448,7 +1445,7 @@ export function eslintSuppressions(): number {
     .reduce((n, entry) => n + entry.count, 0);
 }
 
-// The import rules' known violations (plan P1-13, Decision 4): what broke a rule of .dependency-cruiser.cjs when it came
+// The import rules' known violations: what broke a rule of .dependency-cruiser.cjs when it came
 // in, listed in this file and let through by npm run lint:arch (--ignore-known). Counted here, so the list only shrinks;
 // a finding fixed leaves it in the same PR (tests/static/the-architecture-rules-refuse-planted-imports-cycles-and-
 // unused-code.test.ts fails on an entry that no longer occurs).
@@ -1459,7 +1456,7 @@ export function knownArchitectureViolations(): number {
   return list.length;
 }
 
-// What knip finds (plan P1-13, Decision 4; knip.ts): unused files, exports, types and dependencies, and the rest of its
+// What knip finds (knip.ts): unused files, exports, types and dependencies, and the rest of its
 // kinds. knip keeps no list of known findings, so their number is counted here and only falls. It runs in a child
 // process (its API is asynchronous; this count isn't) and exits 1 when it finds anything: its report is still on stdout.
 export function unusedCode(root = ROOT): number {
@@ -1491,10 +1488,9 @@ export function measure(): Counts {
     ...countsFromTheCodeFiles(codeFiles),
     allowlistEntries: ALLOWLISTS.reduce((n, a) => n + allowlistLength(a.file, a.name), 0),
     javascriptFiles: all.filter((f) => /\.(js|mjs|cjs)$/.test(f) && !/^(src|public)\//.test(f)).length,
-    // The site's own code, inline in its pages until P1-05 split it into src/ (so it wasn't counted before then). Since
-    // P1-09e src/ is all TypeScript, so what is left is public/'s two classic scripts, copied as they are (kc-config.js,
-    // which staging overwrites, and the staging footer: P1-09d moved them from src/), counted so that no other joins
-    // them. The supabase-js copy in public/vendor/ (src/vendor/ until P1-09d) isn't the site's code.
+    // The site's own code: src/ is all TypeScript, so what is left is public/'s two classic scripts, copied as they are
+    // (kc-config.js, which staging overwrites, and the staging footer), counted so that no other joins them. The
+    // supabase-js copy in public/vendor/ isn't the site's code.
     sourceJavascriptFiles: all.filter(
       (f) => f.endsWith('.js') && /^(src|public)\//.test(f) && !/^(src|public)\/vendor\//.test(f),
     ).length,
