@@ -3,7 +3,7 @@
 // numbers the books state for it, each with how and where the books write it. The alignment abilities' registry
 // (src/engine/rules/the-registry-of-alignment-abilities.ts) has one entry for each row and no other: a row with no
 // entry, or an entry with no row, fails to compile. A row's key is unique against the discoveries' names (a test reads
-// it). The alignment orders are rows given as an order (fourteen: `consecrate`, `broker`,
+// it). The alignment orders are rows given as an order (sixteen: `consecrate`, `broker`, `embargo`, `trade-pact`,
 // `perform-rite`, `swear-a-vow`, `lend-the-kings-arm`, `proclaim-crusade`, `end-crusade`, `spread-dread`, `night-attack`, `bind-the-bones`, `blight-the-land`, `hidden-paths`, `grow-the-wild`, `call-the-mist`): each gives the key the turn dispatches it by, its name as the
 // books and the order form write it, and the other names the turn reads for it; THE_ALIGNMENT_ORDERS holds them, in the
 // order of
@@ -91,7 +91,7 @@ interface AnAlignmentAbilityAlwaysOn extends WhatEveryAlignmentAbilityGives {
 }
 
 /** An ability given as an order: by the king alone (the books mark it "king"), or by any hero of the realm; only a
- *  realm of its alignment may give it (the alignment orders, ten). */
+ *  realm of its alignment may give it (the alignment orders, sixteen). */
 export interface AnAlignmentAbilityGivenAsAnOrder extends WhatEveryAlignmentAbilityGives {
   readonly howItIsUsed: "a king's order" | "a hero's order";
   /** The key the turn dispatches the order by (an order's `action`, as the bots write it). */
@@ -1362,7 +1362,7 @@ export const ALIGNMENT_ABILITIES = {
   // the turn doesn't check it)
   'one-divine-realm-a-game': { howItIsUsed: 'always on', alignment: 'Divine', theNumbers: {} },
   'one-undead-realm-a-game': { howItIsUsed: 'always on', alignment: 'Undead', theNumbers: {} },
-  // the six alignment orders, each given as an order: a hero of a Divine realm consecrates the province he stands in
+  // the alignment orders, each given as an order: a hero of a Divine realm consecrates the province he stands in
   // (any hero, the king too), for its price, if his White Magic counts its least level (his realm's alignment skill counted,
   // R-280). The province must be his realm's and border the realm's founding capital while the realm holds it, or a
   // province the realm holds consecrated; never the capital itself (R-281 to R-283). No limit, and not once a turn
