@@ -202,7 +202,7 @@ describe('dependency-cruiser: the layers and no cycle (npm run lint:arch)', () =
   // importing nothing, so it breaks that rule alone; and the imports the rules allow, which must pass.
   const PLANTED: { file: string; code: string; refused?: string }[] = [
     {
-      // the plan's own case: an engine file reads the GM page's code
+      // an engine file reads the GM page's code
       file: 'src/engine/clock.ts',
       code: "\nimport { SEASONS } from '../ui/gm/config.ts';\nexport const plantedSeasons = SEASONS;\n",
       refused: 'the-engine-imports-only-the-engine-and-the-content: src/engine/clock.ts -> src/ui/gm/config.ts',
