@@ -171,7 +171,7 @@ test("a province of a race the name pools don't hold takes the first half of its
 });
 
 // Each humanoid race's heartland and the one fleet its home offers are content's (SIGNATURE_TERRAIN_P, and
-// HOME_FLEET_BY_RACE, a copy of the first of each race's coastal fleets); a race content doesn't list offers none, and
+// theFleetAHomeOfItsRaceOffers: the first of each race's coastal fleets); a race content doesn't list offers none, and
 // a Naval king of one opens with the galleon (the case above).
 test("each race's heartland, and the fleet a home of each race offers, are content's", () => {
   expect(SIGNATURE_TERRAIN_P).toEqual({ Human: 'plain', Elven: 'forest', Dwarven: 'mountain', Orcish: 'desert' });
