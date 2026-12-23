@@ -1,19 +1,17 @@
-// The wards and riders a fighter in a personal combat wears, and how his fighter is built (plan P1-10b11, P1-10's
-// Choice 2 of 2026-10-29: the cases P1-19q extends). Each ward kind merges into his table as its rule says, from an item
-// and from a guardian's perk, over every ward in play (the content's items, their riders and the guardians' perks); the
-// riders add or take the best; and the lines P1-10b11 changed to free personal-combat/helpers.ts and
-// speed-encounter-plans-and-combatants.ts of the ts-nocheck line that no game of the balance matrix reaches keep the
-// value each had before (worked out by the files as they were, with their ts-nocheck line):
+// The wards and riders a fighter in a personal combat wears, and how his fighter is built. Each ward kind merges into
+// his table as its rule says, from an item and from a guardian's perk, over every ward in play (the content's items,
+// their riders and the guardians' perks); the riders add or take the best; and the lines of personal-combat/helpers.ts
+// and speed-encounter-plans-and-combatants.ts that no game of the balance matrix reaches keep their values:
 // - a value the code guards, missing: no fighter, status, list, queue, function, table, ward, kind, name, item, effect,
 //   hero, state, realms, heroes, hit points, maximum, tactics, speed, grade, specials or weakness; a gap in a list;
 // - a number a `||` gave its fallback for, which `??` alone would keep: a 0 or a missing amount, percentage or hit
 //   count (the content holds none: the saved item's schema allows one), a speed or a temper the table lacks;
 // - the ward kinds no game merges (resist, which no item or perk has), and each kind merged onto one already worn.
-// Since plan P1-19q each ward's and each rider's merge, and the Mithril suit, are the items' registry's
-// (src/engine/rules/magic-items/what-a-fighter-wears-in-a-personal-combat.ts), reached through the same functions: the
-// cases read them as before, and one more, a hero who wears the suit fights in Mithril. Since plan P1-12d19 a lingering
-// harm is handed its source, a record, not its label's words, and its identity is that record: the same source refreshes
-// it, another (by name or by kind, or none) runs beside it, each kind's words as its caller wrote them.
+// Each ward's and each rider's merge, and the Mithril suit, are the items' registry's
+// (src/engine/rules/magic-items/what-a-fighter-wears-in-a-personal-combat.ts), reached through the same functions; a
+// hero who wears the suit fights in Mithril. A lingering harm is handed its source, a record, not its label's words,
+// and its identity is that record: the same source refreshes it, another (by name or by kind, or none) runs beside it,
+// each kind's words as its caller wrote them.
 // Level 1 (unit): each is a plain function on a staged fighter, ward or hero, called on the engine's modules (the
 // hero's builder through tests/lib/personal-combat.ts, for the turn's context); a static check can't run them, and no
 // game reaches these lines. No line here draws a die (no temper has a rage); a staged table is put back as it was.
@@ -483,7 +481,7 @@ describe('a fighter’s lingering harm and his riders that wait a round', () => 
     ]);
   });
 
-  // since P1-12d19 a harm is handed its source, a record, not its label's words (the words: the prose's)
+  // a harm is handed its source, a record, not its label's words (the words: the prose's)
   const bleed = { kind: 'a combat item', itemName: 'Made-up Bleed' } as const;
   test('no fighter or no status takes none; no list starts one; a gap in the list is passed over', () => {
     expect(pcPushDot(null, 3, 2, bleed)).toBeNull();
@@ -504,8 +502,8 @@ describe('a fighter’s lingering harm and his riders that wait a round', () => 
     expect(theWordsOfTheSourceOfALingeringHarm(null)).toBe('Lingering harm');
   });
 
-  // A harm's identity is its source (P1-12d19; until then its label's words): the same source refreshes it, another
-  // runs beside it, a source of another kind by the same name too. Each kind's words, as its caller once wrote them.
+  // A harm's identity is its source: the same source refreshes it, another
+  // runs beside it, a source of another kind by the same name too. Each kind's words, as its caller wrote them.
   test('the same source refreshes a lingering harm; another name, another kind or none runs beside it', () => {
     const sources = [
       [{ kind: 'a combat item', itemName: 'Made-up Vial' }, 'Made-up Vial'],

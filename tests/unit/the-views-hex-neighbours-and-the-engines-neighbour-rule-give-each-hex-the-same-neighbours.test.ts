@@ -1,4 +1,4 @@
-// The view's hex neighbours and the engine's neighbour rule give each hex the same neighbours (B-06by: the view asks
+// The view's hex neighbours and the engine's neighbour rule give each hex the same neighbours (the view asks
 // the engine's rule). One staged map, 6 × 4, wrapping east to west, every input written here; for each of its 24
 // hexes, the west and east edges and the top and bottom rows included:
 // - the engine's rule (getNeighborsP, src/engine/world/map-helpers.ts) gives the neighbours it gave before, in the

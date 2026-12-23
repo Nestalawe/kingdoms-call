@@ -1,5 +1,5 @@
-// The typed fake (tests/lib/fake-db.ts) answers as the database does, in the cases no screen tour or page test reaches
-// (plan P1-21, the mutation session of 2026-11-17 over P1-17t to P1-17s2). The tours and the Dispatches spec
+// The typed fake (tests/lib/fake-db.ts) answers as the database does, in the cases no screen tour or page test reaches.
+// The tours and the Dispatches spec
 // stage worlds too small to tell these apart: one page of dispatches, no private game, no refused rename.
 // Level 1 (unit): each world is made and asked directly, through the Db the fake answers with; a page test would boot a
 // page to reach one call, and its outcome would hang on what the page shows.

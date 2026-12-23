@@ -1,4 +1,4 @@
-// B-27: the words follow the engine. The title cards a turn saves into the realms' reports (the Grand Marshal, the
+// The words follow the engine. The title cards a turn saves into the realms' reports (the Grand Marshal, the
 // Loremaster, the Archmage, the Widowmaker), every Wonder's text, the rulebook's Wonders section and its land shared "as
 // evenly as the map allows" (R-018) say what the turn does. Nothing changes in play.
 //

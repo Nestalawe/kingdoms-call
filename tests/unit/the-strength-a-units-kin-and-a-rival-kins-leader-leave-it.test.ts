@@ -1,4 +1,4 @@
-// The strength a unit's kin and a rival kin's leader leave it (plan P1-11c5: src/engine/rules-on-plain-values/the-
+// The strength a unit's kin and a rival kin's leader leave it (src/engine/rules-on-plain-values/the-
 // strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts), called directly: ×1.2 for a unit of its king's race, ×1.2
 // for one of its leader's, then ×0.8 under a leader of its rival kin, each rounded as it is taken, and which of them
 // counted. The battle's armStr and the army card on the player's report both ask it; the parity test
@@ -10,7 +10,7 @@ import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt as kin } from '../../src/engine/rules-on-plain-values/the-strength-a-units-kin-and-a-rival-kins-leader-leave-it.ts';
 
-// no realm's alignment handed: no Open ranks (B-09k item 4: tests/unit/open-ranks-…)
+// no realm's alignment handed: no Open ranks (tests/unit/open-ranks-…)
 const none = {
   itsKingIsOfItsKin: false,
   itsLeaderIsOfItsKin: false,

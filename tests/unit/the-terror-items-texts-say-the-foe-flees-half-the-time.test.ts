@@ -3,9 +3,9 @@
 // the penalty to hit the shaken foe takes. The chance is read from the items' registry's runner of "a combat item is
 // used" (A_COMBAT_ITEM_IS_USED, which reads the effect's row), the penalty from the same runner on each item, and both
 // are checked against the fight itself: a hero foe flees on a die below the chance and holds, shaken by the item's
-// penalty, on one at it; a guardian holds, shaken, on any die. Before P1-23aa neither text said how often the foe flees
-// (question 26: "a living foe must steel their nerve or flee"). A copy already in a running game takes its row's words
-// at the turn's start (the path R-153 built, its list of effects now naming the terror items'): each name these items
+// penalty, on one at it; a guardian holds, shaken, on any die. Old copies of both texts don't say how often the foe
+// flees ("a living foe must steel their nerve or flee"). A copy already in a running game takes its row's words
+// at the turn's start (the path R-153 built, its list of effects naming the terror items'): each name these items
 // were ever dealt under (the two rows and the Scroll's other name, the Dread-Script) carried the terror effect of today
 // in every build from 7 September 2026, so each copy is a true copy.
 //
@@ -114,7 +114,7 @@ describe('the fight does what the texts say', () => {
   });
 });
 
-/** The Scroll's and the Horn's texts as dealt before P1-23aa (from 11 September 2026; the Scroll from 7 September with
+/** The Scroll's and the Horn's old texts, as dealt from 11 September 2026 (the Scroll from 7 September with
  *  no lore until 10 September). */
 const SCROLL_DESC =
   'Combat use: a living foe must steel their nerve or flee; the fearless are shaken (-15% to hit) instead.';

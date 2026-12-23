@@ -1,4 +1,4 @@
-// The database version guard (P0-34; src/db/kc-db-guard.ts), called directly with the fake Db (tests/lib/fake-db.ts):
+// The database version guard (src/db/kc-db-guard.ts), called directly with the fake Db (tests/lib/fake-db.ts):
 // it asks the database its version through the Db (kc_db_version()), and
 // - up to date: settles with the version, keeps it in <html data-kc-db>, and announces it ("kc-db-version");
 // - older than the page's minimum, no kc_db_version, a version that isn't 14 digits, no answer twice, or a call that
@@ -6,7 +6,7 @@
 //   that says why;
 // - no answer once (or a throw once), then up to date: asks once more, and settles.
 // Level 1 (unit): the guard is a function of its Db and the page's window. Every answer it can be given is here, with
-// the error event's exact words (until plan P1-14z the script db-guard booted each page for most of them too); the page
+// the error event's exact words; the page
 // test tests/page/each-page-that-reads-the-database-takes-the-db-a-test-hands-it.test.ts boots each page on an
 // up-to-date database (it starts) and an older one (it stops).
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';

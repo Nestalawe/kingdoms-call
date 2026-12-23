@@ -1,13 +1,13 @@
-// Whether a race is the wild's, or one of its sub-races (B-06ac: src/engine/rules-on-plain-values/whether-a-race-is-
+// Whether a race is the wild's, or one of its sub-races (src/engine/rules-on-plain-values/whether-a-race-is-
 // the-wilds-or-one-of-its-sub-races.ts), called directly on plain values, and content's two races beside it: the wild's
 // (THE_RACE_OF_THE_WILD, Primal) and the one a company or province of no race reads as
 // (THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS, Human). A race that starts with the wild's is the wild's, exactly
-// as each reader's `.startsWith('Primal')` gave before (a Call to Arms, Evil's conquest, Awaken Grove): Primal itself,
+// as `.startsWith('Primal')` reads it (a Call to Arms, Evil's conquest, Awaken Grove): Primal itself,
 // a sub-race (`Primal:Wolf`), or any word that starts so; a people's race, a race empty or not given is not. The file
-// imports only the content, so the test imports it as it is, with no engine loaded. And (B-06ad) the two the world's
-// making asks: the wild's sub-race of a beast's noun (`Primal:Stone Giant`, as each maker's `'Primal:' + noun` gave),
-// and whether a race is one of the wild's sub-races, the wild's race alone not (as each reader's
-// `.startsWith('Primal:')` gave).
+// imports only the content, so the test imports it as it is, with no engine loaded. And the two the world's
+// making asks: the wild's sub-race of a beast's noun (`Primal:Stone Giant`, as `'Primal:' + noun` makes it),
+// and whether a race is one of the wild's sub-races, the wild's race alone not (as
+// `.startsWith('Primal:')` reads it).
 // Level 1 (unit): one function of a value.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';

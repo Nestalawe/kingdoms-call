@@ -1,9 +1,8 @@
-// The steps a commander's items make on the strength of a unit he leads, and the strength after them, on plain values
-// (plan P1-11e37 moved the items' stage "strength: the commander's items" out of the items' registry, so the army card
-// can later ask the turn's own): each of the ten effects gives its step to a unit it reaches (strength added, a
-// multiplier, or the Kraken Figurehead's step up a quality tier) and nothing to one it doesn't, a banner the strength
-// its own copy carries and of two banners the stronger (R-148), and the steps are taken in the order handed, each
-// multiplier rounded as it goes, strength added not rounded.
+// The steps a commander's items make on the strength of a unit he leads, and the strength after them, on plain values:
+// each of the ten effects gives its step to a unit it reaches (strength added, a multiplier, or the Kraken Figurehead's
+// step up a quality tier) and nothing to one it doesn't, a banner the strength its own copy carries and of two banners
+// the stronger (R-148), and the steps are taken in the order handed, each multiplier rounded as it goes, strength added
+// not rounded.
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-strength-a-unit-has-after-the-steps-of-its-
 // commanders-items.ts on made-up units, the registry's entries and stage that hand them on, and the registry's runner

@@ -1,4 +1,4 @@
-// The standing dead (B-09h item 5, R-341): at the turn's end, every skeletal company in a barrow or blighted province
+// The standing dead (R-341): at the turn's end, every skeletal company in a barrow or blighted province
 // its Undead realm holds keeps, with no necromancer: a garrison, and a host led by a hero with no Necromancy, alike.
 // Everywhere else the dead still need a master. Grimholt (realm 0, Undead) holds Barrowmere (the middle); Captain
 // Vesk, of no Necromancy, leads skeletons there; a garrison of 2 skeletons holds it.

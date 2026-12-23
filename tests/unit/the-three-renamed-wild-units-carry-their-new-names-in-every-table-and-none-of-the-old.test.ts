@@ -8,17 +8,16 @@
 //   no discovery names an old one;
 // - the engine's: a grid code for each new name and none for the old (UNIT_SHORT); no terrain row for an old name
 //   (TERRAIN_MODS); the world's land pools (content's THE_WILD_CREATURES_BY_TERRAIN and THE_WILD_MONSTERS_BY_TERRAIN,
-//   one list each since B-06t) put the Thunderbirds where the Giant Eagles were and the Hydras in jungle and forest; the sea pass keys nothing
-//   on the Leviathans, and a Kraken sea is still the race "Primal:Kraken".
+//   one list each) put the Thunderbirds where the Giant Eagles were and the Hydras in jungle and forest; the sea pass
+//   keys nothing on the Leviathans, and a Kraken sea is still the race "Primal:Kraken".
 //
 // Level 1 (unit): the content's and the engine's tables imported (tests/lib/the-whole-engine.ts first), the land pools
 // too; the sea pass read in the GM page's source's one layout (tests/lib/source.ts), with the seas by kind's stage
-// (S6 of the world's making, its own file since B-06x). Not lower: the tables' agreement
+// (S6 of the world's making, its own file). Not lower: the tables' agreement
 // with the decided roster is a property of the data, and the pools are values. Nothing here reads the dice.
 //
-// Until plan P1-14z these were the table checks of tests/primal-renames.test.js, which ran the data file in a vm of its
-// own. Each is here, or in its twin: each new name's type, Druid level, family and terrain row are checked for every
-// live beast by tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts. The script's
+// Each table check is here, or in its twin: each new name's type, Druid level, family and terrain row are checked for
+// every live beast by tests/unit/the-engines-tables-give-each-beast-as-the-wild-roster-table-decides.test.ts. The
 // checks on the booted GM page (the migration of a running game, the abilities, the master tables) are
 // tests/page/the-gm-page-renames-a-running-games-wild-units-and-holds-their-abilities-and-prices.test.ts, which says why
 // they stay there.

@@ -1,9 +1,8 @@
-// The lines of src/engine/battle/terrain-and-unit-strength.ts that plan P1-10b6 changed to free it of the ts-nocheck
-// line (statements that keep every value: P1-10b's Decision 2 and Choice 1) and that no game of the balance matrix
-// reaches. The matrix proves the others (both sets, every realm's report identical); these are proved here, each on the
-// value it had before (worked out by the file as it was, with its ts-nocheck line):
+// The lines of src/engine/battle/terrain-and-unit-strength.ts that were typed with every value kept and that no game of
+// the balance matrix reaches. The matrix proves the others (both sets, every realm's report identical); these are
+// proved here, each on its value:
 // - a ground that is missing (terrainMod), a volley with no damage multiplier or no options, arrows at an armoured hull
-//   or a shell (no matrix game shoots at Dwarf Ironclads or Great Turtles); since B-06ay2, which moved their figures to
+//   or a shell (no matrix game shoots at Dwarf Ironclads or Great Turtles); with their figures in
 //   content, a volley no shooting unit is named for (as one of strength 10), and Illusory Terrain on a unit no land
 //   ground weakens (at most ×0.85);
 // - a force carried over the sea by its flyers, and one with a hull among it (the sea penalty each unit then takes);
@@ -14,23 +13,23 @@
 //   item with no effect, and the Kraken Figurehead's step up a tier for the fleets its bearer leads;
 // - a ladder row with no command multipliers, a gap among them or one of ×1, and a side with no force multipliers, no
 //   options or no ground.
-// Level 1 (unit): pure functions called directly on the engine's modules (plan P1-14a), with no turn played. None of
+// Level 1 (unit): pure functions called directly on the engine's modules, with no turn played. None of
 // them draws a die. A hero is staged with the fields these read, so his type is given by assertion (as the views' unit
 // cases give a staged world's), and the turn's context holds only its state.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The lines P1-10b6 changed to free `battle/terrain-and-unit-strength.ts` of the ts-nocheck line that no game of the
-// balance matrix reaches, called directly on the engine's modules, each on the value it had before: a missing ground, a
+// The lines of `battle/terrain-and-unit-strength.ts`, typed with every value kept, that no game of the
+// balance matrix reaches, called directly on the engine's modules, each on its value: a missing ground, a
 // volley with no damage multiplier or no options, arrows at an armoured hull or a shell; a force carried over the sea
 // by its flyers (the foot ×0.25, the riders ×0.5) and one with a hull among it (×0.75, the riders at full strength); a
 // missing force, leader, state, world or province, a gap in a force, and a leader whose race is `''` (the airborne
-// test, kinship's line, read as its kind and its words since P1-12d3, a coastal province, a hero's kinship); a unit of
+// test, kinship's line, read as its kind and its words, a coastal province, a hero's kinship); a unit of
 // a quality the tables don't hold (no step up under Oratory or Tactical mastery, the multiplier's fallback), a Pagan
-// Wonder's Standing Stones defending in the woods and only defending (their ×1.25 rounded, P1-21x), Phantasmal Armies'
+// Wonder's Standing Stones defending in the woods and only defending (their ×1.25 rounded), Phantasmal Armies'
 // bonus, a hero with no list of items or an item with no effect, the Kraken Figurehead's step up a tier (none past
 // Elite, none for a unit that isn't a fleet); a ladder row with no command multipliers, a gap among them or one of ×1,
-// and a side with no force multipliers, no options or no ground. Since P1-12d4 `armStr`'s trace holds each modifier's reason: its labels are
-// read through the prose (`theWordsOfAUnitsModifier`).
+// and a side with no force multipliers, no options or no ground. `armStr`'s trace holds each modifier's reason: its
+// labels are read through the prose (`theWordsOfAUnitsModifier`).
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -160,13 +159,13 @@ describe('a force carried over the sea by its flyers', () => {
 });
 
 describe('a force, a leader or a world that is missing', () => {
-  /** A side whose label is "the attackers" (plan P1-12d30: the kinship line takes a side's record; the prose writes
+  /** A side whose label is "the attackers" (the kinship line takes a side's record; the prose writes
    *  its label). */
   const theAttackers = { heroName: 'the attackers', leaderless: false };
   test("kinship's line: no force gives none; a gap in a force is passed over", () => {
     expect(kinNarrative(null, null, 'Human', theAttackers)).toBeNull();
     expect(kinNarrative(undefined, null, 'Human', theAttackers)).toBeNull();
-    // its fact holds the counts, and the views write its words (plan P1-12d3): the kind and the whole line's words
+    // its fact holds the counts, and the views write its words: the kind and the whole line's words
     const line = kinNarrative([null, unit('Men-at-Arms', 'Average', { race: 'Human' })], null, 'Human', theAttackers);
     expect(line?.kind).toBe("a side's units fight beside their own kin");
     expect(line && theWordsOf(line)).toBe("🤝 Kinship — the attackers: 1 unit of the king's race (+20%).");

@@ -1,4 +1,4 @@
-// The Victor's Choice (B-09b, item 5; R-265): a hero serving a Good realm (R-260) sets one of three, Mercy, Parole or
+// The Victor's Choice (R-265): a hero serving a Good realm (R-260) sets one of three, Mercy, Parole or
 // Tend the Wounded, and it acts each time he wins a battle as his side's commander.
 // - Mercy: he takes the best beaten company that survives and drops a quality step (the highest quality before the
 //   drop, then the highest recruit price), for half its recruit price rounded up, at its new quality (a Green one,

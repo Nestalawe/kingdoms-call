@@ -1,6 +1,6 @@
-// 2026-09-27 (Toby, items 7 and 8; R-061): the moment every rival but one has conceded, the Reckoning is called at
-// once: the realm still standing wins, by concession, and the final Legacy standings (every realm, its titles and its
-// score) are published, the world told of both. The survivor's report flags each conceded rival as such, for its
+// 2026-09-27 (a maintainer, items 7 and 8; R-061): the moment every rival but one has conceded, the Reckoning is called
+// at once: the realm still standing wins, by concession, and the final Legacy standings (every realm, its titles and
+// its score) are published, the world told of both. The survivor's report flags each conceded rival as such, for its
 // Diplomacy card. What the card shows is
 // page/the-player-portals-diplomacy-card-shows-a-conceded-realm-and-an-extinguished-one.test.ts.
 //
@@ -12,9 +12,7 @@
 // rows to show. Not lower: the end of the game is computed from the world. A turn need not run: nothing else in it
 // decides the game's end.
 //
-// Until plan P1-14h this was the turns' part of tests/concede.test.js, which played two real turns of an all-bot game
-// in the engine's bare vm at seed 1, every realm reported. Its checks are kept as they were: "a normal turn does not
-// end the game" is the same step on the world before anyone concedes.
+// "A normal turn does not end the game" is the same step on the world before anyone concedes.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';

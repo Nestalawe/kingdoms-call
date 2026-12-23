@@ -1,8 +1,8 @@
-// The lines plan P1-10b32 changed to free the units', the heroes' and the province bookkeeping's files of the ts-nocheck
-// line (src/engine/units/drill-and-spoils.ts, units/movement-pools.ts, heroes/experience-skill-rises-and-earned-hp.ts,
-// world/province-bookkeeping-and-rallied-garrisons.ts: statements that keep every value, P1-10b's Decision 2) that no
-// game of the balance matrix reaches. The matrix proves the others (both sets, every realm's report identical); these
-// are proved here, each on the value it had before (worked out by the files as they were, with their ts-nocheck line):
+// The lines of the units', the heroes' and the province bookkeeping's files (src/engine/units/drill-and-spoils.ts,
+// units/movement-pools.ts, heroes/experience-skill-rises-and-earned-hp.ts,
+// world/province-bookkeeping-and-rallied-garrisons.ts), typed with every value kept, that no game of the balance matrix
+// reaches. The matrix proves the others (both sets, every realm's report identical); these are proved here, each on
+// its value:
 // - a neutral province's defenders brought back inside its band (resyncNeutralDefenders): the extras drawn like its first
 //   defender (his quality and race, a type from the province's own land types, not a garrison and not a ship), or with
 //   none, an Average company of the province's race (else Human), from all its types when it offers no other, else the
@@ -14,8 +14,8 @@
 //   guardian, who isn't alive to it: none; in a chieftain's duel, one advance only; the foe of the duel it was earned in
 //   named only for a hero who fought one; a rise drawn (resolvePendingSkillGain) in a province where he has risen this
 //   turn keeps that rise's mark; a kill by a hero at 0 HP hardens him not at all (awardKillXP).
-// And the lines plan P1-10b33 changed to free the sea lift's and a hero's death's files (units/sea-lift-stranding-and-
-// retreats.ts, heroes/hero-death-and-leaderless-hosts.ts) that no game reaches:
+// And the lines of the sea lift's and a hero's death's files (units/sea-lift-stranding-and-retreats.ts,
+// heroes/hero-death-and-leaderless-hosts.ts) that no game reaches:
 // - a column stranded at sea with no shore of its realm beside it (settleStrandedAtSea): on unowned, undefended water
 //   the units put ashore hold and claim it, the realm keeping its provinces; in another realm's waters they are lost,
 //   the line naming whose; a fallen commander's host on such water does the same (disperseDeadCharArmies); a fallen
@@ -27,9 +27,10 @@
 // - a retreat by sea: to the water a landing came from only when it is unowned and undefended (retreatOptions,
 //   navalSplitRetreat), the units the hulls can't carry joining the garrison of the realm's ground beside it, and each
 //   function handed a list that is missing.
-// And Quick learners in trySkillGain, for a Human hero of a Human realm only (B-06af). And two the balance alone caught (plan P1-21i, the mutation session of 2026-11-05): the Widowmaker counts a slain
+// And Quick learners in trySkillGain, for a Human hero of a Human realm only. And two the balance alone caught: the
+// Widowmaker counts a slain
 // hero of a rival realm, never a wanderer's death; and the chance two hosts unify, by March and provinces apart.
-// Level 1 (unit): the functions called directly on the engine's modules (plan P1-14a) on a staged province or a world
+// Level 1 (unit): the functions called directly on the engine's modules on a staged province or a world
 // the engine makes from a fixed seed, with no turn played; a lower level can't run them. The dice are fed.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
@@ -306,7 +307,7 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
     expect([theFoe(duellist), theFoe(onlooker)]).toEqual(['Gorm Ironjaw', null]);
   });
 
-  // B-06af: Quick learners' row of the race gifts, asked by trySkillGain through the runner (a die of 0.25 at level 0:
+  // Quick learners' row of the race gifts, asked by trySkillGain through the runner (a die of 0.25 at level 0:
   // 20% for any hero, 30% for a quick learner); the gift is set aside (R-431), so no hero is one
   test.for([
     ['Human', 'Human', []],
@@ -375,7 +376,7 @@ describe("a skill rise's guards, its duel's foe and its province's mark", () => 
   });
 });
 
-// ── P1-10b33: the sea lift, the stranding, the retreats and a hero's death ──
+// ── The sea lift, the stranding, the retreats and a hero's death ──
 /** A unit of the type given, Average and Human, by the name given. */
 const aUnit = (type: string, unitName: string) => ({ type, quality: 'Average', race: 'Human', unitName });
 /** A province of the world as these cases stage it. */

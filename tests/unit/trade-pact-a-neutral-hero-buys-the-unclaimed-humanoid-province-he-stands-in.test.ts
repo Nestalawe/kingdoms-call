@@ -1,4 +1,4 @@
-// Trade Pact on unclaimed land (B-09l item 2, R-398): a Neutral realm's hero's order, any hero's, the king's too. He buys
+// Trade Pact on unclaimed land (R-398): a Neutral realm's hero's order, any hero's, the king's too. He buys
 // the province no realm holds that he stands in, if its people are humanoid (Human, Elven, Dwarven or Orcish), for 2g
 // for each point of its tax, paid at once. No battle is fought. Its chieftain (the neutral guard) becomes a wandering
 // hero there; his companies become mercenary bands there (a skeletal company never does, R-215); leaderless defenders

@@ -1,6 +1,5 @@
-// The war orders' own functions (plan P1-08j8: src/engine/orders/, the eighth family taken out of processOrder),
-// called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
-// (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
+// The war orders' own functions (src/engine/orders/), called directly on the engine's modules on the middle of a bot
+// world (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/war-orders-in-a-whole-turn.test.ts plays through a whole turn (lib/war-order-cases.ts), here one phase at a
 // time, the orders read from the turn's list as processOrder reads them, with the same dice; then what the cases leave
 // to a direct call: the chase as the order sets it (with the chase itself stood in), the watch in each of its states
@@ -14,7 +13,7 @@
 // The eleven functions (`resolveEncounterCharacterOrder`, `resolveDefendOrder`, `resolveBlockadeOrder`,
 // `resolveChallengeOrder`, `resolveRampageOrder`, `resolveRainOfArrowsOrder`, `resolveSnipersMarkOrder`,
 // `resolveFeignedRetreatOrder`, `resolveGrandStratagemOrder`, `resolveLightningAdvanceOrder`,
-// `resolveRaidTheCoastOrder`, P1-08j8), called directly on the same cases one phase at a time with the same dice, then
+// `resolveRaidTheCoastOrder`), called directly on the same cases one phase at a time with the same dice, then
 // what the cases leave to a direct call: the chase as Encounter sets it (with `advancePursuit` stood in: for this
 // phase, after the line, the watch ended), a pair already met, a Veil by phase, a lapsed charm, kings, the quarry by
 // id; the watch in each state (pinned, answered this phase or another, pre-set and ridden out or not, carried or not, a
@@ -24,8 +23,8 @@
 // The balance matrix never gives Blockade, Challenge, Rampage, Rain
 // of Arrows, Sniper's Mark, Feigned Retreat or Raid the Coast. Properties: the Challenge's winner and wounds; a
 // strike's companies (min(companies, 6) at Melee 9, 1 + level ÷ 2 at Archery, the rest in order, a commander bloodied
-// to 1 at the least); the Sniper's Mark's wounds and kill. Planted faults: in the PR (P1-08j8)
-// Since P1-23e (R-119): Encounter, Challenge and Sniper's Mark find no hero of another realm whose Invisibility holds
+// to 1 at the least); the Sniper's Mark's wounds and kill.
+// R-119: Encounter, Challenge and Sniper's Mark find no hero of another realm whose Invisibility holds
 // (the cases); a realm that watches him by Clairvoyance still hunts him (here).
 import fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
@@ -56,8 +55,8 @@ quietEngineLog(engine);
 const world = botWorld(engine, 3, { cols: 10, rows: 8 });
 const recording = recordExperienceRolls(engine);
 type Fn = (...a: unknown[]) => unknown;
-// (the engine's own modules, fresh with it; each function read from its module when called, as the vm's top-level
-// functions were, so a stand-in on the module is the one called)
+// (the engine's own modules, fresh with it; each function read from its module when called, so a stand-in on the
+// module is the one called)
 const theWarMasteries =
   await import('../../src/engine/orders/war-mastery-orders-challenge-rampage-volleys-tactics-blockade-and-coast-raids.ts');
 const theEncounterAndDefendOrders =

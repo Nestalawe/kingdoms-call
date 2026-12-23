@@ -1,4 +1,4 @@
-// The soul taken (B-09h item 8, R-344 to R-348): a Divine realm's hero slain by the blow or spell of a hero of an Undead
+// The soul taken (R-344 to R-348): a Divine realm's hero slain by the blow or spell of a hero of an Undead
 // realm has his soul bound. A bound soul blocks Divine Grace and every realm's Resurrect. Any death of the Undead realm's
 // king frees the souls it bound: they return by Divine Grace as if just fallen, missing the whole turn after the one
 // they are freed in and rising at the start of the turn after that (R-492). A Divine king whose soul is bound is

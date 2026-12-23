@@ -1,28 +1,25 @@
 // 2026-10-13 (item 12): in a newly generated world every Druidic king has at least one land Creature province within
 // two provinces of home, and every Evil king a land Monster province, so each crown reaches its speciality early. The
-// guarantees around homes still hold: no home's ring holds more than one wild (Creature or Monster) province, and each
-// home still borders a province of its own race. Checked over 4 worlds a size (12 under KC_FULL), from 2 realms to the
+// guarantees around homes hold too: no home's ring holds more than one wild (Creature or Monster) province, and each
+// home borders a province of its own race. Checked over 4 worlds a size (12 under KC_FULL), from 2 realms to the
 // largest size, every realm Druidic or Evil:
 //   natural: world generation as it is, the dice seeded from KC_SEED (the alignment pass usually puts the province
-//     right beside the home, so these worlds already passed before item 12). A world the nightly finds that breaks the
+//     right beside the home). A world the nightly finds that breaks the
 //     guarantee is an engine defect, repeatable from its seed: never a seed that passes instead;
 //   no free neighbour: the alignment pass is made to find no free neighbour (the case its comment allows: "may be
 //     empty"), in a planted copy of src/ whose `_freeNbrs` is declared empty, found by its syntax tree
-//     (tests/lib/source.ts). Before item 12 these worlds left crowns with no wild country of their own near home. The
-//     dice seeded from KC_SEED too, since the fix of 19 December 2026 (until then on the fixed worlds of seed 1 only: on other seeds
-//     the wild-country pass could give up, about 1 crown in 10,000);
+//     (tests/lib/source.ts), the dice seeded from KC_SEED too;
 //   a coast where nothing else qualifies: the wild-country pass (S10) called directly on a staged map, the
 //     dice fixed: an Evil home on a small island, one Creature province beside it and every cell two steps away sea.
 //     The pass turns the ring's one wild province into a Monster province.
-// Since plan P1-21i (the mutation session of 2026-11-05), on both sets: every wild land province's guards are of its
+// On both sets: every wild land province's guards are of its
 // own kind (its race); and on the planted worlds, the wild-country pass (the one that turns a cell wild for a crown
 // with none near home) ranks the king's own people last among cells alike, read by a recorder planted around its
 // ranking.
 //
-// Level 1 (unit): generateNewGame called directly on the engine's modules (plan P1-14a), no turn played; and the
+// Level 1 (unit): generateNewGame called directly on the engine's modules, no turn played; and the
 // wild-country pass called directly on the set-up's (S0's) tables and the province pass's (S3's) provinces. The books'
-// promise is tests/static/the-books-promise-the-two-crowns-wild-country-near-home.test.ts. Until plan P1-14a this was
-// tests/crown-wild-near.test.js, a simulation-level script whose worlds were made in the engine's vm, on seed 1 only.
+// promise is tests/static/the-books-promise-the-two-crowns-wild-country-near-home.test.ts.
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { initializersOf, plantedSrc, replaceInitializer } from '../lib/source.ts';
@@ -224,10 +221,10 @@ describe('no free neighbour beside a home (a planted copy of src/), from KC_SEED
         ranked.push({ race, list: list.map((q) => ({ race: q.race ?? '', type: q.armyTypes?.[0] ?? '' })) });
       });
       empty = plantedSrc({
-        // the homes' stage (S9 of the world's making), in its own file since B-06y: no free neighbour
+        // the homes' stage (S9 of the world's making), in its own file: no free neighbour
         'engine/world/the-worlds-making/s09-each-home-tailored-and-its-king-and-heroes-made.ts': (code, file) =>
           replaceInitializer(code, file, 'eachHomeTailoredAndItsKingAndHeroesMade', '_freeNbrs', '[]'),
-        // the wild country near the two crowns (S10), in its own file since B-06z: its ranking recorded
+        // the wild country near the two crowns (S10), in its own file: its ranking recorded
         'engine/world/the-worlds-making/s10-the-two-crowns-given-wild-country-within-two-provinces-of-home.ts': (
           code,
           file,
@@ -278,8 +275,8 @@ describe('a coast where nothing else qualifies: the wild-country pass called dir
   // By a maintainer's rule (item 12, 2026-10-13: always) and answer of 18 December 2026: a 7×5 world, an Evil home at
   // its centre on a small island. Of the six cells beside home three are land (the home's Poor and Prosperous pair, and
   // one province of Stone Giants, a Creature province) and three are sea, and every cell two steps away is sea. No
-  // cell two steps away can be turned, and the ring holds a wild province already, so the pass gave up; now it turns
-  // the ring's one wild province into a Monster province.
+  // cell two steps away can be turned, and the ring holds a wild province already, so the pass turns the ring's one
+  // wild province into a Monster province.
   const COLS = 7;
   const ROWS = 5;
   const HOME = 2 * COLS + 3;

@@ -1,4 +1,4 @@
-// The Stop hook runs the quick steps, and the check leaves its slowest test to CI (B-48a, a maintainer's answers of
+// The Stop hook runs the quick steps, and the check leaves its slowest test to CI (a maintainer's answers of
 // 9 December). The check's tests take about 100 s once `src/` changes (any engine change reaches most test files), so
 // running them at every stop cost an agent minutes a turn; the run before a push (`npm test`) and CI run every test.
 // The simulation of what the bots can't see (R-043) takes about 62 s alone, the most of any file, so `npm run check`

@@ -1,22 +1,21 @@
-// The lines of src/engine/army-tables.ts, src/engine/units/movement.ts and src/engine/battle/strength.ts that plan
-// P1-10b2 changed to type them (statements that keep every value: P1-10b's Decision 2 and Choice 1) and that no game
-// of the balance matrix reaches. The matrix proves the others (both sets, every realm's report identical); these are
-// proved here, each on the value it had before:
+// The lines of src/engine/army-tables.ts, src/engine/units/movement.ts and src/engine/battle/strength.ts that were
+// typed with every value kept and that no game of the balance matrix reaches. The matrix proves the others (both sets,
+// every realm's report identical); these are proved here, each on its value:
 // - ownedUnitName for a unit whose name doesn't start with "the" (every unit a matrix battle names this way does), a
 //   unit with no name, and none at all;
 // - migrateLegacyUnitNames on an older save (no matrix game holds a legacy unit or race name): every place it renames,
 //   the holes and missing fields its guards skip, the count it logs, and a second run that changes nothing.
-// Level 1 (unit): pure functions called directly on the engine's modules (plan P1-14a), with no turn played. The
+// Level 1 (unit): pure functions called directly on the engine's modules, with no turn played. The
 // renames are also proved on the booted GM page by
 // tests/page/the-gm-page-renames-a-running-games-wild-units-and-holds-their-abilities-and-prices.test.ts (a whole fixture game).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The lines P1-10b2 changed to free `army-tables.ts`, `units/movement.ts` and `battle/strength.ts` of the ts-nocheck
-// line that no game of the balance matrix reaches, called directly on the engine's modules: `ownedUnitName` for a unit
-// whose name doesn't start with "the", a unit with no name, and no unit ("unit"); `migrateLegacyUnitNames` on a made-up
-// older save (every place it renames: heroes' companies, a province's race, garrison, defenders, recruit pool and
-// graves; the holes and missing fields its guards skip; the count it logs) and a second run
-// that changes nothing. Each planted fault in those lines turns it red
+// The lines of `army-tables.ts`, `units/movement.ts` and `battle/strength.ts`, typed with every value kept, that no
+// game of the balance matrix reaches, called directly on the engine's modules: `ownedUnitName` for a unit whose name
+// doesn't start with "the", a unit with no name, and no unit ("unit"); `migrateLegacyUnitNames` on a made-up older save
+// (every place it renames: heroes' companies, a province's race, garrison, defenders, recruit pool and graves; the
+// holes and missing fields its guards skip; the count it logs) and a second run that changes nothing. Each planted
+// fault in those lines turns it red
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test, vi } from 'vitest';
 import { migrateLegacyUnitNames } from '../../src/engine/army-tables.ts';

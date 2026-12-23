@@ -1,5 +1,5 @@
-// 2026-10-15 (Toby): the warnings about another realm's hero in your land follow the same spotting roll as the map:
-// an enemy hero leading no troops, in a province of yours with none of your heroes there, is reported only if your
+// 2026-10-15 (a maintainer): the warnings about another realm's hero in your land follow the same spotting roll as the
+// map: an enemy hero leading no troops, in a province of yours with none of your heroes there, is reported only if your
 // people spot them (spotEnemyInOwnedProvince, the roll the report makes for the same hero, province and turn). A hero
 // of a realm you are not at war with is always reported, as the map always shows them.
 //
@@ -7,15 +7,13 @@
 // KC_SEED, three realms, realm 0 at war with realm 1 only, its heroes moved out of its capital, and in the capital a
 // hero of realm 1's and one of realm 2's, each leading no troops and given a name of its own: the warnings called as
 // the turn calls them (generateIntrusionNotifications at each phase's end, then flushIntrusionNotifications), their
-// lines in words through the views' theWordsOf, read as the old script read the turn's log (the lines for realm 0
+// lines in words through the views' theWordsOf, read from the turn's log (the lines for realm 0
 // that open "[Intelligence]"); and realm 0's report (buildTurnReport on what it may see: playerView). The roll is
 // stood in by vi.spyOn on its module (src/engine/heroes/fame-and-consecration.ts), called from the warnings' file and
 // the sight rule's: a hero the test marks wins it, so no luck decides it; the test shows it is asked of the lurker.
 // Not lower: the warnings and the sightings are computed from the world.
 //
-// Until plan P1-14h this was tests/intrusion-lurker.test.js, which played one real turn in the engine's bare vm with
-// the roll stood in there. Its four checks are kept as they were; one is added (stricter: plan P1-14's Decision 2):
-// the roll stood in is asked of the lurker, by the warnings and by the report.
+// The roll stood in is asked of the lurker, by the warnings and by the report.
 import { expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';
 import { addTheFieldsResolveTurnAdds } from '../lib/the-fields-resolve-turn-adds-to-the-turns-context.ts';
