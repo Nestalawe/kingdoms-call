@@ -1,11 +1,11 @@
 // The specialists' helpers in specialists.ts ask which land a computer realm holds from its view of the world as the
-// last turn ended (B-17bp, R-043): a scout prefers unmapped ground of its own (botScoutTarget), and a hero with the
+// last turn ended (R-043): a scout prefers unmapped ground of its own (botScoutTarget), and a hero with the
 // Illusory school casts Invisibility only on his way into land that isn't his realm's (botCloakPre), and a hero with
 // no mentor near walks home to train only while home is the realm's own (botTrainOrders). In a mage's work
-// (botMageOrders, cases added by B-17bq): the cloak on the way to hex a rival general, the necromancer's battlefield
-// dead, and the White mage's province to bless and the neighbours he weighs. From B-17ca, a roamer weighs only the
+// (botMageOrders): the cloak on the way to hex a rival general, the necromancer's battlefield
+// dead, and the White mage's province to bless and the neighbours he weighs. A roamer weighs only the
 // features its view lists, and a thief weighs a rival's things only as its spies' record names them and a realm's creed
-// only as its Diplomacy card shows it (none for a realm it never met). From B-17cb, a thief's mark, a grand heist and a
+// only as its Diplomacy card shows it (none for a realm it never met). A thief's mark, a grand heist and a
 // spy's sabotage weigh a rival's capital by the crown the realm's map shows, now or as last seen, and a roamer a
 // remembered province's wealth as last seen (a host's march and a distant strike too), and a necromancer walks to graves only on land its map shows unheld; a thief robs a garrison in sight by
 // the holder its map shows and the companies its view lists, and a master scout charts land its map shows unheld. Each
@@ -108,7 +108,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
     const home = b.must(b.ring2[0], 'a province two away');
     b.must(b.G.players[0], 'realm 0')['homeProvinceId'] = home.id;
     // no other land of its own: its home is then the only province botHomeId could name, and botHomeId asks the view
-    // too (B-17bo), so this case now holds through both checks
+    // too, so this case holds through both checks
     b.G.world.provinces
       .filter((p) => p.owner === 0)
       .forEach((p) => {
@@ -238,7 +238,7 @@ describe("the specialists' helpers read a computer realm's own land from the wor
     const b = aBotBoard(SEED);
     b.G.turn = 12;
     const graves = b.must(b.ring1[0], 'a province beside the middle');
-    // a creed not Undead: an Undead realm's necromancers walk to the dead by a walk of their own, "To the dead" (B-50m)
+    // a creed not Undead: an Undead realm's necromancers walk to the dead by a walk of their own, "To the dead"
     b.must(b.G.players[0], 'realm 0')['alignment'] = 'Divine';
     b.must(b.G.players[0], 'realm 0')['_graveIntel'] = {
       [String(graves.id)]: { turn: 11, detail: null, detailTurn: null, detailPartial: false },

@@ -1,19 +1,16 @@
-// The combat item and guardian lines no game of the balance matrix reaches keep their values (plan P1-10b13, P1-10's
-// Choice 2 of 2026-10-29: the cases P1-19s extends). The lines P1-10b13 changed to free personal-combat/tactics-combat-
-// items-and-actions.ts of the ts-nocheck line that no game reaches give the value each gave before (worked out by the
-// rules as the file had them, with its ts-nocheck line):
+// The combat item and guardian lines no game of the balance matrix reaches keep their values. The lines of
+// personal-combat/tactics-combat-items-and-actions.ts that no game reaches give the value worked out by its rules:
 // - a value the code guards, missing: no tactic, effect, status, lingering list, penalty, kinds, specials, schools,
 //   item list, item in a gap of it, foe, hero or guardian, grade, chance or words;
 // - a number a `||` gave its fallback for, which `??` alone would keep: an item's 0 or missing threshold, amount,
 //   rounds, count, penalty, bonus or images; a school's missing or NaN level; a grade the table lacks;
-// - the uses no game sees take effect (P1-19's count: a healing, a draining, a silence's rounds, a terror, bane's
-//   double, the Lock-Pick of Legends), a stun item, a daze riding a blow (and since plan P1-12d19, which hands its
-//   source, the words of one a ward turns), and an item of no damage range, which throws where it threw;
-// - and, since plan P1-19s moved the combat items into the items' registry (src/engine/rules/), the lines its planted
-//   faults showed no test or game sees: a bane-stun against its kinds only, the order a fighter reaches for his items
+// - the uses no game sees take effect (a healing, a draining, a silence's rounds, a terror, bane's
+//   double, the Lock-Pick of Legends), a stun item, a daze riding a blow (and, its source handed, the words of one a
+//   ward turns), and an item of no damage range, which throws where it threw;
+// - and the lines of the items' registry (src/engine/rules/) that no other test or game sees: a bane-stun against its kinds only, the order a fighter reaches for his items
 //   in, and a guardian taking up its lair's hoard (its maximum HP at full health, its combat items, its armour, the
 //   Warbringer Gauntlets and the blow they drive home);
-// - and, since plan P1-12d28 (the line's foe a record since P1-12d25), the plea granted after a harm that is no blow: a
+// - and the plea granted after a harm that is no blow: a
 //   hero felled by a lingering burn is let go by his foe, a hero, who is named by his name, and staggers off at 1 HP.
 // Level 1 (unit): each is a plain function on a staged fighter and item, called on the engine's modules (tests/lib/
 // personal-combat.ts, for the turn's context), the dice pinned with kcRng.use (pc.pinned); a static check can't run
@@ -239,7 +236,7 @@ describe('a combat item used', () => {
     pcPromotePending(foe);
     expect(foe.status.stun).toBe(1);
   });
-  // (plan P1-12d19: the item's daze is handed as its source, the item's name, and the prose writes these words)
+  // (the item's daze is handed as its source, the item's name, and the prose writes these words)
   test("a daze riding a blow that a ward turns: the line names the item's daze, and none waits", () => {
     const foe = fighter({ hp: 40, maxHp: 40, arm: { stunImmune: true } });
     const said = pc.wordsOf(use(fighter(), foe, item('Thunder Stone')));
@@ -332,7 +329,7 @@ describe('a combat item used', () => {
 });
 
 describe("a combat item's lines name the fighter who uses it", () => {
-  // Since plan P1-12d25 a fighter is a record the prose names; the words are those the engine wrote before: "The <name>"
+  // A fighter is a record the prose names; the words: "The <name>"
   // for a guardian, his name for anyone else (pcUseCombatItem's `who`), in each line no game reaches.
   const theLines = (kind: string) => {
     const f = at(5, { kind, name: 'Made-up Mole' });
@@ -496,8 +493,8 @@ describe('a plea granted after a harm that is no blow (plan P1-12d28)', () => {
   });
 });
 
-// The mercy a foe shows a felled coward's plea, by the foe's own alignment (plan P1-19av2: the alignments' ladder, its
-// mercy a column, Decision D; no case pinned it before): 75% from a Good, Divine or Druidic foe, 50% from a Neutral or
+// The mercy a foe shows a felled coward's plea, by the foe's own alignment (the alignments' ladder, its
+// mercy a column): 75% from a Good, Divine or Druidic foe, 50% from a Neutral or
 // Pagan one (and one of no alignment), 20% from an Evil or Undead one; and a refusal from an Evil or Undead foe is his
 // laughter, with no die drawn for its words, where any other's is one of two lines, by the dice.
 describe("a plea's odds and its refusal, by the foe's own alignment (plan P1-19av2)", () => {

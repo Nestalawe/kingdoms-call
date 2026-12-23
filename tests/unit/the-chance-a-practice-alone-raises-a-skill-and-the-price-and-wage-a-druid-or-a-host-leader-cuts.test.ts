@@ -1,5 +1,5 @@
-// The orders' and gold's rules, on plain values (plan P1-11e23 moved these out of the turn, so the order form's practice
-// note and gold ledger can later ask the turn's own): the chance a practice alone raises a skill (25% at level 0 down to
+// The orders' and gold's rules, on plain values (out of the turn, so the order form's practice note and gold ledger
+// can ask the turn's own): the chance a practice alone raises a skill (25% at level 0 down to
 // 5% at level 4, none past 5; plus the realm's discoveries; ×1.2 for each practice failed this turn; ×1.5 for a Human of
 // a Human realm); a Druid 6 recruiter's half price for a beast (rounded down); and Early Winter's wage cuts that read no
 // registry (no wage for a summons or a Wild Hunt beast; a beast's half wage, at least 1g, under a Druid 6 leader or a

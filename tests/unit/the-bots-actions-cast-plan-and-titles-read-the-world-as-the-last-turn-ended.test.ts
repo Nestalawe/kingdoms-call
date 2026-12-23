@@ -1,8 +1,8 @@
 // A computer realm's free-phase actions read the ground and the standings from its view of the world as the last turn
-// ended (B-17bm, R-043): whether a hero standing still explores the province under him (runBotActions: its own or
+// ended (R-043): whether a hero standing still explores the province under him (runBotActions: its own or
 // nobody's, and not yet wholly explored), which of its own provinces a mage blesses or hides under false land
-// (botCastPlan), the rival's province beside him an elementalist shakes, by the holder and wealth its map shows
-// (B-17cb), and the titles it chases from the standings the Titles card shows (botTargetTitles). Each case keeps
+// (botCastPlan), the rival's province beside him an elementalist shakes, by the holder and wealth its map shows,
+// and the titles it chases from the standings the Titles card shows (botTargetTitles). Each case keeps
 // the world as the turn does, then changes the world as it stands, and asks: an answer that follows the change is a
 // read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world

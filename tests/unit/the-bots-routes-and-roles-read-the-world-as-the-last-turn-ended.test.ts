@@ -4,7 +4,7 @@
 // (botGarrisonTarget), its ports for ships and flyers (botCoastalPorts, botFlyerPorts) and whether the sea beside a port
 // is worth taking (botSeaWorthTaking). Whether land is free to march through (botPassable) and whether a province
 // borders open country (botIsEdge) take the realm's own land from its view's list of its own provinces, never from its
-// map's memory, which can still name it holder of a province it lost (B-17co). Each case keeps the world
+// map's memory, which can still name it holder of a province it lost. Each case keeps the world
 // as the turn does, then takes the land from the realm in the world as it stands, and asks again: an answer that
 // follows the change is a read still on the saved game.
 // Level 1 (unit): each helper called directly on the engine's modules, on the middle of a bot world

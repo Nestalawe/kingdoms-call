@@ -1,5 +1,5 @@
 // A computer realm's pick-ups in missions.ts ask which land the realm holds from its view of the world as the last turn
-// ended (B-17bs, R-043): the surplus garrison a hero takes up where he stands (botPickupOrder, which the defenders'
+// ended (R-043): the surplus garrison a hero takes up where he stands (botPickupOrder, which the defenders'
 // gather also asks), and the leaderless host a free hero walks to (botOrphanHostOrders). Each case keeps the world as
 // the turn does, then changes who holds the province in the world as it stands, and asks again: an answer that
 // follows the change is a read still on the saved game.

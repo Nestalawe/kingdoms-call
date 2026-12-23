@@ -1,4 +1,4 @@
-// The battle spells each copy casts keep their values (plan P1-19's spells family, row P1-19u). Battle magic is written
+// The battle spells each copy casts keep their values. Battle magic is written
 // in three copies (a hero's between two heroes' hosts, a hero's against a province's neutral guards, the guards'
 // commander's against him), each with its own lines, and one rule (R-126).
 // What each of the eight spells does is the spells' registry's effect at "strength: a battle spell is cast before the
@@ -10,8 +10,7 @@
 // battles' lines that apply them, where no matrix game reaches, are
 // tests/unit/the-battle-magic-lines-no-matrix-game-reaches-keep-their-values.test.ts.
 // Level 1 (unit): the effects and runners are plain functions, called directly. Not lower: the values are what the
-// code computes, which a syntax tree can't evaluate. It reads the registries' runners, which the code before P1-19u
-// doesn't have.
+// code computes, which a syntax tree can't evaluate.
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import { ALL_MAGIC_ITEMS_P } from '../../src/content/kingdoms-call-data.ts';

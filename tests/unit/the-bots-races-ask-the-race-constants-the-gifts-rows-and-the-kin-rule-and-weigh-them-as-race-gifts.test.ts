@@ -1,11 +1,10 @@
-// The bots' races ask the race constants, the gifts' rows and the kin rule, and weigh them as race gifts (B-06ah, T7,
-// the rules pulled out: the races' family), each with the bot's own figures as they were: botTuning's race overlay
+// The bots' races ask the race constants, the gifts' rows and the kin rule, and weigh them as race gifts (T7,
+// the rules pulled out: the races' family), each with the bot's own figures: botTuning's race overlay
 // (the Bulwark's: both attack margins +0.1; the War-spoils': both −0.05 and the wage cap +0.05, never above the whole),
 // by the gift the realm's race holds, from the first version's raceGift weights: a gift set aside gives no overlay
 // (R-431: the Bulwark and the War-spoils are, so a Dwarven and an Orcish realm's weights are any realm's); a company's strength after its kin,
 // the ground and its race gifts as the bots weigh it, against armStr's over every race, ground, side and a few
-// companies, and botBattleForce's figure for a Dwarven king's Guard (they replace a case that pinned the bots' unrounded
-// product); a recruit's province of no race read as content's race
+// companies, and botBattleForce's figure for a Dwarven king's Guard; a recruit's province of no race read as content's race
 // (botRecruitableTypes: the Druid's check of its own race, the old grudge's); a sea's kind by the poor seas' race tags
 // and the wild's sub-races (botSeaStrike); a scout's wild province (botScoutTarget). No matrix game shows which race reads which: the balance games hold the
 // bots' plans only as a whole, and no seeded game holds a province of no race.
@@ -136,7 +135,7 @@ describe("a company's strength after its kin, the ground and its race gifts, as 
     const theKing = { id: 1, player: 0, race: 'Dwarven', isKing: true, skills: {}, items: [] };
     const company = { type: 'Dwarven Guard', quality: 'Green', race: 'Dwarven' };
     expect(
-      // a Pagan realm: a Neutral one's Open ranks take the kin's place (B-09k item 4), which this case doesn't weigh
+      // a Pagan realm: a Neutral one's Open ranks take the kin's place, which this case doesn't weigh
       botBattleForce(
         theInputAComputerRealmPlansFrom(theBotsWorld('Dwarven', 'Pagan'), 0),
         theKing,
@@ -173,7 +172,7 @@ describe("botRecruitableTypes: a recruit's province of no race reads as content'
         rows: 1,
         provinces: [aProvince(0, theNeighboursRace, ['Shieldwall Levies']), recruits, aProvince(2, 'Elven', [])],
       },
-      // a Pagan realm: a Neutral one has Open ranks, so no grudge and no Druid for humanoids (B-09k item 4)
+      // a Pagan realm: a Neutral one has Open ranks, so no grudge and no Druid for humanoids
       players: [{ alignment: 'Pagan', race: hisRace, discoveries: [] }],
       characters: [commander],
     };

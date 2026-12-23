@@ -1,12 +1,12 @@
 // The bots' diplomacy, their concession and their call of the Reckoning read the realm's view of the world as the last
-// turn ended (B-17bk, R-043): the claim on the board, a rival's fall (its Diplomacy card), the realm's own land, and
+// turn ended (R-043): the claim on the board, a rival's fall (its Diplomacy card), the realm's own land, and
 // whether it may call the Reckoning (its Titles card) come from the copy of the world the turn kept as it loaded the
-// save, a rival's concession too, which a concede order puts in force before the bots' diplomacy (B-17bv). The
+// save, a rival's concession too, which a concede order puts in force before the bots' diplomacy. The
 // Reckoning's call of a realm that declares war without warning on its own ally this turn reads its view too: that war
 // isn't in force (R-305), so its ally still counts, though the realm declares it after the turn's start kept the
-// declarations (B-17cd). Whether the claimant's king lives is as the realm knows it: unless it has word that a king of that realm fell and has seen no living king of it since (B-17ca, R-244).
-// A war's weighing finds a rival's capital by the crown the realm's map shows (B-17cb).
-// Where no turn kept the world, whether a rival's creed is one the realm courts is read from the creeds themselves (B-17cg).
+// declarations. Whether the claimant's king lives is as the realm knows it: unless it has word that a king of that realm fell and has seen no living king of it since (R-244).
+// A war's weighing finds a rival's capital by the crown the realm's map shows.
+// Where no turn kept the world, whether a rival's creed is one the realm courts is read from the creeds themselves.
 // Each case keeps the world, then changes the world as it stands, and plays the pass: a choice made from the changed
 // world is a read still on it.
 // Level 1 (unit): each pass called directly on the engine's modules, on the middle of a bot world

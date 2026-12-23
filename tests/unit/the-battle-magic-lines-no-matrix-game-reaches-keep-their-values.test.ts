@@ -1,5 +1,5 @@
-// The battle magic lines no matrix game reaches keep their values (plan P1-19's spells family, row P1-19u). By the
-// matrix's coverage of both sets (P1-19's scoping, and npm run proof:unreached on the row), no game reaches a hero's
+// The battle magic lines no matrix game reaches keep their values. By the matrix's coverage of both sets (npm run
+// proof:unreached), no game reaches a hero's
 // Control Undead against neutral guards, his Holy Symbol on undead guards, or a Fireball cast with an Ember Rune. This
 // plays each: Control Undead's unit drawn leaves the guards and joins the hero's host; each undead guard loses a quarter
 // of its base strength, rounded up, and the living nothing; a Fireball halves the strongest unit, and with an Ember Rune
@@ -8,23 +8,21 @@
 // which calls the real one) the dice are fed in order (kcRng.use): the cast roll, then Control Undead's draw; every
 // other die is a seeded stream's. What the spell did is read when Flak Screen first runs (applyFlakScreen, stood in
 // likewise), after the battle magic and the units' strikes, before the volley.
-// Control Undead against guards adds the unit drawn to the hero's host once, the battle's hero the world's own (it was
-// twice before that was mended).
-// Since P1-19v it plays a hero's units' strike against guards too, which no game reaches with a totem carried: his
+// Control Undead against guards adds the unit drawn to the hero's host once, the battle's hero the world's own.
+// It plays a hero's units' strike against guards too, which no game reaches with a totem carried: his
 // Totem of the Thunderhead adds its 25 to his Stone Giants' chance, and nothing once he is slain before the battle (his
 // host fights on, leaderless), the strike's roll fed so that the miss's line gives the chance.
-// Since R-126 (question 27, P1-23af) it plays battle magic's one rule against guards, as between heroes, which no
+// It plays battle magic's one rule against guards (R-126), as between heroes, which no
 // game reaches: their commander's Lightning Bolt past 5 strikes 5 companies, and a Telekinetic Storm either way, at sea
 // or at a commander with no Tactical, marks him, cuts nothing and says it finds no command to disrupt.
-// Since P1-10b24 it plays their commander's Control Undead as a battle's copy of himself, which no game reaches: the
+// It plays their commander's Control Undead as a battle's copy of himself, which no game reaches: the
 // world's own commander gains the hero's undead company once, and it stands in the line of the province's defenders, so
-// the battle's end keeps it (it stood in neither's line before, and the guard lost it).
-// The battles and the spell choice keep their names and signatures, so this passes on the code before the registry
-// took battle magic (P1-19u's base) and the strikes (P1-19v's), as after; R-126's cases fail before it.
-// Level 1 (unit): the engine's modules called directly (plan P1-14a), with the dice that decide fed in order; no turn
+// the battle's end keeps it.
+// The battles and the spell choice are called only by their names and signatures.
+// Level 1 (unit): the engine's modules called directly, with the dice that decide fed in order; no turn
 // is played. Not lower: the lines sit inside combatVsNPC and combatVsChar. Not higher: a whole turn adds dice before
-// the battle, and a cast that succeeds at most 95 times in 100 (the Decisions named a scenario case on the staged
-// turn: its cast roll can't be fed, so it would pass by luck).
+// the battle, and a cast that succeeds at most 95 times in 100 (a scenario case on the staged turn can't feed its
+// cast roll, so it would pass by luck).
 import '../lib/the-whole-engine.ts';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
 import { ALL_MAGIC_ITEMS_P, KC_MAGIC_SCHOOLS, KC_SEASONS } from '../../src/content/kingdoms-call-data.ts';
@@ -108,7 +106,7 @@ interface WhatTheBattleShows {
   readonly lines: readonly Record<string, unknown>[];
   /** The lines of each side's battle spell cast (its name and level, its chance and roll). */
   readonly theCasts: readonly Record<string, unknown>[];
-  /** The lines of the units' strikes before the battle (plan P1-19v). */
+  /** The lines of the units' strikes before the battle. */
   readonly theStrikes: readonly Record<string, unknown>[];
   readonly theAttackers: readonly (readonly [unitName: string, lost: number])[];
   readonly theDefenders: readonly (readonly [unitName: string, lost: number])[];

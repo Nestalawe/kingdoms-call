@@ -1,7 +1,6 @@
-// The bots' tuning and their war bar ask the alignment abilities' rows, not the creeds' names (plan P1-19bb9), each
-// with the bot's own numbers as they were: botTuning's overlays (Divine grace's: a king attacks at 0.9 of his margin
-// while the realm holds consecrated ground; the Blood Harvest's: the rival bias rises by 3; a Good assault's 0.9 went
-// with the Banner of Fellowship in B-09b, and the conquest doctrine's (the tax 1.5 times, the bias +3) with it in B-09f), and botWarAssess's dark bonus (war without warning's rows: an Evil or an Undead realm's bar is 0.15 lower).
+// The bots' tuning and their war bar ask the alignment abilities' rows, not the creeds' names, each
+// with the bot's own numbers: botTuning's overlays (Divine grace's: a king attacks at 0.9 of his margin
+// while the realm holds consecrated ground; the Blood Harvest's: the rival bias rises by 3), and botWarAssess's dark bonus (war without warning's rows: an Evil or an Undead realm's bar is 0.15 lower).
 // By creed, and for a realm of none (its alignment empty), which the tuning reads as it is and the war bar as Neutral.
 // No matrix game shows which creed reads which overlay: the balance games hold the bots' plans only as a whole.
 //

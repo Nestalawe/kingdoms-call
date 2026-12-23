@@ -1,5 +1,5 @@
-// The bots' plan and their duel forecast (plan P1-08l2: src/engine/bots/, lifted out of resolveTurn), called directly
-// on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The bots' plan and their duel forecast (src/engine/bots/), called directly
+// on the engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/the-bots-plan-in-a-whole-turn plays through a whole turn (lib/the-bots-plan-cases.ts), here played through
 // the plan alone, once, on a context readied as resolveTurn readies it; then where resolveTurn calls the plan; then,
@@ -12,7 +12,7 @@
 // Level 1: two functions, called with the context resolveTurn hands them.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The bots' plan and their duel forecast (P1-08l2), called directly with the context `resolveTurn` hands them: the
+// The bots' plan and their duel forecast, called directly with the context `resolveTurn` hands them: the
 // whole-turn cases through the plan alone (but those about the merge's collectors); `resolveTurn` calling the plan once
 // with its context, after the move pools and before the default to Defend, the forecast fought only by the movement
 // pass; with the passes stood in by recorders (vi.spyOn on each one's module: the calls from other files), the order
@@ -27,68 +27,68 @@
 // turn; a real forecast on the board.
 // Properties (fast-check): a forecast leaves any two heroes as they were, writes no line, gives experience back and
 // gives two shares of its fights, never more than all; for any bot realms every pass is handed exactly those, in the
-// plan's order. Planted faults: in the PR (P1-08l2). Then the Spring orders pass (`runBotPhaseOne`) called directly: a
-// bot host in contact ranks Perform Rite, by the order's key, ahead of slower orders (P1-21f).
-// Then the same pass on the hero orders' rows' keys (B-06as): the bots' march set (Lightning Advance in it, KD-468), a
+// plan's order. Then the Spring orders pass (`runBotPhaseOne`) called directly: a
+// bot host in contact ranks Perform Rite, by the order's key, ahead of slower orders.
+// Then the same pass on the hero orders' rows' keys: the bots' march set (Lightning Advance in it, KD-468), a
 // filler, each order a host in contact ranks ahead, the errands that keep an unarmed hero beside an enemy host, a march
 // that keeps a hero from the evacuation and the triage, the march a Master of March forces (never with fewer than two
 // attacks, whatever the weights say), and a softener's castings.
-// Then the intel and the setup on what no matrix game hands them (P1-10b40): a game's slot and setup as the GM's page
+// Then the intel and the setup on what no matrix game hands them: a game's slot and setup as the GM's page
 // reads them, a realm's name once its pool is used, the alignments' spread beside humans, the weights for any
 // difficulty, and the intel, the guesses and the estimates on a world lacking a list or a field. Then the strategy's
-// helpers on what no matrix game hands them (P1-10b41): a world, a realm, a hero, a province or a ledger lacking a list
+// helpers on what no matrix game hands them: a world, a realm, a hero, a province or a ledger lacking a list
 // or a field, the musters of an admiral, a flying general and a host, a garrison, a hire and the kinds a province raises;
-// and the chest a bot at war keeps, a share of its wages between the weights' least and most (P1-21x).
-// Then the Spring orders pass on what no matrix game hands it (P1-10b42), with a case aimed at each fault the night
-// run's mutation session found unguarded (P1-21j): the empire's width, a feint past a visiting host, the forced march
+// and the chest a bot at war keeps, a share of its wages between the weights' least and most.
+// Then the Spring orders pass on what no matrix game hands it, with a case aimed at each fault the night
+// run's mutation session found unguarded: the empire's width, a feint past a visiting host, the forced march
 // at the second assault, a garrison raised under threat put first, and a Flood mage's pins within his casting limit;
-// and no feint nor second front for a hero busy with an errand (B-06as).
-// Then the spellcraft on what no matrix game hands it (P1-10b43): the single best cast, the titles a realm with no
+// and no feint nor second front for a hero busy with an errand.
+// Then the spellcraft on what no matrix game hands it: the single best cast, the titles a realm with no
 // standings chases, the ratings and a guardian weighed on a hero lacking a field, a lair, a march, a path, a quarry, a
 // cast plan, the cross-training, the actions pass, a spy's target and the practice fallback on a world lacking a list.
-// Then the war's reckoning and the assaults on what no matrix game hands them (P1-10b44): the naval checks on a host
+// Then the war's reckoning and the assaults on what no matrix game hands them: the naval checks on a host
 // of no units or a gap, a realm's strength, a rival's and the war book on a world lacking a list, its intel or its
 // turn, the war weighed with no choices and on a rival's empty capital, and the assaults from valuable ground of no
 // characters nor garrison listed and on a province whose id is not its place.
-// Then the missions, the specialists and the march (P1-10b45 to b47). Last, the economy and the order hygiene on what
-// no matrix game hands them (P1-10b48): no bots, no map, no orders listed, a teaching phase kept, a holder with no
+// Then the missions, the specialists and the march. Last, the economy and the order hygiene on what
+// no matrix game hands them: no bots, no map, no orders listed, a teaching phase kept, a holder with no
 // fallback, a muster for the host, the study's two page hooks; a cast of no school, a hire of no hero, a hand-over
 // trimmed, a capped practice refilled; the drill on a unit of no known quality and the cast limit with no characters.
-// Then the bots' other passes on the hero orders' rows' keys (B-06at): the economy's spare phase (a garrison's surplus
+// Then the bots' other passes on the hero orders' rows' keys: the economy's spare phase (a garrison's surplus
 // taken up), the muster orders the actions pass keeps and the Defends it fills, a comrade free to train beside, a
 // cloak already cast, the king teaching in his host's drill, a Challenge the mastery pass hands a hero (stood in), and
 // a companion casting for his general's attack and following his march (the assaults stood in).
-// Then the bots' relations on the content's states (B-06au), each state and a pair with no entry: an ally's ground
+// Then the bots' relations on the content's states, each state and a pair with no entry: an ally's ground
 // passable, an ally's battle heard, a province on the edge, the biggest foe's host in sight, a war judged for peace and
 // a Neutral pair for war, a third realm's wars weighed but not the rival's relations with others, and a crown met (a
 // blank entry reads Neutral);
-// then the same for the missions, the specialists, the spellcraft and the first phase (B-06av): an ally's host near, a
+// then the same for the missions, the specialists, the spellcraft and the first phase: an ally's host near, a
 // foe's host by the home, a step to safety, a raid's target, a lair's candidates, a roam, a general remembered by a spy
 // and by a mage (the casts stood in), and a hunter's quarry.
-// Last, a rival realm's gold and discoveries as the bot's realm knows them (B-17i1, R-043): a Thief's Grand Heist weighs
+// Last, a rival realm's gold and discoveries as the bot's realm knows them (R-043): a Thief's Grand Heist weighs
 // a treasury only from the Vaultkeeper's board, a rival host weighs the same whatever his realm's discoveries, a spy
 // goes for any enemy capital in reach; and the forecast fights a rival quarry whose realm holds none. Unless the bot's
-// realm holds the Loremaster (B-17av): then a met rival's host weighs the discoveries its board listed (not a lead
+// realm holds the Loremaster: then a met rival's host weighs the discoveries its board listed (not a lead
 // pursued after it), and his spy passes over a capital whose realm the board lists with nothing his realm lacks.
-// Then a rival's heroes as the bot's realm knows them (B-17i2, R-043): a Curse's target and a quarry's rank from the
+// Then a rival's heroes as the bot's realm knows them (R-043): a Curse's target and a quarry's rank from the
 // spied or assumed skills, the assumed copy at full health with no temper or plan, a rival commander's Druid unseen,
 // and no standings before the titles are public.
-// Then the routes on the bot's realm's own map (B-17j1, R-043): an unarmed route and an armed one through an ally's
+// Then the routes on the bot's realm's own map (R-043): an unarmed route and an armed one through an ally's
 // land cross no province the realm has never seen, and cross one it remembers.
-// Then a rival hero as the bot's realm last saw him (B-17k1, R-043): its note on a general killed unseen stands until it
+// Then a rival hero as the bot's realm last saw him (R-043): its note on a general killed unseen stands until it
 // has word of his death (his grave in the graveyard: one back from the dead is alive to it again); a hex, a shadow, a
 // hunt, a duel's stance, a remembered host and the assumed copy go by the note; a bot is at war with a realm whose king
 // fell unseen until it is beaten; a rival's new heir is no opening for a war; an ally's note on a common foe is not
-// copied into its own (B-17k3).
+// copied into its own.
 // Then a bot caster's casts in a school as the Cast Spell order counts them (R-123): a Psychic 1 caster plans
 // one Psychic spell, two when he holds the Warlock or wears an item that raises his Psychic to 3; the march to raise
 // the fallen and the necromancer's march to the battlefield dead cast once at level 1, twice for the Warlock. Then a
-// Divine bot's hero consecrates as the Consecrate order allows (B-09d: any hero whose White counts 2, White 1 counting 2;
+// Divine bot's hero consecrates as the Consecrate order allows (any hero whose White counts 2, White 1 counting 2;
 // beside the capital while held or beside holy ground, never the capital; no limit; 5g; a sea province of his realm, his
-// target only where he stands; he walks to a province beside holy ground), and an Undead bot gives no Harvest the Field (B-09g). Then a Divine or Undead bot
+// target only where he stands; he walks to a province beside holy ground), and an Undead bot gives no Harvest the Field. Then a Divine or Undead bot
 // with Diplomatic Protocols hires a wanderer from the far end of the ladder, as the Hire Hero order allows: beside him,
 // kept by the order check, walked to by an unarmed king and ridden to by an idle host; without it, none of these.
-// Then a province weighed on the bot's realm's own map (B-17j2, R-043): a scout's target, a war's prize, a host's far
+// Then a province weighed on the bot's realm's own map (R-043): a scout's target, a war's prize, a host's far
 // strike, a slayer's lessons and a spy's enemy capital, each a province the realm remembers as it last saw it.
 import '../lib/the-whole-engine.ts';
 import fc from 'fast-check';
@@ -151,7 +151,7 @@ const theEnginesInputsFile =
 const theEnginesKeptWorldFile =
   await import('../../src/engine/bots/the-world-a-computer-realm-plans-from-kept-as-the-last-turn-ended.ts');
 const theEnginesSightFile = await import('../../src/engine/sight/what-each-realm-may-see-of-the-world.ts');
-// the rules the bots held until B-17ct, which the engine also calls
+// the rules the engine and the bots both call
 const thePracticeSwitch =
   await import('../../src/engine/orders/the-skill-a-computer-realms-hero-practises-next-and-whether-drilling-his-troops-helps.ts');
 const theConcession = await import('../../src/engine/rules-on-plain-values/whether-a-realm-has-conceded.ts');
@@ -368,7 +368,7 @@ const THE_ENGINES_FUNCTIONS_CALLED_BY_NAME = {
 };
 const fn = (name: keyof typeof THE_ENGINES_FUNCTIONS_CALLED_BY_NAME) =>
   THE_ENGINES_FUNCTIONS_CALLED_BY_NAME[name] as unknown as Fn;
-/** A computer realm's input (B-17cg), built as the plan builds it, for a world this file stages loosely. */
+/** A computer realm's input, built as the plan builds it, for a world this file stages loosely. */
 const theInputOf = (G: unknown, seat: unknown) =>
   theInputAComputerRealmPlansFrom(
     G as Parameters<typeof theInputAComputerRealmPlansFrom>[0],
@@ -388,7 +388,7 @@ const theInputsTheEnginesModulesMake = (G: unknown, bots: unknown) =>
     G as Parameters<typeof theInputsOfTheComputerRealms>[0],
     bots as Parameters<typeof theInputsOfTheComputerRealms>[1],
   );
-/** The inputs a pass is handed (B-17cg), built as the plan builds them, for a world this file stages loosely. */
+/** The inputs a pass is handed, built as the plan builds them, for a world this file stages loosely. */
 const theInputsOf = (G: unknown, bots: unknown) =>
   theInputsOfTheComputerRealms(
     G as Parameters<typeof theInputsOfTheComputerRealms>[0],
@@ -502,8 +502,8 @@ function standIn<T>(
     for (const spy of spies) spy.mockRestore();
   }
 }
-/** What a pass was handed after the world and the bots, or after the computer realms' inputs that stand for both
- *  (B-17cg to B-17cj). */
+/** What a pass was handed after the world and the bots, or after the computer realms' inputs that stand for
+ *  both. */
 const afterTheWorldAndTheBots = (args: unknown[]) => (args[0] instanceof Map ? args.slice(1) : args.slice(2));
 /** The seats of the computer realms a pass was handed, in order: its set's, or its inputs'. */
 const theSeatsHanded = (args: unknown[]) =>
@@ -581,7 +581,7 @@ describe('What the plan hands the passes', () => {
     expect(third('runBotReckoning')).toBe(tc['reckoningCalls']);
   });
   test('a pass that writes to what it is handed writes to the turn’s own: the log’s lines and a call added are the turn’s', () => {
-    // A line is a fact (P1-12d18): one of a kind that holds no values.
+    // A line is a fact: one of a kind that holds no values.
     const A_LINE = { kind: "a battle's losses, tallied from its lines" };
     const { tc } = fresh(() => ({ bots: [1] }));
     const lines = (tc['turnLog'] as unknown[]).length;
@@ -988,9 +988,9 @@ describe('The Spring orders pass: what a host in contact does first', () => {
   );
 });
 
-// ── The Spring orders pass reads the hero orders' rows (B-06as) ──────────────────────────────────────────────────
-// The pass compares each order with its row's key (THE_HERO_ORDERS), and keeps the bots' own sets of them as they
-// were: what they count as a march (BOT_P1.reloc: Lightning Advance in it, KD-468), what keeps an unarmed hero beside
+// ── The Spring orders pass reads the hero orders' rows ───────────────────────────────────────────────────────────
+// The pass compares each order with its row's key (THE_HERO_ORDERS), and keeps the bots' own sets of them: what they
+// count as a march (BOT_P1.reloc: Lightning Advance in it, KD-468), what keeps an unarmed hero beside
 // an enemy host, and what keeps a hero from a feint or a second front. Each case is aimed at one read: a key swapped
 // for another kind's turns it red. The matrix's games give the bots no such plans.
 describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
@@ -1182,7 +1182,7 @@ describe("The Spring orders pass reads the hero orders' rows (B-06as)", () => {
     const { b } = fresh(() => ({ bots: [1] }));
     const N = must(b.ring1[0], 'a neighbour');
     b.own(N, 0);
-    // the general's realm holds the ground he stands on, so its map shows who holds the target beside it (B-17cb)
+    // the general's realm holds the ground he stands on, so its map shows who holds the target beside it
     b.own(b.X, 1);
     const g = standAHero(b, { player: 1, at: b.X, troops: 3 });
     plans(b)[g.id] = [anOrder('move', String(N.id), '', 'Attack ' + N.name), hold(), hold(), hold(), hold()];
@@ -1264,7 +1264,7 @@ describe('Properties of the plan and the forecast', () => {
   });
 });
 
-// The intel's and the setup's lines no matrix game reaches (plan P1-10b40): a game's slot and setup read by the GM's
+// The intel's and the setup's lines no matrix game reaches: a game's slot and setup read by the GM's
 // page, a realm's name drawn from a pool all used, the alignments' spread for humans, and the intel, the guesses and the
 // estimates on a world that lacks a list or a field.
 describe('The intel and the setup on what no matrix game hands them', () => {
@@ -1680,7 +1680,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     // Realms 1 (a bot, Good) and 2 (a bot, Evil) are allied as the turn begins, and so are realms 0 and 1. Realm 2
     // declares war without warning on its ally realm 1 this turn: the turn doesn't put it in force (R-305: it only
     // breaks the alliance, at the turn's end), so each realm's own world still holds that alliance: realm 1's bloc
-    // holds all three, realm 2's itself and realm 1 (no card shows it the alliance of realms 0 and 1, B-17k2).
+    // holds all three, realm 2's itself and realm 1 (no card shows it the alliance of realms 0 and 1).
     const war = THE_STATES_TWO_REALMS_STAND_IN.atWar;
     const allied = THE_STATES_TWO_REALMS_STAND_IN.allied;
     const { tc } = fresh(() => ({ bots: [1, 2] }));
@@ -1791,7 +1791,7 @@ describe('The intel and the setup on what no matrix game hands them', () => {
     ]);
     // a neutral province one of the realm's heroes stands in, beside a hero of no realm with no units listed and no
     // defenders listed: its view, made on the spot (F-5), lists no defenders of its own there (seen, not spied), so
-    // they are guessed, as on unseen land (B-17cg, R-043)
+    // they are guessed, as on unseen land (R-043)
     const seen = {
       turn: 4,
       world: world([prov(0, { owner: 0 }), prov(1)]),
@@ -2052,7 +2052,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       '[[{"leaders":[4,3],"defenders":[],"primaryId":4,"reach":2,"want":1},{"income":0,"warFooting":false,"upkeepCap":2,"upkeep":16,"budget":11,"theGoldTheWagesLeave":12,"recruitedByProv":{},"rumourFund":0,"warChest":0,"diag":{"gold":30,"income":0,"reserve":3,"budget0":11,"upkeep0":18,"cap":6,"calls":0,"noTypes":0,"noKin":0,"capStop":0,"budgetStop":0,"tokens":0,"holdersIdle":0,"holdersInRecruit":0,"navCap":4,"airCap":0},"defReserve":0,"navReserve":0,"airReserve":0,"nav":{"cap":4,"upkeep":2,"id":3},"air":null},18],5,0,4,0,0,[],[],4,5]',
     );
   });
-  // B-06h: the bots' upkeep asks the wage rules. No matrix game hands a garrison a summons or a Wild Hunt beast; a
+  // The bots' upkeep asks the wage rules. No matrix game hands a garrison a summons or a Wild Hunt beast; a
   // hero's beast of the Wild Hunt draws nothing either, his other companies their type's price, and a skeletal 4g
   // company of a garrison its flat 1g.
   test("the bots' upkeep: a company that draws no wage costs nothing, a skeletal one 1g, in a column or a garrison (B-06h)", () => {
@@ -2086,7 +2086,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
       }),
     }).toEqual({ theGarrisons: 4 + 1, aHerosColumn: 3 + 2 });
   });
-  // B-06h: at war, the chest a bot keeps is a share of its wages, held between the weights' least and most. A realm of
+  // At war, the chest a bot keeps is a share of its wages, held between the weights' least and most. A realm of
   // little wages keeps the least, one of middling wages its share, one of great wages the most.
   test("the bots' war chest: a share of the wages, never below the weights' least nor above their most (B-06h's rule, P1-21x's case)", () => {
     const W = THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION.gold;
@@ -2198,7 +2198,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botEnemyDefence')(theInputOf(aWorld(), 0), aProvince({ characters: [4] }), 1, null),
         () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), aProvince()),
         () => fn('botDefenceNeed')(theInputOf(aWorld({ world: { provinces: [] } }), 0), null),
-        // realm 1's host next to realm 0's land, which realm 0 sees (B-09a): its defence need counts it
+        // realm 1's host next to realm 0's land, which realm 0 sees: its defence need counts it
         () =>
           fn('botDefenceNeed')(
             theInputOf(
@@ -2250,7 +2250,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => fn('botHasMetPlayers')(theInputOf({ turn: 2 }, 0)),
         () => fn('botEnemyIntel')(theInputOf({}, 0)),
         () => fn('botUpdateIntel')(theInputOf({ turn: 4, players: [{}] }, 0)),
-        // an ally's note on a common foe's general is not copied into the realm's own notes (R-043, B-17k3)
+        // an ally's note on a common foe's general is not copied into the realm's own notes (R-043)
         () =>
           fn('botUpdateIntel')(
             theInputOf(
@@ -2268,7 +2268,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
               0,
             ),
           ),
-        // a rival out of sight, as alive to the realm (his death unseen) and leading no companies (R-043, B-17k1)
+        // a rival out of sight, as alive to the realm (his death unseen) and leading no companies (R-043)
         () => fn('botAssumedChar')(theInputOf({ players: [{}] }, 0), { id: 3, player: 1, items: [{ name: 'a ring' }] }),
       ]),
     ).toBe(
@@ -2502,7 +2502,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         },
         () => {
           // a host of realm 1 seen in realm 0's column 1, beside realm 0's hero: column 0, with no heroes or garrison listed
-          // (B-17cg, R-043: column 1 lists no heroes, so its report counts none there, and the host is reckoned by his band)
+          // (R-043: column 1 lists no heroes, so its report counts none there, and the host is reckoned by his band)
           const G = aWorld({
             world: { cols: 5, provinces: [aProvince({ tax: 2 }), aProvince({ id: 1, col: 1, tax: 2 })] },
             players: [{}, {}],
@@ -2566,7 +2566,7 @@ describe("The strategy's helpers on what no matrix game hands them (P1-10b41)", 
         () => {
           // an Orcish lord in Human land two hops from Orcish land of the realm's, past a province of it that lists no units:
           // the grudge race gives him nothing, and a muster there with no tally finds no kin (a Good realm: a realm of none
-          // reads as Neutral, whose Open ranks know no grudge, B-09k item 4)
+          // reads as Neutral, whose Open ranks know no grudge)
           const prov = aProvince({ race: 'Human', armyTypes: ['Shieldwall Levies'] });
           const G = aWorld({
             players: [{ alignment: 'Good' }],
@@ -2801,7 +2801,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
     b.own(A, 0);
     b.own(S, 1);
     // a general of four companies: enough for the target, not with the foe's host of fourteen beside it, each a company
-    // the realm can't make out (B-17cq)
+    // the realm can't make out
     const g = standAHero(b, { player: 1, at: S, troops: 4, skills: { melee: 2, tactical: 4, march: 1, spy: 0 } });
     const hero = standAHero(b, { player: 1, at: S });
     standAHero(b, { player: 0, at: Xf, troops: 14 });
@@ -2837,7 +2837,7 @@ describe('The Spring orders pass on what no matrix game hands it (P1-10b42)', ()
       '[[["-","-","-","-","-"],["defend||Hold","defend||Hold","defend||Hold","defend||Hold","defend||Hold"],["move|dir:SE|Reinforce Hero # in the battle for Wide Waters","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["-","-","-","-","-"],["defend||Hold","defend||Hold","defend||Hold","defend||Hold","defend||Hold"],["move|dir:NW|undefined","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]],[["-","-","-","-","-"],["defend||Hold","defend||Hold","defend||Hold","defend||Hold","defend||Hold"],["move|dir:SE|Reinforce Hero # in the battle for Wide Waters","defend||Hold","defend||Hold","defend||Hold","defend||Hold"],["defend||Hold","defend||Hold","defend||Hold","defend||Hold","defend||Hold"]]]',
     );
   });
-  // B-06as: the errands that keep the hero at the general's side from a feint or a second front, by the rows' keys
+  // The errands that keep the hero at the general's side from a feint or a second front, by the rows' keys
   test.for(['steal', 'spy', 'encounter', 'challenge', 'hire'])(
     'no feint nor second front is handed to a hero at the general’s side busy with a %s',
     (action) => {
@@ -3398,7 +3398,7 @@ describe('The spellcraft on what no matrix game hands it (P1-10b43)', () => {
   });
 });
 
-// ── The bots plan their routes on their own realm's map (B-17j1, R-043) ─────────────────────────────────────────────
+// ── The bots plan their routes on their own realm's map (R-043) ─────────────────────────────────────────────────────
 // A route crosses only what the realm's report draws: a province it has never seen is a blank, not crossed, whatever
 // lies there; one it remembers is crossed as its memory has it.
 describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", () => {
@@ -3457,7 +3457,7 @@ describe("The bots plan their routes on their own realm's map (B-17j1, R-043)", 
   });
 });
 
-// ── The bots choose where to march from their own realm's map (B-17j3, R-043) ──────────────────────────────────────
+// ── The bots choose where to march from their own realm's map (R-043) ──────────────────────────────────────────────
 // A host's next province is chosen among what the realm's report draws: a province it has never seen is no target,
 // and a blank beside the ground it stands on is an open edge (country still to explore), whoever holds it.
 describe("The bots choose where to march from their own realm's map (B-17j3, R-043)", () => {
@@ -3625,7 +3625,7 @@ describe("The bots choose where to march from their own realm's map (B-17j3, R-0
   });
 });
 
-// ── The bots weigh a province by their own realm's map (B-17j2, R-043) ───────────────────────────────────────────────
+// ── The bots weigh a province by their own realm's map (R-043) ───────────────────────────────────────────────────────
 // A province the realm only remembers is weighed by its land and its holder as the realm last saw them, whatever lies
 // there now: one flooded since is still land, one taken since is still its old holder's.
 describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", () => {
@@ -3758,7 +3758,7 @@ describe("The bots weigh a province by their own realm's map (B-17j2, R-043)", (
 describe('The bots plan their marches with the move pools the turn counts (#950)', () => {
   const company = (type: string, fields: Record<string, unknown> = {}) => ({ type, quality: 'Average', ...fields });
   /** A hero of realm 0 (a computer realm works out its own columns' pace, and knows the minor titles from its Titles
-   *  card: R-043, B-17cg) leading `armies`, his skills as given, in a world of turn 5 (the titles public) whose minor
+   *  card: R-043) leading `armies`, his skills as given, in a world of turn 5 (the titles public) whose minor
    *  titles `held` he holds: a hero of realm 1 out-marches and out-sails him for each one he doesn't. */
   const aHeroAndHisWorld = (armies: unknown[], skills: Record<string, number>, held: string[] = []) => {
     const hero = { id: 7, player: 0, alive: true, location: 0, skills, armies };
@@ -4182,8 +4182,8 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
       ]),
     ).toBe(
       // a Good king of no skills on his realm's ground swears the Vow of the Banner, as every Good bot's king does
-      // (B-50o, R-420); the Neutral king, whose Broker finds no wanderer to hire nor word to buy, lays an Embargo on
-      // realm 1, at war with his (B-09k item 9; the stub names it not)
+      // (R-420); the Neutral king, whose Broker finds no wanderer to hire nor word to buy, lays an Embargo on
+      // realm 1, at war with his (the stub names it not)
       '[{"action":"swear_vow","target":"banner","extra":"","desc":"Swear a Vow — the Vow of the Banner"},null,{"action":"embargo","target":"1","extra":"","desc":"Embargo — "},{"action":"embargo","target":"1","extra":"","desc":"Embargo — "},null,null,null,false]',
     );
   });
@@ -4228,7 +4228,7 @@ describe('The missions on what no matrix game hands them (P1-10b45)', () => {
         () => fn('botSpareBerths')({ armies: [null] }),
         () => fn('botMasteryPre')(theInputOf(G, 0), { ...c, skills: undefined }, aProvince(), null),
         () => fn('botMasteryPre')(theInputOf(G, 0), c, aProvince(), { fightAhead: true }),
-        // at war with realm 1, not beaten: a challenge, its king in the world or not (R-043, B-17k1)
+        // at war with realm 1, not beaten: a challenge, its king in the world or not (R-043)
         () => fn('botMasteryPre')(theInputOf(G, 0), c, aProvince(), { duelSim }),
         () =>
           fn('botMasteryPre')(
@@ -4520,7 +4520,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
     const h3 = hero({ id: 3, name: 'Odo', skills: { thief: 4 }, _botRole: 'thief' });
     const court = [h1, h2, h3];
     const world = G(court);
-    // at war with realm 1, not beaten, whatever its king: two spies wanted (R-043, B-17k1)
+    // at war with realm 1, not beaten, whatever its king: two spies wanted (R-043)
     expect(
       results([
         () => fn('botSpecialistRoles')(theInputOf(world, 0)),
@@ -4573,7 +4573,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
             hero({ skills: { sage: 2 } }),
             [],
           ),
-        // a realm of none reads as Neutral, whose heroes count their trained Sage a level higher (B-09k item 3): his
+        // a realm of none reads as Neutral, whose heroes count their trained Sage a level higher: his
         // Sage 1 counts 2, and he is ready
         () =>
           fn('botRoleReady')(theInputOf(aWorld({ players: undefined }), 0), hero({ skills: { sage: 1 } }), 'scholar'),
@@ -4620,7 +4620,7 @@ describe('The specialists on what no matrix game hands them (P1-10b46)', () => {
       results([
         () => fn('botSpyOrders')(theInputOf(G(null), 0), hero(), []),
         () => fn('botSpyOrders')(theInputOf(G(9), 0), hero(), []),
-        // (Grim leads his host next to realm 0's land, so it sees him there (B-09a): with the note from no turn, the spy
+        // (Grim leads his host next to realm 0's land, so it sees him there: with the note from no turn, the spy
         // shadows him as he stands)
         () => fn('botSpyOrders')(theInputOf(G(2, { turn: 0 }), 0), hero(), []),
         () =>
@@ -5112,9 +5112,9 @@ describe('The economy and the order hygiene on what no matrix game hands them (P
   });
 });
 
-// ── The bots' other passes read the hero orders' rows (B-06at) ─────────────────────────────────────────────────────
+// ── The bots' other passes read the hero orders' rows ──────────────────────────────────────────────────────────────
 // The economy, the actions pass, the cross-training, the cloak, the slayers' school and the movement compare each
-// order with its row's key (THE_HERO_ORDERS), and keep the bots' own sets of them as they were: the orders that leave a hero a phase
+// order with its row's key (THE_HERO_ORDERS), and keep the bots' own sets of them: the orders that leave a hero a phase
 // to spare, the orders that leave him free to train beside a comrade, and the muster orders the actions pass keeps.
 // Each case is aimed at one read: a key swapped for another kind's turns it red.
 describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
@@ -5322,7 +5322,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
       const G = aWorld({
         characters: [
           hero({ name: 'Gerd', armies: garrison(4), skills: { tactical: 3 } }),
-          // (sworn already, so the vows' pass leaves her to her general: B-09b)
+          // (sworn already, so the vows' pass leaves her to her general)
           hero({ id: 2, name: 'Mira', skills: { white: 2 }, vow: 'lore' }),
           hero({ id: 3, name: 'Aldric', isKing: true }),
           hero({ id: 4, name: 'Tamsin' }),
@@ -5419,7 +5419,7 @@ describe("The bots' other passes read the hero orders' rows (B-06at)", () => {
   });
 });
 
-// ── The bots' relations read the content's states (B-06au) ───────────────────────────────────────────────────────────
+// ── The bots' relations read the content's states ────────────────────────────────────────────────────────────────────
 // Each check of how two realms stand in the bots' strategy, war and intel compares the bots' reader's answer with the
 // content's state: a case for each the matrix's games decide one way on every turn they reach it.
 describe("The bots' relations read the content's states (B-06au, B-06av)", () => {
@@ -5450,7 +5450,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
   const byState = (f: (state: string | null) => unknown) => EACH.map((s) => `${String(s)}: ${JSON.stringify(f(s))}`);
 
   test("an ally's ground is passable, and no other realm's", () => {
-    // the ground on realm 0's map (its hero stands there): the realm's map is what the routes read (R-043, B-17j1)
+    // the ground on realm 0's map (its hero stands there): the realm's map is what the routes read (R-043)
     const theirGround = aProvince({ owner: 1 });
     const onItsMap = (s: string | null) =>
       aWorld(s, {
@@ -5551,7 +5551,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       location: 0,
       armies: [{ type: 'Militia', quality: 'Average', race: 'Human' }],
     };
-    // the means of a war (B-50b): gold for the wages, and the rival's land beside the host
+    // the means of a war: gold for the wages, and the rival's land beside the host
     const G = (s: string | null) =>
       aWorld(s, {
         players: [{ gold: 20 }, {}, {}],
@@ -5589,7 +5589,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
     };
     // the bot's own relation with the third realm counts; the rival's alliance or war with it is not on the bot's
     // Diplomacy card (the maintainers' answer of 30 November), so it changes neither the ratio nor the opportunities.
-    // (The bot's realm is of none, which reads as Neutral: its Militia fight in Open ranks, B-09k item 4.)
+    // (The bot's realm is of none, which reads as Neutral: its Militia fight in Open ranks.)
     const ofItsOwn: Record<string, string> = {
       enemy: '2.25 []',
       allied: '3.1 []',
@@ -5610,7 +5610,7 @@ describe("The bots' relations read the content's states (B-06au, B-06av)", () =>
       ': false',
     ]);
   });
-  // B-06av: the missions, the specialists, the spellcraft and the first phase.
+  // The missions, the specialists, the spellcraft and the first phase.
   /** A host of realm 1 (`units` companies of Militia) and a hero of realm 0 beside it, in province 0. */
   const aHostSeen = (units: number) => [
     { id: 1, alive: true, player: 0, location: 0 },
@@ -5912,7 +5912,7 @@ describe("A rival realm's gold and discoveries, as the bot's realm knows them (B
   test("a rival commander's host weighs the same whatever his realm's discoveries; one of the bot's own realm weighs his", () => {
     const withThem = realmsHolding(['sd40', 'sd09']);
     const without = realmsHolding([]);
-    // each weighed by the viewer's own input: a computer realm weighs as itself (R-043, B-17cg)
+    // each weighed by the viewer's own input: a computer realm weighs as itself (R-043)
     const both = (G: unknown, c: unknown, viewer: number) => [
       fn('botEffForce')(theInputOf(G, viewer), c, aHost, viewer),
       fn('botBattleForce')(theInputOf(G, viewer), c, aHost, 'plains', { viewerPi: viewer }),
@@ -6109,7 +6109,7 @@ describe("A rival realm's discoveries, as the Loremaster's board tells its holde
     expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 1 }), 'realm 1 holds the board').toContain(
       'Spy on Hollin',
     );
-    // a realm it never met: no Diplomacy card, so the pair reads neutral (B-17bv) and its capital is no war's target,
+    // a realm it never met: no Diplomacy card, so the pair reads neutral and its capital is no war's target,
     // in the view its input makes on the spot as in a kept one (F-5)
     expect(theSpysPlan({ discoveries: [dragonTaming], theLoremasters: 0, met: false }), 'not met').not.toContain(
       'Spy on Hollin',
@@ -6270,7 +6270,7 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
       players: [{ gold: 40, alignment: 'Good' }],
       turnOrders: {},
       world: { cols: 1, rows: 1, provinces: [theProvince] },
-      // the titles are public (turn 6) and read from the Titles card (B-17cg): where he isn't named the Warlock, a hero
+      // the titles are public (turn 6) and read from the Titles card: where he isn't named the Warlock, a hero
       // of another realm, out of every sight, holds the highest school
       characters: lists['_minorHolders']
         ? [theCaster, theWanderer]
@@ -6318,7 +6318,7 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
           name: `Hold${String(i)}`,
         })),
       },
-      // the titles are public (turn 6) and read from the Titles card (B-17cg): for no Warlock, a hero of another realm,
+      // the titles are public (turn 6) and read from the Titles card: for no Warlock, a hero of another realm,
       // out of every sight, holds the highest school
       characters: warlock
         ? [theMage]
@@ -6360,13 +6360,13 @@ describe("A bot caster plans the casts the Cast Spell order allows him (R-123): 
   });
 });
 
-// ── A rival hero as the bot's realm last saw him (B-17k1, R-043) ─────────────────────────────────────────────────────
+// ── A rival hero as the bot's realm last saw him (R-043) ─────────────────────────────────────────────────────────────
 // A hero out of the realm's sight is planned against from its note on him (where he was last placed, the host he led
 // then), and counted fallen only once the realm has word of his death; a rival realm is beaten by its mark alone.
 describe("A rival hero as the bot's realm last saw him (B-17k1, R-043)", () => {
   /** Realm 0 (the bot, its land the west end) at war with realm 1 (the east end), on a row of eight provinces; 1 and 2
    *  are ground realm 0 has walked but holds no eyes on. The map wraps east to west, so 7 lies next to 0: the row is
-   *  eight wide so that realm 1's hero in 5 stands two provinces off realm 0's land, out of its sight (B-09a: one
+   *  eight wide so that realm 1's hero in 5 stands two provinces off realm 0's land, out of its sight (one
    *  leading armies next to it is seen). */
   const aWorld = (lists: Record<string, unknown> = {}): Raw => ({
     turn: 6,
@@ -6756,7 +6756,7 @@ describe('A Divine bot consecrates as the Consecrate order allows him, and an Un
     const G: Raw = {
       turn: 6,
       relations: {},
-      // its grave lore knows Barrowmere's graves, as its report's Graveyards Known lists them (B-17bz)
+      // its grave lore knows Barrowmere's graves, as its report's Graveyards Known lists them
       players: [{ gold: 20, alignment: 'Undead', homeProvinceId: 0, _graveIntel: { '0': { turn: 5 } }, ...theRealm }],
       turnOrders: {},
       world: { cols: 1, rows: 1, provinces: [theProvince] },

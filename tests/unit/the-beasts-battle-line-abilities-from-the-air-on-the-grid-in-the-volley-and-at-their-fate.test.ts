@@ -1,5 +1,5 @@
-// The beasts' battle-line abilities (2026-10-13, Toby, Creatures and Monsters V, R-106; plan P1-14l, the old
-// `abilities-beasts` script), as the decided table gave them (the humanoid units got theirs on 2026-10-11):
+// The beasts' battle-line abilities (2026-10-13, a maintainer, Creatures and Monsters V, R-106), as the decided table
+// gave them (the humanoid units got theirs on 2026-10-11):
 //   the flying beasts  (Thunderbirds, Manticore Pride, Crimson Rocs, Elder Dragons) fight from the air like the winged
 //                      riders: no place in the line, full strength up to the enemy's line plus its flyers, half beyond
 //   Thunderbirds       Storm Wings (every enemy unit in the air fights ×0.85) · Lightning Strike (unchanged)
@@ -19,13 +19,11 @@
 //                      (tests/unit/the-manticores-and-the-sharks-run-a-beaten-host-down-in-the-rout)
 //   Manticore Pride    Relentless Hunt (unchanged) · the pursuit of a broken foe (the same)
 // Grids placed and faced from rows made by the test (tests/lib/hand-made-battle-lines.ts), each side's strengths the
-// old script's table; each unit's facing and place in words through the prose (theWordsOfWhyAUnitFacesAsItDoes and
-// theWordsOfWhyAUnitStandsWhereItDoes, since P1-12d4), and the fate lines through theWordsOf (facts since P1-12c6).
-// The old script ran these as the top-level functions of the engine's bundle in its bare vm (tests/lib/engine.ts);
-// they are the modules' now. The volley's shot (applyMissileHit) and the fates (rollUnitFates) are called on units
-// made by the test, each with a race where the old gave none (the types ask; neither reads it). Each scene also asks
-// how many of a type it faced or placed, where the old asked only that every one it found was so (a scene that faced
-// none passed).
+// table below; each unit's facing and place in words through the prose (theWordsOfWhyAUnitFacesAsItDoes and
+// theWordsOfWhyAUnitStandsWhereItDoes), and the fate lines through theWordsOf.
+// The volley's shot (applyMissileHit) and the fates (rollUnitFates) are called on units made by the test, each with a
+// race (the types ask; neither reads it). Each scene also asks how many of a type it faced or placed, not only that
+// every one it found was so.
 // Level 1 (unit): the grid, the facing, the force's strength, the shot and the fate rolls are pure functions, called on
 // the engine's modules. Not static: they compute the figures. Not a scenario: nothing here needs a battle's dice (the
 // fate rolls are planned, and the shot's die pinned).
@@ -55,7 +53,7 @@ import {
   type AFacedGrid,
 } from '../lib/hand-made-battle-lines.ts';
 
-/** The units' final strengths in these scenes (the old script's table; a type it doesn't name is 8). */
+/** The units' final strengths in these scenes (a type it doesn't name is 8). */
 const BASE: Readonly<Record<string, number | undefined>> = {
   'Shieldwall Levies': 8,
   'Yeoman Longbows': 8,
@@ -111,7 +109,7 @@ const whyOf = (g: AFacedGrid, type: string) => faced(g, type).map(why).join(' | 
 const whereWhy = (u: AFacedGrid['units'][number]) => theWordsOfWhyAUnitStandsWhereItDoes(u.why);
 /** A unit of a type as a force lists it, at a quality. */
 const aUnit = (type: string, quality = 'Average'): ArmyInABattle => ({ type, quality, race: '', unitName: type });
-/** Within the old script's 1e-6. */
+/** Within 1e-6. */
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-6;
 
 describe('the flying beasts fight from the air', () => {

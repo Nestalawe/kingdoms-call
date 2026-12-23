@@ -1,7 +1,7 @@
 // The combined assault (botPlanAssaults) asks which land a computer realm holds from its view of the world as the last
-// turn ended (B-17bo, R-043): a hero stays out of an assault to hold a valuable province of his own that a seen rival
+// turn ended (R-043): a hero stays out of an assault to hold a valuable province of his own that a seen rival
 // host could take, or to help a threatened valuable province of his own beside him; and it finds and ranks its targets by
-// the holder and wealth its map shows, seen now or as last seen (B-17cb). Each case keeps the world as the
+// the holder and wealth its map shows, seen now or as last seen. Each case keeps the world as the
 // turn does, then takes the land from the realm in the world as it stands, and asks again: an answer that follows the
 // change is a read still on the saved game.
 // Level 1 (unit): the assault planner called directly on the engine's modules, on the middle of a bot world
@@ -40,8 +40,8 @@ function stage() {
       b.own(p, null);
     });
   b.must(b.G.players[0], 'realm 0')['_encountered'] = [1];
-  // (realm 1 of no creed that strengthens its defence: a Good realm's host on its own province fights ×1.5 since
-  // B-09b, Shield of the Realm, and the two would no longer be enough)
+  // (realm 1 of no creed that strengthens its defence: a Good realm's host on its own province fights ×1.5, Shield of
+  // the Realm, and the two would not be enough)
   b.must(b.G.players[1], 'realm 1')['alignment'] = 'Neutral';
   aRealmWhoseHeroesTakeNoProvinceAlone(b);
   const target = b.must(b.ring1[0], 'a province beside the middle');

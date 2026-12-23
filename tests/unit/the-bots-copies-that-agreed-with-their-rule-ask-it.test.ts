@@ -1,10 +1,9 @@
-// The bots' copies of three rules that agreed with them (the practice chance by level, whether a host can fly, the hex
-// distance with the map's east-west wrap) are gone: the bots ask the rule. Each case below holds the old copy's answer
-// as a literal oracle (the table the copy restated, its walk over the flyers, its distance formula) and checks the
-// bots' calls against it, on every input the bots can pass.
+// The bots ask three rules rather than copy them (the practice chance by level, whether a host can fly, the hex
+// distance with the map's east-west wrap). Each case below holds the rule's answer as a literal oracle (its table, its
+// walk over the flyers, its distance formula) and checks the bots' calls against it, on every input the bots can pass.
 //
 // Level 1 (unit): `theSoloChanceAt`, `botAirStrike` and `botEmpireDiameter` are called directly on the engine's
-// modules (no world, no vm loader, no dice). A rule the bots no longer copy can't drift from them, but a call that
+// modules (no world, no vm loader, no dice). A rule the bots don't copy can't drift from them, but a call that
 // is dropped or given the wrong world does: each case reads red on a fault planted in its call. Seed-free: it
 // holds under any KC_SEED.
 import '../lib/the-whole-engine.ts';

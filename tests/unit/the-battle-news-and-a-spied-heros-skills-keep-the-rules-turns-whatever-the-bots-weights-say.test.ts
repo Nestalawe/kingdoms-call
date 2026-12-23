@@ -6,9 +6,9 @@
 // Here the weights module is a stand-in whose two numbers are changed (the news kept 1 turn, the figure 1 turn): the
 // news of a battle 4 turns old is still kept and one 5 turns old is cut, and the bots' war bar counts a battle lost 4
 // turns ago in its record and not one lost 5 turns ago; a hero spied 8 turns ago is still known to the spying realm
-// and one spied 9 turns ago is not. Each rule reads its own number (4 and 8, as before), and the bots read the rule.
+// and one spied 9 turns ago is not. Each rule reads its own number (4 and 8), and the bots read the rule.
 //
-// A rival's lost battle counts as an opportunity to a realm only if the realm fought in it (B-17cc): a field it sees now
+// A rival's lost battle counts as an opportunity to a realm only if the realm fought in it: a field it sees now
 // is no news of a battle it didn't fight.
 //
 // Level 1 (unit): the two rules called directly on small synthetic states, the weights module a vi.mock stand-in (the

@@ -1,4 +1,4 @@
-// The bots' valuation of each alignment ability has one entry for each of the 107 (B-17p; BOT-V5): the table in
+// The bots' valuation of each alignment ability has one entry for each of the 107 (BOT-V5): the table in
 // src/engine/bots/the-bots-valuation-of-each-alignment-ability-keyed-by-the-ability.ts holds every row of
 // ALIGNMENT_ABILITIES and no other, in the rows' order. The compiler refuses a missing key too (`satisfies
 // Record<AlignmentAbilitySlug, …>`); this test also turns red when a key is left out or added. Each entry asked of a

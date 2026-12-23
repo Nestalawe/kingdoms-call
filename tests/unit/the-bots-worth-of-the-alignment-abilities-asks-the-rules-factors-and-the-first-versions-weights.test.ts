@@ -1,14 +1,14 @@
-// The bots' worth of the alignment abilities asks the rules' factors and the first version's weights (plan P1-19bb8,
-// the bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: no skeletal fervour since
-// B-09g, whose dead fear nothing lifts each skeletal company a commander leads, botBattleForce; savage fury's, B-09f, ×1.5 attacking and ×1.25
+// The bots' worth of the alignment abilities asks the rules' factors and the first version's weights (the
+// bots' worth hook's third kind): a host's fervour in the bots' estimates (botFervourMult: no skeletal fervour, as the
+// dead fear nothing lifts each skeletal company a commander leads, botBattleForce; savage fury's, ×1.5 attacking and ×1.25
 // defending its own province, multiplied, a garrison too; and
 // Shield of the Realm's under the rule's condition, as both battles give it, to a realm defending its own province, its
 // garrison too: botTargetDefence and botBattleForce, and the Spring pass's choice to fall back, runBotPhaseOne, on a
-// bot world; and, B-09c2 item 11, the ×1.25 of a host defending its ally's province, botBattleForce; and, item 13, the ×1.25 of a Good realm's host against the realm that declared war on it, botBattleForce, never counting a declaration its view can't show, the other's in a war both declared in one turn, playerView), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
+// bot world; and the ×1.25 of a host defending its ally's province, botBattleForce; and the ×1.25 of a Good realm's host against the realm that declared war on it, botBattleForce, never counting a declaration its view can't show, the other's in a war both declared in one turn, playerView), a recruit's worth (botRecruitableTypes' effOf: the savage fury a unit adds to its commander's host, once
 // a host, as the battles count it), the court's size (botHeroCap: one hero more for the realm whose dearest wanderer
-// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: the same for every creed since B-09k, when
-// the Neutral scholars went) and the Sage level a scholar researches from (botScholarOrders, botRoleWork and
-// botRoleReady: 2 for every creed since B-09k). By creed, and for a realm of none (its alignment empty), which the court and the
+// asks the least, a Neutral realm), the scholars wanted (botSpecialistRoles: the same for every creed)
+// and the Sage level a scholar researches from (botScholarOrders, botRoleWork and
+// botRoleReady: 2 for every creed). By creed, and for a realm of none (its alignment empty), which the court and the
 // scholars read as it is, not as Neutral. No matrix game shows which creed reads which factor or weight: the balance
 // games hold the bots' plans only as a whole.
 //
@@ -242,7 +242,7 @@ describe("Shield of the Realm in the bots' Spring pass: a Good bot's garrison on
    *  and a province beside it to fall back to; its hero stands in the middle province with one company of Men-at-Arms
    *  beside a garrison of four. Realm 1's host of twenty-six companies (at war) stands next door, in a province of realm
    *  0's that its spies saw last turn (so in its sight), his companies known by kind and quality from its spies' record
-   *  of him (B-17bv; on its own land alone it would count them as companies it can't make out, B-17bu, and what only
+   *  of him (on its own land alone it would count them as companies it can't make out, and what only
    *  the last turn's report lines show counts as unseen, R-043). Weighed without Shield of
    *  the Realm, the hero and the garrison stand at 0.49 of the host, below the 0.5 at which a host no flood pins flees;
    *  with it (its ×1.5 on the garrison), at about 0.69. Returns the hero's first order after the Spring pass (runBotPhaseOne, muster). */
@@ -269,7 +269,7 @@ describe("Shield of the Realm in the bots' Spring pass: a Good bot's garrison on
     const next = b.must(b.ring1[0], 'neighbour');
     b.own(next, 0);
     const rival = b.hero({ player: 1, at: next, troops: 26 });
-    // its spies' record of him, which its view carries: his companies by kind and quality (B-17bv), as they saw him
+    // its spies' record of him, which its view carries: his companies by kind and quality, as they saw him
     me['_spiedHeroSkills'] = {
       [String(rival.id)]: {
         name: rival.name,

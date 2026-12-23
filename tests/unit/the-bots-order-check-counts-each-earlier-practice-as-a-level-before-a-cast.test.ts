@@ -1,14 +1,13 @@
 // 2026-10-13 (item 16): cast orders assume that every Practice order earlier in the turn succeeds, in how many spells
 // the hero may cast. The bots' order check (runBotOrderHygiene, with botCastLimit) counts a bot's earlier practice
-// orders the same way, so it no longer strikes out a cast that relies on one. The player's side is
+// orders the same way, so it doesn't strike out a cast that relies on one. The player's side is
 // tests/page/the-encounter-plans-spell-picker-assumes-a-practice-this-turn-succeeds.test.ts; the engine's part (a cast
 // refused because a practice had not yet raised the school spends no casting slot) is
 // tests/scenario/research-and-practice-orders-in-a-whole-turn.test.ts.
 //
 // Level 1 (unit): botCastLimit and runBotOrderHygiene are called directly on the engine's modules, on a world the
 // engine makes from the run's seed (tests/lib/a-staged-turn-on-the-engines-modules.ts's world()); no turn is played.
-// Any world does: the bot king's Psychic and items are set before the checks. Until plan P1-14z this was the first
-// half of tests/cast-practice-assumed.test.js, which made its world on the booted GM page.
+// Any world does: the bot king's Psychic and items are set before the checks.
 import '../lib/the-whole-engine.ts';
 import { beforeAll, expect, test, vi } from 'vitest';
 import { aStagedTurnOnTheEnginesModules } from '../lib/a-staged-turn-on-the-engines-modules.ts';

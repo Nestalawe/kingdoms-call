@@ -1,8 +1,8 @@
-// The beasts are yours (B-09i item 3, R-353, R-354): a Druidic realm's host fights at ×1.5 attacking a province no
+// The beasts are yours (R-353, R-354): a Druidic realm's host fights at ×1.5 attacking a province no
 // realm holds whose wild host is Creatures (its folk the wild's, its first beast a Creature), the mirror of Dominion of
 // the Pits' Monster country; one of the side's force-wide factors, multiplied with Home of the Wild (R-258: ×2.25 in a
 // forest or jungle Creature province). None for another creed, a Monster province, a Creature province a realm holds,
-// or in defence; the battle and its end are as before (R-354: ×1.5 only).
+// or in defence; it changes nothing else in the battle or its end (R-354: ×1.5 only).
 // Staged on a world of three bot realms made by the engine from a fixed seed: realm 0's hero attacks a field (held by
 // nobody, its guard of beasts defending it, or by realm 1's garrison alone); each side's factors are read from its
 // strength ladder's force-wide modifiers, and the lines from the battle's facts. Every die is a fixed stream's.

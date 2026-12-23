@@ -1,14 +1,13 @@
-// The orders' rules, on plain values (plan P1-11e22 moved these out of their resolvers, so the order form's notes can
-// later ask the turn's own): the companies a Blood Offering may take (no borrowed company, Wild Hunt beast or
+// The orders' rules, on plain values (out of their resolvers, so the order form's notes can ask the turn's own): the companies a Blood Offering may take (no borrowed company, Wild Hunt beast or
 // skeleton) and the ones it gives and raises (the marks read, each once, none both, the longer side cut; with a side
 // empty, the first it may take given and the second raised; fewer than two, none); why a hero may not consecrate a
-// province (B-09d: his realm's, not the capital (R-282), not holy already, beside the capital while held or beside holy
+// province (his realm's, not the capital (R-282), not holy already, beside the capital while held or beside holy
 // ground (R-281, R-283), his White as it counts 2 or more, the price in the treasury; no limit), each fact asked only
 // once the checks before it pass; the turns a Wild Hunt serves beyond this one (its row's and The Long Hunt), engine
 // side; and the hexes' symmetry, so the chain test reads the same from a province's neighbours (the turn's) or theirs.
 //
 // Level 1 (unit): the functions of src/engine/rules-on-plain-values/the-company-a-call-to-arms-musters-a-blood-
-// offerings-companies-and-a-consecrations-checks.ts (its name keeps the Call to Arms company, a rule gone in B-09b) on
+// offerings-companies-and-a-consecrations-checks.ts (its name names a Call to Arms company, which no rule of the game holds) on
 // made-up companies and facts, and the engine-side function beside its resolver. A lower level can't run a
 // function. A fault planted in a shared function moves every caller at once, so these cases pin its answers; the
 // resolvers' own cases (tests/lib/recruit-hire-and-realm-works-order-cases.ts, tests/lib/explore-and-search-order-

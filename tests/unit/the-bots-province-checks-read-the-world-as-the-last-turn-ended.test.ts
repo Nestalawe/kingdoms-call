@@ -1,18 +1,18 @@
-// The bots' checks of a province read the realm's view of the world as the last turn ended (B-17bi, R-043): the land,
+// The bots' checks of a province read the realm's view of the world as the last turn ended (R-043): the land,
 // holder, wealth and levies of a province it sees (and the holder its guess at a visited province's defence weighs,
-// and a visited rival province's garrison as its order forms list it: B-17cd),
+// and a visited rival province's garrison as its order forms list it),
 // the provinces it remembers, the features its map shows (those it discovered or its exploring revealed, and the ritual sites of its own land:
 // B-17cd; the court's count of lairs and the lair a hero raids take those its exploring revealed too) and the graves
 // it knows of come from the copy
 // of the world the turn kept as it loaded the save, not from the world as the turn's start has left it. A province beside
-// only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it (B-17cb).
+// only a hero of its own: its holder, wealth and levies as its memory last saw them, as the report draws it.
 // A province beside land it holds or has visited: its land, wealth and levies as its order forms give them, its holder
-// as last seen (B-17cd). The province where the rival its Clairvoyance watched stands: on its map as it was (B-17cd).
+// as last seen. The province where the rival its Clairvoyance watched stands: on its map as it was.
 // The land is as it looks to the realm: an Illusory Terrain another realm cast shows its false land, as its map, report
 // and order forms give it (R-141).
 // A province's guard is counted as the report counts him, only where the realm holds or has visited it, and a guard's
-// chieftain weighs in with the assumed profile where it doesn't hold the province (B-17bx). Graves count only as its
-// grave lore records them, never those merely in sight (B-17bz).
+// chieftain weighs in with the assumed profile where it doesn't hold the province. Graves count only as its
+// grave lore records them, never those merely in sight.
 // Each case keeps the world, then changes the world as it stands, and asks the checks: an answer from the changed
 // world is a check still reading it.
 // Level 1 (unit): the checks called directly on the engine's modules, on the middle of a bot world
@@ -94,7 +94,7 @@ describe("the bots' province checks read the world as the last turn ended", () =
     expect(belief?.owner, 'the holder, as last seen').toBe(1);
     expect(belief?.tax, 'the wealth, as last seen').toBe(3);
     expect(belief?.armyTypes, 'the levies, as last seen').toEqual(['Archers']);
-    // the land as its map drew it as the last turn ended, not as it stands now (B-17cg: no read of the world as it stands)
+    // the land as its map drew it as the last turn ended, not as it stands now (no read of the world as it stands)
     expect(belief?.terrain, 'the land, as its map draws it').toBe('plain');
     expect(botMapAsKnown(theInputAComputerRealmPlansFrom(G, 0), 0)[outer.id], 'its map').toEqual({
       terrain: 'plain',

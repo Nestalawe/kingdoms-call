@@ -1,5 +1,5 @@
 // A computer realm's defenders in specialists.ts ask which land the realm holds from its view of the world as the last
-// turn ended (B-17bq, R-043): the posts a defender may take and the land each post's zone covers (botDefenderPost),
+// turn ended (R-043): the posts a defender may take and the land each post's zone covers (botDefenderPost),
 // the neighbour whose garrison he gathers, and the post he recruits at (botDefenderOrders). Each case keeps the world
 // as the turn does, then changes who holds a province in the world as it stands, and asks again: an answer that
 // follows the change is a read still on the saved game.

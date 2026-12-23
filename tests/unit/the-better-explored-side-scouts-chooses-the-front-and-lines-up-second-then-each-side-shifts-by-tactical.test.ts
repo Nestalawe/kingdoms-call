@@ -1,18 +1,17 @@
-// The scout's advantage and the line-up (R-091, battle lines III; plan P1-14j, the old `battle-scout` script), on rows
-// made by the test (tests/lib/hand-made-battle-lines.ts).
+// The scout's advantage and the line-up (R-091, battle lines III), on rows made by the
+// test (tests/lib/hand-made-battle-lines.ts).
 //   • battleScout: the higher exploration scouts; a tie goes to the defender.
 //   • battleWidthChoices: the roll and one either side, clipped to the ground's range.
 //   • battleDeploy: the scout takes the width that suits it best; it lines up second (free improving swaps); then the
 //     commanders take turns, the other side first, one swap per Tactical level, and no swap is made that does not
-//     help. A swap keeps the front one block of the same kinds (battleLegal), and since item 18 (2026-10-12) a
-//     defender can no longer slide its line along to wrap an end (the-two-front-lines-always-face-each-other-…).
-//   • the report's two lines (since item 17, 2026-10-13, the Scouting line names the better-explored side without any
-//     exploration figure); the same inputs give the same line-up; twenty deploys of 12 against 12 stay under 4 s.
-// 2026-10-11 (Toby, the unit abilities, R-095): the line-up scene's units bring their abilities to its figures:
+//     help. A swap keeps the front one block of the same kinds (battleLegal), and a defender can't slide its line
+//     along to wrap an end (item 18, 2026-10-12: the-two-front-lines-always-face-each-other-…).
+//   • the report's two lines (the Scouting line names the better-explored side without any exploration figure: item
+//     17, 2026-10-13); the same inputs give the same line-up; twenty deploys of 12 against 12 stay under 4 s.
+// 2026-10-11 (a maintainer, the unit abilities, R-095): the line-up scene's units bring their abilities to its figures:
 // Shieldwall (a Levy with the Longbow behind it ×1.25, wrapping or not), Bodkin Points (the Longbow shoots cavalry at
 // ×1) and Spear Hedge (the Free Lance facing a Levy at ×0.75). The choices the deploy makes are the same; each
-// expectation shows the sum. The old script booted the GM portal to call these as its globals; "the GM portal boots"
-// and "X() is declared at module level" are the imports now, and "no page errors" is this file throwing nothing (an
+// expectation shows the sum. Each function is imported from the engine's modules, and the file throws nothing (an
 // unexpected console.error fails it: tests/setup/each.ts).
 // Level 1 (unit): who scouts, which width it picks and how the lines shift are pure functions of the two finished
 // sides, the ground and the roll, called on the engine's modules, with no dice. Not a scenario: a battle would only
@@ -132,9 +131,9 @@ describe('lining up second: the archer moves to shoot the infantry, not the hors
     expect(bow?.row._faced?.kind, 'the stamps are those of the final layout').toBe('shoots');
   });
 
-  // The same armies with the defender scouting. Before 2026-10-12 it slid its two units one place along, so its Free
-  // Lance wrapped the attacker's end while an attacking Levy stood with nobody opposite; since Toby's item 18 the
-  // fronts must meet, so it holds its line, and the attacker spends its one Tactical move on the Longbow.
+  // The same armies with the defender scouting. The fronts must meet (item 18, 2026-10-12), so it can't slide its two
+  // units one place along for its Free Lance to wrap the attacker's end: it holds its line, and the attacker spends its
+  // one Tactical move on the Longbow.
   test('the defender may not slide its line along: it holds, both fronts in the same columns', () => {
     const d = deploy('def', 1);
     expect(d.lineup).toBe(0);
@@ -158,8 +157,7 @@ describe('lining up second: the archer moves to shoot the infantry, not the hors
 
   test('the same inputs give the same line-up', () => {
     expect(front(deploy('def', 0).gA)).toBe(front(deploy('def', 0).gA));
-    // Stricter than the old script, which compared only the attacker's front in a scene where it never moves: both
-    // sides' lines and totals, in the three scenes above, two of them with a line that shifts.
+    // Both sides' lines and totals, in the three scenes above, two of them with a line that shifts.
     for (const [scout, tacA] of [
       ['atk', 0],
       ['def', 1],
@@ -204,7 +202,7 @@ describe('what a legal swap is', () => {
 });
 
 describe("the report's lines", () => {
-  // 2026-10-13 (item 17, Toby): the line names the better-explored side but never the exploration figures: a realm
+  // 2026-10-13 (item 17, a maintainer): the line names the better-explored side but never the exploration figures: a realm
   // must not learn its rival's exploration of the province from a battle report.
   const quiet = { lineup: 0, moves: { scout: 0, other: 0 } };
 
