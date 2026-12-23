@@ -1,6 +1,6 @@
-// A realm's alignment at the turn's end (plan P1-19's alignment abilities family, row P1-19at1): the abilities that add
-// to a realm's tax ("turnEnd: a realm's alignment adds to its tax") and, from row P1-19at2, raise a province's tax on
-// consecrated ground ("turnEnd: a realm's consecrated ground raises a province's tax"), and from B-09b cut the wage of
+// A realm's alignment at the turn's end (the alignment abilities' family): the abilities that add
+// to a realm's tax ("turnEnd: a realm's alignment adds to its tax"), raise a province's tax on
+// consecrated ground ("turnEnd: a realm's consecrated ground raises a province's tax"), and cut the wage of
 // a company on its realm's own ground (Shield of the Realm). Each is handed the facts of its stage and reads its
 // numbers from its row (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner
 // (the-registry-of-alignment-abilities.ts) asks those the realm's alignment holds. No effect draws a die.
@@ -35,7 +35,7 @@ export const A_REALMS_CONSECRATED_GROUND_RAISES_A_PROVINCES_TAX = {
   Record<AlignmentAbilitySlug, TheTurnsEndsStages["a realm's consecrated ground raises a province's tax"]>
 >;
 
-/** "turnEnd: a realm's alignment cuts the wage of a company on its own ground": Shield of the Realm (B-09b), a company
+/** "turnEnd: a realm's alignment cuts the wage of a company on its own ground": Shield of the Realm, a company
  *  standing in a province its realm owns paying its row's share, the half golds carried
  *  (theWageACompanyPaysUnderTheShieldOfTheRealm, which the order form's ledger and army card read too). */
 export const A_REALMS_ALIGNMENT_CUTS_THE_WAGE_OF_A_COMPANY_ON_ITS_OWN_GROUND = {

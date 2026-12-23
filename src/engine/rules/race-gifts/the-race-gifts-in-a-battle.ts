@@ -1,4 +1,4 @@
-// The race gifts in a battle (B-06, T7, the rules pulled out: the races' family, row B-06ae): Woodland Mastery and the
+// The race gifts in a battle (the races' family): Woodland Mastery and the
 // Bulwark ("strength: a race's gift strengthens a company of its realm", one rounded step each in armStr), Raiders'
 // Muster's flag ("fate: a race's gift flags a province its realm wins a battle in", both battles) and the War-spoils
 // ("fate: a race's gift gives a company the spoils of a battle won attacking", markOrcAttackWin's stamp and Early

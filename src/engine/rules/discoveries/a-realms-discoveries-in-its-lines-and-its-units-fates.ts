@@ -1,10 +1,9 @@
-// A realm's discoveries in its battle lines and its units' fates (plan P1-19's discoveries family, row P1-19ab): the
+// A realm's discoveries in its battle lines and its units' fates (the discoveries' family): the
 // effects of the kinds that weight the lines behind the front (a stage of "strength"), and that cut a beaten unit's
 // chance of death, add to a unit's chance of promotion, carry a fallen Elven unit home and drag a slain hero from the
 // field (the stages of "fate"). Each is handed one effect the realm holds (its row's numbers and filters, in
 // SAGE_DISCOVERIES_P) and the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's
-// effects of the kind and add or ask them, as the readers of src/engine/discoveries.ts and the resolvers did. No effect
-// draws a die: the resolver rolls where it rolled before.
+// effects of the kind and add or ask them. No effect draws a die: the resolver rolls.
 import type { DiscoveryEffectSlug } from '../../../content/discovery-effects-their-kinds-numbers-and-words.ts';
 import { discUnitMatch } from '../../rules-on-plain-values/units-a-discoverys-effect-reaches-by-type-class-race-and-quality.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

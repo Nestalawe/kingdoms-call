@@ -1,7 +1,6 @@
-// The magic items' effects at the stage "visibility: a hero's items hide his face" (plan P1-19am); the items' runner
+// The magic items' effects at the stage "visibility: a hero's items hide his face"; the items' runner
 // (the-registry-of-magic-item-effects.ts) finds which effects a hero's active items carry and asks each, in the stage's
-// order. Until P1-19am isHiddenChar (src/engine/heroes/), resolveSpyOrder (src/engine/orders/) and
-// encounterUntargetableReason (src/engine/sight/) each named the old Cloak's key inline.
+// order.
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 

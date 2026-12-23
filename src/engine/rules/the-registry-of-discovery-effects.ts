@@ -1,4 +1,4 @@
-// The rule registry of the discoveries' effects (plan P1-19's discoveries family, Decisions 2 to 4). A kind of effect is
+// The rule registry of the discoveries' effects (the discoveries' family). A kind of effect is
 // one row in src/content/ (the kind as SAGE_DISCOVERIES_P names it, and the numbers the code writes for every effect of
 // the kind: discovery-effects-their-kinds-numbers-and-words.ts) and one entry here, keyed by the same slug, naming its
 // effect at each stage of a hook point. The hook points and their stages are the content effects' (one union, in
@@ -137,7 +137,7 @@ export interface ARealmAsTheDiscoveriesReadIt {
 
 // Race/alignment discoveries carry `race` / `alignment`; a realm can only research, breakthrough, Grand-Library or
 // steal (spy) a discovery it is eligible for. Their effects are data-driven (`effect.kind`) and found through
-// theEffectsOfAKindARealmHolds, below (moved from src/engine/discoveries.ts by plan P1-19aa, as it was).
+// theEffectsOfAKindARealmHolds, below.
 export const DISC_BY_ID: Record<string, ADiscoverysRow> = {};
 SAGE_DISCOVERIES_P.forEach((d) => {
   DISC_BY_ID[d.id] = d;
@@ -522,7 +522,7 @@ function theEffectsOfTheStageARealmHolds(
 }
 
 /** The effects of "strength: a realm's discoveries strengthen a unit" the realm holds, in the order it holds them (its
- *  report carries them for the army card: plan P1-11z2). */
+ *  report carries them for the army card). */
 export function theEffectsARealmsDiscoveriesStrengthenAUnitWith(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
 ): TheEffectOfADiscovery[] {
@@ -533,7 +533,7 @@ export function theEffectsARealmsDiscoveriesStrengthenAUnitWith(
 
 /** The runner of "strength: a realm's discoveries strengthen a unit" (discUnitMult, which armStr asks): the realm's
  *  effects of the stage's kind, handed in the order it holds them to their product, capped at the kind's ceiling (on
- *  plain values since plan P1-11e36: the stage holds its one kind, whose entry is that product's effect). */
+ *  plain values: the stage holds its one kind, whose entry is that product's effect). */
 export function theFactorARealmsDiscoveriesStrengthenAUnitBy(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   facts: AUnitARealmsDiscoveriesMayStrengthen,
@@ -602,7 +602,7 @@ export function aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(
 }
 
 /** The runner of "strength: a realm's discoveries add to the whole army" (both battles, beside the realm's other
- *  bonuses): what discoveries add to the whole army's strength. No entry holds the stage (sd02 War Drums is now an
+ *  bonuses): what discoveries add to the whole army's strength. No entry holds the stage (sd02 War Drums is an
  *  ordinary `unitStr` effect, armStr's, under the ×1.30 ceiling), so it adds nothing: discoveryArmyBonus's body, moved
  *  as it was (KD-207). */
 export function whatARealmsDiscoveriesAddToTheWholeArmy(): number {
@@ -610,8 +610,8 @@ export function whatARealmsDiscoveriesAddToTheWholeArmy(): number {
 }
 
 /** The runner of "aHerosStanding: a realm's discoveries add to a caster's chance" (applyPreBattleMagic and the hero's
- *  cast in combatVsNPC, P1-19aa; castChanceFor, which the Cast Spell order and the report ask, and pcCastCombatSpell,
- *  P1-19ac): the percentage points the caster's realm's effects add, summed. */
+ *  cast in combatVsNPC; castChanceFor, which the Cast Spell order and the report ask, and pcCastCombatSpell):
+ *  the percentage points the caster's realm's effects add, summed. */
 export function whatARealmsDiscoveriesAddToACastersChance(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   facts: ACastARealmsDiscoveriesMayHelp,
@@ -779,7 +779,7 @@ export function theFactorARealmsDiscoveriesHardenTheKingBy(
 }
 
 /** The numbers the effects of a stage the realm holds give (nothing where an effect's filters don't hold), added in the
- *  order the effects are found (P1-19ad's runners that add). */
+ *  order the effects are found (the runners that add). */
 function addTheNumbersOfTheStage(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
   theOrder: readonly DiscoveryEffectSlug[],
@@ -1211,7 +1211,7 @@ export function theWageARealmsDiscoveriesLeaveAUnit(
   return aWageAfterEachCut(theCuts, theWage, theAccount, theCeiling);
 }
 
-/** One effect of a realm's discoveries that cuts a unit's wage, as its turn report names it (plan P1-11e24): its
+/** One effect of a realm's discoveries that cuts a unit's wage, as its turn report names it: its
  *  discovery's id, the gold it cuts from a unit of each type it reaches (before the 1g floor), and the room it has
  *  left under its ceiling once `theAccount` holds what it has saved, or null where it has no ceiling. */
 export interface AnUpkeepDiscoverysCutAndItsRoom {
@@ -1220,7 +1220,7 @@ export interface AnUpkeepDiscoverysCutAndItsRoom {
   readonly theRoomLeftUnderItsCap: number | null;
 }
 
-/** The runner of "turnEnd: a realm's discoveries cut a unit's wage", for the report (plan P1-11e24): each effect the
+/** The runner of "turnEnd: a realm's discoveries cut a unit's wage", for the report: each effect the
  *  realm holds, in the stage's order, its cut on a unit of each of `theTypes` it reaches (asked as the hire list's
  *  wages ask, by the type alone), and its room left under the ceiling `aWageAfterEachCut` gives it (`theCeiling`, or
  *  its row's own `max`) after `theAccount`. */
@@ -1281,7 +1281,7 @@ export function theWageARealmsDiscoveriesCeilingsLeaveAHero(
   return aWageUnderEachCeiling(theCeilings, theWage, theAccount, theCeiling);
 }
 
-/** One effect of a realm's discoveries that cuts a hero's wage, as its turn report names it (plan P1-11e30): its
+/** One effect of a realm's discoveries that cuts a hero's wage, as its turn report names it: its
  *  discovery's id, the gold it cuts from a hero of each alignment it reaches (before the 1g floor), and its room left
  *  under its ceiling once `theAccount` holds what it has saved, or null where it has no ceiling. */
 export interface AHeroWageDiscoverysCutAndItsRoom {
@@ -1290,7 +1290,7 @@ export interface AHeroWageDiscoverysCutAndItsRoom {
   readonly theRoomLeftUnderItsCap: number | null;
 }
 
-/** One effect of a realm's discoveries that caps a hero's wage, as its turn report names it (plan P1-11e30): its
+/** One effect of a realm's discoveries that caps a hero's wage, as its turn report names it: its
  *  discovery's id, the wage it lets no hero be paid above, and its room left under its ceiling, or null. */
 export interface AHeroWageDiscoverysCeilingAndItsRoom {
   readonly theDiscovery: string | null;
@@ -1298,8 +1298,8 @@ export interface AHeroWageDiscoverysCeilingAndItsRoom {
   readonly theRoomLeftUnderItsCap: number | null;
 }
 
-/** The runners of "turnEnd: a realm's discoveries cut a hero's wage" and "… cap a hero's wage", for the report (plan
- *  P1-11e30): each effect the realm holds, in each stage's order, its cut on a hero of each of `theAlignments` (or its
+/** The runners of "turnEnd: a realm's discoveries cut a hero's wage" and "… cap a hero's wage", for the report:
+ *  each effect the realm holds, in each stage's order, its cut on a hero of each of `theAlignments` (or its
  *  ceiling), and its room left under the ceiling the runners give it (`theCeiling`, or its row's own `max`) after
  *  `theAccount`. */
 export function theCutsAndCeilingsARealmsHeroWageDiscoveriesMakeAndTheirRoom(
@@ -1475,7 +1475,7 @@ export function doARealmsDiscoveriesChartAProvince(theRealm: ARealmAsTheDiscover
 }
 
 /** The runner of "visibility: a realm's discoveries widen the warnings it hears" (playerEvents, building the realm's
- *  report: plan P1-19ah): whether any of the realm's effects does. */
+ *  report): whether any of the realm's effects does. */
 export function doARealmsDiscoveriesWidenTheWarningsItHears(
   theRealm: ARealmAsTheDiscoveriesReadIt | null | undefined,
 ): boolean {

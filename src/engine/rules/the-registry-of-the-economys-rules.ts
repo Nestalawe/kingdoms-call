@@ -1,10 +1,10 @@
-// The rule registry of the economy (B-06, T7, the rules pulled out: its economy family, from row B-06c). A rule of a
+// The rule registry of the economy (the economy's family). A rule of a
 // realm's gold is one row in src/content/ (its name and the numbers the turn reads for it:
 // the-economys-rules-their-keys-names-and-numbers.ts) and one entry here, keyed by the same slug, naming its effect at
 // each stage of a hook point. The hook points and their stages are the content effects' (one union, in
 // the-registry-of-content-effects.ts); each stage's order is THE_ORDER_OF_EACH_STAGE_OF_THE_ECONOMY. A runner asks, in
 // the stage's order, each effect of its stage; the caller hands it what it must ask (who holds a title, a mastery or a
-// Wonder), as before. No effect draws a die. How to add one:
+// Wonder). No effect draws a die. How to add one:
 // docs/architecture/the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md.
 import type { TheEconomysRuleSlug } from '../../content/the-economys-rules-their-keys-names-and-numbers.ts';
 import {
@@ -212,7 +212,7 @@ export type AMinorTitlesGoldBeyondTheTax = TheEconomysRuleSlug &
 /** The runner of "turnEnd: a realm's gold beyond its tax from a hero's minor title" (Early Winter's collection, hero by
  *  hero, which notes each on the tax line, and the report's forecast): each effect of the stage that gives gold, with
  *  its slug and the gold, in the stage's order, asked only where he holds a title that gives it (which title: the
- *  minor titles' registry, B-06m). */
+ *  minor titles' registry). */
 export function theGoldAHerosMinorTitlesAddBeyondTheTax(
   facts: AHeroAsTheGoldOfHisMinorTitlesReadsHim,
 ): readonly (readonly [AMinorTitlesGoldBeyondTheTax, number])[] {

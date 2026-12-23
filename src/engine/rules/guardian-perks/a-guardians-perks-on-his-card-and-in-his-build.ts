@@ -1,11 +1,9 @@
-// The guardian perks' effects at the two stages of a guardian's nature and build (plan P1-19ai): the approach a perk
-// turns on his card (monsterTraits: a perk that turns blows, arrows or spells keeps the hidden multiplier of that
-// approach at 1 or below, so a guardian never resists and is weak to the same thing: Toby, 2026-10-08, item 4), and
-// his grade's cap beside his own (pcMonsterCombatant: the grade's cap merged after his perks, the merge keeping the
-// looser, then a tighter cap of his own kept). Each reads the perk's ward as its row writes it. The guardian perks'
-// runners (the-registry-of-guardian-perks.ts) find and apply them. Until P1-19ai they were written inline in
-// monsterTraits (src/engine/personal-combat/lair-guardians-and-the-odds.ts) and pcMonsterCombatant
-// (src/engine/personal-combat/speed-encounter-plans-and-combatants.ts).
+// The guardian perks' effects at the two stages of a guardian's nature and build: the approach a perk turns on his card
+// (monsterTraits: a perk that turns blows, arrows or spells keeps the hidden multiplier of that approach at 1 or below,
+// so a guardian never resists and is weak to the same thing: the owner's decision of 2026-10-08), and his grade's cap
+// beside his own (pcMonsterCombatant: the grade's cap merged after his perks, the merge keeping the looser, then a
+// tighter cap of his own kept). Each reads the perk's ward as its row writes it. The guardian perks' runners
+// (the-registry-of-guardian-perks.ts) find and apply them.
 import {
   GUARDIAN_PERKS_THE_REGISTRY_HOLDS as ROWS,
   type GuardianPerkSlug,

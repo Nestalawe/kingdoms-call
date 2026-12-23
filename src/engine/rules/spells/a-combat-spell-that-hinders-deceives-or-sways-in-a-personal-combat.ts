@@ -1,12 +1,10 @@
-// The other combat spells, at the stages of "personalCombat" (plan P1-19's spells family, row P1-19x): what Mirror
+// The other combat spells, at the stages of "personalCombat" (the spells' family): what Mirror
 // Image, Invisibility, Curse, Control Undead and Charm do once a fighter's cast takes hold ("a combat spell takes
 // hold"), what Invisibility adds to a thief's steal ("a fighter's spell adds to his steal") and the chance a Mirror
 // Image is seen through ("a mirror image is disbelieved"), each with its numbers from the content's row
 // (src/content/spell-effects-their-names-numbers-and-words.ts). Each returns its steps, in order, or its chance; the
-// resolvers (pcCastCombatSpell, pcAct, resolvePersonalCombat, in src/engine/personal-combat/) draw where they drew (a
-// will against a Charm, a victim seeing through the image), apply each step and write its line. Until P1-19x they were
-// cases of pcCastCombatSpell's switch over the spell's name, a check of Invisibility by name in pcAct, and the disbelief
-// written in resolvePersonalCombat, with their numbers in constants and in the code.
+// resolvers (pcCastCombatSpell, pcAct, resolvePersonalCombat, in src/engine/personal-combat/) draw the dice (a
+// will against a Charm, a victim seeing through the image), apply each step and write its line.
 import { KC_MAGIC_SCHOOLS } from '../../../content/kingdoms-call-data.ts';
 import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS as ROWS,

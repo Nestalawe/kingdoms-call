@@ -1,5 +1,5 @@
-// A hero's minor titles on a march and on an order (B-06, T7, the rules pulled out: its Reckoning and titles family,
-// row B-06l): the effects of a stage of `movementCost`, one of `orderValidity` and four of `orderOutcome`.
+// A hero's minor titles on a march and on an order (the Reckoning and titles family): the
+// effects of a stage of `movementCost`, one of `orderValidity` and four of `orderOutcome`.
 // - "movementCost: a hero's titles add to his move points" (computeMovePoolMax): the Swift adds his levels to the land
 //   pool, the Sea-Wolf to the sea pool, from his title's rows of the skills a title adds to at their point of use
 //   (content's SKILL_EXTRA_MINORS, scope 'move': March for the land pool, Naval for the sea's; the rows the hero's card
@@ -12,8 +12,8 @@
 // - "orderOutcome: a hero's titles add to a rest's heal" (resolveRestOrder): the Colossus's hit points, from his row.
 // - "orderOutcome: a hero's titles multiply the share of a province he maps" (resolveExploreOrder): the Trailblazer's
 //   factor, from his row, on plain values so the order form shares it.
-// The runners are in the-registry-of-the-minor-titles-perks.ts. Who holds a title is the runner's caller's to say, as
-// before. No effect draws a die.
+// The runners are in the-registry-of-the-minor-titles-perks.ts. Who holds a title is the runner's caller's to say. No
+// effect draws a die.
 import {
   MINOR_TITLES,
   SKILL_EXTRA_MINORS,

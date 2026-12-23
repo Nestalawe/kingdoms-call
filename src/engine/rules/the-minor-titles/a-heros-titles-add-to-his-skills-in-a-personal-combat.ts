@@ -1,10 +1,10 @@
-// A hero's minor titles add to his skills in a personal combat (B-06, T7, the rules pulled out: its Reckoning and titles
-// family, row B-06j): the effects of the stage "personalCombat: a hero's titles add to his skills", which
+// A hero's minor titles add to his skills in a personal combat (the Reckoning and titles
+// family): the effects of the stage "personalCombat: a hero's titles add to his skills", which
 // pcCharCombatant asks for his Melee and his Archery (their raw levels too). The Duelist adds to his Melee, the Marksman
 // to his Archery, the Widowmaker and the Relic-Hunter to both. Each reads its levels from its title's rows of the skills
 // a title adds to at their point of use (content's SKILL_EXTRA_MINORS, scope 'combat': the rows the hero's card reads
 // too, extraSkillBonuses); the runner is in the-registry-of-the-minor-titles-perks.ts. Who holds a title is the
-// runner's caller's to say, as before. No effect draws a die.
+// runner's caller's to say. No effect draws a die.
 import {
   SKILL_EXTRA_MINORS,
   type AMinorTitlesSlug,

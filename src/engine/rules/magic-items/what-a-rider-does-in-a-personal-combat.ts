@@ -1,13 +1,10 @@
-// The magic items' effects at the stages of "personalCombat" where a rider a fighter wears acts (plan P1-19ak): the
+// The magic items' effects at the stages of "personalCombat" where a rider a fighter wears acts: the
 // aura laid on his foe as the fight opens and what it takes off the foe's chance to hit, his bonus to hit (a combat
 // item's too) and to a blow's damage, his burn each melee round, and his drain as his blow lands (with a guardian's
 // sustain's fade). Each reads the riders he wears (pcApplyFx's fields: each copy's own number, a guardian's perk of
 // the same rider among them) or the marks they leave on his status, and returns what the fight applies, with the rider
 // the line names where a line names one: personal combat applies it and tells the line. The items' runners
-// (the-registry-of-magic-item-effects.ts) run them. Until P1-19ak they were written inline in resolvePersonalCombat
-// (src/engine/personal-combat/resolve-personal-combat.ts), pcHitChance and pcMeleeDamage
-// (to-hit-wounds-stuns-and-courage.ts), pcMeleeStrike and pcArrowHitChance (melee-flight-and-archery.ts), and
-// pcUseCombatItem (tactics-combat-items-and-actions.ts).
+// (the-registry-of-magic-item-effects.ts) run them.
 import { MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS as ROWS } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { MagicItemEffectSlug } from '../../../content/magic-item-effects-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
@@ -36,7 +33,7 @@ export const A_STRIKERS_BONUS_TO_A_CHANCE_TO_HIT = {
 
 export const A_STRIKERS_BONUS_TO_A_BLOWS_DAMAGE = {
   // none is 0 (pcMeleeDamage adds it only when set); a guardian's special multiplies the blow, this bonus with it
-  // (as the rulebook and the perk's words read: R-137, Toby's question 34)
+  // (as the rulebook and the perk's words read: R-137)
   'damage-bonus-rider': (theRiders) => theRiders.dmgBonus ?? 0,
 } satisfies Partial<Record<MagicItemEffectSlug, WhatARiderDoes["a blow's damage: his bonus"]>>;
 

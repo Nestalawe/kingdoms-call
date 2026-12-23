@@ -1,13 +1,11 @@
-// The checks the Cast Spell order makes of the spell named, at the seven stages of "orderValidity" (plan P1-19's spells
-// family, row P1-19y): whether a charmed hero will not turn it on his lord, whether it costs no casting slot (a Grand
+// The checks the Cast Spell order makes of the spell named, at the seven stages of "orderValidity" (the spells'
+// family): whether a charmed hero will not turn it on his lord, whether it costs no casting slot (a Grand
 // Cathedral's Bless Province), whether its mark must stand in the caster's province, whether a Cloak of Many Faces
 // shields a mark from it, whether its mark may be an ally's hero and whether a spell item casts it on its wearer only
 // (R-480), and whether a Bless ward may turn it aside. Each holds where the spell's content row says so
 // (`asAnOrder`, src/content/spell-effects-their-names-numbers-and-words.ts); the order (resolveCastSpellOrder, in
-// src/engine/orders/) asks the spells' registry where it asked by name, and refuses, frees or shields as it did. Until
-// P1-19y they were two sets of src/engine/army-tables.ts (CHARMED_NO_TURN_SPELLS, by name, and
-// SPELL_FNS_NEED_COLOCATED_TARGET, by `fn`), four names in the order's code, and the four spells that call
-// blessWardNegates (src/engine/magic/plague-and-bless-ward.ts), which still call it where they did.
+// src/engine/orders/) asks the spells' registry, and refuses, frees or shields. The four spells that call
+// blessWardNegates (src/engine/magic/plague-and-bless-ward.ts) call it themselves.
 import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS as ROWS,
   type ASpellAsItsTextsWriteIt,
@@ -55,7 +53,7 @@ export const A_SPELL_THAT_COSTS_NO_CASTING_SLOT = {
 // The spells whose named hero must be standing in the caster's own province, refused before the cast roll (a guard
 // after the roll is no guard: a caster whose mark had marched away burned the roll and the slot on a spell never
 // worked), in the order the set wrote them. Province-aimed spells and the remote scry (Clairvoyance) are absent. Each
-// asks the check the order form shares (src/engine/rules-on-plain-values/, plan P1-11c2), which reads the spell's row.
+// asks the check the order form shares (src/engine/rules-on-plain-values/), which reads the spell's row.
 const theSharedCheckSays = (slug: SpellSlug) => (): boolean =>
   theMarkOfThisSpellMustStandInTheCastersProvince(ROWS[slug].name);
 export const A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE = {
@@ -74,7 +72,7 @@ export const A_SPELLS_MARK_MUST_STAND_IN_THE_PROVINCE = {
 } satisfies Partial<Record<SpellSlug, TheChecks["a spell's mark must stand in the province"]>>;
 
 // The Cloak of Many Faces shields its wearer from a hostile Psychic Blast and Curse (its own check, isHiddenChar, asks
-// the items' registry's `visibility`: plan P1-19am).
+// the items' registry's `visibility`).
 export const A_CLOAKED_MARK_IS_SHIELDED_FROM_IT = {
   'psychic-blast': itsRowSays('psychic-blast', 'aCloakedMarkIsShieldedFromIt'),
   curse: itsRowSays('curse', 'aCloakedMarkIsShieldedFromIt'),

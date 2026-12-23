@@ -1,10 +1,9 @@
-// The combat spells that harm, at the stage "personalCombat: a combat spell takes hold" (plan P1-19's spells family, row
-// P1-19w): what Lightning Bolt, Fireball, Holy Symbol, Spiritwrack, Psychic Blast, Telekinetic Storm and Hand of Death do
+// The combat spells that harm, at the stage "personalCombat: a combat spell takes hold" (the spells' family):
+// what Lightning Bolt, Fireball, Holy Symbol, Spiritwrack, Psychic Blast, Telekinetic Storm and Hand of Death do
 // once a fighter's cast takes hold, each with its numbers from the content's row (src/content/spell-effects-their-
 // names-numbers-and-words.ts). Each returns its steps, in order; the resolver (pcCastCombatSpell, src/engine/personal-
-// combat/combat-spells-and-guardian-abilities.ts) draws where it drew (Lightning Bolt's damage, Hand of Death's chance),
-// applies each step with the functions it called (pcTakeHit, pcPushDot, pcLandStun) and writes its line. Until P1-19w
-// they were cases of pcCastCombatSpell's switch over the spell's name, with their numbers in constants above it.
+// combat/combat-spells-and-guardian-abilities.ts) draws the dice (Lightning Bolt's damage, Hand of Death's chance),
+// applies each step (pcTakeHit, pcPushDot, pcLandStun) and writes its line.
 import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS as ROWS,
   type ANumberOfASpellsEffect,
@@ -47,7 +46,7 @@ export const theRoundsAStunOfTheMindHolds = (
   facts.theWeaknessFactor;
 
 export const A_COMBAT_SPELL_THAT_HARMS_TAKES_HOLD = {
-  // 1–3 damage a level (2026-10-14, Toby item 9; was 2–4), each level's drawn: at least one level.
+  // 1–3 damage a level (the owner's decision of 2026-10-14), each level's drawn: at least one level.
   'lightning-bolt': (facts): readonly AStepOfACombatSpell[] => [
     {
       kind: 'a hit',
@@ -120,10 +119,10 @@ export const A_COMBAT_SPELL_THAT_HARMS_TAKES_HOLD = {
       },
     ];
   },
-  // Silenced, and his melee halved, for 1 round and 1 more for every two levels (2026-09-26, Toby item 3), the level
-  // counted to 5 (2026-10-15, Toby, D5), so at most 3; against a guardian weak to White the cast already takes hold at
-  // 95 and the binding runs one round longer, up to 4, instead of doubling. A Powerful or Legendary guardian may shrug
-  // it off at the start of each round after the first in which it held.
+  // Silenced, and his melee halved, for 1 round and 1 more for every two levels (the owner's decision of 2026-09-26),
+  // the level counted to 5 (the owner's decision of 2026-10-15), so at most 3; against a guardian weak to White the
+  // cast already takes hold at 95 and the binding runs one round longer, up to 4, instead of doubling. A Powerful or
+  // Legendary guardian may shrug it off at the start of each round after the first in which it held.
   spiritwrack: (facts): readonly AStepOfACombatSpell[] => {
     let theRounds = Math.min(
       SPIRITWRACKS_IN_COMBAT.theMostRounds.value,
@@ -143,7 +142,8 @@ export const A_COMBAT_SPELL_THAT_HARMS_TAKES_HOLD = {
     ];
   },
   // Helpless for 1 round and 1 more for every two levels (1 at Psychic 1, 3 at Psychic 5), doubled against a guardian
-  // weak to Psychic; the Dreamstone's round comes after the doubling (2026-10-15, Toby, D4: the items' registry).
+  // weak to Psychic; the Dreamstone's round comes after the doubling (the owner's decision of 2026-10-15: the items'
+  // registry).
   'psychic-blast': (facts): readonly AStepOfACombatSpell[] => [
     {
       kind: 'a stun',

@@ -1,15 +1,14 @@
-// The unit abilities at the four stages of a unit meeting another or shooting over its line (plan P1-19b): what a unit
+// The unit abilities at the four stages of a unit meeting another or shooting over its line: what a unit
 // does to the unit it meets and what the unit it meets does to it (abilityFront: a unit facing, met by, duelling or
 // guarding another), what a shooter in the second line does to its target and what the target does to the shooter
 // (abilityBack). Each is handed the two units and the battle's facts, and the multiplier so far (the role matchup, then
-// each ability before it), and returns the new multiplier and the ability as the ladder names it (its slug: plan P1-12d4),
-// or nothing; its numbers come from
-// the content's row. The runners (the-registry-of-content-effects.ts) run them in their stages' order. Until P1-19b they
-// were written inline in abilityFront and abilityBack (src/engine/battle/lines.ts), in this order.
+// each ability before it), and returns the new multiplier and the ability as the ladder names it (its slug), or
+// nothing; its numbers come from the content's row. The runners (the-registry-of-content-effects.ts) run them in their
+// stages' order, for abilityFront and abilityBack (src/engine/battle/lines.ts).
 //
-// 2026-10-11 (Toby, the unit abilities): every humanoid unit has a matchup ability, read when a unit meets another
-// (faces, is met by, duels, guards) or shoots over its fighter. Some set the multiplier (Halberds: ×1.25 facing cavalry,
-// where foot is usually ×1.15), the rest multiply it.
+// 2026-10-11 (the owner's decision on the unit abilities): every humanoid unit has a matchup ability, read when a unit
+// meets another (faces, is met by, duels, guards) or shoots over its fighter. Some set the multiplier (Halberds: ×1.25
+// facing cavalry, where foot is usually ×1.15), the rest multiply it.
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type {
@@ -69,7 +68,8 @@ export const WHAT_A_UNIT_DOES_TO_THE_UNIT_IT_MEETS = {
       : null,
 } satisfies Partial<Record<UnitAbilitySlug, TheStrengthStages['what a unit does to the unit it meets']>>;
 
-// 2026-10-12 (Toby): Purity breaks a Spear Hedge or a Boulder Wall — the Unicorn Herd is never held to their ×0.75 cap.
+// 2026-10-12 (the owner's decision): Purity breaks a Spear Hedge or a Boulder Wall — the Unicorn Herd is never held to
+// their ×0.75 cap.
 /** A cap on the cavalry facing the unit, which Purity breaks: the multiplier held to the cap, or the cap's words when
  *  Purity breaks it. */
 const aCapOnTheCavalryFacingIt = (

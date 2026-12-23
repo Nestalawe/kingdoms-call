@@ -1,11 +1,11 @@
-// A province's tax and a realm's gold beyond it at the turn's end (B-06, T7, the rules pulled out: its economy family,
-// row B-06c): the effects of five stages of turnEnd, in the order Early Winter's collection reaches them. A province's
+// A province's tax and a realm's gold beyond it at the turn's end (the economy's family): the
+// effects of five stages of turnEnd, in the order Early Winter's collection reaches them. A province's
 // tax this turn (an Earthquake's and a Sabotage's nothing, a Bless's yield), then, after its consecrated ground, while a
 // mark lasts (Enslave), then, after the discoveries, from the realm's Wonder (the Free City Charter); and the realm's
 // gold beyond its tax, from a hero's minor title (the Cutpurse, the Champion of the People, the Castellan) and from his
 // mastery (the Thief network). Each is handed the facts of its stage and reads its numbers from its row
 // (src/content/the-economys-rules-their-keys-names-and-numbers.ts); the runners are in the-registry-of-the-economys-
-// rules.ts. Who holds a title, a mastery or a Wonder is the caller's to ask, as before. No effect draws a die.
+// rules.ts. Who holds a title, a mastery or a Wonder is the caller's to ask. No effect draws a die.
 import {
   THE_ECONOMYS_RULES,
   type TheEconomysRuleSlug,

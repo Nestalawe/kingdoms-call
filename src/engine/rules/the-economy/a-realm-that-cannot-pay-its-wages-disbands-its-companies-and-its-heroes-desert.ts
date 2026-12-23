@@ -1,13 +1,13 @@
-// A realm that can't pay its wages (B-06, T7, the rules pulled out: its economy family, row B-06e): the effects of
+// A realm that can't pay its wages (the economy's family): the effects of
 // three stages of turnEnd, in the order Early Winter reaches them once the realm can't pay. Its companies go first, in
 // a line: each company's ranks (the dead last, then the least experienced first), a die each company drew breaking a
 // tie; a ship carrying troops at sea is passed over, and looked at again each time a company goes. Then, while the
 // shortfall lasts, its heroes desert, the best paid first, each on a die of his own; a shortfall left after the last
 // is forgiven. Each effect is handed the facts of its stage and reads its numbers from its row
 // (src/content/the-economys-rules-their-keys-names-and-numbers.ts); the runners are in
-// the-registry-of-the-economys-rules.ts. The dice are the caller's to draw, in the same order as before, and are handed
+// the-registry-of-the-economys-rules.ts. The dice are the caller's to draw, in a fixed order, and are handed
 // in: no effect draws a die. What is never disbanded for want of pay (a summons, the Wild Hunt, the dead of a Deathless
-// Legion, a company that draws no wage) is the caller's to ask, as before, as are the line's order of companies and the
+// Legion, a company that draws no wage) is the caller's to ask, as are the line's order of companies and the
 // heroes' order by pay.
 import {
   THE_ECONOMYS_RULES,
@@ -41,7 +41,7 @@ export const A_COMPANYS_RANK_IN_THE_LINE_TO_DISBAND_UNPAID = {
 } satisfies Partial<Record<TheEconomysRuleSlug, TheTurnsEndsStages["a company's rank in the line to disband unpaid"]>>;
 
 /** "turnEnd: a company is spared disbanding unpaid": a ship whose column is at open sea and still needs it to carry
- *  its troops is kept at the oars (asked only of a ship, as before). */
+ *  its troops is kept at the oars (asked only of a ship). */
 export const A_COMPANY_IS_SPARED_DISBANDING_UNPAID = {
   'a-ship-carrying-troops-at-sea-is-kept-at-the-oars-unpaid': (facts) =>
     facts.itIsAShip && facts.itCarriesTroopsAtOpenSea(),

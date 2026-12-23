@@ -1,4 +1,4 @@
-// The race gifts on heroes and companies (B-06, T7, the rules pulled out: the races' family, row B-06af): Quick
+// The race gifts on heroes and companies (the races' family): Quick
 // learners ("experience: a race's gift quickens a hero's learning", trySkillGain and a practice), Drillmasters
 // ("experience: a race's gift quickens a company's drill", humanXPMult), Iron constitution ("aHerosStanding: a race's
 // gift sets a hero's hit points", hpStartOf and hpGainBand), Mithril Armour ("aHerosStanding: a race's gift suits a

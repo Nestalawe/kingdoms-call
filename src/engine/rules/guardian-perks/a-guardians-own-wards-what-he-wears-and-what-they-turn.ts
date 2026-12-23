@@ -1,15 +1,12 @@
-// The guardian perks' effects for a guardian's own wards, the three no item carries (plan P1-19aj; Toby, 2026-10-14,
-// batch item 7): the stun ward, the lingering-harm ward and the ward against one school of magic. What each sets in
-// the wards he wears (pcArmourMerge: the best of his perks' wards of the kind; a school's ward for its school alone),
-// and what each does in the fight: the stun ward's chance to turn a stun as it lands (pcStunWard, beside his items'
+// The guardian perks' effects for a guardian's own wards, the three no item carries (the owner's decision of
+// 2026-10-14): the stun ward, the lingering-harm ward and the ward against one school of magic. What each sets in the
+// wards he wears (pcArmourMerge: the best of his perks' wards of the kind; a school's ward for its school alone), and
+// what each does in the fight: the stun ward's chance to turn a stun as it lands (pcStunWard, beside his items'
 // refusal), a stun he is under cleared as a round starts when his wards turn every stun, every lingering harm sloughed
 // off by a whole ward (pcRoundStart, beside his items'), each tick's share turned (pcRoundStart), and the points a ward
-// against a spell's school takes off its cast (pcCastCombatSpell: never below 5, and none against the school he is
-// weak to). Each reads the perk's ward as its row writes it, and gives the ward the line names, so the lines' finders
-// are handed no kind of perk. The guardian perks' runners (the-registry-of-guardian-perks.ts) find and apply them.
-// Until P1-19aj they were written inline in pcArmourMerge (src/engine/personal-combat/helpers.ts), pcStunWard,
-// pcStunTurned and pcRoundStart (src/engine/personal-combat/to-hit-wounds-stuns-and-courage.ts) and pcCastCombatSpell
-// (src/engine/personal-combat/combat-spells-and-guardian-abilities.ts).
+// against a spell's school takes off its cast (pcCastCombatSpell: never below 5, and none against the school he is weak
+// to). Each reads the perk's ward as its row writes it, and gives the ward the line names, so the lines' finders are
+// handed no kind of perk. The guardian perks' runners (the-registry-of-guardian-perks.ts) find and apply them.
 import {
   GUARDIAN_PERKS_THE_REGISTRY_HOLDS as ROWS,
   THE_NUMBERS_THE_CODE_WRITES_FOR_A_GUARDIANS_PERKS as THE_CODES_NUMBERS,

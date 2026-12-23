@@ -1,4 +1,4 @@
-// The Hounds of God and Holy wrath (B-09e; the alignment abilities' family): while a Divine realm crusades against a
+// The Hounds of God and Holy wrath (the alignment abilities' family): while a Divine realm crusades against a
 // realm it is at war with, every hero serving it (R-299) always catches a hero of that realm he chases or Encounters
 // ("aHerosStanding: a realm's alignment lets its hero always catch his quarry", R-300), and fights a hero of that realm
 // in holy wrath ("aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe", R-301, R-302). The

@@ -1,7 +1,7 @@
-// The graves and the undead of a realm's alignment (plan P1-19's alignment abilities family, row P1-19ax2; the graves
-// kept on Undead land went in B-09g): the abilities that lay the dead of holy ground to rest ("fate: a realm's alignment lays the dead of its holy ground to rest",
-// B-09e's Last Rites) and make a hero one of the undead in personal combat ("aHerosStanding: a hero's own alignment makes him
-// undead"). The runner (the-registry-of-alignment-abilities.ts) asks those the alignment holds. No effect draws a die.
+// The graves and the undead of a realm's alignment (the alignment abilities' family): the abilities that lay the dead
+// of holy ground to rest ("fate: a realm's alignment lays the dead of its holy ground to rest", Last Rites) and make a
+// hero one of the undead in personal combat ("aHerosStanding: a hero's own alignment makes him undead"). The runner
+// (the-registry-of-alignment-abilities.ts) asks those the alignment holds. No effect draws a die.
 import type { AlignmentAbilitySlug } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';
 

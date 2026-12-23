@@ -1,4 +1,4 @@
-// The Victor's Choice after a battle won (B-09b): "fate: a realm's alignment gives its victor his choice after a
+// The Victor's Choice after a battle won: "fate: a realm's alignment gives its victor his choice after a
 // battle", Good's row. Its numbers are its row's (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts);
 // the setting a hero with none takes is R-265's (theVictorsChoiceAHeroTakes, rules-on-plain-values). The runner
 // (the-registry-of-alignment-abilities.ts) asks it of the victor's realm's alignment; the battles' applier

@@ -1,4 +1,4 @@
-// The ride-out of a realm's host on the Defend order (B-09b, R-264): Shield of the Realm's reach ("movementCost: a
+// The ride-out of a realm's host on the Defend order (R-264): Shield of the Realm's reach ("movementCost: a
 // realm's alignment lengthens a Defend's ride-out"), the provinces a host of a Good realm on Defend may ride out across
 // to a province of its realm under attack. It reads its number from its row
 // (src/content/alignment-abilities-their-keys-names-numbers-and-words.ts); the runner

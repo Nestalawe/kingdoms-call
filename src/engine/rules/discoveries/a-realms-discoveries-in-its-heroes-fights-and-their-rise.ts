@@ -1,11 +1,10 @@
-// A realm's discoveries in its heroes' fights and their rise (plan P1-19's discoveries family, row P1-19ac): the
+// A realm's discoveries in its heroes' fights and their rise (the discoveries' family): the
 // effects of the kinds that steady a fighter's aim, add to his Melee and his Archery, and strengthen his Mithril (the
 // stages of "personalCombat"), and that add to a skill's chance to rise and harden the king (the stages of
-// "experience"). A caster's chance, the third stage this row asks, is P1-19aa's (a-realms-discoveries-in-its-armys-
-// strength.ts). Each is handed one effect the realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and
+// "experience"). A caster's chance, the third stage these effects ask, is in a-realms-discoveries-in-its-armys-
+// strength.ts. Each is handed one effect the realm holds (its row's numbers and filters, in SAGE_DISCOVERIES_P) and
 // the facts of its stage; the runners (the-registry-of-discovery-effects.ts) find the realm's effects of the kind and
-// add or ask them, as the readers of src/engine/discoveries.ts and the resolvers did. No effect draws a die: the
-// resolver rolls where it rolled before.
+// add or ask them. No effect draws a die: the resolver rolls.
 import {
   DISCOVERY_EFFECTS_THE_REGISTRY_HOLDS,
   type DiscoveryEffectSlug,

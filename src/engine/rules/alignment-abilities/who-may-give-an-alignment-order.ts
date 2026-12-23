@@ -1,10 +1,10 @@
-// Who may give an alignment order, at the stage "orderValidity: who may give an alignment order" (plan P1-19's
-// alignment abilities family, row P1-19aw2): a realm of the order's creed alone may give it, and a hero who isn't the
-// king may not give one the king alone gives. Each order asks its checks in its own order, as its resolver asked them
-// before (one shared order would change a refusal's line: a Broker asks the creed first, then the king; a Consecration
-// (any hero's since B-09d) and a Rite the creed alone), and gives the first that refuses the
-// hero, or null. The checks themselves are the ones the order form shares (src/engine/rules-on-plain-values/, plan
-// P1-11d7), which read the order's row; each order's resolver (src/engine/orders/alignment/) refuses with its own line.
+// Who may give an alignment order, at the stage "orderValidity: who may give an alignment order" (the
+// alignment abilities' family): a realm of the order's creed alone may give it, and a hero who isn't the
+// king may not give one the king alone gives. Each order asks its checks in its own order (one shared
+// order would change a refusal's line: a Broker asks the creed first, then the king; a Consecration (any hero's) and a
+// Rite the creed alone), and gives the first that refuses the
+// hero, or null. The checks themselves are the ones the order form shares (src/engine/rules-on-plain-values/),
+// which read the order's row; each order's resolver (src/engine/orders/alignment/) refuses with its own line.
 import { THE_ALIGNMENT_ORDERS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import {
   aHeroMayGiveTheAlignmentOrderAsKingOrNot,

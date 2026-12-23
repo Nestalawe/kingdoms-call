@@ -1,13 +1,12 @@
-// The pre-battle strikes' effect at the stage "strength: a unit strikes before the battle" (plan P1-19's spells family,
-// row P1-19v): what a unit's strike may do before an army battle, after battle magic, in the copy that asks. The strikes
+// The pre-battle strikes' effect at the stage "strength: a unit strikes before the battle" (the spells' family):
+// what a unit's strike may do before an army battle, after battle magic, in the copy that asks. The strikes
 // are each unit's, in the content's tables (a winged rider's in BATTLE_ARMY_SPELLS, else a beast's `spells` in
-// PRIMAL_ARMY_DEFS_P that deal damage: P1-19l's Choice 2), so one effect casts them all; the chance is the content's
+// PRIMAL_ARMY_DEFS_P that deal damage), so one effect casts them all; the chance is the content's
 // (THE_CHANCE_OF_A_STRIKE_BEFORE_THE_BATTLE). It returns what the strike may do: the resolver draws the strike, rolls
 // its chance as its copy rolls it, draws the unit struck and the damage, applies it and writes the line the effect
-// names. Until P1-19v the three copies were written inline in applyArmyBattleSpells (now in src/engine/battle/the-
-// battle-between-heroes/h3-both-sides-pre-battle-magic-and-army-spells.ts) and twice in combatVsNPC (now its stages
-// n3-to-n4-… and n5-to-n7-… in src/engine/battle/the-battle-against-the-defenders/), and the
-// chance in primalStrikeChance (src/engine/chances-and-lair-grades.ts), which asks theChanceOfAStrikeBeforeTheBattle.
+// names. The three copies are applyArmyBattleSpells (src/engine/battle/the-battle-between-heroes/h3-both-sides-pre-
+// battle-magic-and-army-spells.ts) and the stages n3-to-n4-… and n5-to-n7-… of src/engine/battle/the-battle-against-
+// the-defenders/; primalStrikeChance (src/engine/chances-and-lair-grades.ts) asks the spells' registry for the chance.
 import { BATTLE_ARMY_SPELLS, KC_UNIT_CLASS, PRIMAL_ARMY_DEFS_P } from '../../../content/kingdoms-call-data.ts';
 import { THE_CHANCE_OF_A_STRIKE_BEFORE_THE_BATTLE as THE_CHANCE } from '../../../content/spell-effects-their-names-numbers-and-words.ts';
 import type {

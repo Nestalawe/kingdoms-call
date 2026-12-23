@@ -1,9 +1,8 @@
-// The boards of the Imperial Titles that read each realm's heroes and lore, the fallen and the spies (B-06, T7, the
-// rules pulled out: its Reckoning and titles family, row B-06p): the effects of two stages of `turnEnd`, each the title
-// intelligence's block of its title, moved as it was from
-// imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy
-// (src/engine/titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts), and the facts their lines
-// record.
+// The boards of the Imperial Titles that read each realm's heroes and lore, the fallen and the spies (the
+// Reckoning and titles family): the effects of two stages of `turnEnd`, each the title intelligence's block of its
+// title, which imperialTitleIntelEachHoldersReportOnRivalRealmsAndTheLoremastersCopy
+// (src/engine/titles/title-intel-for-each-holder-and-the-titles-won-and-lost-this-turn.ts) asks, and the facts their
+// lines record.
 // - "turnEnd: the board a hero's Imperial Title shows of each realm's heroes and lore": the Grand Marshal (each realm's
 //   strongest land army), the Sea Lord (its strongest fleet), the Monster-Bane (its champion of monster-blood), the
 //   Loremaster (its discoveries, and the fresh ones his scholars may copy) and the Archmage (each school's foremost mage
@@ -17,7 +16,7 @@
 // line. No effect draws a die or writes: the turn writes each line, for the holder's realm alone, files the
 // Grave-sight's finds, draws the Loremaster's copy and adds it to his realm, and, after the first stage's boards, writes
 // the line for the realms the holder hasn't met. The runner is in the-registry-of-the-imperial-titles-effects.ts.
-// The facts (plan P1-12d13): each kind holds plain values, a realm as the line names it, a hero's, a province's or a
+// The facts: each kind holds plain values, a realm as the line names it, a hero's, a province's or a
 // discovery's name as the world holds it (null where it has none), counts, figures, a flag and a school's slug; one
 // field holds words still, what an agent did, as the Spymaster's ledger stores it (the saved game's words). The prose
 // writes the words (src/views/prose/the-words-of-the-title-intelligence-lines.ts). The other kinds of the title
@@ -191,7 +190,7 @@ const theRealmIfHeHasMetIt = (
   met(pi, i) ? { realmName: (G.players[i]?.name ?? '') || null, seat: i } : 'a realm the holder has not met';
 
 /** The Imperial Title whose board tells its holder's realm each met rival's discoveries (the Loremaster's, below): the
- *  bots ask it, as a player reads his board (B-17av, R-043). */
+ *  bots ask it, as a player reads his board (R-043). */
 export const THE_TITLE_WHOSE_BOARD_TELLS_ITS_HOLDER_EACH_RIVALS_DISCOVERIES: AnImperialTitlesSlug = 'lore';
 /** "turnEnd: the board a hero's Imperial Title shows of each realm's heroes and lore": the Grand Marshal's, the Sea
  *  Lord's, the Monster-Bane's, the Loremaster's and the Archmage's. */

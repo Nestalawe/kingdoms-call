@@ -1,14 +1,14 @@
-// The unit abilities at the three stages of the rout after a battle (plan P1-19j), each a stage of fate: the beaten
+// The unit abilities at the three stages of the rout after a battle, each a stage of fate: the beaten
 // force holds (Shield Fort, with Deep Halls: shieldFortHolds, src/engine/units/movement.ts), the winner runs the beaten
 // down (Ride Them Down, Run Them Down, the Manticores' pursuit and Feeding Frenzy, in the battle code's order:
 // pursuitsOfTheBeaten and rideThemDownBonus, the same file, for the rout of both battles, src/engine/battle/the-battle-
 // between-heroes/h8-to-h10-the-casualties-the-rout-and-the-end.ts and src/engine/battle/the-battle-against-the-
 // defenders/n11-to-n13-the-casualties-the-rout-and-the-end.ts). The third stage, a force holds the sea lanes, has no
-// ability since R-147 (the retired Corsair Fleet's Cut the Line and Keep the Sea Lanes are gone). Each is handed what
+// ability (R-147: the Corsair Fleet's Cut the Line and Keep the Sea Lanes are retired). Each is handed what
 // its stage hands it (the registry's stage types) and returns a value: whether the force holds, or its pursuit; it
 // changes nothing, and the battle code applies it and writes the lines. Its numbers come from the content's row. No effect here draws a die. The
 // runners (the-registry-of-content-effects.ts) run them in their stages' order, each looking for its row's unit in the
-// force. Until P1-19j they were written inline in those functions, by the units' names.
+// force.
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type {
@@ -42,8 +42,8 @@ function aShieldFortHolds(facts: ABeatenForceAndItsFrontLine, theFrontLineCounts
 
 // The beaten force holds (each looks for its row's unit in the force; the force holds if one says so).
 export const THE_BEATEN_FORCE_HOLDS = {
-  // DWARF — Shield Fort (2026-10-11, Toby: the unit abilities): at least half the FRONT LINE is Dwarven Guard. Without a
-  // placed grid (an estimate) it reads half the force, as it did before.
+  // DWARF — Shield Fort (2026-10-11, the owner's decision on the unit abilities): at least half the FRONT LINE is
+  // Dwarven Guard. Without a placed grid (an estimate) it reads half the force.
   'shield-fort': (facts) => aShieldFortHolds(facts, [ROWS['shield-fort'].unit]),
   // DWARF — Deep Halls: in a front line placed, a Dwarf Garrison counts as Guard (its row's countsAs) for Shield Fort.
   'deep-halls': (facts) =>
@@ -80,10 +80,10 @@ export const THE_WINNER_RUNS_THE_BEATEN_DOWN = {
     if (!onItsGround) return aPursuit(line, 0, 'it finds no room');
     return aPursuit(line, Math.min(numbers.atMost.value, numbers.perCompany.value * companies));
   },
-  // ORC — Run Them Down (2026-10-09, Toby item 7): when at least half the winning force are Warg Riders, each beaten
-  // unit's chance of being destroyed in the rout rises by 15%, on any ground. Against neutral guards, who never flee,
-  // the wargs end the fight fast instead: the winner's own death rolls are halved. Neutral guards' own wargs run a
-  // beaten hero down as a winner's do between heroes (R-166).
+  // ORC — Run Them Down (the owner's decision of 2026-10-09): when at least half the winning force are Warg Riders,
+  // each beaten unit's chance of being destroyed in the rout rises by 15%, on any ground. Against neutral guards, who
+  // never flee, the wargs end the fight fast instead: the winner's own death rolls are halved. Neutral guards' own
+  // wargs run a beaten hero down as a winner's do between heroes (R-166).
   'run-them-down': (facts) => {
     const { unit, numbers } = ROWS['run-them-down'];
     if (!atLeastAShareOf(facts.theWinningForce, unit, numbers.theWinningForceAtLeast.value)) return null;
