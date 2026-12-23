@@ -1,4 +1,4 @@
-// The rule registry of the race gifts (B-06, T7, the rules pulled out: the races' family, from row B-06ae). A gift is
+// The rule registry of the race gifts (the races' family). A gift is
 // one row in src/content/ (its name, its race and what the turn reads for it: the-race-gifts-their-keys-races-and-
 // numbers.ts) and one entry here, keyed by the same slug, naming its effect at each stage of a hook point. The hook
 // points and their stages are the content effects' (one union, in the-registry-of-content-effects.ts); each stage's
@@ -148,7 +148,7 @@ export interface AStepOfARaceGift {
 
 /** The runner of "strength: a race's gift strengthens a company of its realm" (armStr, after the ground): the steps of
  *  the gifts the realm's race holds, in the stage's order, one for each gift whose effect gives a factor. armStr
- *  applies each as its own rounded step, as before. */
+ *  applies each as its own rounded step. */
 export function theStepsTheGiftsOfItsRealmsRaceMakeOnACompany(
   theRealmsRace: string | null | undefined,
   facts: ACompanyAsItsRealmsRaceGiftWeighsIt,

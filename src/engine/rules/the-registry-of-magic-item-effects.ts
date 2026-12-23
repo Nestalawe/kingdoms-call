@@ -1,4 +1,4 @@
-// The rule registry of the magic items' effects (plan P1-19's items family, Decisions 2, 3 and 4). An item's effect is
+// The rule registry of the magic items' effects (the items' family). An item's effect is
 // one row in src/content/ (the key a held copy carries it by, its numbers and the units it reaches:
 // magic-item-effects-their-names-numbers-and-words.ts) and one entry here, keyed by the same slug, naming its effect at
 // each stage of a hook point. The hook points and their stages are the content effects' (one union, in
@@ -7,7 +7,7 @@
 //
 // A runner finds which effects a hero's items carry once a call, from the items the resolver hands it (his active
 // items: activeItems stays the one gate, in src/engine/items/), by each copy's own key and base name, never by content's
-// copy of the item (Decision 2: an old save's copy works as it did). That index is on plain values since plan P1-11e37b
+// copy of the item, so an old save's copy keeps its numbers. That index is on plain values
 // (rules-on-plain-values/the-effects-a-held-item-carries.ts).
 import {
   MAGIC_ITEM_EFFECTS_THE_REGISTRY_HOLDS,
@@ -637,7 +637,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS = {
     'a lair revealed when exploring': ['philosophers-lens'],
     "a rest's heal": ['iron-heart-talisman'],
     "a move's exploration": ['travellers-cloak'],
-    // one power an item (an item carries one stat): the Stone's, then a spell charm's (plan P1-19y)
+    // one power an item (an item carries one stat): the Stone's, then a spell charm's
     "an item's power used": ['philosophers-stone', 'a-spell-charm'],
     "a spell's cast cannot fail": ['wailing-phylactery'],
   },
@@ -682,7 +682,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS = {
       'damage-bonus-rider',
     ],
     'what a fighter wears: Mithril': ['mithril-armour'],
-    // what each ward does in the fight (plan P1-19r), each stage in the code's order
+    // what each ward does in the fight, each stage in the code's order
     "a blow's chance to hit": ['dodge'],
     'a hit lands on a fighter: before all else': [
       'the-first-hit-drunk',
@@ -708,7 +708,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS = {
     'a round starts': ['round-ward', 'lingering-harm-turned-aside', 'regeneration', 'resist'],
     'a stun or a terror takes hold': ['stun-immunity'],
     "a spell's burn takes hold": ['spell-damage-cut'],
-    // what each rider does in the fight (plan P1-19ak): one effect a stage
+    // what each rider does in the fight: one effect a stage
     "the fight opens: a fighter's aura hinders his foe": ['aura-rider'],
     "a blow's or an arrow's chance to hit: the aura's penalty": ['aura-rider'],
     "a blow's or an arrow's chance to hit: his bonus": ['hit-bonus-rider'],
@@ -716,7 +716,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS = {
     'a melee round: his burn': ['burn-rider'],
     'a blow lands: his drain': ['drain-rider'],
     'a combat item adds to his bonus to hit': ['hit-bonus-rider'],
-    // the combat items (plan P1-19s): the order a fighter reaches for them in (pcTryCombatItem's), then the order of
+    // the combat items: the order a fighter reaches for them in (pcTryCombatItem's), then the order of
     // pcUseCombatItem's cases (an item has one use, so one effect acts)
     'a fighter reaches for a combat item': [
       'combat-item-heals',
@@ -765,11 +765,11 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS = {
     'a guardian wields its hoard': ['maximum-hp', 'warbringer-gauntlets'],
     "a steal's chance": ['lock-pick-of-legends'],
     "a blow's damage": ['warbringer-gauntlets'],
-    // one effect a spell (plan P1-19w): the Dreamstone's Psychic Blast, the Ring's Hand of Death, the Mirror Shard's
-    // Mirror Image (P1-19x)
+    // one effect a spell: the Dreamstone's Psychic Blast, the Ring's Hand of Death, the Mirror Shard's
+    // Mirror Image
     "a hero's items change his combat spell": ['dreamstone', 'deaths-finger-ring', 'mirror-shard'],
   },
-  // the treasury (plan P1-19t): each in the order itemRole's set of combat stats, itemPowerScore's kinds, _useScore's
+  // the treasury: each in the order itemRole's set of combat stats, itemPowerScore's kinds, _useScore's
   // cases, _wardScore's three sorts (a flag, an amount, a percentage) and _pcScore's sum named them. An item's kind is
   // one stat (one effect acts), but the riders are summed: their order is the sum's
   treasury: {
@@ -860,8 +860,8 @@ export function anItemIsACombatItem(item: AMagicItemAsTheRegistryReadsIt): boole
 }
 
 /** The runner of "strength: the commander's items" (armStr): the strength of a unit he leads after the steps of the
- *  effects his items carry, handed in the stage's order to their product, each rounded as it goes (on plain values
- *  since plan P1-11e37: each entry of the stage is that product's step of its effect). */
+ *  effects his items carry, handed in the stage's order to their product, each rounded as it goes (on plain values:
+ *  each entry of the stage is that product's step of its effect). */
 export function theStrengthAfterTheCommandersItems(
   facts: AUnitLedByACommander,
   theCommandersItems: readonly AMagicItemAsTheRegistryReadsIt[],
@@ -1230,7 +1230,7 @@ export function theItemsMakeTheirBearerFightInMithril(theItems: readonly AMagicI
   );
 }
 
-// ── What each ward does in the fight (plan P1-19r): a runner a stage, each running the stage's effects in its order on
+// ── What each ward does in the fight: a runner a stage, each running the stage's effects in its order on
 // the wards the fighter wears (pcArmourMerge's table); personal combat applies what they return. ──
 const THE_WARDS_STAGES = THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS.personalCombat;
 
@@ -1374,7 +1374,7 @@ export function theShareAFightersWardsCutASpellsBurnBy(
   return 0;
 }
 
-// ── What each rider does in the fight (plan P1-19ak): a runner a stage, each stage holding one effect, which the runner
+// ── What each rider does in the fight: a runner a stage, each stage holding one effect, which the runner
 // asks by the first kind of the stage's order, typed from the registry itself (an order naming a kind with no effect at
 // the stage fails to compile); personal combat applies what it returns. A guardian's perk of the same rider reaches
 // the same effect. ──
@@ -1439,7 +1439,7 @@ export function hisBonusToHitOnceACombatItemAddsItsOwn(facts: ABonusToHitACombat
   return THE_REGISTRY[theKind].personalCombat['a combat item adds to his bonus to hit'](facts);
 }
 
-// ── The combat items, a steal and a blow (plan P1-19s): a runner a stage; personal combat applies what they return. ──
+// ── The combat items, a steal and a blow: a runner a stage; personal combat applies what they return. ──
 
 /** The combat items' uses, in the order a fighter reaches for them (pcTryCombatItem's _CI_PRIORITY): the uses of the
  *  effects of "personalCombat: a fighter reaches for a combat item", in the stage's order. */
@@ -1560,7 +1560,7 @@ export function theDamageAStrikersItemsAddToHisBlow(
   return added;
 }
 
-// ── The treasury (plan P1-19t): a runner a stage; the items' tiers (src/engine/items/equipment.ts) read what they return,
+// ── The treasury: a runner a stage; the items' tiers (src/engine/items/equipment.ts) read what they return,
 // as the engine loads and as a bot chooses what to carry. ──
 const THE_TREASURYS_STAGES = THE_ORDER_OF_EACH_STAGE_OF_THE_ITEMS.treasury;
 

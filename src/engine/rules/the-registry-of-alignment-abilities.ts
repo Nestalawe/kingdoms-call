@@ -1,11 +1,11 @@
-// The rule registry of a realm's alignment's abilities (plan P1-19's alignment abilities family, row P1-19at1). An
+// The rule registry of a realm's alignment's abilities (the alignment abilities' family). An
 // ability is one row in src/content/ (its alignment, how it is used and the numbers the books state for it:
 // alignment-abilities-their-keys-names-numbers-and-words.ts) and one entry here, keyed by the same slug, naming its
 // effect at each stage of a hook point. The hook points and their stages are the content effects' (one union, in
 // the-registry-of-content-effects.ts); each stage's order is THE_ORDER_OF_EACH_STAGE_OF_THE_ALIGNMENT_ABILITIES. A
 // runner is handed the alignment the rule reads (the realm's today) and asks, in the stage's order, the effects of the
 // abilities that alignment holds. No effect draws a die: one that needs a roll returns its chance, and the resolver
-// draws where it drew before. How to add one: docs/architecture/the-alignment-abilities-registry-its-stages-and-how-to-
+// draws the roll. How to add one: docs/architecture/the-alignment-abilities-registry-its-stages-and-how-to-
 // add-an-ability.md.
 import {
   ALIGNMENT_ABILITIES,
@@ -136,7 +136,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'smite-the-unholy': {
     strength: { "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['smite-the-unholy'] },
   },
-  // a crusade's factor (B-09d, R-285): in Smite's stage, so the runner counts the better of the two
+  // a crusade's factor (R-285): in Smite's stage, so the runner counts the better of the two
   'a-divine-realms-hosts-on-crusade': {
     strength: {
       "a realm's alignment smites its foe": A_REALMS_ALIGNMENT_SMITES_ITS_FOE['a-divine-realms-hosts-on-crusade'],
@@ -217,7 +217,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   // R-315: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask (no
   // stage)
   'tribute-of-fear': {},
-  // B-09f: read from its row in src/engine/rules-on-plain-values/, which the capture of consecrated ground asks (no
+  // Read from its row in src/engine/rules-on-plain-values/, which the capture of consecrated ground asks (no
   // stage)
   'casting-down-the-altars': {},
   // R-304: read from its row in src/engine/rules-on-plain-values/, which the engine's beast command and the player
@@ -232,19 +232,19 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_COMPANY_ITS_COMMANDER_LEADS['the-dead-fear-nothing'],
     },
   },
-  // B-09h item 6: read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask
+  // Read from its row in src/engine/rules-on-plain-values/, which Early Winter and the realm's report ask
   // (no stage)
   'grave-goods': {},
-  // B-09h item 7 (R-342, R-343): read from its row in src/engine/rules-on-plain-values/, which the hero's death and both
+  // R-342, R-343: read from its row in src/engine/rules-on-plain-values/, which the hero's death and both
   // parts of the new turn ask (no stage)
   lichdom: {},
-  // B-09h item 8 (R-344 to R-348): read from its row in src/engine/rules-on-plain-values/, which the hero's death, the
+  // R-344 to R-348: read from its row in src/engine/rules-on-plain-values/, which the hero's death, the
   // new turn and Resurrect ask (no stage)
   'the-soul-is-taken': {},
   // batch C item 8 (R-489): read from its row in src/engine/rules-on-plain-values/, which Resurrect, the bots' raising
   // and the realm's report ask (no stage)
   'the-fallen-rise-undead': {},
-  // B-09h item 9 (R-349): read from its row in src/engine/rules-on-plain-values/, which the capture asks (no stage)
+  // R-349: read from its row in src/engine/rules-on-plain-values/, which the capture asks (no stage)
   desecrate: {},
   'shield-of-the-realm': {
     strength: {
@@ -302,7 +302,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_RAISES_THE_LEVEL_A_HEROS_SKILL_COUNTS_AT['neutral-alignment-skill'],
     },
   },
-  // Guilds (B-09l, R-399): Spy and Thief a level higher, and their rises twice as likely
+  // Guilds (R-399): Spy and Thief a level higher, and their rises twice as likely
   guilds: {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
@@ -311,30 +311,30 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_MULTIPLIES_THE_CHANCE_A_HEROS_SKILL_RISES.guilds,
     },
   },
-  // B-09k item 4 (R-387, R-388): read from its row in src/engine/rules-on-plain-values/ (the kin rule's file), which both
+  // R-387, R-388: read from its row in src/engine/rules-on-plain-values/ (the kin rule's file), which both
   // battles, the Druid check, the player portal's army card and the bots' estimate ask (no stage)
   'open-ranks': {},
-  // Beast-friend (B-09i, R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
+  // Beast-friend (R-357): asked on plain values by the beast command (theMostBeastsALeaderLeads), at no stage
   'beast-friend': {},
-  // The Wood Provides (B-09i, R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
+  // The Wood Provides (R-358): asked on plain values by the wages (doesTheWoodProvideForACompany), at no stage
   'the-wood-provides': {},
-  // Healers' fees (B-09i item 8): asked on plain values by Early Winter (theHealersFeeAHeroEarns), at no stage
+  // Healers' fees: asked on plain values by Early Winter (theHealersFeeAHeroEarns), at no stage
   'healers-fees': {},
-  // Green healing (B-09i item 9, R-360): asked on plain values after the phases (theHpGreenHealingGivesAHero), at no stage
+  // Green healing (R-360): asked on plain values after the phases (theHpGreenHealingGivesAHero), at no stage
   'green-healing': {},
-  // the Rite of Awakening (B-09j item 2, R-366 to R-369): asked on plain values by Perform Rite, Early Winter, the report
+  // the Rite of Awakening (R-366 to R-369): asked on plain values by Perform Rite, Early Winter, the report
   // and the bots (the-ritual-sites-a-pagan-realm-wakes-holds-and-may-use.ts), at no stage
   'the-rite-of-awakening': {},
-  // the Rite of Supplanting (B-09j item 3, R-371): asked on plain values by Perform Rite and the bots, at no stage
+  // the Rite of Supplanting (R-371): asked on plain values by Perform Rite and the bots, at no stage
   'the-rite-of-supplanting': {},
-  // the Rite of the Ley (B-09j item 9, R-380, R-381): asked on plain values by Perform Rite, the report and the bots, at
+  // the Rite of the Ley (R-380, R-381): asked on plain values by Perform Rite, the report and the bots, at
   // no stage
   'the-rite-of-the-ley': {},
-  // the ancestors' watch (B-09j item 11): the realm's view asks it of the world (src/engine/sight/), at no stage
+  // the ancestors' watch: the realm's view asks it of the world (src/engine/sight/), at no stage
   'the-ancestors-watch': {},
-  // the standing dead (B-09h, R-341): asked on plain values by the crumbling after the phases, at no stage
+  // the standing dead (R-341): asked on plain values by the crumbling after the phases, at no stage
   'the-standing-dead': {},
-  // the barrow dead (B-09h, R-336, R-337): asked on plain values at the new turn's graves step, at no stage
+  // the barrow dead (R-336, R-337): asked on plain values at the new turn's graves step, at no stage
   'the-barrow-dead': {},
   'barrows-strengthen-the-necromancers': {
     aHerosStanding: {
@@ -368,21 +368,21 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['the-beasts-are-yours'],
     },
   },
-  // Favour of the Old Gods (B-09j item 4, R-372, R-373): both battles, among each side's whole-force factors
+  // Favour of the Old Gods (R-372, R-373): both battles, among each side's whole-force factors
   'favour-of-the-old-gods': {
     strength: {
       "a realm's alignment strengthens a side's whole force":
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['favour-of-the-old-gods'],
     },
   },
-  // Ground of the Old Gods (B-09j item 5, R-374): both battles, among each side's whole-force factors, in Favour's place
+  // Ground of the Old Gods (R-374): both battles, among each side's whole-force factors, in Favour's place
   'ground-of-the-old-gods': {
     strength: {
       "a realm's alignment strengthens a side's whole force":
         A_REALMS_ALIGNMENT_STRENGTHENS_A_SIDES_WHOLE_FORCE['ground-of-the-old-gods'],
     },
   },
-  // The League hires best (B-09k item 5): the Recruit Armies hire and the report's price
+  // The League hires best: the Recruit Armies hire and the report's price
   'the-league-hires-best': {
     orderOutcome: {
       "a realm's alignment sets the share of a mercenary band's price it pays":
@@ -391,21 +391,21 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_LIFTS_A_HIRED_BANDS_QUALITY['the-league-hires-best'],
     },
   },
-  // The bands come to the League (B-09k item 7, R-390): the mercenaries' move at the turn's end (7f)
+  // The bands come to the League (R-390): the mercenaries' move at the turn's end (7f)
   'the-bands-come-to-the-league': {
     turnStart: {
       "a realm's alignment draws the mercenary bands to its capital":
         A_REALMS_ALIGNMENT_DRAWS_THE_MERCENARY_BANDS_TO_ITS_CAPITAL['the-bands-come-to-the-league'],
     },
   },
-  // Deserters turn mercenary (B-09k item 8, R-386): the beaten side's fates in both battles
+  // Deserters turn mercenary (R-386): the beaten side's fates in both battles
   'deserters-turn-mercenary': {
     fate: {
       "a realm's alignment turns the beaten deserters mercenary":
         A_REALMS_ALIGNMENT_TURNS_THE_BEATEN_DESERTERS_MERCENARY['deserters-turn-mercenary'],
     },
   },
-  // Condottieri (B-09k item 6, R-393): the hire marks the band; both battles read the mark alone, with its numbers from
+  // Condottieri (R-393): the hire marks the band; both battles read the mark alone, with its numbers from
   // its row in src/engine/rules-on-plain-values/ (no stage: whatever realm leads the company later)
   condottieri: {
     orderOutcome: {
@@ -429,7 +429,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
       "a realm's alignment lays terror after its victory": A_REALMS_ALIGNMENT_LAYS_TERROR_AFTER_ITS_VICTORY.terror,
     },
   },
-  // read in src/engine/rules-on-plain-values/, which the player portal shares (P1-19ax2: war without warning, the risen
+  // read in src/engine/rules-on-plain-values/, which the player portal shares (war without warning, the risen
   // dead's hand-over), so these three have no effect here
   'war-without-warning-of-an-evil-realm': {},
   'war-without-warning-of-an-undead-realm': {},
@@ -440,7 +440,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_HEROS_OWN_ALIGNMENT_MAKES_HIM_UNDEAD['an-undead-hero-is-undead-in-personal-combat'],
     },
   },
-  // the world (P1-19ay1): read in src/engine/rules-on-plain-values/ (world creation asks them at no stage of a turn,
+  // the world: read in src/engine/rules-on-plain-values/ (world creation asks them at no stage of a turn,
   // and the player portal shares the last two: the join form), so these twelve have no effect here
   'a-divine-king-starts-with-white-magic': {},
   'a-druidic-king-starts-with-druid': {},
@@ -455,7 +455,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'a-druidic-wanderer-knows-the-druids-craft': {},
   'one-divine-realm-a-game': {},
   'one-undead-realm-a-game': {},
-  // the six alignment orders (P1-19aw1): who may give each (P1-19aw2); what each does is its resolver's, in
+  // the six alignment orders: who may give each; what each does is its resolver's, in
   // src/engine/orders/alignment/
   consecrate: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.consecrate },
@@ -463,7 +463,7 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   broker: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.broker },
   },
-  // Embargo (B-09k item 9, R-391): the order's own resolver applies it; the turn's Early Winter and the Recruit Armies
+  // Embargo (R-391): the order's own resolver applies it; the turn's Early Winter and the Recruit Armies
   // order read the record it leaves
   embargo: {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER.embargo },
@@ -471,20 +471,20 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'perform-rite': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['perform-rite'] },
   },
-  // and each vow's bond, asked of every order of a hero who holds one (B-09b)
+  // and each vow's bond, asked of every order of a hero who holds one
   'swear-a-vow': {
     orderValidity: {
       'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['swear-a-vow'],
       "a sworn hero's bond forbids an order": A_SWORN_HEROS_BOND_FORBIDS_AN_ORDER['swear-a-vow'],
     },
   },
-  // Lend the King's Arm (B-09c1): who may give it, as each order's; the lend itself is its resolver's, and the skill it
+  // Lend the King's Arm: who may give it, as each order's; the lend itself is its resolver's, and the skill it
   // leaves each hero the skill reader's (src/engine/rules-on-plain-values/the-kings-arm-the-trained-level-a-hero-
   // counts-while-it-is-lent.ts)
   'lend-the-kings-arm': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['lend-the-kings-arm'] },
   },
-  // Proclaim Crusade and End Crusade (B-09d): who may give each, as each order's; the crusade itself is their resolvers'
+  // Proclaim Crusade and End Crusade: who may give each, as each order's; the crusade itself is their resolvers'
   // and Early Winter's, its factor the row a-divine-realms-hosts-on-crusade's
   'proclaim-crusade': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['proclaim-crusade'] },
@@ -492,35 +492,35 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
   'end-crusade': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['end-crusade'] },
   },
-  // Spread Dread (B-09f): who may give it, as each order's; the stack itself is its resolver's (R-311)
+  // Spread Dread: who may give it, as each order's; the stack itself is its resolver's (R-311)
   'spread-dread': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['spread-dread'] },
   },
-  // Night Attack (B-09f): who may give it, as each order's; the march is the Move's, the night the battle's (R-314)
+  // Night Attack: who may give it, as each order's; the march is the Move's, the night the battle's (R-314)
   'night-attack': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['night-attack'] },
   },
-  // Bind the Bones (B-09g): who may give it, as each order's; the companies that rise are its resolver's (R-327)
+  // Bind the Bones: who may give it, as each order's; the companies that rise are its resolver's (R-327)
   'bind-the-bones': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['bind-the-bones'] },
   },
-  // Blight the Land (B-09h): who may give it (any hero of the creed, R-338); its checks are its resolver's
+  // Blight the Land: who may give it (any hero of the creed, R-338); its checks are its resolver's
   'blight-the-land': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['blight-the-land'] },
   },
-  // Hidden Paths (B-09i item 10): who may give it, as each order's; the mark is its resolver's, the hiding the sight's
+  // Hidden Paths: who may give it, as each order's; the mark is its resolver's, the hiding the sight's
   'hidden-paths': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['hidden-paths'] },
   },
-  // Grow the Wild (B-09i item 11): who may give it, as each order's; the ground, the Druid and the price its resolver's
+  // Grow the Wild: who may give it, as each order's; the ground, the Druid and the price its resolver's
   'grow-the-wild': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['grow-the-wild'] },
   },
-  // Trade Pact (B-09l items 2-3): who may give it, as each order's; the land, its people and the price its resolver's
+  // Trade Pact: who may give it, as each order's; the land, its people and the price its resolver's
   'trade-pact': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['trade-pact'] },
   },
-  // Ransom (B-09l item 4, R-401, R-402): a hero struck down by a Neutral realm's hero set to take captives, or the
+  // Ransom (R-401, R-402): a hero struck down by a Neutral realm's hero set to take captives, or the
   // commander beaten under one, is taken alive (heroes/ransom-a-hero-taken-captive-and-his-host-sent-home.ts)
   ransom: {
     fate: {
@@ -528,11 +528,11 @@ export const THE_REGISTRY_OF_ALIGNMENT_ABILITIES = {
         A_REALMS_ALIGNMENT_TAKES_THE_FOE_ITS_HERO_STRIKES_DOWN_CAPTIVE.ransom,
     },
   },
-  // Call the Mist (B-09j item 10): who may give it, as each order's; the mark is its resolver's, the mist the sight's
+  // Call the Mist: who may give it, as each order's; the mark is its resolver's, the mist the sight's
   'call-the-mist': {
     orderValidity: { 'who may give an alignment order': WHO_MAY_GIVE_AN_ALIGNMENT_ORDER['call-the-mist'] },
   },
-  // the vows' boons and bonds (B-09b), each its own row
+  // the vows' boons and bonds, each its own row
   'the-vow-of-the-quest': {
     aHerosStanding: {
       "a realm's alignment raises the level a hero's skill counts at":
@@ -753,7 +753,7 @@ export function whatARealmsAlignmentAddsToItsTax(
 /** The runner of "turnEnd: a realm's consecrated ground raises a province's tax" (Early Winter's collection and the
  *  report's forecast, for a province the realm's consecration list holds): the province's tax after each effect of the
  *  stage, in its order, each handed the tax the one before gave. It is handed no alignment: the consecration list gates
- *  it, as before. */
+ *  it. */
 export function theTaxOfAProvinceOnConsecratedGround(facts: TheTaxOfAProvinceOnConsecratedGround): number {
   const theStage = "a realm's consecrated ground raises a province's tax";
   return TURN_END[theStage].reduce(
@@ -763,13 +763,13 @@ export function theTaxOfAProvinceOnConsecratedGround(facts: TheTaxOfAProvinceOnC
 }
 
 /** The alignment a side of a battle fights under: its realm's, or for a realm of none (or none given) the one the
- *  content names, as both battles read it before (P1-19bb1: theAlignmentARealmReadsAs). */
+ *  content names, as both battles read it before (theAlignmentARealmReadsAs). */
 export const theAlignmentASideFightsUnder = (theAlignment: string | null | undefined): string =>
   theAlignmentARealmReadsAs(theAlignment);
 
 /** The runner of "strength: a realm's alignment gives a side its chance of zeal" (both battles, before the realm's
  *  fanaticism discoveries add theirs): the chance of the ability the side's alignment holds, or, for an alignment none
- *  holds, the chance of the one a realm of none reads as (B-09k: the old table's `?? 0.1` repeated Neutral's figure). */
+ *  holds, the chance of the one a realm of none reads as (Neutral's figure). */
 export function theChanceOfZealARealmsAlignmentGivesASide(theAlignment: string | null | undefined): number {
   const theStage = "a realm's alignment gives a side its chance of zeal";
   const theChanceOf = (anAlignment: string): number | undefined => {
@@ -845,7 +845,7 @@ export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsOwnGroundBy(
 }
 
 /** The runner of "strength: a realm's alignment strengthens its defence of its consecrated ground" (both battles, for a
- *  province the defending realm owns and its consecration list holds, after Shield of the Realm's; B-09d, R-284): the
+ *  province the defending realm owns and its consecration list holds, after Shield of the Realm's, R-284): the
  *  factor the defenders' position is multiplied by, or null when the realm's alignment holds none (no line then). */
 export function theFactorARealmsAlignmentStrengthensItsDefenceOfItsConsecratedGroundBy(
   theAlignment: string | null | undefined,
@@ -895,8 +895,8 @@ export interface ASidesSmiting {
   readonly theAbility: AlignmentAbilitySlug;
 }
 
-/** The runner of "strength: a realm's alignment smites its foe" (both battles, each side among its whole-force factors,
- *  B-09d): the best factor of the entries the side's realm's alignment holds against the foe, never a product,
+/** The runner of "strength: a realm's alignment smites its foe" (both battles, each side among its whole-force
+ *  factors): the best factor of the entries the side's realm's alignment holds against the foe, never a product,
  *  or null when none gives one (no line then). */
 export function theFactorARealmsAlignmentSmitesItsFoeBy(
   theAlignment: string | null | undefined,
@@ -917,7 +917,7 @@ export type AnAbilityThatStrengthensASidesWholeForce =
   (typeof STRENGTH)["a realm's alignment strengthens a side's whole force"][number];
 
 /** The runner of "strength: a realm's alignment strengthens a side's whole force" (both battles, each side among its
- *  whole-force factors, a garrison with no hero too; B-09f's Savage Fury, R-313): each ability of the side's realm's
+ *  whole-force factors, a garrison with no hero too; Savage Fury, R-313): each ability of the side's realm's
  *  alignment that gives a factor, with it, in the stage's order; each counts, multiplied with the others (R-258). None
  *  for a side of no realm. */
 export function theStrengthsARealmsAlignmentGivesASidesWholeForce(
@@ -931,14 +931,14 @@ export function theStrengthsARealmsAlignmentGivesASidesWholeForce(
   });
 }
 
-/** The reason a battle's ladder gives a side's smiting by (B-09d): a crusade's, when its factor is the one that counted
+/** The reason a battle's ladder gives a side's smiting by: a crusade's, when its factor is the one that counted
  *  (R-285), else Smite the Unholy's (none: Smite's, at 1). */
 export function theLadderReasonOfASmiting(theSmiting: ASidesSmiting | null): 'smite-the-unholy' | 'a-crusade' {
   return theSmiting?.theAbility === 'a-divine-realms-hosts-on-crusade' ? 'a-crusade' : 'smite-the-unholy';
 }
 
 /** The runner of "strength: a sworn commander's vow strengthens his host attacking outside his realm's land" (both
- *  battles, for the attacker's commander, when the province's owner is not his realm, B-09b): the factors of the
+ *  battles, for the attacker's commander, when the province's owner is not his realm): the factors of the
  *  entries whose effect his vow answers, multiplied, or null for none (no vow, or a vow of no such boon). */
 export function theFactorASwornCommandersVowStrengthensHisAttackBy(theVow: AVow | null): number | null {
   if (theVow === null) return null;
@@ -973,8 +973,8 @@ export function theWageOfACompanyOnItsRealmsOwnGround(
 }
 
 /** Whether the realm's alignment holds an ability at "turnEnd: a realm's alignment cuts the wage of a company on its
- *  own ground" (the report tells the order form so, which then reads Shield of the Realm's wage through src/shared:
- *  B-09b). */
+ *  own ground" (the report tells the order form so, which then reads Shield of the Realm's wage through
+ *  src/shared). */
 export function doesARealmsAlignmentCutTheWageOfACompanyOnItsOwnGround(
   theAlignment: string | null | undefined,
 ): boolean {
@@ -1006,7 +1006,7 @@ export function theShareOfAMercenaryBandsPriceARealmsAlignmentPays(theAlignment:
 }
 
 /** The runner of "turnStart: a realm's alignment draws the mercenary bands to its capital" (the turn's end, 7f: the
- *  mercenaries' move; B-09k item 7, R-390): whether any ability the alignment holds draws them (false for none). */
+ *  mercenaries' move, R-390): whether any ability the alignment holds draws them (false for none). */
 export function doesARealmsAlignmentDrawTheBandsToItsCapital(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment draws the mercenary bands to its capital";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, TURN_START[theStage]).some(
@@ -1015,7 +1015,7 @@ export function doesARealmsAlignmentDrawTheBandsToItsCapital(theAlignment: strin
 }
 
 /** The runner of "orderOutcome: a realm's alignment marks a band it hires" (resolveRecruitArmiesOrder, as the band
- *  joins: B-09k item 6, R-393): whether any ability the alignment holds marks it (false for none). */
+ *  joins: R-393): whether any ability the alignment holds marks it (false for none). */
 export function doesARealmsAlignmentMarkABandItHires(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment marks a band it hires";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, ORDER_OUTCOME[theStage]).some(
@@ -1034,8 +1034,8 @@ export function theTiersARealmsAlignmentLiftsAHiredBand(theAlignment: string | n
 }
 
 /** The runner of "orderOutcome: a realm's alignment musters a recruit at a grade" (resolveRecruitArmiesOrder, for each
- *  company, before the Druidic Wonder and the discoveries' roll: B-09d's Blessed levies): the grade of the first
- *  ability the recruiting realm's alignment holds that sets one, or null (the company's grade is rolled as before). */
+ *  company, before the Druidic Wonder and the discoveries' roll: Blessed levies): the grade of the first
+ *  ability the recruiting realm's alignment holds that sets one, or null (the company's grade is rolled). */
 export function theGradeARealmsAlignmentMustersARecruitAt(
   theAlignment: string | null | undefined,
   facts: ARecruitAsARealmsAlignmentWeighsIt,
@@ -1062,7 +1062,7 @@ export function theCheckAnAlignmentOrderRefusesAHeroOn(
 }
 
 /** The runner of "orderValidity: a sworn hero's bond forbids an order" (processOrder, before the order's resolver, for
- *  a hero who holds a vow: B-09b, Swear a Vow): the vow whose bond forbids the order, of the first effect in the stage's
+ *  a hero who holds a vow: Swear a Vow): the vow whose bond forbids the order, of the first effect in the stage's
  *  order that names one, or null when none does. It is handed the vow, not an alignment: the vow is the hero's own. */
 export function theVowWhoseBondForbidsTheOrder(theOrder: AnOrderAsASwornHerosBondReadsIt): AVow | null {
   const theStage = "a sworn hero's bond forbids an order";
@@ -1085,7 +1085,7 @@ export function theReturnARealmsAlignmentGivesItsFallen(
 }
 
 /** The runner of "orderOutcome: a realm's alignment multiplies a rest's whole heal" (resolveRestOrder, after every
- *  other raise and before his most HP holds it, B-09c1): the factor of the first ability the resting hero's realm's
+ *  other raise and before his most HP holds it): the factor of the first ability the resting hero's realm's
  *  alignment holds, or null when it holds none or it doesn't multiply (the heal as it stands then). */
 export function theFactorARealmsAlignmentMultipliesARestsWholeHealBy(
   theAlignment: string | null | undefined,
@@ -1097,7 +1097,7 @@ export function theFactorARealmsAlignmentMultipliesARestsWholeHealBy(
 }
 
 /** The runner of "fate: a realm's alignment claims gold for each foe destroyed" (bloodHarvest, both battles' victories,
- *  before the discoveries add theirs): the gold, and the chance a company of the victor's rises (B-09j, R-375), of the
+ *  before the discoveries add theirs): the gold, and the chance a company of the victor's rises (R-375), of the
  *  first ability the victor's realm's alignment holds, or null when it holds none (no harvest then). */
 export function whatARealmsAlignmentClaimsForEachFoeDestroyed(
   theAlignment: string | null | undefined,
@@ -1121,7 +1121,7 @@ export function theVictorsChoiceARealmsAlignmentGivesAfterABattle(
 }
 
 /** The runner of "fate: a realm's alignment carries a hero struck down off the field" (handleHeroDeath, after
- *  Battlefield Surgery's roll fails, B-09c1): how the first ability the fallen hero's realm's alignment holds (R-260: the
+ *  Battlefield Surgery's roll fails): how the first ability the fallen hero's realm's alignment holds (R-260: the
  *  realm he serves) carries him off, or null when it holds none or doesn't carry him (he dies). */
 export function howARealmsAlignmentCarriesAHeroStruckDownOffTheField(
   theAlignment: string | null | undefined,
@@ -1142,7 +1142,7 @@ export function doesARealmsAlignmentLayTerrorAfterItsVictory(theAlignment: strin
 }
 
 /** The runner of "fate: a realm's alignment turns the beaten deserters mercenary" (both battles, the beaten side's
- *  fates: B-09k item 8, R-386): whether an ability the victor's realm's alignment holds turns them (false for none). */
+ *  fates: R-386): whether an ability the victor's realm's alignment holds turns them (false for none). */
 export function doesARealmsAlignmentTurnTheBeatenDesertersMercenary(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment turns the beaten deserters mercenary";
   return theAbilitiesOfTheStageAnAlignmentHolds(theAlignment, FATE[theStage]).some(
@@ -1151,7 +1151,7 @@ export function doesARealmsAlignmentTurnTheBeatenDesertersMercenary(theAlignment
 }
 
 /** The runner of "fate: a realm's alignment takes the foe its hero strikes down captive" (handleHeroDeath, after
- *  Battlefield Surgery and Fellowship of the Table, and a battle won: B-09l item 4, Ransom): whether an ability of the
+ *  Battlefield Surgery and Fellowship of the Table, and a battle won: Ransom): whether an ability of the
  *  alignment of the realm the striking hero serves takes his foe alive (false for none). */
 export function doesARealmsAlignmentTakeTheFoeItsHeroStrikesDownCaptive(
   theAlignment: string | null | undefined,
@@ -1163,7 +1163,7 @@ export function doesARealmsAlignmentTakeTheFoeItsHeroStrikesDownCaptive(
 }
 
 /** The runner of "aHerosStanding: a realm's alignment shields its heroes from Charm" (workCharm, and the bots' choice of
- *  a Charm's mark): whether an ability of the alignment of the realm the hero serves (R-260) shields him (B-09b: loyal
+ *  a Charm's mark): whether an ability of the alignment of the realm the hero serves (R-260) shields him (loyal
  *  hearts). A realm of none reads as its constant. */
 export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment shields its heroes from Charm";
@@ -1174,7 +1174,7 @@ export function doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignment: strin
 }
 
 /** The runner of "aHerosStanding: a realm's alignment lets its hero always catch his quarry" (pursuitCatchChance, and
- *  the chase's and the Encounter order's Vanish checks, B-09e): whether an ability of the alignment of the realm the
+ *  the chase's and the Encounter order's Vanish checks): whether an ability of the alignment of the realm the
  *  hero serves (R-299) lets him always catch this quarry (the Hounds of God, R-300). A realm of none reads as its
  *  constant. */
 export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
@@ -1189,7 +1189,7 @@ export function doesARealmsAlignmentLetItsHeroAlwaysCatchHisQuarry(
 }
 
 /** The runner of "fate: a realm's alignment lays the dead of its holy ground to rest" (each battle's set-up, read by
- *  recordBattleGraves: B-09e's Last Rites): whether an ability of the alignment of the realm that held the field as the
+ *  recordBattleGraves: Last Rites): whether an ability of the alignment of the realm that held the field as the
  *  battle began lays every company killed there to rest, leaving no grave (R-303). A realm of none reads as its
  *  constant. */
 export function doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest(
@@ -1203,7 +1203,7 @@ export function doesARealmsAlignmentLayTheDeadOfItsHolyGroundToRest(
 }
 
 /** The runner of "aHerosStanding: a realm's alignment fills its hero with holy wrath against his foe" (as a personal
- *  combat between two heroes opens: eachHeroTakesUpHisHolyWrath, B-09e): the wrath the first ability of the alignment of
+ *  combat between two heroes opens: eachHeroTakesUpHisHolyWrath): the wrath the first ability of the alignment of
  *  the realm the hero serves (R-299) that fills him with one against this foe gives (Holy wrath, R-301, R-302), or null
  *  for none. A realm of none reads as its constant. */
 export function doesARealmsAlignmentFillItsHeroWithHolyWrath(
@@ -1222,7 +1222,7 @@ export function doesARealmsAlignmentFillItsHeroWithHolyWrath(
 }
 
 /** The runner of "turnEnd: a realm's alignment keeps its unpaid heroes from deserting" (Early Winter, before an unpaid
- *  hero's die): whether an ability of the alignment of the realm he serves (R-260) keeps him (B-09b: loyal hearts). A
+ *  hero's die): whether an ability of the alignment of the realm he serves (R-260) keeps him (loyal hearts). A
  *  realm of none reads as its constant. */
 export function doesARealmsAlignmentKeepItsUnpaidHeroesFromDeserting(theAlignment: string | null | undefined): boolean {
   const theStage = "a realm's alignment keeps its unpaid heroes from deserting";
@@ -1258,7 +1258,7 @@ export function theLevelsARealmsAlignmentRaisesAHerosSkillBy(
 /** The runner of "aHerosStanding: a realm's alignment multiplies the chance a hero's skill rises" (trySkillGain, within
  *  its cap, and resolvePracticeSkillOrder; the player portal's practice note asks the same row through the shared rule):
  *  the factors of the abilities of the alignment of the realm the hero serves (R-260), multiplied; 1 for none. A realm
- *  of none reads as its constant, as the levels' runner reads it (B-09l, R-399). */
+ *  of none reads as its constant, as the levels' runner reads it (R-399). */
 export function theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(
   theAlignment: string | null | undefined,
   facts: { readonly theSkill: string },
@@ -1271,7 +1271,7 @@ export function theFactorARealmsAlignmentMultipliesTheChanceAHerosSkillRisesBy(
 }
 
 /** The runner of "aHerosStanding: a sworn hero's bond forbids him spells in a fight" (his combatant, as personal combat
- *  builds it, B-09b): whether the bond of the vow he holds forbids him every spell in a fight of the situation given;
+ *  builds it): whether the bond of the vow he holds forbids him every spell in a fight of the situation given;
  *  false when he holds no vow. It is handed the vow, not an alignment: the vow and its bond are the hero's own. */
 export function doesASwornHerosBondForbidHimSpellsInTheFight(
   theVow: AVow | null,
@@ -1285,7 +1285,7 @@ export function doesASwornHerosBondForbidHimSpellsInTheFight(
 }
 
 /** The runner of "turnEnd: a sworn hero's vow tends his province at the turn's end" (after the phases, after Mass
- *  Healing, for each living hero who holds a vow, B-09b): what the vow he holds does for the province he stands in, of
+ *  Healing, for each living hero who holds a vow): what the vow he holds does for the province he stands in, of
  *  the first ability of the alignment of the realm he serves (R-260) that gives it, or null when none does (or he holds
  *  no vow). A realm of none reads as its constant. */
 export function theTendingASwornHerosVowGivesHisProvince(
@@ -1305,7 +1305,7 @@ export function theTendingASwornHerosVowGivesHisProvince(
 }
 
 /** The runner of "orderOutcome: a sworn hero's bond cuts the gold he wins from a lair" (resolveSearchLairOrder, after
- *  the discoveries add theirs, B-09b): the share of the gold the bond of the vow he holds lets him keep, of the first
+ *  the discoveries add theirs): the share of the gold the bond of the vow he holds lets him keep, of the first
  *  effect in the stage's order that gives one, or null when none does (or he holds no vow): he keeps it all. It is
  *  handed the vow, not an alignment: the vow and its bond are the hero's own. */
 export function theShareOfALairsGoldASwornHerosBondLetsHimKeep(theVow: AVow | null): number | null {

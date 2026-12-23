@@ -1,14 +1,14 @@
-// The rule registry of the Imperial Titles' effects (B-06, T7, the rules pulled out: its Reckoning and titles family,
-// from row B-06o). An Imperial Title is one row of TITLE_DEFS in src/content/kingdoms-call-data.ts (its key, name,
+// The rule registry of the Imperial Titles' effects (the Reckoning and titles
+// family). An Imperial Title is one row of TITLE_DEFS in src/content/kingdoms-call-data.ts (its key, name,
 // prize, requirement and perk as players read them, and how its holder is found) and one entry here, keyed by the same
 // slug, naming its effect at each stage of a hook point. The hook points and their stages are the content effects'
 // (one union, in the-registry-of-content-effects.ts); each stage's order is THE_ORDER_OF_EACH_STAGE_OF_THE_IMPERIAL_
 // TITLES, and each stage's runner is here. Every title's board (the title intelligence) acts at turnEnd, in four
 // stages, each in TITLE_DEFS' order (the title intelligence's), every title in one of them: the Throne's and the
-// Vaultkeeper's, the titles of the realm (B-06o); the Grand Marshal's, the Sea Lord's, the Monster-Bane's, the
-// Loremaster's and the Archmage's, of each realm's heroes and lore (B-06p); the Hierophant's, the Deathpriest's and the
-// Spymaster's, of the fallen and of the spies in the holder's lands (B-06p); and the Cartographer's, the Beastlord's and
-// the Wildwarden's, of each realm as a whole (B-06o). Who holds a title is the runner's caller's to say, by the
+// Vaultkeeper's, the titles of the realm; the Grand Marshal's, the Sea Lord's, the Monster-Bane's, the
+// Loremaster's and the Archmage's, of each realm's heroes and lore; the Hierophant's, the Deathpriest's and the
+// Spymaster's, of the fallen and of the spies in the holder's lands; and the Cartographer's, the Beastlord's and
+// the Wildwarden's, of each realm as a whole. Who holds a title is the runner's caller's to say, by the
 // standings worked out at the turn's end, and so is the line for the realms a holder hasn't met. How to add one:
 // docs/architecture/the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md#the-imperial-titles-effects.
 import type { AnImperialTitlesSlug } from '../../content/kingdoms-call-data.ts';
@@ -26,8 +26,8 @@ import {
   THE_BOARD_A_HEROS_IMPERIAL_TITLE_SHOWS_OF_THE_FALLEN_AND_OF_THE_SPIES_IN_HIS_LANDS,
 } from './the-imperial-titles/the-boards-of-the-titles-that-read-each-realms-heroes-lore-the-fallen-and-the-spies-and-the-facts-their-lines-record.ts';
 
-/** The hook points an Imperial Title's effect acts at, each filled by a row of the family: `turnEnd` (B-06o and B-06p:
- *  each title's board). */
+/** The hook points an Imperial Title's effect acts at, each filled by a row of the family: `turnEnd` (each
+ *  title's board). */
 export type TheHookPointsAnImperialTitlesEffectActsAt = 'turnEnd';
 
 /** An entry: the title's effect at each stage it acts in. */

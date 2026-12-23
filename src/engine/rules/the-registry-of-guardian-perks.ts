@@ -1,4 +1,4 @@
-// The rule registry of the guardian perks (plan P1-19's guardian perks, Decisions 2 and 3). A kind of perk is one row in
+// The rule registry of the guardian perks (the guardian perks' family). A kind of perk is one row in
 // src/content/ (the kind as MONSTERS_P writes it, its value at each grade, its words and its row in the rulebook's
 // table: guardian-perks-their-kinds-numbers-and-words.ts) and one entry here, keyed by the same slug, naming its effect
 // at each stage of a hook point. The hook points and their stages are the content effects' (one union, in
@@ -8,7 +8,7 @@
 // that copy's numbers, as a held item's are read. Fourteen kinds are the items' too: what a perk of one of them wears
 // and does in a fight is the items' effect its row names (pcApplyFx, one applier), so its entry here holds only a
 // guardian's own stages. The three kinds no item carries (the stun ward, the lingering-harm ward and the ward against
-// one school) hold what he wears and what they do in the fight (plan P1-19aj).
+// one school) hold what he wears and what they do in the fight.
 import {
   GUARDIAN_PERKS_THE_REGISTRY_HOLDS as ROWS,
   type GuardianPerkSlug,

@@ -1,4 +1,4 @@
-// The rule registry of content effects (plan P1-19, Decisions 2, 3 and 6). A content effect (today a unit ability) is
+// The rule registry of content effects. A content effect (today a unit ability) is
 // one row in src/content/ (its unit, name and numbers: unit-abilities-their-names-numbers-and-words.ts) and one entry
 // here, keyed by the same slug, naming its effect at each stage of a hook point. A hook point is one of the engine's
 // real decisions (the thirteen below); its stages run in the battle code's order, and within a stage the effects run in the
@@ -6,7 +6,7 @@
 // stage's effect type says exactly what the stage hands it, read-only, and an effect returns a value: it changes
 // nothing. The resolvers ask the runners at the bottom; an effect reads only what its stage hands it and the content
 // (src/engine/rules/ imports only itself, src/engine/rules-on-plain-values/ and src/content/: npm run lint:arch).
-// The magic items' effects (plan P1-19's items family) have a registry of their own, the-registry-of-magic-item-
+// The magic items' effects (the items' family) have a registry of their own, the-registry-of-magic-item-
 // effects.ts, on the same hook points and stages: their stages' types are here, in the one union.
 //
 // The hook points' types live here, in a file that holds code, not in a file of types alone: a file only `import type`
@@ -129,8 +129,8 @@ export interface TheDefendersFortificationsAndACommandersSide {
   readonly theDefendersFightAtTheirHome: boolean;
 }
 
-/** Which line the battle writes for a commander's item at the defenders' fortifications (its words stay in the battle
- *  code until plan P1-12d moves them). */
+/** Which line the battle writes for a commander's item at the defenders' fortifications (the battle code
+ *  turns it into its line). */
 export type TheFortificationsLine =
   | "the defender's banner rallies the home defence"
   | "the attacker's siege mastery halves the defenders' fortifications";
@@ -152,8 +152,8 @@ export interface TheVolleysAnItemAdds {
   readonly theLine: TheVolleysLine;
 }
 
-/** A held copy of a magic item, as a stage that reads the copy's own numbers hands it to an effect (plan P1-19's items
- *  family, Decision 2: the copy's number, not content's, so an old save's copy works as it did): its effect's `bonus`
+/** A held copy of a magic item, as a stage that reads the copy's own numbers hands it to an effect (the copy's
+ *  number, not content's, so an old save's copy keeps its numbers): its effect's `bonus`
  *  and `temper`, the share of a province it explores on a move (`exploreMove`, a field of its own) and what it adds to
  *  a strike's chance (`primalStrike`, a field of its own), each guarded. */
 export interface AHeldCopysOwnNumbers {
@@ -180,19 +180,19 @@ export interface AHeroAtRest {
 }
 
 /** The power a held item works when it is used (a Use Item order; the bots' plan reads it to choose one): a spell
- *  charm's is to cast the spell its copy names (`effect.spell`), as a Cast Spell order (plan P1-19y). */
+ *  charm's is to cast the spell its copy names (`effect.spell`), as a Cast Spell order. */
 export type ThePowerAnItemWorksWhenUsed =
   'every unit of the realm rises a quality tier' | 'it casts the spell it holds';
 
 /** What the stage "orderOutcome: a spell's cast cannot fail" hands an effect (resolveCastSpellOrder, before the cast
- *  chance: plan P1-19y): the spell's school, and whether the caster's sure cast is spent this turn (his mark). */
+ *  chance): the spell's school, and whether the caster's sure cast is spent this turn (his mark). */
 export interface ASpellAboutToBeCast {
   readonly theSpellsSchool: string;
   readonly hisSureCastIsSpentThisTurn: boolean;
 }
 
 /** What the stage "orderValidity: a spell that costs no casting slot" hands an effect (resolveCastSpellOrder's casting
- *  limit: plan P1-19y): whether the caster's realm has a Grand Cathedral (the Divine realm's Grand Design). */
+ *  limit): whether the caster's realm has a Grand Cathedral (the Divine realm's Grand Design). */
 export interface ACastAndTheCastersRealm {
   readonly theCastersRealmHasAGrandCathedral: boolean;
 }
@@ -322,7 +322,7 @@ export interface AUnitThatFailedItsDeathRoll {
   readonly theChanceOfRegeneratingHideTheCallGives: number | null | undefined;
 }
 
-/** The fate by which a unit that failed its death roll lives (plan P1-12d27: a slug of a unit's fate in the battle,
+/** The fate by which a unit that failed its death roll lives (a slug of a unit's fate in the battle,
  *  which the resolver tells with the unit's record and the views word). */
 export type TheLineOfAUnitThatLivesThroughItsDeathRoll = 'is cut down and rises again by its regenerating hide';
 
@@ -335,7 +335,7 @@ export interface AUnitThatFailedItsDemotionRoll {
   readonly theKnightlyExampleTheCallGives: boolean | null | undefined;
 }
 
-/** The fate by which a unit that failed its demotion roll holds its tier (plan P1-12d27: a slug of a unit's fate in the
+/** The fate by which a unit that failed its demotion roll holds its tier (a slug of a unit's fate in the
  *  battle, which the resolver tells with the unit's record and the views word). */
 export type TheLineOfAUnitThatHoldsThroughItsDemotionRoll = 'keeps its nerve under the knightly example';
 
@@ -458,8 +458,8 @@ export interface AWinningForceOnItsGround {
   readonly theBattle: TheBattleARoutFollows;
 }
 
-/** Which line the battle writes for a pursuit (its kinds and words stay in the battle code until plan P1-12d moves
- *  them): the line as it bites, or the line by which a Shield Fort leaves it nothing to bite on. */
+/** Which line the battle writes for a pursuit (the battle code turns it into its line): the line as it bites, or the
+ *  line by which a Shield Fort leaves it nothing to bite on. */
 export type ThePursuitsLine =
   | 'the free lances ride the beaten down'
   | 'the warg riders run the beaten down'
@@ -515,7 +515,7 @@ type TheKeysOfTheWordsInTheLadder = {
     : never;
 }[UnitAbilitySlug];
 
-/** An ability as the strength ladder names it (plan P1-12d4, P1-12's Choice 2: an effect names its slug, never words):
+/** An ability as the strength ladder names it (an effect names its slug, never words):
  *  its slug, and where its words in the ladder are not its name, the key of its row's wordsInTheLadder or the factor its
  *  words show. The prose writes the words, from the content's row. */
 export interface AnAbilityAsTheLadderNamesIt {
@@ -538,8 +538,7 @@ type AnEffectOnTheMultiplierSoFar<Facts> = (
 ) => AMultiplierAndTheAbilityThatSetIt | null;
 
 /** A ward as the merge reads it (pcArmourMerge): an armour's effect, a rider's (an item's `effect.pc`), a guardian's
- *  perk's (`fx`), or a guardian's grade's cap. Every field optional: the saved item's schema allows any of them out.
- *  (Plan P1-10b11 wrote it in src/engine/personal-combat/helpers.ts; plan P1-19q moved it here, the stage's type.) */
+ *  perk's (`fx`), or a guardian's grade's cap. Every field optional: the saved item's schema allows any of them out. */
 export interface AWardAsTheMergeReadsIt {
   readonly ward?: string | undefined;
   readonly amt?: number | undefined;
@@ -554,8 +553,7 @@ export interface TheRidersOfAnItemOrAPerk extends AWardAsTheMergeReadsIt, TheRid
 
 /** The wards a fighter wears (his `arm`): every worn armour's ward and every ward rider merged into one table by
  *  pcArmourMerge (flat reductions add, percentages take the best, flags are set once), with the names of what gave
- *  them. A fighter who wears none has `null` (a hero) or no table (a guardian). (Plan P1-10b11 wrote it in
- *  src/engine/personal-combat/helpers.ts; plan P1-19q moved it here, the stage's type.) */
+ *  them. A fighter who wears none has `null` (a hero) or no table (a guardian). */
 export interface TheWardsAFighterWears {
   names: string[];
   meleeDR?: number | undefined;
@@ -589,7 +587,7 @@ export interface TheWardsAFighterWears {
 /** What a ward a fighter puts on sets in the wards he wears: each field it changes, with its new value. */
 export type WhatAWardSets = Partial<Omit<TheWardsAFighterWears, 'names'>>;
 
-/** The wards a fighter wears as their effects in the fight read them (plan P1-19r): the table, without the names of
+/** The wards a fighter wears as their effects in the fight read them: the table, without the names of
  *  what gave them (the lines' alone). */
 export type TheWardsAsTheirEffectsReadThem = Readonly<Omit<TheWardsAFighterWears, 'names'>>;
 
@@ -704,7 +702,7 @@ export interface TheHpAWardGivesBack {
 /** What the wards he wears do as a round starts (pcRoundStart): a fresh ward for the round, every lingering harm
  *  sloughed off, the hit points he regenerates (before a guardian's fading sustain) with the ward the line names, and
  *  whether he holds steady (a to-hit penalty fades twice, and a daze is shrugged off on a draw under the chance, which
- *  pcRoundStart draws where it drew). Each effect sets its own field. */
+ *  pcRoundStart draws). Each effect sets its own field. */
 export interface WhatAFightersWardsDoAsARoundStarts {
   readonly theFreshWardThisRound?: number;
   readonly everyLingeringHarmSloughsOff?: true;
@@ -719,20 +717,20 @@ export interface TheHarmAWardBitesBackWith {
 }
 
 /** What the stage "personalCombat: the fight opens: a fighter's aura hinders his foe" hands an effect: the riders he
- *  wears, and the aura's penalty his foe carries so far (plan P1-19ak). */
+ *  wears, and the aura's penalty his foe carries so far. */
 export interface AFightersAuraAsTheFightOpens {
   readonly theRiders: TheRidersAFighterWears;
   readonly theFoesAuraPenaltySoFar: number | undefined;
 }
 
 /** A striker's marks as his chance to hit reads them (his status): the aura's penalty his foe laid on him, and his
- *  bonus to hit (his riders', and a combat item's: plan P1-19ak). */
+ *  bonus to hit (his riders', and a combat item's). */
 export interface AStrikersMarksAsHisChanceToHitReadsThem {
   readonly auraPenalty?: number | undefined;
   readonly hitBonus?: number | undefined;
 }
 
-/** The harm a fighter's burn sears his foe with each melee round, and the rider the line names (plan P1-19ak). */
+/** The harm a fighter's burn sears his foe with each melee round, and the rider the line names. */
 export interface TheHarmAFightersBurnSearsWith {
   readonly theHarm: number;
   readonly theRiderTheLineNames: string;
@@ -740,7 +738,7 @@ export interface TheHarmAFightersBurnSearsWith {
 
 /** What the stage "personalCombat: a blow lands: his drain" hands an effect (pcMeleeStrike, once his blow deals
  *  damage): his riders, the damage dealt, his hit points, and the fade of a guardian's sustain, asked only when he
- *  drinks (plan P1-19ak). */
+ *  drinks. */
 export interface ABlowAsTheStrikersDrainMeetsIt {
   readonly theRiders: TheRidersAFighterWears;
   readonly theDamageDealt: number;
@@ -750,7 +748,7 @@ export interface ABlowAsTheStrikersDrainMeetsIt {
 }
 
 /** What a striker's drain drinks of the wound he dealt: the hit points, the sustain's fade it was drunk at, and the
- *  rider the line names (plan P1-19ak). */
+ *  rider the line names. */
 export interface WhatAStrikersDrainDrinks {
   readonly theHpDrunk: number;
   readonly theFade: number;
@@ -758,13 +756,13 @@ export interface WhatAStrikersDrainDrinks {
 }
 
 /** What the stage "personalCombat: a combat item adds to his bonus to hit" hands an effect (pcUseCombatItem's
- *  focus): his bonus so far, and the item's (plan P1-19ak). */
+ *  focus): his bonus so far, and the item's. */
 export interface ABonusToHitACombatItemAdds {
   readonly theBonusSoFar: number | undefined;
   readonly theBonusAdded: number;
 }
 
-/** A combat item's own numbers, as its effects read them (its saved `effect`, plan P1-19s): each guarded, as a copy may
+/** A combat item's own numbers, as its effects read them (its saved `effect`): each guarded, as a copy may
  *  lack any (where it carries none, or 0, an effect takes its row's). */
 export interface ACombatItemsOwnNumbers {
   readonly below?: number | undefined;
@@ -818,7 +816,7 @@ export interface AMomentAsAFighterWeighsACombatItem {
   readonly theFoeHasPowers: () => boolean;
 }
 
-/** What a combat item does when used (pcUseCombatItem applies it, draws its dice where it drew them and tells its
+/** What a combat item does when used (pcUseCombatItem applies it, draws its dice and tells its
  *  lines): each with the numbers its effect read, the copy's or, where it carries none, its row's. */
 export type WhatACombatItemDoes =
   | { readonly does: 'restores his hit points'; readonly theHp: number }
@@ -866,7 +864,7 @@ export interface WhatAHoardsItemDoesForItsGuardian {
   readonly itDrivesHisBlowsHome?: true;
 }
 
-/** What an item is for (plan P1-19t): a combat item helps a hero in a fight, and never sits in a Weak lair; a utility
+/** What an item is for: a combat item helps a hero in a fight, and never sits in a Weak lair; a utility
  *  item helps him lead, spy, steal, explore or run the purse. */
 export type TheRoleOfAnItem = 'combat' | 'utility';
 
@@ -917,7 +915,7 @@ export interface TheWorthOfAnItemsParts {
   readonly ofItsWard: () => number;
 }
 
-// ── Battle magic (plan P1-19's spells family, row P1-19u): a battle spell cast before an army battle, and whether it
+// ── Battle magic (the spells' family): a battle spell cast before an army battle, and whether it
 // has something to strike. The spells' registry (the-registry-of-spell-effects.ts) holds the effects. ──
 
 /** Which of the battle code's three copies of battle magic casts the spell: a hero's between two heroes' hosts
@@ -1078,8 +1076,8 @@ export interface TheChangeAnItemMakesToABattleSpell {
   readonly theStrongestUnitsAFireballStrikes: number;
 }
 
-// ── The pre-battle strikes (plan P1-19's spells family, row P1-19v): a unit's strike before an army battle, after battle
-// magic. The strikes are each unit's, in the content's tables (P1-19l's Choice 2); one effect casts them all. ──
+// ── The pre-battle strikes (the spells' family): a unit's strike before an army battle, after battle
+// magic. The strikes are each unit's, in the content's tables; one effect casts them all. ──
 
 /** Which of the battle code's three copies of the pre-battle strikes asks: a hero's units' between two heroes' hosts
  *  (applyArmyBattleSpells in the battle between heroes' stage h3-…, each side), a hero's units' against a province's
@@ -1136,10 +1134,9 @@ export interface WhatAUnitsStrikeMayDo {
   readonly theLineIfItMisses: TheLineOfAPreBattleStrike | null;
 }
 
-// ── A combat spell in a personal combat (plan P1-19's spells family, rows P1-19w and P1-19x): what a spell does once its
-// cast takes hold (pcCastCombatSpell, after the cast roll and the weakness's lines). The effect returns its steps; the
-// resolver draws where the code drew, applies each step with the functions it called (pcTakeHit, pcPushDot,
-// pcLandStun), in the steps' order, and writes each step's line. ──
+// ── A combat spell in a personal combat (the spells' family): what a spell does once its cast takes hold
+// (pcCastCombatSpell, after the cast roll and the weakness's lines). The effect returns its steps; the resolver draws
+// the dice, applies each step (pcTakeHit, pcPushDot, pcLandStun), in the steps' order, and writes each step's line. ──
 
 /** A school of magic. */
 export type AMagicSchool = (typeof KC_MAGIC_SCHOOLS)[number];
@@ -1163,7 +1160,6 @@ export interface ATargetAsACombatSpellReadsHim {
   readonly theGuardiansGrade: string | null;
   /** The percentage his wards cut a spell's burn by (the items' registry: a burn ticks outside pcTakeHit). */
   readonly theShareHisWardsCutABurnBy: number;
-  // From P1-19x:
   /** His HP now (a Mirror Image's phantom carries a share of it). */
   readonly hp: number;
   /** Whether he is undead (Control Undead grips the undead alone). */
@@ -1182,7 +1178,7 @@ export interface ATargetAsACombatSpellReadsHim {
 export interface TheChangesAHerosItemsMakeToHisCombatSpells {
   readonly theRoundsHisPsychicBlastStunsLonger: number;
   readonly theMultiplierOfHisHandOfDeathsBite: number;
-  /** The Mirror Shard's (plan P1-19x): the chance his Mirror Image is seen through is multiplied by it. */
+  /** The Mirror Shard's: the chance his Mirror Image is seen through is multiplied by it. */
   readonly theMultiplierOfTheChanceHisMirrorImageIsSeenThrough: number;
 }
 
@@ -1202,7 +1198,7 @@ export interface ACombatSpellTakingHold {
   readonly theCastersMaximumHp: number;
   readonly theTarget: ATargetAsACombatSpellReadsHim;
   /** The fight's Mirror Image as the spell finds it: no fight to conjure one in (a forecast's bare cast), one that
-   *  fights, or none (from P1-19x). */
+   *  fights, or none. */
   readonly theFightsMirrorImage: 'there is no fight' | 'an image fights' | 'no image fights';
   /** What the caster's items change in his combat spells, asked only by a spell that reads it, when it reads it:
    *  reading a hero's items tidies them. */
@@ -1210,7 +1206,7 @@ export interface ACombatSpellTakingHold {
 }
 
 /** What the stage "personalCombat: a mirror image is disbelieved" hands an effect (resolvePersonalCombat, each round an
- *  image fights, before the victim's roll; plan P1-19x). */
+ *  image fights, before the victim's roll). */
 export interface AMirrorImageItsVictimMaySeeThrough {
   /** The victim's skill levels, if he is a hero with skills (each as it is held: none read as 0), else none. */
   readonly theVictimsSkillLevels: readonly (number | undefined)[] | null;
@@ -1220,7 +1216,7 @@ export interface AMirrorImageItsVictimMaySeeThrough {
   readonly whatTheCastersItemsChange: () => TheChangesAHerosItemsMakeToHisCombatSpells;
 }
 
-/** The line of a combat spell that has no other step to write it (plan P1-19x), with the facts its kind records beside
+/** The line of a combat spell that has no other step to write it, with the facts its kind records beside
  *  the caster's and the target's names. */
 export type TheLineOfACombatSpell =
   | { readonly kind: 'the caster conjures a mirror image' | 'the caster weaves a second mirror image' }
@@ -1248,8 +1244,8 @@ export type TheLineOfACombatSpellsHit =
   | { readonly kind: 'a telekinetic storm rips the target'; readonly self: number }
   | { readonly kind: "the hand of death claims part of the target's health"; readonly handOfDeathBitePct: number };
 
-// ── What a daze or a lingering harm in a personal combat comes from (plan P1-12d19: P1-12's Decisions of 2026-10-30,
-// Decision 4). The fight hands its source, as a record of the names it is written from, never its words: the prose
+// ── What a daze or a lingering harm in a personal combat comes from (a maintainer's decision of
+// 2026-10-30). The fight hands its source, as a record of the names it is written from, never its words: the prose
 // writes them (src/views/prose/the-words-of-a-personal-combats-lines.ts). Here, beside the combat spells' steps, which
 // name a source too (src/engine/rules/ imports nothing from src/engine/personal-combat/); the facts module of personal
 // combat exports them by the same names. ──
@@ -1330,7 +1326,6 @@ export type AStepOfACombatSpell =
       readonly ifItHolds: () => readonly AStepOfACombatSpell[];
       readonly theLineIfItFails: "the caster's hand of death fails";
     }
-  // From P1-19x:
   /** A cut to his foes' aim at the caster (the larger of it and the cut he has). */
   | { readonly kind: "a cut to the foes' aim at the caster"; readonly theCut: number }
   /** A share added to the caster's chance to flee. */
@@ -1371,8 +1366,7 @@ export interface TheAttackersUnitsAtASiege {
 
 /** The province a realm defends, as its own-ground discoveries read it (both battles). */
 export interface TheGroundARealmDefends {
-  /** Whether the province is the realm's home: asked only by an effect that reads it, when the resolver asked it before
-   *  (until P1-15f3 asking could fix a realm's home; the save's upgrade does now). */
+  /** Whether the province is the realm's home: asked only by an effect that reads it. */
   readonly isItTheRealmsHome: () => boolean;
 }
 
@@ -1386,7 +1380,7 @@ export interface ASideAsItsFanaticismIsRolled {
 /** A company its commander leads in a battle, as its realm's alignment weighs it (both battles' command stage). */
 export interface ACompanyItsCommanderLeads {
   readonly isItSkeletal: boolean;
-  /** The blighted provinces the commander's realm holds (B-09h item 6: the dead fear nothing grows with them). */
+  /** The blighted provinces the commander's realm holds (the dead fear nothing grows with them). */
   readonly theBlightedProvincesItsRealmHolds: number;
 }
 
@@ -1408,7 +1402,7 @@ export interface ACompanyAsARaceGiftWeighsItsSpoils {
   readonly theCompanysRace: string | null | undefined;
 }
 
-/** A hero of a realm, as a gift of the realm's race weighs him (his learning, his hit points, his mithril: B-06af). */
+/** A hero of a realm, as a gift of the realm's race weighs him (his learning, his hit points, his mithril). */
 export interface AHeroAsARaceGiftWeighsHim {
   readonly theHerosRace: string | null | undefined;
 }
@@ -1432,7 +1426,7 @@ export interface TheHitPointsARaceGiftGivesAHero {
   readonly theShiftOfTheHardeningsBands: number;
 }
 
-/** A company as the Victor's Choice weighs it (B-09b): its quality before the battle's fate (a beaten company's before
+/** A company as the Victor's Choice weighs it: its quality before the battle's fate (a beaten company's before
  *  its drop, a fallen one's as it fell), its recruit price, and whether it would need room in the victor's beast
  *  command to join him. */
 export interface ACompanyTheVictorsChoiceWeighs {
@@ -1451,12 +1445,12 @@ export interface AVictoryAsTheVictorsChoiceWeighsIt {
   readonly theRoomInHisBeastCommand: number;
   readonly theGoldOfHisRealm: number;
 }
-/** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder, B-09c1): how many companions stand beside
+/** A Rest as a resting hero's realm's alignment weighs it (resolveRestOrder): how many companions stand beside
  *  him (R-268: theCompanionsOfAHero). */
 export interface ARestAsARealmsAlignmentWeighsIt {
   readonly theCompanionsBesideHim: number;
 }
-/** A hero struck down as his realm's alignment weighs him (handleHeroDeath, B-09c1): whether he fell in a fight with
+/** A hero struck down as his realm's alignment weighs him (handleHeroDeath): whether he fell in a fight with
  *  another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: R-269), as the death's caller
  *  says, and how many companions stand beside him (R-268: theCompanionsOfAHero). */
 export interface AHeroStruckDownAsHisRealmsAlignmentWeighsHim {
@@ -1489,8 +1483,8 @@ export type TheVictorsChoiceAfterABattle =
 /** Where a hero casts, as a discovery's `ctx` names it: before a battle, in an order, in a personal combat. */
 export type WhereAHeroCasts = 'battle' | 'action' | 'duel';
 
-/** A caster's cast, as a realm's discoveries read it (applyPreBattleMagic and the hero's cast in combatVsNPC: plan
- *  P1-19aa; castChanceFor and pcCastCombatSpell: P1-19ac). */
+/** A caster's cast, as a realm's discoveries read it (applyPreBattleMagic and the hero's cast in combatVsNPC;
+ *  castChanceFor and pcCastCombatSpell). */
 export interface ACastARealmsDiscoveriesMayHelp {
   readonly theSchool: string;
   readonly whereHeCasts: WhereAHeroCasts;
@@ -1501,21 +1495,20 @@ export interface ABeastACommanderLeads {
   readonly theUnitsType: string;
 }
 
-/** A beaten unit, as a realm's discoveries that cut its chance of death read it (discDeathMult: plan P1-19ab). */
+/** A beaten unit, as a realm's discoveries that cut its chance of death read it (discDeathMult). */
 export interface ABeatenUnitARealmsDiscoveriesMaySpare {
   readonly theUnit: AUnitAsTheDiscoveriesReadIt;
   /** Its side ('atk' or 'def'), or none given. */
   readonly theSide: string | null | undefined;
 }
 
-/** A unit after a battle, as a realm's discoveries that add to its chance of promotion read it (discPromo: plan
- *  P1-19ab). */
+/** A unit after a battle, as a realm's discoveries that add to its chance of promotion read it (discPromo). */
 export interface AUnitARealmsDiscoveriesMayPromote {
   readonly theUnit: AUnitAsTheDiscoveriesReadIt;
 }
 
 /** The foe a fighter aims at in a personal combat, as a realm's discoveries that steady his aim read him (pcHitChance
- *  and pcArrowHitChance: plan P1-19ac). */
+ *  and pcArrowHitChance). */
 export interface AFoeARealmsDiscoveriesSteadyAFightersAimAt {
   /** What the foe is: a character or a monster (his `kind`). */
   readonly whatTheFoeIs: string | undefined;
@@ -1523,7 +1516,7 @@ export interface AFoeARealmsDiscoveriesSteadyAFightersAimAt {
   readonly theFoesKind: () => string;
 }
 
-/** A guardian's perk as his card's rule reads it (monsterTraits: plan P1-19ai): its ward, or a field of the ward's own
+/** A guardian's perk as his card's rule reads it (monsterTraits): its ward, or a field of the ward's own
  *  name set (the form the rule has always read too; no perk of MONSTERS_P writes it). */
 export interface APerkAsAGuardiansCardReadsIt {
   readonly ward?: string | undefined;
@@ -1539,7 +1532,7 @@ export type AnApproachAGuardiansCardMayTurn = 'melee' | 'archery' | 'spell';
 export type TheApproachesAGuardiansPerksTurn = Readonly<Record<AnApproachAGuardiansCardMayTurn, boolean>>;
 
 /** What the stage "a guardian's perks: his grade's cap beside his own" hands an effect (pcMonsterCombatant, once his
- *  perks are on him: plan P1-19ai): the cap on a single hit his grade gives him (GUARDIAN_BODY_CAP_PCT; 0 for none),
+ *  perks are on him): the cap on a single hit his grade gives him (GUARDIAN_BODY_CAP_PCT; 0 for none),
  *  and the wards his perks gave him (none: no table). */
 export interface AGuardiansGradesCapAndTheWardsHisPerksGaveHim {
   readonly theCapOfHisGrade: number;
@@ -1553,15 +1546,15 @@ export interface WhatAGuardiansGradesCapDoes {
   readonly whatHisOwnTighterCapKeeps: WhatAWardSets | null;
 }
 
-/** A guardian's stun ward as a stun meets it (pcStunWard, pcStunTurned: plan P1-19aj): the chance, 0 to a full ward's
+/** A guardian's stun ward as a stun meets it (pcStunWard, pcStunTurned): the chance, 0 to a full ward's
  *  100, that his perks turn a stun as it lands (none worn: 0), and the ward the line names. */
 export interface AGuardiansStunWard {
   readonly theChance: number;
   readonly theWardTheLineNames: string;
 }
 
-/** What the stage "a guardian's perks: a round starts" hands an effect (pcRoundStart, when he wears wards: plan
- *  P1-19aj): the wards he wears, the chance his wards turn a stun (pcStunWard: his items' refusal, else his perks'
+/** What the stage "a guardian's perks: a round starts" hands an effect (pcRoundStart, when he wears wards):
+ *  the wards he wears, the chance his wards turn a stun (pcStunWard: his items' refusal, else his perks'
  *  chance), and whether his items slough off every lingering harm (the items' registry's round start). */
 export interface AFightersWardsAsAGuardiansPerksMeetARound {
   readonly theWards: TheWardsAsTheirEffectsReadThem;
@@ -1577,15 +1570,15 @@ export interface WhatAGuardiansPerksDoAsARoundStarts {
   readonly everyLingeringHarmSloughsOff?: { readonly theWardTheLineNames: string };
 }
 
-/** A guardian's lingering-harm ward as each tick of a lingering harm meets it (pcRoundStart, any fighter: plan
- *  P1-19aj): the share of each tick it turns, 0 to a full ward's 100 (none worn: 0), and the ward the line names. */
+/** A guardian's lingering-harm ward as each tick of a lingering harm meets it (pcRoundStart, any fighter):
+ *  the share of each tick it turns, 0 to a full ward's 100 (none worn: 0), and the ward the line names. */
 export interface AGuardiansLingeringHarmWard {
   readonly theShareItTurns: number;
   readonly theWardTheLineNames: string;
 }
 
 /** What the stage "a guardian's perks: a combat spell's chance: a ward against its school" hands an effect
- *  (pcCastCombatSpell, once the chance is capped: plan P1-19aj): the target's wards (none: null), the spell's school,
+ *  (pcCastCombatSpell, once the chance is capped): the target's wards (none: null), the spell's school,
  *  whether the target is a guardian weak to that school, and the cast's chance so far. */
 export interface ACastAsAGuardiansWardAgainstItsSchoolMeetsIt {
   readonly theTargetsWards: TheWardsAsTheirEffectsReadThem | null | undefined;
@@ -1603,7 +1596,7 @@ export interface WhatAWardAgainstASchoolDoesToACast {
 }
 
 /** A skill about to roll to rise through experience, as a realm's discoveries that add to its chance read it
- *  (trySkillGain: plan P1-19ac). */
+ *  (trySkillGain). */
 export interface ASkillARealmsDiscoveriesMayRaise {
   readonly theSkill: string;
 }
@@ -1612,13 +1605,12 @@ export interface ASkillARealmsDiscoveriesMayRaise {
  *  R-167, which the order form shares. */
 export type { WhereASpyActsAsARealmsDiscoveriesReadIt };
 
-/** The province an explorer maps, or a lair is cleared in, as a realm's discoveries read its ground (plan P1-19ad). */
+/** The province an explorer maps, or a lair is cleared in, as a realm's discoveries read its ground. */
 export interface TheGroundAHeroWorks {
   readonly theGround: string;
 }
 
-/** A cleared lair's hoard, as a realm's discoveries that add to its gold read it (resolveSearchLairOrder: plan
- *  P1-19ad). */
+/** A cleared lair's hoard, as a realm's discoveries that add to its gold read it (resolveSearchLairOrder). */
 export interface ALairsHoardARealmsDiscoveriesMayEnrich {
   readonly theGround: string;
   /** The race of the hero who cleared it. */
@@ -1626,19 +1618,19 @@ export interface ALairsHoardARealmsDiscoveriesMayEnrich {
 }
 
 /** A Research order, as a realm's discoveries that add to its chance read it (resolveResearchOrder, and the report's
- *  odds: plan P1-19ad). */
+ *  odds). */
 export interface AResearchARealmsDiscoveriesMayHelp {
   /** Whether the field studied is the realm's own creed, asked only by an effect for that field. */
   readonly isTheFieldStudiedItsOwnCreed: () => boolean;
 }
 
 /** A skill practised, as a realm's discoveries that add to its chance read it (resolvePracticeSkillOrder, and the
- *  report's odds with no skill: plan P1-19ad). */
+ *  report's odds with no skill). */
 export interface ASkillARealmsDiscoveriesMayDrill {
   readonly theSkill: string | null | undefined;
 }
 
-/** Where a hero rests, as a realm's discoveries that add to his heal read it (resolveRestOrder: plan P1-19ad). */
+/** Where a hero rests, as a realm's discoveries that add to his heal read it (resolveRestOrder). */
 export interface WhereAHeroRestsAsARealmsDiscoveriesReadIt {
   /** Whether the province is his realm's. */
   readonly isItHisRealmsGround: boolean;
@@ -1648,7 +1640,7 @@ export interface WhereAHeroRestsAsARealmsDiscoveriesReadIt {
 }
 
 /** A province a realm holds, as its discoveries that help it spot an enemy hero lurking there read it
- *  (spotEnemyInOwnedProvince: plan P1-19ad). Each question is asked only by an effect that needs it. */
+ *  (spotEnemyInOwnedProvince). Each question is asked only by an effect that needs it. */
 export interface AProvinceARealmsDiscoveriesWatch {
   readonly theGround: string;
   /** Whether it is the watching realm's home (asking may fix a realm's home). */
@@ -1658,26 +1650,26 @@ export interface AProvinceARealmsDiscoveriesWatch {
 }
 
 /** A unit a realm recruits or a band it hires, as a realm's discoveries that change its price or its grade read it
- *  (resolveRecruitArmiesOrder, and the report's prices: plan P1-19ae). */
+ *  (resolveRecruitArmiesOrder, and the report's prices). */
 export interface AUnitARealmRaises {
   /** The unit's type. */
   readonly theUnitsType: string;
 }
 
 /** A unit a realm recruits, as a realm's discoveries that change its price read it, with its price so far (each
- *  effect in turn: realmRecruitCost, plan P1-19ae). */
+ *  effect in turn: realmRecruitCost). */
 export interface AUnitARealmRecruitsAndItsPriceSoFar extends AUnitARealmRaises {
   readonly thePriceSoFar: number;
 }
 
 /** A land unit of Speed 1–2 a realm's discoveries may speed on the march, as they read it (computeMovePoolMax,
- *  garrisonMoveRate and the report's speeds, each after its own guards: plan P1-19af). */
+ *  garrisonMoveRate and the report's speeds, each after its own guards). */
 export interface AUnitARealmsDiscoveriesMaySpeed {
   readonly theUnit: AUnitAsTheDiscoveriesReadIt;
 }
 
 /** A province a realm's discoveries may add to the tax of, as they read it (discTaxAdd, which the collection and the
- *  views ask: plan P1-19ag). Its coast and whether it is the realm's home are questions, asked only by an effect that
+ *  views ask). Its coast and whether it is the realm's home are questions, asked only by an effect that
  *  needs them, in the order the filters read them. */
 export interface AProvinceARealmsDiscoveriesMayTax {
   /** The province's own tax (none read as 0). */
@@ -1714,7 +1706,7 @@ export interface WhatEachCappedEffectHasPaid {
   set(effect: TheEffectOfADiscovery, paid: number): unknown;
 }
 
-/** The provinces' income and the realm's ceiling, as Taxation Records reads them (taxRecordsGold: plan P1-19ag). */
+/** The provinces' income and the realm's ceiling, as Taxation Records reads them (taxRecordsGold). */
 export interface TheIncomeTaxationRecordsAddsTo {
   readonly theIncome: number | null | undefined;
   /** The realm's ceiling (5% of its base tax), or none given (the row's own `max`, else 99g). */
@@ -1728,7 +1720,7 @@ export interface TheTaxOfAProvinceOnConsecratedGround {
 }
 
 /** A province's tax so far and the marks this turn's spells and spies leave on it, as Early Winter's collection hands
- *  them (the economy's registry, B-06c: the report's forecast leaves this turn's marks out, as it always has). */
+ *  them (the economy's registry: the report's forecast leaves this turn's marks out, as it always has). */
 export interface AProvincesTaxAndItsMarksOfThisTurn {
   readonly theTax: number;
   /** The turn being collected. */
@@ -1744,7 +1736,7 @@ export interface AProvincesTaxAndItsMarksOfThisTurn {
 }
 
 /** A province's tax so far (after its consecrated ground), and whether a mark that lasts lies on it, as Early Winter's
- *  collection and the report's forecast hand them (the economy's registry, B-06c). */
+ *  collection and the report's forecast hand them (the economy's registry). */
 export interface AProvincesTaxUnderAMarkThatLasts {
   readonly theTax: number;
   /** Whether it was enslaved and still resents it (theEnslavedProvinceStillPaysLess). */
@@ -1753,7 +1745,7 @@ export interface AProvincesTaxUnderAMarkThatLasts {
 
 /** A province's tax so far (after the discoveries'), whether it keeps a garrison, and whether the realm's Wonder that
  *  adds to it stands (asked only when an effect needs it), as Early Winter's collection and the report's forecast hand
- *  them (the economy's registry, B-06c). */
+ *  them (the economy's registry). */
 export interface AProvincesTaxAndTheRealmsWonder {
   readonly theTax: number;
   readonly itKeepsAGarrison: boolean;
@@ -1763,16 +1755,16 @@ export interface AProvincesTaxAndTheRealmsWonder {
 
 /** A hero of the realm, as the gold his minor titles add beyond the tax reads him: whether he holds a title that gives
  *  a rule's gold and the provinces his realm holds (each asked only when the stage needs it), as Early Winter's
- *  collection and the report's forecast hand them (the economy's registry, B-06c). */
+ *  collection and the report's forecast hand them (the economy's registry). */
 export interface AHeroAsTheGoldOfHisMinorTitlesReadsHim {
-  /** Whether he holds a title that gives the rule's gold (the minor titles' registry says which, B-06m; the caller
-   *  asks who holds it, as before), asked of each rule of the stage, in its order, before its effect. */
+  /** Whether he holds a title that gives the rule's gold (the minor titles' registry says which; the caller
+   *  asks who holds it), asked of each rule of the stage, in its order, before its effect. */
   readonly heHoldsATitleThatGivesIt: (theGold: TheEconomysRuleSlug) => boolean;
   readonly theProvincesHisRealmHolds: () => number;
 }
 
 /** A hero of the realm, as the gold his masteries add beyond the tax reads him, as Early Winter's collection and the
- *  report's forecast hand it (the economy's registry, B-06c). */
+ *  report's forecast hand it (the economy's registry). */
 export interface AHeroAsTheGoldOfHisMasteriesReadsHim {
   /** Whether he holds the Thief's sixth mastery (perkTier). */
   readonly heHoldsTheThiefNetwork: boolean;
@@ -1781,11 +1773,11 @@ export interface AHeroAsTheGoldOfHisMasteriesReadsHim {
 /** A company's wage so far (its type's price), whether it took the Orcish war-spoils this turn, and the half golds the
  *  war-spoils carry from company to company of the realm's host (Early Winter's `_orcFrac`), as Early Winter's wages
  *  hand them, each company in its order: the heroes' companies in their order, then the garrisons in the provinces'
- *  (the economy's registry, B-06d: the report's forecast leaves this turn's war-spoils out, as the stamped wages cover
+ *  (the economy's registry: the report's forecast leaves this turn's war-spoils out, as the stamped wages cover
  *  it). */
 export interface ACompanysWageAndTheWarSpoilsItTookThisTurn {
   readonly theWage: number;
-  /** Whether it is an Orcish company of an Orcish realm that won attacking this turn (the caller asks, as before). */
+  /** Whether it is an Orcish company of an Orcish realm that won attacking this turn (the caller asks). */
   readonly itTookTheWarSpoilsThisTurn: boolean;
   readonly theHalfGoldsCarried: number;
 }
@@ -1797,23 +1789,23 @@ export interface ACompanysWageThisTurnAndTheHalfGoldsCarried {
 }
 
 /** A company's wage so far (after this turn's war-spoils and the Druid's half), standing in a province its realm owns,
- *  and the half golds carried on from the realm's companies before it there (B-09b: Shield of the Realm). */
+ *  and the half golds carried on from the realm's companies before it there (Shield of the Realm). */
 export interface ACompanysWageOnItsRealmsOwnGround {
   readonly theWage: number;
   readonly theHalfGoldsCarried: number;
 }
 
 /** A company's wage so far (after this turn's war-spoils) and whether a leader's mastery or the realm's Wonder halves
- *  it, as Early Winter's wages and the report's forecast hand them (the economy's registry, B-06d). */
+ *  it, as Early Winter's wages and the report's forecast hand them (the economy's registry). */
 export interface ACompanysWageAndTheLeaderItMarchesUnder {
   readonly theWage: number;
-  /** Whether it is a beast its leader's Druid 6 or the realm's Druidic Wonder halves (the caller asks, as before). */
+  /** Whether it is a beast its leader's Druid 6 or the realm's Druidic Wonder halves (the caller asks). */
   readonly itIsABeastADruidHalves: boolean;
 }
 
 /** A realm's company wages (after each company's cuts) and the wage each company its Host-Leader leads that draws one
  *  pays after its other cuts, as Early Winter's wages and the report's forecast hand them, only when the realm has a
- *  Host-Leader (the economy's registry, B-06d; each company's wage since R-172: he cuts none below 1g). */
+ *  Host-Leader (the economy's registry; each company's wage, R-172: he cuts none below 1g). */
 export interface TheCompanyWagesUnderTheHostLeader {
   readonly theCompanyWages: number;
   readonly theWagesOfTheCompaniesHeSavesOn: readonly number[];
@@ -1821,7 +1813,7 @@ export interface TheCompanyWagesUnderTheHostLeader {
 
 /** A company of a realm that can't pay its wages, as its place in the line to disband reads it, as Early Winter hands
  *  it, each company of the realm in its order (the heroes' companies, then the garrisons), before any is passed over
- *  (the economy's registry, B-06e). */
+ *  (the economy's registry). */
 export interface ACompanyAsTheLineToDisbandUnpaidReadsIt {
   /** Whether it is a company of the dead (`_isSkeletal`). */
   readonly itIsOfTheDead: boolean;
@@ -1830,18 +1822,17 @@ export interface ACompanyAsTheLineToDisbandUnpaidReadsIt {
 }
 
 /** A company of a realm that can't pay its wages, as the sparing of a company reads it, as Early Winter hands it when
- *  its turn in the line comes, and again for a ship it spared each time a company goes (the economy's registry,
- *  B-06e). */
+ *  its turn in the line comes, and again for a ship it spared each time a company goes (the economy's registry). */
 export interface ACompanyAsTheSparingOfAnUnpaidCompanyReadsIt {
   /** Whether it is a ship (CARRIER_TYPES). */
   readonly itIsAShip: boolean;
   /** Whether the column it sails in is at open sea and still needs it to carry its troops (the caller asks, only of a
-   *  ship, as before: isOpenSea and seaLiftShortfall). */
+   *  ship: isOpenSea and seaLiftShortfall). */
   readonly itCarriesTroopsAtOpenSea: () => boolean;
 }
 
 /** An unpaid hero's roll of loyalty, as Early Winter hands it: a die drawn for him, only while the shortfall lasts
- *  (the economy's registry, B-06e). */
+ *  (the economy's registry). */
 export interface AnUnpaidHerosRollOfLoyalty {
   readonly theDie: number;
 }
@@ -1852,15 +1843,16 @@ export interface TheIncomeARealmsAlignmentAddsTo {
   readonly theIncome: number | null | undefined;
 }
 
-/** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: B-09d's Smite the Unholy and a crusade). */
+/** The foe a side meets in a battle, as its realm's alignment weighs it (both battles: Smite the Unholy and a
+ *  crusade). */
 export interface AFoeAsARealmsAlignmentWeighsIt {
   /** The alignment of the foe's realm, or null for a foe of no realm (a neutral guard: R-290). */
   readonly theFoesAlignment: string | null;
-  /** Whether the side's realm crusades against the foe's realm, the two at war (B-09d: Proclaim Crusade). */
+  /** Whether the side's realm crusades against the foe's realm, the two at war (Proclaim Crusade). */
   readonly isItAFoeTheRealmCrusadesAgainst: boolean;
 }
 
-/** What a victor's realm's alignment claims for each enemy company destroyed (B-09j, R-375): its gold, and the chance
+/** What a victor's realm's alignment claims for each enemy company destroyed (R-375): its gold, and the chance
  *  (0 to 1) that one of the victor's own companies that can rise rises a tier. */
 export interface WhatABloodHarvestClaimsForEachFoe {
   readonly theGold: number;
@@ -1868,50 +1860,50 @@ export interface WhatABloodHarvestClaimsForEachFoe {
 }
 
 /** A side of a battle, as an ability of its realm's alignment strengthens its whole force (both battles, each side, a
- *  garrison with no hero too: B-09f's Savage Fury, R-313). */
+ *  garrison with no hero too: Savage Fury, R-313). */
 export interface ASideAsItsRealmsAlignmentStrengthensItsWholeForce {
   /** Whether the side attacks (else it defends). */
   readonly isItAttacking: boolean;
   /** Its companies. */
   readonly theForce: readonly { readonly type: string }[];
   /** The battle's province: its folk's race and its beasts (the first its kind), and whether no realm holds it or the
-   *  side's own realm does (B-09f's Dominion of the Pits); its ground (B-09i's Home of the Wild). */
+   *  side's own realm does (Dominion of the Pits); its ground (Home of the Wild). */
   readonly theProvince: {
     readonly terrain?: string | null | undefined;
     readonly race?: string | null | undefined;
     readonly armyTypes?: readonly string[] | null | undefined;
     readonly isItHeldByNoRealm: boolean;
     readonly isItHeldByTheSidesRealm: boolean;
-    /** Whether it holds a ritual site (B-09j's Ground of the Old Gods, R-374); none given: it holds none. */
+    /** Whether it holds a ritual site (Ground of the Old Gods, R-374); none given: it holds none. */
     readonly doesItHoldARitualSite?: boolean | undefined;
   };
-  /** The side's realm's Favour of the Old Gods, as the world's provinces give it (B-09j, R-372: theFavourOfTheOldGods);
+  /** The side's realm's Favour of the Old Gods, as the world's provinces give it (R-372: theFavourOfTheOldGods);
    *  0 for a side of no realm. */
   readonly theFavourOfTheSidesRealm: number;
 }
 
-/** The quarry a hero chases or Encounters, as the alignment of the realm the hero serves weighs him (the chase: B-09e's
+/** The quarry a hero chases or Encounters, as the alignment of the realm the hero serves weighs him (the chase:
  *  Hounds of God). */
 export interface AQuarryAsARealmsAlignmentWeighsHim {
   /** Whether the hero's realm crusades against the quarry's realm, and the two are at war (R-286). */
   readonly isTheQuarrysRealmOneHisRealmCrusadesAgainst: boolean;
 }
 
-/** A battle's field as the alignment of the realm that held it when the battle began weighs its dead (B-09e's Last
+/** A battle's field as the alignment of the realm that held it when the battle began weighs its dead (Last
  *  Rites). */
 export interface ABattlesFieldAsARealmsAlignmentWeighsItsDead {
   /** Whether the field was that realm's consecrated ground as the battle began (R-303). */
   readonly isTheFieldItsHolyGround: boolean;
 }
 
-/** The hero a hero fights in a personal combat, as the alignment of the realm the hero serves weighs him (B-09e's Holy
+/** The hero a hero fights in a personal combat, as the alignment of the realm the hero serves weighs him (Holy
  *  wrath). */
 export interface AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim {
   /** Whether the hero's realm crusades against the foe's realm, and the two are at war (R-286). */
   readonly isTheFoesRealmOneHisRealmCrusadesAgainst: boolean;
 }
 
-/** The wrath a hero bears against his foe in a personal combat (B-09e's Holy wrath): the levels his Melee counts higher,
+/** The wrath a hero bears against his foe in a personal combat (Holy wrath): the levels his Melee counts higher,
  *  within its ceiling (R-261), and the share more harm, as a percentage, each of his melee blows does (R-302). */
 export interface TheHolyWrathAHeroBearsAgainstHisFoe {
   readonly theMeleeLevelsMore: number;
@@ -1920,7 +1912,7 @@ export interface TheHolyWrathAHeroBearsAgainstHisFoe {
   readonly theFactorOfHisBlows: number;
 }
 
-/** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: B-09d's Blessed levies). */
+/** A company a realm recruits, as its alignment weighs it (resolveRecruitArmiesOrder: Blessed levies). */
 export interface ARecruitAsARealmsAlignmentWeighsIt {
   /** The company's type, as the order names it. */
   readonly theType: string;
@@ -1928,19 +1920,19 @@ export interface ARecruitAsARealmsAlignmentWeighsIt {
   readonly isItRecruitedOnTheRealmsConsecratedGround: boolean;
 }
 
-/** Where a hero's skill is read, as a rule that raises it may ask (B-09b): anywhere (every reader of effStat and the
+/** Where a hero's skill is read, as a rule that raises it may ask: anywhere (every reader of effStat and the
  *  report's effective skills), against a lair's guardians, or in a personal combat outside a battle's duel. A rule of
  *  any situation acts in all three. */
 export type TheSituationAHerosSkillIsReadIn =
   | 'any'
   | "against a lair's guardians"
   | "in personal combat outside a battle's duel"
-  /** As a battle reads its commander's Tactical (B-09c1: Fellowship of the Table counts his companions there): each
+  /** As a battle reads its commander's Tactical (Fellowship of the Table counts his companions there): each
    *  battle's Tactical, commandScore and the Curse's choice. */
   | 'in a battle';
 
-/** A hero's skill as a rule of his realm's alignment weighs it (skillBonusBreakdown: the alignment abilities' registry,
- *  B-09b). A later rule that reads more of him (a vow) adds its fact here. */
+/** A hero's skill as a rule of his realm's alignment weighs it (skillBonusBreakdown: the alignment abilities'
+ *  registry). A later rule that reads more of him (a vow) adds its fact here. */
 export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   /** The skill, by its key. */
   readonly theSkill: string;
@@ -1948,22 +1940,22 @@ export interface AHerosSkillAsARealmsAlignmentWeighsIt {
   readonly theTrainedLevel: number;
   /** Where the skill is read. */
   readonly theSituation: TheSituationAHerosSkillIsReadIn;
-  /** The vow he holds (B-09b, Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
+  /** The vow he holds (Swear a Vow), or null for none: a vow's boon raises a skill for the hero who holds it. */
   readonly theVowHeHolds: AVow | null;
   /** The trained level in the skill of each of his companions (R-268: theCompanionsOfAHero), where the situation is a
-   *  battle (B-09c1: Fellowship of the Table); none in any other situation. */
+   *  battle (Fellowship of the Table); none in any other situation. */
   readonly theTrainedLevelsOfHisCompanions: readonly number[];
   /** The level each of his companions counts in the skill anywhere (his items, the auras on him and his realm's rules:
    *  the skill read in 'any', which asks no companion again), where the situation is against a lair's guardians
-   *  (B-09c1: Fellowship of the Table, R-270); none in any other situation. */
+   *  (Fellowship of the Table, R-270); none in any other situation. */
   readonly theEffectiveLevelsOfHisCompanions: readonly number[];
-  /** The barrows his realm holds (B-09h, R-335: each raises an Undead realm's necromancers a level); 0 where the
+  /** The barrows his realm holds (R-335: each raises an Undead realm's necromancers a level); 0 where the
    *  reader hands none. */
   readonly theBarrowsHisRealmHolds: number;
 }
 
 /** The hero who gives an alignment order, as the checks of who may give it read him (its resolver: the alignment
- *  abilities' registry, P1-19aw2). */
+ *  abilities' registry). */
 export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
   /** Whether he is his realm's king (none: he is not). */
   readonly isHeTheKing: boolean | null | undefined;
@@ -1972,7 +1964,7 @@ export interface AHeroAsTheChecksOfAnAlignmentOrderReadHim {
 }
 
 /** How a realm's alignment raises its fallen on holy ground (Divine grace: the death, the succession and the turn's
- *  start read it, P1-19ax1): the turns after the one they fell in at whose start a fallen hero rises (R-491: the turn
+ *  start read it): the turns after the one they fell in at whose start a fallen hero rises (R-491: the turn
  *  after next) and its king (the next), and the share of their maximum health they rise with. */
 export interface TheReturnARealmsAlignmentGivesItsFallen {
   readonly theTurnsUntilTheReturn: number;
@@ -1980,7 +1972,7 @@ export interface TheReturnARealmsAlignmentGivesItsFallen {
   readonly theShareOfHealth: number;
 }
 
-/** What a sworn hero's vow does for the province he stands in at the turn's end (B-09b: the Vow of Mercy): the share of
+/** What a sworn hero's vow does for the province he stands in at the turn's end (the Vow of Mercy): the share of
  *  his full HP each friendly hero there heals, up to (rounded up), and whether the province loses its Terror and its
  *  plague. */
 export interface TheTendingASwornHerosVowGivesHisProvince {
@@ -1988,7 +1980,7 @@ export interface TheTendingASwornHerosVowGivesHisProvince {
   readonly itLiftsTheTerrorAndThePlague: boolean;
 }
 
-/** An order a hero sworn to a vow gives, as his vow's bond reads it (B-09b, Swear a Vow: processOrder, before the
+/** An order a hero sworn to a vow gives, as his vow's bond reads it (Swear a Vow: processOrder, before the
  *  order's resolver): the vow he holds, the kind the order is read as, its target and its extra (empty for none). */
 export interface AnOrderAsASwornHerosBondReadsIt {
   readonly theVow: AVow;
@@ -2007,22 +1999,22 @@ export interface ATreasuryARealmsDiscoveriesMayEarnInterestOn {
   readonly theCeiling: number;
 }
 
-/** A unit whose wage a realm's discoveries may cut (discUpkeepWage, after its guards: plan P1-19ag). */
+/** A unit whose wage a realm's discoveries may cut (discUpkeepWage, after its guards). */
 export interface AUnitWhoseWageARealmsDiscoveriesMayCut {
   readonly theUnit: AUnitAsTheDiscoveriesReadIt;
 }
 
-/** A hero whose wage a realm's discoveries may cut (discHeroWage: plan P1-19ag). */
+/** A hero whose wage a realm's discoveries may cut (discHeroWage). */
 export interface AHeroWhoseWageARealmsDiscoveriesMayCut {
   readonly theHerosAlignment: string;
 }
 
-/** A hero as the discoveries that heal the wounded or add to his maximum HP read him (plan P1-19ag). */
+/** A hero as the discoveries that heal the wounded or add to his maximum HP read him. */
 export interface AHeroARealmsDiscoveriesMayHeal {
   readonly isHeTheKing: boolean;
 }
 
-/** A hero whose maximum HP a realm's discoveries may raise (discMaxHpFor: plan P1-19ag). */
+/** A hero whose maximum HP a realm's discoveries may raise (discMaxHpFor). */
 export interface AHeroWhoseMaximumHpARealmsDiscoveriesMayRaise extends AHeroARealmsDiscoveriesMayHeal {
   /** His skills' levels (a skill he hasn't, none). */
   readonly theLevelsOfHisSkills: Readonly<Partial<Record<string, number>>>;
@@ -2151,8 +2143,8 @@ export interface TheBoardOfAnImperialTitle {
 }
 
 /** The hook points, each a set of named stages in the order the engine runs them, and the effect type of each stage.
- *  A stage or a hook point typed `never` has no signature yet: its family's first row writes it (plan P1-19's Choice
- *  1), so an entry on it fails to compile meanwhile. */
+ *  A stage or a hook point typed `never` has no signature yet: its family's first row writes it, so an
+ *  entry on it fails to compile meanwhile. */
 export interface TheStagesOfEachHookPoint {
   readonly strength: {
     /** The enemy flyer a unit harries before the battle, and the strength it loses, or nothing (applyFlakScreen,
@@ -2175,13 +2167,13 @@ export interface TheStagesOfEachHookPoint {
     /** The step a minor title the commander holds makes on the strength of a unit he leads, from its row, or nothing;
      *  the runner applies the steps in the stage's order, each rounded as it goes, a perk two titles give once,
      *  asking whether he holds a title only where its step would lift the unit (armStr, after his Druid mastery; and
-     *  the army card, on plain values: the minor titles' registry, B-06k). */
+     *  the army card, on plain values: the minor titles' registry). */
     readonly "the commander's minor titles": (
       unit: AUnitLedByAHolderOfAMinorTitle,
     ) => AStepOfAMinorTitlesArmyPerk | null;
     /** The levels a minor title adds to its holder's Tactical in a battle, from its row; the runner adds those of each
      *  title he holds, in the stage's order, asking whether he holds one only where it adds (commandScore, and both
-     *  sides of both battles, before a curse halves it: the minor titles' registry, B-06k). */
+     *  sides of both battles, before a curse halves it: the minor titles' registry). */
     readonly "a hero's titles add to his Tactical": () => number;
     /** The defenders' fortifications after an item a commander of the battle carries, from the bonus so far, or nothing
      *  (both battles, after the realm's own bonuses; the items' registry). */
@@ -2240,7 +2232,7 @@ export interface TheStagesOfEachHookPoint {
     readonly "a commander's items add to a strike's chance": (theItem: AHeldCopysOwnNumbers) => number;
     /** The factor a discovery the unit's realm holds strengthens a unit by, or nothing (it doesn't reach the unit, or
      *  not in this battle); the runner multiplies them, then caps the product at the kind's ceiling (discUnitMult:
-     *  the discoveries' registry, plan P1-19aa). */
+     *  the discoveries' registry). */
     readonly "a realm's discoveries strengthen a unit": (
       theEffect: TheEffectOfADiscovery,
       facts: AUnitARealmsDiscoveriesMayStrengthen,
@@ -2264,10 +2256,10 @@ export interface TheStagesOfEachHookPoint {
       facts: ASideAsItsFanaticismIsRolled,
     ) => number | null;
     /** A side's chance of zeal its realm's alignment gives, before its discoveries' (both battles; the runner asks the
-     *  one ability the alignment holds; the alignment abilities' registry, P1-19au1). The resolver draws the roll. */
+     *  one ability the alignment holds; the alignment abilities' registry). The resolver draws the roll. */
     readonly "a realm's alignment gives a side its chance of zeal": () => number;
     /** The factor a company its commander leads fights at, or nothing (both battles' command stage, for a host a
-     *  king or hero leads, never a garrison with no leader; the alignment abilities' registry, B-09g: the runner
+     *  king or hero leads, never a garrison with no leader; the alignment abilities' registry: the runner
      *  multiplies each the side's realm's alignment holds). */
     readonly "a realm's alignment strengthens a company its commander leads": (
       facts: ACompanyItsCommanderLeads,
@@ -2277,29 +2269,29 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's alignment strengthens its defence of its own ground": () => number;
     /** The factor an ability of a realm's alignment multiplies the defenders' position by, for a province its
      *  consecration list holds; the runner multiplies them (both battles, after Shield of the Realm's: the alignment
-     *  abilities' registry, B-09d's Holy defence, R-284). */
+     *  abilities' registry, Holy defence, R-284). */
     readonly "a realm's alignment strengthens its defence of its consecrated ground": () => number;
     /** The factor a host fights at defending a province of a realm allied with its own, when one of the two realms'
-     *  alignments holds it (the battle between heroes, after Shield of the Realm's; the alignment abilities' registry,
-     *  B-09c2 item 11). */
+     *  alignments holds it (the battle between heroes, after Shield of the Realm's; the alignment abilities'
+     *  registry). */
     readonly "a realm's alignment strengthens its defence of its ally's ground": () => number;
     /** The factor a host of a realm fights at against a realm that declared war on its realm or on one of its allies,
      *  while that war lasts, when its realm's alignment holds it (both battles, among each side's whole-force factors;
-     *  the alignment abilities' registry, B-09c2 item 13, R-279). */
+     *  the alignment abilities' registry, R-279). */
     readonly "a realm's alignment strengthens its host in a just war": () => number;
     /** The factor an ability of a side's realm's alignment strengthens its whole force by against the foe it meets, or
      *  null when it gives none; the runner takes the best, never a product (both battles, each side among its
-     *  whole-force factors: the alignment abilities' registry, B-09d's Smite the Unholy). */
+     *  whole-force factors: the alignment abilities' registry, Smite the Unholy). */
     readonly "a realm's alignment smites its foe": (facts: AFoeAsARealmsAlignmentWeighsIt) => number | null;
     /** The factor an ability of a side's realm's alignment strengthens its whole force by, or null when it gives none;
      *  each counts, multiplied with the battle's other factors (both battles, each side among its whole-force factors,
-     *  a garrison with no hero too: the alignment abilities' registry, B-09f's Savage Fury, R-313). */
+     *  a garrison with no hero too: the alignment abilities' registry, Savage Fury, R-313). */
     readonly "a realm's alignment strengthens a side's whole force": (
       facts: ASideAsItsRealmsAlignmentStrengthensItsWholeForce,
     ) => number | null;
     /** The factor a sworn commander's vow strengthens the host he leads by when it attacks a province outside his
      *  realm's own land, or null when his vow gives none (both battles, among the attacker's whole-force factors; the
-     *  alignment abilities' registry, B-09b's Vow of the Banner; handed his vow). */
+     *  alignment abilities' registry, Vow of the Banner; handed his vow). */
     readonly "a sworn commander's vow strengthens his host attacking outside his realm's land": (
       theVow: AVow,
     ) => number | null;
@@ -2315,12 +2307,12 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's discoveries add to the whole army": (theEffect: TheEffectOfADiscovery) => number;
     /** The weights a discovery gives the lines behind the front, as its row writes them, or none (Flanking Tactics:
      *  a side whose realm holds an effect of the stage has its lines weighted, and flankLineMults reads the weights
-     *  of the content's effect of it, a list of four or its fallback; plan P1-19ab). */
+     *  of the content's effect of it, a list of four or its fallback). */
     readonly "a realm's discoveries weight the lines behind the front": (
       theEffect: TheEffectOfADiscovery,
     ) => readonly number[] | undefined;
     /** The factor a gift of the company's realm's race strengthens it by, or nothing (armStr, after the ground: one
-     *  rounded step a gift; the race gifts' registry, B-06ae). */
+     *  rounded step a gift; the race gifts' registry). */
     readonly "a race's gift strengthens a company of its realm": (
       facts: ACompanyAsItsRealmsRaceGiftWeighsIt,
     ) => number | null;
@@ -2357,51 +2349,51 @@ export interface TheStagesOfEachHookPoint {
     /** Whether a beaten force holds, never routing (shieldFortHolds, before the rout). */
     readonly 'the beaten force holds': (facts: ABeatenForceAndItsFrontLine) => boolean;
     /** Whether a gift of a winning realm's race flags the province it won a battle in (both battles, on the win; the
-     *  turn's end reads the flag: the race gifts' registry, B-06ae). */
+     *  turn's end reads the flag: the race gifts' registry). */
     readonly "a race's gift flags a province its realm wins a battle in": (
       facts: AProvinceAsARaceGiftWeighsAWinInIt,
     ) => boolean;
     /** Whether a gift of a realm's race gives a company of it the spoils of a battle won attacking (markOrcAttackWin
-     *  stamps it, Early Winter halves its wage by the stamp: the race gifts' registry, B-06ae). */
+     *  stamps it, Early Winter halves its wage by the stamp: the race gifts' registry). */
     readonly "a race's gift gives a company the spoils of a battle won attacking": (
       facts: ACompanyAsARaceGiftWeighsItsSpoils,
     ) => boolean;
     /** The chance, in percent, a gift of a fallen company's realm's race gives it to flee home instead of leaving a
-     *  grave, or nothing (recordBattleGraves, before the realm's discoveries add theirs: the race gifts' registry,
-     *  B-06af). */
+     *  grave, or nothing (recordBattleGraves, before the realm's discoveries add theirs: the race gifts'
+     *  registry). */
     readonly "a race's gift gives a fallen company its chance to flee home": (
       facts: AFallenCompanyAsARaceGiftWeighsItsFlight,
     ) => number | null;
     /** The gold an ability of a victor's realm's alignment claims for each enemy unit destroyed, before the discoveries
      *  add theirs, and the chance (0 to 1) for each that one of the victor's own companies rises a tier (bloodHarvest,
-     *  both battles: the alignment abilities' registry, P1-19ax1; the rise B-09j, R-375). */
+     *  both battles: the alignment abilities' registry; the rise R-375). */
     readonly "a realm's alignment claims gold for each foe destroyed": () => WhatABloodHarvestClaimsForEachFoe;
     /** Whether an ability of the alignment of the realm that held a battle's field as it began lays every company
      *  killed there to rest, so none leaves a grave (R-303); the runner asks whether any does (each battle's set-up:
-     *  recordBattleGraves reads its answer, the alignment abilities' registry, B-09e's Last Rites). */
+     *  recordBattleGraves reads its answer, the alignment abilities' registry, Last Rites). */
     readonly "a realm's alignment lays the dead of its holy ground to rest": (
       facts: ABattlesFieldAsARealmsAlignmentWeighsItsDead,
     ) => boolean;
     /** The Victor's Choice an ability of a victorious commander's realm's alignment gives him, or nothing (nothing to
      *  act on): both battles, once both sides' fates are rolled and before the graves (the alignment abilities'
-     *  registry, B-09b). */
+     *  registry). */
     readonly "a realm's alignment gives its victor his choice after a battle": (
       facts: AVictoryAsTheVictorsChoiceWeighsIt,
     ) => TheVictorsChoiceAfterABattle | null;
     /** How an ability of a fallen hero's realm's alignment carries him off the field instead of dying, or nothing (he
-     *  dies): handleHeroDeath, after Battlefield Surgery's roll fails (the alignment abilities' registry, B-09c1). */
+     *  dies): handleHeroDeath, after Battlefield Surgery's roll fails (the alignment abilities' registry). */
     readonly "a realm's alignment carries a hero struck down off the field": (
       facts: AHeroStruckDownAsHisRealmsAlignmentWeighsHim,
     ) => AHeroCarriedOffTheField | null;
     /** Whether an ability of a victor's realm's alignment lays its Terror around the battle's province (both battles,
-     *  after any victory: the alignment abilities' registry, B-09f's Terror). */
+     *  after any victory: the alignment abilities' registry, Terror). */
     readonly "a realm's alignment lays terror after its victory": () => boolean;
     /** Whether an ability of a victor's realm's alignment turns the beaten companies that disband into mercenary bands
-     *  where the battle was fought (both battles, the beaten side's fates: B-09k item 8, deserters turn mercenary). */
+     *  where the battle was fought (both battles, the beaten side's fates: deserters turn mercenary). */
     readonly "a realm's alignment turns the beaten deserters mercenary": () => boolean;
     /** Whether an ability of the alignment of the realm a hero serves takes alive the hero of another realm he strikes
      *  down, instead of slaying him (handleHeroDeath after Battlefield Surgery and Fellowship of the Table, and a battle
-     *  his side wins under him: B-09l item 4, Ransom, R-401, R-402). */
+     *  his side wins under him: Ransom, R-401, R-402). */
     readonly "a realm's alignment takes the foe its hero strikes down captive": () => boolean;
     /** A pursuit of the beaten by the winning force, or nothing (the rout of both battles, before the beaten units'
      *  death rolls). */
@@ -2424,7 +2416,7 @@ export interface TheStagesOfEachHookPoint {
     readonly 'the beaten force may retreat': () => boolean;
     /** The share a discovery the unit's realm holds cuts from a beaten unit's chance of death, or nothing (it doesn't
      *  reach the unit, or not on its side); the runner adds them and gives the multiplier left, never below the
-     *  kind's floor (discDeathMult, which both battles ask: plan P1-19ab). */
+     *  kind's floor (discDeathMult, which both battles ask). */
     readonly "a realm's discoveries spare a beaten unit": (
       theEffect: TheEffectOfADiscovery,
       facts: ABeatenUnitARealmsDiscoveriesMaySpare,
@@ -2446,13 +2438,13 @@ export interface TheStagesOfEachHookPoint {
      *  (handleHeroDeath, which rolls). */
     readonly "a realm's discoveries drag a hero from the field": (theEffect: TheEffectOfADiscovery) => number;
     /** The gold a discovery a Pagan victor's realm holds adds to its blood harvest for each enemy unit destroyed; the
-     *  runner adds them (bloodHarvest: plan P1-19af). */
+     *  runner adds them (bloodHarvest). */
     readonly "a realm's discoveries add to a blood harvest": (theEffect: TheEffectOfADiscovery) => number;
     /** The share of strength a discovery an Evil realm holds adds to what each stack of its Terror costs a province's
      *  defenders against it and its allies (R-309); the runner adds them (each stack it lays, and its line). */
     readonly "a realm's discoveries add to the terror a victory leaves": (theEffect: TheEffectOfADiscovery) => number;
   };
-  /** A unit's or a force's movement (plan P1-19's discoveries family: its row P1-19af typed it). */
+  /** A unit's or a force's movement. */
   readonly movementCost: {
     /** The move points a discovery a realm holds adds to a land unit of Speed 1–2 (no flyer, no ship) a turn, or
      *  nothing (it doesn't reach the unit); the runner adds them (computeMovePoolMax, garrisonMoveRate and the
@@ -2466,15 +2458,15 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's discoveries help converging columns unite": (theEffect: TheEffectOfADiscovery) => number;
     /** The move points a minor title adds to its holder's pool on land or at sea, from its title's rows; the runner
      *  adds those of each title he holds, in the stage's order, asking whether he holds one only where it adds
-     *  (computeMovePoolMax, each pool only where it exists: the minor titles' registry, B-06l). */
+     *  (computeMovePoolMax, each pool only where it exists: the minor titles' registry). */
     readonly "a hero's titles add to his move points": (thePool: 'land' | 'sea') => number;
     /** The provinces a host of a realm on the Defend order rides out across, to a province of the realm under attack
-     *  (the alignment abilities' registry, B-09b, R-264); the runner takes the farthest (runDefendReactions, and the
+     *  (the alignment abilities' registry, R-264); the runner takes the farthest (runDefendReactions, and the
      *  bots' watch, botZoneOf). */
     readonly "a realm's alignment lengthens a Defend's ride-out": () => number;
   };
-  /** The checks the Cast Spell order makes of the spell named, before it is worked and as it is (plan P1-19's spells
-   *  family: its row P1-19y typed them; the spells' registry, one spell an order, found by its name). In the order the
+  /** The checks the Cast Spell order makes of the spell named, before it is worked and as it is (the spells'
+   *  registry, one spell an order, found by its name). In the order the
    *  order makes them. */
   readonly orderValidity: {
     /** Whether a hero charmed from an enemy realm will not turn the spell on his own lord's heroes (refused before the
@@ -2499,26 +2491,26 @@ export interface TheStagesOfEachHookPoint {
      *  the spell asks it, before the ward's own roll). */
     readonly 'a Bless ward may turn it aside': () => boolean;
     /** Whether a discovery a realm holds waives the ban on hiring a hero across the gulf between Divine and Undead
-     *  (heroHireWage then asks the most; plan P1-19ae: resolveHireHeroOrder, resolveBrokerOrder, the Charm, and
+     *  (heroHireWage then asks the most: resolveHireHeroOrder, resolveBrokerOrder, the Charm, and
      *  playerView's wages for the report). */
     readonly "a realm's discoveries waive the hiring ban": (theEffect: TheEffectOfADiscovery) => boolean;
     /** The first check of who may give an alignment order that refuses the hero, in the order's own order of checks
      *  (Consecrate asks the king before the creed; Broker the creed first; Perform Rite
      *  the creed alone), or null when he may give it (each order's resolver, before it reads his province
-     *  or his target, and refuses with its own line: the alignment abilities' registry, P1-19aw2). */
+     *  or his target, and refuses with its own line: the alignment abilities' registry). */
     readonly 'who may give an alignment order': (
       facts: AHeroAsTheChecksOfAnAlignmentOrderReadHim,
     ) => TheCheckAnAlignmentOrderRefusesAHeroOn | null;
-    /** Whether the bond of the vow a sworn hero holds forbids his order (B-09b, Swear a Vow: processOrder asks it before
+    /** Whether the bond of the vow a sworn hero holds forbids his order (Swear a Vow: processOrder asks it before
      *  the order's resolver, of a hero who holds a vow): the vow whose bond forbids it, or null when none does. Each
      *  vow's bond is THE_BONDS_OF_THE_VOWS' (alignment-abilities/the-bonds-of-the-vows-…ts). */
     readonly "a sworn hero's bond forbids an order": (theOrder: AnOrderAsASwornHerosBondReadsIt) => AVow | null;
     /** The spells more of his best school a minor title lets its holder cast each turn, from its row; the runner adds
      *  those of each title he holds, in the stage's order, asking whether he holds one only where it adds
-     *  (resolveCastSpellOrder's casting limit, his best school only: the minor titles' registry, B-06l). */
+     *  (resolveCastSpellOrder's casting limit, his best school only: the minor titles' registry). */
     readonly "a hero's titles add to the casts he may make in his best school": () => number;
   };
-  /** A hero's experience (plan P1-19's discoveries family: its row P1-19ac typed it). */
+  /** A hero's experience. */
   readonly experience: {
     /** The share a discovery the hero's realm holds adds to a skill's chance to rise through experience, or nothing
      *  (it names other skills); the runner adds them (trySkillGain, which rolls). */
@@ -2530,13 +2522,13 @@ export interface TheStagesOfEachHookPoint {
      *  or a wound earns him); the runner gives the first effect's, or nothing if the realm holds none (awardHpRoll). */
     readonly "a realm's discoveries harden the king": (theEffect: TheEffectOfADiscovery) => number;
     /** The factor a gift of a hero's realm's race quickens his learning by, or nothing (trySkillGain, on the chance a
-     *  skill rises; resolvePracticeSkillOrder, on a practice's: the race gifts' registry, B-06af). */
+     *  skill rises; resolvePracticeSkillOrder, on a practice's: the race gifts' registry). */
     readonly "a race's gift quickens a hero's learning": (facts: AHeroAsARaceGiftWeighsHim) => number | null;
     /** The factor a gift of a company's realm's race quickens its drill by, or nothing (humanXPMult: a commander's
-     *  drill, the garrison's, a battle's rise: the race gifts' registry, B-06af). */
+     *  drill, the garrison's, a battle's rise: the race gifts' registry). */
     readonly "a race's gift quickens a company's drill": (facts: ACompanyAsARaceGiftWeighsItsDrill) => number | null;
   };
-  /** What a realm sees (plan P1-19's discoveries family: its row P1-19ad typed it). */
+  /** What a realm sees. */
   readonly visibility: {
     /** The percentage points a discovery a realm holds adds to its chance to spot an enemy hero lurking in a province
      *  it holds, or nothing (it names other ground); the runner adds them (spotEnemyInOwnedProvince, before the
@@ -2549,43 +2541,43 @@ export interface TheStagesOfEachHookPoint {
      *  gives the first effect's, or nothing if the realm holds none (resolveExploreOrder). */
     readonly "a realm's discoveries map the provinces around an explorer": (theEffect: TheEffectOfADiscovery) => number;
     /** Whether a discovery a realm holds names one enemy captain it can't see, at the new turn; the runner asks whether
-     *  any does (the new turn's informants: plan P1-19ag). */
+     *  any does (the new turn's informants). */
     readonly "a realm's discoveries name an unseen captain": (theEffect: TheEffectOfADiscovery) => boolean;
     /** Whether a discovery a realm holds charts one province it hasn't charted in full, at the new turn; the runner asks
-     *  whether any does (the new turn's Observatory: plan P1-19ag). */
+     *  whether any does (the new turn's Observatory). */
     readonly "a realm's discoveries chart a province": (theEffect: TheEffectOfADiscovery) => boolean;
     /** Whether a discovery a realm holds widens the provinces its warnings reach to two steps from its own; the runner
-     *  asks whether any does (playerEvents, building the realm's report: plan P1-19ah; the set it widens is read by
+     *  asks whether any does (playerEvents, building the realm's report; the set it widens is read by
      *  nothing, Parked). */
     readonly "a realm's discoveries widen the warnings it hears": (theEffect: TheEffectOfADiscovery) => boolean;
     /** Whether a held item hides its bearer's face (no Spy order fixes on him, and no Encounter Character order,
      *  Psychic Blast or Curse of another realm names him); the runner asks whether any effect his active items carry
-     *  does (isHiddenChar, resolveSpyOrder, encounterUntargetableReason: the items' registry, plan P1-19am). */
+     *  does (isHiddenChar, resolveSpyOrder, encounterUntargetableReason: the items' registry). */
     readonly "a hero's items hide his face": () => boolean;
   };
-  /** The start of a phase (plan P1-19's discoveries family: its row P1-19ag typed it). */
+  /** The start of a phase. */
   readonly turnStart: {
     /** The share of the wounds his last fight cost him that a discovery a hero's realm holds dresses as the next phase
      *  begins; the runner gives the first effect's, or nothing if the realm holds none
      *  (startPhaseHealingSnapshotsAndStalledBattles, which rounds it and writes the line). */
     readonly "a realm's discoveries dress a fighter's wounds": (theEffect: TheEffectOfADiscovery) => number;
     /** How an ability of a realm's alignment raises its fallen on holy ground (the turn's start, 7d; the death and the
-     *  succession ask whether it does: the alignment abilities' registry, P1-19ax1). */
+     *  succession ask whether it does: the alignment abilities' registry). */
     readonly "a realm's alignment raises its fallen on holy ground": () => TheReturnARealmsAlignmentGivesItsFallen;
     /** Whether an ability of a realm's alignment draws the mercenary bands to its held capital (the turn's start, 7f:
-     *  the bands' move; B-09k item 7, the bands come to the League); the runner asks whether any does. */
+     *  the bands' move, the bands come to the League); the runner asks whether any does. */
     readonly "a realm's alignment draws the mercenary bands to its capital": () => boolean;
   };
   readonly turnEnd: {
-    /** The unit a province raises into its garrison, or nothing (Early Winter, after the wages: plan P1-19's second
-     *  slice, Choice 3, the effect returns what the turn must do, and the turn does it and writes the line). */
+    /** The unit a province raises into its garrison, or nothing (Early Winter, after the wages: the
+     *  effect returns what the turn must do, and the turn does it and writes the line). */
     readonly 'a province raises a unit': (facts: AProvinceAtTheTurnsEnd) => AUnitAProvinceRaises | null;
     /** What a held item adds to its realm's tax (Early Winter, after the provinces' own tax; the items' registry: the
-     *  runner sums them over the realm's heroes, and capItemTaxGold caps the sum as before). */
+     *  runner sums them over the realm's heroes, and capItemTaxGold caps the sum). */
     readonly "a hero's items add to the realm's tax": (theItem: AHeldCopysOwnNumbers) => WhatAnItemAddsToTheRealmsTax;
     /** The gold a discovery a realm holds adds to a province's tax, with its row's own ceiling, or nothing (its row
      *  names other provinces); the runner caps each effect and keeps its account (discTaxAdd, which Early Winter's
-     *  collection and the views ask: plan P1-19ag). */
+     *  collection and the views ask). */
     readonly "a realm's discoveries add to a province's tax": (
       theEffect: TheEffectOfADiscovery,
       facts: AProvinceARealmsDiscoveriesMayTax,
@@ -2599,15 +2591,15 @@ export interface TheStagesOfEachHookPoint {
     ) => number;
     /** The gold an ability of a realm's alignment adds to its tax from the provinces' income; the runner adds those of
      *  the abilities its alignment holds, in the stage's order (neutralTradeGold, which Early Winter's collection and the
-     *  report's forecast ask: the alignment abilities' registry, plan P1-19at1). */
+     *  report's forecast ask: the alignment abilities' registry). */
     readonly "a realm's alignment adds to its tax": (facts: TheIncomeARealmsAlignmentAddsTo) => number;
     /** A company's wage stationed in a province its realm owns with no hero leading it (R-472), after the cut of an ability of
      *  the realm's alignment, and the half golds carried on; the runner hands each effect, in the stage's order, the
      *  wage and the carry the one before gave (Early Winter's wages, the report's forecast, the order form's ledger and
      *  army card, and the bots' upkeep: after the Druid's half, before the upkeep discoveries; the alignment
-     *  abilities' registry, B-09b: Shield of the Realm). */
+     *  abilities' registry: Shield of the Realm). */
     /** What a sworn hero's vow does for the province he stands in at the turn's end, or nothing (after the phases,
-     *  after Mass Healing: the alignment abilities' registry, B-09b's Vow of Mercy; handed his vow, the runner the
+     *  after Mass Healing: the alignment abilities' registry, Vow of Mercy; handed his vow, the runner the
      *  alignment of the realm he serves). */
     readonly "a sworn hero's vow tends his province at the turn's end": (
       theVow: AVow,
@@ -2617,69 +2609,69 @@ export interface TheStagesOfEachHookPoint {
     ) => ACompanysWageThisTurnAndTheHalfGoldsCarried;
     /** A province's tax this turn, from its own tax, after this turn's marks (an Earthquake's or a Sabotage's nothing,
      *  a Bless's yield); the runner hands each effect, in the stage's order, the tax the one before gave (Early
-     *  Winter's collection, first of a province's tax: the economy's registry, B-06c). */
+     *  Winter's collection, first of a province's tax: the economy's registry). */
     readonly "a province's tax this turn": (facts: AProvincesTaxAndItsMarksOfThisTurn) => number;
     /** A province's tax while a mark lasts on it (Enslave's resentment), from its tax after its consecrated ground; the
      *  runner hands each effect, in the stage's order, the tax the one before gave (Early Winter's collection and the
-     *  report's forecast, before the earthquake's lasting damage: the economy's registry, B-06c). */
+     *  report's forecast, before the earthquake's lasting damage: the economy's registry). */
     readonly "a province's tax while a mark lasts": (facts: AProvincesTaxUnderAMarkThatLasts) => number;
     /** A province's tax with what the realm's Wonder adds (the Free City Charter), from its tax after the discoveries';
      *  the runner hands each effect, in the stage's order, the tax the one before gave (Early Winter's collection and
-     *  the report's forecast, last of a province's tax: the economy's registry, B-06c). */
+     *  the report's forecast, last of a province's tax: the economy's registry). */
     readonly "a province's tax from the realm's Wonder": (facts: AProvincesTaxAndTheRealmsWonder) => number;
     /** The gold a minor title a hero holds adds to his realm's beyond the tax, or nothing; the runner gives each the
      *  stage's order gives gold, in it (Early Winter's collection, hero by hero, which notes each on the tax line, and
-     *  the report's forecast: the economy's registry, B-06c). */
+     *  the report's forecast: the economy's registry). */
     readonly "a realm's gold beyond its tax from a hero's minor title": (
       facts: AHeroAsTheGoldOfHisMinorTitlesReadsHim,
     ) => number | null;
     /** The gold a mastery a hero holds adds to his realm's beyond the tax (the Thief network); the runner adds them
-     *  (Early Winter's collection and the report's forecast, hero by hero: the economy's registry, B-06c). */
+     *  (Early Winter's collection and the report's forecast, hero by hero: the economy's registry). */
     readonly "a realm's gold beyond its tax from a hero's mastery": (
       facts: AHeroAsTheGoldOfHisMasteriesReadsHim,
     ) => number;
     /** A company's wage this turn, from its type's price, after this turn's war-spoils (the Orcish half), and the half
      *  golds carried on; the runner hands each effect, in the stage's order, the wage and the carry the one before gave
-     *  (Early Winter's wages alone, before the Druid's half: the economy's registry, B-06d). */
+     *  (Early Winter's wages alone, before the Druid's half: the economy's registry). */
     readonly "a company's wage this turn": (
       facts: ACompanysWageAndTheWarSpoilsItTookThisTurn,
     ) => ACompanysWageThisTurnAndTheHalfGoldsCarried;
     /** A company's wage under its leader (the Druid's half), from its wage after this turn's; the runner hands each
      *  effect, in the stage's order, the wage the one before gave (Early Winter's wages and the report's forecast,
-     *  before the upkeep discoveries: the economy's registry, B-06d). */
+     *  before the upkeep discoveries: the economy's registry). */
     readonly "a company's wage under its leader": (facts: ACompanysWageAndTheLeaderItMarchesUnder) => number;
     /** A realm's company wages under its Host-Leader: the gold he saves and the wages left; the runner hands each
      *  effect, in the stage's order, the wages the one before left, and adds the gold saved (Early Winter's wages and
-     *  the report's forecast, after every company's wage and before the heroes': the economy's registry, B-06d). */
+     *  the report's forecast, after every company's wage and before the heroes': the economy's registry). */
     readonly "a realm's company wages under its Host-Leader": (
       facts: TheCompanyWagesUnderTheHostLeader,
     ) => TheHostLeadersCut;
     /** The rule of the economy whose gold a minor title gives its holder's realm beyond its tax (its gold is that
      *  rule's, in the economy's registry); the runner asks, of each title of the stage whose entry names the rule, in
      *  the stage's order, whether he holds it (Early Winter's collection, hero by hero, and the report's forecast: the
-     *  minor titles' registry, B-06m). */
+     *  minor titles' registry). */
     readonly "a hero's titles give his realm gold beyond its tax": () => TheEconomysRuleSlug;
     /** The rule of the economy by which a minor title's holder cuts his realm's company wages (its cut is that rule's,
      *  in the economy's registry); the runner asks whether he holds a title of the stage, in its order (Early Winter's
-     *  wages and the report's forecast, to find the realm's hero who cuts them: the minor titles' registry, B-06m). */
+     *  wages and the report's forecast, to find the realm's hero who cuts them: the minor titles' registry). */
     readonly "a hero's titles cut his realm's company wages": () => TheEconomysRuleSlug;
     /** A company's rank in the line a realm that can't pay its wages disbands its companies in, the lowest first; the
      *  runner gives each effect's rank, in the stage's order, and the line compares them rank by rank, a die each
-     *  company drew breaking a tie (Early Winter, once the realm can't pay: the economy's registry, B-06e). */
+     *  company drew breaking a tie (Early Winter, once the realm can't pay: the economy's registry). */
     readonly "a company's rank in the line to disband unpaid": (
       facts: ACompanyAsTheLineToDisbandUnpaidReadsIt,
     ) => number;
     /** Whether a company is passed over when its turn in the line to disband unpaid comes (a ship carrying troops at
      *  sea); the runner asks whether any effect spares it (Early Winter, in the line, and again for each ship spared
-     *  each time a company goes: the economy's registry, B-06e). */
+     *  each time a company goes: the economy's registry). */
     readonly 'a company is spared disbanding unpaid': (facts: ACompanyAsTheSparingOfAnUnpaidCompanyReadsIt) => boolean;
     /** Whether an unpaid hero deserts on his die; the runner asks whether any effect has him desert (Early Winter, hero
-     *  by hero, the best paid first, while the shortfall lasts: the economy's registry, B-06e). */
+     *  by hero, the best paid first, while the shortfall lasts: the economy's registry). */
     readonly 'an unpaid hero deserts': (facts: AnUnpaidHerosRollOfLoyalty) => boolean;
     /** The tax of a province on a realm's consecrated ground, from its tax so far (after Bless, an earthquake and
      *  Sabotage; before Enslave and the discoveries); the runner hands each effect, in the stage's order, the tax the
-     *  one before gave. The caller asks whether the realm's consecration list holds the province, as before (Early
-     *  Winter's collection and the report's forecast: the alignment abilities' registry, plan P1-19at2). */
+     *  one before gave. The caller asks whether the realm's consecration list holds the province (Early
+     *  Winter's collection and the report's forecast: the alignment abilities' registry). */
     readonly "a realm's consecrated ground raises a province's tax": (
       facts: TheTaxOfAProvinceOnConsecratedGround,
     ) => number;
@@ -2718,14 +2710,14 @@ export interface TheStagesOfEachHookPoint {
     readonly "a realm's discoveries keep the graves": (theEffect: TheEffectOfADiscovery) => number | null;
     /** Whether an ability of the alignment of the realm an unpaid hero serves (R-260) keeps him from deserting when his
      *  wage goes unpaid; the runner asks whether any does (Early Winter, before his die: the alignment abilities'
-     *  registry, B-09b item 12). */
+     *  registry). */
     readonly "a realm's alignment keeps its unpaid heroes from deserting": () => boolean;
     /** The chance a discovery a realm holds gives each company at its capital to train up a grade at the new turn; the
      *  runner gives the first effect's, or nothing if the realm holds none (the new turn's War Academy, which rolls). */
     readonly "a realm's discoveries promote the capital's armies": (theEffect: TheEffectOfADiscovery) => number;
     /** The board an Imperial Title of the realm shows the realm holding it: what it learns of itself and of each realm
      *  it has met, in the order the board tells them; the runner asks, in the stage's order, for each title a realm
-     *  holds (the title intelligence, at the turn's end, first: the Imperial Titles' registry, B-06o). The turn writes
+     *  holds (the title intelligence, at the turn's end, first: the Imperial Titles' registry). The turn writes
      *  each line for the holder's realm alone, then the line for the realms it hasn't met. */
     readonly 'the board an Imperial Title of the realm shows its holder': (
       facts: AnImperialTitlesHolderAndTheWorldHisBoardReads,
@@ -2733,7 +2725,7 @@ export interface TheStagesOfEachHookPoint {
     /** The board a hero's Imperial Title shows the realm he serves of each realm's heroes and lore: its strongest army
      *  and fleet, its champion of monster-blood, its discoveries (and the fresh ones the Loremaster's scholars may
      *  copy), its foremost mages, in the order the board tells them; the runner asks, in the stage's order, for each
-     *  title a realm holds (the title intelligence, at the turn's end, after the titles of the realm: B-06p). The turn
+     *  title a realm holds (the title intelligence, at the turn's end, after the titles of the realm). The turn
      *  writes each line for the holder's realm alone, draws the Loremaster's copy, then writes the line for the realms
      *  it hasn't met. */
     readonly "the board a hero's Imperial Title shows of each realm's heroes and lore": (
@@ -2742,7 +2734,7 @@ export interface TheStagesOfEachHookPoint {
     /** The board a hero's Imperial Title shows the realm he serves of the fallen and of the spies in its lands: what the
      *  dead it can see knew, the crack and elite dead in each province, the turn's espionage against its lands, in the
      *  order the board tells them; the runner asks, in the stage's order, for each title a realm holds (the title
-     *  intelligence, at the turn's end, after the boards of heroes and lore: B-06p). The turn files what the
+     *  intelligence, at the turn's end, after the boards of heroes and lore). The turn files what the
      *  Grave-sight finds and writes each line for the holder's realm alone, and no line for the realms it hasn't met. */
     readonly "the board a hero's Imperial Title shows of the fallen and of the spies in his lands": (
       facts: AnImperialTitlesHolderAndTheWorldHisBoardReads,
@@ -2750,19 +2742,19 @@ export interface TheStagesOfEachHookPoint {
     /** The board a hero's Imperial Title shows the realm he serves of each realm as a whole: what it learns of itself
      *  and of each realm it has met, in the order the board tells them; the runner asks, in the stage's order, for each
      *  title a realm holds (the title intelligence, at the turn's end, after the Spymaster's ledger: the Imperial
-     *  Titles' registry, B-06o). The turn writes each line for the holder's realm alone, then the line for the realms
+     *  Titles' registry). The turn writes each line for the holder's realm alone, then the line for the realms
      *  it hasn't met. */
     readonly "the board a hero's Imperial Title shows his realm": (
       facts: AnImperialTitlesHolderAndTheWorldHisBoardReads,
     ) => TheBoardOfAnImperialTitle;
   };
-  /** An order's outcome a hero's item changes (plan P1-19's items family, Choice 1: its first row, P1-19o, typed it). */
+  /** An order's outcome a hero's item changes. */
   readonly orderOutcome: {
     /** Whether an item the spy carries makes his Spy order succeed without a roll (resolveSpyOrder; the items'
      *  registry). */
     readonly "a spy's sure success": () => boolean;
     /** Whether an item the explorer carries reveals one more lair of the province the map hasn't reached
-     *  (resolveExploreOrder, after the province's own finds: the order draws which, as before; the items' registry). */
+     *  (resolveExploreOrder, after the province's own finds: the order draws which; the items' registry). */
     readonly 'a lair revealed when exploring': () => boolean;
     /** The hit points an item the resting hero carries adds to his heal (resolveRestOrder, after the discoveries'; the
      *  items' registry: the runner adds each effect once, however many of its items he carries). */
@@ -2773,34 +2765,34 @@ export interface TheStagesOfEachHookPoint {
     /** The power a held item works when it is used (resolveUseItemOrder; the bots' plan, botItemPre, to choose it;
      *  processOrder, which makes a spell charm's Use Item a Cast Spell order; the items' registry). */
     readonly "an item's power used": () => ThePowerAnItemWorksWhenUsed;
-    /** Whether an item the caster carries makes the cast of a spell sure (resolveCastSpellOrder, before the cast chance:
-     *  plan P1-19y; the items' registry: any of his items, in the stage's order). */
+    /** Whether an item the caster carries makes the cast of a spell sure (resolveCastSpellOrder, before the cast
+     *  chance; the items' registry: any of his items, in the stage's order). */
     readonly "a spell's cast cannot fail": (facts: ASpellAboutToBeCast) => boolean;
     /** Whether a minor title keeps its holder's spying unseen: no roll to catch him spying on a hero, and a false face
      *  when he spies out a province; the runner says whether any title he holds does, in the stage's order, asking
-     *  whether he holds one only where it does (resolveSpyOrder, both places: the minor titles' registry, B-06l). */
+     *  whether he holds one only where it does (resolveSpyOrder, both places: the minor titles' registry). */
     readonly "a hero's titles keep his spying unseen": () => boolean;
     /** The levels a minor title adds to its holder's Sage for his chance of a discovery, from its title's rows; the
      *  runner adds those of each title he holds, in the stage's order, asking whether he holds one only where it adds
-     *  (resolveResearchOrder, each level worth what a Sage level is: the minor titles' registry, B-06l). */
+     *  (resolveResearchOrder, each level worth what a Sage level is: the minor titles' registry). */
     readonly "a hero's titles add to his Sage in research": () => number;
     /** The hit points a minor title adds to its holder's heal when he rests, from its row; the runner adds those of
      *  each title he holds, in the stage's order, asking whether he holds one only where it adds (resolveRestOrder,
-     *  before the discoveries' and the items': the minor titles' registry, B-06l). */
+     *  before the discoveries' and the items': the minor titles' registry). */
     readonly "a hero's titles add to a rest's heal": () => number;
     /** The factor a minor title multiplies the share of a province its holder maps by, from its row; the runner
      *  multiplies those of each title he holds, in the stage's order, asking whether he holds one only where it
      *  multiplies (resolveExploreOrder, before the discoveries' factor and the rounding down: the minor titles'
-     *  registry, B-06l). */
+     *  registry). */
     readonly "a hero's titles multiply the share of a province he maps": () => number;
     /** The share a discovery a spy's realm holds adds to his chance, or nothing (it names other ground); the runner
-     *  adds them (resolveSpyOrder, both his rolls; the report's odds, where no province is named: plan P1-19ad). */
+     *  adds them (resolveSpyOrder, both his rolls; the report's odds, where no province is named). */
     readonly "a realm's discoveries add to a spy's chance": (
       theEffect: TheEffectOfADiscovery,
       facts: WhereASpyActsAsARealmsDiscoveriesReadIt,
     ) => number | null;
     /** The share a discovery the realm that holds the province spied on takes off a rival spy's chance, or nothing; the
-     *  runner adds them (resolveSpyOrder, a province of another realm's: its scope as before, Parked). */
+     *  runner adds them (resolveSpyOrder, a province of another realm's: its scope Parked). */
     readonly "a realm's discoveries cut a rival spy's chance": (
       theEffect: TheEffectOfADiscovery,
       facts: WhereASpyActsAsARealmsDiscoveriesReadIt,
@@ -2885,69 +2877,69 @@ export interface TheStagesOfEachHookPoint {
      *  (workBlessProvince). */
     readonly "a realm's discoveries add to a Bless": (theEffect: TheEffectOfADiscovery) => number;
     /** The share of a mercenary band's price a realm of an ability's alignment pays; the runner multiplies them, 1 for
-     *  none (resolveRecruitArmiesOrder, and the report's price, before the discoveries': B-09k's the League hires
+     *  none (resolveRecruitArmiesOrder, and the report's price, before the discoveries': the League hires
      *  best). */
     readonly "a realm's alignment sets the share of a mercenary band's price it pays": () => number;
     /** The quality tiers a band a realm of an ability's alignment hires joins it higher; the runner adds them, 0 for
-     *  none (resolveRecruitArmiesOrder: B-09k's the League hires best; Elite stays Elite). */
+     *  none (resolveRecruitArmiesOrder: the League hires best; Elite stays Elite). */
     readonly "a realm's alignment lifts a hired band's quality": () => number;
     /** Whether a band a realm of an ability's alignment hires carries the League's mark (Condottieri: the battles
      *  read the mark alone, for the rest of the game); the runner asks whether any does (resolveRecruitArmiesOrder:
-     *  B-09k item 6, R-393). */
+     *  R-393). */
     readonly "a realm's alignment marks a band it hires": () => boolean;
     /** The grade an ability of a realm's alignment musters a company it recruits at, or null when it sets none
      *  (resolveRecruitArmiesOrder, for each company, before the Druidic Wonder and the discoveries' roll: the alignment
-     *  abilities' registry, B-09d's Blessed levies); a grade set draws no die. */
+     *  abilities' registry, Blessed levies); a grade set draws no die. */
     readonly "a realm's alignment musters a recruit at a grade": (
       facts: ARecruitAsARealmsAlignmentWeighsIt,
     ) => Quality | null;
     /** The factor an ability of a resting hero's realm's alignment multiplies his Rest's whole heal by, after every other
      *  raise and before his most HP holds it, or null when it doesn't (resolveRestOrder: the alignment abilities'
-     *  registry, B-09c1's Fellowship of the Table, R-271; handed how many companions stand beside him). */
+     *  registry, Fellowship of the Table, R-271; handed how many companions stand beside him). */
     readonly "a realm's alignment multiplies a rest's whole heal": (
       facts: ARestAsARealmsAlignmentWeighsIt,
     ) => number | null;
     /** The share of the gold a hero wins from a lair that his vow's bond lets him keep, or null when his vow's bond
      *  cuts none (resolveSearchLairOrder, after the discoveries add theirs, for a hero who holds a vow: the alignment
-     *  abilities' registry, B-09b's Vow of the Quest; handed his vow). */
+     *  abilities' registry, Vow of the Quest; handed his vow). */
     readonly "a sworn hero's bond cuts the gold he wins from a lair": (theVow: AVow) => number | null;
   };
-  /** A hero's own figures a hero's item changes (plan P1-19's items family, Choice 1: its first row, P1-19p, typed it). */
+  /** A hero's own figures a hero's item changes. */
   readonly aHerosStanding: {
     /** Whether an ability of a hero's own alignment makes him one of the undead in personal combat (his combatant, as
-     *  personal combat builds it: the alignment abilities' registry, P1-19ax2). */
+     *  personal combat builds it: the alignment abilities' registry). */
     readonly "a hero's own alignment makes him undead": () => boolean;
     /** Whether an ability of the alignment of the realm a hero serves (R-260) shields him from Charm; the runner asks
-     *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities' registry, B-09b
-     *  item 12). */
+     *  whether any does (workCharm, and the bots' choice of a Charm's mark: the alignment abilities'
+     *  registry). */
     readonly "a realm's alignment shields its heroes from Charm": () => boolean;
     /** Whether an ability of the alignment of the realm a hero serves (R-299) lets him always catch the quarry he
      *  chases or Encounters: the catch can't fail, and the quarry's Vanish doesn't stop him (R-300); the runner asks
      *  whether any does (pursuitCatchChance, the chase's and the Encounter order's Vanish checks: the alignment
-     *  abilities' registry, B-09e's Hounds of God). */
+     *  abilities' registry, Hounds of God). */
     readonly "a realm's alignment lets its hero always catch his quarry": (
       facts: AQuarryAsARealmsAlignmentWeighsHim,
     ) => boolean;
     /** The wrath an ability of the alignment of the realm a hero serves (R-299) fills him with against his foe in a
      *  personal combat, or null for none (R-301: every fight between two heroes); the runner hands the first
-     *  (eachHeroTakesUpHisHolyWrath, as the fight opens: the alignment abilities' registry, B-09e's Holy wrath). */
+     *  (eachHeroTakesUpHisHolyWrath, as the fight opens: the alignment abilities' registry, Holy wrath). */
     readonly "a realm's alignment fills its hero with holy wrath against his foe": (
       facts: AFoeInAPersonalCombatAsARealmsAlignmentWeighsHim,
     ) => TheHolyWrathAHeroBearsAgainstHisFoe | null;
     /** The levels an ability of the alignment of the realm a hero serves (R-260) adds to the level his skill counts
      *  at, as an item's bonus adds, within the skill's ceiling (R-261); the runner adds them (skillBonusBreakdown:
-     *  the alignment abilities' registry, B-09b). */
+     *  the alignment abilities' registry). */
     readonly "a realm's alignment raises the level a hero's skill counts at": (
       facts: AHerosSkillAsARealmsAlignmentWeighsIt,
     ) => number;
     /** The factor an ability of the alignment of the realm a hero serves (R-260) multiplies the chance of a rise in his
      *  skill by, in the field and by Practice, or 1 for none; the runner multiplies them (trySkillGain, within its cap,
-     *  and resolvePracticeSkillOrder: the alignment abilities' registry, B-09l's Guilds, R-399). */
+     *  and resolvePracticeSkillOrder: the alignment abilities' registry, Guilds, R-399). */
     readonly "a realm's alignment multiplies the chance a hero's skill rises": (facts: {
       readonly theSkill: string;
     }) => number;
     /** Whether a sworn hero's vow's bond forbids him every spell in a fight of the situation given (his combatant, as
-     *  personal combat builds it; the alignment abilities' registry, B-09b's Vow of the Champion; handed his vow). */
+     *  personal combat builds it; the alignment abilities' registry, Vow of the Champion; handed his vow). */
     readonly "a sworn hero's bond forbids him spells in a fight": (
       theVow: AVow,
       theSituation: TheSituationAHerosSkillIsReadIn,
@@ -2963,28 +2955,28 @@ export interface TheStagesOfEachHookPoint {
      *  heroes, his first such effect). */
     readonly "a skill's aura in the province": () => TheAuraAnItemSpreads | null;
     /** The percentage points a discovery the caster's realm holds adds to his chance to cast, or nothing (the
-     *  discoveries' registry: plan P1-19aa, the runner adds them). */
+     *  discoveries' registry: the runner adds them). */
     readonly "a realm's discoveries add to a caster's chance": (
       theEffect: TheEffectOfADiscovery,
       facts: ACastARealmsDiscoveriesMayHelp,
     ) => number | null;
     /** The hit points a discovery a hero's realm holds adds to his maximum, or nothing (it names the king, the heroes or
-     *  a skill he isn't or hasn't); the runner adds them (discMaxHpFor: plan P1-19ag). */
+     *  a skill he isn't or hasn't); the runner adds them (discMaxHpFor). */
     readonly "a realm's discoveries add to maximum HP": (
       theEffect: TheEffectOfADiscovery,
       facts: AHeroWhoseMaximumHpARealmsDiscoveriesMayRaise,
     ) =>
       | number
       | null; /** A hero's hit points as a gift of his realm's race sets them, or nothing (hpStartOf, hpGainBand and maxHpIsOrc:
-     *  the race gifts' registry, B-06af). */
+     *  the race gifts' registry). */
     readonly "a race's gift sets a hero's hit points": (
       facts: AHeroAsARaceGiftWeighsHim,
     ) => TheHitPointsARaceGiftGivesAHero | null;
     /** Whether a gift of a hero's realm's race suits him in mithril (mithrilQualifies; a hire's and the Broker's grant:
-     *  the race gifts' registry, B-06af). */
+     *  the race gifts' registry). */
     readonly "a race's gift suits a hero of its realm in mithril": (facts: AHeroAsARaceGiftWeighsHim) => boolean;
   };
-  /** A fighter in a personal combat (plan P1-19's items family, Choice 1: its first row, P1-19q, typed it). A guardian's
+  /** A fighter in a personal combat. A guardian's
    *  perks reach the same effects at "what a fighter wears" as a hero's items: one applier for both (pcApplyFx). */
   readonly personalCombat: {
     /** What a ward he puts on sets in the wards he wears, from the wards so far (pcArmourMerge: his armour, an item's
@@ -3003,7 +2995,7 @@ export interface TheStagesOfEachHookPoint {
      *  registry). */
     readonly 'what a fighter wears: Mithril': () => boolean;
     /** What the wards he wears take off a blow's or an arrow's chance to hit him (pcHitChance, pcArrowHitChance:
-     *  after the unseen, before the discoveries; plan P1-19r wrote the rest of these stages). */
+     *  after the unseen, before the discoveries). */
     readonly "a blow's chance to hit": (theWards: TheWardsAsTheirEffectsReadThem) => number;
     /** What a ward does to a hit on him before all else (pcTakeHit, after a mirror image: the stage's order is the
      *  code's), or nothing. */
@@ -3038,8 +3030,8 @@ export interface TheStagesOfEachHookPoint {
      *  or nothing. */
     readonly "a spell's burn takes hold": (theWards: TheWardsAsTheirEffectsReadThem) => number | undefined;
     /** The aura's penalty his foe carries once his aura is laid on him, or nothing (no aura worn); the fight opens
-     *  (resolvePersonalCombat, each fighter in turn: plan P1-19ak wrote this stage and the five after it, each holding
-     *  one rider's effect, a guardian's perk of the same rider's too). */
+     *  (resolvePersonalCombat, each fighter in turn; this stage and the five after it each hold one rider's effect, a
+     *  guardian's perk of the same rider's too). */
     readonly "the fight opens: a fighter's aura hinders his foe": (
       facts: AFightersAuraAsTheFightOpens,
     ) => number | null;
@@ -3064,7 +3056,7 @@ export interface TheStagesOfEachHookPoint {
     /** His bonus to hit once a combat item adds its own (pcUseCombatItem's focus: the Elixir of Focus and kin). */
     readonly 'a combat item adds to his bonus to hit': (facts: ABonusToHitACombatItemAdds) => number;
     /** Whether a fighter reaches for a combat item now (pcCombatItemWanted, asked by pcTryCombatItem in the stage's
-     *  order, the item's use's: plan P1-19s wrote this stage and the five after it). */
+     *  order, the item's use's). */
     readonly 'a fighter reaches for a combat item': (
       theItem: ACombatItemsOwnNumbers,
       theMoment: AMomentAsAFighterWeighsACombatItem,
@@ -3083,20 +3075,20 @@ export interface TheStagesOfEachHookPoint {
      *  a guardian's perk). */
     readonly "a blow's damage": () => number;
     /** What a combat spell does once its cast takes hold (pcCastCombatSpell: the spells' registry; one spell a cast,
-     *  found by its name): its steps, in order (plan P1-19w). */
+     *  found by its name): its steps, in order. */
     readonly 'a combat spell takes hold': (facts: ACombatSpellTakingHold) => readonly AStepOfACombatSpell[];
     /** The percentage points a spell a thief has cast in the fight adds to his chance to steal (pcAct's theft, after his
-     *  temper, before his items: plan P1-19x). */
+     *  temper, before his items). */
     readonly "a fighter's spell adds to his steal": () => number;
-    /** The chance a mirror image's victim sees through it this round (resolvePersonalCombat; the spells' registry: plan
-     *  P1-19x). */
+    /** The chance a mirror image's victim sees through it this round (resolvePersonalCombat; the spells'
+     *  registry). */
     readonly 'a mirror image is disbelieved': (facts: AMirrorImageItsVictimMaySeeThrough) => number;
     /** What a hero's item changes in his combat spells (pcCastCombatSpell, through the stage above; the items'
      *  registry: the first of his items, in the stage's order, that changes each). */
     readonly "a hero's items change his combat spell": () => TheChangeAnItemMakesToACombatSpell;
     /** The percentage points a discovery a fighter's realm holds adds to his chance to hit the foe, or nothing (it
-     *  names another kind of foe); the runner adds them (pcHitChance and pcArrowHitChance, after the wards: plan
-     *  P1-19ac). */
+     *  names another kind of foe); the runner adds them (pcHitChance and pcArrowHitChance, after the
+     *  wards). */
     readonly "a realm's discoveries steady a fighter's aim": (
       theEffect: TheEffectOfADiscovery,
       facts: AFoeARealmsDiscoveriesSteadyAFightersAimAt,
@@ -3107,50 +3099,50 @@ export interface TheStagesOfEachHookPoint {
     /** The levels a minor title adds to its holder's Melee or his Archery in a personal combat, from its row, or 0 (it
      *  adds to the other); the runner adds those of each title he holds, in the stage's order, asking whether he holds
      *  one only where it adds to the skill (pcCharCombatant, after his items, before his realm's discoveries: the
-     *  minor titles' registry, B-06j). */
+     *  minor titles' registry). */
     readonly "a hero's titles add to his skills": (theSkill: 'melee' | 'archery') => number;
     /** The damage a discovery a hero's realm holds adds to what his Mithril turns aside of a melee blow; the runner
      *  adds them (pcCharCombatant, after the suit's own). */
     readonly "a realm's discoveries strengthen his Mithril": (theEffect: TheEffectOfADiscovery) => number;
     /** The approach a guardian's perk turns on his card, or nothing; the runner gathers them over his perks, and
-     *  monsterTraits keeps each hidden multiplier of an approach turned at 1 or below (the guardian perks' registry:
-     *  plan P1-19ai). */
+     *  monsterTraits keeps each hidden multiplier of an approach turned at 1 or below (the guardian perks'
+     *  registry). */
     readonly "a guardian's perks: what his card turns": (
       thePerk: APerkAsAGuardiansCardReadsIt,
     ) => AnApproachAGuardiansCardMayTurn | null;
     /** What a guardian's grade's cap does to the wards his perks gave him, or nothing (his grade gives none); the
-     *  runner gives the first effect's (pcMonsterCombatant, once his perks are on him: plan P1-19ai). */
+     *  runner gives the first effect's (pcMonsterCombatant, once his perks are on him). */
     readonly "a guardian's perks: his grade's cap beside his own": (
       facts: AGuardiansGradesCapAndTheWardsHisPerksGaveHim,
     ) => WhatAGuardiansGradesCapDoes | null;
     /** What a guardian's perk's own ward (one no item carries) sets in the wards he wears, from the wards so far
-     *  (pcArmourMerge, asked after the items' registry finds no effect of the ward's kind: plan P1-19aj); the runner
+     *  (pcArmourMerge, asked after the items' registry finds no effect of the ward's kind); the runner
      *  asks the effect of the ward's own kind. */
     readonly "a guardian's perks: what he wears: a ward of his own": (
       theWard: AWardAsTheMergeReadsIt,
       theWardsSoFar: Readonly<TheWardsAFighterWears>,
     ) => WhatAWardSets;
     /** The chance his perks turn a stun as it lands, and the ward the line names (pcStunWard, beside his items'
-     *  refusal; pcStunTurned's line: plan P1-19aj). The stage holds one effect. */
+     *  refusal; pcStunTurned's line). The stage holds one effect. */
     readonly "a guardian's perks: a stun takes hold": (
       theWards: TheWardsAsTheirEffectsReadThem | null | undefined,
     ) => AGuardiansStunWard;
-    /** What his perks do as a round starts, beside his items (pcRoundStart: plan P1-19aj): the fields each sets. */
+    /** What his perks do as a round starts, beside his items (pcRoundStart): the fields each sets. */
     readonly "a guardian's perks: a round starts": (
       facts: AFightersWardsAsAGuardiansPerksMeetARound,
     ) => WhatAGuardiansPerksDoAsARoundStarts;
     /** The share of each tick of a lingering harm his perks turn, and the ward the line names (pcRoundStart, every
-     *  fighter: plan P1-19aj). The stage holds one effect. */
+     *  fighter). The stage holds one effect. */
     readonly "a guardian's perks: a lingering harm bites": (
       theWards: TheWardsAsTheirEffectsReadThem | null | undefined,
     ) => AGuardiansLingeringHarmWard;
-    /** What a guardian's ward against a spell's school does to its cast (pcCastCombatSpell: plan P1-19aj). The stage
+    /** What a guardian's ward against a spell's school does to its cast (pcCastCombatSpell). The stage
      *  holds one effect. */
     readonly "a guardian's perks: a combat spell's chance: a ward against its school": (
       facts: ACastAsAGuardiansWardAgainstItsSchoolMeetsIt,
     ) => WhatAWardAgainstASchoolDoesToACast;
   };
-  /** The treasury (plan P1-19's items family, Choice 1: its first row, P1-19t, typed it): what an item is for and what
+  /** The treasury: what an item is for and what
    *  it is worth, read as the engine loads (the load-time pass tiers each item by them, so which lairs hold it) and by a
    *  bot choosing what to carry. */
   readonly treasury: {
@@ -3595,7 +3587,7 @@ const THE_WINNER_RUNS_THE_BEATEN_DOWN_EFFECTS = THE_ORDER_OF_FATE['the winner ru
 }) satisfies readonly TheWinnerRunsTheBeatenDownEffect[];
 type AForceHoldsTheSeaLanesEffect = TheStagesOfEachHookPoint['fate']['a force holds the sea lanes'];
 /** The effects of "a force holds the sea lanes", in the stage's order (each looks for its unit in the force): none
- *  since R-147 (the retired Corsair Fleet's two are gone), so the slug is typed as any ability's. */
+ *  (R-147: the Corsair Fleet's two are retired), so the slug is typed as any ability's. */
 const A_FORCE_HOLDS_THE_SEA_LANES_EFFECTS = THE_ORDER_OF_FATE['a force holds the sea lanes'].flatMap(
   (slug: UnitAbilitySlug) => {
     const effect = ENTRIES[slug].fate?.['a force holds the sea lanes'];
@@ -3731,7 +3723,7 @@ export function theStrengthOfAFlyer(facts: AFlyerAndTheEnemysFlyers): AMultiplie
   return soFar;
 }
 
-/** The runner of "a beaten unit fails its death roll" (rollUnitFates): the fate (a slug, P1-12d27) of the first of the
+/** The runner of "a beaten unit fails its death roll" (rollUnitFates): the fate (a slug) of the first of the
  *  unit's abilities, in the stage's order, by which it lives, or nothing (it dies). An effect that rolls draws its die only when it runs,
  *  so a unit with no such ability draws none. */
 export function theLineByWhichAUnitLivesThroughItsDeathRoll(
@@ -3744,7 +3736,7 @@ export function theLineByWhichAUnitLivesThroughItsDeathRoll(
   return null;
 }
 
-/** The runner of "a beaten unit fails its demotion roll" (rollUnitFates): the fate (a slug, P1-12d27) of the first
+/** The runner of "a beaten unit fails its demotion roll" (rollUnitFates): the fate (a slug) of the first
  *  ability reaching the unit, in the stage's order, by which it holds its tier, or nothing (it loses one). */
 export function theLineByWhichABeatenUnitHoldsItsTier(
   facts: AUnitThatFailedItsDemotionRoll,

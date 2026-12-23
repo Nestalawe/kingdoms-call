@@ -1,14 +1,14 @@
-// The rule registry of the minor titles' perks (B-06, T7, the rules pulled out: its Reckoning and titles family, from
-// row B-06i). A minor title is one row in src/content/ (its key, name, perk and requirement as players read them, and
+// The rule registry of the minor titles' perks (the Reckoning and titles family). A
+// minor title is one row in src/content/ (its key, name, perk and requirement as players read them, and
 // how its holder is found: the-minor-titles-their-keys-names-perks-requirements-and-how-each-holder-is-found.ts) and
 // one entry here, keyed by the same slug, naming its perk's effect at each stage of a hook point. The hook points and
 // their stages are the content effects' (one union, in the-registry-of-content-effects.ts); each stage's order is
 // THE_ORDER_OF_EACH_STAGE_OF_THE_MINOR_TITLES, and each stage's runner is here. The Duelist, the Marksman, the
-// Widowmaker and the Relic-Hunter act at personalCombat (B-06j); the Strategist, the Naturalist, the Cavalier, the
-// Beastmaster and the Ironclad at strength (B-06k); the Swift and the Sea-Wolf at movementCost, the Warlock at
-// orderValidity, the Shadow, the Loreseeker, the Colossus and the Trailblazer at orderOutcome (B-06l); the Cutpurse,
+// Widowmaker and the Relic-Hunter act at personalCombat; the Strategist, the Naturalist, the Cavalier, the
+// Beastmaster and the Ironclad at strength; the Swift and the Sea-Wolf at movementCost, the Warlock at
+// orderValidity, the Shadow, the Loreseeker, the Colossus and the Trailblazer at orderOutcome; the Cutpurse,
 // the Champion of the People, the Castellan and the Host-Leader at turnEnd, each naming the rule of the economy whose
-// gold or cut it gives (B-06m). Who holds a title is each runner's caller's to say, by the holders worked out at the
+// gold or cut it gives. Who holds a title is each runner's caller's to say, by the holders worked out at the
 // turn's start (`charMinor` and its kin). Here too is the measure a hero is held to for a title, which the awarding
 // (computeMinorTitles) asks. How to add one:
 // docs/architecture/the-minor-titles-registry-its-hook-points-and-how-to-add-a-perk.md.
@@ -45,10 +45,10 @@ import {
   A_HEROS_TITLES_GIVE_HIS_REALM_GOLD_BEYOND_ITS_TAX,
 } from './the-minor-titles/a-heros-titles-at-the-turns-end-his-realms-gold-and-its-company-wages.ts';
 
-/** The hook points a minor title's perk acts at, each filled by a row of the family: `personalCombat` (B-06j: a hero's
- *  titles add to his skills in a fight), `strength` (B-06k: to his Tactical in a battle, and the units the commander's
- *  titles lift), `movementCost`, `orderValidity` and `orderOutcome` (B-06l: his movement points and his orders) and
- *  `turnEnd` (B-06m: the titles' tax and wage cuts). */
+/** The hook points a minor title's perk acts at, each filled by a row of the family: `personalCombat` (a hero's
+ *  titles add to his skills in a fight), `strength` (to his Tactical in a battle, and the units the commander's
+ *  titles lift), `movementCost`, `orderValidity` and `orderOutcome` (his movement points and his orders) and
+ *  `turnEnd` (the titles' tax and wage cuts). */
 export type TheHookPointsAMinorTitlesPerkActsAt =
   'personalCombat' | 'strength' | 'movementCost' | 'orderValidity' | 'orderOutcome' | 'turnEnd';
 

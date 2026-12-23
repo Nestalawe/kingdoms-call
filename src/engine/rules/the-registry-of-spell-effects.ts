@@ -1,11 +1,11 @@
-// The rule registry of the spells' effects (plan P1-19's spells family, Decisions 2, 3 and 5). A spell's effect is one
+// The rule registry of the spells' effects (the spells' family). A spell's effect is one
 // row in src/content/ (its name as SPELL_DEFS_P keys it, its `fn` and its numbers: spell-effects-their-names-numbers-
 // and-words.ts) and one entry here, keyed by the same slug, naming its effect at each stage of a hook point. The hook
 // points and their stages are the content effects' (one union, in the-registry-of-content-effects.ts); each stage's
 // order is THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS.
 //
 // A runner finds a spell's entry by the name the battle or the order holds (a Map from content, built as the file
-// loads, of the entries in the stage's order), so an old save's names work as they do (Decision 8). One spell is cast
+// loads, of the entries in the stage's order), so an old save's names work as they do. One spell is cast
 // at a time, so a stage's order is which spells it holds, not the order they run in.
 import {
   SPELL_EFFECTS_THE_REGISTRY_HOLDS,
@@ -236,7 +236,7 @@ export const THE_ORDER_OF_EACH_STAGE_OF_THE_SPELLS = {
     "a fighter's spell adds to his steal": ['invisibility'],
     'a mirror image is disbelieved': ['mirror-image'],
   },
-  // the Cast Spell order's checks (plan P1-19y), each in the order its set or the order's code wrote it; one spell is
+  // the Cast Spell order's checks, each in the order its set or the order's code wrote it; one spell is
   // cast at a time
   orderValidity: {
     'a charmed hero will not turn it on his lord': [
@@ -317,7 +317,7 @@ export function aBattleSpellHasSomethingToStrike(theSpellsName: string, facts: A
 
 /** The runner of "strength: a unit strikes before the battle" (the three copies of the pre-battle strikes, after battle
  *  magic): what the unit's strike may do, or nothing. The strikes are each unit's, in the content's tables, not a
- *  spell's (P1-19l's Choice 2), so no entry holds them: one effect casts them all (plan P1-19v). */
+ *  spell's, so no entry holds them: one effect casts them all. */
 export function whatAUnitsStrikeMayDoBeforeTheBattle(
   facts: AUnitAboutToStrikeBeforeTheBattle,
 ): WhatAUnitsStrikeMayDo | null {
