@@ -41,7 +41,7 @@ export function everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({
   // Neutral heroes — one per non-home land province, and per sea province that has defenders,
   // leading the province's neutral armies (so sea provinces actually fight when entered) neutral
   // heroes start with a spread of skills (INCLUDING magic schools) so they are more useful —
-  // one skill at level 2 and one at level 1, dealt round-robin from NEUTRAL_SKILL_POOL so the
+  // one skill at level 2 and one at level 1, dealt from reshuffled decks of NEUTRAL_SKILL_POOL so the
   // skills are spread evenly across the whole neutral-hero population rather than clustered.
   // the order is the tie-break (content's row says why)
   const NEUTRAL_SKILL_POOL = THE_NEUTRAL_HEROES_SKILLS_IN_THEIR_TIE_BREAK_ORDER;
