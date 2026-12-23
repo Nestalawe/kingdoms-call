@@ -79,16 +79,16 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   `reportEveryRealm`: built from copies of the slot rows, after the turn is saved). It checks that each turn's saved
   state hashes as the page's did (the turns are untouched), runs the leak checks on every realm's report (the audience
   check among them, on the turn's events, as their lines keep them in memory: `recordTheEvents`, P1-12b3, B-18b), and
-  hashes each report, play and words apart, against `balance/baseline/reports.json` (both sets: about 5,800 reports a
-  set). A difference names the game, the first turn, the realms and the report sections. It reads `src/`, so with
+  hashes each report, play and words apart, against `balance/baseline/reports.json` (both sets: about 7,000 reports in set A,
+  6,600 in set B). A difference names the game, the first turn, the realms and the report sections. It reads `src/`, so with
   `KC_SITE` it isn't played: its fail-first proof is a planted copy of the branch. `--out FILE` writes its run beside
   FILE (`every-realm-A.json`), and the balance report says in one line whether every realm's report is identical to the
   base branch's.
 - **Each alignment ability's use, counted by its key** (`the-count-of-each-alignment-abilitys-use-by-its-key.ts`,
-  B-17c): the every-realm half counts, per realm per game, the uses of each of the 89 alignment abilities, by one typed
+  B-17c): the every-realm half counts, per realm per game, the uses of each of the 107 alignment abilities, by one typed
   rule a key (`satisfies Record<AlignmentAbilitySlug, …>`: a new ability with no rule doesn't compile): a line's kind
   (from where the line names the realm: a battle's lines name the attacker's realm first, the defender's second; the
-  Terror's two lines, whose fact names no realm, from the saved world's Terror mark on the line's province), an
+  Terror's three lines, from the realm whose Terror it is, which their fact names), an
   order that takes effect (each line its order writes when it does, for its actor's realm: a line the turn writes when
   it refuses the order is no use, A14), a fact, the state after the turn, or once at the set-up. A use is an act or the
   ability's own effect. Only a realm of the ability's alignment counts (an Undead hero in a duel: his own; the risen
@@ -100,7 +100,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
 - `KC_SITE` plays another copy of the site. `-- --set B` plays the noise set; `-- --only bots-03,scripted-01` plays
   some games; `-- --out <file>` writes the run in the baseline's form (to compare runs).
 - When a change is meant to change play, or a realm's report, `npm run balance:update` rewrites the baselines (both
-  sets, and both sets of `reports.json`); commit them with it.
+  sets, and both sets of `reports.json`), then `npm run claude-turn:update` rewrites the hash the recorded
+  Claude game ends on; commit them with it.
 - **In CI** (the `balance-part` and `balance` jobs in `ci.yml`, P1-02b; `ci` needs both). Each job's first step,
   `tools/balance/engine-paths.ts`, runs in plain Node before `npm ci`. It compares the commit with a pull request's
   base, or, in `deploy.yml`'s run on `main`, with the commit before the push. If no **engine path** changed, the job ends
@@ -152,13 +153,13 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
   after with its own 95% range and the cases behind it, the change with its range and how sure it is, and the runs it
   changed in. `-- --runs N` plays fewer runs. Not in CI or `npm test`: about 45 s a side on 14 cores.
   A scenario may also **require** figures (`requires`, P1-15e2b): each in every run or in some run. Such a scenario is
-  played by every `npm run balance` too, before the games (once with `--update`), on this site only, with every core,
+  played by every `npm run balance` too, before the games (once with `--update`), on this site or `KC_SITE`'s, with every core,
   and prints one line: its runs, its seconds, and "every requirement met" or each requirement missed with how many runs
   showed it; a miss, or a run that fails (it can't be staged, or the page errs), fails the run. Those
   with none are played by hand. Each below but the last three is required, and plays 20 runs:
-  - `a-chase-held-by-an-unresolved-battle`: an enemy king with 12 Elite Heavy Infantry besieges a
-    province held by two hosts of one Green Light Infantry each, in a ring of the hunter's realm's provinces; the
-    hunter, with 4 Veteran Heavy Infantry, rides after him in Spring. The siege can't end in Spring (the fortune of
+  - `a-chase-held-by-an-unresolved-battle`: an enemy king with 12 Elite Shieldwall Levies besieges a
+    province held by two hosts of one Green Shieldwall Levies each, in a ring of the hunter's realm's provinces; the
+    hunter, with 4 Veteran Shieldwall Levies, rides after him in Spring. The siege can't end in Spring (the fortune of
     battle's bound; one holder fights a round), so the chase is held in Early Summer in every run, and on the catch
     whenever the catch roll succeeds (70%). It checks its own staging.
     Required: held in Early Summer in every run, held on the catch in some run;
@@ -185,6 +186,8 @@ takes about 40 s on 14 cores (20 s for the page's games, 17 s for every realm's 
     companies garrison a barrow, which bots never do; no die;
   - `an-undead-king-slain-in-a-duel-rises-…` (R-342): an Undead king at 0 HP accepts a duel, falls and
     rises at his barrow; `an-undead-hero-slays-a-divine-hero-…` (R-344): a Divine hero; no die;
+  - `an-evil-realms-hero-hands-his-risen-dead-…`: to a living comrade; `an-undead-realms-hero-raises-a-fallen-hero-…`
+    (R-489): he rises Undead; no die;
   - `battle`: 6 Elite Yeoman Longbows (a Human realm) attack 6 Average Dwarven Guard (a Dwarven realm) in the hills,
     plain commanders on both sides, measured on the first clash: attacker win %, units lost on each side;
   - `lair`: a young hero (Melee 2, 20 HP, no items) searches the Weak lair in their home: cleared, fled, killed;
