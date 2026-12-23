@@ -9,7 +9,7 @@ project's structure (Postgres 17).
 | `migrations/` | The changes that build it, in order. Generated from `schemas/`, then reviewed. Never edit one that has been applied. |
 | `config.toml` | Settings for a local copy in Docker (`supabase start`). `major_version` must match the live Postgres major version. |
 | `seeds/staging.sql` | Staging's made-up games, for its test accounts. Run on staging only, each time a pull request goes on it ([docs/staging.md](../docs/staging.md)); never locally or in CI. |
-| `tests/` | The access-rule tests (pgTAP): `database/` has `00_privileges` (what each API role may do at all) and one file per table, `lib/world.psql` the made-up world they share. |
+| `tests/` | The access-rule tests (pgTAP): `database/` has `00_privileges` (what each API role may do at all) and one file per table or rule, `lib/world.psql` the made-up world they share. |
 
 ## The rules every database change follows
 
@@ -101,8 +101,8 @@ column of `game_players`:
   never half-works on a database that's too old.
   - **Cope**, for an optional extra: it checks first and switches the feature off quietly
     ([traps.md](../docs/traps.md#a-new-column-must-be-optional-at-the-write-site)), and its pull request has a
-    page test where the stand-in database hides the new table or column (`__DB.hide(...)`, as
-    `tests/browser/gm-messaging-boot.spec.ts` does).
+    page test where the stand-in database hides the new table or column (its `missingTables` or `missingColumns`,
+    as `tests/browser/gm-messaging-boot.spec.ts` does).
   - **Declare**, when the page can't sensibly work without it (say, a permission the GM portal relies on to
     run turns): raise the page's `KC_DB_MIN` to that migration's version. On a database older than that, the
     page stops before its first read with "The game is being updated. Try again in a few minutes." and a
