@@ -1,20 +1,7 @@
-// Kingdoms Call — content data tables (GM portal)
-// Loaded by kingdoms-call-gm-portal.html via a script tag BEFORE the main script.
-// Pure literal tables only — nothing here may reference code in the portal. Top-level const in a
-// classic script is shared with the portal's own script, so every name below is visible there.
-// Order matters only in that ALL_MAGIC_ITEMS_P must precede ITEMS_BY_TIER/rollMagicItem (which stay
-// in the portal), which this arrangement guarantees.
+// Kingdoms Call — the content's data tables: a module the engine, the bots and both portals import by name.
+// Pure literal tables only — this file imports nothing.
 // Tables: PRIMAL_ARMY_DEFS_P, BATTLE_ARMY_SPELLS, MASTERY_UNLOCKS, PROVINCE_ARMIES_P, TEMPER_TRAITS, HERO_NAME_PARTS, HERO_EPITHET_OVERFLOW, MONSTERS_P, LAIR_POOLS_CAT_P, LAIR_POOLS_MONSTER_P, ALL_MAGIC_ITEMS_P, _ITEM_NAME_ALTS, LEGENDARY_ITEMS_P, _VARIANT_BANK, PRIMAL_UNIT_NAMES, ARMY_UNIT_NAMES, TITLE_DEFS, SAGE_DISCOVERIES_P, SPELL_DEFS_P
 
-// ════
-// ARMY-TYPE CLASSIFICATION TABLES — moved to module top level (2026.07.22). Previously declared
-// inside runTurn(), which put them out of scope for top-level combat helpers (missileTargetPool,
-// applyFlakScreen) and in a temporal-dead-zone for the in-turn combat code — the source of the
-// "Can't find variable: FLYING_TYPES" crash. They depend only on ARMY_SPEED_MASTER + string
-// literals, so they belong here.
-// ════
-// Army type lookups for movement and sea rules Primal army type definitions (added to main lookup
-// tables) Format mirrors existing entries
 // The wild roster as the owner decided it on 2026-10-13 (Creatures and Monsters I; tests/lib/primal-decided.ts) — a
 // Druid-4 beast about 2.6–2.75 strength a gold, a Druid-5 beast 2.4–2.6, because a realm's own-race troops
 // carry a ×1.44 kinship no beast gets; every flyer moves 5, no walker slower than 2. Terrain is written ONCE,
