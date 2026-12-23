@@ -1,4 +1,4 @@
-// A hero's minor titles in a battle (B-06, T7, the rules pulled out: its Reckoning and titles family, row B-06k): the
+// A hero's minor titles in a battle (the Reckoning and titles family): the
 // effects of two stages of `strength`. "A hero's titles add to his Tactical": the Strategist adds his levels from his
 // title's rows of the skills a title adds to at their point of use (content's SKILL_EXTRA_MINORS, scope 'battle': the
 // rows the hero's card reads too, extraSkillBonuses), which commandScore and both sides of both battles ask. "The
@@ -6,7 +6,7 @@
 // kind he leads, each step from its title's row (content's MINOR_TITLES), on plain values so the army card shares it
 // (rules-on-plain-values/the-quality-a-commanders-druid-8-or-necromancy-6-lifts-a-unit-to-and-the-minor-titles-army-
 // perks.ts). The runners are in the-registry-of-the-minor-titles-perks.ts. Who holds a title is the runner's caller's to
-// say, as before. No effect draws a die.
+// say. No effect draws a die.
 import {
   SKILL_EXTRA_MINORS,
   type AMinorTitlesSlug,
