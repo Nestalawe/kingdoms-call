@@ -2,7 +2,7 @@
 // Psychic magic, and the Dreamstone's extra round is added AFTER the doubling, never doubled itself (7 rounds, not 8,
 // at Psychic 5 against a weak guardian).
 // Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts); the cast
-// is pinned to succeed. The rulebook and the player portal are read as built.
+// is pinned to succeed. The rulebook is read as built; the player portal's words from src/ (tests/lib/source.ts).
 import { expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';

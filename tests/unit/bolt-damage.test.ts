@@ -2,8 +2,8 @@
 // combat, counted to level 5: 1–3 at level 1 … 5–15 at level 5 and above. The dice are
 // pinned (every roll its lowest, then every roll its highest; the cast roll always succeeds), so the
 // test reads the exact range. The data file, the rulebook and the player portal's spell note say the same.
-// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts). The pages
-// are read as built.
+// Level 1 (unit): pcCastCombatSpell called directly on the engine's modules (tests/lib/personal-combat.ts). The rulebook
+// is read as built; the data file's and the player portal's words from src/ (tests/lib/source.ts).
 import { expect, test, vi } from 'vitest';
 import { readPage } from '../lib/boot.ts';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';
