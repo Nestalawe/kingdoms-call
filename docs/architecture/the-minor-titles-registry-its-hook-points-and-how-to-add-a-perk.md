@@ -2,8 +2,7 @@
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
 This file is its part for the minor titles: the twenty honorary titles that count for no victory, each giving its
-holder a small perk (B-06, T7, the rules pulled out: its Reckoning and titles family, from B-06i), the
-Imperial Titles' measures (B-06n) and [the Imperial Titles' effects](#the-imperial-titles-effects) (from B-06o).
+holder a small perk; the Imperial Titles' measures; and [the Imperial Titles' effects](#the-imperial-titles-effects).
 
 ## What a minor title is
 
@@ -62,7 +61,7 @@ and its order test holds the entries to the rows and each stage's order to the r
   written once a turn, after the final reconcile, where `visibility`'s stages say whether one thing is seen when it is
   asked.
 - **An effect** is handed the holder's seat, the world as its board reads it, the standings and whether he has met a
-  realm. It returns its board (`TheBoardOfAnImperialTitle`): its lines' facts, in its block's old order; for the
+  realm. It returns its board (`TheBoardOfAnImperialTitle`): its lines' facts, in its block's order; for the
   Loremaster, the fresh discoveries his scholars may copy; for the Deathpriest, what his Grave-sight files before each
   line. It draws no die and writes nothing. Each file of effects declares its lines' kinds
   (`src/engine/rules/the-imperial-titles/`).
@@ -74,7 +73,7 @@ and its order test holds the entries to the rows and each stage's order to the r
 
 ## The Reckoning's numbers
 
-The Reckoning's numbers are one content row, `KC_THE_RECKONINGS_NUMBERS` (the data file's shared tables, B-06q): the
+The Reckoning's numbers are one content row, `KC_THE_RECKONINGS_NUMBERS` (the data file's shared tables): the
 bar by the number of realms, each ally's step, the ceiling, the erosion from turn 15 and its floor, the claimant's own
 share of the bar, the turns of grace, the turn the throne opens, the turn the titles go public, and a relic's Legacy.
 The engine reads them by its `RECKONING_*` names (`src/engine/titles/perks.ts`), the player portal's titles card from
@@ -84,8 +83,8 @@ the rulebook's tables of the bar to it: change a number in the row and the book'
 ## The bots' worth of a title
 
 The rule says what, the bot says how much, as for
-[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
-(B-06r). The bots read the titles by their rows, never by name (`src/engine/bots/spellcraft.ts`):
+[the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold).
+The bots read the titles by their rows, never by name (`src/engine/bots/spellcraft.ts`):
 
 - **What the rows say:** what each Imperial Title measures (`howTheHolderIsFound`). The bots' first version reads it
   through its **ways of training towards a title**, in the order it weighs them: a title won by battles on land
@@ -142,11 +141,11 @@ battle is a stage of `strength`, beside the commander's items.
   (`resolveResearchOrder`); **add to a rest's heal**, the Colossus's row's
   `theHitPointsItsHolderRecoversMoreWhenResting` (`resolveRestOrder`, before the discoveries'); **multiply the share
   of a province he maps**, the Trailblazer's row's `theShareOfAProvinceItsHolderMapsIsMultipliedBy`, before the
-  discoveries' factor and the rounding down (`resolveExploreOrder`). The casting limit and the share mapped stay rules
+  discoveries' factor and the rounding down (`resolveExploreOrder`). The casting limit and the share mapped are rules
   on plain values: the order hands them what the registry gives
   (`actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd`,
   `theShareOfAProvinceAnExploreOrderMapsByHisTitlesFactor`), and the bots' order check and spell plans the casts too (`botCastLimit`);
-  the order form still says whether he holds the Warlock or the Trailblazer, and the rule reads the one row that names
+  the order form says whether he holds the Warlock or the Trailblazer, and the rule reads the one row that names
   the number.
 - `turnEnd`, two stages, each entry naming the rule of the
   [economy's registry](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md) whose gold or cut its

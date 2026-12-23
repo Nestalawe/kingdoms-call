@@ -1,7 +1,8 @@
 # The forms that keep a value: numbers, words and lists
 
 How a file is freed, and what its ts-nocheck line checks: [freeing a file](freeing-a-file-of-its-ts-nocheck-line.md).
-Each form below keeps every value the old statement gave; a form a row needs that isn't here is added under its kind.
+Each form below stands for a plain statement the compiler refuses, and keeps every value that statement gives; a new
+form is added under its kind.
 
 ## `||` and `??`
 
@@ -43,14 +44,14 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   value is a reader that makes the read only for a falsy `x`: `thisOrElse` would make it first. Such a value is written out through a reader
   typed `unknown` (`inWords`: `String` inside it).
 - **`a || <a call>` on a value of any kind** (a game's map size, else its settings' read) is
-  `thisOrElseWhatIsMade(a, () => <the call>)`: the call is made only for a falsy `a`, as before. **`a && a.b` written
+  `thisOrElseWhatIsMade(a, () => <the call>)`: the call is made only for a falsy `a`. **`a && a.b` written
   into a row** (`gs.world && gs.world.cols`, a result's setup) is `a ? a.b : a`: `a?.b` would write `undefined` for a
   `null` world, where the row held `null` (`hall-of-fame.ts`).
 ## Numbers, words and conversions
 
 - **A number in a line's words or a key** is `${String(x)}` (the same text); `a + '-' + b` on numbers is
   `` `${String(a)}-${String(b)}` ``. A realm's index that may be `null`, reading a record by it (a lair's rumoured odds), is
-  `odds?.[String(pi)]`, its parameter `number | null | undefined`: a `null` reads the key `'null'`, as before.
+  `odds?.[String(pi)]`, its parameter `number | null | undefined`: a `null` reads the key `'null'`.
 - **`${x}` on a value of any kind once `x !== null` has narrowed it** (the turn a stale order names) is read into a
   `const` typed `unknown` first, then `${String(shown)}`: lint's `no-base-to-string` refuses the narrowed `{}`.
 - **`isNaN(d)` on a `Date`** is `isNaN(d.getTime())`: `isNaN` reads a date by its `valueOf`, which is `getTime()`.
@@ -58,8 +59,8 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   as words. `s.match(re)` with no `g` flag is `re.exec(s)`, the same result.
 - **Flags subtracted in a sort** (`y.fly - x.fly`, flying first) are `Number(y.fly) - Number(x.fly)`: the same order.
 - **A pair read element by element** (`a[0] + a[1]`, a damage range the dice read) is `Number(a[0]) + Number(a[1])`, or
-  a small reader that hands back `[Number(a[0]), Number(a[1])]` and, for no pair, throws the `TypeError` the old read
-  threw. `x > 0` already reads `x` as a number, so `Number(x) > 0` is the same.
+  a small reader that hands back `[Number(a[0]), Number(a[1])]` and, for no pair, throws the `TypeError` the plain read
+  throws. `x > 0` already reads `x` as a number, so `Number(x) > 0` is the same.
 - **`x > 0` on an optional number read again after the test** is `x !== undefined && x > 0`, which narrows `x`; read
   once, `const { aura = 0 } = fx` and `aura > 0`. `Math.min(x, y)` and `x <= y - 1` read a missing `x` as `NaN`:
   `Math.min(Number(x), y)`, `Number(x) <= Number(y) - 1`.
@@ -87,7 +88,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   casts a school allows) is `Number(x)`: `NaN` meets no level, as `undefined` did. **A name read as a key that may be
   missing** (an item's spell) is `String(x)` before it is handed on: `'undefined'` is the key `undefined` was read as.- **`new Date(x)` on a value of any kind** (a deadline as a game's state holds it) is `Reflect.construct(Date, [x])`,
   read into an `unknown` and checked `instanceof Date` (`theDateOf`, `src/ui/shared/`): the constructor reads the value
-  as before, which `Date`'s parameter types refuse. `JSON.parse(text)` of a game's state goes through a reader typed
+  as the plain call does, which `Date`'s parameter types refuse. `JSON.parse(text)` of a game's state goes through a reader typed
   `unknown` (`theStateParsed`), so its `any` stays inside.
 
 - **`a + b` on values of any kind** (a score a game's record holds, added up) goes through `theSumAsJavaScriptMakesIt`
@@ -104,7 +105,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   (`post['provinces']`): the same read, at the same moment, as `post.provinces`.
 - **Database JSON read in many sums and sorts** (the Hall of Fame's `game_records`) is read once, where the page loads it,
   into a view: each field the value `x.field` gave (`unknown`), each list's elements with `!x`'s nothings (`null`, `0`,
-  `false`, `''`) kept as they were, and a value that should be a list but isn't kept, so walking it throws as before
+  `false`, `''`) kept as they were, and a value that should be a list but isn't kept, so walking it throws as the plain read does
   (`src/ui/leaderboard/a-game-in-the-hall-of-fame-as-the-board-reads-it.ts`).
 - **`a.localeCompare(b)` on a value of any kind** (a record's own label) goes through a reader that compares words and,
   for any other value, throws the `TypeError` the call threw (`theLabelsCompared`, the Hall of Fame). **A table read by a
@@ -121,7 +122,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   six dice a province) keeps its shape, typed by its key, so the same dice fall. A name drawn and read by nothing in an
   optional chain (`T[k]?.[Math.floor(kcRng() * 5)]`) keeps its die: `if (T[k] != null) kcRng();`.
 - **A list's or a table's element read where the code has just made it sure** (`cav[i]` after `i >= 0`, one of three
-  candidates sorted) is read into a `const` and checked; where the old code would have thrown there, the check throws
+  candidates sorted) is read into a `const` and checked; where the plain code would throw there, the check throws
   the same kind of error. A die's pick from a list just found not empty goes through a reader that throws for none
   (`theOneThePickFell`), and `list.splice(i, 1)[0]` at an index just drawn through one that takes it out
   (`theOneTakenOut`); a value a filter has just kept and its map works out again (an item's slot), through one that throws
@@ -148,7 +149,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   filter that returns on a miss; a swap that may meet `undefined` checks `k in list`. A field only an older save holds
   is read through a local type that adds it as `unknown`.
 - **`(table[a] || {})[b]`** is read in two steps, `const cell = table[a] ?? {};` then `cell[b] ?? …`: lint's
-  `table[a]?.[b]` reads `undefined` where the old read a field of the empty object (a `b` such as `constructor`).
+  `table[a]?.[b]` reads `undefined` where the plain read reads a field of the empty object (a `b` such as `constructor`).
 - **`if (!list.length) return;` then `list[0].x`** is one test of the first element, `const first = list[0]; if (first ===
   undefined) return;`, where the list holds no gap. A list that a value of a wider type is pushed into (an intent's
   realm, typed as allowing none, into a province's visitors) is written through a local view of the same list typed
@@ -187,7 +188,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
   requires and still returns the list's own kind; two such checks stay two (the ratchet counts each).
 - **An object grouped by words** (`m[k] || (m[k] = { n: 0 })`, a race's or a terrain's tally) is `m[k] ??= { n: 0 }`, the
   table typed `Record<string, …>`: an object is never falsy, and a key the prototype holds (`constructor`) is found and
-  not written, as before. Keyed by a number, lint reads `??=` as never missing: the key is read `String(n)` first.
+  not written. Keyed by a number, lint reads `??=` as never missing: the key is read `String(n)` first.
 - **An object grouped by a number** (`(o[k] = o[k] || v).list.push(x)`) is read, then written back:
   `const here = o[k] ?? v;`, `o[k] = here;`, `here.list.push(x)` (lint reads `o[k] ??= v` as never missing). A `Map`
   grouped so (`if (!m.has(k)) m.set(k, []); m.get(k).push(w)`, the lairs holding an effect) is the same three steps,
@@ -218,7 +219,7 @@ Each form below keeps every value the old statement gave; a form a row needs tha
 - **`for (k in obj)` over a literal's keys** is a `for … of` over a typed list of them, in the same order. A `Map` a
   caller makes is typed by the methods the function calls.
 - **A parameter set to its own list filtered** (`armies = (armies || []).filter((a) => a && !a._phantom)`) is read
-  into a new `const` (`counted`), each later read of the parameter read from it: the same list, now of the filter's
+  into a new `const` (`counted`), each later read of the parameter read from it: the same list, of the filter's
   kind. A filter's callback may take the element with a turn's mark the schema lacks, optional (`(p2: Province & {
   _flood?: unknown })`): the list's element still passes.
 - **`m.has(k) ? m.get(k) : y`, or `has` then `get`, on a `Map` whose values are never `undefined`** (the replay's

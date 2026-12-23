@@ -1,8 +1,8 @@
 # The forms that keep a value: the page's elements and events
 
 How a file is freed, and what its ts-nocheck line checks: [freeing a file](freeing-a-file-of-its-ts-nocheck-line.md).
-Each form below keeps every value the old statement gave, on every page the tours and the browser specs show; a form a
-row needs that isn't here is added under its kind.
+Each form below stands for a plain statement the compiler refuses, and keeps every value that statement gives, on every
+page the tours and the browser specs show; a new form is added under its kind.
 
 ## Elements looked up
 
@@ -10,8 +10,8 @@ row needs that isn't here is added under its kind.
   (`document.getElementById('toc').addEventListener(…)`), is read through `theElementWithTheId(id, Kind)`
   (`src/ui/shared/the-pages-element-with-the-id.ts`), with the kind the code reads it as
   (`HTMLElement`, `HTMLInputElement`, …). A missing element still stops the code there, with a `TypeError` that names
-  the id, as a property read on `null` did; one of another kind stops it too, which no page meets (the tours run every
-  such lookup). Read once where the old code first read it: the throw moves no earlier than the first statement the
+  the id, as a property read on `null` does; one of another kind stops it too, which no page meets (the tours run every
+  such lookup). Read once where the plain code first reads it: the throw moves no earlier than the first statement the
   missing element would have stopped.
 - **A page's own lookup** (`const $ = (id) => document.getElementById(id)`, every caller reading it unchecked: the
   Overlord page) is `theElementWithTheId(id, HTMLElement)`; a field of a kind (`$('si-email').value`) is read through
@@ -46,9 +46,9 @@ row needs that isn't here is added under its kind.
   form's listeners) is `ev.target instanceof Element && ev.target.closest(sel)`: only an element has `closest`.
 - **A text walk's ancestors read for their namespace, classes or editing** (`el.namespaceURI`, `el.classList &&`,
   `el.isContentEditable` on a `ParentNode`) are read behind `el instanceof Element` (`HTMLElement` for editing): a
-  fragment or the document has none, which the old reads gave as `undefined` (`linkProvinceNames`, `layout.ts`). A text
+  fragment or the document has none, which the plain reads give as `undefined` (`linkProvinceNames`, `layout.ts`). A text
   node's words, its parent and a match's group, which the walk makes sure, go through readers that throw, for none,
-  the `TypeError` the old read threw.
+  the `TypeError` the plain read throws.
 - **A watcher kept in a `let` that a callback then reads** (`_deskFitObs = new ResizeObserver(…)`, then
   `forEach((el) => _deskFitObs.observe(el))`) is made into a `const` and then kept: the callback keeps the `const`'s
   type. `clearTimeout(t)` on a timer that may be `null` is `clearTimeout(t ?? undefined)`: both clear nothing.
@@ -84,7 +84,7 @@ row needs that isn't here is added under its kind.
 ## Events and promises
 
 - **`await` of a value that is no promise** (Turn 0's `await generateNewGame(…)`, lint's `await-thenable`) is `await
-  Promise.resolve(…)`: the same one turn of the queue, so what follows runs when it did.
+  Promise.resolve(…)`: the same one turn of the queue, so what follows runs at the same point.
 
 - **A click's target's tag** (`e.target.tagName === 'A'`) is read through a reader typed `unknown` that throws for a
   `null` target, as the read did, and gives `undefined` for a target that isn't an element (`theTagOfWhatWasClicked`,
@@ -106,7 +106,7 @@ row needs that isn't here is added under its kind.
   `Reflect.get(error, 'code')` into an `unknown`: the same field of the same object.
 
 - **An `async` function that awaits nothing** (a page global no caller awaits: Resubmit) is a plain function (lint's
-  `require-await`): its promise was read by nobody, and its body throws only where the page holds none of an element
+  `require-await`): its promise is read by nobody, and its body throws only where the page holds none of an element
   every screen holds.
 - **An `async` function handed to `setInterval`** (the live poll) is wrapped,
   `setInterval(() => { void pollForUpdates(); }, ms)` (lint's `no-misused-promises`): the same call each tick, with no
@@ -115,24 +115,24 @@ row needs that isn't here is added under its kind.
 ## The page's globals
 
 - **A mark the page writes on its seat or report** (`_liveTurn`), read `x && x._liveTurn`, goes through a reader typed
-  `unknown` (`holder && Reflect.get(Object(holder), '_liveTurn')`, `theLiveTurnHeldBy`): a missing holder gives itself,
-  as before (the Dispatches' `_msgNum(null)` is 0, `_msgNum(undefined)` is `null`).
+  `unknown` (`holder && Reflect.get(Object(holder), '_liveTurn')`, `theLiveTurnHeldBy`): a missing holder gives itself
+  (the Dispatches' `_msgNum(null)` is 0, `_msgNum(undefined)` is `null`).
 - **A page's `let` read only once it is set** (the Overlord page's `ME`, after sign-in) goes through a reader that throws,
   for `null`, the `TypeError` the read threw (`theSignedInAccount`).
 
-- **A page global a freed file writes into** (the pre-order cards add their placeholders to the report's heroes, and the
+- **A page global a typed file writes into** (the pre-order cards add their placeholders to the report's heroes, and the
   heir's fields write his name and temper) is typed with that field writable (`TheReportAsThePreOrderCardsHoldIt`'s
-  `characters`, P1-16g): a reader's `readonly` type still takes it.
+  `characters`): a reader's `readonly` type still takes it.
 
 - **A page global a typed file tests for none** (`diploChoices`, which the forecasts test with `typeof … === 'object'`)
   keeps `| null` in its type; a file that reads it unguarded reads it through a reader that throws a `TypeError` for
   `null`, as the read did (`theDiplomaticChoices`, `map-symbols.ts`), and `delete table[key]` on it is
   `Reflect.deleteProperty(table, key)` (lint's `no-dynamic-delete`): the same key taken off a plain object.
-- **A page global a freed file reads with a type** (`currentReport`, `discoveryChoices`) is typed in
+- **A page global a typed file reads with a type** (`currentReport`, `discoveryChoices`) is typed in
   `src/globals.d.ts`, where every page global is declared: the report as the most-derived of its typed readers' types
   (`currentReport` the report screen's, below; `viewingReport` `TheReportAsTheMapDrawsIt`, every part optional), a record by words as
   `Partial<Record<string, unknown>>`, a seat as the fields its reader reads (`currentGamePlayer`: its id, its orders, its game, whether they are in and the live turn).
-  A global read only by files that keep their line stays `PageState`. A derived report type may make a field its base
+  A global no typed reader needs a type for is `PageState` (`unknown`). A derived report type may make a field its base
   leaves optional sure only where the base already does (the map's province keeps the forecasts' `row`, `col`); a guard
   on it reads it through `asItsGuardReadsIt`, which the player page takes from `src/shared/`.
 - **Parts of the report no typed reader declares** (the chronicle's sightings and names to tint) are read through a local
@@ -140,7 +140,7 @@ row needs that isn't here is added under its kind.
   own types pass, and `viewingReport ?? currentReport ?? {}` is the same object `||` gave.
 - **A draft's field of any kind written onto the report's hero** (the heir's saved name and temper) is
   `Reflect.set(c, 'name', v)`: the same write, which a field typed as words refuses for `unknown`. **The page's report
-  global** is the report screen's type (`TheReportAsTheReportScreenReadsIt`, P1-16o2), the most derived; the seat it
+  global** is the report screen's type (`TheReportAsTheReportScreenReadsIt`), the most derived; the seat it
   last opened (`currentGamePlayerId`) is its row's id, `string | null`.
 - **A guard on a field an answer's type makes sure** (`row.turn != null`, `game.game_players || []`,
   `error.message?.includes(…)`, the GM's archiving, game screen and New Game form) reads it through `asItsGuardReadsIt`
@@ -152,7 +152,7 @@ row needs that isn't here is added under its kind.
   `theGameOpenNow` (`game-detail.ts`) at each read: the game open then, and for none the `TypeError` that read threw.
 - **A slot row the engine hands back** (a report's `gp`, typed by the engine's slot row, which has no id) is found among
   the rows the shell loaded by `===` (`theLoadedRowOf`): the turn keeps the rows it is handed, so it is the same object,
-  read for its id as before. A report's stamp the views type `null` is written through a local view of the same report,
+  read for its id. A report's stamp the views type `null` is written through a local view of the same report,
   `{ engineStamp: string | null }`.
 - **A world just made, handed to readers of a game in play** (Turn 0's report for each realm) passes the save's first
   refusal (`refuseASaveThatIsNotAGameInPlay`, an assertion): a world made holds its provinces, realms and heroes, so it

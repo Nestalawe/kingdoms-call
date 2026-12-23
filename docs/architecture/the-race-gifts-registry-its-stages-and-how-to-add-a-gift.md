@@ -1,7 +1,7 @@
 # The race gifts' registry: its stages, and how to add a gift
 
 The rule registry is described in [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md).
-This file is its part for the race gifts (B-06, T7, the races' family: B-06ae and B-06af; the bots' reads, B-06ah). The family is modelled on
+This file is its part for the race gifts. The family is modelled on
 [the alignment abilities'](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md): a gift belongs to
 a realm of its race, as an ability belongs to a realm of its alignment.
 
@@ -43,9 +43,9 @@ and the tables below say what each does when it is in play.
 - **Homeward Song** (a discovery) gives a fallen company of its row's race its chance alone while no gift gives one;
   with Homeward Flight in play it adds to the gift's.
 
-## The stages written so far
+## The stages and their gifts
 
-**The battles** (B-06ae, `race-gifts/the-race-gifts-in-a-battle.ts`):
+**The battles** (`race-gifts/the-race-gifts-in-a-battle.ts`):
 
 | Stage | Its gifts | Where it is asked, and what it gives |
 |---|---|---|
@@ -55,7 +55,7 @@ and the tables below say what each does when it is in play.
 
 Home of the Wild, Woodland Mastery's Druidic cousin, is an alignment ability, a whole-force factor ([R-352](../rulings/R-352-home-of-the-wild-lifts-every-company-of-a-druidic-realm-in-forest-and-jungle.md)).
 
-**The heroes and the companies** (B-06af, `race-gifts/the-race-gifts-on-heroes-and-companies.ts`):
+**The heroes and the companies** (`race-gifts/the-race-gifts-on-heroes-and-companies.ts`):
 
 | Stage | Its gifts | Where it is asked, and what it gives |
 |---|---|---|
@@ -69,8 +69,8 @@ Home of the Wild, Woodland Mastery's Druidic cousin, is an alignment ability, a 
 
 The rule says what, the bot says how much, as for
 [the bots' worth of gold](the-economys-registry-its-stages-and-how-to-add-a-rule-of-the-economy.md#the-bots-worth-of-gold)
-and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md#the-bots-worth-of-an-alignment-ability)
-(B-06ah). The bots name no race: they ask the rows and content's race constants.
+and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md#the-bots-worth-of-an-alignment-ability).
+The bots name no race: they ask the rows and content's race constants.
 
 - **What the rules say:** a company's strength in the bots' estimates
   (`theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt`) asks the kin rule
@@ -99,7 +99,7 @@ and [of an alignment ability](the-alignment-abilities-registry-its-stages-and-ho
   and an entry with no row, fail to compile), and `tests/static/the-code-the-race-rows-have-taken-names-no-race.test.ts`
   with the ratchet's `raceChecksInEngine`.
 - `tests/unit/the-bots-races-ask-the-race-constants-the-gifts-rows-and-the-kin-rule-and-weigh-them-as-race-gifts.test.ts`:
-  the bots' reads of the gifts, the kin rule and the race constants, against the bot's old figures.
+  the bots' reads of the gifts, the kin rule and the race constants, against fixed figures.
 
 ## How to add a gift
 

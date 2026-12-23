@@ -1,7 +1,7 @@
 # The alignment abilities: a hero's skill his realm raises, and the vows' boons and bonds
 
-A part of [the alignment abilities' registry](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md)
-(B-09b): the abilities that make a hero count a skill levels higher, and the five vows a Good hero swears (Swear a Vow),
+A part of [the alignment abilities' registry](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md):
+the abilities that make a hero count a skill levels higher, and the five vows a Good hero swears (Swear a Vow),
 each vow a row of its own whose boon and bond act at the stages below.
 
 ## A hero's skill as his realm's alignment raises it
@@ -13,7 +13,7 @@ Effects in `alignment-abilities/a-heros-skill-as-his-realms-alignment-raises-it.
 
 | Stage | Its ability | Where it is asked, and what it gives |
 |---|---|---|
-| `aHerosStanding`: **a realm's alignment raises the level a hero's skill counts at** | Good's alignment skill (`good-alignment-skill`: Tactical, one level, from one trained level), Divine's (`divine-alignment-skill`: White Magic, the same) and Undead's (`undead-alignment-skill`: Necromancy, the same, R-330) and Druidic's (`druidic-alignment-skill`: Druid, the same, to 9, its masteries too, R-356) and Pagan's (`pagan-alignment-skill`: Explorer, the same, R-385) and Neutral's (`neutral-alignment-skill`: Sage, the same, B-09k) and Neutral's Guilds (`guilds`: Spy and Thief, the same, R-399); a hero who serves no realm gets none (R-260); Undead's barrows (`barrows-strengthen-the-necromancers`: Necromancy, a level a barrow held, R-335, handed `theBarrowsARealmHolds`); Fellowship of the Table (`fellowship-of-the-table`: in a battle, one level of Tactical for each companion trained in it, R-267; against a lair's guardians, half his best companion's Melee, rounded up, R-270); the Vow of the Quest's boon (`the-vow-of-the-quest`: Melee and Archery, 2 levels, against a lair's guardians, for the hero who holds it); the Vow of the Champion's (`the-vow-of-the-champion`: the same, in personal combat outside a battle's duel); the Vow of the Lore's (`the-vow-of-the-lore`: each magic school and Sage he has a level in, one level, in any situation) | `skillBonusBreakdown`, so `effStat` (battles, duels, lairs, a spell's cast chance, research) and the report's effective skills (`skillEff`'s `rules`, which the order form's `effMagicLvl` reads); the levels, added. In a battle (`'in a battle'`: each battle's Tactical, `commandScore`, the Curse's choice) it is handed his companions' trained levels (`theCompanionsOfAHero`, the relations its 6th argument) |
+| `aHerosStanding`: **a realm's alignment raises the level a hero's skill counts at** | Good's alignment skill (`good-alignment-skill`: Tactical, one level, from one trained level), Divine's (`divine-alignment-skill`: White Magic, the same) and Undead's (`undead-alignment-skill`: Necromancy, the same, R-330) and Druidic's (`druidic-alignment-skill`: Druid, the same, to 9, its masteries too, R-356) and Pagan's (`pagan-alignment-skill`: Explorer, the same, R-385) and Neutral's (`neutral-alignment-skill`: Sage, the same) and Neutral's Guilds (`guilds`: Spy and Thief, the same, R-399); a hero who serves no realm gets none (R-260); Undead's barrows (`barrows-strengthen-the-necromancers`: Necromancy, a level a barrow held, R-335, handed `theBarrowsARealmHolds`); Fellowship of the Table (`fellowship-of-the-table`: in a battle, one level of Tactical for each companion trained in it, R-267; against a lair's guardians, half his best companion's Melee, rounded up, R-270); the Vow of the Quest's boon (`the-vow-of-the-quest`: Melee and Archery, 2 levels, against a lair's guardians, for the hero who holds it); the Vow of the Champion's (`the-vow-of-the-champion`: the same, in personal combat outside a battle's duel); the Vow of the Lore's (`the-vow-of-the-lore`: each magic school and Sage he has a level in, one level, in any situation) | `skillBonusBreakdown`, so `effStat` (battles, duels, lairs, a spell's cast chance, research) and the report's effective skills (`skillEff`'s `rules`, which the order form's `effMagicLvl` reads); the levels, added. In a battle (`'in a battle'`: each battle's Tactical, `commandScore`, the Curse's choice) it is handed his companions' trained levels (`theCompanionsOfAHero`, the relations its 6th argument) |
 | `aHerosStanding`: **a realm's alignment multiplies the chance a hero's skill rises** | Neutral's Guilds (`guilds`: ×2 for Spy and Thief, R-399) | `trySkillGain` (within its cap) and `resolvePracticeSkillOrder`, for a hero who serves a realm; the player portal's practice note reads the same row; the factors, multiplied, 1 for none |
 | `aHerosStanding`: **a sworn hero's bond forbids him spells in a fight** | the Vow of the Champion's bond | `pcCharCombatant`, handed his vow and the fight's situation (`doesASwornHerosBondForbidHimSpellsInTheFight`): the fighter's `theVowThatForbidsHisSpells`; `pcAct` turns a spell's round into an attack, with a line saying so |
 | `orderOutcome`: **a sworn hero's bond cuts the gold he wins from a lair** | the Vow of the Quest's bond (half) | `resolveSearchLairOrder`, after the discoveries add theirs, handed his vow (`theShareOfALairsGoldASwornHerosBondLetsHimKeep`); the share he keeps, rounded down, or null |
@@ -67,7 +67,7 @@ line ("a sworn hero's bond holds back a skill's rise"), the phase's one rise spe
 
 ## A hero's companions
 
-Fellowship of the Table (B-09c1) gives a Good hero something for each companion beside him. Who is a companion is one
+Fellowship of the Table gives a Good hero something for each companion beside him. Who is a companion is one
 helper, `theCompanionsOfAHero`
 (`rules-on-plain-values/a-heros-companions-the-other-living-heroes-of-his-realm-and-its-allies-in-his-province.ts`):
 the other living heroes in his province who serve his realm or a realm allied to it, in the order the heroes stand; never himself, never a hero of a
@@ -87,7 +87,7 @@ What the companions add, apart from the hero's own rules (a vow's line, the sear
 order-outcome stage "a realm's alignment multiplies a rest's whole heal" (`resolveRestOrder`,
 [R-271](../rulings/R-271-a-good-heros-rest-with-a-companion-heals-double-the-whole-heal-after-every-other-raise.md)).
 
-## A crusade's heroes: the Hounds of God and Holy wrath (B-09e)
+## A crusade's heroes: the Hounds of God and Holy wrath
 
 While a Divine realm crusades against a realm it is at war with (`doesTheRealmCrusadeAgainst`), every hero serving it
 ([R-299](../rulings/R-299-a-divine-hero-for-the-crusades-abilities-is-every-hero-serving-the-divine-realm.md)) gains
