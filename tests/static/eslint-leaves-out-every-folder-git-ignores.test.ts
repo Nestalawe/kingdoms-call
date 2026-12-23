@@ -1,7 +1,7 @@
-// ESLint leaves out every folder git ignores. ESLint's flat config doesn't read .gitignore, so `npx eslint .`
-// linted the folders git keeps out of the repository: the private plan repo cloned at plan/, the coverage and
-// Playwright reports, and anything a clone's .git/info/exclude names. In a clone with plan/ it ran out of memory after
-// about a minute, so the whole-tree lint never finished and never wrote its cache. eslint.config.js now reads
+// ESLint leaves out every folder git ignores. ESLint's flat config doesn't read .gitignore, so `npx eslint .` alone
+// lints the folders git keeps out of the repository: the private plan repo cloned at plan/, the coverage and
+// Playwright reports, and anything a clone's .git/info/exclude names. In a clone with plan/ that runs out of memory
+// after about a minute, so the whole-tree lint never finishes and never writes its cache. eslint.config.js reads
 // .gitignore and .git/info/exclude (@eslint/compat's includeIgnoreFile).
 // Level 0 (static): it asks ESLint's API whether a path is ignored; nothing is linted and nothing runs.
 // - For each folder .gitignore names (a line ending in "/", not a "!" line), a TypeScript file inside it is ignored.

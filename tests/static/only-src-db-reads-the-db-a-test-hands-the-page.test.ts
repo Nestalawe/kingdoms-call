@@ -1,4 +1,4 @@
-// Only src/db/ talks to the database (plan P1-17, Decisions 3 and 8):
+// Only src/db/ talks to the database:
 // - the name a test hands a page its Db under (THE_NAME_A_TEST_HANDS_THE_PAGE_ITS_DB_UNDER) is read only in
 //   src/db/the-pages-database-client.ts: no other file of src/ names it, so no page code can pick up a Db of its own;
 //   and tests/lib/boot.ts sets it under that same name;

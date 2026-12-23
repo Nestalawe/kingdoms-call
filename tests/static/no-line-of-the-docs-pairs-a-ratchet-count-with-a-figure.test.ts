@@ -1,7 +1,6 @@
 // No line of the docs pairs a ratchet count with a figure: a doc names a count of tests/ratchet.json (its key), but
 // never its value, which lives in tests/ratchet.json alone (the toolchain topic file, its paragraph "The ratchet").
-// Without it a figure goes stale the day a count falls, and an agent plans from the stale one: before this test, the
-// docs gave the old counts beside their keys in 14 lines (at 7f8795ea), some many steps out of date.
+// Without it a figure goes stale the day a count falls, and an agent plans from the stale one.
 // Level 0 (static): it reads files and nothing runs.
 // - The keys are read from tests/ratchet.json's counts, so the test holds none itself, and a new count is checked
 //   at once.

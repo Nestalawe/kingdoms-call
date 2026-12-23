@@ -10,9 +10,6 @@
 // Level 0 (static): the two rulebooks as built (site/, or $KC_SITE's) read as text, the player portal as its files
 // under src/ (tests/lib/source.ts), the discoveries from the content's table, and the two calls by their syntax tree;
 // nothing runs.
-//
-// Until plan P1-14z these were the words and the calls of tests/corsairs-retired.test.js, which read the discoveries
-// in the engine's bundle run in a vm (tests/lib/engine.ts). Its checks are here, one for one.
 import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { SAGE_DISCOVERIES_P } from '../../src/content/kingdoms-call-data.ts';

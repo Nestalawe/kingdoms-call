@@ -11,8 +11,7 @@
 // src/ by their syntax tree (tests/lib/source.ts): the blurbs as entries of the object literal, the words as the
 // strings each holds. Words in a book need no lower level, and no page needs to run.
 //
-// Moved from the old script tests/primal-abilities-words.test.js (P1-14z): each check kept, with a guard that the
-// rulebook's beast rows were read.
+// A guard checks that the rulebook's beast rows were read.
 import fs from 'node:fs';
 import { expect, test } from 'vitest';
 import { sitePath } from '../lib/boot.ts';

@@ -7,11 +7,8 @@
 // Heist (lib/espionage-order-cases.ts); the note's words are
 // unit/a-hero-who-gains-an-item-is-told-whether-he-wears-it-has-no-room-needs-no-slot-or-cannot-use-it.test.ts.
 //
-// Level 0 (static): the GM page's code, read by its syntax tree; nothing runs. Kept a read of the code (plan P1-14's
-// Decision 3): no case stages these six.
-//
-// Until plan P1-14f this was part of tests/item-equip-note.test.js, which read the same ten paths the same way. These
-// six checks are kept as they were.
+// Level 0 (static): the GM page's code, read by its syntax tree; nothing runs. It reads the code: no case stages
+// these six.
 import { expect, test } from 'vitest';
 import { statementsFollowing } from '../lib/source.ts';
 import { timeLimitForTheWork } from '../lib/time-limits.ts';

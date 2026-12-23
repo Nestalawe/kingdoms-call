@@ -1,4 +1,4 @@
-// 2026-10-12 (Toby's batch, item 22): Evil's Call from the Pit and the Druids' Awaken the Wild are removed: they made
+// Evil's Call from the Pit and the Druids' Awaken the Wild are removed: they made
 // Creatures and Monsters too easy to come by. The player portal offers neither order (its order list, its alignment
 // orders, its display order and its target pickers), and no page or table still describes them: the rulebook, the
 // intro, the player portal's files and the data file (its two tier tables gone, and Deep Roots' cheaper awakening with
@@ -7,11 +7,8 @@
 //
 // Level 0 (static): the rulebooks as built (site/); the player portal's code in one layout and its files as written,
 // and the data file as written and in one layout, from src/ (tests/lib/source.ts); the alignment orders' rows
-// imported. Nothing runs. Kept a read of the code (plan P1-14's Decision 3): the portal's lists are declared inside its
+// imported. Nothing runs. It reads the code rather than loading the portal: the portal's lists are declared inside its
 // modules, which call supabase.createClient as they load.
-//
-// Until plan P1-14f this was part of tests/beast-calls-gone.test.js. Its nine checks of the words are kept as they
-// were.
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
@@ -34,7 +31,7 @@ test(
       listOf(ppCode, /const ACTIONS *= *\[([\s\S]*?)\];/),
       "the player portal's order list offers neither order",
     ).not.toMatch(GONE);
-    // (since P1-11d7 the portal's table of them is the rows', by name, from the engine's folder: so the rows' names)
+    // (the portal's table of them is the rows', by name, from the engine's folder: so the rows' names)
     expect(ppCode, "the player portal's alignment orders are the rows'").toMatch(
       /const ALIGN_ACTIONS=theAlignmentOrdersByTheNameTheFormWrites\(\);/,
     );

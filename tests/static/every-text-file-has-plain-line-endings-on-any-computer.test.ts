@@ -1,7 +1,7 @@
 // Every text file has plain line endings (LF) on any computer, Windows too. Git for Windows turns them into Windows
 // line endings (CRLF) on checkout unless the repository says otherwise; then Prettier's format check fails on every
-// file, and the many tests and tools that split a file on "\n" read a "\r" at each line's end (a heading no longer
-// matches, a table cell carries it). `.gitattributes` says `* text=auto eol=lf`, so a checkout keeps LF whatever the
+// file, and the many tests and tools that split a file on "\n" read a "\r" at each line's end (a heading fails to
+// match, a table cell carries it). `.gitattributes` says `* text=auto eol=lf`, so a checkout keeps LF whatever the
 // computer's own git settings say.
 // Level 0 (static): it asks git about the tracked files, and runs no game code.
 // - Every tracked file gets git's line-ending attributes: `text` is `auto` (git decides what is text, so an image is
