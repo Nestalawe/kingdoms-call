@@ -148,3 +148,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-32b: #1150, #1151 [B-32b] The docs sweep, parts 2 and 3: the registries' and the engine's guides say what the engine does
 - B-32c: #1152 [B-32c] The docs sweep, part 4: the tools' guides say what the tools do
 - B-32f: #1153 [B-32f] The docs sweep, part 5: the rulings' index by topic, and notes a reader can open
+- B-32d: #1156, #1157, #1158 [B-32d] The docs sweep, parts 7 to 9: the topic files say what is true now, and the traps' budget is back down
