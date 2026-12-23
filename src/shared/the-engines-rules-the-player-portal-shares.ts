@@ -1,47 +1,36 @@
-// ── The engine's rules the player portal shares (plan P1-11a4; beasts and Druid, P1-11b3; the sea lift, P1-11b4; the
-// order form's spells, P1-11c2; the mark check, P1-11c4; kin and feud, P1-11c5; the Warlock's extra cast, P1-23s; the
-// Grand Cathedral's free Bless, P1-23ad; the hex step, P1-11d5 and d6; the alignment orders, P1-11d7; the beasts' two
-// sets and the Druid mastery's guard, P1-11d12; the Explore gain, P1-11d14; what a march's order names,
-// P1-11e9; where a column may step, P1-11e10; the pool a step spends, P1-11e11; the step toward a far province,
-// P1-11e12; the items a Send Item hands over, P1-11e18; the companies a Recruit, a hand-over and a Pick Up move,
-// P1-11e19; the order a season's heroes act in, P1-11e20) ────
-// The player portal's one door to the engine (plan P1-11a, Decision 2): the rules of a hero, an army, an item, a level
-// or a number that the order form and the report screens use, re-exported from src/engine/rules-on-plain-values/ and
-// from nowhere else. That folder imports only src/content and itself, so the player page loads no other engine file
-// and runs none of the engine's set-up. The portal calls them by the engine's names (Decision 3); each name here is
-// one the portal uses (the order form's spell tables since P1-11c3, its target field's mark check since P1-11c4, the
-// army card's kin and feud since P1-11c5, the hex step since P1-11d6: the order form's three hex tables call it; the
-// alignment orders' names and the two checks of who may give one since P1-11d7: the order list reads them; the Creature
-// and Monster sets and the units the Druid mastery lifts since P1-11d12: the army card and the unit labels read them; the
-// share of a province an Explore order maps since P1-11d14: the Explore forecast asks it; what a march's order names since
-// P1-11e9: the march forecast reads a Move's and a Forced March's target by it; where a column may step since P1-11e10:
-// the march forecast asks whether the turn refuses a march; the pool a step spends since P1-11e11: the march forecast
-// spends his pace by it; the step toward a far province since P1-11e12: the march forecast takes it as the turn does;
-// the items a Send Item hands over since P1-11e18: the forecasts' replay hands them over, the Send Item field greys the
-// Mithril suit; the companies a Recruit, a hand-over and a Pick Up move since P1-11e19: the forecasts' replay musters,
-// hands over and takes them up by them, the beast command's room, the risen dead and the garrison's places; the order a
-// season's heroes act in since P1-11e20: the forecasts' replay hands over a season's items in it, with the kind of
-// order each name reads as; the companies a
-// Blood Offering may take, gives and raises since P1-11e27: its rows lock the others, its hint and the Move note's
-// column follow the turn's; the chance a practice alone raises a skill, and the level past which no roll is made,
-// since P1-11e28: the Practice Skill note quotes them; a Druid's half price and half wage for a beast, and the
-// Host-Leader's cut, since P1-11e29: the treasury ledger counts them; a wage after each cut and ceiling of a realm's
-// discoveries, since P1-11e30: the ledger shares them under the room the report gives; the level a hero's skill counts
-// at, since P1-11e33: the order form's level of a magic school asks it; the strength of a unit before the ground and
-// the foe, with the items a hero uses and his mastery tier, since P1-11e38: the army card shows it; a guarded value
-// read as it is, since P1-16e: the map's guards on a province's place, which its type requires; the creeds that war
-// without warning, break an alliance into war and conquer by a doctrine, since P1-19ax2: the march's forecast, the
-// diplomacy card's button and the order form's doctrine; the alignments one realm a game may hold, since P1-19ay1: the
-// join form; a force's row's kind and its colour of six hex digits: the Chronicle draws a force's rows by them; the price
-// of a company of a type, since B-06b: the treasury ledger prices a company the report's table prices at nothing;
-// whether a race is the wild's and the wild's sub-race of a beast, and whether a hero is a quick learner, since B-06ak:
-// the beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or
-// a realm of none's, since B-06br: the order form's fields, the pre-order cards, the ledger and the report ask it;
-// the wage a company pays on its realm's own ground under the Shield of the Realm, since B-09b: the treasury ledger
-// and the army card count it; whether a sworn hero's vow forbids him to lead companies, since B-09b: the order list
-// and the recruit's Muster to; whether it forbids a skill of his to rise, since B-09b: the Practice Skill field; the
-// skeletal companies Bind the Bones raises, since B-09g: its field's forecast; Blight the Land's checks, since B-09h: its
-// field's forecast).
+// ── The engine's rules the player portal shares ────
+// The player portal's one door to the engine: the rules of a hero, an army, an item, a level or a number that the order
+// form and the report screens use, re-exported from src/engine/rules-on-plain-values/ and from nowhere else. That
+// folder imports only src/content and itself, so the player page loads no other engine file and runs none of the
+// engine's set-up. The portal calls them by the engine's names; each name here is one the portal uses (the order form's
+// spell tables, its target field's mark check, the army card's kin and feud; the hex step: the order form's three hex
+// tables call it; the alignment orders' names and the two checks of who may give one: the order list reads them; the
+// Creature and Monster sets and the units the Druid mastery lifts: the army card and the unit labels read them; the
+// share of a province an Explore order maps: the Explore forecast asks it; what a march's order names: the march
+// forecast reads a Move's and a Forced March's target by it; where a column may step: the march forecast asks whether
+// the turn refuses a march; the pool a step spends: the march forecast spends his pace by it; the step toward a far
+// province: the march forecast takes it as the turn does; the items a Send Item hands over: the forecasts' replay hands
+// them over, the Send Item field greys the Mithril suit; the companies a Recruit, a hand-over and a Pick Up move: the
+// forecasts' replay musters, hands over and takes them up by them, the beast command's room, the risen dead and the
+// garrison's places; the order a season's heroes act in: the forecasts' replay hands over a season's items in it, with
+// the kind of order each name reads as; the companies a Blood Offering may take, gives and raises: its rows lock the
+// others, its hint and the Move note's column follow the turn's; the chance a practice alone raises a skill, and the
+// level past which no roll is made: the Practice Skill note quotes them; a Druid's half price and half wage for a
+// beast, and the Host-Leader's cut: the treasury ledger counts them; a wage after each cut and ceiling of a realm's
+// discoveries: the ledger shares them under the room the report gives; the level a hero's skill counts at: the order
+// form's level of a magic school asks it; the strength of a unit before the ground and the foe, with the items a hero
+// uses and his mastery tier: the army card shows it; a guarded value read as it is: the map's guards on a province's
+// place, which its type requires; the creeds that war without warning, break an alliance into war and conquer by a
+// doctrine: the march's forecast, the diplomacy card's button and the order form's doctrine; the alignments one realm a
+// game may hold: the join form; a force's row's kind and its colour of six hex digits: the Chronicle draws a force's
+// rows by them; the price of a company of a type: the treasury ledger prices a company the report's table prices at
+// nothing; whether a race is the wild's and the wild's sub-race of a beast, and whether a hero is a quick learner: the
+// beasts' classes and the Practice Skill note ask them; the alignment a realm reads as, its own or a realm of none's:
+// the order form's fields, the pre-order cards, the ledger and the report ask it; the wage a company pays on its
+// realm's own ground under the Shield of the Realm: the treasury ledger and the army card count it; whether a sworn
+// hero's vow forbids him to lead companies: the order list and the recruit's Muster to; whether it forbids a skill of
+// his to rise: the Practice Skill field; the skeletal companies Bind the Bones raises: its field's forecast; Blight the
+// Land's checks: its field's forecast).
 // tests/static/the-player-portal-reaches-the-engine-only-through-src-shared.test.ts checks this file and the portal's
 // own files.
 export { whyAHeroMayNotBlightAProvince } from '../engine/rules-on-plain-values/blight-the-land-its-checks-and-the-tax-of-blighted-land.ts';
