@@ -1,8 +1,7 @@
-// The White Magic action spells the Cast Spell order works (plan P1-19z).
-// Each is its branch of resolveCastSpellOrder's chain, moved as it was: the names it read from the function it takes
-// as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts), a `return;` made `return false;` ("the
-// cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
-// spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+// The White Magic action spells the Cast Spell order works.
+// Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
+// false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
+// table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { shuffleP } from '../../battle/fortune.ts';
 import { aHitAfterTheHalfCap } from '../../rules-on-plain-values/no-single-hit-takes-more-than-half-a-fighters-most-hp.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
@@ -37,8 +36,8 @@ import {
 } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { TheNamesAnActionSpellIsHanded } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 
-/** The work of resurrect (`white_resurrect`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of resurrect (`white_resurrect`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: TheNamesAnActionSpellIsHanded): boolean {
   // Bring a slain (non-king) hero back to life, WITHOUT their possessions. The body must
   // lie in the caster's province, the player must know of the death, and no-one may have
@@ -47,11 +46,11 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   G.heroGraveyard ??= [];
   G._resurrectedThisTurn ??= [];
   // A fallen MONARCH's body was borne home when he died and stays there, even if that
-  // province has since been captured (2026-10-08, Toby item 1) — never move it here.
+  // province has since been captured (2026-10-08, the owner) — never move it here.
   const knownIds = new Set(G.players[c.player]?.knownDeadHeroIds ?? []);
   // the body must lie in the CASTER'S OWN province for any of this to resolve — and a
-  // caster standing over a corpse can plainly see it. Requiring a remembered death as well
-  // meant a visible body could never be raised. (Monarch graves keep their own separate
+  // caster standing over a corpse can plainly see it, so no remembered death is needed as
+  // well. (Monarch graves keep their own separate
   // guards below: only the fallen king's own realm, only the most recent monarch.)
   const _graveKnown = (g: Grave | null | undefined) => !!g && (knownIds.has(g.id) || g.location === c.location);
   // Resolve which grave: honour the EXPLICITLY chosen body (needed so a player can name
@@ -121,7 +120,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
     return false;
   }
   // (any realm may raise any fallen hero but a king, whichever realms he served: R-485, which supersedes R-028)
-  // a soul an Undead realm's hero bound is beyond every realm's Resurrect until its king falls (B-09h, R-345)
+  // a soul an Undead realm's hero bound is beyond every realm's Resurrect until its king falls (R-345)
   if (grave._soulBoundBy != null) {
     emit(turnContext, {
       type: 'system',
@@ -219,7 +218,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
           regentName: curMonarch.name,
           restoredName: deadHero.name,
         },
-        audience: { actor: grave.player, realms: [grave.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
+        audience: { actor: grave.player, realms: [grave.player] }, // 2026-09-27 (the owner): realm-private — never public
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
@@ -260,7 +259,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
         restoredName: deadHero.name,
         realmName: theCastersRealmsName(player),
       },
-      audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
+      audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (the owner): realm-private — never public
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
@@ -278,7 +277,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
         wage: deadHero.pay,
         theCreedHeRisesIn: hisCreedChanges ? theCreedHeRisesIn : null,
       },
-      audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (Toby item 6): realm-private — never public
+      audience: { actor: c.player, realms: [c.player] }, // 2026-09-27 (the owner): realm-private — never public
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       province: prov.id,
@@ -289,7 +288,7 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
   // ignored; applied only to phases after the cast, since actingThisPhase() will skip the
   // hero in every earlier phase anyway (they were dead).
   {
-    // the player portal now shows ONE order card per fallen hero, whichever of the realm's
+    // the player portal shows ONE order card per fallen hero, whichever of the realm's
     // casters targets them — so the orders apply if ANY of this realm's casters raises the
     // hero
     // (an exact caster match still wins if two cards were somehow submitted). A rival's orders never apply.
@@ -334,8 +333,8 @@ export function workResurrect({ turnContext, G, c, ph, extra, prov, player }: Th
 
   return true;
 }
-/** The work of part-sea (`white_part_sea`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of part-sea (`white_part_sea`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workPartSea({ turnContext, G, c, ph, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   // A sea province the caster is in or adjacent to becomes plains for the rest of the turn.
   // the target may be a sea OR a land province in reach — a land province that has been
@@ -405,14 +404,13 @@ export function workPartSea({ turnContext, G, c, ph, targetProv }: TheNamesAnAct
 
   return true;
 }
-/** The work of holy-symbol (`white_holy_symbol`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of holy-symbol (`white_holy_symbol`), which resolveCastSpellOrder finds by its slug: false where the cast
+ *  ends here (no skill gain), true where the spell is worked. */
 export function workHolySymbol({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
-  // ACTION FORM (Toby 2026-09-19): the Holy Symbol raised over the caster's own province lays
+  // ACTION FORM (the owner, 2026-09-19): the Holy Symbol raised over the caster's own province lays
   // its battlefield dead to rest — every grave there is cleansed, so no necromancer can raise
   // them (Skeletal Armies, Raise Wraiths, Death's Dominion, Bind Wraith all
   // draw on prov.battleGraves). Always the province the caster stands in; no target.
-  // The combat and battle-magic forms are unchanged.
   const _hsProv = G.world.provinces[c.location] ?? prov;
   const _dead = (_hsProv.battleGraves ?? []).length;
   TM(c).holyCasts += 1; // TITLE MERIT: Hierophant
@@ -444,8 +442,8 @@ export function workHolySymbol({ turnContext, G, c, ph, prov }: TheNamesAnAction
 
   return true;
 }
-/** The work of bless-province (`white_bless_province`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of bless-province (`white_bless_province`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workBlessProvince({ turnContext, G, c, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   const casterProv = theProvinceTheCasterStandsIn(G.world.provinces[c.location]);
   const adjIds = new Set(
@@ -477,15 +475,13 @@ export function workBlessProvince({ turnContext, G, c, targetProv }: TheNamesAnA
   // Item: the blessing also WARDS the province — a chance to turn aside a later enemy Flood
   // / Earthquake / Plague / Part Sea. 2026-09-14: base 50% + 5% per point of the caster's
   // White skill, counted to level 5 — so 50% from an untrained blesser up to 75% from a
-  // master. (Was 10% + 15%/level, i.e. 25% at White 1 rising to 85% at White 5: the ward is
-  // now dependable at every level and much flatter across the ladder.)
+  // master: the ward is dependable at every level and flat across the ladder.
   targetProv._blessWardTurn = G.turn;
   targetProv._blessWardBy = c.player;
   targetProv._blessWardPct = Math.min(100, 50 + 5 * Math.min(5, effStat(turnContext, c, 'white'))); // 50% + 5% per White skill level (cap level 5)
   TM(c).holyCasts += 1; // TITLE MERIT: Hierophant
-  // The spell's own yield, 1.6, for every realm and caster (the Divine blessing's 1.8 and the Divine king's 2 went in
-  // B-09d), then ad09 Rites of Plenty (the discoveries' registry's since plan P1-19ae: "orderOutcome: a realm's
-  // discoveries add to a Bless")
+  // The spell's own yield, 1.6, for every realm and caster, then ad09 Rites of Plenty (the discoveries' registry's:
+  // "orderOutcome: a realm's discoveries add to a Bless")
   targetProv._blessedMult = 1.6 + whatARealmsDiscoveriesAddToABless(G.players[c.player]);
   emit(turnContext, {
     type: 'explore',
@@ -505,8 +501,8 @@ export function workBlessProvince({ turnContext, G, c, targetProv }: TheNamesAnA
 
   return true;
 }
-/** The work of sanctuary (`white_sanctuary`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of sanctuary (`white_sanctuary`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workSanctuary({ turnContext, G, c, ph, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   const casterProv = theProvinceTheCasterStandsIn(G.world.provinces[c.location]);
   const adjIds = new Set(
@@ -549,8 +545,8 @@ export function workSanctuary({ turnContext, G, c, ph, targetProv }: TheNamesAnA
 
   return true;
 }
-/** The work of divine-judgment (`white_judgment`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of divine-judgment (`white_judgment`), which resolveCastSpellOrder finds by its slug: false where the cast
+ *  ends here (no skill gain), true where the spell is worked. */
 export function workDivineJudgment({
   turnContext,
   c,

@@ -1,7 +1,7 @@
-// The action spells the Cast Spell order works, by slug (plan P1-19z).
+// The action spells the Cast Spell order works, by slug.
 // resolveCastSpellOrder finds a spell's work here by the spell's slug: its row in src/content/spell-effects-their-names-
 // numbers-and-words.ts, or its place in the table beside the rows of the spells the registry holds no effect for (the
-// spell's `fn` is what the order holds), where its chain of `fn === '…'` branches stood.
+// spell's `fn` is what the order holds).
 import {
   ACTION_SPELLS_THE_REGISTRY_HOLDS_NO_EFFECT_FOR,
   SPELL_EFFECTS_THE_REGISTRY_HOLDS,

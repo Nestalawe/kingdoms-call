@@ -1,8 +1,7 @@
-// The Necromancy action spells the Cast Spell order works (plan P1-19z).
-// Each is its branch of resolveCastSpellOrder's chain, moved as it was: the names it read from the function it takes
-// as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts), a `return;` made `return false;` ("the
-// cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
-// spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+// The Necromancy action spells the Cast Spell order works.
+// Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
+// false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
+// table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { KC_QUALITY_UP } from '../../../content/kingdoms-call-data.ts';
 import { THE_RACE_THE_RISEN_DEAD_ARE_MADE_AS } from '../../../content/alignment-abilities-their-keys-names-numbers-and-words.ts';
 import { isACompanyUndeadByItsSkeletalMarkItsRaceOrItsType } from '../../rules-on-plain-values/whether-a-company-is-undead-by-its-skeletal-mark-its-race-or-its-type.ts';
@@ -34,8 +33,8 @@ import {
 } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { TheNamesAnActionSpellIsHanded } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 
-/** The work of control-undead (`necromancy_control`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of control-undead (`necromancy_control`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workControlUndead({
   turnContext,
   G,
@@ -51,11 +50,8 @@ export function workControlUndead({
   //
   // AN UNTARGETED CONTROL UNDEAD IS A PROVINCE SCAN. The spell has two modes and the order
   // form offers both in one dropdown, whose default option is the empty "— Target character
-  // —". A player who chose Control Undead and left that default sent `extra:''`, which fell
-  // through to the seize-a-unit branch and was reported as "no valid target hero stands in
-  // <province> this phase" — a failure, for a spell that had a perfectly good thing to do
-  // where the caster was standing. An empty target is now read as the scan: there is always
-  // a province underfoot, so the cast is never wasted.
+  // —", sent as `extra:''`. An empty target is read as the scan, not as a seize-a-unit with
+  // no hero named: there is always a province underfoot, so the cast is never wasted.
   if (extra === '' || extra == null || extra === '__scan__') {
     const graves = prov.battleGraves ?? [];
     if (graves.length === 0) {
@@ -225,8 +221,8 @@ export function workControlUndead({
 
   return true;
 }
-/** The work of skeletal-armies (`necromancy_skeletal`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of skeletal-armies (`necromancy_skeletal`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workSkeletalArmies({ turnContext, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
   if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   // Skeletal Armies: raise destroyed armies from this province's battlefield graves
@@ -283,8 +279,8 @@ export function workSkeletalArmies({ turnContext, c, ph, prov }: TheNamesAnActio
 
   return true;
 }
-/** The work of curse (`necromancy_curse`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of curse (`necromancy_curse`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workCurse({ turnContext, c, ph, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   if (targetChar?.location !== c.location) {
     emit(turnContext, {
@@ -357,8 +353,8 @@ export function workCurse({ turnContext, c, ph, prov, targetChar }: TheNamesAnAc
 
   return true;
 }
-/** The work of plague (`necromancy_plague`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of plague (`necromancy_plague`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workPlague({
   turnContext,
   G,
@@ -432,8 +428,8 @@ export function workPlague({
 
   return true;
 }
-/** The work of raise-wraiths (`necromancy_wraiths`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of raise-wraiths (`necromancy_wraiths`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workRaiseWraiths({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
   if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   const graves = prov.battleGraves ?? [];
@@ -490,8 +486,8 @@ export function workRaiseWraiths({ turnContext, G, c, ph, prov }: TheNamesAnActi
 
   return true;
 }
-/** The work of deaths-dominion (`necromancy_dominion`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of deaths-dominion (`necromancy_dominion`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workDeathsDominion({
   turnContext,
   c,

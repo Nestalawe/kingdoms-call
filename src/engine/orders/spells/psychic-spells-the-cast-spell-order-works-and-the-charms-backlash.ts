@@ -1,8 +1,7 @@
-// The Psychic action spells the Cast Spell order works (plan P1-19z).
-// Each is its branch of resolveCastSpellOrder's chain, moved as it was: the names it read from the function it takes
-// as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts), a `return;` made `return false;` ("the
-// cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
-// spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+// The Psychic action spells the Cast Spell order works.
+// Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
+// false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
+// table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { theAlignmentARealmReadsAs } from '../../rules-on-plain-values/the-alignment-a-realm-reads-as-its-own-or-the-one-a-realm-of-none-reads-as.ts';
 import { THE_HERO_ORDERS } from '../../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
 import { kcRng } from '../../rng.ts';
@@ -239,8 +238,8 @@ export function charmBacklash(
   // the one who fled, or was spared, runs next door with his companies (R-483, R-484)
   aHeroWhoFledAFightWithAnotherHeroRunsNextDoor(turnContext, enc.fledId, prov);
 }
-/** The work of charm (`psychic_charm`): its branch of resolveCastSpellOrder's chain, moved as it was (plan P1-19z);
- *  false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of charm (`psychic_charm`), which resolveCastSpellOrder finds by its slug: false where the cast ends here
+ *  (no skill gain), true where the spell is worked. */
 export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   const t = targetChar;
   if (t?.location !== c.location) {
@@ -273,7 +272,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     });
     return false;
   }
-  // loyal hearts (B-09b): a hero of a realm whose alignment shields its heroes (Good, R-260) can't be charmed
+  // loyal hearts: a hero of a realm whose alignment shields its heroes (Good, R-260) can't be charmed
   if (doesARealmsAlignmentShieldItsHeroesFromCharm(theAlignmentOfTheRealmAHeroServes(G.players, t))) {
     emit(turnContext, {
       type: 'system',
@@ -432,7 +431,7 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
     const _chWage = heroHireWage(
       theAlignmentARealmReadsAs(G.players[c.player]?.alignment),
       t.alignment,
-      doARealmsDiscoveriesWaiveTheHiringBan(G.players[c.player]), // sd31 Diplomatic Protocols (the registry's, P1-19ae)
+      doARealmsDiscoveriesWaiveTheHiringBan(G.players[c.player]), // sd31 Diplomatic Protocols (the registry's)
       t,
     );
     if (_chWage == null) {
@@ -545,8 +544,8 @@ export function workCharm({ turnContext, G, c, ph, prov, player, targetChar }: T
 
   return true;
 }
-/** The work of oratory (`psychic_oratory`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of oratory (`psychic_oratory`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workOratory({ turnContext, G, c, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   // Self, or a hero of his realm or an allied realm in the same province (his companions, R-268; R-482) — their
   // travelling armies gain +1 quality this turn.
@@ -611,8 +610,8 @@ export function workOratory({ turnContext, G, c, prov, targetChar }: TheNamesAnA
 
   return true;
 }
-/** The work of clairvoyance (`psychic_clairvoyance`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of clairvoyance (`psychic_clairvoyance`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workClairvoyance({
   turnContext,
   G,
@@ -722,8 +721,8 @@ export function workClairvoyance({
 
   return true;
 }
-/** The work of psychic-blast (`psychic_blast`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of psychic-blast (`psychic_blast`), which resolveCastSpellOrder finds by its slug: false where the cast
+ *  ends here (no skill gain), true where the spell is worked. */
 export function workPsychicBlast({ turnContext, c, ph, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   if (targetChar?.location !== c.location) {
     emit(turnContext, {
@@ -800,7 +799,7 @@ export function workPsychicBlast({ turnContext, c, ph, prov, targetChar }: TheNa
     ph,
     'combat',
   );
-  // 2026-09-21 (Toby): a hero stripped of skill levels commands a lower wage — re-evaluate it,
+  // 2026-09-21 (the owner): a hero stripped of skill levels commands a lower wage — re-evaluate it,
   // exactly as a skill rise does, and tell the hero's own realm.
   {
     const _pbPay0 = targetChar.pay || 0;
@@ -823,8 +822,8 @@ export function workPsychicBlast({ turnContext, c, ph, prov, targetChar }: TheNa
 
   return true;
 }
-/** The work of telekinetic-storm (`psychic_storm`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of telekinetic-storm (`psychic_storm`), which resolveCastSpellOrder finds by its slug: false where the cast
+ *  ends here (no skill gain), true where the spell is worked. */
 export function workTelekineticStorm({
   turnContext,
   c,
@@ -935,8 +934,8 @@ export function workTelekineticStorm({
 
   return true;
 }
-/** The work of mass-confusion (`psychic_massconfusion`): its branch of resolveCastSpellOrder's chain, moved as it
- *  was (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of mass-confusion (`psychic_massconfusion`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workMassConfusion({ turnContext, G, c, ph, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   if (targetChar?.location !== c.location) {
     emit(turnContext, {
@@ -977,8 +976,8 @@ export function workMassConfusion({ turnContext, G, c, ph, prov, targetChar }: T
 
   return true;
 }
-/** The work of dominate (`psychic_dominate`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of dominate (`psychic_dominate`), which resolveCastSpellOrder finds by its slug: false where the cast ends
+ *  here (no skill gain), true where the spell is worked. */
 export function workDominate({ turnContext, G, c, ph, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   if (targetChar?.location !== c.location) {
     emit(turnContext, {
@@ -1064,8 +1063,7 @@ export function workDominate({ turnContext, G, c, ph, prov, targetChar }: TheNam
 
   return true;
 }
-/** What a fizzled Charm does (the Charm's row of the table): it may bring its intended victim down on the caster;
- *  moved as it was from resolveCastSpellOrder (plan P1-19z). */
+/** What a fizzled Charm does (the Charm's row of the table): it may bring its intended victim down on the caster. */
 export function whenCharmFizzles({ turnContext, c, extraId, G, prov }: TheNamesAFizzledCastIsHanded): void {
   const _ct = G.characters.find((ch) => ch.alive && ch.id === extraId);
   if (_ct && _ct.player !== c.player && !_ct.isKing)

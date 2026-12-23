@@ -1,8 +1,7 @@
-// The Elemental action spells the Cast Spell order works (plan P1-19z).
-// Each is its branch of resolveCastSpellOrder's chain, moved as it was: the names it read from the function it takes
-// as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts), a `return;` made `return false;` ("the
-// cast ends here": no skill gain) and its end `return true;` ("the spell is worked"). The table in the-action-
-// spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
+// The Elemental action spells the Cast Spell order works.
+// Each takes the names it reads as one object (what-an-action-spell-of-the-cast-spell-order-is-handed.ts) and returns
+// false where the cast ends ("the cast ends here": no skill gain) and true at its end ("the spell is worked"). The
+// table in the-action-spells-the-cast-spell-order-works-by-slug.ts finds each by its slug.
 import { kcRng } from '../../rng.ts';
 import { shuffleP } from '../../battle/fortune.ts';
 import { getNeighborsP } from '../../world/map-helpers.ts';
@@ -25,8 +24,8 @@ import {
 } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import type { TheNamesAnActionSpellIsHanded } from './what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 
-/** The work of earthquake (`elemental_earthquake`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of earthquake (`elemental_earthquake`), which resolveCastSpellOrder finds by its slug: false where the cast
+ *  ends here (no skill gain), true where the spell is worked. */
 export function workEarthquake({ turnContext, G, c, ph, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   const casterProv = theProvinceTheCasterStandsIn(G.world.provinces[c.location]);
   const adjIds = new Set(
@@ -69,8 +68,8 @@ export function workEarthquake({ turnContext, G, c, ph, targetProv }: TheNamesAn
 
   return true;
 }
-/** The work of flood (`elemental_flood`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of flood (`elemental_flood`), which resolveCastSpellOrder finds by its slug: false where the cast ends here
+ *  (no skill gain), true where the spell is worked. */
 export function workFlood({ turnContext, G, c, ph, targetProv }: TheNamesAnActionSpellIsHanded): boolean {
   const casterProv = theProvinceTheCasterStandsIn(G.world.provinces[c.location]);
   const adjIds = new Set(
@@ -131,8 +130,8 @@ export function workFlood({ turnContext, G, c, ph, targetProv }: TheNamesAnActio
 
   return true;
 }
-/** The work of elemental-summon (`elemental_summon`): its branch of resolveCastSpellOrder's chain, moved as it was
- *  (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of elemental-summon (`elemental_summon`), which resolveCastSpellOrder finds by its slug: false where the
+ *  cast ends here (no skill gain), true where the spell is worked. */
 export function workElementalSummon({ turnContext, G, c, ph, prov }: TheNamesAnActionSpellIsHanded): boolean {
   if (aHeroMayRaiseNoCompaniesHere(turnContext, c, prov)) return false; // R-250 (b): a neutral realm's host stands here
   if (c._elementalSummonedThisTurn) {
@@ -193,8 +192,8 @@ export function workElementalSummon({ turnContext, G, c, ph, prov }: TheNamesAnA
 
   return true;
 }
-/** The work of chain-lightning (`elemental_chainlightning`): its branch of resolveCastSpellOrder's chain, moved as
- *  it was (plan P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of chain-lightning (`elemental_chainlightning`), which resolveCastSpellOrder finds by its slug: false where
+ *  the cast ends here (no skill gain), true where the spell is worked. */
 export function workChainLightning({ turnContext, c, ph, prov, targetChar }: TheNamesAnActionSpellIsHanded): boolean {
   if (targetChar?.location !== c.location) {
     emit(turnContext, {
@@ -285,8 +284,8 @@ export function workChainLightning({ turnContext, c, ph, prov, targetChar }: The
 
   return true;
 }
-/** The work of cataclysm (`elemental_cataclysm`): its branch of resolveCastSpellOrder's chain, moved as it was (plan
- *  P1-19z); false where the cast ends here (no skill gain), true where the spell is worked. */
+/** The work of cataclysm (`elemental_cataclysm`), which resolveCastSpellOrder finds by its slug: false where the cast
+ *  ends here (no skill gain), true where the spell is worked. */
 export function workCataclysm({
   turnContext,
   G,
@@ -313,7 +312,7 @@ export function workCataclysm({
   }
   targetProv._earthquakeNoTax = G.turn;
   targetProv.tax = 0;
-  targetProv._taxDestroyed = true; // Cataclysm now ruins the tax base PERMANENTLY
+  targetProv._taxDestroyed = true; // Cataclysm ruins the tax base PERMANENTLY
   let totalDestroyed = 0;
   const _ccVictims = new Set<number>();
   (asItsGuardReadsIt(G.characters) ?? [])
