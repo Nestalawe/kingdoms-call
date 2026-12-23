@@ -1,7 +1,7 @@
 // A turn the league seats checks each seat's weights and stops when a bot realm that plans has none (B-17ad2, BOT-L1):
 // the seats the league hands resolveTurn are plain data, each realm's weights file checked to the version's schema
 // (every kind and name of the newest weights file, which satisfies it, each a number, and no other name) and each
-// alignment's overlay to the overlay's (any of them); anything else is refused before the turn reads the save. While such a turn
+// alignment's overlay to the overlay's (the kinds the bots read with the alignment, any of their names); anything else is refused before the turn reads the save. While such a turn
 // resolves, a bot realm that plans with no seat stops it (it would play the newest weights unseen); a read outside any
 // realm's plan (the engine's calls into the bots in the middle of a phase) reads the newest and never stops it; with no
 // seats given nothing is strict, as in a live game.
@@ -19,6 +19,7 @@ import {
   whileTheseSeatsArePlayedAndEveryBotRealmThatPlansHasOne,
   whileThisRealmsSeatPlays,
 } from '../../src/engine/bots/the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
+import { THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES } from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 
 /** The newest weights as a weights file holds them: plain data, as the league reads it from a file. */
 const aWeightsFile = (): Record<string, Record<string, number>> =>
@@ -35,12 +36,12 @@ describe('the seats the league hands a turn, read by their schemas', () => {
     const tuning = changed['tuning'] ?? {};
     tuning['theStrengthRatioAKingsAttackWants'] = 2.7;
     const seats = theSeatsOfTheBotRealmsFromWhatTheLeagueHands({
-      1: { weights: changed, overlays: { Good: { war: { theLowestTheBarForWarFalls: 0.5 } } } },
+      1: { weights: changed, overlays: { Good: { gold: { theLeastGoldTheChestKeepsOnAWarFooting: 5 } } } },
       3: { weights: aWeightsFile() },
     });
     expect([...seats.keys()]).toEqual([1, 3]);
     expect(seats.get(1)?.weights.tuning.theStrengthRatioAKingsAttackWants).toBe(2.7);
-    expect(seats.get(1)?.overlays['Good']?.war?.theLowestTheBarForWarFalls).toBe(0.5);
+    expect(seats.get(1)?.overlays['Good']?.gold?.theLeastGoldTheChestKeepsOnAWarFooting).toBe(5);
     expect(seats.get(3)?.weights).toEqual(THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights);
     expect(seats.get(3)?.overlays).toEqual({});
   });
@@ -63,7 +64,10 @@ describe('the seats the league hands a turn, read by their schemas', () => {
   test('an overlay that is not numbers, a seat not under a realm’s index, or seats not an object, is refused', () => {
     expect(() =>
       theSeatsOfTheBotRealmsFromWhatTheLeagueHands({
-        1: { weights: aWeightsFile(), overlays: { Evil: { war: { theLowestTheBarForWarFalls: 'high' } } } },
+        1: {
+          weights: aWeightsFile(),
+          overlays: { Evil: { gold: { theLeastGoldTheChestKeepsOnAWarFooting: 'high' } } },
+        },
       }),
     ).toThrow(/realm 1's overlay for Evil/);
     expect(() =>
@@ -98,12 +102,32 @@ describe('the seats the league hands a turn, read by their schemas', () => {
       { aKindNoVersionHas: {} },
       /overlay for Good doesn't fit the schema: "aKindNoVersionHas"/,
     ],
-    ['a name the newest file lacks', { war: { aWeightNoVersionHas: 1 } }, /war.aWeightNoVersionHas is not a weight/],
-    ['a kind that is not an object of weights', { war: 0.5 }, /war is not an object of its weights/],
+    ['a name the newest file lacks', { gold: { aWeightNoVersionHas: 1 } }, /gold.aWeightNoVersionHas is not a weight/],
+    ['a kind that is not an object of weights', { gold: 0.5 }, /gold is not an object of its weights/],
   ])('an overlay with %s is refused', (_what, overlay, why) => {
     expect(() =>
       theSeatsOfTheBotRealmsFromWhatTheLeagueHands({ 1: { weights: aWeightsFile(), overlays: { Good: overlay } } }),
     ).toThrow(why);
+  });
+
+  test("an overlay on a kind the bots don't read with the realm's alignment is refused, naming the kinds it may change; each kind it may change is taken (B-31's sweep)", () => {
+    const theKinds = Object.keys(THE_NEWEST_WEIGHTS_OF_THE_BOTS.weights);
+    const anOverlayOn = (kind: string) => ({ [kind]: {} });
+    const seated = (kind: string) => () =>
+      theSeatsOfTheBotRealmsFromWhatTheLeagueHands({
+        1: { weights: aWeightsFile(), overlays: { Good: anOverlayOn(kind) } },
+      });
+    expect(THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES.length, 'the kinds an overlay may change').toBe(8);
+    const reached = (kind: string) => THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES.some((k) => k === kind);
+    const theOthers = theKinds.filter((kind) => !reached(kind));
+    expect(theOthers.length, 'the kinds no overlay may change').toBe(theKinds.length - 8);
+    for (const kind of THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES) expect(seated(kind), kind).not.toThrow();
+    for (const kind of theOthers)
+      expect(seated(kind), kind).toThrow(
+        new RegExp(
+          `overlay for Good doesn't fit the schema: an overlay on ${kind} changes nothing: it may change only gold,`,
+        ),
+      );
   });
 
   test('an overlay under a name that is not an alignment, or a realm’s index with a leading zero, is refused', () => {

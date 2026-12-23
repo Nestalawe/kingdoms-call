@@ -242,9 +242,13 @@ const ask = (b: Board, r: Recorder, G: World, sim: Fn, asks: Ask[]) => {
     const mutedWas = tc['_pcSimulating'];
     if (a.muted) tc['_pcSimulating'] = true;
     let result: unknown;
+    // a fight that fails is told on the console (once a turn): quiet here, where the failure is staged
+    const warnWas = console.warn;
+    if (a.fails) console.warn = () => undefined;
     try {
       result = json(a.n === undefined ? sim(h, q) : sim(h, q, a.n));
     } finally {
+      console.warn = warnWas;
       putBack();
     }
     const mutedAfter = tc['_pcSimulating'] === true;

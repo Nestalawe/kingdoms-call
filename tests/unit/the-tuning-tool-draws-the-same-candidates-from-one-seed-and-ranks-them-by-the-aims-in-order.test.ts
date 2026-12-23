@@ -82,7 +82,9 @@ describe('the weights a search moves', () => {
   test('a weight at nought with no range, a name the version lacks and an overlay on a kind it can’t reach are refused', () => {
     expect(() => theWeightsASearchMoves(['tuningOfAnAlignment.aWeightAtNought'], TODAY)).toThrow(/at 0/);
     expect(() => theWeightsASearchMoves(['tuning.noSuchWeight'], TODAY)).toThrow(/no weight/);
-    expect(() => theWeightsASearchMoves(['Good:tuning.theStrengthRatioAKingsAttackWants'], TODAY)).toThrow(/KD-594/);
+    expect(() => theWeightsASearchMoves(['Good:tuning.theStrengthRatioAKingsAttackWants'], TODAY)).toThrow(
+      /changes nothing/,
+    );
     expect(() => theWeightsASearchMoves(['Nobody:tuningOfAnAlignment.aWeightAtNought=0..1'], TODAY)).toThrow(
       /alignment/,
     );

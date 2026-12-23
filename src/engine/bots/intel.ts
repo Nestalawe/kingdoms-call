@@ -1578,7 +1578,7 @@ function theCreedARealmFightsWithAsTheComputerRealmKnowsIt(
 }
 /** A company's two Druid factors as both estimates weigh them (R-463): the Druid shortfall's (druIdPenaltyMult) and
  *  Beast mastery's lift of a beast its Druid leads above its need (B-09i, R-355: the row's share a level for his
- *  realm's creed as the computer realm knows it, to +100%). A check that fails counts the company whole (KD-674). */
+ *  realm's creed as the computer realm knows it, to +100%). */
 function theDruidFactorsOfACompanyAsTheBotsWeighThem(
   input: TheInputAComputerRealmPlansFrom,
   c: ACommanderAsTheEstimatesReadHim,
@@ -1587,22 +1587,18 @@ function theDruidFactorsOfACompanyAsTheBotsWeighThem(
   align: string,
   a: AUnitAsTheEstimatesWeighIt,
 ): { readonly theShortfall: number; readonly theMastery: number } {
-  try {
-    const tamed = aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type });
-    const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
-    const theShortfall = druIdPenaltyMult(asKnown, a, align, tamed, beside);
-    const theMastery = theDruidMasteryLiftsAUnitOfThisType(a.type, a._isSkeletal)
-      ? 1 +
-        druidMasteryGainOver(
-          druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(asKnown, beside, align)),
-          druidLevelALeaderNeeds(a.type, tamed),
-          align,
-        )
-      : 1;
-    return { theShortfall, theMastery };
-  } catch {
-    return { theShortfall: 1, theMastery: 1 };
-  }
+  const tamed = aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type });
+  const beside = theHeroesBesideACommanderAsTheViewerKnowsThem(input, c, asKnown);
+  const theShortfall = druIdPenaltyMult(asKnown, a, align, tamed, beside);
+  const theMastery = theDruidMasteryLiftsAUnitOfThisType(a.type, a._isSkeletal)
+    ? 1 +
+      druidMasteryGainOver(
+        druidLevelTheMasteryCounts(theDruidACommanderLeadsWithInABattle(asKnown, beside, align)),
+        druidLevelALeaderNeeds(a.type, tamed),
+        align,
+      )
+    : 1;
+  return { theShortfall, theMastery };
 }
 /** The quick estimate of a host: each company's strength, its Druid shortfall and its Beast mastery; and, where the
  *  caller hands the battle's ground, Home of the Wild (B-09i, R-352: a Druidic force's factor in forest and jungle,
@@ -2184,18 +2180,13 @@ export function botDruidShortfall(
   let worst = 0;
   (armies ?? c.armies ?? []).forEach((a) => {
     if (!a) return;
-    let m: number;
-    try {
-      m = druIdPenaltyMult(
-        c,
-        a,
-        align,
-        aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
-        theHeroesBeside,
-      );
-    } catch {
-      m = 1;
-    }
+    const m = druIdPenaltyMult(
+      c,
+      a,
+      align,
+      aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: a.type }),
+      theHeroesBeside,
+    );
     if (m < 1) {
       const sf = Math.round((1 - m) / KC_THE_STRENGTH_A_DRUID_SHORTFALL_LEAVES_A_UNIT.theShareEachLevelShortTakes);
       if (sf > worst) worst = sf;

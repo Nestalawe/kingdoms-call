@@ -10,7 +10,7 @@
 // seven alignments' average), after the bar and the league's answer.
 //
 // ENTRIES: a comma-separated list (or --weights more than once): `kind.name` for a weight of the version's own file,
-// `Alignment:kind.name` for one alignment's overlay (only the kinds an overlay reaches: KD-594), each with `=lo..hi` if
+// `Alignment:kind.name` for one alignment's overlay (only the kinds an overlay reaches, as the schema lists them), each with `=lo..hi` if
 // its range isn't today's value less and more half of it (--spread S for another share). --today names today's version
 // (`newest`, the default, or a version's file). Local only (a maintainer's answer of 2 December): no CI job runs it.
 import os from 'node:os';

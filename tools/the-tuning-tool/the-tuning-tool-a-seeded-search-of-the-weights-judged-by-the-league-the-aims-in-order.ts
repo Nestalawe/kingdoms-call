@@ -4,7 +4,7 @@
 // a league, so the tests reach it on the engine's modules.
 //
 // - The weights moved: each entry `kind.name` (the version's own weights) or `Alignment:kind.name` (that alignment's
-//   overlay, on the eight kinds an overlay reaches: KD-594), each in a range: the one the run states (`=lo..hi`), or
+//   overlay, on the eight kinds an overlay reaches: THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES), each in a range: the one the run states (`=lo..hi`), or
 //   today's value less and more THE_SEARCHS_SPREAD of it (to four decimals; a whole weight's ends taken out to whole
 //   numbers, so it stays whole). A weight at 0 today needs a stated range.
 // - The candidates: drawn from the search's seed (mulberry32, paired.ts's), each weight a step anywhere in its range,
@@ -54,22 +54,15 @@ import {
   WON_THE_GAME,
 } from '../the-seeded-games-their-setup-and-their-figures/the-bots-statistics-by-realm-summed-by-alignment-and-race.ts';
 import { anAbilityInWords } from '../the-seeded-games-their-setup-and-their-figures/labels.ts';
+import {
+  THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES,
+  isAKindAnAlignmentsOverlayReaches,
+} from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 
 /** How far either side of today's value a weight's range reaches, as a share of it, unless the run states a range. */
 export const THE_SEARCHS_SPREAD = 0.5;
 /** The finalists the full league judges unless the run asks for more or fewer. */
 export const THE_SEARCHS_FINALISTS = 2;
-/** The kinds an alignment's overlay reaches: the bots read only these with the realm's alignment (KD-594). */
-export const THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES: readonly string[] = [
-  'gold',
-  'alignmentAbility',
-  'title',
-  'raceGift',
-  'specialistsWanted',
-  'specialistsAptitude',
-  'specialistsWork',
-  'tuningOfAnAlignment',
-];
 /** The turn survival is read at: the league's last land check. */
 const SURVIVAL = `${STILL_IN_THE_GAME_AT_TURN}20`;
 
@@ -113,9 +106,9 @@ export function theWeightsASearchMoves(
     if (alignment !== undefined) {
       if (!ALIGNMENTS.includes(alignment))
         throw new Error(`"${alignment}" isn't an alignment (${ALIGNMENTS.join(', ')}).`);
-      if (!THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES.includes(kind))
+      if (!isAKindAnAlignmentsOverlayReaches(kind))
         throw new Error(
-          `An overlay on ${kind} changes nothing (KD-594): an overlay reaches only ${THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES.join(', ')}. Name it as ${kind}.${name}, in the version's own weights.`,
+          `An overlay on ${kind} changes nothing: an overlay reaches only ${THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES.join(', ')}. Name it as ${kind}.${name}, in the version's own weights.`,
         );
       const overlaid = kindsOf(overlays[alignment])[kind]?.[name];
       if (typeof overlaid === 'number') value = overlaid;

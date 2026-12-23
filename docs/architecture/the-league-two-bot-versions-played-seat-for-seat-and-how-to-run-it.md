@@ -37,11 +37,11 @@ npm run league -- --old newest --new my-weights.json --quick --out /tmp/league.j
 - `--old` and `--new` each name a version's file, or `newest` for the newest weights and overlays.
 - A version's file is JSON: `{"weights": {...}, "overlays": {"Good": {...}}}`. `weights` holds every kind and every name
   of the newest weights file (`THE_WEIGHTS_OF_THE_BOTS_FIRST_VERSION`, in `src/engine/bots/`), each a number; `overlays`
-  (optional) holds, under an alignment's name, any kinds and names to change for realms of that alignment. A file that
+  (optional) holds, under an alignment's name, the names to change in the kinds an overlay reaches (below) for realms of that alignment. A file that
   doesn't fit the newest version's schema is refused before any game is played. An older file that lacks a newer
   weight is refused too: filling one in is B-17ad3's.
-- An overlay reaches only the kinds the bots read with the realm's alignment (KD-594): to change a kind such as
-  `tuning` or `battleStrength`, change it in `weights`.
+- An overlay reaches only the kinds the bots read with the realm's alignment, and the turn refuses a file with any
+  other: to change a kind such as `tuning` or `battleStrength`, change it in `weights`.
 - `--jobs N` plays N games side by side (default: one per core). Each game is played in the engine's vm, without the
   page and without a report for every realm.
 
@@ -159,7 +159,7 @@ npm run tune -- --weights missionsSignatureOrders.theUnitsAHostMustHoldToMakeABl
 ```
 
 - **The weights:** `--weights` takes a comma-separated list. `kind.name` is a weight of the version's own file;
-  `Good:kind.name` is one in the Good realms' overlay, and only on the eight kinds an overlay reaches (KD-594: the tool
+  `Good:kind.name` is one in the Good realms' overlay, and only on the eight kinds an overlay reaches (the tool
   refuses any other). Each weight is searched between half and one and a half times its value today (`--spread 0.3`
   for 0.7 to 1.3; a whole weight's range is taken out to whole numbers, so 3 is searched from 1 to 5), or in the range
   written after it (`kind.name=0..2`): a weight at 0 today needs one, and a share or a chance (0.97 would be searched up

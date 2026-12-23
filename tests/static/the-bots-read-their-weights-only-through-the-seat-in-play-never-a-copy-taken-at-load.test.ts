@@ -10,12 +10,17 @@
 // THE_WEIGHTS_OF_THE_SEAT_IN_PLAY; const n = W.war.x`); the view or a reader imported under another name (`as`);
 // `Object.values(kind)` or another call handed a kind at load; and a copy taken into a local or a lazy cache inside a
 // function and kept beyond the realm's plan.
+// And every kind an alignment's overlay may change (THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES, which the seats' check
+// and the overlay's schema hold an overlay to) is read with the realm's alignment somewhere, by its name written out: a
+// listed kind no read takes would be an overlay that passes and changes nothing (B-31's sweep). The compiler holds the
+// other half: the seat's read takes only a listed kind.
 // Level 0 (static): the bots files' syntax trees; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { expect, test } from 'vitest';
 import { ROOT } from '../../tools/building-the-site/build.ts';
+import { THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES } from '../../src/schemas/the-weights-of-a-bot-version-each-kind-of-result-and-the-names-of-its-weights.ts';
 
 const THE_BOTS = 'src/engine/bots';
 const THE_SEATS_MODULE = 'the-weights-each-bot-realms-seat-plays-read-live-the-newest-when-no-seat-is-set.ts';
@@ -103,4 +108,24 @@ test('no module-level constant in a bots file reads a weight when its module loa
   }
   expect(theAliasesSeen).toBeGreaterThan(30);
   expect(theCopies).toEqual([]);
+});
+
+test("every kind an alignment's overlay may change is read with the realm's alignment, by its name written out", () => {
+  const theKindsRead = new Set<string>();
+  const notWrittenOut: string[] = [];
+  for (const { source } of theBotsFiles) {
+    const visit = (node: ts.Node): void => {
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === THE_SEATS_READ) {
+        const kind = node.arguments[0];
+        if (kind && ts.isStringLiteral(kind)) theKindsRead.add(kind.text);
+        else notWrittenOut.push(where(source, node));
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  expect(notWrittenOut, 'a read whose kind is not written out').toEqual([]);
+  expect([...theKindsRead].sort(), 'the kinds read with the alignment').toEqual(
+    [...THE_KINDS_AN_ALIGNMENTS_OVERLAY_REACHES].sort(),
+  );
 });

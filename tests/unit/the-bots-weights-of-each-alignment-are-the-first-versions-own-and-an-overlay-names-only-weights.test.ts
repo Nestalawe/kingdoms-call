@@ -83,6 +83,11 @@ test("the overlay's schema takes any weight's own name with a number, and refuse
     'gold: unrecognized_keys',
   ]);
   expect(theIssues({ aKindTheSchemaDoesNotName: {} }), 'a kind that is not a kind').toEqual([': unrecognized_keys']);
+  // a kind the bots don't read with the realm's alignment: an overlay on it would change nothing (B-31's sweep)
+  expect(
+    theIssues({ tuning: { theStrengthRatioAKingsAttackWants: 2 } }),
+    'a kind no read takes with the alignment',
+  ).toEqual([': unrecognized_keys']);
   expect(theIssues({ gold: { theLeastGoldTheChestKeepsOnAWarFooting: 'three' } }), 'a number in words').toEqual([
     'gold.theLeastGoldTheChestKeepsOnAWarFooting: invalid_type',
   ]);

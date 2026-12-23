@@ -1587,18 +1587,13 @@ export function botRecruitableTypes(
     // B-17cg (R-043): his realm and the heroes beside him as the computer realm knows them
     const align = theCreedACommanderLeadsWithAsTheComputerRealmKnowsIt(input, cmdr.player);
     const theRealm = theCommandersRealmAsTheComputerRealmKnowsItsDiscoveries(input, cmdr.player);
-    let m: number;
-    try {
-      m = druIdPenaltyMult(
-        cmdr,
-        { type: t, race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS },
-        align,
-        aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: t }),
-        theHeroesTheDruidCheckReadsForTheComputerRealm(input, cmdr.player),
-      );
-    } catch {
-      m = 1;
-    }
+    const m = druIdPenaltyMult(
+      cmdr,
+      { type: t, race: (prov.race ?? '') || THE_RACE_A_COMPANY_OR_PROVINCE_OF_NO_RACE_READS_AS },
+      align,
+      aRealmsDiscoveriesLetABeastFollowWithoutItsDruid(theRealm, { theUnitsType: t }),
+      theHeroesTheDruidCheckReadsForTheComputerRealm(input, cmdr.player),
+    );
     // Sept 2026: kinship / grudge for THIS commander (the fury the unit adds to his host: below) — an Orc lord
     // buying human levies at −20% was paying full price. (The Druidic ×1.25, Wild Ferocity, was retired 2026-10-13.)
     const theCompanysStrength = theStrengthOfACompanyAfterItsKinTheGroundAndItsRaceGiftsAsTheBotsWeighIt(
