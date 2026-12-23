@@ -34,7 +34,7 @@ rule there, once. Rules are still restated:
   kin and feud ask the battle's own rule since P1-11c5, `theStrengthAUnitsKinAndARivalKinsLeaderLeaveIt`, after a Druid
   shortfall taken off in the battle's order since R-122: the parity test holds them in agreement; since P1-11d1 the
   march's forecasts, `predictedLocation` and `lastMoveDirOf` (their hex step, and the Move field's, is the engine's since P1-11d6, and a Move's or a Forced March's target is read by the engine's `whatAMarchsOrderNames` since R-128, and a march the turn refuses at a border, by the sea or with ships over land asked of the engine's rules on the Move note's column since P1-11e10, and past his pace, the report's pools spent a step by the engine's `theMovePoolAStepSpends`, since P1-11e11, and one step toward a far province, by the engine's route and its safe-ground preference on the report's map, since P1-11e12), and since P1-11d2
-  what a hero will hold, `predictedItems`, `projectedLedArmies` and `projectedGarrison` (with `predictedLocation`, one file since P1-11e3: `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts`; the three read one replay of the phases' orders since P1-11e17, `theFormsReplayOfThePhasesBefore`), since P1-11d3 the order
+  what a hero will hold, `predictedItems`, `projectedLedArmies` and `projectedGarrison` (with `predictedLocation`, the page's calls, in `src/ui/player/the-orders-the-form-holds-handed-to-its-forecasts.ts`, into `src/ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts`; the three read one replay of the phases' orders since P1-11e17, `theFormsReplayOfThePhasesBefore`), since P1-11d3 the order
   list, `actionsFor`, and the creed orders' target fields, and since P1-11d4 the treasury ledger,
   `computeOrderLedgerP` (the engine's Druid and Host-Leader cuts, and the discoveries' wage cuts under the report's room, since R-134), the Practice Skill note (the engine's
   `theChanceAHeroPractisingAloneRaisesHisSkill` since R-134) and the comrades it counts beside a hero, each difference from the turn pinned), and the other forecasts and
@@ -77,7 +77,7 @@ Guard". When adding (or renaming) a unit, touch:
 
 - `src/content/kingdoms-call-data.ts`: `PROVINCE_ARMIES_P` (append to the cell: order is data, a king's two
   starting companies are the first two non-garrison types of his home's cell), `ARMY_UNIT_NAMES` (40
-  names), `KC_UNIT_CLASS` (cavalry / missile / lightFoot / flying …), `KC_UNIT_TYPE`, `KC_DRUID_LEVELS`,
+  names for most), `KC_UNIT_CLASS` (cavalry / missile / lightFoot / flying …), `KC_UNIT_TYPE`, `KC_DRUID_LEVELS`,
   `KC_UNIT_BASE_STR`, `KC_EACH_UNIT_TYPES_PRICE_AND_WAGE` (its price, which is also its wage),
   `KC_EACH_UNIT_TYPES_FACTOR_ON_EACH_GROUND` (its factor on each land ground; the engine reads it as `TERRAIN_MODS`),
   and a unit of the four races its race in `THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES` (the engine reads it as
@@ -210,7 +210,7 @@ province (consecrated ground, Terror, Enslave) are laid, lifted and faded by
 save. The stages, the marks, what stays outside the family and how to add an ability:
 [the family's guide](the-alignment-abilities-registry-its-stages-and-how-to-add-an-ability.md).
 
-The eight alignment orders are its rows given as an order, which `THE_ALIGNMENT_ORDERS` holds, each with
+The sixteen alignment orders are its rows given as an order, which `THE_ALIGNMENT_ORDERS` holds, each with
 its key, its name, the other names the turn reads, its creed (`alignment`), whether the king alone gives it (`howItIsUsed`), and the numbers the books
 state, each with its words. `ALIGNMENT_ORDER_KEYS` (the Charmed-hero gate) is built from the rows (and so is the
 order dispatch's prose's own set, for the charmed hero's line), and so are the
@@ -227,7 +227,7 @@ its row and read the price of word they budget from it: the engine names no key 
 `tests/static/each-alignment-orders-name-creed-and-numbers-are-in-the-books-as-its-row-says.test.ts` reads each row
 against both rulebooks and the player page's two texts of its creed (the turn report's `ALIGNMENT_SUMMARIES`, the join
 form's `DESCS`): a number's optional phrase for a place (`inTheReportsSummary`, `inTheJoinForm`) says where that text
-states it. The GM's statistics label each of the five by its row's name
+states it. The GM's statistics label each of the sixteen by its row's name
 ([R-189](../rulings/R-189-the-gm-page-names-each-creed-order-as-its-row-does.md)). The ratchet's `alignmentOrderChecksInEngine` counts the keys the engine writes itself.
 
 Call from the Pit (2026-10-13; removed with Awaken the Wild on 2026-10-12, item 22) touched: the engine's resolver of the order, the order-name map
@@ -274,7 +274,7 @@ Each of the 20 mastery orders (a hero's level 7 or 9 of a skill) is one row of `
 level. The turn's `MASTERY_ORDER_KEYS` (the once-a-turn stamp's keys; each is a kind of order) and the prose's
 `MASTERY_ORDER_LABEL` (`src/views/prose/the-words-of-a-unit-a-list-of-items-a-hit-point-rise-and-a-mastery-order.ts`) are
 built from the rows, and so is the order form's `L79_ORDERS` (each order's name, skill and level; its target and hint
-are the form's own, by the row's key). Each resolver reads its level from its row (`skillLevel(c, …) <
+are the form's own, by the row's key). Each resolver reads its level from its row (`theTrainedLevelTheSaveHolds(c, …) <
 THE_MASTERY_ORDERS.<key>.level`, P1-11d11, inside the function), but each hint still writes its skill and level
 ("Spy 7: …"): change a level in the row and the hint. The level is pinned as a number in `order-dispatch-called-
 directly.test.ts` (a hero one level short is refused, one at it is not, for each of the 20); the forecasts' test
