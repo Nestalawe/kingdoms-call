@@ -606,7 +606,7 @@ jobs:
         run: supabase start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
 
       # The database's functions, checked as written (plpgsql_check): a column or table that doesn't exist, a type
-      # that doesn't fit. Clean at warning level, so any finding fails.
+      # that doesn't fit. It runs at warning level and fails on any finding.
       - run: supabase db lint --local --level warning --fail-on warning
 
       - if: ${{ !cancelled() && steps.start.outcome == 'success' }}
