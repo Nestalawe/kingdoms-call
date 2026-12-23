@@ -115,6 +115,9 @@ ES modules, built by Vite; every file is TypeScript (`.ts`).
   - `tools/the-sites-pages/pages.ts` reads a module's imports that bring code, so an `import type` (of `src/schemas/`, say) adds no file
     to a page; a package's import (Zod) adds none either: its files aren't under `src/`
     ([traps.md](../traps.md#a-package-imported-from-src)).
+
+## The engine, and a new file
+
 - **The engine is `engine/` and `views/`**: nothing in them reads the screen, the database or the page's other
   globals, and every name they read is imported from them or the data file: the turn's database and screen work and the reports'
   build stamp are in the turn's shell (`ui/gm/turn-shell.ts`).
