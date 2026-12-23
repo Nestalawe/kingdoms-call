@@ -1,17 +1,14 @@
-// 2026-10-13 (item 11): Encounter Character corners its quarry at 70% base (was 50%), +5% per level of the hunter's
+// Encounter Character corners its quarry at 70% base, +5% per level of the hunter's
 // Spy, −5% per level of the quarry's, clamped 5–100%; a quarry of one's own realm is always met. The rulebook (twice)
 // and the order form's hint say the same.
-// Level 1 (unit): pursuitCatchChance (src/engine/heroes/pursuits-and-the-catch-roll.ts, plan P1-08i3) is called
-// directly on the engine's modules (since P1-14m; the bare vm before); the words are read from the built pages. It was
-// tests/encounter-seventy.test.js, which ran one turn on the GM portal for the "  // 4. Run all 5 phases" hook to hand
-// pursuitCatchChance back; the checks are the same.
+// Level 1 (unit): pursuitCatchChance (src/engine/heroes/pursuits-and-the-catch-roll.ts) is called
+// directly on the engine's modules; the words are read from the built pages.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 11 (2026-10-13): Encounter Character corners its quarry at 70% base, +5% per level of the hunter's Spy, −5% per
+// Encounter Character corners its quarry at 70% base, +5% per level of the hunter's Spy, −5% per
 // level of the quarry's (5–100%), and always meets a quarry of its own realm (`pursuitCatchChance`); the rulebook says
 // 70% both times and the order form's hint states the chance. `unit/encounter-seventy.test.ts`: `pursuitCatchChance`
-// called directly on the engine's modules (P1-14m; the bare `vm` from P1-08i3; before, a code-anchor test that ran a
-// turn on the GM portal first)
+// called directly on the engine's modules
 import '../lib/the-whole-engine.ts';
 import { afterAll, expect, test } from 'vitest';
 import { readPage } from '../lib/boot.ts';
@@ -65,7 +62,7 @@ test('a quarry of one’s own realm is always met', () => {
 
 test('the rulebook says 70% both times it states the chance, and the Encounter Character hint states it', () => {
   const rules = readPage('kingdoms-call-rules.html');
-  const pp = pageText('kingdoms-call-player-portal.html'); // its words, from src/ (tests/lib/source.ts, plan P1-09a)
+  const pp = pageText('kingdoms-call-player-portal.html'); // its words, from src/ (tests/lib/source.ts)
   const said = rules.match(/<strong>(\d+)%, \+5% per level of your Spy, −5% per level of theirs<\/strong>/g) ?? [];
   expect(said.length).toBe(2);
   expect(said.every((x) => x.includes('>70%'))).toBe(true);

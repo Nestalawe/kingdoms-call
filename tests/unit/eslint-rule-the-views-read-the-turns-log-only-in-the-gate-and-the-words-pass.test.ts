@@ -1,4 +1,4 @@
-// kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass (tools/eslint-rules/; B-18a): in the views, the
+// kc/the-views-read-the-turns-log-only-in-the-gate-and-the-words-pass (tools/eslint-rules/): in the views, the
 // turn's lines are read only by the gate that says which lines each realm reads (and how each reaches it) and by the
 // words pass. Refused: a read of the turn's log (turnLog or gmLog, X.turnLog or X.gmLog, through `as`, `satisfies` and
 // `!`): a member of it, a loop over it, a spread of it, a destructuring of its lines. Allowed: the log handed on whole

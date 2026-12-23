@@ -1,4 +1,4 @@
-// Home of the Wild (B-09i item 2, R-352): every company of a Druidic realm fights at ×1.5 in a forest or jungle
+// Home of the Wild (R-352): every company of a Druidic realm fights at ×1.5 in a forest or jungle
 // province, attacking or defending, a host or a garrison with no hero, among the side's force-wide factors (R-258).
 // None on other ground, none for another creed's side, and none that a Druidic hero brings to another realm's host
 // (R-193 is replaced). The bots' estimate weighs it too (botFervourMult, handed the ground).

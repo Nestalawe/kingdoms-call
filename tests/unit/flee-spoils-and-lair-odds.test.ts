@@ -1,4 +1,4 @@
-// Properties of three rules lifted out of resolveTurn in plan P1-08f (fast-check, seeded from KC_SEED):
+// Properties of three rules (fast-check, seeded from KC_SEED):
 //   • flee spoils (duelFleeItemDrop): a character who breaks off a fight with another may drop one item, which the one
 //     who held the field takes. Nothing is made or lost: the two carry the same items between them before and after,
 //     at most one changes hands, Mithril never does, and only a roll within the 50% chance drops anything;
@@ -8,9 +8,9 @@
 //     lair or the GM's log, and the odds are a whole percentage of the fights won.
 // Level 1 (unit): each function called directly on the engine's modules (tests/lib/personal-combat.ts), on a world the engine
 // makes. The matrix runs all three; these say what holds for any input, not only the matrix's games.
-// Since P1-10b23 (the duels' file freed of its ts-nocheck line), the case its changed lines no matrix game reaches asked
-// for: flee spoils on a battle's copies of the two heroes reach the real heroes, and each copy keeps in step.
-// Since the fix of 19 December 2026, a runner with two items of one name and tier: his battle copy lets go of exactly one.
+// A case no matrix game reaches: flee spoils on a battle's copies of the two heroes reach the real heroes, and each
+// copy keeps in step.
+// And a runner with two items of one name and tier: his battle copy lets go of exactly one.
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
 import { clone, personalCombatEngine, type Character } from '../lib/personal-combat.ts';
@@ -107,7 +107,7 @@ test('flee spoils on a battle’s copies: the item leaves the real runner for th
 });
 
 // A runner carrying two items of one name and tier (two of the same potion) drops one. His battle copy lets go
-// of exactly one too, whether it holds his very items or its own copies of them: before, the copy lost both.
+// of exactly one too, whether it holds his very items or its own copies of them.
 test.each([
   ['sharing his items', (items: Item[]) => items.slice()],
   ['holding its own copies of them', (items: Item[]) => items.map((it) => clone(it))],

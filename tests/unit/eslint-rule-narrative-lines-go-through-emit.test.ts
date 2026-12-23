@@ -1,29 +1,28 @@
-// kc/narrative-lines-go-through-emit (tools/eslint-rules/; plan P1-12, Decision 6): every line of the turn enters the
+// kc/narrative-lines-go-through-emit (tools/eslint-rules/): every line of the turn enters the
 // GM's log through emit. Refused: a write to turnLog (a mutating call on it, an assignment to it or inside it, delete,
 // ++), a log() call (but console's and Math's), a push, unshift or splice on a fight's narrative, an object literal
 // with an onlyPlayer key, an event written without its hero (emit's event, or a place with an audience, with no hero
-// and no spread: P1-12c2), an event written without its phase (P1-12d38: the same literals, once it names its hero),
-// and a line handed as words (P1-12d18: such an event with a text key, and a string handed to
+// and no spread), an event written without its phase (the same literals, once it names its hero),
+// and a line handed as words (such an event with a text key, and a string handed to
 // narrate, emitNarrLine, narrateAll or narrateAt), and a write to the turn's telemetry's lists but its two snapshots
-// (P1-12d33: a record for the statistics goes through recordForTheStatistics). Allowed: emit, narrate, narrateTo,
+// (a record for the statistics goes through recordForTheStatistics). Allowed: emit, narrate, narrateTo,
 // narrateAll, narrateAt, takeBackLinesFrom, each handed a fact, recordForTheStatistics, _tel.pre and _tel.orders
 // written, reading the log and narratives, console.log, Math.log. Each refusal is red on
-// its planted line. Where the rule runs (all of the engine and the views but the events file, since P1-12a4) is
+// its planted line. Where the rule runs (all of the engine and the views but the events file) is
 // eslint.config.js's; tests/static/harness.test.ts checks it refuses a planted line there and nowhere else.
 // Level 1 (unit): ESLint's RuleTester runs the rule's code on snippets, which a static test, running nothing, can't.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `kc/narrative-lines-go-through-emit` (`tools/eslint-rules/`, P1-12a2; plan P1-12's Decision 6), run by ESLint's
+// `kc/narrative-lines-go-through-emit` (`tools/eslint-rules/`), run by ESLint's
 // RuleTester: a write to the GM's log (`turnLog` or `X.turnLog`: `push`, `pop`, `shift`, `unshift`, `splice`, `sort`,
 // `reverse`, `fill`, `copyWithin`, an assignment to it or inside it, `delete`, `++`) is refused, and so are a `log(…)`
-// or `X.log(…)` call (but console's and Math's, P1-12a3), a `push`, `unshift` or `splice` on `narrative`, `narr` or
-// `X.narrative`, an object literal with an `onlyPlayer` key (the option that refused only the writes to the GM's log,
-// for the folders not yet converted, went in P1-12a4), and an event written without its hero (P1-12c2: `emit`'s event,
+// or `X.log(…)` call (but console's and Math's), a `push`, `unshift` or `splice` on `narrative`, `narr` or
+// `X.narrative`, an object literal with an `onlyPlayer` key, and an event written without its hero (`emit`'s event,
 // or an event's place, an object literal with an `audience` as handed to `logSplit` or held in a `const` or an array,
-// with no `hero` and no spread), an event written without its phase (P1-12d38: the same literals and the same spread
-// exemption, once it names its hero), and a line handed as words (P1-12d18: such an event with a `text` key, once it names
+// with no `hero` and no spread), an event written without its phase (the same literals and the same spread
+// exemption, once it names its hero), and a line handed as words (such an event with a `text` key, once it names
 // its hero, and a string, a template, a `+` or a choice with one, handed to `narrate`, `emitNarrLine`, `narrateAll` or
-// `narrateAt`, alone or in an array written there), and a write to the turn's telemetry's lists (P1-12d33: a mutating
+// `narrateAt`, alone or in an array written there), and a write to the turn's telemetry's lists (a mutating
 // call, an assignment, `delete` or `++` on `_tel.<list>` or `X._tel.<list>`, but `pre` and `orders`, the realms'
 // snapshots); a fact, a fact whose fields hold a string, a hero's id, `null`,
 // `THE_HERO_WHOSE_ORDER_IS_RESOLVING`, a spread place and an object with no `audience` pass; `emit`, `narrate`,
@@ -63,7 +62,7 @@ tester.run('kc/narrative-lines-go-through-emit', rule, {
     'const place = { audience: { realms: [owner] }, hero: null, phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN, province: prov.id };',
     "emit(turnContext, { type: 'combat', fact: slainLine, ...place });",
     "lines.push([msg, { audience: { actor: pi }, 'hero': THE_HERO_WHOSE_ORDER_IS_RESOLVING, phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN }]);",
-    // every event names its phase (P1-12d38): a number, 'none', the named one, or an expression; a place with an
+    // every event names its phase: a number, 'none', the named one, or an expression; a place with an
     // audience names it too; an event spreading a place carries the place's
     "emit(turnContext, { type: 'system', fact, audience: {}, hero: null, phase: 2 });",
     "emit(turnContext, { type: 'system', fact, audience: {}, hero: null, phase: 'none' });",
@@ -111,7 +110,7 @@ tester.run('kc/narrative-lines-go-through-emit', rule, {
       code: 'emit(turnContext, { type: "move", fact: f as LineFact, audience: {}, hero: null, phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN });',
       languageOptions: { parser: tseslint.parser },
     },
-    // the turn's statistics (P1-12d33): a record filed through its door; the realms' two snapshots written where they
+    // the turn's statistics: a record filed through its door; the realms' two snapshots written where they
     // are taken; the telemetry made, handed on and read
     "recordForTheStatistics(turnContext, { kind: 'a battle fought, for the statistics', record });",
     'if (pl) _tel.pre[pi] = telRealmSnapshot(G, pi);',
@@ -122,7 +121,7 @@ tester.run('kc/narrative-lines-go-through-emit', rule, {
     'statistics.battles.push(fact.record);',
   ],
   invalid: [
-    // a write to the turn's telemetry's lists, but its snapshots (P1-12d33)
+    // a write to the turn's telemetry's lists, but its snapshots
     { code: '_tel.battles.push({ ph, prov: prov.id });', errors: statistics },
     { code: 'turnContext._tel.spells.push(record);', errors: statistics },
     { code: '_tel.factsInTheTurnsOrder.push(fact);', errors: statistics },
@@ -184,7 +183,7 @@ tester.run('kc/narrative-lines-go-through-emit', rule, {
       languageOptions: { parser: tseslint.parser },
       errors: hero,
     },
-    // an event written without its phase (P1-12d38): emit's, or a place with an audience, once it names its hero
+    // an event written without its phase: emit's, or a place with an audience, once it names its hero
     { code: "emit(turnContext, { type: 'system', fact, audience: { realms: [pi] }, hero: c.id });", errors: phase },
     { code: "emit(turnContext, { type: 'system', fact, audience: {}, hero: null, province: p.id });", errors: phase },
     {
@@ -200,7 +199,7 @@ tester.run('kc/narrative-lines-go-through-emit', rule, {
       languageOptions: { parser: tseslint.parser },
       errors: phase,
     },
-    // a line handed as words (P1-12d18): an event or a place with a text key, once it names its hero
+    // a line handed as words: an event or a place with a text key, once it names its hero
     {
       code: "emit(turnContext, { type: 'system', text, audience: { realms: [pi] }, hero: c.id, phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN });",
       errors: text,

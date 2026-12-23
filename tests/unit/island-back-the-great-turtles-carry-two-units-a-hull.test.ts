@@ -1,15 +1,13 @@
-// 2026-10-13 (Toby, Creatures and Monsters VI; R-106): Island Back, the Great Turtles carry two units a hull. The
-// decided table's last ability, left out of the beast-abilities PR because it is a sea-lift rule, not a battle-line
-// one.
+// R-106: Island Back, the Great Turtles carry two units a hull.
 // - The data file: the Great Turtles are a carrier (KC_UNIT_CLASS.carrier), and still a primal sea beast;
 //   KC_CARRIER_BERTHS gives them two berths, and every unit it gives berths to is a carrier; the turtle's description
-//   (PRIMAL_ARMY_DEFS_P) names Island Back and no longer says they carry nothing.
+//   (PRIMAL_ARMY_DEFS_P) names Island Back and never says they carry nothing.
 // - The engine's lift (getSeaCapability and seaLiftShortfall): a turtle carries two heavy units or four light foot where
 //   a galleon or a whale cohort carries one heavy unit; a third heavy unit is a shortfall; a turtle and a galleon
 //   together carry three; a Sea Giant carries nothing. The rule the engine shares with the player portal
 //   (seaLiftOfAColumn) counts two berths on a turtle, names the unit left ashore, and doubles the berths under a leader
 //   of Naval 8.
-// - The player portal's turtle blurb (UNIT_ABILITIES) names Island Back and no longer says they carry nothing.
+// - The player portal's turtle blurb (UNIT_ABILITIES) names Island Back and never says they carry nothing.
 // The rest is elsewhere: a turn's sea move with a turtle (two cases of tests/lib/move-order-cases.ts), the player
 // portal's Move notice (tests/page/the-player-portals-move-notice-counts-the-great-turtles-two-berths.test.ts), and the
 // rulebook's rows (tests/static/the-rulebook-says-the-great-turtles-carry-two-units-a-hull.test.ts).
@@ -17,9 +15,7 @@
 // Level 1 (unit): the content tables imported, and the three functions called on hand-made columns. Not lower: the
 // lift is a computed value.
 //
-// Until plan P1-14e this was part of tests/island-back.test.js, which read the tables and called the functions in the
-// engine's bare vm, and read the blurb from src/ by its syntax tree (tests/lib/source.ts). Its checks are kept as they
-// were; "KC_CARRIER_BERTHS is defined" is the import, and the blurb is the content's own value, not its source text.
+// "KC_CARRIER_BERTHS is defined" is the import, and the blurb is the content's own value, not its source text.
 import '../lib/the-whole-engine.ts';
 import { expect, test } from 'vitest';
 import { KC_CARRIER_BERTHS, KC_UNIT_CLASS, PRIMAL_ARMY_DEFS_P } from '../../src/content/kingdoms-call-data.ts';

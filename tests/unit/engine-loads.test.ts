@@ -1,16 +1,16 @@
-// The engine stands alone (plan P1-18c): tests/lib/engine.ts loads the data file and every file under src/engine/ and
+// The engine stands alone: tests/lib/engine.ts loads the data file and every file under src/engine/ and
 // src/views/ in a bare Node vm, with no window, document, sb or crypto, and the turn's function is there.
-// - It loads, and resolveTurn is a function in it, but not runTurn, the turn's shell in src/ui/gm/ (P1-18d); the dice
+// - It loads, and resolveTurn is a function in it, but not runTurn, the turn's shell in src/ui/gm/; the dice
 //   are seeded from the seed given, not from crypto.
 // - The context is bare: none of the page's or the browser's names are in it.
 // - A file that reaches the screen or the database as it loads stops the loader (a copy of src/ with one planted), and
 //   so do two files that export one name: the bundle's entry re-exports every file, and would drop that name.
-// - The engine's modules, imported directly with the whole engine loaded (tests/lib/the-whole-engine.ts, plan P1-14a),
+// - The engine's modules, imported directly with the whole engine loaded (tests/lib/the-whole-engine.ts),
 //   hold what the bundle holds: every export of the data file, src/engine/ and src/views/ is the same name's value in
 //   the vm (deeply; a Set or a Map by its kind, though the two are made in different realms; a function by being one).
 //   While tests reach the engine both ways, this keeps the two the same: it goes when no test is left on the vm loader.
 // - A bot world made on fresh modules (tests/lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts's
-//   botWorld, P1-14m) is the vm's botWorld at the same seed, byte for byte: at the seed the tests use (KC_SEED) and
+//   botWorld) is the vm's botWorld at the same seed, byte for byte: at the seed the tests use (KC_SEED) and
 //   at 12345, for the two worlds its board's users make (3 realms on 10×8; 2 realms on 10×6 with 20% sea).
 // Level 1 (unit): the engine's files run on their own, with no page around them; nothing calls into the engine here
 // (unit/engine-purity.test.ts runs a turn).

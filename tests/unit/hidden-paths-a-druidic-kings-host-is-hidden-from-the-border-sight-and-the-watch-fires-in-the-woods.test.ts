@@ -1,4 +1,4 @@
-// Hidden Paths (B-09i item 10; R-361, R-362, R-256): a Druidic realm's king's order, free, once a turn, given anywhere.
+// Hidden Paths (R-361, R-362, R-256): a Druidic realm's king's order, free, once a turn, given anywhere.
 // For the rest of the turn and its views (until the next turn's orders), his host is hidden whenever it stands in a
 // forest or jungle province: from the sight that shows a rival's host next to a realm's land, and from Good's
 // Watch-fires. A realm still sees him in a province it holds, beside its own hero, or by a spell. Refused to a king of

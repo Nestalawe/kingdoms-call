@@ -1,8 +1,8 @@
-// Fellowship of the Table at rest (B-09c1 item 5; R-268, R-271): a hero serving a Good realm who Rests with a companion
+// Fellowship of the Table at rest (R-268, R-271): a hero serving a Good realm who Rests with a companion
 // (another living hero of his realm or of its allies in his province) heals double: the whole heal, after every other
 // raise (the titles', the discoveries', the items'), held to his most HP as every heal is. A line says so. With no
-// companion, or serving a realm of another creed (a Divine one too, since the Divine Rest went in B-09d), he heals as
-// before.
+// companion, or serving a realm of another creed (a Divine one too), he heals the
+// plain amount.
 // Level 1 (unit): resolveRestOrder called directly on a world the engine makes from a fixed seed
 // (tests/lib/a-battle-called-directly.ts), no turn played. Not lower: the rule is the registry's runner handed his
 // companions by the order, which a static test can't run. Not higher: a turn adds nothing the Rest reads.

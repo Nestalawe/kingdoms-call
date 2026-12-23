@@ -1,5 +1,5 @@
 // R-263: Muster Rolls (the Good creed's discovery ag05, under which a Call to Arms raised an Average company 40% of the
-// time) is retired with Call to Arms (B-09b). Its row leaves the discoveries' table and its id joins the retired ids,
+// time) is retired with Call to Arms. Its row leaves the discoveries' table and its id joins the retired ids,
 // so it is never reused: no realm is offered it again, and a realm that holds it keeps nothing (the save's upgrade
 // strikes it, as it strikes every retired id). Here:
 // - its id is a retired one, and the table holds no row of it;

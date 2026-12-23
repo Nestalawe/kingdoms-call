@@ -1,9 +1,9 @@
 // R-288: Holy Sites (the Divine creed's discovery ad03, under which a king of White 3 or more could hold one more
-// consecrated province than his White allowed) is retired with the old Consecrate's limit (B-09d): a realm now holds as
-// many consecrated provinces as its heroes lay, so there is nothing left for it to raise. Retired as Muster Rolls was
-// (R-263): its row leaves the discoveries' table and its id joins the retired ids, so it is never reused; no realm is
-// offered it again, and a realm that holds it keeps nothing (the save's upgrade strikes it, as it strikes every
-// retired id). Here:
+// consecrated province than his White allowed) is retired with Consecrate's limit on consecrated provinces: a realm
+// holds as many consecrated provinces as its heroes lay, so there is nothing left for it to raise.
+// Retired as Muster Rolls was (R-263): its row leaves the discoveries' table and its id joins the retired ids, so it is
+// never reused; no realm is offered it again, and a realm that holds it keeps nothing (the save's upgrade strikes it,
+// as it strikes every retired id). Here:
 // - its id is a retired one, and the table holds no row of it;
 // - the pool Research and a Breakthrough draw from, for a Divine realm knowing nothing yet, doesn't hold it;
 // - a running game's save: a Divine realm that holds it loses it through the save's upgrade (retireDiscoveries), and

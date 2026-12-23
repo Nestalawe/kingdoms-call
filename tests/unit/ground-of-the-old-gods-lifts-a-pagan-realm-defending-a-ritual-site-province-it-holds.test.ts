@@ -1,4 +1,4 @@
-// Ground of the Old Gods (B-09j item 5; R-374). Defending a province it holds that holds a ritual site, a Pagan
+// Ground of the Old Gods (R-374). Defending a province it holds that holds a ritual site, a Pagan
 // realm's companies fight at ×1.5 or at their Favour's factor (R-373), whichever is higher, in place of Favour there;
 // every other factor still multiplies. Attacking it, or defending land with no ritual site, Favour alone. The bots'
 // estimate weighs it too (botFervourMult, handed the province the force defends).

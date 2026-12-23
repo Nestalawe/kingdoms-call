@@ -1,4 +1,4 @@
-// Holy wrath (B-09e, R-299, R-301, R-302): while a Divine realm crusades against a realm it is at war with (R-286), a
+// Holy wrath (R-299, R-301, R-302): while a Divine realm crusades against a realm it is at war with (R-286), a
 // hero serving the Divine realm, whatever his own creed, fights a hero of that realm at the Melee he would fight at
 // without it, plus 2 (never above 9, and never his trained level), a hero trained past 5 too (R-433, an exception to
 // R-261, by which such a bonus adds as an item's does) and each of his melee blows does 25% more harm, rounded up, before

@@ -1,4 +1,4 @@
-// Healers' fees (B-09i item 8): each hero of a Druidic realm who ends the turn in a humanoid province, whoever holds it,
+// Healers' fees: each hero of a Druidic realm who ends the turn in a humanoid province, whoever holds it,
 // earns his realm half his Druid as it counts (R-356: the creed's level included), rounded up; one fee for each hero.
 // No fee in the wild's land or at sea, nor in a consecrated province, one under any Terror, or a blighted one.
 // The report's forecast asks whether Terror lingers where its heroes stand, which a Druidic realm's view tells it there

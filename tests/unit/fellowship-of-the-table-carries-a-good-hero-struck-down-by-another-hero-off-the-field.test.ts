@@ -1,11 +1,11 @@
-// Fellowship of the Table in a duel (B-09c1 item 3; R-268, R-269): a hero serving a Good realm struck down in a fight
+// Fellowship of the Table in a duel (R-268, R-269): a hero serving a Good realm struck down in a fight
 // with another hero (a battle's duel, an Encounter, a Challenge, a pursuit, the Defend ambush: the death's caller says
 // so) while a companion stands in his province is not slain: his companions carry him off the field with 1 HP, and he
 // loses one of his magic items, at random, to the hero who struck him down (a Mithril relic never passes). With no
 // companion, in a fight of another kind (an assassin's blade, a lair), or serving a realm of another creed, he dies as
-// before. Battlefield Surgery is rolled first: if it saves him he loses nothing, and if it fails his companions still
-// carry him off (the surgeons' "too late" is told only when he dies). reportHeroFall tells it as a hero at death's door,
-// not slain, with the companions' line after.
+// any hero does. Battlefield Surgery is rolled first: if it saves him he loses nothing, and if it fails his
+// companions still carry him off (the surgeons' "too late" is told only when he dies). reportHeroFall tells it as a
+// hero at death's door, not slain, with the companions' line after.
 // Level 1 (unit): handleHeroDeath and reportHeroFall called directly on a world the engine makes from a fixed seed, the
 // dice fixed where a roll is read. Not lower: the rule is the registry's runner handed his companions by the death, which
 // a static test can't run. Not higher: a whole turn adds nothing the death reads but which fight it was, which each
@@ -34,7 +34,7 @@ function aFall(
   } = {},
 ) {
   const G: World = aWorld(SEED);
-  // (the striker's realm Druidic: a Neutral striker takes his foe captive since B-09l's Ransom, R-401)
+  // (the striker's realm Druidic: a Neutral striker takes his foe captive by Ransom, R-401)
   G.players.forEach((realm, i) => (realm.alignment = i === 0 ? (opts.creed ?? 'Good') : 'Druidic'));
   G.relations['0-1'] = 'enemy';
   if (opts.relation !== undefined && opts.companionsRealm !== undefined)

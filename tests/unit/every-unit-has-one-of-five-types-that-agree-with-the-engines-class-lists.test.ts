@@ -1,21 +1,19 @@
-// 2026-10-11 (the maintainer, the army roster work): unit types. Every army unit has one of five types (infantry,
+// Unit types. Every army unit has one of five types (infantry,
 // ranged, cavalry, flyer, naval) in the shared table KC_UNIT_TYPE (src/content/kingdoms-call-data.ts). The engine's
 // rules still run on the KC_UNIT_CLASS lists (their order is data); this table is the words the portals, rulebooks
 // and reports use, and the battle line builds on it.
 //   1. KC_UNIT_TYPE is not empty, and every value is one of the five types.
 //   2. Every unit with a base strength (KC_UNIT_BASE_STR: humanoid, fleet, primal, elemental) has a type.
 //   3. The table agrees with the class lists: cavalry and 'cavalry', sea and 'naval', aerial and 'flyer', missile and
-//      'ranged' both ways; garrison is 'infantry'. (Until the army roster of 2026-10-11 the Goblin Horde was the one
-//      exception: infantry that threw spears in the archery step. The spears are retired.)
+//      'ranged' both ways; garrison is 'infantry'.
 //   4. On both booted pages, unitTypeOf answers 'infantry' for a type it has never heard of (the page test below).
 //
 // Level 1 (unit): the data file's tables, imported (tests/lib/the-whole-engine.ts first, as every test on the engine's
 // modules). Not lower: the agreement between the type table and the class lists is a property of the data, not of any
 // one line of text.
 //
-// Until plan P1-14z this was tests/unit-types.test.js, which read the data file in a vm and called unitTypeOf on the
-// booted GM and player pages. Its table checks are here, as they were ("KC_UNIT_TYPE is declared" is the import); its
-// checks on the booted pages (4 above, and each page booting) stay page checks, in
+// "KC_UNIT_TYPE is declared" is the import. The checks on the booted pages (4 above, and each page booting) are page
+// checks, in
 // tests/page/the-gm-and-player-pages-type-druid-strike-and-home-roster-rules-answer-as-the-rosters-decide.test.ts,
 // which says why.
 import '../lib/the-whole-engine.ts';

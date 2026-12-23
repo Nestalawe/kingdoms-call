@@ -1,19 +1,17 @@
-// 2026-10-14 (batch item 1) — in a personal fight neither side loses its round to a power that fails.
+// In a personal fight neither side loses its round to a power that fails.
 // A guardian whose special slips away, or a hero whose spell fizzles (or who has already spent that
 // spell, or reached the school's limit), makes an ordinary attack instead; so does anyone whose powers a scroll binds
 // who reaches for a special, a spell or a bow, and anyone bound by Spiritwrack (at half strength, as Spiritwrack says),
-// who since R-478 holds that step of his plan for later.
+// who, by R-478, holds that step of his plan for later.
 // Stuns still cost the round.
-// Level 1 (unit): pcAct called directly on the engine's modules (tests/lib/personal-combat.ts; plan P1-08e: it was a script that
-// took it from the "  // 4. Run all 5 phases" hook after a turn on the GM portal), the dice pinned.
+// Level 1 (unit): pcAct called directly on the engine's modules (tests/lib/personal-combat.ts), the dice pinned.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Item 1: in a personal fight no side loses its round to a failed power (`pcAct`, rolls pinned): a guardian's special
+// In a personal fight no side loses its round to a failed power (`pcAct`, rolls pinned): a guardian's special
 // that fails its roll, a hero's fizzled spell, a spell already cast or not castable, and a spell, special or bow
 // reached for under a scroll's binding or Spiritwrack each become an ordinary attack (Spiritwrack holding the step for
-// later, R-478); a stun still costs the round. (batch 2026-10-14).
-// `unit/every-round-acts.test.ts`: `pcAct` called directly on the engine's modules (`lib/personal-combat.ts`; P1-08e:
-// it was a code-anchor test that ran a turn on the GM portal first)
+// later, R-478); a stun still costs the round.
+// `unit/every-round-acts.test.ts`: `pcAct` called directly on the engine's modules (`lib/personal-combat.ts`)
 import { expect, test } from 'vitest';
 import type { NarrativeLine } from '../../src/engine/turn/events-and-their-audiences.ts';
 import { clone, personalCombatEngine, type Combatant } from '../lib/personal-combat.ts';

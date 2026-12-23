@@ -1,6 +1,6 @@
-// Favour of the Old Gods (B-09j items 4 and 15; R-372, R-373). A Pagan realm's Favour is 1 for each province it holds
-// whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to the realm (R-372, as
-// the maintainer answered after the PR: a site the realm hasn't found counts nothing). Every company of the
+// Favour of the Old Gods (R-372, R-373). A Pagan realm's Favour is 1 for each province it holds
+// whose ritual site it has found, and 1 more for each of those whose site is woken and sacred to the realm (R-372:
+// a site the realm hasn't found counts nothing). Every company of the
 // realm, attacking or defending, a host or a garrison with no hero, fights at ×(1 + 10% × Favour), with no cap, among
 // the side's force-wide factors (R-258); a Pagan hero leading another realm's host brings nothing (R-373). The bots'
 // estimate weighs it too (botFervourMult, from its view's provinces).

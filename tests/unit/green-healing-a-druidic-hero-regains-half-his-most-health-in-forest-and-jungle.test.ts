@@ -1,4 +1,4 @@
-// Green healing (B-09i item 9, R-360): at the turn's end, each living hero of a Druidic realm who stands in a forest or
+// Green healing (R-360): at the turn's end, each living hero of a Druidic realm who stands in a forest or
 // jungle province regains half his most health, rounded up, never past full. Thornwood (realm 0, Druidic); Warden Fenn,
 // 40 HP at most, ends the turn in Greywood (the middle).
 // Level 1 (unit): after the phases, called as resolveTurn calls it, on the middle of a bot world made on the engine's

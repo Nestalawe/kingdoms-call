@@ -1,14 +1,14 @@
-// The invariants (tests/lib/invariants.ts, P1-04b) on a small made-up turn: it keeps every invariant, and each planted
+// The invariants (tests/lib/invariants.ts) on a small made-up turn: it keeps every invariant, and each planted
 // fault breaks exactly the invariant meant to catch it, saying what broke. Level 1 (unit): pure functions on made-up
 // values; the turn fuzz and the balance matrix run the same checks over whole games (level 3).
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The invariants (`lib/invariants.ts`, P1-04b) on a small made-up turn that keeps them all; each planted fault (a NaN
+// The invariants (`lib/invariants.ts`) on a small made-up turn that keeps them all; each planted fault (a NaN
 // in a log line, an `undefined` in a name, HP above the maximum or below 0, two characters, provinces, bands or items
 // with one id, a found item in two places or off the ledger, a hero or band off the map, a dead hero acting after their
 // death or before the turn, a player's realm still marked as submitted) breaks only its own invariant, saying what
 // broke; what they allow (a leaderless host's battle lines, a hero raised in the turn, a bot realm's flag); a
-// realmless header and a dead wanderer's hire break their checks (P1-23a, P1-23b); each `KNOWN_BREACHES` entry names a
+// realmless header and a dead wanderer's hire break their checks; each `KNOWN_BREACHES` entry names a
 // check and says why. Level 1: a lower level can't run a check; the turn fuzz and the matrix run them over games.
 // TypeScript, in `unit/`
 import { describe, expect, test } from 'vitest';
@@ -315,8 +315,8 @@ describe('what each invariant allows', () => {
   });
 });
 
-// A battle header with "(undefined)" for a realm's name, as the engine wrote a realmless hero's before P1-23a (the
-// armies cut short): no known breach lets one through.
+// A battle header with "(undefined)" for a realm's name (a realmless hero's, the armies cut short): no known breach
+// lets one through.
 test('a header that names its realm "undefined" breaks the check', () => {
   const header = (name: string, neutral: boolean, role: string) =>
     '⚑FORCE⚑' +
@@ -341,8 +341,7 @@ test('a header that names its realm "undefined" breaks the check', () => {
 });
 
 // Wren died in phase 2 of the made-up turn; Odo before it began. The engine's hire line, cut short as the check
-// quotes the line (seen with KC_SEED=7 and KC_SEED=3 in turn-fuzz at 16 games of 12 turns, before P1-23b): no known
-// breach lets one through.
+// quotes the line: no known breach lets one through.
 test("a dead wanderer's hire breaks the check", () => {
   const withLine = (text: string, charId = 12) => turn((x) => x.gmLog.push({ type: 'hire', text, charId, phase: 3 }));
   const hire = (who: string, kin = 'Human, Neutral') =>

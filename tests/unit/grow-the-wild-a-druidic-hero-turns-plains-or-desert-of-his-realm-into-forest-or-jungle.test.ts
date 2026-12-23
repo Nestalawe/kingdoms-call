@@ -1,4 +1,4 @@
-// Grow the Wild (B-09i item 11; R-363, R-364): a Druidic realm's hero's order, any hero's, the king's too. For 5g, a
+// Grow the Wild (R-363, R-364): a Druidic realm's hero's order, any hero's, the king's too. For 5g, a
 // hero whose Druid counts 3 or more (R-356: a trained Druid 2 counts 3 in a Druidic realm) turns the plains or desert
 // province of his realm he stands in into forest or jungle, as the order names, for good. Only the ground changes. A
 // province under a Flood is grown beneath the water, and the turn's end gives back the new ground; a parted sea is

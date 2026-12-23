@@ -1,13 +1,13 @@
-// The engine is pure (plan P1-18d): resolveTurn, and what it hands the shell for after the save (the Spy-stealth step,
-// P1-12b2's, and what the reports read, P1-12b3's), and the reports (the views' buildReports, in the same bundle), run
+// The engine is pure: resolveTurn, and what it hands the shell for after the save (the Spy-stealth step,
+// and what the reports read), and the reports (the views' buildReports, in the same bundle), run
 // in a bare Node vm, loaded the one way (tests/lib/engine.ts). The test plays a whole game of the balance matrix there
 // (scripted-05: realm 0 is a player's, on the matrix's scripted orders, and the other three are bots), from world
 // generation to the end, each turn's state the next turn's input and every turn building its reports, as the shell
 // plays it on the page (src/ui/gm/turn-shell.ts: each turn's seed drawn from the dice, the time of the run stamped).
 // Then it plants faults in a copy of src/.
-// - It is the matrix's own game (plan P1-09b): each turn's state, GM log and report hash as the committed baseline holds
-//   them (tests/balance/baseline/matrix.json), words included. So the engine alone and the GM page play the same game
-//   (P1-09's Decision 14), and once the page is built otherwise (P1-09d) this still says so. Only the shell's own work,
+// - It is the matrix's own game: each turn's state, GM log and report hash as the committed baseline holds
+//   them (tests/balance/baseline/matrix.json), words included. So the engine alone and the GM page play the same game,
+//   whichever way the page is built. Only the shell's own work,
 //   the statistics rows and the database writes, isn't compared: there is no shell here.
 // - Date and Math.random are stand-ins, and document and sb tripwires: each notes the reach, then throws, so a reach is
 //   seen even when a try in the engine swallows the throw. The engine reaches none of them. (window stays undefined,
@@ -17,10 +17,10 @@
 //   (seedUsedHeroNames, seedUsedArmyNames, maxHpPlayers): every table is read-only, and no new global appears.
 // - Each fault planted in the copy turns it red: Date.now(), Math.random(), document and sb, in the resolution and in
 //   the reports; and a write to a table and a new global, which the check of the globals sees.
-// - Claude's turn tool (B-17aj) replays the same game in the vm: a bot realm's report for a turn hashes as every
+// - Claude's turn tool replays the same game in the vm: a bot realm's report for a turn hashes as every
 //   realm's baseline (tests/balance/baseline/reports.json) holds it, beside the view it was built from.
-// - A committed recording (B-17ak2: tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/, scripted-05's
-//   realm 0, turn 1 the matrix's and turns 2 to 7 played by Claude with its skill, B-17am) replays to the hash it ends
+// - A committed recording (tests/fixtures/the-games-claudes-tools-recorded-turn-by-turn/, scripted-05's
+//   realm 0, turn 1 the matrix's and turns 2 to 7 played by Claude with its skill) replays to the hash it ends
 //   on, with nobody choosing; with one turn's
 //   orders taken out the replay ends elsewhere, so the replay sends the recorded orders, not the scripted ones; with
 //   one hero's recorded name changed it reports that one misfit; and written out again it is the committed file's
@@ -31,11 +31,11 @@
 // the engine runs as a game reaches.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The engine is pure (P1-18d): a whole game of the balance matrix (`scripted-05`: realm 0 on the scripted orders, three
+// The engine is pure: a whole game of the balance matrix (`scripted-05`: realm 0 on the scripted orders, three
 // bots), from world generation to the end, played in the bare `vm` through `lib/engine.ts`, each turn's `resolveTurn`
-// and then its Spy-stealth step and the views' `buildReports` on what the turn hands over (`whatTheReportsRead`,
-// P1-12b3), as the shell plays it on the page (each turn's seed from the dice, the run's time stamped; first the one
-// number the GM page draws as it loads). It is the matrix's own game (P1-09b): each turn's state, GM log and report,
+// and then its Spy-stealth step and the views' `buildReports` on what the turn hands over (`whatTheReportsRead`),
+// as the shell plays it on the page (each turn's seed from the dice, the run's time stamped; first the one
+// number the GM page draws as it loads). It is the matrix's own game: each turn's state, GM log and report,
 // words included, hash as `tests/balance/baseline/matrix.json` holds them (the shell's statistics rows and writes
 // aren't compared: there is no shell); one draw fewer before the world, or another starting HP, turns it red. `Date`
 // and `Math.random` are stand-ins and `document` and `sb` tripwires, each noting the reach and throwing, so a reach a
@@ -45,7 +45,7 @@
 // reports are built once a turn (`whatTheReportsRead` hands over once). Planted on a copy of `src/`: `Date.now()`,
 // `Math.random()`, `document` and `sb`, each in the resolution and in the reports, turn it red, and so do a write to a
 // table and a new global. The game's setup is `lib/matrix-game.ts` (which sets up any game of the matrix for the
-// every-realm half, P1-12a1). Level 1: the engine alone, over a whole game, so that as much of it runs as a game
+// every-realm half). Level 1: the engine alone, over a whole game, so that as much of it runs as a game
 // reaches. TypeScript, in `unit/`
 import fs from 'node:fs';
 import os from 'node:os';
@@ -117,7 +117,7 @@ interface Engine {
   buildReports(whatTheReportsRead: unknown): {
     reports: { gp: { player_index?: unknown }; report: Report }[];
     tel: unknown;
-    /** The GM's log in words, as the views write it for the shell to save (P1-12c3). */
+    /** The GM's log in words, as the views write it for the shell to save. */
     gmLog: unknown[];
   };
 }
@@ -151,8 +151,8 @@ function pureEngine(src?: string): Engine {
 function engineVariables(): string[] {
   const names: string[] = [];
   for (const file of engineEntryFiles()) {
-    // TypeScript's parser, so a file with type annotations reads too (P1-11a1: the first engine file with type
-    // annotations); exported or not, a variable statement is the same node
+    // TypeScript's parser, so a file with type annotations reads too;
+    // exported or not, a variable statement is the same node
     const tree = ts.createSourceFile(
       file,
       fs.readFileSync(path.join(ROOT, 'src', file), 'utf8'),
@@ -284,9 +284,9 @@ describe('a fault planted in a copy of src/ turns it red', () => {
     fs.rmSync(copy, { recursive: true, force: true });
   });
   fs.cpSync(path.join(ROOT, 'src'), copy, { recursive: true });
-  // Where each fault goes, found by the syntax tree (tests/lib/source.ts, plan P1-09a: until then by an exact line): in
+  // Where each fault goes, found by the syntax tree (tests/lib/source.ts): in
   // resolveTurn, just before the five phases (the statement that takes the turn's log from its context), and at the
-  // start of the reports (buildReports, lifted out of resolveTurn in P1-08d and into the views in P1-12b3: the statement
+  // start of the reports (buildReports, in the views: the statement
   // that lists the played realms).
   const AT = {
     resolution: { file: 'engine/run-turn.ts', fn: 'resolveTurn', before: 'turnLog' },

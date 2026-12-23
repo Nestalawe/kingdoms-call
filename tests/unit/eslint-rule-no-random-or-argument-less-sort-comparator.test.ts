@@ -1,14 +1,14 @@
-// kc/no-random-or-argument-less-sort-comparator (tools/eslint-rules/; plan P1-13, Decision 8), the rule that replaced
-// tests/sort-comparators.test.js: a sort whose comparator draws a random number or takes no arguments is refused,
+// kc/no-random-or-argument-less-sort-comparator (tools/eslint-rules/):
+// a sort whose comparator draws a random number or takes no arguments is refused,
 // since its order (and how many dice it uses) depends on the JavaScript engine's sort, so a newer engine makes a
-// different world from the same seed. Each case of the old test is here: a random comparator, a random tie-break, one
+// different world from the same seed. The cases: a random comparator, a random tie-break, one
 // with no arguments; comments, strings and a sort with no comparator pass. Where the rule runs (src/, public/, the
 // templates' scripts) is tests/static/harness.test.ts's and the templates' test's.
 // Level 1 (unit): ESLint's RuleTester runs the rule's code on snippets, which a static test, running nothing, can't.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `kc/no-random-or-argument-less-sort-comparator` (`tools/eslint-rules/`, P1-13c), the rule that replaced
-// `sort-comparators`, run by ESLint's RuleTester: a `.sort(…)` or `.toSorted(…)` whose comparator takes no arguments,
+// `kc/no-random-or-argument-less-sort-comparator` (`tools/eslint-rules/`),
+// run by ESLint's RuleTester: a `.sort(…)` or `.toSorted(…)` whose comparator takes no arguments,
 // or whose arguments call `Math.random`, `Math['random']`, `kcRng`, `rnd`, `rng` or `random` (as a name or a method; a
 // random tie-break too) is refused; a sort with no comparator or a real one, a shuffle before the sort, a function
 // merely named `sort`, comments and strings pass; JavaScript and TypeScript. Red with the argument-less check taken

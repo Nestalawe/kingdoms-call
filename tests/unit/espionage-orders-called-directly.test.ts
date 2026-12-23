@@ -1,37 +1,37 @@
-// The espionage orders' own functions (plan P1-08j6: src/engine/orders/, the sixth family taken out of processOrder),
-// called directly on the engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// The espionage orders' own functions (src/engine/orders/), called directly on the engine's modules on the middle of a
+// bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/espionage-orders-in-a-whole-turn.test.ts plays through a whole turn (lib/espionage-order-cases.ts), here one
 // phase at a time, the orders read from the turn's list as processOrder reads them, with the same dice; then what the
 // cases leave to a direct call: each die where it falls (a spy who misses and is caught, a thief at the edge of slipping
 // away, which item a thief's hand closes on, which company burns, which parcel is cut), the gold and merit counted
 // exactly, The Shadow (titles start at turn 5), a Grand Heist already spent, a Mithril suit kept; the two helpers the
-// orders share, nested in processOrder until this row (a thief caught in the act, with the duel's outcome stood in; an
+// orders share (a thief caught in the act, with the duel's outcome stood in; an
 // item lifted); and properties of each order. The balance matrix never gives Sabotage, Assassinate or Vanish.
 // Level 1: one function, called with what processOrder hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // The six functions (`resolveSpyOrder`, `resolveStealOrder`, `resolveSabotageOrder`, `resolveGrandHeistOrder`,
-// `resolveAssassinateOrder`, `resolveVanishOrder`, P1-08j6), called directly on the same cases one phase at a time with
+// `resolveAssassinateOrder`, `resolveVanishOrder`), called directly on the same cases one phase at a time with
 // the same dice, then each die where it falls (a spy who misses and is caught, the 5 and 95 bounds on the catch and the
 // read, a disguise at 65/66, a thief's escape at Thief × 20 up to 95, which item a hand closes on by weight, which
 // company burns, which parcel is cut and which ride on, a blade at 79/80), the gold and merits exact, The Shadow
-// (titles start at turn 5; since B-06l, the dice he draws, counted: one fewer on a hero), Watchmen at a capital only, a Grand Heist already spent, a Mithril suit kept, a beating
-// floored at 1 HP; the two helpers that were nested in `processOrder` (`thiefCaughtScuffle`, with the duel stood in:
+// (titles start at turn 5; the dice he draws, counted: one fewer on a hero), Watchmen at a capital only, a Grand
+// Heist already spent, a Mithril suit kept, a beating
+// floored at 1 HP; the two helpers the orders share (`thiefCaughtScuffle`, with the duel stood in:
 // Vanish, a refusal, combat tactics only, either side cut down or escaping the end, a wanderer's HP; `liftRandomItem`).
 // The balance matrix never gives Sabotage, Assassinate or Vanish. Properties: Steal and the Grand Heist make and lose
 // no gold or item and never move Mithril; a caught thief or a realm's victim keeps at least 1 HP; Assassinate kills
-// exactly within the chance; Sabotage burns at most one company, only where it is aimed. Planted faults: in the PR
-// (P1-08j6)
-// Since P1-23e (R-119): Spy on a hero, Steal and Assassinate aimed at another realm's hero whose Invisibility holds find
+// exactly within the chance; Sabotage burns at most one company, only where it is aimed.
+// R-119: Spy on a hero, Steal and Assassinate aimed at another realm's hero whose Invisibility holds find
 // no one (no roll, a line naming no one); a realm that watches him by Clairvoyance, his own realm and last turn's
 // Invisibility are passed through.
-// Since P1-10b22 (the file freed of its ts-nocheck line), the cases its changed lines no matrix game reaches asked for:
+// Cases no matrix game reaches:
 // an item of a tier the weights don't list weighs as a Weak one; a plan with no tactics fights on Melee; a wandering
 // victim who can't be killed, left at 0 HP, escapes at 1; a second read keeps the first copy, and a company of no name
 // is copied with none; the heist's item joins the thief's pack; each assassin's line is filed under the heroes it is
 // about.
-// Since P1-10b23 (the duels' file freed of its ts-nocheck line): a pocket picked in a personal encounter
+// And one in the duels' file no matrix game reaches: a pocket picked in a personal encounter
 // (`resolveCharVsChar`, with the fight stood in), both ways: the die's gold from one realm into the other, no more than
 // the purse holds, and an empty purse gives nothing.
 import fc from 'fast-check';
@@ -129,7 +129,7 @@ const play = (b: Board, c: Character, o: Order, ph = 0) => {
 /** Runs `body` with the percentile rolls (d100) given in turn, and every other die at `die`. */
 const rolls = <T>(d100s: number[], body: () => T, die = 0.5): T =>
   withThesePercentileRollsInTurn(engine, d100s, body, die);
-/** A line of the duel the stand-in fights, as the fact it is (P1-12d18: every line is a fact). */
+/** A line of the duel the stand-in fights, as the fact it is (every line is a fact). */
 const THE_FIRST_BLOW = { kind: 'one fighter has the initiative', firstName: 'Brann' } as const;
 
 /** Runs `body` with personal combat stood in by `end` (resolveCharVsChar, by vi.spyOn on its module for the body's
@@ -327,9 +327,9 @@ describe('Spy, called directly: the dice, The Shadow and the odds', () => {
     expect(textOf(b, h)).not.toContain('Disguise Techniques');
   });
 
-  // B-06l: the Shadow is the minor titles' registry's ("orderOutcome: a hero's titles keep his spying unseen"). Every
+  // The Shadow is the minor titles' registry's ("orderOutcome: a hero's titles keep his spying unseen"). Every
   // die at 0.99 (each d100 a 100: the read fails, and no catch can land), counted: on a hero, the Shadow's spying draws
-  // one die fewer than another spy's, the roll to catch him; on a province, the dice either draws, as before.
+  // one die fewer than another spy's, the roll to catch him; on a province, the dice either draws.
   test('The Shadow draws no die to be caught, and every other die as another spy draws it', () => {
     const draws = (onAHero: boolean, holds: boolean) => {
       const b = fresh();

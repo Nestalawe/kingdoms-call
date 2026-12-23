@@ -1,6 +1,6 @@
-// kc-safe.ts, the one way a page builds HTML from data (P0-19), run on its own as a classic script, as a page once
-// loaded it: tests/lib/source.ts's scriptOf takes off its `export`s and types. Moved from the old script
-// tests/kc-safe.test.js (P1-14z); the checks unit/kc-safe-shows-each-kind-of-value-a-page-hands.test.ts already makes on
+// kc-safe.ts, the one way a page builds HTML from data, run on its own as a classic script, as a page once
+// loaded it: tests/lib/source.ts's scriptOf takes off its `export`s and types. The checks
+// unit/kc-safe-shows-each-kind-of-value-a-page-hands.test.ts makes on
 // the module (null, undefined, 0 and false; kcEsc's answer a plain string; kcRaw on markup and null) are not repeated.
 // Level 1 (unit): the file run in a fresh vm context and in jsdom, with no page around it. Static can't: it runs code.
 //

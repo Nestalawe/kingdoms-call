@@ -1,4 +1,4 @@
-// The ancestors' watch over every fallen king (B-09j item 17; R-384, as the maintainer answered after the PR, 14
+// The ancestors' watch over every fallen king (R-384, a maintainer's answer of 14
 // December 2026): when a Pagan realm's next king falls, the king before him passes beyond recall, as he always has
 // (only the most recent fallen king may be raised; his grave leaves the world's graveyard), yet his realm still keeps
 // watch where he lies. Played through the engine's own handling of a hero's death (handleHeroDeath): King Brannoc of
