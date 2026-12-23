@@ -67,7 +67,7 @@ import type { TurnContext } from '../turn/context.ts';
 /** A parcel on the road, as Send Item queues it this turn and the heist guards it (as if one may be missing). */
 type AParcelOnTheRoad = NonNullable<GameState['_itemDeliveries']>[number];
 
-// ── THE ESPIONAGE ORDERS (plan P1-08j6: the sixth family taken out of processOrder in resolveTurn) ──
+// ── THE ESPIONAGE ORDERS ──
 // Spy (on the province he stands in, or on a hero beside him), Steal (a magic item or gold from a hero beside him, or
 // the garrison's pay), Sabotage (an enemy province's coffers and one company of its garrison), Grand Heist (the vaults
 // of an enemy's capital or rich country, and a parcel on its roads), Assassinate (an enemy hero beside him) and Vanish
@@ -76,7 +76,7 @@ type AParcelOnTheRoad = NonNullable<GameState['_itemDeliveries']>[number];
 // Steal and Grand Heist orders share, nested in processOrder until this row: a thief caught in the act, and an item
 // lifted from a hero's pack. Each takes the turn's context first (src/engine/turn/context.ts), then the values
 // processOrder worked out before it that it reads, in the order processOrder declares them. Each body keeps
-// processOrder's indent (plan P1-08's Decisions); a case-level break became a return.
+// processOrder's indent, and returns where processOrder's case would break.
 // ── THIEF: caught in the act ────
 // A thief detected mid-theft is set upon by the victim: a PERSONAL duel on both encounter plans
 // (the thief is well advised to lead with FLEE), unless the victim's duel stance is REFUSE — then
@@ -285,14 +285,14 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
   const { G } = turnContext;
   // his realm, as the spy reads it by his realm's index: none for a hero who serves none (the code guards one)
   const hisRealm = () => (c.player === null ? undefined : G.players[c.player]);
-  const hasCrystalOrb = theSpysItemsMakeHisSpySure(activeItems(c)); // the items' registry (plan P1-19o)
+  const hasCrystalOrb = theSpysItemsMakeHisSpySure(activeItems(c)); // the items' registry
   // sd21 Forgery Arts: +15% spy success chance
   const targetProvForSpy = G.world.provinces[parseInt(target)];
   // spy / counterSpy discoveries — optionally scoped to the TARGET province's terrain, to coastal
-  // ground or (counterSpy) to the defender's capital. sd21 / sd19 are now ordinary effects. (The discoveries'
-  // registry's since plan P1-19ad: "orderOutcome: a realm's discoveries add to a spy's chance", "… cut a rival spy's
+  // ground or (counterSpy) to the defender's capital. sd21 / sd19 are ordinary effects. (The discoveries'
+  // registry's: "orderOutcome: a realm's discoveries add to a spy's chance", "… cut a rival spy's
   // chance", "… add to spying on a hero" and "… add to catching a spy", each handed where he spies; the coast and the
-  // home are questions, asked only by an effect scoped to them, as before.)
+  // home are questions, asked only by an effect scoped to them.)
   const _spyProv = (target || '').startsWith('char:') ? prov : (targetProvForSpy ?? prov);
   const _whereHeSpies = (ownerPi: number | null) => ({
     theGround: _spyProv?.terrain,
@@ -306,7 +306,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
     _spyProv && _spyProv.owner !== null && _spyProv.owner !== c.player
       ? whatARealmsDiscoveriesCutARivalSpysChanceBy(G.players[_spyProv.owner], _whereHeSpies(_spyProv.owner))
       : 0;
-  // ── Item 10: SPY ON A CHARACTER ── target 'char:<id>' names a non-own character standing
+  // ── SPY ON A CHARACTER ── target 'char:<id>' names a non-own character standing
   // in the same province. Success 25% +10%/Spy level (Master Spy / Crystal Orb: automatic)
   // reveals every skill level, every magic item and every army unit they lead. Success or
   // not, the spy may be CAUGHT: 20% +10%/target Spy −10%/own Spy, +15% in the target realm's
@@ -339,7 +339,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
       });
       return;
     }
-    // the items' registry (plan P1-19am)
+    // the items' registry
     if (theHerosItemsHideHisFace(activeItems(_tgt))) {
       emit(turnContext, {
         type: 'system',
@@ -391,7 +391,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
       noteEspionage(G, c, prov.id, 'read one of your heroes');
       trySkillGain(turnContext, c, 'spy', SKILLGAIN_STD);
       const _ap = hisRealm();
-      // 2026-10-15 (Toby, D2/D9): every skill, the magic items carried and the army units led, kept for
+      // 2026-10-15 (the owner): every skill, the magic items carried and the army units led, kept for
       // the report's hero sightings — for a wandering hero or a local chieftain as for a rival's hero.
       if (_ap) {
         _ap._spiedHeroSkills ??= {};
@@ -449,9 +449,9 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
       });
-      trySkillGain(turnContext, c, 'spy', SKILLGAIN_COMMON); // batch item 11: a failed attempt is a small chance to learn
+      trySkillGain(turnContext, c, 'spy', SKILLGAIN_COMMON); // a failed attempt is a small chance to learn
     }
-    // Caught? Not the Shadow (the minor titles' registry's since B-06l: "orderOutcome: a hero's titles keep his
+    // Caught? Not the Shadow (the minor titles' registry's: "orderOutcome: a hero's titles keep his
     // spying unseen"): no roll is made to catch him
     if (!aHerosTitlesKeepHisSpyingUnseen((theTitle) => charMinor(turnContext, c, theTitle))) {
       let _catch = 20 + 10 * _tgSpy - 10 * _mySpy;
@@ -514,8 +514,8 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
   // and persists in the save, so leaving it set once made a spy invisible for the rest of the
   // game.
   c._spyDisguised = false;
-  if (aHerosTitlesKeepHisSpyingUnseen((theTitle) => charMinor(turnContext, c, theTitle))) c._spyDisguised = true; // MINOR TITLE — The Shadow: spies never detected (the minor titles' registry's since B-06l)
-  // show the spy's success chance and the actual roll (previously neither was reported).
+  if (aHerosTitlesKeepHisSpyingUnseen((theTitle) => charMinor(turnContext, c, theTitle))) c._spyDisguised = true; // MINOR TITLE — The Shadow: spies never detected (the minor titles' registry's)
+  // show the spy's success chance and the actual roll.
   const _spyChance = dispFloor((0.2 + effStat(turnContext, c, 'spy') * 0.2 + spyBonus - cipherPenalty) * 100);
   const _autoSpy = hasCrystalOrb || masterSpy;
   const _spyRoll = d100();
@@ -538,7 +538,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
     province: prov.id,
   });
   // Disguise Techniques: 50% HARDER to be discovered — the counter-intelligence alert
-  // that would otherwise always fire is turned aside half the time. (The discoveries' registry's since plan P1-19ad:
+  // that would otherwise always fire is turned aside half the time. (The discoveries' registry's:
   // "orderOutcome: a realm's discoveries keep a spy's success quiet", its row's chance.)
   const _dgChance = success && !c._spyDisguised ? theChanceARealmsDiscoveriesKeepASpysSuccessQuiet(hisRealm()) : null;
   if (_dgChance !== null) {
@@ -574,7 +574,7 @@ export function resolveSpyOrder(turnContext: TurnContext, c: Character, target: 
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
     trySkillGain(turnContext, c, 'spy', SKILLGAIN_COMMON);
-  } // batch item 11: a failed attempt is a small chance to learn
+  } // a failed attempt is a small chance to learn
   return;
 }
 // Steal: a magic item (or, failing one, gold) from a hero beside him, or the pay of a rival's garrison; a thief who fails may be caught.
@@ -727,7 +727,7 @@ export function resolveStealOrder(
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
         province: prov.id,
       });
-    if (roll > chance) trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON); // batch item 11: a failed attempt is a small chance to learn
+    if (roll > chance) trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON); // a failed attempt is a small chance to learn
     return;
   }
   const targetId = parseInt(target);
@@ -738,7 +738,7 @@ export function resolveStealOrder(
       ch.id === targetId &&
       ch.location === c.location &&
       !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
-      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom, B-09l item 4)
+      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom)
   );
   if (!victim) {
     emit(turnContext, {
@@ -899,7 +899,7 @@ export function resolveStealOrder(
           hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: prov.id,
-        }); // item 10
+        });
         if (victim.player !== null)
           emit(turnContext, {
             type: 'system',
@@ -933,7 +933,7 @@ export function resolveStealOrder(
         hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
         phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
       });
-    trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON); // batch item 11: a failed attempt is a small chance to learn
+    trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON); // a failed attempt is a small chance to learn
   }
   return;
 }
@@ -1184,7 +1184,7 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
           phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
           province: prov.id,
         });
-    } // item 10
+    }
     emit(turnContext, {
       type: 'system',
       fact: {
@@ -1201,7 +1201,7 @@ export function resolveGrandHeistOrder(turnContext: TurnContext, c: Character, p
     });
     trySkillGain(turnContext, c, 'thief', SKILLGAIN_STD);
   } else {
-    trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON); // batch item 11: a failed attempt is a small chance to learn
+    trySkillGain(turnContext, c, 'thief', SKILLGAIN_COMMON); // a failed attempt is a small chance to learn
     const caught = kcRng() * 100 >= Math.min(95, _hLvl * 20);
     if (!caught) {
       emit(turnContext, {
@@ -1283,7 +1283,7 @@ export function resolveAssassinateOrder(
       ch.location === c.location &&
       ch.player !== c.player &&
       !isHiddenByInvisibilityFrom(turnContext, ch, c.player) &&
-      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom, B-09l item 4)
+      !isAHeroHeldCaptive(ch), // a captive is no mark (Ransom)
   );
   if (!victim) {
     emit(turnContext, {

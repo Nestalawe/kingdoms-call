@@ -11,7 +11,7 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
 
-// ── THE ENCOUNTER AND DEFEND ORDERS (plan P1-08j8: the eighth family taken out of processOrder in resolveTurn) ──
+// ── THE ENCOUNTER AND DEFEND ORDERS ──
 // Encounter Character sets a hero after a quarry he may hunt (never himself, a hero of the lord who holds him by a
 // Charm, a rival king unless he is one, a hidden or vanished hero), then takes the first step of the chase; the chase,
 // the catch and the meeting are advancePursuit's (src/engine/heroes/pursuits-and-the-catch-roll.ts), in every phase
@@ -19,8 +19,8 @@ import {
 // so once a phase; the watch's reactions, ride-outs and ambushes are the Defend family's
 // (src/engine/units/defend-ride-outs-ambushes-and-reinforcements.ts). Each takes the turn's context first
 // (src/engine/turn/context.ts), then the values processOrder worked out before it that it reads, in the order
-// processOrder declares them. Each body keeps processOrder's indent (plan P1-08's Decisions); a case-level break became
-// a return.
+// processOrder declares them. Each body keeps processOrder's indent, and returns where processOrder's case would
+// break.
 // Encounter Character: the quarry checked, then the chase set and its first step taken.
 export function resolveEncounterCharacterOrder(
   turnContext: TurnContext,
@@ -30,7 +30,7 @@ export function resolveEncounterCharacterOrder(
   prov: Province,
 ) {
   const { G } = turnContext;
-  // Encounter Character no longer requires the quarry to be standing in the same province.
+  // Encounter Character doesn't require the quarry to be standing in the same province.
   // The hero sets out and CHASES the target wherever they go — one province per phase, a
   // movement point each — and forces the meeting once he catches them. Targeting/visibility
   // is enforced on the order form
@@ -40,7 +40,7 @@ export function resolveEncounterCharacterOrder(
   // R-119: a quarry whose Invisibility holds leaves this realm no trail at all (the same line as no quarry)
   const quarry = (G.characters || []).find(
     (x) =>
-      x.alive && x.id === targetId && !isHiddenByInvisibilityFrom(turnContext, x, c.player) && !isAHeroHeldCaptive(x), // a captive can't be hunted (Ransom, B-09l item 4)
+      x.alive && x.id === targetId && !isHiddenByInvisibilityFrom(turnContext, x, c.player) && !isAHeroHeldCaptive(x), // a captive can't be hunted (Ransom)
   );
   if (!quarry) {
     emit(turnContext, {
@@ -112,7 +112,7 @@ export function resolveEncounterCharacterOrder(
     return;
   }
   // THIEF L9 Vanish: no Encounter can be forced on someone who has melted into the shadows; but the Hounds of God
-  // (B-09e, R-300) find him all the same.
+  // (R-300) find him all the same.
   if (
     quarry._vanishTurn === G.turn &&
     quarry.player !== c.player &&
@@ -146,7 +146,7 @@ export function resolveDefendOrder(turnContext: TurnContext, c: Character, o: Tu
   // A move that was cancelled by the invasion interlock is rewritten to a Defend order; the
   // interlock already logged a much better line, so don't tack a bland one on top of it.
   if (o._pinned) return;
-  // item 15: this phase's Defend order has already been answered in battle (the watch was on
+  // this phase's Defend order has already been answered in battle (the watch was on
   // from the top of the phase) — it does not set the watch again.
   if (defendSpentThisPhase(turnContext, c, ph)) {
     emit(turnContext, {
@@ -175,10 +175,9 @@ export function resolveDefendOrder(turnContext: TurnContext, c: Character, o: Tu
     // the watch already acted this phase (rode out / held the gate) and said so; a "makes
     // camp" line after the ride-out would read backwards
   } else if (_carried) {
-    // still on watch. 2026-09-23 (Toby item 10): this used to print NOTHING, so a character
-    // who set a watch in Early Summer and held it through Fall and Early Winter showed only
-    // the phases before it — Sorrek the Kinless's Chronicle stopped at Late Summer. One short
-    // line per phase keeps every season accounted for.
+    // still on watch. 2026-09-23 (the owner): one short line per phase keeps every season
+    // accounted for, so a character who sets a watch in Early Summer and holds it through Fall
+    // and Early Winter shows every phase of it in his Chronicle.
     emit(turnContext, {
       type: 'move',
       fact: {

@@ -36,13 +36,13 @@ import { THE_TYPE_AN_AWAKENED_GROVE_IS_MADE_AS } from '../rules-on-plain-values/
 import type { Army, Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-// ── THE REALM'S WORKS (plan P1-08j3: the third family taken out of processOrder in resolveTurn) ──
+// ── THE REALM'S WORKS ──
 // The refusal of a creed's removed orders (Awaken the Wild and Call from the Pit, Call to Arms, and Harvest the Field) and three masteries (Awaken Grove,
-// Wild Calling, Grand Design); the creeds' own orders are in src/engine/orders/alignment/ (P1-19aw2). Each runs once
+// Wild Calling, Grand Design); the creeds' own orders are in src/engine/orders/alignment/. Each runs once
 // processOrder has read the order and checked he may act (a mastery once a turn; a charmed hero refuses a creed's rite
 // or a mastery). Each takes the turn's context first (src/engine/turn/context.ts), then the values processOrder worked
-// out before it that it reads, in the order processOrder declares them. Each body keeps processOrder's indent (plan
-// P1-08's Decisions); a case-level break became a return.
+// out before it that it reads, in the order processOrder declares them. Each body keeps processOrder's indent, and
+// returns where processOrder's case would break.
 /** Where a Wild Calling tore beasts from, as its check for one named already compares it (a field the kind lacks is
  *  none). */
 interface WhereAsAWildCallingComparesIt {
@@ -55,7 +55,7 @@ interface WhereAsAWildCallingComparesIt {
 function theSamePlaceAsNamed(h: WhereAsAWildCallingComparesIt, from: WhereAsAWildCallingComparesIt) {
   return h.kind === from.kind && h.provinceName === from.provinceName && h.heroName === from.heroName;
 }
-// DRUIDIC Awaken the Wild and EVIL Call from the Pit: REMOVED 2026-10-12 (Toby item 22 — they made Creatures
+// DRUIDIC Awaken the Wild and EVIL Call from the Pit: REMOVED 2026-10-12 (the owner: they make Creatures
 // and Monsters too easy to come by). An order a save still holds from before is refused in plain words.
 export function resolveRemovedAwakenTheWildAndCallFromThePitOrders(
   turnContext: TurnContext,
@@ -75,7 +75,7 @@ export function resolveRemovedAwakenTheWildAndCallFromThePitOrders(
   });
   return;
 }
-// GOOD Call to Arms: REMOVED in B-09b (a Good king no longer musters a free company by his word). An order a running
+// GOOD Call to Arms: REMOVED (a Good king musters no free company by his word). An order a running
 // game still holds from before is refused in plain words; no company musters.
 export function resolveRemovedCallToArmsOrder(turnContext: TurnContext, c: Pick<Character, 'name' | 'player'>) {
   emit(turnContext, {
@@ -86,7 +86,7 @@ export function resolveRemovedCallToArmsOrder(turnContext: TurnContext, c: Pick<
     phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
 }
-// UNDEAD Harvest the Field: REMOVED in B-09g (the dead rise only by the Skeletal Armies spell). An order a running game
+// UNDEAD Harvest the Field: REMOVED (the dead rise only by the Skeletal Armies spell). An order a running game
 // still holds from before is refused in plain words; no grave is raised, and no gold paid.
 export function resolveRemovedHarvestTheFieldOrder(turnContext: TurnContext, c: Pick<Character, 'name' | 'player'>) {
   emit(turnContext, {
@@ -196,7 +196,7 @@ export function resolveWildCallingOrder(
   const _wcWon: Army[] = [];
   const _wcHeard: WhereAWildCallingToreBeastsFrom[] = [];
   let _wcCalled = 0;
-  const _wcRoom = beastCommandRoom(c, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, c)); // item 24: no more answer than the caller's Druid has room for
+  const _wcRoom = beastCommandRoom(c, G.characters, theAlignmentOfTheRealmAHeroServes(G.players, c)); // no more answer than the caller's Druid has room for
   const _wcSift = (
     arr: (Army | null | undefined)[] | null | undefined,
     from: WhereAWildCallingToreBeastsFrom | null,
@@ -334,7 +334,7 @@ export function resolveGrandDesignOrder(turnContext: TurnContext, c: Character, 
   };
   const _gdA = theAlignmentARealmReadsAs(G.players[c.player]?.alignment);
   const _gdD = _GD_DEFS[_gdA] ?? { name: 'The Great Work', desc: 'A unique realm-wide Wonder.' };
-  // the Wonder now STANDS SOMEWHERE. Its province is recorded on the realm and on the
+  // the Wonder STANDS SOMEWHERE. Its province is recorded on the realm and on the
   // province itself; every benefit is gated on the builder still holding that ground
   // (gdActive), and is regained in full the moment the province is retaken. The Wonder itself is
   // never destroyed and never changes hands — a conqueror gains nothing but the view.

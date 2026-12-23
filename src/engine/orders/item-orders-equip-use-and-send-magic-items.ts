@@ -20,14 +20,14 @@ import { asItsGuardReadsIt } from '../rules-on-plain-values/a-guarded-value-read
 import type { Army, Character, Item, Province, Realm } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-// ── THE ITEM ORDERS (plan P1-08j5: the fifth family taken out of processOrder in resolveTurn) ──
+// ── THE ITEM ORDERS ──
 // Equip Items (which of the items a hero carries he wears or wields, a slot's limit kept), Use Item (an active magic
 // item invoked: the Philosopher's Stone; a passive one needs no using) and Send Item (items handed to one of the
 // realm's own heroes, at once beside him or by courier by the turn's end), each once processOrder has read the order
 // and checked he may act (a spell item's Use Item became a Cast Spell there first). Each takes the turn's context
 // first (src/engine/turn/context.ts), then the values processOrder worked out before it that it reads, in the order
-// processOrder declares them. Each body keeps processOrder's indent (plan P1-08's Decisions); a case-level break became
-// a return.
+// processOrder declares them. Each body keeps processOrder's indent, and returns where processOrder's case would
+// break.
 /** An order's target as these bodies turn it into words (`String(t || '')`, `String(t)`): its schema's words, kept as
  *  wide as the conversions. */
 type ATargetAsTheseTurnItIntoWords = string | number | null | undefined;
@@ -80,7 +80,7 @@ export function resolveUseItemOrder(
   // hero who gives it, for the phases after), so he serves one; for none, a TypeError.
   if (!servesARealm(c)) throw new TypeError('a hero who serves no realm uses an item');
   // Trigger an ACTIVE magic item (one that must be invoked, not a passive bonus).
-  // 2026-09-24 (Toby): not while charmed. An enchanted mind fights with what it carries — its
+  // 2026-09-24 (the owner): not while charmed. An enchanted mind fights with what it carries — its
   // passive magic works as ever — but will not be made to spend a treasure on a stranger's
   // errand. Refused here as well as hidden on the form, since `target` is matched by NAME and a
   // crafted order would otherwise let a charmer probe the pack by reading the result.
@@ -107,7 +107,7 @@ export function resolveUseItemOrder(
     });
     return;
   }
-  // the power it works, by the items' registry (plan P1-19o)
+  // the power it works, by the items' registry
   if (thePowerAnItemWorksWhenUsed(it) === 'every unit of the realm rises a quality tier') {
     // ── PHILOSOPHER'S STONE ────
     // Once per game: promote EVERY unit of the realm one quality tier — those marching under
@@ -256,7 +256,8 @@ export function resolveUseItemOrder(
   }
   return;
 }
-// Send Item (once Give Item): items handed to one of the realm's own living heroes, at once in the same province or by courier by the turn's end.
+// Send Item: items handed to one of the realm's own living heroes, at once in the same province or by courier by
+// the turn's end.
 export function resolveSendItemOrder(
   turnContext: TurnContext,
   c: Character,
@@ -265,19 +266,17 @@ export function resolveSendItemOrder(
   extra: string,
 ) {
   const { G } = turnContext;
-  // SEND ITEM (was Give Item). A character can hand over MORE THAN ONE
+  // SEND ITEM. A character can hand over MORE THAN ONE
   // item at once (comma-separated indices, or "all"; splice high→low so indices stay aligned) to
   // ANY of the player's own living characters, wherever they stand:
-  // • SAME province → delivered at once, usable later this turn (as before);
+  // • SAME province → delivered at once, usable later this turn;
   // • DIFFERENT province → the items leave the sender NOW but travel by courier and ARRIVE with
   // the recipient at the END of the turn (queued on G._itemDeliveries), ready to use next turn.
   // the recipient is notified in THEIR own Chronicle section, this phase.
   // ── CHARMED HEROES SEND NOTHING, AND RECEIVE NOTHING ──────────────────────────────────────
-  // 2026-09-12 refused Send Item outright for a charmed hero; 2026-09-18 relaxed it to ONE
-  // engine-chosen item a turn; 2026-09-24 (Toby) settles it the other way for good, in both
-  // directions. An enchanter borrows a mind for a season and gains no quartermaster: a charmed
-  // hero will not hand their possessions to anyone, and will not be handed anything either. Both
-  // checks live here rather than only on the order form, so a stale draft or a hand-crafted
+  // 2026-09-24 (the owner): in both directions. An enchanter borrows a mind for a season and gains no
+  // quartermaster: a charmed hero will not hand their possessions to anyone, and will not be handed
+  // anything either. Both checks live here rather than only on the order form, so a stale draft or a hand-crafted
   // submission cannot walk past them. The hero's own gear is untouched throughout.
   if (isCharmedNow(G, c)) {
     emit(turnContext, {
@@ -383,7 +382,7 @@ export function resolveSendItemOrder(
     recip.items = asItsGuardReadsIt(recip.items) ?? [];
     given.forEach((item) => {
       recip.items.push(item);
-      applyItemMaxHp(recip, item); /* item 6 */
+      applyItemMaxHp(recip, item);
     });
     emit(turnContext, {
       type: 'hire',
@@ -418,7 +417,7 @@ export function resolveSendItemOrder(
           { kind: 'a hero handed items notes how he carries them', theItemsHeGained: _gn },
           ph,
         );
-    } // item 10
+    }
   } else {
     // Dispatch by courier — arrives at end of turn (see the end-of-turn delivery flush).
     G._itemDeliveries ??= [];
@@ -437,7 +436,7 @@ export function resolveSendItemOrder(
       hero: c.id,
       phase: ph,
     });
-    // the recipient's send-phase "a courier is on the way" notice was removed — it duplicated
+    // the recipient gets no send-phase "a courier is on the way" notice — it would duplicate
     // the end-of-turn delivery line (see the COURIER DELIVERIES flush), which already tells
     // the recipient the parcel arrived and is ready to use next turn. The sender still gets
     // the dispatch line above.

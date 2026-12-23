@@ -26,15 +26,15 @@ import {
   THE_PHASE_THE_LINE_IS_WRITTEN_IN,
 } from '../turn/events-and-their-audiences.ts';
 
-// ── THE WAR MASTERY ORDERS (plan P1-08j8: the eighth family taken out of processOrder in resolveTurn) ──
+// ── THE WAR MASTERY ORDERS ──
 // The masteries a hero of level 7 or 9 in a war skill may order once a turn (processOrder checks that first): Naval's
 // Blockade (a sea sealed against enemy fleets, half the time) and Raid the Coast (an amphibious assault's bonus);
 // Melee's Challenge (single combat with an enemy hero who leads no army) and Rampage (companies cut down and their
 // commander bloodied); Archery's Rain of Arrows (companies felled) and Sniper's Mark (wounds and a chance to slay); and
 // the battle-strength flags a later battle this turn reads: Tactical's Feigned Retreat and Grand Stratagem, March's
 // Lightning Advance. Each takes the turn's context first (src/engine/turn/context.ts), then the values processOrder
-// worked out before it that it reads, in the order processOrder declares them. Each body keeps processOrder's indent
-// (plan P1-08's Decisions); a case-level break became a return.
+// worked out before it that it reads, in the order processOrder declares them. Each body keeps processOrder's indent,
+// and returns where processOrder's case would break.
 // Blockade (Naval 7): a sea the hero is in or beside, sealed against enemy fleets this turn, half the time.
 export function resolveBlockadeOrder(turnContext: TurnContext, c: Character, target: string) {
   const { G } = turnContext;
@@ -163,7 +163,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
     return;
   }
   markProvinceCombat(prov, [c.player, foe.player]); // purple swords: a personal duel, not a field battle
-  // a sworn hero's vow that lifts his skills against another hero (B-09b: the Champion) says so, for each side
+  // a sworn hero's vow that lifts his skills against another hero (the Champion) says so, for each side
   for (const theHero of [c, foe]) {
     const theVowsLine = theLineOfASwornHerosVowThatLiftsHisSkillsInAFight(
       turnContext,
@@ -182,7 +182,7 @@ export function resolveChallengeOrder(turnContext: TurnContext, c: Character, ta
   }
   const A = pcCharCombatant(turnContext, c, "in personal combat outside a battle's duel"),
     B = pcCharCombatant(turnContext, foe, "in personal combat outside a battle's duel");
-  // a hero of a crusading Divine realm fights a hero of the realm it crusades against in holy wrath (B-09e, R-301): his
+  // a hero of a crusading Divine realm fights a hero of the realm it crusades against in holy wrath (R-301): his
   // Melee counts higher, and the line says so; the Challenge strikes no blows, so the wrath's harder blows count for
   // nothing here
   for (const theWrathsLine of eachHeroTakesUpHisHolyWrath(turnContext, A, B))

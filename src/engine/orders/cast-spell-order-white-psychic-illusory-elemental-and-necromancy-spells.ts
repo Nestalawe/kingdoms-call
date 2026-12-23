@@ -50,7 +50,7 @@ import type {
 } from './spells/what-an-action-spell-of-the-cast-spell-order-is-handed.ts';
 import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-creed-is-made-in-its-wild-country-its-first-skills-and-one-realm-a-game.ts';
 
-// ── THE CAST SPELL ORDER (plan P1-08j7: the seventh family taken out of processOrder in resolveTurn) ──
+// ── THE CAST SPELL ORDER ──
 // A hero works a spell as a phase order: the casting limits (a school's casts a turn, a mastery spell once a turn), the
 // cast chance and its roll, then the spell itself, school by school: White Magic (Resurrect, Part Sea, Holy Symbol,
 // Bless Province, Sanctuary, Divine Judgment), Psychic (Charm, Oratory, Clairvoyance, Psychic Blast, Telekinetic Storm,
@@ -58,7 +58,7 @@ import { theBarrowsARealmHolds } from '../rules-on-plain-values/the-world-each-c
 // Veil), Elemental (Earthquake, Flood, Summon Elemental, Chain Lightning, Cataclysm) and Necromancy (Control Undead,
 // Skeletal Armies, Curse, Plague, Raise Wraiths, Death's Dominion). A spell item used through Use Item arrives here as
 // a cast (processOrder turns it into one). Each spell's work is in src/engine/orders/spells/, a file a school, found by
-// the spell's slug in a typed table (plan P1-19z); the Charm's backlash is there too, with the psychic spells. The order
+// the spell's slug in a typed table; the Charm's backlash is there too, with the psychic spells. The order
 // takes the turn's context first (src/engine/turn/context.ts), then the values processOrder worked out before it that it
 // reads, in the order processOrder declares them.
 /** The id of the hero a spell's mark names: the hero a pre-order reference names (a hero hired, raised or
@@ -121,7 +121,7 @@ export function resolveCastSpellOrder(
   }
   // a seized ENEMY hero will not turn hostile magic on their own lord's characters (the same
   // rule as Encounter) — refused BEFORE the cast is even attempted, so it costs no casting
-  // slot. Other realms' heroes: as normal. Which spells: the spells' registry (plan P1-19y).
+  // slot. Other realms' heroes: as normal. Which spells: the spells' registry.
   if (c._charmTempControl && c._charmOriginalPlayer != null && aCharmedHeroWillNotTurnThisSpellOnHisLord(spellName)) {
     const _lordChar = G.characters.find((ch) => ch.alive && ch.id === extraId);
     if (_lordChar?.player === c._charmOriginalPlayer) {
@@ -146,22 +146,21 @@ export function resolveCastSpellOrder(
   if (!_itemCast) {
     const _school = spellDef.school;
     const _lvl = effStat(turnContext, c, _school);
-    // the Warlock's extra cast in his best school is the shared rule's (R-123; the Archmage's +1-cast perk was removed:
-    // it is an intel line now), its casts the minor titles' registry's since B-06l ("orderValidity: a hero's titles add
-    // to the casts he may make in his best school"), from his row
+    // the Warlock's extra cast in his best school is the shared rule's (R-123; the Archmage gives no extra cast: it is
+    // an intel line), its casts the minor titles' registry's ("orderValidity: a hero's titles add to the casts he may
+    // make in his best school"), from his row
     const _limit = actionSpellsAHeroMayCastInASchoolEachTurnWithTheCastsHisTitlesAdd(
       c,
       _school,
       _lvl,
       theCastsAHerosTitlesAddInHisBestSchool((theTitle) => charMinor(turnContext, c, theTitle)),
     );
-    const _divCath = theWonderServesTheRealm(turnContext, c.player, 'grand-cathedral'); // GRAND DESIGN — Divine (Grand Cathedral): Bless uses no casting slot (the spells' registry, plan P1-19y)
+    const _divCath = theWonderServesTheRealm(turnContext, c.player, 'grand-cathedral'); // GRAND DESIGN — Divine (Grand Cathedral): Bless uses no casting slot (the spells' registry)
     // NORMALISE the saved action: the player portal writes "Cast Spell", the bots write
-    // "cast_spell". Comparing the raw string counted only the bots' casts, so a human caster
-    // had NO per-turn limit at all (a Psychic 1 hero could work five action spells a season).
-    // The spell key is "Bless Province", never "Bless" — the old test never matched, so a
-    // Grand Cathedral's free Bless was not free either. An order the engine REFUSED before it
-    // was ever worked (_castNotWorked) costs no slot.
+    // "cast_spell". Comparing the raw string would count only the bots' casts, so a human caster
+    // would have NO per-turn limit at all (a Psychic 1 hero could work five action spells a season).
+    // The spell key is "Bless Province", never "Bless": a Grand Cathedral's free Bless is matched
+    // by that key. An order the engine REFUSED before it was ever worked (_castNotWorked) costs no slot.
     const _castsSoFar = (G.turnOrders[c.id] ?? []).slice(0, ph).filter((o) => {
       if (!o || normaliseAction(o) !== THE_HERO_ORDERS.cast_spell.key) return false;
       if (o._castNotWorked) return false; // never left the caster's lips
@@ -173,7 +172,7 @@ export function resolveCastSpellOrder(
       _lvl > 0 &&
       !theSpellCostsNoCastingSlot(spellName, { theCastersRealmHasAGrandCathedral: _divCath })
     ) {
-      o._castNotWorked = true; // 2026-10-13 (item 16): a blocked cast is never worked, so it spends no slot either
+      o._castNotWorked = true; // 2026-10-13: a blocked cast is never worked, so it spends no slot either
       emit(turnContext, {
         type: 'system',
         fact: {
@@ -198,8 +197,8 @@ export function resolveCastSpellOrder(
   const spellLevelEff = Math.min(spellLevel, 5); // spell EFFECTS cap at caster level 5; cast chance keeps the full level
   if (spellLevel === 0) {
     // Check if they were trying to cast after a practice order this turn
-    // (the practice didn't raise the skill, so the cast fails gracefully). 2026-10-13 (Toby,
-    // item 16): the order form lets a hero queue casts on the assumption that every earlier
+    // (the practice didn't raise the skill, so the cast fails gracefully). 2026-10-13 (the
+    // owner): the order form lets a hero queue casts on the assumption that every earlier
     // practice succeeds, so a cast refused here spends no casting slot — a later practice that
     // does succeed still opens the later casts the form promised.
     o._castNotWorked = true;
@@ -232,9 +231,9 @@ export function resolveCastSpellOrder(
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
     return;
-  } // Item 6
+  }
   if (!_itemCast && spellDef.reqLevel && skillLevel(c, school) < spellDef.reqLevel) {
-    o._castNotWorked = true; // never worked: no casting slot spent (item 16)
+    o._castNotWorked = true; // never worked: no casting slot spent
     emit(turnContext, {
       type: 'system',
       fact: {
@@ -258,7 +257,7 @@ export function resolveCastSpellOrder(
   if (spellDef.reqLevel) {
     c._masterySpellUsed = c._masterySpellUsed ?? {};
     if (c._masterySpellUsed[spellName] === G.turn) {
-      o._castNotWorked = true; // never worked: no casting slot spent (item 16)
+      o._castNotWorked = true; // never worked: no casting slot spent
       emit(turnContext, {
         type: 'system',
         fact: { kind: 'a mastery spell is worked but once a turn', heroName: c.name, spellName: spellName },
@@ -273,7 +272,7 @@ export function resolveCastSpellOrder(
 
   // Cast chance — computed by the shared castChanceFor() so the player's order form can quote
   // exactly what will be rolled here (see the helper beside MAGIC_L8_SCHOOLS). Wailing
-  // Phylactery: the first Necromancy spell each turn cannot fail (the items' registry, plan P1-19y).
+  // Phylactery: the first Necromancy spell each turn cannot fail (the items' registry).
   const necroAuto = theCastersItemsMakeHisCastSure(
     { theSpellsSchool: school, hisSureCastIsSpentThisTurn: !!c._necroAutoUsed },
     () => activeItems(c),
@@ -295,7 +294,7 @@ export function resolveCastSpellOrder(
     );
     // R-119: a mark whose Invisibility holds is found by no other realm's spell: refused before the roll, as a mark
     // gone from the province is, with a line that names no one (nor where he stands)
-    // (and a captive is no spell's mark: Ransom, B-09l item 4)
+    // (and a captive is no spell's mark: Ransom)
     if (_t && (isHiddenByInvisibilityFrom(turnContext, _t, c.player) || isAHeroHeldCaptive(_t))) {
       o._castNotWorked = true; // costs no casting slot for the rest of the turn
       emit(turnContext, {
@@ -391,14 +390,13 @@ export function resolveCastSpellOrder(
       hero: THE_HERO_WHOSE_ORDER_IS_RESOLVING,
       phase: THE_PHASE_THE_LINE_IS_WRITTEN_IN,
     });
-    if (!_itemCast) trySkillGain(turnContext, c, school, SKILLGAIN_COMMON); // batch item 11: a failed attempt is a small chance to learn (an item's cast teaches nothing when it fails)
+    if (!_itemCast) trySkillGain(turnContext, c, school, SKILLGAIN_COMMON); // a failed attempt is a small chance to learn (an item's cast teaches nothing when it fails)
     // a fizzled Charm may bring its intended victim down on the caster.
     theWorkOfTheActionSpell(spellDef.fn)?.whenItFizzles?.({ turnContext, G, c, extraId, prov });
     return;
   }
 
-  // Sept 2026: the old MAGIC BASE PERK (every successful cast raised current & max HP by 3-5)
-  // is REMOVED. Casting no longer affects HP in any way — the max-HP ceiling grows only
+  // Casting doesn't affect HP in any way — the max-HP ceiling grows only
   // through kills, lairs, Orc Vigour and skill training.
   if (school === 'necromancy') TM(c).darkCasts = (TM(c).darkCasts || 0) + 1; // TITLE MERIT: Deathpriest
   // Resolve spell effect
@@ -470,7 +468,7 @@ export function resolveCastSpellOrder(
     return;
   }
 
-  // The spell itself: its work, found by its slug in the table (src/engine/orders/spells/; plan P1-19z). A work that ends
+  // The spell itself: its work, found by its slug in the table (src/engine/orders/spells/). A work that ends
   // the cast returns false, and the skill gain below is skipped.
   const theSpellsWork = theWorkOfTheActionSpell(fn);
   if (

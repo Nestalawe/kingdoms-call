@@ -1,12 +1,10 @@
-// The registry of the hero orders' resolvers (B-06, T7, the rules pulled out: Run 3b's hero orders, row B-06ao). A kind
-// of order is one row in src/content/ (THE_HERO_ORDERS: its key, the names the turn reads it by, its tier and the
-// fields the checks before it read) and one entry here, keyed by the row's key, naming the function that carries it out
-// (src/engine/orders/, rows j1 to j8) with what processOrder hands it. processOrder
-// (order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts) runs the checks before an order, then hands the
-// order to its kind's entry, as its switch did: each entry is the switch's case as it was, the same function with the
-// same arguments in the same order. Every kind has its entry but Forced March's, which processOrder makes a Move
-// before it hands the order on: a row with no entry fails to compile (TS1360), and so does an entry with no row
-// (TS2353), and a Forced March handed on as itself (TS7053)
+// The registry of the hero orders' resolvers. A kind of order is one row in src/content/ (THE_HERO_ORDERS: its key,
+// the names the turn reads it by, its tier and the fields the checks before it read) and one entry here, keyed by the
+// row's key, naming the function that carries it out (src/engine/orders/) with what processOrder hands it.
+// processOrder (order-dispatch-the-checks-before-a-hero-order-and-the-switch.ts) runs the checks before an order, then
+// hands the order to its kind's entry, which calls that function with its arguments in their order. Every kind has its
+// entry but Forced March's, which processOrder makes a Move before it hands the order on: a row with no entry fails to
+// compile (TS1360), and so does an entry with no row (TS2353), and a Forced March handed on as itself (TS7053)
 // (tests/static/an-order-kind-with-no-resolver-in-the-hero-orders-registry-fails-to-compile.test.ts). The entries
 // call the resolvers when the order runs, so a test that stands one in on its module reaches it.
 import { THE_HERO_ORDERS } from '../../content/the-hero-orders-their-keys-the-names-the-turn-reads-them-by-and-their-tiers.ts';
