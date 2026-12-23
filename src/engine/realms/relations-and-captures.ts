@@ -35,9 +35,8 @@ import type { AUnitThatRoseAsTheLineNamesIt } from './the-facts-relations-and-ca
 import type { ArmyInABattle } from '../army-tables.ts';
 import type { Province } from '../../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b9): each parameter typed as wide as the body's guards (plan P1-10b's Decision 3), so each guard
-// stays. Ids are plain numbers (the schema brands them). A unit's type is any string, as the schema holds it
-// (armyUnitName takes any; plan P1-10b26).
+// Its types: each parameter typed as wide as the body's guards, so each guard stays. Ids are plain numbers (the
+// schema brands them). A unit's type is any string, as the schema holds it (armyUnitName takes any).
 /** A unit of a conquering column: its battle marks guarded, its quality raised in place. */
 type AUnitOfTheColumn = Pick<
   ArmyInABattle,
@@ -54,7 +53,7 @@ interface AProvinceTaken {
   readonly id: number;
   readonly name: string;
   owner: number | null;
-  /** Its Terror (B-09f: wiped when it changes hands). */
+  /** Its Terror (wiped when it changes hands). */
   _terrorStacks?: number | undefined;
   _terrorTurn?: number | undefined;
   _terrorisedBy?: number | undefined;
@@ -63,10 +62,10 @@ interface AProvinceTaken {
   readonly tax?: number | null | undefined;
 }
 
-// ── RELATIONS AND CAPTURES (plan P1-08a: lifted out of resolveTurn) ────
+// ── RELATIONS AND CAPTURES ────
 // Who is at war or allied with whom (G.relations, keyed "minIdx-maxIdx": see "DIPLOMACY" in resolveTurn), and what
-// happens when a province changes hands: its consecration breaks and its old owner is told, and its Terror goes (an
-// Evil conqueror's plunder and Enslave went in B-09f). Each takes the turn's context first (src/engine/turn/context.ts).
+// happens when a province changes hands: its consecration breaks and its old owner is told, and its Terror goes.
+// Each takes the turn's context first (src/engine/turn/context.ts).
 // ── PROVINCE CAPTURE ────
 // Every path that hands a province to a new realm goes through here. When the ground was another
 // player's, that player gets a line in their REALM EVENTS for the phase — who took it (hero and
@@ -84,7 +83,7 @@ export function breakConsecrationOnCapture(
   const { G } = turnContext;
   const pl = G.players[prev];
   if (!pl) return;
-  if (!liftConsecratedGround(pl, prov.id)) return; // wiped at capture, by the marks' module (plan P1-19ay2)
+  if (!liftConsecratedGround(pl, prov.id)) return; // wiped at capture, by the marks' module
   emit(turnContext, {
     type: 'system',
     fact: {
@@ -99,7 +98,7 @@ export function breakConsecrationOnCapture(
     form: 'bare',
   });
   if (newOwner == null) return;
-  // DESECRATE (B-09h, R-349): holy ground an Undead realm takes is never holy again, whoever holds it after
+  // DESECRATE (R-349): holy ground an Undead realm takes is never holy again, whoever holds it after
   const desecrates = doesARealmOfThisAlignmentDesecrate(G.players[newOwner]?.alignment);
   if (desecrates) {
     layDesecration(G.world, prov.id);
@@ -127,7 +126,7 @@ export function breakConsecrationOnCapture(
     a.quality = QUALITY_TIERS[QUALITY_TIERS.indexOf(a.quality) + 1] ?? a.quality; // a tier: Elite can't rise
     rose.push({ unitName: String(a.unitName || armyUnitName(a.type)), quality: a.quality });
   };
-  // B-09f: an Evil column casts down the altars, and an Undead one desecrates them (B-09h, R-349): one company that can
+  // An Evil column casts down the altars, and an Undead one desecrates them (R-349): one company that can
   // rise drawn by lot, on one die; any other creed's troops none
   const theTroopsMayRise = doesARealmOfThisAlignmentCastDownTheAltars(G.players[newOwner]?.alignment) || desecrates;
   if (theTroopsMayRise) {
@@ -151,7 +150,7 @@ export function breakConsecrationOnCapture(
     phase: _ph ?? THE_PHASE_THE_LINE_IS_WRITTEN_IN,
   });
 }
-/** B-09d item 9: a crusade's conquest is consecrated at once, free, chain or not. A province a Divine realm's hero
+/** A crusade's conquest is consecrated at once, free, chain or not. A province a Divine realm's hero
  *  takes from the realm it crusades against (doesTheRealmCrusadeAgainst: its record, and the two at war) joins the
  *  realm's holy ground as it changes hands, though it borders neither its capital nor its holy ground; the realm is
  *  told. A province that changes hands with no hero taking it is no conquest. */
@@ -167,7 +166,7 @@ function aCrusadeConsecratesItsConquest(
   if (!byChar || theRealm?.alignment !== THE_ALIGNMENT_ORDERS['proclaim-crusade'].alignment) return;
   if (!doesTheRealmCrusadeAgainst(turnContext, newOwner, prev)) return;
   const theHolyGround = consecratedIds(theRealm);
-  // blighted or desecrated land is never made holy, by any route (B-09h, R-340, R-349)
+  // blighted or desecrated land is never made holy, by any route (R-340, R-349)
   if (
     theHolyGround.includes(prov.id) ||
     isBlighted(turnContext.G.world, prov.id) ||
@@ -196,7 +195,7 @@ export function setProvinceOwner(
   byChar: TheConqueror | null | undefined,
   ph?: number | null,
   how: {
-    /** The realm that held it reads a line of its own (a Trade Pact's): no capture's line to it (B-09l review). */
+    /** The realm that held it reads a line of its own (a Trade Pact's): no capture's line to it. */
     readonly theHolderIsToldByItsOwnLine?: boolean;
   } = {},
 ) {
@@ -220,12 +219,12 @@ export function setProvinceOwner(
       });
     } catch (_te) {}
   }
-  // TERROR GOES (B-09f, R-307): a province that changes hands loses every stack of Terror on it, whoever laid it (an
+  // TERROR GOES (R-307): a province that changes hands loses every stack of Terror on it, whoever laid it (an
   // Evil realm's capture lays none there: its battle's Terror falls on the provinces around)
   if (prev !== newOwner) liftEveryStackOfTerrorFromAProvince(prov);
   // HOLY GROUND FALLS. A consecrated province that changes hands loses its consecration at once
   // (not at the end-of-turn sweep, which remains as the safety net); an Evil or an Undead column's one company drawn by
-  // lot rises a tier (Casting down the altars, B-09f; Desecrate, B-09h), and an Undead realm's capture desecrates it.
+  // lot rises a tier (Casting down the altars; Desecrate), and an Undead realm's capture desecrates it.
   if (prev != null && prev !== newOwner)
     breakConsecrationOnCapture(
       turnContext,
@@ -279,7 +278,7 @@ export function areEnemies(
 ) {
   return relationBetween(turnContext, a, b) === THE_STATES_TWO_REALMS_STAND_IN.atWar;
 }
-/** B-09d (Proclaim Crusade, R-286): whether realm `theRealm` crusades against realm `theFoe`: its record holds a crusade
+/** Proclaim Crusade (R-286): whether realm `theRealm` crusades against realm `theFoe`: its record holds a crusade
  *  against it, and the two are at war now. */
 export function doesTheRealmCrusadeAgainst(
   turnContext: Pick<TurnContext, 'G'>,
