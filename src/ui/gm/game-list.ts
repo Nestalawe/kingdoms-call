@@ -276,18 +276,17 @@ export function showNewGame() {
 // {visibility:'private', invited:[<profile.id>,…]}. Existing/running games have no `visibility` key,
 // so they read as Public and are unaffected. (game_state is overwritten with world state at Turn 0,
 // by which point the game is 'active' and no longer joinable, so the invite list is self-cleaning.)
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._invitablePlayers = null; // cached profiles [{id,name,joined}]
 globalThis._inviteSelected = new Set(); // ids ticked in the New Game picker
-// 2026-09-25: how many profile rows the LAST fetch returned BEFORE the GM's own row was dropped.
+// How many profile rows the LAST fetch returned BEFORE the GM's own row was dropped.
 // Row-Level Security filters silently — a GM account the profiles policy does not cover gets an
-// empty result and no error — so the picker used to print "No other registered players yet." for
-// a permissions problem exactly as it did for a genuinely empty table. Zero raw rows means the
-// query could not even see the signed-in account's own profile: that is an RLS symptom, and the
-// empty-list message now says so.
+// empty result and no error — so an empty picker alone can't tell a permissions problem from a
+// genuinely empty table. Zero raw rows means the query could not even see the signed-in account's
+// own profile: that is an RLS symptom, and the empty-list message says so.
 export let _invitableRawCount: number | null = null;
 
-// Fetch every registered player's name and the month they joined (never their email: ruling D-08, P0-31).
+// Fetch every registered player's name and the month they joined (never their email: ruling D-08).
 // Excludes the signed-in GM. Cached for the session; pass force=true to refetch.
 export async function loadInvitablePlayers(force?: boolean) {
   if (_invitablePlayers && !force) return _invitablePlayers;
@@ -390,7 +389,7 @@ export function invitedNames(ids: readonly unknown[] | null | undefined) {
 }
 
 // ── EDIT INVITES (game-detail modal, setup-phase private games) ──
-// A declared global (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// A declared global: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._editInviteSelected = new Set();
 export async function openEditInvites() {
   if (!currentGame) {
@@ -458,7 +457,7 @@ export function updateMaxPlayersForMap() {
   updateSeaHint();
 }
 
-// Sea share (2026-09-25): 20–80% in steps of 5, default 35% (the old fixed fill averaged ~33%). The
+// Sea share: 20–80% in steps of 5, default 35%. The
 // hint tells the GM what the share does to the world before they commit.
 export function updateSeaHint() {
   const el = document.getElementById('new-game-seapct'),
@@ -588,9 +587,9 @@ export async function createGame() {
     allBot: allBot || botCount >= maxP,
   };
   _cfg.seaPct = normSeaPct(theValueOfTheField('new-game-seapct')); // 20–80% of the world is water (world gen makes it exact)
-  _cfg.botDiplomacy = theValueOfTheField('new-game-botdiplomacy') === 'hostile' ? 'hostile' : 'normal'; // 2026-09-26b (Toby item 10)
-  _cfg.safeStart = theBoxTicked('new-game-safestart'); // 2026-09-29 (Toby): Safe Start
-  _cfg.botDifficulty = 'hard'; // 2026-09-26 (Toby item 9): one bot strength — the former Hard. Saved with the game so Turn 0 and telemetry read it.
+  _cfg.botDiplomacy = theValueOfTheField('new-game-botdiplomacy') === 'hostile' ? 'hostile' : 'normal'; // a maintainer's decision of 26 September
+  _cfg.safeStart = theBoxTicked('new-game-safestart'); // Safe Start (a maintainer's decision of 29 September)
+  _cfg.botDifficulty = 'hard'; // one bot strength (a maintainer's decision of 26 September). Saved with the game so Turn 0 and telemetry read it.
   _cfg.turnMode = readTurnModeForm('new-game'); // manual / auto / deadline (deadline clock starts at Turn 0)
   if (isPrivate) {
     _cfg.visibility = 'private';
@@ -645,7 +644,7 @@ export async function setGameArchived(gameId: string | null | undefined, archive
     Reflect.set(gs, 'archived', true);
     Reflect.set(gs, 'archivedAt', new Date().toISOString());
   } else if (typeof gs === 'object' && gs !== null) {
-    // a world held as words, a number or a flag has neither field to delete, as before
+    // a world held as words, a number or a flag has neither field to delete
     Reflect.deleteProperty(gs, 'archived');
     Reflect.deleteProperty(gs, 'archivedAt');
   }

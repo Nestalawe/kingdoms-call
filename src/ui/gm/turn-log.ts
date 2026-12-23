@@ -89,7 +89,7 @@ export async function loadTurnLog(gameId: string, turn: number) {
 
   function renderEntry(e: ALineOfTheGmsLog) {
     const raw0 = e.text ?? '';
-    // A force's rows, by the line's kind alone (stored since plan P1-12d39); a line of an older turn, stored with no
+    // A force's rows, by the line's kind alone; a line of an older turn, stored with no
     // kind, is drawn as its words, whatever they open with. Its colour is six hex digits, or the default grey.
     if (e.kind === THE_KIND_OF_A_FORCE_DRAWN_UP_FOR_BATTLE) {
       try {
@@ -229,11 +229,10 @@ export async function loadTurnLog(gameId: string, turn: number) {
 }
 
 // ── DELETE GAME ────
-// 2026-09-27 (Toby item 1): a delete now really is a delete. The telemetry tables and the
-// Hall-of-Fame row key off `game_id` as plain text with no foreign key, so before this they
-// SURVIVED the games row — a deleted game went on being counted in the Stats tab and went on
-// showing on the leaderboard for ever, with no way to reach it. All four are purged here. If you
-// want the game kept but out of the way, use Archive instead.
+// A delete really is a delete. The telemetry tables and the Hall-of-Fame row key off `game_id` as
+// plain text with no foreign key, so they would SURVIVE the games row — a deleted game would go on
+// being counted in the Stats tab and showing on the leaderboard for ever, with no way to reach it.
+// All four are purged here. If you want the game kept but out of the way, use Archive instead.
 export async function deleteGame(gameId: string) {
   if (
     !confirm(

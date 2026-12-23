@@ -30,7 +30,7 @@ import type { AnObjectReadByItsFields } from './hall-of-fame.ts';
 // Charts are plain HTML bars in the portal's own palette — no chart library, so nothing to load or
 // fail. Every chart is also a table: the number sits beside every bar.
 //
-// ITS TYPES (plan P1-16r). A turn record's orders, snapshots and outcomes, and a result's setup and final state, are
+// ITS TYPES. A turn record's orders, snapshots and outcomes, and a result's setup and final state, are
 // JSON written by any older build, so each is held as a value of any kind (`unknown`) and read as JavaScript reads
 // it: `(x || {}).f` through `theFieldOfAValueOrOfNothing`, `(x || []).forEach` through `theListOrNothingToWalk`, and a
 // `+` on them through `theSumAsJavaScriptMakesIt`, so each gives the value, or throws the error, the untyped read gave.
@@ -166,7 +166,7 @@ export async function openStats(force?: unknown) {
         res.push(...(data ?? []));
         if (!data || data.length < 1000) break;
       }
-      // Master GM mode: every game's name (P0-32g, D-09)
+      // Master GM mode: every game's name (D-09)
       const { data: games } = await (_kcOverlord
         ? thePagesDb.theHallOfFamesGames.everyGamesNameStatusAndTurn()
         : thePagesDb.theHallOfFamesGames.theNameStatusAndTurnOfTheGamesThisGameMasterRuns(theSignedInAccountsId()));
@@ -1048,7 +1048,7 @@ export function exportStats(kind: string) {
 export async function forgetDeletedGames() {
   if (!_stats.rows) return;
   // A game is "deleted" only if no games row exists for it, whoever runs it: the statistics on screen can include
-  // other GMs' games (the Overlord sees every game's, since P0-22), so _stats.games (this account's own) can't decide.
+  // other GMs' games (the Overlord sees every game's), so _stats.games (this account's own) can't decide.
   const heldResults = _stats.results;
   // never met: the load sets the results with the rows
   if (heldResults === null) throw new TypeError("Cannot read properties of null (reading 'map')");

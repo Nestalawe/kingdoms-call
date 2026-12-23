@@ -12,19 +12,17 @@
   --stone-dim: #dccba8;
   --bg: #0e0a04;
 }
-/* 2026-09-26b (Toby item 9): second contrast pass — every ink darker again on parchment (--stone
-   #4a3a22 → #33270f, about 12:1), the light muted tone on dark panels lighter (#c0ab88 → #dccba8),
-   and the hard-coded muted greys/greens/browns in inline styles deepened to match. */
-/* ── CONTRAST PASS (2026-09-26, Toby item 6) ────────────────────────────────────────────────
-   Every ink on parchment is darker: --ink and --ink-light are near-black browns now, --crimson
-   and --forest are deepened so headings and buttons read at a glance, and --stone — the muted
-   tone used for labels, captions, hints and hairline borders all over both portals — drops from
-   #6b5a42 to #4a3a22 (about 8.5:1 on parchment, up from 4.6:1).
+/* ── CONTRAST ────────────────────────────────────────────────
+   Every ink on parchment is dark: --ink and --ink-light are near-black browns, --crimson and
+   --forest are deep enough that headings and buttons read at a glance, and --stone — the muted
+   tone used for labels, captions, hints and hairline borders all over both portals — is #33270f
+   (about 12:1 on parchment). The light muted tone on dark panels is --stone-dim (#dccba8), and the
+   hard-coded muted greys/greens/browns in inline styles match.
    --stone is ALSO used for muted text on the handful of DARK panels (the masthead strapline, the
    invite pickers, the turn-mode box). Darkening it there would make things worse, not better, so
    those surfaces redefine the variable for their own subtree back to a light --stone-dim. Custom
    properties inherit, so redefining --stone on an ancestor is enough — no call site changes.
-   The [style*="…"] selectors match the inline background colours those dark panels already carry. */
+   The [style*="…"] selectors match the inline background colours those dark panels carry. */
 .masthead .sub,
 .masthead,
 #spinner,
@@ -231,11 +229,11 @@ label:has(> input[type='radio']) {
   opacity: 0.4;
   cursor: not-allowed;
 }
-/* 2026-09-27 (Toby item 1): TOP TOOLBARS. The header rows sit directly on the near-black page
+/* TOP TOOLBARS. The header rows sit directly on the near-black page
    background (--bg #0e0a04), where a transparent ghost button and the deep crimson/forest fills
-   were all but invisible. Inside a .topbar every button takes a LIGHT fill with dark ink on it —
+   would be all but invisible. Inside a .topbar every button takes a LIGHT fill with dark ink on it —
    each colour class keeps a distinct hue so the row still reads as a set of different actions, but
-   every one of them now sits at roughly 10:1 against its own text. Scoped to .topbar so buttons on
+   every one of them sits at roughly 10:1 against its own text. Scoped to .topbar so buttons on
    parchment cards elsewhere are untouched. */
 .topbar .btn,
 .topbar a.btn {

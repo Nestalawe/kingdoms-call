@@ -226,7 +226,7 @@ export function renderTurnModePanel(game: AGamesRowAsTheTurnModeReadsIt | null |
       <div id="detail-turnmode-msg" style="font-size:.78rem;margin-top:4px"></div>
     </div>${botDiplomacyPanelHtml(game)}${safeStartNoteHtml(game)}${blockEliminatedPanelHtml(game)}`);
 }
-// R-075 (P0-25): the GM's switch for realms that are out. Until the game is over, a realm that has conceded or been
+// R-075: the GM's switch for realms that are out. Until the game is over, a realm that has conceded or been
 // extinguished sends no private dispatches; with the switch on it sends none at all. Saved in
 // games.block_eliminated_msgs (the game's GM, or the Overlord as Master GM); the player portal applies it.
 export function blockEliminatedPanelHtml(game: AGamesRowAsTheTurnModeReadsIt | null | undefined) {
@@ -266,7 +266,7 @@ export async function saveBlockEliminated(on: unknown) {
     '#8c8',
   );
 }
-// 2026-09-26b (Toby item 10): Bot Diplomacy for a game that has bot realms — Normal (bots follow
+// Bot Diplomacy (a maintainer's decision of 26 September) for a game that has bot realms — Normal (bots follow
 // their alignment; some may ally with humans) or Aggressive (every bot at war with every human realm,
 // never allied). Set at creation; editable here during setup or play. Takes effect from the next
 // turn resolved (an existing bot–human alliance is broken by the bot's declaration of war then).
@@ -349,7 +349,7 @@ export function buildGameMeta(state: unknown) {
   ].forEach((k) => {
     if (Reflect.get(gs, k) !== undefined) m[k] = Reflect.get(gs, k);
   });
-  // ARCHIVE (2026-09-27, Toby item 1). The flag lives in game_state — the one place every writer
+  // ARCHIVE. The flag lives in game_state — the one place every writer
   // round-trips — and is copied up into meta here so the LIGHT games-list read can see it without
   // pulling the world. Because meta is rebuilt from game_state on every save, a later turn
   // resolution cannot silently drop it.

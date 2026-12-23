@@ -31,7 +31,7 @@ function theSignedInAccount(): NonNullable<typeof currentUser> {
 // against a double run: a same-browser localStorage lease (two tabs of the same browser) and the
 // conditional save in runTurn (`.eq('turn',expected)`), which also covers two different devices.
 export const AUTO_WATCH_MS = 60000;
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis._autoWatcherTimer = null;
 globalThis._autoRunBusy = false;
 // ── CRASH COOLDOWN (2026-09-27) ────
@@ -208,8 +208,8 @@ export async function doSignIn() {
 
 export async function onSignedIn() {
   theElementWithTheId('gm-email-display', HTMLElement).textContent = theSignedInAccount().email ?? null;
-  if (!(await gmPortalAllowed())) return; // P0-32c: Game Masters and the Overlord only; nothing else loads
-  // Master GM mode (P0-32g, R-097): the Overlord sees every game and runs any of them by hand, but creates none.
+  if (!(await gmPortalAllowed())) return; // Game Masters and the Overlord only; nothing else loads
+  // Master GM mode (R-097): the Overlord sees every game and runs any of them by hand, but creates none.
   theElementWithTheId('gm-role-label', HTMLElement).textContent = _kcOverlord ? 'Overlord · Master GM' : 'Game Master';
   theElementWithTheId('new-game-btn', HTMLElement).style.display = _kcOverlord ? 'none' : '';
   theElementWithTheId('overlord-filter-wrap', HTMLElement).style.display = _kcOverlord ? 'block' : 'none';
@@ -221,12 +221,12 @@ export async function onSignedIn() {
   void probeLeaderboard(); // Hall-of-Fame table (2026-09-27); records are built on game-over or by button, never at sign-in
   void probeMessaging(); // player-messaging tables (2026-09-27); the GM portal only reports whether they exist
   await loadGames();
-  // Automatic turn modes only fire while a signed-in GM tab is open. Never for the Overlord (P0-32g): one tab
+  // Automatic turn modes only fire while a signed-in GM tab is open. Never for the Overlord: one tab
   // resolving every game would be heavy and a single point of failure. Each game's own GM tab runs its turns.
   if (!_kcOverlord) startAutoTurnWatcher();
   // The sign-in backfills read only the signed-in account's own games, so they do nothing for the Overlord.
   void backfillGameMeta(); // one-off: stamp meta on any game that predates the column (no-op after)
-  // The Overlord page links each game here as ?game=<id> (P0-32f): open it straight away.
+  // The Overlord page links each game here as ?game=<id>: open it straight away.
   const _openId = _kcOverlord && new URLSearchParams(location.search).get('game');
   if (_openId) void openGame(_openId);
 }

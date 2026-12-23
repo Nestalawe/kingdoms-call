@@ -9,7 +9,7 @@ const thePagesDatabase = makeThePagesDatabase(SUPABASE_URL, SUPABASE_ANON_KEY);
 export const thePagesDb = thePagesDatabase.db;
 export const SEASONS = KC_SEASONS.slice();
 
-// Declared globals (plan P1-09b): one binding the page's files and its tests share (ui/gm/globals.ts says why).
+// Declared globals: one binding the page's files and its tests share (ui/gm/globals.ts says why).
 globalThis.currentUser = null;
 globalThis.currentGame = null;
 globalThis.currentGamePlayers = [];

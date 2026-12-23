@@ -87,14 +87,14 @@ function theTelemetrysFailureInWords(e: unknown): unknown {
   return String(e);
 }
 
-// ── THE TURN SHELL (plan P1-18d, 2026-10-18) ────
+// ── THE TURN SHELL ────
 // runTurn runs one turn of a game for the GM: from the Resolve Turn button, or from the auto-turn watcher (auto-turn.ts).
 // It does the turn's database and screen work, around the engine's resolveTurn (src/engine/run-turn.ts), in this order:
 // confirm, load the game and its slots, check the turn, check the save on a copy (the stop), clear the orders, resolveTurn, save the world (only if the game
 // is still on that turn), then roll the Spy stealth, have the views build every realm's report (buildReports, from what
 // resolveTurn hands over for them) and write each one, the GM's log and the telemetry. It always returns {ok, committed, conflict, error} (and `turn` when it worked); docs/traps.md,
 // "Post-commit work in runTurn".
-// Once the turn has started it returns its `seed` too: the turn's dice (P1-18e, "The turn's dice" below).
+// Once the turn has started it returns its `seed` too: the turn's dice ("The turn's dice" below).
 export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
   const opts = optsHanded ?? {};
   const auto = !!opts.auto;
@@ -135,7 +135,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
 
   msg.innerHTML = kcHtml`<div class="msg-info">⏳ Loading game state and player orders…</div>`;
 
-  // ── ONE FAILURE PATH (P1-18a, 2026-10-18) ────
+  // ── ONE FAILURE PATH ────
   // Everything from the load to the save sits in the one try below, so every failure reaches the one
   // catch at the end of runTurn, and runTurn always RETURNS {ok, committed, conflict, error}: it never
   // throws and never returns nothing. ordersSnapshot is what a failed run may put back; the four flags
@@ -176,7 +176,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
       return { ok: false, committed: false, conflict: true, error: 'turn mismatch' };
     }
 
-    // 1b. THE STOP (plan P1-15f8, P1-15's Decision 8): the save upgraded and checked on a copy, before anything changes
+    // 1b. THE STOP: the save upgraded and checked on a copy, before anything changes
     // (src/engine/saves/the-saves-check-before-a-turn-and-the-known-leaks-it-lets-through.ts). A place the check names
     // that isn't on its short known list (the Parked leaks of a battle's marks) stops the turn here: nothing is written,
     // the orders stay in, and the message names each place by its path and kind, never a value. A known place lets the
@@ -188,15 +188,14 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     }
 
     // 2a. Snapshot the orders, then clear them in the database — ONCE, here, before the save is upgraded
-    // and the orders are merged (P1-18a). The upgrades and the merge below only change this run's copy
+    // and the orders are merged. The upgrades and the merge below only change this run's copy
     // in memory, so nothing but a failure notices that the clear comes first; and the clear has to come
-    // before them, because they are engine work and the engine will run as one step with no database
-    // writes inside it (plan step P1-18d). Not after resolution: a second GM tab could then wipe the
+    // before them, because they are engine work and the engine runs as one step (resolveTurn) with no
+    // database writes inside it. Not after resolution: a second GM tab could then wipe the
     // NEXT turn's orders, every realm would read "orders in" while the turn ran, and a late declaration
     // or concession would be lost.
-    // 2026-09-27: the snapshot carries each row's ORIGINAL orders_submitted flag. It used to restore
-    // `orders_submitted:true` for every row that held any `orders` value, which promoted a merely
-    // SAVED DRAFT into a submitted turn whenever a run failed.
+    // The snapshot carries each row's ORIGINAL orders_submitted flag, so a failed run puts a merely
+    // SAVED DRAFT back as a draft, never as a submitted turn.
     const realmsLoaded = theRealmsAsLoaded(freshPlayers);
     ordersSnapshot = realmsLoaded
       .filter((p) => p.user_id && p.orders)
@@ -214,21 +213,21 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     _ordersCleared = true;
 
     // The turn itself (src/engine/run-turn.ts): resolveTurn brings the save up to date, merges the orders and resolves
-    // the turn, with no database and no screen. It is synchronous, as the turn always was between the clear and the save.
+    // the turn, with no database and no screen. It is synchronous, between the clear and the save.
     const playersWithOrders = realmsLoaded.filter((p) => p.user_id && p.orders).length;
     msg.innerHTML = kcHtml`<div class="msg-info">⏳ Loaded orders from ${playersWithOrders} player${playersWithOrders !== 1 ? 's' : ''}. Resolving 5 phases…</div>`;
     msg.innerHTML = kcHtml`<div class="msg-info">⏳ Resolving 5 phases…</div>`;
-    // ── THE TURN'S DICE (P1-18e, 2026-10-18; P1-08m, 2026-10-20) ────
+    // ── THE TURN'S DICE ────
     // Each turn plays from its own seed: one number drawn from the page's dice, as a 32-bit integer (kcRngStream reads
     // 0 as 1, so 0 becomes 1 here and the seed returned is the one that played). resolveTurn takes the seed and lends
     // itself the dice made from it (src/engine/run-turn.ts), and lends them again to the Spy-stealth step, whose rolls
     // are the turn's too; it gives the page its own dice back after each, so the turn's are never lent across an
     // await, and nothing else the page runs meanwhile (another game's turn, the watcher) draws from them. The reports
-    // draw no dice (P1-12b2). runTurn returns the seed.
+    // draw no dice. runTurn returns the seed.
     seed = Math.floor(kcRng() * 2 ** 32) || 1;
-    // The seats (B-17ad2): only the league's set-up hands the page each bot realm's weights, under
+    // The seats: only the league's set-up hands the page each bot realm's weights, under
     // THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER, as a test hands it its database; a live page has none, so the
-    // shell calls resolveTurn as before and its bots play the newest weights. Only plain data is taken.
+    // shell calls resolveTurn without seats and its bots play the newest weights. Only plain data is taken.
     const theSeats = theSeatsAsPlainData(Reflect.get(globalThis, THE_NAME_THE_LEAGUE_HANDS_THE_PAGE_THE_SEATS_UNDER));
     const resolved =
       theSeats === undefined
@@ -278,8 +277,8 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
 
     // 10. Generate and push new turn reports to each player
     msg.innerHTML = kcHtml`<div class="msg-info">⏳ Generating turn reports…</div>`;
-    // The Spy stealth is rolled first, on the working copy (an engine step, P1-12b2); then the views build the reports
-    // from what the turn hands over for them (P1-12b3), writing nothing.
+    // The Spy stealth is rolled first, on the working copy (an engine step); then the views build the reports
+    // from what the turn hands over for them, writing nothing.
     resolved.spyStealthAndInvisibilityStampedForTheReports();
     const { reports, tel, gmLog } = buildReports(resolved.whatTheReportsRead());
     const reportErrors: string[] = [];
@@ -308,8 +307,8 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
       }
     }
 
-    // 11. Save full log to turn_logs table: the turn's lines in words, as the views wrote them (P1-12c3), in the form
-    // the GM log has always been stored in.
+    // 11. Save full log to turn_logs table: the turn's lines in words, as the views wrote them, in the form
+    // the GM log is stored in.
     await thePagesDb.theTurnAsTheGameMasterRunsIt.writeThisLog({
       game_id: theGame.id,
       player_index: -1, // -1 = full GM log
@@ -328,7 +327,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
 
     // Orders and flags already cleared in step 2a, before the save was upgraded
 
-    // What the save's check found (plan P1-15d): since the stop (P1-15f8, above) only known places, on which the turn ran
+    // What the save's check found: after the stop (above), only known places, on which the turn ran
     // as the save was; the GM is told here as in the GM's log, each place by its path and kind, never a value.
     theSavesCheck = resolved.whereTheSaveDiffersFromThisBuildsSchema.length
       ? kcHtml`<div class="msg-error">⚠ ${whatTheSavesCheckFoundInWords(resolved.whereTheSaveDiffersFromThisBuildsSchema)}</div>`
@@ -343,7 +342,7 @@ export async function runTurn(optsHanded?: WhatTheTurnIsRunWith | null) {
     </div>${theSavesCheck}`;
     }
   } catch (e) {
-    // Every failure from the load to the save ends here (P1-18a), and only ONE kind puts the orders
+    // Every failure from the load to the save ends here, and only ONE kind puts the orders
     // back. _saveConflict: another tab resolved this turn, nothing here was changed.
     // _turnCommitted: THIS run resolved and saved the turn, then something after the save failed —
     // the turn stands, the orders belonged to it and are spent, and re-arming them would make the
