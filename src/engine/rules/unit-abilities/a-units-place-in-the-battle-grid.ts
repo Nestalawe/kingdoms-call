@@ -1,12 +1,12 @@
-// The unit abilities at the three stages of a unit's place in the battle grid (plan P1-19h), in battleGrid and
+// The unit abilities at the three stages of a unit's place in the battle grid, in battleGrid and
 // battleRegrid (src/engine/battle/lines.ts): a rider takes the flank on rough ground (abilityFlanksRough), a flyer takes
 // an open flank no rider fills, and its place in the line. Each is handed what its stage hands it (the registry's stage
 // types) and returns a value; its numbers come from the content's row. The runners (the-registry-of-content-effects.ts)
-// run them in their stages' order, each for its row's unit. Until P1-19h they were written inline in those functions, in
-// this order.
+// run them in their stages' order, each for its row's unit.
 //
-// 2026-10-11 (Toby, the unit abilities): flank slots. On open ground Tactical + 1 riders; on rough ground one, and only
-// for the cavalry bred for it; none at sea. On open ground a slot no rider fills may be held by the Eagle Riders.
+// 2026-10-11 (the owner's decision on the unit abilities): flank slots. On open ground Tactical + 1 riders; on rough
+// ground one, and only for the cavalry bred for it; none at sea. On open ground a slot no rider fills may be held by
+// the Eagle Riders.
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

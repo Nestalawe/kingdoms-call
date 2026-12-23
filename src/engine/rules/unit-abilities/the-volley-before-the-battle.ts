@@ -1,10 +1,9 @@
-// The unit abilities at the nine stages of the volley before the battle (plan P1-19g), in the volley's helpers
+// The unit abilities at the nine stages of the volley before the battle, in the volley's helpers
 // (src/engine/battle/strength.ts) and applyMissileHit (src/engine/battle/terrain-and-unit-strength.ts): who shoots,
 // though it is no ranged unit; who shoots first; whether the shooters see what hides; what stops the volley; whether a
 // unit may be shot at; how many volleys a shooter looses; a shot's damage; what the target does to a shot; and the
 // softening limit. Each is handed what its stage hands it (the registry's stage types) and returns a value; its numbers
-// come from the content's row. The runners (the-registry-of-content-effects.ts) run them in their stages' order. Until
-// P1-19g they were written inline in those functions, in this order.
+// come from the content's row. The runners (the-registry-of-content-effects.ts) run them in their stages' order.
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';

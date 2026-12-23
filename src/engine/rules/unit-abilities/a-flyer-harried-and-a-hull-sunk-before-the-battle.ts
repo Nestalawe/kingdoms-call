@@ -1,13 +1,12 @@
-// The unit abilities that act on the enemy before the battle (plan P1-19i): a flyer is harried before the battle (a
-// stage of strength, in applyFlakScreen, src/engine/battle/strength.ts) and a hull is sunk before the battle (a stage of
-// fate, in both battles: applyBreachAndSwamp, in src/engine/battle/the-battle-between-heroes/h4-both-sides-archery-
+// The unit abilities that act on the enemy before the battle: a flyer is harried before the battle (a stage of
+// strength, in applyFlakScreen, src/engine/battle/strength.ts) and a hull is sunk before the battle (a stage of fate,
+// in both battles: applyBreachAndSwamp, in src/engine/battle/the-battle-between-heroes/h4-both-sides-archery-
 // flak-and-breach.ts, and both sides' breach, in src/engine/battle/the-battle-against-the-defenders/n5-to-n7-the-
-// defenders-pre-battle-magic-archery-and-army-spells.ts, R-163). Each is handed what its stage hands it (the
-// registry's stage types), the dice among it, and returns its pick: it changes nothing, and the battle code marks the
-// unit and writes the line. Its numbers come from the content's row. Each draws its dice where the battle code drew
-// them before the registry took it, the same count in the same order: none when nothing is left to pick. The runners
-// (the-registry-of-content-effects.ts) run them in their stages' order, each for its row's unit. Until P1-19i they were
-// written inline in those functions.
+// defenders-pre-battle-magic-archery-and-army-spells.ts, R-163). Each is handed what its stage hands it (the registry's
+// stage types), the dice among it, and returns its pick: it changes nothing, and the battle code marks the unit and
+// writes the line. Its numbers come from the content's row. Each draws its dice in a fixed count and order: none when
+// nothing is left to pick. The runners (the-registry-of-content-effects.ts) run them in their stages' order, each for
+// its row's unit.
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { TheStagesOfEachHookPoint } from '../the-registry-of-content-effects.ts';

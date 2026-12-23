@@ -1,14 +1,13 @@
-// The unit abilities at the six stages of the whole line (plan P1-19c), in battleFaceSide (src/engine/battle/lines.ts):
+// The unit abilities at the six stages of the whole line, in battleFaceSide (src/engine/battle/lines.ts):
 // held when hit from the side, beside and behind a unit in the front line, marked by the enemy's line, a shooter picking
 // its target, free riders turning an anchored line, and what a flyer does. Each is handed what its stage hands it (the
 // registry's stage types) and returns a value: its slug, a new multiplier and the ability, a mark on my line, or the
 // target it picks, or nothing; its numbers come from the content's row. The runners
-// (the-registry-of-content-effects.ts) run them in their stages' order. Until P1-19c they were written inline in
-// battleFaceSide, in this order.
+// (the-registry-of-content-effects.ts) run them in their stages' order.
 //
-// 2026-10-11 (Toby, the unit abilities): a unit's second ability, where it needs the whole line (Shieldwall, Sergeants,
-// Driven Before Them, Terror From Above, Dive on the Bowmen, Flak Gunners, Battering Horns, Marksmen's choice, the side
-// hits a unit is spared); 2026-10-13 (the beast abilities): Rooted, Storm Wings.
+// 2026-10-11 (the owner's decision on the unit abilities): a unit's second ability, where it needs the whole line
+// (Shieldwall, Sergeants, Driven Before Them, Terror From Above, Dive on the Bowmen, Flak Gunners, Battering Horns,
+// Marksmen's choice, the side hits a unit is spared); 2026-10-13 (the beast abilities): Rooted, Storm Wings.
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type {

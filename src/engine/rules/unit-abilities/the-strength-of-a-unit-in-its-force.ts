@@ -1,20 +1,20 @@
-// The unit abilities at the stage "strength: the whole force" (plan P1-19a): each returns the unit's factor from its
+// The unit abilities at the stage "strength: the whole force": each returns the unit's factor from its
 // force and the battle's facts, with its numbers from the content's row; the runner (the-registry-of-content-effects.ts)
-// multiplies them, in the stage's order, inside armStr (through unitAbilityMult). Until P1-19a they were written inline
-// in unitAbilityMult (src/engine/battle/strength.ts), in this order. And, before them in armStr, the stage "strength: a
-// land unit at sea" (plan P1-19g): whether the unit's force waives the sea's penalty (until P1-19g inline in armStr).
+// multiplies them, in the stage's order, inside armStr (through unitAbilityMult,
+// src/engine/battle/strength.ts). And, before them in armStr, the stage "strength: a land unit at sea": whether the
+// unit's force waives the sea's penalty.
 //
-// 2026-10-11 (Toby, the unit abilities): Shieldwall now lives in the line (battleFaceSide: Levies with an archer behind
-// them), and the Gilded Lances' Shock of the Charge (+40% attacking) is retired; their abilities are Lance Charge and
-// Knightly Example. The Berserkers' old ratio bonus went with the roster PR; theirs are Frenzy and Driven Before Them
-// (battleFaceSide).
+// 2026-10-11 (the owner's decision on the unit abilities): Shieldwall lives in the line (battleFaceSide: Levies with an
+// archer behind them), and the Gilded Lances' Shock of the Charge (+40% attacking) is retired; their abilities are
+// Lance Charge and Knightly Example. The Berserkers' are Frenzy and Driven Before Them (battleFaceSide).
 //
 // ── PRIMAL ARMY SIGNATURE ABILITIES ── Each primal beast carries one always-on battle ability, hooked into the enemy's
 // composition or attack/defend posture: the army-battle counterpart of a monster's special. Pre-battle strikes live on
-// the units' `spells` and resolve separately in the pre-battle magic phase. 2026-10-13 (Toby, Creatures and Monsters I):
-// terrain is written ONCE, in TERRAIN_MODS. The multipliers that doubled a terrain row are gone (Mountain Bulwark (Stone
-// Giants), Rooted Grove (Forest Ents), Regenerating Hide's ×1.2/×1.3 (Cave Trolls)), and so is the Titans' always-on
-// ×1.3 (Colossal Bulk's place in the line comes with the beast abilities, as the humanoid units' did).
+// the units' `spells` and resolve separately in the pre-battle magic phase. 2026-10-13 (the owner's decision on
+// Creatures and Monsters I): terrain is written ONCE, in TERRAIN_MODS. The multipliers that doubled a terrain row are
+// gone (Mountain Bulwark (Stone Giants), Rooted Grove (Forest Ents), Regenerating Hide's ×1.2/×1.3 (Cave Trolls)), and
+// so is the Titans' always-on ×1.3 (Colossal Bulk's place in the line comes with the beast abilities, as the humanoid
+// units' did).
 import { KC_UNIT_CLASS } from '../../../content/kingdoms-call-data.ts';
 import { UNIT_ABILITIES_THE_REGISTRY_HOLDS as ROWS } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
 import type { UnitAbilitySlug } from '../../../content/unit-abilities-their-names-numbers-and-words.ts';
