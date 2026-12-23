@@ -1,4 +1,4 @@
-// Breach and Swamp sinks a hull below its chance and not at it (plan P1-19's second slice, row P1-19i), and Flak
+// Breach and Swamp sinks a hull below its chance and not at it, and Flak
 // Screen takes 30% of a flyer's strength: the two abilities that act on the enemy before the battle, each drawing its
 // own dice.
 // - Breach and Swamp: in both battles (combatVsChar, between two heroes' hosts; combatVsNPC, against a province's
@@ -12,21 +12,20 @@
 //   hosts. Each sinking's fact holds the hull's type, and the side whose hull sinks (the attacker's cohort sinks the
 //   defender's hull, the defender's cohort the attacker's; against the defenders the kind says it): the losses tally
 //   counts the hull there. Against the defenders, the hull sunk takes no part in the battle: a lone hull sunk leaves
-//   the province swept into, with no one left to stand (plan P1-10b24: no matrix game sinks a defender's last hull);
-//   the attacker's hull sunk leaves his host, graved once, and is counted among his losses. Between two hosts (plan P1-10b25: no
+//   the province swept into, with no one left to stand (no matrix game sinks a defender's last hull);
+//   the attacker's hull sunk leaves his host, graved once, and is counted among his losses. Between two hosts (no
 //   matrix game sinks a hull there), the hull sunk leaves the host before the battle: it is graved once, where it sank,
 //   not again among the battle's dead; and its grave is its own realm's, so the sunk galley of an Elven realm that
 //   holds the Homeward Song flees home (its die under the Song's 40%; Homeward Flight is set aside, R-431) rather than
 //   leave a grave.
 // - Flak Screen: a Gyrocopter harries one enemy flyer (here a winged rider), which loses 30% of its base strength (at least 1), as both
 //   books write it; no two gyrocopters harry the same flyer, nor one harried already this battle, and one die is drawn
-//   for each gyrocopter while a flyer is left (applyFlakScreen called directly; since P1-12d31 it is handed the side's
+//   for each gyrocopter while a flyer is left (applyFlakScreen called directly; it is handed the side's
 //   record, not its label).
 // Why: the balance matrix never shows Breach and Swamp's chance (planted at 20%, no game of 60 changes; at 100%, 5), and
 // no race or beast test checks either number (Flak Screen planted at −25%, every script green): the matrix sees Flak
-// Screen only as hashes that changed. The battles and applyFlakScreen keep their names and signatures, so this passes
-// on the code before the registry took them, as after.
-// Level 1 (unit): the engine's modules called directly (plan P1-14a), on a world the engine makes from a fixed seed, with
+// Screen only as hashes that changed.
+// Level 1 (unit): the engine's modules called directly, on a world the engine makes from a fixed seed, with
 // the two hosts staged on a sea province and the dice that decide fed in order; no turn is played. Not lower: the
 // chance and the loss are values the code compares, which a syntax tree can't evaluate; not higher: a whole turn adds
 // nothing but more dice before the battle.
@@ -126,7 +125,7 @@ interface WhatTheBattleShows {
   readonly sunk: readonly string[];
   readonly drawn: number;
   /** Each sinking line's side whose hull sinks (between two hosts its fact holds it; against the defenders its kind
-   *  says it) and the hull's type, as its fact holds it (plan P1-12d35: the losses tally counts them). */
+   *  says it) and the hull's type, as its fact holds it (the losses tally counts them). */
   readonly sinkings: readonly { readonly theSideWhoseShipSinks: string; readonly targetUnitType: string }[];
   /** The names of the companies graved in the sea province, and of those that fled home, with their realm. */
   readonly graved: readonly string[];

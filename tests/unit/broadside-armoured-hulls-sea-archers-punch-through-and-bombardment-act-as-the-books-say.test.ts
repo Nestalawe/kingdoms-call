@@ -1,5 +1,4 @@
-// Broadside, Armoured Hulls, Sea Archers, Punch Through and Bombardment act as the books say (plan P1-19's second
-// slice, row P1-19g): five abilities of the volley that no race or beast test checks, and that the balance matrix sees
+// Broadside, Armoured Hulls, Sea Archers, Punch Through and Bombardment act as the books say: five abilities of the volley that no race or beast test checks, and that the balance matrix sees
 // only as hashes that changed (a planted fault in each turns 17 to 39 of its 60 games, and nothing names the
 // ability). Each is checked here on plain values, through the functions that keep their names and signatures:
 // - Broadside: at sea a Galleon Fleet shoots in the volley, after the ranged units; on land it doesn't
@@ -14,7 +13,7 @@
 //   another unit (abilityMissileUnits' order, missileDamageMult).
 // Each number is the books' (the blurb's and the roster row's), written here, so a fault in the content's row or in the
 // effect turns this red.
-// Level 1 (unit): pure functions of the engine's modules called directly (plan P1-14a), with no turn played and no die
+// Level 1 (unit): pure functions of the engine's modules called directly, with no turn played and no die
 // drawn; the whole engine is imported first (tests/lib/the-whole-engine.ts). A lower level can't run them; the race
 // tests and the matrix don't name these five. The turn's context holds only its state (armStr reads no more of it with
 // no hero), so its type is given by assertion, as the other unit tests of armStr do.

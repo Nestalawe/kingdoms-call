@@ -1,5 +1,4 @@
-// The Defend watch (lifted out of resolveTurn in plan P1-08i2), called directly on the engine's modules (since P1-14m;
-// the bare vm before).
+// The Defend watch (a stage of resolveTurn), called directly on the engine's modules.
 // Each case is staged on the middle of a bot world made by the engine: a province, its six neighbours and theirs, all
 // open plain and empty but for the heroes staged there; realms 0 and 1 at war, 0 and 2 allied, 1 and 2 at peace.
 // Properties (fast-check, seeded from KC_SEED) over made-up watches:
@@ -22,7 +21,7 @@
 //   each of the three answers; one of another creed, the ally of a Good realm, or one at peace with the foe stays.
 //   One who rides out to a host standing in the ally's province and wins leaves it the ally's, and the ally reads the
 //   battle (the dice pinned).
-// - Call the Mist bars a rival's Defend (B-09j, R-382), staged: a general stays out of his realm's province beside a
+// - Call the Mist bars a rival's Defend (R-382), staged: a general stays out of his realm's province beside a
 //   ritual site sacred to a Pagan realm whose king called the mist, at each of the three answers; an ally's rides out.
 // Staged: the ride-out to a host already standing in the watch (runDefendMaterializedReactions), the lone hero's ambush
 // (runDefendAmbush, the first die pinned), and what a general is told when his ride-out met no battle
@@ -30,13 +29,12 @@
 // sea moves left stays in silence, at both answers that read the water.
 // Level 1 (unit): each function is called on a context made in the test; nothing else of the turn runs. The balance
 // matrix calls each of them, but never runs the ride-in to a raised host, the battle with a host standing in the watch,
-// a column hurried in, or a ride-out that met no battle (V8 coverage, P1-08i2); here they are called directly. The
+// a column hurried in, or a ride-out that met no battle (V8 coverage); here they are called directly. The
 // scenario tests a-defend-order-is-done-once-it-has-brought-its-general-to-battle and
 // a-general-on-defend-who-leads-ships-never-rides-overland stage some of them in whole turns.
-// Since P1-23e (R-119): the lone hero's ambush passes over a hero whose Invisibility holds, and falls on the next quarry;
+// R-119: the lone hero's ambush passes over a hero whose Invisibility holds, and falls on the next quarry;
 // a realm that watches him by Clairvoyance still lies in wait for him.
-// Since P1-10b34 (the file freed of its ts-nocheck line), each line it changed that no matrix game reaches, on the value
-// it had before (every die pinned): a general held by an unresolved battle told of the province threatened, the lines
+// Each line of the watch that no matrix game reaches, on its value (every die pinned): a general held by an unresolved battle told of the province threatened, the lines
 // of a phase filed in it, a hero with no crossing recorded going by land in all four passes, the column hurried in
 // (a realm listed once, a commander fallen since never marched), a host in the watch commanded by its better captain
 // and routing together, a beaten general's ships left on his own ground and their mark cleared, ground a host has just taken won back unless a leaderless host of it stands there, and an
@@ -198,8 +196,8 @@ const getNeighborsP = engine.getNeighborsP as unknown as (
   ps: Province[],
 ) => Province[];
 const kcRng: { use(next: () => number): () => number } = engine.kcRng;
-/** The turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords, P1-12c3):
- *  since P1-12d14 the Defend watch's lines are facts, their words there alone. */
+/** The turn's lines in words, as the views write them and the GM's log stores them (theTurnsLinesInWords):
+ *  the Defend watch's lines are facts, their words there alone. */
 const theTurnsLinesInWords = engine.theTurnsLinesInWords as unknown as (log: unknown) => { gmLog: Line[] };
 
 const must = <T>(x: T | undefined | null, what: string): T => {
@@ -706,7 +704,7 @@ function stageMarching(m: Marching) {
   return { b, cs };
 }
 
-// Shield of the Realm's ride-out (B-09b, R-264): a host of a Good realm on Defend rides out up to two provinces to a
+// Shield of the Realm's ride-out (R-264): a host of a Good realm on Defend rides out up to two provinces to a
 // province of its realm an enemy column marches into, a march of a move point a province, never through a province
 // where an enemy host stands; a host of any other creed only next door.
 describe("Shield of the Realm's ride-out (B-09b, R-264): a Good realm's host on Defend rides out up to 2 provinces", () => {
@@ -871,7 +869,7 @@ describe('a Good host on Defend rides out to a host raised in place up to 2 prov
   });
 });
 
-// Good's Defend answers the ally's land (B-09c2, R-277; R-264 widened): a host of a Good realm on Defend rides out to its
+// Good's Defend answers the ally's land (R-277; R-264 widened): a host of a Good realm on Defend rides out to its
 // ally's province too, against a realm at war with both, at each of the watch's three answers: a column marching in, a
 // host raised there, a host standing there. A host of another creed, or whose realm isn't at war with the foe, stays;
 // and a host of the Good realm's ally doesn't ride out to the Good realm's land.
@@ -968,9 +966,9 @@ describe("Good's Defend answers the ally's land (B-09c2, R-277)", () => {
   });
 });
 
-// Call the Mist (B-09j item 10, R-382): while a Pagan king's mist holds, no host on Defend of a realm but his and its
+// Call the Mist (R-382): while a Pagan king's mist holds, no host on Defend of a realm but his and its
 // allies rides out into a province it covers (a woken ritual site sacred to his realm, and the provinces beside it),
-// at any of the watch's three answers; his own realm's and its allies' hosts ride out as before.
+// at any of the watch's three answers; his own realm's and its allies' hosts ride out as they would without it.
 describe('Call the Mist bars a rival’s Defend from the provinces it covers (B-09j, R-382)', () => {
   /** Realm 0 on watch at the middle, of the relation to realm 2 given; A, next door, is realm 0's, beside B (two from
    *  the middle), which holds the Grey Ring, a ritual site sacred to realm 2 (Pagan); realm 1 is at war with both, and
@@ -1613,7 +1611,7 @@ describe('a ride-out that met no battle (reconcileDefendRideOuts)', () => {
   });
 });
 
-// ── P1-10b34: the lines of the watch no game of the balance matrix reaches, each on the value it had before ──
+// ── The lines of the watch no game of the balance matrix reaches, each on its value ──
 /** Runs `body` with every die the engine draws pinned to `die` ([0, 1)). */
 function allDice<T>(die: number, body: () => T): T {
   const was = kcRng.use(() => die);

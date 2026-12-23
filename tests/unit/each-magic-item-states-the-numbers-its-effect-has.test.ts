@@ -1,5 +1,5 @@
-// Each magic item states the numbers its effect has (plan P1-19's items family, Decision 3: the words tests read the
-// registry's rows, so a number has one source). For every row of the content's item effects
+// Each magic item states the numbers its effect has (the words tests read the registry's rows, so a number has one
+// source). For every row of the content's item effects
 // (src/content/magic-item-effects-their-names-numbers-and-words.ts, the numbers the items' registry reads), every item in
 // play that carries it (found as the registry finds it: theEffectsAnItemCarries, by its effect's key, a field of its own
 // or its base name) states each of the row's numbers as the item's texts write it (×1.25 as `+25%`, strength added as
@@ -7,17 +7,17 @@
 // percentage as `10%`, gold for each province as `+1g`, `+1 gold` or "1 extra gold", skill levels added as `+1` or
 // "one level", damage turned aside as "1 less", a chance in percentage points as `5%`, a multiplier in words as
 // "doubled", damage added as `+2 damage` or "2 extra damage", the strongest units a Fireball strikes as "two strongest", rounds added as "an extra round", a multiplier as the share more as `10% more`, hit points as `1 HP`), in its desc and in its lore, with no digit just before or after it (`+2` isn't in "+25%", nor `+20%` in "+120%"), and a word whole. So a number changed in content, and not in the items' texts, turns this red, and so does a text changed
-// alone. The items read are the items in play and the Mithril suit (a dwarven birthright in no table, granted: plan
-// P1-19r). Each row with numbers is carried by some item read (else this would check nothing), but the steadfast ward's
+// alone. The items read are the items in play and the Mithril suit (a dwarven birthright in no table,
+// granted). Each row with numbers is carried by some item read (else this would check nothing), but the steadfast ward's
 // (resist), which no item in play carries, listed. The rows with no number
-// (the Kraken Figurehead's step up a tier; the Tide-Caller's Horn's waiver at sea; the totems' bonus to a strike's chance, which each copy carries itself (plan P1-19v); the
+// (the Kraken Figurehead's step up a tier; the Tide-Caller's Horn's waiver at sea; the totems' bonus to a strike's chance, which each copy carries itself; the
 // War-Horn's pursuit on any ground; the Shield-Wall Rune's refusal to retreat; the tax items' and the Traveller's
 // Cloak's numbers and the banners' strength (R-148), which each copy carries itself; the Crystal Orb's sure Spy, the Philosopher's Lens's lair and the
 // Philosopher's Stone's power; the maximum-HP items' hit points and the temper items' temper, which each copy carries
 // itself; the wards and riders a fighter wears, whose amounts, percentages and hits each copy carries itself, but the
 // buckler's, the second wind's and the low-HP ward's shares of his maximum HP and the HP a killing blow shrugged off leaves him at; the combat items, whose numbers each
-// copy carries itself, but the terror's chance, bane's double, the Lock-Pick's steal and the Warbringer Gauntlets' blow
-// (plan P1-19s); the kinds of item the treasury weighs as a whole, whose worth no text states (plan P1-19t)) are listed, so a number added to one is checked.
+// copy carries itself, but the terror's chance, bane's double, the Lock-Pick's steal and the Warbringer Gauntlets' blow;
+// the kinds of item the treasury weighs as a whole, whose worth no text states) are listed, so a number added to one is checked.
 // The known gaps are listed by name, each with its known defect's id, and checked to be still gaps (so the exception
 // leaves with the fix): none at present.
 // The units an item reaches: the-commanders-items-texts-name-every-unit-the-battle-lifts.test.ts (R-149).

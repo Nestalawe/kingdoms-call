@@ -1,4 +1,4 @@
-// Desecrate (B-09h item 9, R-349): a consecrated province an Undead realm takes loses its holiness and can never be
+// Desecrate (R-349): a consecrated province an Undead realm takes loses its holiness and can never be
 // consecrated again, by any route (the Consecrate order, a crusade's conquest); it may still be captured as any other.
 // One living company of the host that took it, drawn by lot from those that can rise, rises a tier (none if all are
 // skeletal).

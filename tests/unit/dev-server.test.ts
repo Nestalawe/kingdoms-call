@@ -1,13 +1,13 @@
-// npm run dev's guard (tools/the-dev-server/dev.ts, plan P1-09d, its Decision 10): the dev server serves kc-config.js from
+// npm run dev's guard (tools/the-dev-server/dev.ts): the dev server serves kc-config.js from
 // public/dev/kc-config.js, and only one that names this machine's Supabase, so it can never reach the live database.
 // - With no such file, or one that names another database (the live site's own kc-config.js), it refuses to start,
 //   with a one-line message that says what to do.
 // - Writing the file refuses a database that isn't local.
 // - Started, it answers /kc-config.js with the dev file, never public/kc-config.js; and if the file changes to one
 //   that names another database while it runs, it answers with an error instead.
-// - Its pages' footers say "build dev" (P1-06c), with a kc-build meta of "dev" and no fingerprint, so a page it serves
+// - Its pages' footers say "build dev", with a kc-build meta of "dev" and no fingerprint, so a page it serves
 //   never finds a newer version of itself. A rulebook's footer says when its rules last changed, as the build's does.
-// - Its pages load supabase-js from its npm package (P1-17b), byte for byte, as the build publishes it.
+// - Its pages load supabase-js from its npm package, byte for byte, as the build publishes it.
 // - The build never publishes public/dev/ (tests/static/pages-build.test.ts builds the site with the file there).
 // Level 1 (unit): the guard's functions, and the dev server started on this machine for a moment; no page runs.
 import fs from 'node:fs';

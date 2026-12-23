@@ -1,12 +1,12 @@
-// Early Winter (plan P1-08k2: src/engine/turn/, lifted out of resolveTurn's phase loop), called directly on the
-// engine's modules (since P1-14m; the bare vm before) on the middle of a bot world
+// Early Winter (src/engine/turn/, a stage of resolveTurn's phase loop), called directly on the
+// engine's modules on the middle of a bot world
 // (lib/the-middle-of-a-bot-world-in-a-turn-on-the-engines-modules.ts). First the cases
 // scenario/early-winter-in-a-whole-turn plays through a whole turn (lib/early-winter-cases.ts), here played through the
 // stage alone, as the loop calls it after the last season's four stages; then, with the helpers it calls stood in (each
 // by a recorder, vi.spyOn on its module, for the test's length), what it hands them and when; then what the whole turn can't stage: a phantom or summoned
 // company in garrison (the season's start strips phantoms, the turn's end dissolves summons), a fallen hero's companies
 // (the season's end garrisons them), two ships kept, a garrison of a realm that isn't, the Charm's lasting marks, the
-// dice not paying draws (a die every company, then a hero's only while the shortfall lasts: B-06e).
+// dice not paying draws (a die every company, then a hero's only while the shortfall lasts).
 // Properties (fast-check): Orcish war-spoils halve a host's wages exactly (half the 2g-and-up wages, rounded down, and
 // 1 for each 1g company); a realm that can pay loses nothing, one that can't loses its companies in order (the living
 // before the dead, the rawest first, field before garrison within a grade) until the debt is met, and no more; a
@@ -14,7 +14,7 @@
 // Level 1: one function, called with what the phase loop hands it.
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// `earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill` (P1-08k2), called directly: the whole-turn cases
+// `earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill`, called directly: the whole-turn cases
 // through the stage alone; then, with its helpers stood in by recorders on their modules, a charmed hero's movement worked
 // out afresh under his own lord (not for one already home) and the stranded settled once, last, for the last season;
 // then what a whole turn can't stage: a fallen hero's companies, pay, tax items and Thief skill; phantom and summoned
@@ -23,7 +23,7 @@
 // lasts) and a shortfall left forgiven; an Orcish company of a realm that isn't Orcish; the Charm's lasting marks. Properties (fast-check): Orcish war-spoils halve a
 // host's 2g-and-up wages exactly, 1 for each 1g company; a realm that can pay loses nothing, one that can't loses
 // companies in order until the debt is met, and no more; a garrison company rises at most one grade, never past Elite,
-// and only in a realm-held garrison. Planted faults: in the PR (P1-08k2)
+// and only in a realm-held garrison. Planted faults: in the PR that made the stage
 import fc from 'fast-check';
 import { describe, expect, test, vi } from 'vitest';
 import {
@@ -67,7 +67,7 @@ import { timeLimitForPropertyRuns } from '../lib/time-limits.ts';
 const engine = await loadTheEngineOnItsModules({ seed: Number(process.env['KC_SEED']) >>> 0 || 1 });
 quietEngineLog(engine);
 const world = botWorld(engine, 3, { cols: 10, rows: 8 });
-// (the engine's own modules, fresh with it; called as the vm's top-level functions were)
+// (the engine's own modules, fresh with it)
 type Fn = (...a: unknown[]) => unknown;
 const {
   earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill:

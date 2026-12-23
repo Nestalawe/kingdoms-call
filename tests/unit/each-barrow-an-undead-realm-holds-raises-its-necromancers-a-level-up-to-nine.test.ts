@@ -1,4 +1,4 @@
-// Each barrow an Undead realm holds raises its necromancers a level, up to nine (B-09h item 2, R-335): every hero of an
+// Each barrow an Undead realm holds raises its necromancers a level, up to nine (R-335): every hero of an
 // Undead realm who has trained Necromancy to level 1 or more counts it one level higher for each barrow his realm holds,
 // on top of the alignment skill's level (R-330), as an item's bonus counts, in every reading: the graves Skeletal Armies
 // raises and its chance to cast. The level counts at most 9, every bonus included. A barrow held by another realm, or

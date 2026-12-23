@@ -1,9 +1,7 @@
-// Control Undead and the Holy Symbol count the same companies as undead (B-21, R-197, a maintainer's answer). A company
+// Control Undead and the Holy Symbol count the same companies as undead (R-197, a maintainer's answer). A company
 // is undead when it is risen dead (its skeletal mark), when its race is the risen dead's, or when its type names the
 // dead; one test, in src/engine/rules-on-plain-values/, which both spells ask in every copy of battle magic, in the
-// choice of a battle spell, and in the Control Undead order cast on a hero. Before B-21 each spell kept its own list:
-// Control Undead read the race but not "Undead" in a type, the Holy Symbol the reverse, and the choice of a spell read
-// the Holy Symbol's list for both. This stages a field of five companies (a living one, a skeletal one, one undead by
+// choice of a battle spell, and in the Control Undead order cast on a hero. This stages a field of five companies (a living one, a skeletal one, one undead by
 // its race, one whose type names the dead, one with "Undead" in its type) and asks each spell which it counts.
 // Level 1 (unit): the spells' effects and their runners are plain functions, called directly on staged companies. Not
 // lower: the answer is what the code computes, which a syntax tree can't evaluate. The order's own copy is a case of

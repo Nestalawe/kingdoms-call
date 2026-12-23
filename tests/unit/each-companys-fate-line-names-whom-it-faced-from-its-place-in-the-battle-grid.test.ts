@@ -1,20 +1,19 @@
-// Each company's fate line names whom it faced, from its place in the battle grid (2026-10-12, Toby, the battle
-// reports: who beat whom; plan P1-14k, the old `battle-faced-lines` script): grids placed and faced from rows made by
+// Each company's fate line names whom it faced, from its place in the battle grid (the battle reports: who beat
+// whom): grids placed and faced from rows made by
 // the test (battleGrid and battleFacing, src/engine/battle/lines.ts), then battleFacedClauses on each.
-//   • battleFacedClauses(grid, enemyOwner): army → whom it faced, whose words (theClauseOfWhomAUnitFaced, the prose's
-//     since P1-12d5) are "facing X" / "shooting X over the line" / "in a flank duel with X" / "guarding the end against
+//   • battleFacedClauses(grid, enemyOwner): army → whom it faced, whose words (theClauseOfWhomAUnitFaced, the
+//     prose's) are "facing X" / "shooting X over the line" / "in a flank duel with X" / "guarding the end against
 //     X" / "wrapping the line at X" / "met at the end of the line by X" / "riding free round the flank" / "fighting
 //     from the air" / "in the reserve" / "in the second line" / "shooting at an empty column" / "with nobody opposite",
 //     X the enemy company as ownedUnitName writes it;
 //   • rollUnitFates(force, {faced}) puts the clause after the company's own reference in every branch (death,
 //     promotion, demotion, disbanding, the Shield Fort's fall-back, the Knightly Example, a rise despite defeat);
-//     without `faced` the lines read exactly as before (each-units-fate-after-a-battle-… holds that wording);
-//   • disbandLine (the prose's since P1-12d5) takes the clause the same way.
-// (Since plan P1-12d35 the losses tally is written from the battle's facts: its case, the company credited to its own
+//     without `faced` the lines carry no clause (each-units-fate-after-a-battle-… holds that wording);
+//   • disbandLine (the prose's) takes the clause the same way.
+// (The losses tally is written from the battle's facts: its case, the company credited to its own
 // side and not to the one its clause names, is tests/unit/a-battles-losses-tally-is-written-from-the-facts-of-its-lines.test.ts.)
-// The old script booted the GM portal to call these as its globals; "the GM portal boots" and "X() is declared at
-// module level" are the imports now, and any page error is this file throwing (an unexpected console.error fails it:
-// tests/setup/each.ts).
+// The functions are imported from the engine's modules, and any page error is this file throwing (an unexpected
+// console.error fails it: tests/setup/each.ts).
 // Level 1 (unit): the clauses are a pure function of a faced grid, and the fate lines of the force, the dice and the
 // clauses, called on the engine's modules. Not static: it places, faces and rolls. Not a scenario: a battle would only
 // add its luck on top.
@@ -26,7 +25,7 @@
 // round the flank", "fighting from the air", "in the second line", "in the reserve", "shooting at an empty column",
 // "with nobody opposite"); `rollUnitFates` puts the clause after the company's own reference in every branch (death,
 // promotion, demotion, disbanding, the Shield Fort's fall-back, the Knightly Example, a rise despite defeat) and reads
-// as before without one; `disbandLine` takes it too. Level 1: pure functions; a battle would only add luck
+// with no clause without one; `disbandLine` takes it too. Level 1: pure functions; a battle would only add luck
 import '../lib/the-whole-engine.ts';
 import { describe, expect, test } from 'vitest';
 import {
@@ -43,7 +42,7 @@ import { disbandLine, theClauseOfWhomAUnitFaced } from '../../src/views/prose/th
 import { theWordsOf } from '../../src/views/prose/the-words-of-each-line.ts';
 import { aRow, aSide, faced, plannedDice, type AFacedGrid } from '../lib/hand-made-battle-lines.ts';
 
-/** A row of a type at Average, named: its strength from the hand-made table (the old script's, which agree). */
+/** A row of a type at Average, named: its strength from the hand-made table. */
 const row = (type: string, unitName: string): BattleRow => {
   const r = aRow(type);
   return { ...r, a: { type, quality: 'Average', race: '', unitName } };
@@ -239,7 +238,7 @@ describe('the fate lines carry the clause', () => {
     how,
     theEnemyUnit,
   });
-  // the enemy company a clause names, as the battle hands it: its record, ownedUnitName's form (plan P1-12d28)
+  // the enemy company a clause names, as the battle hands it: its record, ownedUnitName's form
   const enemy = (ownerName: string, unitName: string, type: string): AUnitAsALineNamesIt => ({
     kind: 'a unit named without its quality',
     owner: aSide(ownerName),
@@ -382,7 +381,7 @@ describe('the fate lines carry the clause', () => {
       );
     });
 
-    // a company the map does not know, and no map at all, read as before
+    // a company the map does not know, and no map at all, read with no clause
     test('a company with no clause reads as before', () => {
       const said = run(
         [unit('Shieldwall Levies', 'Average', 'Levy Z')],
