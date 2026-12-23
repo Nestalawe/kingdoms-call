@@ -113,8 +113,8 @@ interface TheThreatToAProvince {
 // (the-facts-the-defend-watchs-lines-record.ts), its words written in the views.
 // ── DEFEND (AK [3.15]) ────
 // A general ordered to Defend keeps watch for the REST OF THE TURN. He reacts to an enemy
-// invasion of a province that is adjacent to both where he is standing and the centre of the
-// 7-province area he was assigned, marching there to fight alongside the defenders. Reacting
+// invasion of the province he stands in or of one within his reach (THE_PROVINCES_A_DEFEND_WATCH_REACHES;
+// Defend takes no target), marching there to fight alongside the defenders. Reacting
 // costs a movement point, and once his movement is spent he can no longer react.
 //
 // This runs as a pre-pass each phase, before any order resolves, so the reacting general is
