@@ -132,7 +132,7 @@ file, `tools/the-league/the-competence-bar-each-alignments-bots-held-to-the-main
 - **The win share:** an alignment fails when its bots win clearly more than 10 points below the seven alignments'
   average: the whole 99% range of the gap, from resampling the deals, lies beyond 10 points. With an average of 19 in
   100, bots that win 8 in 100 fail only if the league is that sure they would not reach 9.
-- **The abilities:** each main order (the four alignment orders) used in at least half the games its alignment plays,
+- **The abilities:** each main order (each of the 16 alignment orders) used in at least half the games its alignment plays,
   each battle-time ability (Divine grace, savage fury, Terror) in at least a tenth; every ability, the set-up ones among them, used in some game or on the ability check's list. A
   share fails only when its whole 99% range lies below its bar: in 360 games, a main order used in about 170 passes
   (its range reaches a half), one used in about 140 fails.

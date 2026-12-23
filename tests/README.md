@@ -29,7 +29,7 @@ KC_SEED=123 npm test        # another seed (the default, 20261001, is set in set
 KC_SEED=123 npm test -- -t "^roster$"    # repeat one failure exactly (same seed and sizes): the footer prints this
 npx playwright test -g "map"           # only browser specs whose name matches "map"
 npx playwright show-trace test-results/<spec>/trace.zip   # step through a failed spec (kept on failure)
-npm run balance             # the balance matrix: 60 seeded games, and every realm's report, against the baseline (about 40 s): see below
+npm run balance             # the balance matrix: 60 seeded games, and every realm's report, against the baseline (minutes): see below
 npm run balance:update      # rewrite the balance baselines, in the PR that changes play
 npm run balance -- battle   # a named scenario (a file in balance/scenarios/, e.g. battle, lair) on main's site and here (about 1 min)
 npm run balance:report -- --base main --head <file>   # the balance report of a run (from npm run balance -- --out <file>) against main
@@ -196,7 +196,7 @@ How the site is served, kept the same every time and waited on:
 ## The balance matrix in brief
 
 `npm run balance` plays 60 seeded games in the GM portal against the baseline in `balance/baseline/`, with its checks
-after every turn; about 40 s, not part of `npm test`. CI's `balance` job plays it when a pull request changes an engine
+after every turn; it takes minutes ([how long](../docs/architecture/the-balance-matrix.md#the-balance-matrix)), not part of `npm test`. CI's `balance` job plays it when a pull request changes an engine
 path, and posts the balance report. `npm run balance:update` rewrites the baselines in the PR that changes play; a
 `refactor-only` PR may not change them. In full: [the-balance-matrix.md](../docs/architecture/the-balance-matrix.md).
 

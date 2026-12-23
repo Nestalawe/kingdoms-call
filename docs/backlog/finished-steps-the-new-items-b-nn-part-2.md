@@ -146,3 +146,4 @@ B-17's rows from B-17au on; its first rows are in
 - B-34: #1106 Batch 2026-12-19, the words (three pull requests: #1104 the books and texts, #1105 the battle lines, #1106 the other lines, the items and the cards); the two Imperial Regalia rows' defect closed with no code: the older entry is dropped at load, as R-148 and R-152 intend
 - B-32a: #1149 [B-32a] The docs sweep, part 1: the guides read first say what is true
 - B-32b: #1150, #1151 [B-32b] The docs sweep, parts 2 and 3: the registries' and the engine's guides say what the engine does
+- B-32c: #1152 [B-32c] The docs sweep, part 4: the tools' guides say what the tools do
