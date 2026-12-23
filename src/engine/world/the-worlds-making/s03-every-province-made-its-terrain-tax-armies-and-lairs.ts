@@ -316,7 +316,7 @@ export function everyProvinceMadeItsTerrainTaxArmiesAndLairs({
           // Land features: exclude EVERY sea guardian so land lairs never get sea beasts.
           const landMonsters = MONSTERS_P.filter((m) => !SEA_GUARDIAN_NAMES.has(m.name));
           // ── LAIR DIFFICULTY ────
-          // A lair now HAS a difficulty of its own, rolled first, and its guardian is drawn from
+          // A lair HAS a difficulty of its own, rolled first, and its guardian is drawn from
           // the beasts of that same standing. The tier is stored on the feature as `tier`, so the
           // difficulty shown never depends on whether the guardian has been identified yet.
           // Weighted toward the easier end: most country holds modest dangers.

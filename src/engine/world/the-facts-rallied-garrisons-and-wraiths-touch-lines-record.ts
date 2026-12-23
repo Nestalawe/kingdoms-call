@@ -1,5 +1,4 @@
-// ── THE FACTS THE LINES OF A RALLIED GARRISON AND WRAITH'S TOUCH RECORD (plan P1-12d17: P1-12's Decisions of
-// 2026-10-30, Decision 2) ──
+// ── THE FACTS THE LINES OF A RALLIED GARRISON AND WRAITH'S TOUCH RECORD ──
 // The lines src/engine/world/ writes: a held province's standing troops, rallied to its defender, resuming their post
 // as its garrison (world/province-bookkeeping-and-rallied-garrisons.ts), and Wraith's Touch withering the enemy's best
 // unit at a battle's start (world/map-helpers.ts, applyWraithTouch). Each kind holds plain values: a province's name
@@ -38,7 +37,7 @@ export const THE_AUDIENCE_OF_EACH_KIND_OF_A_RALLIED_GARRISON_OR_WRAITHS_TOUCH_LI
   "Wraith's Touch withers the enemy's best unit": "the fight's",
 };
 
-/** The tier of the kind a battle's lines tell (Wraith's Touch, at the battle's start; plan P1-12d34): the full
+/** The tier of the kind a battle's lines tell (Wraith's Touch, at the battle's start): the full
  *  report's, as its words gave when the views read the tiers from them. */
 export const THE_TIER_OF_EACH_KIND_OF_A_RALLIED_GARRISON_OR_WRAITHS_TOUCH_LINE_A_BATTLE_TELLS: Readonly<
   Record<

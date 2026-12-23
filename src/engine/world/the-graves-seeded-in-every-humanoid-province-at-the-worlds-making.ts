@@ -1,4 +1,4 @@
-// ── THE GRAVES SEEDED IN EVERY HUMANOID PROVINCE AT THE WORLD'S MAKING (B-09h item 10, R-350) ──────────────────────────
+// ── THE GRAVES SEEDED IN EVERY HUMANOID PROVINCE AT THE WORLD'S MAKING (R-350) ──────────────────────────
 // Every humanoid province of a new world (land, of a people, not the wild's; capitals too) holds none, one or two
 // graves, by its shares (THE_GRAVES_SEEDED, the world's making's numbers): one die for the count, then one a grave for
 // its kind, drawn by lot from those the province recruits (garrisons and fleets left out, as a barrow's dead), of the

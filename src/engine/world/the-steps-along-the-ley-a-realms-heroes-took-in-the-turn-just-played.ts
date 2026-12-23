@@ -2,7 +2,7 @@
 // along the ley"), kept on the realm's own record for a computer realm to plan its next turn from: a host that stepped
 // and fought no battle stays off the ley the next turn (bots/movement.ts). The Rite of the Ley's resolver notes each step
 // that arrives (orders/alignment/perform-rite-…ts); the turns before the newest step's are dropped, as the battles its
-// heroes led are (the-news-the-world-keeps-of-each-battle-between-two-realms.ts, B-50g).
+// heroes led are (the-news-the-world-keeps-of-each-battle-between-two-realms.ts).
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
 /** A step along the ley a realm's hero took: the turn, the hero and the province he stepped into. */

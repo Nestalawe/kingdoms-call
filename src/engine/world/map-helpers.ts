@@ -14,7 +14,7 @@ import type { Province } from '../../schemas/saved-game-state.ts';
 // A place on the map: its row and column.
 type APlaceOnTheMap = Pick<Province, 'row' | 'col'>;
 
-// The provinces next to a province, from the map's list (the hex step: src/engine/rules-on-plain-values/, P1-11d5).
+// The provinces next to a province, from the map's list (the hex step: src/engine/rules-on-plain-values/).
 export function getNeighborsP<P>(
   prov: APlaceOnTheMap,
   cols: number,
@@ -195,7 +195,7 @@ export function hexDistP(a: APlaceOnTheMap, b: APlaceOnTheMap, cols: number) {
   return Math.max(dc, dr, (dc + dr) >> 1);
 }
 
-// ── LIFTED OUT OF resolveTurn (plan P1-08b) ── a province's name by id, the province a hero stands in, and the
+// ── PLACES ON THE MAP ── a province's name by id, the province a hero stands in, and the
 // neighbour in a compass direction. Each takes the turn's context first (src/engine/turn/context.ts).
 export function provName(turnContext: TurnContext, id: number) {
   const { G } = turnContext;

@@ -9,7 +9,7 @@ import {
 import type { Character, Province } from '../../schemas/saved-game-state.ts';
 import type { TurnContext } from '../turn/context.ts';
 
-// ── ROUTES AND DISTANCES (plan P1-08i1: lifted out of resolveTurn) ────
+// ── ROUTES AND DISTANCES ────
 // How many provinces apart two provinces are (provDistance, kept for the turn in the context's _distCache), and the first
 // step of a passable route toward a province (stepToward, stepTowardPath; stepTowardPreferSafe takes a route over safe
 // ground when it is no longer, provSafePassageFor). They take the turn's context first (src/engine/turn/context.ts).
@@ -56,7 +56,7 @@ export function provSafePassageFor(turnContext: TurnContext, p: Province | null 
   const { G } = turnContext;
   if (!p) return false;
   const { owner } = p;
-  // (the rule on the province's values, plan P1-11e12: src/engine/rules-on-plain-values/)
+  // (the rule on the province's values: src/engine/rules-on-plain-values/)
   return aProvinceIsSafePassageForARealmsColumn(
     pi,
     owner,
@@ -72,13 +72,13 @@ export function provSafePassageFor(turnContext: TurnContext, p: Province | null 
 // prov:-move detour: prefer a route whose INTERMEDIATE provinces are all safe passage (the final
 // target itself may be hostile — that is the player's chosen destination). Falls back to the
 // plain shortest route when no safe one exists, so the column still makes progress. 2026-09-17:
-// THE SHORTEST ROUTE ALWAYS WINS. Now the unrestricted BFS sets the distance, and the safe route
+// THE SHORTEST ROUTE ALWAYS WINS. The unrestricted BFS sets the distance, and the safe route
 // is only preferred when it is NO LONGER than it — an equal-length detour onto friendly ground,
 // never a longer one. If the only short road runs through a rival's province, the column takes
 // it. It is a Move order's road (and the phase intents' mirror of it): the last step may land
 // from the sea on the target, ships alone too, as a march next door lands (R-174).
 export function stepTowardPreferSafe(turnContext: TurnContext, c: Character, toId: number | null | undefined) {
-  // (the preference on the routes' values, plan P1-11e12: src/engine/rules-on-plain-values/)
+  // (the preference on the routes' values: src/engine/rules-on-plain-values/)
   return theStepAColumnTakesTowardAFarProvince(
     (extraFilter?: (p: Province) => boolean) => stepTowardPath(turnContext, c, toId, extraFilter, true),
     toId,
@@ -109,13 +109,13 @@ export function stepTowardPath(
   const from = G.world.provinces[c.location];
   if (!from || toId == null || c.location === toId) return null;
   const sc = seaCap[c.id] || 'land';
-  // 2026-09-26 (Toby item 2): a column that leads ANY naval unit (fleet or sea-beast) cannot
+  // 2026-09-26 (a maintainer's decision): a column that leads ANY naval unit (fleet or sea-beast) cannot
   // march land→land — the move handler refuses it ("cannot march overland while leading naval
-  // units"). The BFS used to ignore that, so a displaced admiral in a coastal province picked the
-  // adjacent coastal LAND province as his first step, was refused, and held all phase. Every
-  // land→land edge is now closed to such a column: from land it must put out to an adjacent sea
+  // units"). Were the search to take that edge, a displaced admiral in a coastal province would pick the
+  // adjacent coastal LAND province as his first step, be refused, and hold all phase. Every
+  // land→land edge is closed to such a column: from land it must put out to an adjacent sea
   // province first, and it may land again only from the sea.
   const _naval = (c.armies || []).some((a) => a && SEA_TYPES.has(a.type));
-  // The search itself, on the map's values (plan P1-11e7): src/engine/rules-on-plain-values/.
+  // The search itself, on the map's values: src/engine/rules-on-plain-values/.
   return theFirstStepOfAShortestRouteAColumnMayTake(c, sc, _naval, G.world, from, toId, extraFilter, itIsAMarchsRoad);
 }

@@ -21,7 +21,7 @@ export interface WhatTheStrongestNeutralMixReads {
 /** S15, the strongest neutral mix: each neutral humanoid land province's defenders made its best mix, in place. It
  *  returns nothing: the later stages read it from the provinces' list. */
 export function everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits({ provinces }: WhatTheStrongestNeutralMixReads) {
-  // ── THE STRONGEST NEUTRAL MIX (2026-10-13, Toby item 13) ── With the count final, every neutral
+  // ── THE STRONGEST NEUTRAL MIX (a maintainer, 2026-10-13) ── With the count final, every neutral
   // land province fields the most effective mix of its own units (bestNeutralMix), the same number
   // of units, each slot keeping the quality it was dealt. A unit keeps its company name when its type
   // is unchanged. Primal provinces offer one beast and are left as they are.

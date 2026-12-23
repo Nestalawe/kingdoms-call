@@ -1,8 +1,8 @@
 // S17 of the world's making (generateNewGame, src/engine/world/generate.ts; the stages: docs/architecture/
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): the world named and handed on. The
-// ritual sites placed where a Pagan realm plays (batch E item 18, R-501: once the wild country is final), the naming
+// ritual sites placed where a Pagan realm plays (R-501: once the wild country is final), the naming
 // pass, the kings' and heroes' empty turn orders, the new game's state (the realms all at peace), the dwarves'
-// mithril, the lairs' grades, names and hoards, the barrows and the graves seeded (B-09h), every hero's hit points, the
+// mithril, the lairs' grades, names and hoards, the barrows and the graves seeded, every hero's hit points, the
 // save's marks, and whether the game may only declare war (R-255: begun with three realms or fewer, computer realms
 // counted).
 import { THE_SAVED_GAMES_VERSION_THIS_BUILD_WRITES } from '../../saves/the-saved-games-version-this-build-writes.ts';
@@ -61,7 +61,7 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   // the ritual sites, once the homes (S9) and the wild country (S10) are final, only when a Pagan realm plays (R-501:
   // with none, no die is drawn); the Pagan home's neighbour site (S9, R-227) counts first
   theRitualSitesPlaced({ cols, rows, provinces }, players, kcRng);
-  // ── THEMATIC NAMING PASS ── Every province now has its final terrain, race and army pool
+  // ── THEMATIC NAMING PASS ── Every province has its final terrain, race and army pool
   // (including king home provinces), so name them all thematically here, then point each
   // character's stored location name at the freshly-named province they occupy.
   nameAllProvinces();
@@ -118,9 +118,9 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
   renameLairsThematicP(_newGameState);
   ensureAllLairHoards(_newGameState); // every lair's gold and magic decided now
   // the barrows, once every lair is graded and stocked, only when an Undead realm plays (R-331 to R-334: with none, no
-  // die is drawn, so such a world is made as before)
+  // die is drawn, so such a world draws the same dice as a world without barrows)
   theBarrowsPlaced(_newGameState.world, players, kcRng);
-  // the graves every humanoid province holds, in every world (B-09h, R-350)
+  // the graves every humanoid province holds, in every world (R-350)
   theGravesSeededInEveryHumanoidProvince(_newGameState.world.provinces, kcRng);
   // a band or none in every humanoid province but the homes, in every world (batch E item 14, R-498): from turn 1 they
   // retire and march as any band (R-499)
@@ -137,7 +137,7 @@ export function theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({
     c.maxHp = computeMaxHp(c, players);
     c.hp = c.maxHp;
   });
-  // the save's marks, then the save's shape as this build writes it (P1-15c), on the same object in the same order;
+  // the save's marks, then the save's shape as this build writes it, on the same object in the same order;
   // _guardianHpV2 marks a new world's guardians as needing no 5 HP cut: they keep the guardian table's HP (R-145)
   return Object.assign(_newGameState, {
     _maxHpV2: true,

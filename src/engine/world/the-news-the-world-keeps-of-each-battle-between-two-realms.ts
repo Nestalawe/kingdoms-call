@@ -1,5 +1,5 @@
-// The news the world keeps of each battle between two realms (B-17ct: the rule the battle's merit writes, in
-// creditBattle, which the bots read; it was in src/engine/bots/war.ts).
+// The news the world keeps of each battle between two realms (the rule the battle's merit writes, in creditBattle,
+// which the bots read).
 import type { GameState } from '../../schemas/saved-game-state.ts';
 
 /** A battle between two realms as the war's news holds it: its province is none where the battle's merit is counted
@@ -72,7 +72,7 @@ export interface ABattleAHeroLed {
   readonly l: number;
   readonly s: number;
 }
-/** B-50g: the battle joins those the hero's realm keeps of this turn, for a computer realm to plan its next turn from;
+/** The battle joins those the hero's realm keeps of this turn, for a computer realm to plan its next turn from;
  *  the turns before this one are dropped. */
 export function noteTheBattleAHeroLed(G: GameState, theRealm: number, theBattle: ABattleAHeroLed) {
   const theRealms: readonly (GameState['players'][number] | null | undefined)[] = G.players;

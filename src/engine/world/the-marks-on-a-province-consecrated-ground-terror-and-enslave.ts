@@ -10,9 +10,9 @@ import type { Province } from '../../schemas/saved-game-state.ts';
 // wipe: consecrated ground (a Divine realm's, laid by its heroes: player.consecratedProvIds), wiped when its province
 // changes hands or passes from the realm, and spent by a Divine return; Terror (an Evil victory's, on the province:
 // _terrorStacks, _terrorTurn, _terrorisedBy, _terrorPct), which no battle spends: it lasts until the province changes
-// hands or a Vow of Mercy lifts it (B-09f, R-307, R-309); and Enslave (an older save's Evil conquest's, on the
+// hands or a Vow of Mercy lifts it (R-307, R-309); and Enslave (an older save's Evil conquest's, on the
 // province: _enslavedUntil), which fades with the turns; and the blight (an Undead hero's, on the world:
-// world.blightedProvIds), which nothing wipes (B-09h, R-340).
+// world.blightedProvIds), which nothing wipes (R-340).
 // Most reads of a mark are here too, but Terror's stacks are also read where they act: the battle's weakening
 // (src/engine/battle/evil-terror.ts), the tribute of fear (src/engine/rules-on-plain-values/an-evil-realms-tribute-…),
 // the bots' choice of where to lay it (src/engine/bots/missions.ts and bots/the-terror-an-evil-realms-lone-heroes-…)
@@ -22,12 +22,12 @@ import type { Province } from '../../schemas/saved-game-state.ts';
 
 // ── CONSECRATED GROUND ──
 /** A realm as consecration reads it: its alignment, and its consecrated provinces (an older save's single one the
- *  save's upgrade folds into the list first: plan P1-15f3). */
+ *  save's upgrade folds into the list first). */
 export interface ARealmAsConsecrationReadsIt {
   readonly alignment?: string | undefined;
   consecratedProvIds?: number[] | undefined;
 }
-// a Divine realm may hold as many consecrated provinces as its heroes lay (B-09d: no limit). Consecration is stored as a LIST (player.consecratedProvIds); this helper returns it (the save's upgrade folds a
+// a Divine realm may hold as many consecrated provinces as its heroes lay (no limit). Consecration is stored as a LIST (player.consecratedProvIds); this helper returns it (the save's upgrade folds a
 // legacy single `consecratedProvId` into the list).
 export function consecratedIds(pl: ARealmAsConsecrationReadsIt | null | undefined) {
   if (!pl) return [];
@@ -69,7 +69,7 @@ export function keepOnlyTheConsecratedGroundARealmHolds(pl: ARealmAsConsecration
 }
 
 // ── DESECRATION ──
-/** The world as desecration reads it: the provinces an Undead realm took while holy (B-09h, R-349), kept whoever
+/** The world as desecration reads it: the provinces an Undead realm took while holy (R-349), kept whoever
  *  holds them. */
 export interface AWorldAsTheDesecrationReadsIt {
   desecratedProvIds?: number[] | undefined;
@@ -85,7 +85,7 @@ export function layDesecration(world: AWorldAsTheDesecrationReadsIt, provId: num
 }
 
 // ── BLIGHT ──
-/** The world as the blight reads it: the provinces blighted (B-09h, R-338), kept whoever holds them. */
+/** The world as the blight reads it: the provinces blighted (R-338), kept whoever holds them. */
 export interface AWorldAsTheBlightReadsIt {
   blightedProvIds?: number[] | undefined;
 }
@@ -97,7 +97,7 @@ export function isBlighted(world: AWorldAsTheBlightReadsIt | null | undefined, p
 export function layBlight(world: AWorldAsTheBlightReadsIt, provId: number) {
   (world.blightedProvIds ??= []).push(provId);
 }
-/** The blighted provinces a realm holds in the world (Grave Goods and the dead fear nothing read it: B-09h item 6). */
+/** The blighted provinces a realm holds in the world (Grave Goods and the dead fear nothing read it). */
 export function theBlightedProvincesARealmHoldsInTheWorld(
   world: (AWorldAsTheBlightReadsIt & { readonly provinces: readonly AProvinceAsGraveGoodsReadIt[] }) | null | undefined,
   theRealm: number | null | undefined,
@@ -116,7 +116,7 @@ export function terrorLingersOnAProvince<TheProvince extends AProvinceAsTerrorMa
 }
 /** Lays a stack of Terror on a province (at most TERROR_MAX_STACKS), by a realm, this turn, at its share a stack. The
  *  first realm to lay Terror where none lies owns it, at its share a stack; a later realm's stack only adds to the
- *  count (B-09f, R-310). */
+ *  count (R-310). */
 export function layATerrorStackOnAProvince(
   tp: AProvinceAsTerrorMarksIt,
   turn: number,
@@ -130,14 +130,14 @@ export function layATerrorStackOnAProvince(
   tp._terrorisedBy = byPlayer;
   tp._terrorPct = theShareAStack;
 }
-/** Lifts the Terror from a province its own realm now holds (an older save's: no realm lays Terror on its own ground
- *  since B-09f), every field of it, its share a stack too. */
+/** Lifts the Terror from a province its own realm holds (an older save's: no realm lays Terror on its own ground),
+ *  every field of it, its share a stack too. */
 export function liftTheTerrorFromAProvinceItsRealmHolds(prov: AProvinceAsTerrorMarksIt) {
   liftEveryStackOfTerrorFromAProvince(prov);
 }
 
-/** Lifts every stack of Terror from a province, whoever laid it (B-09b: the Vow of Mercy's boon at the turn's end;
- *  B-09f: a change of hands, R-307). Whether any lay there. */
+/** Lifts every stack of Terror from a province, whoever laid it (the Vow of Mercy's boon at the turn's end;
+ *  a change of hands, R-307). Whether any lay there. */
 export function liftEveryStackOfTerrorFromAProvince(prov: AProvinceAsTerrorMarksIt): boolean {
   const thereWasTerror = (prov._terrorStacks ?? 0) > 0;
   delete prov._terrorStacks;

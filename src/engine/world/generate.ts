@@ -35,7 +35,7 @@ export function generateNewGame(
     { run: everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince },
     { run: theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn },
   ] = THE_WORLDS_MAKINGS_STAGES_IN_THE_ORDER_THEY_RUN;
-  // S0 to S2 (B-06v), each in its own file (src/engine/world/the-worlds-making/): the set-up, the capitals, each home's ring
+  // S0 to S2, each in its own file (src/engine/world/the-worlds-making/): the set-up, the capitals, each home's ring
   const {
     cols,
     rows,
@@ -75,7 +75,7 @@ export function generateNewGame(
     pickLand,
   });
 
-  // S3 (B-06w), in its own file: every province made, its terrain, tax, armies and lairs
+  // S3, in its own file: every province made, its terrain, tax, armies and lairs
   everyProvinceMadeItsTerrainTaxArmiesAndLairs({
     cols,
     rows,
@@ -94,7 +94,7 @@ export function generateNewGame(
     theWildBeastsOnTheMap,
   });
 
-  // S4 to S8 (B-06x), each in its own file: the races dealt to their heartlands, the coastal fleets, the seas by kind,
+  // S4 to S8, each in its own file: the races dealt to their heartlands, the coastal fleets, the seas by kind,
   // the sea features and their guardians, and the home's open-water sea
   theRacesDealtToTheirHeartlandsInEqualShares({ provinces, humanoidRaces });
   const { fleetsByRace, fleetTypes } = theCoastalFleetsAHumanoidShoreOffers({
@@ -109,7 +109,7 @@ export function generateNewGame(
   theSeaFeaturesAndTheirGuardiansInEverySea({ provinces });
   aCoastalHomeBordersAnOpenWaterSea({ homeCells, neighbourCells, provinces, theWildBeastsOnTheMap });
 
-  // S9 (B-06y), in its own file: the colours dealt, then each home tailored and its king and two heroes made, one home
+  // S9, in its own file: the colours dealt, then each home tailored and its king and two heroes made, one home
   // after the other
   const { playerStarts, allChars, creaturesByTerrain, monstersByTerrain, players } =
     eachHomeTailoredAndItsKingAndHeroesMade({
@@ -126,7 +126,7 @@ export function generateNewGame(
       theWildBeastsOnTheMap,
     });
 
-  // S10 to S15 (B-06z), each in its own file: wild country near the two crowns, the neutral races rebalanced, the tax
+  // S10 to S15, each in its own file: wild country near the two crowns, the neutral races rebalanced, the tax
   // floor, the coastal shipyards, the defender band audit and the strongest neutral mix
   theTwoCrownsGivenWildCountryWithinTwoProvincesOfHome({
     cols,
@@ -151,7 +151,7 @@ export function generateNewGame(
   everyNeutralProvincesDefendersBroughtInsideItsTaxsBand({ provinces });
   everyNeutralProvinceFieldsTheStrongestMixOfItsOwnUnits({ provinces });
 
-  // S16 and S17 (B-06aa), each in its own file: the neutral heroes and Garreth's province, then the world named and
+  // S16 and S17, each in its own file: the neutral heroes and Garreth's province, then the world named and
   // handed on (the naming pass, the turn orders, the state, the mithril, the lairs' grades, names and hoards, the HP)
   everyNeutralProvinceGetsItsGuardHeroAndGarrethHisProvince({ provinces, allChars });
   return theWorldNamedItsRealmsStatesLairsAndHitPointsSetAndHandedOn({

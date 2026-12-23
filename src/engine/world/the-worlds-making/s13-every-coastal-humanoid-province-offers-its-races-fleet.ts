@@ -26,7 +26,7 @@ export function everyCoastalHumanoidProvinceOffersItsRacesFleet({
   fleetsByRace,
   fleetTypes,
 }: WhatTheCoastalShipyardsRead) {
-  // ── COASTAL SHIPYARDS (2026-09-21, Toby) ── EVERY humanoid land province that touches the sea offers
+  // ── COASTAL SHIPYARDS (a maintainer, 2026-09-21) ── EVERY humanoid land province that touches the sea offers
   // its race's fleet. The earlier passes gave one to COASTAL_NAVAL_CHANCE (80%) of coasts, and the
   // race-rebalance / re-race passes rebuild pools afterwards, so this final sweep is the authority.
   provinces.forEach((p) => {

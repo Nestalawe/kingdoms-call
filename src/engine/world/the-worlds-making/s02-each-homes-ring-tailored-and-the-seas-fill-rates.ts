@@ -2,7 +2,7 @@
 // the-worlds-making-its-stages-their-files-and-how-a-stage-is-moved-into-one.md): PHASE 2, each home's ring. The home
 // cell and each free cell around it tailored (a naval king's sea, a poor and a prosperous land, the rest under the home
 // sea cap), and the seas' fill rates the terrain pre-pass (S3) reads. A home is dealt any land terrain, but a realm's whose
-// creed sets its home's terrains (a Druidic realm's: forest or jungle, B-09a), dealt from those with the same one die.
+// creed sets its home's terrains (a Druidic realm's: forest or jungle), dealt from those with the same one die.
 import { EACH_HOMES_RING_AND_THE_SEAS_FILL } from '../../../content/the-worlds-making-its-numbers-by-stage-the-sea-the-capitals-the-taxes-the-lairs-the-seas-the-homes-and-the-heroes.ts';
 import { kcRng } from '../../rng.ts';
 import { shuffleP } from '../../battle/fortune.ts';
@@ -61,9 +61,8 @@ export function eachHomesRingTailoredAndTheSeasFillRates({
       : seaPct >= _theMostSea.fromTheLowerCut.theSeaShareFrom
         ? _theMostSea.fromTheLowerCut.theSeas
         : _theMostSea.belowBoth;
-  // The fill's two rates scale with the chosen share: 0.28 / 0.55 were the old fixed figures, which
-  // are exactly what a 40% target gives here (0.7× and 1.375× the share), so the shape of the seas is
-  // unchanged at the old rates and simply seeds more or less water at other shares.
+  // The fill's two rates scale with the chosen share: a 40% target gives 0.28 / 0.55 (0.7× and 1.375×
+  // the share), and other shares seed more or less water in the same shape of seas.
   const { theBaseRate, theClusterRate } = EACH_HOMES_RING_AND_THE_SEAS_FILL;
   const SEA_BASE_RATE = Math.min(theBaseRate.theMost, seaTarget * theBaseRate.theShareOfTheSeaShare),
     SEA_CLUSTER_RATE = Math.min(theClusterRate.theMost, seaTarget * theClusterRate.theShareOfTheSeaShare);

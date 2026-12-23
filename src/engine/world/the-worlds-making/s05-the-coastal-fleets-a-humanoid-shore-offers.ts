@@ -32,7 +32,7 @@ export function theCoastalFleetsAHumanoidShoreOffers({
   offEven,
   offOdd,
 }: WhatTheCoastalFleetsRead) {
-  const FLEET_BY_RACE = THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST; // Corsair Fleet retired (was Human alt); coastal Humans now build Galleon Fleet only
+  const FLEET_BY_RACE = THE_FLEETS_A_HUMANOID_RACE_BUILDS_ON_A_COAST; // coastal Humans build Galleon Fleet only
   const fleetsByRace: Readonly<Partial<Record<string, readonly string[]>>> = FLEET_BY_RACE; // by any race's name
   const fleetTypes: ReadonlySet<string> = HUMANOID_FLEET_TYPES; // looked up by any unit's type
   provinces.forEach((p) => {
