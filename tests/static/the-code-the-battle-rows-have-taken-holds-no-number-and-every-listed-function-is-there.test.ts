@@ -1,10 +1,10 @@
-// The code the battle rows have taken holds no number, and every file and function the battles' counts list is there
-// (B-06, T7, the rules pulled out: Runs 3c and 3d, the battles). Each function or table the family's rows have taken
-// holds no number other than 0 and 1 (the battles' factors, bands and tables are read from content's rows instead).
-// Each row adds what it takes to TAKEN (the bots' race row B-06ah took the first). With them, the ratchet's three
+// The code the battle rows have taken holds no number, and every file and function the battles' counts list is there.
+// Each function or table the family's rows have taken holds no number other than 0 and 1 (the battles' factors, bands
+// and tables are read from content's rows instead).
+// Each row adds what it takes to TAKEN. With them, the ratchet's three
 // counts of the battles' numbers (tools/the-ratchet/ratchet.ts's battleNumbersInEngine over src/engine/battle/ but its facts' files,
-// two files of src/engine/units/ and the battle functions it lists in the engine's other files (B-06bz, each at 0 when
-// it joined), personalCombatNumbersInEngine over src/engine/personal-combat/ but its
+// two files of src/engine/units/ and the battle functions it lists in the engine's other files, each at 0 when it
+// joined), personalCombatNumbersInEngine over src/engine/personal-combat/ but its
 // facts' file, and battleNumbersInTheBots over the bots' battle estimate's listed functions, by their helper
 // battleNumbersByFunction), which only fall. A count of listed files or functions can be lowered by moving a number out
 // of them, so each one listed must still be there: a function a row empties stays in its list at 0.

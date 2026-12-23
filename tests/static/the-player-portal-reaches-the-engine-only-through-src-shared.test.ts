@@ -1,39 +1,36 @@
-// The player portal reaches the engine's rules only through src/shared/ (plan P1-11a4; P1-11a's Decisions 2 and 7).
-// src/shared/ re-exports only from src/engine/rules-on-plain-values/, whose files import only src/content and each other
+// The player portal reaches the engine's rules only through src/shared/. src/shared/ re-exports only from
+// src/engine/rules-on-plain-values/, whose files import only src/content and each other
 // (tests/static/rules-on-plain-values-import-only-the-content-and-each-other.test.ts). The portal's own files
-// (src/ui/player/) import no engine or views file, and declare none of the copies P1-11a4 retired nor any name
-// src/shared/ hands them: one function per rule, under the engine's name. So the player page loads no engine file outside
-// the folder, and runs none of the engine's set-up. Every import counts: `import … from`, `export … from`, a bare
-// `import '…'`, `import(…)` and `require(…)` (TypeScript's preProcessFile reads them all). Until P1-13's
-// dependency-cruiser rules do the same. Level 0 (static): it reads the sources and runs nothing.
+// (src/ui/player/) import no engine or views file, and declare none of the retired copies nor any name src/shared/
+// hands them: one function per rule, under the engine's name. So the player page loads no engine file outside the
+// folder, and runs none of the engine's set-up. Every import counts: `import … from`, `export … from`, a bare `import
+// '…'`, `import(…)` and `require(…)` (TypeScript's preProcessFile reads them all). Level 0 (static): it reads the
+// sources and runs nothing.
 //
-// It fails on its base (P1-11a3) by design: there the copies are still in the portal, and src/shared/ isn't there yet.
-// The one exception to refactor-only's "new tests pass before and after" (P1-11a, Decision 7, agreed by Theo).
+// It fails on its base by design: there the copies are in the portal, and src/shared/ isn't there. The one exception
+// to refactor-only's "new tests pass before and after".
 //
-// In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// The player portal reaches the engine's rules only through `src/shared/` (P1-11a, Decisions 2 and 7): `src/shared/`
-// re-exports only from `src/engine/rules-on-plain-values/` (every import, of every kind, of a folder file that is
-// there) and declares nothing of its own; no file of `src/ui/player/` imports an engine or a views file, or declares
-// (at any depth) a copy P1-11a4, P1-11b3, P1-11b4, P1-11d12 or P1-11d14 retired (`floorNumP`, `unitBaseStrengthP`, …
-// `beastCommandCountP`, `DRUID_LEVEL_OF_P`, `TAMED_FLYERS_P`, `PO_FLYING_TYPES`, `PO_LIGHT_TYPES`, `CREATURE_ARMIES_UI`,
-// `MONSTER_ARMIES_UI`, `BASIC_EXPLORE_P`, and the tables only they read) or a name
-// `src/shared/` hands it; the order form's eight Cast Spell tables are each declared once in the portal, as the call of
-// the folder's function that makes it (P1-11c3); the order form's three hex tables (`predictedLocation`, the Move field
-// in `buildTargetField`, `lastMoveDirOf`) each call the folder's `theHexNextToAProvinceInADirection`, and no portal file
-// holds a table of the six steps from a hex, under any name (P1-11d6); the order list's alignment orders are the
-// folder's (P1-11d7): `ACTIONS` reads their five names by slug and writes none, `ALIGN_ACTIONS` is the folder's table
-// of their rows by name, `actionsFor` asks its two checks of who may give one, and `KING_ONLY_ACTIONS` is retired; the target
-// widget (`buildTargetField`) asks the same two checks, and the places that state a number of an alignment order (the
-// widget's words, the Move note's bound beasts, the Blood Offering's hint, the ledger's fallback) read the row's, while
-// `ONCE_PER_TURN_ACTIONS` names the king's orders by their rows (P1-11d8; R-256); the mastery orders' table (`L79_ORDERS`) imports
-// the content's rows, builds each order's name, skill and level from its row, writes none out, and holds the form's
-// own fields of every row once (P1-11d10), each hint opening with its row's skill and level (P1-11d13); the Explore
-// forecast (`exploreGainFor`) asks the folder's `theShareOfAProvinceAnExploreOrderMaps`, and no portal file reads the
-// content's `KC_BASIC_EXPLORE` (P1-11d14); and the player page's modules hold no engine file outside the folder, and
-// no views file.
-// Level 0 (static): it reads the sources and runs nothing. Red on its base by design (the copies were there; Decision
-// 7, agreed by Theo), and on 13 planted faults (in the PR, P1-11a4; P1-11b3's and P1-11b4's retired names on their own
-// plants; P1-11d6's, P1-11d7's, P1-11d8's, P1-11d10's and P1-11d14's in their PRs)
+// In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line): The player portal
+// reaches the engine's rules only through `src/shared/`: `src/shared/` re-exports only from
+// `src/engine/rules-on-plain-values/` (every import, of every kind, of a folder file that is there) and declares
+// nothing of its own; no file of `src/ui/player/` imports an engine or a views file, or declares (at any depth) a
+// retired copy (`floorNumP`, `unitBaseStrengthP`, … `beastCommandCountP`, `DRUID_LEVEL_OF_P`, `TAMED_FLYERS_P`,
+// `PO_FLYING_TYPES`, `PO_LIGHT_TYPES`, `CREATURE_ARMIES_UI`, `MONSTER_ARMIES_UI`, `BASIC_EXPLORE_P`, and the tables
+// only they read) or a name `src/shared/` hands it; the order form's eight Cast Spell tables are each declared once in
+// the portal, as the call of the folder's function that makes it; the order form's three hex tables
+// (`predictedLocation`, the Move field in `buildTargetField`, `lastMoveDirOf`) each call the folder's
+// `theHexNextToAProvinceInADirection`, and no portal file holds a table of the six steps from a hex, under any name;
+// the order list's alignment orders are the folder's: `ACTIONS` reads their five names by slug and writes none,
+// `ALIGN_ACTIONS` is the folder's table of their rows by name, `actionsFor` asks its two checks of who may give one,
+// and `KING_ONLY_ACTIONS` is retired; the target widget (`buildTargetField`) asks the same two checks, and the places
+// that state a number of an alignment order (the widget's words, the Move note's bound beasts, the Blood Offering's
+// hint, the ledger's fallback) read the row's, while `ONCE_PER_TURN_ACTIONS` names the king's orders by their rows
+// (R-256); the mastery orders' table (`L79_ORDERS`) imports the content's rows, builds each order's name, skill and
+// level from its row, writes none out, and holds the form's own fields of every row once, each hint opening with its
+// row's skill and level; the Explore forecast (`exploreGainFor`) asks the folder's
+// `theShareOfAProvinceAnExploreOrderMaps`, and no portal file reads the content's `KC_BASIC_EXPLORE`; and the player
+// page's modules hold no engine file outside the folder, and no views file. Level 0 (static): it reads the sources and
+// runs nothing. Red on its base by design (the copies are there), and on 13 planted faults, each in its pull request.
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -50,8 +47,8 @@ const RULES = 'engine/rules-on-plain-values/';
 const PLAYER = 'ui/player/';
 const PLAYER_PAGE = 'kingdoms-call-player-portal.html';
 
-/** The player portal's copies of the engine's rules that P1-11a4, P1-11b3 and P1-11b4 swapped for the engine's
- *  functions, and the tables only they read: none may come back, under these names or any other (the names src/shared/
+/** The player portal's copies of the engine's rules, swapped for the engine's functions, and the tables only they
+ *  read: none may come back, under these names or any other (the names src/shared/
  *  hands the portal). */
 const RETIRED = [
   'floorNumP',
@@ -77,14 +74,15 @@ const RETIRED = [
   'poFlyCapability',
   'actionSpellLimit',
   'combatSpellLimit',
-  // P1-11b3: the beast command and the Druid table
+  // the beast command and the Druid table
   'beastCommandCountP',
   'DRUID_LEVEL_OF_P',
   'TAMED_FLYERS_P',
-  // P1-11b4: the sea lift's tables (poSeaAnalysis counts through seaLiftOfAColumn)
+  // the sea lift's tables (poSeaAnalysis counts through seaLiftOfAColumn)
   'PO_FLYING_TYPES',
   'PO_LIGHT_TYPES',
-  // P1-11d6: the hex step's tables (predictedLocation, the Move field and lastMoveDirOf step by theHexNextToAProvinceInADirection)
+  // the hex step's tables (predictedLocation, the Move field and lastMoveDirOf step by
+  // theHexNextToAProvinceInADirection)
   'HEX_DIRS',
   'HEX_DIRS_BUILD',
   'even',
@@ -93,28 +91,28 @@ const RETIRED = [
   'ODD_OFF',
   'EV',
   'OD',
-  // P1-11d7: the set of the orders the king alone gives (the rows' mark, read by aHeroMayGiveTheAlignmentOrderAsKingOrNot)
+  // the set of the orders the king alone gives (the rows' mark, read by aHeroMayGiveTheAlignmentOrderAsKingOrNot)
   'KING_ONLY_ACTIONS',
-  // P1-11d12: the portal's two sets of beasts (the engine's CREATURE_ARMIES and MONSTER_ARMIES, through src/shared/)
+  // the portal's two sets of beasts (the engine's CREATURE_ARMIES and MONSTER_ARMIES, through src/shared/)
   'CREATURE_ARMIES_UI',
   'MONSTER_ARMIES_UI',
-  // P1-11d14: the Explore forecast's table of each ground's share (exploreGainFor asks theShareOfAProvinceAnExploreOrderMaps)
+  // the Explore forecast's table of each ground's share (exploreGainFor asks theShareOfAProvinceAnExploreOrderMaps)
   'BASIC_EXPLORE_P',
 ];
 
-/** The portal's three hex tables (P1-11d6), each as the file and the function that held a table of the six steps from
- *  a hex: they step by the folder's function now. */
+/** The portal's three hex tables, each as the file and the function that would hold a table of the six steps from a
+ *  hex: they step by the folder's function. */
 const THE_THREE_HEX_TABLES: readonly (readonly [string, string])[] = [
   [
     'ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts',
     'whereAHeroStandsAfterTheOrdersBefore',
   ],
-  // (since P1-13e11 the Move field's directions are a function of their own, which buildTargetField calls)
+  // (the Move field's directions are a function of their own, which buildTargetField calls)
   ['ui/player/order-targets.ts', 'theMoveFieldsDirectionsFromWhereAHeroStandsInAPhase'],
   ['ui/player/move-analysis.ts', 'lastMoveDirOf'],
 ];
 
-/** The order form's eight Cast Spell tables (P1-11c3), each by the name the form gives it and the folder's function
+/** The order form's eight Cast Spell tables, each by the name the form gives it and the folder's function
  *  that makes it (src/engine/rules-on-plain-values/spells-the-order-form-offers-each-school-aim-and-mastery-level.ts):
  *  the form declares each once, by calling the function, and writes no table of spells of its own. */
 const THE_ORDER_FORMS_SPELL_TABLES: readonly (readonly [string, string])[] = [
@@ -127,33 +125,32 @@ const THE_ORDER_FORMS_SPELL_TABLES: readonly (readonly [string, string])[] = [
   ['NEEDS_PROV', 'theActionSpellsAimedAtAProvince'],
   ['NEEDS_CHAR', 'theActionSpellsAimedAtAHero'],
 ];
-/** The order list's alignment orders (P1-11d7): the folder's two checks of who may give one, which actionsFor asks, and
+/** The order list's alignment orders: the folder's two checks of who may give one, which actionsFor asks, and
  *  the function the list (ACTIONS) reads each one's name from, by its row's slug. */
 const THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER = [
   'aRealmOfThisCreedMayGiveTheAlignmentOrder',
   'aHeroMayGiveTheAlignmentOrderAsKingOrNot',
 ];
 const THE_NAME_OF_AN_ALIGNMENT_ORDER = 'theNameTheFormWritesOfTheAlignmentOrder';
-/** The target widget's (buildTargetField's) alignment orders (P1-11d8): the creeds' orders it gates, each by the
- *  folder's creed check, and the eight the king alone gives by the king check too (Call to Arms went in B-09b; Swear a
- *  Vow came; Lend the King's Arm in B-09c1; Consecrate became any hero's in B-09d; Proclaim and End Crusade, which share
- *  one field and its checks, came in B-09d; Night Attack in B-09f; Harvest the Field went and Bind the Bones came in B-09g; Blight the Land in B-09h; Hidden Paths and Grow the Wild in B-09i; Call the Mist in B-09j; Embargo in B-09k; Trade Pact in B-09l). */
+/** The target widget's (buildTargetField's) alignment orders: the creeds' orders it gates, each by the folder's creed
+ *  check, and the eight the king alone gives by the king check too (Proclaim and End Crusade share one field and its
+ *  checks). */
 const THE_WIDGETS_CREED_ORDERS = 14;
 const THE_WIDGETS_KINGS_ORDERS = 8;
-/** The words the portal wrote a number of an alignment order in (P1-11d8): each is the order's row's now, so none of
- *  these may be written again: Call to Arms' grade (twice, until B-09b took the order), the Broker's price (twice, and the ledger's fallback), the
- *  Wild Hunt's beasts, the Blood Offering's tiers (four), since P1-11e26 the carters' price (the note's and the
- *  ledger's fallback: the report's, else the row's), and since P1-19ba1 the Wild Hunt's grade (the field's and the
- *  forecast's), in the files that read them (the report's and the join form's texts of the same orders are the words
- *  test's, each-alignment-orders-…-as-its-row-says.test.ts: P1-11d9). */
+/** The words a number of an alignment order could be written in: each is read from the order's row, so none of these
+ *  may be written out: Call to Arms' grade (twice; the order is gone), the Broker's price (twice, and the ledger's
+ *  fallback), the Wild Hunt's beasts, the Blood Offering's tiers (four), the carters' price (the note's and the
+ *  ledger's fallback: the report's, else the row's), and the Wild Hunt's grade (the field's and the forecast's), in the
+ *  files that read them (the report's and the join form's texts of the same orders are the words test's,
+ *  each-alignment-orders-…-as-its-row-says.test.ts). */
 const THE_FILES_THAT_READ_THE_ROWS_NUMBERS = [
   'ui/player/order-targets.ts',
   'ui/player/pre-orders.ts',
   'ui/player/orders-form.ts',
   'ui/player/move-analysis.ts',
-  // (the column the Move note counts, projectedMoveHost, since P1-11e10: the march forecast reads it)
+  // (the column the Move note counts, projectedMoveHost: the march forecast reads it)
   'ui/player/the-order-forms-forecast-where-a-hero-stands-what-he-carries-and-leads.ts',
-  // (the treasury ledger, since P1-11e42: in a file of its own)
+  // (the treasury ledger, in a file of its own)
   'ui/player/the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts',
 ];
 const THE_ROWS_NUMBERS_WRITTEN_OUT = [
@@ -172,7 +169,7 @@ const THE_ROWS_NUMBERS_WRITTEN_OUT = [
   'VETERAN',
   "quality: 'Veteran', unitName: `${wt} (bound by the Wild Hunt)`",
 ];
-/** The mastery orders' table (P1-11d10): the content's rows, which the form's table (L79_ORDERS) is built from, and the
+/** The mastery orders' table: the content's rows, which the form's table (L79_ORDERS) is built from, and the
  *  form's own fields of each order (its target and hint), by the row's key. */
 const THE_MASTERY_ORDERS_ROWS = 'content/mastery-orders-their-keys-names-skills-and-levels.ts';
 const THE_MASTERY_ORDERS_TABLE = 'ui/player/l79-orders.ts';
@@ -383,8 +380,8 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   );
 
   test("the order form's eight Cast Spell tables are each made by the folder's function, once, with no table of spells of its own", () => {
-    // (P1-11c3) The tables were written out in four files; each is now the call of the folder's function that makes it
-    // (a call with no argument), declared once in the portal: a name declared twice, or by a list, a set or an
+    // Each table is the call of the folder's function that makes it (a call with no argument), declared once in the
+    // portal: a name declared twice, or by a list, a set or an
     // object, is a table written again.
     const declared = THE_ORDER_FORMS_SPELL_TABLES.flatMap(([name]) =>
       files.flatMap((file) => initializersDeclaredIn(file, name).map((init) => [name, init] as const)),
@@ -397,9 +394,9 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   });
 
   test("the order form's three hex tables step by the folder's function, and no file of the portal holds a table of the six steps", () => {
-    // (P1-11d6) predictedLocation, the Move field (buildTargetField) and lastMoveDirOf each kept a table of the six steps
-    // from a hex, by the parity of its row; each calls theHexNextToAProvinceInADirection now (the folder's: one table,
-    // with the wrap and the icy wastes), handed the portal by src/shared/. A table under any name is a table again.
+    // predictedLocation, the Move field (buildTargetField) and lastMoveDirOf each call
+    // theHexNextToAProvinceInADirection (the folder's: one table of the six steps from a hex, with the wrap and the icy
+    // wastes), handed the portal by src/shared/. A table of the six steps under any name is a table written again.
     expect(namesSharedExports()).toContain('theHexNextToAProvinceInADirection');
     const notCalling = THE_THREE_HEX_TABLES.filter(
       ([file, fn]) => !namesCalledIn(file, fn).includes('theHexNextToAProvinceInADirection'),
@@ -409,9 +406,9 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   });
 
   test("the Explore forecast asks the folder's rule of the share an Explore order maps, and no file of the portal reads the grounds' shares", () => {
-    // (P1-11d14) exploreGainFor wrote the order's sum out, with its own table of each ground's share; it asks
-    // theShareOfAProvinceAnExploreOrderMaps now (the turn's resolveExploreOrder asks it too), handed the portal by
-    // src/shared/, with what the report gives. The content's table read by a portal file is the sum written again.
+    // exploreGainFor asks theShareOfAProvinceAnExploreOrderMaps (the turn's resolveExploreOrder asks it too), handed
+    // the portal by src/shared/, with what the report gives. The content's table read by a portal file is the sum
+    // written again.
     expect(namesSharedExports()).toContain('theShareOfAProvinceAnExploreOrderMaps');
     expect(namesCalledIn('ui/player/order-targets.ts', 'exploreGainFor')).toContain(
       'theShareOfAProvinceAnExploreOrderMaps',
@@ -422,9 +419,9 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   });
 
   test("the order list's alignment orders: their names, their table and their checks are the folder's", () => {
-    // (P1-11d7) The list wrote the five names, a table of each one's creed and a set of the king's, and compared them
-    // itself; each is the rows' now, through the folder: ACTIONS reads each name by its row's slug, ALIGN_ACTIONS is the
-    // folder's table of the rows by name, and actionsFor asks the folder's two checks, as the turn's resolvers do.
+    // The five names, the table of each one's creed and the king's mark are the rows', through the folder: ACTIONS
+    // reads each name by its row's slug, ALIGN_ACTIONS is the folder's table of the rows by name, and actionsFor asks
+    // the folder's two checks, as the turn's resolvers do.
     const handed = new Set(namesSharedExports());
     const theFolders = [
       ...THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER,
@@ -443,7 +440,7 @@ describe('the player portal reaches the engine only through src/shared/', () => 
         (slug) => !theList.includes(`${THE_NAME_OF_AN_ALIGNMENT_ORDER}('${slug}')`),
       ),
     ).toEqual([]);
-    // (since P1-11e42 the list is the ledger's file's, on the report handed it; actionsFor is the page's name for it)
+    // (the list is the ledger's file's, on the report handed it; actionsFor is the page's name for it)
     const called = namesCalledIn(
       'ui/player/the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts',
       'theOrdersTheFormOffersAHero',
@@ -452,10 +449,10 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   });
 
   test("the target widget's creed and king checks are the folder's, its numbers of the alignment orders are their rows', and the once-a-turn list names the king's orders by their rows", () => {
-    // (P1-11d8) buildTargetField gated each creed order by a comparison of the realm's creed with a literal and the
-    // king's three by `c.isKing`; it asks the folder's two checks now (d7's, as actionsFor does), through the row
-    // ALIGN_ACTIONS holds by name. The numbers its words, the ledger's fallback, the Move note's column and the Blood
-    // Offering's hint state are the rows' (read, not written again); ONCE_PER_TURN_ACTIONS names the king's orders by their rows.
+    // buildTargetField asks the folder's two checks (as actionsFor does), not a comparison of the realm's creed with a
+    // literal nor `c.isKing`, through the row ALIGN_ACTIONS holds by name. The numbers its words, the ledger's
+    // fallback, the Move note's column and the Blood Offering's hint state are the rows' (read, not written again);
+    // ONCE_PER_TURN_ACTIONS names the king's orders by their rows.
     const widget = 'ui/player/order-targets.ts';
     const called = namesCalledIn(widget, 'buildTargetField');
     const [creedCheck, kingCheck] = THE_TWO_CHECKS_OF_WHO_MAY_GIVE_AN_ALIGNMENT_ORDER;
@@ -477,18 +474,18 @@ describe('the player portal reaches the engine only through src/shared/', () => 
     const readsTheRow = [
       [widget, 'buildTargetField', 'thePriceOfWordFromAProvince'],
       [widget, 'buildTargetField', 'theWildHuntsBeasts'],
-      // (since P1-19ba1 the Wild Hunt's grade: the field's, upper-cased, and the forecast's)
+      // (the Wild Hunt's grade: the field's, upper-cased, and the forecast's)
       [widget, 'buildTargetField', 'theWildHuntsGrade'],
       [widget, 'buildTargetField', 'theBloodOfferingsGrades'],
-      // (since P1-11e27 the Blood Offering's hint is one function, which updateBloodOffering and the field call)
+      // (the Blood Offering's hint is one function, which updateBloodOffering and the field call)
       [widget, 'theBloodOfferingsHint', 'theBloodOfferingsGrades'],
-      // (the ledger since P1-11e42: its file's, on the report and the orders handed it)
+      // (the ledger: its file's, on the report and the orders handed it)
       [
         'ui/player/the-order-forms-ledger-practice-note-order-list-and-magic-levels-on-the-orders-handed-them.ts',
         'theTreasuryLedgerOnTheseOrders',
         'thePriceOfWordFromAProvince',
       ],
-      // (since P1-11e26: the carters' price and the Wild Hunt's term, each the row's on a report that names none)
+      // (the carters' price and the Wild Hunt's term, each the row's on a report that names none)
       [widget, 'buildTargetField', 'thePrice'],
       [widget, 'buildTargetField', 'theWildHuntsTurnsMore'],
       [
@@ -526,9 +523,9 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   });
 
   test("the mastery orders' table: each order's name, skill and level are its content row's, and every row is in it once", () => {
-    // (P1-11d10) L79_ORDERS wrote each mastery's name, skill and level; it is built from the content's rows now
-    // (THE_MASTERY_ORDERS, which the turn's MASTERY_ORDER_KEYS and MASTERY_ORDER_LABEL read too): its file imports the
-    // rows, writes no skill or level out and no row's name, and holds the form's own fields of each row once, by its key.
+    // L79_ORDERS is built from the content's rows (THE_MASTERY_ORDERS, which the turn's MASTERY_ORDER_KEYS and
+    // MASTERY_ORDER_LABEL read too): its file imports the rows, writes no skill or level out and no row's name, and
+    // holds the form's own fields of each row once, by its key.
     const table = THE_MASTERY_ORDERS_TABLE;
     expect(importsOf(table).map(({ resolved }) => resolved)).toContain(THE_MASTERY_ORDERS_ROWS);
     const declared = (name: string) => files.flatMap((file) => initializersDeclaredIn(file, name));
@@ -547,7 +544,7 @@ describe('the player portal reaches the engine only through src/shared/', () => 
   });
 
   test("each mastery order's hint opens with its row's skill and level", () => {
-    // (P1-11d13) the form's own hint of each order opens with the skill and level it needs, written out ("Spy 7: …"):
+    // The form's own hint of each order opens with the skill and level it needs, written out ("Spy 7: …"):
     // its row's. Each hint is the first string after its row's key, in the table's order, that opens so.
     const strings = stringsWrittenOutIn(THE_MASTERY_ORDERS_TABLE);
     const rows = Object.values(THE_MASTERY_ORDERS);

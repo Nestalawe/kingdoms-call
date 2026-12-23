@@ -1,5 +1,5 @@
-// The code the sight rows have taken holds no number, and every function sight's count lists is there (B-06, T7, the
-// rules pulled out: Run 3e, sight's part). Each function the family's rows have taken holds no number other than 0 (the
+// The code the sight rows have taken holds no number, and every function sight's count lists is there.
+// Each function the family's rows have taken holds no number other than 0 (the
 // sight rules' bands, chances and figures are read from content's rows instead); the two listed functions that hold
 // none from the start are held at 0 from sight's first row. Each row adds what it takes to TAKEN. With them, the
 // ratchet's count of the sight rules' numbers (tools/the-ratchet/ratchet.ts's sightNumbersInEngine over the functions

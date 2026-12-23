@@ -1,4 +1,4 @@
-// The code the relation rows have taken names no relation (B-06, T7, the rules pulled out: Run 3b's diplomacy): each
+// The code the relation rows have taken names no relation: each
 // function (or file's top level) the family's rows have taken holds no string naming a relation between two realms or
 // the Treat declaration (`'enemy'`, `'allied'`, `'neutral'`, `'treat'`), whatever the code does with it (compared, a
 // `case`, a list, a map's value, a literal type, or in a function nested inside). It asks the relation's one reader

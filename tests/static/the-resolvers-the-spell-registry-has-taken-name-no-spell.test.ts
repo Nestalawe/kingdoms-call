@@ -1,4 +1,4 @@
-// The resolvers the spells' registry has taken name no spell (plan P1-19's spells family, Decision 5): each function
+// The resolvers the spells' registry has taken name no spell: each function
 // the registry's rows have taken holds no string naming a spell (a key of SPELL_DEFS_P) or its `fn`
 // (`'white_resurrect'`), whatever the code does with it (compared, switched on, passed to a helper, held in a list, or
 // in a function nested inside). Its effects find a spell's row by the name the battle or the order holds, in
@@ -7,12 +7,11 @@
 // a string of the vocabulary compared, switched on, or passed to has, includes, indexOf or get), so that count only
 // falls: the helper counts each such check planted, and none in src/engine/rules/ or a page's code.
 //
-// Red on its row's base by design (applyPreBattleMagic held 8 checks, combatVsNPC 16 and battleSpellUseful 6 on
-// P1-19u's base; P1-19w's two functions, which take pcCastCombatSpell's 7 cases of the spells that harm, didn't exist
-// on its base; on P1-19x's, pcCastCombatSpell held its other 5 cases, pcAct its check of Invisibility, and
-// writeTheLineOfACombatSpell didn't exist; blessWardNegates, P1-19y's, named none on its base, and resolveCastSpellOrder,
-// P1-19z's, held its 30 spells' branches and a fizzled Charm's check: 31), as the unit-name and item-effect tests were: the one exception to refactor-only's rule that new tests
-// pass before and after (Theo, 2026-10-25; the spells family's Decision 5).
+// Red on each row's base by design (applyPreBattleMagic held 8 checks, combatVsNPC 16 and battleSpellUseful 6; the two
+// functions that take pcCastCombatSpell's 7 cases of the spells that harm weren't there; pcCastCombatSpell held its
+// other 5 cases, pcAct its check of Invisibility, and writeTheLineOfACombatSpell wasn't there; blessWardNegates named
+// none, and resolveCastSpellOrder held its 30 spells' branches and a fizzled Charm's check: 31), as the unit-name and
+// item-effect tests are: the one exception to refactor-only's rule that new tests pass before and after.
 // Level 0 (static): the files' syntax trees and the content's spells as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';

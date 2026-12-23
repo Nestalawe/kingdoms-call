@@ -1,4 +1,4 @@
-// The resolvers the discoveries' registry has taken name no discovery (plan P1-19's discoveries family, Decision 6):
+// The resolvers the discoveries' registry has taken name no discovery:
 // each function the registry's rows have taken holds no string naming a discovery by its id (`'sd40'`) or an effect's
 // kind (`'unitStr'`), whatever the code does with it (passed to a reader or a helper, compared, held in a list, or in a
 // function nested inside). Its effects find a realm's effects of a kind by its discoveries' ids, in src/engine/rules/.
@@ -8,12 +8,11 @@
 // or `.type`), so that count only falls: the helper counts each such check planted, and none in src/engine/rules/ or a
 // page's code.
 //
-// Red on its row's base by design (applyPreBattleMagic held 1 check, discUnitMult 1 and dragonTamed 1 on P1-19aa's
-// base; pcCharCombatant 5 on P1-19ac's; resolveSpyOrder 6 on P1-19ad's; each of P1-19ae's ten 1; P1-19af's
-// spreadTerror and resolveMoveOrder 2, its other four 1; P1-19ag's new turn 7, Early Winter, Herbal Lore's stage,
-// taxRecordsGold and discHeroWage 2, its other three 1; P1-19ah's botBattleForce 2, its other four 1), as the unit-name, item-effect and spell tests were: the one
-// exception to refactor-only's rule that new tests pass before and after (Theo, 2026-10-25; the discoveries family's
-// Decision 6).
+// Red on each row's base by design (applyPreBattleMagic held 1 check, discUnitMult 1 and dragonTamed 1;
+// pcCharCombatant 5; resolveSpyOrder 6; each of another row's ten 1; spreadTerror and resolveMoveOrder 2, their row's
+// other four 1; the new turn 7, Early Winter, Herbal Lore's stage, taxRecordsGold and discHeroWage 2, their row's other
+// three 1; botBattleForce 2, its row's other four 1), as the unit-name, item-effect and spell tests are: the one
+// exception to refactor-only's rule that new tests pass before and after.
 // Level 0 (static): the files' syntax trees and the content's discoveries as written; nothing runs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,7 +41,7 @@ function theExploreLines(n: number): readonly string[] {
 
 /** The type of a march's lines, `'move'`, and of the lines of what the march maps, `'explore'`: the words of the
  *  kinds of a march's and an explorer's discoveries, but no discovery's (resolveMoveOrder, 33 and 2 times, in the
- *  order written; an ally's order the unify rolls read is the Move row's key since B-06ap; R-250's turning back is one). */
+ *  order written; an ally's order the unify rolls read is the Move row's key; R-250's turning back is one). */
 const THE_MARCHS_LINES_AND_ORDERS: readonly string[] = [
   ...Array<string>(24).fill('move'),
   'explore',
@@ -187,7 +186,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'src/engine/orders/explore-and-search-orders-maps-lairs-rites-and-rumours.ts',
     'resolveSearchLairOrder',
     "P1-19ad, a realm's discoveries add to a lair's gold and its item",
-    theExploreLines(23), // B-09h: and a barrow walked
+    theExploreLines(23), // and a barrow walked
   ],
   [
     'src/engine/orders/research-and-practice-orders-discoveries-skill-drills-and-rest.ts',
@@ -287,7 +286,7 @@ const TAKEN: readonly (readonly [file: string, fn: string, row: string, nameSome
     'newTurnWarAcademyInformantsDivineResurrectionGravesMercenariesWanderersAndTheFinalReconcile',
     "P1-19ag, a realm's discoveries promote the capital's armies, heal the wounded, name an unseen captain, chart a province and keep the graves",
     // the type of the Observatory's two lines, of a Divine hero's return (found, or not), of the barrow dead's
-    // stirring and of an Undead king's rise at a barrow (B-09h), `'explore'`
+    // stirring and of an Undead king's rise at a barrow, `'explore'`
     theExploreLines(6),
   ],
   [
@@ -369,7 +368,7 @@ test.for(TAKEN)('%s: %s names no discovery (%s)', ([file, fn, , nameSomethingEls
 test("the vocabulary holds every discovery's id and every kind of effect, and no retired id or other word", () => {
   for (const id of ['sd01', 'sd09', 'sd40', 'rd09', 'ap02']) expect(DISCOVERY_IDS.has(id), id).toBe(true);
   for (const id of ['sd30', 'sd34', 'sd99', 'Dragon Taming']) expect(DISCOVERY_IDS.has(id), id).toBe(false);
-  // the fifteen read by their discovery's id name a kind since P1-19aa (flankBonus, flyingNoDruid, …)
+  // the fifteen read by their discovery's id name a kind too (flankBonus, flyingNoDruid, …)
   for (const kind of ['unitStr', 'siege', 'defOwn', 'fanatic', 'cast', 'flankBonus', 'flyingNoDruid'])
     expect(DISCOVERY_EFFECT_KINDS.has(kind), kind).toBe(true);
   for (const word of ['pct', 'delta', 'battle', 'atk', 'Siege Engines'])

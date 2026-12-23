@@ -1,45 +1,42 @@
-// The resolvers the rule registry has taken name no unit type (plan P1-19, Decision 7 and Choice 3): each function the
-// registry's rows have taken holds no string naming a unit type of KC_UNIT_TYPE that it compares, looks up by or passes
-// to a helper (a function, or any method but a string's own); its effects ask their content rows, by slug, in src/engine/rules/. Each row of
-// P1-19 adds the functions it takes. Counted by syntax tree with the ratchet's helper (tools/the-ratchet/ratchet.ts's
+// The resolvers the rule registry has taken name no unit type: each function the registry's rows have taken holds no
+// string naming a unit type of KC_UNIT_TYPE that it compares, looks up by or passes to a helper (a function, or any
+// method but a string's own); its effects ask their content rows, by slug, in src/engine/rules/. Each row of the family
+// adds the functions it takes. Counted by syntax tree with the ratchet's helper (tools/the-ratchet/ratchet.ts's
 // unitNameChecksByFunction), which also counts the engine's checks outside the registry (unitNameChecksInEngine), so
-// that count only falls. And, beside it (plan P1-19's second slice, Decision 9: P1-19f), each such function holds no
-// string naming a unit type at all, whatever it does with it: a name passed to a helper of the function's own
-// (isHalfOrMore(force, 'Warg Riders')), held in an array or a template, or in a function nested inside it, which the
-// ratchet's helper doesn't count (it counts for the nested function, or isn't a check), counts here.
+// that count only falls. And, beside it, each such function holds no string naming a unit type at all, whatever it does
+// with it: a name passed to a helper of the function's own (isHalfOrMore(force, 'Warg Riders')), held in an array or a
+// template, or in a function nested inside it, which the ratchet's helper doesn't count (it counts for the nested
+// function, or isn't a check), counts here.
 //
-// Red on each row's base by design (unitAbilityMult held 9 on P1-19a's base; abilityFront 19 and abilityBack 6 on
-// P1-19b's; battleFaceSide 11 on P1-19c's; rollUnitFates 4 on P1-19d's; the eight volley functions of strength.ts 14
-// and applyMissileHit 3 on P1-19g's; battleGrid 1, battleRegrid 2 and abilityFlanksRough 3 on P1-19h's;
-// applyFlakScreen 1 and applyBreachAndSwamp 1 on P1-19i's; on P1-19j's, by every name, rideThemDownBonus 2,
-// shieldFortHolds 3, combatVsChar 10 and combatVsNPC 3; on P1-19k's, by every name,
-// earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill 2 and resolveMoveOrder 1), as P1-11a4's static test was: the one exception to
-// refactor-only's rule that new tests pass before and after (Theo, 2026-10-25). eyesOfTheForest, the ninth volley function on P1-19g's base, went:
-// the registry's "the shooters see what hides" took its one check, and nothing else read it.
+// Red on each row's base by design (unitAbilityMult held 9; abilityFront 19 and abilityBack 6; battleFaceSide 11;
+// rollUnitFates 4; the eight volley functions of strength.ts 14 and applyMissileHit 3; battleGrid 1, battleRegrid 2
+// and abilityFlanksRough 3; applyFlakScreen 1 and applyBreachAndSwamp 1; by every name, rideThemDownBonus 2,
+// shieldFortHolds 3, combatVsChar 10 and combatVsNPC 3; by every name,
+// earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill 2 and resolveMoveOrder 1), as the player portal's
+// static test is: the one exception to refactor-only's rule that new tests pass before and after. There is no
+// eyesOfTheForest function: the registry's "the shooters see what hides" holds its one check.
 // Level 0 (static): the files' syntax trees; nothing runs.
 //
-// In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
-// Each function the rule registry has taken (plan P1-19 Decision 7; P1-19a: `unitAbilityMult`; P1-19b: `abilityFront`,
-// `abilityBack`; P1-19c: `battleFaceSide`; P1-19d: `rollUnitFates`; P1-19g: `abilityMissileUnits`, `missileCap`,
-// `missileCapReached`, `missileTargetPool`, `archeryBlockedBy`, `eyesOfTheForestLine`, `missileDamageMult`,
-// `abilityVolleys`, `applyMissileHit`; P1-19h: `battleGrid`, `battleRegrid`, `abilityFlanksRough`; P1-19i:
-// `applyFlakScreen`, `applyBreachAndSwamp`; P1-19j: `rideThemDownBonus`, `shieldFortHolds`, `combatVsChar`,
-// `combatVsNPC`; P1-19k: `earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill`, `resolveMoveOrder`) holds no
-// string naming a unit type of `KC_UNIT_TYPE` that it compares, looks up by or passes to `has`, `get`, `includes` or
-// `indexOf`, counted by syntax tree with the ratchet's helper (`tools/the-ratchet/ratchet.ts`'s `unitNameChecksByFunction`, which
-// counts `unitNameChecksInEngine` too); the helper counts each such check planted in a function, and none of the
-// strings that aren't a check or a unit type's name. And, since P1-19f (P1-19's second slice, Decision 9), each holds
-// no string naming a unit type at all, whatever it does with it: a name passed to a helper (`isHalfOrMore(force, 'Warg
-// Riders')`), held in an array or a template, or in a function nested inside it, which the ratchet's helper doesn't
-// count; its own helper finds each such name planted in a function, and none outside it or not a unit type's. Red with
+// In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line): Each function the rule
+// registry has taken (`unitAbilityMult`; `abilityFront`, `abilityBack`; `battleFaceSide`; `rollUnitFates`;
+// `abilityMissileUnits`, `missileCap`, `missileCapReached`, `missileTargetPool`, `archeryBlockedBy`,
+// `eyesOfTheForestLine`, `missileDamageMult`, `abilityVolleys`, `applyMissileHit`; `battleGrid`, `battleRegrid`,
+// `abilityFlanksRough`; `applyFlakScreen`, `applyBreachAndSwamp`; `rideThemDownBonus`, `shieldFortHolds`,
+// `combatVsChar`, `combatVsNPC`; `earlyWinterCharmsFadeTaxesWagesRaidersMusterAndGarrisonDrill`, `resolveMoveOrder`)
+// holds no string naming a unit type of `KC_UNIT_TYPE` that it compares, looks up by or passes to `has`, `get`,
+// `includes` or `indexOf`, counted by syntax tree with the ratchet's helper (`tools/the-ratchet/ratchet.ts`'s
+// `unitNameChecksByFunction`, which counts `unitNameChecksInEngine` too); the helper counts each such check planted in
+// a function, and none of the strings that aren't a check or a unit type's name. And each holds no string naming a unit
+// type at all, whatever it does with it: a name passed to a helper (`isHalfOrMore(force, 'Warg Riders')`), held in an
+// array or a template, or in a function nested inside it, which the ratchet's helper doesn't count; its own helper
+// finds each such name planted in a function, and none outside it or not a unit type's. Red with
 // `isHalfOrMore(ctx.force ?? [], 'Warg Riders')`, a named nested function comparing `'Warg Riders'`, or the name in a
 // template, planted in `unitAbilityMult` (the ratchet's helper green on each). Red on its row's base by design
 // (`unitAbilityMult` held 9; `abilityFront` 19 and `abilityBack` 6; `battleFaceSide` 11; `rollUnitFates` 4; the eight
 // volley functions of `strength.ts` 14 and `applyMissileHit` 3; `battleGrid` 1, `battleRegrid` 2 and
 // `abilityFlanksRough` 3; `applyFlakScreen` 1 and `applyBreachAndSwamp` 1; by every name, `rideThemDownBonus` 2,
 // `shieldFortHolds` 3, `combatVsChar` 10 and `combatVsNPC` 3; Early Winter's 2 by every name and `resolveMoveOrder` 1),
-// the one exception to `refactor-only`'s rule (Theo, 2026-10-25). Level 0: syntax trees; nothing runs. TypeScript, in
-// `static/`
+// the one exception to `refactor-only`'s rule. Level 0: syntax trees; nothing runs. TypeScript, in `static/`
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
@@ -205,7 +202,7 @@ test('the helper counts each check of a unit by its name, and nothing else', () 
   expect(Object.fromEntries(counts)).toEqual({ planted: 12, nested: 1, nestedNamed: 1 });
 });
 
-// And every string naming a unit in a taken function is found, whatever it does (Decision 9): a name passed to any
+// And every string naming a unit in a taken function is found, whatever it does: a name passed to any
 // helper, held in an array, a template with no placeholder, or in a function nested inside, named or not; a string
 // that isn't a unit type's name, and a name outside the function, are not.
 test('every unit name in a function is found, whatever the code does with it', () => {
