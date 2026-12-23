@@ -117,10 +117,10 @@ type AFighterAsHisRoundStarts = Omit<AFighterInAPersonalCombat, 'status'> & {
 // each round (pcRoundStart). pcHitChance and pcTakeHit take the turn's context first (src/engine/turn/context.ts); the rest read no turn
 // state.
 // --- Small helpers ---------------------------------------------------------- MELEE
-// to-hit is base 30% + 10% per point of the striker's OWN Melee (counted to 5), with NO deduction
-// for the defender's skill. Tempers, penalties, wards and items apply on top; the same
-// formula serves characters and guardians alike. Skill above 5 still lands heavier blows
-// (pcMeleeDamage) but does not raise the hit chance.
+// to-hit is base 30% + 10% per point of the striker's OWN Melee to level 5 (less beyond it: below),
+// with NO deduction for the defender's skill. Tempers, penalties, wards and items apply on top; the
+// same formula serves characters and guardians alike. Skill above 5 also lands heavier blows
+// (pcMeleeDamage).
 // Mastery past level 5 counts: the RAW to-hit runs 30% + 10%/level to level 5,
 // then +5%/level beyond it (L5 80, L6 85, L7 90, L8 95, L9 100), and every temper bonus, penalty,
 // aura and ward is applied to THAT real figure. Only the FINAL result is clamped, to a hard 80% —
