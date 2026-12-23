@@ -100,7 +100,7 @@ that `PRIMAL_ARMY_DEFS_P`, `ARMY_UNIT_NAMES` or `KC_CARRIER_BERTHS` names but `K
 (TS2353). Add the unit to `KC_UNIT_TYPE` first, and the compiler names the data file's tables that still need it.
 The engine's `ARMY_SPEED_MASTER` (`engine/army-tables.ts`) ends in `satisfies Record<HumanoidUnitType, number>` too
 (a primal unit's cost and speed come from `PRIMAL_ARMY_DEFS_P`; the engine reads the price table as `ARMY_COST_MASTER`), and `UNIT_SHORT` in
-`satisfies Record<UnitType, string>` (every unit type). `DISC_CLS_SETS` is keyed by any string, so a unit missing from it still compiles;
+`satisfies Record<UnitType, string>` (every unit type). `DISC_CLS_SETS` is keyed by class name and its sets hold any string, so a unit missing from them still compiles;
 the magic items' reach lists (`readonly UnitType[]`) and `THE_RACE_OF_EACH_UNIT_TYPE_OF_THE_FOUR_RACES` refuse a misspelt unit but not a missing one; the ground's table refuses both, but in the sea's row. The
 lists above are still the whole job. `tests/static/every-unit-order-and-effect-the-content-names-is-in-every-table-that-must-list-it.test.ts` finds
 what the compiler can't: a name in a class list, a Druid level, a province's cell, a discovery or the wild pools that is no
