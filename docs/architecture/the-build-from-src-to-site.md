@@ -37,10 +37,13 @@ ES modules, built by Vite; since P1-09e every file is TypeScript (`.ts`).
   `engine/rules-on-plain-values/` the portal calls, and nothing else; [the rule registry and the one source for shared rules](the-rule-registry-and-the-one-source-for-shared-rules.md#kingdoms-call-datats-the-one-source-for-shared-rules)),
   `schemas/` (the types of the world, and the bots' weights' shape, from Zod schemas: below), `ui/<page>/` (each page's styles,
   its entry and the rest of its code), `ui/shared/` (`kc-safe.ts`), `rulebook/`. The
-  templates are at the top of `src/`. The GM portal's code is 141 modules; `src/engine/run-turn.ts` (the turn,
+  templates are at the top of `src/`. The GM portal's code is its own files, every file of `engine/`, `views/` and
+  `content/`, `db/`'s three code files, `ui/shared/`'s and some of `schemas/`; `src/engine/run-turn.ts` (the turn,
   `resolveTurn`, once ~13,000 lines, now ~250 in a file of ~380) was taken apart by P1-08, one area at a time (below). The player portal's
-  is 77: its own 28, 8 files of `content/`, `kc-safe.ts`, the reload banner's two files, `db/`'s three,
-  `src/shared/`'s file and the 34 of the folder `engine/rules-on-plain-values/`.
+  is its own files, some of `content/`, the files of `ui/shared/`, `db/`'s three code files, `src/shared/`'s file and
+  the folder `engine/rules-on-plain-values/`. A page's count changes with most pull requests, so no doc gives it:
+  `pageModules(page)` in `tools/the-sites-pages/pages.ts` lists a page's modules in the order they run
+  (`npx tsx -e "import { pageModules } from './tools/the-sites-pages/pages.ts'; console.log(pageModules('kingdoms-call-gm-portal.html').length)"`).
 - **TypeScript checks the site** (`tsconfig.json` includes `src/`, with the browser's types; one project until P1-10
   splits the engine's), every file of it: lint refuses the line that switches the check off (`// @ts-nocheck`) in
   every TypeScript file. The files that were JavaScript and in which strict TypeScript found errors are typed: P1-10b
