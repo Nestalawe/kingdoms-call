@@ -10,9 +10,9 @@
 //
 // In full, what it checks (tests/every-test-its-level-and-what-it-checks.md gives it one line):
 // A fallen commander's host is told who slew them: `disperseDeadCharArmies` says so when the host scatters or garrisons
-// and then clears the note, keeps the plain wording with no killer known, and `handleHeroDeath` stamps the killer for
-// it (the lines are facts: it reads their words through the engine's `theWordsOf`), and who
-// slew him is a record: a lair's guardian is named with its province ("the Barrow Wight of Highmoor"), or "the guardian
+// and then clears the note, keeps the plain wording with no killer known, and `handleHeroDeath` stamps the
+// killer for it (the lines are facts: it reads their words through the engine's `theWordsOf`), and who slew him
+// is a record: a lair's guardian is named with its province ("the Barrow Wight of Highmoor"), or "the guardian
 // of Highmoor" when it has no name (no game reaches it); and `handleHeroDeath` files the death for the turn's
 // statistics, the fallen hero's realm and his slayer's realm and id. Called directly on the engine's modules
 // on a staged world
