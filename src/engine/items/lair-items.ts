@@ -70,13 +70,13 @@ interface ALairToStock extends ALairAndItsProvince {
 }
 /** A value the stocking has made sure: a fresh lair's hoard once ensureLairHoard has made it, the one item of a lair
  *  that holds one, the lairs that hold an effect, a province's effects by its key, the list preferFreshEffects hands
- *  back for a list. For none, the TypeError the old read threw. */
+ *  back for a list. For none, a TypeError. */
 function madeSureByTheStocking<Value>(value: Value | null | undefined): Value {
   if (value === null || value === undefined) throw new TypeError('the stocking made sure of a value that is missing');
   return value;
 }
 
-// ── EVEN DISTRIBUTION PER PLAYER (2026-09-11, Toby: "so players won't keep finding the same type
+// ── EVEN DISTRIBUTION PER PLAYER (2026-09-11, the owner: "so players won't keep finding the same type
 // of
 // item all the time") ────
 // Balancing the WORLD's hoards (84.5) does not by itself balance what any one realm finds: a player
@@ -131,7 +131,7 @@ export function noteItemFound(
 // this realm has found least of. Falls back to the plain roll when no category has stock in the
 // chosen tier.
 // (Its return type is written for a freed caller, the search's bonus find: an item of the treasury's, or none when it is
-// spent, as rollMagicItem's; plan P1-10b21.)
+// spent, as rollMagicItem's.)
 export function rollMagicItemFor(
   gs: TheStateAsTheLairsReadIt | null | undefined,
   playerIndex: number | null | undefined,
@@ -212,7 +212,7 @@ export function ensureAllLairHoards(gs: TheStateAsTheLairsReadIt | null | undefi
     provEff[id] = here;
     return here;
   };
-  // Effects within `r` provinces of a lair (item 5): every province already holding a stocked item,
+  // Effects within `r` provinces of a lair: every province already holding a stocked item,
   // its own effects included — a lair stocked in an older save counts too.
   const _cols = (gs.world?.cols ?? 0) || 0;
   provs.forEach((p) => {

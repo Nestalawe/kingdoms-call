@@ -69,7 +69,7 @@ interface AUnitInThePlaguesPool {
   readonly garrison: boolean;
 }
 
-// ── PLAGUE AND THE BLESS WARD (plan P1-08b: lifted out of resolveTurn) ────
+// ── PLAGUE AND THE BLESS WARD ────
 // The Plague's toll on a province's humanoid troops and its spread to the neighbours, and the Bless ward that may turn
 // an enemy spell aside. Each takes the turn's context first (src/engine/turn/context.ts).
 // ── PLAGUE (Necromancy) ────
@@ -87,7 +87,7 @@ export function blessWardNegates(
   spellName: string,
 ) {
   const { G } = turnContext;
-  if (!aBlessWardMayTurnThisSpellAside(spellName)) return false; // which spells a ward may turn: the spells' registry (plan P1-19y)
+  if (!aBlessWardMayTurnThisSpellAside(spellName)) return false; // which spells a ward may turn: the spells' registry
   if (prov?._blessWardTurn !== G.turn) return false;
   if (prov._blessWardBy == null || prov._blessWardBy === caster?.player) return false; // your own ward never blocks your own spell
   if (kcRng() * 100 >= (Number(prov._blessWardPct) || 0)) return false;
@@ -191,7 +191,7 @@ export function applyPlague(
   });
   return { tested, affected };
 }
-/** Lifts this turn's plague from a province (B-09b: the Vow of Mercy's boon at the turn's end): it no longer spreads.
+/** Lifts this turn's plague from a province (the Vow of Mercy's boon at the turn's end): it no longer spreads.
  *  Whether a plague of this turn lay there. */
 export function liftThePlagueFromAProvince(
   prov: Pick<Province, '_plaguedTurn' | '_plagueLevel' | '_plagueCaster'>,

@@ -1,4 +1,4 @@
-// ── THE PROVINCES A REALM HAS IN SIGHT NOW, AND THOSE IT HAS VISITED (B-06bw) ────
+// ── THE PROVINCES A REALM HAS IN SIGHT NOW, AND THOSE IT HAS VISITED ────
 // One sight rule, read by the turn's report (playerView, src/engine/sight/what-each-realm-may-see-of-the-world.ts) and by the
 // bots (botIntel, src/engine/bots/intel.ts): the sets both copies read. Each copy hands in its own three sets
 // (`owned`, `heroesThere`, `spied`). The test that holds the two copies together:
@@ -20,7 +20,7 @@ export interface TheThreeSourcesOfARealmsSight {
   spied: Set<number>;
 }
 
-/** An ally's sight as the realm that shares it hands it in (B-09c2, R-276): the ally, its three sources, the provinces
+/** An ally's sight as the realm that shares it hands it in (R-276): the ally, its three sources, the provinces
  *  its watch-fires reach (none: it reads none), and the realms whose heroes it shows. */
 export interface TheSourcesOfAnAllysSight {
   ally: number;
@@ -41,7 +41,7 @@ export function theProvincesInSightNow(sources: TheThreeSourcesOfARealmsSight): 
 }
 
 /** The sight rule's context from a realm's three sources (the same sets), with nearSpiedProvIds of `spied`, and the
- *  provinces next to `owned` that it doesn't hold (B-09a: a hero leading armies there is seen). */
+ *  provinces next to `owned` that it doesn't hold (a hero leading armies there is seen). */
 export function theSightContextOfARealm(
   state: GameState,
   sources: TheThreeSourcesOfARealmsSight,

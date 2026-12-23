@@ -15,7 +15,7 @@ import { theTurnsARealmsDiscoveriesLengthenTheWildHuntBy } from '../rules/the-re
 import type { ItemOfTheseRules } from '../rules-on-plain-values/items-slots-races-and-who-may-use-them.ts';
 import type { Item } from '../../schemas/saved-game-state.ts';
 
-// Its types (plan P1-10b9): each parameter typed as wide as the body's guards (plan P1-10b's Decision 3), so each guard
+// Its types: each parameter typed as wide as the body's guards, so each guard
 // stays. A table read by any name is read through a typed local inside its function.
 /** A magic item of the game's treasury (ALL_MAGIC_ITEMS_P, with the clones below). */
 type AMagicItem = (typeof ALL_MAGIC_ITEMS_P)[number];
@@ -31,7 +31,7 @@ interface AnItemAsItsEffectIsKeyed {
 // Which of a lair's items this guardian can bring to bear.
 // A guardian's use of its hoard is decided by its TYPE alone (MONSTER_CAT_ITEM_USE). Race- and
 // alignment-bound items are deliberately NOT gated here: itemUsableBy() binds them to characters of
-// that race/alignment, but a guardian wields whatever its kind can hold (confirmed 2026-09-21, Toby).
+// that race/alignment, but a guardian wields whatever its kind can hold (confirmed by the owner, 2026-09-21).
 export function guardianCanUseItem(m: Parameters<typeof monsterCat>[0], it: ItemOfTheseRules | null | undefined) {
   // the table read by any category's name
   const useByCategory: Readonly<Partial<Record<string, string>>> = MONSTER_CAT_ITEM_USE;
@@ -43,7 +43,7 @@ export function guardianCanUseItem(m: Parameters<typeof monsterCat>[0], it: Item
 }
 // ── PAGAN TUNING ──
 export const RITUAL_SITE_NAMES = ['Standing Stones', 'Blood Altar', 'Circle of the Old Gods'];
-export const WILD_HUNT_COST = KC_THE_PRICE_OF_A_WILD_HUNT_WHOSE_BEAST_THE_TABLE_DOES_NOT_PRICE; // fallback price if a bound type is missing from ARMY_COST_MASTER (content's, B-06f)
+export const WILD_HUNT_COST = KC_THE_PRICE_OF_A_WILD_HUNT_WHOSE_BEAST_THE_TABLE_DOES_NOT_PRICE; // fallback price if a bound type is missing from ARMY_COST_MASTER (content's)
 export const WILD_HUNT_UNITS = THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.theWildHuntsBeasts.value; // units bound per rite (its row's)
 // the rite is priced at the cost of ONE of the beasts bound, however many answer the horn — bind
 // two Stone Giants (5g each) and the offering is 5g, not 6g and not 10g. Declared as a
@@ -52,10 +52,10 @@ export const WILD_HUNT_UNITS = THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.t
 export function wildHuntPrice(type: string) {
   return Number(ARMY_COST_MASTER[type]) || WILD_HUNT_COST;
 }
-export const GRAND_HEIST_RICH_TAX = KC_THE_TAX_THAT_MAKES_A_PROVINCE_RICH_ENOUGH_FOR_A_GRAND_HEIST; // content's (B-06f): tax base at/above which a province is rich enough to stage a Grand Heist in (a realm's home capital always qualifies)
+export const GRAND_HEIST_RICH_TAX = KC_THE_TAX_THAT_MAKES_A_PROVINCE_RICH_ENOUGH_FOR_A_GRAND_HEIST; // content's: tax base at/above which a province is rich enough to stage a Grand Heist in (a realm's home capital always qualifies)
 export const WILD_HUNT_TURNS = THE_ALIGNMENT_ORDERS['perform-rite'].theNumbers.theWildHuntsTurnsMore.value; // extra full turns the bound creatures serve beyond this one (its row's)
-/** The turns the beasts a Wild Hunt binds serve beyond this one (plan P1-11e22, moved as it was; here since P1-11e24, where the views may ask it): WILD_HUNT_TURNS,
- *  and what the hero's realm's discoveries add (ap08 The Long Hunt; the discoveries' registry's since plan P1-19ad:
+/** The turns the beasts a Wild Hunt binds serve beyond this one (here, where the views may ask it): WILD_HUNT_TURNS,
+ *  and what the hero's realm's discoveries add (ap08 The Long Hunt; the discoveries' registry's
  *  "orderOutcome: a realm's discoveries lengthen the wild hunt"). */
 export function theTurnsAWildHuntServesBeyondThisOne(
   hisRealm: Parameters<typeof theTurnsARealmsDiscoveriesLengthenTheWildHuntBy>[0],
@@ -176,7 +176,7 @@ ALL_MAGIC_ITEMS_P.forEach((it) => {
 // ── Item lore ── every base item carries `lore`: a short narrative that also states the effect in
 // plain words. Clones inherit it by the spread above. Items already sitting in saves or lair hoards
 // predate the field, so lookups go BY NAME (falling back to the terse desc) — see itemLore (the lore line of an item
-// won from a lair is written by the prose, from the lore itemLore finds as the line is told: plan P1-13z).
+// won from a lair is written by the prose, from the lore itemLore finds as the line is told).
 export const ITEM_LORE_BY_NAME: Partial<Record<string, string>> = {};
 ALL_MAGIC_ITEMS_P.forEach((it) => {
   if (it.lore) ITEM_LORE_BY_NAME[it.name] = it.lore;
@@ -194,24 +194,23 @@ export function itemLore(it: AnItemAsItsLoreIsRead | null | undefined) {
 // UNIQUENESS. `taken` is a Set of item names already found this game; the roll never returns one
 // already claimed. It prefers the tier the monster's power rolled; if that tier is exhausted it
 // falls back to any remaining untaken item (any tier); if the whole treasury has been claimed it
-// returns null (the lair then yields gold only). With every tier-1/2 item now existing in three
+// returns null (the lair then yields gold only). With every tier-1/2 item existing in three
 // named versions, exhaustion is rare even on the biggest maps.
 // ── EFFECT-LEVEL UNIQUENESS (2026-09-26) ──────────────────────────────────────────────────
 // Name uniqueness alone is not enough. Every tier-1 and tier-2 design exists under three names
 // (_tripleLowerTierItems) plus any minted versions, so 288 tier-1 NAMES sit on only 107 distinct
 // tier-1 EFFECTS. Two lairs could hand out "Blade of Fury" and "Sword of Wrath" — different names,
-// the same Melee +2 — and a player reasonably reads that as the game repeating itself. The roll now
+// the same Melee +2 — and a player reasonably reads that as the game repeating itself. The roll
 // PREFERS an effect nothing else on the map carries, and only re-uses one when the tier has no
-// unused effect left. `itemEffectKey` is the signature: the effect alone. (It used to add the slot
-// and tier, so an amulet and a trinket both giving Mountain Guns +4 counted as two different finds;
-// 2026-10-13, item 5, Toby: to a player they are the same thing found twice.)
+// unused effect left. `itemEffectKey` is the signature: the effect alone, not the slot or
+// tier: an amulet and a trinket both giving Mountain Guns +4 are, to a player, the same thing found twice.
 export function itemEffectKey(it: AnItemAsItsEffectIsKeyed | null | undefined) {
   if (!it) return '?';
   if (!it.effect) return 'name:' + it.name;
   return JSON.stringify(it.effect);
 }
-// 2026-10-13 (item 5, Toby): heroes were opening two lairs in one turn and finding the same effect in
-// both. Lairs within this many provinces of each other never hold the same effect while the treasury
+// So that heroes opening two lairs in one turn don't find the same effect in both, lairs within this many
+// provinces of each other never hold the same effect while the treasury
 // has any other choice; the distance shrinks a step at a time (down to "not in the same province")
 // only when nothing else is left.
 export const LAIR_EFFECT_SPREAD = 3;
@@ -267,8 +266,8 @@ export const LAIR_ITEM_ODDS = {
   Moderate: { itemChance: 1.0, bonusItem: 0, thirdItem: 0 },
   Powerful: { itemChance: 1.0, bonusItem: 0, thirdItem: 0 },
   Legendary: { itemChance: 1.0, bonusItem: 0, thirdItem: 0 },
-}; // was 40/0, 80/15, 100/40, 100/100/50
-// The tier a lair of this power holds. Since 2026-09-11 this is simply the guardian's own power.
+};
+// The tier a lair of this power holds: the guardian's own power.
 export function lairItemTier(power: string) {
   // the table read by any power's name
   const tierOfPower: Readonly<Partial<Record<string, number>>> = ITEM_TIER_OF_POWER;

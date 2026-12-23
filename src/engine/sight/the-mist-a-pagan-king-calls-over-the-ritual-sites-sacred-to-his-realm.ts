@@ -1,4 +1,4 @@
-// The mist a Pagan king calls (B-09j item 10; R-382, R-383). Call the Mist marks his realm (`_mistThisTurn`) from the
+// The mist a Pagan king calls (R-382, R-383). Call the Mist marks his realm (`_mistThisTurn`) from the
 // order to the turn's end and its views; the turn's start lifts it. While it holds, the mist covers every woken ritual
 // site sacred to his realm, whoever holds it, and each province beside one. Every hero, host and garrison there is hidden
 // from the sight of any realm but his and its allies (the border, the watch-fires, a hero beside him, a Spy on the

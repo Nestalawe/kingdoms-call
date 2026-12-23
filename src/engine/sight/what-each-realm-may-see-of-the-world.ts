@@ -3,7 +3,7 @@ import {
   theLastTurnARansomMayBePaidIn,
   theRansomOfACaptive,
 } from '../rules-on-plain-values/ransom-who-may-be-taken-captive-and-the-province-nearest-a-realms-home.ts';
-// ── WHAT EACH REALM MAY SEE OF THE WORLD (plan P1-12b4: P1-12's Decision 11, part 1: the map and the provinces) ────
+// ── WHAT EACH REALM MAY SEE OF THE WORLD ────
 // playerView(state, realm, itsLines) is what one realm may see of the world once the turn is over, worked out in one
 // place with the sight rules (src/engine/sight/) applied: the realm itself (me: whole, with its memory), the map's grid
 // and centre, the province sets each sight rule gives, the hero it watches by Clairvoyance, and every province as this
@@ -12,16 +12,15 @@ import {
 // and the heroes it sees there. The report's sections of the map and the provinces read only this
 // (src/views/turn-report.ts: ownedProvinces, intel's lines of the provinces, knownFeatures, visitedProvinceIds,
 // worldMeta, provinceOrderData and availableHeroesByProv; and buildReports' battle markers, provinceCharIntel and
-// provinceEvents). P1-12b5 adds the rest of the heroes and the realms, and buildTurnReport then takes no state.
+// provinceEvents). It holds the rest of the heroes and the realms too, so buildTurnReport takes no state.
 //
 // Each fact of a province is here only when some section of the report shows it, under that section's sight (said
 // above each), so the view holds no more of the world than the report does. The values are the world's own, copied as
 // they are (no default put in: the sections keep the defaults they always had); where a fact comes from an engine
-// helper TypeScript doesn't check yet (P1-10b), its type here is unknown. A record is read as a saved state may hold
+// helper TypeScript doesn't check yet, its type here is unknown. A record is read as a saved state may hold
 // it (AsSaved: any field missing or null), so each guard the report's code had is kept.
 //
-// The two breaches it once carried in fields named for them are fixed (P1-23's entries 2 and 4): a province it once
-// visited names its owner only once the realm has met them (R-046), and its own provinces list only the heroes its
+// A province it once visited names its owner only once the realm has met them (R-046), and its own provinces list only the heroes its
 // sight rule shows there, as its map does.
 //
 // It writes nothing and draws no dice (tests/unit/the-reports-are-built-on-a-world-that-cannot-be-written.test.ts).
@@ -152,7 +151,7 @@ export interface HeroAsSeen {
   armies?: ArmyAsSeen[] | null;
 }
 
-/** Another realm's hero, or one who serves no realm, as this realm sees him where he stands (P1-12b5): in the list of
+/** Another realm's hero, or one who serves no realm, as this realm sees him where he stands: in the list of
  *  the heroes it sees (the map's sight rule: the hero sightings and the Encounter list) or of those beside its own heroes
  *  (the sight rule as that list has always asked it: no Spy's next-door glance; the Charm order's list). */
 export interface OtherHeroAsSeen {
@@ -174,14 +173,14 @@ export interface OtherHeroAsSeen {
   alignment?: AsItIs<string>;
   /** In the list of the heroes it sees, a hero who serves no realm: his temper, his fame (his best skill, topSkillOf)
    *  and what hiring him costs this realm (heroHireWage; null: he won't serve it, or he guards the province). A hero of
-   *  a realm its watch-fires show (B-09c1, R-274): his fame alone. */
+   *  a realm its watch-fires show (R-274): his fame alone. */
   temper?: AsItIs<string>;
   topSkill?: { skill: string; level: number } | null;
   hireWage?: number | null;
   /** In the list of the heroes it sees, a hero of a realm: why he can't be encountered (encounterUntargetableReason),
    *  or null. */
   untargetable?: unknown;
-  /** Held captive (Ransom, B-09l review): no order names him (the order forms and the bots pass him by). */
+  /** Held captive (Ransom): no order names him (the order forms and the bots pass him by). */
   heldCaptive?: boolean;
   /** In the list of the heroes it sees, a local chieftain it sees only because he leads his host next to its land
    *  (R-477): his name and his host's rough size alone, no race, creed, temper or fame. */
@@ -196,7 +195,7 @@ export interface OtherHeroAsSeen {
   pay?: AsItIs<number>;
 }
 
-/** A fallen hero this realm knows of (P1-12b5): its own, one whose fall it saw this turn, one it has ever known of, or
+/** A fallen hero this realm knows of: its own, one whose fall it saw this turn, one it has ever known of, or
  *  one whose body lies where it sees now (its own land, a hero of its own there, spied). As the graveyard records him,
  *  with the name of the province he lies in and whether this realm's hero ever slew him (R-486: raised by it, he serves at
  *  double wages). Another realm's kills are never shown. */
@@ -215,7 +214,7 @@ export interface GraveAsKnown {
   locationName: AsItIs<string>;
   /** Whether a hero of this realm ever slew him (R-486), never whether another realm did. */
   slainByItsRealm: boolean;
-  /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (B-09h, R-345). */
+  /** Whether an Undead realm's hero holds his soul bound, beyond Resurrect (R-345). */
   soulBound: boolean;
   /** Its own fallen only, whom Divine Grace waits to return (R-493): the turn he returns at whose start, and the holy
    *  province he would rise on if the turn began now (none: no holy ground left for him; then, set, the realm holds
@@ -228,7 +227,7 @@ export interface GraveAsKnown {
   };
 }
 
-/** Another realm as this realm knows it (P1-12b5). */
+/** Another realm as this realm knows it. */
 export interface RealmAsSeen {
   index: number;
   /** It has met the realm: itself, a realm it has encountered, or every realm once the game is over. */
@@ -249,7 +248,7 @@ export interface RealmAsSeen {
    *  war of no declarer recorded). Each was told of the war as it began; a realm that declared it reads only itself,
    *  since nothing tells it whether the other declared too. */
   theRealmsThatDeclaredItsWar?: AsItIs<readonly number[]>;
-  /** The last turn whose Early Winter an Embargo on it covers (B-09k item 9; none: no Embargo laid): an Embargo is open
+  /** The last turn whose Early Winter an Embargo on it covers (none: no Embargo laid): an Embargo is open
    *  trade, so every realm that has met it sees it. */
   embargoedUntil?: AsItIs<number>;
 }
@@ -329,10 +328,10 @@ export interface HowSeen {
   /** Next to a province it owns, and not its own. */
   nextToOwned: boolean;
   /** For a realm whose creed reads the watch-fires (its part 'the-watch-fires'; for any other, none): whether they
-   *  reach it (B-09c1, R-274: within 2 of its land, not its own, and remembered), where it sees each hero of a realm at
+   *  reach it (R-274: within 2 of its land, not its own, and remembered), where it sees each hero of a realm at
    *  war with it who leads companies. */
   withinTheWatchFires?: boolean;
-  /** For a realm that shares an ally's sight (B-09c2, R-276; for any other, none): whether that sight reaches it (the
+  /** For a realm that shares an ally's sight (R-276; for any other, none): whether that sight reaches it (the
    *  ally's land, its heroes' provinces, its spies', those next to them and its watch-fires'), where the realm sees each
    *  hero of a realm both are at war with and have met that the ally sees. */
   withinItsAlliesSight?: boolean;
@@ -340,7 +339,7 @@ export interface HowSeen {
    *  a realm both are at war with and have met (a province the ally visited, or where a hero of its own stands or it
    *  spied this turn). */
   itsAllySeesTheGarrison?: boolean;
-  /** A Pagan realm's mist hides what stands here from it (B-09j, R-382): its garrison and the heroes and hosts of other
+  /** A Pagan realm's mist hides what stands here from it (R-382): its garrison and the heroes and hosts of other
    *  realms. Set only where it does: the view then hands no garrison, and the report shows none. */
   theMistHidesWhatStandsHere?: true;
   /** The hero it watches by Clairvoyance ends the turn here. */
@@ -392,13 +391,13 @@ export interface ProvinceAsSeen {
   ownerRealmName?: AsItIs<string>;
   ownerRealmColor?: AsItIs<string>;
   isHomeCapitalOfOwner?: boolean;
-  /** The capital a realm founded, any realm's, whoever holds it now (B-09h, R-338: never blighted): on the map now;
+  /** The capital a realm founded, any realm's, whoever holds it now (R-338: never blighted): on the map now;
    *  none where it isn't. */
   isAFoundingCapital?: boolean;
   consecrated?: unknown;
-  /** Blighted for good (B-09h, R-338): on the map now, whoever holds it; none where it isn't. */
+  /** Blighted for good (R-338): on the map now, whoever holds it; none where it isn't. */
   blighted?: boolean;
-  /** Desecrated for good (B-09h, R-349): on the map now, whoever holds it; none where it isn't. */
+  /** Desecrated for good (R-349): on the map now, whoever holds it; none where it isn't. */
   desecrated?: boolean;
   grandDesign?: { name: AsItIs<string>; ownerRealmName: AsItIs<string>; active: unknown } | null;
   battleUnresolved?: AsItIs<boolean>;
@@ -440,9 +439,9 @@ export interface ProvinceAsSeen {
   heroesItSeesInItsOwnProvince?: HeroAsSeen[];
 }
 
-/** What one realm may see of the world: the map and the provinces (P1-12b4), its heroes and the others it sees, the
- *  dead, the mercenaries, the realms, the titles and its books (P1-12b5). */
-/** A hero its own hold captive, as its report lists him (Ransom, B-09l review). */
+/** What one realm may see of the world: the map and the provinces, its heroes and the others it sees, the
+ *  dead, the mercenaries, the realms, the titles and its books. */
+/** A hero its own hold captive, as its report lists him (Ransom). */
 export interface TheCaptiveARealmHolds {
   id: number;
   name: string;
@@ -485,7 +484,7 @@ export interface PlayerView {
   /** Of the heroes it has ever seen (its memory, and those beside its own now), the ids of those alive and serving a
    *  realm now (the Clairvoyance list keeps only those). */
   heroesItHasSeenAliveAndServingARealm: ReadonlySet<unknown>;
-  /** The heroes its own hold captive (Ransom, B-09l review), in the world's order: each by his id and name, his realm
+  /** The heroes its own hold captive (Ransom), in the world's order: each by his id and name, his realm
    *  by its seat and name, his captor by his id, his ransom and the last turn his realm may pay it in (R-407). */
   captivesItHolds: TheCaptiveARealmHolds[];
   /** The fallen heroes it knows of, in the graveyard's order. */
@@ -561,7 +560,7 @@ export interface PlayerView {
   };
   /** The tables the player portal colours names with (report-leaks' LOOKUP_TABLES): every realm's name and colour, and
    *  every hero alive or fallen this turn with a name and no cloak, with his realm's colour. Not trimmed to what the
-   *  realm knows until P2-06 (Theo, 2026-10-17). */
+   *  realm knows until P2-06 (a maintainer, 2026-10-17). */
   lookupTables: {
     realms: { name: AsItIs<string>; color: AsItIs<string> }[];
     heroes: { name: string; player: AsItIs<number>; realmColor: AsItIs<string>; isNeutralGuard: AsItIs<boolean> }[];
@@ -569,7 +568,7 @@ export interface PlayerView {
 }
 
 /** The places in the map's list (row × `cols` + column) of the hexes next to `prov`, in the compass directions' order
- *  (KC_HEX_DIRS), on a map `cols` wide and `rows` high: the engine's hex step (B-06by), the columns wrapping round,
+ *  (KC_HEX_DIRS), on a map `cols` wide and `rows` high: the engine's hex step, the columns wrapping round,
  *  none past the top or bottom row. */
 const thePlacesOfTheHexesNextToAProvince = (
   prov: Pick<Province, 'row' | 'col'>,
@@ -578,7 +577,7 @@ const thePlacesOfTheHexesNextToAProvince = (
 ): number[] =>
   KC_HEX_DIRS.map((dir) => theHexNextToAProvinceInADirection(prov, dir, cols, rows)).filter((at) => at !== null);
 
-/** Whether a realm of the alignment reads a part of the view only the realms of some creeds read (B-06bx): the part's
+/** Whether a realm of the alignment reads a part of the view only the realms of some creeds read: the part's
  *  row (THE_PARTS_OF_THE_VIEW_ONLY_SOME_CREEDS_READ) holds the alignment; one no row holds, or none, doesn't. The view
  *  and the turn's report both ask it. */
 export const doesARealmOfTheAlignmentReadThePart = (
@@ -616,23 +615,23 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       if (!visitedProvIds.has(nid) && !ownedProvIds.has(nid)) adjacentProvIds.add(nid);
     });
   });
-  // (a hero held captive is not his realm's eyes: Ransom, B-09l review)
+  // (a hero held captive is not his realm's eyes: Ransom)
   const ownCharLocs = new Set<number>(
     characters.filter((c) => c.alive && c.player === realm && !isAHeroHeldCaptive(c)).map((c) => c.location),
   );
-  // and the provinces its ancestors watch (B-09j, R-384: a Pagan realm's, where each hero who served it lies, and
+  // and the provinces its ancestors watch (R-384: a Pagan realm's, where each hero who served it lies, and
   // beside), which it sees as if a hero of its own stood in each: its map, its intelligence and the bots' sight
   const heroesOrAncestorsThere = new Set<number>([...ownCharLocs, ...theProvincesTheAncestorsWatch(state, realm)]);
   const spiedThisTurn = new Set<number>(player._spiedProvincesThisTurn ?? []);
   // the sight rule's three sources, as the report reads them (the sight rule's, src/engine/sight/)
   const sightSources = { owned: ownedProvIds, heroesThere: heroesOrAncestorsThere, spied: spiedThisTurn };
   const mem = player._provMemory ?? {};
-  // its watch-fires (B-09c1, R-274), for a realm whose creed reads them: the provinces they reach, by its memory
+  // its watch-fires (R-274), for a realm whose creed reads them: the provinces they reach, by its memory
   const itReadsTheWatchFires = doesARealmOfTheAlignmentReadThePart('the-watch-fires', player.alignment);
   const withinTheWatchFires = itReadsTheWatchFires
     ? theProvincesTheWatchFiresReach(state, ownedProvIds, new Set(Object.keys(mem).map(Number)))
     : new Set<number>();
-  // the allies whose sight it shares (B-09c2, R-276): each by its own sources, as the ally's own view reads them, and
+  // the allies whose sight it shares (R-276): each by its own sources, as the ally's own view reads them, and
   // the provinces it has visited (where it sees the garrison)
   const theAlliesItSharesSightWith = theAlliesWhoseSightARealmShares(state, realm).map(({ ally, theRealmsItShows }) => {
     const theAlly = asSaved(state.players[ally]);
@@ -700,7 +699,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
   )
     ? new Set(characters.filter((c) => c.alive && c.player === realm).map((c) => c.location))
     : new Set<number>();
-  // sd31 Diplomatic Protocols: the hiring ban waived (the discoveries' registry's since plan P1-19ae: "orderValidity: a
+  // sd31 Diplomatic Protocols: the hiring ban waived (the discoveries' registry's "orderValidity: a
   // realm's discoveries waive the hiring ban", the rule the hire reads)
   const sd31 = doARealmsDiscoveriesWaiveTheHiringBan(me);
 
@@ -742,7 +741,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         : {}),
     };
   };
-  // ── Its heroes, and the other heroes it sees (P1-12b5) ──
+  // ── Its heroes, and the other heroes it sees ──
   const ownHeroes = characters.filter((c) => c.player === realm && (c.alive || c.killedThisTurn));
   // where its heroes stand, or fell this turn (the report names the province with each)
   const placesOfItsHeroes = new Set<number>(ownHeroes.map((c) => c.location));
@@ -796,7 +795,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
           }
         : {}),
       ...(list === 'itSees' && h.player !== null ? { untargetable: encounterUntargetableReason(c) } : {}),
-      // a hero its watch-fires show (B-09c1, R-274): his best skill, which the report tells as its fame band
+      // a hero its watch-fires show (R-274): his best skill, which the report tells as its fame band
       ...(list === 'itSees' && h.player !== null && theWatchFiresShowHim(state, realm, c, mapSight)
         ? { topSkill: topSkillOf(skillsOf(c)) }
         : {}),
@@ -834,7 +833,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     }),
   );
 
-  // ── The dead it knows of, and the mercenaries where it sees now (P1-12b5) ──
+  // ── The dead it knows of, and the mercenaries where it sees now ──
   const world = asSaved(state);
   const seenDeadThisTurn = new Set<unknown>(player.seenDeadHeroIds ?? []);
   const deadKnownEver = new Set<unknown>(player.knownDeadHeroIds ?? []);
@@ -887,7 +886,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       };
     });
 
-  // ── The realms, as it knows them (P1-12b5) ──
+  // ── The realms, as it knows them ──
   const encountered = player._encountered ?? [];
   const metRealms = new Set<unknown>([realm, ...encountered]);
   const realmsAsSaved: readonly AsItIs<Realm>[] = state.players;
@@ -919,7 +918,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
     };
   });
 
-  // ── The titles, worked out from the whole world as the report always has (P1-12b5) ──
+  // ── The titles, worked out from the whole world as the report always has ──
   // A province as it remembers it names the realm a woken ritual site was sacred to (R-370); one it hasn't met is
   // "an unknown realm" there too (R-046).
   const theNamesOfRealmsNotMet = new Set(realmsAsSaved.flatMap((p, i) => (realms[i]?.met || !p?.name ? [] : [p.name])));
@@ -970,7 +969,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
       : [];
   const rk = world.reckoning;
 
-  // ── Its books (P1-12b5): what its tax forecast and wages need of the world ──
+  // ── Its books: what its tax forecast and wages need of the world ──
   const baseTax = realmBaseTax(state, realm);
   const discoveryTaxAccounts = new Map<unknown, number>();
   const discoveryTaxCap = taxBonusCap(baseTax);
@@ -1090,7 +1089,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
         if (c.player !== realm && !enemyCharVisibleTo(state, realm, c, mapSight)) return [];
         return [c];
       });
-    // next to its land alone (B-09a): only the heroes leading armies there, and no list where it sees none (it doesn't
+    // next to its land alone: only the heroes leading armies there, and no list where it sees none (it doesn't
     // see the province's heroes, only those)
     const theHeroesLeadingArmiesNextToItsLand = () => {
       const seen = theHeroesTheSightRulePassesHere();
@@ -1184,7 +1183,7 @@ export function playerView(state: GameState, realm: number, itsLines?: WhatItsLi
             _earthquakeTax: q._earthquakeTax,
           }
         : {}),
-      // a mist hides the garrison as it hides the hosts there (B-09j, R-382): from a Spy and an ally's sight too
+      // a mist hides the garrison as it hides the hosts there (R-382): from a Spy and an ally's sight too
       ...((owned || visited || heroThere || spied || itsAllySeesTheGarrison) &&
       !theMistHidesWhatStandsThereFrom(state, realm, p.id)
         ? { garrison: (q.garrisonArmies ?? []).map((a) => armyAsSeen(a, owned || visited, owned)) }
