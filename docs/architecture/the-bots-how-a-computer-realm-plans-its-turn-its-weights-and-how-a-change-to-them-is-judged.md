@@ -229,7 +229,7 @@ estimate](where-a-change-goes-from-an-item-in-game-terms-to-the-files.md#a-battl
 4. **Read facts from the input,** and ask a rule of the rules' own function. Don't name an alignment, a race or a
    spell: ask whether the realm's alignment gives the order, and take a spell by its slug (`theNameOfTheSpell`).
 5. **Put each number in the weights,** under the kind it belongs to, with its line in the schema.
-6. **An alignment's ability** has its entry in `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`: say there how it is now
+6. **An alignment's ability** has its entry in `THE_BOTS_VALUATION_OF_EACH_ALIGNMENT_ABILITY`: say there how it is
    chosen. The entries marked "not valued yet" are the bots' gaps.
 7. **Test it** on a staged world, where the test sets everything the choice reads: the land, its holders, the gold,
    the races, what the realm has visited. For one realm with no realm's land around it, start from
