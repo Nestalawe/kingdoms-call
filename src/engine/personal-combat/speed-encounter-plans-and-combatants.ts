@@ -62,8 +62,7 @@ import type {
 } from './helpers.ts';
 
 // Its types: each parameter typed as wide as the body's guards, so each guard
-// stays; the fighter both builders make is AFighterInAPersonalCombat (a-fighter-in-a-personal-combat-and-the-wards-he-
-// wears.ts), and a table read by any name is read through a typed local inside its function.
+// stays; the fighter both builders make is AFighterInAPersonalCombat (helpers.ts), and a table read by any name is read through a typed local inside its function.
 /** A hero as the builder guards his hit points: a hero staged without them enters at his maximum. */
 interface AHeroAsHisHitPointsAreGuarded {
   readonly hp?: number | null | undefined;
