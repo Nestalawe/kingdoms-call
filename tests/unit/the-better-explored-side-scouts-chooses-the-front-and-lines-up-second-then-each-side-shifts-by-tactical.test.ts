@@ -1,5 +1,5 @@
-// The scout's advantage and the line-up (R-091, battle lines III), on rows made by the
-// test (tests/lib/hand-made-battle-lines.ts).
+// The scout's advantage and the line-up (R-091, battle lines III), on rows made by the test
+// (tests/lib/hand-made-battle-lines.ts).
 //   • battleScout: the higher exploration scouts; a tie goes to the defender.
 //   • battleWidthChoices: the roll and one either side, clipped to the ground's range.
 //   • battleDeploy: the scout takes the width that suits it best; it lines up second (free improving swaps); then the
